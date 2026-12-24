@@ -2893,4 +2893,573 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     expect(placed.counts['seat_unknown']).toBe(1);
     expect(placed.counts['unit_unmatched'] ?? 0).toBe(0);
   });
+
+  it('disambiguates Midwest bare townships and Ohio school districts strictly by county and legal class', () => {
+    const ohUnits = [
+      { source_key: 'census:391030', kind: 'county' as const, name: 'Medina County', state: 'OH' },
+      { source_key: 'census:391510', kind: 'county' as const, name: 'Stark County', state: 'OH' },
+      {
+        source_key: 'census:391550',
+        kind: 'county' as const,
+        name: 'Trumbull County',
+        state: 'OH',
+      },
+      { source_key: 'census:391150', kind: 'county' as const, name: 'Morgan County', state: 'OH' },
+      {
+        source_key: 'census:390310',
+        kind: 'county' as const,
+        name: 'Coshocton County',
+        state: 'OH',
+      },
+      {
+        source_key: 'census:391170',
+        kind: 'county' as const,
+        name: 'Morrow County',
+        state: 'OH',
+      },
+      // Medina County townships & duplicate-named townships in other Ohio counties
+      {
+        source_key: 'census:391031',
+        kind: 'township' as const,
+        name: 'Homer township',
+        state: 'OH',
+        county: 'Medina County',
+      },
+      {
+        source_key: 'census:391151',
+        kind: 'township' as const,
+        name: 'Homer township',
+        state: 'OH',
+        county: 'Morgan County',
+      },
+      {
+        source_key: 'census:391032',
+        kind: 'township' as const,
+        name: 'Lafayette township',
+        state: 'OH',
+        county: 'Medina County',
+      },
+      {
+        source_key: 'census:390311',
+        kind: 'township' as const,
+        name: 'Lafayette township',
+        state: 'OH',
+        county: 'Coshocton County',
+      },
+      {
+        source_key: 'census:391033',
+        kind: 'township' as const,
+        name: 'Liverpool township',
+        state: 'OH',
+        county: 'Medina County',
+      },
+      {
+        source_key: 'census:390291',
+        kind: 'township' as const,
+        name: 'Liverpool township',
+        state: 'OH',
+        county: 'Columbiana County',
+      },
+      // Medina city + Medina township collision inside the same county
+      {
+        source_key: 'census:391034',
+        kind: 'city' as const,
+        name: 'Medina city',
+        state: 'OH',
+        county: 'Medina County',
+      },
+      {
+        source_key: 'census:391035',
+        kind: 'township' as const,
+        name: 'Medina township',
+        state: 'OH',
+        county: 'Medina County',
+      },
+      // Stark County townships + cross-county twins
+      {
+        source_key: 'census:391511',
+        kind: 'township' as const,
+        name: 'Bethlehem township',
+        state: 'OH',
+        county: 'Stark County',
+      },
+      {
+        source_key: 'census:390312',
+        kind: 'township' as const,
+        name: 'Bethlehem township',
+        state: 'OH',
+        county: 'Coshocton County',
+      },
+      {
+        source_key: 'census:391512',
+        kind: 'township' as const,
+        name: 'Jackson township',
+        state: 'OH',
+        county: 'Stark County',
+      },
+      {
+        source_key: 'census:390791',
+        kind: 'township' as const,
+        name: 'Jackson township',
+        state: 'OH',
+        county: 'Jackson County',
+      },
+      // Trumbull County townships + cross-county twins
+      {
+        source_key: 'census:391551',
+        kind: 'township' as const,
+        name: 'Bloomfield township',
+        state: 'OH',
+        county: 'Trumbull County',
+      },
+      {
+        source_key: 'census:390792',
+        kind: 'township' as const,
+        name: 'Bloomfield township',
+        state: 'OH',
+        county: 'Jackson County',
+      },
+      {
+        source_key: 'census:391552',
+        kind: 'township' as const,
+        name: 'Liberty township',
+        state: 'OH',
+        county: 'Trumbull County',
+      },
+      {
+        source_key: 'census:390411',
+        kind: 'township' as const,
+        name: 'Liberty township',
+        state: 'OH',
+        county: 'Delaware County',
+      },
+      {
+        source_key: 'census:391553',
+        kind: 'township' as const,
+        name: 'Newton township',
+        state: 'OH',
+        county: 'Trumbull County',
+      },
+      {
+        source_key: 'census:391091',
+        kind: 'township' as const,
+        name: 'Newton township',
+        state: 'OH',
+        county: 'Miami County',
+      },
+      {
+        source_key: 'census:391554',
+        kind: 'township' as const,
+        name: 'Vernon township',
+        state: 'OH',
+        county: 'Trumbull County',
+      },
+      {
+        source_key: 'census:390271',
+        kind: 'township' as const,
+        name: 'Vernon township',
+        state: 'OH',
+        county: 'Clinton County',
+      },
+      // Ohio school districts across Medina, Morrow, and Stark counties
+      {
+        source_key: 'census:391036',
+        kind: 'school_district' as const,
+        name: 'Highland Local School District',
+        state: 'OH',
+        county: 'Medina County',
+      },
+      {
+        source_key: 'census:391171',
+        kind: 'school_district' as const,
+        name: 'Highland Local School District',
+        state: 'OH',
+        county: 'Morrow County',
+      },
+      {
+        source_key: 'census:391513',
+        kind: 'school_district' as const,
+        name: 'Canton Local School District',
+        state: 'OH',
+        county: 'Stark County',
+      },
+      {
+        source_key: 'census:391514',
+        kind: 'school_district' as const,
+        name: 'Canton City School District',
+        state: 'OH',
+        county: 'Stark County',
+      },
+      {
+        source_key: 'census:391515',
+        kind: 'school_district' as const,
+        name: 'Jackson Local School District',
+        state: 'OH',
+        county: 'Stark County',
+      },
+      {
+        source_key: 'census:391071',
+        kind: 'school_district' as const,
+        name: 'Coldwater Exempted Village School District',
+        state: 'OH',
+        county: 'Mercer County',
+      },
+    ];
+
+    // Medina County bare townships
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Homer', unit_kind: 'township', unit_county: 'Medina' },
+        ohUnits,
+      ),
+    ).toBe('census:391031');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Lafayette', unit_kind: 'township', unit_county: 'Medina' },
+        ohUnits,
+      ),
+    ).toBe('census:391032');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Liverpool', unit_kind: 'township', unit_county: 'Medina' },
+        ohUnits,
+      ),
+    ).toBe('census:391033');
+
+    // Stark County bare townships
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Bethlehem', unit_kind: 'township', unit_county: 'Stark' },
+        ohUnits,
+      ),
+    ).toBe('census:391511');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Jackson', unit_kind: 'township', unit_county: 'Stark' },
+        ohUnits,
+      ),
+    ).toBe('census:391512');
+
+    // Trumbull County bare townships
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Bloomfield', unit_kind: 'township', unit_county: 'Trumbull' },
+        ohUnits,
+      ),
+    ).toBe('census:391551');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Liberty', unit_kind: 'township', unit_county: 'Trumbull' },
+        ohUnits,
+      ),
+    ).toBe('census:391552');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Newton', unit_kind: 'township', unit_county: 'Trumbull' },
+        ohUnits,
+      ),
+    ).toBe('census:391553');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Vernon', unit_kind: 'township', unit_county: 'Trumbull' },
+        ohUnits,
+      ),
+    ).toBe('census:391554');
+
+    // Bare township with unit_kind: null resolves when office_title clearly names a township office
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Medina',
+          unit_kind: null,
+          unit_county: 'Medina',
+          office_title: 'Township Trustee',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391035');
+
+    // Negative ambiguity guard: bare name with ambiguous unit_kind and non-township title NEVER
+    // collides with city/township/county in the same county
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Medina',
+          unit_kind: null,
+          unit_county: 'Medina',
+          office_title: 'Trustee',
+        },
+        ohUnits,
+      ),
+    ).toBeNull();
+
+    // Negative ambiguity guard: bare township without county fails closed across duplicate counties
+    expect(matchDirectoryUnit({ unit_name: 'Homer', unit_kind: 'township' }, ohUnits)).toBeNull();
+
+    // Negative cross-county guard: never match a township in a different county
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Homer', unit_kind: 'township', unit_county: 'Stark' },
+        ohUnits,
+      ),
+    ).toBeNull();
+
+    // Ohio Local, City, and Exempted Village School Districts with county + legal-class guards
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Highland Local School District',
+          unit_kind: 'school_district',
+          unit_county: 'Medina',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391036');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Highland LSD',
+          unit_kind: 'school_district',
+          unit_county: 'Medina',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391036');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Highland School District',
+          unit_kind: 'school_district',
+          unit_county: 'Medina',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391036');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Canton Local School District',
+          unit_kind: 'school_district',
+          unit_county: 'Stark',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391513');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Canton City School District',
+          unit_kind: 'school_district',
+          unit_county: 'Stark',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391514');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Coldwater EVSD',
+          unit_kind: 'school_district',
+          unit_county: 'Mercer',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391071');
+    // Explicit conflicting school legal classes (City vs Local) must never cross-match
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Jackson City School District',
+          unit_kind: 'school_district',
+          unit_county: 'Stark',
+        },
+        ohUnits,
+      ),
+    ).toBeNull();
+    // Ambiguous duplicate Local School District without county must fail closed
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Highland Local School District', unit_kind: 'school_district' },
+        ohUnits,
+      ),
+    ).toBeNull();
+  });
+
+  it('resolves California SDUSD and OCDE school districts without grade-level or cross-county collisions', () => {
+    const caSchoolUnits = [
+      {
+        source_key: 'census:060730',
+        kind: 'county' as const,
+        name: 'San Diego County',
+        state: 'CA',
+      },
+      { source_key: 'census:060590', kind: 'county' as const, name: 'Orange County', state: 'CA' },
+      {
+        source_key: 'census:060250',
+        kind: 'county' as const,
+        name: 'Imperial County',
+        state: 'CA',
+      },
+      {
+        source_key: 'census:061110',
+        kind: 'county' as const,
+        name: 'Ventura County',
+        state: 'CA',
+      },
+      {
+        source_key: 'census:060731',
+        kind: 'school_district' as const,
+        name: 'San Diego City Unified School District',
+        state: 'CA',
+        county: 'San Diego County',
+      },
+      {
+        source_key: 'census:060591',
+        kind: 'school_district' as const,
+        name: 'Fullerton Elementary School District',
+        state: 'CA',
+        county: 'Orange County',
+      },
+      {
+        source_key: 'census:060592',
+        kind: 'school_district' as const,
+        name: 'Fullerton Joint Union High School District',
+        state: 'CA',
+        county: 'Orange County',
+      },
+      {
+        source_key: 'census:060593',
+        kind: 'school_district' as const,
+        name: 'Magnolia Elementary School District',
+        state: 'CA',
+        county: 'Orange County',
+      },
+      {
+        source_key: 'census:060251',
+        kind: 'school_district' as const,
+        name: 'Magnolia Union Elementary School District',
+        state: 'CA',
+        county: 'Imperial County',
+      },
+      {
+        source_key: 'census:060594',
+        kind: 'school_district' as const,
+        name: 'Ocean View Elementary School District',
+        state: 'CA',
+        county: 'Orange County',
+      },
+      {
+        source_key: 'census:061111',
+        kind: 'school_district' as const,
+        name: 'Ocean View Elementary School District',
+        state: 'CA',
+        county: 'Ventura County',
+      },
+    ];
+
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'San Diego Unified School District',
+          unit_kind: 'school_district',
+          unit_county: 'San Diego',
+        },
+        caSchoolUnits,
+      ),
+    ).toBe('census:060731');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Fullerton School District',
+          unit_kind: 'school_district',
+          unit_county: 'Orange',
+        },
+        caSchoolUnits,
+      ),
+    ).toBe('census:060591');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Fullerton Joint Union High School District',
+          unit_kind: 'school_district',
+          unit_county: 'Orange',
+        },
+        caSchoolUnits,
+      ),
+    ).toBe('census:060592');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Magnolia School District',
+          unit_kind: 'school_district',
+          unit_county: 'Orange',
+        },
+        caSchoolUnits,
+      ),
+    ).toBe('census:060593');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Ocean View School District',
+          unit_kind: 'school_district',
+          unit_county: 'Orange',
+        },
+        caSchoolUnits,
+      ),
+    ).toBe('census:060594');
+    // Without county, Ocean View across Orange and Ventura stays ambiguous
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Ocean View School District', unit_kind: 'school_district' },
+        caSchoolUnits,
+      ),
+    ).toBeNull();
+  });
+
+  it('places Iowa County Party Chair rows onto the county party-committee office', () => {
+    const unitOffices = [
+      {
+        slug: 'ia-polk-dem-precinct-member',
+        jurisdictionKey: 'party:IA:19153:democratic',
+        officeTypeId: 'party-precinct-committee',
+        seats: 2,
+        label: null,
+      },
+      {
+        slug: 'ia-polk-dem-county-chair',
+        jurisdictionKey: 'party:IA:19153:democratic',
+        officeTypeId: 'party-committee',
+        seats: 1,
+        label: null,
+      },
+    ];
+    const records = new Map([
+      [
+        'ia-polk-dem-precinct-member',
+        {
+          title: 'Polk County Democratic Party Precinct Committee Member',
+          placeholder: false,
+          district_key: 'county_approx:party:IA:19153:democratic',
+        },
+      ],
+      [
+        'ia-polk-dem-county-chair',
+        {
+          title: 'Polk County Democratic Party County Chair',
+          placeholder: false,
+          district_key: 'county_approx:party:IA:19153:democratic',
+        },
+      ],
+    ]);
+
+    expect(
+      matchPartyOffice({
+        officeTitle: 'County Party Chair',
+        seat: 'Polk County',
+        unitName: 'Polk County Democratic Party',
+        unitOffices,
+        records,
+      }),
+    ).toEqual({ slug: 'ia-polk-dem-county-chair', seat: 'Polk County' });
+  });
 });

@@ -203,6 +203,7 @@ describe('Iowa, the merged template', () => {
     expect(template.party_committee.offices.map((o) => [o.key, o.placeholder === true])).toEqual([
       ['precinct-committee-member', false],
       ['county-convention-delegate', true],
+      ['county-chair', false],
     ]);
     // The bodies each unit sets with no default (08 section 5.6 rule 2): the board of
     // supervisors, a merged area's board, and the county public hospital trustees.
@@ -413,6 +414,7 @@ describe('Iowa, the merged template', () => {
       const key = `party:IA:19153:${party}`;
       const name = `Polk County ${party === 'democratic' ? 'Democratic' : 'Republican'} Party`;
       expect(rows(run, key)).toEqual([
+        [`${name} County Chair`, 'party-committee', 1, false, `county_approx:${key}`],
         [
           `${name} Delegate to the County Convention`,
           'party-precinct-committee',
@@ -730,6 +732,7 @@ describe('Iowa statute pass, merged', () => {
     ).toEqual([
       ['precinct-committee-member', null],
       ['county-convention-delegate', null],
+      ['county-chair', null],
     ]);
     const member = officeByTitle(
       capture('party'),

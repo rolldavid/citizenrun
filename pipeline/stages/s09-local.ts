@@ -3934,13 +3934,22 @@ export function rosterPersonKey(officeKey: string, key: string): string {
 
 /** The one unit of the state with the row's name and a kind it can be; null when none or several. */
 export function directoryUnit(
-  row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'> & {
-    readonly unit_county?: string | null | undefined;
-  },
+  row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'> &
+    Partial<Pick<DirectoryHolder, 'unit_county' | 'office_title' | 'body_name'>>,
   units: readonly DirectoryUnitRef[],
 ): string | null {
   return matchDirectoryUnit(row, units);
 }
+
+/** Single-county directory fallback county names for previously cached rows lacking `unit_county`. */
+const SINGLE_COUNTY_DIRECTORY_COUNTY: Readonly<Record<string, string>> = {
+  'oh-stark-elected-officials': 'Stark',
+  'oh-trumbull-townships': 'Trumbull',
+  'oh-medina-officials': 'Medina',
+  'ca-ocde-school-boards': 'Orange',
+  'ca-sdusd-board': 'San Diego',
+  'ca-sanjose-council': 'Santa Clara',
+};
 
 const SCHOOL_SUFFIX =
   /\s+(?:public\s+schools|school\s+(?:division|district|system|board)|schools)$/iu;
@@ -4478,6 +4487,37 @@ export function placeDirectoryRows(input: {
     telemetry.noteDrop(row.directory, reason, row);
   };
   const unitByKey = new Map(input.units.map((unit) => [unit.source_key, unit]));
+  const countyNameByGeoid = new Map<string, string>();
+  const unitCountyGeoids = new Map<string, Set<string>>();
+  for (const ref of input.refs ?? []) {
+    if (ref.county_geoid === null) continue;
+    const unit = unitByKey.get(ref.jurisdiction_key);
+    if (unit === undefined) continue;
+    if (unit.kind === 'county') {
+      countyNameByGeoid.set(ref.county_geoid, unit.name);
+    } else {
+      let geoids = unitCountyGeoids.get(ref.jurisdiction_key);
+      if (geoids === undefined) {
+        geoids = new Set();
+        unitCountyGeoids.set(ref.jurisdiction_key, geoids);
+      }
+      geoids.add(ref.county_geoid);
+    }
+  }
+  const directoryUnits: readonly DirectoryUnitRef[] = input.units.map((unit) => {
+    if (unit.kind === 'county') {
+      return { ...unit, county: unit.name };
+    }
+    const geoids = unitCountyGeoids.get(unit.source_key);
+    if (geoids !== undefined && geoids.size === 1) {
+      const [onlyGeoid] = geoids;
+      const countyName = onlyGeoid === undefined ? undefined : countyNameByGeoid.get(onlyGeoid);
+      if (countyName !== undefined) {
+        return { ...unit, county: countyName };
+      }
+    }
+    return unit;
+  });
   const officesByUnit = new Map<string, BodyOffice[]>();
   for (const office of input.offices) {
     const list = officesByUnit.get(office.jurisdictionKey) ?? [];
@@ -4894,6 +4934,14 @@ export function placeDirectoryRows(input: {
     const laJudicialDistrict =
       row.directory === LA_LDAA_ATTORNEYS.key && row.unit_name !== 'Orleans Parish';
     const vaSwcd = row.directory === VA_ELECT_SCHEDULES.key && row.unit_kind === 'special_district';
+    const fallbackCounty =
+      row.unit_county === undefined
+        ? (SINGLE_COUNTY_DIRECTORY_COUNTY[row.directory] ?? null)
+        : row.unit_county;
+    const unitMatchRow =
+      fallbackCounty !== null && row.unit_county === undefined
+        ? { ...row, unit_county: fallbackCounty }
+        : row;
     const unitKey = countySeat
       ? countySeat.unit
       : dcSboeUnit !== undefined
@@ -4905,9 +4953,9 @@ export function placeDirectoryRows(input: {
               laJudicialDistrict
             ? stateUnitKeyFor(row.directory)
             : row.directory === MA_MSA_SHERIFFS.key
-              ? (directoryUnit(row, input.units) ?? stateUnitKeyFor(row.directory))
+              ? (directoryUnit(unitMatchRow, directoryUnits) ?? stateUnitKeyFor(row.directory))
               : meMpaAnchor !== null
-                ? directoryUnit({ unit_name: meMpaAnchor, unit_kind: 'county' }, input.units)
+                ? directoryUnit({ unit_name: meMpaAnchor, unit_kind: 'county' }, directoryUnits)
                 : numbered
                   ? numbered.unit(row, input.units, input.today)
                   : txBatch5
@@ -4933,18 +4981,18 @@ export function placeDirectoryRows(input: {
                                   : vaSchool
                                     ? vaSchoolUnit(row, input.units)
                                     : vaSwcd
-                                      ? (directoryUnit(row, input.units) ??
+                                      ? (directoryUnit(unitMatchRow, directoryUnits) ??
                                         directoryUnit(
                                           {
                                             unit_name: `${row.unit_name} Soil and Water Conservation District`,
                                             unit_kind: 'special_district',
                                           },
-                                          input.units,
+                                          directoryUnits,
                                         ))
                                       : mdSchool
                                         ? (mdSchoolUnit(row, input.units) ??
-                                          directoryUnit(row, input.units))
-                                        : directoryUnit(row, input.units);
+                                          directoryUnit(unitMatchRow, directoryUnits))
+                                        : directoryUnit(unitMatchRow, directoryUnits);
     if (unitKey === null) {
       if (texasPrecinct) {
         noteDrop(row, 'directory_out_of_scope');

@@ -5171,6 +5171,938 @@ describe('live cloud drop and matching leak fixes', () => {
       ]),
     );
   });
+
+  it('places county-scoped OH townships and school districts, CA SDUSD/OCDE/San Jose seats, and IA county party chairs', () => {
+    const mkRef = (
+      slug: string,
+      jurisdictionKey: string,
+      jurisdictionKind: 'county' | 'city' | 'township' | 'school_district' | 'party',
+      officeTypeId: string,
+      districtKey: string,
+      countyGeoid: string | null,
+      seats = 1,
+    ) => ({
+      slug,
+      identity: `test:${slug}`,
+      origin: 's04-expand' as const,
+      template_key: null,
+      office_type_id: officeTypeId,
+      jurisdiction_key: jurisdictionKey,
+      jurisdiction_kind: jurisdictionKind,
+      district_key: districtKey,
+      county_geoid: countyGeoid,
+      party: null,
+      party_selection: null,
+      partisan: null,
+      schedule: null,
+      track_set: null,
+      stagger: [],
+      stagger_group: null,
+      seats,
+      body_size: null,
+      term_years: null,
+      pay_annual_cents: null,
+      pay_range: null,
+      template_seats: null,
+      population: null,
+    });
+
+    // Ohio counties, duplicate-named townships, and duplicate-named school districts
+    const medinaCounty = rowJurisdiction('census:391030', {
+      state: 'OH',
+      kind: 'county',
+      name: 'Medina County',
+    });
+    const morganCounty = rowJurisdiction('census:391150', {
+      state: 'OH',
+      kind: 'county',
+      name: 'Morgan County',
+    });
+    const morrowCounty = rowJurisdiction('census:391170', {
+      state: 'OH',
+      kind: 'county',
+      name: 'Morrow County',
+    });
+    const starkCounty = rowJurisdiction('census:391510', {
+      state: 'OH',
+      kind: 'county',
+      name: 'Stark County',
+    });
+    const trumbullCounty = rowJurisdiction('census:391550', {
+      state: 'OH',
+      kind: 'county',
+      name: 'Trumbull County',
+    });
+    const homerMedina = rowJurisdiction('census:391031', {
+      state: 'OH',
+      kind: 'township',
+      name: 'Homer township',
+    });
+    const homerMorgan = rowJurisdiction('census:391151', {
+      state: 'OH',
+      kind: 'township',
+      name: 'Homer township',
+    });
+    const bethlehemStark = rowJurisdiction('census:391511', {
+      state: 'OH',
+      kind: 'township',
+      name: 'Bethlehem township',
+    });
+    const bloomfieldTrumbull = rowJurisdiction('census:391551', {
+      state: 'OH',
+      kind: 'township',
+      name: 'Bloomfield township',
+    });
+    const highlandMedina = rowJurisdiction('census:391036', {
+      state: 'OH',
+      kind: 'school_district',
+      name: 'Highland Local School District',
+    });
+    const highlandMorrow = rowJurisdiction('census:391171', {
+      state: 'OH',
+      kind: 'school_district',
+      name: 'Highland Local School District',
+    });
+
+    const ohOfficeRows = [
+      rowOffice('oh-medina-commission', {
+        jurisdiction_key: medinaCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Medina County Board of Commissioners',
+        seats: 3,
+      }),
+      rowOffice('oh-morgan-commission', {
+        jurisdiction_key: morganCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Morgan County Board of Commissioners',
+        seats: 3,
+      }),
+      rowOffice('oh-morrow-commission', {
+        jurisdiction_key: morrowCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Morrow County Board of Commissioners',
+        seats: 3,
+      }),
+      rowOffice('oh-stark-commission', {
+        jurisdiction_key: starkCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Stark County Board of Commissioners',
+        seats: 3,
+      }),
+      rowOffice('oh-trumbull-commission', {
+        jurisdiction_key: trumbullCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Trumbull County Board of Commissioners',
+        seats: 3,
+      }),
+      rowOffice('oh-homer-medina-board', {
+        jurisdiction_key: homerMedina.source_key,
+        office_type_id: 'township-board',
+        title: 'Homer township Board of Trustees',
+        seats: 3,
+      }),
+      rowOffice('oh-homer-morgan-board', {
+        jurisdiction_key: homerMorgan.source_key,
+        office_type_id: 'township-board',
+        title: 'Homer township Board of Trustees',
+        seats: 3,
+      }),
+      rowOffice('oh-bethlehem-stark-board', {
+        jurisdiction_key: bethlehemStark.source_key,
+        office_type_id: 'township-board',
+        title: 'Bethlehem township Board of Trustees',
+        seats: 3,
+      }),
+      rowOffice('oh-bloomfield-trumbull-board', {
+        jurisdiction_key: bloomfieldTrumbull.source_key,
+        office_type_id: 'township-board',
+        title: 'Bloomfield township Board of Trustees',
+        seats: 3,
+      }),
+      rowOffice('oh-highland-medina-board', {
+        jurisdiction_key: highlandMedina.source_key,
+        office_type_id: 'school-board',
+        title: 'Highland Local School District Board of Education',
+        seats: 5,
+      }),
+      rowOffice('oh-highland-morrow-board', {
+        jurisdiction_key: highlandMorrow.source_key,
+        office_type_id: 'school-board',
+        title: 'Highland Local School District Board of Education',
+        seats: 5,
+      }),
+    ];
+    const ohRefs = [
+      mkRef(
+        'oh-medina-commission',
+        medinaCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:39103',
+        '39103',
+        3,
+      ),
+      mkRef(
+        'oh-morgan-commission',
+        morganCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:39115',
+        '39115',
+        3,
+      ),
+      mkRef(
+        'oh-morrow-commission',
+        morrowCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:39117',
+        '39117',
+        3,
+      ),
+      mkRef(
+        'oh-stark-commission',
+        starkCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:39151',
+        '39151',
+        3,
+      ),
+      mkRef(
+        'oh-trumbull-commission',
+        trumbullCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:39155',
+        '39155',
+        3,
+      ),
+      mkRef(
+        'oh-homer-medina-board',
+        homerMedina.source_key,
+        'township',
+        'township-board',
+        'tiger:cousub:3910336106',
+        '39103',
+        3,
+      ),
+      mkRef(
+        'oh-homer-morgan-board',
+        homerMorgan.source_key,
+        'township',
+        'township-board',
+        'tiger:cousub:3911536120',
+        '39115',
+        3,
+      ),
+      mkRef(
+        'oh-bethlehem-stark-board',
+        bethlehemStark.source_key,
+        'township',
+        'township-board',
+        'tiger:cousub:3915106208',
+        '39151',
+        3,
+      ),
+      mkRef(
+        'oh-bloomfield-trumbull-board',
+        bloomfieldTrumbull.source_key,
+        'township',
+        'township-board',
+        'tiger:cousub:3915507174',
+        '39155',
+        3,
+      ),
+      mkRef(
+        'oh-highland-medina-board',
+        highlandMedina.source_key,
+        'school_district',
+        'school-board',
+        'tiger:unsd:3904849',
+        '39103',
+        5,
+      ),
+      mkRef(
+        'oh-highland-morrow-board',
+        highlandMorrow.source_key,
+        'school_district',
+        'school-board',
+        'tiger:unsd:3904880',
+        '39117',
+        5,
+      ),
+    ];
+
+    const medinaHomerRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'oh-medina-officials',
+        unit: { state: 'OH', kind: 'township', name: 'Homer', county: 'Medina' },
+        officeTitle: 'Trustee',
+        bodyName: 'Board of Trustees',
+        holder: {
+          full: 'Avery Homer',
+          first: 'Avery',
+          middle: null,
+          last: 'Homer',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://www.medinaco.org/directory.pdf',
+        quote: 'Homer Township | Trustee | Avery Homer',
+        readOn: '2026-12-23',
+      }),
+    );
+    expect(medinaHomerRow?.unit_county).toBe('Medina');
+    // Simulate a legacy stored row lacking unit_county (relies on single-county fallback).
+    const medinaHighlandLegacy = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'oh-medina-officials',
+        unit: {
+          state: 'OH',
+          kind: 'school_district',
+          name: 'Highland Local School District',
+          county: null,
+        },
+        officeTitle: 'Board Member',
+        bodyName: 'Board of Education',
+        holder: {
+          full: 'Jordan Highland',
+          first: 'Jordan',
+          middle: null,
+          last: 'Highland',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://www.medinaco.org/directory.pdf',
+        quote: 'Highland Local School District | Board of Education | Jordan Highland',
+        readOn: '2026-12-23',
+      }),
+    );
+    const starkBethlehemRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'oh-stark-elected-officials',
+        unit: { state: 'OH', kind: 'township', name: 'Bethlehem', county: 'Stark' },
+        officeTitle: 'Trustee',
+        bodyName: 'Board of Trustees',
+        holder: {
+          full: 'Taylor Stark',
+          first: 'Taylor',
+          middle: null,
+          last: 'Stark',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://rpc.starkcountyohio.gov/eol.pdf',
+        quote: 'Township of Bethlehem | Township Trustee | Taylor Stark',
+        readOn: '2026-12-23',
+      }),
+    );
+    const trumbullBloomfieldRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'oh-trumbull-townships',
+        unit: { state: 'OH', kind: 'township', name: 'Bloomfield', county: 'Trumbull' },
+        officeTitle: 'Trustee',
+        bodyName: 'Board of Trustees',
+        holder: {
+          full: 'Casey Trumbull',
+          first: 'Casey',
+          middle: null,
+          last: 'Trumbull',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://www.co.trumbull.oh.us/planning/pdfs/Directory.pdf',
+        quote: 'Bloomfield Township | Trustee | Casey Trumbull',
+        readOn: '2026-12-23',
+      }),
+    );
+
+    const ohPlaced = placeDirectoryRows({
+      rows: [medinaHomerRow, medinaHighlandLegacy, starkBethlehemRow, trumbullBloomfieldRow].filter(
+        (r): r is NonNullable<typeof r> => r !== null,
+      ),
+      units: [
+        medinaCounty,
+        morganCounty,
+        morrowCounty,
+        starkCounty,
+        trumbullCounty,
+        homerMedina,
+        homerMorgan,
+        bethlehemStark,
+        bloomfieldTrumbull,
+        highlandMedina,
+        highlandMorrow,
+      ],
+      offices: ohOfficeRows.map(bodyOfficeOf),
+      refs: ohRefs,
+      records: new Map(ohOfficeRows.map((o) => [o.slug, o])),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(ohPlaced.counts['unit_unmatched']).toBeUndefined();
+    expect(ohPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['oh-homer-medina-board', 'Avery Homer'],
+      ['oh-highland-medina-board', 'Jordan Highland'],
+      ['oh-bethlehem-stark-board', 'Taylor Stark'],
+      ['oh-bloomfield-trumbull-board', 'Casey Trumbull'],
+    ]);
+
+    // California SDUSD, OCDE (Fullerton/Magnolia/Ocean View), and San Jose Districts 1/4/9
+    const sdCounty = rowJurisdiction('census:060730', {
+      state: 'CA',
+      kind: 'county',
+      name: 'San Diego County',
+    });
+    const ocCounty = rowJurisdiction('census:060590', {
+      state: 'CA',
+      kind: 'county',
+      name: 'Orange County',
+    });
+    const impCounty = rowJurisdiction('census:060250', {
+      state: 'CA',
+      kind: 'county',
+      name: 'Imperial County',
+    });
+    const venCounty = rowJurisdiction('census:061110', {
+      state: 'CA',
+      kind: 'county',
+      name: 'Ventura County',
+    });
+    const scCounty = rowJurisdiction('census:060850', {
+      state: 'CA',
+      kind: 'county',
+      name: 'Santa Clara County',
+    });
+    const sdusd = rowJurisdiction('census:060731', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'San Diego City Unified School District',
+    });
+    const fullertonElem = rowJurisdiction('census:060591', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Fullerton Elementary School District',
+    });
+    const fullertonHigh = rowJurisdiction('census:060592', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Fullerton Joint Union High School District',
+    });
+    const magnoliaOc = rowJurisdiction('census:060593', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Magnolia Elementary School District',
+    });
+    const magnoliaImp = rowJurisdiction('census:060251', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Magnolia Union Elementary School District',
+    });
+    const oceanViewOc = rowJurisdiction('census:060594', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Ocean View Elementary School District',
+    });
+    const oceanViewVen = rowJurisdiction('census:061111', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Ocean View Elementary School District',
+    });
+    const sanJose = rowJurisdiction('census:100745', {
+      state: 'CA',
+      kind: 'city',
+      name: 'San Jose city',
+    });
+
+    const caOfficeRows = [
+      rowOffice('ca-sd-sup', {
+        jurisdiction_key: sdCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'San Diego County Board of Supervisors',
+        seats: 5,
+      }),
+      rowOffice('ca-oc-sup', {
+        jurisdiction_key: ocCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Orange County Board of Supervisors',
+        seats: 5,
+      }),
+      rowOffice('ca-imp-sup', {
+        jurisdiction_key: impCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Imperial County Board of Supervisors',
+        seats: 5,
+      }),
+      rowOffice('ca-ven-sup', {
+        jurisdiction_key: venCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Ventura County Board of Supervisors',
+        seats: 5,
+      }),
+      rowOffice('ca-sc-sup', {
+        jurisdiction_key: scCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Santa Clara County Board of Supervisors',
+        seats: 5,
+      }),
+      rowOffice('ca-sdusd-board', {
+        jurisdiction_key: sdusd.source_key,
+        office_type_id: 'school-board',
+        title: 'San Diego City Unified School District Governing Board Member',
+        seats: 5,
+      }),
+      rowOffice('ca-fullerton-elem-board', {
+        jurisdiction_key: fullertonElem.source_key,
+        office_type_id: 'school-board',
+        title: 'Fullerton Elementary School District Governing Board Member',
+        seats: 1,
+        placeholder: true,
+      }),
+      rowOffice('ca-fullerton-high-board', {
+        jurisdiction_key: fullertonHigh.source_key,
+        office_type_id: 'school-board',
+        title: 'Fullerton Joint Union High School District Governing Board Member',
+        seats: 5,
+      }),
+      rowOffice('ca-magnolia-oc-board', {
+        jurisdiction_key: magnoliaOc.source_key,
+        office_type_id: 'school-board',
+        title: 'Magnolia Elementary School District Governing Board Member',
+        seats: 1,
+        placeholder: true,
+      }),
+      rowOffice('ca-magnolia-imp-board', {
+        jurisdiction_key: magnoliaImp.source_key,
+        office_type_id: 'school-board',
+        title: 'Magnolia Union Elementary School District Governing Board Member',
+        seats: 1,
+        placeholder: true,
+      }),
+      rowOffice('ca-ocean-view-oc-board', {
+        jurisdiction_key: oceanViewOc.source_key,
+        office_type_id: 'school-board',
+        title: 'Ocean View Elementary School District Governing Board Member',
+        seats: 1,
+        placeholder: true,
+      }),
+      rowOffice('ca-ocean-view-ven-board', {
+        jurisdiction_key: oceanViewVen.source_key,
+        office_type_id: 'school-board',
+        title: 'Ocean View Elementary School District Governing Board Member',
+        seats: 1,
+        placeholder: true,
+      }),
+      rowOffice('ca-sanjose-d1', {
+        jurisdiction_key: sanJose.source_key,
+        district_key: 'parent_fallback:census:100745:district-1',
+        office_type_id: 'city-council',
+        title: 'San Jose City Council Member, District 1',
+        seats: 1,
+      }),
+      rowOffice('ca-sanjose-d4', {
+        jurisdiction_key: sanJose.source_key,
+        district_key: 'parent_fallback:census:100745:district-4',
+        office_type_id: 'city-council',
+        title: 'San Jose City Council Member, District 4',
+        seats: 1,
+      }),
+      rowOffice('ca-sanjose-d9', {
+        jurisdiction_key: sanJose.source_key,
+        district_key: 'parent_fallback:census:100745:district-9',
+        office_type_id: 'city-council',
+        title: 'San Jose City Council Member, District 9',
+        seats: 1,
+      }),
+    ];
+    const caRefs = [
+      mkRef(
+        'ca-sd-sup',
+        sdCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:06073',
+        '06073',
+        5,
+      ),
+      mkRef(
+        'ca-oc-sup',
+        ocCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:06059',
+        '06059',
+        5,
+      ),
+      mkRef(
+        'ca-imp-sup',
+        impCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:06025',
+        '06025',
+        5,
+      ),
+      mkRef(
+        'ca-ven-sup',
+        venCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:06111',
+        '06111',
+        5,
+      ),
+      mkRef(
+        'ca-sc-sup',
+        scCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:06085',
+        '06085',
+        5,
+      ),
+      mkRef(
+        'ca-sdusd-board',
+        sdusd.source_key,
+        'school_district',
+        'school-board',
+        'tiger:unsd:0634320',
+        '06073',
+        5,
+      ),
+      mkRef(
+        'ca-fullerton-elem-board',
+        fullertonElem.source_key,
+        'school_district',
+        'school-board',
+        'tiger:elsd:0614760',
+        '06059',
+        1,
+      ),
+      mkRef(
+        'ca-fullerton-high-board',
+        fullertonHigh.source_key,
+        'school_district',
+        'school-board',
+        'tiger:scsd:0614790',
+        '06059',
+        5,
+      ),
+      mkRef(
+        'ca-magnolia-oc-board',
+        magnoliaOc.source_key,
+        'school_district',
+        'school-board',
+        'tiger:elsd:0623340',
+        '06059',
+        1,
+      ),
+      mkRef(
+        'ca-magnolia-imp-board',
+        magnoliaImp.source_key,
+        'school_district',
+        'school-board',
+        'tiger:elsd:0623370',
+        '06025',
+        1,
+      ),
+      mkRef(
+        'ca-ocean-view-oc-board',
+        oceanViewOc.source_key,
+        'school_district',
+        'school-board',
+        'tiger:elsd:0628140',
+        '06059',
+        1,
+      ),
+      mkRef(
+        'ca-ocean-view-ven-board',
+        oceanViewVen.source_key,
+        'school_district',
+        'school-board',
+        'tiger:elsd:0628170',
+        '06111',
+        1,
+      ),
+      mkRef(
+        'ca-sanjose-d1',
+        sanJose.source_key,
+        'city',
+        'city-council',
+        'parent_fallback:census:100745:district-1',
+        '06085',
+        1,
+      ),
+      mkRef(
+        'ca-sanjose-d4',
+        sanJose.source_key,
+        'city',
+        'city-council',
+        'parent_fallback:census:100745:district-4',
+        '06085',
+        1,
+      ),
+      mkRef(
+        'ca-sanjose-d9',
+        sanJose.source_key,
+        'city',
+        'city-council',
+        'parent_fallback:census:100745:district-9',
+        '06085',
+        1,
+      ),
+    ];
+
+    const caRows = [
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-sdusd-board',
+          unit: {
+            state: 'CA',
+            kind: 'school_district',
+            name: 'San Diego Unified School District',
+            county: 'San Diego',
+          },
+          officeTitle: 'Board Member',
+          bodyName: 'Board of Education',
+          seat: 'District A',
+          holder: {
+            full: 'Alex Rivera',
+            first: 'Alex',
+            middle: null,
+            last: 'Rivera',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://www.sandiegounified.org/about/board_of_education',
+          quote: 'San Diego Unified Board of Education | District A - Alex Rivera',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-ocde-school-boards',
+          unit: {
+            state: 'CA',
+            kind: 'school_district',
+            name: 'Fullerton School District',
+            county: 'Orange',
+          },
+          officeTitle: 'Board Member',
+          bodyName: 'Board of Education',
+          holder: {
+            full: 'Morgan Fullerton',
+            first: 'Morgan',
+            middle: null,
+            last: 'Fullerton',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://directory.ocde.us/fullerton-school-district/',
+          quote: 'Fullerton School District | Board of Education | Morgan Fullerton',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-ocde-school-boards',
+          unit: {
+            state: 'CA',
+            kind: 'school_district',
+            name: 'Magnolia School District',
+            county: 'Orange',
+          },
+          officeTitle: 'Board Member',
+          bodyName: 'Board of Education',
+          holder: {
+            full: 'Jamie Magnolia',
+            first: 'Jamie',
+            middle: null,
+            last: 'Magnolia',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://directory.ocde.us/magnolia-school-district/',
+          quote: 'Magnolia School District | Board of Education | Jamie Magnolia',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-ocde-school-boards',
+          unit: {
+            state: 'CA',
+            kind: 'school_district',
+            name: 'Ocean View School District',
+            county: 'Orange',
+          },
+          officeTitle: 'Board Member',
+          bodyName: 'Board of Education',
+          holder: {
+            full: 'Riley Ocean',
+            first: 'Riley',
+            middle: null,
+            last: 'Ocean',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://directory.ocde.us/ocean-view-school-district/',
+          quote: 'Ocean View School District | Board of Education | Riley Ocean',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-sanjose-council',
+          unit: { state: 'CA', kind: 'city', name: 'San Jose', county: 'Santa Clara' },
+          officeTitle: 'City Council',
+          bodyName: 'City Council',
+          seat: 'District 1',
+          holder: {
+            full: 'Robin One',
+            first: 'Robin',
+            middle: null,
+            last: 'One',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://gisdata-csj.opendata.arcgis.com/api/download/v1/items/test/csv',
+          quote: 'San Jose City Council, District 1: Robin One',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-sanjose-council',
+          unit: { state: 'CA', kind: 'city', name: 'San Jose', county: 'Santa Clara' },
+          officeTitle: 'City Council',
+          bodyName: 'City Council',
+          seat: 'District 4',
+          holder: {
+            full: 'Quinn Four',
+            first: 'Quinn',
+            middle: null,
+            last: 'Four',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://gisdata-csj.opendata.arcgis.com/api/download/v1/items/test/csv',
+          quote: 'San Jose City Council, District 4: Quinn Four',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-sanjose-council',
+          unit: { state: 'CA', kind: 'city', name: 'San Jose', county: 'Santa Clara' },
+          officeTitle: 'City Council',
+          bodyName: 'City Council',
+          seat: 'District 9',
+          holder: {
+            full: 'Skyler Nine',
+            first: 'Skyler',
+            middle: null,
+            last: 'Nine',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://gisdata-csj.opendata.arcgis.com/api/download/v1/items/test/csv',
+          quote: 'San Jose City Council, District 9: Skyler Nine',
+          readOn: '2026-12-23',
+        }),
+      ),
+    ].filter((r): r is NonNullable<typeof r> => r !== null);
+
+    const caPlaced = placeDirectoryRows({
+      rows: caRows,
+      units: [
+        sdCounty,
+        ocCounty,
+        impCounty,
+        venCounty,
+        scCounty,
+        sdusd,
+        fullertonElem,
+        fullertonHigh,
+        magnoliaOc,
+        magnoliaImp,
+        oceanViewOc,
+        oceanViewVen,
+        sanJose,
+      ],
+      offices: caOfficeRows.map(bodyOfficeOf),
+      refs: caRefs,
+      records: new Map(caOfficeRows.map((o) => [o.slug, o])),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(caPlaced.counts['unit_unmatched']).toBeUndefined();
+    expect(caPlaced.counts['seat_unknown']).toBeUndefined();
+    expect(caPlaced.holdings.map((h) => [h.officeKey, h.seatLabel, h.name])).toEqual([
+      ['ca-sdusd-board', 'District A', 'Alex Rivera'],
+      ['ca-fullerton-elem-board', null, 'Morgan Fullerton'],
+      ['ca-magnolia-oc-board', null, 'Jamie Magnolia'],
+      ['ca-ocean-view-oc-board', null, 'Riley Ocean'],
+      ['ca-sanjose-d1', 'District 1', 'Robin One'],
+      ['ca-sanjose-d4', 'District 4', 'Quinn Four'],
+      ['ca-sanjose-d9', 'District 9', 'Skyler Nine'],
+    ]);
+
+    // Iowa Democratic County Chairs -> Polk County Democratic Party County Chair
+    const iaPolkDem = rowJurisdiction('party:IA:19153:democratic', {
+      state: 'IA',
+      kind: 'party',
+      name: 'Polk County Democratic Party',
+    });
+    const iaChairOffice = rowOffice('ia-polk-dem-county-chair', {
+      jurisdiction_key: iaPolkDem.source_key,
+      district_key: 'county_approx:party:IA:19153:democratic',
+      office_type_id: 'party-committee',
+      title: 'Polk County Democratic Party County Chair',
+      seats: 1,
+      partisan: true,
+      placeholder: false,
+    });
+    const iaChairRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'ia-democratic-county-chairs',
+        unit: {
+          state: 'IA',
+          kind: null,
+          name: 'Polk County Democratic Party',
+          county: 'Polk County',
+        },
+        officeTitle: 'County Party Chair',
+        bodyName: 'Polk County Democratic Central Committee',
+        seat: 'Polk County',
+        holder: {
+          full: 'Drew Polk',
+          first: 'Drew',
+          middle: null,
+          last: 'Polk',
+          suffix: null,
+          nickname: null,
+        },
+        party: 'democratic',
+        sourceUrl: 'https://iowademocrats.org/county-parties/',
+        quote: 'Iowa Democratic Party … Polk County Chair … Drew Polk',
+        readOn: '2026-12-23',
+      }),
+    );
+    const iaPlaced = placeDirectoryRows({
+      rows: iaChairRow ? [iaChairRow] : [],
+      units: [iaPolkDem],
+      offices: [bodyOfficeOf(iaChairOffice)],
+      records: new Map([[iaChairOffice.slug, iaChairOffice]]),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(iaPlaced.counts['no_office']).toBeUndefined();
+    expect(iaPlaced.holdings.map((h) => [h.officeKey, h.rosterParty, h.name])).toEqual([
+      ['ia-polk-dem-county-chair', 'democratic', 'Drew Polk'],
+    ]);
+  });
 });
 
 describe('unsized placeholder seating for official pages, model rosters, and Texas special districts', () => {

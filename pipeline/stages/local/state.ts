@@ -450,7 +450,7 @@ export const DirectoryHolderSchema = z.strictObject({
     .optional(),
   directory: Text(100),
   unit_name: Text(300),
-  unit_county: Text(200).optional(),
+  unit_county: Text(200).nullable().optional(),
   unit_kind: z
     .enum([
       'county',

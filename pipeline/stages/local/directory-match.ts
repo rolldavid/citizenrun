@@ -10,8 +10,9 @@ import type { DirectoryHolder } from './state.ts';
 
 /** Minimal jurisdiction fields required for directory unit matching. */
 export type DirectoryUnitRef = Pick<BJurisdiction, 'source_key' | 'kind' | 'name'> & {
-  readonly state?: string;
-  readonly parent_key?: string | null;
+  readonly state?: string | undefined;
+  readonly parent_key?: string | null | undefined;
+  readonly county?: string | null | undefined;
 };
 
 /** Minimal office record fields required for exact and canonical row-officer matching. */
@@ -247,12 +248,21 @@ const SCHOOL_TOKENS: Readonly<Record<string, string>> = {
   csd: 'central school district',
   ufsd: 'union free school district',
   rsd: 'regional school district',
+  lsd: 'local school district',
+  evsd: 'exempted village school district',
+  jvsd: 'joint vocational school district',
   msad: 'school administrative district',
   rsu: 'regional school unit',
   dist: 'district',
   distr: 'district',
   dept: 'department',
   hist: 'historical',
+  loc: 'local',
+  exemp: 'exempted',
+  vlg: 'village',
+  vil: 'village',
+  cty: 'city',
+  voc: 'vocational',
   sch: 'school',
   schl: 'school',
   schs: 'schools',
@@ -481,53 +491,160 @@ function matchPartyUnit(rowName: string, units: readonly DirectoryUnitRef[]): st
   return null;
 }
 
+const SCHOOL_LEGAL_CLASS_TOKENS: ReadonlySet<string> = new Set([
+  'local',
+  'exempted',
+  'village',
+  'city',
+]);
+
+type SchoolLegalClass = 'local' | 'exempted_village' | 'city';
+
+function schoolDistrictLegalClass(key: string): SchoolLegalClass | null {
+  if (/\bexempted\s+village\b/u.test(key)) return 'exempted_village';
+  if (/\blocal\b/u.test(key)) return 'local';
+  if (/\bcity\b/u.test(key)) return 'city';
+  return null;
+}
+
+function schoolDistrictClasslessFallbackKey(name: string): string {
+  const fallback = schoolDistrictFallbackKey(name);
+  if (fallback === '') return '';
+  return fallback
+    .split(' ')
+    .filter((token) => token !== '' && !SCHOOL_LEGAL_CLASS_TOKENS.has(token))
+    .join(' ');
+}
+
+function schoolDistrictsConflictInClass(rowKey: string, unitKey: string): boolean {
+  const rowClass = schoolDistrictLegalClass(rowKey);
+  const unitClass = schoolDistrictLegalClass(unitKey);
+  return rowClass !== null && unitClass !== null && rowClass !== unitClass;
+}
+
+function narrowSchoolDistrictByGradeLevel(
+  rowKey: string,
+  candidates: readonly DirectoryUnitRef[],
+): readonly DirectoryUnitRef[] {
+  if (candidates.length <= 1) return candidates;
+  const rowIsHigh = /\b(?:high|secondary)\b/u.test(rowKey);
+  const rowIsElem = /\belementary\b/u.test(rowKey);
+  if (rowIsHigh && !rowIsElem) {
+    const highs = candidates.filter((unit) =>
+      /\b(?:high|secondary)\b/u.test(schoolDistrictKey(unit.name)),
+    );
+    return highs.length > 0 ? highs : candidates;
+  }
+  if (rowIsElem && !rowIsHigh) {
+    const elems = candidates.filter((unit) => {
+      const uk = schoolDistrictKey(unit.name);
+      return /\belementary\b/u.test(uk) && !/\bhigh\b/u.test(uk);
+    });
+    return elems.length > 0 ? elems : candidates;
+  }
+  if (!rowIsHigh && !rowIsElem) {
+    const nonHigh = candidates.filter((unit) => {
+      const uk = schoolDistrictKey(unit.name);
+      return !/\b(?:high|secondary)\b/u.test(uk) || /\b(?:unified|elementary)\b/u.test(uk);
+    });
+    if (nonHigh.length === 1) return nonHigh;
+  }
+  return candidates;
+}
+
+function unitBelongsToCounty(
+  unit: DirectoryUnitRef,
+  countyKey: string,
+  matchingCountyKeys: ReadonlySet<string>,
+): boolean {
+  if (unit.kind === 'county') {
+    return directoryPlaceKey(unit.name) === countyKey;
+  }
+  if (unit.county !== undefined && unit.county !== null && unit.county.trim() !== '') {
+    return directoryPlaceKey(unit.county) === countyKey;
+  }
+  if (unit.parent_key !== undefined && unit.parent_key !== null) {
+    return matchingCountyKeys.has(unit.parent_key);
+  }
+  if (
+    unit.kind === 'city' &&
+    matchingCountyKeys.size === 0 &&
+    directoryPlaceKey(unit.name) === countyKey &&
+    ((unit.state !== undefined && INDEPENDENT_CITY_STATES.has(unit.state)) ||
+      CONSOLIDATED_UNIT_CUE.test(unit.name) ||
+      KNOWN_CONSOLIDATED_KEYS.has(countyKey))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function filterUnitsByCounty(
+  units: readonly DirectoryUnitRef[],
+  rawCounty: string,
+): readonly DirectoryUnitRef[] {
+  const countyKey = directoryPlaceKey(rawCounty);
+  if (countyKey === '') return [];
+  const matchingCountyKeys = new Set(
+    units
+      .filter((unit) => unit.kind === 'county' && directoryPlaceKey(unit.name) === countyKey)
+      .map((unit) => unit.source_key),
+  );
+  return units.filter((unit) => unitBelongsToCounty(unit, countyKey, matchingCountyKeys));
+}
+
 /**
  * Resolves a directory row's unit name and kind to the unique matching jurisdiction key,
- * returning null whenever zero or multiple candidates match.
+ * returning null whenever zero or multiple candidates match. When the row supplies a county
+ * and candidate units carry county metadata, matching is strictly restricted to that county.
  */
 export function matchDirectoryUnit(
   row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'> & {
     readonly unit_county?: string | null | undefined;
+    readonly county?: string | null | undefined;
+    readonly office_title?: string | null | undefined;
+    readonly body_name?: string | null | undefined;
   },
-  allUnits: readonly DirectoryUnitRef[],
+  units: readonly DirectoryUnitRef[],
 ): string | null {
-  let units = allUnits;
-  // When the directory row names a county for a sub-county unit, never match a unit whose known
-  // parent county is a different county.
-  if (
-    row.unit_county !== undefined &&
-    row.unit_county !== null &&
-    row.unit_county.trim() !== '' &&
-    row.unit_kind !== 'county'
-  ) {
-    const wantedCounty = directoryPlaceKey(row.unit_county);
-    if (wantedCounty !== '') {
-      const countyNameByKey = new Map<string, string>();
-      for (const unit of allUnits) {
-        if (unit.kind === 'county') {
-          countyNameByKey.set(unit.source_key, directoryPlaceKey(unit.name));
-        }
-      }
-      if (countyNameByKey.size > 0) {
-        units = allUnits.filter((unit) => {
-          if (unit.kind === 'county' || unit.parent_key === undefined || unit.parent_key === null) {
-            return true;
-          }
-          const parentCounty = countyNameByKey.get(unit.parent_key);
-          return parentCounty === undefined || parentCounty === wantedCounty;
-        });
-      }
-    }
-  }
   if (row.unit_kind === null && PARTY_UNIT_CUE.test(row.unit_name.trim())) {
     return matchPartyUnit(row.unit_name, units);
   }
-  const kinds = unitKinds(row.unit_kind);
+  const trimmedName = row.unit_name.trim();
+  const hasCountyCue = EXPLICIT_COUNTY_CUE.test(trimmedName);
+  const hasTownshipCue = EXPLICIT_TOWNSHIP_CUE.test(trimmedName);
+  const hasCityCue =
+    EXPLICIT_CITY_CUE.test(trimmedName) &&
+    !hasCountyCue &&
+    !CONSOLIDATED_UNIT_CUE.test(trimmedName);
+  const hasTownshipOfficeCue =
+    row.unit_kind === null &&
+    !hasCountyCue &&
+    !hasCityCue &&
+    /\btownship\b/iu.test(`${row.office_title ?? ''} ${row.body_name ?? ''}`);
+
+  const kinds = hasTownshipOfficeCue ? (['township'] as const) : unitKinds(row.unit_kind);
+
+  const rawCounty = (row.unit_county ?? row.county)?.trim() ?? '';
+  let scopedUnits: readonly DirectoryUnitRef[] = units;
+  if (rawCounty !== '') {
+    const hasCountyMetadata = units.some(
+      (unit) =>
+        kinds.includes(unit.kind) &&
+        (unit.kind === 'county' ||
+          (unit.county !== undefined && unit.county !== null && unit.county.trim() !== '') ||
+          (unit.parent_key !== undefined && unit.parent_key !== null)),
+    );
+    if (hasCountyMetadata) {
+      scopedUnits = filterUnitsByCounty(units, rawCounty);
+      if (scopedUnits.length === 0) return null;
+    }
+  }
 
   if (row.unit_kind === 'special_district') {
     const key = districtNameKey(row.unit_name);
     if (key === '') return null;
-    const exact = units.filter(
+    const exact = scopedUnits.filter(
       (unit) => kinds.includes(unit.kind) && districtNameKey(unit.name) === key,
     );
     if (exact.length === 1) return exact[0]?.source_key ?? null;
@@ -535,7 +652,7 @@ export function matchDirectoryUnit(
 
     const expandedKey = districtNameKey(expandSpecialDistrictName(row.unit_name));
     if (expandedKey !== '' && expandedKey !== key) {
-      const expanded = units.filter(
+      const expanded = scopedUnits.filter(
         (unit) =>
           kinds.includes(unit.kind) &&
           districtNameKey(expandSpecialDistrictName(unit.name)) === expandedKey,
@@ -546,7 +663,7 @@ export function matchDirectoryUnit(
 
     const fallbackKey = districtFallbackKey(expandSpecialDistrictName(row.unit_name));
     if (fallbackKey === '') return null;
-    const fallback = units.filter(
+    const fallback = scopedUnits.filter(
       (unit) =>
         kinds.includes(unit.kind) &&
         districtFallbackKey(expandSpecialDistrictName(unit.name)) === fallbackKey,
@@ -556,7 +673,7 @@ export function matchDirectoryUnit(
 
     const bagKey = sortedTokensKey(fallbackKey);
     if (bagKey !== '') {
-      const byBag = units.filter(
+      const byBag = scopedUnits.filter(
         (unit) =>
           kinds.includes(unit.kind) &&
           sortedTokensKey(districtFallbackKey(expandSpecialDistrictName(unit.name))) === bagKey,
@@ -567,7 +684,7 @@ export function matchDirectoryUnit(
 
     const relaxedKey = specialDistrictRelaxedBag(row.unit_name);
     if (relaxedKey !== '') {
-      const byRelaxed = units.filter(
+      const byRelaxed = scopedUnits.filter(
         (unit) => kinds.includes(unit.kind) && specialDistrictRelaxedBag(unit.name) === relaxedKey,
       );
       if (byRelaxed.length === 1) return byRelaxed[0]?.source_key ?? null;
@@ -578,7 +695,7 @@ export function matchDirectoryUnit(
       // numbered prefix matches a unique district with the same service noun and exact number.
       const numberedPrefix = specialDistrictNumberedPrefixBag(row.unit_name);
       if (numberedPrefix !== '' && numberedPrefix !== relaxedKey) {
-        const byPrefix = units.filter(
+        const byPrefix = scopedUnits.filter(
           (unit) =>
             kinds.includes(unit.kind) && specialDistrictRelaxedBag(unit.name) === numberedPrefix,
         );
@@ -592,7 +709,7 @@ export function matchDirectoryUnit(
       const rowHasNum = /\b\d+\b/u.test(relaxedKey);
       const stem = specialDistrictNumberlessStem(row.unit_name);
       if (stem !== '') {
-        const stemMatches = units.filter((unit) => {
+        const stemMatches = scopedUnits.filter((unit) => {
           if (!kinds.includes(unit.kind)) return false;
           if (specialDistrictNumberlessStem(unit.name) !== stem) return false;
           const unitHasNum = /\b\d+\b/u.test(specialDistrictRelaxedBag(unit.name));
@@ -608,7 +725,7 @@ export function matchDirectoryUnit(
   if (row.unit_kind === 'school_district') {
     const key = schoolDistrictKey(row.unit_name);
     if (key === '') return null;
-    const exact = units.filter(
+    const exact = scopedUnits.filter(
       (unit) => kinds.includes(unit.kind) && schoolDistrictKey(unit.name) === key,
     );
     if (exact.length === 1) return exact[0]?.source_key ?? null;
@@ -617,7 +734,7 @@ export function matchDirectoryUnit(
     if (row.unit_name.includes('(')) {
       const parensBag = schoolDistrictParensBagKey(row.unit_name);
       if (parensBag !== '') {
-        const byParensBag = units.filter(
+        const byParensBag = scopedUnits.filter(
           (unit) =>
             kinds.includes(unit.kind) && schoolDistrictParensBagKey(unit.name) === parensBag,
         );
@@ -628,21 +745,41 @@ export function matchDirectoryUnit(
 
     const fallbackKey = schoolDistrictFallbackKey(row.unit_name);
     if (fallbackKey === '') return null;
-    const fallback = units.filter(
-      (unit) => kinds.includes(unit.kind) && schoolDistrictFallbackKey(unit.name) === fallbackKey,
+    const fallback = narrowSchoolDistrictByGradeLevel(
+      key,
+      scopedUnits.filter(
+        (unit) => kinds.includes(unit.kind) && schoolDistrictFallbackKey(unit.name) === fallbackKey,
+      ),
     );
     if (fallback.length === 1) return fallback[0]?.source_key ?? null;
     if (fallback.length > 1) return null;
 
     const bagKey = sortedTokensKey(fallbackKey);
     if (bagKey !== '') {
-      const byBag = units.filter(
-        (unit) =>
-          kinds.includes(unit.kind) &&
-          sortedTokensKey(schoolDistrictFallbackKey(unit.name)) === bagKey,
+      const byBag = narrowSchoolDistrictByGradeLevel(
+        key,
+        scopedUnits.filter(
+          (unit) =>
+            kinds.includes(unit.kind) &&
+            sortedTokensKey(schoolDistrictFallbackKey(unit.name)) === bagKey,
+        ),
       );
       if (byBag.length === 1) return byBag[0]?.source_key ?? null;
       if (byBag.length > 1) return null;
+    }
+
+    const classlessKey = schoolDistrictClasslessFallbackKey(row.unit_name);
+    if (classlessKey !== '') {
+      const byClassless = narrowSchoolDistrictByGradeLevel(
+        key,
+        scopedUnits.filter((unit) => {
+          if (!kinds.includes(unit.kind)) return false;
+          if (schoolDistrictClasslessFallbackKey(unit.name) !== classlessKey) return false;
+          return !schoolDistrictsConflictInClass(key, schoolDistrictKey(unit.name));
+        }),
+      );
+      if (byClassless.length === 1) return byClassless[0]?.source_key ?? null;
+      if (byClassless.length > 1) return null;
     }
 
     // Safe optional `city` token fallback (`Logan City School District` <-> `Logan School District`,
@@ -650,9 +787,10 @@ export function matchDirectoryUnit(
     const cityRelaxed = schoolDistrictCityRelaxedBag(row.unit_name);
     if (cityRelaxed !== '') {
       const rowHasCity = fallbackKey.split(' ').includes('city');
-      const byCityRelaxed = units.filter((unit) => {
+      const byCityRelaxed = scopedUnits.filter((unit) => {
         if (!kinds.includes(unit.kind)) return false;
         if (schoolDistrictCityRelaxedBag(unit.name) !== cityRelaxed) return false;
+        if (schoolDistrictsConflictInClass(key, schoolDistrictKey(unit.name))) return false;
         const unitHasCity = schoolDistrictFallbackKey(unit.name).split(' ').includes('city');
         return rowHasCity !== unitHasCity;
       });
@@ -663,13 +801,13 @@ export function matchDirectoryUnit(
     const stemMatch = /^(.+?)\s+\d+$/u.exec(fallbackKey);
     const stem = stemMatch?.[1]?.trim() ?? '';
     if (stem !== '' && !/\d/u.test(stem)) {
-      const byStem = units.filter((unit) => {
+      const byStem = scopedUnits.filter((unit) => {
         if (!kinds.includes(unit.kind)) return false;
         return schoolDistrictFallbackKey(unit.name) === stem;
       });
       if (byStem.length === 1) return byStem[0]?.source_key ?? null;
     } else if (!/\d/u.test(fallbackKey)) {
-      const byNumberedUnit = units.filter((unit) => {
+      const byNumberedUnit = scopedUnits.filter((unit) => {
         if (!kinds.includes(unit.kind)) return false;
         const unitFallback = schoolDistrictFallbackKey(unit.name);
         const m = /^(.+?)\s+\d+$/u.exec(unitFallback);
@@ -683,30 +821,22 @@ export function matchDirectoryUnit(
   const key = directoryPlaceKey(row.unit_name);
   if (key === '') return null;
 
-  const trimmedName = row.unit_name.trim();
-  const hasCountyCue = EXPLICIT_COUNTY_CUE.test(trimmedName);
-  const hasTownshipCue = EXPLICIT_TOWNSHIP_CUE.test(trimmedName);
-  const hasCityCue =
-    EXPLICIT_CITY_CUE.test(trimmedName) &&
-    !hasCountyCue &&
-    !CONSOLIDATED_UNIT_CUE.test(trimmedName);
-
   // When a county-level directory explicitly names an independent city (`Baltimore City`,
   // `Richmond City`, `St. Louis City`, `Fairfax City`, `City of Norfolk`) and a unique city unit
   // exists (and no county is literally named `<Name> County` like `Charles City County`), bind to
   // the independent city rather than mis-routing to the same-named county.
   if (row.unit_kind === 'county' && hasCityCue) {
-    const literalCounty = units.filter(
+    const literalCounty = scopedUnits.filter(
       (unit) => unit.kind === 'county' && isCityNamedCounty(unit.name, trimmedName),
     );
     if (literalCounty.length === 1) return literalCounty[0]?.source_key ?? null;
-    const matchingCities = units.filter(
+    const matchingCities = scopedUnits.filter(
       (unit) => unit.kind === 'city' && directoryPlaceKey(unit.name) === key,
     );
     if (matchingCities.length === 1) return matchingCities[0]?.source_key ?? null;
   }
 
-  const found = units.filter(
+  const found = scopedUnits.filter(
     (unit) => kinds.includes(unit.kind) && directoryPlaceKey(unit.name) === key,
   );
   if (found.length === 1) return found[0]?.source_key ?? null;
@@ -751,7 +881,7 @@ export function matchDirectoryUnit(
 
   // Zero direct matches: safely check independent cities and consolidated city-counties/boroughs.
   if (row.unit_kind === 'county') {
-    const cityFallback = units.filter((unit) => {
+    const cityFallback = scopedUnits.filter((unit) => {
       if (unit.kind !== 'city') return false;
       if (directoryPlaceKey(unit.name) !== key) return false;
       return (
@@ -764,7 +894,7 @@ export function matchDirectoryUnit(
 
     const aliases = CONSOLIDATED_COUNTY_CITY_ALIASES[key];
     if (aliases !== undefined) {
-      const aliasMatches = units.filter(
+      const aliasMatches = scopedUnits.filter(
         (unit) =>
           unit.kind === 'city' &&
           aliases.some(
@@ -776,7 +906,7 @@ export function matchDirectoryUnit(
   }
 
   if (row.unit_kind === 'municipality' || row.unit_kind === 'city') {
-    const consolidatedCounty = units.filter(
+    const consolidatedCounty = scopedUnits.filter(
       (unit) =>
         unit.kind === 'county' &&
         directoryPlaceKey(unit.name) === key &&
@@ -792,7 +922,7 @@ export function matchDirectoryUnit(
     row.unit_kind === 'municipality' ||
     row.unit_kind === null
   ) {
-    const aliasMatches = units.filter((unit) => {
+    const aliasMatches = scopedUnits.filter((unit) => {
       if (unit.kind !== 'city' && unit.kind !== 'county') return false;
       if (unit.state === undefined) return false;
       const targets = CONSOLIDATED_STATE_ALIASES[unit.state]?.[key];
@@ -804,7 +934,14 @@ export function matchDirectoryUnit(
 
   // Statewide directories (e.g., judicial-circuit District Attorneys modeled on `state:XX`)
   // carry `unit_kind: null` and the state's own name (`Georgia`, `Tennessee`, `Kentucky`).
-  if (row.unit_kind === null && !hasCountyCue && !hasCityCue && !hasTownshipCue) {
+  if (
+    rawCounty === '' &&
+    row.unit_kind === null &&
+    !hasCountyCue &&
+    !hasCityCue &&
+    !hasTownshipCue &&
+    !hasTownshipOfficeCue
+  ) {
     const stateMatch = units.filter(
       (unit) => unit.kind === 'state' && directoryPlaceKey(unit.name) === key,
     );

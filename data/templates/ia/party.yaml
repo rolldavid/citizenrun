@@ -2,9 +2,8 @@
 # Each political party's county central committee members and its delegates to the county convention
 # are elected at the party's precinct caucuses (Iowa Code § 43.4(1)), whose date the parties' state
 # central committees set: no party office is on a public ballot, so the selection is a caucus and the
-# offices have no election and no filing deadline (D-318). The county central committee's officers are
-# elected by the committee itself (§ 43.100(1), § 43.101), and the state central committee by the
-# district convention or caucus (§ 43.111(2)), so neither is an office of this fragment.
+# offices have no election and no filing deadline. The county central committee elects its own chair
+# and officers (§ 43.100(1), § 43.101), also with no public ballot or filing.
 schema_version: 1
 state: IA
 party_committee:
@@ -134,3 +133,40 @@ party_committee:
       wikidata_position: null
       roster_url: null
       placeholder: true
+    # County central committee chair elected by the county central committee (Iowa Code § 43.100(1)).
+    # No public ballot election or filing.
+    - key: county-chair
+      office_type: party-committee
+      applies_to: null
+      title: '{jurisdiction} County Chair'
+      seats:
+        arrangement: at_large
+        count:
+          value: 1
+          source_url: https://www.legis.iowa.gov/docs/code/43.100.pdf
+          quote: The county central committee shall elect the officers of the committee.
+          citation: Iowa Code § 43.100(1)
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      term_start: null
+      schedule: ia_party_county_chair
+      track_set: ia_party_no_filing
+      partisan:
+        value: true
+        source_url: https://www.legis.iowa.gov/docs/code/43.100.pdf
+        quote: The county central committee shall elect the officers of the committee.
+        citation: Iowa Code § 43.100(1)
+      powers: []
+      pay:
+        local: true
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
