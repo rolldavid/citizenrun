@@ -138,7 +138,7 @@ describe('party of a local official in a serving roster', () => {
     ])
       expect(place([row], options).map((h) => h.rosterParty)).toEqual([undefined]);
     for (const change of [
-      { term_end: '2026' },
+      { term_end: '2026-12' },
       { term_end: null },
       { term_end: '2027-13' },
       { source_url: manual + '.invalid' },
@@ -146,6 +146,33 @@ describe('party of a local official in a serving roster', () => {
       { directory: 'unverified' },
     ])
       expect(place([{ ...row, ...change }]).map((h) => h.rosterParty)).toEqual([undefined]);
+
+    // Year-only term end is rejected once the year has passed, and accepted during that year.
+    expect(verifiedOfficialParty({ ...row, term_end: '2025' }, 'MD', day, checkedAt, 7)).toBeNull();
+    expect(
+      verifiedOfficialParty(
+        { ...row, term_end: '2026', quote: 'Alex Example (D), Mayor, 2026' },
+        'MD',
+        day,
+        checkedAt,
+        7,
+      ),
+    ).toBe('democratic');
+
+    // Accepts "Name, (D)" and "Name, Esq. (R)" forms and year-only term ends during that year.
+    expect(
+      place([{ ...row, quote: 'Alex Example, (D), Mayor, 2028' }])[0]?.rosterParty,
+    ).toBe('democratic');
+    expect(
+      place([
+        { ...sample('MD', 'R'), quote: 'Alex Example, Esq. (R), Mayor, 2028' },
+      ])[0]?.rosterParty,
+    ).toBe('republican');
+    expect(
+      place([
+        { ...row, term_end: '2026', quote: 'Alex Example (D), Mayor, 2026' },
+      ])[0]?.rosterParty,
+    ).toBe('democratic');
   });
   it('checks both the dated DCED affiliation column and the row with the same unit and title', () => {
     const csv = (r: DirectoryHolder) => verifiedOfficialParty(r, 'PA', day, checkedAt, 7);

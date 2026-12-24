@@ -148,17 +148,20 @@ export function officialPartyLabel(row: DirectoryRow): Party | null {
 
 function maryland(row: DirectoryHolder, name: string): Party | null {
   // A previous read retained the entire member line but not the separate label.
-  // Recover only the original parser's unambiguous "Name (D)" form.
+  // Accept "Name (D)", "Name, (D)", and "Name, Esq. (R)" forms.
   if (
     !manualPage.test(row.source_url) ||
     !row.quote.startsWith(name) ||
     row.quote.match(/\([A-Z]\)/gu)?.length !== 1
   )
     return null;
-  const marker = /^ \(([DR])\)(?:,|\s|$)/u.exec(row.quote.slice(name.length));
+  const marker =
+    /^(?:,?\s+(?:Esq\.?|M\.D\.|Ph\.D\.|D\.D\.S\.|CPA|P\.E\.|Jr\.?|Sr\.?|II|III|IV))?,?\s+\(([DR])\)(?:,|\s|$)/iu.exec(
+      row.quote.slice(name.length),
+    );
   const year = /\b(\d{4})\s*\.?$/u.exec(row.quote)?.[1];
   if (!marker || (year && year !== row.term_end?.slice(0, 4))) return null;
-  const party = marker[1] === 'D' ? 'democratic' : 'republican';
+  const party = (marker[1] ?? '').toUpperCase() === 'D' ? 'democratic' : 'republican';
   return row.roster_party === undefined || row.roster_party === party ? party : null;
 }
 
@@ -244,11 +247,16 @@ export function verifiedOfficialParty(
   checkedAt: string,
   refreshDays: number,
 ): Party | null {
+  const termExpired =
+    row.term_end !== null &&
+    (row.term_end.length === 4
+      ? row.term_end < today.slice(0, 4)
+      : row.term_end <= today.slice(0, row.term_end.length));
   if (
     !row.name ||
     !row.unit_kind ||
     !row.term_end ||
-    row.term_end <= today.slice(0, row.term_end.length) ||
+    termExpired ||
     !/^(?:20\d{2})(?:-(?:0[1-9]|1[012]))?$/u.test(row.term_end) ||
     row.term_start !== null ||
     row.read_on > today ||
