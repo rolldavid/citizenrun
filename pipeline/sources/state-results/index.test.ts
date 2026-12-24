@@ -541,10 +541,11 @@ describe('the registered sources', () => {
       'ny-sboe-results',
       'ny-nyc-boe-results',
     ]);
-    // County sources, city recaps, Montana category pages, and Wisconsin LTSB slices store several exports per date.
+    // County sources, KY county recaps, city recaps, Montana category pages, and Wisconsin LTSB slices store several exports per date.
     for (const list of Object.values(STATE_RESULTS_SOURCES)) {
       for (const s of list) {
         const multiple =
+          s.id === 'ky-sbe-results' ||
           s.id === 'mt-results' ||
           s.id === 'nj-dos-results' ||
           s.id === 'ny-nyc-boe-results' ||
