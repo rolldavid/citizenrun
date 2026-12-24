@@ -17,6 +17,7 @@ import {
   IA_LEAGUE,
   leagueProfiles,
   leagueMayor,
+  leagueOfficials,
   leagueDays,
   leagueDay,
   leagueGroup,
@@ -250,8 +251,22 @@ it('shares one index between selected groups and stops on any challenge', async 
   const selected = [target, other, third];
   const skip = new Set(leagueDays.filter((k) => k !== directory && k !== leagueGroup(third.place)));
   expect(await readIaGroups(ctx, selected, skip)).toMatchObject([
-    { kind: 'ok', directory, rows: [{ directory }] },
-    { kind: 'ok', directory: 'ia-league-5', rows: [{ directory: 'ia-league-5', readOn: today }] },
+    {
+      kind: 'ok',
+      directory,
+      rows: [
+        { directory, officeTitle: 'Mayor' },
+        { directory, officeTitle: 'Council Member' },
+      ],
+    },
+    {
+      kind: 'ok',
+      directory: 'ia-league-5',
+      rows: [
+        { directory: 'ia-league-5', officeTitle: 'Mayor', readOn: today },
+        { directory: 'ia-league-5', officeTitle: 'Council Member', readOn: today },
+      ],
+    },
   ]);
   expect(calls).toEqual([IA_LEAGUE, url, url.replace('555', '557')]);
   calls.length = 0;
@@ -281,4 +296,76 @@ it('keeps the place group and observation day distinct on a catch-up pass', () =
       rows: changed.rows.map((r) => ({ ...r, directory: 'ia-league-4' })),
     }).holdings,
   ).toEqual([]);
+});
+
+it('keeps Council Member rows from Iowa League profiles and places them on city council offices without breaking mayor placement', () => {
+  const multiHtml = html.replace(
+    '<tr><td>Council Member</td><td>Charlie Example</td></tr>',
+    '<tr><td>Council Member</td><td>Charlie Example</td></tr>' +
+      '<tr><td>Council Member</td><td>Dana Sample</td></tr>' +
+      '<tr><td>Council Member</td><td>Vacant Seat</td></tr>' +
+      '<tr><td>City Clerk</td><td>Staff Person</td></tr>',
+  );
+  const parsed = leagueOfficials(multiHtml, target, url, today);
+  expect(parsed.map((r) => [r.officeTitle, r.bodyName, r.holder?.full])).toEqual([
+    ['Mayor', null, 'Robin Fixture'],
+    ['Council Member', 'City Council', 'Charlie Example'],
+    ['Council Member', 'City Council', 'Dana Sample'],
+  ]);
+  expect(JSON.stringify(parsed)).not.toMatch(/@|Staff Person|Vacant/);
+
+  const f = model();
+  const city = f.units.find((u) => u.kind === 'city')!;
+  const councilOffice = office('ia-example-council', {
+    title: city.name + ' Council',
+    jurisdiction_key: city.source_key,
+    office_type_id: 'city-council',
+    district_key: 'tiger:place:' + target.place,
+    seats: 5,
+    body_size: 5,
+  });
+  const councilRef = officeRef(councilOffice.slug, {
+    jurisdiction_kind: 'city',
+    jurisdiction_key: city.source_key,
+    district_key: councilOffice.district_key,
+    template_key: 'city-council',
+    office_type_id: 'city-council',
+    county_geoid: '19007',
+    seats: 5,
+    body_size: 5,
+    partisan: false,
+  });
+  const storedRows = parsed.map(directoryHolderOf).filter((r) => r !== null);
+  const placed = placeDirectoryRows({
+    ...f,
+    offices: [...f.offices, bodyOfficeOf(councilOffice)],
+    records: new Map([...f.records, [councilOffice.slug, councilOffice]]),
+    refs: [...f.refs, councilRef],
+    rows: storedRows,
+  });
+  expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+    ['ia-example-mayor', 'Robin Fixture'],
+    ['ia-example-council', 'Charlie Example'],
+    ['ia-example-council', 'Dana Sample'],
+  ]);
+
+  // Over-capacity council (6 members against a 5-seat template) holds council rows while keeping Mayor.
+  const sixMembers = Array.from(
+    { length: 6 },
+    (_, i) => `<tr><td>Council Member</td><td>Member${String.fromCharCode(65 + i)} Sample</td></tr>`,
+  ).join('');
+  const overHtml = html.replace('<tr><td>Council Member</td><td>Charlie Example</td></tr>', sixMembers);
+  const overRows = leagueOfficials(overHtml, target, url, today)
+    .map(directoryHolderOf)
+    .filter((r) => r !== null);
+  const overPlaced = placeDirectoryRows({
+    ...f,
+    offices: [...f.offices, bodyOfficeOf(councilOffice)],
+    records: new Map([...f.records, [councilOffice.slug, councilOffice]]),
+    refs: [...f.refs, councilRef],
+    rows: overRows,
+  });
+  expect(overPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+    ['ia-example-mayor', 'Robin Fixture'],
+  ]);
 });
