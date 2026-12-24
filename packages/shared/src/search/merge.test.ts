@@ -139,6 +139,33 @@ describe('mergeSearch', () => {
     expect(order(nameFirst.hits)).toEqual(['office:b:name', 'office:c:name', 'office:a:power']);
   });
 
+  it('puts the offices named by the whole query first, in the order of the branches', () => {
+    const input = {
+      type: 'all',
+      normalized: 'fixture county board',
+      powerOffices: ['p1', 'x2', 'p2'],
+      nameOffices: ['x1', 'n1', 'x2'],
+      exactOffices: new Set(['x1', 'x2', 'h1']),
+      people: ['h1'],
+      users: [],
+    } as const;
+    const powerFirst = mergeSearch({ ...input, bestPowerScore: 0.7 });
+    expect(powerFirst.powerFirst).toBe(true);
+    expect(order(powerFirst.hits)).toEqual([
+      'office:x2:power',
+      'office:x1:name',
+      'office:p1:power',
+      'office:p2:power',
+      'office:n1:name',
+      'person:h1:name',
+    ]);
+    expect(order(mergeSearch({ ...input, bestPowerScore: 0.1 }).hits).slice(0, 3)).toEqual([
+      'office:x1:name',
+      'office:x2:name',
+      'office:n1:name',
+    ]);
+  });
+
   it('keeps an office and a person with the same id apart', () => {
     const result = mergeSearch({
       type: 'all',

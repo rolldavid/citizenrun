@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { SEARCH_MAX_OFFICES } from '@citizenrun/shared';
+import { SEARCH_MAX_OFFICES, normalizeQuery } from '@citizenrun/shared';
 import type { Level, OfficeLevel, SearchRerankOffice } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
 import { users } from '../schema/accounts.ts';
@@ -181,7 +181,8 @@ export async function powerOffices(
   return [...new Set(tier3.map((row) => row.officeId))];
 }
 
-export type NameOfficeRow = { officeId: string; score: number };
+/** `exact`: the office's whole title is the text, letter case and punctuation aside. */
+export type NameOfficeRow = { officeId: string; score: number; exact: boolean };
 
 /** The most offices ranked that hold every typed word, that have the nearest titles, and of the nearest places. */
 export const SEARCH_HITS = { words: 2_000, titles: 200, places: 1_000 } as const;
@@ -240,7 +241,7 @@ near as materialized (
   from jurisdictions j where j.name % ${normalized}                     -- jurisdictions_name_near
 ),
 named as materialized (
-  select h.id, similarity(h.title, ${normalized}) as title_score, ${score} as score
+  select h.id, h.title, similarity(h.title, ${normalized}) as title_score, ${score} as score
   from (
     (select ${columns} from offices o
       where o.search @@ websearch_to_tsquery('english', ${normalized}) and o.retired_at is null   -- offices_search
@@ -262,9 +263,9 @@ edge as (
           order by max(n.score) desc offset 49 limit 1) as score
 ),
 scored as (
-  select n.id, n.title_score, n.score from named n
+  select n.id, n.title, n.title_score, n.score from named n
   union all
-  select h.id, similarity(h.title, ${normalized}), ${score}
+  select h.id, h.title, similarity(h.title, ${normalized}), ${score}
   from (select ${columns}
         from (select n.id, n.near from near n, edge
                where n.retired_at is null and n.near >= coalesce(edge.score, 0)
@@ -276,7 +277,7 @@ scored as (
   cross join q
   left join ${places} p on p.id = h.jurisdiction_id
 )
-select s.id, max(s.score) as score
+select s.id, max(s.title) as title, max(s.score) as score
 from scored s
 group by s.id
 order by score desc, max(s.title_score) desc, s.id
@@ -294,7 +295,7 @@ export async function nameOffices(
   normalized: string,
   most: { words: number; titles: number; places: number } = SEARCH_HITS,
 ): Promise<NameOfficeRow[]> {
-  type Row = { id: string; score: NumberText };
+  type Row = { id: string; title: string; score: NumberText };
   const rows = await withBoundedReads(db, async (tx) => {
     const near = await tx.execute<Row>(nameOfficesSql(normalized, most, false), 'objects');
     // A place that is not near scores below NEAR_MIN, so it can only change a page that does too.
@@ -302,7 +303,11 @@ export async function nameOffices(
       ? near
       : tx.execute<Row>(nameOfficesSql(normalized, most, true), 'objects');
   });
-  return rows.map((row) => ({ officeId: row.id, score: toNumber(row.score) }));
+  return rows.map((row) => ({
+    officeId: row.id,
+    score: toNumber(row.score),
+    exact: normalizeQuery(row.title) === normalized,
+  }));
 }
 
 /**
