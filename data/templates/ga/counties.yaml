@@ -446,7 +446,11 @@ government_types:
         term_limit_terms: null
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+          quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+          citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -537,7 +541,11 @@ government_types:
         term_limit_terms: null
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+          quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+          citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -613,7 +621,11 @@ government_types:
         term_limit_terms: null
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+          quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+          citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -710,7 +722,11 @@ government_types:
           citation: 'Op. Att’y Gen. 2000-3, citing 1981 Ga. Laws 4304, secs. 3 and 5'
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+          quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+          citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
         powers:
           - power: police-jail-budget
             relevance: 2

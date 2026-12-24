@@ -207,25 +207,61 @@ describe('Oregon special districts', () => {
       ],
       ['irrigation-district', false, []],
       ['drainage-district', false, []],
-      ['sanitary-district', true, []],
-      ['water-control-district', true, []],
-      ['water-improvement-district', true, []],
-      ['joint-water-and-sanitary-authority', true, []],
+      [
+        'sanitary-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'water-control-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'water-improvement-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'joint-water-and-sanitary-authority',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
       [
         'sanitary-authority',
         true,
         [['water-district-board', 5, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
       ],
-      ['water-authority', true, []],
+      [
+        'water-authority',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
       [
         'health-district',
         true,
         [['hospital-district-board', 5, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
       ],
-      ['soil-and-water-conservation-district', true, []],
-      ['special-road-district', true, []],
-      ['cemetery-maintenance-district', true, []],
-      ['park-and-recreation-district', true, []],
+      [
+        'soil-and-water-conservation-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'special-road-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'cemetery-maintenance-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'park-and-recreation-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
       [
         'library-district',
         true,
@@ -247,15 +283,24 @@ describe('Oregon special districts', () => {
         true,
         [['transit-board', 7, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
       ],
-      ['road-assessment-district', true, []],
+      [
+        'road-assessment-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
       ['county-service-district', false, []],
       ['mass-transit-district', false, []],
-      ['9-1-1-communications-district', true, []],
+      [
+        '9-1-1-communications-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
       ['port-of-portland', false, []],
     ]);
-    // Each board is elected in parts with no split a source gives per district (D-993 item 1).
+    // Each non-placeholder board is elected in parts with no split a source gives per district.
     for (const block of template.special_districts) {
       for (const office of block.offices) {
+        if (office.placeholder === true) continue;
         expect(office.stagger, office.key).toEqual([]);
         expect(office.elected_in_part?.value, office.key).toBe(true);
       }
@@ -381,7 +426,10 @@ describe('Oregon special districts', () => {
     ];
     for (const [pid6, title, from] of cases) {
       expect(unitOffices(pid6, from), pid6).toEqual(placeholder(pid6, title));
-      expect(electionDates(pid6, from), pid6).toEqual([]);
+      expect(electionDates(pid6, from), pid6).toEqual([
+        ['2027-05-18', 'general'],
+        ['2029-05-15', 'general'],
+      ]);
     }
   });
 

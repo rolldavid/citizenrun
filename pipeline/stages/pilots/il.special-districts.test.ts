@@ -172,7 +172,13 @@ describe('Illinois special districts', () => {
         ? undefined
         : {
             ...block,
-            offices: block.offices.map((o) => ({ ...o, powers: [], pay: null, term_start: null })),
+            offices: block.offices.map((o) => ({
+              ...o,
+              powers: [],
+              pay: null,
+              term_start: null,
+              partisan: null,
+            })),
           };
     for (const key of MOVED) {
       const before = single.special_districts.find((b) => b.key === key);

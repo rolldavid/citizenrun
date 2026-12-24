@@ -227,7 +227,7 @@ describe('Oklahoma special districts', () => {
     expect([conservation.body_size, conservation.term_years, conservation.partisan]).toEqual([
       5,
       3,
-      null,
+      false,
     ]);
   });
 

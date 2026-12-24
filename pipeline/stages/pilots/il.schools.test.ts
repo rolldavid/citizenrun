@@ -153,7 +153,9 @@ describe('Illinois school and education fragment', () => {
         expect(office.eligibility).toEqual([]);
         expect(office.powers).toEqual([]);
         expect(office.pay).toBeNull();
-        expect({ ...moved, eligibility: [], powers: [], pay: null }).toEqual(office);
+        expect({ ...moved, eligibility: [], powers: [], pay: null, partisan: null }).toEqual(
+          office,
+        );
       });
     }
     const board = fragment.get('school-district')?.offices[0];

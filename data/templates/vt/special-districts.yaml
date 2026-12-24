@@ -60,7 +60,11 @@ special_districts:
         term_limit_terms: null
         schedule: vt_district_fire_meeting
         track_set: vt_district_fire_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/20/171'
+          quote: 'The officers shall be elected by ballot if demanded by a voter and by a majority vote.'
+          citation: '20 V.S.A. ch. 171'
         # 20 V.S.A. § 2601: the district votes its tax; the committee assesses and levies it with
         # the collector, so the power is shared (relevance 2).
         powers:
@@ -101,7 +105,11 @@ special_districts:
         term_limit_terms: null
         schedule: vt_district_fire_meeting
         track_set: vt_district_fire_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/20/171'
+          quote: 'The officers shall be elected by ballot if demanded by a voter and by a majority vote.'
+          citation: '20 V.S.A. ch. 171'
         powers: []
         pay:
           local: true
@@ -135,7 +143,11 @@ special_districts:
         term_limit_terms: null
         schedule: vt_district_fire_meeting
         track_set: vt_district_fire_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/20/171'
+          quote: 'The officers shall be elected by ballot if demanded by a voter and by a majority vote.'
+          citation: '20 V.S.A. ch. 171'
         powers: []
         pay:
           local: true
@@ -169,7 +181,11 @@ special_districts:
         term_limit_terms: null
         schedule: vt_district_fire_meeting
         track_set: vt_district_fire_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/20/171'
+          quote: 'The officers shall be elected by ballot if demanded by a voter and by a majority vote.'
+          citation: '20 V.S.A. ch. 171'
         powers: []
         pay:
           local: true

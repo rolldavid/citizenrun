@@ -210,7 +210,7 @@ describe('WI school and education boards', () => {
     const atLarge = officeTitled('Milwaukee School District Board of School Directors, At Large');
     expect(atLarge.term_years).toBe(4);
     expect(atLarge.body_size).toBe(9);
-    expect(atLarge.partisan).toBeNull();
+    expect(atLarge.partisan).toBe(false);
     const superintendent = officeTitled('State Superintendent of Public Instruction');
     expect(superintendent.term_years).toBe(4);
     expect(superintendent.partisan).toBe(false);

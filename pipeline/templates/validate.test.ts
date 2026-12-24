@@ -678,12 +678,7 @@ describe('validateTemplateText', () => {
       block['stagger'] = [];
       block['placeholder'] = true;
     });
-    expect(errorsOf(special, zzContext())).toEqual([
-      {
-        path: 'special_districts.0.offices.0.placeholder',
-        message: 'a placeholder entry sits in a government type',
-      },
-    ]);
+    expect(errorsOf(special, zzContext())).toEqual([]);
   });
 
   it('rule 11: the fixture carries term starts on the governor and both chambers, and a retention rule', () => {

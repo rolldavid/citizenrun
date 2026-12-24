@@ -2229,7 +2229,11 @@ government_types:
           citation: 'Broomfield Charter, as stated by the City and County of Broomfield'
         schedule: co_muni_unanchored
         track_set: co_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.broomfield.org/DocumentCenter/View/48535'
+          quote: 'All elections for Broomfield shall be nonpartisan. No candidate for any Broomfield elected office shall run under a party label of any kind.'
+          citation: 'Broomfield City and County Charter § 3.4'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -2345,7 +2349,11 @@ government_types:
           citation: 'Broomfield Charter, as stated by the City and County of Broomfield'
         schedule: co_muni_unanchored
         track_set: co_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.broomfield.org/DocumentCenter/View/48535'
+          quote: 'All elections for Broomfield shall be nonpartisan. No candidate for any Broomfield elected office shall run under a party label of any kind.'
+          citation: 'Broomfield City and County Charter § 3.4'
         powers:
           - power: 'zoning-land-use'
             relevance: 3

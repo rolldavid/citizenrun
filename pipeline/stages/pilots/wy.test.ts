@@ -715,9 +715,9 @@ describe('Wyoming, the full-state check', () => {
       city: { entry: 99 },
       // 48 K-12 districts on the trustees' placeholder entry; 8 colleges of seven trustees.
       school_district: { entry: 8, 'placeholder entry': 48 },
-      // 203 boards with a count; 222 appointed or landowner-chosen; 228 of fire and improvement
-      // and service blocks with no count and 22 unclassified, on step 3's placeholder.
-      special_district: { entry: 203, 'not elected': 222, 'step 3 placeholder': 250 },
+      // 203 boards with a count and 228 fire/improvement-service districts with placeholder
+      // entries; 222 appointed or landowner-chosen; 22 unclassified on step 3's placeholder.
+      special_district: { entry: 431, 'not elected': 222, 'step 3 placeholder': 22 },
     });
     const uncovered = units.filter((unit) => coverage(unit) === 'uncovered');
     expect(uncovered.map((unit) => unit.name)).toEqual([]);

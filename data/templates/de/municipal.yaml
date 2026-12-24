@@ -308,7 +308,11 @@ government_types:
           citation: 'Dover Charter § 9'
         schedule: de_muni_charter
         track_set: de_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://delcode.delaware.gov/title15/c075/sc04/index.html'
+          quote: 'The Department of Elections shall prepare the voting machines for the election of members of a municipal government by listing the names of all certified candidates submitted by the municipality in alphabetical order by last name without political party or other designation.'
+          citation: '15 Del. C. §§ 7557(e)(1), 7550(b)'
         powers:
           - power: police-jail-budget
             relevance: 2
@@ -370,7 +374,11 @@ government_types:
           citation: 'Dover Charter § 9'
         schedule: de_muni_charter
         track_set: de_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://delcode.delaware.gov/title15/c075/sc04/index.html'
+          quote: 'The Department of Elections shall prepare the voting machines for the election of members of a municipal government by listing the names of all certified candidates submitted by the municipality in alphabetical order by last name without political party or other designation.'
+          citation: '15 Del. C. §§ 7557(e)(1), 7550(b)'
         powers:
           - power: building-energy-codes
             relevance: 3
@@ -468,7 +476,11 @@ government_types:
           citation: 'Dover Charter § 9'
         schedule: de_muni_charter
         track_set: de_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://delcode.delaware.gov/title15/c075/sc04/index.html'
+          quote: 'The Department of Elections shall prepare the voting machines for the election of members of a municipal government by listing the names of all certified candidates submitted by the municipality in alphabetical order by last name without political party or other designation.'
+          citation: '15 Del. C. §§ 7557(e)(1), 7550(b)'
         powers:
           - power: building-energy-codes
             relevance: 3
@@ -558,7 +570,11 @@ government_types:
         term_limit_terms: null
         schedule: de_muni_charter
         track_set: de_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://delcode.delaware.gov/title15/c075/sc04/index.html'
+          quote: 'The Department of Elections shall prepare the voting machines for the election of members of a municipal government by listing the names of all certified candidates submitted by the municipality in alphabetical order by last name without political party or other designation.'
+          citation: '15 Del. C. §§ 7557(e)(1), 7550(b)'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -612,7 +628,11 @@ government_types:
         term_limit_terms: null
         schedule: de_muni_charter
         track_set: de_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://delcode.delaware.gov/title15/c075/sc04/index.html'
+          quote: 'The Department of Elections shall prepare the voting machines for the election of members of a municipal government by listing the names of all certified candidates submitted by the municipality in alphabetical order by last name without political party or other designation.'
+          citation: '15 Del. C. §§ 7557(e)(1), 7550(b)'
         powers:
           - power: building-energy-codes
             relevance: 3
@@ -693,7 +713,11 @@ government_types:
         term_limit_terms: null
         schedule: de_muni_charter
         track_set: de_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://delcode.delaware.gov/title15/c075/sc04/index.html'
+          quote: 'The Department of Elections shall prepare the voting machines for the election of members of a municipal government by listing the names of all certified candidates submitted by the municipality in alphabetical order by last name without political party or other designation.'
+          citation: '15 Del. C. §§ 7557(e)(1), 7550(b)'
         powers:
           - power: zoning-land-use
             relevance: 1
@@ -740,7 +764,11 @@ government_types:
         term_limit_terms: null
         schedule: de_muni_charter
         track_set: de_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://delcode.delaware.gov/title15/c075/sc04/index.html'
+          quote: 'The Department of Elections shall prepare the voting machines for the election of members of a municipal government by listing the names of all certified candidates submitted by the municipality in alphabetical order by last name without political party or other designation.'
+          citation: '15 Del. C. §§ 7557(e)(1), 7550(b)'
         powers:
           - power: police-jail-budget
             relevance: 3

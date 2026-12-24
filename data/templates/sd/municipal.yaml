@@ -512,7 +512,11 @@ government_types:
         term_limit_terms: null
         schedule: sd_muni_township_meeting
         track_set: sd_muni_meeting
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sdlegislature.gov/api/Statutes/8-3.html?all=true'
+          quote: 'The ballot shall contain the name of each person voted for and the office for which such person is intended to be chosen.'
+          citation: 'SDCL § 8-3-16'
         powers:
           - power: local-transport-funding
             relevance: 2
@@ -586,7 +590,11 @@ government_types:
         term_limit_terms: null
         schedule: sd_muni_township_meeting
         track_set: sd_muni_meeting
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sdlegislature.gov/api/Statutes/8-3.html?all=true'
+          quote: 'The ballot shall contain the name of each person voted for and the office for which such person is intended to be chosen.'
+          citation: 'SDCL § 8-3-16'
         powers:
           - power: election-administration
             relevance: 2
@@ -635,7 +643,11 @@ government_types:
         term_limit_terms: null
         schedule: sd_muni_township_meeting
         track_set: sd_muni_meeting
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sdlegislature.gov/api/Statutes/8-3.html?all=true'
+          quote: 'The ballot shall contain the name of each person voted for and the office for which such person is intended to be chosen.'
+          citation: 'SDCL § 8-3-16'
         powers:
           - power: public-fund-investment
             relevance: 2

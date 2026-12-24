@@ -229,11 +229,11 @@ describe('Wisconsin municipal family', () => {
     ).toEqual([['nonpartisan', null, '2026-01-06', '17:00']]);
   });
 
-  it('city offices are nonpartisan; village and town ballots are not stated', () => {
-    // 5.60(3)(am): no party designation on the ballot for city offices.
+  it('city, village, and town offices are nonpartisan', () => {
+    // Wis. Stat. §§ 5.02(21)-(22), 5.60(3)(am), 5.60(5)(b), 5.60(6)(b).
     expect(office(WEST_ALLIS, 'West Allis city Mayor').partisan).toBe(false);
-    expect(office(BARABOO_TOWN, 'Baraboo town Clerk').partisan).toBeNull();
-    expect(office(SHOREWOOD, 'Shorewood village President').partisan).toBeNull();
+    expect(office(BARABOO_TOWN, 'Baraboo town Clerk').partisan).toBe(false);
+    expect(office(SHOREWOOD, 'Shorewood village President').partisan).toBe(false);
   });
 
   it('no unit of the family is left without an office', () => {

@@ -260,7 +260,38 @@ special_districts:
         - '51 - DRAINAGE'
       name_patterns:
         - '\bwatershed\b'
-    offices: []
+    offices:
+      - key: 'watershed-district-directors'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ks_district_conservation_meeting'
+        track_set: 'ks_district_meeting'
+        partisan:
+          value: false
+          source_url: 'https://www.kslegislature.gov/li/b2025_26/statute/024_000_0000_chapter/024_012_0000_article/024_012_0011_section/024_012_0011_k/'
+          quote: 'Elected at the annual district meeting without political party nomination (party nomination under K.S.A. 25-202 applies only to national, state, county, and township offices).'
+          citation: 'K.S.A. §§ 24-1211, 25-202'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   # D-321: hospital districts next. No block: a hospital district's board is elected at the annual
   # meeting, appointed by the political subdivisions, or elected at a November election, as each
   # district chooses (K.S.A. 80-2508), so its units fall to the placeholder office (PIPE-expand).
@@ -317,7 +348,11 @@ special_districts:
         schedule: 'ks_district_conservation_meeting'
         track_set: 'ks_district_meeting'
         # A secret ballot at the annual meeting; no section read says whether a party is named.
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.kslegislature.gov/li/b2025_26/statute/002_000_0000_chapter/002_019_0000_article/002_019_0007_section/002_019_0007_k/'
+          quote: 'by secret ballot of all of the qualified electors of the district there present'
+          citation: 'K.S.A. §§ 2-1907, 25-202'
         powers:
           # K.S.A. 2-1908(g): the district and its supervisors develop the plans; the division only
           # assists and coordinates (2-1904(f)).
@@ -403,7 +438,11 @@ special_districts:
         retention: null
         schedule: 'ks_district_cemetery_meeting'
         track_set: 'ks_district_meeting'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.kslegislature.gov/li/b2025_26/statute/017_000_0000_chapter/017_013_0000_article/017_013_0031_section/017_013_0031_k/'
+          quote: 'Elected at the annual district meeting without political party nomination (party nomination under K.S.A. 25-202 applies only to national, state, county, and township offices).'
+          citation: 'K.S.A. §§ 17-1331, 25-202'
         powers:
           - power: 'public-fund-investment'
             relevance: 1

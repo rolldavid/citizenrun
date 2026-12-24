@@ -1189,7 +1189,11 @@ special_districts:
           citation: 'N.D.C.C. § 40-49-05(1)'
         schedule: 'nd_district_city'
         track_set: 'nd_district_city_petition'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+          quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
+          citation: 'N.D.C.C. §§ 40-49-07, 40-21-06'
         powers:
           - power: 'property-tax-levy'
             relevance: 3

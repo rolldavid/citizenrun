@@ -148,7 +148,11 @@ special_districts:
         term_limit_terms: null
         schedule: 'il_consolidated'
         track_set: 'il_consolidated_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.elections.il.gov/Main/Publications.aspx'
+          quote: 'Schools and special purpose districts (e.g., parks and libraries) nominate candidates only on a nonpartisan basis.'
+          citation: 'Illinois State Board of Elections, 2027 Local Election Officials Handbook & 2027 Candidates Guide, p. 12'
         powers:
           - power: 'property-tax-levy'
             relevance: 3
@@ -221,7 +225,11 @@ special_districts:
           citation: 'Illinois State Board of Elections, 2027 Candidates Guide (75 ILCS 16/30-10, 30-40(e))'
         schedule: 'il_consolidated'
         track_set: 'il_consolidated_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.elections.il.gov/Main/Publications.aspx'
+          quote: 'Schools and special purpose districts (e.g., parks and libraries) nominate candidates only on a nonpartisan basis.'
+          citation: 'Illinois State Board of Elections, 2027 Local Election Officials Handbook & 2027 Candidates Guide, p. 12'
         powers:
           - power: 'property-tax-levy'
             relevance: 3

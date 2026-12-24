@@ -935,7 +935,11 @@ government_types:
         term_start: null
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t58c04.pdf'
+          quote: 'The supervisors, treasurer, and clerk in each township must be elected by ballot... all the candidates voted for must be named on one ballot, which must contain the names of the persons voted for and the offices to which such persons are intended to be chosen.'
+          citation: 'N.D.C.C. §§ 58-04-10, 58-04-11'
         powers:
           - power: assessment-appeals
             relevance: 3
@@ -999,7 +1003,11 @@ government_types:
         term_start: null
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t58c04.pdf'
+          quote: 'The supervisors, treasurer, and clerk in each township must be elected by ballot... all the candidates voted for must be named on one ballot, which must contain the names of the persons voted for and the offices to which such persons are intended to be chosen.'
+          citation: 'N.D.C.C. §§ 58-04-10, 58-04-11'
         powers:
           - power: election-administration
             relevance: 2
@@ -1052,7 +1060,11 @@ government_types:
         term_start: null
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t58c04.pdf'
+          quote: 'The supervisors, treasurer, and clerk in each township must be elected by ballot... all the candidates voted for must be named on one ballot, which must contain the names of the persons voted for and the offices to which such persons are intended to be chosen.'
+          citation: 'N.D.C.C. §§ 58-04-10, 58-04-11'
         powers:
           - power: public-fund-investment
             relevance: 2

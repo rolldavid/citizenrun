@@ -189,6 +189,7 @@ describe('Kansas special districts', () => {
     const entries = fragment.template.special_districts.flatMap((b) => b.offices);
     expect(entries.map((o) => o.key)).toEqual([
       'johnson-county-water-district-board',
+      'watershed-district-directors',
       'conservation-district-supervisors',
       'cemetery-district-directors',
     ]);
@@ -251,10 +252,10 @@ describe('Kansas special districts', () => {
     expect([conservation.body_size, conservation.term_years, conservation.partisan]).toEqual([
       5,
       3,
-      null,
+      false,
     ]);
     const cemetery = officeTitled(CEMETERY_TITLE);
-    expect([cemetery.body_size, cemetery.term_years, cemetery.partisan]).toEqual([5, 4, null]);
+    expect([cemetery.body_size, cemetery.term_years, cemetery.partisan]).toEqual([5, 4, false]);
   });
 
   it('a watershed district gets the placeholder for its board', () => {

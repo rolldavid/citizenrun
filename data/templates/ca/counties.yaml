@@ -760,7 +760,11 @@ government_types:
         term_limit_terms: null
         schedule: ca_pension_board
         track_set: ca_no_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.sos.ca.gov/elections/primary-elections-california'
+          quote: 'The only "partisan offices" now are the offices of U.S. President and county central committee.'
+          citation: 'California Secretary of State, Primary Elections in California'
         powers:
           - power: 'pension-investment'
             relevance: 3

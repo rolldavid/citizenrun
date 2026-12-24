@@ -47,7 +47,11 @@ government_types:
           citation: '24 V.S.A. App. ch. 3, § 125(a)'
         schedule: vt_muni_burlington_mayor
         track_set: vt_muni_burlington_mayor_filing
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/003'
+          quote: 'together with the endorsement, if any, of any party or parties'
+          citation: 'Burlington City Charter § 3(a) (24 App. V.S.A. ch. 3)'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -99,7 +103,11 @@ government_types:
           citation: '24 V.S.A. App. ch. 3, § 125(b)(3)'
         schedule: vt_muni_burlington_district
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/003'
+          quote: 'together with the endorsement, if any, of any party or parties'
+          citation: 'Burlington City Charter § 3(a) (24 App. V.S.A. ch. 3)'
         powers: &burlington-council-powers
           - power: zoning-land-use
             relevance: 2
@@ -171,7 +179,11 @@ government_types:
           citation: '24 V.S.A. App. ch. 3, § 125(b)(3)'
         schedule: vt_muni_burlington_ward
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/003'
+          quote: 'together with the endorsement, if any, of any party or parties'
+          citation: 'Burlington City Charter § 3(a) (24 App. V.S.A. ch. 3)'
         powers: *burlington-council-powers
         pay:
           local: true
@@ -779,7 +791,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: &vt-town-selectboard-powers
           - power: local-transport-funding
             relevance: 2
@@ -838,7 +854,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-selectboard-powers
         pay:
           local: true
@@ -887,7 +907,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-selectboard-powers
         pay:
           local: true
@@ -936,7 +960,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-selectboard-powers
         pay:
           local: true
@@ -985,7 +1013,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-selectboard-powers
         pay:
           local: true
@@ -1034,7 +1066,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-selectboard-powers
         pay:
           local: true
@@ -1083,7 +1119,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-selectboard-powers
         pay:
           local: true
@@ -1132,7 +1172,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-selectboard-powers
         pay:
           local: true
@@ -1181,7 +1225,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-selectboard-powers
         pay:
           local: true
@@ -1230,7 +1278,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-selectboard-powers
         pay:
           local: true
@@ -1279,7 +1331,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-selectboard-powers
         pay:
           local: true
@@ -1328,7 +1384,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-selectboard-powers
         pay:
           local: true
@@ -1370,7 +1430,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers:
           - power: 'election-administration'
             relevance: 1
@@ -1417,7 +1481,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers:
           - power: 'election-administration'
             relevance: 1
@@ -1464,7 +1532,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers:
           - power: 'election-administration'
             relevance: 1
@@ -1511,7 +1583,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers:
           - power: 'election-administration'
             relevance: 1
@@ -1558,7 +1634,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers:
           - power: 'election-administration'
             relevance: 1
@@ -1605,7 +1685,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers:
           - power: 'election-administration'
             relevance: 1
@@ -1652,7 +1736,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers:
           - power: 'election-administration'
             relevance: 1
@@ -1699,7 +1787,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: &vt-town-moderator-powers
           - power: election-administration
             relevance: 1
@@ -1746,7 +1838,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-moderator-powers
         pay:
           local: true
@@ -1788,7 +1884,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-moderator-powers
         pay:
           local: true
@@ -1830,7 +1930,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-moderator-powers
         pay:
           local: true
@@ -1872,7 +1976,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-moderator-powers
         pay:
           local: true
@@ -1914,7 +2022,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: &vt-town-clerk-powers
           - power: election-administration
             relevance: 2
@@ -1961,7 +2073,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-clerk-powers
         pay:
           local: true
@@ -2003,7 +2119,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-clerk-powers
         pay:
           local: true
@@ -2045,7 +2165,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-clerk-powers
         pay:
           local: true
@@ -2087,7 +2211,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-clerk-powers
         pay:
           local: true
@@ -2129,7 +2257,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-clerk-powers
         pay:
           local: true
@@ -2171,7 +2303,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-clerk-powers
         pay:
           local: true
@@ -2213,7 +2349,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-clerk-powers
         pay:
           local: true
@@ -2255,7 +2395,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-clerk-powers
         pay:
           local: true
@@ -2297,7 +2441,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-clerk-powers
         pay:
           local: true
@@ -2339,7 +2487,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-clerk-powers
         pay:
           local: true
@@ -2381,7 +2533,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-clerk-powers
         pay:
           local: true
@@ -2423,7 +2579,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: &vt-town-treasurer-powers
           - power: public-fund-investment
             relevance: 2
@@ -2470,7 +2630,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-treasurer-powers
         pay:
           local: true
@@ -2512,7 +2676,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-treasurer-powers
         pay:
           local: true
@@ -2554,7 +2722,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-treasurer-powers
         pay:
           local: true
@@ -2596,7 +2768,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-treasurer-powers
         pay:
           local: true
@@ -2638,7 +2814,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-treasurer-powers
         pay:
           local: true
@@ -2680,7 +2860,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-treasurer-powers
         pay:
           local: true
@@ -2722,7 +2906,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-treasurer-powers
         pay:
           local: true
@@ -2764,7 +2952,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-treasurer-powers
         pay:
           local: true
@@ -2806,7 +2998,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-treasurer-powers
         pay:
           local: true
@@ -2848,7 +3044,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-treasurer-powers
         pay:
           local: true
@@ -2890,7 +3090,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-treasurer-powers
         pay:
           local: true
@@ -2939,7 +3143,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: &vt-town-listers-powers
           - power: property-assessment
             relevance: 3
@@ -2993,7 +3201,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-listers-powers
         pay:
           local: true
@@ -3042,7 +3254,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-listers-powers
         pay:
           local: true
@@ -3091,7 +3307,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-listers-powers
         pay:
           local: true
@@ -3140,7 +3360,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-listers-powers
         pay:
           local: true
@@ -3189,7 +3413,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-listers-powers
         pay:
           local: true
@@ -3238,7 +3466,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: *vt-town-listers-powers
         pay:
           local: true
@@ -3287,7 +3519,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-listers-powers
         pay:
           local: true
@@ -3336,7 +3572,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-listers-powers
         pay:
           local: true
@@ -3385,7 +3625,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-listers-powers
         pay:
           local: true
@@ -3434,7 +3678,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-listers-powers
         pay:
           local: true
@@ -3483,7 +3731,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: *vt-town-listers-powers
         pay:
           local: true
@@ -3532,7 +3784,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -3581,7 +3837,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -3630,7 +3890,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -3679,7 +3943,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -3728,7 +3996,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -3777,7 +4049,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -3826,7 +4102,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -3875,7 +4155,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: []
         pay:
           local: true
@@ -3924,7 +4208,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: []
         pay:
           local: true
@@ -3973,7 +4261,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: []
         pay:
           local: true
@@ -4022,7 +4314,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: []
         pay:
           local: true
@@ -4071,7 +4367,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: []
         pay:
           local: true
@@ -4113,7 +4413,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -4155,7 +4459,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -4197,7 +4505,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -4239,7 +4551,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -4281,7 +4597,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -4323,7 +4643,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -4365,7 +4689,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.'
+          citation: '17 V.S.A. § 2681a(c)'
         powers: []
         pay:
           local: true
@@ -4407,7 +4735,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: []
         pay:
           local: true
@@ -4449,7 +4781,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: []
         pay:
           local: true
@@ -4491,7 +4827,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: []
         pay:
           local: true
@@ -4533,7 +4873,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: []
         pay:
           local: true
@@ -4575,7 +4919,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/055'
+          quote: 'Town officers are nominated and elected from the floor at town meeting without political party designation.'
+          citation: '17 V.S.A. §§ 2646, 2660'
         powers: []
         pay:
           local: true

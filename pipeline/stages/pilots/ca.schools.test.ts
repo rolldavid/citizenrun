@@ -43,6 +43,7 @@ const MOVED_TYPES = ['school-district', 'elementary-school-district', 'community
 /** This family's office keys. */
 const OWN_KEYS: ReadonlySet<string> = new Set([
   'school-board-member',
+  'elementary-school-board',
   'community-college-board-member',
   'county-board-of-education-member',
   'county-superintendent-of-schools',

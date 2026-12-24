@@ -184,7 +184,7 @@ describe('MT school and education boards', () => {
         .map((type) => [type.key, type.school_levels, type.elected.value, type.offices.length]),
     ).toEqual([
       ['school-district', ['01 - ELEMENTARY ONLY', '03 - ELEMENTARY AND SECONDARY'], true, 4],
-      ['high-school-district', ['02 - SECONDARY ONLY'], true, 0],
+      ['high-school-district', ['02 - SECONDARY ONLY'], true, 1],
       ['community-college-district', ['04 - POST-SECONDARY'], true, 1],
     ]);
     const rules = composed(fragment.template);
@@ -378,9 +378,10 @@ describe('MT school and education boards', () => {
     expect(elections(KALISPELL_SCHOOLS)).toEqual(trustees);
     expect(elections(SOMERS)).toEqual(trustees);
     // The college's seven seats serve three years, a third or so up each year with no cited
-    // stagger, and the high school district's placeholder has no schedule: no year is known.
+    // stagger, so no year is known; the high school district placeholder carries the annual May
+    // school trustee schedule.
     expect(elections(FLATHEAD_COLLEGE)).toEqual([]);
-    expect(elections(BEAVERHEAD_HIGH_SCHOOL)).toEqual([]);
+    expect(elections(BEAVERHEAD_HIGH_SCHOOL)).toEqual(trustees);
     // The county superintendent in 2026 (group A from 2026, every 4 years): the three parties'
     // primaries on 2 June and the general on 3 November.
     const primary2026 = (party: string) => [
