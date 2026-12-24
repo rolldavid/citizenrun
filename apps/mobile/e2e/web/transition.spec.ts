@@ -131,6 +131,28 @@ function ofKind<K extends TransitionLogEntry['kind']>(
   );
 }
 
+/**
+ * Holds the office's own answer until the returned function is called. Drawing it takes a slow
+ * machine longer than the page's fade, and an answer that lands inside the fade hides it.
+ */
+async function holdOffice(page: Page): Promise<() => Promise<void>> {
+  let open = (): void => {};
+  const opened = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  await page.route('**/v1/offices/*', async (route) => {
+    await opened;
+    await route.continue();
+  });
+  return async () => {
+    const answered = page.waitForResponse((response) =>
+      /\/v1\/offices\/[^/?]+$/.test(response.url()),
+    );
+    open();
+    await answered;
+  };
+}
+
 /** The page faded in: the hero was seen part of the way, and ends drawn whole. */
 async function expectCrossfade(page: Page): Promise<void> {
   const values = async (): Promise<number[]> =>
@@ -193,10 +215,12 @@ test.describe('with less motion asked for', () => {
     await installTransitionProbe(page, { removeViewTransitions: false });
     const { card, before } = await openFeedAtSecondCard(page);
     await clearTransitionLog(page);
+    const letOfficeIn = await holdOffice(page);
     await sampleEffectiveOpacity(page, office.hero, SAMPLE_MS);
     await press(card);
     await expectOfficePage(page);
     await expectCrossfade(page);
+    await letOfficeIn();
     const log = await readTransitionLog(page);
     expect(ofKind(log, 'vt-call')).toEqual([]);
     expect(ofKind(log, 'overlay-added')).toEqual([]);

@@ -357,6 +357,84 @@ describe('loadBundle', () => {
     expect(result.stats.counts.offices).toEqual({ rows: 20, inserted: 0, updated: 0, retired: 0 });
   });
 
+  it('a row a load does not change keeps its version and gets no lock', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY });
+    await loadFixture(db, input(0, files), { now: NOW });
+    const tables = [
+      'jurisdictions',
+      'districts',
+      'offices',
+      'elections',
+      'filing_tracks',
+      'people',
+      'officeholders',
+    ] as const;
+    // xmin is the transaction that wrote the row, xmax the one that last locked it.
+    const versions = async (): Promise<Map<string, string>> => {
+      const out = new Map<string, string>();
+      for (const table of tables) {
+        const rows = await query<{ key: string; version: string }>(
+          sql`select source_key as key, concat_ws(' ', ctid::text, xmin::text, xmax::text) as version
+              from ${sql.identifier(table)}`,
+        );
+        for (const row of rows) {
+          out.set(`${table} ${row.key}`, row.version);
+        }
+      }
+      return out;
+    };
+    const before = await versions();
+    const second = structuredClone(files);
+    const election = rowsOf(second, 'elections')[0];
+    if (election === undefined) {
+      throw new Error('No election.');
+    }
+    election.turnout_class = 'standalone_local';
+    const { result } = await loadFixture(db, input(1, second), { now: LATER });
+    expect(result.status).toBe('loaded');
+    const after = await versions();
+    const moved = [...after].filter(([key, version]) => before.get(key) !== version);
+    // The turnout class is material, so the election's office is marked too.
+    expect(moved.map(([key]) => key).sort()).toEqual([
+      `elections ${String(election.source_key)}`,
+      `offices ${String(election.office_key)}`,
+    ]);
+  });
+
+  it("a parent's new name reaches its offices' search, and its other changes leave them alone", async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY });
+    await loadFixture(db, input(0, files), { now: NOW });
+    const second = structuredClone(files);
+    const parentKeys = [...new Set(rowsOf(second, 'offices').map((row) => row.jurisdiction_key))];
+    const [renamedKey, countedKey] = parentKeys;
+    const parent = (key: unknown): Record<string, unknown> => {
+      const found = rowsOf(second, 'jurisdictions').find((row) => row.source_key === key);
+      if (found === undefined) {
+        throw new Error('No such jurisdiction.');
+      }
+      return found;
+    };
+    parent(renamedKey).name = 'Fixture Lighthouse';
+    parent(countedKey).population = Number(parent(countedKey).population ?? 0) + 1;
+    const { result } = await loadFixture(db, input(1, second), { now: LATER });
+    expect(result.status).toBe('loaded');
+    const slugsOf = (key: unknown): unknown[] =>
+      rowsOf(second, 'offices')
+        .filter((row) => row.jurisdiction_key === key)
+        .map((row) => row.slug)
+        .sort();
+    const found = await query<{ slug: string }>(
+      sql`select slug from offices where search @@ to_tsquery('english', 'lighthouse') order by slug`,
+    );
+    expect(found.map((row) => row.slug)).toEqual(slugsOf(renamedKey));
+    const written = await query<{ slug: string }>(
+      sql`select slug from offices where updated_at = ${LATER.toISOString()}::timestamptz order by slug`,
+    );
+    expect(written.map((row) => row.slug)).toEqual(slugsOf(renamedKey));
+  });
+
   it('retires, never deletes', async () => {
     const db = getTestDb();
     const files = zzBundle({ today: TODAY });

@@ -14,6 +14,7 @@ import type { LegendThresholds, MapLegend, TileMetricKey } from '@citizenrun/sha
 import type { Db, Tx } from '../client.ts';
 import { districtKindSql } from './map-derived.ts';
 import {
+  districtLayer,
   STATE_CHAMBERS_MIN_ZOOM,
   TILE_LAYER_ZOOMS,
   TILE_PLACE_MIN_ZOOM,
@@ -40,11 +41,16 @@ export type SpecialTileParams = TileParamsBase & { precinct: boolean; issues: re
 export type StateOutlineTileParams = TileParamsBase & { issues: readonly string[] };
 /** `version` is the tile version whose stored union is read; `states` serve a version that has none. */
 export type MaskTileParams = TileParamsBase & {
-  band: 1 | 2;
+  band: 0 | 1 | 2;
   version: string;
   states: readonly string[];
 };
 export type MaskUnionParams = { version: string; states: readonly string[] };
+
+/** The ground length of one of a tile's 4096 units at zoom z. */
+function tileUnitMetres(z: number): number {
+  return WEB_MERCATOR_WORLD_M / 2 ** z / 4096;
+}
 
 // The issue-id form of the issues reference rows.
 const ISSUE_ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -117,6 +123,39 @@ function perIssueOutputs(issues: readonly string[], legend: MapLegend): SQL[] {
   ]);
 }
 
+/**
+ * One row per group and issue of `rows` (issue_id, placeholder, opp, ease, pay_band,
+ * next_filing_deadline): the issue's count and its metrics. Placeholders count and never score.
+ */
+function issueMetrics(rows: SQL, keys: SQL): SQL {
+  return sql`select ${keys}, issue_id, count(*)::int as n,
+         max(opp) filter (where not placeholder) as o,
+         max(ease) filter (where not placeholder) as e,
+         max(pay_band) filter (where not placeholder) as p,
+         min(next_filing_deadline) filter (where not placeholder) - date '1970-01-01' as d
+  from ${rows} group by ${keys}, issue_id`;
+}
+
+/**
+ * One row per group of `metrics`, the rows of issueMetrics, with five columns an issue. The offices
+ * are grouped by issue first because a filtered aggregate is tried on every row it reads, and a tile
+ * of the whole country has some hundred of them.
+ */
+function issuePivot(metrics: SQL, keys: SQL, issues: readonly string[]): SQL {
+  const columns = issues.flatMap((issue) => {
+    const only = sql`filter (where issue_id = ${issue}::text)`;
+    return [
+      sql`max(o) ${only} as ${alias(`o_raw:${issue}`)}`,
+      sql`max(e) ${only} as ${alias(`e_raw:${issue}`)}`,
+      sql`max(p) ${only} as ${alias(issueKey(METRIC_P, issue))}`,
+      sql`min(d) ${only} as ${alias(issueKey(METRIC_D, issue))}`,
+      sql`max(n) ${only} as ${alias(countKey(issue))}`,
+    ];
+  });
+  return sql`select ${joinList([keys, sql`max(o) as o_all`, ...columns])}
+  from ${metrics} group by ${keys}`;
+}
+
 // The nation's district and offices are never in a tile (L-tile-districts, L-tile-offices, D-943).
 function drawnDistrict(d: SQL): SQL {
   return sql`not starts_with(${d}.source_key, ${UNDRAWN_DISTRICT_KEY_PREFIX}::text)`;
@@ -157,17 +196,6 @@ function filterCountCtes(members: SQL): SQL {
 export function districtTileFeatures(p: DistrictTileParams): SQL {
   assertIssueIds(p.issues);
   const { z, x, y } = p;
-  const perIssueAggregates = p.issues.flatMap((issue) => {
-    const k = sql`${issue}::text`;
-    const scored = sql`not m.placeholder and m.issue_id = ${k}`;
-    return [
-      sql`max(m.opp) filter (where ${scored}) as ${alias(`o_raw:${issue}`)}`,
-      sql`max(m.ease) filter (where ${scored}) as ${alias(`e_raw:${issue}`)}`,
-      sql`max(m.pay_band) filter (where ${scored}) as ${alias(issueKey(METRIC_P, issue))}`,
-      sql`min(m.next_filing_deadline) filter (where ${scored}) - date '1970-01-01' as ${alias(issueKey(METRIC_D, issue))}`,
-      sql`nullif(count(*) filter (where m.issue_id = ${k}), 0)::int as ${alias(countKey(issue))}`,
-    ];
-  });
   const outputs = [
     sql`g.tile_id`,
     sql`g.geom`,
@@ -184,17 +212,26 @@ export function districtTileFeatures(p: DistrictTileParams): SQL {
     ...p.issues.map((issue) => sql`ai.${alias(countKey(issue))}`),
     sql`mk.match`,
   ];
+  // A band serves several zooms, so below its last one it holds more vertices than a tile can show:
+  // thinned to one unit of the tile, which is where st_asmvtgeom rounds to. Both the area and the
+  // cut read the thinned shape. The layer's last zoom is drawn at every closer zoom as well, and
+  // keeps every vertex.
+  const displayGeom =
+    z < TILE_LAYER_ZOOMS[districtLayer(p.level)].maxzoom
+      ? sql`st_simplify(dd.geom, ${tileUnitMetres(z)}::float8, true)`
+      : sql`dd.geom`;
   return sql`with b as (
   select st_tileenvelope(${z}::int, ${x}::int, ${y}::int) as env,
          st_tileenvelope(${z}::int, ${x}::int, ${y}::int, margin => 64.0 / 4096) as env_m
 ), g as (
   -- index: district_display_band<n> (the partial GiST index of the band) for the && on dd.geom
   select d.id, d.tile_id, d.name, j.state::text as st, ${districtKindSql(sql`d`)} as kind,
-         st_area(dd.geom) as area, st_asmvtgeom(dd.geom, b.env, 4096, 64, true) as geom
+         st_area(shown.geom) as area, st_asmvtgeom(shown.geom, b.env, 4096, 64, true) as geom
   from b
   join district_display dd on dd.zoom_band = ${p.band}::smallint and dd.level = ${p.level}::text and dd.geom && b.env_m
   join districts d on d.id = dd.district_id and d.retired_at is null and ${drawnDistrict(sql`d`)}
   join jurisdictions j on j.id = d.jurisdiction_id
+  cross join lateral (select ${displayGeom} as geom offset 0) shown
 ), o as (
   -- index: offices_district
   select o.id, o.district_id, o.placeholder, o.ease, o.next_filing_deadline,
@@ -206,6 +243,8 @@ export function districtTileFeatures(p: DistrictTileParams): SQL {
   select o.district_id, oi.issue_id, o.placeholder, o.ease, o.pay_band, o.next_filing_deadline,
          ${opportunitySql(sql`oi.relevance`, sql`o.spt`, sql`o.ease`)} as opp
   from o join office_issues oi on oi.office_id = o.id
+), im as (
+  ${issueMetrics(sql`m`, sql`district_id`)}
 ), a as (
   select o.district_id,
          count(*) as n,
@@ -214,8 +253,7 @@ export function districtTileFeatures(p: DistrictTileParams): SQL {
          min(o.next_filing_deadline) filter (where not o.placeholder) - date '1970-01-01' as d
   from o group by o.district_id
 ), ai as (
-  select ${joinList([sql`m.district_id`, sql`max(m.opp) filter (where not m.placeholder) as o_all`, ...perIssueAggregates])}
-  from m group by m.district_id
+  ${issuePivot(sql`im`, sql`district_id`, p.issues)}
 ), ${filterCountCtes(sql`select g.id as gid, g.id as district_id from g`)}
 select ${joinList(outputs)}
 from g
@@ -277,21 +315,6 @@ function placeAndOfficeCtes(p: OfficeTileParams, plCte: SQL, poExtra: SQL | null
 )`;
 }
 
-// The per-issue aggregates of `ai` over `pi`, the per-issue office count included.
-function officePerIssueAggregates(issues: readonly string[]): SQL[] {
-  return issues.flatMap((issue) => {
-    const k = sql`${issue}::text`;
-    const scored = sql`not placeholder and issue_id = ${k}`;
-    return [
-      sql`max(opp) filter (where ${scored}) as ${alias(`o_raw:${issue}`)}`,
-      sql`max(ease) filter (where ${scored}) as ${alias(`e_raw:${issue}`)}`,
-      sql`max(pay_band) filter (where ${scored}) as ${alias(issueKey(METRIC_P, issue))}`,
-      sql`min(next_filing_deadline) filter (where ${scored}) - date '1970-01-01' as ${alias(issueKey(METRIC_D, issue))}`,
-      sql`nullif(count(*) filter (where issue_id = ${k}), 0)::int as ${alias(countKey(issue))}`,
-    ];
-  });
-}
-
 // The metric outputs both office statements share: o, e, p, d, then per issue n, o, e, p, d.
 function officeMetricOutputs(p: OfficeTileParams): SQL[] {
   return [
@@ -346,9 +369,10 @@ function officePlaceFeatures(p: OfficeTileParams): SQL {
          (array_agg(office_type_id order by rank_base desc nulls last, office_id))[1] as top_type,
          min(office_id::text) as one_id, min(slug) as one_slug, min(title) as one_title
   from po group by place_id
+), im as (
+  ${issueMetrics(sql`pi`, sql`place_id`)}
 ), ai as (
-  select ${joinList([sql`place_id`, sql`max(opp) filter (where not placeholder) as o_all`, ...officePerIssueAggregates(p.issues)])}
-  from pi group by place_id
+  ${issuePivot(sql`im`, sql`place_id`, p.issues)}
 )
 select ${joinList(outputs)}
 from pl cross join b
@@ -402,9 +426,10 @@ function officeClusterFeatures(p: OfficeTileParams): SQL {
 ), a as (
   select cx, cy, ${OFFICE_METRIC_AGGREGATES}
   from po group by cx, cy
+), im as (
+  ${issueMetrics(sql`pi`, sql`cx, cy`)}
 ), ai as (
-  select ${joinList([sql`cx`, sql`cy`, sql`max(opp) filter (where not placeholder) as o_all`, ...officePerIssueAggregates(p.issues)])}
-  from pi group by cx, cy
+  ${issuePivot(sql`im`, sql`cx, cy`, p.issues)}
 )
 select ${joinList(outputs)}
 from c cross join b
@@ -589,7 +614,7 @@ export function maskTileFeatures(p: MaskTileParams): SQL {
   -- index: district_display_band1 / district_display_band2 for the && on dd.geom
   select st_union(dd.geom) as g
   from b
-  join district_display dd on dd.zoom_band = ${p.band}::smallint and dd.level = 'state' and dd.geom && b.env_m
+  join district_display dd on dd.zoom_band = ${Math.max(1, p.band)}::smallint and dd.level = 'state' and dd.geom && b.env_m
   join districts d on d.id = dd.district_id and d.source_key like 'tiger:state:%'
   join jurisdictions j on j.id = d.jurisdiction_id and j.state = any(${sql.param(p.states)}::text[])
   where not exists (select 1 from stored)
@@ -602,21 +627,29 @@ from b, land`;
 
 /**
  * Stores, for one tile version, the union of the covered states' display geometry at each mask
- * band (D-929): null at a band with no covered state. Run again for the same version, it replaces
- * the rows.
+ * band (D-929): null at a band with no covered state. Band 0 is band 1's union thinned to one unit
+ * of a zoom 4 tile, made valid again for the subtraction. Run again for the same version, it
+ * replaces the rows.
  */
 export function maskUnionFillSql(p: MaskUnionParams): SQL {
   return sql`insert into tile_mask_unions (version, band, geom)
-select ${p.version}::text, mb.band,
-       (
-         -- index: none: every state row of the band is read once per version
-         select st_multi(st_collectionextract(st_union(dd.geom), 3))
-         from district_display dd
-         join districts d on d.id = dd.district_id and d.source_key like 'tiger:state:%'
-         join jurisdictions j on j.id = d.jurisdiction_id and j.state = any(${sql.param(p.states)}::text[])
-         where dd.zoom_band = mb.band and dd.level = 'state'
-       )
-from unnest(array[1, 2]::smallint[]) as mb(band)
+with u as materialized (
+  select mb.band,
+         (
+           -- index: none: every state row of the band is read once per version
+           select st_multi(st_collectionextract(st_union(dd.geom), 3))
+           from district_display dd
+           join districts d on d.id = dd.district_id and d.source_key like 'tiger:state:%'
+           join jurisdictions j on j.id = d.jurisdiction_id and j.state = any(${sql.param(p.states)}::text[])
+           where dd.zoom_band = mb.band and dd.level = 'state'
+         ) as geom
+  from unnest(array[1, 2]::smallint[]) as mb(band)
+)
+select ${p.version}::text, u.band, u.geom from u
+union all
+select ${p.version}::text, 0::smallint,
+       st_multi(st_collectionextract(st_makevalid(st_simplify(u.geom, ${tileUnitMetres(4)}::float8)), 3))
+from u where u.band = 1
 on conflict (version, band) do update set geom = excluded.geom`;
 }
 
