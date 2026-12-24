@@ -218,6 +218,17 @@ describe('Arizona municipal family', () => {
     expect(rows(TOLLESON)).toEqual([['Tolleson city Council', 'city-council', 7, false]]);
     expect(rows(GILA_BEND)).toEqual([['Gila Bend town Council', 'city-council', 7, false]]);
     expect(rows(DUNCAN)).toEqual([['Duncan town Council', 'city-council', 5, false]]);
+    // General-law towns such as Miami AZ choose their mayor from council (A.R.S. § 9-232(C)),
+    // so no default mayor entry in az/municipal.yaml matches Miami town.
+    const muniType = fragment.template.government_types.find((t) => t.key === 'municipality');
+    const mayorMatchesMiami = (muniType?.offices ?? []).some(
+      (o) =>
+        o.office_type === 'mayor' &&
+        (o.applies_to === null ||
+          o.applies_to.name_pattern === null ||
+          new RegExp(o.applies_to.name_pattern, 'i').test('Miami town')),
+    );
+    expect(mayorMatchesMiami).toBe(false);
     for (const key of [TOLLESON, GILA_BEND, DUNCAN]) {
       for (const found of officesOf(run, key)) {
         expect(found.term_years, found.title).toBe(2);

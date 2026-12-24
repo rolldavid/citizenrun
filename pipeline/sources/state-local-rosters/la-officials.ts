@@ -258,7 +258,7 @@ function normalizeSeatLabel(raw: string): string | null {
 
 const CITY_SCHOOL_BOARDS: readonly { readonly suffix: RegExp; readonly unitName: string }[] = [
   { suffix: /,\s*Zachary\s+Comm\.?$/iu, unitName: 'Zachary Community School District' },
-  { suffix: /,\s*Central\s+Comm\.?$/iu, unitName: 'Central Community School System' },
+  { suffix: /,\s*Central\s+Comm\.?$/iu, unitName: 'Central Community School District' },
   { suffix: /,\s*City\s+of\s+Baker$/iu, unitName: 'City of Baker School System' },
   { suffix: /,\s*City\s+of\s+Monroe$/iu, unitName: 'Monroe City School Board' },
   { suffix: /,\s*City\s+of\s+Bogalusa$/iu, unitName: 'Bogalusa City School Board' },

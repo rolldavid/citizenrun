@@ -136,6 +136,7 @@ const PILOT_EXPECT: Readonly<
     specialDistrictsDeferred: false,
     statewideOfficeTypes: [
       'attorney-general',
+      'district-attorney',
       'governor',
       'insurance-commissioner',
       'labor-commissioner',
@@ -215,6 +216,7 @@ const PILOT_EXPECT: Readonly<
     specialDistrictsDeferred: false,
     statewideOfficeTypes: [
       'attorney-general',
+      'district-attorney',
       'governor',
       'insurance-commissioner',
       'secretary-of-state',

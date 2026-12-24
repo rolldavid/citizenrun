@@ -342,15 +342,21 @@ describe('Pennsylvania counties fragment', () => {
       for (const short of list) {
         const name = `${short} County`;
         const expected = HOME_RULE.has(short)
-          ? [`${name} Governing Body`]
+          ? [`${name} District Attorney`, `${name} Governing Body`]
           : [...everyCounty(name), ...byClass(name, cls)];
         expect(titlesFor(name), name).toEqual(expected.sort());
       }
     }
-    // A home-rule county matches no fixed entry of the type, so it takes the placeholder entry's
-    // office for its governing body (08 section 5.6 rule 2), and nothing else.
-    expect(titlesFor('Allegheny County')).toEqual(['Allegheny County Governing Body']);
-    expect(titlesFor('Northampton County')).toEqual(['Northampton County Governing Body']);
+    // A home-rule county elects a district attorney (53 Pa.C.S. § 2962(a)(11)) and takes the
+    // placeholder entry's office for its governing body.
+    expect(titlesFor('Allegheny County')).toEqual([
+      'Allegheny County District Attorney',
+      'Allegheny County Governing Body',
+    ]);
+    expect(titlesFor('Northampton County')).toEqual([
+      'Northampton County District Attorney',
+      'Northampton County Governing Body',
+    ]);
   });
 
   it("Philadelphia's county officers extend the municipal family's city type", () => {
@@ -515,15 +521,16 @@ describe('Pennsylvania counties fragment', () => {
     expect(
       offices.map((o) => [o.title, o.office_type_id, o.seats, o.district_key, o.placeholder]),
     ).toEqual([
+      ['Northampton County District Attorney', 'district-attorney', 1, 'tiger:county:42095', false],
       ['Northampton County Governing Body', 'county-commission', 1, 'tiger:county:42095', true],
     ]);
-    const [only] = offices;
-    expect([only?.term_years, only?.seats_up_next, only?.pay_annual_cents]).toEqual([
-      null,
-      null,
-      null,
-    ]);
-    expect(electionsOf(run, only?.slug ?? '')).toEqual([]);
+    const placeholder = offices.find((o) => o.placeholder);
+    expect([
+      placeholder?.term_years,
+      placeholder?.seats_up_next,
+      placeholder?.pay_annual_cents,
+    ]).toEqual([null, null, null]);
+    expect(electionsOf(run, placeholder?.slug ?? '')).toEqual([]);
     expect(
       officesOf(run, BERKS)
         .filter((o) => o.office_type_id === 'county-commission')

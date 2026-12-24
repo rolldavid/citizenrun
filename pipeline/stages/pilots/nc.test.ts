@@ -192,14 +192,18 @@ describe('North Carolina pilot expansion', () => {
         ref.schedule !== 'nc_no_public_election' &&
         ref.office_type_id !== 'trial-judge',
     );
-    // Three row offices of each county, the Durham board and the ten Council of State offices.
-    expect(partisan.length).toBe(17);
-    // The row offices are elected for four years: the sheriff's next contest after 2026 is in 2030,
-    // past the window, and the clerk and the register have no cited year, so no contest at all.
+    // Three row offices of each county, the Durham board, the two prosecutorial districts
+    // touching Durham and Orange counties, and the ten Council of State offices.
+    expect(partisan.length).toBe(19);
+    // The row offices and district attorneys are elected on the 2022/2026/2030 cycle: the next
+    // contest after 2026 is in 2030, past the window, and the clerk and the register have no cited
+    // year, so no contest at all.
     const rowOffices: ReadonlySet<string | null> = new Set([
       'sheriff',
       'clerk-of-superior-court',
       'register-of-deeds',
+      'district-attorney-prosecutorial-district-16',
+      'district-attorney-prosecutorial-district-18',
     ]);
     for (const ref of partisan.filter((r) => rowOffices.has(r.template_key))) {
       const elections = electionsOf(run, ref.slug);
@@ -207,11 +211,14 @@ describe('North Carolina pilot expansion', () => {
         elections.filter((e) => e.election_date >= TODAY),
         ref.slug,
       ).toEqual([]);
-      if (ref.template_key !== 'sheriff') {
+      if (
+        ref.template_key !== 'sheriff' &&
+        !ref.template_key?.startsWith('district-attorney-prosecutorial-district-')
+      ) {
         expect(elections, ref.slug).toEqual([]);
       }
     }
-    expect(partisan.filter((r) => rowOffices.has(r.template_key)).length).toBe(6);
+    expect(partisan.filter((r) => rowOffices.has(r.template_key)).length).toBe(8);
     for (const ref of partisan.filter((r) => !rowOffices.has(r.template_key))) {
       const elections = electionsOf(run, ref.slug);
       const nextGeneral = elections.find((e) => e.kind === 'general' && e.election_date >= TODAY);
@@ -269,12 +276,14 @@ describe('North Carolina pilot expansion', () => {
       'commissioner-of-labor': 17_343_600,
       'commissioner-of-insurance': 17_343_600,
     };
-    // Trial judges stand on county unions in the state's jurisdiction; their pay is not written.
+    // Trial judges and district attorneys stand on county unions in the state's jurisdiction; their
+    // pay is not set in the Council of State table.
     const statewide = run.expand.officeRefs.filter(
       (ref) =>
         ref.jurisdiction_key === 'state:NC' &&
         ref.origin === 's04-expand' &&
-        ref.office_type_id !== 'trial-judge',
+        ref.office_type_id !== 'trial-judge' &&
+        ref.office_type_id !== 'district-attorney',
     );
     expect(statewide.map((ref) => ref.template_key).sort()).toEqual(Object.keys(expected).sort());
     for (const ref of statewide) {
@@ -452,7 +461,12 @@ describe('North Carolina statute powers, eligibility and trial courts', () => {
     const district = courts.filter((e) => e.key.startsWith('district-court-district-'));
     expect([superior.length, district.length, courts.length]).toEqual([40, 39, 79]);
     const sets = new Map(template.county_sets.map((set) => [set.id, set]));
-    expect(template.county_sets.length).toBe(79);
+    expect(template.county_sets.length).toBe(80);
+    const prosecutors = template.statewide.filter((e) => e.office_type === 'district-attorney');
+    expect(prosecutors).toHaveLength(42);
+    for (const entry of prosecutors) {
+      expect(sets.has(entry.district?.county_union ?? ''), entry.key).toBe(true);
+    }
     for (const entry of courts) {
       expect(entry.district?.county_union, entry.key).toBe(entry.key);
       const set = sets.get(entry.key);

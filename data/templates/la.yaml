@@ -4246,6 +4246,2443 @@ statewide:
     wikidata_position: null
     roster_url: null
 
+  - key: district-attorney-1
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 1st Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-1 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-2
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 2nd Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-2 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-3
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 3rd Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-3 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-4
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 4th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-4 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-5
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 5th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-5 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-6
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 6th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-6 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-7
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 7th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-7 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-8
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 8th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-8 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-9
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 9th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-9 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-10
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 10th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-10 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-11
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 11th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-11 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-12
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 12th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-12 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-13
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 13th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-13 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-14
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 14th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-14 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-15
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 15th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-15 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-16
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 16th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-16 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-17
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 17th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-17 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-18
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 18th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-18 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-19
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 19th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-19 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-20
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 20th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-20 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-21
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 21st Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-21 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-22
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 22nd Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-22 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-23
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 23rd Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-23 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-24
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 24th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-24 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-25
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 25th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-25 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-26
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 26th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-26 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-27
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 27th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-27 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-28
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 28th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-28 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-29
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 29th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-29 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-30
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 30th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-30 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-31
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 31st Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-31 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-32
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 32nd Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-32 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-33
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 33rd Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-33 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-34
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 34th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-34 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-35
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 35th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-35 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-36
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 36th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-36 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-37
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 37th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-37 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-38
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 38th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-38 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-39
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 39th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-39 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-40
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 40th Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-40 }
+    wikidata_position: null
+    roster_url: null
+  - key: district-attorney-42
+    office_type: district-attorney
+    applies_to: null
+    title: 'District Attorney, 42nd Judicial District'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: district-court-42 }
+    wikidata_position: null
+    roster_url: null
+  - key: orleans-parish-district-attorney
+    office_type: district-attorney
+    applies_to: null
+    title: 'Orleans Parish District Attorney'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+        citation: La. Const. art. V, §26(A)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+      quote: 'In each judicial district a district attorney shall be elected for a term of six years.'
+      citation: La. Const. art. V, §26(A)
+    term_limit_terms: null
+    schedule: la_trial_court
+    track_set: la_qualifying
+    partisan: null
+    powers:
+      - power: charging-decisions
+        relevance: 3
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'Except as otherwise provided by this constitution, a district attorney, or his designated assistant, shall have charge of every criminal prosecution by the state in his district, be the representative of the state before the grand jury in his district, and be the legal advisor to the grand jury.'
+        citation: 'La. Const. art. V, §26(B)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'resident of the judicial district for the two years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+        quote: 'He shall have been admitted to the practice of law in the state for at least five years prior to his election and shall have resided in the district for the two years preceding election.'
+        citation: 'La. Const. art. V, §26(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
+    district: { county_union: orleans-parish }
+    wikidata_position: null
+    roster_url: null
+
 legislature:
   - office_type: state-senate
     title: 'State Senator, District {label}'
@@ -4605,6 +7042,61 @@ county_sets:
     source_url: https://legis.la.gov/legis/LawPrint.aspx?d=77849
     quote: '(19) The parish of East Baton Rouge shall compose the Nineteenth District.'
     citation: R.S. 13:477(19)
+
+  - id: district-court-1
+    name: First Judicial District
+    counties: ['22017']
+    source_url: https://legis.la.gov/legis/LawPrint.aspx?d=77849
+    quote: '(1) The parish of Caddo shall compose the First District.'
+    citation: R.S. 13:477(1)
+  - id: district-court-4
+    name: Fourth Judicial District
+    counties: ['22067', '22073']
+    source_url: https://legis.la.gov/legis/LawPrint.aspx?d=77849
+    quote: '(4) The parishes of Ouachita and Morehouse shall compose the Fourth District.'
+    citation: R.S. 13:477(4)
+  - id: district-court-15
+    name: Fifteenth Judicial District
+    counties: ['22001', '22055', '22113']
+    source_url: https://legis.la.gov/legis/LawPrint.aspx?d=77849
+    quote: '(15) The parishes of Acadia, Lafayette, and Vermilion shall compose the Fifteenth District.'
+    citation: R.S. 13:477(15)
+  - id: district-court-16
+    name: Sixteenth Judicial District
+    counties: ['22045', '22099', '22101']
+    source_url: https://legis.la.gov/legis/LawPrint.aspx?d=77849
+    quote: '(16) The parishes of St. Mary, Iberia, and St. Martin shall compose the Sixteenth District.'
+    citation: R.S. 13:477(16)
+  - id: district-court-23
+    name: Twenty-Third Judicial District
+    counties: ['22005', '22007', '22093']
+    source_url: https://legis.la.gov/legis/LawPrint.aspx?d=77849
+    quote: '(23) The parishes of Ascension, Assumption, and St. James shall compose the Twenty-Third District.'
+    citation: R.S. 13:477(23)
+  - id: district-court-24
+    name: Twenty-Fourth Judicial District
+    counties: ['22051']
+    source_url: https://legis.la.gov/legis/LawPrint.aspx?d=77849
+    quote: '(24) The parish of Jefferson shall compose the Twenty-Fourth District.'
+    citation: R.S. 13:477(24)
+  - id: district-court-25
+    name: Twenty-Fifth Judicial District
+    counties: ['22075']
+    source_url: https://legis.la.gov/legis/LawPrint.aspx?d=77849
+    quote: '(25) The parish of Plaquemines shall compose the Twenty-Fifth District.'
+    citation: R.S. 13:477(25)
+  - id: district-court-27
+    name: Twenty-Seventh Judicial District
+    counties: ['22097']
+    source_url: https://legis.la.gov/legis/LawPrint.aspx?d=77849
+    quote: '(27) The parish of St. Landry shall compose the Twenty-Seventh District.'
+    citation: R.S. 13:477(27)
+  - id: orleans-parish
+    name: Orleans Parish
+    counties: ['22071']
+    source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206464
+    quote: 'In each judicial district and in the parish of Orleans, there shall be a district attorney.'
+    citation: R.S. 16:1(A)
 
 special_districts:
   - key: fire-protection-district

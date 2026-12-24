@@ -29,6 +29,12 @@ function mockContext(body: string): RunContext {
 describe('Missouri MCTA county treasurers adapter', () => {
   it('maps county treasurer rows to canonical Missouri template titles', () => {
     expect(moMctaTreasurerTitle('Adair County', 'Treasurer')).toBe('Adair County Treasurer');
+    expect(moMctaTreasurerTitle('Barton County', 'Treasurer')).toBe(
+      'Barton County Collector-Treasurer',
+    );
+    expect(moMctaTreasurerTitle('Vernon County', 'Treasurer')).toBe(
+      'Vernon County Collector-Treasurer',
+    );
     expect(moMctaTreasurerTitle('Adair County', 'Auditor')).toBeNull();
     expect(moMctaTreasurerTitle('Kansas City', 'Treasurer')).toBeNull();
   });

@@ -35,7 +35,7 @@ describe('la-ebr-school-boards', () => {
     expect(parsed.rows).toHaveLength(5);
     expect(parsed.unread).toEqual(['Zachary Community School District District 5 | Vacant']);
     expect(parsed.rows.map((r) => [r.unit.name, r.seat, r.holder?.full])).toEqual([
-      ['Central Community School System', 'District 3', 'G. Taylor Hollis'],
+      ['Central Community School District', 'District 3', 'G. Taylor Hollis'],
       ['City of Baker School System', 'District 1', 'Morgan Sterling'],
       ['East Baton Rouge Parish School System', 'District 1', 'Alex Mercer'],
       ['East Baton Rouge Parish School System', 'District 2', 'Jordan Vance'],

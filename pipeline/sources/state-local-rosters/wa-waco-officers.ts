@@ -95,6 +95,8 @@ const WA_COUNTIES: ReadonlySet<string> = new Set([
 const CANONICAL_ROLES: ReadonlyMap<string, string> = new Map([
   ['assessor', 'Assessor'],
   ['county assessor', 'Assessor'],
+  ['assessor-treasurer', 'Assessor-Treasurer'],
+  ['county assessor-treasurer', 'Assessor-Treasurer'],
   ['auditor', 'Auditor'],
   ['county auditor', 'Auditor'],
   ['clerk', 'Clerk'],
