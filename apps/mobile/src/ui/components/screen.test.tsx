@@ -21,7 +21,7 @@ import { color, gutter, rule, size, space } from '@/ui/tokens';
 import { BannerSlotContext } from './banner';
 import { Hero } from './hero';
 import { InteractionPreview } from './pressable';
-import { Screen, ScreenVisit, useScreenTop } from './screen';
+import { Screen, ScreenVisit, useScreenScrollProps, useScreenTop } from './screen';
 import type { ScreenProps } from './screen';
 import { GROUND, PREVIEW, STATES } from './screen.fixtures';
 import { Text } from './text';
@@ -1437,6 +1437,43 @@ describe('a hero at the top of a screen (C-Hero)', () => {
     expect(covers()[0]?.style.backgroundColor).toBe(written(color.light.bg));
     scrollTo(0);
     expect(covers()).toHaveLength(0);
+  });
+});
+
+describe('the focus as a screen opens', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('a page with its own scroll area keeps its place while the screen opens, then follows the focus', () => {
+    const told: (boolean | undefined)[] = [];
+    function Area(): JSX.Element {
+      told.push(useScreenScrollProps()?.scrollsChildToFocus);
+      return <View testID="probe.area" tabIndex={0} />;
+    }
+    draw(
+      <Screen testID="probe.screen" appBar={null} scroll={false}>
+        <Area />
+      </Screen>,
+    );
+    const wait = (ms: number): void => {
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+    };
+    // A slow start: the system gives its first focus long after the screen has mounted, then moves it.
+    wait(5000);
+    fireEvent.focus(screen.getByTestId('probe.area'));
+    wait(900);
+    fireEvent.focus(screen.getByTestId('probe.area'));
+    wait(900);
+    expect(new Set(told)).toEqual(new Set([false]));
+    wait(200);
+    expect(told.at(-1)).toBe(true);
   });
 });
 

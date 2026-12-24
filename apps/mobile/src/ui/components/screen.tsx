@@ -252,17 +252,49 @@ export function useHeroTop(): HeroTop | null {
 /** How often a scroll area under a hero says where it stands, in milliseconds: once a frame. */
 const SCROLL_EVENTS_MS = 16;
 
+/** How long the focus rests on a screen that has just opened before the scroll area follows it, in milliseconds. */
+const FOCUS_REST_MS = 1000;
+
+/**
+ * Whether the scroll area follows the focus: not while the screen opens. After a hardware key,
+ * Android gives the focus to a control of a new page by itself, moves it as the page's controls
+ * arrive and scrolls to each, so the page would open part way down. Once that focus has come to
+ * rest, a key moves the page as before. It counts from the first focus, which a slow start gives
+ * long after the screen has mounted. A field the person types in stays in view all the while: the
+ * scroll area brings the focused control back when the keyboard takes its room.
+ */
+function useFollowsFocus(): { follows: boolean; onFocus: () => void } {
+  const [follows, setFollows] = useState(false);
+  const rest = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const onFocus = useCallback((): void => {
+    clearTimeout(rest.current);
+    if (follows) return;
+    rest.current = setTimeout(() => {
+      setFollows(true);
+    }, FOCUS_REST_MS);
+  }, [follows]);
+  useEffect(
+    () => () => {
+      clearTimeout(rest.current);
+    },
+    [],
+  );
+  return { follows, onFocus };
+}
+
 export type ScreenScrollProps = {
-  onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
-  scrollEventThrottle: number;
+  scrollsChildToFocus: boolean;
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  scrollEventThrottle?: number;
 };
 
 const ScreenScrollContext = createContext<ScreenScrollProps | null>(null);
 
 /**
  * For the scroll area of a screen that does not scroll itself (`scroll={false}`): the props that
- * tell the screen how far its content has scrolled, so the status bar leaves the hero's colors
- * when the hero has scrolled away. Null where the screen has no use for them.
+ * keep it at its top while the screen opens, and that tell the screen how far its content has
+ * scrolled where it has a use for that, so the status bar leaves the hero's colors when the hero
+ * has scrolled away. Null outside a screen.
  */
 export function useScreenScrollProps(): ScreenScrollProps | null {
   return useContext(ScreenScrollContext);
@@ -528,9 +560,13 @@ export function Screen({
   );
   // Only where there is a status bar to stand on the hero: on the web nothing listens.
   const watchesScroll = heroOnTop && topInset > 0;
-  const scrollProps = useMemo<ScreenScrollProps | null>(
-    () => (watchesScroll ? { onScroll, scrollEventThrottle: SCROLL_EVENTS_MS } : null),
-    [watchesScroll, onScroll],
+  const { follows: followsFocus, onFocus } = useFollowsFocus();
+  const scrollProps = useMemo<ScreenScrollProps>(
+    () => ({
+      scrollsChildToFocus: followsFocus,
+      ...(watchesScroll ? { onScroll, scrollEventThrottle: SCROLL_EVENTS_MS } : {}),
+    }),
+    [followsFocus, watchesScroll, onScroll],
   );
   // The status bar stands on the hero in its colors until the hero has scrolled away.
   const onHero = heroOnTop && !heroGone;
@@ -607,7 +643,12 @@ export function Screen({
 
   return (
     // A touch held anywhere on the screen holds the ambient motion of its gradient surfaces (MO-drift).
-    <View style={[FILL, { backgroundColor: theme.color.bg }]} testID={testID} {...ambientTouch}>
+    <View
+      style={[FILL, { backgroundColor: theme.color.bg }]}
+      testID={testID}
+      onFocus={onFocus}
+      {...ambientTouch}
+    >
       {/* The same style for whatever reads the app's own status bar, as a layer over the screen does. */}
       <StatusBar style={barStyle} />
       {barScrolls ? null : bar}
@@ -635,6 +676,7 @@ export function Screen({
                           keyboardShouldPersistTaps="handled"
                           // A keyboard can reach and scroll the area even when it holds only text (WCAG 2.1.1).
                           focusable={true}
+                          scrollsChildToFocus={followsFocus}
                           testID={`${testID}-scroll`}
                           onScroll={watchesScroll ? onScroll : undefined}
                           scrollEventThrottle={SCROLL_EVENTS_MS}
