@@ -10617,6 +10617,13 @@
               }
             ]
           },
+          "featuredHolderTermEndedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "openSeat": {
             "type": [
               "string",
@@ -11412,8 +11419,18 @@
                     },
                     "termEnd": {
                       "$ref": "#/components/schemas/FieldMeta"
+                    },
+                    "termEndedOn": {
+                      "$ref": "#/components/schemas/FieldMeta"
                     }
                   }
+                },
+                "termEndedOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                 },
                 "seatUpNext": {
                   "type": [
@@ -11509,6 +11526,7 @@
                 "since",
                 "termEnd",
                 "fieldMeta",
+                "termEndedOn",
                 "seatUpNext",
                 "termLimited",
                 "notRunning",
@@ -11520,6 +11538,10 @@
                 "positions"
               ]
             }
+          },
+          "holdersNotKnown": {
+            "type": "integer",
+            "minimum": 0
           },
           "boardControl": {
             "type": [
@@ -11667,6 +11689,7 @@
           "featuredHolderSince",
           "featuredHolderTermEnd",
           "featuredHolderParty",
+          "featuredHolderTermEndedOn",
           "openSeat",
           "lastResult",
           "electoral",
@@ -11703,6 +11726,7 @@
           "results",
           "electorContests",
           "officeholders",
+          "holdersNotKnown",
           "boardControl",
           "candidates",
           "candidatesCount",
@@ -12343,6 +12367,13 @@
               }
             ]
           },
+          "featuredHolderTermEndedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "openSeat": {
             "type": [
               "string",
@@ -12479,6 +12510,7 @@
           "featuredHolderSince",
           "featuredHolderTermEnd",
           "featuredHolderParty",
+          "featuredHolderTermEndedOn",
           "openSeat",
           "lastResult",
           "electoral",
@@ -13413,6 +13445,13 @@
                     "null"
                   ]
                 },
+                "termEndedOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
                 "current": {
                   "type": "boolean"
                 },
@@ -13427,6 +13466,7 @@
                 "until",
                 "termEnd",
                 "timezone",
+                "termEndedOn",
                 "current",
                 "partyLabel"
               ]

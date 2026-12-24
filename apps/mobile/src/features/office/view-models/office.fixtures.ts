@@ -167,6 +167,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     seatLabel: null,
     since,
     termEnd: null,
+    termEndedOn: null,
     fieldMeta: {},
     seatUpNext: true,
     termLimited: null,
@@ -436,6 +437,7 @@ const OFFICE: OfficeDetail = {
   featuredOfficeholder: CAROL_WYNN,
   featuredHolderSince: '2019-01-01',
   featuredHolderTermEnd: null,
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: CAROL_WYNN.partyLabel,
   openSeat: null,
   lastResult: null,
@@ -558,6 +560,7 @@ const OFFICE: OfficeDetail = {
   results: pastResults(true),
   electorContests: [],
   officeholders: [CAROL_HOLDER],
+  holdersNotKnown: 0,
   boardControl: null,
   candidates: [],
   candidatesCount: 0,
@@ -936,6 +939,7 @@ const BOARD_HOLDERS = [
     ...holder(CAROL_WYNN, '2019-01-01'),
     seatLabel: 'Seat 1',
     termEnd: '2027-01-04',
+    termEndedOn: null,
     fieldMeta: {
       termEnd: proof(
         'https://wrencounty.example/board/roster',
@@ -998,6 +1002,7 @@ export const officeAllUnknown: OfficeViewModel = ready({
     featuredOfficeholder: null,
     featuredHolderSince: null,
     featuredHolderTermEnd: null,
+    featuredHolderTermEndedOn: null,
     featuredHolderParty: null,
     budget: { cents: null, year: null, meta: null },
     powers: [],
@@ -1057,6 +1062,7 @@ export const officeGaps: OfficeViewModel = ready({
     seats: 1,
     bodySize: 3,
     seatsUpNext: null,
+    holdersNotKnown: 0,
     boardControl: { seats: 1, bodySize: null, seatsUpNext: null, majority: null, partySplit: null },
     budget: { cents: null, year: null, meta: null },
     powers: [],
@@ -1243,6 +1249,7 @@ export const officeBoard: OfficeViewModel = ready({
     seats: 1,
     bodySize: 7,
     seatsUpNext: 3,
+    holdersNotKnown: 0,
     boardControl: {
       seats: 1,
       bodySize: 7,
@@ -1690,6 +1697,7 @@ export const officeEntrenched: OfficeViewModel = ready({
     results: pastResults(false),
     featuredHolderSince: LONG_HOLDER_SINCE,
     featuredHolderTermEnd: null,
+    featuredHolderTermEndedOn: null,
     officeholders: [holderWithCash(LONG_HOLDER_SINCE)],
   }),
   officeholders: [
@@ -1867,6 +1875,7 @@ const DEPTH_HOLDER: Officeholder = {
   ...CAROL_HOLDER,
   partyLabel: DEMOCRATIC_ROSTER,
   termEnd: '2027-01-04',
+  termEndedOn: null,
   fieldMeta: {
     since: proof(ROSTER_SOURCE, 'Carol Wynn, County Treasurer, took office January 1, 2019.'),
     termEnd: proof(ROSTER_SOURCE, 'The present term ends January 4, 2027.'),
@@ -1898,6 +1907,7 @@ const LAST_RESULT_REGISTERED: OfficeLastResult = {
 const DEPTH_OFFICE: OfficeDetail = {
   ...OFFICE,
   featuredHolderTermEnd: '2027-01-04',
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: DEMOCRATIC_ROSTER,
   payMaxCents: 6000000,
   payMaxPeriod: 'year',
@@ -2005,11 +2015,13 @@ export const officeDerivedFacts: OfficeViewModel = ready(
     ...withDepthHolder({
       since: '2025-01-06',
       termEnd: '2029-01-01',
+      termEndedOn: null,
       notRunning: true,
       fieldMeta: { since: derivedProof('result_winner'), termEnd: derivedProof('result_cycle') },
     }),
     featuredHolderSince: '2025-01-06',
     featuredHolderTermEnd: '2029-01-01',
+    featuredHolderTermEndedOn: null,
     openSeat: 'not_running',
   }),
 );
@@ -2108,6 +2120,7 @@ const RETENTION_OFFICE: OfficeDetail = {
       ...holder(JUDGE_ELENA, '2014-01-06'),
       partyLabel: rosterLabel({ kind: 'nonpartisan' }),
       termEnd: '2029-01-01',
+      termEndedOn: null,
       fieldMeta: {
         since: proof(ROSTER_SOURCE, 'Judge Vasquez Fixture took office January 6, 2014.'),
         termEnd: proof(ROSTER_SOURCE, 'The present term ends January 1, 2029.'),
@@ -2117,6 +2130,7 @@ const RETENTION_OFFICE: OfficeDetail = {
   featuredOfficeholder: JUDGE_ELENA,
   featuredHolderSince: '2014-01-06',
   featuredHolderTermEnd: '2029-01-01',
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: rosterLabel({ kind: 'nonpartisan' }),
   fieldMeta: {
     ...without(DEPTH_OFFICE.fieldMeta, ['payMaxCents', 'payMaxPeriod', 'hoursPerWeek']),
@@ -2154,6 +2168,7 @@ export const officeJudgePartisan: OfficeViewModel = ready(
         ...holder(JUDGE_MARCUS, '2021-01-04'),
         partyLabel: rosterLabel({ key: 'republican', name: 'Republican' }),
         termEnd: '2027-01-04',
+        termEndedOn: null,
         fieldMeta: {
           since: proof(ROSTER_SOURCE, 'Judge Oyelaran Fixture took office January 4, 2021.'),
           termEnd: proof(ROSTER_SOURCE, 'The present term ends January 4, 2027.'),
@@ -2163,6 +2178,7 @@ export const officeJudgePartisan: OfficeViewModel = ready(
     featuredOfficeholder: JUDGE_MARCUS,
     featuredHolderSince: '2021-01-04',
     featuredHolderTermEnd: '2027-01-04',
+    featuredHolderTermEndedOn: null,
     featuredHolderParty: rosterLabel({ key: 'republican', name: 'Republican' }),
     fieldMeta: without(DEPTH_OFFICE.fieldMeta, ['payMaxCents', 'payMaxPeriod', 'hoursPerWeek']),
   }),
@@ -2272,6 +2288,7 @@ const PRESIDENT_OFFICE: OfficeDetail = {
   featuredOfficeholder: null,
   featuredHolderSince: null,
   featuredHolderTermEnd: null,
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: null,
   candidates: [],
   candidatesCount: 0,
@@ -2340,6 +2357,7 @@ export const officePrecinctSeat: OfficeViewModel = ready(
     featuredOfficeholder: null,
     featuredHolderSince: null,
     featuredHolderTermEnd: null,
+    featuredHolderTermEndedOn: null,
     featuredHolderParty: null,
     fieldMeta: {
       ...without(OFFICE.fieldMeta, ['payAmountCents', 'payPeriod']),

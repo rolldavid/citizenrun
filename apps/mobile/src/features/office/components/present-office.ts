@@ -873,9 +873,11 @@ export function presentHero(
             kind: 'words',
             title: featured.name,
             line:
-              office.featuredHolderSince === null
-                ? t('office:holder.current')
-                : t('office:holder.since', { year: office.featuredHolderSince.slice(0, 4) }),
+              office.featuredHolderTermEndedOn !== null
+                ? t('common:termEnded')
+                : office.featuredHolderSince === null
+                  ? t('office:holder.current')
+                  : t('office:holder.since', { year: office.featuredHolderSince.slice(0, 4) }),
             testID: OFFICE_TEST_IDS.heroHolder,
           }
         : {
@@ -1808,6 +1810,10 @@ function shownTermEnd(each: HolderDepth | undefined): string | null {
   if (each === undefined) {
     return null;
   }
+  // The mark is the bundle's own statement, and says more than the date the term was to end.
+  if (each.termEndedOn.value !== null) {
+    return each.termEndedOn.value;
+  }
   const { value, proof } = each.termEndsOn;
   const meta = proof?.meta ?? null;
   if (value === null || proof === null || meta === null) {
@@ -1823,6 +1829,11 @@ function shownTermEnd(each: HolderDepth | undefined): string | null {
     return null;
   }
   return value;
+}
+
+/** The footing of the day `shownTermEnd` gives. */
+function termEndProof(each: HolderDepth): Proof | null {
+  return each.termEndedOn.value === null ? each.termEndsOn.proof : each.termEndedOn.proof;
 }
 
 /** Whether a stated term end is past by the office's own calendar: it is then never said as ahead (D-1111). */
@@ -1874,14 +1885,14 @@ function holderProof(
       saying(presentFieldProof(holderName, said, each.since.proof, t, ctx, bind, day), said),
     );
   }
-  if (termEnd !== null && each.termEndsOn.proof !== null) {
+  const endProof = termEndProof(each);
+  if (termEnd !== null && endProof !== null) {
     const end = day(termEnd);
-    const said = termOver(office, termEnd, ctx)
-      ? t('office:holder.ran', { end })
-      : t('office:holder.until', { end });
-    parts.push(
-      saying(presentFieldProof(holderName, said, each.termEndsOn.proof, t, ctx, bind, day), said),
-    );
+    const said =
+      each.termEndedOn.value !== null || termOver(office, termEnd, ctx)
+        ? t('office:holder.ran', { end })
+        : t('office:holder.until', { end });
+    parts.push(saying(presentFieldProof(holderName, said, endProof, t, ctx, bind, day), said));
   }
   const [first] = parts;
   if (first === undefined) {
@@ -1930,7 +1941,7 @@ function holderSourceLine(
   if (since !== null) {
     metas['since'] = since;
   }
-  const term = termEnd === null ? null : (each.termEndsOn.proof?.meta ?? null);
+  const term = termEnd === null ? null : (termEndProof(each)?.meta ?? null);
   if (term !== null) {
     metas['termEnd'] = term;
   }
@@ -1991,12 +2002,14 @@ function holderParts(
   );
   const termEnd = shownTermEnd(each);
   const end = termEnd === null ? null : formatDate(termEnd, ctx.locale, 'medium');
-  const over = termOver(office, termEnd, ctx);
+  const ended = holder.termEndedOn !== null;
+  // A term that ended by law is over on the API's word, whatever this clock says.
+  const over = ended || termOver(office, termEnd, ctx);
   const year = holder.since === null ? null : holder.since.slice(0, 4);
   let line: string;
   if (holder.seatLabel !== null && holder.seatLabel !== '') {
     const seat =
-      year === null
+      year === null || ended
         ? holder.seatLabel
         : t('office:holder.seatSince', {
             seat: holder.seatLabel,
@@ -2012,9 +2025,11 @@ function holderParts(
     line =
       end === null
         ? t('office:holder.since', { year })
-        : over
-          ? t('office:holder.sinceRan', { since: year, end })
-          : t('office:holder.sinceUntil', { since: year, end });
+        : ended
+          ? t('office:holder.tookRan', { since: year, end })
+          : over
+            ? t('office:holder.sinceRan', { since: year, end })
+            : t('office:holder.sinceUntil', { since: year, end });
   } else {
     line =
       end === null
@@ -2025,9 +2040,9 @@ function holderParts(
   }
   // One caption for the dates: the term's where the row states it, else the day the seat was taken.
   const mark =
-    presentFactMark(termEnd === null ? null : (each?.termEndsOn.proof ?? null), t, ctx) ??
+    presentFactMark(termEnd === null || each === undefined ? null : termEndProof(each), t, ctx) ??
     presentFactMark(holder.since === null ? null : (each?.since.proof ?? null), t, ctx);
-  const notes = [row.note ?? null, mark?.text ?? null].filter(
+  const notes = [ended ? t('common:termEnded') : null, row.note ?? null, mark?.text ?? null].filter(
     (text): text is string => text !== null,
   );
   return {

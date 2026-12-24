@@ -63,6 +63,8 @@ export type HolderDepth = {
   party: PartyFacts;
   since: Fact<string>;
   termEndsOn: Fact<string>;
+  /** The day the term ended by law while no successor is on file; null in a term (D-1111). */
+  termEndedOn: Fact<string>;
   /** The date of the retention election the holder next faces; null when none is known. */
   retentionNext: string | null;
 };

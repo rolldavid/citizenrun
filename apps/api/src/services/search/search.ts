@@ -1,5 +1,7 @@
 import {
+  endedTermSql,
   nameOffices,
+  officeTodaySql,
   powerHitsForOffices,
   powerNames,
   powerOffices,
@@ -106,14 +108,17 @@ async function searchPersonIds(db: Db, normalized: string): Promise<string[]> {
 
 /**
  * For each person, the OfficeRef of the office of their newest candidacy (latest election date,
- * then candidacy id), else of a current seat (`until` null, first by `since`, then id); a person
+ * then candidacy id), else of a current seat (`until` null, and the person still named as its holder,
+ * D-1111; first by `since`, then id); a person
  * with neither is absent. One statement for every person of the page.
  */
 async function personOffices(
   db: Db,
   personIds: readonly string[],
+  now: Date,
 ): Promise<Map<string, OfficeRef>> {
   const found = new Map<string, OfficeRef>();
+  const { shown } = endedTermSql('oh', officeTodaySql(sql`hj.timezone`, now));
   if (personIds.length === 0) {
     return found;
   }
@@ -136,7 +141,9 @@ async function personOffices(
             union all
             (select oh.office_id, 1 as tier
              from officeholders oh
-             where oh.person_id = pe.id and oh.until is null
+             join offices ho on ho.id = oh.office_id
+             join jurisdictions hj on hj.id = ho.jurisdiction_id
+             where oh.person_id = pe.id and oh.until is null and ${shown}
              order by oh.since asc nulls last, oh.id
              limit 1)
           ) pick
@@ -169,7 +176,7 @@ async function personItems(
     now: input.now,
     ctx: deps.ctx,
   });
-  const offices = await personOffices(deps.db, ids);
+  const offices = await personOffices(deps.db, ids, input.now);
   for (const id of ids) {
     const person = people.get(id);
     if (person !== undefined) {

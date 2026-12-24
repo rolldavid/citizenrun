@@ -134,6 +134,8 @@ export type OfficeDetailInput = {
   officeholders: OfficeholderInput[];
   /** `people.party` of every current officeholder, for the party split. */
   holderParties: ReadonlyArray<string | null>;
+  /** The seats whose holder is not known, their last holder's term having ended too long ago (D-1111). */
+  holdersNotKnown: number;
   candidates: CandidacyView[];
   candidatesCount: number;
   /** Each listed person's record pointer by person id (officeRecordPointers); a person absent from it gets null. */
@@ -308,17 +310,18 @@ function effortOf(stored: unknown): OfficeDetail['effort'] {
   };
 }
 
-/** The proof of one officeholder's `since` and `termEnd` from its stored `field_meta` (a null date has none); `invalid` names the stored keys that did not parse. */
+/** The proof of one officeholder's `since`, `termEnd` and `termEndedOn` from its stored `field_meta` (a null date has none); `invalid` names the stored keys that did not parse. */
 export function officeholderFieldMeta(
   stored: unknown,
-  dates: { since: string | null; termEnd: string | null },
+  dates: { since: string | null; termEnd: string | null; termEndedOn: string | null },
   read: { now: Date; windowOpen?: boolean },
-): { entries: Partial<Record<'since' | 'termEnd', FieldMeta>>; invalid: string[] } {
+): { entries: Partial<Record<'since' | 'termEnd' | 'termEndedOn', FieldMeta>>; invalid: string[] } {
   return fieldMetaEntries(
     stored,
     [
       ['since', 'since', dates.since],
       ['termEnd', 'term_end', dates.termEnd],
+      ['termEndedOn', 'term_ended_on', dates.termEndedOn],
     ],
     { table: 'officeholders', ...read },
   );
@@ -438,6 +441,7 @@ export function buildOfficeDetail(
       fundingPointer: input.fundingPointer,
       positions: input.positions.get(holder.person.id) ?? null,
     })),
+    holdersNotKnown: input.holdersNotKnown,
     boardControl: boardControlOf(summary, input.holderParties),
     candidates: input.candidates.map((candidacy) => ({
       ...candidacy,

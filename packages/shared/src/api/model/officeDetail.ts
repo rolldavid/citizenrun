@@ -136,6 +136,11 @@ export interface OfficeDetail {
    */
   featuredHolderTermEnd: string | null;
   featuredHolderParty: OfficeDetailFeaturedHolderParty;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  featuredHolderTermEndedOn: string | null;
   /** @nullable */
   openSeat: OfficeDetailOpenSeat;
   lastResult: OfficeLastResult | null;
@@ -190,6 +195,8 @@ export interface OfficeDetail {
   results: ResultView[];
   electorContests: ElectorContestView[];
   officeholders: OfficeDetailOfficeholdersItem[];
+  /** @minimum 0 */
+  holdersNotKnown: number;
   /** @nullable */
   boardControl: OfficeDetailBoardControl;
   candidates: OfficeCandidateView[];

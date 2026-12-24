@@ -360,7 +360,7 @@ describe('term end and retention', () => {
       'termEnd',
       'fieldMeta',
     ]);
-    expect(Object.keys(holder.shape.fieldMeta.shape)).toEqual(['since', 'termEnd']);
+    expect(Object.keys(holder.shape.fieldMeta.shape)).toEqual(['since', 'termEnd', 'termEndedOn']);
     const seat = PersonDetailSchema.shape.seats.element;
     const seatKeys = Object.keys(seat.shape);
     expect(seatKeys.indexOf('termEnd')).toBe(seatKeys.indexOf('until') + 1);

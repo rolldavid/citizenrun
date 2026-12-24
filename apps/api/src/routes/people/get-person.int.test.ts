@@ -130,6 +130,7 @@ describe('GET /v1/people/:idOrSlug', () => {
         since: '2021-01-04',
         until: null,
         termEnd: null,
+        termEndedOn: null,
         timezone: null,
         current: true,
         // The office's partisan is not known, so the seat keeps the person's own party (D-944).

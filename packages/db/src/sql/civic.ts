@@ -30,6 +30,7 @@ import type { elections, FormRow } from '../schema/civic.ts';
 import type { districts, jurisdictions } from '../schema/geo.ts';
 import type { people } from '../schema/people.ts';
 import { declarations } from '../schema/social.ts';
+import { endedTermSql, officeTodaySql } from './ended-term.ts';
 import { opportunitySql, overallSql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
 import { recordsLiveOfficeIds } from './record-surface.ts';
 import { withBoundedReads } from './search.ts';
@@ -199,6 +200,8 @@ export type OfficeSummaryRow = {
   featuredHolderSince: string | null;
   /** officeholders.term_end of the featured holder. */
   featuredHolderTermEnd: string | null;
+  /** The day the featured holder's term ended by law, for the days the holder is still shown (D-1111); else null. */
+  featuredHolderTermEndedOn: string | null;
   /** officeholders.field_meta of the featured holder as stored (the proof of since and term_end); null with no holder. */
   featuredHolderFieldMeta: unknown;
   /** officeholders.cash_on_hand_cents of the featured holder; null with no holder or when not known. */
@@ -517,6 +520,8 @@ export async function officeSummaryRows(
     /** The issue of single-issue Impact (L-impact-office rule 3); null takes the office's strongest. */
     singleIssueId: string | null;
     todayPagoPago: string;
+    /** Counts the days since a holder's term ended, on each office's own day (D-1111). */
+    now: Date;
   },
 ): Promise<OfficeSummaryRow[]> {
   const { officeIds, viewerId, singleIssueId, todayPagoPago } = input;
@@ -535,6 +540,9 @@ export async function officeSummaryRows(
   // A single-seat office: seats = 1 and body_size null or 1 (L-holders-up-next), never one whose
   // number of seats is not known (D-1111).
   const singleSeat = sql`(o.seats_known and o.seats = 1 and (o.body_size is null or o.body_size = 1))`;
+  // D-1111: a holder whose term ended is featured with the mark, and then no longer; what such a
+  // holder said of the race for the next term no longer opens the seat.
+  const ended = endedTermSql('oh', officeTodaySql(sql`j.timezone`, input.now));
   // The Pago Pago date keeps every deadline still open somewhere; the exact test is
   // pickNextElection's, in the jurisdiction's zone. A runoff or a retention is never fileable
   // (L-target-election rule 1).
@@ -644,6 +652,7 @@ export async function officeSummaryRows(
           fh.person_id as "featuredPersonId",
           fh.since::text as "featuredHolderSince",
           fh.term_end::text as "featuredHolderTermEnd",
+          fh.term_ended_on::text as "featuredHolderTermEndedOn",
           fh.field_meta as "featuredHolderFieldMeta",
           fh.cash_on_hand_cents as "featuredHolderCashOnHandCents",
           fh.cash_as_of::text as "featuredHolderCashAsOf",
@@ -781,11 +790,11 @@ export async function officeSummaryRows(
           limit 1
         ) oi1 on true
         left join lateral (
-          select oh.person_id, oh.since, oh.term_end, oh.field_meta, oh.cash_on_hand_cents,
-                 oh.cash_as_of
+          select oh.person_id, oh.since, oh.term_end, ${ended.endedOn} as term_ended_on,
+                 oh.field_meta, oh.cash_on_hand_cents, oh.cash_as_of
           from officeholders oh
           join people p on p.id = oh.person_id
-          where oh.office_id = o.id and oh.until is null
+          where oh.office_id = o.id and oh.until is null and ${ended.shown}
             and (${singleSeat} or oh.seat_up_next = true)
           order by oh.seat_up_next desc nulls last, oh.since nulls last, p.name
           limit 1
@@ -793,7 +802,7 @@ export async function officeSummaryRows(
         left join lateral (
           select bool_or(oh.term_limited) as term_limited, bool_or(oh.not_running) as not_running
           from officeholders oh
-          where oh.office_id = o.id and oh.until is null
+          where oh.office_id = o.id and oh.until is null and ${ended.inTerm}
             and (${singleSeat} or oh.seat_up_next = true)
         ) os on true
         left join lateral (
@@ -929,7 +938,8 @@ export async function officeSummaryRows(
  * L-office-summary step 8 (L-22, D-591): an office whose body is live shows no featured
  * officeholder. Only offices that have one are looked up; the kill switch is read through a flag
  * reader made for this call, whose fixed clock reads no wall time, so every call reads it afresh.
- * The person is removed and nothing is put in its place; `winLineHolder` stays (12c 13.1, D-948).
+ * The person is removed and nothing is put in its place; `winLineHolder` stays (12c 13.1, D-948), and
+ * so does the day a term ended: it says of the office that no holder is confirmed (D-1111).
  */
 async function withoutLiveFeatured(
   db: Db | Tx,

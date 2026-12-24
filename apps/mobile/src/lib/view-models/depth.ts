@@ -207,6 +207,7 @@ export function officeDepthOf(office: OfficeDetail): OfficeDepth {
       party: partyFactsOf(holder.person, office.partisan, holder.partyLabel),
       since: { value: holder.since, proof: proofOf(holder.fieldMeta.since) },
       termEndsOn: { value: holder.termEnd, proof: proofOf(holder.fieldMeta.termEnd) },
+      termEndedOn: { value: holder.termEndedOn, proof: proofOf(holder.fieldMeta.termEndedOn) },
       retentionNext: retentionNextOf(office, holder),
     })),
     candidates: office.candidates.map((candidacy) => ({

@@ -99,7 +99,7 @@ export type OgInput =
       bundleVersion: string;
       noindex: boolean;
     };
-export type PersonPreviewStatus = 'committee' | 'filed' | 'won' | 'holds' | 'none';
+export type PersonPreviewStatus = 'committee' | 'filed' | 'won' | 'holds' | 'term_ended' | 'none';
 
 const OG_TYPES: readonly OgType[] = ['office', 'person', 'user', 'post', 'default'];
 const FILE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(png|webp)$/;
@@ -241,7 +241,7 @@ async function loadRunAgainstData(
   if (office === undefined) {
     return null;
   }
-  const featuredId = (await featuredPersonIds(db, [office.id])).get(office.id) ?? null;
+  const featuredId = (await featuredPersonIds(db, [office.id], now)).get(office.id) ?? null;
   let featuredPerson: PersonSummary | null = null;
   let photo: OgPhoto | null = null;
   if (featuredId !== null) {
@@ -292,7 +292,7 @@ export function personPreviewStatus(detail: PersonDetail): {
   const seat = detail.seats.find((entry) => entry.current);
   return seat === undefined
     ? { status: 'none', office: null }
-    : { status: 'holds', office: seat.office };
+    : { status: seat.termEndedOn === null ? 'holds' : 'term_ended', office: seat.office };
 }
 
 const ELLIPSIS = '…';

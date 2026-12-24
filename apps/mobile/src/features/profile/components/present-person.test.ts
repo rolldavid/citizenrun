@@ -586,6 +586,31 @@ describe('presentSeat', () => {
     expect(both.line).toContain('since 2021, term ends Jan 2, 2029');
   });
 
+  it('a term that ended with no successor on file has the mark, then a holder nobody knows', () => {
+    const ended = {
+      since: '2023-01-02',
+      until: null,
+      termEnd: '2027-01-04',
+      termEndedOn: '2027-01-04',
+    };
+    const marked = seat({ ...ended, current: true });
+    const shown = presentSeat(marked, null, t, CTX);
+    expect(shown.row.subtitle).toBe('Term ended, successor not confirmed');
+    expect(shown.line).toBe('County Treasurer · term ended, successor not confirmed');
+    const after = presentSeat(seat({ ...ended, current: false }), null, t, CTX);
+    expect(after.row.subtitle).toBe('Term ended Jan 4, 2027 · holder not known yet');
+    expect(after.line).toBeNull();
+    // Neither the header's tag nor a fact says the person is in office.
+    const data = reread(OFFICEHOLDER, { candidacies: [], seats: [marked.seat] });
+    expect(headerOf(data).tag).toEqual({ label: 'Term ended', variant: 'outline' });
+    const facts = presentPersonFacts(data, t, CTX, BIND, false);
+    const labels = facts.map((fact) => fact.label);
+    expect(labels).toEqual(expect.arrayContaining(['Took office', 'Term ran to']));
+    expect(labels).not.toContain('In office since');
+    const gone = reread(data, { seats: [{ ...marked.seat, current: false }] });
+    expect(headerOf(gone).tag).toBeNull();
+  });
+
   it('a term end that is past is never said as ahead, by the calendar of the office', () => {
     const held = seat({ current: true, since: '2021-01-04', termEnd: '2026-12-31' });
     const zoned = { ...held, seat: { ...held.seat, timezone: 'America/New_York' } };

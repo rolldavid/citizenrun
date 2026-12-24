@@ -174,8 +174,12 @@ function tagOf(data: PersonReadyData, t: TFunction, now: Date): CandidacyTag | n
   if (race !== null) {
     return candidacyTagFor(race.status, t);
   }
-  if (data.seats.some((each) => each.seat.current)) {
+  if (data.seats.some((each) => each.seat.current && each.seat.termEndedOn === null)) {
     return { label: t('profile:person.inOffice'), variant: 'solid' };
+  }
+  if (data.seats.some((each) => each.seat.current)) {
+    // Shown as the holder still, and no longer said to be in office (D-1111).
+    return { label: t('profile:person.termEnded'), variant: 'outline' };
   }
   const [newest] = data.person.candidacies;
   return newest === undefined ? null : candidacyTagFor(newest.status, t);
@@ -323,7 +327,9 @@ function dateNote(proof: Proof | null, t: TFunction, ctx: PresentCtx): string | 
  * and its term. A seat held now says the year it began and the day its term ends, as far as each
  * is known, with a note under a date that was worked out (D-942); a term end that is past by the
  * office's own calendar says the day the term ran to (D-1111). A seat that ended says the year it
- * ended. The row opens the office. `facts` are the seat's depth facts, null where none came.
+ * ended; one whose term ended with no successor on file says so, and after the days its holder is
+ * still shown, that the holder is not known. The row opens the office. `facts` are the seat's depth
+ * facts, null where none came.
  */
 export function presentSeat(
   item: PersonReadyData['seats'][number],
@@ -338,7 +344,12 @@ export function presentSeat(
   const over = seat.termEnd !== null && termHasRun(seat.termEnd, seat.timezone, ctx.now);
   let subtitle: string;
   let line: string | null = null;
-  if (seat.current && since !== null && end !== null) {
+  if (seat.termEndedOn !== null) {
+    // Within the days a holder is still shown the mark stands; after them nobody is named (D-1111).
+    const day = formatDate(seat.termEndedOn, ctx.locale, 'medium');
+    subtitle = seat.current ? t('common:termEnded') : t('profile:seat.endedNotKnown', { end: day });
+    line = seat.current ? t('profile:seat.ended', { office }) : null;
+  } else if (seat.current && since !== null && end !== null) {
     subtitle = over
       ? t('profile:seat.sinceRan', { since, end })
       : t('profile:seat.sinceEnds', { since, end });
@@ -360,7 +371,7 @@ export function presentSeat(
   }
   // One note, under a term that is said: the term end's before the start's.
   const note =
-    line === null
+    line === null || seat.termEndedOn !== null
       ? null
       : (dateNote(end === null ? null : (facts?.termEndsOn.proof ?? null), t, ctx) ??
         dateNote(since === null ? null : (facts?.since.proof ?? null), t, ctx));
@@ -482,8 +493,9 @@ export function presentPersonFacts(
   const seat = held === -1 ? null : (depth.seats[held] ?? null);
   if (seat !== null) {
     const zone = data.seats[held]?.seat.timezone ?? null;
+    const ended = data.seats[held]?.seat.termEndedOn ?? null;
     if (seat.since.value !== null) {
-      const label = t('profile:facts.since');
+      const label = ended === null ? t('profile:facts.since') : t('profile:facts.took');
       const text = yearOf(seat.since.value);
       facts.push({
         id: 'since',
@@ -497,12 +509,15 @@ export function presentPersonFacts(
         testID: id('since'),
       });
     }
-    const over = seat.termEndsOn.value !== null && termHasRun(seat.termEndsOn.value, zone, ctx.now);
+    // The day the bundle says the term ended, else the day it was to end.
+    const endDay = ended ?? seat.termEndsOn.value;
+    const endProof = ended === null ? seat.termEndsOn.proof : null;
+    const over = ended !== null || (endDay !== null && termHasRun(endDay, zone, ctx.now));
     const endLabel = over ? t('profile:facts.termRan') : t('profile:facts.termEnds');
     const endText =
-      seat.termEndsOn.value === null
+      endDay === null
         ? null
-        : t('profile:facts.day', { date: formatDate(seat.termEndsOn.value, ctx.locale, 'medium') });
+        : t('profile:facts.day', { date: formatDate(endDay, ctx.locale, 'medium') });
     facts.push({
       id: 'termEnds',
       label: endLabel,
@@ -510,8 +525,8 @@ export function presentPersonFacts(
       valueRole: 'heading',
       line: null,
       form: 'plain',
-      mark: endText === null ? null : presentFactMark(seat.termEndsOn.proof, t, ctx),
-      proof: proofFor(endLabel, endText, seat.termEndsOn.proof, t, ctx, bind),
+      mark: endText === null ? null : presentFactMark(endProof, t, ctx),
+      proof: proofFor(endLabel, endText, endProof, t, ctx, bind),
       testID: id('termEnds'),
     });
     if (!data.seatPending) {

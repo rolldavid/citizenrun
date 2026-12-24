@@ -42,7 +42,11 @@ export type PersonMetaInput = {
   retiredAt: string | null;
   /** Newest election first, as the person read sends them. */
   candidacies: ReadonlyArray<{ status: CandidacyStatus; office: MetaOfficeRef }>;
-  seats: ReadonlyArray<{ current: boolean; office: MetaOfficeRef }>;
+  seats: ReadonlyArray<{
+    current: boolean;
+    termEndedOn: string | null;
+    office: MetaOfficeRef;
+  }>;
 };
 
 /** The user fields the user head reads; `UserProfile` satisfies it. */
@@ -199,7 +203,9 @@ function personDescription(person: PersonMetaInput, t: TFunction): string {
   }
   const seat = person.seats.find((entry) => entry.current);
   if (seat !== undefined) {
-    return t('profile:publicPage.personHolder', officeVars(person.name, seat.office));
+    return seat.termEndedOn === null
+      ? t('profile:publicPage.personHolder', officeVars(person.name, seat.office))
+      : t('profile:publicPage.personTermEnded', officeVars(person.name, seat.office));
   }
   return t('profile:publicPage.personOther', { name: person.name });
 }

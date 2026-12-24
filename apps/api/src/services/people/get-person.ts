@@ -1,4 +1,4 @@
-import { users, visibleUser } from '@citizenrun/db';
+import { endedTermSql, officeTodaySql, users, visibleUser } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { fieldFamily, fieldMetaEntries, toFieldMeta } from '@citizenrun/shared';
 import type { CandidacyView, PartyLabel, PersonDetail, UserSummary } from '@citizenrun/shared';
@@ -55,6 +55,8 @@ type SeatRow = {
   until: string | null;
   termEnd: string | null;
   timezone: string | null;
+  termEndedOn: string | null;
+  current: boolean;
   id: string;
   slug: string;
   title: string;
@@ -109,6 +111,8 @@ async function readSeats(
   db: Db,
   input: { personId: string; partyLabel: PartyLabel; now: Date; ctx: CivicReadContext },
 ): Promise<PersonDetail['seats']> {
+  const ended = endedTermSql('oh', officeTodaySql(sql`j.timezone`, input.now));
+  const current = sql`(oh.until is null and ${ended.shown})`;
   // index: officeholders_person, offices_pkey, jurisdictions_pkey
   const rows = await db.execute<SeatRow>(
     sql`select oh.seat_label as "seatLabel",
@@ -116,6 +120,8 @@ async function readSeats(
                oh.until::text as until,
                oh.term_end::text as "termEnd",
                j.timezone,
+               (${ended.endedOn})::text as "termEndedOn",
+               ${current} as current,
                o.id,
                o.slug,
                o.title,
@@ -128,7 +134,7 @@ async function readSeats(
         join offices o on o.id = oh.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
         where oh.person_id = ${input.personId}::uuid
-        order by (oh.until is not null), oh.until desc, oh.id`,
+        order by ${current} desc, oh.until desc, oh.id`,
     'objects',
   );
   return rows.map((row) => ({
@@ -145,7 +151,8 @@ async function readSeats(
     until: row.until,
     termEnd: row.termEnd,
     timezone: row.timezone,
-    current: row.until === null,
+    termEndedOn: row.termEndedOn,
+    current: row.current,
     partyLabel: partyLabelInOffice(
       input.partyLabel,
       { partisan: row.partisan, partisanMeta: partisanMetaOf(row, input) },

@@ -31,7 +31,7 @@ describe('featuredPersonIds', () => {
       personId: current.id,
       since: '2019-01-01',
     });
-    const featured = await featuredPersonIds(db, [office.id]);
+    const featured = await featuredPersonIds(db, [office.id], testApp.deps.clock.now());
     expect(featured.get(office.id)).toBe(current.id);
   });
 
@@ -58,7 +58,7 @@ describe('featuredPersonIds', () => {
       since: '2016-01-01',
       seatUpNext: true,
     });
-    const featured = await featuredPersonIds(db, [office.id]);
+    const featured = await featuredPersonIds(db, [office.id], testApp.deps.clock.now());
     expect(featured.get(office.id)).toBe(earlierUp.id);
   });
 
@@ -72,7 +72,9 @@ describe('featuredPersonIds', () => {
       until: '2020-01-01',
       seatUpNext: true,
     });
-    expect((await featuredPersonIds(db, [office.id])).get(office.id)).toBeNull();
+    expect(
+      (await featuredPersonIds(db, [office.id], testApp.deps.clock.now())).get(office.id),
+    ).toBeNull();
   });
 
   it('people who are retired, merged or roster-only are never featured', async () => {
@@ -90,7 +92,7 @@ describe('featuredPersonIds', () => {
       });
       offices.push(office.id);
     }
-    const featured = await featuredPersonIds(db, offices);
+    const featured = await featuredPersonIds(db, offices, testApp.deps.clock.now());
     for (const id of offices) {
       expect(featured.get(id)).toBeNull();
     }
@@ -98,7 +100,7 @@ describe('featuredPersonIds', () => {
 
   it('no officeholder gives null', async () => {
     const office = await insertOffice(db);
-    const featured = await featuredPersonIds(db, [office.id]);
+    const featured = await featuredPersonIds(db, [office.id], testApp.deps.clock.now());
     expect(featured.has(office.id)).toBe(true);
     expect(featured.get(office.id)).toBeNull();
   });
@@ -107,11 +109,15 @@ describe('featuredPersonIds', () => {
     const held = await insertOffice(db, { seats: 1 });
     const holder = await insertOfficeholder(db, { officeId: held.id, since: '2021-01-01' });
     const empty = await insertOffice(db);
-    const featured = await featuredPersonIds(db, [held.id, empty.id, held.id]);
+    const featured = await featuredPersonIds(
+      db,
+      [held.id, empty.id, held.id],
+      testApp.deps.clock.now(),
+    );
     expect([...featured.keys()].sort()).toEqual([held.id, empty.id].sort());
     expect(featured.get(held.id)).toBe(holder.personId);
     expect(featured.get(empty.id)).toBeNull();
-    expect((await featuredPersonIds(db, [])).size).toBe(0);
+    expect((await featuredPersonIds(db, [], testApp.deps.clock.now())).size).toBe(0);
   });
 
   it('one statement for 50 offices', async () => {
@@ -124,11 +130,11 @@ describe('featuredPersonIds', () => {
     const one = ids.slice(0, 1);
 
     testApp.resetStatementCount();
-    const many = await featuredPersonIds(db, ids);
+    const many = await featuredPersonIds(db, ids, testApp.deps.clock.now());
     const forMany = testApp.statementCount();
 
     testApp.resetStatementCount();
-    await featuredPersonIds(db, one);
+    await featuredPersonIds(db, one, testApp.deps.clock.now());
     const forOne = testApp.statementCount();
 
     expect(many.size).toBe(50);

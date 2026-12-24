@@ -967,6 +967,7 @@ describe('L-office-list statements', () => {
       viewerId: null,
       singleIssueId: null,
       todayPagoPago: TODAY,
+      now: new Date(`${TODAY}T20:00:00.000Z`),
     });
     const byId = new Map(summaries.map((row) => [row.id, row]));
     expect(byId.get(upTo.id)).toMatchObject({

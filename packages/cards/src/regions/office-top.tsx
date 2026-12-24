@@ -142,9 +142,16 @@ export function layoutOfficeTop(
           };
     if (sticker !== null) {
       bottom = sticker.y + STICKER.height;
-      line2 = second(holderTop + STICKER.line2);
+      // The sticker takes the first line's place, and with it a second line that needs the first.
+      line2 = model.holder.together === true ? null : second(holderTop + STICKER.line2);
       bottom = line2?.baseline ?? bottom;
-    } else if (model.holder.line1 !== null && holderLineClear(holderTop + HOLDER.line1, capTop)) {
+    } else if (
+      model.holder.line1 !== null &&
+      holderLineClear(
+        holderTop + (model.holder.together === true ? HOLDER.line2 : HOLDER.line1),
+        capTop,
+      )
+    ) {
       line1 = {
         text: clipText(
           model.holder.line1,

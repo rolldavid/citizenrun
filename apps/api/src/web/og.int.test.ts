@@ -834,7 +834,11 @@ function personDetailFixture(parts: {
       status,
       office: officeRef(title),
     })),
-    seats: parts.seats.map(({ current, title }) => ({ current, office: officeRef(title) })),
+    seats: parts.seats.map(({ current, title }) => ({
+      current,
+      termEndedOn: null,
+      office: officeRef(title),
+    })),
   } as unknown as PersonDetail; // personPreviewStatus reads only these keys of the detail
 }
 

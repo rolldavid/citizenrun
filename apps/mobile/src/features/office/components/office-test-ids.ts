@@ -37,6 +37,7 @@ export const OFFICE_TEST_IDS = {
   lean: 'office.lean',
   leanPrimaryDecides: 'office.lean-primary-decides',
   holderEntrenched: 'office.holder-entrenched',
+  holdersNotKnown: 'office.holders-not-known',
   meterEase: 'office.meter-ease',
   meterImpact: 'office.meter-impact',
   easeInputs: 'office.ease-inputs',

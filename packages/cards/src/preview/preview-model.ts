@@ -129,6 +129,8 @@ function statusLine(status: PersonInput['status'], office: string | null, t: TFu
       return t('cards:preview.won', { office });
     case 'holds':
       return t('cards:preview.holds', { office });
+    case 'term_ended':
+      return t('cards:preview.held', { office });
     case 'none':
       return t('cards:preview.publicRecords');
     default:
@@ -187,6 +189,8 @@ function partsOf(
       };
     }
     case 'person': {
+      // Said of the person before anything of the office: the term ended, and nobody is on file after it.
+      const ended = input.status === 'term_ended' && input.officeTitle !== null;
       const canvas =
         input.officeCard === null ? null : canvasOf(input.officeCard, input.photoDataUri, t, ctx);
       return {
@@ -197,12 +201,17 @@ function partsOf(
           text: statusLine(input.status, drawnOffice(input, canvas), t),
           face: 'regular',
         },
-        third: input.officeCard === null ? '' : dealText(input.officeCard, t, ctx),
+        third: [
+          ...(ended ? [t('cards:preview.termEnded')] : []),
+          ...(input.officeCard === null ? [] : [dealText(input.officeCard, t, ctx)]),
+        ].join(' '),
         caution: canvas !== null,
         // The name and the office as written, never folded (D-271).
         alt: t('cards:alt.previewPerson', {
           name: input.name,
-          line: statusLine(input.status, input.officeTitle, t),
+          line: ended
+            ? `${statusLine(input.status, input.officeTitle, t)}. ${t('cards:preview.termEnded')}`
+            : statusLine(input.status, input.officeTitle, t),
         }),
       };
     }

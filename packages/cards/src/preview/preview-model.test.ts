@@ -280,6 +280,7 @@ describe('preview frame model', () => {
     expect(lineOf('filed')).toBe('Filed for County Treasurer');
     expect(lineOf('won')).toBe('Won County Treasurer');
     expect(lineOf('holds')).toBe('Holds County Treasurer');
+    expect(lineOf('term_ended')).toBe('Held County Treasurer');
     expect(lineOf('none')).toBe('From public records');
     const model = build(personInput());
     expect(model.kind).toBe('candidate');
@@ -292,6 +293,17 @@ describe('preview frame model', () => {
     );
     expect(model.caution).toHaveLength(1);
     expect(model.alt).toBe('Fixture Candidate Lee. Filed for County Treasurer');
+  });
+
+  it('a holder whose term ended is said to have held the office, and the mark comes first', () => {
+    const mark = 'Term ended, successor not confirmed.';
+    const ended = build(personInput({ name: 'Fixture Lee', status: 'term_ended' }));
+    expect(thirdOf(ended).startsWith(mark)).toBe(true);
+    expect(ended.alt).toBe(`Fixture Lee. Held County Treasurer. ${mark}`);
+    const alone = build(
+      personInput({ name: 'Fixture Lee', status: 'term_ended', officeCard: null }),
+    );
+    expect(thirdOf(alone)).toBe(mark);
   });
 
   it('a candidate with no office card stands on the empty chair', () => {

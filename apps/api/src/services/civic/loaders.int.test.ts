@@ -870,6 +870,7 @@ describe('term end and its proof', () => {
     expect(summary).toMatchObject({
       featuredHolderSince: '2023-01-02',
       featuredHolderTermEnd: '2027-01-04',
+      featuredHolderTermEndedOn: null,
     });
     expect(summary.fieldMeta).toEqual({
       featuredHolderSince: SINCE_META,
@@ -937,6 +938,7 @@ describe('term end and its proof', () => {
       featuredOfficeholder: null,
       featuredHolderSince: null,
       featuredHolderTermEnd: null,
+      featuredHolderTermEndedOn: null,
     });
     expect(summary.fieldMeta).toEqual({});
   });

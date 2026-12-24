@@ -77,6 +77,7 @@ function holder(who: PersonSummary): OfficeholderInput {
     seatLabel: null,
     since: null,
     termEnd: null,
+    termEndedOn: null,
     fieldMeta: {},
     seatUpNext: null,
     termLimited: null,
@@ -151,6 +152,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     featuredOfficeholder: null,
     featuredHolderSince: null,
     featuredHolderTermEnd: null,
+    featuredHolderTermEndedOn: null,
     featuredHolderParty: null,
     openSeat: null,
     lastResult: null,
@@ -281,6 +283,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     electorContests: [],
     officeholders: [],
     holderParties: [],
+    holdersNotKnown: 0,
     candidates: [],
     candidatesCount: 0,
     recordPointers: new Map(),
@@ -684,7 +687,7 @@ describe('buildOfficeDetail', () => {
         since: PROOF,
         term_end: { ...PROOF, second_source_url: 'https://example.test/fixture-rule' },
       },
-      { since: '2023-01-02', termEnd: '2027-01-04' },
+      { since: '2023-01-02', termEnd: '2027-01-04', termEndedOn: null },
       { now: NOW },
     );
     expect(proof.invalid).toEqual([]);
@@ -698,6 +701,7 @@ describe('buildOfficeDetail', () => {
         seatLabel: null,
         since: '2023-01-02',
         termEnd: '2027-01-04',
+        termEndedOn: null,
         fieldMeta: proof.entries,
         seatUpNext: null,
         termLimited: null,
@@ -723,13 +727,17 @@ describe('buildOfficeDetail', () => {
     expect(
       officeholderFieldMeta(
         { since: PROOF, term_end: { bad: 1 } },
-        { since: null, termEnd: '2027-01-04' },
+        { since: null, termEnd: '2027-01-04', termEndedOn: null },
         { now: NOW },
       ),
     ).toEqual({ entries: {}, invalid: ['term_end'] });
-    expect(officeholderFieldMeta({}, { since: '2023-01-02', termEnd: null }, { now: NOW })).toEqual(
-      { entries: {}, invalid: [] },
-    );
+    expect(
+      officeholderFieldMeta(
+        {},
+        { since: '2023-01-02', termEnd: null, termEndedOn: null },
+        { now: NOW },
+      ),
+    ).toEqual({ entries: {}, invalid: [] });
   });
 
   it('later keys have their empty forms', () => {

@@ -12,6 +12,7 @@ import type {
   OfficeSections,
   OfficeViewModel,
 } from '@/features/office/view-models/office.types';
+import { officeDepthOf } from '@/lib/view-models/depth';
 import type { BallotStepView, RunDepth } from '@/lib/view-models/win.types';
 import { presentPartyFacts, presentPersonRow } from '@/ui/present';
 
@@ -1326,6 +1327,48 @@ describe('the office in depth', () => {
         line: 'Holder since 2019 · term ends Jan 4, 2027',
         tags: [{ text: 'Democratic', variant: 'neutral' }],
       },
+    });
+  });
+
+  it('a holder whose term ended has the mark on the row, in the footing and in the hero', () => {
+    const [first] = DEPTH.office.officeholders;
+    const termProof = OFFICE.fieldMeta.termYears;
+    if (first === undefined || termProof === undefined) {
+      throw new Error('The depth fixture has a holder.');
+    }
+    const meta = {
+      ...termProof,
+      sourceUrl: 'https://law.example.test/terms',
+    };
+    const holder = {
+      ...first,
+      termEndedOn: '2027-01-04',
+      fieldMeta: { ...first.fieldMeta, termEndedOn: meta },
+    };
+    const office = {
+      ...DEPTH.office,
+      officeholders: [holder],
+      featuredHolderTermEndedOn: '2027-01-04',
+    };
+    const [item] = DEPTH.officeholders;
+    const officeholders = item === undefined ? [] : [{ ...item, holder }];
+    const depth = officeDepthOf(office);
+    // The API counts the days: a clock that runs behind it changes nothing.
+    const [row] = presentHolders(office, officeholders, t, ctx, pageActions(), depth);
+    expect(row?.person.line).toBe('Took office 2019 · term ran to Jan 4, 2027');
+    expect(row?.person.note).toContain('Term ended, successor not confirmed');
+    expect(row?.proof?.sources.map((source) => source.value)).toContain('Term ran to Jan 4, 2027');
+    const parts = { ...DEPTH, office, officeholders, depth };
+    const hero = presentHero(parts, t, ctx, pageActions());
+    expect(hero.holder).toMatchObject({
+      kind: 'person',
+      row: { note: expect.stringContaining('Term ended, successor not confirmed') as string },
+    });
+    // The hero says it too where the holder is not among those listed.
+    const alone = presentHero({ ...parts, officeholders: [] }, t, ctx, pageActions());
+    expect(alone.holder).toMatchObject({
+      kind: 'words',
+      line: 'Term ended, successor not confirmed',
     });
   });
 

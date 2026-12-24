@@ -217,12 +217,26 @@ function candidateLine(name: string, status: CandidacyStatus, t: TFunction): str
   }
 }
 
+/** The holders as one line: the names, then how many seats have a holder nobody can name (D-1111). */
+function holdersText(names: readonly string[], notKnown: number, t: TFunction): string {
+  if (names.length === 0) {
+    return notKnown > 0 ? t('office:publicPage.holderNotKnown') : t('office:publicPage.noneListed');
+  }
+  return notKnown > 0
+    ? [...names, t('office:publicPage.holdersNotKnown', { count: notKnown })].join(', ')
+    : names.join(', ');
+}
+
 /**
  * The eight facts of the office hero, in 03e section 10.3's order. Officeholders and filed
  * candidates are people from public records; no user is ever named here (INV-56).
  */
 export function officeFacts(detail: OfficeDetail, t: TFunction): OfficeFact[] {
-  const holders = detail.officeholders.map((holder) => holder.person.name);
+  const holders = detail.officeholders.map(({ person, termEndedOn }) =>
+    termEndedOn === null
+      ? person.name
+      : t('office:publicPage.holderTermEnded', { name: person.name }),
+  );
   const candidates = detail.candidates.map((candidacy) =>
     candidateLine(candidacy.person.name, candidacy.status, t),
   );
@@ -238,9 +252,7 @@ export function officeFacts(detail: OfficeDetail, t: TFunction): OfficeFact[] {
     },
     {
       term: t('office:publicPage.factHolders'),
-      definition: escapeHtml(
-        holders.length > 0 ? holders.join(', ') : t('office:publicPage.noneListed'),
-      ),
+      definition: escapeHtml(holdersText(holders, detail.holdersNotKnown, t)),
     },
     {
       term: t('office:publicPage.factCandidates'),

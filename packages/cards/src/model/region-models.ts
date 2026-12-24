@@ -31,7 +31,8 @@ export type OfficeTopModel = {
   title: string;
   place: string;
   electionLine: string;
-  holder: { line1: string | null; line2: string | null } | null;
+  /** `together`: the two lines read as one sentence, and neither is drawn without the other. */
+  holder: { line1: string | null; line2: string | null; together?: true } | null;
   /** Sentence case; null when the card has no status. */
   sticker: string | null;
   /** A JPEG URL in the app, a JPEG data URI on the server; null draws the illustration. */
