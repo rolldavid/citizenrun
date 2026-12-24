@@ -434,6 +434,9 @@ export function placeMember(
   const wanted = placementKey(member.seat);
   if (wanted === null) return { listed: 'seat_unknown' };
   const explicitAtLargeSeat = /\bat[- ]large\b/i.test(member.seat) && wanted.id !== 'at-large';
+  const explicitAtLargePosition =
+    explicitAtLargeSeat &&
+    (AT_LARGE_POSITION_KINDS.has(wanted.kind) || wanted.kind === '' || wanted.kind === wanted.id);
   let found =
     wanted.id === 'at-large'
       ? bodyOffices.filter((o) => {
@@ -445,11 +448,10 @@ export function placeMember(
           if (lbl === null) return false;
           const parsed = placementKey(lbl);
           if (parsed?.id !== wanted.id) return false;
-          // An explicit numbered at-large seat (`At-Large Group 1`, `At-Large Position 2`) must
-          // never collide with a numbered geographic subdivision (`District 1`, `Ward 2`).
+          // An explicit numbered/lettered at-large seat (`At-Large Group 1`, `At-Large 1`,
+          // `At-Large A`) must never collide with a numbered geographic subdivision (`District 1`, `Ward 2`).
           if (
-            explicitAtLargeSeat &&
-            AT_LARGE_POSITION_KINDS.has(wanted.kind) &&
+            explicitAtLargePosition &&
             !/\bat[- ]large\b/i.test(lbl) &&
             !AT_LARGE_POSITION_KINDS.has(parsed.kind)
           ) {
@@ -458,7 +460,7 @@ export function placeMember(
           return true;
         });
 
-  if (explicitAtLargeSeat && found.length === 0 && AT_LARGE_POSITION_KINDS.has(wanted.kind)) {
+  if (explicitAtLargePosition && found.length === 0) {
     const pooledAtLarge = bodyOffices.filter((o) => {
       const lbl = effectiveOfficeLabel(o);
       return o.seats > 1 && (lbl === null || seatKey(lbl) === 'at-large');
