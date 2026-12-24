@@ -2749,6 +2749,47 @@ describe('loadBundle with pay maximums', () => {
   });
 });
 
+describe('loadBundle with an unknown number of seats', () => {
+  async function unknownSeats(): Promise<{ slug: string; placeholder: boolean; seats: number }[]> {
+    return query(
+      sql`select slug, placeholder, seats from offices where not seats_known order by slug`,
+    );
+  }
+
+  /** The ZZ bundle whose office 1 has an unknown number of seats. */
+  function unknownSeatsBundle(): FixtureRows {
+    const files = zzBundle({ today: TODAY });
+    const seat = only(rowsOf(files, 'offices').filter((row) => row.source_key === officeSlug(1)));
+    Object.assign(seat, { seats: 1, body_size: null, seats_up_next: null, seats_known: false });
+    return files;
+  }
+
+  it('the flag loads on that office alone, and the same rows again write nothing', async () => {
+    const db = getTestDb();
+    const { result } = await loadFixture(db, input(0, unknownSeatsBundle()), { now: NOW });
+    expect(result.status).toBe('loaded');
+    expect(await unknownSeats()).toEqual([{ slug: officeSlug(1), placeholder: false, seats: 1 }]);
+    const again = await loadFixture(db, input(1, unknownSeatsBundle()), { now: LATER });
+    expect(again.result.status).toBe('loaded');
+    expect(await changesOf(again.bundleId)).toEqual([]);
+  });
+
+  it('an edition without the flag reads known, and a revert puts the flag back', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, unknownSeatsBundle()), { now: NOW });
+    const files = unknownSeatsBundle();
+    for (const row of rowsOf(files, 'offices')) {
+      delete row.seats_known;
+    }
+    const { bundleId, result } = await loadFixture(db, input(1, files), { now: LATER });
+    expect(result.status).toBe('loaded');
+    expect(await unknownSeats()).toEqual([]);
+    expect(only(await changesOf(bundleId)).before).toMatchObject({ seats_known: false });
+    await revertBundle(db, bundleId, THIRD);
+    expect(await unknownSeats()).toHaveLength(1);
+  });
+});
+
 describe('loadBundle with district registrations', () => {
   const ZZ_DISTRICT_KEYS = [
     ZZ_DISTRICTS.state,

@@ -250,6 +250,10 @@ describe('the loader columns', () => {
     expect(columnType('offices', 'pay_max_annual_cents')).toBe('bigint');
   });
 
+  it('records whether the number of seats is known', () => {
+    expect(columnType('offices', 'seats_known')).toBe('bool');
+  });
+
   it('records the body-level record count of an office as an integer', () => {
     const office = LOADER_COLUMNS.offices.map((column) => [column.name, column.type]);
     expect(office).toContainEqual(['record_activity', 'int']);

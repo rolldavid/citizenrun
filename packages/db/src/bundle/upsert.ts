@@ -317,6 +317,8 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
       jurisdiction_id: sql`j.id`,
       district_id: sql`d.id`,
       state: sql`j.state`,
+      // Absent or null reads as true (D-1111).
+      seats_known: sql`coalesce(${stagedValue('s', 'seats_known', 'bool')}, true)`,
       changed_at: now,
     }),
     { updated_at: now },

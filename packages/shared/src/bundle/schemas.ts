@@ -255,6 +255,9 @@ export const BOfficeSchema = z
     // D-948: the body-level roll-call count, written by the bundle writer; absent or null when the
     // office sits in no body with records. Optional so a row of an earlier revision still parses.
     record_activity: z.int().min(0).nullable().optional(),
+    // D-1111: false when the number of seats is not known; `seats` is then 1 and states nothing.
+    // Absent or null reads as true. Such an office is not a placeholder: its other facts are known.
+    seats_known: z.boolean().nullable().optional(),
     field_meta: FieldMetaMapSchema,
   })
   .refine(
@@ -303,7 +306,11 @@ export const BOfficeSchema = z
   .refine(
     (o) => BODY_PAGE_COLUMNS.every((column) => bodyPageProved(o[column], o.field_meta[column])),
     'a body page or contact page needs its page URL and link text in field_meta, and a null one no proof',
-  ); // D-1017
+  ) // D-1017
+  .refine(
+    (o) => o.seats_known !== false || (!o.placeholder && o.seats === 1),
+    'an office whose number of seats is not known is no placeholder and has seats 1',
+  ); // D-1111
 export type BOffice = z.infer<typeof BOfficeSchema>;
 
 export const BOfficePowerSchema = z

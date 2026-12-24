@@ -4193,6 +4193,12 @@ describe('the approved facts migrations', () => {
     ]);
   });
 
+  it('the seats of an office are known unless a row says otherwise', async () => {
+    expect(await columnsOf('offices', ['seats_known'])).toEqual([
+      { name: 'seats_known', type: 'boolean', nullable: 'NO', default: 'true' },
+    ]);
+  });
+
   it('a jurisdiction has a nullable last day and a successor that is a jurisdiction', async () => {
     expect(await columnsOf('jurisdictions', ['ended_on', 'successor_id'])).toEqual([
       { name: 'ended_on', type: 'date', nullable: 'YES', default: null },

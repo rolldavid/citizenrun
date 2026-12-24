@@ -180,6 +180,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['title', 'text'],
     ['placeholder', 'bool'],
     ['seats', 'int'],
+    ['seats_known', 'bool'],
     ['body_size', 'int'],
     ['seats_up_next', 'int'],
     ['vacant_seats_up_next', 'int'],

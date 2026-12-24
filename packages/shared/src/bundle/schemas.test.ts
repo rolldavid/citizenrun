@@ -807,6 +807,31 @@ describe('bundle row schemas', () => {
     expect(parsed.pay_max_annual_cents).toBeNull();
   });
 
+  it('an office whose number of seats is not known says so and is no placeholder', () => {
+    const office = ROW_FIXTURES.offices;
+    const unknown = { ...office, seats: 1, body_size: null, seats_up_next: null };
+    const parsed = BOfficeSchema.parse({ ...unknown, seats_known: false });
+    expect(parsed.seats_known).toBe(false);
+    // Its other facts are kept, which a placeholder may not have.
+    expect(parsed.pay_annual_cents).toBe(office.pay_annual_cents);
+    const placeholder = {
+      ...unknown,
+      placeholder: true,
+      pay_annual_cents: null,
+      filing_fee_cents: null,
+      signatures_required: null,
+      where_to_file: null,
+    };
+    expect(passes('offices', placeholder)).toBe(true);
+    expect(passes('offices', { ...placeholder, seats_known: false })).toBe(false);
+    // No number is stated beside the flag.
+    expect(passes('offices', { ...unknown, seats: 5, seats_known: false })).toBe(false);
+    expect(passes('offices', { ...unknown, seats: 5, seats_known: true })).toBe(true);
+    // A row of an earlier revision has no flag, and null is the same.
+    expect('seats_known' in office).toBe(false);
+    expect(passes('offices', { ...office, seats_known: null })).toBe(true);
+  });
+
   describe('the body page and contact page of an office', () => {
     // Fixture values only: the host and the link texts are made up.
     const pageProof = {

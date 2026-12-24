@@ -45,6 +45,7 @@ export const offices = pgTable(
     title: text('title').notNull(),
     placeholder: boolean('placeholder').notNull().default(false),
     seats: integer('seats').notNull().default(1),
+    seatsKnown: boolean('seats_known').notNull().default(true), // D-1111: false: `seats` states nothing
     bodySize: integer('body_size'),
     seatsUpNext: integer('seats_up_next'),
     vacantSeatsUpNext: integer('vacant_seats_up_next'),
