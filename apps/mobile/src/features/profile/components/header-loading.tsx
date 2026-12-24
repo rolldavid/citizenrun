@@ -14,6 +14,12 @@ export const QUIET_BLOCK = {
 } as const;
 
 const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
+// The steps C-ProfileHeader keeps round its words from medium up.
+const WIDE: ViewStyle = {
+  paddingTop: space.x2,
+  paddingHorizontal: space.x4,
+  paddingBottom: space.x6,
+};
 const LINES: ViewStyle = { flex: 1, minWidth: 0 };
 
 /**
@@ -30,10 +36,17 @@ export function HeaderLoading({ avatar }: { avatar: 'profile' | 'candidate' }): 
     borderRadius: radius.full,
     overflow: 'hidden',
   };
-  const wide: ViewStyle | null =
-    compact || avatar === 'candidate' ? null : { paddingHorizontal: space.x4 };
+  // Beside the photo of an account the words start where they will stand.
+  const wide: ViewStyle | null = compact || avatar === 'candidate' ? null : WIDE;
+  const gap = compact
+    ? space.x4
+    : wide === null
+      ? space.x6
+      : layout.breakpoint === 'expanded'
+        ? space.x12 + space.x4
+        : space.x8;
   return (
-    <View style={[ROW, { gap: compact ? space.x4 : space.x6 }, wide]}>
+    <View style={[ROW, { gap }, wide]}>
       <View style={photo}>
         <Skeleton shape="block" width={side} height={side} />
       </View>
