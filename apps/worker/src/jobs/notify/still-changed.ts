@@ -1,7 +1,6 @@
 import type { Db } from '@citizenrun/db';
-import { selectedTrackKinds } from '@citizenrun/db/bundle';
 import { FALLBACK_TIME_ZONE } from '@citizenrun/shared';
-import type { DeadlineChange } from '@citizenrun/shared';
+import type { DeadlineChange, DeadlinePlace } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 
 // What is still true of a `deadline_changed` notice a bundle raised, read when it is sent: the
@@ -21,8 +20,6 @@ type TrackNow = {
 };
 
 type PlanNow = {
-  ballot_line: string | null;
-  partisan: boolean | null;
   office_fee_cents: number | null;
   office_signatures: number | null;
   election_date: string | null; // null when the election is gone or retired
@@ -37,7 +34,7 @@ async function readPlanNow(
   // index: declarations_pkey; offices_pkey; jurisdictions_pkey; elections_pkey;
   // filing_tracks_track_key
   const [row] = await db.execute<PlanNow>(
-    sql`select d.ballot_line, o.partisan, o.filing_fee_cents::float8 as office_fee_cents,
+    sql`select o.filing_fee_cents::float8 as office_fee_cents,
                o.signatures_required as office_signatures, e.election_date::text as election_date,
                coalesce(e.election_date < (${input.now.toISOString()}::timestamptz
                  at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date, false) as passed,
@@ -57,47 +54,38 @@ async function readPlanNow(
   return row ?? null;
 }
 
-/** The values the field has now, on each track of the runner's plan and on the office. */
-function valuesNow(plan: PlanNow, field: DeadlineChange['field']): readonly Value[] | null {
-  const kinds: readonly string[] = selectedTrackKinds(
-    plan.ballot_line,
-    plan.partisan,
-    plan.tracks.map((track) => track.track),
-  );
-  const onTracks = (name: Exclude<keyof TrackNow, 'track'>): Value[] =>
-    kinds.map((kind) => plan.tracks.find((track) => track.track === kind)?.[name] ?? null);
+/** The value the field has now at one place; null when the place or the value is unknown. */
+function valueNow(plan: PlanNow, field: DeadlineChange['field'], at: DeadlinePlace): Value {
+  const track = plan.tracks.find((each) => each.track === at);
   switch (field) {
     case 'election_date':
-      return [plan.election_date];
+      return plan.election_date;
     case 'opens_on':
     case 'closes_on':
     case 'closes_time':
     case 'petition_opens':
     case 'petition_due':
-      return onTracks(field);
+      return track?.[field] ?? null;
     case 'fee_cents':
-      return [...onTracks('fee_cents'), plan.office_fee_cents];
+      return at === 'office' ? plan.office_fee_cents : (track?.fee_cents ?? null);
     case 'signatures':
-      return [...onTracks('signatures'), plan.office_signatures];
+      return at === 'office' ? plan.office_signatures : (track?.signatures ?? null);
     case 'where_to_file':
     case 'eligibility':
     case 'form_status':
-      return null; // the change carries no value to compare
+      return null; // these carry no places
   }
 }
 
-// A change was undone when the old value is back and the plan shows no other. The change does not
-// name its track, so with two different values in the plan the runner is told, as they are of a
-// value that moved on to a third.
-function undone(plan: PlanNow, change: DeadlineChange): boolean {
-  const values = valuesNow(plan, change.field);
-  if (values === null) {
-    return false;
+// The change with the values of the first place where it still holds, or null when every place it
+// was made on has its old value back. One that names no place is told: whether it was undone
+// cannot be known.
+function holding(plan: PlanNow, change: DeadlineChange): DeadlineChange | null {
+  if (change.places === undefined) {
+    return change;
   }
-  const known = values.filter((value) => value !== null);
-  return change.old === null
-    ? known.length === 0
-    : known.length > 0 && known.every((value) => value === change.old);
+  const place = change.places.find((each) => valueNow(plan, change.field, each.at) !== each.old);
+  return place === undefined ? null : { ...change, old: place.old, new: place.new };
 }
 
 /**
@@ -118,7 +106,9 @@ export async function stillChanged(
   if (plan === null) {
     return { dropped: 'gone' };
   }
-  const changes = input.changes.filter((change) => !undone(plan, change));
+  const changes = input.changes
+    .map((change) => holding(plan, change))
+    .filter((change) => change !== null);
   if (changes.length === 0) {
     return { dropped: 'undone' };
   }

@@ -307,8 +307,8 @@ export type RevertOutcome = { readonly keptCandidacies: number };
 /**
  * Restores a bundle's load, and the filing match recorded under it, from its bundle_changes in one
  * transaction, newest first, so children are undone before parents; then recomputes the headline
- * deadline and the search vector of what it touched, and marks the bundle `reverted`. A bundle
- * already `reverted` is left as it is.
+ * deadline and the search vector of what it touched, and marks the bundle `reverted`, with no
+ * `loaded_at`. A bundle already `reverted` is left as it is.
  */
 export async function revertBundle(db: Db, bundleId: string, now: Date): Promise<RevertOutcome> {
   const b = sql`${bundleId}::uuid`;
@@ -362,7 +362,10 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
       // powers.search is never left built from the reverted phrases.
       await refreshPowerSearch(tx);
     }
-    await tx.execute(sql`update data_bundles set status = 'reverted' where id = ${b}`);
+    // Its rows are no longer in place, also for the notices of a load that comes after (D-1115).
+    await tx.execute(
+      sql`update data_bundles set status = 'reverted', loaded_at = null where id = ${b}`,
+    );
     return { keptCandidacies };
   });
 }

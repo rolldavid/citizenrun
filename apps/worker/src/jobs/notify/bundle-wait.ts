@@ -9,8 +9,8 @@ import { fullCoversFilings, newerLoaded } from '../bundle/superseding.ts';
 // bundle is `loaded`, waits while the bundle is `loading` or `held` (a hold can come after the rows
 // are in place, and the approved load raises nothing again), and is dropped at any other status.
 // A `rejected` bundle whose rows are in place counts as `held`: the rejection leaves them live. The
-// notice of either goes out when a loaded bundle has taken its place, since that one saw no change
-// and raised nothing.
+// notice of either goes out when a bundle that loaded after those rows were written has taken its
+// place, since that one saw no change and raised nothing.
 
 type NotifyEventPayload = JobPayload<'notify.event'>;
 
@@ -21,8 +21,16 @@ export type BundleEvent = Extract<NotifyEventPayload, { bundleId: string | null 
 const WAIT_FIRST_SECONDS = 900; // D-1115
 const WAIT_LATER_SECONDS = 3600; // D-1115
 const FIRST_HOUR_MS = 60 * 60 * 1000;
+/** Below every other notice, so that many waiting ones never hold up a fresh one. */
+const WAIT_PRIORITY = -1;
 
-type BundleState = { status: string; kind: string; version: string; rows_in_place: boolean };
+type BundleState = {
+  id: string;
+  status: string;
+  kind: string;
+  version: string;
+  rows_in_place: boolean;
+};
 
 /** What the bundle asks of its notices now; a notice no bundle raised goes out. */
 export async function bundleVerdict(
@@ -32,10 +40,10 @@ export async function bundleVerdict(
   if (bundleId === null) {
     return 'go';
   }
-  // `loaded_at` is written with the bundle's rows, and neither a hold nor a rejection clears it.
+  // `loaded_at` is written with the bundle's rows; a revert clears it, a hold or rejection does not.
   // index: data_bundles_pkey
   const [row] = await db.execute<BundleState>(
-    sql`select status, kind, version, loaded_at is not null as rows_in_place
+    sql`select id, status, kind, version, loaded_at is not null as rows_in_place
         from data_bundles where id = ${bundleId}::uuid`,
     'objects',
   );
@@ -59,12 +67,13 @@ export async function bundleVerdict(
   }
 }
 
-// True when the bundle's rows were written and a loaded bundle has taken its place, by the rule
-// J-bundle.load supersedes with.
+// True when the bundle's rows were written and a bundle that loaded later has taken its place, by
+// the rule J-bundle.load supersedes with. A bundle loaded again has newer rows than one that was
+// loaded before it, whatever their versions.
 async function replaced(db: Db | Tx, row: BundleState): Promise<boolean> {
   return (
     row.rows_in_place &&
-    ((await newerLoaded(db, row)) ?? (await fullCoversFilings(db, row))) !== null
+    ((await newerLoaded(db, row, row.id)) ?? (await fullCoversFilings(db, row, row.id))) !== null
   );
 }
 
@@ -104,6 +113,7 @@ async function waitForBundle(ctx: JobContext, payload: BundleEvent, now: Date): 
     { ...payload, waitingSinceMs },
     {
       startAfter,
+      priority: WAIT_PRIORITY,
       throttle: {
         seconds,
         key: `${event}:${subjectOf(payload)}:${bundleId ?? ''}:${String(seconds)}`,

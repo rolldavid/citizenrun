@@ -2816,11 +2816,11 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
 
   const OLDER = '20270301T060000Z';
 
-  /** Gives the bundle a version, and says whether its rows were written. */
+  /** Gives the bundle a version, and says whether its rows were written, an hour before NOW. */
   async function versioned(bundleId: string, time: string, written: boolean): Promise<void> {
     await getTestDb().execute(
       sql`update data_bundles set version = ${time} || '-' || kind,
-                 loaded_at = case when ${written} then ${NOW}::timestamptz end
+                 loaded_at = case when ${written} then ${at(NOW_MS - 3_600_000)}::timestamptz end
           where id = ${bundleId}::uuid`,
     );
   }
@@ -3030,7 +3030,37 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
     );
   });
 
+  // An admin loaded it again after the other one: the other one never held these rows.
+  it('a bundle that loaded before the held one wrote its rows does not replace it', async () => {
+    const bundle = await insertDataBundle(getTestDb(), { kind: 'filings', status: 'held' });
+    const { payload, userId } = await candidacyScene('new_candidacy', bundle.id);
+    await versioned(bundle.id, OLDER, true);
+    for (const kind of ['full', 'filings']) {
+      const earlier = await replacedBy(kind);
+      await getTestDb().execute(
+        sql`update data_bundles set loaded_at = ${at(NOW_MS - DAY_MS)}::timestamptz
+            where id = ${earlier}::uuid`,
+      );
+    }
+    await run(payload);
+    expect(await rows()).toEqual([]);
+    await replacedBy('full', '20270302T070000Z');
+    await run(await takeQueued(), QUARTER_HOUR_LATER);
+    expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[userId, 'new_filing']]);
+  });
+
   describe('the looks at a waiting notice', () => {
+    it('come behind the fresh notices of the queue', async () => {
+      const bundle = await insertDataBundle(getTestDb(), { status: 'held' });
+      const { payload } = await deadlineScene(bundle.id);
+      await run(payload);
+      const [waiting] = await getTestDb().execute<{ priority: number }>(
+        sql`select priority from pgboss.job where name = 'notify.event'`,
+        'objects',
+      );
+      expect(waiting?.priority).toBe(-1);
+    });
+
     const MINUTE_MS = 60_000;
 
     async function delayAfter(payload: NotifyEvent, waitedMs: number): Promise<number> {
@@ -3096,7 +3126,7 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
 
     type Sides = {
       electionDate?: string;
-      track?: { opensOn: string; closesOn: string };
+      track?: { opensOn: string; closesOn: string; feeCents?: number };
       changes: DeadlineChange[];
     };
 
@@ -3135,6 +3165,12 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
       await run(waiting, DAYS_LATER);
     }
 
+    async function setOfficeFee(officeId: string, cents: number): Promise<void> {
+      await getTestDb().execute(
+        sql`update offices set filing_fee_cents = ${cents} where id = ${officeId}::uuid`,
+      );
+    }
+
     async function toldFields(): Promise<unknown[]> {
       return (await peekQueue('notify.email')).map(
         (job) => (job.data as { fields: unknown }).fields,
@@ -3146,12 +3182,18 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
       old,
       new: next,
       formId: null,
+      places: [{ at: 'nonpartisan', old, new: next }],
     });
-    const fee = (old: number | null, next: number | null): DeadlineChange => ({
+    const fee = (
+      old: number | null,
+      next: number | null,
+      at: 'office' | 'nonpartisan' = 'office',
+    ): DeadlineChange => ({
       field: 'fee_cents',
       old,
       new: next,
       formId: null,
+      places: [{ at, old, new: next }],
     });
 
     it('a deadline that has passed since is still told', async () => {
@@ -3188,22 +3230,73 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
         changes: [closes('2027-03-20', '2027-03-27'), fee(5000, 6000)],
       });
       // An admin put the fee back while the bundle was held.
-      await getTestDb().execute(
-        sql`update offices set filing_fee_cents = 5000 where id = ${officeId}::uuid`,
-      );
+      await setOfficeFee(officeId, 5000);
       await approvedLater(bundleId, payload);
       expect(await toldFields()).toEqual([['closes_on']]);
       expect((await rows())[0]?.target).toMatchObject({ fields: ['closes_on'] });
     });
 
     it('a value taken away and one first known are told, and neither when undone', async () => {
-      const gone = await sent({ changes: [fee(5000, null)] });
+      // The track holds the same fee, so the office's is gone though 5000 is still in the plan.
+      const track = { opensOn: '2027-02-01', closesOn: '2027-03-20', feeCents: 5000 };
+      const gone = await sent({ track, changes: [fee(5000, null)] });
       await approvedLater(gone.bundleId, gone.payload);
       expect(await toldFields()).toEqual([['fee_cents']]);
-      const added = await sent({ changes: [fee(null, 5000)] });
+      const known = await sent({ changes: [fee(null, 5000)] });
+      await setOfficeFee(known.officeId, 5000);
+      await approvedLater(known.bundleId, known.payload);
+      expect(await toldFields()).toHaveLength(2);
+      expect(dropReasons()).toEqual([]);
+
+      const back = await sent({ track, changes: [fee(5000, null)] });
+      await setOfficeFee(back.officeId, 5000);
+      await approvedLater(back.bundleId, back.payload);
+      const added = await sent({ track, changes: [fee(null, 5000)] });
       await approvedLater(added.bundleId, added.payload);
-      expect(await toldFields()).toHaveLength(1);
-      expect(dropReasons()).toEqual(['undone']);
+      expect(await toldFields()).toHaveLength(2);
+      expect(dropReasons()).toEqual(['undone', 'undone']);
+    });
+
+    it('a value gone from the track is told while the office still holds it', async () => {
+      const track = { opensOn: '2027-02-01', closesOn: '2027-03-20' };
+      const { officeId, bundleId, payload } = await sent({
+        track,
+        changes: [fee(5000, null, 'nonpartisan')],
+      });
+      await setOfficeFee(officeId, 5000);
+      await approvedLater(bundleId, payload);
+      expect(await toldFields()).toEqual([['fee_cents']]);
+    });
+
+    it('a change undone in one place is told with the values of the other', async () => {
+      const { officeId, bundleId, payload } = await sent({
+        track: { opensOn: '2027-02-01', closesOn: '2027-03-20', feeCents: 5000 },
+        changes: [
+          {
+            ...fee(5000, 6000, 'nonpartisan'),
+            places: [
+              { at: 'nonpartisan', old: 5000, new: 6000 },
+              { at: 'office', old: 2500, new: 3000 },
+            ],
+          },
+        ],
+      });
+      await setOfficeFee(officeId, 3000);
+      await approvedLater(bundleId, payload);
+      expect((await rows())[0]?.target).toMatchObject({
+        fields: ['fee_cents'],
+        old: [2500],
+        new: [3000],
+      });
+    });
+
+    it('a change queued without its place is told, also when the old value is there', async () => {
+      const { officeId, bundleId, payload } = await sent({
+        changes: [{ field: 'fee_cents', old: 5000, new: 6000, formId: null }],
+      });
+      await setOfficeFee(officeId, 5000);
+      await approvedLater(bundleId, payload);
+      expect(await toldFields()).toEqual([['fee_cents']]);
     });
 
     it('nothing is told once the election is over', async () => {
@@ -3222,6 +3315,7 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
         old,
         new: next,
         formId: null,
+        places: [{ at: 'election', old, new: next }],
       });
       const past = await sent({
         electionDate: '2027-03-04',
