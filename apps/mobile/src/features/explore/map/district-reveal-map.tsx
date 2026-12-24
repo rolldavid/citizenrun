@@ -1,6 +1,6 @@
 // MAP-district-reveal: the small map that outlines the districts a person lives in. The base style
-// and the mask, each district as the selection line over its casing, the camera stepping out to all
-// that is drawn, and no gesture. It fetches nothing; the districts stay in memory and nothing about
+// and the mask, each district in the color and line of its level, the camera stepping out to all that
+// is drawn and settling on the person's own districts, and no gesture. It fetches nothing; the districts stay in memory and nothing about
 // them is stored or logged (MAP-privacy).
 import {
   MAP_WEB_CSS,
@@ -32,10 +32,12 @@ import { useTheme } from '@/ui/theme';
 import { radius, size } from '@/ui/tokens';
 
 import { boundsAtMaxZoom } from './home-bounds';
-import { buildRevealLayers } from './layers';
+import { REVEAL_STATEWIDE, buildRevealLayers } from './layers';
+import { mapLevelTokens } from './level-tokens';
 import { ATTRIBUTION_FULL_FROM, AUTO_MAX_ZOOM, MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import type { MapViewerDistrict } from './office-map.types';
-import { REVEAL_PADDING, revealBounds, revealFit } from './use-district-reveal';
+import { outlinePolygons } from './outline-polygons';
+import { REVEAL_PADDING, revealFit, revealTarget, statewideIds } from './use-district-reveal';
 
 export type DistrictRevealMapProps = {
   /** The style of the active theme, as OfficeMap's. */
@@ -46,6 +48,8 @@ export type DistrictRevealMapProps = {
   districts: readonly MapViewerDistrict[];
   /** How many are drawn: 0 to districts.length. */
   shown: number;
+  /** True once the camera belongs on the person's own districts. */
+  settled: boolean;
   /** The camera's duration per step; 0 jumps. */
   stepMs: number;
   /** Default false: a 4:5 box as wide as its place. True: it fills the box it is put in. */
@@ -97,6 +101,7 @@ export function DistrictRevealMap({
   sources,
   districts,
   shown,
+  settled,
   stepMs,
   fills = false,
   testID,
@@ -115,29 +120,33 @@ export function DistrictRevealMap({
   const [status, setStatus] = useState<Status>('loading');
   const pulse = usePulse(true);
 
-  const data = useMemo<MapFeatureCollection>(
-    () => ({
+  const data = useMemo<MapFeatureCollection>(() => {
+    const statewide = statewideIds(districts);
+    return {
       type: 'FeatureCollection',
       features: districts.flatMap((district, index): MapGeoJsonFeature[] => {
         // Only what the outline parses to is drawn; a string that is anything else draws nothing.
         const geometry = district.outline === null ? null : outlineToGeoJson(district.outline);
-        return geometry === null
-          ? []
-          : [
-              {
-                type: 'Feature',
-                id: null,
-                geometry,
-                properties: { kind: 'reveal', order: index + 1 },
-              },
-            ];
+        if (district.outline === null || geometry === null) return [];
+        const whole = statewide.has(district.districtId);
+        const level = whole ? REVEAL_STATEWIDE : district.level;
+        const order = index + 1;
+        return [
+          { type: 'Feature', id: null, geometry, properties: { kind: 'reveal', level, order } },
+          // A statewide district has no fill.
+          ...(whole ? [] : outlinePolygons(district.outline)).map((polygon): MapGeoJsonFeature => ({
+            type: 'Feature',
+            id: null,
+            geometry: polygon,
+            properties: { kind: 'reveal-fill', level, order },
+          })),
+        ];
       }),
-    }),
-    [districts],
-  );
+    };
+  }, [districts]);
   const geojsonSources = useMemo(() => [{ id: OVERLAY_SOURCE_ID, data }], [data]);
   const layers = useMemo(
-    () => buildRevealLayers(shown, mapThemeTokens(theme.name)),
+    () => buildRevealLayers(shown, mapThemeTokens(theme.name), mapLevelTokens(theme.name)),
     [shown, theme.name],
   );
   const attributionShort = t('explore:map.attributionShort');
@@ -148,26 +157,30 @@ export function DistrictRevealMap({
     }),
     [theme.color, attributionShort],
   );
-  // Where a surface created now opens: on every outline drawn so far, and before the first is drawn
-  // on that first one, so drawing it needs no move.
-  const opens = useMemo(() => revealBounds(districts, Math.max(shown, 1)), [districts, shown]);
+  // Where a surface created now opens: on every outline drawn so far, before the first is drawn on
+  // that first one, so drawing it needs no move, and once settled on the last frame.
+  const opens = useMemo(
+    () => revealTarget(districts, Math.max(shown, 1), settled),
+    [districts, shown, settled],
+  );
 
   const ready = status === 'ready';
-  // MAP-district-reveal-sequence: one move out with each district drawn, over the step's length. The
+  // MAP-district-reveal-sequence: one move out with each district drawn, over the step's length, and
+  // the one that settles. The
   // camera already stands on what was drawn when the surface was created, so that needs none; what
   // was drawn while the map loaded is jumped to once the map is ready.
   useEffect(() => {
     if (!ready || opening === null) return;
     const jump = !seenReady.current;
     seenReady.current = true;
-    const fit = revealFit(districts, shown, stepMs);
+    const fit = revealFit(districts, shown, settled, stepMs);
     if (fit === null || sameBounds(fit.bounds, lastTarget.current ?? opening.target)) return;
     lastTarget.current = fit.bounds;
     surface.current?.fitBounds(fit.bounds, {
       ...fit.opts,
       durationMs: jump ? 0 : fit.opts.durationMs,
     });
-  }, [ready, opening, districts, shown, stepMs]);
+  }, [ready, opening, districts, shown, settled, stepMs]);
 
   const onStatus = (next: MapStatus): void => {
     switch (next.kind) {

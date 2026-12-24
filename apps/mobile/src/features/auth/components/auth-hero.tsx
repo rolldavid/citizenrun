@@ -66,7 +66,7 @@ export function AuthHeroHalf({ tiles = null }: { tiles?: ReactNode }): JSX.Eleme
           <Lockup form="full" capHeight={size.wordmarkCap.rail} />
           <View style={WORDS}>
             <Text role="displayHero" tone="onHero">
-              {t('auth:welcome.title')}
+              {t('feed:landing.title')}
             </Text>
             <Text role="body" tone="onHeroSecondary">
               {t('auth:welcome.body')}
@@ -90,7 +90,7 @@ export function AuthHeroBand(): JSX.Element {
           <Lockup form="full" capHeight={size.wordmarkCap.rail} />
           <View style={BAND_WORDS}>
             <Text role="display" tone="onHero">
-              {t('auth:welcome.title')}
+              {t('feed:landing.title')}
             </Text>
             <Text role="body" tone="onHeroSecondary">
               {t('auth:welcome.body')}

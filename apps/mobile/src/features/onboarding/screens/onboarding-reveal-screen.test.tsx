@@ -42,7 +42,9 @@ const SUMMARY = 'onboarding.reveal-summary';
 const ROW = 'onboarding.reveal-row';
 const CONTINUE = 'onboarding.reveal-continue';
 const FOURTEEN = 'You live in 14 districts with 38 elected offices.';
-const STEP = 240;
+const SETTLE = 240;
+// Fourteen districts and the move that settles last fourteen steps of 240 ms together.
+const STEP = Math.floor((SETTLE * 13) / 14);
 const MAP_WAIT_MS = 1200;
 /** Motion reduced: everything arrives at once, as it does where the sequence cannot play. */
 const STILL: RenderWithProvidersOptions = { reducedMotion: true };
@@ -141,6 +143,12 @@ function heldLines(): Element[] {
 }
 
 /** How many camera moves the map was asked for. */
+/** The districts the map holds an outline of. */
+function outlines(): unknown[] {
+  const features = mapFake.lastProps()?.geojson['cr-overlay']?.features ?? [];
+  return features.filter((feature) => feature.properties['kind'] === 'reveal');
+}
+
 function fits(): Extract<(typeof mapFake.calls)[number], { op: 'fitBounds' }>[] {
   return mapFake.calls.flatMap((call) => (call.op === 'fitBounds' ? [call] : []));
 }
@@ -205,7 +213,7 @@ describe('OnboardingRevealScreenView', () => {
 
     // Every outline at once, on a map that takes no touch.
     expect(screen.getByTestId(MAP)).toBeTruthy();
-    expect(mapFake.lastProps()?.geojson['cr-overlay']?.features).toHaveLength(14);
+    expect(outlines()).toHaveLength(14);
     expect(mapFake.lastProps()?.interactiveLayerIds).toEqual([]);
 
     // The closing line is the screen's one heading, read as one sentence.
@@ -248,7 +256,7 @@ describe('OnboardingRevealScreenView', () => {
       'You live in 1 district with 1 elected office.',
     );
     expect(screen.getAllByTestId(ROW)).toHaveLength(1);
-    expect(mapFake.lastProps()?.geojson['cr-overlay']?.features).toHaveLength(1);
+    expect(outlines()).toHaveLength(1);
   });
 
   it('holds the place of a map whose addresses are loading', () => {
@@ -305,7 +313,7 @@ describe('OnboardingRevealScreenView', () => {
     // They are named in that one line: neither drawn, nor counted, nor given a row.
     expect(screen.getByTestId(SUMMARY).textContent).toBe(FOURTEEN);
     expect(screen.getAllByTestId(ROW)).toHaveLength(14);
-    expect(mapFake.lastProps()?.geojson['cr-overlay']?.features).toHaveLength(14);
+    expect(outlines()).toHaveLength(14);
 
     draw({ ...fixtures.revealApproximate, approximateCount: 1 }, STILL);
     expect(screen.getByTestId('onboarding.reveal-may-include').textContent).toBe(
@@ -358,10 +366,15 @@ describe('OnboardingRevealScreenView', () => {
     draw(fixtures.revealSequence, {}, 6);
     expect(rowNames()).toEqual(FIRST_SIX.map((name) => `${name}, ${levelOf(name)}`));
     // Six outlines on the map, of the fourteen it holds.
-    expect(mapFake.lastProps()?.geojson['cr-overlay']?.features).toHaveLength(14);
+    expect(outlines()).toHaveLength(14);
     expect(
-      mapFake.lastProps()?.layers.find((layer) => layer.id === 'cr-reveal-line')?.filter,
-    ).toEqual(['all', ['==', ['get', 'kind'], 'reveal'], ['<=', ['get', 'order'], 6]]);
+      mapFake.lastProps()?.layers.find((layer) => layer.id === 'cr-reveal-county-line')?.filter,
+    ).toEqual([
+      'all',
+      ['==', ['get', 'kind'], 'reveal'],
+      ['==', ['get', 'level'], 'county'],
+      ['<=', ['get', 'order'], 6],
+    ]);
     // The line holds its place and cannot be seen, read or found.
     expect(screen.queryByTestId(SUMMARY)).toBeNull();
     expect(screen.queryAllByRole('heading')).toEqual([]);
@@ -514,12 +527,19 @@ describe('OnboardingRevealScreenView', () => {
     expect(rowNames()).toHaveLength(14);
     expect(screen.getByTestId(SUMMARY).textContent).toBe(FOURTEEN);
     expect(heldLines()).toEqual([]);
-    // Thirteen moves, each a fit over the step's length that stops at zoom 12.
+    // Thirteen moves out, each a fit over the step's length that stops at zoom 12.
     expect(fits()).toHaveLength(13);
     for (const fit of fits()) {
       expect(fit.opts.durationMs).toBe(STEP);
       expect(fit.opts.maxZoom).toBe(12);
     }
+    // Then one back in, on the districts that do not cover the state (D-1100).
+    pass(STEP);
+    expect(fits()).toHaveLength(14);
+    expect(fits()[13]?.bounds).toEqual(fits()[11]?.bounds);
+    expect(fits()[13]?.opts).toMatchObject({ durationMs: SETTLE, maxZoom: 12 });
+    steps(5);
+    expect(fits()).toHaveLength(14);
   });
 
   it('a light haptic for each district and success for the last', () => {

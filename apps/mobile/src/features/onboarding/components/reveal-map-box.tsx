@@ -21,6 +21,8 @@ export type RevealMapBoxProps = {
   order: readonly MapViewerDistrict[];
   /** How many of them are drawn. */
   shown: number;
+  /** True once the camera belongs on the person's own districts. */
+  settled: boolean;
   /** The camera's duration per step; 0 jumps. */
   stepMs: number;
   /** 'half': it fills the left half of a wide window. A number: its height over the rows. */
@@ -55,6 +57,7 @@ export function RevealMapBox({
   vm,
   order,
   shown,
+  settled,
   stepMs,
   height,
   onStateChange,
@@ -94,6 +97,7 @@ export function RevealMapBox({
           sources={sources}
           districts={order}
           shown={shown}
+          settled={settled}
           stepMs={stepMs}
           fills={true}
           testID={REVEAL_MAP_TEST_ID}

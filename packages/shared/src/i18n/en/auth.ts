@@ -1,6 +1,5 @@
 export const auth = {
   welcome: {
-    title: 'Your town has open\u00a0seats.',
     body: 'See what each office pays, what it decides and how many votes it takes. Then follow the people running, or run.',
   },
   methods: {

@@ -42,8 +42,9 @@ const AFTER_ROWS: ViewStyle = { marginTop: space.x4, gap: space.x4 };
  * SCR-onboarding-reveal: where the person lives, as districts and offices. The map of the districts
  * fills the left half of a wide window and stands over the rows on a narrower one; beside it one
  * sentence with the two real numbers, a card for each district, and one button. The districts are
- * drawn one at a time, smallest first, and each one's card rises as it lands; the sentence, the cards
- * of districts with no outline and the notes rise with the last. Under reduced motion, and when the map
+ * drawn one at a time, smallest first, in the color of their level, and each one's card rises as it
+ * lands; the map then settles on the person's own districts (D-1100). The sentence, the cards
+ * of districts with no outline and the notes rise with the last district. Under reduced motion, and when the map
  * cannot join in, everything arrives at once. No figure counts up, and the button never waits. Drawn by
  * the location step in place of its content: it has no route of its own.
  */
@@ -112,6 +113,7 @@ export function OnboardingRevealScreenView({ vm }: { vm: DistrictRevealViewModel
         vm={vm}
         order={reveal.order}
         shown={reveal.shown}
+        settled={reveal.settled}
         stepMs={reveal.stepMs}
         height={
           wide
