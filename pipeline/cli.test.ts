@@ -373,7 +373,7 @@ describe('the command line', () => {
     }
     expect(help).toContain('templates --check');
     expect(help).toContain(
-      'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--artifact-dir <dir> [--artifact-all]] [--dry-run]',
+      'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--withhold <file,file>] [--artifact-dir <dir> [--artifact-all]] [--dry-run]',
     );
     expect(help).toContain('--plan-out <path>');
   });

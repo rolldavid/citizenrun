@@ -812,7 +812,11 @@ async function download(
   guestbook: boolean,
 ): Promise<Downloaded> {
   const recording = recorder(ctx);
-  const result = await ensureDatasetFile(recording.ctx, { ...opts, maxBytes: MEDSL_MAX_BYTES });
+  const result = await ensureDatasetFile(recording.ctx, {
+    ...opts,
+    maxBytes: MEDSL_MAX_BYTES,
+    perFileRecord: true,
+  });
   if ('key' in result) {
     // The edition record was written through the recording context; read it into this one so
     // `datasetEntry` finds it.

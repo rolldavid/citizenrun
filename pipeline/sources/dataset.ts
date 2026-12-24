@@ -62,6 +62,8 @@ export type EnsureDatasetFileOptions = {
   readonly sourceUrl?: string;
   /** Sends no conditional request even when the record lists the file. */
   readonly unconditional?: boolean;
+  /** Writes a per-file metadata record under `_files/<file>.json` for parallel multi-writer datasets. */
+  readonly perFileRecord?: boolean;
 };
 
 /** `datasetEntry` for a dataset edition this run has not read or written a record of. */
@@ -115,6 +117,9 @@ function mergeEditionRecords(
   legacy: EditionRecord | null,
   fileRecords: readonly EditionFileRecord[],
 ): EditionRecord | null {
+  if (fileRecords.length === 0) {
+    return legacy;
+  }
   const first = legacy ?? fileRecords[0];
   if (first === undefined) {
     return null;
@@ -288,7 +293,7 @@ export async function ensureDatasetFile(
       }
       // A revalidation is a fetch: the record keeps the day the source was confirmed (D-968).
       if (record !== null && (record.confirmed_on ?? record.downloaded_on) < ctx.today) {
-        if (listed !== null) {
+        if (opts.perFileRecord === true && listed !== null) {
           await writeEditionFileRecord(ctx, {
             dataset: record.dataset,
             edition: record.edition,
@@ -334,14 +339,16 @@ export async function ensureDatasetFile(
       };
       const sourceUrl = record?.source_url ?? opts.sourceUrl ?? opts.url;
       const seeded = record?.seeded ?? false;
-      await writeEditionFileRecord(ctx, {
-        dataset: opts.dataset,
-        edition: opts.edition,
-        downloaded_on: ctx.today,
-        source_url: sourceUrl,
-        seeded,
-        file: entry,
-      });
+      if (opts.perFileRecord === true) {
+        await writeEditionFileRecord(ctx, {
+          dataset: opts.dataset,
+          edition: opts.edition,
+          downloaded_on: ctx.today,
+          source_url: sourceUrl,
+          seeded,
+          file: entry,
+        });
+      }
       const files = (record?.files ?? []).filter((file) => file.name !== opts.file);
       files.push(entry);
       files.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));

@@ -1185,7 +1185,7 @@ describe('pipeline-records workflow', () => {
       .map(runOf)
       .filter((run) => run !== '');
     expect(runs).toEqual([
-      'pnpm run pipeline ai-submit',
+      'pnpm run pipeline ai-submit --budget-minutes 75',
       'pnpm run pipeline ai-submit --kind label',
       'pnpm run pipeline ai-submit --kind minutes',
       'pnpm run pipeline ai-submit --kind donor',

@@ -269,6 +269,7 @@ describe('ensureDatasetFile', () => {
           url,
           file,
           sourceUrl: 'https://example.test/datasets/',
+          perFileRecord: true,
         }),
       };
     });
