@@ -1,4 +1,6 @@
 import { STATE_CODES } from './constants/geo.ts';
+import { matcherFloorMet } from './names/matcher-floor.ts';
+import type { MatcherFloor } from './names/matcher-floor.ts';
 
 /** The gate report keys of E-ADM-58, in metric order 33 to 37. */
 export const MODEL_GATE_KEYS = [
@@ -90,7 +92,10 @@ export function easeGatePasses(input: {
   );
 }
 
-/** The filing matcher's gate, ML-train-matcher's `decisions_gate`. */
-export function matcherGatePasses(decisions: number): boolean {
-  return decisions >= MATCHER_GATE_DECISIONS;
+/**
+ * The filing matcher's gate: ML-train-matcher's `decisions_gate`, and the replay floor of the newest
+ * registered matcher. `floor` is null while none is registered: the decisions alone decide then.
+ */
+export function matcherGatePasses(decisions: number, floor: MatcherFloor | null): boolean {
+  return decisions >= MATCHER_GATE_DECISIONS && (floor === null || matcherFloorMet(floor));
 }

@@ -1158,6 +1158,62 @@ async function locate(
   return sample;
 }
 
+/** Where a run stands in its schedule, and the snapshots it has built. */
+type FeedPace = {
+  /** When the last call started, and its offset in the schedule. */
+  start: number;
+  offset: number;
+  /** When the last build's answer arrived; null before the first. */
+  builtAt: number | null;
+  readonly snapshotIds: Set<string>;
+};
+
+function startPace(deps: PerfDeps): FeedPace {
+  return { start: deps.nowMs(), offset: 0, builtAt: null, snapshotIds: new Set() };
+}
+
+/**
+ * Waits until the call is due. A slow response shifts later calls forward: a run never catches up.
+ * The API reuses a snapshot by its own clock, so a build waits the whole interval from the last
+ * build's answer: that snapshot was made before it, however late its request arrived.
+ */
+async function waitForCall(deps: PerfDeps, pace: FeedPace, call: ScheduledCall): Promise<void> {
+  const due = pace.start + call.atMs - pace.offset;
+  await sleepUntil(
+    deps,
+    call.kind === 'feed' && pace.builtAt !== null
+      ? Math.max(due, pace.builtAt + FEED_BUILD_INTERVAL_MS)
+      : due,
+  );
+  pace.start = deps.nowMs();
+  pace.offset = call.atMs;
+}
+
+/** One feed build with a snapshot the run has not seen; a MeasureError otherwise. */
+async function buildFeed(
+  client: Client,
+  deps: PerfDeps,
+  pace: FeedPace,
+): Promise<{ answer: Awaited<ReturnType<Client['send']>>; snapshotId: string }> {
+  const answer = await client.send('GET', '/v1/feed', '/v1/feed?refresh=1');
+  pace.builtAt = deps.nowMs();
+  if (answer.status !== 200) {
+    throw new MeasureError(
+      `GET /v1/feed answered ${String(answer.status)} ${errorCodeOf(answer.body)}`,
+    );
+  }
+  const snapshotId = field(answer.body, 'snapshotId');
+  if (
+    typeof snapshotId !== 'string' ||
+    snapshotId.trim() === '' ||
+    pace.snapshotIds.has(snapshotId)
+  ) {
+    throw new MeasureError('feed build skipped: the snapshot did not change');
+  }
+  pace.snapshotIds.add(snapshotId);
+  return { answer, snapshotId };
+}
+
 async function measureCoordinates(
   client: Client,
   deps: PerfDeps,
@@ -1170,15 +1226,10 @@ async function measureCoordinates(
   if (feed) deps.print('perf:api: measuring BUD-api-feed');
   const locations: number[] = [];
   const builds: number[] = [];
-  const snapshotIds = new Set<string>();
-  let previousStart = deps.nowMs();
-  let previousOffset = 0;
+  const pace = startPace(deps);
   for (const call of locationSchedule(lookup ? LOOKUP_ROUNDS : FEED_POINTS)) {
     if (feed) {
-      // A slow response shifts later calls forward. Never catch up inside the reuse window.
-      await sleepUntil(deps, previousStart + call.atMs - previousOffset);
-      previousStart = deps.nowMs();
-      previousOffset = call.atMs;
+      await waitForCall(deps, pace, call);
     } else if (call.kind === 'feed') {
       continue;
     }
@@ -1189,17 +1240,7 @@ async function measureCoordinates(
       locations.push(await locate(client, body, point.index, point.state));
       continue;
     }
-    const answer = await client.send('GET', '/v1/feed', '/v1/feed?refresh=1');
-    const id = field(answer.body, 'snapshotId');
-    if (
-      answer.status !== 200 ||
-      typeof id !== 'string' ||
-      id.trim() === '' ||
-      snapshotIds.has(id)
-    ) {
-      throw new MeasureError('feed build skipped: the snapshot did not change');
-    }
-    snapshotIds.add(id);
+    const { answer } = await buildFeed(client, deps, pace);
     builds.push(sampleOf(answer, 'GET', '/v1/feed'));
     if (builds.length === FEED_POINTS * BUILDS_PER_POINT) {
       await save('BUD-api-feed', builds);
@@ -1674,14 +1715,9 @@ async function measureFeedBuilds(
   check: ((snapshotId: string, build: number) => Promise<void>) | null,
 ): Promise<number[]> {
   const builds: number[] = [];
-  const snapshotIds = new Set<string>();
-  let previousStart = deps.nowMs();
-  let previousOffset = 0;
+  const pace = startPace(deps);
   for (const call of feedOnlySchedule()) {
-    // A slow response shifts later calls forward. Never catch up inside the reuse window.
-    await sleepUntil(deps, previousStart + call.atMs - previousOffset);
-    previousStart = deps.nowMs();
-    previousOffset = call.atMs;
+    await waitForCall(deps, pace, call);
     if (call.kind === 'location') {
       const point = PERF_POINTS[call.pointIndex];
       if (!point) throw new MeasureError('missing measurement point');
@@ -1693,20 +1729,10 @@ async function measureFeedBuilds(
       );
       continue;
     }
-    const answer = await client.send('GET', '/v1/feed', '/v1/feed?refresh=1');
-    const id = field(answer.body, 'snapshotId');
-    if (
-      answer.status !== 200 ||
-      typeof id !== 'string' ||
-      id.trim() === '' ||
-      snapshotIds.has(id)
-    ) {
-      throw new MeasureError('feed build skipped: the snapshot did not change');
-    }
-    snapshotIds.add(id);
+    const { answer, snapshotId } = await buildFeed(client, deps, pace);
     const sample = sampleOf(answer, 'GET', '/v1/feed');
     if (check !== null) {
-      await check(id, builds.length + 1);
+      await check(snapshotId, builds.length + 1);
     }
     builds.push(sample);
   }

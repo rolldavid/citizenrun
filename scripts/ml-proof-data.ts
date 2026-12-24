@@ -2092,7 +2092,8 @@ export function proofDecisionRow(index: number): ProofDecisionRow {
   const { filing, person } = proofNames(pattern, draws);
   const matched = draws.label < chance;
   const candidate = proofCandidate(filing, person, {
-    sameOffice: draws.sameOffice < (matched ? 0.8 : 0.4),
+    // Set apart enough that the fitted matcher meets the replay floor (matcherFloorOf).
+    sameOffice: draws.sameOffice < (matched ? 0.95 : 0.2),
     aliasHit: draws.aliasHit < (matched ? 0.12 : 0.01),
     partyMatch: draws.partyKnown < 0.3 ? null : draws.partyMatch < (matched ? 0.9 : 0.5),
   });

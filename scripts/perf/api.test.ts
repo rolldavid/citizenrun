@@ -543,6 +543,8 @@ type Kind =
 
 type Overrides = {
   feed?: (index: number) => { status: number; snapshotId: string | null; timing: number | null };
+  /** How late a feed request reaches the API. */
+  feedArrival?: (index: number) => number;
   mineDelay?: number;
   /** The account's onboarding step when it signs in; `done` when absent. */
   onboardingStep?: 'photo' | 'location';
@@ -669,6 +671,7 @@ function harness(
         if (step !== 'done') return error(403, 'onboarding_incomplete');
         const index = feedPoints.length;
         feedPoints.push(currentPoint);
+        clock += overrides.feedArrival?.(index) ?? 0;
         note('feed');
         const result = overrides.feed?.(index) ?? {
           status: 200,
@@ -917,6 +920,17 @@ describe('main', () => {
     expect(h.printed.at(-1)).toBe('BUD-api-feed p95 300 ms (target under 300 ms): miss');
   });
 
+  it('a feed request that arrives late leaves the next one the whole reuse window', async () => {
+    // Every other request reaches the API 1.2 seconds after it was sent, as on a loaded machine.
+    const h = harness({ feedArrival: (i) => (i % 2 === 0 ? 1200 : 0) });
+    expect(await main([...DIR_ARGS, '--budgets', 'BUD-api-feed'], h.deps)).toBe(0);
+    const builds = h.starts.get('feed') ?? [];
+    expect(builds).toHaveLength(60);
+    for (const [i, time] of builds.entries()) {
+      if (i > 0) expect(time - (builds[i - 1] ?? Infinity)).toBeGreaterThanOrEqual(30_000);
+    }
+  });
+
   it('retains finished feed results when a later lookup fails its state check', async () => {
     const h = harness({ mineState: (i) => (i === 10 ? 'ZZ' : (PERF_POINTS[i]?.state ?? 'ZZ')) });
     expect(await main(DIR_ARGS, h.deps)).toBe(4);
@@ -947,7 +961,9 @@ describe('main', () => {
       expect(h.printed.at(-1)).toContain(
         failure.timing === null
           ? 'Server-Timing'
-          : 'feed build skipped: the snapshot did not change',
+          : failure.status !== 200
+            ? 'GET /v1/feed answered 503'
+            : 'feed build skipped: the snapshot did not change',
       );
       expect(h.feedPoints).toHaveLength(7);
       expect(h.locationCalls()).toBe(2);
@@ -2238,6 +2254,17 @@ describe('feed-arm runs (L-feed-arm)', () => {
     expect(s.dbClosed()).toBe(1);
     expect(h.printed.every((line) => line.startsWith('perf.'))).toBe(true);
     expectNothingPrivate(h);
+  });
+
+  it('a feed-arm build waits the whole reuse window after a request that arrived late', async () => {
+    const h = harness({ feedArrival: (i) => (i % 2 === 0 ? 1200 : 0) });
+    standIn(h);
+    expect(await main(MODEL_ARGS, h.deps)).toBe(0);
+    const builds = h.starts.get('feed') ?? [];
+    expect(builds).toHaveLength(60);
+    for (const [i, time] of builds.entries()) {
+      if (i > 0) expect(time - (builds[i - 1] ?? Infinity)).toBeGreaterThanOrEqual(30_000);
+    }
   });
 
   it('a version already registered is activated from its rows and sized from the store', async () => {
