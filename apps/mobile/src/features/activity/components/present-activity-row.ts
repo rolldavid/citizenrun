@@ -6,7 +6,7 @@ import {
   localDateTimeIn,
   relativeAge,
 } from '@citizenrun/shared';
-import type { ErrorCode, NotificationView, TFunction, UserSummary } from '@citizenrun/shared';
+import type { NotificationView, TFunction, UserSummary } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { FollowButtonProps } from '@/ui/components/follow-button';

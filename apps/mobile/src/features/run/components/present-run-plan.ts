@@ -9,7 +9,6 @@ import {
 } from '@citizenrun/shared';
 import type {
   BallotLine,
-  ErrorCode,
   FieldMeta,
   FilingTrack,
   FormView,
