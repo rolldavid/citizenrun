@@ -197,7 +197,18 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
         retention: null
         schedule: 'ct_school_municipal'
         track_set: 'ct_school_partisan'

@@ -610,16 +610,27 @@ describe('Alabama statute pass, county', () => {
       expect(start?.source_url, key).toBe(`${CODE}${section}`);
       expect(start?.citation, key).toBe(`Code of Ala. 1975, § ${section}`);
     }
-    // The commission (the second Wednesday after the general election, 11-3-1(d)), and the sheriff
-    // and coroner (36-3-4(a)), circuit clerk (36-3-2) and district attorneys (36-3-3), whose terms
-    // run from the first Monday after the second Tuesday of January, begin on days the rule's shape
-    // cannot state; the revenue commissioner's and license commissioners' terms are set by local
-    // acts not read. None has a rule.
+    // Sheriff and coroner (36-3-4(a)) and circuit clerk (36-3-2) start on the first Monday after
+    // the second Tuesday in January (on or after January 14).
+    const firstMonAfterSecondTue = {
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 14,
+      weekday: 'mon',
+      year_offset: 1,
+    };
+    for (const [key, citation] of [
+      ['sheriff', 'Ala. Code 36-3-4(a)'],
+      ['coroner', 'Ala. Code 36-3-4(a)'],
+      ['circuit-clerk', 'Ala. Code 36-3-2'],
+    ] as const) {
+      const start = mergedEntry(key).term_start;
+      expect(start?.value, key).toEqual(firstMonAfterSecondTue);
+      expect(start?.citation, key).toBe(citation);
+    }
+    // The commission, district attorneys, and locally set revenue and license commissioners stay null.
     for (const key of [
       'county-commission',
-      'sheriff',
-      'coroner',
-      'circuit-clerk',
       'revenue-commissioner',
       'license-commissioner',
       'mobile-license-commissioner',

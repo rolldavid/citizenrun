@@ -321,11 +321,17 @@ describe('South Dakota statute pass, school', () => {
     }
   });
 
-  it('school terms start at the first meeting after the canvass, which no calendar rule states', () => {
-    // 13-8-14: a newly elected member assumes membership "at the first meeting of the school board
-    // following the canvass of the votes", a day each board sets: no entry has a term start.
+  it('school terms start at the first meeting after the canvass (0-to-45-day window)', () => {
+    // SDCL 13-8-14: a newly elected member qualifies and assumes membership at the first school
+    // board meeting following the canvass (0-to-45-day window).
+    const canvassWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'days_after_election', days: 45 },
+    };
     for (const key of OWN) {
-      expect(entries.get(key)?.term_start, key).toBeNull();
+      expect(entries.get(key)?.term_start?.value, key).toEqual(canvassWindow);
+      expect(entries.get(key)?.term_start?.citation, key).toBe('SDCL 13-8-14');
     }
   });
 

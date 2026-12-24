@@ -54,6 +54,22 @@ government_types:
           quote: 'The regular terms of board members shall be 4 years.'
           citation: 'Wis. Stat. 119.08(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 4
+              day: 22
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 5
+              day: 7
+              year_offset: 0
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/119.10
+          quote: Annually, no earlier than the 4th Monday in April and no later than the first Monday in May, the board shall hold its organizational meeting
+          citation: Wis. Stat. 119.10(2)
         schedule: 'wi_school_spring'
         track_set: 'wi_school_spring'
         partisan: null
@@ -122,6 +138,22 @@ government_types:
           quote: 'The regular terms of board members shall be 4 years.'
           citation: 'Wis. Stat. 119.08(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 4
+              day: 22
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 5
+              day: 7
+              year_offset: 0
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/119.10
+          quote: Annually, no earlier than the 4th Monday in April and no later than the first Monday in May, the board shall hold its organizational meeting
+          citation: Wis. Stat. 119.10(2)
         schedule: 'wi_school_spring'
         track_set: 'wi_school_spring'
         partisan: null

@@ -865,6 +865,17 @@ government_types:
           quote: 'All of these officers shall serve for terms of four years and until their successors are elected and qualify.'
           citation: 'S.C. Const. art. V, sec. 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 1
+          source_url: https://www.scstatehouse.gov/code/t04c011.php
+          quote: The time for the commencement of the terms of office of the various county officers is the first Tuesday in January next after their election
+          citation: S.C. Code 4-11-10
         schedule: 'sc_county_partisan'
         track_set: 'sc_county_partisan'
         partisan:
@@ -936,6 +947,17 @@ government_types:
           quote: 'All of these officers shall serve for terms of four years and until their successors are elected and qualify.'
           citation: 'S.C. Const. art. V, sec. 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 1
+          source_url: https://www.scstatehouse.gov/code/t04c011.php
+          quote: The time for the commencement of the terms of office of the various county officers is the first Tuesday in January next after their election
+          citation: S.C. Code 4-11-10
         schedule: 'sc_county_partisan'
         track_set: 'sc_county_partisan'
         partisan:
@@ -992,6 +1014,17 @@ government_types:
           quote: 'All of these officers shall serve for terms of four years and until their successors are elected and qualify.'
           citation: 'S.C. Const. art. V, sec. 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 1
+          source_url: https://www.scstatehouse.gov/code/t04c011.php
+          quote: The time for the commencement of the terms of office of the various county officers is the first Tuesday in January next after their election
+          citation: S.C. Code 4-11-10
         schedule: 'sc_county_partisan'
         track_set: 'sc_county_partisan'
         partisan:
@@ -1121,6 +1154,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.scstatehouse.gov/code/t04c011.php
+          quote: the terms of the county auditors and county treasurers shall commence the first day of July next following their election
+          citation: S.C. Code 4-11-10
         schedule: 'sc_county_local'
         track_set: 'sc_county_partisan'
         partisan:
@@ -1167,6 +1209,17 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 1
+          source_url: https://www.scstatehouse.gov/code/t04c011.php
+          quote: The time for the commencement of the terms of office of the various county officers is the first Tuesday in January next after their election
+          citation: S.C. Code 4-11-10
         schedule: 'sc_county_local'
         track_set: 'sc_county_partisan'
         partisan:

@@ -601,9 +601,15 @@ describe('North Dakota statute pass, municipal', () => {
     expect(mayor === undefined ? null : termStartDate(mayor, 2026)).toBe('2026-07-01');
     const assessor = entry('township-assessor').term_start?.value;
     expect(assessor === undefined ? null : termStartDate(assessor, 2026)).toBe('2027-01-04');
-    // 58-05-03, the start of the other township terms, was repealed (S.L. 1951, ch. 333): no rule.
+    // Township officers qualify by oath within ten days after clerk notice following the March
+    // annual meeting (N.D.C.C. 58-04-18, 58-05-07, 58-05-08: 0-to-15-day window).
+    const townshipWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'days_after_election', days: 15 },
+    };
     for (const key of ['township-supervisors', 'township-clerk', 'township-treasurer']) {
-      expect(entry(key).term_start, key).toBeNull();
+      expect(entry(key).term_start?.value, key).toEqual(townshipWindow);
     }
   });
 

@@ -1901,6 +1901,17 @@ government_types:
           quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
           citation: 'Ill. Const. art. VI, sec. 10'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: 'Term begins: December 7, 2026'
+          citation: 55 ILCS 5/2-3009; 10 ILCS 5/1A-19(c)
         schedule: 'il_general'
         track_set: 'il_judicial'
         partisan:

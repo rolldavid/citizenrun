@@ -813,6 +813,14 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
         partisan: null
@@ -874,6 +882,14 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 7
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: which shall begin on the seventh day succeeding his election
+          citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
         partisan: null
@@ -914,6 +930,14 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
         partisan: null
@@ -954,6 +978,14 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
         partisan: null
@@ -994,6 +1026,14 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
         partisan: null

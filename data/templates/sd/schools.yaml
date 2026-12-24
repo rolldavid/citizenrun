@@ -46,6 +46,18 @@ government_types:
           quote: 'Board members will hold office for terms of three (3) years.'
           citation: 'Lennox School District 41-4, School Board'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 45
+          source_url: https://sdlegislature.gov/api/Statutes/13-8-14.html
+          quote: shall qualify and assume membership at the first meeting of the school board following the canvass of the votes
+          citation: SDCL 13-8-14
         schedule: 'sd_school_board'
         track_set: 'sd_school_nonpartisan'
         partisan:
@@ -121,6 +133,18 @@ government_types:
           quote: 'Except as otherwise provided by law, Board members will hold office for terms of three years.'
           citation: 'Sioux Valley School District 5-5, Policy BB, School Board Legal Status'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 45
+          source_url: https://sdlegislature.gov/api/Statutes/13-8-14.html
+          quote: shall qualify and assume membership at the first meeting of the school board following the canvass of the votes
+          citation: SDCL 13-8-14
         schedule: 'sd_school_board'
         track_set: 'sd_school_nonpartisan'
         partisan:
@@ -181,6 +205,18 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 45
+          source_url: https://sdlegislature.gov/api/Statutes/13-8-14.html
+          quote: shall qualify and assume membership at the first meeting of the school board following the canvass of the votes
+          citation: SDCL 13-8-14
         schedule: 'sd_school_board'
         track_set: 'sd_school_nonpartisan'
         partisan:

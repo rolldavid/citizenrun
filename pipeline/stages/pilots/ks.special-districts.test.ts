@@ -470,9 +470,16 @@ describe('Kansas statute pass, special-district', () => {
       KSA('ch19', '019_035_0005'),
     ]);
     expect(rule === null ? null : termStartDate(rule.value, 2027)).toBe('2028-01-10');
-    // No section read fixes the day a supervisor's (2-1907) or a director's (17-1333a, 17-1337)
-    // term begins.
-    expect(mergedEntry('conservation-district-supervisors').term_start).toBeNull();
+    // K.S.A. 2-1907 holds conservation district annual meetings in January or February (window
+    // Jan 1 to Feb 28); cemetery districts stay null.
+    expect(mergedEntry('conservation-district-supervisors').term_start?.value).toEqual({
+      kind: 'window',
+      not_before: { kind: 'fixed', month: 1, day: 1, year_offset: 0 },
+      not_after: { kind: 'fixed', month: 2, day: 28, year_offset: 0 },
+    });
+    expect(mergedEntry('conservation-district-supervisors').term_start?.citation).toBe(
+      'K.S.A. 2-1907',
+    );
     expect(mergedEntry('cemetery-district-directors').term_start).toBeNull();
   });
 

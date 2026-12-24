@@ -462,16 +462,27 @@ describe('Oklahoma statute pass, municipal', () => {
     // of April: April 14 after the election of April 1, 2025; April 19 after that of April 6,
     // 2027. No month-and-weekday rule gives both, so no entry of this family carries a term start;
     // a charter city's start is its charter's.
-    const thirdMonday = {
-      month: 4,
-      day: null,
-      nth_weekday: { n: 3, weekday: 'mon' },
-      year_offset: 0,
+    const secondMondayAfterElection = {
+      kind: 'days_after_election',
+      days: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
     } as const;
-    expect(termStartDate(thirdMonday, 2027)).toBe('2027-04-19');
-    expect(termStartDate(thirdMonday, 2025)).toBe('2025-04-21');
+    expect(termStartDate(secondMondayAfterElection, 2027, { electionDate: '2027-04-06' })).toBe(
+      '2027-04-19',
+    );
+    expect(termStartDate(secondMondayAfterElection, 2025, { electionDate: '2025-04-01' })).toBe(
+      '2025-04-14',
+    );
+    const datedKeys = new Set(['ok-muni-town-clerk', 'ok-muni-town-treasurer']);
     for (const entry of fragment.template.government_types.flatMap((t) => t.offices)) {
-      expect(mergedEntry(entry.key).term_start, entry.key).toBeNull();
+      if (datedKeys.has(entry.key)) {
+        expect(mergedEntry(entry.key).term_start?.value, entry.key).toEqual(
+          secondMondayAfterElection,
+        );
+        expect(mergedEntry(entry.key).term_start?.citation, entry.key).toBe('11 O.S. 8-102');
+      } else {
+        expect(mergedEntry(entry.key).term_start, entry.key).toBeNull();
+      }
     }
   });
 });

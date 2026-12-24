@@ -491,6 +491,13 @@ describe('New York statute pass, school', () => {
     // Rochester, § 2553(9)(e): "commencing on the first day of January following his election".
     const july: TermStartRule = { month: 7, day: 1, nth_weekday: null, year_offset: 0 };
     const january: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const firstBusinessDayJan: TermStartRule = {
+      kind: 'roll',
+      month: 1,
+      day: 1,
+      skip: 'weekend_or_holiday',
+      year_offset: 1,
+    };
     const termStarts = merged.template.template.government_types
       .filter((g) => g.kind === 'school_district')
       .flatMap((g) => g.offices)
@@ -498,6 +505,8 @@ describe('New York statute pass, school', () => {
       .map((o) => [o.key, o.term_start?.value, o.term_start?.citation]);
     expect(termStarts).toEqual([
       ['rensselaer-board-of-education', july, 'N.Y. Educ. Law § 2502(9-a)(n)'],
+      ['buffalo-board-at-large', firstBusinessDayJan, 'Education Law 2553(10)(o)'],
+      ['buffalo-board-subdistrict', firstBusinessDayJan, 'Education Law 2553(10)(o)'],
       ['rochester-board-of-education', january, 'N.Y. Educ. Law § 2553(9)(e)'],
       ['syracuse-board-of-education', january, 'N.Y. Public Officers Law § 4'],
     ]);

@@ -407,14 +407,21 @@ describe('South Dakota statute pass, municipal', () => {
     }
   });
 
-  it('terms that begin at a meeting or on qualifying carry no term start', () => {
-    // A municipal officer takes office on filing the oath within ten days after the first meeting
-    // of the month after the election (9-13-28); Sioux Falls's charter starts council terms "no
-    // later than whichever day the City Council meets during the third week of May"; a township
-    // officer takes the oath within ten days of the notice (8-4-3). None is a month with a day or
-    // an nth weekday, so no entry of this family has a term start.
+  it('township terms start by March 31 on oath while municipal entries stay unset', () => {
+    // SDCL 8-3-1 and 8-4-3 require township officers to qualify by oath within ten days of notice
+    // and by the end of March (window from election day to March 31); municipal entries stay null.
+    const townshipWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'fixed', month: 3, day: 31, year_offset: 0 },
+    };
+    const townshipKeys = new Set(['township-supervisors', 'township-clerk', 'township-treasurer']);
     for (const key of Object.keys(STATUTE_POWERS)) {
-      expect(entry(key).term_start, key).toBeNull();
+      if (townshipKeys.has(key)) {
+        expect(entry(key).term_start?.value, key).toEqual(townshipWindow);
+      } else {
+        expect(entry(key).term_start, key).toBeNull();
+      }
     }
   });
 

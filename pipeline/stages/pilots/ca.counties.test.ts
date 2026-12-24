@@ -479,11 +479,12 @@ describe('California statute pass, county', () => {
     expect(rule === undefined ? null : termStartDate(rule, 2028)).toBe('2028-12-04');
     expect(rule === undefined ? null : termStartDate(rule, 2032)).toBe('2032-12-06');
     // Gov. Code § 24200 sets county officers to noon on the first Monday after January 1
-    // succeeding their election; first Monday of January matches 2027-01-04 for 2026 elections.
-    const firstMondayJan = {
+    // succeeding their election (on or after January 2: 2027-01-04 and 2029-01-08).
+    const firstMondayAfterJan1 = {
+      kind: 'on_or_after' as const,
       month: 1,
-      day: null,
-      nth_weekday: { n: 1, weekday: 'mon' as const },
+      from_day: 2,
+      weekday: 'mon' as const,
       year_offset: 1,
     };
     for (const key of [
@@ -500,9 +501,10 @@ describe('California statute pass, county', () => {
       'county-coroner',
     ]) {
       const start = countyEntry(key).term_start;
-      expect(start?.value, key).toEqual(firstMondayJan);
+      expect(start?.value, key).toEqual(firstMondayAfterJan1);
       expect(start?.citation, key).toBe('Cal. Government Code § 24200');
-      expect(termStartDate(start?.value ?? firstMondayJan, 2026), key).toBe('2027-01-04');
+      expect(termStartDate(start?.value ?? firstMondayAfterJan1, 2026), key).toBe('2027-01-04');
+      expect(termStartDate(start?.value ?? firstMondayAfterJan1, 2028), key).toBe('2029-01-08');
     }
   });
 });

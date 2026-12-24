@@ -596,8 +596,15 @@ describe('Mississippi statute pass, merged', () => {
       ['public-employee-bargaining', 2, `${BILLS}2018/html/HB/1100-1199/HB1114SG.htm`, true],
       ['zoning-land-use', 2, `${BILLS}2023/html/SB/2700-2799/SB2735PS.htm`, true],
     ]);
-    // 21-15-1's "first day of July ... that is not on a weekend" has no rule form: held.
-    expect(entry(r, 'municipal-mayor').term_start).toBeNull();
+    // 21-15-1: first day of July after the general election that is not on a weekend (roll rule).
+    expect(entry(r, 'municipal-mayor').term_start?.value).toEqual({
+      kind: 'roll',
+      month: 7,
+      day: 1,
+      skip: 'weekend',
+      year_offset: 0,
+    });
+    expect(startIn(r, 'municipal-mayor', 2029)).toBe('2029-07-02');
   });
 
   it("schools: a board's four powers, its January start and $112 a meeting", () => {
