@@ -1,3 +1,4 @@
+import { mercatorBoundsToLngLat } from '@citizenrun/shared';
 import type {
   ExploreItemPage,
   MapPlace,
@@ -370,6 +371,25 @@ describe('Explore for a visitor', () => {
     expect(keys.length).toBeGreaterThan(0);
     expect(keys.join(' ')).not.toContain(ZIP);
     expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
+  });
+
+  it('the map moves to the exact local district of a ZIP code, not to all it lies in', async () => {
+    const [local] = PLACE.districts;
+    if (local === undefined) throw new Error('the place has no district');
+    const bbox: [number, number, number, number] = [-8_905_559, 4_226_661, -8_894_427, 4_240_335];
+    const place: ZipPlace = {
+      ...PLACE,
+      bbox: [-84.4, 33.8, -75.4, 36.6],
+      districts: [{ ...local, outline: { svg: 'M 0 0 L 1000 0 L 1000 1000 Z', bbox } }],
+    };
+    useRoutes({ 'POST /v1/geo/zip': json(200, place) });
+    const hook = await loaded('map');
+    act(() => {
+      dataOf(hook).search.onQueryChange(ZIP);
+    });
+    await until(() => dataOf(hook).map.props?.cameraRequest != null);
+    const request = dataOf(hook).map.props?.cameraRequest;
+    expect(request).toMatchObject({ kind: 'bounds', bounds: mercatorBoundsToLngLat(bbox) });
   });
 
   it('a ZIP code kept from before opens Explore on it, and clearing it shows the nation', async () => {

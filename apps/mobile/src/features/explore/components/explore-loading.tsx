@@ -19,6 +19,8 @@ const CHIPS = [0, 1, 2] as const;
 const CHIP_WIDTH = size.target * 2;
 
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
+// Two tiles and their seam can round a point wider than the screen; the ready grid's list clips it too.
+const PHONE_GRID: ViewStyle = { ...FILL, overflow: 'hidden' };
 const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 const SEARCH_ROW: ViewStyle = { ...ROW, gap: space.x2, paddingVertical: space.x2 };
 const FIELD: ViewStyle = { flex: 1 };
@@ -156,7 +158,7 @@ export function ExploreLoading(): JSX.Element {
           <View style={UNDER_CHIPS}>
             <ResultsLine />
           </View>
-          <View style={[FILL, tiles.box]}>
+          <View style={[PHONE_GRID, tiles.box]}>
             <Tiles columns={2} gap={tiles.form === 'edge' ? 'pip' : 'x2'} />
           </View>
         </>

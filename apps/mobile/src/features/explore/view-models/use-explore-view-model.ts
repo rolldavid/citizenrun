@@ -602,7 +602,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   }, [closeSearch, office, linked.data, linked.isError, forgetOffice]);
 
   // A ZIP code typed once Explore is open moves the map to it; one kept from before opens the map there.
-  const zipBounds = zipPlace?.bbox ?? null;
+  const zipBounds = zipPlace === null ? null : home;
   const movedTo = useRef<typeof zipPlace>(null);
   useEffect(() => {
     if (zipPlace === movedTo.current) return;
