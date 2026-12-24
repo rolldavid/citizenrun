@@ -59,11 +59,14 @@ type Hidden = { before: boolean; after: boolean };
 const NONE_HIDDEN: Hidden = { before: false, after: false };
 /** The part of the row's window one press of an end's arrow moves it by. */
 const STEP_SHARE = 0.75;
+// As wide as the arrow and half the fade: the other half passes under the arrow. It covers what the
+// glow of a chip under it takes below the row, too.
+const END_WIDTH = space.x4 + size.buttonSmall + RING_ROOM;
 const END: ViewStyle = {
   position: 'absolute',
   top: 0,
-  bottom: 0,
-  width: space.x8 + size.buttonSmall,
+  bottom: -GLOW_ROOM,
+  width: END_WIDTH,
 };
 const ARROW_BOX: ViewStyle = {
   position: 'absolute',
@@ -115,7 +118,7 @@ const HIDDEN_FROM_READERS = {
 } as const;
 const ROW_END_FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 /** Where the fade has become the page's ground: the arrow stands on the rest. */
-const FADE_SHARE = space.x8 / (space.x8 + size.buttonSmall);
+const FADE_SHARE = space.x8 / END_WIDTH;
 /** The width of the popover that holds the chips a row has no room for. */
 const MORE_WIDTH = size.exploreResults.two;
 
@@ -307,7 +310,7 @@ function RowEnd({
           <Rect width="100%" height="100%" fill={`url(#${id})`} />
         </Svg>
       </View>
-      <View style={[ARROW_BOX, after ? { right: 0 } : { left: 0 }]}>
+      <View style={[ARROW_BOX, after ? { right: RING_ROOM } : { left: RING_ROOM }]}>
         <Pressable
           role="button"
           label={label}

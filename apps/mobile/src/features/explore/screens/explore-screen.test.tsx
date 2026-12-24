@@ -1099,13 +1099,25 @@ describe('ExploreScreenView', () => {
     expect(screen.getByRole('alert').textContent).toContain(t('errors:internal'));
   });
 
+  it('says what to search for where the field has room for the whole sentence', () => {
+    const sampleOf = (vm: ExploreViewModel, viewport: readonly [number, number]): string | null => {
+      draw(vm, viewport);
+      const sample = screen.getByTestId(EXPLORE_TEST_IDS.searchField).getAttribute('placeholder');
+      cleanup();
+      return sample;
+    };
+    expect(sampleOf(fixtures.exploreGrid, [1440, 900])).toBe('Offices, places or people');
+    expect(sampleOf(fixtures.exploreVisitor, [820, 1180])).toBe('Offices, places or candidates');
+    expect(sampleOf(fixtures.exploreVisitor, COMPACT)).toBe('Search');
+  });
+
   it('keeps what is typed in the field and tells the view-model', () => {
     const onQueryChange = vi.fn<(text: string) => void>();
     const onFocusChange = vi.fn<(focused: boolean) => void>();
     draw(withSearch(fixtures.exploreGrid, { onQueryChange, onFocusChange }));
     const field = screen.getByTestId<HTMLInputElement>(EXPLORE_TEST_IDS.searchField);
     expect(screen.getByRole('textbox', { name: 'Search offices and places' })).toBe(field);
-    expect(field.getAttribute('placeholder')).toBe('Offices, places or people');
+    expect(field.getAttribute('placeholder')).toBe('Search');
     act(() => {
       field.focus();
     });

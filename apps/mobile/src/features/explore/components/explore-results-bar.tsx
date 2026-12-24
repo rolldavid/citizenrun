@@ -19,6 +19,8 @@ const BAR: ViewStyle = {
   gap: space.x3,
   minHeight: size.target,
 };
+// Under a phone's chips the switch keeps clear of them and of the grid.
+const BAR_WITH_SWITCH: ViewStyle = { ...BAR, paddingTop: space.x3, paddingBottom: space.x2 };
 const SENTENCE: ViewStyle = { flex: 1, minWidth: 0 };
 
 export type ExploreResultsBarProps = {
@@ -62,7 +64,7 @@ export function ExploreResultsBar({
     if (mode === 'grid' || mode === 'map') data.onModeChange(mode);
   };
   return (
-    <View style={BAR}>
+    <View style={switches ? BAR_WITH_SWITCH : BAR}>
       <View style={SENTENCE}>
         <ExploreResultsHeading data={data} headingRef={headingRef} />
       </View>
