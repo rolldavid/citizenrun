@@ -642,8 +642,8 @@ describe('the private columns', () => {
             expect(body).toContain('"bookmarked":false');
           }
           if (operation.operationId === 'getMapPlace') {
-            // The place is public, and a real answer is read here.
-            expect(response.status, label).toBe(auth === null ? 401 : 200);
+            // The place is public, to a visitor too (D-1088), and a real answer is read here.
+            expect(response.status, label).toBe(200);
           }
           if (operation.operationId === 'listOffices') {
             // Anyone's list holds the office A saved, not saved for B or for a visitor.
