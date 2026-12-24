@@ -69,7 +69,7 @@ export function FixtureView({
           onNavigate={stay}
           onReselect={stay}
           unread={NO_UNREAD}
-          viewer={ACCOUNT}
+          viewer={{ ...ACCOUNT, inSettings: screen.startsWith('settings') }}
           topBar={null}
           banner={null}
         >
