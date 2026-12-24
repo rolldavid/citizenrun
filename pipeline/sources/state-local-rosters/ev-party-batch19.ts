@@ -58,7 +58,11 @@ const EV_FIELDS = [
   'bodyPage',
 ] as const;
 
-type EvPartyLabel = 'Democratic' | 'Republican';
+type EvPartyLabel = 'democratic' | 'republican';
+
+function partyTitleLabel(party: EvPartyLabel): 'Democratic' | 'Republican' {
+  return party === 'democratic' ? 'Democratic' : 'Republican';
+}
 
 export type EvCountyConfig = {
   readonly key: EvPartyBatch19Key;
@@ -99,8 +103,8 @@ function partyFromStrings(
   optionParty?: string | null,
 ): EvPartyLabel | null {
   const combined = `${partyName ?? ''} ${optionParty ?? ''} ${title}`;
-  if (/\b(?:democrat(?:ic)?|dem)\b/iu.test(combined)) return 'Democratic';
-  if (/\b(?:republican|rep|gop)\b/iu.test(combined)) return 'Republican';
+  if (/\b(?:democrat(?:ic)?|dem)\b/iu.test(combined)) return 'democratic';
+  if (/\b(?:republican|rep|gop)\b/iu.test(combined)) return 'republican';
   return null;
 }
 
@@ -129,11 +133,12 @@ function parseMiDelegateContest(
   if (party === null) return null;
   const seat = cleanMiDelegateSeat(title);
   if (!seat) return null;
+  const partyLabel = partyTitleLabel(party);
   return {
     seat,
     party,
-    officeTitle: `${party} Precinct Delegate`,
-    bodyName: `${county} County ${party} Party County Convention`,
+    officeTitle: `${partyLabel} Precinct Delegate`,
+    bodyName: `${county} County ${partyLabel} Party County Convention`,
   };
 }
 
@@ -149,13 +154,13 @@ function parseCuyahogaContest(
   if (/\bstate\s+central\b/iu.test(title)) return null;
   const m = /^Dem\s+County\s+Central\s+Com\s+(.+?)(?:\s*\(DEM\))?$/iu.exec(title);
   if (!m?.[1]) return null;
-  const party = partyFromStrings(partyName, title) ?? 'Democratic';
-  if (party !== 'Democratic') return null;
+  const party = partyFromStrings(partyName, title) ?? 'democratic';
+  if (party !== 'democratic') return null;
   const seat = words(m[1]);
   if (!seat) return null;
   return {
     seat,
-    party: 'Democratic',
+    party: 'democratic',
     officeTitle: 'Democratic County Central Committee Member',
     bodyName: 'Cuyahoga County Democratic Party Central Committee',
   };
@@ -173,13 +178,13 @@ function parseLancasterDemContest(
   if (/\bstate\s+committee\b/iu.test(title)) return null;
   const m = /^DEMOCRATIC\s+COMMITTEEPERSON\s+(.+)$/iu.exec(title);
   if (!m?.[1]) return null;
-  const party = partyFromStrings(partyName, title) ?? 'Democratic';
-  if (party !== 'Democratic') return null;
+  const party = partyFromStrings(partyName, title) ?? 'democratic';
+  if (party !== 'democratic') return null;
   const seat = words(m[1]);
   if (!seat) return null;
   return {
     seat,
-    party: 'Democratic',
+    party: 'democratic',
     officeTitle: 'Democratic Precinct Committeeperson',
     bodyName: 'Lancaster County Democratic Committee',
   };
@@ -196,13 +201,13 @@ function parseCochiseRepContest(
 } | null {
   const m = /^REP\s+Precinct\s+Committeem[ae]n\s+(.+)$/iu.exec(title);
   if (!m?.[1]) return null;
-  const party = partyFromStrings(partyName, title) ?? 'Republican';
-  if (party !== 'Republican') return null;
+  const party = partyFromStrings(partyName, title) ?? 'republican';
+  if (party !== 'republican') return null;
   const seat = words(m[1]);
   if (!seat) return null;
   return {
     seat,
-    party: 'Republican',
+    party: 'republican',
     officeTitle: 'Republican Precinct Committeeman',
     bodyName: 'Cochise County Republican Committee',
   };
@@ -586,12 +591,13 @@ export function parseEvPartyBatch19Json(
       if (seen.has(dedupeKey)) continue;
       seen.add(dedupeKey);
 
+      const partyLabel = partyTitleLabel(meta.party);
       const row = directoryRow({
         directory: cfg.key,
         unit: {
           state: cfg.state,
-          name: `${cfg.county} County`,
-          kind: 'county',
+          name: `${cfg.county} County ${partyLabel} Party`,
+          kind: null,
           county: `${cfg.county} County`,
         },
         officeTitle: meta.officeTitle,
