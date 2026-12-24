@@ -1,5 +1,5 @@
+import type { TFunction } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
-import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';

@@ -64,6 +64,7 @@ function nothing(): string {
 
 describe('GetAppBarHostView', () => {
   it('renders the bar', () => {
+    setViewport(1440, 900);
     const errors = vi.spyOn(console, 'error');
     const onGetApp = vi.fn();
     const onClose = vi.fn();
@@ -86,6 +87,15 @@ describe('GetAppBarHostView', () => {
     expect(screen.queryByTestId('appbar.reserved')).toBeNull();
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
+  });
+
+  it('says its short line on a phone', () => {
+    const vm = barOf(fixtures.getAppBarShowing);
+    setViewport(360, 740);
+    draw(vm);
+    const bar = screen.getByTestId('appbar.bar');
+    expect(within(bar).getByText(vm.shortText)).toBeDefined();
+    expect(within(bar).queryByText(TEXT)).toBeNull();
   });
 
   it('renders every fixture with named controls', () => {
