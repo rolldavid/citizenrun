@@ -87,7 +87,7 @@ function Cell({
   return (
     <>
       <ListKeyboardScope active={active}>
-        <ListCell itemKey="fixture" testID={CELL}>
+        <ListCell itemKey="fixture" position={1} testID={CELL}>
           <FeedItemShortcuts {...NONE} {...props} />
           {createElement('button', { type: 'button', 'data-testid': INNER })}
         </ListCell>

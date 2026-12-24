@@ -373,23 +373,22 @@ export function Table({
 
   /**
    * What a row that opens something says: the words of its cells in the order they are drawn, so
-   * its name holds all the row prints. Empty where its first cell is an element; a later cell that
-   * is an element says what it holds itself.
+   * its name holds all the row prints. Empty where a cell is an element, whose words only the page
+   * knows: the row is then named by what it holds.
    */
   const nameOf = (row: Row): string => {
-    const first = columns[0];
-    if (first === undefined || isValidElement(row.cells[first.id])) {
+    if (columns.some((column) => isValidElement(row.cells[column.id]))) {
       return '';
     }
     return columns
       .map((column) => {
         const cell = row.cells[column.id];
-        if (isValidElement(cell)) {
-          return null;
-        }
-        return (cell === undefined ? null : wordsOf(cell, about)) ?? t('notKnownYet');
+        return (
+          (cell === undefined || isValidElement(cell) ? null : wordsOf(cell, about)) ??
+          t('notKnownYet')
+        );
       })
-      .filter((words): words is string => words !== null && words !== '')
+      .filter((words) => words !== '')
       .join(', ');
   };
 

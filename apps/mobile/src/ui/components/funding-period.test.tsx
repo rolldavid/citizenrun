@@ -616,7 +616,9 @@ describe('FundingPeriod', () => {
     expect(link.getAttribute('target')).toBe('_blank');
     const label = within(link).getByText('See all on the state site');
     const host = within(link).getByText('disclosure.example.org');
-    expect(label.nextElementSibling).toBe(host);
+    // One space stands between them, so the link's text reads as its name does.
+    expect(link.textContent).toBe('See all on the state site disclosure.example.org');
+    expect(label.compareDocumentPosition(host)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(label.style.fontSize).toBe('16px');
     expect(host.style.fontSize).toBe('12px');
     expect(host.style.color).toBe(written(color.light.textSecondary));

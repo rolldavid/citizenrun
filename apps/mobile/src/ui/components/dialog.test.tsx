@@ -608,6 +608,18 @@ describe('Dialog', () => {
       expect(frame.hasAttribute('tabindex')).toBe(false);
     });
 
+    it('takes the focus the modal keeps on its own box when the dialog holds no control', async () => {
+      const frame = draw(probe());
+      const modal = frame.closest('[aria-modal="true"]:not([data-testid])')?.parentElement;
+      if (!(modal instanceof HTMLElement)) throw new Error('no modal box');
+      await act(async () => {
+        modal.setAttribute('tabindex', '-1');
+        modal.focus();
+        await Promise.resolve();
+      });
+      expect(document.activeElement).toBe(frame);
+    });
+
     it('moves the focus from the frame to the first control that arrives after it opened', async () => {
       cleanup();
       const view = renderWithProviders(<Dialog {...probe()} />);

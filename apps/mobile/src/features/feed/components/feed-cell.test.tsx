@@ -84,7 +84,7 @@ function Cell({ row, data }: { row: Row; data: HomeData }): JSX.Element {
   const canvases = useFeedCanvases(data.items, t, ctx);
   return (
     <ListKeyboardScope active={true}>
-      <ListCell itemKey={rowKey(row)} testID={CELL}>
+      <ListCell itemKey={rowKey(row)} position={1} testID={CELL}>
         <FeedCell
           row={row}
           data={data}
