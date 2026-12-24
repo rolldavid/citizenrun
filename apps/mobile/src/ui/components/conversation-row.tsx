@@ -55,8 +55,9 @@ const TITLE: ViewStyle = {
   gap: space.x1,
 };
 const NAME: ViewStyle = { flexShrink: 1 };
-// The handle takes the room the name leaves, and is cut short before the name is.
-const HANDLE: ViewStyle = { flex: 1, minWidth: 0 };
+// The handle takes the room the name leaves, and is cut short before the name is. It keeps room for
+// its start beside the longest name: the row's name says it, so the row shows it.
+const HANDLE: ViewStyle = { flex: 1, minWidth: size.target };
 const AGE: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',

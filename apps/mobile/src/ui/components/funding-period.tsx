@@ -9,6 +9,7 @@ import { rule, size, space } from '@/ui/tokens';
 
 import { Button } from './button';
 import { GroupCard } from './group-card';
+import { WordSpace } from './fact-row';
 import { Link } from './link';
 import { MoneyGroupHeading } from './money-group-heading';
 import { MoneyRow } from './money-row';
@@ -288,6 +289,8 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
           >
             <View style={{ minHeight: size.target, justifyContent: 'center', gap: space.x1 }}>
               <Text role="body">{siteLink.label}</Text>
+              {/* The space keeps the text of the link reading as its name does. */}
+              <WordSpace />
               <Text role="meta" tone="secondary">
                 {siteLink.host}
               </Text>

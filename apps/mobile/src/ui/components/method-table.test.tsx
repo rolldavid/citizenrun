@@ -162,6 +162,16 @@ describe('MethodTable', () => {
     }
   });
 
+  it('a row that opens a page is named by all the words it shows', () => {
+    setViewport(...EXPANDED);
+    const table = draw(STATES.withLinks);
+    for (const row of STATES.withLinks.rows) {
+      const link = within(table).getByTestId(`${STATES.withLinks.testID}-${row.id}`);
+      const name = `${row.cells.name.text} ${row.cells.basis.text}`;
+      expect(within(table).getByRole('link', { name })).toBe(link);
+    }
+  });
+
   it('44-point targets', () => {
     // A row that opens a page is a full row of the table on a wide window.
     setViewport(...EXPANDED);
