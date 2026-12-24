@@ -531,7 +531,7 @@ describe('District of Columbia statute pass, statewide', () => {
       ['attorney-general', 24_000_000, 27_800_000],
     ] as const) {
       const officeEntry = entry(key);
-      if (!officeEntry.pay || !('source_url' in officeEntry.pay) || !officeEntry.next_pay) {
+      if (!officeEntry.pay || !('amount_cents' in officeEntry.pay) || !officeEntry.next_pay) {
         throw new Error(`Missing pay schedule for ${key}`);
       }
       expect(officeEntry.pay.amount_cents).toBe(currentCents);
