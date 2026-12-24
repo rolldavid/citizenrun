@@ -19,6 +19,7 @@ import type { MapLegend } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
+import { STATEMENT_TIMEOUT_SQLSTATE, sqlStateOf } from '../../lib/sql-state.ts';
 import { getCoverage } from '../map/get-coverage.ts';
 import { createSingleFlight, createTileLru } from './tile-cache.ts';
 import { countTileBuild, readTileObject, writeTileObject } from './tile-store.ts';
@@ -61,30 +62,10 @@ export type TileServer = {
 
 const gzip = promisify(gzipCallback);
 const EMPTY = new Uint8Array(0);
-// SQLSTATE query_canceled: the statement timeout fired.
-const STATEMENT_TIMEOUT_SQLSTATE = '57014';
-const MAX_CAUSE_DEPTH = 5;
 const ERROR_CLASS_PATTERN = /^[A-Za-z][A-Za-z0-9_]{0,59}$/;
 
 function layerOf(route: TileRoute): TileLayer {
   return route.layer === 'districts' ? districtLayer(route.level) : route.layer;
-}
-
-// The SQLSTATE of a database error, looked for through the causes the query builder wraps it in.
-function sqlStateOf(error: unknown): string | null {
-  let current: unknown = error;
-  for (
-    let depth = 0;
-    depth < MAX_CAUSE_DEPTH && typeof current === 'object' && current !== null;
-    depth += 1
-  ) {
-    const code: unknown = (current as { code?: unknown }).code; // pg's DatabaseError carries the SQLSTATE as code
-    if (typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code)) {
-      return code;
-    }
-    current = (current as { cause?: unknown }).cause; // the wrapped error, if any
-  }
-  return null;
 }
 
 // The class a failure is logged under; never its message.
