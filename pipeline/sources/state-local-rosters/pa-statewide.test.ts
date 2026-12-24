@@ -291,7 +291,50 @@ it('requires complete distinct three-member groups and rejects wards, vacancies,
     entry('25', 'Elected Auditor', 'Sam Example', 2028),
   ];
   expect(paSheet(report(auditors), today)).toHaveLength(3);
-  expect(paSheet(report(auditors.slice(1)), today)).toBeNull();
+  // Partial auditor boards, non-distinct end years, vacant sibling slots, and earlier in-term edits
+  // are all valid running-term auditor rows and must be retained.
+  expect(paSheet(report(auditors.slice(1)), today)).toHaveLength(2);
+  expect(paSheet(report(auditors.slice(0, 1)), today)).toHaveLength(1);
+  expect(
+    paSheet(
+      report([
+        entry('23', 'Chair, Auditors', 'Madison Test', 2030),
+        entry('24', 'Secretary, Auditors', 'Avery Sample', 2030),
+        entry('25', 'Elected Auditor', 'Vacant', 2028),
+      ]),
+      today,
+    ),
+  ).toHaveLength(2);
+  const inTerm2024 = Date.parse('2024-03-15') / 86400000 + 25569;
+  expect(
+    paSheet(
+      report([
+        entry('23', 'Chair, Auditors', 'Madison Test', 2030).map((v) =>
+          v === date + 0.5 ? inTerm2024 : v,
+        ),
+      ]),
+      today,
+    ),
+  ).toHaveLength(1);
+  // Duplicate auditor person or duplicate slot code is still rejected.
+  expect(
+    paSheet(
+      report([
+        entry('23', 'Chair, Auditors', 'Madison Test', 2030),
+        entry('24', 'Secretary, Auditors', 'Madison Test', 2032),
+      ]),
+      today,
+    ),
+  ).toBeNull();
+  expect(
+    paSheet(
+      report([
+        entry('23', 'Chair, Auditors', 'Madison Test', 2030),
+        entry('23', 'Chair, Auditors', 'Avery Sample', 2032),
+      ]),
+      today,
+    ),
+  ).toBeNull();
 });
 
 it('does not reset the evidence clock when a failed refresh has an eligible earlier receipt', () => {

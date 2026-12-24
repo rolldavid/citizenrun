@@ -172,12 +172,12 @@ export function paEvidence(quote: string, day: string) {
 }
 
 type Evidence = NonNullable<ReturnType<typeof paRosterEvidence>>;
+const AUDITOR_CODES: ReadonlySet<string> = new Set(['23', '24', '25']);
+
 export function completePaGroup(group: readonly Evidence[]) {
   const first = group[0];
   if (
     !first ||
-    group.length !== first.seats ||
-    !group.some((e) => e.current) ||
     !group.every(
       (e) =>
         e.role === first.role &&
@@ -191,6 +191,15 @@ export function completePaGroup(group: readonly Evidence[]) {
     group.map((e) => nameKey(e.row.holder?.first ?? null, e.row.holder?.last ?? null)),
   );
   if (names.has(null) || names.size !== group.length) return false;
+  // Township/borough elected auditors often have fewer than 3 filled seats or share an end year
+  // (appointments/unexpired terms). Keep valid running-term auditor rows as long as slot codes
+  // are distinct and within the 3-seat cap.
+  if (first.role === 'Auditor') {
+    if (group.length < 1 || group.length > first.seats) return false;
+    const codes = new Set(group.map((e) => e.code));
+    return codes.size === group.length && group.every((e) => AUDITOR_CODES.has(e.code));
+  }
+  if (group.length !== first.seats || !group.some((e) => e.current)) return false;
   if (first.role === 'Council') {
     const receipt = first.council;
     return (
@@ -210,7 +219,7 @@ export function completePaGroup(group: readonly Evidence[]) {
     group
       .map((e) => e.code)
       .sort()
-      .join(',') === (first.role === 'Auditor' ? '23,24,25' : '02,03,04')
+      .join(',') === '02,03,04'
   );
 }
 
@@ -277,10 +286,16 @@ export function paSheet(table: readonly (readonly BiffCell[])[], day: string) {
   )
     return null;
   const rows: DirectoryRow[] = [];
-  for (const group of groups.values()) {
+  for (const [key, group] of groups) {
     const valid = group.filter((r) => r !== null);
-    if (group.length === valid.length && completePaGroup(valid))
+    const isAuditor = key.endsWith('|Auditor');
+    if (
+      valid.length > 0 &&
+      (isAuditor || group.length === valid.length) &&
+      completePaGroup(valid)
+    ) {
       rows.push(...valid.map((e) => e.row));
+    }
   }
   return rows.length ? rows : null;
 }
