@@ -29,7 +29,7 @@ export type CandidateHeaderProps = {
   photoCredit: string | null;
   /** The one or two solid buttons: Follow, then "I'll help". */
   actions: readonly ReactElement[];
-  /** The buttons that are words alone, after the solid ones; a row of their own on a phone. */
+  /** The buttons that are words alone, in a row of their own under the solid ones. */
   quiet: readonly ReactElement[];
   /** The way to the page's menu, after them all. */
   more?: ReactElement | null;
@@ -58,7 +58,9 @@ const BUTTONS: ViewStyle = {
   gap: space.x2,
 };
 const QUIET: ViewStyle = { ...BUTTONS, columnGap: space.x1 };
-const TWO_ROWS: ViewStyle = { gap: space.x2 };
+const ROWS: ViewStyle = { gap: space.x2 };
+// Beside the photo the buttons keep the step from the words that the header keeps on a phone.
+const ROWS_WIDE: ViewStyle = { ...ROWS, paddingTop: space.x1 };
 
 function row(items: readonly ReactElement[]): JSX.Element[] {
   return items.map((item, index) => <Fragment key={item.key ?? index}>{item}</Fragment>);
@@ -67,7 +69,7 @@ function row(items: readonly ReactElement[]): JSX.Element[] {
 /**
  * C-CandidateHeader: the top of the page of a candidate or an officeholder. The round photo or the
  * initials, the name with one tag, one line that says what the person runs for or holds, then the
- * buttons: the solid ones first, and the quiet ones after them, in a row of their own on a phone.
+ * buttons: the solid ones in one row, and the quiet ones in the next.
  * Every person gets the same header, and nothing in it takes a party's color.
  */
 export function CandidateHeader({
@@ -98,22 +100,22 @@ export function CandidateHeader({
         {photoCredit === null || image === null ? null : <PhotoCredit text={photoCredit} />}
       </View>
     );
+  // The page's menu ends the last row, beside the solid buttons where there is no quiet one.
   const buttons =
-    actions.length === 0 && quiet.length === 0 && more === null ? null : compact ? (
-      <View style={TWO_ROWS}>
-        {actions.length === 0 ? null : <View style={BUTTONS}>{row(actions)}</View>}
-        {quiet.length === 0 && more === null ? null : (
+    actions.length === 0 && quiet.length === 0 && more === null ? null : (
+      <View style={compact ? ROWS : ROWS_WIDE}>
+        {actions.length === 0 ? null : (
+          <View style={BUTTONS}>
+            {row(actions)}
+            {quiet.length === 0 ? more : null}
+          </View>
+        )}
+        {quiet.length === 0 && actions.length > 0 ? null : (
           <View style={QUIET}>
             {row(quiet)}
             {more}
           </View>
         )}
-      </View>
-    ) : (
-      <View style={BUTTONS}>
-        {row(actions)}
-        {row(quiet)}
-        {more}
       </View>
     );
   return (

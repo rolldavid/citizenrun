@@ -140,7 +140,7 @@ describe('CandidateHeader', () => {
     }
   });
 
-  it('on a phone the quiet buttons take a row of their own', () => {
+  it('the quiet buttons take a row of their own at every width', () => {
     const inOneRow = (viewport: readonly [number, number]): boolean => {
       const header = draw(STATES.claimed, viewport);
       const follow = within(header).getByTestId(`${STATES.claimed.testID}-follow`);
@@ -152,7 +152,7 @@ describe('CandidateHeader', () => {
       return row?.contains(message) ?? false;
     };
     expect(inOneRow(COMPACT)).toBe(false);
-    expect(inOneRow(WIDE)).toBe(true);
+    expect(inOneRow(WIDE)).toBe(false);
   });
 
   it('an unclaimed page says it is a record, and shows no handle and no count', () => {
