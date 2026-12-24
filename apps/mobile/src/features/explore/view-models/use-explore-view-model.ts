@@ -2,9 +2,16 @@
 // live only in memory for the visit (MAP-privacy; INV-04, INV-40, INV-48): never in the address, a
 // log, an event, a query key of this file or device storage.
 import { regionOf, VISITOR_LIST_MAX, VISITOR_PAGE_MAX, zipOf } from '@citizenrun/shared';
-import type { LngLat, OfficeSummary, OfficeType, PersonSummary } from '@citizenrun/shared';
+import type {
+  LngLat,
+  OfficeSummary,
+  OfficeType,
+  PersonSummary,
+  TFunction,
+} from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { useOfficeToggles, useRunOffice } from '@/features/office';
 import { useUserFollowToggle } from '@/features/profile';
@@ -16,9 +23,11 @@ import {
   takeSearchFocusRequest,
   useScreenFocused,
 } from '@/lib/navigation';
+import { useNow } from '@/lib/now';
 import { askForAccount, explorePathOf } from '@/lib/pending-action';
 import type { PendingAction } from '@/lib/pending-action';
 import { useSessionPresence } from '@/lib/session-state';
+import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 import type { OfficeEntry } from '@/lib/view-models/common.types';
 import { buildUserEntry } from '@/lib/view-models/user-href';
 import {
@@ -62,19 +71,20 @@ import {
   buildSearchSections,
   cellsOf,
   exploreParams,
-  filtersForSortChip,
   filtersForVisitor,
   firstOpenSequenceOf,
   gridSourceOf,
   highlightOf,
   initialLevel,
   isZipText,
+  mixOfKinds,
   officeCellsOf,
   officeEntryOf,
   officeListParams,
   pagedStatusOf,
+  personSubjectOf,
+  settledFilters,
   sheetPlaceOf,
-  sortChipOf,
   visitorEntryOf,
 } from './explore.build';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
@@ -92,6 +102,8 @@ import { placeFilterParams } from './place-offices.build';
 import { groupedPlaceOf, usePlaceGroups } from './use-place-groups';
 import { nearMeDecision } from './near-me';
 import type { NearMeDecision, NearMeInput } from './near-me';
+import { officeSubjectDetail } from './office-subject';
+import { useGridRun } from './use-grid-run';
 import { useZipHome } from './use-zip-home';
 
 export type UseExploreViewModelInput = {
@@ -140,6 +152,7 @@ type State = {
   clearedSeq: number;
   selection: MapSelection | null;
   highlight: OfficeMapProps['highlight'];
+  markedCells: readonly string[]; // the tiles of the district under the pointer on the map
   cameraRequest: MapCameraRequest | null;
   sessionViewport: MapViewport | null;
   mapStatus: MapState;
@@ -153,6 +166,8 @@ type Update = Partial<State> | ((state: State) => Partial<State>);
 function applyUpdate(state: State, update: Update): State {
   return { ...state, ...(typeof update === 'function' ? update(state) : update) };
 }
+
+const NO_CELLS: readonly string[] = [];
 
 function initialState(view: 'map' | null): State {
   return {
@@ -171,6 +186,7 @@ function initialState(view: 'map' | null): State {
     clearedSeq: 0,
     selection: null,
     highlight: null,
+    markedCells: NO_CELLS,
     cameraRequest: null,
     sessionViewport: null,
     mapStatus: 'loading',
@@ -197,6 +213,7 @@ type Live = {
   placeTimer: Timer | null;
   countTimer: Timer | null;
   placeSeq: number;
+  marked: string; // the ids of the marked tiles, to tell a change
   placePoints: Map<string, LngLat>;
   cameraSeq: number;
   officeLink: 'pending' | 'applied' | 'cleared';
@@ -211,6 +228,7 @@ function newLive(): Live {
     placeTimer: null,
     countTimer: null,
     placeSeq: 0,
+    marked: '',
     placePoints: new Map(),
     cameraSeq: 0,
     officeLink: 'pending',
@@ -274,17 +292,27 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const online = useIsOnline();
   const toggles = useOfficeToggles();
   const { run } = useRunOffice();
-  // A visitor's press: it asks for an account and comes back to Explore, on the district it showed.
+  // A visitor's press: it asks for an account in place, and comes back to Explore, on the district
+  // it showed.
   const askFromExplore = useCallback(
-    (action: PendingAction): void => {
-      askForAccount(action, { from: 'explore', office });
+    (action: PendingAction, subject: SignUpSubject): void => {
+      askForAccount(action, { from: 'explore', office, subject });
     },
     [office],
   );
+  const { t: typedT, i18n } = useTranslation(['cards', 'office', 'common']);
+  const locale = i18n.language;
+  const now = useNow();
+  const detailOf = useCallback(
+    (row: OfficeSummary): string =>
+      // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
+      officeSubjectDetail(row, typedT as unknown as TFunction, { locale, now }),
+    [typedT, locale, now],
+  );
   const toEntry = useCallback(
     (row: OfficeSummary): OfficeEntry =>
-      isVisitor ? visitorEntryOf(row, askFromExplore) : officeEntryOf(row, toggles, run),
-    [isVisitor, askFromExplore, toggles, run],
+      isVisitor ? visitorEntryOf(row, askFromExplore, detailOf) : officeEntryOf(row, toggles, run),
+    [isVisitor, askFromExplore, detailOf, toggles, run],
   );
 
   const [state, update] = useReducer(applyUpdate, office === null ? view : 'map', initialState);
@@ -360,15 +388,52 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     [list.data, toEntry],
   );
   const grid = source === 'mix' ? mix : list;
-  const gridCells = source === 'mix' ? mixCells : listCells;
+  // The mixed grid with some kinds left out reads on until it has enough tiles of the others.
+  const kinds = useMemo(
+    () =>
+      mixOfKinds({
+        cells: mixCells,
+        pages: (mix.data?.pages ?? []).map((page) => page.items.map((item) => item.kind)),
+        filters,
+        hasNextPage: mix.hasNextPage,
+      }),
+    [mixCells, mix.data, mix.hasNextPage, filters],
+  );
+  const { fetchNextPage: fetchNextMixPage } = mix;
+  const readsOn =
+    source === 'mix' && kinds.needsMore && !mix.isFetching && !mix.isFetchNextPageError;
+  const mixPages = mix.data?.pages.length ?? 0;
+  useEffect(() => {
+    // Each page that arrives asks again: one may be read before the last answer was drawn.
+    if (readsOn && mixPages > 0) void fetchNextMixPage();
+  }, [readsOn, mixPages, fetchNextMixPage]);
+  const gridCells = source === 'mix' ? kinds.cells : listCells;
+  const gridEnded = source === 'mix' && kinds.ended;
   // The grid decides the screen's state only on the first load. Once it has drawn, a chip or a
   // filter loads, fails and retries in the results alone: the map, the chips, the search field and
   // the filter panel stay where they are, and so does focus.
   const [gridSeen, setGridSeen] = useState(false);
   if (!gridSeen && grid.data !== undefined) setGridSeen(true);
   const gridFailed = grid.data === undefined && grid.isError;
-  // D-518: the mixed grid carries no total.
-  const total = source === 'offices' ? (list.data?.pages[0]?.total ?? null) : null;
+  const hasHome = isVisitor ? zip !== null : hasLocation;
+  // D-518: the mixed grid carries no total. Where the person has districts, the offices in them are
+  // counted for the heading, by the office list's own count.
+  const homeParams = useMemo(
+    () =>
+      source === 'mix' && gridSeen && hasHome && filters.show.office
+        ? officeListParams(
+            { ...filters, scope: 'mine' },
+            selectedIssueId,
+            viewerIssueIds,
+            COUNT_LIMIT,
+          )
+        : null,
+    [source, gridSeen, hasHome, filters, selectedIssueId, viewerIssueIds],
+  );
+  const plainHomeTotal = useFilterCount(isPlainGrid ? homeParams : null).total;
+  const zipHomeTotal = useZipFilterCount(zip, homeParams);
+  const homeTotal = zip === null ? plainHomeTotal : zipHomeTotal;
+  const total = source === 'offices' ? (list.data?.pages[0]?.total ?? null) : homeTotal;
 
   // The filter sheet's count (D-518).
   const countParams = useMemo(
@@ -399,7 +464,10 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const togglePersonFollow = usePersonFollowToggle();
   const askToFollowPerson = useCallback(
     (person: PersonSummary): void => {
-      askFromExplore({ kind: 'follow_person', personId: person.id, slug: person.slug });
+      askFromExplore(
+        { kind: 'follow_person', personId: person.id, slug: person.slug },
+        personSubjectOf(person),
+      );
     },
     [askFromExplore],
   );
@@ -416,14 +484,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     [searchResult, toEntry, onToggleFollowPerson, viewerId, onToggleUserFollow],
   );
   const { offices: searchOffices, people: searchPeople, users: searchUsers } = sections;
-
-  // The / default's request, taken each time Explore gains focus; never during render.
-  const screenFocused = useScreenFocused();
-  useEffect(() => {
-    if (screenFocused && takeSearchFocusRequest()) {
-      update((current) => ({ focusSeq: current.focusSeq + 1 }));
-    }
-  }, [screenFocused]);
 
   // The map's inputs.
   const resources = useMapResources();
@@ -543,7 +603,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   }, [closeSearch, office, linked.data, linked.isError, forgetOffice]);
 
   // A ZIP code typed once Explore is open moves the map to it; one kept from before opens the map there.
-  const zipBounds = zipPlace?.bbox ?? null;
+  const zipBounds = zipPlace === null ? null : home;
   const movedTo = useRef<typeof zipPlace>(null);
   useEffect(() => {
     if (zipPlace === movedTo.current) return;
@@ -561,6 +621,23 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           : { seq, kind: 'bounds', bounds: zipBounds, maxZoom: AUTO_MAX_ZOOM },
     });
   }, [zipBounds, zipPlace]);
+
+  // A ZIP code typed in the search field is answered by the grid, the map and the notice above the
+  // grid: search closes and hands the screen back.
+  const zipStatus = zipHome.status;
+  const gridRun = useGridRun(filters, selectedIssueId, zipStatus);
+  const answeredStatus = useRef<typeof zipStatus>('none');
+  useEffect(() => {
+    const before = answeredStatus.current;
+    answeredStatus.current = zipStatus;
+    if (
+      before === 'looking' &&
+      zipStatus !== 'looking' &&
+      isZipText(liveRef.current.searchText.trim())
+    ) {
+      closeSearch();
+    }
+  }, [zipStatus, closeSearch]);
 
   const changeSelection = (next: MapSelection | null): void => {
     forgetOffice();
@@ -734,9 +811,49 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   };
 
   const mapFilter = useMemo(
-    () => mapFilterOf(filters, selectedIssueId, null),
+    () => mapFilterOf(filters, selectedIssueId, filters.level),
     [filters, selectedIssueId],
   );
+  // The tile under the pointer, or with the focus, marks its district on the map beside it.
+  const gridOffices = useMemo(() => {
+    const offices = new Map<string, OfficeSummary>();
+    for (const cell of gridCells) {
+      if (cell.kind === 'office') offices.set(cell.office.office.id, cell.office.office);
+      else if (cell.kind === 'candidate')
+        offices.set(`candidate-${cell.candidacy.id}`, cell.office);
+    }
+    return offices;
+  }, [gridCells]);
+  const onHoverCell = useCallback(
+    (cellId: string | null): void => {
+      update({
+        highlight: highlightOf(cellId === null ? null : (gridOffices.get(cellId) ?? null)),
+      });
+    },
+    [gridOffices],
+  );
+
+  // The district under the pointer on the map marks its tiles in the list. Most districts have none
+  // there, and then nothing is drawn again.
+  const onHoverDistrict = useCallback(
+    (district: OfficeMapProps['highlight']): void => {
+      const cells =
+        district === null
+          ? NO_CELLS
+          : [...gridOffices].flatMap(([cellId, office]) => {
+              const own = highlightOf(office);
+              return own?.tileId === district.tileId && own.level === district.level
+                ? [cellId]
+                : [];
+            });
+      const key = cells.join(' ');
+      if (key === liveRef.current.marked) return;
+      liveRef.current.marked = key;
+      update({ markedCells: cells });
+    },
+    [gridOffices],
+  );
+
   const props: ExploreMap['props'] = mapReady
     ? {
         meta,
@@ -765,6 +882,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           update({ chosenLevel: next, highlight: null, hoveredIndex: null });
         },
         onSelectionChange: changeSelection,
+        onHoverDistrict,
         onNearMe,
         // Kept in memory and sent nowhere.
         onViewportChange: (viewport) => {
@@ -880,6 +998,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     : {
         zip: {
           status: zipHome.status,
+          code: zipHome.zip,
           place: zipPlace,
           onSubmit: (text) => {
             const isZip = setVisitorZip(text);
@@ -898,6 +1017,20 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         signUpHref: signInHref(explorePathOf(office)),
       };
 
+  const pagedStatus = pagedStatusOf(grid);
+  // Still looking for a chosen kind: with no tile yet the grid is loading, and with some it reads on.
+  const looking = source === 'mix' && kinds.needsMore && !grid.isFetchNextPageError;
+  const gridStatus: ExploreReadyData['grid']['status'] = gridFailed
+    ? // A first page that failed after the screen was drawn offers its retry in the results.
+      'moreFailed'
+    : gridEnded
+      ? 'end'
+      : looking
+        ? gridCells.length === 0
+          ? 'loading'
+          : 'loadingMore'
+        : pagedStatus;
+
   const issues = issuesQuery.data;
   const ready = (): ExploreReadyData | null =>
     issues === undefined
@@ -910,19 +1043,17 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           selectedIssueId,
           filters,
           activeFilterCount: activeFilterCount(filters),
-          sortChip: {
-            selected: sortChipOf(filters),
-            onSelect: (chip) => {
-              update((current) => ({ filters: filtersForSortChip(current.filters, chip) }));
-            },
+          onSelectSort: (sort) => {
+            update((current) => ({ filters: settledFilters({ ...current.filters, sort }) }));
           },
           grid: {
             items: gridCells,
-            // A first page that failed after the screen was drawn offers its retry in the results.
-            status: gridFailed ? 'moreFailed' : pagedStatusOf(grid),
+            status: gridStatus,
+            errorCode: grid.isError ? failureCode(readApiFailure(grid.error)) : null,
             source,
+            run: gridRun,
             onEndReached: () => {
-              if (grid.hasNextPage && !grid.isFetching) void grid.fetchNextPage();
+              if (!gridEnded && grid.hasNextPage && !grid.isFetching) void grid.fetchNextPage();
             },
             onRetryMore: () => {
               void (grid.data === undefined ? grid.refetch() : grid.fetchNextPage());
@@ -942,7 +1073,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           search,
           map: mapData,
           // A visitor's place is the ZIP code they typed (D-1088).
-          hasLocation: isVisitor ? zip !== null : hasLocation,
+          hasLocation: hasHome,
           setLocationHref: SET_LOCATION_HREF,
           onModeChange: (next) => {
             update({ mode: next });
@@ -951,21 +1082,48 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             update({ selectedIssueId: issueId });
           },
           onApplyFilters: (next) => {
-            update({ filters: next });
+            const settled = settledFilters(next);
+            update((current) => ({
+              filters: settled,
+              // While the choices stay open their count follows them.
+              countFilters: current.filtersOpen ? settled : current.countFilters,
+              // The map shows the districts of the level the offices are narrowed to.
+              ...(settled.level === null || settled.level === current.filters.level
+                ? {}
+                : { chosenLevel: settled.level, highlight: null }),
+            }));
           },
           onClearFilters: () => {
             stopCountTimer();
-            update({ filters: DEFAULT_EXPLORE_FILTERS, countFilters: DEFAULT_EXPLORE_FILTERS });
+            // The order is no filter: it stays.
+            update((current) => {
+              const cleared = { ...DEFAULT_EXPLORE_FILTERS, sort: current.filters.sort };
+              return { filters: cleared, countFilters: current.filtersOpen ? cleared : null };
+            });
           },
           onRefresh: () => {
             void grid.refetch();
           },
+          onHoverCell,
+          markedCells: state.markedCells,
         };
 
   const gridState = querySource(grid);
   // A visitor has no Me to wait for.
   const sources = isVisitor ? [querySource(issuesQuery)] : [meSource, querySource(issuesQuery)];
   const viewState = viewStateOf(gridSeen ? sources : [...sources, gridState], ready, online);
+  const drawn =
+    viewState.status === 'ready' && viewState.data !== null && (me !== null || isVisitor);
+
+  // The / default's request, taken each time Explore gains focus and once its search field is there:
+  // a request made while the screen was loading had no field to land in. Never during render.
+  const screenFocused = useScreenFocused();
+  useEffect(() => {
+    if (screenFocused && takeSearchFocusRequest()) {
+      update((current) => ({ focusSeq: current.focusSeq + 1 }));
+    }
+  }, [screenFocused, drawn]);
+
   if (viewState.status !== 'ready') return viewState;
   if (viewState.data === null || (me === null && !isVisitor)) return { status: 'loading' };
   // A grid that is loading its first page shows its skeleton cells, not the refreshing mark.

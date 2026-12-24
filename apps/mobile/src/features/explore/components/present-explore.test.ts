@@ -14,6 +14,8 @@ import { officeEntryOf } from '../view-models/explore.build';
 import {
   exploreGrid,
   exploreGridFiltered,
+  exploreVisitor,
+  exploreVisitorZip,
   exploreMapSelected,
   exploreMapSheetEmpty,
   exploreMapSheetLoading,
@@ -23,17 +25,15 @@ import type { ExploreMapSheet, ExploreReadyData } from '../view-models/explore.t
 
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import {
-  EXPLORE_SORT_CHIPS,
   exploreCellPresenter,
   presentApplyLabel,
   presentChips,
   presentExploreCell,
   presentFilterButtonLabel,
   presentNearMeFailure,
-  presentScopeSentence,
+  presentKind,
+  presentResultsHead,
   presentSheet,
-  presentSortChips,
-  presentSortLine,
   presentSortOption,
 } from './present-explore';
 
@@ -63,37 +63,61 @@ function sheetOf(vm: { data: ExploreReadyData }): ExploreMapSheet {
   return sheet;
 }
 
-describe('presentScopeSentence', () => {
-  it('the counted sentence needs a total', () => {
-    expect(presentScopeSentence(FILTERED, t)).toBe('38 offices in your districts');
-    expect(presentScopeSentence({ ...FILTERED, total: null }, t)).toBe('Offices in your districts');
-    expect(presentScopeSentence({ ...FILTERED, total: 1 }, t)).toBe('1 office in your districts');
-  });
+/** The heading and its count as they are read together. */
+function headOf(data: ExploreReadyData, place: string | null = null): string {
+  const { title, count } = presentResultsHead(data, t, 'en', place);
+  return `${title}${count ?? ''}`;
+}
 
-  it('the mixed grid is never counted', () => {
-    expect(MIXED.grid.source).toBe('mix');
-    expect(presentScopeSentence({ ...MIXED, total: 38 }, t)).toBe('Offices in your districts');
+describe('presentResultsHead', () => {
+  it('says where the offices are, and how many when that was counted', () => {
+    expect(headOf(FILTERED)).toBe('Offices in your districts · 38');
+    expect(headOf({ ...FILTERED, total: 1 })).toBe('Offices in your districts · 1');
+    expect(headOf({ ...FILTERED, total: 0 })).toBe('Offices in your districts · 0');
+    expect(headOf({ ...FILTERED, total: 91234 })).toBe('Offices in your districts · 91,234');
+    // A count nobody made is left out, never guessed.
+    expect(presentResultsHead({ ...FILTERED, total: null }, t, 'en')).toEqual({
+      title: 'Offices in your districts',
+      count: null,
+    });
   });
 
   it('the issue form names the short name', () => {
     const nation: ExploreReadyData = {
       ...FILTERED,
       selectedIssueId: 'rent-housing',
+      total: null,
       filters: { ...FILTERED.filters, scope: 'nation' },
     };
-    expect(presentScopeSentence({ ...nation, total: null }, t)).toBe(
-      'Offices across the country that touch Rent',
-    );
-    expect(presentScopeSentence(nation, t)).toBe('38 offices across the country that touch Rent');
-    expect(presentScopeSentence({ ...nation, total: 1 }, t)).toBe(
-      '1 office across the country that touches Rent',
+    expect(headOf(nation)).toBe('Offices across the country that touch Rent');
+    expect(headOf({ ...nation, filters: { ...nation.filters, scope: 'mine' }, total: 4 })).toBe(
+      'Offices in your districts that touch Rent · 4',
     );
   });
 
   it('a viewer with no location is shown the whole country', () => {
-    expect(presentScopeSentence({ ...MIXED, hasLocation: false }, t)).toBe(
-      'Offices across the country',
+    expect(headOf({ ...MIXED, hasLocation: false })).toBe('Offices across the country');
+  });
+
+  it('a visitor reads their ZIP code, or the country without one', () => {
+    expect(headOf(exploreVisitorZip.data)).toBe('Offices near 00000 · 38');
+    expect(headOf(exploreVisitor.data)).toBe('Offices across the country');
+  });
+
+  it('names the place chosen on the map', () => {
+    expect(headOf(FILTERED, 'Fixture County')).toBe('Offices in Fixture County');
+  });
+
+  it('names the kinds shown when the offices are left out', () => {
+    const show = { office: false, candidate: true, post: true };
+    expect(headOf({ ...MIXED, total: null, filters: { ...MIXED.filters, show } })).toBe(
+      'Candidates · Posts',
     );
+    expect((['office', 'candidate', 'post'] as const).map((kind) => presentKind(kind, t))).toEqual([
+      'Offices',
+      'Candidates',
+      'Posts',
+    ]);
   });
 
   it('the state scope names the state of the first office, when it has a name', () => {
@@ -108,43 +132,28 @@ describe('presentScopeSentence', () => {
       filters: { ...FILTERED.filters, scope: 'state' },
       grid: { ...FILTERED.grid, items: [inOhio] },
     };
-    expect(presentScopeSentence(state, t)).toBe('38 offices in Ohio');
-    expect(presentScopeSentence({ ...state, selectedIssueId: 'climate', total: null }, t)).toBe(
+    expect(headOf(state)).toBe('Offices in Ohio · 38');
+    expect(headOf({ ...state, selectedIssueId: 'climate', total: null })).toBe(
       'Offices in Ohio that touch Climate',
     );
     // The fixtures' own state has no name, and an empty grid has no office to read one from.
     expect(
-      presentScopeSentence({ ...FILTERED, filters: { ...FILTERED.filters, scope: 'state' } }, t),
+      headOf({ ...FILTERED, total: null, filters: { ...FILTERED.filters, scope: 'state' } }),
     ).toBe('My state');
-  });
-
-  it('says how the offices are sorted', () => {
-    expect(presentSortLine('ease', t)).toBe('Sorted by: easiest');
-    expect(presentSortLine('impact', t)).toBe('Sorted by: most impact on your issues');
-    expect(presentSortLine('pay', t)).toBe('Sorted by: most pay');
-    expect(presentSortLine('opportunity', t)).toBe('Sorted by opportunity');
-    expect(presentSortLine('deadline', t)).toBe('Sorted by filing deadline');
   });
 });
 
-describe('presentSortChips', () => {
-  it('three plain chips, the impact chip worded for a viewer with no issues', () => {
-    expect(presentSortChips(true, t)).toEqual([
-      { kind: 'plain', id: 'ease', label: 'Easiest to win' },
-      { kind: 'plain', id: 'impact', label: 'Most impact on my issues' },
-      { kind: 'plain', id: 'pay', label: 'Most pay' },
-    ]);
-    expect(presentSortChips(false, t).map((chip) => chip.label)).toEqual([
+describe('presentSortOption', () => {
+  it('words the impact order for a person with no issues', () => {
+    const sorts = ['opportunity', 'ease', 'impact', 'pay', 'deadline'] as const;
+    expect(sorts.map((sort) => presentSortOption(sort, true, t))).toEqual([
+      'Opportunity',
       'Easiest to win',
-      'Most impact',
+      'Most impact on my issues',
       'Most pay',
+      'Filing closes soonest',
     ]);
-    // The chips are the three sorts and no other.
-    expect(presentSortChips(true, t).map((chip) => chip.id)).toEqual([...EXPLORE_SORT_CHIPS]);
-    // The sheet names the three sorts as the chips do.
-    expect(presentSortOption('ease', t)).toBe('Easiest to win');
-    expect(presentSortOption('impact', t)).toBe('Most impact on my issues');
-    expect(presentSortOption('pay', t)).toBe('Most pay');
+    expect(presentSortOption('impact', false, t)).toBe('Most impact');
   });
 });
 
@@ -170,6 +179,11 @@ describe('presentChips', () => {
       issueId: 'rent-housing',
       label: 'Rent',
     });
+  });
+
+  it('a person with no issues of their own starts from all of them', () => {
+    const [first] = presentChips(MIXED.issues, [], t);
+    expect(first).toEqual({ kind: 'plain', id: 'mine', label: 'All issues' });
   });
 
   it("keeps the issues' order whatever order they arrive in", () => {
@@ -223,9 +237,11 @@ describe('presentExploreCell', () => {
 
 describe('the filter labels', () => {
   it('the apply label waits for a count', () => {
-    expect(presentApplyLabel(null, t)).toBe('Show offices');
-    expect(presentApplyLabel(38, t)).toBe('Show 38 offices');
-    expect(presentApplyLabel(1, t)).toBe('Show 1 office');
+    expect(presentApplyLabel(null, true, t)).toBe('Show offices');
+    expect(presentApplyLabel(38, true, t)).toBe('Show 38 offices');
+    expect(presentApplyLabel(1, true, t)).toBe('Show 1 office');
+    // With the offices left out no count of offices is said.
+    expect(presentApplyLabel(38, false, t)).toBe('Done');
   });
 
   it('the filter button counts the filters in force', () => {

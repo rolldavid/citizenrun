@@ -475,7 +475,8 @@ describe('OfficeMap', () => {
   it('hover and highlight', () => {
     vi.useFakeTimers();
     try {
-      const drawn = draw();
+      const onHoverDistrict = vi.fn();
+      const drawn = draw({ onHoverDistrict });
       ready();
       const target = (id: number): object => ({
         sourceId: 'cr-districts-federal',
@@ -511,6 +512,12 @@ describe('OfficeMap', () => {
       });
       expect(callsOf('removeFeatureState').at(-1)?.target).toEqual(target(8));
       expect(callsOf('setFeatureState')).toHaveLength(2);
+      // The screen is told of each district once, and when the pointer has left.
+      expect(onHoverDistrict.mock.calls).toEqual([
+        [{ tileId: 7, level: 'federal' }],
+        [{ tileId: 8, level: 'federal' }],
+        [null],
+      ]);
 
       // A list row's district of another level is not on the map; one of the shown level is.
       drawn.redraw({ highlight: { tileId: 21, level: 'state' } });
@@ -1151,6 +1158,31 @@ describe('OfficeMap', () => {
     expect(prompt()).toBeUndefined();
   });
 
+  it('an Escape that clears the place closes nothing else, and one with no place goes on to the page', () => {
+    const heard = vi.fn();
+    document.addEventListener('keydown', heard);
+    try {
+      const drawn = draw(
+        { selection: DISTRICT, wide: { on: true, onToggle: vi.fn() } },
+        { size: DESKTOP },
+      );
+      ready();
+      const escape = (): void => {
+        act(() => {
+          mapFake.emitKeyCommand('clear');
+        });
+        fireEvent.keyDown(screen.getByTestId('explore.map'), { key: 'Escape' });
+      };
+      escape();
+      expect(heard).not.toHaveBeenCalled();
+      drawn.redraw({ selection: null, wide: { on: true, onToggle: vi.fn() } });
+      escape();
+      expect(heard).toHaveBeenCalledTimes(1);
+    } finally {
+      document.removeEventListener('keydown', heard);
+    }
+  });
+
   it('no wide map button where there is no list beside the map', () => {
     draw();
     ready();
@@ -1164,6 +1196,10 @@ describe('OfficeMap', () => {
     expect(screen.getByTestId('explore.map-status').textContent).toBe('ready 0');
     ready(2);
     expect(screen.getByTestId('explore.map-status').textContent).toBe('ready 2');
+    // No page draws it: it stands in the page for the tests alone.
+    const box = screen.getByTestId('explore.map-status').parentElement;
+    if (box === null) throw new Error('the status line stands in no box');
+    expect(getComputedStyle(box).display).toBe('none');
   });
 
   it('has labels and roles', () => {

@@ -1,39 +1,39 @@
 import { assertNever, formatMoney } from '@citizenrun/shared';
-import type { Issue, TFunction } from '@citizenrun/shared';
+import type { Level, TFunction } from '@citizenrun/shared';
 import { useRef, useState } from 'react';
-import type { JSX } from 'react';
+import type { JSX, Ref } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { Chip } from '@/ui/components/chip';
 import { FilterSheet } from '@/ui/components/filter-sheet';
 import type { FilterSheetProps } from '@/ui/components/filter-sheet';
-import { IssueChip } from '@/ui/components/issue-chip';
 import { KeyGroup } from '@/ui/components/key-group';
 import type { KeyGroupKey } from '@/ui/components/key-group';
-import { RadioGroup } from '@/ui/components/radio-group';
+import { LevelMark } from '@/ui/components/level-mark';
+import { Pressable } from '@/ui/components/pressable';
 import { Switch } from '@/ui/components/switch';
 import { Text } from '@/ui/components/text';
+import { elevationStyle } from '@/ui/elevation';
+import { useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { useEscapeListener } from '@/ui/shortcuts';
-import { space } from '@/ui/tokens';
+import { useTheme } from '@/ui/theme';
+import { radius, size, space } from '@/ui/tokens';
 
+import { levelWord } from '../map/level-words';
+import { EXPLORE_KINDS, listsOfficesOnly, settledFilters } from '../view-models/explore.build';
 import { DEFAULT_EXPLORE_FILTERS } from '../view-models/explore.types';
 import type { ExploreFilters as Filters, ExploreReadyData } from '../view-models/explore.types';
 
+import { ExploreControlButton } from './explore-control-button';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
-import {
-  EXPLORE_SORTS,
-  MINE_CHIP_ID,
-  presentApplyLabel,
-  presentChips,
-  presentSortOption,
-} from './present-explore';
+import { presentApplyLabel, presentFilterButtonLabel, presentKind } from './present-explore';
 import type { ExploreScope } from './present-explore';
 import { useExploreT } from './use-explore-t';
 
-/** One chip of a section: its id ends the chip's testID. An issue's chip carries the issue. */
-type Choice = { id: string; label: string; issue?: Issue };
+/** One chip of a section: its id ends the chip's testID. A level's chip carries its mark. */
+type Choice = { id: string; label: string; level?: Level };
 
 /** A value a filter can take, under the id its chip is known by. */
 type Step<T> = { id: string; value: T };
@@ -46,34 +46,84 @@ const PAY_STEPS: readonly Step<Filters['minPayCents']>[] = [
   { id: '40000', value: 4000000 },
   { id: '80000', value: 8000000 },
 ];
-const HOURS_STEPS: readonly Step<Filters['maxHours']>[] = [
-  { id: ANY, value: null },
-  { id: '10', value: 10 },
-  { id: '20', value: 20 },
-  { id: '40', value: 40 },
-];
 const DEADLINE_STEPS: readonly Step<Filters['deadlineWithin']>[] = [
   { id: ANY, value: null },
   { id: '30', value: 30 },
   { id: '90', value: 90 },
 ];
-const IMPACT_STEPS: readonly Step<Filters['minImpact']>[] = [
-  { id: ANY, value: null },
-  { id: '25', value: 25 },
-  { id: '51', value: 51 },
-];
-const EASE_STEPS: readonly Step<Filters['minEase']>[] = [
-  { id: ANY, value: null },
-  { id: '34', value: 34 },
-  { id: '67', value: 67 },
-];
 const SCOPES: readonly ExploreScope[] = ['mine', 'state', 'nation'];
 
 const CHIPS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
 const NOTE: ViewStyle = { paddingTop: space.x2 };
-// The panel stands at the top of its row and is never higher than it: the slot is as high as the
-// row, and the panel gives way inside it.
-const PANEL_SLOT: ViewStyle = { alignSelf: 'stretch', minHeight: 0 };
+/** The levels from the widest to the smallest, as the map's control has them. */
+const LEVELS: readonly Level[] = ['federal', 'state', 'county', 'local', 'special'];
+const COVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
+const LEVEL_CHIP: ViewStyle = { borderRadius: radius.full };
+const LEVEL_BODY: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x2,
+  minHeight: size.chipSmall,
+  paddingLeft: space.x2,
+  paddingRight: space.x3,
+};
+
+/** A level as a small chip with its mark: a choice among the levels. */
+function LevelChip({
+  level,
+  label,
+  selected,
+  focusable,
+  target,
+  onPress,
+  testID,
+}: {
+  level: Level;
+  label: string;
+  selected: boolean;
+  focusable: boolean;
+  target: Ref<ViewInstance>;
+  onPress: () => void;
+  testID: string;
+}): JSX.Element {
+  const theme = useTheme();
+  const chosen = useFade(selected);
+  return (
+    <View
+      style={[
+        LEVEL_CHIP,
+        { backgroundColor: theme.color.surface },
+        elevationStyle(theme.name, selected ? 'brand' : 'raised'),
+      ]}
+    >
+      <Pressable
+        ref={target}
+        role="radio"
+        label={label}
+        state={{ checked: selected }}
+        haptic="selection"
+        feedback="fill"
+        hover="fill"
+        radius={radius.full}
+        drawn={{ width: size.target, height: size.chipSmall }}
+        focusable={focusable}
+        testID={testID}
+        onPress={onPress}
+      >
+        <View style={LEVEL_BODY}>
+          <Animated.View
+            style={[COVER, LEVEL_CHIP, { backgroundColor: theme.color.selectedBg }, chosen]}
+            pointerEvents="none"
+          />
+          <LevelMark level={level} />
+          <Text role="label" tone={selected ? 'onBrand' : 'primary'}>
+            {label}
+          </Text>
+        </View>
+      </Pressable>
+    </View>
+  );
+}
 
 /** The step an arrow key takes through a section's chips: on to the next, or back to the one before. */
 function stepOf(key: string): 1 | -1 | null {
@@ -91,12 +141,14 @@ function stepOf(key: string): 1 | -1 | null {
 
 /**
  * The chips of one section, as one choice: a single Tab stop with the arrow keys inside. A press on
- * the chosen chip leaves it chosen.
+ * the chosen chip leaves it chosen, unless the section is `clearable`: it then has no chip for "any"
+ * and the press is handed on, to let the choice go.
  */
 function ChoiceChips({
   label,
   choices,
   selectedId,
+  clearable = false,
   onSelect,
   testID,
 }: {
@@ -104,6 +156,7 @@ function ChoiceChips({
   choices: readonly Choice[];
   /** Null while none is chosen. */
   selectedId: string | null;
+  clearable?: boolean;
   onSelect: (id: string) => void;
   testID: string;
 }): JSX.Element {
@@ -114,7 +167,7 @@ function ChoiceChips({
     0,
   );
   const choose = (id: string): void => {
-    if (id !== selectedId) onSelect(id);
+    if (clearable || id !== selectedId) onSelect(id);
   };
   const onKeyDown = (event: KeyGroupKey): void => {
     const step = stepOf(event.key);
@@ -144,15 +197,18 @@ function ChoiceChips({
             },
             testID: `${testID}-${choice.id}`,
           } as const;
-          return choice.issue === undefined ? (
+          return choice.level === undefined ? (
             <Chip key={choice.id} label={choice.label} {...shared} />
           ) : (
-            <IssueChip
+            <LevelChip
               key={choice.id}
-              issueId={choice.issue.id}
-              name={choice.label}
-              label={choice.issue.name}
-              {...shared}
+              level={choice.level}
+              label={choice.label}
+              selected={shared.selected}
+              focusable={shared.focusable}
+              target={shared.ref}
+              onPress={shared.onPress}
+              testID={shared.testID}
             />
           );
         })}
@@ -191,33 +247,58 @@ function scopeLabel(scope: ExploreScope, t: TFunction): string {
   }
 }
 
-function impactLabel(value: Filters['minImpact'], t: TFunction): string {
-  switch (value) {
-    case null:
-      return t('explore:filterOption.any');
-    case 25:
-      return t('explore:filterOption.impactMedium');
-    case 51:
-      return t('explore:filterOption.impactHigh');
-    default:
-      return assertNever(value);
-  }
+/**
+ * What the grid shows: offices, candidates and posts, each on or off, one at least on. A filter and
+ * an order are on offices alone, so while one is set the offices are the only choice.
+ */
+function ShowChoices({
+  label,
+  filters,
+  change,
+}: {
+  label: string;
+  filters: Filters;
+  change: (next: Filters) => void;
+}): JSX.Element {
+  const { t } = useExploreT();
+  const officesOnly = listsOfficesOnly(filters);
+  const { show } = filters;
+  const isOn = (kind: (typeof EXPLORE_KINDS)[number]): boolean =>
+    officesOnly ? kind === 'office' : show[kind];
+  const kinds = officesOnly ? EXPLORE_KINDS.filter((kind) => kind === 'office') : EXPLORE_KINDS;
+  return (
+    <View>
+      <View role="group" aria-label={label} style={CHIPS} testID={EXPLORE_TEST_IDS.filterShow}>
+        {kinds.map((kind) => (
+          <Chip
+            key={kind}
+            size="sm"
+            role="checkbox"
+            label={presentKind(kind, t)}
+            selected={isOn(kind)}
+            testID={`${EXPLORE_TEST_IDS.filterShow}-${kind}`}
+            onPress={() => {
+              const next = { ...show, [kind]: !show[kind] };
+              // The last one on stays on: a grid of nothing is no choice.
+              if (!officesOnly && EXPLORE_KINDS.some((each) => next[each])) {
+                change({ ...filters, show: next });
+              }
+            }}
+          />
+        ))}
+      </View>
+      {officesOnly ? (
+        <View style={NOTE}>
+          <Text role="caption" tone="secondary">
+            {t('explore:filters.showNote')}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
 }
 
-function easeLabel(value: Filters['minEase'], t: TFunction): string {
-  switch (value) {
-    case null:
-      return t('explore:filterOption.any');
-    case 34:
-      return t('explore:filterOption.easeAverage');
-    case 67:
-      return t('explore:filterOption.easeEasy');
-    default:
-      return assertNever(value);
-  }
-}
-
-/** The nine sections, in their order, editing `filters` through `change`. */
+/** The sections, in their order, editing `filters` through `change`. */
 function sectionsOf(
   data: ExploreReadyData,
   filters: Filters,
@@ -225,210 +306,143 @@ function sectionsOf(
   t: TFunction,
   locale: string,
 ): FilterSheetProps['sections'] {
-  /** A section of chips over the steps of one filter. */
-  const steps = <T,>(
-    label: string,
-    all: readonly Step<T>[],
-    value: T,
-    labelOf: (value: T) => string,
-    set: (value: T) => Filters,
-    testID: string,
-    note: boolean,
-  ): JSX.Element => (
-    <View>
-      <ChoiceChips
-        label={label}
-        choices={all.map((step) => ({ id: step.id, label: labelOf(step.value) }))}
-        selectedId={stepIdOf(all, value)}
-        onSelect={(id) => {
-          const step = all.find((each) => each.id === id);
-          if (step !== undefined) change(set(step.value));
-        }}
-        testID={testID}
-      />
-      {note ? <UnknownNote /> : null}
-    </View>
-  );
-
-  const issueChoices: Choice[] = presentChips(data.issues, data.viewerIssueIds, t).map((chip) => {
-    const issue =
-      chip.kind === 'issue' ? data.issues.find((each) => each.id === chip.issueId) : undefined;
-    return issue === undefined
-      ? { id: chip.id, label: chip.label }
-      : { id: chip.id, label: chip.label, issue };
-  });
-  // Without a location the client knows no district and no state: the whole country alone is offered.
-  const scopes = data.hasLocation ? SCOPES : SCOPES.filter((scope) => scope === 'nation');
-
   const labels = {
-    sort: t('explore:filters.sort'),
-    issue: t('explore:filters.issue'),
-    where: t('explore:filters.where'),
     minPay: t('explore:filters.minPay'),
-    fitsDayJob: t('explore:filters.fitsDayJob'),
-    hours: t('explore:filters.hours'),
     deadline: t('explore:filters.deadline'),
-    impact: t('explore:filters.impact'),
-    ease: t('explore:filters.ease'),
+    level: t('explore:filters.level'),
+    where: t('explore:filters.where'),
+    show: t('explore:filters.show'),
   };
+  const setStep = <T,>(steps: readonly Step<T>[], id: string, set: (value: T) => Filters): void => {
+    const step = steps.find((each) => each.id === id);
+    if (step !== undefined) change(set(step.value));
+  };
+  const where: FilterSheetProps['sections'] = !data.hasLocation
+    ? // With no place of their own a person is shown the whole country, and there is no choice.
+      []
+    : [
+        {
+          id: 'where',
+          label: labels.where,
+          content: (
+            <ChoiceChips
+              label={labels.where}
+              choices={SCOPES.map((scope) => ({ id: scope, label: scopeLabel(scope, t) }))}
+              selectedId={filters.scope ?? 'mine'}
+              onSelect={(id) => {
+                const scope = SCOPES.find((each) => each === id);
+                // Their own districts are where Explore starts: choosing them is no filter.
+                if (scope !== undefined) {
+                  change({ ...filters, scope: scope === 'mine' ? null : scope });
+                }
+              }}
+              testID={EXPLORE_TEST_IDS.filterWhere}
+            />
+          ),
+        },
+      ];
 
   return [
     {
-      id: 'sort',
-      label: labels.sort,
-      content: (
-        <RadioGroup
-          label={labels.sort}
-          labelHidden={true}
-          value={filters.sort}
-          options={EXPLORE_SORTS.map((sort) => ({
-            value: sort,
-            label: presentSortOption(sort, t),
-          }))}
-          onChange={(value) => {
-            const sort = EXPLORE_SORTS.find((each) => each === value);
-            if (sort !== undefined) change({ ...filters, sort });
-          }}
-          testID={EXPLORE_TEST_IDS.sort}
-        />
-      ),
-    },
-    {
-      id: 'issue',
-      label: labels.issue,
-      content: (
-        // The issue is the chip row's own choice: it is taken at once, at every width.
-        <ChoiceChips
-          label={labels.issue}
-          choices={issueChoices}
-          selectedId={data.selectedIssueId ?? MINE_CHIP_ID}
-          onSelect={(id) => {
-            data.onSelectIssue(id === MINE_CHIP_ID ? null : id);
-          }}
-          testID={EXPLORE_TEST_IDS.filterIssue}
-        />
-      ),
-    },
-    {
-      id: 'where',
-      label: labels.where,
-      content: (
-        <ChoiceChips
-          label={labels.where}
-          choices={scopes.map((scope) => ({ id: scope, label: scopeLabel(scope, t) }))}
-          selectedId={filters.scope}
-          onSelect={(id) => {
-            const scope = scopes.find((each) => each === id);
-            if (scope !== undefined) change({ ...filters, scope });
-          }}
-          testID={EXPLORE_TEST_IDS.filterWhere}
-        />
-      ),
-    },
-    {
       id: 'minPay',
       label: labels.minPay,
-      content: steps(
-        labels.minPay,
-        PAY_STEPS,
-        filters.minPayCents,
-        (cents) => (cents === null ? t('explore:filterOption.any') : formatMoney(cents, locale)),
-        (minPayCents) => ({ ...filters, minPayCents }),
-        EXPLORE_TEST_IDS.filterMinPay,
-        true,
+      content: (
+        <View>
+          <ChoiceChips
+            label={labels.minPay}
+            choices={PAY_STEPS.map(({ id, value }) => ({
+              id,
+              label: value === null ? t('explore:filterOption.any') : formatMoney(value, locale),
+            }))}
+            selectedId={stepIdOf(PAY_STEPS, filters.minPayCents)}
+            onSelect={(id) => {
+              setStep(PAY_STEPS, id, (minPayCents) => ({ ...filters, minPayCents }));
+            }}
+            testID={EXPLORE_TEST_IDS.filterMinPay}
+          />
+          {filters.minPayCents === null ? null : <UnknownNote />}
+        </View>
       ),
     },
     {
       id: 'fitsDayJob',
-      label: labels.fitsDayJob,
+      label: null,
       content: (
         <Switch
           value={filters.fitsDayJob}
           onChange={(fitsDayJob) => {
             change({ ...filters, fitsDayJob });
           }}
-          label={t('explore:filterOption.fitsDayJob')}
+          label={t('explore:filters.fitsDayJob')}
+          helper={t('explore:filters.dayJobHelp')}
           testID={EXPLORE_TEST_IDS.filterFitsDayJob}
         />
       ),
     },
     {
-      id: 'hours',
-      label: labels.hours,
-      content: steps(
-        labels.hours,
-        HOURS_STEPS,
-        filters.maxHours,
-        (hours) =>
-          hours === null
-            ? t('explore:filterOption.any')
-            : t('explore:filterOption.hours', { count: hours }),
-        (maxHours) => ({ ...filters, maxHours }),
-        EXPLORE_TEST_IDS.filterHours,
-        true,
-      ),
-    },
-    {
       id: 'deadline',
       label: labels.deadline,
-      content: steps(
-        labels.deadline,
-        DEADLINE_STEPS,
-        filters.deadlineWithin,
-        (days) =>
-          days === null
-            ? t('explore:filterOption.anyTime')
-            : t('explore:filterOption.within', { count: days }),
-        (deadlineWithin) => ({ ...filters, deadlineWithin }),
-        EXPLORE_TEST_IDS.filterDeadline,
-        false,
+      content: (
+        <ChoiceChips
+          label={labels.deadline}
+          choices={DEADLINE_STEPS.map(({ id, value }) => ({
+            id,
+            label:
+              value === null
+                ? t('explore:filterOption.anyTime')
+                : t('explore:filters.days', { count: value }),
+          }))}
+          selectedId={stepIdOf(DEADLINE_STEPS, filters.deadlineWithin)}
+          onSelect={(id) => {
+            setStep(DEADLINE_STEPS, id, (deadlineWithin) => ({ ...filters, deadlineWithin }));
+          }}
+          testID={EXPLORE_TEST_IDS.filterDeadline}
+        />
       ),
     },
     {
-      id: 'impact',
-      label: labels.impact,
-      content: steps(
-        labels.impact,
-        IMPACT_STEPS,
-        filters.minImpact,
-        (value) => impactLabel(value, t),
-        (minImpact) => ({ ...filters, minImpact }),
-        EXPLORE_TEST_IDS.filterImpact,
-        true,
+      id: 'level',
+      label: labels.level,
+      content: (
+        <ChoiceChips
+          label={labels.level}
+          choices={LEVELS.map((level) => ({ id: level, label: levelWord(level, t), level }))}
+          selectedId={filters.level}
+          clearable={true}
+          onSelect={(id) => {
+            const level = LEVELS.find((each) => each === id) ?? null;
+            change({ ...filters, level: level === filters.level ? null : level });
+          }}
+          testID={EXPLORE_TEST_IDS.filterLevel}
+        />
       ),
     },
+    ...where,
     {
-      id: 'ease',
-      label: labels.ease,
-      content: steps(
-        labels.ease,
-        EASE_STEPS,
-        filters.minEase,
-        (value) => easeLabel(value, t),
-        (minEase) => ({ ...filters, minEase }),
-        EXPLORE_TEST_IDS.filterEase,
-        true,
-      ),
+      id: 'show',
+      label: labels.show,
+      content: <ShowChoices label={labels.show} filters={filters} change={change} />,
     },
   ];
 }
 
 /**
- * Explore's filters and sorts. On a phone and a tablet the sheet edits a copy of the filters, which
- * the foot's button applies; each change asks for the count that button shows. On a desktop the
- * panel applies each change at once. The issue is the chip row's choice and is taken at once at
- * every width.
+ * Filters: the button, with the number of filters in force, and what it opens. On a phone that is a
+ * sheet, which edits a copy of the filters that the foot's button applies. On a wider screen it is a
+ * popover under the button: each change applies at once to the grid and the map beside it, and the
+ * foot's button closes it. The foot counts the offices the choices leave.
  */
 export function ExploreFilters({
   data,
-  dialog = false,
+  form,
 }: {
   data: ExploreReadyData;
-  dialog?: boolean;
-}): JSX.Element | null {
+  form: 'labeled' | 'icon';
+}): JSX.Element {
   const { t, locale } = useExploreT();
-  const expanded = useBreakpoint().breakpoint === 'expanded';
-  const { filters, filtersOpen } = data;
+  const compact = useBreakpoint().breakpoint === 'compact';
+  const anchor = useRef<ViewInstance>(null);
+  const { filters, filtersOpen, activeFilterCount } = data;
   /** What the sheet's controls show until the foot's button applies it. */
   const [pending, setPending] = useState<Filters>(filters);
   const [seenOpen, setSeenOpen] = useState(filtersOpen);
@@ -437,41 +451,49 @@ export function ExploreFilters({
     // Each time the sheet opens it starts from the filters in force.
     if (filtersOpen) setPending(filters);
   }
-  // The panel is no overlay, so Escape is the screen's to give it.
-  useEscapeListener(data.onCloseFilters, expanded && !dialog && filtersOpen);
+  const shown = compact ? pending : filters;
 
   const change = (next: Filters): void => {
-    if (expanded) {
-      data.onApplyFilters(next);
+    const settled = settledFilters(next);
+    if (!compact) {
+      data.onApplyFilters(settled);
       return;
     }
-    setPending(next);
-    data.onPendingFiltersChange(next);
+    setPending(settled);
+    data.onPendingFiltersChange(settled);
   };
 
-  const sheet = (
-    <FilterSheet
-      dialog={dialog}
-      open={filtersOpen}
-      onClose={data.onCloseFilters}
-      title={t('explore:filters.title')}
-      sections={sectionsOf(data, expanded ? filters : pending, change, t, locale)}
-      applyLabel={presentApplyLabel(expanded ? data.total : data.pendingTotal, t)}
-      onApply={() => {
-        // Desktop choices are already live, including in a narrow desktop dialog.
-        if (!expanded) data.onApplyFilters(pending);
-        data.onCloseFilters();
-      }}
-      clearLabel={t('explore:filters.clear')}
-      onClear={() => {
-        setPending(DEFAULT_EXPLORE_FILTERS);
-        data.onClearFilters();
-      }}
-      testID={EXPLORE_TEST_IDS.filter}
-    />
+  return (
+    <>
+      <ExploreControlButton
+        icon="filter"
+        label={presentFilterButtonLabel(activeFilterCount, t)}
+        form={form}
+        open={filtersOpen}
+        badge={activeFilterCount}
+        anchor={anchor}
+        testID={EXPLORE_TEST_IDS.filterOpen}
+        onPress={data.onOpenFilters}
+      />
+      <FilterSheet
+        open={filtersOpen}
+        onClose={data.onCloseFilters}
+        anchor={anchor}
+        title={t('explore:filters.title')}
+        sections={sectionsOf(data, shown, change, t, locale)}
+        applyLabel={presentApplyLabel(data.pendingTotal, shown.show.office, t)}
+        onApply={() => {
+          // On a wider screen every choice is in force already.
+          if (compact) data.onApplyFilters(pending);
+          data.onCloseFilters();
+        }}
+        clearLabel={t('explore:filters.clear')}
+        onClear={() => {
+          setPending({ ...DEFAULT_EXPLORE_FILTERS, sort: filters.sort });
+          data.onClearFilters();
+        }}
+        testID={EXPLORE_TEST_IDS.filter}
+      />
+    </>
   );
-  if (!expanded || dialog) {
-    return sheet;
-  }
-  return filtersOpen ? <View style={PANEL_SLOT}>{sheet}</View> : null;
 }

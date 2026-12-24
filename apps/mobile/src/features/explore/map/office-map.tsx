@@ -174,6 +174,9 @@ const STATUS_LINE: ViewStyle = {
   borderRadius: radius.small,
 };
 
+// The status line is for the tests. A web page keeps it out of sight: a deployed page may be built with no variant named.
+const STATUS_UNSEEN: ViewStyle = { display: 'none' };
+
 function districtTarget(level: MapLevel, id: number): FeatureTarget {
   return { sourceId: `cr-districts-${level}`, sourceLayer: DISTRICTS_SOURCE_LAYER, id };
 }
@@ -259,6 +262,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     wide,
     selection,
     highlight,
+    onHoverDistrict,
     cameraRequest,
     insets,
     isOffline,
@@ -526,8 +530,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     }
   };
 
+  // Whether the Escape on its way up from the map has cleared the place: it then closes nothing else.
+  const usedEscape = useRef(false);
   const onKeyCommand = async (command: 'select' | 'clear'): Promise<void> => {
     if (command === 'clear') {
+      usedEscape.current = selection !== null;
       clearSelection();
       return;
     }
@@ -546,7 +553,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     if (!map.hoverSupported || !levelDrawn) return;
     const fillLayer = fillLayerOf(level);
     const district = hit?.features.find((feature) => feature.layerId === fillLayer) ?? null;
-    hovered.current = district?.id ?? null;
+    const tileId = district?.id ?? null;
+    if (tileId !== hovered.current) onHoverDistrict?.(tileId === null ? null : { tileId, level });
+    hovered.current = tileId;
     syncFeatureStates(level, false);
     const target = hit === null ? null : hoverTargetOf(hit, level, pinContext);
     core.hover(target, hit !== null && target !== null ? hit.point : null);
@@ -869,6 +878,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       accessibilityElementsHidden={obscured}
       importantForAccessibility={obscured ? 'no-hide-descendants' : 'auto'}
       style={ROOT}
+      onKeyDown={(event) => {
+        if (!usedEscape.current || event.nativeEvent.key !== 'Escape') return;
+        usedEscape.current = false;
+        event.stopPropagation();
+      }}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
         setSize((before) =>
@@ -984,7 +998,13 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             />
           </View>
           {appVariant() === 'development' ? (
-            <View style={[STATUS_LINE, { backgroundColor: theme.color.surface }]}>
+            <View
+              style={
+                map.keyboardSupported
+                  ? STATUS_UNSEEN
+                  : [STATUS_LINE, { backgroundColor: theme.color.surface }]
+              }
+            >
               <Text role="caption" testID="explore.map-status">
                 {statusLine}
               </Text>

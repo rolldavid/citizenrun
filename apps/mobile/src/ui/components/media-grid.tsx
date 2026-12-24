@@ -1,4 +1,4 @@
-import { cloneElement, lazy, Suspense, useLayoutEffect, useState } from 'react';
+import { cloneElement, lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { GestureResponderEvent, LayoutChangeEvent, ViewStyle } from 'react-native';
@@ -55,6 +55,10 @@ export type MediaGridProps = {
   /** Of 'tiles'. Default 'x2'. */
   gap?: 'pip' | 'x2';
   cells: readonly (CanvasCell | SlideCell | PhotoCell)[];
+  /** Called with a canvas cell's id while the pointer or the focus is on it, and with null after. */
+  onCellHover?: (id: string | null) => void;
+  /** The canvas cells drawn as they are under a pointer: what is marked beside the grid. */
+  marked?: readonly string[];
 } & Pick<
   ListProps<unknown>,
   | 'status'
@@ -66,12 +70,13 @@ export type MediaGridProps = {
   | 'onRefresh'
   | 'refreshing'
   | 'restoreKey'
+  | 'scrollToTopRequest'
   | 'testID'
 >;
 
 /** One item of the grid's list: a canvas cell, drawn as its canvas or as its row card, or a photo cell. */
 type GridItem =
-  | { type: 'canvas'; cell: CanvasCell | SlideCell }
+  | { type: 'canvas'; cell: CanvasCell | SlideCell; marked: boolean }
   | { type: 'row'; cell: CanvasCell }
   | { type: 'photo'; cell: PhotoCell };
 
@@ -128,6 +133,17 @@ function PressedReport({
   return null;
 }
 
+/** Tells the grid that the pointer or the focus is on this cell. Draws nothing. */
+function HoverReport({ id, onHover }: { id: string; onHover: (id: string | null) => void }): null {
+  useEffect(() => {
+    onHover(id);
+    return () => {
+      onHover(null);
+    };
+  }, [id, onHover]);
+  return null;
+}
+
 /**
  * A cell that holds its canvas. The canvas is hidden from screen readers, and a link with no text
  * of its own is laid over it, named by the card's alt text: a link that held the canvas would hold
@@ -139,11 +155,15 @@ function CanvasCellView({
   cell,
   width,
   shape,
+  onHover,
+  marked,
   testID,
 }: {
   cell: CanvasCell | SlideCell;
   width: number;
   shape: CellShape;
+  onHover: ((id: string | null) => void) | undefined;
+  marked: boolean;
   testID: string;
 }): JSX.Element {
   const theme = useTheme();
@@ -175,8 +195,11 @@ function CanvasCellView({
           {({ pressed: down, hovered, focused }) => (
             <View style={shape.box}>
               <PressedReport pressed={down} onPressed={setPressed} />
-              {hovered || focused ? (
-                <View style={[OUTLINE, shape.corners, { borderColor: theme.color.rule }]} />
+              {(hovered || focused) && onHover !== undefined ? (
+                <HoverReport id={cell.id} onHover={onHover} />
+              ) : null}
+              {hovered || focused || marked ? (
+                <View style={[OUTLINE, shape.corners, { borderColor: theme.color.text }]} />
               ) : null}
             </View>
           )}
@@ -333,6 +356,8 @@ export function MediaGrid({
   columns: asked,
   gap: gapName = 'x2',
   cells,
+  onCellHover,
+  marked,
   status,
   empty,
   header,
@@ -342,6 +367,7 @@ export function MediaGrid({
   onRefresh,
   refreshing,
   restoreKey,
+  scrollToTopRequest,
   testID,
 }: MediaGridProps): JSX.Element {
   const layout = useBreakpoint();
@@ -397,7 +423,7 @@ export function MediaGrid({
       ? { type: 'photo', cell }
       : narrow && cell.kind === 'canvas'
         ? { type: 'row', cell }
-        : { type: 'canvas', cell },
+        : { type: 'canvas', cell, marked: marked?.includes(cell.id) ?? false },
   );
   const shapeAt = (index: number): CellShape =>
     square
@@ -439,6 +465,8 @@ export function MediaGrid({
                     cell={item.cell}
                     width={cellWidth}
                     shape={shapeAt(index)}
+                    onHover={onCellHover}
+                    marked={item.marked}
                     testID={`${testID}-${item.cell.id}`}
                   />
                 )}
@@ -452,6 +480,7 @@ export function MediaGrid({
             {...(onRefresh === undefined ? {} : { onRefresh })}
             {...(refreshing === undefined ? {} : { refreshing })}
             {...(restoreKey === undefined ? {} : { restoreKey })}
+            {...(scrollToTopRequest === undefined ? {} : { scrollToTopRequest })}
             testID={`${testID}-list`}
           />
         </ListEdgeRoom>

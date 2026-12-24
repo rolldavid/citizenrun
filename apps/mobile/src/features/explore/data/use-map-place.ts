@@ -1,5 +1,5 @@
 import type { MapPlace, OfficeListPage } from '@citizenrun/shared';
-import { useGetMapPlace, useListOfficesInfinite } from '@citizenrun/shared/api';
+import { listOffices, useGetMapPlace, useListOfficesInfinite } from '@citizenrun/shared/api';
 import type { GetMapPlaceParams, ListOfficesParams } from '@citizenrun/shared/api';
 import type { InfiniteData, UseInfiniteQueryResult, UseQueryResult } from '@tanstack/react-query';
 
@@ -15,9 +15,13 @@ export function useMapPlace(
   });
 }
 
-/** The rows of one level of a place (placeGroupListParams); null asks for nothing. */
+/**
+ * The rows of one level of a place (placeGroupListParams); null asks for nothing. The first request
+ * reads `params.limit` rows, and each one after it `pageSize`.
+ */
 export function usePlaceGroup(
   params: ListOfficesParams | null,
+  pageSize: number,
 ): UseInfiniteQueryResult<InfiniteData<OfficeListPage, string | undefined>> {
   return useListOfficesInfinite<InfiniteData<OfficeListPage, string | undefined>, Error>(
     params ?? undefined,
@@ -25,6 +29,13 @@ export function usePlaceGroup(
       query: {
         enabled: params !== null,
         retry: false,
+        queryFn: ({ pageParam, signal }) =>
+          listOffices(
+            typeof pageParam === 'string'
+              ? { ...params, limit: pageSize, cursor: pageParam }
+              : { ...params },
+            { signal },
+          ),
         initialPageParam: undefined,
         getNextPageParam: (page: OfficeListPage): string | undefined =>
           page.nextCursor ?? undefined,

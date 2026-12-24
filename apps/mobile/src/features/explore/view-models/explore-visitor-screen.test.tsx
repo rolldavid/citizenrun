@@ -145,7 +145,9 @@ it.each([
   for (const office of OFFICES) {
     expect(await screen.findByTestId(`explore.grid-${office.id}`)).toBeTruthy();
   }
-  expect(screen.getByTestId('explore.location-off')).toBeTruthy();
+  // In place of the notice about a place: the field that takes a ZIP code.
+  expect(screen.queryByTestId('explore.location-off')).toBeNull();
+  expect(screen.getByText('Type a ZIP code to see offices near you.')).toBeTruthy();
   expect(stub.requests.filter((request) => request.path.startsWith('/v1/me'))).toEqual([]);
 });
 

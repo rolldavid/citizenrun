@@ -1,5 +1,6 @@
+import type { RefObject } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { HostInstance, ViewStyle } from 'react-native';
 
 import { space } from '@/ui/tokens';
 import type { ColorToken } from '@/ui/tokens';
@@ -11,6 +12,9 @@ import { RadioGroup } from './radio-group';
 import { Switch } from './switch';
 
 const press = (): void => undefined;
+
+/** What draws the sheet gives it the button it stands under. */
+const NO_ANCHOR: RefObject<HostInstance | null> = { current: null };
 
 const SORTS = [
   { value: 'opportunity', label: 'Opportunity' },
@@ -74,6 +78,7 @@ export const STATES = {
   open: {
     open: true,
     onClose: press,
+    anchor: NO_ANCHOR,
     title: 'Filters',
     sections: sections('open'),
     applyLabel: 'Show 38 offices',
@@ -86,6 +91,7 @@ export const STATES = {
   uncounted: {
     open: true,
     onClose: press,
+    anchor: NO_ANCHOR,
     title: 'Filters',
     sections: sections('uncounted'),
     applyLabel: 'Show offices',
@@ -97,6 +103,7 @@ export const STATES = {
   closed: {
     open: false,
     onClose: press,
+    anchor: NO_ANCHOR,
     title: 'Filters',
     sections: sections('closed'),
     applyLabel: 'Show 38 offices',

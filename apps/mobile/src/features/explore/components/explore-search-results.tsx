@@ -18,6 +18,7 @@ import { PersonRow } from '@/ui/components/person-row';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
 import { presentOfficeRow, presentPersonRow } from '@/ui/present';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
 import type { ExploreSearch } from '../view-models/explore.types';
@@ -285,6 +286,7 @@ export function ExploreSearchResults({
   field,
 }: ExploreSearchResultsProps): JSX.Element {
   const { t } = useExploreT();
+  const { breakpoint, gutter } = useBreakpoint();
   const rows = useMemo(() => rowsOf(search), [search]);
 
   const [choice, setChoice] = useState<string>('all');
@@ -336,7 +338,7 @@ export function ExploreSearchResults({
   return (
     <View style={FILL}>
       {mixed ? (
-        <View style={FILTERS}>
+        <View style={[FILTERS, breakpoint === 'compact' ? { marginHorizontal: -gutter } : null]}>
           <ChipRow
             chips={[
               { kind: 'plain', id: 'all', label: t('explore:search.all') },

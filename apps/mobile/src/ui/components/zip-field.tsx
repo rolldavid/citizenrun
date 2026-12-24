@@ -86,13 +86,6 @@ export function ZipField({
     // A press that finds nothing to use leaves the person in the field, ready to type.
     input.current?.focus();
   };
-  // The web takes the focus out of the field a tick after Enter; it comes back in the tick after that.
-  const submitFromField = (): void => {
-    submit();
-    setTimeout(() => {
-      setTimeout(() => input.current?.focus(), 0);
-    }, 0);
-  };
   const ring: ViewStyle = focused
     ? {
         ...focusRingStyle(theme, radius.row),
@@ -142,8 +135,10 @@ export function ZipField({
           autoCorrect={false}
           maxLength={LONGEST}
           enterKeyHint="go"
+          // Enter keeps the focus: a phone reads the first of the two, the web the second.
           submitBehavior="submit"
-          onSubmitEditing={busy ? undefined : submitFromField}
+          blurOnSubmit={false}
+          onSubmitEditing={busy ? undefined : submit}
           onFocus={() => {
             setFocused(true);
           }}
