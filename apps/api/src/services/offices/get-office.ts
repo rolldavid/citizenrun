@@ -261,8 +261,9 @@ type HolderRow = {
 };
 
 /**
- * Current officeholders, roster directors included (D-316), the party of each holder, and how many
- * seats have a last holder whose term ended too long ago to name them (D-1111).
+ * Current officeholders, roster directors included (D-316) and those still in their term first
+ * (D-1114), the party of each holder, and how many seats have a last holder whose term ended too
+ * long ago to name them (D-1111).
  */
 async function readOfficeholders(
   db: Db,
@@ -295,7 +296,8 @@ async function readOfficeholders(
         join jurisdictions j on j.id = o.jurisdiction_id
         where oh.office_id = ${input.officeId}::uuid
           and oh.until is null
-        order by oh.seat_up_next desc nulls last, oh.since asc nulls last, p.name`,
+        order by ${ended.inTerm} desc, oh.seat_up_next desc nulls last, oh.since asc nulls last,
+                 p.name`,
     'objects',
   );
   const rows = read.filter((row) => row.shown);

@@ -1,5 +1,7 @@
 import {
   insertBookmark,
+  insertCandidacy,
+  insertElection,
   insertJurisdiction,
   insertOffice,
   insertOfficeholder,
@@ -8,12 +10,15 @@ import {
 } from '@citizenrun/db/testing';
 import { OfficeDetailSchema, PersonDetailSchema } from '@citizenrun/shared';
 import type { OfficeDetail, PersonDetail } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import { personPreviewStatus } from '../../web/og.ts';
 import { featuredPersonIds, loadFeaturedOffices } from '../feed/featured-person.ts';
+import { resetRecordContextCache } from '../records/context.ts';
+import { insertRecordFixture, turnRecordSwitches } from '../records/testing/record-fixture.ts';
 import { civicReadContextOf, loadOfficeSummaries } from './loaders.ts';
 
 // D-1111, D-1114: a term's stated end is its last day. The holder is in their term through it, is shown
@@ -34,6 +39,7 @@ const PROOF = {
 let testApp: TestApp;
 
 beforeEach(async () => {
+  resetRecordContextCache();
   testApp = await createTestApp();
 });
 
@@ -98,6 +104,11 @@ async function readAt(
   };
 }
 
+/** The line under the name in the person page's own HTML; empty where it has none. */
+function subtitleOf(html: string): string {
+  return /<p class="os-hero__subtitle">([^<]*)<\/p>/.exec(html)?.[1] ?? '';
+}
+
 const NOON = 'T17:00:00.000Z';
 
 describe('a term that ended with no successor on file', () => {
@@ -124,6 +135,8 @@ describe('a term that ended with no successor on file', () => {
     expect(read.officePage).toContain(NAME);
     expect(read.officePage).not.toContain(MARK);
     expect(read.personPage).toContain('holds the office of');
+    expect(subtitleOf(read.personPage)).not.toBe('');
+    expect(subtitleOf(read.personPage)).not.toContain(MARK);
   });
 
   it.each([
@@ -156,6 +169,7 @@ describe('a term that ended with no successor on file', () => {
     expect(read.officePage).toContain(`${NAME} (${MARK})`);
     expect(read.personPage).not.toContain('holds the office of');
     expect(read.personPage).toContain('Term ended, successor not confirmed');
+    expect(subtitleOf(read.personPage)).toContain(` (${MARK})`);
   });
 
   it('day 91: who holds the seat is not known, and nothing names the last holder', async () => {
@@ -179,6 +193,7 @@ describe('a term that ended with no successor on file', () => {
     expect(read.officePage).not.toContain(NAME);
     expect(read.officePage).toContain('Not known yet');
     expect(read.personPage).not.toContain('holds the office of');
+    expect(subtitleOf(read.personPage)).toBe('');
   });
 
   it("the day is the office's own, not the server's", async () => {
@@ -194,6 +209,19 @@ describe('a term that ended with no successor on file', () => {
     expect(
       (await readAt(later, await seat({ timezone: 'Pacific/Honolulu' }))).office.officeholders,
     ).toHaveLength(1);
+  });
+
+  it("a race on file for the same office leaves the mark on the person page's own HTML", async () => {
+    const { db } = testApp.deps;
+    const held = await seat();
+    const election = await insertElection(db, {
+      officeId: held.officeId,
+      electionDate: '2022-11-08',
+    });
+    await insertCandidacy(db, { personId: held.personId, electionId: election.id, status: 'won' });
+    const read = await readAt(`2027-01-05${NOON}`, held);
+    expect(read.person.candidacies).toHaveLength(1);
+    expect(subtitleOf(read.personPage)).toContain(` (${MARK})`);
   });
 
   it('a term end that is past never makes the mark by itself', async () => {
@@ -333,6 +361,34 @@ describe('several holders, and several seats', () => {
     expect(await featuredAt('2027-04-05T16:00:00.000Z', office.id)).toMatchObject({
       featuredPerson: null,
       office: { featuredHolderTermEndedOn: null },
+    });
+  });
+
+  it('the office page lists the holder in their term first, and reads the record of that one', async () => {
+    const { db, clock } = testApp.deps;
+    const board = await insertRecordFixture(db);
+    // Both seats are up next, and the ended holder is the longer in office and the first by name.
+    await db.execute(
+      sql`update officeholders set seat_up_next = true, since = '2010-01-04',
+                 term_ended_on = ${ENDED_ON}::date
+          where person_id = ${board.member.id}::uuid`,
+    );
+    await db.execute(
+      sql`update officeholders set seat_up_next = true, since = '2025-01-06'
+          where person_id = ${board.other.id}::uuid`,
+    );
+    clock.set(new Date(AFTER));
+    await turnRecordSwitches(db, clock, { records: true, lists: { US: 'on' } });
+    const office = OfficeDetailSchema.parse(
+      JSON.parse(await text(`/v1/offices/${board.officeId}`)),
+    );
+    expect(office.officeholders.map((each) => [each.person.id, each.termEndedOn])).toEqual([
+      [board.other.id, null],
+      [board.member.id, ENDED_ON],
+    ]);
+    expect(office.winPath.record).toMatchObject({
+      personId: board.other.id,
+      recordHref: `/c/${board.other.slug}/record`,
     });
   });
 

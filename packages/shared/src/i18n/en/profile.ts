@@ -221,6 +221,7 @@ export const profile = {
     personHolder: '{{name}} holds the office of {{office}}, {{place}}.',
     personTermEnded:
       '{{name}} held the office of {{office}}, {{place}}. Term ended, successor not confirmed.',
+    subtitleTermEnded: '{{subtitle}} (term ended, successor not confirmed)',
     personOther: '{{name}}, from public records.',
     userTitle: '{{displayName}} (@{{handle}}) | {{appName}}',
     userDescription: 'See posts by @{{handle}} on {{appName}}.',

@@ -17,6 +17,13 @@ function subtitleOffice(detail: PersonDetail): OfficeRef | null {
   return detail.candidacies[0]?.office ?? detail.seats.find((seat) => seat.current)?.office ?? null;
 }
 
+/** True where the term of the person's seat in that office ended with no successor on file. */
+function termEndedIn(detail: PersonDetail, office: OfficeRef): boolean {
+  return detail.seats.some(
+    (seat) => seat.current && seat.termEndedOn !== null && seat.office.id === office.id,
+  );
+}
+
 // The photo with its credit under it (D-333); none without a photo of known size.
 function photoFigure(detail: PersonDetail, t: TFunction): { html: string; src: string } | null {
   const { photo } = detail;
@@ -98,7 +105,12 @@ export async function personPage(
       ctx: civicReadContextOf(deps),
     });
     const partisan = summaries.get(office.id)?.partisan ?? null;
-    subtitle = `<p class="os-hero__subtitle">${escapeHtml(personSubtitle(office, detail.party, partisan, t))}</p>`;
+    const named = personSubtitle(office, detail.party, partisan, t);
+    // The mark stands beside the office here as it does in the app (D-1111).
+    const words = termEndedIn(detail, office)
+      ? t('profile:publicPage.subtitleTermEnded', { subtitle: named })
+      : named;
+    subtitle = `<p class="os-hero__subtitle">${escapeHtml(words)}</p>`;
   }
   const newest = detail.candidacies[0];
   const timeline =
