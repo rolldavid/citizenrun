@@ -71,7 +71,12 @@ export async function municipalProfiles(
   state: 'IA' | 'SC',
   directory: string,
   profiles: readonly { target: LeagueTarget; url: string }[],
-  parse: (html: string, t: LeagueTarget, url: string, day: string) => DirectoryRow | null,
+  parse: (
+    html: string,
+    t: LeagueTarget,
+    url: string,
+    day: string,
+  ) => DirectoryRow | readonly DirectoryRow[] | null,
   pages: number,
   index: string,
   expired: () => boolean = () => false,
@@ -80,6 +85,7 @@ export async function municipalProfiles(
   const rows: DirectoryRow[] = [],
     failed: string[] = [];
   let consecutive = 0;
+  let parsedProfiles = 0;
   for (const { target, url } of profiles) {
     if (expired()) return { kind: 'deferred', directory };
     const body = await municipalPage(state, true, ctx, directory, url);
@@ -90,10 +96,15 @@ export async function municipalProfiles(
       continue;
     }
     consecutive = 0;
-    const row = parse(body, target, url, ctx.today);
-    if (row) rows.push(row);
+    const parsed = parse(body, target, url, ctx.today);
+    const items: readonly DirectoryRow[] =
+      parsed === null ? [] : Array.isArray(parsed) ? parsed : [parsed as DirectoryRow];
+    if (items.length > 0) {
+      parsedProfiles++;
+      rows.push(...items);
+    }
   }
-  if (!rows.length || rows.length < profiles.length / 2) return format;
+  if (!parsedProfiles || parsedProfiles < profiles.length / 2) return format;
   return {
     kind: 'ok',
     directory,
@@ -102,7 +113,7 @@ export async function municipalProfiles(
       rows,
       pages + profiles.length - failed.length,
       0,
-      profiles.length - failed.length - rows.length,
+      profiles.length - failed.length - parsedProfiles,
     ),
     failed,
     refused: [],
