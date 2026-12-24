@@ -97,7 +97,8 @@ export function presentMapPlaceOffice(
   const row = presentMapSheetOffice(office, t, ctx);
   const closing = closingOf(office, t, ctx);
   const line = [
-    office.jurisdiction.name === chosen ? null : officeRowPlace(office, t),
+    // Not the place chosen, and not a name the title already is.
+    [chosen, row.title].includes(office.jurisdiction.name) ? null : officeRowPlace(office, t),
     payOf(office, t, ctx),
     office.district.geometryQuality === 'exact' ? null : t('explore:map.placeApproximate'),
   ].filter((part) => part !== null);
