@@ -315,6 +315,8 @@ describe('the public forms', () => {
 
   it('a resubmission within 10 minutes shows the same number', async () => {
     const testApp = await createTestApp();
+    // Midday: the daily count starts again at midnight UTC, which 11 minutes must not cross.
+    testApp.fakes.clock.set(`${testApp.fakes.clock.now().toISOString().slice(0, 10)}T12:00:00Z`);
     const url = `${ORIGIN}/office/fixture-office`;
     const first = numberIn((await submitSupport(testApp, { url })).text);
     testApp.fakes.clock.advance(9 * MINUTE_MS - 3 * SECOND_MS);
