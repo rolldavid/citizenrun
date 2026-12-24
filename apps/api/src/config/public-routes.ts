@@ -13,6 +13,7 @@ export const PUBLIC_ROUTES = [
   'GET /v1/issues',
   'GET /v1/landing',
   'GET /v1/map/meta',
+  'GET /v1/map/places/:districtId',
   'GET /v1/measures/:idOrSlug',
   'GET /v1/money/method',
   'GET /v1/money/topics/:issueId',

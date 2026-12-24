@@ -26,12 +26,17 @@ type ButtonBase = {
   /** The standard height (default), the large one (form actions, sticky footers) or the small one. */
   size?: 'md' | 'lg' | 'sm';
   label: string;
-  /** Only on a button that opens another screen ("See the filing steps"). */
-  trailingIcon?: 'chevronRight';
+  /**
+   * 'chevronRight' only on a button that opens another screen ("See the filing steps"), 'external'
+   * only on one that leaves the app or asks before it does.
+   */
+  trailingIcon?: 'chevronRight' | 'external';
   /** Draws the check before the label; used with 'primary' for Running and Following. */
   done?: boolean;
   onPress?: () => void;
   href?: string;
+  /** Default false. True: `href` is an outside https:// URL, on the web opened in a new tab. */
+  external?: boolean;
   /** The label must then say why ("Filing closed"). */
   disabled?: boolean;
   busy?: boolean;
@@ -238,6 +243,7 @@ export function Button({
   done = false,
   onPress,
   href,
+  external = false,
   disabled = false,
   busy = false,
   fullWidth = false,
@@ -357,6 +363,7 @@ export function Button({
         {...(small ? { drawn: { width: size.target, height: size.buttonSmall } } : {})}
         {...(busy || onPress === undefined ? {} : { onPress })}
         {...(busy || href === undefined ? {} : { href })}
+        {...(external ? { external: true } : {})}
         {...(busy || haptic === undefined ? {} : { haptic })}
       >
         {({ pressed, hovered, swapsFill }) => {

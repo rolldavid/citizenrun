@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, size, space } from '@/ui/tokens';
+import { color, radius, size, space } from '@/ui/tokens';
 
 import { MoneyRow } from './money-row';
 import type { MoneyRowProps } from './money-row';
@@ -56,7 +56,9 @@ const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 const CHEVRON = 'M9.500 5l7 7-7 7';
-// The three text styles a row may use, as family and size: body, caption and meta.
+// The text styles a row may use, as family and size: the name, the amount, then body, caption, meta.
+const NAME = ['PlusJakartaSans-SemiBold', 14] as const;
+const AMOUNT = ['PlusJakartaSans-ExtraBold', 20] as const;
 const BODY = ['PlusJakartaSans-Regular', 16] as const;
 const CAPTION = ['PlusJakartaSans-Regular', 13] as const;
 const META = ['PlusJakartaSans-SemiBold', 12] as const;
@@ -93,7 +95,10 @@ function draw(
 
 /** Every element that draws words. */
 function words(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>('[dir="auto"]')];
+  // The space that keeps two boxes' words apart in the page's text draws nothing.
+  return [...root.querySelectorAll<HTMLElement>('[dir="auto"]')].filter(
+    (node) => node.textContent.trim() !== '',
+  );
 }
 
 /** A text's style as family and size. */
@@ -104,6 +109,13 @@ function styleOf(node: HTMLElement): readonly [string, number] {
 /** The lines a row draws under its sentence, in order: the comparison, then the notes. */
 function under(props: MoneyRowProps): string[] {
   return [...(props.sideLine === null ? [] : [props.sideLine]), ...props.notes];
+}
+
+/** The bars a row draws: each a track that is hidden from a screen reader. */
+function barsOf(row: HTMLElement): HTMLElement[] {
+  return [...row.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
+    (node) => node.style.height === `${String(space.x1)}px`,
+  );
 }
 
 /** The view that moves on press: the one with a transform. */
@@ -121,17 +133,23 @@ describe('MoneyRow', () => {
           const fixture = ALL[state];
           const row = draw(fixture, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
-          expect(row.style.paddingTop, name).toBe(`${String(space.x3)}px`);
-          expect(row.style.paddingBottom, name).toBe(`${String(space.x3)}px`);
           if (fixture.underReview) {
             continue;
           }
-          // The sentence in body, in the text color.
+          // The row stands on a raised card of its own.
+          const card = row.firstElementChild as HTMLElement;
+          expect(card.style.backgroundColor, name).toBe(written(color[theme].surface));
+          expect(card.style.borderRadius, name).toBe(`${String(radius.row)}px`);
+          expect(card.style.paddingTop, name).toBe(`${String(space.x3)}px`);
+          // The sentence, under the name where the row has one, and in its place where it has none.
           const line = screen.getByText(fixture.line);
-          expect(parseFloat(line.style.fontSize), name).toBeCloseTo(16 * scale);
-          expect(line.style.color, name).toBe(written(color[theme].text));
+          const named = fixture.name !== null;
+          expect(parseFloat(line.style.fontSize), name).toBeCloseTo((named ? 13 : 16) * scale);
+          expect(line.style.color, name).toBe(
+            written(named ? color[theme].textSecondary : color[theme].text),
+          );
           // The comparison and the notes under it, each a secondary caption, in the order given.
-          const lines = words(row);
+          const lines = words(row).slice(words(row).indexOf(line));
           expect(
             lines.slice(1, 1 + under(fixture).length).map((node) => node.textContent),
             name,
@@ -318,33 +336,78 @@ describe('MoneyRow', () => {
     );
   });
 
-  it('plain type', () => {
-    const allowed = [BODY, CAPTION, META].map((style) => style.join(' '));
+  it('leads with the name and the amount', () => {
     for (const state of STATE_NAMES) {
-      const row = draw(ALL[state]);
-      for (const node of words(row)) {
-        // Body, caption or meta: never the strong body weight, a numeral style or a big number.
+      const fixture = ALL[state];
+      if (fixture.underReview) continue;
+      const drawn = words(draw(fixture));
+      const lead = drawn.slice(0, drawn.indexOf(screen.getByText(fixture.line)));
+      const expected = fixture.name === null ? [] : [fixture.name];
+      expect(
+        lead.map((node) => node.textContent),
+        state,
+      ).toEqual([...expected, ...(fixture.figure === null ? [] : [fixture.figure.text])]);
+      if (lead[0] !== undefined) expect(styleOf(lead[0]), state).toEqual(NAME);
+      if (lead[1] !== undefined) {
+        expect(styleOf(lead[1]), state).toEqual(AMOUNT);
+        expect(lead[1].style.fontVariant, state).toContain('tabular-nums');
+        // The amount that stands apart is the one the sentence states.
+        expect(fixture.line, state).toContain(lead[1].textContent);
+      }
+      // The sentence itself is whole and plain.
+      const allowed = [BODY, CAPTION, META].map((style) => style.join(' '));
+      for (const node of drawn.slice(lead.length)) {
         expect(allowed, `${state}: ${node.textContent}`).toContain(styleOf(node).join(' '));
-        expect(node.style.fontFamily, state).not.toMatch(/-(?:Bold|ExtraBold)$/);
-        // No part of a line is its own element: the amount stays inside its sentence.
         expect(node.children, state).toHaveLength(0);
       }
     }
   });
 
-  it('amount is not set apart', () => {
-    const row = draw(STATES.default);
-    const line = screen.getByText(STATES.default.line);
-    expect(line.textContent).toContain('$10,000');
-    expect(styleOf(line)).toEqual(BODY);
-    expect(row.querySelectorAll('strong, b, em')).toHaveLength(0);
+  it('draws one bar for an amount that has something to be compared with', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const state of STATE_NAMES) {
+        const fixture = ALL[state];
+        const share = fixture.figure?.share ?? null;
+        const bars = barsOf(draw(fixture, { theme }));
+        expect(bars, state).toHaveLength(share === null ? 0 : 1);
+        const [bar] = bars;
+        if (bar === undefined || share === null) continue;
+        // One neutral ink for every row, on the track, and hidden: the sentence says it in words.
+        expect(bar.style.backgroundColor, state).toBe(written(color[theme].track));
+        expect(bar.style.height, state).toBe(`${String(space.x1)}px`);
+        const fill = bar.firstElementChild as HTMLElement;
+        expect(fill.style.backgroundColor, state).toBe(written(color[theme].text));
+        expect(parseFloat(fill.style.width), state).toBeCloseTo(share * 100);
+        // The smallest amount still shows as a point.
+        expect(fill.style.minWidth, state).toBe(`${String(space.x1)}px`);
+      }
+    }
+    // Nothing is an empty track; the whole is a full one and no more.
+    const empty = barsOf(draw({ ...STATES.default, figure: { text: '$0', share: 0 } }));
+    expect(empty[0]?.children).toHaveLength(0);
+    const over = barsOf(draw({ ...STATES.default, figure: { text: '$9', share: 1.2 } }));
+    expect((over[0]?.firstElementChild as HTMLElement).style.width).toBe('100%');
+  });
+
+  it('stands the amount under the name at large text', () => {
+    const row = draw(STATES.long, { textScale: 1.3 });
+    const head = screen.getByText(STATES.long.name).parentElement?.parentElement;
+    expect(head?.style.flexDirection).not.toBe('row');
+    expect(row.textContent).toContain(STATES.long.figure.text);
+    draw(STATES.long);
+    expect(
+      screen.getByText(STATES.long.name).parentElement?.parentElement?.style.flexDirection,
+    ).toBe('row');
   });
 
   it('nothing is colored, and no channel has a mark', () => {
     for (const theme of ['light', 'dark'] as const) {
       for (const state of STATE_NAMES) {
         const row = draw(ALL[state], { theme });
-        const marks = [color[theme].success, color[theme].danger].map(written);
+        const { success, danger, brand, dem, rep } = color[theme] as Record<string, string>;
+        const marks = [success, danger, brand, dem, rep].flatMap((mark) =>
+          mark === undefined ? [] : [written(mark)],
+        );
         for (const part of [row, ...row.querySelectorAll<HTMLElement>('*')]) {
           expect(marks, state).not.toContain(part.style.color);
           expect(marks, state).not.toContain(part.style.backgroundColor);

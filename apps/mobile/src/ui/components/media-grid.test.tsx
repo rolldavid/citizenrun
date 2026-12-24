@@ -906,6 +906,21 @@ describe('MediaGrid', () => {
     expect(box?.style.borderTopLeftRadius).toBe('0px');
   });
 
+  it('what stands after the cells scrolls with them, once', () => {
+    setViewport(390, 844);
+    const after = createElement('div', { 'data-testid': 'after-the-cells' });
+    const grid = draw({ ...STATES.squares, status: 'end', end: after }, 390);
+    const drawn = screen.getAllByTestId('after-the-cells');
+    expect(drawn).toHaveLength(1);
+    const last = cellsOf(grid, STATES.squares).at(-1);
+    expect(last?.compareDocumentPosition(drawn[0] as HTMLElement)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    // While there are more cells to come it is not reached.
+    draw({ ...STATES.squares, status: 'ready', end: after }, 390);
+    expect(screen.queryByTestId('after-the-cells')).toBeNull();
+  });
+
   it('the corners of a grid whose last row is not full', () => {
     const at = (index: number): object =>
       squareCorners({ index, count: 5, columns: 3, radius: radius.card });

@@ -53,6 +53,7 @@ const RECENT_SIGN_IN = ['deleteMe', 'getExportDownload', 'requestExport'];
 // is refused there and never becomes a visitor (D-1088).
 const STALE_SESSION_REFUSED = [
   'getLanding',
+  'getMapPlace',
   'listExplore',
   'listOffices',
   'lookupZip',

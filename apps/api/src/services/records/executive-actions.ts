@@ -10,6 +10,7 @@ import {
 import type { ExecutiveActionListRow, ExecutiveActionsQuery } from '@citizenrun/db/records';
 import {
   AGREEMENT_287G_MODELS,
+  displayPersonName,
   EXECUTIVE_ACTION_KINDS,
   EXECUTIVE_HOLDER_BASES,
 } from '@citizenrun/shared';
@@ -113,7 +114,7 @@ function rowOf(row: ExecutiveActionListRow, held: boolean): ExecutiveActionRow |
   const basis = row.holderBasis !== null && isBasis(row.holderBasis) ? row.holderBasis : null;
   const person =
     row.personId !== null && row.personName !== null && basis !== null
-      ? { id: row.personId, name: row.personName }
+      ? { id: row.personId, name: displayPersonName(row.personName) }
       : null;
   const agreementModel =
     row.agreementModel !== null && isModel(row.agreementModel) ? row.agreementModel : null;

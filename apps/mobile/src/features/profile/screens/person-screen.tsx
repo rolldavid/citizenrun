@@ -3,9 +3,11 @@ import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { HeaderLoading, QUIET_BLOCK } from '@/features/profile/components/header-loading';
 import { PersonDocumentTitle } from '@/features/profile/components/person-document-title';
 import { usePersonPage } from '@/features/profile/components/person-page-loader';
 import { PERSON_TEST_IDS } from '@/features/profile/components/person-test-ids';
+import { PostGridLoading } from '@/features/profile/components/post-grid-loading';
 import { errorSentence, usePersonT } from '@/features/profile/components/use-person-t';
 import { useTakeOver } from '@/features/profile/components/use-take-over';
 import type { PersonViewModel } from '@/features/profile/view-models/person.types';
@@ -15,27 +17,16 @@ import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
-import { space } from '@/ui/tokens';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { size, space } from '@/ui/tokens';
 
 export type PersonScreenProps = { slug: string };
 
-/** The seat rows the page shows while it loads. */
-const LOADING_ROWS = 2;
-
-const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
-const SECTION: ViewStyle = { paddingTop: space.x4 };
-// The loading blocks stand where the header's photo, its lines and the seat rows will.
-const LOADING_HEADER: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: space.x4 };
-const LOADING_LINES: ViewStyle = { flex: 1, minWidth: 0 };
-
-/** Out of a screen reader's way: every loading block after the first, which says nothing new. */
-const QUIET = {
-  'aria-hidden': true,
-  accessibilityElementsHidden: true,
-  importantForAccessibility: 'no-hide-descendants',
-} as const;
-
+// The loading blocks stand where the header and the first posts will.
+const LOADING_TOP: ViewStyle = { paddingTop: space.x3 };
+const LOADING_TOP_NO_BAR: ViewStyle = { paddingTop: space.x6 };
+const LOADING_GRID: ViewStyle = { paddingTop: space.x8, paddingBottom: space.x12 };
 /** Back from a person's page: where the viewer came from, or Home on a direct load. */
 function leave(): void {
   goBack('/');
@@ -63,24 +54,30 @@ function StateFrame({ children }: { children: ReactNode }): JSX.Element {
   );
 }
 
-/** The page while it loads: blocks in the shape of the header and of the offices held. */
+/** The page while it loads: blocks in the shape of the header, then of the first posts. */
 function PersonLoading(): JSX.Element {
+  const layout = useBreakpoint();
+  const compact = layout.breakpoint === 'compact';
   return (
-    <Frame testID={PERSON_TEST_IDS.loading}>
-      <View style={PAGE}>
-        <View style={LOADING_HEADER}>
-          <Skeleton shape="circle" />
-          <View {...QUIET} style={LOADING_LINES}>
-            <Skeleton shape="line" lines={3} />
-          </View>
+    <Screen
+      width="page"
+      // From medium up the loaded page has no bar, and at expanded it has a column beside it, so
+      // nothing moves when it arrives.
+      appBar={compact ? { variant: 'screen', title: null, onBack: leave } : null}
+      aside={
+        <View {...QUIET_BLOCK}>
+          <Skeleton shape="block" height={size.mapCard} />
         </View>
-        <View {...QUIET} style={SECTION}>
-          {Array.from({ length: LOADING_ROWS }, (_each, index) => (
-            <Skeleton key={index} shape="row" />
-          ))}
-        </View>
+      }
+      testID={PERSON_TEST_IDS.loading}
+    >
+      <View style={compact ? LOADING_TOP : LOADING_TOP_NO_BAR}>
+        <HeaderLoading avatar="candidate" />
       </View>
-    </Frame>
+      <View style={LOADING_GRID}>
+        <PostGridLoading quiet={true} testID={PERSON_TEST_IDS.postGrid} />
+      </View>
+    </Screen>
   );
 }
 

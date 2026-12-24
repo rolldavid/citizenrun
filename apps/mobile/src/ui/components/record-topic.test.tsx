@@ -39,6 +39,8 @@ const STATE_NAMES = [
   'moneyLineOnly',
   'full',
   'ownerAdd',
+  'twoFamilies',
+  'long',
 ] as const;
 
 const ALL: Readonly<Record<StateName, RecordTopicProps>> = STATES;
@@ -54,7 +56,7 @@ const PRESSABLE = '[role="button"], [role="link"], a, button';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 const OFFLINE = 'Needs a connection';
-const BODY_LINE = typography.body.style.lineHeight ?? 0;
+const CAPTION_LINE = typography.caption.style.lineHeight ?? 0;
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {
@@ -88,7 +90,10 @@ function draw(
 
 /** Every element that draws words. */
 function words(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>('[dir="auto"]')];
+  // The space that keeps two boxes' words apart in the page's text draws nothing.
+  return [...root.querySelectorAll<HTMLElement>('[dir="auto"]')].filter(
+    (node) => node.textContent.trim() !== '',
+  );
 }
 
 /** How high a control can be pressed: its drawing and the reach above and below it. */
@@ -113,6 +118,7 @@ function expectedWords(fixture: RecordTopicProps): string[] {
     fixture.name,
     ...fixture.families.flatMap((family) => [
       ...(family.body === null ? [] : [family.body]),
+      ...(family.figure === null ? [] : [family.figure.text]),
       ...family.lines,
       ...control(family.report),
     ]),
@@ -182,7 +188,7 @@ describe('RecordTopic', () => {
         // The name is the heading role, in the text color.
         const heading = within(root).getByRole('heading', { level: 3 });
         expect(heading.textContent, name).toBe(fixture.name);
-        expect(heading.style.fontFamily, name).toBe(typography.heading.style.fontFamily);
+        expect(heading.style.fontFamily, name).toBe(typography.label.style.fontFamily);
         expect(heading.style.color, name).toBe(written(color[theme].text));
         // A rule stands before the money line, and nowhere else.
         expect(rules(root, theme), name).toHaveLength(fixture.moneyLine === null ? 0 : 1);
@@ -199,7 +205,7 @@ describe('RecordTopic', () => {
     for (const state of STATE_NAMES) {
       const fixture = ALL[state];
       expect(fixture.testID, state).toBe(`gallery.record-topic-${kebab(state)}`);
-      expect(fixture.name, state).toBe('Fixture topic A');
+      expect(fixture.name, state).toMatch(state === 'long' ? /longest name/ : /^Fixture topic A$/);
     }
     expect(STATES.counts.families).toHaveLength(1);
     expect(STATES.counts.moneyLine).toBeNull();
@@ -279,7 +285,9 @@ describe('RecordTopic', () => {
         }
         if (fixture.moneyLine !== null) {
           const line = screen.getByTestId(fixture.moneyLine.testID);
-          expect(targetHeight(line, BODY_LINE), `${name} line`).toBeGreaterThanOrEqual(size.target);
+          expect(targetHeight(line, CAPTION_LINE), `${name} line`).toBeGreaterThanOrEqual(
+            size.target,
+          );
         }
       }
     }
@@ -298,7 +306,7 @@ describe('RecordTopic', () => {
       }
       const heading = within(root).getByRole('heading', { level: 3 });
       expect(parseFloat(heading.style.fontSize), state).toBeCloseTo(
-        (typography.heading.style.fontSize ?? 0) * 1.3,
+        (typography.label.style.fontSize ?? 0) * 1.3,
       );
     }
   });
@@ -361,16 +369,16 @@ describe('RecordTopic', () => {
     expect(draw({ ...STATES.counts, moneyLine: null }).outerHTML).toBe(counts);
     // Taking the line out of a full topic takes its rule and its room with it.
     const full = draw(STATES.full);
-    const parts = full.lastElementChild;
+    const parts = full.firstElementChild?.lastElementChild;
     const held = parts?.children.length ?? 0;
     expect(rules(full, 'light')).toHaveLength(1);
     const without = draw({ ...STATES.full, moneyLine: null });
     expect(rules(without, 'light')).toHaveLength(0);
-    expect(without.lastElementChild?.children).toHaveLength(held - 1);
+    expect(without.firstElementChild?.lastElementChild?.children).toHaveLength(held - 1);
     expect(without.textContent).not.toContain(fullParts().moneyLine.footer);
     // The last part left is the reply, with nothing after it.
     expect(
-      without.lastElementChild?.lastElementChild?.contains(
+      without.firstElementChild?.lastElementChild?.lastElementChild?.contains(
         screen.getByTestId(fullParts().reply.testID),
       ),
     ).toBe(true);
@@ -384,8 +392,27 @@ describe('RecordTopic', () => {
       reply: null,
       moneyLine: null,
     });
-    expect(bare.children).toHaveLength(1);
-    expect(bare.textContent).toBe(STATES.full.name);
+    expect(words(bare)).toHaveLength(1);
+    expect(bare.textContent.trim()).toBe(STATES.full.name);
+  });
+
+  it('the counts of one family stand by the name, and those of two by each family', () => {
+    const one = draw(STATES.counts);
+    const name = within(one).getByRole('heading', { level: 3 });
+    expect(name.parentElement?.parentElement?.textContent).toMatch(/^Fixture topic A\s*7 of 9$/);
+    expect(within(one).getAllByText('7 of 9')).toHaveLength(1);
+    expect(one.querySelector('[data-testid$="-figure"]')).toBeNull();
+    const two = draw(STATES.twoFamilies);
+    const figures = [...two.querySelectorAll('[data-testid$="-figure"]')];
+    expect(figures.map((node) => node.textContent.trim())).toEqual([
+      '7 of 9',
+      'Fixture House 0 of 3',
+    ]);
+    // None is made of the two.
+    expect(two.textContent).not.toContain('7 of 12');
+    // Nothing counted: a name, and neither a figure nor a bar.
+    const listed = draw(STATES.listedOnly);
+    expect(listed.querySelector('[style*="height: 4px"]')).toBeNull();
   });
 
   it('owner add', () => {

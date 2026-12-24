@@ -1,4 +1,10 @@
-import type { OfficeDetail, MapMeta, PersonDetail, UserProfile } from '@citizenrun/shared';
+import type {
+  CandidacyView,
+  MapMeta,
+  OfficeDetail,
+  PersonDetail,
+  UserProfile,
+} from '@citizenrun/shared';
 import { emailMatchesSite, parseSafeUrl } from '@citizenrun/shared';
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { personDepthOf } from '@/lib/view-models/depth';
@@ -14,6 +20,7 @@ import type { PersonReadyData, PersonSocialKey } from './person.types';
 import { showsSolicitingControl } from './soliciting';
 
 export type BuildPersonInput = {
+  /** The office whose district the page maps, once it has loaded; left out where there is none. */
   seatMap?: {
     office: Pick<OfficeDetail, 'title' | 'slug' | 'outline' | 'district'> | null;
     meta: MapMeta | null;
@@ -25,6 +32,8 @@ export type BuildPersonInput = {
   seatPartisan: boolean | null;
   /** The current seat's office once it has loaded: its ballot and its next election; null before. */
   seatOffice?: SeatOfficeFacts | null;
+  /** The current seat's office is on its way. */
+  seatPending?: boolean;
   openExternal: (url: string) => void;
   onRefresh: () => void;
   /** The "I'll help" control; it joins with the candidate tools, and is null until then. */
@@ -34,6 +43,35 @@ export type BuildPersonInput = {
   /** The viewer's issues with their stars, for "On your issues"; none when signed out. */
   viewerIssues?: readonly ViewerIssue[];
 };
+
+/** The statuses of someone who stands in a race that has not been decided. */
+const STANDS: ReadonlySet<string> = new Set(['filed', 'qualified', 'on_ballot', 'advanced']);
+
+/** From the start of an election's day, in UTC, to the end of it in the last place that votes. */
+const ELECTION_DAY_MS = 36 * 60 * 60 * 1000;
+
+/**
+ * The race the person stands in now: the newest candidacy, filed and not over, whose election has
+ * not passed. A committee registration is no filing, and nobody runs in an election that was held.
+ */
+export function currentRace(person: PersonDetail, now: Date): CandidacyView | null {
+  const [newest] = person.candidacies;
+  return newest !== undefined &&
+    STANDS.has(newest.status) &&
+    now.getTime() < Date.parse(newest.electionDate) + ELECTION_DAY_MS
+    ? newest
+    : null;
+}
+
+/** The office whose district the page maps: the one run for now, else the one held, else the last run for. */
+export function mapOfficeSlug(person: PersonDetail, now: Date): string | null {
+  return (
+    currentRace(person, now)?.office.slug ??
+    person.seats.find((seat) => seat.current)?.office.slug ??
+    person.candidacies[0]?.office.slug ??
+    null
+  );
+}
 
 /** Whether the page has a Record block at all: the section sent, and a page still listed. */
 export function personHasRecord(person: PersonDetail): boolean {
@@ -107,6 +145,7 @@ export function buildPerson({
   person,
   seatPartisan,
   seatOffice = null,
+  seatPending = false,
   seatMap,
   openExternal,
   onRefresh,
@@ -124,16 +163,16 @@ export function buildPerson({
   return {
     person,
     depth: personDepthOf(person, seatOffice),
-    where:
-      !seatMap || !person.seats.some((seat) => seat.current)
-        ? null
-        : seatMap.office === null
-          ? { status: 'loading' }
-          : {
-              status: 'ready',
-              officeTitle: seatMap.office.title,
-              map: districtMapModel(seatMap.office, seatMap.meta, seatMap.open),
-            },
+    seatPending,
+    where: !seatMap
+      ? null
+      : seatMap.office === null
+        ? { status: 'loading' }
+        : {
+            status: 'ready',
+            officeTitle: seatMap.office.title,
+            map: districtMapModel(seatMap.office, seatMap.meta, seatMap.open),
+          },
     showParty: person.party !== null && seatPartisan === true,
     onToggleFollow: null,
     links,

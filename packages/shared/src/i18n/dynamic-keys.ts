@@ -30,6 +30,8 @@ const OFFICE_SORT = 'explore:sort.<OfficeSort in camelCase>, the sorts the offic
 const IMPACT_LEVEL = 'common:impact.<ImpactLevel>, from impactLevel (L-impact-label)';
 const REVEAL_SUMMARY =
   'onboarding:reveal.summaryOneOffice or summaryManyOffices, picked by the plural category of the office count (SCR-onboarding-reveal)';
+const PERSON_LINE =
+  "the line under a person's name, picked by whether they run for the office and whether a party is known";
 
 const TEMPLATE = 'rendered by renderLine from RenderedLine.template';
 const NESTED_PHRASE = 'nested phrase rendered by renderLine from a code in RenderedLine.values';
@@ -56,8 +58,6 @@ const AWAITING_READER: readonly string[] = [
   'cards:thumb.captionYears_one',
   'cards:thumb.captionYears_other',
   'cards:thumb.filed',
-  'cards:thumb.candidate',
-  'cards:fact.filingCloses',
   'common:ui.dailyLimit.visitorTitle',
   'common:ui.dailyLimit.visitorBody',
   'common:ui.dailyLimit.accountTitle',
@@ -119,9 +119,6 @@ const AWAITING_READER: readonly string[] = [
   'feed:landing.countGapsTitle',
   'feed:landing.countGapsBody',
   'feed:landing.footer',
-  'funding:ui.lead.raised',
-  'funding:ui.lead.fromCommittees',
-  'funding:ui.lead.fromIndividuals',
   'funding:ui.lead.ofTotal',
   'funding:ui.lead.donors_one',
   'funding:ui.lead.donors_other',
@@ -139,20 +136,14 @@ const AWAITING_READER: readonly string[] = [
   'office:actionCard.lastDay',
   'office:actionCard.closes',
   'office:actionCard.noSignatures',
-  'profile:person.noPostsNamed',
-  'profile:person.runningLine',
-  'profile:person.runningLinePlain',
-  'profile:person.leaves',
-  'profile:person.leavesOpen',
-  'profile:person.tabPosts',
-  'profile:person.tabRecord',
-  'profile:person.tabFunding',
-  'profile:person.tabFilings',
-  'record:ui.figure.sideCount',
 ];
 
 export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   ...AWAITING_READER.map((key) => ({ key, reason: 'no reader yet; added ahead of its screen' })),
+  { key: 'profile:person.runningLine', reason: PERSON_LINE },
+  { key: 'profile:person.runningLinePlain', reason: PERSON_LINE },
+  { key: 'profile:person.officeLine', reason: PERSON_LINE },
+  { key: 'profile:person.officeLinePlain', reason: PERSON_LINE },
   { key: 'common:issueShort.rentHousing', reason: ISSUE_SHORT },
   { key: 'common:issueShort.utilityBills', reason: ISSUE_SHORT },
   { key: 'common:issueShort.dataCentersAi', reason: ISSUE_SHORT },

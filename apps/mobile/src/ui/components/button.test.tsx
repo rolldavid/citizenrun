@@ -745,6 +745,29 @@ describe('Button', () => {
     expect(screen.getByRole('link', { name: 'See the filing steps' })).toBe(target);
   });
 
+  it('an outside address opens in a new tab, with the mark that says it leaves', () => {
+    const { target, label } = draw({
+      ...STATES.withTrailingIcon,
+      label: 'Open',
+      trailingIcon: 'external',
+      external: true,
+      href: 'https://example.test/give',
+    });
+    expect(target.tagName).toBe('A');
+    expect(target.getAttribute('href')).toBe('https://example.test/give');
+    expect(target.getAttribute('target')).toBe('_blank');
+    expect(target.getAttribute('rel')).toContain('noopener');
+    expect(iconPaths(target)).not.toEqual([]);
+    expect(iconPaths(target)).not.toContain(CHEVRON_RIGHT);
+    expect(target.querySelector('svg')?.compareDocumentPosition(label)).toBe(
+      Node.DOCUMENT_POSITION_PRECEDING,
+    );
+    // An address of the app's own stays in its tab.
+    expect(
+      draw({ ...STATES.withTrailingIcon, href: '/dev/gallery' }).target.getAttribute('target'),
+    ).toBeNull();
+  });
+
   it('an accessible name apart from the label', () => {
     const { target, label } = draw({
       ...STATES.run,

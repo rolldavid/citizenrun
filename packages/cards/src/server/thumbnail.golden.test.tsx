@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assertNever, createI18n } from '@citizenrun/shared';
-import type { OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -11,6 +11,7 @@ import { HEADLINE_FIXTURES } from '../__fixtures__/headline.fixtures.ts';
 import { FIXTURE_CTX } from '../__fixtures__/office.fixtures.ts';
 import { POSTER_FIXTURES } from '../__fixtures__/poster.fixtures.ts';
 import {
+  CANDIDATE_THUMBNAIL_FIXTURES,
   KIND_THUMBNAIL_FIXTURES,
   THUMBNAIL_FIXTURES,
   THUMBNAIL_NOW,
@@ -18,10 +19,12 @@ import {
 import { CANVAS, CAP_HEIGHT, glowClear, round1 } from '../canvas.ts';
 import type { CanvasColors, CardTheme } from '../colors.ts';
 import type { CardContext } from '../feed.ts';
-import { fitWrapped, measureText, setStrictGlyphs } from '../layout-text.ts';
+import { measureText, setStrictGlyphs } from '../layout-text.ts';
 import type { RunAgainstData } from '../model/run-against.ts';
-import { buildOfficeThumb, thumbFitProblems } from '../model/thumbnail.ts';
+import { buildOfficeThumb, thumbFitProblems, TILE_MARGIN } from '../model/thumbnail.ts';
 import type { OfficeThumbModel, ThumbModel } from '../model/thumbnail.ts';
+import { buildCandidateThumb } from '../model/thumbnail-candidate.ts';
+import type { CandidateThumbModel } from '../model/thumbnail-candidate.ts';
 import {
   buildDeadlineThumb,
   buildPosterThumb,
@@ -32,7 +35,8 @@ import {
 import { BOLD, COLORS, LABEL, MEDIUM } from '../regions/testing/support.ts';
 import { draw, elementsOf, linesOf, lineWith, marginProblems } from '../regions/testing/tree.ts';
 import type { Drawn } from '../regions/testing/tree.ts';
-import { ThumbnailCanvas } from '../templates/thumbnail.tsx';
+import { layoutTileTitle, ThumbnailCanvas } from '../templates/thumbnail.tsx';
+import { CandidateThumbnailCanvas } from '../templates/thumbnail-candidate.tsx';
 import {
   KindThumbnailCanvas,
   layoutDeadlineThumb,
@@ -95,24 +99,6 @@ function placedGroups(root: Drawn): Drawn[] {
   return elementsOf([root], G).filter((group) => group.props.transform !== undefined);
 }
 
-/** The known fixture's office with some of its fields replaced. */
-function dataWith(overrides: Partial<OfficeSummary>): RunAgainstData {
-  const { known } = THUMBNAIL_FIXTURES;
-  return { ...known, office: { ...known.office, ...overrides } };
-}
-
-const NOTHING_KNOWN: Partial<OfficeSummary> = {
-  payKind: null,
-  payAnnualCents: null,
-  payAmountCents: null,
-  payPeriod: null,
-  votesToWin: null,
-  votesEstimated: null,
-  filingDeadline: null,
-  filingStatus: 'dates_not_known',
-  fieldMeta: {},
-};
-
 const TEXT_ELEMENT = /<text\b([^>]*)>([^<]*)<\/text>/g;
 
 /** Each `<text>` element of the markup: its attributes as written and its content. */
@@ -123,11 +109,29 @@ function textsOf(markup: string): { attributes: string; content: string }[] {
   }));
 }
 
-/** The ExtraBold text elements that hold a digit: the numbers of a canvas. */
-function boldNumbers(markup: string): string[] {
-  return textsOf(markup)
-    .filter((text) => text.attributes.includes('font-weight="800"') && /\d/.test(text.content))
-    .map((text) => text.content);
+type CandidateName = keyof typeof CANDIDATE_THUMBNAIL_FIXTURES;
+
+const CANDIDATE_NAMES = Object.keys(CANDIDATE_THUMBNAIL_FIXTURES) as CandidateName[];
+
+/** The fixtures' photo as bytes: a canvas on the server draws no address. */
+const PHOTO_DATA_URI =
+  'data:image/jpeg;base64,' +
+  readFileSync(new URL('../__fixtures__/photo.jpg', import.meta.url)).toString('base64');
+
+function candidateModelOf(name: CandidateName): CandidateThumbModel {
+  const model = buildCandidateThumb(CANDIDATE_THUMBNAIL_FIXTURES[name], tEn);
+  return { ...model, photoHref: model.photoHref === null ? null : PHOTO_DATA_URI };
+}
+
+function candidateRenderOf(model: CandidateThumbModel): (colors: CanvasColors) => ReactElement {
+  return function render(colors) {
+    return <CandidateThumbnailCanvas model={model} colors={colors} width={SIZE.width} />;
+  };
+}
+
+/** Each line of a canvas with where it stands. */
+function placedLines(root: Drawn): unknown[][] {
+  return linesOf([root]).map((line) => [line.text, line.props.x, line.props.y]);
 }
 
 describe('office thumbnail matches its golden image', () => {
@@ -138,107 +142,100 @@ describe('office thumbnail matches its golden image', () => {
   }
 });
 
+describe('candidate thumbnail matches its golden image', () => {
+  for (const name of CANDIDATE_NAMES) {
+    it(`${name} matches its golden files in both themes`, async () => {
+      await expectCardGolden(`thumbnail.${name}`, candidateRenderOf(candidateModelOf(name)), SIZE);
+    });
+  }
+});
+
 describe('thumbnail checks', () => {
+  /** The markup of every tile the app draws, in both themes. */
+  function tiles(): { label: string; theme: CardTheme; markup: string; photo: boolean }[] {
+    return THEMES.flatMap((theme) => [
+      ...FIXTURE_NAMES.map((name) => ({
+        label: `${name} ${theme}`,
+        theme,
+        markup: markupOf(THUMBNAIL_FIXTURES[name], theme),
+        photo: false,
+      })),
+      ...CANDIDATE_NAMES.map((name) => {
+        const model = candidateModelOf(name);
+        return {
+          label: `${name} ${theme}`,
+          theme,
+          markup: renderToStaticMarkup(candidateRenderOf(model)(CARD_COLORS[theme])),
+          photo: model.photoHref !== null,
+        };
+      }),
+    ]);
+  }
+
   it('nothing under 72 units', () => {
     expect(CANVAS.thumbnailMinType).toBe(72);
-    const models = [
-      ...FIXTURE_NAMES.map((name) => modelOf(THUMBNAIL_FIXTURES[name])),
-      modelOf(dataWith(NOTHING_KNOWN)),
-      // A title long enough to take its smallest step.
-      modelOf(dataWith({ title: 'Fixture Regional Water and Sanitation District Board Members' })),
-    ];
     let lines = 0;
-    for (const model of models) {
-      for (const theme of THEMES) {
-        const markup = renderToStaticMarkup(
-          <ThumbnailCanvas model={model} colors={CARD_COLORS[theme]} width={SIZE.width} />,
+    for (const { label, markup } of tiles()) {
+      for (const tag of scanTags(markup).filter((scanned) => scanned.name === 'text')) {
+        expect(Number(tag.attributes.get('font-size')), label).toBeGreaterThanOrEqual(
+          CANVAS.thumbnailMinType,
         );
-        for (const tag of scanTags(markup).filter((scanned) => scanned.name === 'text')) {
-          const size = Number(tag.attributes.get('font-size'));
-          expect(size, `${model.title} ${theme}`).toBeGreaterThanOrEqual(CANVAS.thumbnailMinType);
-          lines += 1;
-        }
+        lines += 1;
       }
     }
     expect(lines).toBeGreaterThan(0);
   });
 
   it('plain thumbnail', () => {
-    for (const name of FIXTURE_NAMES) {
-      for (const theme of THEMES) {
-        const markup = markupOf(THUMBNAIL_FIXTURES[name], theme);
-        expect(plainCanvasProblems(markup, CARD_COLORS[theme], false), `${name} ${theme}`).toEqual(
-          [],
-        );
-        // A thumbnail holds no photo and no glow, and it declares one gradient: its drawing's body.
-        const tags = scanTags(markup).map((tag) => tag.name);
-        expect(tags, `${name} ${theme}`).not.toContain('image');
-        const gradients = gradientIds(markup);
-        expect(gradients.radial, `${name} ${theme}`).toEqual([]);
-        expect(gradients.linear.length, `${name} ${theme}`).toBe(1);
-        // No ruled line: the last line stands in a pill.
-        expect(ruleProblems(markup), `${name} ${theme}`).toEqual([]);
-        // Nothing moves and nothing is written twice over: no transform but the placed drawings'.
-        for (const tag of scanTags(markup)) {
-          const transform = tag.attributes.get('transform');
-          if (transform !== undefined) {
-            expect(transform, `${name} ${theme}`).toMatch(
-              /^translate\(-?[\d.]+ -?[\d.]+\) scale\([\d.]+\)$/,
-            );
-          }
+    for (const { label, theme, markup, photo } of tiles()) {
+      expect(plainCanvasProblems(markup, CARD_COLORS[theme], photo), label).toEqual([]);
+      // No glow and no ruled line; nothing is tilted.
+      expect(gradientIds(markup).radial, label).toEqual([]);
+      expect(ruleProblems(markup), label).toEqual([]);
+      for (const tag of scanTags(markup)) {
+        const transform = tag.attributes.get('transform');
+        if (transform !== undefined) {
+          expect(transform, label).toMatch(/^translate\(-?[\d.]+ -?[\d.]+\) scale\([\d.]+\)$/);
         }
       }
     }
+    // An office's tile holds no photo, and one gradient: its picture's.
+    for (const name of FIXTURE_NAMES) {
+      const markup = markupOf(THUMBNAIL_FIXTURES[name], 'light');
+      expect(
+        scanTags(markup).map((tag) => tag.name),
+        name,
+      ).not.toContain('image');
+      expect(gradientIds(markup).linear.length, name).toBe(1);
+    }
   });
 
-  it('one number', () => {
-    for (const name of FIXTURE_NAMES) {
-      for (const theme of THEMES) {
-        const numbers = boldNumbers(markupOf(THUMBNAIL_FIXTURES[name], theme));
-        expect(numbers.length, `${name} ${theme}`).toBeLessThanOrEqual(3);
-      }
-    }
-    expect(boldNumbers(markupOf(THUMBNAIL_FIXTURES.known, 'light'))).toEqual(['$52,900']);
-    expect(boldNumbers(markupOf(THUMBNAIL_FIXTURES.noDeadline, 'light'))).toEqual(['$18,400']);
-    expect(boldNumbers(markupOf(THUMBNAIL_FIXTURES.estimate, 'light'))).toEqual(['2,100']);
-    // The figure is the only ExtraBold line of a thumbnail.
-    for (const name of FIXTURE_NAMES) {
-      const heavy = textsOf(markupOf(THUMBNAIL_FIXTURES[name], 'light')).filter((text) =>
-        text.attributes.includes('font-weight="800"'),
-      );
-      expect(heavy.length, name).toBe(1);
-    }
+  it('one strong figure, and none where none is known', () => {
+    const heavy = (name: FixtureName): string[] =>
+      textsOf(markupOf(THUMBNAIL_FIXTURES[name], 'light'))
+        .filter((text) => text.attributes.includes('font-weight="800"'))
+        .map((text) => text.content);
+    expect(FIXTURE_NAMES.map((name) => [name, heavy(name)])).toEqual([
+      ['known', ['$52,900']],
+      ['noDeadline', ['$18,400']],
+      ['estimate', ['2,100']],
+      ['farDeadline', ['548']],
+      ['unpaid', ['Unpaid']],
+      ['nothingKnown', []],
+      ['largeFigure', ['1.2M']],
+    ]);
   });
 
   it('a day count has its date', () => {
-    const lines = (name: FixtureName): string[] =>
-      textsOf(markupOf(THUMBNAIL_FIXTURES[name], 'light')).map((text) => text.content);
-    expect(lines('known')).toContain('12 days · Fri, Nov 27');
-    expect(lines('estimate')).toContain('5 days · Fri, Nov 20');
-    // No line of any fixture holds a day count without a date after it.
-    for (const name of FIXTURE_NAMES) {
-      for (const line of lines(name)) {
-        if (/\bdays?\b/.test(line) && /\d/.test(line)) {
-          expect(line, name).toMatch(/^\d+ days? · \w{3}, \w{3} \d{1,2}$/);
-        }
-      }
+    const contents = tiles().flatMap(({ markup }) => textsOf(markup).map((text) => text.content));
+    expect(contents).toContain('12 days · Nov 27');
+    expect(contents).toContain('5 days · Nov 20');
+    for (const line of contents.filter((each) => /\d+ days?\b/.test(each))) {
+      expect(line).toMatch(/^\d+ days? · \w{3} \d{1,2}(, \d{4})?$/);
     }
-    // With the days as the figure, the caption names them and the last line still dates them.
-    const counted = modelOf(
-      dataWith({
-        payKind: null,
-        payAnnualCents: null,
-        payAmountCents: null,
-        payPeriod: null,
-        votesToWin: null,
-        votesEstimated: null,
-      }),
-    );
-    const drawn = linesOf([canvasOf(counted)]).map((line) => line.text);
-    expect(drawn).toEqual(['County', 'Treasurer', '12', 'days to file', '12 days · Fri, Nov 27']);
   });
 
-  it('no sticker, no source, no flag', () => {
+  it('no sticker and no source line; coral only in the last seven days', () => {
     const sources = createI18n().getResourceBundle('en', 'cards') as {
       source: Record<string, string>;
     };
@@ -246,32 +243,32 @@ describe('thumbnail checks', () => {
       (value) => value.split(/[:{]/)[0] ?? value,
     );
     expect(sourceWords.length).toBeGreaterThan(0);
-    for (const name of FIXTURE_NAMES) {
-      for (const theme of THEMES) {
-        const colors = CARD_COLORS[theme];
-        const markup = markupOf(THUMBNAIL_FIXTURES[name], theme);
-        const label = `${name} ${theme}`;
-        for (const text of textsOf(markup)) {
-          for (const words of sourceWords) {
-            expect(text.content.startsWith(`${words}:`), label).toBe(false);
-          }
-          // No capital label either: a thumbnail has no kicker, no sticker and no flag.
-          expect(text.attributes.includes(`font-weight="${LABEL.fontWeight}"`), label).toBe(
-            text.attributes.includes(`font-size="${String(CANVAS.type.thumb.title[0][0])}"`) ||
-              text.attributes.includes(`font-size="${String(CANVAS.type.thumb.title[1][0])}"`),
-          );
-        }
-        expect(markup, label).not.toContain('rotate(');
-        for (const tag of scanTags(markup)) {
-          expect(tag.attributes.get('fill'), label).not.toBe(colors.highlight);
-          expect(tag.attributes.get('fill'), label).not.toBe(colors.accent === colors.highlight);
+    for (const { label, theme, markup } of tiles()) {
+      for (const text of textsOf(markup)) {
+        for (const words of sourceWords) {
+          expect(text.content.startsWith(`${words}:`), label).toBe(false);
         }
       }
+      expect(markup, label).not.toContain('rotate(');
+      const coral = scanTags(markup).filter(
+        (tag) => tag.attributes.get('fill') === CARD_COLORS[theme].highlight,
+      );
+      expect(coral.length, label).toBe(label.startsWith('estimate') ? 1 : 0);
     }
-    // The estimate fixture closes in five days, where a card would raise its flag.
-    expect(markupOf(THUMBNAIL_FIXTURES.estimate, 'light')).not.toContain(
-      CARD_COLORS.light.highlight,
+  });
+
+  it('nothing on a tile turns on party', () => {
+    // The candidate's tile is the same for every party, and says none.
+    const { candidatePhoto } = CANDIDATE_THUMBNAIL_FIXTURES;
+    const draws = ['Democratic', 'Republican', null].map((party) =>
+      JSON.stringify(
+        buildCandidateThumb(
+          { ...candidatePhoto, candidacy: { ...candidatePhoto.candidacy, party } },
+          tEn,
+        ),
+      ),
     );
+    expect(new Set(draws).size).toBe(1);
   });
 
   it('positions', () => {
@@ -290,133 +287,139 @@ describe('thumbnail checks', () => {
       height: 223.8,
     });
 
-    // The ground, the issue's tile and the pill, in drawing order.
+    const pill = measureText('12 days · Nov 27', { face: 'medium', size: 72 }) + 78;
+    // The paper, the picture's ground, the issue's tile, the date's pill and the level's mark.
     expect(elementsOf([root], Rect).map((rect) => rect.props)).toEqual([
       { x: 0, y: 0, width: 1080, height: 1350, fill: 'c-surface' },
-      { x: 66, y: 66, width: 120, height: 120, fill: 'c-issue-tint', rx: CANVAS.radius.thumbTile },
-      { x: 66, y: 1160, width: 948, height: 124, fill: 'c-tint-blue', rx: 62 },
+      { x: 0, y: 0, width: 1080, height: 756, fill: 'c-tint-violet' },
+      { x: 54, y: 54, width: 130, height: 130, fill: 'c-surface', rx: CANVAS.radius.gridIssue },
+      {
+        x: round1(1080 - 54 - pill),
+        y: 54,
+        width: round1(pill),
+        height: 130,
+        fill: 'c-surface',
+        rx: 65,
+      },
+      {
+        x: 65,
+        y: round1(1011 - (CAP_HEIGHT * 72) / 2 - 46.5),
+        width: 93,
+        height: 93,
+        fill: 'c-county-tint',
+        rx: CANVAS.radius.gridLevel,
+      },
     ]);
 
-    // The drawing, whole, against the right margin; then the tile's glyph in the issue's color.
+    // The drawing first, whole and centered, then the glyphs of the issue and of the level.
     const groups = placedGroups(root);
-    expect(groups.map((group) => group.props.transform)).toEqual([
-      'translate(674 66) scale(3.542)',
-      'translate(87.6 87.6) scale(3.2)',
-    ]);
-    // The drawing comes right after the paper, under every line of text.
-    expect(root.children[1]).toBe(groups[0]);
+    expect(groups[0]?.props.transform).toBe('translate(270 194) scale(5.625)');
+    expect(groups).toHaveLength(3);
     const [body] = elementsOf([root], 'linearGradient');
     expect(elementsOf(body?.children ?? [], 'stop').map((stop) => stop.props.stopColor)).toEqual([
       'c-art-start',
       'c-art-end',
     ]);
-    expect(marginProblems([root])).toEqual([]);
 
-    // The title from cap top 226, a line step of its size plus 6; then the figure, the caption and the line.
-    expect(linesOf([root]).map((line) => [line.text, line.props.x, line.props.y])).toEqual([
-      ['County', 66, round1(226 + CAP_HEIGHT * 104)],
-      ['Treasurer', 66, round1(226 + CAP_HEIGHT * 104 + 110)],
-      ['$52,900', round1(66 - 0.02 * 223), 1000],
-      ['a year', 66, 1098],
-      ['12 days · Fri, Nov 27', 110, 1247],
+    const figure = lineWith([root], '$52,900');
+    expect(placedLines(root).map(([text, , y]) => [text, y])).toEqual([
+      ['12 days · Nov 27', round1(119 + (CAP_HEIGHT * 72) / 2)],
+      ['County Treasurer', 756 + 141],
+      ['Fixture Wren County, ZZ', 756 + 141 + 114],
+      ['$52,900', 1285],
+      ['a year', 1285],
     ]);
-    expect(lineWith([root], 'County').props).toMatchObject({ ...LABEL, fontSize: 104 });
-    expect(lineWith([root], '$52,900').props).toMatchObject({ ...BOLD, fontSize: 223 });
-    expect(lineWith([root], 'a year').props).toMatchObject({ ...MEDIUM, fontSize: 72 });
-    expect(lineWith([root], '12 days · Fri, Nov 27').props).toMatchObject({
-      ...MEDIUM,
-      fontSize: 72,
+    expect(lineWith([root], 'County Treasurer').props).toMatchObject({
+      ...LABEL,
+      x: TILE_MARGIN,
+      fontSize: 93,
       fill: 'c-text',
     });
-    for (const line of linesOf([root])) {
-      expect(line.props.fill, line.text ?? '').toBe('c-text');
-      // Tracked text is switched off: no line carries letter spacing.
-      expect(line.props.letterSpacing, line.text ?? '').toBeUndefined();
+    expect(figure.props).toMatchObject({ ...BOLD, fontSize: 134, fill: 'c-text' });
+    for (const text of ['Fixture Wren County, ZZ', 'a year']) {
+      expect(lineWith([root], text).props).toMatchObject({
+        ...MEDIUM,
+        fontSize: 72,
+        fill: 'c-text-secondary',
+      });
     }
   });
 
-  it('the estimate word leads the figure', () => {
+  it('the estimate word leads the figure and its unit follows', () => {
     const root = canvasOf(modelOf(THUMBNAIL_FIXTURES.estimate));
-    const about = lineWith([root], 'about');
-    const figure = lineWith([root], '2,100');
-    expect(about.props).toMatchObject({ ...MEDIUM, x: 66, y: 1000, fontSize: 72 });
-    // The word is 208.2 wide at 72, and the figure starts 22 after it, fitted to what is left.
-    expect(figure.props).toMatchObject({ ...BOLD, x: 296.2, y: 1000, fontSize: 256 });
-    expect(lineWith([root], 'votes to win').props).toMatchObject({ x: 66, y: 1098 });
-  });
-
-  it('without a tile the title starts at the top', () => {
-    const untiled = modelOf(dataWith({ headlineIssueId: null, issues: [] }));
-    expect(untiled.issueId).toBeNull();
-    const root = canvasOf(untiled);
-    const { size } = fitWrapped(untiled.title, 'title', CANVAS.type.thumb.title, 560);
-    expect(lineWith([root], 'County').props.y).toBe(round1(80 + CAP_HEIGHT * size));
-    // Only the ground and the pill are left, and the drawing's group is the only one.
-    expect(elementsOf([root], Rect).length).toBe(2);
-    expect(placedGroups(root).length).toBe(1);
-
-    // An issue the colors do not hold is no issue: no tile, and the title at the top.
-    const unknownIssue = canvasOf({ ...modelOf(THUMBNAIL_FIXTURES.known), issueId: 'schools' });
-    expect(elementsOf([unknownIssue], Rect).length).toBe(2);
-    expect(lineWith([unknownIssue], 'County').props.y).toBe(round1(80 + CAP_HEIGHT * size));
-    const notAnIssue = canvasOf({ ...modelOf(THUMBNAIL_FIXTURES.known), issueId: 'not-an-issue' });
-    expect(elementsOf([notAnIssue], Rect).length).toBe(2);
-  });
-
-  it('a long title keeps to its column', () => {
-    const long = modelOf(
-      dataWith({ title: 'Fixture Regional Water and Sanitation District Board Members' }),
+    const about = Number(lineWith([root], 'about').props.x);
+    const figure = Number(lineWith([root], '2,100').props.x);
+    const votes = Number(lineWith([root], 'votes to win').props.x);
+    expect(about).toBe(TILE_MARGIN);
+    expect(figure).toBeGreaterThan(about + measureText('about', { face: 'medium', size: 72 }));
+    expect(votes + measureText('votes to win', { face: 'medium', size: 72 })).toBeLessThanOrEqual(
+      1080 - TILE_MARGIN,
     );
-    const root = canvasOf(long);
-    const title = linesOf([root]).slice(0, 3);
-    expect(title.map((line) => line.text)).toEqual(['Fixture', 'Regional', 'Water and…']);
-    expect(title.map((line) => line.props.y)).toEqual([
-      round1(226 + CAP_HEIGHT * 88),
-      round1(226 + CAP_HEIGHT * 88 + 94),
-      round1(226 + CAP_HEIGHT * 88 + 188),
-    ]);
-    expect(thumbFitProblems(long)).toEqual([]);
+    // Five days: the pill is the coral, with the ink made for it.
+    expect(lineWith([root], '5 days · Nov 20').props.fill).toBe('c-on-highlight');
   });
 
-  it('unknown is said once', () => {
-    const model = modelOf(dataWith(NOTHING_KNOWN));
-    for (const theme of THEMES) {
-      const markup = renderToStaticMarkup(
-        <ThumbnailCanvas model={model} colors={CARD_COLORS[theme]} width={SIZE.width} />,
-      );
-      const contents = textsOf(markup).map((text) => text.content);
-      expect(contents.filter((content) => content === 'not known yet').length, theme).toBe(1);
-      // A canvas with no figure has no ExtraBold at all.
-      expect(markup, theme).not.toContain('font-weight="800"');
+  it('without an issue the drawing stands alone', () => {
+    const rects = (model: OfficeThumbModel): number => elementsOf([canvasOf(model)], Rect).length;
+    const known = modelOf(THUMBNAIL_FIXTURES.known);
+    expect(rects(known)).toBe(5);
+    expect(rects({ ...known, issueId: null })).toBe(4);
+    // An issue the colors do not hold is no issue, and so is one this build does not know.
+    expect(rects({ ...known, issueId: 'schools' })).toBe(4);
+    expect(rects({ ...known, issueId: 'not-an-issue' })).toBe(4);
+    // Nothing known: the paper, the picture's ground and the level's mark.
+    expect(rects(modelOf(THUMBNAIL_FIXTURES.nothingKnown))).toBe(3);
+  });
+
+  it('a district stands in for a drawing its type does not have', () => {
+    const root = canvasOf(modelOf(THUMBNAIL_FIXTURES.farDeadline));
+    expect(placedGroups(root)[0]?.props.transform).toBe('translate(313 237) scale(0.454)');
+  });
+
+  it('a title takes two lines at most, and never leaves a number alone', () => {
+    const lines = (title: string): string[] =>
+      layoutTileTitle(title, 756).lines.map((line) => line.text);
+    expect(lines('County Treasurer')).toEqual(['County Treasurer']);
+    expect(lines('State House, District 41')).toEqual(['State House,', 'District 41']);
+    const long = lines('Fixture Regional Water and Sanitation District Board Members');
+    expect(long).toHaveLength(2);
+    expect(long[1]?.endsWith('…')).toBe(true);
+    // Two seats of one body are told apart: the cut falls before the last part.
+    expect(lines('Fixture Riverbend County Commission, District 4')[1]).toBe('District 4');
+    // One word too long for the line is cut and stays one line.
+    expect(lines('W'.repeat(40))).toHaveLength(1);
+    // Two lines leave the figure its air: the place ends over the figure's capitals.
+    const { under } = layoutTileTitle('State House, District 41', 756);
+    expect(under).toBeLessThan(1285 - CAP_HEIGHT * CANVAS.type.gridTile.figure.max - 40);
+  });
+
+  it('every word keeps to the margins', () => {
+    for (const { label, markup } of tiles()) {
+      for (const text of textsOf(markup)) {
+        const of = (name: string): string =>
+          new RegExp(`\\b${name}="([^"]*)"`).exec(text.attributes)?.[1] ?? '';
+        const face = { '800': 'bold', '700': 'title', '500': 'medium' }[of('font-weight')];
+        const size = Number(of('font-size'));
+        const width = measureText(text.content, {
+          face: face === 'bold' || face === 'title' ? face : 'medium',
+          size,
+        });
+        const x = Number(of('x')) - (of('text-anchor') === 'middle' ? width / 2 : 0);
+        // The figure is drawn a hair to the left, where its first digit stands on the margin.
+        expect(x, `${label}: ${text.content}`).toBeGreaterThanOrEqual(54);
+        expect(x + width, `${label}: ${text.content}`).toBeLessThanOrEqual(1080 - 54);
+      }
     }
-    const root = canvasOf(model);
-    expect(linesOf([root]).map((line) => [line.text, line.props.x, line.props.y])).toEqual([
-      ['County', 66, round1(226 + CAP_HEIGHT * 104)],
-      ['Treasurer', 66, round1(226 + CAP_HEIGHT * 104 + 110)],
-      ['not known yet', 66, 1000],
-      ['pay', 66, 1098],
-      ['Fixture Wren County, ZZ', 110, 1247],
-    ]);
-    expect(lineWith([root], 'not known yet').props).toMatchObject({
-      ...MEDIUM,
-      fontSize: CANVAS.type.heroUnknown[0],
-    });
-  });
-
-  it('nothing drawable for the last line leaves the pill off', () => {
-    const root = canvasOf({ ...modelOf(THUMBNAIL_FIXTURES.known), lastLine: '' });
-    expect(elementsOf([root], Rect).map((rect) => rect.props.fill)).toEqual([
-      'c-surface',
-      'c-issue-tint',
-    ]);
   });
 
   it('pure', () => {
     // Neither the builder nor the template reads a clock: the day comes from ctx.now alone.
     for (const file of [
       'model/thumbnail.ts',
+      'model/thumbnail-candidate.ts',
       'model/thumbnail-kinds.ts',
       'templates/thumbnail.tsx',
+      'templates/thumbnail-candidate.tsx',
       'templates/thumbnail-kinds.tsx',
     ]) {
       const source = readFileSync(join(import.meta.dirname, '..', file), 'utf8');
@@ -660,6 +663,7 @@ describe('checks of the other kinds', () => {
           break;
         }
         case 'office':
+        case 'candidate':
           break;
         default:
           assertNever(model);

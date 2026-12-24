@@ -7,7 +7,7 @@ import {
   viewerIssuePicks,
 } from '@citizenrun/db/records';
 import type { ExecutiveIssueRow, SponsoredMeasureRow } from '@citizenrun/db/records';
-import { ExecutiveActionRowSchema } from '@citizenrun/shared';
+import { displayPersonName, ExecutiveActionRowSchema } from '@citizenrun/shared';
 import type { IssueLensLine, PersonIssueLens } from '@citizenrun/shared';
 import { line, recordShownForScope, topicOrder } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
@@ -74,7 +74,7 @@ function executiveOf(row: ExecutiveIssueRow, held: boolean): Executive | null {
   const { action } = row;
   const person =
     action.personId !== null && action.personName !== null && action.holderBasis !== null
-      ? { id: action.personId, name: action.personName }
+      ? { id: action.personId, name: displayPersonName(action.personName) }
       : null;
   const parsed = ExecutiveActionRowSchema.omit({ line: true }).safeParse({
     underReview: held,

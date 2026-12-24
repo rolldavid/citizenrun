@@ -625,6 +625,7 @@ export const size = {
   landingMax: { base: 1120, wide: 1240 }, // the landing's content; wide from windowFrom.four
   dialogMax: 480,
   emptyLine: 384, // the line under the title of an empty state
+  bioLine: 544, // the widest a profile's bio runs
   signUpDialog: 440,
   popoverMin: 200,
   accountMenu: 288, // a setting's name and its value on one line

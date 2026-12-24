@@ -122,8 +122,8 @@ describe('ReplyBlock', () => {
           const [label, text, updated] = lines as [HTMLElement, HTMLElement, HTMLElement];
           expect(parseFloat(label.style.fontSize), name).toBeCloseTo(13 * scale);
           expect(label.style.color, name).toBe(written(color[theme].textSecondary));
-          expect(parseFloat(text.style.fontSize), name).toBeCloseTo(16 * scale);
-          expect(text.style.color, name).toBe(written(color[theme].text));
+          expect(parseFloat(text.style.fontSize), name).toBeCloseTo(13 * scale);
+          expect(text.style.color, name).toBe(written(color[theme].textSecondary));
           expect(parseFloat(updated.style.fontSize), name).toBeCloseTo(12 * scale);
           expect(updated.style.color, name).toBe(written(color[theme].textSecondary));
         }
@@ -211,7 +211,7 @@ describe('ReplyBlock', () => {
         expect(node.style.maxHeight, state).toBe('');
         expect(node.style.cssText, state).not.toContain('line-clamp');
       }
-      expect(parseFloat(replyOf(root).style.fontSize), state).toBeCloseTo(16 * 1.3);
+      expect(parseFloat(replyOf(root).style.fontSize), state).toBeCloseTo(13 * 1.3);
     }
   });
 

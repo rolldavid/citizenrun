@@ -190,7 +190,12 @@ export const record = {
     },
     newerLines: 'Some lines need a newer version of the app.',
     notFound: { title: 'That page is not available.' },
-    section: { title: 'Record', method: 'How this is counted' },
+    section: {
+      title: 'Record',
+      method: 'How this is counted',
+      topicsNote:
+        'Recorded votes we could match to an issue. Each row says which side it counts. Press a row to see every vote.',
+    },
     lens: { label: 'Show', mine: 'Your issues', all: 'All topics' },
     committees: { title: 'Committees' },
     executive: {
@@ -210,7 +215,6 @@ export const record = {
       empty: 'No executive actions are listed for this person yet.',
     },
     screen: { title: 'Record' },
-    entry: { title: 'Record', subtitle: 'Recorded votes, each with its source.' },
     footer: {
       method: 'How votes are selected and counted',
       coverage: 'Which bodies are covered',

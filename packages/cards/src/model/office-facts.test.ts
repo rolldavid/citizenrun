@@ -209,10 +209,23 @@ describe('officeFigures', () => {
     });
     expect(days({})).toMatchObject({ value: '12', flag: false, dateLine: 'closes Fri, Nov 27' });
     // From 330 days the date line has the year, not the weekday.
-    expect(days({ filingDeadline: deadlineOn('2027-12-20') })).toMatchObject({
-      value: '400',
+    expect(days({ filingDeadline: deadlineOn('2027-10-11') })).toMatchObject({
+      value: '330',
       flag: false,
-      dateLine: 'closes Dec 20, 2027',
+      dateLine: 'closes Oct 11, 2027',
+    });
+    // Past a year a count says nothing: the month and the year are the figure, with the whole date.
+    expect(days({ filingDeadline: deadlineOn('2027-11-15') })).toMatchObject({
+      value: '365',
+      label: 'Days to file',
+    });
+    expect(days({ filingDeadline: deadlineOn('2027-11-16') })).toEqual({
+      kind: 'figure',
+      value: 'Nov 2027',
+      aboutWord: null,
+      label: 'Filing closes',
+      flag: false,
+      dateLine: 'Tue, Nov 16, 2027',
     });
     expect(days({ filingDeadline: deadlineOn('2026-11-14') })).toEqual({
       kind: 'phrase',

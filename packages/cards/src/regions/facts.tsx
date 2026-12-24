@@ -122,10 +122,20 @@ function layoutLabel(
   };
 }
 
+const DATE_STYLE = { face: 'regular', size: CANVAS.type.text } as const;
+
+/** True when a date line fits its tile whole. The builder of a fact picks a line that does. */
+export function dateLineFits(line: string): boolean {
+  return measureText(line, DATE_STYLE) <= INNER_WIDTH;
+}
+
 function layoutDateLine(dateLine: string, width: number): NonNullable<FactLayout['dateLine']> {
-  const style = { face: 'regular', size: CANVAS.type.text } as const;
-  const text = clipText(dateLine, style, width);
-  return { text, width: measureText(text, style), cut: measureText(dateLine, style) > width };
+  const text = clipText(dateLine, DATE_STYLE, width);
+  return {
+    text,
+    width: measureText(text, DATE_STYLE),
+    cut: measureText(dateLine, DATE_STYLE) > width,
+  };
 }
 
 /** One fact in its tile: every size and position, with the measured width of each line. */

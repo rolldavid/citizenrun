@@ -26,6 +26,8 @@ import { personToolsState } from './tools-state.ts';
 // never sent (INV-41).
 
 type DetailRow = {
+  /** people.name as stored, the source's spelling. */
+  storedName: string;
   photoLicense: string | null;
   photoSourceUrl: string | null;
   origin: string | null;
@@ -69,7 +71,8 @@ function originOf(stored: string | null): PersonDetail['origin'] {
 async function readDetail(db: Db, personId: string): Promise<DetailRow | null> {
   // index: people_pkey, follows_target
   const rows = await db.execute<DetailRow>(
-    sql`select p.photo_license as "photoLicense",
+    sql`select p.name as "storedName",
+               p.photo_license as "photoLicense",
                p.photo_source_url as "photoSourceUrl",
                p.origin ->> 'created_by' as origin,
                p.website,
@@ -395,6 +398,7 @@ export async function loadPersonDetail(
   }
   return {
     ...summary,
+    nameAsFiled: detail.storedName === summary.name ? null : detail.storedName,
     photoLicense: detail.photoLicense,
     photoSourceUrl: detail.photoSourceUrl,
     photoSource: candidate.photoSource,

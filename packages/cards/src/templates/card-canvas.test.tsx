@@ -107,7 +107,7 @@ describe('CardCanvas', () => {
     const root = canvasOf(RUN_AGAINST_FIXTURES.allUnknown);
     const lines = linesOf([root]);
     expect(lines.map((line) => line.text)).toEqual([
-      'RUN FOR COUNTY TREASURER',
+      'COUNTY OFFICE',
       'County',
       'Treasurer',
       'Fixture Wren County, ZZ',

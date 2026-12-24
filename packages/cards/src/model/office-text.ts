@@ -4,7 +4,6 @@ import { hasOfficeType } from '../art/office-art.tsx';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
 import { measureText } from '../layout-text.ts';
-import { capitals } from '../regions/kicker.tsx';
 import { STICKER_MAX_WIDTH } from '../regions/office-top.tsx';
 import { canDraw, foldForCanvas } from '../text/fold.ts';
 import { camelKey } from './keys.ts';
@@ -45,39 +44,6 @@ export function kickerModel(office: OfficeSummary, t: TFunction): KickerModel {
     return { issueId: null, label: levelLabel(office.level, t) };
   }
   return { issueId, label: t(`common:issueShort.${camelKey(issueId)}`) };
-}
-
-/** True when the Run-for kicker applies (PC12D-25): no featured person and no open-seat status. */
-export function runForApplies(data: RunAgainstData): boolean {
-  return data.featuredPerson === null && data.office.openSeat === null;
-}
-
-/**
- * The office named in the Run-for kicker: the title when its capitals can be drawn in the label
- * face; else the office type's short name; else the level label. Never folded (D-271).
- */
-export function kickerOfficeText(office: OfficeSummary, t: TFunction): string {
-  if (canDraw(capitals(office.title), 'label')) {
-    return office.title;
-  }
-  if (hasOfficeType(office.officeTypeId)) {
-    return t(`cards:officeType.${camelKey(office.officeTypeId)}`);
-  }
-  return levelLabel(office.level, t);
-}
-
-/**
- * The Run-for kicker, or null when it does not apply. The lead issue's tile still leads it; the
- * label is in sentence case, and the office in it is data, which the region may cut.
- */
-export function runForKicker(data: RunAgainstData, t: TFunction): KickerModel | null {
-  if (!runForApplies(data)) {
-    return null;
-  }
-  return {
-    issueId: kickerModel(data.office, t).issueId,
-    label: t('cards:kicker.runFor', { office: kickerOfficeText(data.office, t) }),
-  };
 }
 
 /**

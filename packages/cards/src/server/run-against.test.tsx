@@ -17,7 +17,6 @@ import type { FeedRunAgainstFixture } from '../__fixtures__/office.fixtures.ts';
 import type { CanvasColors, CardTheme } from '../colors.ts';
 import type { CanvasPage } from '../feed.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
-import { runForApplies } from '../model/office-text.ts';
 import type { BigNumberModel, FactModel } from '../model/region-models.ts';
 import { altText, altTextSentences, buildRunAgainstModel } from '../model/run-against.ts';
 import type { RunAgainstData, RunAgainstModel } from '../model/run-against.ts';
@@ -105,6 +104,7 @@ function factField(fact: FactModel): Field {
     [tEn('cards:fact.daysToFile_one')]: 'days',
     [tEn('cards:fact.daysToFile_other')]: 'days',
     [tEn('cards:fact.filing')]: 'days',
+    [tEn('cards:fact.filingCloses')]: 'days',
     [tEn('cards:fact.nextElection')]: 'days',
   };
   const field = byLabel[fact.label];
@@ -243,15 +243,11 @@ describe('card checks', () => {
   it('no line leaves its slot', () => {
     for (const name of FIXTURE_NAMES) {
       const data = RUN_AGAINST_FIXTURES[name];
-      // A kicker that names the office holds data, which the region cuts when it is drawn.
-      expect(
-        runAgainstFitProblems(modelOf(data), { kickerHoldsData: runForApplies(data) }),
-        name,
-      ).toEqual([]);
+      expect(runAgainstFitProblems(modelOf(data)), name).toEqual([]);
     }
   });
 
-  it('the run for kicker is one capital label in the kicker row', () => {
+  it('the kicker is one capital label in the kicker row', () => {
     const kickerOf = (name: FixtureName, theme: CardTheme): { x: string; content: string } => {
       const [first] = textsOf(markupOf(RUN_AGAINST_FIXTURES[name], theme));
       if (first === undefined) {
@@ -262,32 +258,16 @@ describe('card checks', () => {
       return { x: /\bx="([^"]*)"/.exec(first.attributes)?.[1] ?? '', content: first.content };
     };
     for (const theme of THEMES) {
-      expect(kickerOf('runForNoHolder', theme)).toEqual({
-        x: '148',
-        content: 'RUN FOR COUNTY TREASURER',
-      });
-      expect(kickerOf('allUnknown', theme)).toEqual({
-        x: '66',
-        content: 'RUN FOR COUNTY TREASURER',
-      });
-      expect(kickerOf('runForNoIssue', theme)).toEqual({
-        x: '66',
-        content: 'RUN FOR COUNTY TREASURER',
-      });
-      expect(kickerOf('runForTitleNotDrawable', theme).content).toBe('RUN FOR COUNTY TREASURER');
-      const long = kickerOf('runForLongTitle', theme);
-      expect(long.x).toBe('148');
-      expect(long.content.startsWith('RUN FOR FIXTURE REGIONAL WATER')).toBe(true);
-      expect(long.content.endsWith('…')).toBe(true);
-      // An ampersand is drawn as it is written: escaped once by the markup, and no more.
-      expect(
-        kickerOf('runForAmpersand', theme).content.startsWith('RUN FOR FIXTURE SOIL & WATER'),
-      ).toBe(true);
-      expect(markupOf(RUN_AGAINST_FIXTURES.runForAmpersand, theme)).not.toContain('&amp;amp;');
-      expect(kickerOf('openSeatKeepsIssueKicker', theme)).toEqual({
-        x: '148',
-        content: 'PROPERTY TAXES',
-      });
+      const issue = { x: '148', content: 'PROPERTY TAXES' };
+      expect(kickerOf('noHolder', theme)).toEqual(issue);
+      expect(kickerOf('openSeatNoHolder', theme)).toEqual(issue);
+      const level = { x: '66', content: 'COUNTY OFFICE' };
+      expect(kickerOf('allUnknown', theme)).toEqual(level);
+      expect(kickerOf('noHolderNoIssue', theme)).toEqual(level);
+      // An ampersand in a title is drawn as it is written: escaped once by the markup, and no more.
+      const ampersand = markupOf(RUN_AGAINST_FIXTURES.noHolderAmpersand, theme);
+      expect(ampersand).toContain('&amp;');
+      expect(ampersand).not.toContain('&amp;amp;');
       expect(kickerOf('known', theme)).toEqual({ x: '148', content: 'PROPERTY TAXES' });
     }
   });
@@ -486,12 +466,7 @@ describe('feed item checks', () => {
         continue;
       }
       const fixture = FEED_RUN_AGAINST_FIXTURES[name];
-      expect(
-        runAgainstFitProblems(feedModelOf(fixture), {
-          kickerHoldsData: runForApplies(fixture.data),
-        }),
-        name,
-      ).toEqual([]);
+      expect(runAgainstFitProblems(feedModelOf(fixture)), name).toEqual([]);
     }
   });
 });
@@ -527,10 +502,7 @@ describe('the depth cases of the canvas', () => {
 
   it('no depth case draws a line cut', () => {
     for (const { name, data } of DEPTH_CASES) {
-      expect(
-        runAgainstFitProblems(modelOf(data), { kickerHoldsData: runForApplies(data) }),
-        name,
-      ).toEqual([]);
+      expect(runAgainstFitProblems(modelOf(data)), name).toEqual([]);
       for (const text of textsOf(markupOf(data, 'light'))) {
         expect(text.content.endsWith('…'), `${name}: ${text.content}`).toBe(false);
       }
