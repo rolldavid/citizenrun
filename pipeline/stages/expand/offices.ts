@@ -121,6 +121,18 @@ const PLACEHOLDER_TYPE: Readonly<Record<ExpandUnitKind, string>> = {
   special_district: 'special-district-other',
 };
 
+const SCHOOL_DISTRICT_GEOID = /^tiger:(?:unsd|elsd|scsd):(\d{7})$/u;
+
+function targetWardUnitGeoid(target: EntryTarget): string | null {
+  if (target.jurisdictionKind === 'county') {
+    return target.countyGeoid;
+  }
+  if (target.jurisdictionKind === 'school_district') {
+    return SCHOOL_DISTRICT_GEOID.exec(target.ownDistrictKey)?.[1] ?? null;
+  }
+  return target.placeGeoid;
+}
+
 /** The office columns no source of this stage fills. */
 const EMPTY_COLUMNS = {
   vacant_seats_up_next: null,
@@ -591,7 +603,8 @@ export function entryOffices(
     for (let n = 1; n <= districtCount.value; n += 1) {
       const label = fillLabel(labelPattern, n);
       const labelKey = kebab(label);
-      const ward = target.placeGeoid === null ? null : `ward:${target.placeGeoid}:${labelKey}`;
+      const wardUnit = targetWardUnitGeoid(target);
+      const ward = wardUnit === null ? null : `ward:${wardUnit}:${labelKey}`;
       let districtKey: string;
       if (ward !== null && union === null && ctx.districtKeys.has(ward)) {
         districtKey = ward;

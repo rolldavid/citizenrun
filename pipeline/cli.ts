@@ -881,8 +881,16 @@ async function addBoundarySources(path: string, entries: readonly BoundarySource
   try {
     const current = await loadBoundarySources(dirname(path));
     const keys = new Set(current.map((entry) => entry.key));
-    const places = new Set(current.map((entry) => entry.place_geoid));
-    const added = entries.filter((entry) => !keys.has(entry.key) && !places.has(entry.place_geoid));
+    const places = new Set(
+      current
+        .map((entry) => entry.place_geoid)
+        .filter((geoid): geoid is string => geoid !== undefined),
+    );
+    const added = entries.filter(
+      (entry) =>
+        !keys.has(entry.key) &&
+        (entry.place_geoid === undefined || !places.has(entry.place_geoid)),
+    );
     if (added.length > 0) writeFileSync(path, renderBoundarySources([...current, ...added]));
   } finally {
     rmSync(lock, { recursive: true, force: true });

@@ -661,6 +661,127 @@ describe('expandState', () => {
     ).toBe(false);
   });
 
+  it('binds county and school by-district offices to exact ward keys when present', async () => {
+    const stage1 = zzStage1();
+    const countyWard: BDistrict = {
+      ...zzWard2().district,
+      source_key: 'ward:99001:district-1',
+      jurisdiction_key: 'census:990001',
+      name: 'District 1',
+    };
+    const countyWardGeom = { ...zzWard2().geometry, source_key: 'ward:99001:district-1' };
+    const schoolGeom = exactGeometry('tiger:unsd:9900010', box(-79.5, 35.1, -79.2, 35.4));
+    const schoolDistrict: BDistrict = {
+      ...zzWard2().district,
+      source_key: 'tiger:unsd:9900010',
+      jurisdiction_key: 'census:990010',
+      name: 'Fixture Unified School District',
+      level: 'local',
+      geom_hash: schoolGeom.geom_hash,
+    };
+    const schoolWard: BDistrict = {
+      ...zzWard2().district,
+      source_key: 'ward:9900010:zone-1',
+      jurisdiction_key: 'census:990010',
+      name: 'Zone 1',
+    };
+    const schoolWardGeom = { ...zzWard2().geometry, source_key: 'ward:9900010:zone-1' };
+    const schoolUnit: ExpandUnit = {
+      key: 'census:990010',
+      kind: 'school_district',
+      name: 'Fixture Unified School District',
+      population: 12000,
+      censusActive: true,
+      timezone: null,
+      unitTypeCode: null,
+      functionName: null,
+      schoolLevel: null,
+      countyGeoid: '99001',
+      placeGeoid: null,
+      ownDistrictKey: 'tiger:unsd:9900010',
+      exactViaKeys: ['tiger:unsd:9900010'],
+    };
+    const out = await expandState(
+      await input({
+        templateEdit: (t) => {
+          const countyType = t.government_types.find((g) => g.kind === 'county');
+          const comm = countyType?.offices.find((o) => o.office_type === 'county-commission');
+          if (comm !== undefined) {
+            comm.seats = {
+              arrangement: 'by_district',
+              count: null,
+              district_count: {
+                value: 2,
+                source_url: 'https://example.test/law',
+                quote: 'Two districts.',
+                citation: 'Fixture Code § 1',
+              },
+              label_pattern: 'District {n}',
+            };
+          }
+          let schoolType = t.government_types.find((g) => g.kind === 'school_district');
+          if (schoolType === undefined && countyType !== undefined && comm !== undefined) {
+            schoolType = {
+              ...structuredClone(countyType),
+              key: 'school-district',
+              kind: 'school_district',
+              unit_type_codes: null,
+              school_levels: null,
+              offices: [
+                {
+                  ...structuredClone(comm),
+                  key: 'school-board',
+                  office_type: 'school-board',
+                  title: '{jurisdiction} School Board, {label}',
+                },
+              ],
+            };
+            t.government_types.push(schoolType);
+          }
+          const board = schoolType?.offices.find((o) => o.office_type === 'school-board');
+          if (board !== undefined) {
+            board.seats = {
+              arrangement: 'by_district',
+              count: null,
+              district_count: {
+                value: 2,
+                source_url: 'https://example.test/law',
+                quote: 'Two zones.',
+                citation: 'Fixture Code § 2',
+              },
+              label_pattern: 'Zone {n}',
+            };
+          }
+        },
+        units: [...zzUnits(stage1), schoolUnit],
+        districts: [...stage1.districts, countyWard, schoolDistrict, schoolWard],
+        geometry: new Map(
+          [...stage1.geometry, countyWardGeom, schoolGeom, schoolWardGeom].map((row) => [
+            row.source_key,
+            row,
+          ]),
+        ),
+      }),
+    );
+    expect(
+      out.offices
+        .filter(
+          (o) =>
+            o.office_type_id === 'county-commission' && o.jurisdiction_key === 'census:990001',
+        )
+        .map((o) => o.district_key)
+        .sort(),
+    ).toEqual(['parent_fallback:census:990001:district-2', 'ward:99001:district-1']);
+    expect(
+      out.offices
+        .filter(
+          (o) => o.office_type_id === 'school-board' && o.jurisdiction_key === 'census:990010',
+        )
+        .map((o) => o.district_key)
+        .sort(),
+    ).toEqual(['parent_fallback:census:990010:zone-2', 'ward:9900010:zone-1']);
+  });
+
   it('county pay comes from the rules', async () => {
     const out = await expandState(await input());
     const commission = office(out, 'zz-fixture-county-board-of-commissioners');
