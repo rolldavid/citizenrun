@@ -68,6 +68,7 @@ const SET = [
   'back',
   'chevronRight',
   'chevronDown',
+  'chevronUp',
   'more',
   'close',
   'check',
@@ -77,9 +78,15 @@ const SET = [
   'search',
   'filter',
   'settings',
+  'sort',
+  'moon',
+  'logOut',
+  'external',
   'edit',
   'trash',
   'lock',
+  'key',
+  'doc',
   'link',
   'tag',
   'camera',
@@ -97,6 +104,8 @@ const SET = [
   'coins',
   'people',
   'info',
+  'help',
+  'volunteer',
   'warning',
   'error',
   'report',
@@ -174,8 +183,8 @@ describe('Icon', () => {
     expect(GROUND).toEqual({ inverse: 'inverseBg' });
   });
 
-  it("the set is exactly C-Icon's 61 names", () => {
-    expect(SET).toHaveLength(61);
+  it("the set is exactly C-Icon's 68 names", () => {
+    expect(SET).toHaveLength(70);
     expect(Object.keys(ICONS)).toEqual([...SET]);
     expect(ICON_NAMES).toEqual([...SET]);
   });

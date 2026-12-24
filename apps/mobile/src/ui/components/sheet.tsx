@@ -9,11 +9,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
+import { focusRingStyle } from '@/ui/focus';
 import { motion, useFade, useSheetRise } from '@/ui/motion';
+import { useWindowTopInset } from '@/ui/shells/top-chrome';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
-import { radius, size, space, z } from '@/ui/tokens';
+import { radius, rule, size, space, z } from '@/ui/tokens';
 
 import { DialogFrame, usePresence } from './dialog';
 import { useDialogFocus } from './dialog-focus';
@@ -26,6 +28,10 @@ export type SheetProps = {
   open: boolean;
   onClose: () => void;
   title?: string;
+  /** The accessible name of a sheet with no title: its caller draws the heading. */
+  label?: string;
+  /** The widest its dialog form is drawn. Default size.dialogMax. */
+  dialogWidth?: number;
   detents?: readonly ('content' | 'half' | 'full')[];
   dismissible?: boolean;
   footer?: ReactNode;
@@ -72,6 +78,8 @@ const TITLE: ViewStyle = { marginBottom: space.x2 };
 const CONTENT_FILLS: ViewStyle = { flex: 1 };
 const FOOTER: ViewStyle = { marginTop: space.x4 };
 const DIALOG_FOOTER: ViewStyle = { marginTop: space.x6 };
+// The frame fills the window's width and foot, so its focus ring is drawn inside its edge.
+const RING_INSET = -(rule.focus + rule.focusGap);
 /** The clear height over a sheet in which a toast stands above it, not on it. */
 const TOAST_ROOM = size.listRowMin * 3;
 
@@ -102,7 +110,7 @@ function heightOf(detent: Detent): ViewStyle {
   }
 }
 
-type CompactSheetProps = Omit<SheetProps, 'detents' | 'dismissible'> & {
+type CompactSheetProps = Omit<SheetProps, 'detents' | 'dismissible' | 'dialogWidth'> & {
   detents: readonly Detent[];
   dismissible: boolean;
 };
@@ -117,6 +125,7 @@ function CompactSheet({
   open,
   onClose,
   title,
+  label,
   detents,
   dismissible,
   footer,
@@ -126,6 +135,7 @@ function CompactSheet({
   const theme = useTheme();
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
+  const windowTop = useWindowTopInset();
   const { t } = useTranslation('common');
   const titleId = useId();
   const { mounted, shown } = usePresence(open, motion.duration.sheet);
@@ -136,12 +146,14 @@ function CompactSheet({
   const fade = useFade(shown);
   const layer = useShortcutLayer(open);
   const [holdWindow, onScrimFocus] = useDialogFocus();
+  // A frame that holds no control holds the focus itself, and shows it as any stop does (DS-focus).
+  const [holdsFocus, setHoldsFocus] = useState(false);
 
   const detent = restOf(detents);
   const fills = detent !== 'content';
   // A toast stands over the sheet's top edge where the window has the room, so it covers nothing
   // of a short sheet; on a tall one it rises from the line above the footer.
-  const clear = layout.height - insets.top - frameHeight;
+  const clear = layout.height - windowTop - frameHeight;
   const toastLift = frameHeight > 0 && clear >= TOAST_ROOM ? outletTop : 0;
   const bar = <View style={[GRABBER, { backgroundColor: theme.color.rule }]} />;
 
@@ -158,17 +170,27 @@ function CompactSheet({
           if (dismissible) onClose();
         }}
       >
-        <View ref={holdWindow} style={[ROOT, { paddingTop: insets.top }]}>
+        <View ref={holdWindow} style={[ROOT, { paddingTop: windowTop }]}>
           <Animated.View
             role="dialog"
             aria-modal={true}
             aria-labelledby={title === undefined ? undefined : titleId}
+            aria-label={title === undefined ? label : undefined}
             accessibilityViewIsModal={true}
             testID={testID}
+            onFocus={(event) => {
+              if (event.target === event.currentTarget) setHoldsFocus(true);
+            }}
+            onBlur={(event) => {
+              if (event.target === event.currentTarget) setHoldsFocus(false);
+            }}
             onLayout={(event: LayoutChangeEvent) => {
               setFrameHeight(event.nativeEvent.layout.height);
             }}
             style={[
+              holdsFocus
+                ? { ...focusRingStyle(theme, radius.none), outlineOffset: RING_INSET }
+                : null,
               FRAME,
               heightOf(detent),
               elevationStyle(theme.name, 'overlay'),
@@ -243,6 +265,9 @@ function CompactSheet({
         </View>
       </Modal>
       <head.ModalLayer target={modal} visible={mounted} />
+      {/* While it leaves, the focus belongs to what opened over it or under it: the modal, which keeps
+          the focus in its window for as long as it is mounted, can no longer take it back. */}
+      {mounted && !open ? <head.CoveredView target={modal} /> : null}
     </>
   );
 }
@@ -256,6 +281,8 @@ export function Sheet({
   open,
   onClose,
   title,
+  label,
+  dialogWidth,
   detents = CONTENT_ONLY,
   dismissible = true,
   footer,
@@ -274,6 +301,7 @@ export function Sheet({
         dismissible={dismissible}
         testID={testID}
         {...(title === undefined ? {} : { title })}
+        {...(label === undefined ? {} : { label })}
         {...(footer === undefined ? {} : { footer })}
       >
         {children}
@@ -286,6 +314,8 @@ export function Sheet({
       onClose={onClose}
       size="sm"
       title={title ?? null}
+      {...(label === undefined ? {} : { label })}
+      {...(dialogWidth === undefined ? {} : { width: dialogWidth })}
       dismissible={dismissible}
       testID={testID}
     >

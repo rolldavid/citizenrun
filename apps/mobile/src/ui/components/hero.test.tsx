@@ -186,6 +186,50 @@ describe('Hero', () => {
     expect(plain.querySelector('[style*="column-reverse"]')).toBeNull();
   });
 
+  it('as a block it rounds all four corners, and on a wide page its drawing stands before the title', () => {
+    for (const [width, height, led] of [
+      [820, 1180, false],
+      [1440, 900, true],
+    ] as const) {
+      cleanup();
+      setViewport(width, height);
+      renderWithProviders(<Hero {...ALL.office} form="block" />);
+      const surface = screen.getByTestId(ALL.office.testID).firstElementChild as HTMLElement;
+      expect(surface.style.borderTopLeftRadius).toBe(`${String(radius.hero)}px`);
+      expect(surface.style.borderBottomRightRadius).toBe(`${String(radius.hero)}px`);
+      const title = within(surface).getByRole('heading', { level: 1 });
+      const row = title.parentElement?.parentElement;
+      expect(row?.style.flexDirection).toBe(led ? 'row-reverse' : 'row');
+      // The plate is larger beside the action card, and square at both sizes.
+      const plate = row?.lastElementChild as HTMLElement;
+      const side = `${String(led ? size.heroPlate.wide : size.heroPlate.base)}px`;
+      expect([plate.style.width, plate.style.height]).toEqual([side, side]);
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('a title held to two lines is whole at large text', () => {
+    const title = (options: RenderWithProvidersOptions): HTMLElement =>
+      within(draw({ ...ALL.long, titleLines: 2 }, options)).getByRole('heading', { level: 1 });
+    expect(title({}).style.webkitLineClamp).toBe('2');
+    expect(title({ textScale: 1.3 }).style.webkitLineClamp).toBe('');
+  });
+
+  it('while its title loads, bars stand in its place and there is no heading', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const hero = draw({ title: null, testID: 'test.hero' }, { theme });
+      expect(within(hero).queryByRole('heading')).toBeNull();
+      const bars = within(hero).getByRole('progressbar');
+      const drawn = [...bars.querySelectorAll<HTMLElement>('*')].filter(
+        (part) => part.style.backgroundColor !== '',
+      );
+      expect(drawn.length).toBeGreaterThan(1);
+      for (const bar of drawn) {
+        expect(bar.style.backgroundColor).toBe(written(color[theme].heroGlass));
+      }
+    }
+  });
+
   it('a mark stands above the title, on the gradient, and the title is what takes the focus', () => {
     const hero = draw({
       ...STATES.welcome,

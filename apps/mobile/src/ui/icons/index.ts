@@ -15,6 +15,7 @@ import { CloseIcon } from './close';
 import { CoinsIcon } from './coins';
 import { CollapseIcon } from './collapse';
 import { CommentIcon } from './comment';
+import { DocIcon } from './doc';
 import type { IconComponent } from './draw';
 import { EditIcon } from './edit';
 import { ErrorIcon } from './error';
@@ -30,6 +31,7 @@ import { HomeIcon } from './home';
 import { HomeFilledIcon } from './home-filled';
 import { ImageIcon } from './image';
 import { InfoIcon } from './info';
+import { KeyIcon } from './key';
 import { LayersIcon } from './layers';
 import { LinkIcon } from './link';
 import { LockIcon } from './lock';
@@ -60,6 +62,13 @@ import { StarFilledIcon } from './star-filled';
 import { TagIcon } from './tag';
 import { TrashIcon } from './trash';
 import { WarningIcon } from './warning';
+import { ChevronUpIcon } from './chevron-up';
+import { SortIcon } from './sort';
+import { LogOutIcon } from './log-out';
+import { MoonIcon } from './moon';
+import { ExternalIcon } from './external';
+import { HelpIcon } from './help';
+import { VolunteerIcon } from './volunteer';
 
 /** The interface icons of C-Icon, in the order of its set: every icon is project-owned SVG (D-160). */
 export const ICONS = {
@@ -91,6 +100,7 @@ export const ICONS = {
   back: BackIcon,
   chevronRight: ChevronRightIcon,
   chevronDown: ChevronDownIcon,
+  chevronUp: ChevronUpIcon,
   more: MoreIcon,
   close: CloseIcon,
   check: CheckIcon,
@@ -100,9 +110,15 @@ export const ICONS = {
   search: SearchIcon,
   filter: FilterIcon,
   settings: SettingsIcon,
+  sort: SortIcon,
+  moon: MoonIcon,
+  logOut: LogOutIcon,
+  external: ExternalIcon,
   edit: EditIcon,
   trash: TrashIcon,
   lock: LockIcon,
+  key: KeyIcon,
+  doc: DocIcon,
   link: LinkIcon,
   tag: TagIcon,
   camera: CameraIcon,
@@ -123,6 +139,8 @@ export const ICONS = {
   people: PeopleIcon,
   // Status and safety
   info: InfoIcon,
+  help: HelpIcon,
+  volunteer: VolunteerIcon,
   warning: WarningIcon,
   error: ErrorIcon,
   report: ReportIcon,

@@ -21,6 +21,7 @@ import type { RootViewModel } from '@/features/system';
 import { useRecordCatalogs } from '@/lib/record-catalogs';
 import { ToastOutlet } from '@/ui/components/toast';
 import { AppShell } from '@/ui/shells/app-shell';
+import { ACCOUNT } from '@/ui/shells/viewer.fixtures';
 import { ThemeProvider, useTheme } from '@/ui/theme';
 import { textScale } from '@/ui/tokens';
 
@@ -68,10 +69,9 @@ export function FixtureView({
           onNavigate={stay}
           onReselect={stay}
           unread={NO_UNREAD}
-          place={null}
+          viewer={{ ...ACCOUNT, inSettings: screen.startsWith('settings') }}
           topBar={null}
           banner={null}
-          signedIn={false}
         >
           {drawn}
         </AppShell>

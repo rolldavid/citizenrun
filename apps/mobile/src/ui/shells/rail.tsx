@@ -1,11 +1,14 @@
 import { assertNever } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { AccountMenu } from '@/ui/components/account-menu';
+import { Button } from '@/ui/components/button';
 import { CountBadge } from '@/ui/components/count-badge';
 import { Icon } from '@/ui/components/icon';
+import { IconButton } from '@/ui/components/icon-button';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import { Tooltip } from '@/ui/components/tooltip';
@@ -14,9 +17,10 @@ import { playHaptic } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
 import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
-import { radius, size, space, z } from '@/ui/tokens';
+import { radius, rule, size, space, z } from '@/ui/tokens';
 
-import type { AppShellProps, NavItemId } from './app-shell';
+import type { NavItemId } from './app-shell';
+import type { ShellViewer } from './viewer';
 import { useBreakpoint } from './use-breakpoint';
 
 export type RailProps = {
@@ -27,26 +31,50 @@ export type RailProps = {
   /** The active item was chosen again. */
   onReselect: (item: NavItemId) => void;
   unread: { messages: number; activity: number };
-  /** The foot of the labeled rail. Null hides it. */
-  place: AppShellProps['place'];
+  /** Search was chosen: what the `/` key does. */
+  onSearch: () => void;
+  /** Whose rail it is: it decides the destinations and the foot. */
+  viewer: ShellViewer;
 };
 
-/** The destinations, in the order the rail lists them under the mark. */
-const RAIL_ITEMS: readonly NavItemId[] = [
+/** A row of the rail: a destination, or Search and "How we count", which are no tab of the app. */
+type RailEntryId = NavItemId | 'search' | 'method';
+
+/** What a person with an account sees under the mark, in order. */
+const ACCOUNT_ENTRIES: readonly RailEntryId[] = [
   'home',
+  'search',
   'explore',
   'post',
   'activity',
   'messages',
   'profile',
 ];
+/** A visitor's: only what works without an account. */
+const VISITOR_ENTRIES: readonly RailEntryId[] = ['explore', 'search', 'method'];
+const NO_ENTRIES: readonly RailEntryId[] = [];
 
 // Above the content beside it, so a tooltip that is wider than the rail is not drawn under it.
 const RAIL: ViewStyle = {
   paddingTop: space.x6,
-  paddingBottom: space.x6,
+  paddingBottom: space.x4,
   zIndex: z.sticky,
 };
+// The line down the rail's edge, over it: it takes no room from the rows.
+const EDGE: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  right: 0,
+  width: rule.hairline,
+};
+// The rows take what the foot leaves.
+const ROWS: ViewStyle = { flex: 1 };
+// A scroller cuts what leaves it, so it is as wide as the rail and a little higher than its rows:
+// the ring round a row with the focus is drawn whole.
+const SCROLL_LABELED: ViewStyle = { flex: 1, marginHorizontal: -space.x3, marginTop: -space.x2 };
+const SCROLL_ICONS: ViewStyle = { flex: 1, marginTop: -space.x2 };
+const FOOT: ViewStyle = { marginTop: space.x4, gap: space.x1 };
 const RAIL_ICONS: ViewStyle = { ...RAIL, width: size.railIcon };
 const RAIL_LABELED: ViewStyle = { ...RAIL, width: size.rail, paddingHorizontal: space.x3 };
 
@@ -55,6 +83,16 @@ const MARK_ICONS: ViewStyle = { alignItems: 'center', marginBottom: space.x8 };
 const MARK_LABELED: ViewStyle = { paddingHorizontal: space.x3, marginBottom: space.x8 };
 
 const ITEMS: ViewStyle = { gap: space.x1 };
+const SCROLLED: ViewStyle = { ...ITEMS, paddingVertical: space.x2 };
+const SCROLLED_LABELED: ViewStyle = { ...SCROLLED, paddingHorizontal: space.x3 };
+
+/** What a foot takes at 100% text: a person's two rows, or a visitor's card. */
+const FOOT_ROOM = {
+  account: size.railItem + size.listRowMin,
+  visitor: size.listRowMin * 3,
+} as const;
+/** The rail's own room over and under the rows and the foot, with the mark. */
+const CHROME_ROOM = space.x6 + size.chipSmall + space.x8 + space.x4 * 2 + space.x1;
 
 // As wide as the rail. The width is its own: the tooltip round a cell is as large as the cell, and
 // does not stretch it.
@@ -110,19 +148,21 @@ const ICON_BOX: ViewStyle = { width: size.icon.standard, height: size.icon.stand
 /** The id of the Messages badge: the one count a journey reads on the way into Messages. */
 const MESSAGES_BADGE = 'messages.unread-badge';
 
-const SPACER: ViewStyle = { flex: 1 };
-// The foot is a row card: the place and its counts.
-const FOOT: ViewStyle = {
-  marginTop: space.x6,
-  padding: space.rowPadding,
-  borderRadius: radius.row,
+/** The key that does what the Search row does: it holds no letter, so it is no string of the catalog. */
+const SEARCH_KEY = '/';
+const KEY_CAP: ViewStyle = {
+  minWidth: size.icon.medium,
+  minHeight: size.icon.medium,
+  alignItems: 'center',
+  justifyContent: 'center',
+  paddingHorizontal: space.x2,
+  borderRadius: radius.small,
 };
-const FOOT_COUNTS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.x1 };
 
-/** A middle dot between the two counts of the foot: it holds no letter, so it is not a string of the catalog. */
-const DOT = '·';
+// A visitor's one standing prompt.
+const PROMPT: ViewStyle = { padding: space.rowPadding, borderRadius: radius.row, gap: space.x2 };
 
-function iconOf(item: NavItemId, active: boolean): IconName {
+function iconOf(item: RailEntryId | 'settings', active: boolean): IconName {
   switch (item) {
     case 'home':
       return active ? 'homeFilled' : 'home';
@@ -136,13 +176,19 @@ function iconOf(item: NavItemId, active: boolean): IconName {
       return active ? 'messagesFilled' : 'messages';
     case 'profile':
       return active ? 'profileFilled' : 'profile';
+    case 'search':
+      return 'search';
+    case 'method':
+      return 'info';
+    case 'settings':
+      return 'settings';
     default:
       return assertNever(item);
   }
 }
 
 type RailItemProps = {
-  item: NavItemId;
+  item: RailEntryId | 'settings';
   variant: RailProps['variant'];
   isActive: boolean;
   /** The word the labeled rail shows, and the tooltip of a cell of the icons rail. */
@@ -168,8 +214,8 @@ function RailItem({
   const layout = useBreakpoint();
   // True when text is drawn larger than the type roles give it, by the app's scale or the system's.
   const tight = count > 0 && theme.textScale * layout.fontScale > 1;
-  // Post opens the create dialog and goes nowhere itself.
-  const role = item === 'post' ? 'button' : 'link';
+  // Post opens the create dialog and Search puts the focus in a field: neither is a place to go.
+  const role = item === 'post' || item === 'search' ? 'button' : 'link';
   const testID = `shell.rail-${item}`;
   const icon = <Icon name={iconOf(item, isActive)} tone={isActive ? 'brand' : 'primary'} />;
   const badgeId = item === 'messages' ? { testID: MESSAGES_BADGE } : {};
@@ -208,6 +254,13 @@ function RailItem({
             {count > 0 ? (
               <View style={[BADGE_ROOM, tight ? BADGE_ROOM_TIGHT : null]} pointerEvents="none">
                 <CountBadge count={count} size="row" />
+              </View>
+            ) : null}
+            {item === 'search' ? (
+              <View style={[KEY_CAP, { backgroundColor: theme.color.well }]}>
+                <Text role="meta" tone="secondary" hidden>
+                  {SEARCH_KEY}
+                </Text>
               </View>
             ) : null}
           </View>
@@ -264,10 +317,65 @@ function RailItem({
   );
 }
 
+/** A visitor's prompt at the foot of the labeled rail; the icons rail has one icon that signs up. */
+function VisitorFoot({
+  variant,
+  onSignUp,
+  onLogIn,
+}: {
+  variant: RailProps['variant'];
+  onSignUp: () => void;
+  onLogIn: () => void;
+}): JSX.Element {
+  const theme = useTheme();
+  const { t } = useTranslation('common');
+  const signUp = t('ui.visitor.signUp');
+  if (variant === 'icons') {
+    return (
+      <Tooltip text={signUp}>
+        <View style={SLOT_ICONS}>
+          <IconButton
+            icon="profile"
+            label={signUp}
+            testID="shell.rail-sign-up"
+            onPress={onSignUp}
+          />
+        </View>
+      </Tooltip>
+    );
+  }
+  return (
+    <View
+      style={[
+        PROMPT,
+        elevationStyle(theme.name, 'raised'),
+        { backgroundColor: theme.color.surface },
+      ]}
+    >
+      <Text role="label">{t('ui.visitor.prompt')}</Text>
+      <Button
+        variant="primary"
+        fullWidth={true}
+        label={signUp}
+        testID="shell.rail-sign-up"
+        onPress={onSignUp}
+      />
+      <Button
+        variant="quiet"
+        fullWidth={true}
+        label={t('ui.visitor.logIn')}
+        testID="shell.rail-log-in"
+        onPress={onLogIn}
+      />
+    </View>
+  );
+}
+
 /**
- * C-Rail: the left navigation of the medium and expanded shells. The lockup, then the six
- * destinations; the active one is a soft blue fill with the filled icon, and nothing else. It has
- * no edge line, is as tall as the row it sits in and never scrolls with the page.
+ * C-Rail: the left navigation of the medium and expanded shells, at the window's left edge and as
+ * tall as the window. The lockup, then the destinations; the active one is a soft blue fill with
+ * the filled icon, and nothing else. At its foot, the settings and the person's own menu, or a
+ * visitor's one prompt. It never scrolls with the page.
  */
 export function Rail({
   variant,
@@ -275,40 +383,63 @@ export function Rail({
   onNavigate,
   onReselect,
   unread,
-  place,
+  onSearch,
+  viewer,
 }: RailProps): JSX.Element {
   const theme = useTheme();
-  const { t } = useTranslation('common');
+  const layout = useBreakpoint();
+  const { t } = useTranslation(['common', 'settings']);
   const labeled = variant === 'labeled';
+  const entries =
+    viewer.kind === 'unknown'
+      ? NO_ENTRIES
+      : viewer.kind === 'visitor'
+        ? VISITOR_ENTRIES
+        : ACCOUNT_ENTRIES;
+  // On a settings page the Settings row is where the person is, not the tab it was opened from.
+  const current = viewer.kind === 'account' && viewer.inSettings ? null : active;
 
-  const labelOf = (item: NavItemId): string => {
+  const labelOf = (item: RailEntryId): string => {
     switch (item) {
       case 'home':
-        return t('ui.nav.home');
+        return t('common:ui.nav.home');
       case 'explore':
-        return t('ui.nav.explore');
+        return t('common:ui.nav.explore');
       case 'post':
-        return t('ui.nav.post');
+        return t('common:ui.nav.post');
       case 'activity':
-        return t('ui.nav.activity');
+        return t('common:ui.nav.activity');
       case 'messages':
-        return t('ui.nav.messages');
+        return t('common:ui.nav.messages');
       case 'profile':
-        return t('ui.nav.profile');
+        return t('common:ui.nav.profile');
+      case 'search':
+        return t('common:ui.nav.search');
+      case 'method':
+        // The method page's own catalog loads with that page; the rail stands on every page.
+        return t('common:ui.nav.method');
       default:
         return assertNever(item);
     }
   };
 
-  const countOf = (item: NavItemId): number => {
+  const countOf = (item: RailEntryId): number => {
     if (item === 'messages') return unread.messages;
     if (item === 'activity') return unread.activity;
     return 0;
   };
 
-  const choose = (item: NavItemId): void => {
+  const choose = (item: RailEntryId): void => {
+    if (item === 'search') {
+      onSearch();
+      return;
+    }
+    if (item === 'method') {
+      if (viewer.kind === 'visitor') viewer.onHowWeCount();
+      return;
+    }
     // C-AppShell's handler sends the reselect signal, so the rail sends none itself.
-    if (item === active) {
+    if (item === current) {
       onReselect(item);
       return;
     }
@@ -316,63 +447,85 @@ export function Rail({
     onNavigate(item);
   };
 
+  const settings = t('settings:title');
+  const rows = entries.map((item) => {
+    const label = labelOf(item);
+    const count = countOf(item);
+    return (
+      <RailItem
+        key={item}
+        item={item}
+        variant={variant}
+        isActive={
+          item === 'method' ? viewer.kind === 'visitor' && viewer.onMethodPage : item === current
+        }
+        label={label}
+        name={count > 0 ? t('common:ui.nav.itemUnread', { item: label, count }) : label}
+        count={count}
+        onPress={() => {
+          choose(item);
+        }}
+      />
+    );
+  });
+  // In a window too short for every row the rows scroll and the foot stays in reach. Otherwise
+  // nothing here scrolls, so a tooltip wider than the icons rail is never cut.
+  const needed =
+    CHROME_ROOM +
+    entries.length * (size.railItem + space.x1) +
+    (viewer.kind === 'visitor' ? FOOT_ROOM.visitor : FOOT_ROOM.account) * theme.textScale;
+  const scrolls = layout.freeHeight < needed;
   return (
     <View
       role="navigation"
-      aria-label={t('ui.nav.main')}
+      aria-label={t('common:ui.nav.main')}
       testID="shell.rail"
       style={[labeled ? RAIL_LABELED : RAIL_ICONS, { backgroundColor: theme.color.bg }]}
     >
+      <View style={[EDGE, { backgroundColor: theme.color.ruleSoft }]} pointerEvents="none" />
       <View style={labeled ? MARK_LABELED : MARK_ICONS}>
         <Lockup form={labeled ? 'full' : 'tile'} capHeight={size.wordmarkCap.rail} />
       </View>
-      <View style={ITEMS}>
-        {RAIL_ITEMS.map((item) => {
-          const label = labelOf(item);
-          const count = countOf(item);
-          return (
-            <RailItem
-              key={item}
-              item={item}
-              variant={variant}
-              isActive={item === active}
-              label={label}
-              name={count > 0 ? t('ui.nav.itemUnread', { item: label, count }) : label}
-              count={count}
-              onPress={() => {
-                choose(item);
+      {scrolls ? (
+        <ScrollView
+          style={labeled ? SCROLL_LABELED : SCROLL_ICONS}
+          contentContainerStyle={labeled ? SCROLLED_LABELED : SCROLLED}
+          showsVerticalScrollIndicator={false}
+        >
+          {rows}
+        </ScrollView>
+      ) : (
+        <View style={[ROWS, ITEMS]}>{rows}</View>
+      )}
+      {viewer.kind === 'visitor' ? (
+        <View style={FOOT}>
+          <VisitorFoot variant={variant} onSignUp={viewer.onSignUp} onLogIn={viewer.onLogIn} />
+        </View>
+      ) : viewer.kind === 'account' ? (
+        <View style={FOOT}>
+          <RailItem
+            item="settings"
+            variant={variant}
+            isActive={viewer.inSettings}
+            label={settings}
+            name={settings}
+            count={0}
+            onPress={viewer.onSettings}
+          />
+          {viewer.account === null ? null : (
+            <AccountMenu
+              variant={labeled ? 'labeled' : 'icon'}
+              account={viewer.account}
+              themeChoice={viewer.themeChoice}
+              onProfile={() => {
+                choose('profile');
               }}
+              onSettings={viewer.onSettings}
+              onAppearance={viewer.onAppearance}
+              onLogOut={viewer.onLogOut}
             />
-          );
-        })}
-      </View>
-      {labeled && place !== null ? (
-        <>
-          <View style={SPACER} />
-          <View
-            style={[
-              FOOT,
-              elevationStyle(theme.name, 'raised'),
-              { backgroundColor: theme.color.surface },
-            ]}
-          >
-            {/* A long place takes two lines and never pushes the counts off the foot. */}
-            <Text role="eyebrow" tone="secondary" numberOfLines={2}>
-              {place.name}
-            </Text>
-            <View style={FOOT_COUNTS}>
-              <Text role="caption" tone="secondary">
-                {t('ui.nav.districts', { count: place.districtCount })}
-              </Text>
-              <Text role="caption" tone="secondary" hidden>
-                {DOT}
-              </Text>
-              <Text role="caption" tone="secondary">
-                {t('ui.nav.offices', { count: place.officeCount })}
-              </Text>
-            </View>
-          </View>
-        </>
+          )}
+        </View>
       ) : null}
     </View>
   );

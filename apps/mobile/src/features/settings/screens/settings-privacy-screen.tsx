@@ -3,6 +3,7 @@ import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { errorText } from '@/features/settings/components/error-text';
 import { SettingsFrame } from '@/features/settings/components/settings-frame';
@@ -14,6 +15,7 @@ import { head } from '@/platform/head';
 import { RadioGroup } from '@/ui/components/radio-group';
 import { Switch } from '@/ui/components/switch';
 import { Text } from '@/ui/components/text';
+import { usePulse } from '@/ui/motion';
 import { space } from '@/ui/tokens';
 
 type PrivacyData = Extract<SettingsPrivacyViewModel, { status: 'ready' }>['data'];
@@ -47,8 +49,9 @@ function PolicyGroup<P extends string>({
   onSet,
   testID,
 }: PolicyGroupProps<P>): JSX.Element {
+  const pulse = usePulse(saving, 'held');
   return (
-    <View style={CONTROL} aria-busy={saving}>
+    <Animated.View style={[CONTROL, pulse]} aria-busy={saving}>
       <RadioGroup
         label={label}
         value={value}
@@ -65,7 +68,7 @@ function PolicyGroup<P extends string>({
         }}
         testID={testID}
       />
-    </View>
+    </Animated.View>
   );
 }
 
@@ -148,15 +151,17 @@ export function SettingsPrivacyScreenView({ vm }: { vm: SettingsPrivacyViewModel
           <Text role="caption" tone="secondary">
             {t('settings:privacy.intro')}
           </Text>
-          <Switch
-            label={t('settings:privacy.personalize')}
-            helper={t('settings:privacy.personalizeHelper')}
-            value={data.me.personalize}
-            onChange={data.onSetPersonalize}
-            busy={data.saving === 'personalize'}
-            disabled={stale}
-            testID="settings.privacy-personalize"
-          />
+          <View style={CONTROL}>
+            <Switch
+              label={t('settings:privacy.personalize')}
+              helper={t('settings:privacy.personalizeHelper')}
+              value={data.me.personalize}
+              onChange={data.onSetPersonalize}
+              busy={data.saving === 'personalize'}
+              disabled={stale}
+              testID="settings.privacy-personalize"
+            />
+          </View>
           <MessagePolicy data={data} stale={stale} />
           <TagPolicy data={data} stale={stale} />
           {data.showAcceptsHelp ? (

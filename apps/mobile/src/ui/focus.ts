@@ -32,6 +32,16 @@ export function useFocusOnMount(ref: RefObject<HostInstance | null>): void {
   }, [ref]);
 }
 
+/**
+ * For a screen whose own control takes the focus as it opens: its heading stays where it is and still
+ * counts as the page load's first, so the heading of the next step is announced.
+ */
+export function useCountedHeading(ref: RefObject<HostInstance | null>): void {
+  useEffect(() => {
+    if (ref.current !== null) isFirstScreen(ref.current);
+  }, [ref]);
+}
+
 /** Move keyboard and assistive focus together when navigating within a screen. */
 export function focusTarget(target: HostInstance): void {
   // Neither member is on every platform's implementation, whatever the types say.

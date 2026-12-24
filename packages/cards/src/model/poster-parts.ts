@@ -1,7 +1,7 @@
 import { assertNever } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { validOutline } from '../art/district-shape.tsx';
-import { illustrationFor } from '../art/office-art.tsx';
+import { illustrationFor } from '../art/illustration.ts';
 import type { CardContext } from '../feed.ts';
 import { foldForCanvas } from '../text/fold.ts';
 import { publisherOf } from '../text/source-line.ts';

@@ -1,0 +1,133 @@
+import { usePathname } from 'expo-router';
+import { useEffect, useState } from 'react';
+
+import { keepForSignIn } from '@/lib/pending-action';
+import { useSessionPresence } from '@/lib/session-state';
+import {
+  rememberSignUpMethod,
+  setSignUpRequest,
+  signUpRequest,
+  useSignUpRequest,
+} from '@/lib/sign-up-request';
+import type { SignUpRequest } from '@/lib/sign-up-request';
+import { auth } from '@/platform/auth';
+import type { ProviderAvailability } from '@/platform/auth';
+import { queryClient } from '@/platform/query-client';
+import type { SignUpMethod, SignUpSubject } from '@/lib/view-models/sign-up.types';
+
+import { readMeFromCache } from '../data/me';
+import { runActionNow } from '../data/pending-action-runner';
+
+/**
+ * The longest a press waits to learn which providers this build offers. The prompt then opens with
+ * what is known and keeps it, so no button moves under a finger.
+ */
+export const PROVIDERS_WAIT_MS = 400;
+
+const NO_PROVIDERS: ProviderAvailability = { apple: false, google: false };
+
+export type SignUpPromptModel = {
+  /** False while the prompt closes: what it shows stays until it is gone. */
+  open: boolean;
+  action: SignUpRequest['action']['kind'];
+  subject: SignUpSubject | null;
+  providers: ProviderAvailability;
+  onClose: () => void;
+  onMethod: (method: SignUpMethod) => void;
+  onLogIn: () => void;
+};
+
+/** The providers of this build, or none when they do not answer in time. */
+async function providersInTime(): Promise<ProviderAvailability> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<ProviderAvailability>((resolve) => {
+    timer = setTimeout(() => {
+      resolve(NO_PROVIDERS);
+    }, PROVIDERS_WAIT_MS);
+  });
+  try {
+    return await Promise.race([auth.prepare(), late]);
+  } catch {
+    return NO_PROVIDERS;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The prompt names a person even where its caller had no more than the handle in the action. */
+function subjectOf({ action, subject }: SignUpRequest): SignUpSubject | null {
+  if (subject !== null || !('handle' in action)) {
+    return subject;
+  }
+  return { kind: 'person', title: `@${action.handle}`, detail: null, image: null };
+}
+
+function stopAsking(): void {
+  setSignUpRequest(null);
+}
+
+/**
+ * Keeps the press on the device and opens sign-in, with the way in when one was chosen. The prompt can
+ * still be pressed while it fades out: only the first press counts.
+ */
+function goToSignIn(request: SignUpRequest, method: SignUpMethod | null): void {
+  if (signUpRequest() !== request) return;
+  stopAsking();
+  rememberSignUpMethod(method);
+  keepForSignIn(request.action, request.back);
+}
+
+/**
+ * The one sign-up prompt of the app. A visitor is asked in place; a person with an account has their
+ * press done at once; until it is known who is here, the press waits. Null until the first press.
+ */
+export function useSignUpPrompt(onPost: () => void): SignUpPromptModel | null {
+  const request = useSignUpRequest();
+  const presence = useSessionPresence();
+  const path = usePathname();
+  const [shown, setShown] = useState<{
+    request: SignUpRequest;
+    providers: ProviderAvailability;
+  } | null>(null);
+
+  // The prompt belongs to the page it was asked on: Back takes it away with the page.
+  useEffect(() => stopAsking, [path]);
+
+  useEffect(() => {
+    if (request === null || presence !== 'absent') return undefined;
+    let current = true;
+    void providersInTime().then((providers) => {
+      if (current) setShown({ request, providers });
+    });
+    return () => {
+      current = false;
+    };
+  }, [request, presence]);
+
+  useEffect(() => {
+    if (request === null || presence !== 'present') return;
+    stopAsking();
+    if (request.action.kind === 'post') {
+      onPost();
+      return;
+    }
+    const client = queryClient.get();
+    void runActionNow(request.action, request.back, readMeFromCache(client), client);
+  }, [request, presence, onPost]);
+
+  if (shown === null) return null;
+  const { request: asked, providers } = shown;
+  return {
+    open: request === asked && presence === 'absent',
+    action: asked.action.kind,
+    subject: subjectOf(asked),
+    providers,
+    onClose: stopAsking,
+    onMethod: (method) => {
+      goToSignIn(asked, method);
+    },
+    onLogIn: () => {
+      goToSignIn(asked, null);
+    },
+  };
+}

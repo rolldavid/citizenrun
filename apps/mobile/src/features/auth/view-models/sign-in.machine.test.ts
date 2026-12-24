@@ -59,22 +59,32 @@ describe('signInReducer', () => {
     });
   });
 
-  it('choosing email opens the email stage and clears the notice', () => {
-    const state = run(
-      at('methods', {
-        notice: { code: 'unavailable', retryAfterSeconds: null },
-        emailCode: CODE_STAGE,
-      }),
-      { type: 'chooseEmail' },
-    );
-    expect(state.stage).toBe('email');
+  it('asking for a code stays on the methods and clears the notice', () => {
+    const state = run(at('methods', { notice: { code: 'unavailable', retryAfterSeconds: null } }), {
+      type: 'emailCode',
+      event: { type: 'emailSubmitted' },
+    });
+    expect(state.stage).toBe('methods');
     expect(state.notice).toBeNull();
-    expect(state.emailCode).toEqual(INITIAL_EMAIL_CODE_STATE);
+    expect(state.emailCode.email.status).toBe('sending');
+  });
+
+  it('a refused address stays on the methods, with its error on the field', () => {
+    const state = run(
+      at('methods'),
+      { type: 'emailCode', event: { type: 'emailSubmitted' } },
+      {
+        type: 'emailCode',
+        event: { type: 'emailFailed', code: 'email_undeliverable', retryAfterSeconds: null },
+      },
+    );
+    expect(state.stage).toBe('methods');
+    expect(state.emailCode.email.errorCode).toBe('email_undeliverable');
   });
 
   it("a returning person's first answer never asks for the age", () => {
     const sent = run(
-      at('email'),
+      at('methods'),
       { type: 'emailCode', event: { type: 'emailSubmitted' } },
       {
         type: 'emailCode',
@@ -93,12 +103,12 @@ describe('signInReducer', () => {
     expect(signedIn.pending).toBeNull();
   });
 
-  it('the email stage follows the code machine back to the email on a failed resend', () => {
+  it('a failed resend leads back to the methods, where the address is typed', () => {
     const state = run(at('code', { emailCode: CODE_STAGE }), {
       type: 'emailCode',
       event: { type: 'resendFailed', code: 'email_undeliverable', retryAfterSeconds: null },
     });
-    expect(state.stage).toBe('email');
+    expect(state.stage).toBe('methods');
     expect(state.emailCode.email.errorCode).toBe('email_undeliverable');
   });
 
@@ -183,14 +193,13 @@ describe('signInReducer', () => {
     ]);
     const stages: Record<SignInStage, true> = {
       methods: true,
-      email: true,
       code: true,
       checkingAge: true,
       state: true,
       agreements: true,
       finishing: true,
     };
-    expect(Object.keys(stages)).toHaveLength(7);
+    expect(Object.keys(stages)).toHaveLength(6);
   });
 
   it('the state picker shows only after the server asks', () => {
@@ -293,7 +302,7 @@ describe('signInReducer', () => {
   });
 
   it('a provider refusal shows its notice on the methods', () => {
-    const state = run(at('email', { providersBusy: true }), {
+    const state = run(at('code', { providersBusy: true }), {
       type: 'providerNotice',
       code: 'provider_unavailable',
       retryAfterSeconds: null,
@@ -305,13 +314,9 @@ describe('signInReducer', () => {
     });
   });
 
-  it('back from the email returns to the methods', () => {
-    expect(run(at('email'), { type: 'back' }).stage).toBe('methods');
-  });
-
-  it('back from the code returns to the email and forgets the challenge', () => {
+  it('back from the code returns to the methods and forgets the challenge', () => {
     const state = run(at('code', { emailCode: CODE_STAGE }), { type: 'back' });
-    expect(state.stage).toBe('email');
+    expect(state.stage).toBe('methods');
     expect(state.emailCode).toEqual(INITIAL_EMAIL_CODE_STATE);
   });
 
@@ -350,8 +355,7 @@ describe('signInReducer', () => {
 
   it('ignores events that do not belong to the stage', () => {
     const cases: [SignInMachineState, SignInEvent][] = [
-      [at('email'), { type: 'chooseEmail' }],
-      [at('methods'), { type: 'emailCode', event: { type: 'emailSubmitted' } }],
+      [at('agreements'), { type: 'emailCode', event: { type: 'emailSubmitted' } }],
       [at('agreements'), { type: 'signupRequired', pending: EMAIL_PENDING }],
       [
         at('agreements'),
@@ -362,8 +366,8 @@ describe('signInReducer', () => {
       [at('methods'), { type: 'agreed' }],
       [at('checkingAge'), { type: 'agreed' }],
       [at('finishing'), { type: 'agreed' }],
-      [at('email'), { type: 'finishRefused', code: 'unavailable', retryAfterSeconds: null }],
-      [at('email'), { type: 'providerStarted' }],
+      [at('methods'), { type: 'finishRefused', code: 'unavailable', retryAfterSeconds: null }],
+      [at('code'), { type: 'providerStarted' }],
     ];
     for (const [state, event] of cases) {
       expect(signInReducer(state, event)).toBe(state);

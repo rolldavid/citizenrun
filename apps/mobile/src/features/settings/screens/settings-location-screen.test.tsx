@@ -143,6 +143,29 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  let drawn = 0;
+  for (const role of CONTROL_ROLES) {
+    const controls = screen.queryAllByRole(role);
+    drawn += controls.length;
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      controls.length,
+    );
+  }
+  // Every state has a control: a bare page would pass for a named one.
+  expect(drawn, fixture).toBeGreaterThan(0);
+}
+
+describe('renders every fixture with named controls', () => {
+  it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+    draw(vm);
+    expectNamedControls(name);
+  });
+});
+
 describe('SettingsLocationScreenView', () => {
   it('has a fixture for every state', () => {
     expect(Object.keys(FIXTURES).sort()).toEqual([...NAMES].sort());
@@ -155,10 +178,22 @@ describe('SettingsLocationScreenView', () => {
       renderWithProviders(<SettingsLocationScreenView vm={vm} />);
       const root = rootOf(vm);
       expect(root.textContent, name).not.toContain('{{');
-      const headings = screen.getAllByRole('heading', { level: 1 });
-      expect(headings, name).toHaveLength(1);
-      if (name !== 'locationStateUnavailable') {
-        expect(headings[0]?.textContent, name).toBe('Location');
+      if (width < 600) {
+        const headings = screen.getAllByRole('heading', { level: 1 });
+        expect(headings, name).toHaveLength(1);
+        if (name !== 'locationStateUnavailable') {
+          expect(headings[0]?.textContent, name).toBe('Location');
+        }
+      } else {
+        // Beside the settings list, whose title is the page's first, it is one level down. The
+        // answer for a state not covered yet is a screen of its own and keeps its title.
+        const covered = name !== 'locationStateUnavailable';
+        const firsts = screen.queryAllByRole('heading', { level: 1 });
+        expect(firsts, name).toHaveLength(covered ? 0 : 1);
+        if (covered) {
+          const headings = screen.getAllByRole('heading', { level: 2 });
+          expect(headings[0]?.textContent, name).toBe('Location');
+        }
       }
     }
     setViewport(390, 844);

@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { size } from '@/ui/tokens';
 import type { ColorToken } from '@/ui/tokens';
 
-import { FactTile, FactTiles } from './fact-tile';
+import { FactTile } from './fact-tile';
+import { FactTiles } from './fact-tiles';
 import type { HeroProps } from './hero';
 import { OfficeTile } from './office-tile';
 import type { InteractionPreviewState } from './pressable';

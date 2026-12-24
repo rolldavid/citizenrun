@@ -1,8 +1,10 @@
+import { useEffect, useRef } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { ViewInstance, ViewStyle } from 'react-native';
 
+import { focusTarget } from '@/ui/focus';
 import { useTight } from '@/ui/shells/use-tight';
 import { space } from '@/ui/tokens';
 
@@ -21,6 +23,10 @@ export type IssueGridProps = {
   onToggleStar: (id: string) => void;
   /** A tap past `maxSelected`, or a star past `maxStarred`: nothing changes and the screen says why. */
   onLimit: (limit: 'selected' | 'starred') => void;
+  /** Default 2: how many chips stand in a row. A tight layout has one. */
+  columns?: 2 | 3;
+  /** The chip the focus moves to once, when it is named: the first of those just added. */
+  focusedId?: string | null;
   testID: string;
 };
 
@@ -41,9 +47,10 @@ function rowsOf(issues: readonly GridIssue[], perRow: number): GridIssue[][] {
 }
 
 /**
- * C-IssueGrid: every issue on one screen, as two equal columns of chips, and one column on a
- * tight layout. A row is as high as its taller chip. The chips keep the order they are given:
- * selecting never moves one. Past either limit a tap changes nothing and `onLimit` is called.
+ * C-IssueGrid: every issue on one screen, as equal columns of chips, two unless the caller asks for
+ * three, and one column on a tight layout. A row is as high as its tallest chip. The chips keep the
+ * order they are given: selecting never moves one. Past either limit a tap changes nothing and
+ * `onLimit` is called.
  */
 export function IssueGrid({
   issues,
@@ -55,12 +62,21 @@ export function IssueGrid({
   onToggle,
   onToggleStar,
   onLimit,
+  columns = 2,
+  focusedId = null,
   testID,
 }: IssueGridProps): JSX.Element {
   const { t } = useTranslation('common');
   // One column on a tight layout.
   const tight = useTight();
-  const perRow = tight ? 1 : 2;
+  const perRow = tight ? 1 : columns;
+  const focusedChip = useRef<ViewInstance>(null);
+
+  useEffect(() => {
+    if (focusedId !== null && focusedChip.current !== null) {
+      focusTarget(focusedChip.current);
+    }
+  }, [focusedId]);
 
   const press = (id: string, selected: boolean): void => {
     if (selected || selectedIds.length < maxSelected) {
@@ -87,6 +103,7 @@ export function IssueGrid({
             return (
               <View key={item.id} style={CELL}>
                 <IssueGridChip
+                  {...(item.id === focusedId ? { ref: focusedChip } : {})}
                   issueId={item.id}
                   name={item.name}
                   label={item.label ?? item.name}
@@ -111,8 +128,10 @@ export function IssueGrid({
               </View>
             );
           })}
-          {/* An odd issue out keeps its column: the last row holds an empty cell beside it. */}
-          {row.length < perRow ? <View style={CELL} /> : null}
+          {/* The last row's chips keep their columns: empty cells stand in for what is missing. */}
+          {Array.from({ length: perRow - row.length }, (_, place) => (
+            <View key={place} style={CELL} />
+          ))}
         </View>
       ))}
     </View>

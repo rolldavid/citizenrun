@@ -44,7 +44,7 @@ const FIXTURE_NAMES = [
   'rootStarting',
   'rootSignedOut',
   'rootSignedIn',
-  'rootSignedInPlace',
+  'rootSignedInAccount',
   'rootSignedInLongText',
   'rootUpdate',
   'rootAdultsOnly',
@@ -146,7 +146,27 @@ function stackBox(probe: HTMLElement): HTMLElement {
   return box;
 }
 
+/** The roles a person works a screen by. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      screen.queryAllByRole(role).length,
+    );
+  }
+}
+
 describe('RootLayoutScreenView', () => {
+  // One case per fixture, so none of them has to draw the whole set inside one time limit.
+  describe('renders every fixture with named controls', () => {
+    it.each(FIXTURE_NAMES)('%s', (name) => {
+      draw(name);
+      expectNamedControls(name);
+    });
+  });
+
   it('has a fixture for every name', () => {
     expect(Object.keys(fixtures).sort()).toEqual([...FIXTURE_NAMES].sort());
   });
@@ -168,18 +188,18 @@ describe('RootLayoutScreenView', () => {
 
   it('draws the shell for the breakpoint', () => {
     sized(COMPACT);
-    draw('rootSignedOut');
+    draw('rootSignedInAccount');
     expect(screen.queryByTestId('shell.rail')).toBeNull();
     expect(screen.getByTestId('feed.screen')).toBeTruthy();
 
     sized(MEDIUM);
-    draw('rootSignedOut');
+    draw('rootSignedInAccount');
     expect(screen.getByTestId('shell.rail')).toBeTruthy();
     // The icon rail shows no label.
     expect(screen.getByTestId('shell.rail-home').textContent).toBe('');
 
     sized(EXPANDED);
-    draw('rootSignedOut');
+    draw('rootSignedInAccount');
     expect(screen.getByTestId('shell.rail')).toBeTruthy();
     const home = screen.getByTestId('shell.rail-home');
     expect(home.textContent).toBe('Home');
@@ -194,6 +214,22 @@ describe('RootLayoutScreenView', () => {
     expect(within(shown).getByTestId('feed.list')).toBeTruthy();
     expect(within(shown).getAllByTestId('feed.item').length).toBeGreaterThan(0);
     expect(within(shown).getAllByText(HOME_REASON).length).toBeGreaterThan(0);
+  });
+
+  it('draws a visitor their own bar and rail', () => {
+    sized(COMPACT);
+    draw('rootSignedOut');
+    expect(screen.getByTestId('shell.visitor-bar')).toBeTruthy();
+    expect(screen.queryByTestId('shell.rail')).toBeNull();
+
+    sized(EXPANDED);
+    draw('rootSignedOut');
+    expect(screen.queryByTestId('shell.visitor-bar')).toBeNull();
+    expect(screen.getByTestId('shell.rail-explore').getAttribute('aria-current')).toBe('page');
+    expect(screen.getByTestId('shell.rail-sign-up')).toBeTruthy();
+    for (const gone of ['home', 'post', 'activity', 'messages', 'profile', 'settings']) {
+      expect(screen.queryByTestId(`shell.rail-${gone}`)).toBeNull();
+    }
   });
 
   it('starting draws the shell and no screen', () => {
@@ -671,7 +707,7 @@ describe('RootLayoutScreenView', () => {
     sized(EXPANDED);
     const chosen: string[] = [];
     const vm: RootViewModel = {
-      ...fixtures.rootSignedOut,
+      ...fixtures.rootSignedIn,
       onNavigate: (item: NavItem) => chosen.push(`navigate ${item}`),
       onReselect: (item: NavItem) => chosen.push(`reselect ${item}`),
     };

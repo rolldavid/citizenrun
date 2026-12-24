@@ -9,6 +9,7 @@ import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
 import { focusRingStyle } from '@/ui/focus';
 import { useFade } from '@/ui/motion';
+import { useWindowTopInset } from '@/ui/shells/top-chrome';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
@@ -29,8 +30,11 @@ export type PopoverProps = {
   placement?: PopoverPlacement;
   /** Default the anchor's width; never under `size.popoverMin`. */
   width?: number;
-  /** Default true; false for a list of rows. */
-  padded?: boolean;
+  /**
+   * Default true. False for a list of rows, which reach its edges; 'rows' for a list that keeps a
+   * small margin round its rows, as the account menu does.
+   */
+  padded?: boolean | 'rows';
   /** The accessible name. */
   label: string;
   testID: string;
@@ -101,6 +105,7 @@ const SURFACE: ViewStyle = {
   overflow: 'hidden',
 };
 const PADDED: ViewStyle = { padding: space.x6 };
+const PADDED_ROWS: ViewStyle = { padding: space.x2 };
 // Takes no room and draws no ring: it only gives focus somewhere to stand.
 const FOCUS_REST: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 
@@ -156,6 +161,7 @@ export function Popover({
   const theme = useTheme();
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
+  const windowTop = useWindowTopInset();
   const { mounted, shown } = usePresence(open);
   const modal = useRef<ComponentRef<typeof Modal>>(null);
   const [anchorRect, setAnchorRect] = useState<Rect | null>(null);
@@ -221,7 +227,7 @@ export function Popover({
   // The window the popover may stand in: what the safe-area insets leave of it.
   const safe = {
     width: layout.width - insets.left - insets.right,
-    height: layout.height - insets.top - insets.bottom,
+    height: layout.height - windowTop - insets.bottom,
   };
   const margin = layout.gutter;
   const surfaceWidth = Math.min(
@@ -234,7 +240,7 @@ export function Popover({
     anchorRect === null || natural === null
       ? null
       : placePopover({
-          anchor: { ...anchorRect, x: anchorRect.x - insets.left, y: anchorRect.y - insets.top },
+          anchor: { ...anchorRect, x: anchorRect.x - insets.left, y: anchorRect.y - windowTop },
           content: { width: surfaceWidth, height: natural },
           window: safe,
           placement,
@@ -285,10 +291,11 @@ export function Popover({
               {
                 backgroundColor: theme.color.surface,
                 // A box of text is a card; a list of rows takes the control radius.
-                borderRadius: padded ? radius.card : radius.control,
+                borderRadius:
+                  padded === 'rows' ? radius.row : padded ? radius.card : radius.control,
                 ...elevationStyle(theme.name, 'overlay'),
                 width: surfaceWidth,
-                top: (placed?.top ?? 0) + insets.top,
+                top: (placed?.top ?? 0) + windowTop,
                 left: (placed?.left ?? 0) + insets.left,
               },
               placed === null ? null : { maxHeight: placed.maxHeight },
@@ -298,7 +305,7 @@ export function Popover({
             <ScrollView
               scrollEnabled={placed !== null && natural !== null && natural > placed.maxHeight}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={padded ? PADDED : null}
+              contentContainerStyle={padded === 'rows' ? PADDED_ROWS : padded ? PADDED : null}
               onContentSizeChange={(_width, height) => {
                 setContentHeight(height);
               }}

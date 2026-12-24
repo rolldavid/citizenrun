@@ -1095,7 +1095,7 @@ describe('SpotlightCarousel', () => {
     const width = pageWidth(COMPACT);
     drawWithKeys(SET, { reducedMotion: true }, (carousel) => (
       <ListKeyboardScope active={true}>
-        <ListCell itemKey="fixture" testID="probe.cell">
+        <ListCell itemKey="fixture" position={1} testID="probe.cell">
           {carousel}
         </ListCell>
       </ListKeyboardScope>
@@ -1129,10 +1129,10 @@ describe('SpotlightCarousel', () => {
     renderWithProviders(
       <>
         <ListKeyboardScope active={true}>
-          <ListCell itemKey="first" testID="probe.cell-first">
+          <ListCell itemKey="first" position={1} testID="probe.cell-first">
             <SpotlightCarousel {...first} />
           </ListCell>
-          <ListCell itemKey="second" testID="probe.cell-second">
+          <ListCell itemKey="second" position={2} testID="probe.cell-second">
             <SpotlightCarousel {...second} />
           </ListCell>
         </ListKeyboardScope>

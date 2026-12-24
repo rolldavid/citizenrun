@@ -11,7 +11,8 @@ import { color, gradient, radius, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
-import { FactTile, FactTiles } from './fact-tile';
+import { FactTile } from './fact-tile';
+import { FactTiles } from './fact-tiles';
 import type { FactTileProps } from './fact-tile';
 import { GROUND, PREVIEW, STATES } from './fact-tile.fixtures';
 import { InteractionPreview } from './pressable';
@@ -85,6 +86,7 @@ const STATE_NAMES = [
   'disputed',
   'stale',
   'withProof',
+  'lead',
 ] as const;
 
 const ALL: Readonly<Record<StateName, FactTileProps>> = STATES;
@@ -157,16 +159,15 @@ describe('FactTile', () => {
           expect(within(box).getByText('not known yet'), name).toBeDefined();
           expect(box.textContent, name).not.toContain('—');
         } else {
-          const drawn = props.value.about ? `about ${props.value.text}` : props.value.text;
-          const value = within(box).getByText(drawn);
+          const value = within(box).getByText(props.value.text);
+          expect(value.textContent, name).toBe(
+            props.value.about
+              ? `about ${props.value.text}`
+              : `${props.qualifier === 'upTo' ? 'up to ' : ''}${props.value.text}`,
+          );
           expect(value.style.color, name).toBe(written(color[theme].text));
           expect(value.style.opacity, name).toBe('');
-          const role =
-            props.valueRole === 'heading'
-              ? 'heading'
-              : props.form === 'wash'
-                ? 'numeralHero'
-                : 'numeralTitle';
+          const role = props.valueRole === 'heading' ? 'heading' : 'numeralTitle';
           expect(value.style.fontSize, name).toBe(
             `${String(typography[role].style.fontSize ?? 0)}px`,
           );
@@ -187,7 +188,7 @@ describe('FactTile', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the sixteen states', () => {
+  it('the fixtures hold the seventeen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(PREVIEW).toEqual({ hovered: { hovered: true } });
     expect(GROUND).toEqual({});
@@ -310,7 +311,7 @@ describe('FactTile', () => {
       );
       expect(word.style.fontFamily, theme).toBe(typography.bodyStrong.style.fontFamily);
       expect(figure.style.fontSize, theme).toBe(
-        `${String(typography.numeralHero.style.fontSize ?? 0)}px`,
+        `${String(typography.numeralTitle.style.fontSize ?? 0)}px`,
       );
       expect(window.getComputedStyle(word).color, theme).toBe(written(color[theme].text));
       expect(word.style.opacity, theme).toBe('');
@@ -341,7 +342,36 @@ describe('FactTile', () => {
     expect(within(unknown.box).queryByText('up to')).toBeNull();
     // The other qualifier reads as an estimate does.
     const about = draw({ ...STATES.plain, qualifier: 'about' });
-    expect(within(about.box).getByText('about 4 years')).toBeDefined();
+    expect(within(about.box).getByText('4 years').textContent).toBe('about 4 years');
+    expect(within(about.box).getByText('about').style.fontSize).toBe(
+      `${String(typography.bodyStrong.style.fontSize ?? 0)}px`,
+    );
+  });
+
+  it('a pressable tile fills its place, as tall as its neighbour', () => {
+    draw({ ...STATES.plain, onPress: () => undefined, testID: 'probe.tall' });
+    const target = screen.getByTestId('probe.tall');
+    let box: HTMLElement | null = target;
+    // From the target down to the tile's own ground, every box grows with its place.
+    while (box !== null && box.style.padding === '') {
+      expect(box.style.flexGrow).toBe('1');
+      box = box.firstElementChild as HTMLElement | null;
+    }
+    expect(box?.style.flexGrow).toBe('1');
+  });
+
+  it('a lead tile keeps half a row at large text, where its value steps down a size', () => {
+    for (const scale of [1, 1.3]) {
+      const { slot, box } = draw(STATES.lead, { textScale: scale });
+      const where = `at ${String(scale)}`;
+      expect(slot.style.flexBasis, where).toBe('40%');
+      const value = within(box).getByText('4 years');
+      expect(parseFloat(value.style.fontSize), where).toBeCloseTo(
+        (typography[scale === 1 ? 'numeralTitle' : 'numeralHeading'].style.fontSize ?? 0) * scale,
+      );
+    }
+    // A plain tile of the same fact takes a whole row there.
+    expect(draw(STATES.plain, { textScale: 1.3 }).slot.style.flexBasis).toBe('100%');
   });
 
   it('a derived, a disputed and a stale tile say so in one caption that wraps', () => {
@@ -486,12 +516,12 @@ describe('FactTile', () => {
     expect(pressed.box.style.backgroundColor).toBe(written(color.light.pressedBg));
   });
 
-  it('the large figure of a wash tile steps down a size at large text', () => {
+  it('the figure of a wash tile is as large as a lead tile and grows with the text', () => {
     const size = (scale: number): number =>
       parseFloat(
         within(draw(STATES.wash, { textScale: scale }).box).getByText('$48,000').style.fontSize,
       );
-    expect(size(1)).toBe(typography.numeralHero.style.fontSize);
-    expect(size(1.3)).toBeCloseTo((typography.numeralDisplay.style.fontSize ?? 0) * 1.3);
+    expect(size(1)).toBe(typography.numeralTitle.style.fontSize);
+    expect(size(1.3)).toBeCloseTo((typography.numeralTitle.style.fontSize ?? 0) * 1.3);
   });
 });

@@ -91,6 +91,8 @@ export type OfficeMapProps = {
     selection: MapSelection | null,
     cause: 'press' | 'neighbor' | 'key' | 'clear',
   ) => void;
+  /** The district under the pointer, each time it changes; null where there is none. */
+  onHoverDistrict?: (district: OfficeMapProps['highlight']) => void;
   onNearMe: () => void; // the view-model reads the position and answers with a cameraRequest
   onViewportChange: (viewport: MapViewport) => void; // at camera idle
   onCameraRequestEnd: (seq: number) => void; // the request's camera move has ended

@@ -51,19 +51,12 @@ describe('MoneyGroupHeading', () => {
           const name = `${state} ${theme} ${String(scale)}`;
           expect(heading.textContent, name).toBe(ALL[state].text);
           if (ALL[state].sentence) {
-            // A sentence: the strong body weight in the text color, over a soft rule.
+            // A sentence: the strong body weight in the text color, with no rule: the cards under it are its edge.
             expect(parseFloat(heading.style.fontSize), name).toBeCloseTo(16 * scale);
             expect(heading.style.fontFamily, name).toContain('Bold');
             expect(heading.style.textTransform, name).toBe('');
             expect(heading.style.color, name).toBe(written(color[theme].text));
-            expect(rules(), name).toHaveLength(1);
-            expect(rules()[0]?.style.backgroundColor, name).toBe(written(color[theme].ruleSoft));
-            // The rule stands under the sentence.
-            expect(
-              heading.compareDocumentPosition(rules()[0] as Node) &
-                Node.DOCUMENT_POSITION_FOLLOWING,
-              name,
-            ).toBeTruthy();
+            expect(rules(), name).toHaveLength(0);
           } else {
             // A label: a quiet eyebrow, with no rule over or under it.
             expect(parseFloat(heading.style.fontSize), name).toBeCloseTo(12 * scale);

@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import { PostViewPageSchema, brandVariant } from '@citizenrun/shared';
+import { brandVariant } from '@citizenrun/shared';
 import { encodeQr } from '@citizenrun/shared/qr';
 import { expect, test } from '@playwright/test';
 import type {
@@ -13,12 +13,12 @@ import type {
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
-import { pathOf } from './helpers/api.ts';
 import { closeAppBar } from './helpers/app-bar.ts';
 import { E2E_NOW, freezeClock } from './helpers/clock.ts';
 import { expectNoCspViolations, watchCsp } from './helpers/csp.ts';
 import { memberFor } from './helpers/messages.ts';
 import { anyNudge, boxOf, boxesIntersect, nudge, watchBeacons } from './helpers/nudges.ts';
+import { postOfSeed02 } from './helpers/posts.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
 import { shot } from './helpers/shot.ts';
 
@@ -26,7 +26,7 @@ import { shot } from './helpers/shot.ts';
 // pages with their footer, the announcement bar, the keyboard, and where "Open in app" leads; and
 // that the inbox's nudge shows once a visit to a member. In all four projects.
 
-const { appbar, feed, landing, messages, office, shell } = SELECTORS;
+const { appbar, feed, landing, messages, office, person, profile, shell } = SELECTORS;
 const publicIds = SELECTORS.public;
 
 const CASE_TIMEOUT_MS = 180_000;
@@ -52,34 +52,18 @@ const IPHONE_AGENT =
 const ANDROID_AGENT =
   'Mozilla/5.0 (Linux; Android 14; Pixel 6a) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
 
-/** A public page: its name, its path and the id of its footer. */
+/** A public page: its name, its path and the id of what the app draws last: its footer, or the page. */
 type PublicPage = {
   name: 'office' | 'person' | 'user' | 'post';
   path: string;
-  footer: string;
+  /** What is drawn once the app has the page. */
+  ready: string;
+  /** The id of its footer; null for an office and a profile, which read the same for everyone. */
+  footer: string | null;
 };
 
 function isDesktop(testInfo: TestInfo): boolean {
   return testInfo.project.name.startsWith('desktop');
-}
-
-/** The newest live post of seed account 02: the seed fact, else read from E-USR-02. */
-async function postOfSeed02(request: APIRequestContext): Promise<string> {
-  const fact = readSeedFacts().postOfSeed02;
-  if (fact !== undefined) {
-    return fact;
-  }
-  const answer = await request.get(pathOf('listUserPosts', POSTER), {
-    headers: { 'X-OS-Client': 'web' },
-  });
-  expect(answer.status(), 'E-USR-02 lists the posts').toBe(200);
-  const newest = PostViewPageSchema.parse(await answer.json()).items.find(
-    (entry) => entry.status === 'live',
-  );
-  if (newest === undefined) {
-    throw new Error(`${POSTER} has no live post`);
-  }
-  return newest.id;
 }
 
 /**
@@ -95,33 +79,44 @@ async function publicPages(
     {
       name: 'office',
       path: `/office/${facts.officeWithDeadline}`,
-      footer: office.publicFooter,
+      ready: office.actions,
+      footer: null,
     },
   ];
   if (facts.claimedPerson === null) {
     testInfo.annotations.push(NO_CANDIDACY);
   } else {
-    pages.push({ name: 'person', path: `/c/${facts.claimedPerson}`, footer: publicIds.footer });
+    pages.push({
+      name: 'person',
+      path: `/c/${facts.claimedPerson}`,
+      ready: person.screen,
+      footer: null,
+    });
   }
   pages.push(
-    { name: 'user', path: `/u/${POSTER}`, footer: publicIds.footer },
-    { name: 'post', path: `/p/${await postOfSeed02(request)}`, footer: publicIds.footer },
+    { name: 'user', path: `/u/${POSTER}`, ready: profile.content, footer: null },
+    {
+      name: 'post',
+      path: `/p/${await postOfSeed02(request)}`,
+      ready: publicIds.footer,
+      footer: publicIds.footer,
+    },
   );
   return pages;
 }
 
-/** Opens a public page and waits until the app has it: its footer drawn and the network quiet. */
+/** Opens a public page and waits until the app has it: drawn, and the network quiet. */
 async function openPublic(page: Page, target: PublicPage): Promise<Response> {
   const response = await page.goto(target.path);
   if (response === null) {
     throw new Error(`${target.path} has no answer`);
   }
-  await publicReady(page, target.footer);
+  await publicReady(page, target.ready);
   return response;
 }
 
-async function publicReady(page: Page, footer: string): Promise<void> {
-  await expect(page.getByTestId(footer)).toBeVisible();
+async function publicReady(page: Page, ready: string): Promise<void> {
+  await expect(page.getByTestId(ready)).toBeVisible();
   await page.waitForLoadState('networkidle');
 }
 
@@ -229,11 +224,9 @@ test.beforeEach(async ({ page }) => {
 
 test('landing', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId(landing.signUp)).toBeVisible();
-  await expect(page.getByTestId(landing.sampleCard).first()).toBeVisible();
-  // The stack has no store link and no badge artwork, so no badge is drawn (landingNoStores).
-  await expect(page.locator('[data-testid$="store-apple"]')).toHaveCount(0);
-  await expect(page.locator('[data-testid$="store-google"]')).toHaveCount(0);
+  await expect(page.getByTestId(landing.logIn)).toBeVisible();
+  await expect(page.getByTestId(landing.card)).toBeVisible();
+  await expect(page.getByTestId(landing.zip)).toBeVisible();
   await expect(page.getByTestId(appbar.close)).toBeVisible();
   await page.waitForLoadState('networkidle');
   await expectNoA11yViolations(page);
@@ -244,10 +237,14 @@ test('public pages', async ({ page }, testInfo) => {
   for (const target of await publicPages(page.request, testInfo)) {
     const response = await openPublic(page, target);
     expect(response.status(), target.name).toBe(200);
-    const footer = page.getByTestId(target.footer);
-    await expect(footer.getByTestId(publicIds.openInApp)).toBeVisible();
-    await expect(footer.getByTestId(publicIds.signUp)).toBeVisible();
-    if (target.name === 'office' && isDesktop(testInfo)) {
+    if (target.footer === null) {
+      await expect(page.getByTestId(publicIds.footer)).toHaveCount(0);
+    } else {
+      const footer = page.getByTestId(target.footer);
+      await expect(footer.getByTestId(publicIds.openInApp)).toBeVisible();
+      await expect(footer.getByTestId(publicIds.signUp)).toBeVisible();
+    }
+    if (target.name === 'office') {
       await expect(page.getByTestId(office.actions)).toBeVisible();
     }
     if (target.name === 'user' || target.name === 'post') {
@@ -267,13 +264,14 @@ test('announcement bar', async ({ page }) => {
   const target: PublicPage = {
     name: 'office',
     path: `/office/${readSeedFacts().officeWithDeadline}`,
-    footer: office.publicFooter,
+    ready: office.actions,
+    footer: null,
   };
   const bar = page.getByTestId(appbar.close);
   const reloadAt = async (offset: number): Promise<void> => {
     await page.clock.setFixedTime(new Date(E2E_NOW.getTime() + offset));
     await page.reload();
-    await publicReady(page, target.footer);
+    await publicReady(page, target.ready);
   };
 
   await openPublic(page, target);
@@ -353,7 +351,7 @@ test('nudges', async ({ page, browser }, testInfo) => {
 
 test('content security policy', async ({ page }, testInfo) => {
   await page.goto('/');
-  await expect(page.getByTestId(landing.signUp)).toBeVisible();
+  await expect(page.getByTestId(landing.logIn)).toBeVisible();
   await page.waitForLoadState('networkidle');
   await expectNoCspViolations(page, 'the landing page');
   for (const target of await publicPages(page.request, testInfo)) {
@@ -373,7 +371,8 @@ test('keyboard', async ({ page }, testInfo) => {
     expect(walk.reached, `${target.name}: Tab reaches controls`).toBeGreaterThan(0);
     expect(walk.ringless, `${target.name}: controls focused with no ring`).toEqual([]);
     expect(walk.missed, `${target.name}: controls Tab never reaches`).toEqual([]);
-    if (isDesktop(testInfo)) {
+    // The footer that offers the app stands under a post.
+    if (isDesktop(testInfo) && target.footer !== null) {
       const opener = page.getByTestId(publicIds.openInApp);
       await opener.focus();
       await page.keyboard.press('Enter');
@@ -388,13 +387,19 @@ test('keyboard', async ({ page }, testInfo) => {
   }
 });
 
-test('open in app targets', async ({ browser, baseURL }, testInfo) => {
+test('open in app targets', async ({ browser, baseURL, request }, testInfo) => {
   if (baseURL === undefined) {
     throw new Error('The project has no base URL');
   }
   const { host } = new URL(baseURL);
-  const path = `/office/${readSeedFacts().officeWithDeadline}`;
-  const target: PublicPage = { name: 'office', path, footer: office.publicFooter };
+  // The footer that offers the app stands under a post.
+  const path = `/p/${await postOfSeed02(request)}`;
+  const target: PublicPage = {
+    name: 'post',
+    path,
+    ready: publicIds.footer,
+    footer: publicIds.footer,
+  };
   const universal = `https://${host}${path}`;
   // The web export's variant, as the app's configuration reads it: development when none is named.
   const variant = process.env.APP_VARIANT;
@@ -405,7 +410,7 @@ test('open in app targets', async ({ browser, baseURL }, testInfo) => {
     `intent://${host}${path}#Intent;scheme=https;package=${androidPackage}` +
     `;S.browser_fallback_url=${encodeURIComponent(universal)};end`;
 
-  /** Opens the office page as this browser, closes the bar and answers the page and its beacons. */
+  /** Opens the post page as this browser, closes the bar and answers the page and its beacons. */
   const visit = async (userAgent: string | null) => {
     const page = await visitorPage(browser, userAgent);
     await watchCsp(page);
@@ -469,7 +474,7 @@ test('open in app targets', async ({ browser, baseURL }, testInfo) => {
   await expect(desktop.page.getByTestId(`${publicIds.qr}-google`)).toHaveCount(0);
   await expectBeacon(desktop.log, 'desktop');
   await expectNoA11yViolations(desktop.page);
-  await expectNoCspViolations(desktop.page, 'the office page with the code open');
+  await expectNoCspViolations(desktop.page, 'the user page with the code open');
   await desktop.page.context().close();
 
   await testInfo.attach('open-in-app-targets', {

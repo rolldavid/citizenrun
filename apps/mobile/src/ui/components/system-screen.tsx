@@ -28,11 +28,9 @@ export type SystemScreenProps = {
   testID: string;
 };
 
-const ROOT: ViewStyle = { flex: 1 };
-// A third of the way down; a tall text takes the room back before anything is cut.
-const LEAD: ViewStyle = { height: '33%', flexShrink: 1 };
-// Flush left, never centered.
-const CONTENT: ViewStyle = { width: '100%', maxWidth: size.longForm, alignItems: 'flex-start' };
+// In the middle of the window, both ways.
+const ROOT: ViewStyle = { flex: 1, alignItems: 'center', justifyContent: 'center' };
+const CONTENT: ViewStyle = { width: '100%', maxWidth: size.authPanel, alignItems: 'center' };
 const TITLE: ViewStyle = { marginTop: space.x8 };
 const BODY: ViewStyle = { marginTop: space.x2 };
 const ACTION: ViewStyle = { marginTop: space.x6 };
@@ -40,8 +38,8 @@ const SECOND_ACTION: ViewStyle = { marginTop: space.x2 };
 
 /**
  * C-SystemScreen: a full-screen state the app owns outright. The lockup, one sentence, one line
- * and a button or two, flush left and a third of the way down, with no navigation, no drawing and
- * no way to dismiss it.
+ * and a button or two, centered in the window, with no navigation, no drawing and no way to dismiss
+ * it.
  */
 export function SystemScreen({
   title,
@@ -60,17 +58,16 @@ export function SystemScreen({
       style={[ROOT, { backgroundColor: theme.color.bg, paddingHorizontal: layout.gutter }]}
       testID={testID}
     >
-      <View style={LEAD} />
       <View style={CONTENT}>
         <Lockup form="full" capHeight={size.wordmarkCap.rail} />
         <View style={TITLE}>
-          <Text ref={titleRef} role="title" heading={1}>
+          <Text ref={titleRef} role="title" align="center" heading={1}>
             {title}
           </Text>
         </View>
         {body === undefined ? null : (
           <View style={BODY}>
-            <Text role="body" tone="secondary">
+            <Text role="body" tone="secondary" align="center">
               {body}
             </Text>
           </View>

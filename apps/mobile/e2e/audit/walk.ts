@@ -15,12 +15,15 @@ export type FocusStop = {
   role: string;
   name: string;
   box: { x: number; y: number; width: number; height: number } | null;
-  /** Null where the element's ring is drawn by a view inside it. */
-  ringVisible: boolean | null;
+  ringVisible: boolean;
   tabIndex: number;
 };
 
-/** testIDs whose keyboard ring is drawn inside the element (MAP-input). */
+/**
+ * testIDs of the maps, whose keyboard ring is a view drawn inside the map's edge (MAP-input). The
+ * canvas in the map takes the focus and has no testID of its own; the ring's is the map's with
+ * `-focus-ring` after it.
+ */
 export const RING_DRAWN_INSIDE: readonly string[] = ['explore.map', 'onboarding.reveal-map'];
 
 /** The attribute a visited stop carries, with its index. */
@@ -69,7 +72,7 @@ export async function walkTabOrder(page: Page, maxStops: number): Promise<readon
     const index = stops.length;
     await page.keyboard.press('Tab');
     const read = await page.evaluate(
-      async ({ attribute, stop, ringWidth }) => {
+      async ({ attribute, stop, ringWidth, maps }) => {
         // A control draws its ring in the frame after it takes the focus.
         await new Promise<void>((resolve) => {
           requestAnimationFrame(() => {
@@ -99,14 +102,27 @@ export async function walkTabOrder(page: Page, maxStops: number): Promise<readon
         if (!ring && active.matches('input, textarea')) {
           ring = Array.from(active.parentElement?.querySelectorAll('*') ?? []).some(ringed);
         }
+        const map = active.matches('canvas')
+          ? active.closest('[data-testid]')?.getAttribute('data-testid')
+          : null;
+        if (!ring && typeof map === 'string' && maps.includes(map)) {
+          const drawn = document.querySelector(`[data-testid="${map}-focus-ring"]`);
+          ring =
+            drawn !== null &&
+            Number.parseFloat(getComputedStyle(drawn).borderTopWidth) >= ringWidth;
+        }
         return {
           testId: active.getAttribute('data-testid'),
+          // Browsers name a summary by its label or its text; an aria snapshot gives it no name.
+          summaryName: active.matches('summary')
+            ? (active.getAttribute('aria-label') ?? active.textContent)
+            : '',
           ring,
           tabIndex:
             active instanceof HTMLElement || active instanceof SVGElement ? active.tabIndex : 0,
         };
       },
-      { attribute: STOP_ATTRIBUTE, stop: index, ringWidth: RING_WIDTH },
+      { attribute: STOP_ATTRIBUTE, stop: index, ringWidth: RING_WIDTH, maps: RING_DRAWN_INSIDE },
     );
     if (read === 'body' && !wrapped) {
       wrapped = true;
@@ -118,14 +134,13 @@ export async function walkTabOrder(page: Page, maxStops: number): Promise<readon
     const element = page.locator(`[${STOP_ATTRIBUTE}="${String(index)}"]`);
     const { role, name } = parseAriaLine(await element.ariaSnapshot({ timeout: READ_TIMEOUT_MS }));
     const box = await element.boundingBox({ timeout: READ_TIMEOUT_MS });
-    const drawnInside = read.testId !== null && RING_DRAWN_INSIDE.includes(read.testId);
     stops.push({
       index,
       testId: read.testId,
       role,
-      name,
+      name: name === '' ? read.summaryName : name,
       box,
-      ringVisible: drawnInside ? null : read.ring,
+      ringVisible: read.ring,
       tabIndex: read.tabIndex,
     });
   }

@@ -6,14 +6,18 @@ import type { HostInstance, ViewStyle } from 'react-native';
 
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
+import { useRunShortcut } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
 import { Rail } from './rail';
 import { emitReselect } from './reselect';
 import { useReportSideChrome } from './side-chrome';
+import { TopInsetTaken } from './top-chrome';
 import { TopBarHeightProvider, useBreakpoint } from './use-breakpoint';
 import type { Breakpoint } from './use-breakpoint';
+import type { ShellViewer } from './viewer';
+import { VisitorBar } from './visitor-bar';
 
 export type NavItemId = 'home' | 'explore' | 'post' | 'activity' | 'messages' | 'profile';
 
@@ -26,14 +30,12 @@ export type AppShellProps = {
   /** The active item was chosen again; passed to C-TabBar and C-Rail. */
   onReselect: (item: NavItemId) => void;
   unread: { messages: number; activity: number };
-  /** Expanded rail foot. Null hides it. */
-  place: { name: string; districtCount: number; officeCount: number } | null;
+  /** Whose shell it is: it decides the destinations, the rail's foot and a visitor's bar. */
+  viewer: ShellViewer;
   /** Web only: the announcement bar element, or null. */
   topBar: ReactNode | null;
   /** The standing banner of a suspended account, or null. */
   banner: ReactElement | null;
-  /** False: nav items other than Home open sign-in. */
-  signedIn: boolean;
   /** The navigator. */
   children: ReactNode;
 };
@@ -59,12 +61,6 @@ export function useShell(): ShellContextValue {
 const ROOT: ViewStyle = { flex: 1 };
 const TOP_BAR: ViewStyle = { height: size.getAppBar, zIndex: z.bar };
 const ROW: ViewStyle = { flex: 1, flexDirection: 'row' };
-const ROW_EXPANDED: ViewStyle = {
-  ...ROW,
-  width: '100%',
-  maxWidth: size.contentMax,
-  alignSelf: 'center',
-};
 // The slot takes focus from the skip link, and shows no ring of its own for it. A style of its own
 // replaces the browser's ring, which a width alone does not.
 const CONTENT: ViewStyle = { flex: 1, outlineStyle: 'solid', outlineWidth: 0 };
@@ -168,7 +164,7 @@ export function ShellLayout({
   onNavigate,
   onReselect,
   unread,
-  place,
+  viewer,
   topBar,
   banner,
   breakpoint,
@@ -177,6 +173,9 @@ export function ShellLayout({
   const theme = useTheme();
   const mainRef = useRef<HostInstance>(null);
   const inApp = mode === 'app';
+  const runShortcut = useRunShortcut();
+  // On a phone a visitor has a bar at the top in place of the tabs.
+  const visitor = inApp && breakpoint === 'compact' && viewer.kind === 'visitor' ? viewer : null;
   useMainLandmark(mainRef, inApp);
   const shell = useMemo<ShellContextValue>(
     () => ({ banner, mainProvided: inApp, active }),
@@ -187,14 +186,22 @@ export function ShellLayout({
     <View style={[ROOT, { backgroundColor: theme.color.bg }]}>
       {inApp ? <SkipLink target={mainRef} /> : null}
       {topBar !== null ? <View style={TOP_BAR}>{topBar}</View> : null}
-      <TopBarHeightProvider height={topBar !== null ? size.getAppBar : 0}>
-        <View style={breakpoint === 'expanded' ? ROW_EXPANDED : ROW}>
+      {visitor === null ? null : (
+        <VisitorBar onSignUp={visitor.onSignUp} onLogIn={visitor.onLogIn} />
+      )}
+      <TopBarHeightProvider
+        height={(topBar !== null ? size.getAppBar : 0) + (visitor === null ? 0 : size.visitorBar)}
+      >
+        <View style={ROW}>
           {inApp && breakpoint !== 'compact' ? (
             <Rail
               variant={breakpoint === 'medium' ? 'icons' : 'labeled'}
               active={active}
               unread={unread}
-              place={place}
+              onSearch={() => {
+                runShortcut('/');
+              }}
+              viewer={viewer}
               onNavigate={onNavigate}
               onReselect={(item) => {
                 // The signal first, so the screens of the item scroll before the route changes.
@@ -204,9 +211,11 @@ export function ShellLayout({
             />
           ) : null}
           <ShellContext.Provider value={shell}>
-            <View ref={mainRef} tabIndex={-1} style={CONTENT}>
-              {children}
-            </View>
+            <TopInsetTaken taken={visitor !== null}>
+              <View ref={mainRef} tabIndex={-1} style={CONTENT}>
+                {children}
+              </View>
+            </TopInsetTaken>
           </ShellContext.Provider>
         </View>
       </TopBarHeightProvider>

@@ -15,6 +15,7 @@ import { space } from '@/ui/tokens';
 
 import { photoFailureText } from './photo-failure';
 import { SETTINGS_NAMESPACES } from './settings-translation';
+import { useSettingsPanes } from './use-settings-panes';
 
 type Photo = OnboardingPhotoViewModel['photo'];
 
@@ -39,6 +40,9 @@ const BUTTONS: ViewStyle = {
   marginTop: space.x4,
 };
 const FAILURE: ViewStyle = { marginTop: space.x3 };
+// In the card beside the settings list the photo and its buttons share one line.
+const BESIDE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x4 };
+const BESIDE_BUTTONS: ViewStyle = { ...BUTTONS, flex: 1, marginTop: 0 };
 
 /** The picture the disc shows: the newly chosen photo, else the profile's, else none. */
 function imageOf(me: Me, photo: Photo): AvatarProps['image'] {
@@ -52,7 +56,8 @@ function imageOf(me: Me, photo: Photo): AvatarProps['image'] {
 /**
  * The profile photo and its two buttons. A photo is saved by these buttons alone: choosing one
  * sends it, and Remove takes the current one away. Remove is offered only for a photo the profile
- * already has.
+ * already has. Beside the settings list the buttons stand at the photo's side, and the photo has no
+ * label of its own.
  */
 export function ProfilePhotoControl({
   me,
@@ -63,13 +68,43 @@ export function ProfilePhotoControl({
 }: ProfilePhotoControlProps): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
   const uploading = photo.status === 'uploading';
+  const inPane = useSettingsPanes() !== null;
+
+  const avatar = <Avatar size="xl" image={imageOf(me, photo)} name={me.name} handle={me.handle} />;
+  const buttons = (
+    <View style={inPane ? BESIDE_BUTTONS : BUTTONS}>
+      <Button
+        variant="secondary"
+        label={stale ? t('common:states.offlineAction') : t('settings:profile.changePhoto')}
+        onPress={onChoose}
+        disabled={stale}
+        busy={uploading}
+        testID="settings.profile-change-photo"
+      />
+      {me.avatar !== null && photo.status === 'none' && !stale ? (
+        <Button
+          variant="secondary"
+          label={t('settings:profile.removePhoto')}
+          onPress={onRemove}
+          testID="settings.profile-remove-photo"
+        />
+      ) : null}
+    </View>
+  );
 
   return (
     <View>
-      <Text role="label">{t('settings:profile.photoLabel')}</Text>
-      <View style={AVATAR}>
-        <Avatar size="xl" image={imageOf(me, photo)} name={me.name} handle={me.handle} />
-      </View>
+      {inPane ? (
+        <View style={BESIDE}>
+          {avatar}
+          {buttons}
+        </View>
+      ) : (
+        <>
+          <Text role="label">{t('settings:profile.photoLabel')}</Text>
+          <View style={AVATAR}>{avatar}</View>
+        </>
+      )}
       {me.avatarPending ? (
         <View style={PENDING}>
           <Text role="caption" tone="secondary">
@@ -90,24 +125,7 @@ export function ProfilePhotoControl({
           </Text>
         </View>
       ) : null}
-      <View style={BUTTONS}>
-        <Button
-          variant="secondary"
-          label={stale ? t('common:states.offlineAction') : t('settings:profile.changePhoto')}
-          onPress={onChoose}
-          disabled={stale}
-          busy={uploading}
-          testID="settings.profile-change-photo"
-        />
-        {me.avatar !== null && photo.status === 'none' && !stale ? (
-          <Button
-            variant="secondary"
-            label={t('settings:profile.removePhoto')}
-            onPress={onRemove}
-            testID="settings.profile-remove-photo"
-          />
-        ) : null}
-      </View>
+      {inPane ? null : buttons}
       {photo.status === 'failed' ? (
         <View style={FAILURE}>
           <Notice kind="error" text={photoFailureText(photo.failure, t)} />

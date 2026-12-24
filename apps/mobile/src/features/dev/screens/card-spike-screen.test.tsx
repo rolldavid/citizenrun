@@ -163,13 +163,13 @@ describe('CardSpikeScreen', () => {
   it('the card stands at the left edge of the gutter on a wider window', () => {
     setViewport(820, 1180);
     draw();
-    expect(canvas().getAttribute('width')).toBe('600');
+    expect(canvas().getAttribute('width')).toBe('630');
     expect(card().style.alignSelf).toBe('flex-start');
     const bleed = card().parentElement;
     expect(bleed?.style.marginLeft).toBe('');
     expect(bleed?.style.marginRight).toBe('');
     // The line under the card ends where the card ends.
-    expect(screen.getByTestId('dev.card-spike-caption').parentElement?.style.width).toBe('600px');
+    expect(screen.getByTestId('dev.card-spike-caption').parentElement?.style.width).toBe('630px');
   });
 
   it('the theme control redraws the card', () => {
@@ -199,26 +199,25 @@ describe('CardSpikeScreen', () => {
     expect(groundFill()).toBe(color.light.surface);
   });
 
-  it('its own theme reaches the edges of a window wider than the screen', () => {
-    // At 1440 the shell's margins are 80 at each side; the spike lays its ground over them.
-    draw();
-    const ground = screen.getByTestId('dev.spike-ground');
-    expect(ground.style.left).toBe('-80px');
-    expect(ground.style.right).toBe('-80px');
-    const light = ground.style.backgroundColor;
-    pressTheme();
-    pressTheme();
-    expect(screen.getByTestId('dev.card-spike-theme').getAttribute('aria-label')).toBe(
-      'Theme: dark',
-    );
-    const dark = screen.getByTestId('dev.spike-ground').style.backgroundColor;
-    expect(dark).not.toBe(light);
-    expect(dark).toBe(screen.getByTestId('dev.card-spike').style.backgroundColor);
-    // A window the screen fills has no margin to cover.
-    cleanup();
-    setViewport(430, 932);
-    draw();
-    expect(screen.queryByTestId('dev.spike-ground')).toBeNull();
+  it('its own theme fills the whole content slot, at every width', () => {
+    const grounds = [];
+    for (const [width, height] of [
+      [1920, 1080],
+      [430, 932],
+    ] as const) {
+      setViewport(width, height);
+      draw();
+      const ground = screen.getByTestId('dev.card-spike');
+      expect(ground.style.maxWidth, String(width)).toBe('');
+      const light = ground.style.backgroundColor;
+      pressTheme();
+      pressTheme();
+      const dark = screen.getByTestId('dev.card-spike').style.backgroundColor;
+      expect(dark, String(width)).not.toBe(light);
+      grounds.push([light, dark]);
+      cleanup();
+    }
+    expect(grounds[0]).toEqual(grounds[1]);
   });
 
   it('the card draws three linear gradients, one glow and a ring with round ends', () => {

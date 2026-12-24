@@ -471,6 +471,16 @@ describe('presentActivityRow', () => {
     expect(one?.ageLabel).toBe('56m');
   });
 
+  it('a count of a thousand and more is grouped, in the sentence and in the name', () => {
+    const row = presentActivityRow(
+      rowOf({ ...by([BELL, CRUZ], 1_234_567), type: 'follow' }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(row?.accessibleText).toBe('@test_bell and 1,234,566 other people followed you.');
+  });
+
   it('a grouped repost row reads the grouped sentence with count 2 for three actors and two avatars', () => {
     const three = presentActivityRow(
       rowOf({ ...by([BELL, CRUZ], 3), type: 'repost', post: POST }),
@@ -879,5 +889,17 @@ describe('presentActivityRow', () => {
     const props = presentActivityRow(rowOf(marked), t, ctx, 'day');
     expect(strongOf(props?.text)).toEqual(['@test_ames', 'Fixture County Treasurer']);
     expect(saidOf(props?.text)).not.toMatch(/[\uE000\uE001]/);
+  });
+
+  it('a row about a post carries its picture, and only that row does', () => {
+    const thumb = { key: 'fixture/thumb.jpg', url: '/fixture/thumb.jpg', width: 320, height: 320 };
+    const post = { ...POST, thumb };
+    const about = (n: NotificationView) => presentActivityRow(rowOf(n), t, ctx, 'day')?.thumb;
+    const picture = { key: thumb.key, url: thumb.url };
+    expect(about({ ...by([AMES]), type: 'like', post })).toEqual(picture);
+    expect(about({ ...by([AMES]), type: 'comment', post, comment: COMMENT })).toEqual(picture);
+    // A repost, a share and a post of words send none.
+    expect(about({ ...by([AMES]), type: 'like', post: POST })).toBeNull();
+    expect(about({ ...by([AMES]), type: 'follow' })).toBeNull();
   });
 });

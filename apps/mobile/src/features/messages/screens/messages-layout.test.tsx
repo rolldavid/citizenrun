@@ -2,7 +2,7 @@ import { act, cleanup, screen, within } from '@testing-library/react';
 import { cloneElement, createElement, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { View } from 'react-native';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import { resetRouterMock, setRoute } from '@/test/router-mock';
@@ -10,6 +10,7 @@ import { resetRouterMock, setRoute } from '@/test/router-mock';
 import type { InboxRouteInput, InboxViewModel } from '../view-models/inbox.types';
 
 import { MessagesLayout } from './messages-layout';
+import { loadInboxReady } from '../components/inbox-ready-loader';
 
 /** The two methods of the library's list that the pane's list calls. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -107,6 +108,8 @@ vi.mock('../view-models/use-inbox-view-model', async () => {
 
 const COMPACT = [390, 844] as const;
 const MEDIUM = [820, 1180] as const;
+/** A window past the phone sizes whose slot is too narrow for a list and a thread side by side. */
+const NARROW = [640, 900] as const;
 const EXPANDED = [1440, 900] as const;
 /** A thread's id, as its route writes it. */
 const THREAD = '01890000-0000-7000-8000-000000002801';
@@ -142,9 +145,14 @@ afterEach(() => {
   resetRouterMock();
 });
 
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadInboxReady();
+}, 60_000);
+
 describe('MessagesLayout', () => {
-  it('compact renders the stack only', () => {
-    for (const viewport of [COMPACT, MEDIUM]) {
+  it('renders the stack only where two panes do not fit', () => {
+    for (const viewport of [COMPACT, NARROW]) {
       setRoute('/messages');
       draw(viewport);
       expect(screen.getByTestId('test.stack')).toBeTruthy();
@@ -170,6 +178,16 @@ describe('MessagesLayout', () => {
     expect(pane.querySelector('[role="main"]')).toBeNull();
     expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: false });
     expect(selectedTab()).toBe('messages.tabs-inbox');
+  });
+
+  it('a tablet has the two panes too, with a narrower list', () => {
+    setRoute(`/messages/${THREAD}`);
+    draw(EXPANDED);
+    expect(screen.getByTestId('messages.list-pane').style.width).toBe('360px');
+    draw(MEDIUM);
+    expect(screen.getByTestId('messages.list-pane').style.width).toBe('300px');
+    expect(screen.getByTestId('test.stack')).toBeTruthy();
+    expect(lastInput()).toEqual({ box: 'inbox', selectedId: THREAD, share: false });
   });
 
   it('the pane remembers the box', () => {

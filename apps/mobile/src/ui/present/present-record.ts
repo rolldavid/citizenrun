@@ -33,6 +33,7 @@ import type { VoteRowDetailProps } from '@/ui/components/vote-row-detail';
 
 import type { PresentCtx, ReportControl } from './present-funding';
 import { presentLine, presentLines } from './present-line';
+import { RECORD_SECTION_TEST_IDS } from './record-section-ids';
 
 /** The translate function these presenters read the record catalog with; the app's own `t` is one. */
 export type RecordT = TFunction<readonly ['common', 'record']>;
@@ -68,6 +69,15 @@ export type RollCallWords = {
 const UNDER_REVIEW: RenderedLine = { template: 'record.under_review', values: {} };
 const TAGGED_BY_MODEL: RenderedLine = { template: 'record.tagged_by_model', values: {} };
 const SIDE_LINE = 'record.side_line';
+const ALL_FOR = 'record.all_for';
+const ALL_AGAINST = 'record.all_against';
+/** The lines that say how many of one direction's measures a person voted for. */
+const DIRECTION_LINES: readonly RenderedLine['template'][] = [
+  'record.direction_line',
+  'record.prior_office',
+  ALL_FOR,
+  ALL_AGAINST,
+];
 
 /** The ids of the detail's links and report controls. */
 const SOURCE_ID = 'source';
@@ -349,6 +359,39 @@ export function presentVoteRowDetail(
   };
 }
 
+/** How many of how many, as one line states it; null for a line that states no such count. */
+function countsOf(line: RenderedLine): { k: number; count: number } | null {
+  const { count } = line.values;
+  const said =
+    line.template === SIDE_LINE
+      ? line.values.k
+      : line.template === ALL_FOR
+        ? count
+        : line.template === ALL_AGAINST
+          ? 0
+          : line.values.x;
+  return typeof said === 'number' && typeof count === 'number' && said >= 0 && count >= said
+    ? { k: said, count }
+    : null;
+}
+
+/**
+ * The counts a family leads with: those of its "taken together" line, else those of its one
+ * direction. Two directions with no line that joins them have no one count, and none is made.
+ */
+function figureOf(lines: readonly RenderedLine[], t: RecordT): FamilyLinesProps['figure'] {
+  const side = lines.find((line) => line.template === SIDE_LINE);
+  const directions = lines.filter((line) => DIRECTION_LINES.includes(line.template));
+  const source = side ?? (directions.length === 1 ? directions[0] : undefined);
+  const counts = source === undefined ? null : countsOf(source);
+  return counts === null || counts.count === 0
+    ? null
+    : {
+        text: t('record:ui.figure.sideCount', { k: counts.k, count: counts.count }),
+        share: counts.k / counts.count,
+      };
+}
+
 /**
  * One family's lines as they were sent, in their order. The side line opens the rule that places
  * a vote on a side: its place is counted among the lines this build has words for. A held family
@@ -361,6 +404,7 @@ export function presentFamilyLines(
   bind: { bodyName: string | null; report: ReportControl; testID: string },
 ): { props: FamilyLinesProps; dropped: number } {
   const lines: string[] = [];
+  const shown: RenderedLine[] = [];
   let dropped = 0;
   let sideIndex: number | null = null;
   for (const line of claim.lines) {
@@ -373,6 +417,7 @@ export function presentFamilyLines(
       sideIndex = lines.length;
     }
     lines.push(text);
+    shown.push(line);
   }
 
   let sideRule: FamilyLinesProps['sideRule'] = null;
@@ -389,6 +434,7 @@ export function presentFamilyLines(
   return {
     props: {
       body: bind.bodyName,
+      figure: figureOf(shown, t),
       lines,
       sideRule,
       underReview:
@@ -495,21 +541,6 @@ export function presentRecordPointer(
 
 /** The translate function the section's presenters read the record and funding catalogs with. */
 export type RecordSectionT = TFunction<readonly ['common', 'record', 'funding']>;
-
-/** The ids of the Record section and of the parts the section names for it. */
-export const RECORD_SECTION_TEST_IDS = {
-  section: 'record.section',
-  method: 'record.method-link',
-  coverage: 'record.coverage',
-  coverageLink: 'record.coverage-link',
-  asOf: 'record.as-of',
-  summary: 'record.summary',
-  composition: 'record.composition',
-  footers: 'record.footers',
-  otherTopic: 'record.section-other-topic',
-  /** A topic adds its place in the list, and each of its parts its own name after that. */
-  topic: 'record.topic',
-} as const;
 
 const SUMMARY_LEAD = 'record.summary_lead';
 const SUMMARY_TOPIC = 'record.summary_topic';
@@ -874,6 +905,9 @@ export function presentRecordSection(
       method: { label: t('record:ui.section.method'), href: bind.methodHref },
       coverage,
       bodies,
+      topicsNote: topics.some(({ families }) => families.some((family) => family.figure !== null))
+        ? t('record:ui.section.topicsNote')
+        : null,
       topics,
       footers: {
         lines: footers.texts,

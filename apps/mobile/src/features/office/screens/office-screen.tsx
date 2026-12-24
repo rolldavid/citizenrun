@@ -1,7 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
-import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
 
 import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
 import { OfficeLoading } from '@/features/office/components/office-loading';
@@ -15,19 +13,19 @@ import { goBack } from '@/lib/navigation';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
-import { space } from '@/ui/tokens';
 import { HeroPage, heroKeyFor, useHeroBack } from '@/ui/transition';
 
 export type OfficeScreenProps = { slug: string };
-
-const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
 
 /** Back from the office page: where the person came from, or Home on a direct load. */
 function leave(): void {
   goBack('/');
 }
 
-/** A full-screen state of the page, under the app bar with no title: its sentence is the heading. */
+/**
+ * A full-screen state of the page: in the middle of the space under the app bar, which has no title,
+ * for its sentence is the heading.
+ */
 function StateFrame({
   onBack,
   children,
@@ -37,11 +35,11 @@ function StateFrame({
 }): JSX.Element {
   return (
     <Screen
-      width="page"
+      width="center"
       appBar={{ variant: 'screen', title: null, onBack }}
       testID={OFFICE_TEST_IDS.screen}
     >
-      <View style={STATE}>{children}</View>
+      {children}
     </Screen>
   );
 }

@@ -170,15 +170,8 @@ function placeOf(place: ToastPlace, layout: Layout, chrome: Chrome): ViewStyle {
       return { ...sides, bottom: (covered ? chrome.bottomChrome : chrome.bottomInset) + space.x4 };
     }
     case 'medium':
+    case 'expanded':
       return { ...sides, left: overApp ? chrome.rail : 0, bottom: wideBottom };
-    case 'expanded': {
-      if (!overApp) {
-        return { ...sides, bottom: wideBottom };
-      }
-      // The capped row the shell centers in the window, and the rail at its left.
-      const margin = (layout.width - Math.min(layout.width, size.contentMax)) / 2;
-      return { ...sides, left: margin + chrome.rail, right: margin, bottom: wideBottom };
-    }
     default:
       return assertNever(layout.breakpoint);
   }

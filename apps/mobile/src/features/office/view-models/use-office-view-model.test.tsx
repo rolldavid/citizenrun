@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { takePendingAction } from '@/lib/pending-action';
+import { resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
@@ -102,6 +103,7 @@ afterEach(() => {
   resetRouterMock();
   resetNavigationState();
   resetSessionPresence();
+  resetSignUpRequest();
   shareFake.reset();
 });
 
@@ -201,7 +203,7 @@ describe('useOfficeViewModel', () => {
     expect(hook.seen.slice(readyAt).every((render) => render.status === 'ready')).toBe(true);
   });
 
-  it('signed out follow goes to sign-in', async () => {
+  it('signed out follow asks for an account in place', async () => {
     setSessionPresence('absent');
     stub.use([ISSUES, detailRoute(json(200, OFFICE))]);
     const hook = await loaded();
@@ -210,16 +212,33 @@ describe('useOfficeViewModel', () => {
       readyOf(hook.result.current).actions.onToggleFollow();
     });
 
+    expect(signUpRequest()).toMatchObject({
+      action: { kind: 'follow_office', officeId: OFFICE.id, slug: OFFICE.slug },
+      subject: { kind: 'office', title: OFFICE.title },
+    });
+    // The page stays, and nothing is sent or kept until a way in is chosen.
+    expect(routerCalls).toEqual([]);
+    expect(stub.requests.filter((request) => request.method === 'POST')).toEqual([]);
+    expect(takePendingAction()).toBeNull();
+    expect(readyOf(hook.result.current).fieldReport).toBeNull();
+  });
+
+  it('a visitor who has a source signs in and comes back to the page', async () => {
+    setSessionPresence('absent');
+    stub.use([ISSUES, detailRoute(json(200, OFFICE))]);
+    const hook = await loaded();
+
+    act(() => {
+      readyOf(hook.result.current).onSignInToReport?.();
+    });
     expect(routerCalls).toEqual([
       { op: 'push', path: '/sign-in?next=%2Foffice%2Fcounty-treasurer-wren' },
     ]);
-    expect(stub.requests.filter((request) => request.method === 'POST')).toEqual([]);
-    expect(readyOf(hook.result.current).fieldReport).toBeNull();
-    expect(takePendingAction()?.action).toEqual({
-      kind: 'follow_office',
-      officeId: OFFICE.id,
-      slug: OFFICE.slug,
+
+    act(() => {
+      setSessionPresence('present');
     });
+    expect(readyOf(hook.result.current).onSignInToReport).toBeNull();
   });
 
   it('follow is optimistic and rolls back', async () => {
@@ -780,7 +799,7 @@ describe('useOfficeViewModel on a public page', () => {
     expect(readyOf(hook.result.current).publicPage).toBeNull();
   });
 
-  it('logged-out actions lead to sign-in', async () => {
+  it('logged-out actions ask for an account in place', async () => {
     setSessionPresence('absent');
     setViewerPresence('signedOut');
     linksFake.appPromotionSupported = true;
@@ -797,14 +816,11 @@ describe('useOfficeViewModel on a public page', () => {
       act(() => {
         press();
       });
-      expect(takePendingAction()?.action.kind).toBe(kind);
+      expect(signUpRequest()?.action.kind).toBe(kind);
+      expect(signUpRequest()?.subject?.title).toBe(OFFICE.title);
     }
 
-    expect(routerCalls).toHaveLength(3);
-    for (const call of routerCalls) {
-      expect(call.op).toBe('push');
-      expect(nextOf(call.path ?? '')).toBe(`/office/${SLUG}`);
-    }
+    expect(routerCalls).toEqual([]);
     expect(stub.requests.filter((request) => request.method !== 'GET')).toEqual([]);
   });
 

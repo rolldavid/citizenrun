@@ -14,6 +14,7 @@ import * as actionRowFixtures from '@/ui/components/action-row.fixtures';
 import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
 import * as attachmentPreviewFixtures from '@/ui/components/attachment-preview.fixtures';
 import * as avatarStackFixtures from '@/ui/components/avatar-stack.fixtures';
+import * as accountMenuFixtures from '@/ui/components/account-menu.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
 import * as bannerFixtures from '@/ui/components/banner.fixtures';
 import * as basisSheetFixtures from '@/ui/components/basis-sheet.fixtures';
@@ -76,6 +77,7 @@ import * as methodTableFixtures from '@/ui/components/method-table.fixtures';
 import * as familyLinesFixtures from '@/ui/components/family-lines.fixtures';
 import * as voteRowFixtures from '@/ui/components/vote-row.fixtures';
 import * as voteRowDetailFixtures from '@/ui/components/vote-row-detail.fixtures';
+import * as zipFieldFixtures from '@/ui/components/zip-field.fixtures';
 import * as partyTalliesFixtures from '@/ui/components/party-tallies.fixtures';
 import * as largerBillsFixtures from '@/ui/components/larger-bills.fixtures';
 import * as ownWordsFixtures from '@/ui/components/own-words.fixtures';
@@ -121,6 +123,7 @@ import * as notificationRowFixtures from '@/ui/components/notification-row.fixtu
 import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
 import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
+import * as pendingActionRowFixtures from '@/ui/components/pending-action-row.fixtures';
 import * as personRowFixtures from '@/ui/components/person-row.fixtures';
 import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtures';
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
@@ -129,6 +132,9 @@ import * as positionSummaryFixtures from '@/ui/components/position-summary.fixtu
 import * as postCardFixtures from '@/ui/components/post-card.fixtures';
 import * as postStateBlockFixtures from '@/ui/components/post-state-block.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
+import * as candidateHeaderFixtures from '@/ui/components/candidate-header.fixtures';
+import * as leavePopoverFixtures from '@/ui/components/leave-popover.fixtures';
+import * as mapCardFixtures from '@/ui/components/map-card.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
 import * as progressFixtures from '@/ui/components/progress.fixtures';
 import * as promptCardFixtures from '@/ui/components/prompt-card.fixtures';
@@ -149,6 +155,7 @@ import * as segmentedControlFixtures from '@/ui/components/segmented-control.fix
 import * as selectFixtures from '@/ui/components/select.fixtures';
 import * as sharedItemCardFixtures from '@/ui/components/shared-item-card.fixtures';
 import * as sheetFixtures from '@/ui/components/sheet.fixtures';
+import * as signUpPromptFixtures from '@/ui/components/sign-up-prompt.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
 import * as spotlightCarouselFixtures from '@/ui/components/spotlight-carousel.fixtures';
@@ -177,6 +184,7 @@ import * as appShellFixtures from '@/ui/shells/app-shell.fixtures';
 import * as railFixtures from '@/ui/shells/rail.fixtures';
 import * as rightColumnFixtures from '@/ui/shells/right-column.fixtures';
 import * as tabBarFixtures from '@/ui/shells/tab-bar.fixtures';
+import * as visitorBarFixtures from '@/ui/shells/visitor-bar.fixtures';
 import { ISSUE_IDS, color, gutter, issue, size } from '@/ui/tokens';
 
 import GalleryRoute from '../../../../app/dev/gallery';
@@ -229,7 +237,7 @@ vi.mock('expo-image', () => ({
     createElement('div', { 'data-photo': props['recyclingKey'] }),
 }));
 
-/** Every state of C-AppShell through each of its three layouts: `signedOutHome` at compact is `compactSignedOutHome`. */
+/** Every state of C-AppShell through each of its three layouts: `signedOut` at compact is `compactSignedOut`. */
 const SHELL_STATES: readonly string[] = ['compact', 'medium', 'expanded'].flatMap((layout) =>
   Object.keys(appShellFixtures.STATES).map(
     (state) => `${layout}${state.charAt(0).toUpperCase()}${state.slice(1)}`,
@@ -255,6 +263,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'Shells', slug: 'shells', states: SHELL_STATES },
   { id: 'C-TabBar', slug: 'tab-bar', states: Object.keys(tabBarFixtures.STATES) },
   { id: 'C-Rail', slug: 'rail', states: Object.keys(railFixtures.STATES) },
+  { id: 'C-VisitorBar', slug: 'visitor-bar', states: Object.keys(visitorBarFixtures.STATES) },
   { id: 'C-AppBar', slug: 'app-bar', states: Object.keys(appBarFixtures.STATES) },
   { id: 'C-RightColumn', slug: 'right-column', states: Object.keys(rightColumnFixtures.STATES) },
   { id: 'C-Text', slug: 'text', states: Object.keys(textFixtures.STATES) },
@@ -291,10 +300,22 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-Dialog', slug: 'dialog', states: Object.keys(dialogFixtures.STATES) },
   { id: 'C-Popover', slug: 'popover', states: Object.keys(popoverFixtures.STATES) },
   { id: 'C-Menu', slug: 'menu', states: Object.keys(menuFixtures.STATES) },
+  { id: 'C-AccountMenu', slug: 'account-menu', states: Object.keys(accountMenuFixtures.STATES) },
+  {
+    id: 'C-SignUpPrompt',
+    slug: 'sign-up-prompt',
+    states: Object.keys(signUpPromptFixtures.STATES),
+  },
+  {
+    id: 'C-PendingActionRow',
+    slug: 'pending-action-row',
+    states: Object.keys(pendingActionRowFixtures.STATES),
+  },
   { id: 'C-Tooltip', slug: 'tooltip', states: Object.keys(tooltipFixtures.STATES) },
   { id: 'C-Toast', slug: 'toast', states: Object.keys(toastFixtures.STATES) },
   { id: 'C-FormField', slug: 'form-field', states: Object.keys(formFieldFixtures.STATES) },
   { id: 'C-TextField', slug: 'text-field', states: Object.keys(textFieldFixtures.STATES) },
+  { id: 'C-ZipField', slug: 'zip-field', states: Object.keys(zipFieldFixtures.STATES) },
   { id: 'C-SearchField', slug: 'search-field', states: Object.keys(searchFieldFixtures.STATES) },
   { id: 'C-AddressField', slug: 'address-field', states: Object.keys(addressFieldFixtures.STATES) },
   { id: 'C-HandleField', slug: 'handle-field', states: Object.keys(handleFieldFixtures.STATES) },
@@ -383,6 +404,13 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     slug: 'profile-header',
     states: Object.keys(profileHeaderFixtures.STATES),
   },
+  {
+    id: 'C-CandidateHeader',
+    slug: 'candidate-header',
+    states: Object.keys(candidateHeaderFixtures.STATES),
+  },
+  { id: 'C-MapCard', slug: 'map-card', states: Object.keys(mapCardFixtures.STATES) },
+  { id: 'C-LeavePopover', slug: 'leave-popover', states: Object.keys(leavePopoverFixtures.STATES) },
   { id: 'C-CardShell', slug: 'card-shell', states: Object.keys(cardShellFixtures.STATES) },
   { id: 'C-ActionRow', slug: 'action-row', states: Object.keys(actionRowFixtures.STATES) },
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
@@ -782,6 +810,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'Shells',
       'C-TabBar',
       'C-Rail',
+      'C-VisitorBar',
       'C-AppBar',
       'C-RightColumn',
       'C-Text',
@@ -809,10 +838,14 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-Dialog',
       'C-Popover',
       'C-Menu',
+      'C-AccountMenu',
+      'C-SignUpPrompt',
+      'C-PendingActionRow',
       'C-Tooltip',
       'C-Toast',
       'C-FormField',
       'C-TextField',
+      'C-ZipField',
       'C-SearchField',
       'C-AddressField',
       'C-HandleField',
@@ -859,6 +892,9 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-ChipRow',
       'C-OfficeTile',
       'C-ProfileHeader',
+      'C-CandidateHeader',
+      'C-MapCard',
+      'C-LeavePopover',
       'C-CardShell',
       'C-ActionRow',
       'C-FollowButton',
@@ -1443,18 +1479,20 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     expect(chosen('Motion')).toEqual(['gallery.motion-reduced']);
   });
 
-  it('starts at the text scale the route passes', () => {
-    const drawRoute = (params: Record<string, string>): void => {
+  it('starts at the text scale the route passes', async () => {
+    const drawRoute = async (params: Record<string, string>): Promise<void> => {
       cleanup();
       query.params = { only: 'text', ...params };
       renderWithProviders(<GalleryRoute />);
+      // The route asks for the gallery's code when it is opened.
+      await screen.findByTestId('gallery.text-130', {}, { timeout: 15_000 });
     };
     const pressed = (testID: string): string | null =>
       screen.getByTestId(testID).getAttribute('aria-pressed');
-    drawRoute({ textScale: '1.3' });
+    await drawRoute({ textScale: '1.3' });
     expect(pressed('gallery.text-130')).toBe('true');
     expect(pressed('gallery.text-100')).toBe('false');
-    drawRoute({});
+    await drawRoute({});
     expect(pressed('gallery.text-100')).toBe('true');
     expect(pressed('gallery.text-130')).toBe('false');
   });

@@ -30,6 +30,8 @@ const OFFICE_SORT = 'explore:sort.<OfficeSort in camelCase>, the sorts the offic
 const IMPACT_LEVEL = 'common:impact.<ImpactLevel>, from impactLevel (L-impact-label)';
 const REVEAL_SUMMARY =
   'onboarding:reveal.summaryOneOffice or summaryManyOffices, picked by the plural category of the office count (SCR-onboarding-reveal)';
+const PERSON_LINE =
+  "the line under a person's name, picked by whether they run for the office and whether a party is known";
 
 const TEMPLATE = 'rendered by renderLine from RenderedLine.template';
 const NESTED_PHRASE = 'nested phrase rendered by renderLine from a code in RenderedLine.values';
@@ -48,7 +50,26 @@ function family(
   return Object.keys(keys).map((key) => ({ key: `${namespace}:${prefix}.${key}`, reason }));
 }
 
+/**
+ * Strings the catalogs hold ahead of the screen that reads them. No code reads these yet: take a key
+ * out of the list with its first reader, and delete the list when it is empty.
+ */
+const AWAITING_READER: readonly string[] = [
+  'cards:thumb.captionYears_one',
+  'cards:thumb.captionYears_other',
+  'cards:thumb.filed',
+  'funding:ui.lead.ofTotal',
+  'funding:ui.lead.donors_one',
+  'funding:ui.lead.donors_other',
+  'funding:ui.lead.largestFirst',
+];
+
 export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
+  ...AWAITING_READER.map((key) => ({ key, reason: 'no reader yet; added ahead of its screen' })),
+  { key: 'profile:person.runningLine', reason: PERSON_LINE },
+  { key: 'profile:person.runningLinePlain', reason: PERSON_LINE },
+  { key: 'profile:person.officeLine', reason: PERSON_LINE },
+  { key: 'profile:person.officeLinePlain', reason: PERSON_LINE },
   { key: 'common:issueShort.rentHousing', reason: ISSUE_SHORT },
   { key: 'common:issueShort.utilityBills', reason: ISSUE_SHORT },
   { key: 'common:issueShort.dataCentersAi', reason: ISSUE_SHORT },
@@ -198,5 +219,6 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'nudges:after_post.text', reason: NUDGE_TEXT },
   { key: 'nudges:activity_empty.text', reason: NUDGE_TEXT },
   { key: 'nudges:bar.text', reason: BAR_COPY },
+  { key: 'nudges:bar.textShort', reason: BAR_COPY },
   { key: 'nudges:bar.button', reason: BAR_COPY },
 ];

@@ -25,16 +25,39 @@ const POSITIONS_SHOWN = 3;
 // Block 3c: what it takes to win
 
 /**
+ * Whether the money part names a committee by its kind. Those names stand in the funding catalog,
+ * which loads on demand, so the block asks for it only when this holds.
+ */
+export function winNamesCommittees({ path }: OfficeReadyData['win']): boolean {
+  return (
+    path.money.status === 'known' &&
+    path.money.holders.some((holder) => (holder.kinds?.committees.length ?? 0) > 0)
+  );
+}
+
+/** The same facts with no committee in them, for the time before their names have loaded. */
+function withoutCommittees(win: OfficeReadyData['win']): OfficeReadyData['win'] {
+  const holders = win.path.money.holders.map((holder) =>
+    holder.kinds === null ? holder : { ...holder, kinds: { ...holder.kinds, committees: [] } },
+  );
+  return { ...win, path: { ...win.path, money: { ...win.path.money, holders } } };
+}
+
+/**
  * The block's card: the headline, then the parts the API sends, each one sentence with its detail
  * one press down. Null for an office with no part to draw: every part switched off is no block.
+ * `committeesNamed` is false until the names of the committees' kinds have loaded: their sentence
+ * waits for them, and so does a money part that says nothing else.
  */
 export function presentWin(
   data: Pick<OfficeReadyData, 'win' | 'onOpenSource'>,
   t: TFunction,
   ctx: CardContext,
   page: Pick<OfficePageActions, 'proofBind'>,
+  committeesNamed = true,
 ): WinPathProps | null {
-  const { win } = data;
+  // A part nobody knows is named under the card, so the card holds the known ones.
+  const win = { ...data.win, parts: data.win.parts.filter((part) => part.state === 'known') };
   if (win.parts.length === 0) {
     return null;
   }
@@ -42,17 +65,25 @@ export function presentWin(
   for (const part of win.parts) {
     partTestIDs[part.key] = `${WIN_TEST_IDS.officeWinPart}-${part.key}`;
   }
+  const bind = {
+    title: t('office:section.win'),
+    openPart: win.openPart,
+    onTogglePart: win.onTogglePart,
+    onOpenLink: data.onOpenSource,
+    // The card shows a footing in a sheet of its own, so a report is not started from it: the
+    // page's report sheet would open over that one.
+    proof: { ...page.proofBind(null), onReport: null },
+    testID: WIN_TEST_IDS.officeWinPath,
+  };
+  const card = presentWinPath(win, t, ctx, bind);
+  if (committeesNamed) {
+    return { ...card, partTestIDs };
+  }
+  // The headline names no committee, so it stands as it is.
+  const { parts } = presentWinPath(withoutCommittees(win), t, ctx, bind);
   return {
-    ...presentWinPath(win, t, ctx, {
-      title: t('office:section.win'),
-      openPart: win.openPart,
-      onTogglePart: win.onTogglePart,
-      onOpenLink: data.onOpenSource,
-      // The card shows a footing in a sheet of its own, so a report is not started from it: the
-      // page's report sheet would open over that one.
-      proof: { ...page.proofBind(null), onReport: null },
-      testID: WIN_TEST_IDS.officeWinPath,
-    }),
+    ...card,
+    parts: parts.filter((part) => part.key !== 'money' || part.summary !== null),
     partTestIDs,
   };
 }

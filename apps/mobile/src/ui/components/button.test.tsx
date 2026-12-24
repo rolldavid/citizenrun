@@ -9,6 +9,7 @@ import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
 import { opacity, rule, size, space, textScale } from '@/ui/tokens';
+import { typography } from '@/ui/typography';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Button, buttonFit, showsShortLabel } from './button';
@@ -609,6 +610,36 @@ describe('Button', () => {
     expect(nativeProps().hitSlop).toEqual({ top: 4, bottom: 4, left: 0, right: 0 });
   });
 
+  it('a small button is as high with an icon as without: the icon takes the label line and no more', () => {
+    const line = typography.label.style.lineHeight;
+    if (line === undefined) {
+      throw new Error('the label role has no line height');
+    }
+    const over = (size.icon.medium - line) / 2;
+    // The icon is taller than the label's line, and the line alone makes the button 36 high.
+    expect(over).toBeGreaterThan(0);
+    expect(line + 2 * space.x2 + 2 * rule.hairline).toBe(size.buttonSmall);
+    for (const props of [
+      { ...STATES.small, variant: 'primary', done: true, label: 'Following' },
+      { ...STATES.small, icon: 'calendar' },
+      { ...STATES.small, trailingIcon: 'chevronRight' },
+    ] satisfies ButtonProps[]) {
+      const { target, box } = draw(props);
+      const holder = target.querySelector('svg')?.parentElement?.parentElement;
+      if (!(holder instanceof HTMLElement)) {
+        throw new Error('the small button draws no icon');
+      }
+      // What the icon stands above and below the line is taken back, so the row keeps the line.
+      expect(holder.style.marginTop).toBe(`${String(-over)}px`);
+      expect(holder.style.marginBottom).toBe(`${String(-over)}px`);
+      expect(holder.parentElement).toBe(box);
+      expect(target.querySelector('svg')?.getAttribute('width')).toBe(String(size.icon.medium));
+    }
+    // A label line of the standard size is taller than the icon: nothing is taken back.
+    const standard = drawState('primaryDone');
+    expect(standard.target.querySelector('svg')?.parentElement?.parentElement).toBe(standard.box);
+  });
+
   it('a small button is pressed 4 points above and below its drawing on the page as well', () => {
     const onPress = vi.fn();
     const { target } = draw({ ...STATES.small, onPress });
@@ -743,6 +774,29 @@ describe('Button', () => {
     expect(target.tagName).toBe('A');
     expect(target.getAttribute('href')).toBe('/dev/gallery');
     expect(screen.getByRole('link', { name: 'See the filing steps' })).toBe(target);
+  });
+
+  it('an outside address opens in a new tab, with the mark that says it leaves', () => {
+    const { target, label } = draw({
+      ...STATES.withTrailingIcon,
+      label: 'Open',
+      trailingIcon: 'external',
+      external: true,
+      href: 'https://example.test/give',
+    });
+    expect(target.tagName).toBe('A');
+    expect(target.getAttribute('href')).toBe('https://example.test/give');
+    expect(target.getAttribute('target')).toBe('_blank');
+    expect(target.getAttribute('rel')).toContain('noopener');
+    expect(iconPaths(target)).not.toEqual([]);
+    expect(iconPaths(target)).not.toContain(CHEVRON_RIGHT);
+    expect(target.querySelector('svg')?.compareDocumentPosition(label)).toBe(
+      Node.DOCUMENT_POSITION_PRECEDING,
+    );
+    // An address of the app's own stays in its tab.
+    expect(
+      draw({ ...STATES.withTrailingIcon, href: '/dev/gallery' }).target.getAttribute('target'),
+    ).toBeNull();
   });
 
   it('an accessible name apart from the label', () => {

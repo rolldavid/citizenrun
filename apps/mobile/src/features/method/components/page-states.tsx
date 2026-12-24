@@ -58,7 +58,8 @@ export function PageFailed({
   onRetry,
   retryTestID,
 }: {
-  code: ErrorCode;
+  /** Null when what failed has no code of its own. */
+  code: ErrorCode | null;
   onRetry: () => void;
   retryTestID: string;
 }): JSX.Element {

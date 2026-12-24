@@ -25,7 +25,20 @@ export function useRecordCatalogs(wanted = true): boolean {
   return ready;
 }
 
-/** Draws `children` once the record, funding and method catalogs have loaded, and nothing before. */
-export function RecordCatalogs({ children }: { children: ReactNode }): JSX.Element | null {
+/**
+ * Draws `children` once the record, funding and method catalogs have loaded, and nothing before.
+ * `warm` loads what the screen inside draws its content with: it is asked for beside the catalogs
+ * and not after them. The screen asks again itself and says so when it cannot be fetched.
+ */
+export function RecordCatalogs({
+  warm,
+  children,
+}: {
+  warm?: () => Promise<unknown>;
+  children: ReactNode;
+}): JSX.Element | null {
+  useEffect(() => {
+    void warm?.().catch(() => undefined);
+  }, [warm]);
   return useRecordCatalogs() ? <>{children}</> : null;
 }

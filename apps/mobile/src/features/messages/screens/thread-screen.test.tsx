@@ -21,6 +21,8 @@ import type { ThreadMessage, ThreadReady, ThreadViewModel } from '../view-models
 
 import { ThreadScreenView } from './thread-screen';
 import { MessagesSplitPreview, ThreadScreenPreview } from './thread-screen-preview';
+import { loadThreadReady } from '../components/thread-ready-loader';
+import { loadInboxReady } from '../components/inbox-ready-loader';
 
 /** The three methods of the library's list that the screen's list calls. */
 type Handle = {
@@ -258,6 +260,11 @@ async function field(): Promise<HTMLTextAreaElement> {
   return found;
 }
 
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await Promise.all([loadThreadReady(), loadInboxReady()]);
+}, 60_000);
+
 beforeAll(() => {
   markNavigationReady();
 });
@@ -269,6 +276,19 @@ afterEach(() => {
   flash.scrollToEnd.mockClear();
   vi.restoreAllMocks();
 });
+
+/** The roles of everything a person can press, tick, choose or type in. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on the page has a name a screen reader says. */
+function expectNamedControls(said: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(
+      screen.queryAllByRole(role, { name: /\S/u }),
+      `${said}: a ${role} with no name`,
+    ).toHaveLength(screen.queryAllByRole(role).length);
+  }
+}
 
 describe('ThreadScreenView', () => {
   it('the fixtures hold the states', () => {
@@ -313,7 +333,7 @@ describe('ThreadScreenView', () => {
 
   // Every fixture renders: one case each, so none waits on the others where the runner is slow.
   for (const name of NAMES) {
-    it(`${name} renders at compact and at expanded`, async () => {
+    it(`renders every fixture with named controls: ${name}`, async () => {
       const errors = vi.spyOn(console, 'error');
       const warnings = vi.spyOn(console, 'warn');
       const vm = fixture(name);
@@ -322,6 +342,7 @@ describe('ThreadScreenView', () => {
         const said = `${name} ${String(viewport[0])}`;
         expect(screen.getByTestId('messages.thread-screen'), said).toBeTruthy();
         expectControlsNamed(said);
+        expectNamedControls(said);
         // A way back on a phone; none beside the list of conversations.
         expect(screen.queryAllByTestId('shell.app-bar-back'), said).toHaveLength(
           viewport === COMPACT ? 1 : 0,
@@ -465,6 +486,22 @@ describe('ThreadScreenView', () => {
     view.rerender(at(withComposer('threadRequestIncoming', { onAccept, onDecline })));
     fireEvent.click(screen.getByTestId('messages.request-accept'));
     expect(onAccept).toHaveBeenCalledTimes(1);
+  });
+
+  it('replaces the composer on a request', async () => {
+    await draw('threadRequestIncoming');
+    expect(screen.getByTestId('messages.request-accept')).toBeTruthy();
+    expect(screen.getByTestId('messages.request-decline')).toBeTruthy();
+    expect(screen.queryByTestId('messages.composer')).toBeNull();
+    expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+
+    // Where no message can be sent, one line of text stands in the composer's place.
+    await draw('threadBlocked');
+    expect(await screen.findAllByText(CLOSED)).toHaveLength(1);
+    expect(screen.queryByTestId('messages.composer')).toBeNull();
+    expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+    expect(screen.queryByTestId('messages.request-accept')).toBeNull();
+    expect(screen.queryByTestId('messages.request-decline')).toBeNull();
   });
 
   it('a request cannot be answered without a connection', async () => {
@@ -1098,6 +1135,8 @@ describe('ThreadScreenView', () => {
 
     const onRetry = vi.fn();
     await drawView(<ThreadScreenView vm={{ status: 'error', code: 'internal', onRetry }} />);
+    // The heading says what happened, and the code's sentence stands under it.
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe("This didn't load.");
     expect(screen.getByText('Something went wrong on our side. Try again.')).toBeTruthy();
     const retry = screen.getByTestId('messages.thread-retry');
     expect(retry.textContent).toBe('Try again');

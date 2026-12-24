@@ -6,7 +6,11 @@ tags:
   - m02
   - m03
   - m06
+  - m09
   - signup
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - launchApp:
     clearState: true
@@ -20,12 +24,9 @@ tags:
     optional: true
 - extendedWaitUntil:
     visible:
-      id: 'auth.welcome-start'
+      id: 'auth.email-field'
     timeout: 30000
-- tapOn:
-    id: 'auth.welcome-start'
-- tapOn:
-    id: 'auth.email-option'
+- runScript: scripts/clear-sign-in-limits.js
 - runScript: scripts/new-account.js
 - tapOn:
     id: 'auth.email-field'
@@ -62,10 +63,16 @@ tags:
 - tapOn:
     id: 'onboarding.handle-field'
 - inputText: seed_user_01
+# The field's answer is drawn under it. With the keyboard up it stands behind the footer of a small
+# screen, so the page is drawn up by the field first.
+- swipe:
+    from:
+      id: 'onboarding.handle-field'
+    direction: UP
 - assertVisible: 'Taken. Try another.'
 - eraseText
 - inputText: ${output.handle}
-- assertVisible: 'That one is free.'
+- assertVisible: '${output.handle} is free.'
 - hideKeyboard
 - tapOn:
     id: 'onboarding.handle-continue'
@@ -111,3 +118,18 @@ tags:
     visible:
       id: 'feed.item'
     timeout: 20000
+# The prompts to get the app, the landing page and the public footer are the web's alone.
+- assertVisible:
+    id: 'feed.list'
+- assertNotVisible:
+    id: 'appbar.close'
+- assertNotVisible:
+    id: 'appbar.get-app'
+- assertNotVisible:
+    id: 'nudge.after_post'
+- assertNotVisible:
+    id: 'nudge.right_rail'
+- assertNotVisible:
+    id: 'landing.log-in'
+- assertNotVisible:
+    id: 'public.footer'

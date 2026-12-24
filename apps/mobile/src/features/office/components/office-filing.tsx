@@ -12,6 +12,7 @@ import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
 import { FactGrid, SOURCES, UNDER } from './office-facts';
+import { UnknownLine } from './office-missing';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
@@ -26,7 +27,7 @@ const AFTER: ViewStyle = { marginTop: space.x6 };
 const MARK: ViewStyle = { paddingBottom: space.x2 };
 
 /**
- * Block 12, "How to run": the deadline with its date, its confidence, its source and the caution,
+ * Block 12, "Filing": the deadline with its date, its confidence, its source and the caution,
  * said once; then what filing asks as tiles; then the next step onto the ballot and the way to
  * every step, where the steps are sent; then the reports a candidate files after filing, each with
  * the day it is due and its source (D-945). A party seat filled at a caucus or a meeting has the
@@ -42,7 +43,7 @@ export function OfficeFiling({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const steps = run.allSteps ?? filing.steps;
   return (
     <View>
-      <SectionHeader label={t('office:section.howToRun')} />
+      <SectionHeader label={t('office:section.filing')} />
       {partySeat === null ? null : (
         <GroupCard>
           <View style={PARTY_SEAT}>
@@ -69,9 +70,12 @@ export function OfficeFiling({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           <DeadlineBlock {...deadline} />
         </View>
       )}
-      <View style={UNDER}>
-        <FactGrid rows={filing.rows} />
-      </View>
+      {filing.rows.length === 0 ? null : (
+        <View style={deadline === null && partySeat === null ? null : UNDER}>
+          <FactGrid rows={filing.rows} />
+        </View>
+      )}
+      <UnknownLine data={data} t={t} section="filing" />
       {filing.sources.length === 0 ? null : (
         <View style={SOURCES}>
           {filing.sources.map((source) => (

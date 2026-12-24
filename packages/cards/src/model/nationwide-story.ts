@@ -1,5 +1,5 @@
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
-import { hasOfficeType, illustrationFor } from '../art/office-art.tsx';
+import { hasOfficeType, illustrationFor } from '../art/illustration.ts';
 import type { CardContext } from '../feed.ts';
 import { checkedDate } from '../text/source-line.ts';
 import type { NationwideStoryData } from './card-data.ts';

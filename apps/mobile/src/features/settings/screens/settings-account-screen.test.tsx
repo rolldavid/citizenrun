@@ -7,6 +7,7 @@ import type { SettingsAccountViewModel } from '@/features/settings/view-models/s
 import { renderWithProviders, setViewport } from '@/test/render';
 import type * as Toast from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
+import { space } from '@/ui/tokens';
 
 import { SettingsAccountScreenView } from './settings-account-screen';
 
@@ -89,6 +90,29 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  let drawn = 0;
+  for (const role of CONTROL_ROLES) {
+    const controls = screen.queryAllByRole(role);
+    drawn += controls.length;
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      controls.length,
+    );
+  }
+  // Every state has a control: a bare page would pass for a named one.
+  expect(drawn, fixture).toBeGreaterThan(0);
+}
+
+describe('renders every fixture with named controls', () => {
+  it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+    draw(vm);
+    expectNamedControls(name);
+  });
+});
+
 describe('SettingsAccountScreenView', () => {
   it('renders every fixture', () => {
     expect(Object.keys(FIXTURES)).toHaveLength(12);
@@ -101,6 +125,12 @@ describe('SettingsAccountScreenView', () => {
         name,
       ).toEqual(['Email and sign-in']);
     }
+  });
+
+  it('leaves room under the email warning, inside its card', () => {
+    draw(fixtures.accountEmailBounced);
+    const box = screen.getByRole('alert').parentElement as HTMLElement;
+    expect(window.getComputedStyle(box).marginBottom).toBe(`${String(space.x2)}px`);
   });
 
   it('email and methods', () => {
@@ -193,8 +223,9 @@ describe('SettingsAccountScreenView', () => {
       expect(within(sheet).queryByRole('button', { name: 'Close' }), String(width)).toBeNull();
       // The screen stays behind the dialog, under its own heading.
       expect(
-        within(screen.getByTestId('settings.account')).getByRole('heading', { level: 1 })
-          .textContent,
+        within(screen.getByTestId('settings.account')).getByRole('heading', {
+          name: 'Email and sign-in',
+        }).textContent,
         String(width),
       ).toBe('Email and sign-in');
     }

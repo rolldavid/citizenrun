@@ -1,4 +1,4 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, typeRoles } from '@citizenrun/shared';
 import { useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
@@ -26,12 +26,17 @@ type ButtonBase = {
   /** The standard height (default), the large one (form actions, sticky footers) or the small one. */
   size?: 'md' | 'lg' | 'sm';
   label: string;
-  /** Only on a button that opens another screen ("See the filing steps"). */
-  trailingIcon?: 'chevronRight';
+  /**
+   * 'chevronRight' only on a button that opens another screen ("See the filing steps"), 'external'
+   * only on one that leaves the app or asks before it does.
+   */
+  trailingIcon?: 'chevronRight' | 'external';
   /** Draws the check before the label; used with 'primary' for Running and Following. */
   done?: boolean;
   onPress?: () => void;
   href?: string;
+  /** Default false. True: `href` is an outside https:// URL, on the web opened in a new tab. */
+  external?: boolean;
   /** The label must then say why ("Filing closed"). */
   disabled?: boolean;
   busy?: boolean;
@@ -45,6 +50,8 @@ type ButtonBase = {
   /** Sets the selected state: Run while running, Follow while following. */
   selected?: boolean;
   haptic?: HapticName;
+  /** Reaches the press target, so a screen can start the focus on its action. */
+  ref?: PressableProps['ref'];
   testID: string;
 };
 
@@ -159,6 +166,12 @@ const ROW: ViewStyle = {
   gap: space.x2,
 };
 const PULSING_ROW: ViewStyle = { ...ROW, flexShrink: 1 };
+// A small button is as high as its label's line makes it. Its icon is taller than that line, so in
+// the row the icon takes the line's height and no more, and a button is as high with its icon as
+// without: the check of a done state never makes a row taller.
+const SMALL_ICON: ViewStyle = {
+  marginVertical: Math.min(0, (typeRoles.label.lineHeight - size.icon.medium) / 2),
+};
 
 /**
  * The icon and label of a waiting button, on the loading pulse (PC6A-04). Under reduced motion
@@ -223,9 +236,9 @@ export function buttonFit(
  * C-Button: a labelled action. 'run' is the only accent fill and stands on its own red shadow,
  * 'primary' is the brand fill on the brand shadow, 'secondary' and 'destructive' are raised surface
  * buttons with a soft edge, 'quiet' has no fill, and 'onHero' is the white button of a gradient
- * surface. The label may wrap to two lines and grows the button. While busy the label pulses, or
- * is held dim under reduced motion, and presses are ignored; the button keeps its fill and its
- * width. A disabled button has no shadow.
+ * surface. The label may wrap to two lines and grows the button; an icon never does, at any size.
+ * While busy the label pulses, or is held dim under reduced motion, and presses are ignored; the
+ * button keeps its fill and its width. A disabled button has no shadow.
  */
 export function Button({
   variant,
@@ -236,6 +249,7 @@ export function Button({
   done = false,
   onPress,
   href,
+  external = false,
   disabled = false,
   busy = false,
   fullWidth = false,
@@ -244,6 +258,7 @@ export function Button({
   accessibilityHint,
   selected,
   haptic,
+  ref,
   testID,
 }: ButtonProps): JSX.Element {
   const theme = useTheme();
@@ -289,16 +304,20 @@ export function Button({
   const leading: IconName | undefined = fit === 'bare' ? undefined : baseLeading;
   const allWords = [...new Set([...wordsOf(label), ...wordsOf(shortLabel ?? '')])];
 
+  const iconOf = (name: IconName): JSX.Element => {
+    const drawn = <Icon name={name} size="medium" tone={tone} />;
+    return small ? <View style={SMALL_ICON}>{drawn}</View> : drawn;
+  };
   const parts = (
     <>
-      {leading === undefined ? null : <Icon name={leading} size="medium" tone={tone} />}
+      {leading === undefined ? null : iconOf(leading)}
       {/* Lets a long label wrap beside an icon. */}
       <View style={{ flexShrink: 1 }}>
         <Text role={small ? 'label' : 'bodyStrong'} tone={tone} numberOfLines={2} align="center">
           {words}
         </Text>
       </View>
-      {trailingIcon === undefined ? null : <Icon name={trailingIcon} size="medium" tone={tone} />}
+      {trailingIcon === undefined ? null : iconOf(trailingIcon)}
     </>
   );
 
@@ -347,12 +366,14 @@ export function Button({
         disabled={disabled}
         state={selected === undefined ? { busy } : { busy, selected }}
         testID={testID}
+        {...(ref === undefined ? {} : { ref })}
         radius={corner}
         feedback={look.feedback}
         hover={look.hover}
         {...(small ? { drawn: { width: size.target, height: size.buttonSmall } } : {})}
         {...(busy || onPress === undefined ? {} : { onPress })}
         {...(busy || href === undefined ? {} : { href })}
+        {...(external ? { external: true } : {})}
         {...(busy || haptic === undefined ? {} : { haptic })}
       >
         {({ pressed, hovered, swapsFill }) => {

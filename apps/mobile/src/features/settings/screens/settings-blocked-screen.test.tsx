@@ -154,6 +154,29 @@ afterEach(() => {
   hook.vm = null;
 });
 
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  let drawn = 0;
+  for (const role of CONTROL_ROLES) {
+    const controls = screen.queryAllByRole(role);
+    drawn += controls.length;
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      controls.length,
+    );
+  }
+  // Every state has a control: a bare page would pass for a named one.
+  expect(drawn, fixture).toBeGreaterThan(0);
+}
+
+describe('renders every fixture with named controls', () => {
+  it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+    draw(vm);
+    expectNamedControls(name);
+  });
+});
+
 describe('SettingsBlockedScreenView', () => {
   it('renders every fixture', () => {
     expect(Object.keys(FIXTURES).sort()).toEqual([
@@ -172,15 +195,28 @@ describe('SettingsBlockedScreenView', () => {
           const root = draw(vm, viewport, { theme });
           expect(root.textContent, name).not.toContain('{{');
           expect(root.textContent, name).not.toMatch(/\b(settings|profile|errors|common):/);
-          // The bar's title is the screen's one heading.
+          // The bar's title is the screen's one heading; beside the settings list, whose title is
+          // the page's first, the card's title stands one level down and there is no way back.
+          const alone = viewport === COMPACT;
           expect(
-            within(root)
-              .getAllByRole('heading', { level: 1 })
-              .map((heading) => heading.textContent),
+            within(root).getAllByRole('heading', { level: alone ? 1 : 2 })[0]?.textContent,
             name,
-          ).toEqual(['Blocked accounts']);
-          expect(screen.getByTestId('shell.app-bar-back'), name).toBeTruthy();
+          ).toBe('Blocked accounts');
+          expect(screen.queryAllByTestId('shell.app-bar-back'), name).toHaveLength(alone ? 1 : 0);
         }
+      }
+    }
+  });
+
+  it('gives a whole handle a line of its own beside a long name', () => {
+    for (const vm of [fixtures.blockedLongText, fixtures.blockedStale]) {
+      draw(vm);
+      const rows = screen.getAllByTestId(ROW);
+      for (const [index, { view }] of vm.data.blocked.items.entries()) {
+        const { handle } = view.user;
+        const written = within(rows[index] as HTMLElement).getByText(`@${handle}`);
+        // Nothing cuts it: the account is told apart by it.
+        expect(window.getComputedStyle(written).textOverflow, handle).not.toBe('ellipsis');
       }
     }
   });
@@ -209,6 +245,22 @@ describe('SettingsBlockedScreenView', () => {
     expect(nameOf(buttons[1] as HTMLElement)).toBe('Unblock Bell Fixture');
     fireEvent.click(buttons[1] as HTMLElement);
     expect(called).toEqual(['test_bell']);
+  });
+
+  it('beside the settings list a short list is drawn whole, and a longer one scrolls', () => {
+    draw(fixtures.blockedList, EXPANDED);
+    const short = screen.getByTestId('settings.blocked-list');
+    expect(short.style.flexGrow).toBe('');
+    expect(within(short).getAllByTestId(ROW)).toHaveLength(3);
+    // With more to read the list fills the card and scrolls in it, whatever it holds so far.
+    const { data } = fixtures.blockedList;
+    draw(
+      { ...fixtures.blockedList, data: { ...data, blocked: { ...data.blocked, status: 'ready' } } },
+      EXPANDED,
+    );
+    const list = screen.getByTestId('settings.blocked-list');
+    expect(list.parentElement?.style.flexGrow).toBe('1');
+    expect(screen.getAllByTestId(ROW)).toHaveLength(3);
   });
 
   it('rows are not links', () => {

@@ -1,6 +1,6 @@
 import { formatDate } from '@citizenrun/shared';
 import type { CandidacyView, OfficeSummary, TFunction } from '@citizenrun/shared';
-import { illustrationFor } from '../art/office-art.tsx';
+import { illustrationFor } from '../art/illustration.ts';
 import type { CardContext } from '../feed.ts';
 import type {
   DeadlineData,
@@ -23,11 +23,10 @@ import { buildResultsModel } from './results.ts';
 import { buildSleeperModel } from './sleeper-win.ts';
 import type { ThumbModel } from './thumbnail.ts';
 
-// CARD-thumbnail: the builders of the kinds other than the office's, reached through
-// `@citizenrun/cards/server` (D-1052); the root entry also hands the app `buildStatementThumb`, whose
-// filing thumbnail Explore's grid draws, and every card builder these call is in the root entry
-// already. Each takes its words and its drawing from its card's own builder, and no thumbnail shows
-// a day count without its date. The office kind's builder is in thumbnail.ts.
+// CARD-thumbnail: the builders of the kinds only the server draws, reached through
+// `@citizenrun/cards/server` (D-1052). Each takes its words and its drawing from its card's own
+// builder, and no thumbnail shows a day count without its date. The office kind's builder is in
+// thumbnail.ts and the candidate's in thumbnail-candidate.ts.
 
 /** The poster thumbnail of a sleeper win or of a result: the poster's statement over its district and its office. */
 export function buildPosterThumb(

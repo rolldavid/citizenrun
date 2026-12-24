@@ -13266,6 +13266,12 @@
               "pendingClaim"
             ]
           },
+          "nameAsFiled": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "photoLicense": {
             "type": [
               "string",
@@ -13551,6 +13557,7 @@
           "rosterOnly",
           "retiredAt",
           "viewer",
+          "nameAsFiled",
           "photoLicense",
           "photoSourceUrl",
           "photoSource",

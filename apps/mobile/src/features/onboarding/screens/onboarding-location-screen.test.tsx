@@ -7,7 +7,6 @@ import type { OnboardingLocationViewModel } from '@/features/onboarding/view-mod
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
-import { size } from '@/ui/tokens';
 
 import { OnboardingLocationScreenView } from './onboarding-location-screen';
 
@@ -86,7 +85,8 @@ const VIEWPORTS = [
 ] as const;
 
 const TITLE = 'Where do you live?';
-const HELPER = 'We use it to find your districts and the offices on your ballot.';
+const HELPER =
+  'We use it to find your districts, then drop the exact spot. It never shows on your profile.';
 const UNAVAILABLE = 'system.state-unavailable';
 const REVEAL = 'onboarding.reveal';
 // The fixtures whose screen stands in place of the step.
@@ -116,15 +116,6 @@ function isBusy(element: HTMLElement): boolean {
   return element.getAttribute('aria-busy') === 'true';
 }
 
-/** The empty chair, found by the size it is drawn at. */
-function chairOf(root: HTMLElement): HTMLElement | undefined {
-  return [...root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].find(
-    (hidden) =>
-      hidden.style.width === `${String(size.drawingEmpty)}px` &&
-      hidden.querySelector('svg') !== null,
-  );
-}
-
 /** The notices drawn, by role: every status and alert but a live region nobody sees. */
 function notices(role: 'status' | 'alert'): string[] {
   return screen
@@ -138,7 +129,27 @@ beforeAll(async () => {
   await loadExploreMapParts();
 });
 
+/** The roles a person works a screen by. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      screen.queryAllByRole(role).length,
+    );
+  }
+}
+
 describe('OnboardingLocationScreenView', () => {
+  // One case per fixture, so none of them has to draw the whole set inside one time limit.
+  describe('renders every fixture with named controls', () => {
+    it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+      draw(vm);
+      expectNamedControls(name);
+    });
+  });
+
   it('has a fixture for every state', () => {
     expect(Object.keys(FIXTURES).sort()).toEqual([...NAMES].sort());
   });
@@ -154,9 +165,6 @@ describe('OnboardingLocationScreenView', () => {
       expect(within(root).getByText(HELPER), name).toBeTruthy();
       // The step bar says where the person is.
       expect(within(root).getByRole('progressbar', { name: 'Step 5 of 5' }), name).toBeTruthy();
-      expect(root.textContent, name).toContain(
-        'Your location is used once to find your districts, then discarded.',
-      );
     }
     setViewport(390, 844);
   });
@@ -175,24 +183,54 @@ describe('OnboardingLocationScreenView', () => {
     }
   });
 
-  it('draws the chair unless tight', () => {
-    const root = draw(fixtures.locationIdle);
-    const chair = chairOf(root);
-    expect(chair).toBeDefined();
-    // It stands before the step's control, and a screen reader skips it.
-    const device = screen.getByTestId('onboarding.location-device');
-    expect(chair?.compareDocumentPosition(device)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  it('the address first, then the device, then the way past', () => {
+    const order = (): string[] => {
+      const wanted = [
+        'onboarding.location-address',
+        'onboarding.location-find',
+        'onboarding.location-device',
+        'onboarding.location-skip',
+      ];
+      return [...screen.getByTestId('onboarding.location').querySelectorAll('[data-testid]')]
+        .map((element) => element.getAttribute('data-testid') ?? '')
+        .filter((id) => wanted.includes(id));
+    };
+    draw(fixtures.locationIdle);
+    expect(order()).toEqual([
+      'onboarding.location-address',
+      'onboarding.location-find',
+      'onboarding.location-device',
+      'onboarding.location-skip',
+    ]);
+    draw(fixtures.locationNoDevice);
+    expect(order()).toEqual([
+      'onboarding.location-address',
+      'onboarding.location-find',
+      'onboarding.location-skip',
+    ]);
+  });
 
-    layout.isTight = true;
-    try {
-      const tight = draw(fixtures.locationIdle);
-      expect(chairOf(tight)).toBeUndefined();
-      // The control is all there.
-      expect(screen.getByTestId('onboarding.location-device')).toBeTruthy();
-      expect(screen.getByTestId('onboarding.location-address')).toBeTruthy();
-    } finally {
-      layout.isTight = false;
-    }
+  it('Find sends what was typed, and says what is missing', () => {
+    const onSubmitAddress = vi.fn<(text: string) => void>();
+    draw({ ...fixtures.locationIdle, onSubmitAddress });
+    const find = screen.getByRole('button', { name: 'Find my districts' });
+    fireEvent.click(find);
+    expect(onSubmitAddress).not.toHaveBeenCalled();
+    expect(screen.getByText('Add a street address.')).toBeTruthy();
+    const input = screen.getByTestId('onboarding.location-address');
+    fireEvent.change(input, { target: { value: '100 Example St, Fixture' } });
+    expect(screen.queryByText('Add a street address.')).toBeNull();
+    fireEvent.click(find);
+    expect(onSubmitAddress.mock.calls).toEqual([['100 Example St, Fixture']]);
+  });
+
+  it('starts in the field where no keyboard covers the other ways on', () => {
+    setViewport(1440, 900);
+    draw(fixtures.locationIdle);
+    expect(document.activeElement).toBe(screen.getByTestId('onboarding.location-address'));
+    setViewport(390, 844);
+    draw(fixtures.locationIdle);
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
   });
 
   it('shows the field messages', () => {
@@ -234,6 +272,9 @@ describe('OnboardingLocationScreenView', () => {
     expect(onContinueWithoutDistricts).toHaveBeenCalledTimes(1);
     expect(onSkip).not.toHaveBeenCalled();
 
+    // Another address can still be tried.
+    expect(screen.getByTestId('onboarding.location-find').textContent).toBe('Find my districts');
+
     // The territory by its name, and nothing promised.
     expect(notices('status')).toEqual([
       "We don't cover Guam yet. Your feed covers the whole country for now.",
@@ -270,7 +311,7 @@ describe('OnboardingLocationScreenView', () => {
     expect(screen.queryByText(TITLE)).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(screen.getByTestId('onboarding.reveal-summary').textContent).toBe(
-      'You live in 14 districts with 38 elected offices.',
+      'You live in 14 districts with 38\u00a0elected\u00a0offices.',
     );
     expect(screen.getAllByTestId('onboarding.reveal-row')).toHaveLength(14);
     expect(screen.getByTestId('onboarding.reveal-continue')).toBeTruthy();
@@ -282,10 +323,10 @@ describe('OnboardingLocationScreenView', () => {
     const root = draw({ ...fixtures.locationOffline, onSkip, onUseDevice });
 
     expect(root.textContent).toContain('No connection. This may be out of date.');
-    const skip = screen.getByTestId('onboarding.location-skip');
-    expect(skip.textContent).toBe('Needs a connection');
-    expect(isDisabled(skip)).toBe(true);
-    fireEvent.click(skip);
+    const find = screen.getByTestId('onboarding.location-find');
+    expect(find.textContent).toBe('Needs a connection');
+    expect(isDisabled(find)).toBe(true);
+    expect(screen.queryByTestId('onboarding.location-skip')).toBeNull();
     expect(onSkip).not.toHaveBeenCalled();
 
     const device = screen.getByTestId('onboarding.location-device');
@@ -299,15 +340,15 @@ describe('OnboardingLocationScreenView', () => {
     const onSkip = vi.fn<() => void>();
     draw({ ...fixtures.locationIdle, onSkip });
     const skip = screen.getByTestId('onboarding.location-skip');
-    expect(screen.getByRole('button', { name: 'Skip' })).toBe(skip);
+    expect(screen.getByRole('button', { name: 'Skip for now' })).toBe(skip);
     expect(isDisabled(skip)).toBe(false);
     expect(isBusy(skip)).toBe(false);
     // The quiet way past: it is not drawn as the step's main action is.
-    const device = screen.getByTestId('onboarding.location-device');
+    const find = screen.getByTestId('onboarding.location-find');
     const boxOf = (button: HTMLElement): string =>
       button.querySelector<HTMLElement>('[style*="min-height"]')?.style.backgroundColor ?? '';
-    expect(boxOf(device)).not.toBe('');
-    expect(boxOf(skip)).not.toBe(boxOf(device));
+    expect(boxOf(find)).not.toBe('');
+    expect(boxOf(skip)).not.toBe(boxOf(find));
     fireEvent.click(skip);
     expect(onSkip).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('onboarding.location-continue')).toBeNull();
@@ -337,7 +378,7 @@ describe('OnboardingLocationScreenView', () => {
       const onSkip = vi.fn<() => void>();
       draw({ ...vm, onSkip });
       const skip = screen.getByTestId('onboarding.location-skip');
-      expect(skip.textContent).toBe('Skip');
+      expect(skip.textContent).toBe('Skip for now');
       expect(isDisabled(skip)).toBe(true);
       expect(isBusy(skip)).toBe(false);
       fireEvent.click(skip);
@@ -378,7 +419,7 @@ describe('OnboardingLocationScreenView', () => {
     expect(notices('status')).toEqual([]);
   });
 
-  it('says one thing at a time above the footer', () => {
+  it('says one thing at a time above the action', () => {
     // An uncovered territory is said before a refusal that came with it.
     draw({
       ...fixtures.locationNotCovered,
@@ -400,7 +441,7 @@ describe('OnboardingLocationScreenView', () => {
   it('goes back', () => {
     const onBack = vi.fn<() => void>();
     draw({ ...fixtures.locationIdle, onBack });
-    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
+    fireEvent.click(screen.getByTestId('auth.back'));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 });

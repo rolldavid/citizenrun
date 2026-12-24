@@ -822,6 +822,395 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      # Wash. Const. art. XI, § 4 forbids any county charter from affecting the election of the
+      # prosecuting attorney; all 7 charter counties elect a Prosecuting Attorney.
+      - key: charter-county-prosecuting-attorney
+        office_type: district-attorney
+        applies_to:
+          name_pattern: '^(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: 'https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf'
+            quote: 'The provisions of sections 5 and 8 of this Article shall not be affected by this section.'
+            citation: 'Wash. Const. art. XI, sec. 4; RCW 36.16.030'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf'
+          quote: 'The provisions of sections 5 and 8 of this Article shall not be affected by this section.'
+          citation: 'Wash. Const. art. XI, sec. 4; RCW 36.16.030'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+          quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
+          citation: RCW 36.16.020
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan: null
+        powers:
+          - power: charging-decisions
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.27.020
+            quote: '(4) Prosecute all criminal and civil actions in which the state or the county may be a party'
+            citation: 'RCW 36.27.020(4)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'qualified elector of the county'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.27&full=true
+            quote: 'No person shall be eligible to the office of prosecuting attorney in any county of this state, unless he or she is a qualified elector therein, and has been admitted as an attorney and counselor of the courts of this state.'
+            citation: 'RCW 36.27.010'
+          - kind: other
+            value: 'admitted as an attorney and counselor of the courts of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.27&full=true
+            quote: 'No person shall be eligible to the office of prosecuting attorney in any county of this state, unless he or she is a qualified elector therein, and has been admitted as an attorney and counselor of the courts of this state.'
+            citation: 'RCW 36.27.010'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Six charter counties retain an independently elected Assessor (Pierce combines Assessor-Treasurer).
+      - key: charter-county-assessor
+        office_type: county-assessor
+        applies_to:
+          name_pattern: '^(King|Snohomish|Whatcom|Clark|San Juan|Clallam) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+            quote: 'in every county there shall be elected from among the qualified voters of the county a county assessor, a county auditor, a county clerk, a county coroner, three county commissioners, a county prosecuting attorney, a county sheriff, and a county treasurer'
+            citation: 'RCW 36.16.030; retained as elected under county home rule charter (Wash. Const. art. XI, sec. 4)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+          quote: 'in every county there shall be elected from among the qualified voters of the county a county assessor, a county auditor, a county clerk, a county coroner, three county commissioners, a county prosecuting attorney, a county sheriff, and a county treasurer'
+          citation: 'RCW 36.16.030; retained as elected under county home rule charter (Wash. Const. art. XI, sec. 4)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+          quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
+          citation: RCW 36.16.020
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan: null
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=84.41.030
+            quote: 'Each county assessor must maintain an active and systematic program of revaluation on a continuous basis. All taxable real property within a county must be revalued annually'
+            citation: 'RCW 84.41.030(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Pierce County combines the Assessor and Treasurer into one elected Assessor-Treasurer.
+      - key: pierce-county-assessor-treasurer
+        office_type: county-assessor
+        applies_to:
+          name_pattern: '^Pierce County$'
+          population_min: null
+          population_max: null
+        title: 'Pierce County Assessor-Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: 'https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf'
+            quote: 'Any county may frame a "Home Rule" charter for its own government subject to the Constitution and laws of this state'
+            citation: 'Wash. Const. art. XI, sec. 4; Pierce County Charter art. 3 (elected Assessor-Treasurer)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf'
+          quote: 'Any county may frame a "Home Rule" charter for its own government subject to the Constitution and laws of this state'
+          citation: 'Wash. Const. art. XI, sec. 4; Pierce County Charter art. 3 (elected Assessor-Treasurer)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+          quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
+          citation: RCW 36.16.020
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan: null
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=84.41.030
+            quote: 'Each county assessor must maintain an active and systematic program of revaluation on a continuous basis. All taxable real property within a county must be revalued annually'
+            citation: 'RCW 84.41.030(1)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.29.020
+            quote: '(c) The county treasurer may invest in savings or time accounts in designated qualified public depositaries or in certificates, notes, or bonds of the United States'
+            citation: 'RCW 36.29.020(1)(c)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Six charter counties retain an independently elected Auditor (King County appoints its Auditor
+      # and separately elects a Director of Elections).
+      - key: charter-county-auditor
+        office_type: county-row-other
+        applies_to:
+          name_pattern: '^(Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+            quote: 'in every county there shall be elected from among the qualified voters of the county a county assessor, a county auditor, a county clerk, a county coroner, three county commissioners, a county prosecuting attorney, a county sheriff, and a county treasurer'
+            citation: 'RCW 36.16.030; retained as elected under county home rule charter (Wash. Const. art. XI, sec. 4)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+          quote: 'in every county there shall be elected from among the qualified voters of the county a county assessor, a county auditor, a county clerk, a county coroner, three county commissioners, a county prosecuting attorney, a county sheriff, and a county treasurer'
+          citation: 'RCW 36.16.030; retained as elected under county home rule charter (Wash. Const. art. XI, sec. 4)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+          quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
+          citation: RCW 36.16.020
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan: null
+        powers:
+          - power: election-administration
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.216
+            quote: 'The county auditor of each county shall be ex officio the supervisor of all primaries and elections, general or special'
+            citation: 'RCW 29A.04.216'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Three charter counties retain an independently elected Clerk (King, Pierce, Whatcom, and
+      # Clallam appoint their Superior Court Clerks).
+      - key: charter-county-clerk
+        office_type: county-clerk
+        applies_to:
+          name_pattern: '^(Snohomish|Clark|San Juan) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+            quote: 'in every county there shall be elected from among the qualified voters of the county a county assessor, a county auditor, a county clerk, a county coroner, three county commissioners, a county prosecuting attorney, a county sheriff, and a county treasurer'
+            citation: 'RCW 36.16.030; retained as elected under county home rule charter (Wash. Const. art. XI, sec. 4)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+          quote: 'in every county there shall be elected from among the qualified voters of the county a county assessor, a county auditor, a county clerk, a county coroner, three county commissioners, a county prosecuting attorney, a county sheriff, and a county treasurer'
+          citation: 'RCW 36.16.030; retained as elected under county home rule charter (Wash. Const. art. XI, sec. 4)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+          quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
+          citation: RCW 36.16.020
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan: null
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.48.090'
+            quote: 'Whenever the clerk of the superior court has funds held in trust for any litigant or for any purpose, they shall be deposited in a separate fund designated "clerk''s trust fund," and shall not be commingled with any public funds.'
+            citation: 'RCW 36.48.090'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Six charter counties elect a Sheriff (King County returned its Sheriff to an appointed office
+      # under 2020 Charter Amendment No. 5).
+      - key: charter-county-sheriff
+        office_type: sheriff
+        applies_to:
+          name_pattern: '^(Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+            quote: 'in every county there shall be elected from among the qualified voters of the county a county assessor, a county auditor, a county clerk, a county coroner, three county commissioners, a county prosecuting attorney, a county sheriff, and a county treasurer'
+            citation: 'RCW 36.16.030; retained as elected under county home rule charter (Wash. Const. art. XI, sec. 4)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+          quote: 'in every county there shall be elected from among the qualified voters of the county a county assessor, a county auditor, a county clerk, a county coroner, three county commissioners, a county prosecuting attorney, a county sheriff, and a county treasurer'
+          citation: 'RCW 36.16.030; retained as elected under county home rule charter (Wash. Const. art. XI, sec. 4)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+          quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
+          citation: RCW 36.16.020
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan: null
+        powers:
+          - power: jail-and-patrol
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.28.010
+            quote: 'The sheriff is the chief executive officer and conservator of the peace of the county.'
+            citation: 'RCW 36.28.010'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '25'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.28&full=true
+            quote: '(b) Is at least 25 years old;'
+            citation: 'RCW 36.28.025(1)(b)'
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not appear or practice as an attorney in any court, except in their own defense'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.28&full=true
+            quote: 'No sheriff shall appear or practice as attorney in any court, except in their own defense.'
+            citation: 'RCW 36.28.110'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Five charter counties retain a standalone elected Treasurer (King County appoints its
+      # finance director; Pierce County combines Assessor and Treasurer).
+      - key: charter-county-treasurer
+        office_type: county-treasurer
+        applies_to:
+          name_pattern: '^(Snohomish|Whatcom|Clark|San Juan|Clallam) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+            quote: 'in every county there shall be elected from among the qualified voters of the county a county assessor, a county auditor, a county clerk, a county coroner, three county commissioners, a county prosecuting attorney, a county sheriff, and a county treasurer'
+            citation: 'RCW 36.16.030; retained as elected under county home rule charter (Wash. Const. art. XI, sec. 4)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+          quote: 'in every county there shall be elected from among the qualified voters of the county a county assessor, a county auditor, a county clerk, a county coroner, three county commissioners, a county prosecuting attorney, a county sheriff, and a county treasurer'
+          citation: 'RCW 36.16.030; retained as elected under county home rule charter (Wash. Const. art. XI, sec. 4)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true'
+          quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
+          citation: RCW 36.16.020
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan: null
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.29.020
+            quote: '(c) The county treasurer may invest in savings or time accounts in designated qualified public depositaries or in certificates, notes, or bonds of the United States'
+            citation: 'RCW 36.29.020(1)(c)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: municipality
     kind: city
     unit_type_codes:

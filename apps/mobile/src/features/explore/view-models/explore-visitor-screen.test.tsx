@@ -3,7 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { act, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
@@ -23,6 +23,7 @@ import { ExploreScreen } from '../screens/explore-screen';
 
 import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
 import { clearFirstOpenSession } from './first-open-session';
+import { loadExploreReady } from '../components/explore-ready-loader';
 
 /** What a list hands the list library, as far as the stand-in reads it. */
 type Handed = {
@@ -119,6 +120,11 @@ async function gridDrawn(): Promise<void> {
   }
 }
 
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadExploreReady();
+}, 60_000);
+
 beforeEach(() => {
   stub = installApiStub([]);
   configureTestApiClient();
@@ -145,7 +151,9 @@ it.each([
   for (const office of OFFICES) {
     expect(await screen.findByTestId(`explore.grid-${office.id}`)).toBeTruthy();
   }
-  expect(screen.getByTestId('explore.location-off')).toBeTruthy();
+  // In place of the notice about a place: the field that takes a ZIP code.
+  expect(screen.queryByTestId('explore.location-off')).toBeNull();
+  expect(screen.getByText('Type a ZIP code to see offices near you.')).toBeTruthy();
   expect(stub.requests.filter((request) => request.path.startsWith('/v1/me'))).toEqual([]);
 });
 

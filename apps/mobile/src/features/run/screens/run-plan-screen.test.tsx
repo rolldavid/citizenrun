@@ -2,7 +2,7 @@ import { createI18n } from '@citizenrun/shared';
 import type { FilingTrack, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestNudge } from '@/features/nudges';
 import * as fixtures from '@/features/run/view-models/run-plan.fixtures';
@@ -20,11 +20,14 @@ import { linksFake } from '@/test/platform/links';
 import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, setRoute, setScreenFocused } from '@/test/router-mock';
+import { ToastHost } from '@/ui/components/toast';
 import type * as ToastModule from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
+import { size } from '@/ui/tokens';
 
 import { RunPlanScreenView } from './run-plan-screen';
+import { loadRunPlanReady } from '../components/run-plan-ready-loader';
 
 // The close control and the back button navigate through the router.
 vi.mock('expo-router', async () => {
@@ -65,8 +68,9 @@ vi.mock('@/ui/components/toast', async (importOriginal) => {
   const actual = await importOriginal<typeof ToastModule>();
   return {
     ...actual,
-    showToast: (input: { kind: string; text: string; testID?: string }): void => {
+    showToast: (input: Parameters<typeof actual.showToast>[0]): void => {
       toasts.shown.push(input);
+      actual.showToast(input);
     },
   };
 });
@@ -77,6 +81,18 @@ const FIXTURES: Readonly<Record<string, RunPlanViewModel>> = fixtures;
 // The fixtures' dates are counted from the day this file loads.
 const NOW = new Date();
 const COMPACT = [390, 844] as const;
+/** The roles of everything a person can press, tick, choose or type in. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on the page has a name a screen reader says. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(
+      screen.queryAllByRole(role, { name: /\S/u }),
+      `${fixture}: a ${role} with no name`,
+    ).toHaveLength(screen.queryAllByRole(role).length);
+  }
+}
 const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 const OFFICE = '/office/fixture-county-treasurer';
@@ -155,6 +171,11 @@ function controls(): HTMLElement[] {
   return CONTROLS.flatMap((role) => screen.queryAllByRole(role, { hidden: true }));
 }
 
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadRunPlanReady();
+}, 60_000);
+
 beforeEach(() => {
   markNavigationReady();
   toasts.shown = [];
@@ -170,11 +191,48 @@ afterEach(() => {
 });
 
 describe('RunPlanScreenView', () => {
-  it('renders every state', { timeout: 30_000 }, () => {
+  it('draws its toast itself while it is the sheet in front, and leaves it to the app otherwise', () => {
+    const toastIsInTheRoute = (): boolean => {
+      const drawn = screen.getAllByTestId('run.calendar-added');
+      expect(drawn).toHaveLength(1);
+      return screen.getByTestId('route').contains(drawn[0] ?? null);
+    };
+    const app = (vm: RunPlanViewModel): JSX.Element => (
+      <ToastHost>
+        <NowOverrideContext.Provider value={NOW}>
+          <div data-testid="route">
+            <RunPlanScreenView vm={vm} />
+          </div>
+        </NowOverrideContext.Provider>
+      </ToastHost>
+    );
+    const open = (): void => {
+      cleanup();
+      const view = renderWithProviders(app(fixtures.runPlanOpen));
+      view.rerender(app(fixtures.runPlanCalendarAdded));
+    };
+    open();
+    expect(toastIsInTheRoute()).toBe(true);
+    act(() => {
+      setScreenFocused(false);
+    });
+    expect(toastIsInTheRoute()).toBe(false);
+    act(() => {
+      setScreenFocused(true);
+    });
+    expect(toastIsInTheRoute()).toBe(true);
+
+    setViewport(820, 1180);
+    open();
+    expect(toastIsInTheRoute()).toBe(false);
+  });
+
+  it('renders every fixture with named controls', { timeout: 60_000 }, () => {
     expect(Object.keys(FIXTURES).length).toBeGreaterThan(25);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       draw(vm);
       expect(screen.getByTestId('run.sheet'), name).toBeTruthy();
+      expectNamedControls(name);
       // The bar names the plan: the page's one level 1 heading.
       expect(screen.getByRole('heading', { level: 1, name: 'Your run plan' }), name).toBeTruthy();
       for (const control of controls()) {
@@ -1544,6 +1602,30 @@ describe('RunPlanScreenView', () => {
     expect(screen.getByTestId('run.cost-fee').textContent).not.toMatch(/\d/u);
     expect(screen.getByTestId('run.cost-time').textContent).not.toMatch(/\b0\b/u);
     expect(screen.queryByTestId('run.fee-source')).toBeNull();
+  });
+
+  it('an unknown deadline says not known yet once', () => {
+    draw(fixtures.runPlanAllUnknown);
+    const block = screen.getByTestId('run.deadline-live');
+    // The field's name heads the block, the tag under it says what is true of it, and the caution
+    // stays with it.
+    expect(block.textContent.startsWith('Filing deadline')).toBe(true);
+    expect(block.textContent.toLowerCase().split('not known yet')).toHaveLength(2);
+    expect(block.textContent).toContain(english('common:confirmBeforeFiling'));
+    expect(block.textContent).not.toMatch(/\d/u);
+    // A date that is known keeps the headline that counts to it.
+    draw(fixtures.runPlanOpen);
+    expect(screen.getByTestId('run.deadline-live').textContent).toMatch(
+      /Filing closes in \d+ days/u,
+    );
+  });
+
+  it("the office's name is a target of 44 points", () => {
+    draw(fixtures.runPlanOpen);
+    const link = screen.getByTestId('run.office-link');
+    expect(link.getAttribute('role') ?? link.tagName.toLowerCase()).toMatch(/^(link|a)$/u);
+    const box = link.querySelector<HTMLElement>('[style*="min-height"]');
+    expect(Number.parseFloat(box?.style.minHeight ?? '0')).toBeGreaterThanOrEqual(size.target);
   });
 
   it('votes to win and its source', () => {

@@ -1,3 +1,4 @@
+export { displayPersonName } from './display-name.ts';
 export { nameKey, nameKeyReadings, namesShareKey, sourceKeyName } from './name-key.ts';
 export { NAME_CREDENTIALS, NAME_PARTICLES, NAME_PREFIXES, parseName } from './parse.ts';
 export type { NameParts, Suffix } from './parse.ts';
@@ -14,3 +15,4 @@ export {
 } from './match.ts';
 export type { MatchCandidate, MatchDecision, MatchFeatures, QueueReason } from './match.ts';
 export * from './matcher-model.ts';
+export * from './matcher-floor.ts';

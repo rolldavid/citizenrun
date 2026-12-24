@@ -20,6 +20,8 @@ export const nudges = {
   button: 'Get the app',
   bar: {
     text: 'Deadline alerts, the camera and one-tap calendar are in the app.',
+    // Said on a phone, whose width cuts the whole line.
+    textShort: 'Get deadline alerts',
     button: 'Get the app',
   },
   public: {

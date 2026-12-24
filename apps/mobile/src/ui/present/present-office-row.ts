@@ -4,12 +4,8 @@ import type { CardContext } from '@citizenrun/cards';
 
 import type { OfficeRowProps } from '@/ui/components/office-row';
 
-import {
-  officeRowClosing,
-  officeRowLine,
-  officeWinLine,
-  WIN_LINE_BUDGET,
-} from './office-row-parts';
+import { officeRowClosing, officeRowLine } from './office-row-parts';
+import { officeWinLine, WIN_LINE_BUDGET } from './office-win-line';
 
 /**
  * An office as one row of a list: its tile, its title, the row line every office row shares, the

@@ -8,39 +8,20 @@ appId: ${APP_ID}
 tags:
   - m02
   - m04
+  - m09
   - office
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - launchApp:
     clearState: true
     clearKeychain: true
 # Seed user 01 signs in with the email code; an account that exists goes straight in.
-- extendedWaitUntil:
-    visible:
-      id: 'auth.welcome-start'
-    timeout: 30000
-- tapOn:
-    id: 'auth.welcome-start'
-- tapOn:
-    id: 'auth.email-option'
-- tapOn:
-    id: 'auth.email-field'
-- inputText: seed_user_01@example.test
-- hideKeyboard
-- tapOn:
-    id: 'auth.email-continue'
-# The code is sent before the code step shows.
-- extendedWaitUntil:
-    visible:
-      id: 'auth.code-field'
-    timeout: 15000
-- runScript:
-    file: scripts/read-code.js
+- runFlow:
+    file: subflows/sign-in-seed.yaml
     env:
       EMAIL: seed_user_01@example.test
-- tapOn:
-    id: 'auth.code-field'
-# The field sends the code at the sixth digit.
-- inputText: ${output.code}
 - openLink: ${APP_SCHEME}://office/${officeWithDeadline}
 # The iOS simulator asks before it opens a link in the app.
 - tapOn:
@@ -48,12 +29,17 @@ tags:
     optional: true
 - extendedWaitUntil:
     visible:
-      id: 'office.deal-line'
+      id: 'office.run-button'
     timeout: 30000
+# Below the first screen on a small phone.
+- scrollUntilVisible:
+    element:
+      id: 'office.deal-line'
 - scrollUntilVisible:
     element:
       id: 'office.sources-open-1'
     direction: DOWN
+    timeout: 120000
 # Seed user 01 is one account for every run: an earlier run's follow and bookmark are undone first.
 - runFlow:
     when:
@@ -79,6 +65,17 @@ tags:
 - assertVisible:
     id: 'office.follow-button'
     text: 'Following'
+# A follow in the app brings no prompt to get it, and the page has no public footer.
+- assertVisible:
+    id: 'office.follow-button'
+- assertNotVisible:
+    id: 'nudge.after_follow_office'
+- assertNotVisible:
+    id: 'public.footer'
+- assertNotVisible:
+    id: 'public.open-in-app'
+- assertNotVisible:
+    id: 'appbar.close'
 - tapOn:
     id: 'office.bookmark-button'
 - assertVisible:
@@ -87,14 +84,23 @@ tags:
 # Both hold after the app is stopped and opened again: the server kept them.
 - stopApp
 - launchApp
+# A link opened before the app has started is lost, so Home shows first.
+- extendedWaitUntil:
+    visible:
+      id: 'shell.tab-home'
+    timeout: 30000
 - openLink: ${APP_SCHEME}://office/${officeWithDeadline}
 - tapOn:
     text: 'Open'
     optional: true
 - extendedWaitUntil:
     visible:
-      id: 'office.deal-line'
+      id: 'office.run-button'
     timeout: 30000
+# Below the first screen on a small phone.
+- scrollUntilVisible:
+    element:
+      id: 'office.deal-line'
 - extendedWaitUntil:
     visible:
       id: 'office.follow-button'
@@ -107,6 +113,7 @@ tags:
     element:
       id: 'office.sources-open-1'
     direction: DOWN
+    timeout: 120000
 - tapOn:
     id: 'office.sources-open-1'
 - extendedWaitUntil:
@@ -117,6 +124,11 @@ tags:
 # lies over the bar.
 - stopApp
 - launchApp
+# A link opened before the app has started is lost, so Home shows first.
+- extendedWaitUntil:
+    visible:
+      id: 'shell.tab-home'
+    timeout: 30000
 - openLink: ${APP_SCHEME}://office/${officeWithDeadline}
 - tapOn:
     text: 'Open'

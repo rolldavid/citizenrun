@@ -19,7 +19,17 @@ export const CANVAS = {
   track: { number: -0.03, title: -0.02, statement: -0.025, headline: -0.02, caps: 0.04 }, // em
   stroke: { keyline: 3, pager: 4, thumbRule: 5, previewRule: 2 },
   // The rx of each rounded rectangle; a pill of another height takes half its height.
-  radius: { tile: 18, thumbTile: 36, pill: 32, plate: 28, stat: 40, panel: 56, thumbPanel: 96 },
+  radius: {
+    tile: 18,
+    thumbTile: 36,
+    gridIssue: 37,
+    gridLevel: 26,
+    pill: 32,
+    plate: 28,
+    stat: 40,
+    panel: 56,
+    thumbPanel: 96,
+  },
   ring: { stroke: 34 }, // the Deadline ring's track and arc
   // The angle of each gradient a canvas declares, in degrees, as CSS counts them.
   gradient: { wash: 120, ring: 135, featured: 120 },
@@ -97,9 +107,7 @@ export const CANVAS = {
         [88, 4],
         [72, 5],
       ],
-      bigNumber: { min: 164, max: 264 },
       caption: 72,
-      line: 72,
       statement: [
         [170, 3],
         [150, 4],
@@ -109,6 +117,9 @@ export const CANVAS = {
       deadlineCaption: 104,
       deadlineCloses: 88,
     },
+    // A picture-led tile of the grid: its title, the figure at its foot, every other word, and the
+    // initials that stand where a person has no photo.
+    gridTile: { title: 93, figure: { min: 96, max: 134 }, words: 72, initials: 238 },
     share: { caution: 42, wordmarkCap: 44, link: 40 },
     preview: {
       wordmarkCap: 30,

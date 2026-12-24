@@ -1191,6 +1191,12 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     grain: 'viewer',
     applies: 'signed_in',
   }),
+  entry('person.name-as-filed', 'collected', ['PersonDetail#nameAsFiled'], {
+    ...PERSON,
+    upstream: ['people.name'],
+    missing: 'null_not_applicable',
+    note: 'Null when the name shown is the name its source prints.',
+  }),
   entry('person.origin', 'internal', ['PersonDetail#origin'], {
     ...PERSON,
     upstream: ['people.origin'],

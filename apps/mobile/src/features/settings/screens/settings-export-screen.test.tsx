@@ -5,6 +5,7 @@ import { instantDateTime } from '@/features/settings/components/instant-text';
 import * as fixtures from '@/features/settings/view-models/settings-export.fixtures';
 import type { SettingsExportViewModel } from '@/features/settings/view-models/settings-export.types';
 import { renderWithProviders, setViewport } from '@/test/render';
+import { radius } from '@/ui/tokens';
 
 import { SettingsExportScreenView } from './settings-export-screen';
 
@@ -58,6 +59,29 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  let drawn = 0;
+  for (const role of CONTROL_ROLES) {
+    const controls = screen.queryAllByRole(role);
+    drawn += controls.length;
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      controls.length,
+    );
+  }
+  // Every state has a control: a bare page would pass for a named one.
+  expect(drawn, fixture).toBeGreaterThan(0);
+}
+
+describe('renders every fixture with named controls', () => {
+  it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+    draw(vm);
+    expectNamedControls(name);
+  });
+});
+
 describe('SettingsExportScreenView', () => {
   it('renders every fixture', () => {
     expect(Object.keys(FIXTURES)).toHaveLength(11);
@@ -68,8 +92,14 @@ describe('SettingsExportScreenView', () => {
       expect(
         headings.map((heading) => heading.textContent),
         name,
-      ).toEqual(['Export your data']);
+      ).toEqual(['Export my data']);
     }
+  });
+
+  it('stands the ready line on a card of its own', () => {
+    draw(fixtures.exportReady);
+    const row = screen.getByTestId('settings.export-ready');
+    expect(window.getComputedStyle(row).borderTopLeftRadius).toBe(`${String(radius.row)}px`);
   });
 
   it('each state', () => {

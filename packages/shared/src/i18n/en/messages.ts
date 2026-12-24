@@ -6,7 +6,10 @@ export const messages = {
     inbox: 'Inbox',
     requests: 'Requests',
   },
-  pane: { empty: 'Pick a conversation.' },
+  pane: {
+    empty: 'Pick a conversation',
+    body: 'Or start one with someone running where you live.',
+  },
   preview: {
     photo: 'Photo',
     sharedPost: 'Shared a post',
@@ -23,7 +26,7 @@ export const messages = {
   },
   empty: {
     title: 'No messages yet.',
-    body: 'Message someone from their profile.',
+    body: "Message someone from their profile, or tap I'll help on a candidate.",
   },
   requests: {
     note: 'Requests are text only. The sender is not told whether you saw them.',

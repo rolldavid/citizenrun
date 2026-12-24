@@ -69,7 +69,7 @@ import { STATE_ADAPTER_ID_PATTERN } from './types.ts';
 import type { StateAdapterEntry, StateScopeEntry, StateWindowRule } from './types.ts';
 
 // The registered scopes with no entry in data/funding/scopes.yaml, ascending; [] when none.
-const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = ['NY'];
+const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = [];
 
 // The states with a data/funding/scopes.yaml entry and no registered adapter, ascending; [] when
 // none. Each such entry says `statewide: true` with no adapter to list a statewide filer.

@@ -10,6 +10,7 @@ import { motion, usePressMotion, useReducedMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
+import { avatarSide } from './avatar';
 import { Icon } from './icon';
 import { OverTarget, printsInitials, TouchTold, UNTOUCHED } from './list-row';
 import { MediaImage } from './media-tap-layer';
@@ -194,7 +195,7 @@ export function SharedItemCard({
   }
   // An avatar that prints initials stands over the link; the link keeps its room.
   const initialed = printsInitials(leading) ? leading : null;
-  const side = initialed === null ? 0 : size.avatar[initialed.props.size];
+  const side = initialed === null ? 0 : avatarSide(initialed.props.size);
   const target = (
     <Pressable
       role="link"

@@ -1,6 +1,6 @@
 import { assertNever, formatDate } from '@citizenrun/shared';
 import type { CandidacyView, TFunction } from '@citizenrun/shared';
-import { illustrationFor } from '../art/office-art.tsx';
+import { illustrationFor } from '../art/illustration.ts';
 import type { CardContext } from '../feed.ts';
 import { foldForCanvas } from '../text/fold.ts';
 import { checkedDate } from '../text/source-line.ts';
@@ -20,7 +20,7 @@ import { deadlineAltSentence } from './run-against.ts';
  * The tag beside the name, by the candidacy's status; null for a status that is no filing: a
  * committee alone, a withdrawal or a disqualification.
  */
-function tagOf(status: CandidacyView['status'], t: TFunction): string | null {
+export function filingTag(status: CandidacyView['status'], t: TFunction): string | null {
   switch (status) {
     case 'filed':
       return t('cards:filing.tagFiled');
@@ -79,7 +79,7 @@ export function buildNewFilingModel(
   ctx: CardContext,
 ): HeadlineModel | null {
   const { office, candidacy, filedCount } = data;
-  const tag = tagOf(candidacy.status, t);
+  const tag = filingTag(candidacy.status, t);
   if (tag === null) {
     return null;
   }
@@ -129,3 +129,6 @@ export function altTextSentences(data: NewFilingData, t: TFunction, ctx: CardCon
 export function altText(data: NewFilingData, t: TFunction, ctx: CardContext): string {
   return altTextSentences(data, t, ctx).join(' ');
 }
+
+// The package's entry exports it under this name, which an app build looks up in this module.
+export { altText as newFilingAltText };

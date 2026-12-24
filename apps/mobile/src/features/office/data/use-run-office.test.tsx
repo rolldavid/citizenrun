@@ -13,6 +13,7 @@ import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
 import { takePendingAction } from '@/lib/pending-action';
+import { resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import {
   fixtureDeclarationDetail,
@@ -76,6 +77,7 @@ afterEach(() => {
   resetRouterMock();
   resetNavigationState();
   resetSessionPresence();
+  resetSignUpRequest();
 });
 
 /** Moves the fake clock and lets the answers that follow it arrive. */
@@ -203,6 +205,24 @@ describe('useRunOffice', () => {
       officeId: OFFICE.id,
       slug: OFFICE.slug,
     });
+  });
+
+  it('a signed-out press with a subject asks in place', () => {
+    setSessionPresence('absent');
+    const subject = {
+      kind: 'office',
+      title: 'Treasurer',
+      detail: null,
+      illustration: null,
+    } as const;
+    const hook = mount();
+    act(() => {
+      hook.result.current.run(OFFICE, { openPlan: true, subject });
+    });
+
+    expect(signUpRequest()).toMatchObject({ action: { kind: 'run', slug: OFFICE.slug }, subject });
+    expect(routerCalls).toEqual([]);
+    expect(stub.requests).toEqual([]);
   });
 
   it('Run declares and opens the plan after the stamp', async () => {

@@ -1,0 +1,361 @@
+# DATA-funding-state-donors
+state: AR
+reviewed_on: 2026-12-23
+donors:
+  - key: state:AR:agpac
+    name: AGPAC
+    spellings:
+      - AGPAC
+    decided_on: 2026-12-23
+  - key: state:AR:ahc-hpac
+    name: AHC-HPAC
+    spellings:
+      - AHC-HPAC
+      - AHC HPAC
+      - AHC - HPAC
+      - AHC_HPAC
+    decided_on: 2026-12-23
+  - key: state:AR:ahc-pac
+    name: AHC-PAC
+    spellings:
+      - AHC-PAC
+      - AHC PAC
+    decided_on: 2026-12-23
+  - key: state:AR:ahc-spac
+    name: AHC-SPAC
+    spellings:
+      - AHC-SPAC
+    decided_on: 2026-12-23
+  - key: state:AR:american-electric-power
+    name: American Electric Power
+    spellings:
+      - American Electric Power
+      - American Electric Power PAC
+      - American Electric Power Political Committee
+    decided_on: 2026-12-23
+  - key: state:AR:american-electric-power-committee-for-responsible-government
+    name: American Electric Power Committee for Responsible Government
+    spellings:
+      - American Electric Power Committee for Responsible Government
+      - American Electric Power Committee for Responsible Government PAC
+      - The American Electric Power Committee For Responsible Government
+      - American Electric Power, Committee for Responsible Government
+      - American Electric Power - Committee for Responsible Government
+    decided_on: 2026-12-23
+  - key: state:AR:ar-optometric-physicians-pac
+    name: AR Optometric Physicians PAC
+    spellings:
+      - AR Optometric Physicians PAC
+      - Arkansas Optometric Physicians PAC
+      - AR Optometric Physicians-PAC
+      - AR Optometric Physicians
+      - AR Optometric Physicians - PAC
+      - Arkansas Optometric Physicians
+    decided_on: 2026-12-23
+  - key: state:AR:ar-pac
+    name: AR PAC
+    spellings:
+      - AR PAC
+    decided_on: 2026-12-23
+  - key: state:AR:ar-prosperity-pac
+    name: AR Prosperity PAC
+    spellings:
+      - AR Prosperity PAC
+      - Arkansas Prosperity PAC
+      - AR Prosperity
+    decided_on: 2026-12-23
+  - key: state:AR:arfb-state-ag-pac
+    name: ArFB State Ag PAC
+    spellings:
+      - ArFB State Ag PAC
+    decided_on: 2026-12-23
+  - key: state:AR:arkansas-bankers-association-group-1-pac
+    name: Arkansas Bankers Association Group 1 PAC
+    spellings:
+      - Arkansas Bankers Association Group 1 PAC
+      - Arkansas Bankers Assoc Group 1 PAC
+      - ARK BANKERS ASSOCIATION GROUP 1 PAC INC
+      - AR Bankers Association Group 1 PAC
+      - Arkansas Bankers Assoc, Group 1 PAC
+      - Arkansas Bankers Association Group 1 PAC inc
+    decided_on: 2026-12-23
+  - key: state:AR:arkansas-electric-cooperative-pac
+    name: Arkansas Electric Cooperative PAC
+    spellings:
+      - Arkansas Electric Cooperative PAC
+      - ARKANSAS' ELECTRIC COOPERATIVE PAC
+      - AR ELECTRIC COOPERATIVE PAC
+      - Arkansas Electric Cooperative
+    decided_on: 2026-12-23
+  - key: state:AR:arkansas-electric-cooperatives-pac
+    name: Arkansas Electric Cooperatives PAC
+    spellings:
+      - Arkansas Electric Cooperatives PAC
+      - Arkansas' Electric Cooperatives PAC
+      - Arkansas' Electric Cooperatives, PAC
+      - ARKANSAS ELECTRIC COOPERATIVES /PAC
+      - Arkansas Electric Cooperatives
+      - Arkansas’ Electric Cooperatives PAC
+      - Arkansas Electric Cooperatives/PAC
+    decided_on: 2026-12-23
+  - key: state:AR:arkansas-pharmacists-pac
+    name: Arkansas Pharmacists PAC
+    spellings:
+      - Arkansas Pharmacists PAC
+      - Arkansas Pharmacists Political Action Committee
+      - Ar Pharmacists Pac
+    decided_on: 2026-12-23
+  - key: state:AR:arkansas-realtors-political-action-committee
+    name: Arkansas REALTORS Political Action Committee
+    spellings:
+      - Arkansas REALTORS Political Action Committee
+      - Arkansas Realtors PAC
+    decided_on: 2026-12-23
+  - key: state:AR:arkansas-rural-broadband-association-committee
+    name: Arkansas Rural Broadband Association Committee
+    spellings:
+      - Arkansas Rural Broadband Association Committee
+      - Arkansas Rural Broadband Association
+    decided_on: 2026-12-23
+  - key: state:AR:arkansas-trucking-association-political-action-committee
+    name: Arkansas Trucking Association Political Action Committee
+    spellings:
+      - Arkansas Trucking Association Political Action Committee
+      - Arkansas Trucking Association PAC
+      - Arkansas trucking association
+    decided_on: 2026-12-23
+  - key: state:AR:arpac
+    name: ARPAC
+    spellings:
+      - ARPAC
+    decided_on: 2026-12-23
+  - key: state:AR:arpac-ii
+    name: ARPAC II
+    spellings:
+      - ARPAC II
+    decided_on: 2026-12-23
+  - key: state:AR:arsfa-pac
+    name: ARSFA PAC
+    spellings:
+      - ARSFA PAC
+      - ARSFA PAC INC
+      - ARSFA PAC, INC
+      - ARSFA PAC, Inc.
+      - ARSFA
+    decided_on: 2026-12-23
+  - key: state:AR:associated-industries-of-arkansas-pac
+    name: Associated Industries of Arkansas PAC
+    spellings:
+      - Associated Industries of Arkansas PAC
+      - Associated Industries of AR PAC
+    decided_on: 2026-12-23
+  - key: state:AR:bradley-county-republican-committee
+    name: Bradley County Republican Committee
+    spellings:
+      - Bradley County Republican Committee
+    decided_on: 2026-12-23
+  - key: state:AR:build-strengthen-and-empower-pac
+    name: Build Strengthen & Empower PAC
+    spellings:
+      - Build Strengthen & Empower PAC
+      - Build, Strengthen and Empower PAC
+      - Build strengthen and Empower PAC
+      - Build, Strengthen & Empower, PAC
+      - Build Strengthen & Empower
+      - Build Strengthen Empower PAC
+      - Build, Strengthen & Empower PAC
+      - Build, Strengthen, & Empower PAC
+    decided_on: 2026-12-23
+  - key: state:AR:centene-corporation-political-action-committee
+    name: Centene Corporation Political Action Committee
+    spellings:
+      - Centene Corporation Political Action Committee
+      - Centene Corp. PAC
+    decided_on: 2026-12-23
+  - key: state:AR:cia-pac-2
+    name: CIA - PAC 2
+    spellings:
+      - CIA - PAC 2
+      - CIA-PAC 2
+    decided_on: 2026-12-23
+  - key: state:AR:democratic-party-of-pulaski-county
+    name: Democratic Party of Pulaski County
+    spellings:
+      - Democratic Party of Pulaski County
+    decided_on: 2026-12-23
+  - key: state:AR:drew-county-republican-committee
+    name: Drew County Republican Committee
+    spellings:
+      - Drew County Republican Committee
+    decided_on: 2026-12-23
+  - key: state:AR:enpac-arkansas
+    name: ENPAC Arkansas
+    spellings:
+      - ENPAC Arkansas
+      - ENPAC
+      - ENPAC of Arkansas
+    decided_on: 2026-12-23
+  - key: state:AR:faulkner-county-republican-committee
+    name: Faulkner County Republican Committee
+    spellings:
+      - Faulkner County Republican Committee
+    decided_on: 2026-12-23
+  - key: state:AR:forest-express-pac
+    name: Forest Express PAC
+    spellings:
+      - Forest Express PAC
+      - Arkansas Forest Express PAC
+      - Forest Express
+    decided_on: 2026-12-23
+  - key: state:AR:house-leadership-pac
+    name: House Leadership PAC
+    spellings:
+      - House Leadership PAC
+    decided_on: 2026-12-23
+  - key: state:AR:huck-pac
+    name: Huck PAC
+    spellings:
+      - Huck PAC
+      - HuckPAC
+    decided_on: 2026-12-23
+  - key: state:AR:impact-management-group-pac
+    name: Impact Management Group PAC
+    spellings:
+      - Impact Management Group PAC
+      - Impact Management Group
+    decided_on: 2026-12-23
+  - key: state:AR:jobs-and-growth-pac
+    name: Jobs and Growth PAC
+    spellings:
+      - Jobs and Growth PAC
+    decided_on: 2026-12-23
+  - key: state:AR:justice-pac
+    name: Justice PAC
+    spellings:
+      - Justice PAC
+    decided_on: 2026-12-23
+  - key: state:AR:manufactured-housing-council
+    name: Manufactured Housing Council
+    spellings:
+      - Manufactured Housing Council
+      - Manufactured Housing Council PAC
+      - Arkansas Manufactured Housing Council
+      - Arkansas Manufactured Housing Council PAC
+    decided_on: 2026-12-23
+  - key: state:AR:mcdonald-s-local-owner-operators-of-arkansas-pac
+    name: McDonald's Local Owner Operators of Arkansas PAC
+    spellings:
+      - McDonald's Local Owner Operators of Arkansas PAC
+      - McDonald’s Local Owner Operators of Arkansas PAC
+      - McDonald's Local Owner Operators of AR Pac
+      - McDonald's Local Owner Operators of Arkansas
+    decided_on: 2026-12-23
+  - key: state:AR:nucor-corporation-political-action-committee-of-arkansas
+    name: Nucor Corporation Political Action Committee of Arkansas
+    spellings:
+      - Nucor Corporation Political Action Committee of Arkansas
+      - Nucor Corporation PAC of Arkansas
+      - NUCOR CORP PAC OF ARK
+      - Nucor Corp PAC
+      - Nucor Corporation PAC
+      - Nucor PAC
+      - NUCOR Corp. PAC
+      - NUCOR PAC OF ARK
+      - NUCOR
+      - NUCOR Corporation Political Action Committee of AR
+      - Nucor Corp. PAC of Arkansas
+      - Nucor Corporation PAC of AR
+    decided_on: 2026-12-23
+  - key: state:AR:progressive-ar-women-pac
+    name: Progressive AR Women PAC
+    spellings:
+      - Progressive AR Women PAC
+      - Progressive Arkansas Women
+    decided_on: 2026-12-23
+  - key: state:AR:pulaski-county-republican-committee
+    name: Pulaski County Republican Committee
+    spellings:
+      - Pulaski County Republican Committee
+    decided_on: 2026-12-23
+  - key: state:AR:republican-party-of-arkansas
+    name: REPUBLICAN PARTY OF ARKANSAS
+    spellings:
+      - REPUBLICAN PARTY OF ARKANSAS(STATE)
+      - REPUBLICAN PARTY OF ARKANSAS
+      - Arkansas Republican Party
+      - Republican Party of Arkansas (State) Paper
+    decided_on: 2026-12-23
+  - key: state:AR:republican-party-of-benton-county-p
+    name: Republican Party of Benton County (P)
+    spellings:
+      - Republican Party of Benton County (P)
+    decided_on: 2026-12-23
+  - key: state:AR:senate-leadership-pac
+    name: Senate Leadership PAC
+    spellings:
+      - Senate Leadership PAC
+      - Senate Leadership Political Action Committee
+    decided_on: 2026-12-23
+  - key: state:AR:state-employees-of-arkansas-pac
+    name: State Employees of Arkansas PAC
+    spellings:
+      - State Employees of Arkansas PAC
+      - State Employees
+      - State Employees of Arkansas
+      - State Employees of AR PAC
+      - State employees of Arkansas Action Committee
+    decided_on: 2026-12-23
+  - key: state:AR:team-shs
+    name: Team SHS
+    spellings:
+      - Team SHS
+      - Team SHS (Sarah Huckabee Sanders) PAC
+      - Team SHS PAC
+    decided_on: 2026-12-23
+  - key: state:AR:the-poultry-federation-pac
+    name: The Poultry Federation PAC
+    spellings:
+      - The Poultry Federation PAC
+      - Poultry Federation
+      - The Poultry federation
+    decided_on: 2026-12-23
+  - key: state:AR:tyson-foods-arkansas-pac
+    name: Tyson Foods Arkansas PAC
+    spellings:
+      - Tyson Foods Arkansas PAC
+      - Tyson Foods Arkansas
+      - Tyson Foods AR PAC
+    decided_on: 2026-12-23
+  - key: state:AR:union-pacific-corp-fund-for-effective-government
+    name: Union Pacific Corp. Fund for Effective Government
+    spellings:
+      - Union Pacific Corp. Fund for Effective Government
+      - Union Pacific Corp Fund for Effective Government
+      - Union Pacific Corporation Fund For Effective Government
+      - Union Pacific Corp. Fund for Effective Government PAC
+      - Union Pacific Fund for Effective Government PAC
+    decided_on: 2026-12-23
+  - key: state:AR:vote
+    name: VOTE
+    spellings:
+      - VOTE
+      - VOTE PAC
+    decided_on: 2026-12-23
+  - key: state:AR:wholesale-beer-distributors-of-arkansas-pac
+    name: Wholesale Beer Distributors of Arkansas PAC
+    spellings:
+      - Wholesale Beer Distributors of Arkansas PAC
+      - Wholesale Beer Distributors of AR
+      - Wholesale Beer Distributors of Arkansas
+      - Wholesale Beer Distributors PAC
+      - Wholesale Beer Distributors of AR Pac
+      - Wholesale Beer Distributors
+      - WHOLESALE BEER DISTRIBUTORS OF ARK PAC
+      - Wholesale Beer Distributors of Ark,
+    decided_on: 2026-12-23
+  - key: state:AR:wsg-arkansas-pac
+    name: WSG Arkansas PAC
+    spellings:
+      - WSG Arkansas PAC
+      - WSG Arkansas
+    decided_on: 2026-12-23

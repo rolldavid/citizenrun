@@ -179,6 +179,7 @@ describe('the merged Pennsylvania template', () => {
     // magisterial district judge from the courts family's; the courts entry alone would otherwise
     // keep the county off PIPE-expand step 3's placeholder.
     expect(rows(family('counties'), 'census:133455')).toEqual([
+      ['Northampton County District Attorney', 'district-attorney', 1, false, 'tiger:county:42095'],
       ['Northampton County Governing Body', 'county-commission', 1, true, 'tiger:county:42095'],
       [
         'Northampton County Magisterial District Judge',

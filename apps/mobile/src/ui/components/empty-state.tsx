@@ -37,19 +37,27 @@ export type EmptyStateProps = {
    * takes focus when it mounts.
    */
   headingLevel?: 1 | 2;
+  /**
+   * Default false. True: it fills the pane, the column or the list it stands in and is centered in
+   * it both ways. A state that is the whole screen stands in a C-Screen of width 'center' instead.
+   */
+  fill?: boolean;
   testID?: string;
 };
 
 // Centered in its column.
 const ROOT: ViewStyle = { alignItems: 'center', paddingVertical: space.x6 };
+// Centered both ways: it takes the height it is given and stands in the middle of it.
+const ROOT_FILL: ViewStyle = { ...ROOT, flexGrow: 1, justifyContent: 'center' };
 const ART: ViewStyle = { marginBottom: space.x6 };
-const BODY: ViewStyle = { marginTop: space.x2 };
+// Short lines, so the words and the drawing over them read as one thing.
+const BODY: ViewStyle = { marginTop: space.x2, maxWidth: size.emptyLine };
 const ACTION: ViewStyle = { marginTop: space.x6 };
 
 /**
  * C-EmptyState: says what belongs here and offers the next step; also the generic error. The empty
- * chair, one sentence, one line and one button at most, centered in the column. The chair's seat is its only
- * accent.
+ * chair, one sentence, one line and one button at most, centered in its column or pane. The chair's
+ * seat is its only accent.
  */
 export function EmptyState({
   kind = 'empty',
@@ -58,6 +66,7 @@ export function EmptyState({
   body,
   action,
   headingLevel = 2,
+  fill = false,
   testID,
 }: EmptyStateProps): JSX.Element {
   const { t } = useTranslation('common');
@@ -65,7 +74,7 @@ export function EmptyState({
   // Only a level 1 title is handed the ref, so nothing takes focus at level 2.
   useFocusOnMount(titleRef);
   return (
-    <View style={ROOT} testID={testID}>
+    <View style={fill ? ROOT_FILL : ROOT} testID={testID}>
       {art === 'chair' ? (
         <View style={ART}>
           <EmptyChair size={size.drawingEmpty} />

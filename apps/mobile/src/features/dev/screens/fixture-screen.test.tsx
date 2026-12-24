@@ -1,6 +1,6 @@
 import { act, cleanup, screen } from '@testing-library/react';
 import type { JSX } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_FIXTURES, defineScreen, defineStaticScreen } from '@/features/dev/screen-fixtures';
 import type { ScreenRegistryEntry } from '@/features/dev/screen-fixtures';
@@ -134,6 +134,13 @@ function stubFontSize(): string {
 afterEach(() => {
   cleanup();
 });
+
+// Home arrives on demand: its first load, with every part it draws, is not part of what a case waits for.
+beforeAll(async () => {
+  renderWithProviders(<FixtureView screen="home" fixture="homeFeed" />);
+  await screen.findByTestId('feed.screen', {}, { timeout: 60_000 });
+  cleanup();
+}, 60_000);
 
 describe('FixtureScreen', () => {
   it('shows not found for a pair the default registry does not hold', () => {

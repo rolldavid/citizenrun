@@ -32,6 +32,7 @@ export const FONT_VERSION = '3';
 export const FONT_URL_BASE = `/fonts/${FONT_VERSION}`;
 
 export type TypeRole =
+  | 'displayHero'
   | 'display'
   | 'title'
   | 'heading'
@@ -48,7 +49,12 @@ export type TypeRole =
   | 'numeralHeading'
   | 'initialsSm'
   | 'initialsMd'
-  | 'initialsLg';
+  | 'initialsLg'
+  | 'displayHeroMedium'
+  | 'lead'
+  | 'leadStrong'
+  | 'leadCompact'
+  | 'leadCompactStrong';
 
 export type TypeRoleSpec = {
   face: FontFace;
@@ -60,6 +66,15 @@ export type TypeRoleSpec = {
 };
 
 export const typeRoles: Readonly<Record<TypeRole, TypeRoleSpec>> = {
+  // The one headline of the landing and of the sign-in half, at expanded.
+  displayHero: {
+    face: 'bold',
+    size: 56,
+    lineHeight: 60,
+    tracking: -0.03,
+    uppercase: false,
+    capped: true,
+  },
   display: {
     face: 'bold',
     size: 36,
@@ -187,6 +202,48 @@ export const typeRoles: Readonly<Record<TypeRole, TypeRoleSpec>> = {
     lineHeight: 32,
     tracking: 0,
     uppercase: true,
+    capped: false,
+  },
+  // The landing's headline at medium, the sentence under it from medium up and on a phone,
+  // and the figures in that sentence.
+  displayHeroMedium: {
+    face: 'bold',
+    size: 44,
+    lineHeight: 48,
+    tracking: -0.03,
+    uppercase: false,
+    capped: true,
+  },
+  lead: {
+    face: 'regular',
+    size: 20,
+    lineHeight: 28,
+    tracking: -0.01,
+    uppercase: false,
+    capped: false,
+  },
+  leadStrong: {
+    face: 'bold',
+    size: 20,
+    lineHeight: 28,
+    tracking: -0.01,
+    uppercase: false,
+    capped: false,
+  },
+  leadCompact: {
+    face: 'regular',
+    size: 17,
+    lineHeight: 24,
+    tracking: 0,
+    uppercase: false,
+    capped: false,
+  },
+  leadCompactStrong: {
+    face: 'bold',
+    size: 17,
+    lineHeight: 24,
+    tracking: 0,
+    uppercase: false,
     capped: false,
   },
 };

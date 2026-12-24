@@ -1,13 +1,13 @@
 import { FEED_CONSTANTS, assertNever, formatDate } from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
 import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citizenrun/shared';
-import { illustrationFor } from '../art/office-art.tsx';
+import { illustrationFor } from '../art/illustration.ts';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext, FeedCanvasOptions } from '../feed.ts';
 import { measureText } from '../layout-text.ts';
 import { officeSourceLines } from '../text/source-line.ts';
 import { electoralVotesIn, moneyText, payUpTo } from './figures.ts';
-import { filingCount, officeFigures, officePay } from './office-facts.ts';
+import { filingCount, isFarDeadline, officeFigures, officePay } from './office-facts.ts';
 import {
   electionLineText,
   holderLine,
@@ -16,7 +16,6 @@ import {
   officeTitleText,
   placeAltText,
   placeText,
-  runForKicker,
 } from './office-text.ts';
 import type { BigNumberModel, FactModel, OfficeTopModel, SourceLines } from './region-models.ts';
 
@@ -160,8 +159,7 @@ export function buildRunAgainstModel(
   const status = statusOf(data);
   return {
     top: {
-      // With no holder shown and no open seat, the kicker asks for the office itself (PC12D-25).
-      kicker: runForKicker(data, t) ?? kickerModel(office, t),
+      kicker: kickerModel(office, t),
       title: officeTitleText(office, t),
       place: placeText(office, t),
       electionLine: electionLineText(office, t, ctx),
@@ -283,11 +281,17 @@ function votesSentence(office: OfficeSummary, t: TFunction): string {
     : t('cards:alt.votes', { count: office.votesToWin });
 }
 
-/** The deadline sentence: a day count never goes without its date. */
+/**
+ * The deadline sentence: a day count never goes without its date, and a deadline too far off for
+ * the canvas to count is its date alone.
+ */
 export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const filing = filingCount(office, ctx);
   switch (filing.kind) {
     case 'countable':
+      if (isFarDeadline(filing.days)) {
+        return t('cards:alt.closesOn', { date: formatDate(filing.date, ctx.locale, 'weekday') });
+      }
       return filing.days === 0
         ? t('cards:alt.deadlineToday')
         : t('cards:alt.deadlineOn', {
@@ -329,3 +333,6 @@ export function altTextSentences(data: RunAgainstData, t: TFunction, ctx: CardCo
 export function altText(data: RunAgainstData, t: TFunction, ctx: CardContext): string {
   return altTextSentences(data, t, ctx).join(' ');
 }
+
+// The package's entry exports it under this name, which an app build looks up in this module.
+export { altText as runAgainstAltText };

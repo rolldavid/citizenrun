@@ -6,9 +6,11 @@ import { useSyncExternalStore } from 'react';
 
 import { exploreMapHref, navigateTo, signInHref } from '@/lib/navigation';
 import { getSessionPresence } from '@/lib/session-state';
+import { setSignUpRequest } from '@/lib/sign-up-request';
 import type { Href } from '@/lib/view-models/common.types';
 import { storage } from '@/platform/storage';
 import type { PendingAction, PendingActionRecord } from '@/platform/storage';
+import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
 export type { PendingAction, PendingActionRecord } from '@/platform/storage';
 
@@ -51,13 +53,30 @@ export function explorePathOf(office: string | null): Href {
 }
 
 /**
- * Keeps the press and opens sign-in. A later press replaces an earlier one. `office` is the one
- * Explore's address names: the person returns to its district, and the device does not keep it.
+ * Where a press was made, for the way back to it. `office` is the one Explore's address names: the
+ * person returns to its district, and the device does not keep it.
+ */
+export type ReturnOptions = { from?: PendingActionRecord['from']; office?: string | null };
+
+/**
+ * A press that needs an account. With a `subject`, null included, the sign-up prompt asks in place
+ * and keeps nothing until a way in is chosen; a person with an account has the action done at once.
+ * With none, the press is kept and sign-in opens.
  */
 export function askForAccount(
   action: AccountAction,
-  options: { from?: PendingActionRecord['from']; office?: string | null } = {},
+  options: ReturnOptions & { subject?: SignUpSubject | null } = {},
 ): void {
+  const { subject, ...back } = options;
+  if (subject === undefined) {
+    keepForSignIn(action, back);
+  } else {
+    setSignUpRequest({ action, back, subject });
+  }
+}
+
+/** Keeps the press and opens sign-in. A later press replaces an earlier one. */
+export function keepForSignIn(action: AccountAction, options: ReturnOptions = {}): void {
   const from = options.from ?? 'page';
   if (action.kind === 'post') {
     dropPendingAction();

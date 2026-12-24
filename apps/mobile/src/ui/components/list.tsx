@@ -48,6 +48,9 @@ export function isAtTop(offsetY: number): boolean {
   return offsetY <= 1;
 }
 
+/** How many columns a list may have. */
+type Columns = 1 | 2 | 3 | 4 | 5;
+
 export type ListProps<T> = {
   items: readonly T[];
   renderItem: (item: T, index: number) => ReactElement;
@@ -55,9 +58,9 @@ export type ListProps<T> = {
   /** The kind of cell an item needs: a cell is reused only for an item of its own kind. */
   typeOf?: (item: T) => string;
   /** Default 1. */
-  columns?: 1 | 2 | 3;
+  columns?: Columns;
   /** The columns an item takes; more than `columns` is `columns`. Default 1 for every item. */
-  spanOf?: (item: T, index: number) => 1 | 2 | 3;
+  spanOf?: (item: T, index: number) => Columns;
   /** Above the first item. */
   header?: ReactElement | null;
   /** Default 'none'. 'soft': a soft rule between rows. 'dotted': the feed's rule between cards. */
@@ -119,6 +122,10 @@ const ITEM_VISIBILITY = { itemVisiblePercentThreshold: 50, minimumViewTime: 0 };
  */
 const STAYS_AT_BOTTOM_WITHIN = 0.2;
 
+// The library keeps the items in view where they are when one arrives before them. At the top of a
+// list that would put what arrives out of sight, above the first item.
+const SHOWS_ARRIVALS = { disabled: true } as const;
+
 const LOADING_COUNT = 3;
 const LOADING_MORE_COUNT = 2;
 
@@ -130,7 +137,7 @@ const BETWEEN_CARDS: ViewStyle = { gap: space.feedGap };
 const BETWEEN_ROWS: ViewStyle = { gap: space.x2 };
 const GRID_CELL: ViewStyle = { padding: space.pip };
 /** The share of a row one item takes, by the number of columns. */
-const COLUMN_SHARE = { 1: '100%', 2: '50%', 3: '33.333%' } as const;
+const COLUMN_SHARE = { 1: '100%', 2: '50%', 3: '33.333%', 4: '25%', 5: '20%' } as const;
 const FAILED: ViewStyle = { paddingVertical: space.x3 };
 /**
  * The scroll element fills the box that clips it, so its focus ring is drawn inside its edge, with the
@@ -270,13 +277,17 @@ export function useListKeyboardScope(): {
  */
 export function ListCell({
   itemKey,
+  position,
   testID,
   children,
 }: {
   itemKey: string;
+  /** Its place in the list, from 1: what names the group (WCAG 4.1.2). */
+  position: number;
   testID: string;
   children: ReactNode;
 }): JSX.Element {
+  const { t } = useTranslation('common');
   const api = useContext(ScopeApiContext);
   const { focused, active } = useContext(ScopeStateContext);
   const theme = useTheme();
@@ -300,6 +311,7 @@ export function ListCell({
       ref={ref}
       focusable={true}
       role="group"
+      aria-label={t('ui.list.item', { position })}
       testID={testID}
       // The ring is the cell's own focus, whether or not the list answers its keys (DS-focus).
       style={focused?.key === itemKey && focused.self ? focusRingStyle(theme, radius.none) : null}
@@ -646,7 +658,7 @@ function Skeletons({
 }: {
   shape: LoadingShape;
   count: number;
-  columns: 1 | 2 | 3;
+  columns: Columns;
 }): JSX.Element {
   const layout = useBreakpoint();
   const cells = Array.from({ length: count }, (_, index) => index);
@@ -741,12 +753,13 @@ export function List<T>({
   // never lies over the rail or the right column.
   const [askedRoom, setAskedRoom] = useState(0);
   const [ownWidth, setOwnWidth] = useState<number | null>(null);
+  // From expanded the feed column and what stands beside it are one block in the middle of the room.
+  const block =
+    layout.feedColumnWidth + (layout.showsFeedAside ? size.columnGap + size.rightColumn : 0);
   const freeRoom =
-    layout.breakpoint === 'expanded'
-      ? size.columnGap
-      : layout.breakpoint === 'medium'
-        ? Math.floor((layout.mainWidth - layout.feedColumnWidth) / 2)
-        : 0;
+    layout.breakpoint === 'compact'
+      ? 0
+      : Math.min(size.columnGap, Math.floor((layout.mainWidth - block) / 2));
   const isFeedColumn = ownWidth !== null && Math.abs(ownWidth - layout.feedColumnWidth) < 1;
   // What draws the list flush with its own edges asks for the room of a focus ring there.
   const edgeRoom = useListEdgeRoom();
@@ -817,6 +830,11 @@ export function List<T>({
   }, [items, keyOf, onVisibleChange]);
 
   const wasAtTop = useRef<boolean | null>(null);
+  // Whether the list rests at its top: an item that arrives before the first is then shown, where
+  // a reader further down keeps the items in view where they are.
+  const [restsAtTop, setRestsAtTop] = useState(
+    () => restoreKey === undefined || (recallOffset(restoreKey) ?? 0) <= 0,
+  );
   const lastRequest = useRef(scrollToTopRequest);
   useEffect(() => {
     if (lastRequest.current === scrollToTopRequest) return;
@@ -832,23 +850,42 @@ export function List<T>({
 
   // A request to show the last item. What was just sent is often drawn a moment after the request:
   // the list goes to its end at once, and once more when the next item arrives.
+  // Android runs a scroll before the drawing it still owes, so a busy phone can go to the end that was
+  // there before the item: the list asks once more when two frames have been drawn.
   const lastEndRequest = useRef(scrollToEndRequest);
   const awaitsItem = useRef(false);
   const itemCount = useRef(items.length);
+  const endFrame = useRef(0);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(endFrame.current);
+    },
+    [],
+  );
   useEffect(() => {
+    const goToEnd = (): void => {
+      const go = (): void => {
+        listRef.current?.scrollToEnd({ animated: !reducedMotion });
+      };
+      go();
+      cancelAnimationFrame(endFrame.current);
+      endFrame.current = requestAnimationFrame(() => {
+        endFrame.current = requestAnimationFrame(go);
+      });
+    };
     const grew = items.length > itemCount.current;
     itemCount.current = items.length;
     if (lastEndRequest.current !== scrollToEndRequest) {
       lastEndRequest.current = scrollToEndRequest;
       if (scrollToEndRequest !== undefined) {
         awaitsItem.current = !grew;
-        listRef.current?.scrollToEnd({ animated: !reducedMotion });
+        goToEnd();
       }
       return;
     }
     if (grew && awaitsItem.current) {
       awaitsItem.current = false;
-      listRef.current?.scrollToEnd({ animated: !reducedMotion });
+      goToEnd();
     }
   }, [scrollToEndRequest, items.length, reducedMotion]);
 
@@ -908,7 +945,7 @@ export function List<T>({
       data={items}
       renderItem={({ item, index }) =>
         keyboardItems ? (
-          <ListCell itemKey={keyOf(item)} testID={`${testID}-cell`}>
+          <ListCell itemKey={keyOf(item)} position={index + 1} testID={`${testID}-cell`}>
             {renderItem(item, index)}
           </ListCell>
         ) : (
@@ -953,6 +990,7 @@ export function List<T>({
             },
           }
         : {
+            ...(restsAtTop ? { maintainVisibleContentPosition: SHOWS_ARRIVALS } : {}),
             onEndReached: (): void => {
               if (canLoadMore(status)) onEndReached?.();
             },
@@ -986,6 +1024,7 @@ export function List<T>({
           const atTop = isAtTop(contentOffset.y);
           if (atTop !== wasAtTop.current) {
             wasAtTop.current = atTop;
+            setRestsAtTop(atTop);
             onAtTopChange?.(atTop);
           }
           if (restoreKey !== undefined) {

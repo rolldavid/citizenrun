@@ -32,7 +32,6 @@ import type { VoteRowDetailProps } from '@/ui/components/vote-row-detail';
 
 import type { ReportControl } from './present-funding';
 import {
-  RECORD_SECTION_TEST_IDS,
   presentAttendance,
   presentCommitteeList,
   presentDocumentRow,
@@ -51,6 +50,7 @@ import {
   presentVoteRow,
   presentVoteRowDetail,
 } from './present-record';
+import { RECORD_SECTION_TEST_IDS } from './record-section-ids';
 import type { RecordTopicBind } from './present-record';
 
 const { t } = createI18n();
@@ -638,6 +638,7 @@ describe('presentFamilyLines', () => {
     expect(dropped).toBe(0);
     expect(props).toEqual({
       body: null,
+      figure: { text: '7 of 9', share: 7 / 9 },
       lines: [
         'Voted for 7 of 9 contested measures that would expand fixture program A. (2023 to 2026, Fixture Senate)',
         'The Fixture Senate passed 6 of these 9.',
@@ -660,6 +661,38 @@ describe('presentFamilyLines', () => {
         testID: 'record.topic-0-family-0',
       }).props.body,
     ).toBe('Fixture House');
+  });
+
+  it('leads with the counts a line states, and makes none of two', () => {
+    const years = { phrase: EFFECT, firstYear: 2023, lastYear: 2026, body: 'Fixture Senate' };
+    const figure = (...lines: RenderedLine[]): unknown =>
+      presentFamilyLines(claim({ lines }), t, ctx, {
+        bodyName: null,
+        report: null,
+        testID: 'record.topic-0-family-0',
+      }).props.figure;
+    const some = line('record.direction_line', { x: 2, count: 4, ...years });
+    const against = line('record.all_against', { count: 3, ...years, phrase: REVERSE });
+    // The line that joins both directions is the one that counts.
+    const side = line('record.side_line', { k: 5, count: 7, outcome: OUTCOME });
+    expect(figure(some, against, side)).toEqual({ text: '5 of 7', share: 5 / 7 });
+    // One direction alone states its own counts, all for and all against alike.
+    expect(figure(some)).toEqual({ text: '2 of 4', share: 0.5 });
+    expect(figure(line('record.all_for', { count: 3, ...years }))).toEqual({
+      text: '3 of 3',
+      share: 1,
+    });
+    expect(figure(against)).toEqual({ text: '0 of 3', share: 0 });
+    expect(figure(line('record.direction_line', { x: 1204, count: 1310, ...years }))).toEqual({
+      text: '1,204 of 1,310',
+      share: 1204 / 1310,
+    });
+    // Two directions that nothing joins, or no count at all: no figure.
+    expect(figure(some, against)).toBeNull();
+    expect(figure(line('record.one_or_two', { count: 2 }))).toBeNull();
+    expect(figure(line('record.listed_only', { count: 4 }))).toBeNull();
+    expect(figure(line('record.sponsored', { count: 3, phrase: EFFECT }))).toBeNull();
+    expect(figure(line('record.under_review', {}))).toBeNull();
   });
 
   it('the category is one more line, as sent', () => {

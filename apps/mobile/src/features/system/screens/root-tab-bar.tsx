@@ -7,12 +7,13 @@ import { useRootNav } from './root-layout-screen';
 
 /**
  * The tab navigator's bar: C-TabBar with the root layout's values, on a phone only. From medium up
- * the rail is the navigation, and the two are never drawn together.
+ * the rail is the navigation, and the two are never drawn together. A visitor has none: the shell's
+ * bar at the top is theirs.
  */
 export function RootTabBar(): JSX.Element | null {
   const nav = useRootNav();
   const { breakpoint } = useBreakpoint();
-  if (breakpoint !== 'compact') {
+  if (breakpoint !== 'compact' || !nav.hasTabs) {
     return null;
   }
   return (

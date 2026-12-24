@@ -322,8 +322,21 @@ afterEach(() => {
   resetNavigationState();
 });
 
+/** The roles of everything a person can press, tick, choose or type in. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on the page has a name a screen reader says. */
+function expectNamedControls(said: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(
+      screen.queryAllByRole(role, { name: /\S/u }),
+      `${said}: a ${role} with no name`,
+    ).toHaveLength(screen.queryAllByRole(role).length);
+  }
+}
+
 describe('PostScreenView', () => {
-  it.each(NAMES)('renders %s', (name) => {
+  it.each(NAMES)('renders every fixture with named controls: %s', (name) => {
     const vm = FIXTURES[name];
     if (vm === undefined) throw new Error(`no fixture ${name}`);
     const errors = vi.spyOn(console, 'error');
@@ -339,6 +352,7 @@ describe('PostScreenView', () => {
       expect(words, where).not.toContain('{{');
       expect(words, where).not.toMatch(KEY);
       // Every control has a role, a name and an id a test can find it by.
+      expectNamedControls(where);
       for (const control of [
         ...screen.queryAllByRole('button'),
         ...screen.queryAllByRole('link'),
@@ -635,6 +649,44 @@ describe('PostScreenView', () => {
     expect(rows[2]?.contains(more[0] as HTMLElement)).toBe(true);
     fireEvent.click(more[0] as HTMLElement);
     expect(onLoad).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts of a thousand and more are grouped', () => {
+    const base = readyOf(fixtures.postReplies);
+    const thread = base.data.comments.items[0];
+    if (thread === undefined) throw new Error('the fixture has a thread');
+    draw(
+      withData(base, {
+        comments: {
+          ...base.data.comments,
+          items: [
+            {
+              ...thread,
+              moreReplies: { remaining: 1234, loading: false, onLoad: () => undefined },
+            },
+          ],
+        },
+      }),
+    );
+    expect(nameOf(screen.getByTestId('post.comment-row-replies'))).toBe('View 1,234 more replies');
+  });
+
+  it('draws no like count on comments', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(fixtures.postComments, viewport);
+      const rows = screen.getAllByTestId('post.comment-row');
+      expect(rows).toHaveLength(readyOf(fixtures.postComments).data.comments.items.length);
+      for (const row of rows) {
+        // The row's controls are its author, its links, Reply and its menu: none of them likes.
+        for (const role of CONTROL_ROLES) {
+          expect(within(row).queryAllByRole(role, { name: /\blikes?\b/iu })).toHaveLength(0);
+        }
+        expect(row.querySelector('[data-testid*="like"]')).toBeNull();
+        expect(row.textContent).not.toMatch(/\d+ likes?\b/iu);
+      }
+      // The post itself has the one like control of the page.
+      expect(screen.getAllByTestId('post.like')).toHaveLength(1);
+    }
   });
 
   it('a held comment is its one line, a pending one keeps its text', () => {

@@ -34,6 +34,9 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 const TEXT = 'Deadline alerts, the camera and one-tap calendar are in the app.';
 
+/** The roles a person presses, types in or picks: each control of one needs a name. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
 function barOf(specimen: NudgesSpecimen): GetAppBarViewModel {
   if (specimen.bar === null) {
     throw new Error('the fixture holds no bar');
@@ -61,6 +64,7 @@ function nothing(): string {
 
 describe('GetAppBarHostView', () => {
   it('renders the bar', () => {
+    setViewport(1440, 900);
     const errors = vi.spyOn(console, 'error');
     const onGetApp = vi.fn();
     const onClose = vi.fn();
@@ -83,6 +87,33 @@ describe('GetAppBarHostView', () => {
     expect(screen.queryByTestId('appbar.reserved')).toBeNull();
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
+  });
+
+  it('says its short line on a phone', () => {
+    const vm = barOf(fixtures.getAppBarShowing);
+    setViewport(360, 740);
+    draw(vm);
+    const bar = screen.getByTestId('appbar.bar');
+    expect(within(bar).getByText(vm.shortText)).toBeDefined();
+    expect(within(bar).queryByText(TEXT)).toBeNull();
+  });
+
+  it('renders every fixture with named controls', () => {
+    for (const width of [360, 1440]) {
+      setViewport(width, 900);
+      for (const [name, specimen] of Object.entries(fixtures)) {
+        if (specimen.bar === null) continue;
+        draw(specimen.bar);
+        const said = `${name} at ${String(width)}`;
+        // A showing bar draws its button and its close button; a reserved slot draws neither.
+        expect(screen.queryAllByRole('button'), said).toHaveLength(specimen.bar.showing ? 2 : 0);
+        for (const role of CONTROL_ROLES) {
+          expect(screen.queryAllByRole(role, { name: /\S/ }), `${said}: ${role}`).toHaveLength(
+            screen.queryAllByRole(role).length,
+          );
+        }
+      }
+    }
   });
 
   it('the reserved slot', () => {

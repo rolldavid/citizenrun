@@ -52,6 +52,8 @@ const CONTROLS: ViewStyle = {
   flexWrap: 'wrap',
   gap: space.x2,
   marginTop: space.x1,
+  // A quiet button's words stand on the text's edge.
+  marginLeft: -space.x2,
 };
 const NAMES: ViewStyle = { gap: space.x1 };
 const UNDER_TITLE: ViewStyle = { marginTop: space.x2 };
@@ -59,12 +61,12 @@ const UNDER_TITLE: ViewStyle = { marginTop: space.x2 };
 const DETAIL_CONTROL: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
 
 /**
- * What a pressable line draws at the least: one line of body text. Its target reaches past that,
+ * What a pressable line draws at the least: one line of caption text. Its target reaches past that,
  * above and below, up to the smallest target.
  */
 const LINE_DRAWN = {
   width: size.target,
-  height: typography.body.style.lineHeight ?? size.target,
+  height: typography.caption.style.lineHeight ?? size.target,
 };
 
 /** One control under the line, in each of the forms a control that writes can take. */
@@ -100,7 +102,8 @@ function Control({
 }
 
 /**
- * C-TopicMoneyLine: the one line under a topic that names the listed committees, and its footer.
+ * C-TopicMoneyLine: the one line under a topic that names the listed committees, and its footer,
+ * in the type of the votes' own sentences: no larger and no heavier than they are.
  * The sentence as it was sent, with every name plain text inside it; where it leads somewhere the
  * whole sentence is one target. The footer always stands under the line and is read after it. A
  * line that says some committees could not be checked names them behind its press: a popover by
@@ -146,7 +149,9 @@ export function TopicMoneyLine({
   const sentence = (
     <View style={LINE}>
       <View style={GIVES_WAY}>
-        <Text role="body">{line}</Text>
+        <Text role="caption" tone="secondary">
+          {line}
+        </Text>
       </View>
       <Icon name="chevronRight" size="small" tone="secondary" />
     </View>
@@ -184,7 +189,7 @@ export function TopicMoneyLine({
     );
   } else {
     drawn = (
-      <Text role="body" selectable={true} testID={testID}>
+      <Text role="caption" tone="secondary" selectable={true} testID={testID}>
         {line}
       </Text>
     );

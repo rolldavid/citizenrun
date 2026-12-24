@@ -7,21 +7,30 @@ import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { motion, useFade, useReducedMotion } from '@/ui/motion';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import type { Breakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size } from '@/ui/tokens';
 
 import { GradientFill } from './gradient-fill';
 import { Text, TextScaleLimit } from './text';
 
+export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'profile' | 'candidate';
+
 export type AvatarProps = {
-  /** xs: a reply, a stack. sm: rows and headers. md: a shared-person card. lg and xl: profiles. */
-  size: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  /**
+   * xs: a reply, a stack. sm: rows and headers. md: a shared-person card. lg and xl: larger rows.
+   * profile and candidate: the one avatar at the top of those pages, larger from medium up.
+   */
+  size: AvatarSize;
   /** The person's photo; null draws the initials. */
   image: { key: string; url: string } | null;
   name: string | null;
   handle: string | null;
   /** Default false. True where the name is printed beside it: hidden from screen readers. */
   decorative?: boolean;
+  /** Default false. True: a page avatar has its wide side on a phone too. */
+  wide?: boolean;
   testID?: string;
 };
 
@@ -31,11 +40,19 @@ const INITIALS_ROLE = {
   md: 'initialsMd',
   lg: 'initialsMd',
   xl: 'initialsLg',
+  profile: 'initialsLg',
+  candidate: 'initialsLg',
 } as const;
+
+/** The side of an avatar's disc, in points. The page avatars have a smaller one at compact. */
+export function avatarSide(name: AvatarSize, breakpoint: Breakpoint = 'compact'): number {
+  const side = size.avatar[name];
+  return typeof side === 'number' ? side : breakpoint === 'compact' ? side.compact : side.wide;
+}
 
 /**
  * The share of its disc that the initials of the smallest avatar take, the largest share of the
- * five. A disc does not grow with the text size, so its initials grow only up to this share: that
+ * fixed ones. A disc does not grow with the text size, so its initials grow only up to this share: that
  * far, two capitals stay inside the disc.
  */
 const LARGEST_INITIALS_SHARE = typeRoles[INITIALS_ROLE.xs].size / size.avatar.xs;
@@ -120,11 +137,13 @@ export function Avatar({
   name,
   handle,
   decorative = false,
+  wide = false,
   testID,
 }: AvatarProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
-  const side = size.avatar[sizeName];
+  const { breakpoint } = useBreakpoint();
+  const side = avatarSide(sizeName, wide ? 'medium' : breakpoint);
   const role = INITIALS_ROLE[sizeName];
   const person = filled(name) ?? filled(handle);
   const initials = image === null ? avatarInitials(name, handle) : '';

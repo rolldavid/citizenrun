@@ -6,6 +6,9 @@ appId: ${APP_ID}
 tags:
   - m08
   - candidate
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - launchApp:
     clearState: true
@@ -47,15 +50,22 @@ tags:
     timeout: 15000
 - scrollUntilVisible:
     element:
+      id: 'person.donate-open'
+# A window names the site first; its link leaves the app.
+- tapOn:
+    id: 'person.donate-open'
+- extendedWaitUntil:
+    visible:
       id: 'person.donate'
+    timeout: 5000
 - tapOn:
     id: 'person.donate'
 - waitForAnimationToEnd:
     timeout: 4000
 # The system browser covers the app; an in-app browser view would stay on top inside it.
 - assertNotVisible:
-    id: 'person.donate'
+    id: 'person.donate-open'
 - launchApp:
     stopApp: false
 - assertVisible:
-    id: 'person.donate'
+    id: 'person.donate-open'

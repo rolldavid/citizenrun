@@ -30,7 +30,6 @@ export type SignInMachineState = {
 };
 
 export type SignInEvent =
-  | { type: 'chooseEmail' }
   | { type: 'emailCode'; event: EmailCodeEvent }
   | { type: 'signupRequired'; pending: PendingCredential }
   | { type: 'storeSignal'; outcome: AgeOutcome }
@@ -133,10 +132,8 @@ function storeSignal(state: SignInMachineState, outcome: AgeOutcome): SignInMach
 function back(state: SignInMachineState): SignInMachineState {
   if (state.blocked !== null) return state;
   switch (state.stage) {
-    case 'email':
-      return { ...state, stage: 'methods' };
     case 'code':
-      return { ...state, stage: 'email', emailCode: INITIAL_EMAIL_CODE_STATE };
+      return { ...state, stage: 'methods', emailCode: INITIAL_EMAIL_CODE_STATE };
     case 'agreements':
       return { ...dropAnswers(state), stage: 'methods' };
     case 'state':
@@ -151,13 +148,16 @@ function back(state: SignInMachineState): SignInMachineState {
 /** SCR-sign-in's stages: a pure reducer. An event its stage does not take leaves the state unchanged. */
 export function signInReducer(state: SignInMachineState, event: SignInEvent): SignInMachineState {
   switch (event.type) {
-    case 'chooseEmail':
-      if (state.stage !== 'methods') return state;
-      return { ...state, stage: 'email', notice: null, emailCode: INITIAL_EMAIL_CODE_STATE };
+    // The address is typed on the first screen, beside the other ways in.
     case 'emailCode': {
-      if (state.stage !== 'email' && state.stage !== 'code') return state;
+      if (state.stage !== 'methods' && state.stage !== 'code') return state;
       const emailCode = emailCodeReducer(state.emailCode, event.event);
-      return { ...state, emailCode, stage: emailCode.stage };
+      return {
+        ...state,
+        emailCode,
+        stage: emailCode.stage === 'code' ? 'code' : 'methods',
+        notice: event.event.type === 'emailSubmitted' ? null : state.notice,
+      };
     }
     case 'signupRequired':
       if (state.stage !== 'code' && state.stage !== 'methods') return state;

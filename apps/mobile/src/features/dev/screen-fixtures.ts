@@ -86,9 +86,11 @@ import {
   SettingsNotificationsScreenView,
   SettingsPrivacyScreenView,
   SettingsProfileScreenView,
-  SettingsScreenView,
 } from '@/features/settings';
+import type { SettingsViewModel } from '@/features/settings';
 import {
+  SettingsHomePreview,
+  SettingsPagePreview,
   settingsAboutFixtures,
   settingsAccountFixtures,
   settingsAppearanceFixtures,
@@ -322,6 +324,51 @@ function definePairedScreen<VM, P extends { vm: VM }>(
   };
 }
 
+/**
+ * A settings page: on a wide screen it is the right pane beside the settings list, whose row for
+ * `path` is the marked one.
+ */
+function defineSettingsPage<VM>(
+  view: ComponentType<{ vm: VM }>,
+  fixtures: Readonly<Record<string, VM>>,
+  path: string,
+): ScreenRegistryEntry {
+  const alone = defineScreen(view, fixtures, SETTINGS_SHELL);
+  return {
+    ...alone,
+    render: (fixture) => {
+      const page = alone.render(fixture);
+      return page === null
+        ? null
+        : createElement(
+            SettingsPagePreview,
+            { list: settingsFixtures.settingsDefault, path },
+            page,
+          );
+    },
+  };
+}
+
+/** SCR-settings: the list alone, or on a wide screen the list beside the first page. */
+function defineSettingsHome(): ScreenRegistryEntry {
+  const fixtures: Readonly<Record<string, SettingsViewModel>> = settingsFixtures;
+  return {
+    fixtures: Object.keys(fixtures),
+    render: (fixture) => {
+      const vm = fixtures[fixture];
+      return vm === undefined
+        ? null
+        : createElement(SettingsHomePreview, {
+            vm,
+            page: createElement(SettingsProfileScreenView, {
+              vm: settingsProfileFixtures.profileEdit,
+            }),
+          });
+    },
+    shell: SETTINGS_SHELL,
+  };
+}
+
 /** The fixtures of one module whose names start with `prefix`, less the ones `leave` names. */
 function fixturesNamed<VM>(
   all: Readonly<Record<string, VM>>,
@@ -451,49 +498,61 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     revealFixtures,
     { mode: 'bare' },
   ),
-  settings: defineScreen(SettingsScreenView, settingsFixtures, SETTINGS_SHELL),
-  'settings-profile': defineScreen(
+  settings: defineSettingsHome(),
+  'settings-profile': defineSettingsPage(
     SettingsProfileScreenView,
     settingsProfileFixtures,
-    SETTINGS_SHELL,
+    '/settings/profile',
   ),
-  'settings-issues': defineScreen(SettingsIssuesScreenView, settingsIssuesFixtures, SETTINGS_SHELL),
-  'settings-account': defineScreen(
+  'settings-issues': defineSettingsPage(
+    SettingsIssuesScreenView,
+    settingsIssuesFixtures,
+    '/settings/issues',
+  ),
+  'settings-account': defineSettingsPage(
     SettingsAccountScreenView,
     settingsAccountFixtures,
-    SETTINGS_SHELL,
+    '/settings/account',
   ),
-  'settings-appearance': defineScreen(
+  'settings-appearance': defineSettingsPage(
     SettingsAppearanceScreenView,
     settingsAppearanceFixtures,
-    SETTINGS_SHELL,
+    '/settings/appearance',
   ),
-  'settings-privacy': defineScreen(
+  'settings-privacy': defineSettingsPage(
     SettingsPrivacyScreenView,
     settingsPrivacyFixtures,
-    SETTINGS_SHELL,
+    '/settings/privacy',
   ),
-  'settings-export': defineScreen(SettingsExportScreenView, settingsExportFixtures, SETTINGS_SHELL),
-  'settings-delete-account': defineScreen(
+  'settings-export': defineSettingsPage(
+    SettingsExportScreenView,
+    settingsExportFixtures,
+    '/settings/export',
+  ),
+  'settings-delete-account': defineSettingsPage(
     SettingsDeleteAccountScreenView,
     settingsDeleteAccountFixtures,
-    SETTINGS_SHELL,
+    '/settings/delete-account',
   ),
-  'settings-about': defineScreen(SettingsAboutScreenView, settingsAboutFixtures, SETTINGS_SHELL),
-  'settings-location': defineScreen(
+  'settings-about': defineSettingsPage(
+    SettingsAboutScreenView,
+    settingsAboutFixtures,
+    '/settings/about',
+  ),
+  'settings-location': defineSettingsPage(
     SettingsLocationScreenView,
     settingsLocationFixtures,
-    SETTINGS_SHELL,
+    '/settings/location',
   ),
-  'settings-notifications': defineScreen(
+  'settings-notifications': defineSettingsPage(
     SettingsNotificationsScreenView,
     settingsNotificationsFixtures,
-    SETTINGS_SHELL,
+    '/settings/notifications',
   ),
-  'settings-calendar': defineScreen(
+  'settings-calendar': defineSettingsPage(
     SettingsCalendarScreenView,
     settingsCalendarFixtures,
-    SETTINGS_SHELL,
+    '/settings/calendar',
   ),
   // Pages opened from a section, a footer or the about screen: no navigation item lit on a direct load.
   'how-we-count': defineScreen(HowWeCountScreenView, howWeCountFixtures, {
@@ -512,10 +571,10 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     mode: 'app',
     active: null,
   }),
-  'settings-blocked': defineScreen(
+  'settings-blocked': defineSettingsPage(
     SettingsBlockedScreenView,
     settingsBlockedFixtures,
-    SETTINGS_SHELL,
+    '/settings/blocked',
   ),
   'system-suspended': defineScreen(SuspendedScreenView, suspendedFixtures, { mode: 'bare' }),
   // The inbox and Requests share one fixtures module: each screen draws the states named for it.

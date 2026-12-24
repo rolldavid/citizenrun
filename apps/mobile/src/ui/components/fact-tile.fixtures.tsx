@@ -144,6 +144,15 @@ export const STATES = {
     proof: PROOFS.single.proof,
     testID: 'gallery.fact-tile-with-proof',
   },
+  // One of the page's first two facts.
+  lead: {
+    label: 'Term',
+    icon: 'calendar',
+    value: { text: '4 years', about: false },
+    valueRole: 'numeral',
+    line: 'State code',
+    form: 'lead',
+  },
 } as const satisfies Readonly<Record<string, FactTileProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {

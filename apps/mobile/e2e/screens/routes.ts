@@ -168,7 +168,7 @@ const FIXTURE_CODE = '123456';
 /**
  * The code stage while its code is checked, with the six digits that are being checked. The field
  * takes no typing while it waits, so the digits are put into it as they stood when the check
- * began: the boxes show them and the button under them is the busy Verify.
+ * began: the boxes show them and the button under them is the busy Continue.
  */
 async function codeBeingChecked(page: Page): Promise<void> {
   await atFixtureTime(page);
@@ -180,7 +180,7 @@ async function codeBeingChecked(page: Page): Promise<void> {
   }, FIXTURE_CODE);
   await expect(field).toHaveValue(FIXTURE_CODE);
   const verify = page.getByTestId('auth.code-verify');
-  await expect(verify).toHaveText('Verify');
+  await expect(verify).toHaveText('Continue');
   await expect(verify).toHaveAttribute('aria-busy', 'true');
 }
 
@@ -1520,6 +1520,54 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: waitForGallerySection,
   },
+  {
+    id: 'dev-gallery-section-visitor-bar',
+    path: '/dev/gallery?only=visitor-bar',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-account-menu',
+    path: '/dev/gallery?only=account-menu',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-sign-up-prompt',
+    path: '/dev/gallery?only=sign-up-prompt',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-pending-action-row',
+    path: '/dev/gallery?only=pending-action-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-candidate-header',
+    path: '/dev/gallery?only=candidate-header',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-map-card',
+    path: '/dev/gallery?only=map-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-leave-popover',
+    path: '/dev/gallery?only=leave-popover',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-zip-field',
+    path: '/dev/gallery?only=zip-field',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
   // The gallery at 130% text, one section at a time, as above: the whole of it at that size is
   // taller still.
   {
@@ -2530,6 +2578,54 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: waitForGallerySection,
   },
+  {
+    id: 'dev-gallery-section-visitor-bar-x130',
+    path: '/dev/gallery?only=visitor-bar&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-account-menu-x130',
+    path: '/dev/gallery?only=account-menu&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-sign-up-prompt-x130',
+    path: '/dev/gallery?only=sign-up-prompt&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-pending-action-row-x130',
+    path: '/dev/gallery?only=pending-action-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-candidate-header-x130',
+    path: '/dev/gallery?only=candidate-header&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-map-card-x130',
+    path: '/dev/gallery?only=map-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-leave-popover-x130',
+    path: '/dev/gallery?only=leave-popover&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-zip-field-x130',
+    path: '/dev/gallery?only=zip-field&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
   // Each overlay is captured over its own section of the gallery: the whole gallery behind an
   // overlay would be captured again, one screen at a time.
   {
@@ -2886,8 +2982,8 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'root-layout-root-signed-in-place',
-    path: '/dev/screens/root-layout/rootSignedInPlace',
+    id: 'root-layout-root-signed-in-account',
+    path: '/dev/screens/root-layout/rootSignedInAccount',
     auth: 'none',
   },
   {
@@ -3346,6 +3442,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'sign-in-sign-in-apple-first',
+    path: '/dev/screens/sign-in/signInAppleFirst',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-google-first',
+    path: '/dev/screens/sign-in/signInGoogleFirst',
+    auth: 'none',
+  },
+  {
     id: 'sign-in-sign-in-email-sending',
     path: '/dev/screens/sign-in/signInEmailSending',
     auth: 'none',
@@ -3750,6 +3856,7 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'office-slug-office-ready', path: '/dev/screens/office-slug/officeReady', auth: 'none' },
+  { id: 'office-slug-office-gaps', path: '/dev/screens/office-slug/officeGaps', auth: 'none' },
   {
     id: 'office-slug-office-ready-sources',
     path: '/dev/screens/office-slug/officeReady',
@@ -6476,6 +6583,57 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/explore/exploreStale',
     auth: 'none',
   },
+  // The counted heading, the filters in force, the limits, and a person with no account.
+  {
+    id: 'explore-explore-grid-counted',
+    path: '/dev/screens/explore/exploreGridCounted',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-filters-set',
+    path: '/dev/screens/explore/exploreFiltersSet',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-rate-limited',
+    path: '/dev/screens/explore/exploreRateLimited',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-visitor',
+    path: '/dev/screens/explore/exploreVisitor',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-visitor-zip',
+    path: '/dev/screens/explore/exploreVisitorZip',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-visitor-zip-unknown',
+    path: '/dev/screens/explore/exploreVisitorZipUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-visitor-zip-failed',
+    path: '/dev/screens/explore/exploreVisitorZipFailed',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-visitor-list-end',
+    path: '/dev/screens/explore/exploreVisitorListEnd',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-visitor-daily-limit',
+    path: '/dev/screens/explore/exploreVisitorDailyLimit',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-daily-limit',
+    path: '/dev/screens/explore/exploreDailyLimit',
+    auth: 'none',
+  },
   // The live screen on the running stack, for the design review: the grid, the map once it has
   // drawn, and the map with a county selected and its sheet open.
   { id: 'explore-live-grid', path: '/explore', auth: 'user' },
@@ -7475,7 +7633,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/explore/exploreSearchPeopleOnly',
     auth: 'none',
   },
-  // The three sorts under the issue chips.
+  // Three of the orders of the sort menu.
   {
     id: 'explore-explore-sort-easiest',
     path: '/dev/screens/explore/exploreSortEasiest',
@@ -7908,7 +8066,36 @@ export const SCREENS: ScreenEntry[] = [
   // The landing page a visitor with no session sees on the web.
   { id: 'landing-landing-sample', path: '/dev/screens/landing/landingSample', auth: 'none' },
   { id: 'landing-landing-no-sample', path: '/dev/screens/landing/landingNoSample', auth: 'none' },
-  { id: 'landing-landing-no-stores', path: '/dev/screens/landing/landingNoStores', auth: 'none' },
+  {
+    id: 'landing-landing-loading',
+    path: '/dev/screens/landing/landingLoading',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-thin',
+    path: '/dev/screens/landing/landingThin',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-signed-in',
+    path: '/dev/screens/landing/landingSignedIn',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-zip-invalid',
+    path: '/dev/screens/landing/landingZipInvalid',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-zip-looking',
+    path: '/dev/screens/landing/landingZipLooking',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-zip-failed',
+    path: '/dev/screens/landing/landingZipFailed',
+    auth: 'none',
+  },
   { id: 'landing-landing-next', path: '/dev/screens/landing/landingNext', auth: 'none' },
   {
     id: 'landing-landing-all-unknown',

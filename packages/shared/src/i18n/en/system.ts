@@ -1,8 +1,8 @@
 export const system = {
   notFound: {
-    title: 'This page does not exist.',
-    body: 'Check the link, or start from Home.',
-    action: 'Go to Home',
+    title: 'That page is not here',
+    body: 'The link may be old, or the page may have been removed.',
+    action: 'Explore offices',
   },
   update: {
     title: 'Update {{appName}} to keep going.',

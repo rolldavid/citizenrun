@@ -1,12 +1,16 @@
+import type { TFunction } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { WordSpace } from '@/ui/components/fact-row';
-import { FactTile, FactTiles } from '@/ui/components/fact-tile';
+import { FactTile } from '@/ui/components/fact-tile';
+import { FactTiles } from '@/ui/components/fact-tiles';
 import { GradientFill } from '@/ui/components/gradient-fill';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
+import type { DisplayValue } from '@/ui/display-value';
 import type { IconName } from '@/ui/icons';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
@@ -16,11 +20,8 @@ import type { Fact } from './present-office';
 /** The facts whose value is a sentence or a list, and the one that stands under the pay: each takes a whole row. */
 const WIDE: ReadonlySet<string> = new Set([
   'payMaxCents',
-  'benefits',
   'payChangeNote',
   'whereToFile',
-  'electionDate',
-  'costToRunCents',
   'cashOnHandCents',
 ]);
 
@@ -31,8 +32,13 @@ const ICONS: Readonly<Record<string, IconName>> = {
   termYears: 'calendar',
   termPayCents: 'coins',
   effectiveHourlyCents: 'coins',
+  benefits: 'check',
+  fitsDayJob: 'info',
+  meetingTimes: 'clock',
   filingFeeCents: 'coins',
-  signaturesRequired: 'people',
+  signaturesRequired: 'edit',
+  whereToFile: 'pin',
+  electionDate: 'calendar',
   seatsUpNext: 'people',
   costToRunCents: 'coins',
   cashOnHandCents: 'coins',
@@ -46,7 +52,7 @@ export const UNDER: ViewStyle = { marginTop: space.x3 };
 export const ROWS: ViewStyle = { gap: space.x2 };
 export const SOURCES: ViewStyle = { marginTop: space.x1 };
 
-const WASH: ViewStyle = { borderRadius: radius.row, padding: space.cardPadding };
+const WASH: ViewStyle = { borderRadius: radius.row, padding: space.x3 + space.pip };
 // A panel that opens something is a target of the smallest size at least.
 const TARGET: ViewStyle = { minHeight: size.target };
 const WASH_GROUND: ViewStyle = {
@@ -93,11 +99,44 @@ export function saidWith(sentence: string, caption: string | null): string {
   return caption === null ? sentence : [sentence, caption].join(' ');
 }
 
+/**
+ * The name of a pressed wash panel that has words over its figure: every word it shows, in the order
+ * it draws them, as a person says what they see.
+ */
+export function washName(
+  label: string,
+  value: DisplayValue,
+  caption: string | null,
+  t: TFunction,
+): string {
+  const text = value.text ?? '';
+  const drawn = value.about ? t('common:aboutValue', { value: text }) : text;
+  const name = t('common:ui.factRow.label', { label, value: drawn });
+  return caption === null ? name : t('common:ui.factTile.withCaption', { name, caption });
+}
+
+/**
+ * A sum on the wash, as large as the page's lead tiles: the small word on its baseline where it is an
+ * estimate. A sum is never cut.
+ */
+export function WashValue({ value, testID }: { value: DisplayValue; testID: string }): JSX.Element {
+  const { t } = useTranslation('common');
+  return (
+    <Text role="numeralTitle" testID={testID}>
+      {value.about ? <Text role="bodyStrong">{t('about')}</Text> : null}
+      {value.about ? ' ' : null}
+      {value.text}
+    </Text>
+  );
+}
+
 /** What makes a wash panel one target: the name it is read by, and the footing it opens. */
 export type WashPress = { label: string; hint: string; onPress: () => void; testID: string };
 
 export type WashFigureProps = {
   children: ReactNode;
+  /** What the figure is, over it in capitals; null draws none. */
+  label?: string | null;
   /** The one caption under the figure; null draws none. */
   caption?: string | null;
   /** Not null: the whole panel is one target that opens the figure's footing. */
@@ -111,6 +150,7 @@ export type WashFigureProps = {
  */
 export function WashFigure({
   children,
+  label = null,
   caption = null,
   press = null,
 }: WashFigureProps): JSX.Element {
@@ -122,6 +162,12 @@ export function WashFigure({
   );
   const inside = (
     <>
+      {label === null ? null : (
+        <Text role="eyebrow" tone="secondary">
+          {label}
+        </Text>
+      )}
+      {label === null ? null : <WordSpace />}
       {children}
       {caption === null ? null : <WordSpace />}
       {caption === null ? null : (

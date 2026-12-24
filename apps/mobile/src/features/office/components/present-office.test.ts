@@ -5,7 +5,13 @@ import { createElement, isValidElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/office/view-models/office.fixtures';
-import type { OfficeReadyData, OfficeViewModel } from '@/features/office/view-models/office.types';
+import { OFFICE_SECTION_ORDER } from '@/features/office/view-models/office-sections';
+import type {
+  OfficeMissingItem,
+  OfficeReadyData,
+  OfficeSections,
+  OfficeViewModel,
+} from '@/features/office/view-models/office.types';
 import type { BallotStepView, RunDepth } from '@/lib/view-models/win.types';
 import { presentPartyFacts, presentPersonRow } from '@/ui/present';
 
@@ -24,22 +30,29 @@ import {
   presentFiling,
   presentHero,
   presentHolders,
+  presentMissing,
+  presentSignUpSubject,
+  presentStillCollecting,
   presentIssueChips,
-  presentMinimalNotice,
   presentNotices,
   presentPageSources,
   presentPay,
+  roundEstimate,
   presentRecordMark,
   presentRun,
   presentRunning,
   presentTracks,
   presentWhere,
   reportFieldLabel,
-  unknownActOnFields,
 } from './present-office';
 import type { Fact, OfficePageActions } from './present-office';
 import { presentResults } from './present-office-scores';
-import { presentHolderRecord, presentPersonDepth, presentWin } from './present-office-win';
+import {
+  presentHolderRecord,
+  presentPersonDepth,
+  presentWin,
+  winNamesCommittees,
+} from './present-office-win';
 import type { PersonDepthBind } from './present-office-win';
 
 // The closing text and the map row's words are pure and live in their components' files. The parts
@@ -97,7 +110,19 @@ function pageActions(): OfficePageActions & {
     openSteps: vi.fn(),
     openReport: vi.fn(),
     scrollToBlock: vi.fn(),
+    tellSource: vi.fn(),
   };
+}
+
+/** The budget of an office that has one. */
+function budgetOf(
+  ...args: Parameters<typeof presentBudget>
+): NonNullable<ReturnType<typeof presentBudget>> {
+  const budget = presentBudget(...args);
+  if (budget === null) {
+    throw new Error('the office has a budget');
+  }
+  return budget;
 }
 
 /** The value a pay row prints, by the row's key. */
@@ -189,29 +214,23 @@ describe('the notices', () => {
     expect(notices[0]?.action).toBeUndefined();
   });
 
-  it('minimal lists the missing act-on fields', () => {
-    const notices = presentNotices(dataOf(fixtures.officeMinimal).office, t, vi.fn());
-    expect(notices.map((notice) => notice.text)).toEqual([
-      'Not known yet: pay, filing fee, signatures, and where to file.',
-    ]);
-    expect(notices.map((notice) => notice.key)).toEqual(['minimal']);
-    // With every act-on value known the notice is not drawn.
-    expect(presentNotices(officeWith({ completeness: 'minimal' }), t, vi.fn())).toEqual([]);
-  });
-
-  it('the minimal notice stands after the retired one and before the filing ones', () => {
-    const minimal = dataOf(fixtures.officeMinimal).office;
-    const idsOf = (over: Partial<OfficeDetail>): string[] =>
-      presentNotices({ ...minimal, ...over }, t, vi.fn()).map((notice) => notice.testID);
-    expect(idsOf({ retiredAt: '2026-10-01T00:00:00.000Z', filingStatus: 'closed' })).toEqual([
-      'office.notice-retired',
-      'office.notice-minimal',
-      'office.notice-closed',
-    ]);
-    expect(idsOf({ filingStatus: 'no_election' })).toEqual([
-      'office.notice-minimal',
-      'office.notice-no-election',
-    ]);
+  it('a minimal record has no notice: its sections name what is missing', () => {
+    const { office, sections } = dataOf(fixtures.officeMinimal);
+    expect(presentNotices(office, t, vi.fn())).toEqual([]);
+    // Each value a person acts on is named once, by the section it belongs to.
+    const named = [presentMissing(sections, 'pay', t), presentMissing(sections, 'filing', t)]
+      .filter((line) => line !== null)
+      .join(' ');
+    const still = presentStillCollecting(sections, t) ?? '';
+    for (const [section, words] of [
+      ['pay', 'pay'],
+      ['filing', 'filing fee'],
+      ['filing', 'signatures'],
+      ['filing', 'where to file'],
+    ] as const) {
+      const drawn = sections.byId[section].known.length > 0;
+      expect(drawn ? named : still, words).toContain(drawn ? words : section);
+    }
   });
 
   it('a complete office with an open window has no notice', () => {
@@ -219,48 +238,7 @@ describe('the notices', () => {
   });
 });
 
-const ALL_ACT_ON_UNKNOWN: Partial<OfficeDetail> = {
-  payAnnualCents: null,
-  payAmountCents: null,
-  filingFeeCents: null,
-  signaturesRequired: null,
-  whereToFile: null,
-  filingDeadline: null,
-};
-
 describe('the record completeness', () => {
-  it('unknown act-on fields in order', () => {
-    expect(unknownActOnFields(officeWith(ALL_ACT_ON_UNKNOWN))).toEqual([
-      'pay',
-      'filingFee',
-      'signatures',
-      'whereToFile',
-      'filingDeadline',
-    ]);
-    expect(unknownActOnFields(OFFICE)).toEqual([]);
-  });
-
-  it('pay from either amount', () => {
-    const fields = unknownActOnFields(
-      officeWith({ ...ALL_ACT_ON_UNKNOWN, payAnnualCents: null, payAmountCents: 30000 }),
-    );
-    expect(fields).toEqual(['filingFee', 'signatures', 'whereToFile', 'filingDeadline']);
-    expect(
-      unknownActOnFields(
-        officeWith({ ...ALL_ACT_ON_UNKNOWN, payAnnualCents: 360000, payAmountCents: null }),
-      ),
-    ).not.toContain('pay');
-  });
-
-  it('a zero fee is known', () => {
-    const fields = unknownActOnFields(officeWith({ ...ALL_ACT_ON_UNKNOWN, filingFeeCents: 0 }));
-    expect(fields).toEqual(['pay', 'signatures', 'whereToFile', 'filingDeadline']);
-    // No signatures to gather is a known number too.
-    expect(
-      unknownActOnFields(officeWith({ ...ALL_ACT_ON_UNKNOWN, signaturesRequired: 0 })),
-    ).not.toContain('signatures');
-  });
-
   it('no mark before the label exists', () => {
     expect(OFFICE.completeness).toBeNull();
     expect(presentRecordMark(OFFICE)).toBeNull();
@@ -280,49 +258,9 @@ describe('the record completeness', () => {
     });
   });
 
-  it('minimal notice only for a minimal non-placeholder office', () => {
-    const unknown = { ...ALL_ACT_ON_UNKNOWN, placeholder: false };
-    expect(presentMinimalNotice(officeWith({ ...unknown, completeness: 'minimal' }), t)).toEqual({
-      kind: 'info',
-      text: 'Not known yet: pay, filing fee, signatures, where to file, and filing deadline.',
-      testID: 'office.notice-minimal',
-    });
-    expect(
-      presentMinimalNotice(
-        officeWith({ ...unknown, completeness: 'minimal', placeholder: true }),
-        t,
-      ),
-    ).toBeNull();
-    expect(presentMinimalNotice(officeWith({ ...unknown, completeness: 'partial' }), t)).toBeNull();
-    expect(
-      presentMinimalNotice(officeWith({ ...unknown, completeness: 'complete' }), t),
-    ).toBeNull();
-    expect(presentMinimalNotice(officeWith({ ...unknown, completeness: null }), t)).toBeNull();
-  });
-
-  it('the notice joins one, two and several names as the page joins every list', () => {
-    const textOf = (over: Partial<OfficeDetail>): string | undefined =>
-      presentMinimalNotice(officeWith({ completeness: 'minimal', ...over }), t)?.text;
-    expect(textOf({ whereToFile: null })).toBe('Not known yet: where to file.');
-    expect(textOf({ filingFeeCents: null, filingDeadline: null })).toBe(
-      'Not known yet: filing fee and filing deadline.',
-    );
-    expect(textOf({ signaturesRequired: null, whereToFile: null, filingDeadline: null })).toBe(
-      'Not known yet: signatures, where to file, and filing deadline.',
-    );
-  });
-
-  it('no notice without words', () => {
-    expect(unknownActOnFields(OFFICE)).toEqual([]);
-    expect(
-      presentMinimalNotice(officeWith({ completeness: 'minimal', placeholder: false }), t),
-    ).toBeNull();
-  });
-
   it('the fixtures carry the label their names say', () => {
     const complete = dataOf(fixtures.officeRecordComplete).office;
     expect(complete.completeness).toBe('complete');
-    expect(unknownActOnFields(complete)).toEqual([]);
     for (const field of [
       'payAnnualCents',
       'filingFeeCents',
@@ -335,7 +273,6 @@ describe('the record completeness', () => {
 
     const partial = dataOf(fixtures.officeRecordPartial).office;
     expect(partial.completeness).toBe('partial');
-    expect(unknownActOnFields(partial)).toEqual(['signatures', 'whereToFile']);
     // A value that is not known has no proof.
     expect(partial.fieldMeta.signaturesRequired).toBeUndefined();
     expect(partial.fieldMeta.whereToFile).toBeUndefined();
@@ -343,7 +280,6 @@ describe('the record completeness', () => {
     const minimal = dataOf(fixtures.officeMinimal).office;
     expect(minimal.completeness).toBe('minimal');
     expect(minimal.placeholder).toBe(false);
-    expect(unknownActOnFields(minimal)).toEqual(['pay', 'filingFee', 'signatures', 'whereToFile']);
     expect(minimal.fieldMeta.filingDeadline).toBeDefined();
     for (const field of [
       'payAnnualCents',
@@ -368,6 +304,7 @@ describe('the record completeness', () => {
       .map(([name]) => name)
       .sort();
     expect(labelled).toEqual([
+      'officeGaps',
       'officeMinimal',
       'officePlaceholder',
       'officeRecordComplete',
@@ -386,7 +323,7 @@ describe('pay and time', () => {
 
   it('the pay is stated once, with its period and its sentence', () => {
     const { figure } = presentPay(OFFICE, t, ctx, pageActions());
-    if (figure.kind !== 'number') {
+    if (figure?.kind !== 'number') {
       throw new Error('a paid office states its pay as a number');
     }
     expect(figure.number.value).toEqual({ text: '$52,900', about: false });
@@ -398,14 +335,9 @@ describe('pay and time', () => {
     expect(figure.mark).toBeNull();
 
     const unknown = presentPay(dataOf(fixtures.officeAllUnknown).office, t, ctx, pageActions());
-    if (unknown.figure.kind !== 'number') {
-      throw new Error('an unknown pay is the number in its unknown form');
-    }
-    expect(unknown.figure.number.value.text).toBeNull();
-    expect(unknown.figure.number.accessibilityLabel).toBe('Pay not known yet.');
-    // A value nobody knows has no footing to open.
-    expect(unknown.figure.proof).toBeNull();
-    expect(unknown.figure.onPress).toBeUndefined();
+    // No figure and no tile stands for a value nobody knows.
+    expect(unknown.figure).toBeNull();
+    expect(unknown.rows.every((row) => row.value.text !== null)).toBe(true);
     // An unknown is said once: a section with no proof draws no source row.
     expect(unknown.sources).toEqual([]);
   });
@@ -444,7 +376,7 @@ describe('pay and time', () => {
 
   it('benefits', () => {
     expect(payRow(officeWith({ benefits: [] }), 'benefits')).toBe('None');
-    expect(payRow(officeWith({ benefits: null }), 'benefits')).toBeNull();
+    expect(payRow(officeWith({ benefits: null }), 'benefits')).toBeUndefined();
     expect(payRow(officeWith({ benefits: ['health', 'retirement'] }), 'benefits')).toBe(
       'Health insurance and Retirement',
     );
@@ -459,7 +391,7 @@ describe('pay and time', () => {
     expect(payRow(officeWith({ fitsDayJob: 'no', meetingTimes: [] }), 'meetingTimes')).toBe(
       undefined,
     );
-    expect(payRow(officeWith({ fitsDayJob: null }), 'fitsDayJob')).toBeNull();
+    expect(payRow(officeWith({ fitsDayJob: null }), 'fitsDayJob')).toBeUndefined();
   });
 
   it('the rows of the ready office', () => {
@@ -471,9 +403,7 @@ describe('pay and time', () => {
       ['Fits around a job', 'Likely', false],
       ['Meets', 'In the daytime', false],
       ['Pay over one term', '$211,600', false],
-      ['Pay per hour', '$50.87 an hour', true],
-      ['Pay changes', OFFICE.payChangeNote, false],
-      ['Term limit', OFFICE.termLimitTerms === null ? null : expect.any(String), false],
+      ['Pay per hour', '$51 an hour', true],
     ]);
     expect(rows.map((row) => row.testID)).toContain('office.field-hoursPerWeek');
     // Full-time is said in words, and the rate is drawn only where it is known.
@@ -543,15 +473,12 @@ describe('what it controls, and the budget', () => {
   it('each power opens its own source', () => {
     const page = pageActions();
     const controls = presentControls(OFFICE, READY.issues, t, ctx, page);
-    expect(controls.none).toBeNull();
-    expect(controls.rows.map((row) => row.testID)).toEqual(
+    expect(controls.map((row) => row.testID)).toEqual(
       OFFICE.powers.map((power) => `office.power-${power.powerId}`),
     );
     const words = new Set(['Decides this', 'Shares the decision', 'Indirect']);
-    expect(controls.rows.every((row) => row.relevance !== null && words.has(row.relevance))).toBe(
-      true,
-    );
-    controls.rows[0]?.onPress();
+    expect(controls.every((row) => row.relevance !== null && words.has(row.relevance))).toBe(true);
+    controls[0]?.onPress();
     // The power's own footing: its name, the text it was read from, its link and its day.
     expect(page.openProof).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -578,8 +505,7 @@ describe('what it controls, and the budget', () => {
       ctx,
       pageActions(),
     );
-    expect(controls.rows).toEqual([]);
-    expect(controls.none).toBe('What this office controls is not known yet.');
+    expect(controls).toEqual([]);
   });
 
   it('a power checked at no known time names its source alone', () => {
@@ -595,7 +521,7 @@ describe('what it controls, and the budget', () => {
       ctx,
       page,
     );
-    controls.rows[0]?.onPress();
+    controls[0]?.onPress();
     expect(page.openProof).toHaveBeenCalledWith(
       expect.objectContaining({
         sources: [
@@ -609,7 +535,7 @@ describe('what it controls, and the budget', () => {
   });
 
   it('the budget', () => {
-    const budget = presentBudget(OFFICE, t, ctx, pageActions());
+    const budget = budgetOf(OFFICE, t, ctx, pageActions());
     expect(budget.number.value).toEqual({ text: '$84M', about: false });
     expect(budget.number.label).toBe('Budget, 2024');
     expect(budget.number.accessibilityLabel).toBe('Budget $84M.');
@@ -621,9 +547,7 @@ describe('what it controls, and the budget', () => {
       ctx,
       pageActions(),
     );
-    expect(unknown.number.label).toBe('Budget');
-    expect(unknown.number.accessibilityLabel).toBe('Budget not known yet.');
-    expect(unknown.sources).toEqual([]);
+    expect(unknown).toBeNull();
   });
 });
 
@@ -673,7 +597,7 @@ describe('the board and filing', () => {
       ['Signatures', '25'],
       ['Where to file', OFFICE.whereToFile],
       ['Election day', 'Tuesday, April 6, 2027'],
-      ['Cost to run', '$6,927.60'],
+      ['Cost to run', '$6,950'],
     ]);
     // The cost to run is an estimate: it reads "about" and opens no source.
     const cost = filing.rows.find((row) => row.key === 'costToRunCents');
@@ -681,24 +605,25 @@ describe('the board and filing', () => {
     expect(cost?.testID).toBe('office.field-costToRunCents');
     expect(cost?.onPress).toBeUndefined();
     const noEstimate = presentFiling(officeWith({ effort: null }), t, ctx, page);
-    expect(noEstimate.rows.find((row) => row.key === 'costToRunCents')?.value).toEqual({
-      text: null,
-      about: false,
-    });
+    expect(noEstimate.rows.some((row) => row.key === 'costToRunCents')).toBe(false);
     expect(filing.steps?.label).toBe('See the filing steps');
     filing.steps?.onPress();
     expect(page.openSteps).toHaveBeenCalledTimes(1);
     // No fee is a known value, said in words.
     const free = presentFiling(officeWith({ filingFeeCents: 0 }), t, ctx, page);
     expect(free.rows[0]?.value.text).toBe('No fee');
+    // So is a filing that needs no signatures.
+    const unsigned = presentFiling(officeWith({ signaturesRequired: 0 }), t, ctx, page);
+    expect(unsigned.rows.find((row) => row.key === 'signaturesRequired')?.value.text).toBe(
+      'No signatures needed',
+    );
   });
 
-  it('no election leaves the deadline unknown and no steps', () => {
+  it('no election draws no deadline, no election day and no steps', () => {
     const filing = presentFiling(dataOf(fixtures.officeNoElection).office, t, ctx, pageActions());
-    expect(filing.deadline?.state).toBe('unknown');
-    expect(filing.deadline?.source).toBeNull();
+    expect(filing.deadline).toBeNull();
     expect(filing.steps).toBeNull();
-    expect(filing.rows.find((row) => row.key === 'electionDate')?.value.text).toBeNull();
+    expect(filing.rows.some((row) => row.key === 'electionDate')).toBe(false);
   });
 
   it('the tracks of the next election', () => {
@@ -875,37 +800,206 @@ describe('who is running, and the action card', () => {
 
   it('the action card counts the days beside their date', () => {
     const open = presentActionCard(OFFICE, t, ctx);
-    expect(open.days).toEqual({ figure: '12', label: '12 days left to file' });
-    expect(open.closingLine).toContain('Nov 27');
+    expect(open.filing).toEqual({
+      days: { count: '12', words: 'days left' },
+      head: 'Filing closes Fri, Nov 27',
+      caution: 'Confirm with your election office.',
+    });
     // Each meter carries its score and the words an office card says beside it.
-    expect(open.ease).toMatchObject({
+    expect(open.meters.map(({ panel }) => panel)).toEqual(['ease', 'impact']);
+    expect(open.meters[0]?.meter).toMatchObject({
       score: 64,
       phrase: 'Average to win',
       itemKey: `office:${OFFICE.id}:ease`,
       testID: 'office.action-card-ease',
     });
-    expect(open.impact).toMatchObject({
+    expect(open.meters[1]?.meter).toMatchObject({
       score: 72,
       phrase: 'High on Property taxes',
       itemKey: `office:${OFFICE.id}:impact`,
       testID: 'office.action-card-impact',
     });
+    // What nobody knows is not on the card.
     const unscored = presentActionCard(dataOf(fixtures.officeAllUnknown).office, t, ctx);
-    expect(unscored.ease).toMatchObject({ score: null, phrase: null });
-    expect(unscored.impact).toMatchObject({ score: null, phrase: null });
+    expect(unscored).toEqual({ filing: null, meters: [] });
+    expect(presentActionCard(dataOf(fixtures.officeNoElection).office, t, ctx).filing).toBeNull();
 
     // No day count where filing is not open: the closing line stands alone.
-    const notOpen = {
-      officeNoElection: fixtures.officeNoElection,
-      officeClosed: fixtures.officeClosed,
-      officeNotOpenYet: fixtures.officeNotOpenYet,
-    };
-    for (const [name, vm] of Object.entries(notOpen)) {
+    for (const [name, vm] of [
+      ['officeClosed', fixtures.officeClosed],
+      ['officeNotOpenYet', fixtures.officeNotOpenYet],
+    ] as const) {
       const card = presentActionCard(dataOf(vm).office, t, ctx);
-      expect(card.days, name).toBeNull();
-      expect(card.closingLine, name).not.toBe('');
+      expect(card.filing, name).toMatchObject({ days: null, caution: null });
+      expect(card.filing?.head, name).not.toBe('');
     }
-    expect(presentActionCard(dataOf(fixtures.officeAllUnknown).office, t, ctx).days).toBeNull();
+  });
+
+  it('the last day says so in words and counts nothing', () => {
+    const last = { locale: 'en', now: new FakeClock('2026-11-27T17:00:00.000Z').now() };
+    expect(presentActionCard(OFFICE, t, last).filing?.days).toEqual({
+      count: null,
+      words: 'Last day',
+    });
+  });
+});
+
+describe('the first facts', () => {
+  const heroOf = (data: OfficeReadyData, page = pageActions()) => presentHero(data, t, ctx, page);
+
+  it('the two strongest facts lead, each with where it comes from', () => {
+    const { leads } = heroOf(READY);
+    expect(leads.map((tile) => tile.key)).toEqual(['pay', 'votes']);
+    expect(leads.every((tile) => tile.form === 'lead' && tile.value.text !== null)).toBe(true);
+    expect(leads[0]?.line).toBe('a year, plus benefits');
+
+    const gaps = heroOf(dataOf(fixtures.officeGaps));
+    expect(gaps.leads.map((tile) => tile.key)).toEqual(dataOf(fixtures.officeGaps).sections.lead);
+    for (const tile of gaps.leads) {
+      expect(tile.line, tile.key).not.toBeNull();
+    }
+  });
+
+  it('an estimate says it is one, and a counted figure says what it was counted from', () => {
+    const votesOf = (over: Partial<OfficeDetail>) =>
+      heroOf({
+        ...READY,
+        office: officeWith(over),
+        sections: { ...READY.sections, lead: ['votes'] },
+      }).leads[0];
+    expect(votesOf({ votesToWin: 548, votesEstimated: true })).toMatchObject({
+      value: { text: '548', about: true },
+      line: 'Estimated from population',
+    });
+    expect(votesOf({ votesToWin: 548, votesEstimated: false })).toMatchObject({
+      value: { text: '548', about: false },
+      line: 'From the last result',
+    });
+    // With no result on the page, nothing is said of where the figure is from.
+    expect(votesOf({ votesToWin: 548, votesEstimated: false, results: [] })?.line).toBeNull();
+  });
+
+  it('the deadline tile needs a date', () => {
+    expect(heroOf(READY).deadline).toMatchObject({
+      form: 'split',
+      value: { text: 'Fri, Nov 27', about: false },
+      daysLeft: { count: '12', words: 'days left' },
+    });
+    for (const [name, vm] of [
+      ['officeAllUnknown', fixtures.officeAllUnknown],
+      ['officeNoElection', fixtures.officeNoElection],
+    ] as const) {
+      expect(heroOf(dataOf(vm)).deadline, name).toBeNull();
+    }
+  });
+
+  it('one source row, as sure as the least sure source under it', () => {
+    const page = pageActions();
+    const [payProof, deadlineProof] = [
+      OFFICE.fieldMeta.payAmountCents ?? OFFICE.fieldMeta.payAnnualCents,
+      OFFICE.fieldMeta.filingDeadline,
+    ];
+    if (payProof === undefined || deadlineProof === undefined) {
+      throw new Error('the ready office has both proofs');
+    }
+    const strong = { ...payProof, confidence: 'high' as const };
+    const weak = {
+      ...deadlineProof,
+      sourceUrl: 'https://elections.example/calendar',
+      confidence: 'low' as const,
+    };
+    const office = officeWith({
+      fieldMeta: {
+        ...OFFICE.fieldMeta,
+        payAmountCents: strong,
+        payAnnualCents: strong,
+        filingDeadline: weak,
+      },
+    });
+    const { source } = heroOf({ ...READY, office }, page);
+    expect(source).toMatchObject({ confidence: 'low', text: 'View all 2 sources' });
+    source?.onPress();
+    expect(page.openSources).toHaveBeenCalledWith('Sources', [
+      expect.objectContaining({ confidence: 'high' }),
+      expect.objectContaining({ confidence: 'low' }),
+    ]);
+    expect(heroOf(dataOf(fixtures.officeAllUnknown)).source).toBeNull();
+  });
+
+  it('the sign-up prompt names the office, its place and its closing day', () => {
+    expect(presentSignUpSubject(OFFICE, t, ctx)).toEqual({
+      kind: 'office',
+      title: OFFICE.title,
+      detail: 'Fixture Wren County, ZZ, closes Fri, Nov 27',
+      illustration: 'county-treasurer',
+    });
+    // Without a date the place stands alone.
+    expect(
+      presentSignUpSubject(dataOf(fixtures.officeNoElection).office, t, ctx).detail,
+    ).not.toContain('closes');
+  });
+});
+
+describe('what is not known yet', () => {
+  it('every fact and every section has a name', () => {
+    const every: OfficeMissingItem[] = [
+      'holder',
+      'pay',
+      'hours',
+      'term',
+      'benefits',
+      'meetingTimes',
+      'termLimit',
+      'filingDeadline',
+      'filingFee',
+      'signatures',
+      'whereToFile',
+      'electionDay',
+      'lean',
+      'results',
+      'votesToWin',
+      'campaignMoney',
+      'holderRecord',
+      'powers',
+      'budget',
+      'seatsUpNext',
+      'boardSize',
+      'ease',
+      'campaignCost',
+    ];
+    const sections: OfficeSections = {
+      ...READY.sections,
+      byId: {
+        ...READY.sections.byId,
+        pay: { id: 'pay', known: ['payAmountCents'], missing: every },
+      },
+      empty: OFFICE_SECTION_ORDER,
+    };
+    const line = presentMissing(sections, 'pay', t) ?? '';
+    expect(line).not.toContain('office:');
+    expect(line.split(', ')).toHaveLength(every.length);
+    expect(line.endsWith('.')).toBe(true);
+    expect(presentStillCollecting(sections, t)).toBe(
+      'who holds it, pay and time, filing, how the district votes, results, what it takes to win, ' +
+        'what it controls, budget, board control, and how hard it is',
+    );
+  });
+
+  it('a section with nothing in it has no line of its own, nor one that lacks nothing', () => {
+    const { sections } = dataOf(fixtures.officeAllUnknown);
+    for (const id of sections.empty) {
+      expect(presentMissing(sections, id, t), id).toBeNull();
+    }
+    const whole: OfficeSections = {
+      ...READY.sections,
+      byId: {
+        ...READY.sections.byId,
+        pay: { id: 'pay', known: ['payAmountCents'], missing: [] },
+      },
+      empty: [],
+    };
+    expect(presentMissing(whole, 'pay', t)).toBeNull();
+    expect(presentStillCollecting(whole, t)).toBeNull();
   });
 });
 
@@ -997,7 +1091,7 @@ describe('the office in depth', () => {
   it('pay up to', () => {
     const data = dataOf(fixtures.officePayUpTo);
     const pay = presentPay(data.office, t, ctx, pageActions(), data.depth);
-    if (pay.figure.kind !== 'upTo') {
+    if (pay.figure?.kind !== 'upTo') {
       throw new Error('a maximum is stated as a wash tile');
     }
     // The most the law allows, with "up to" before it: never the pay itself.
@@ -1017,18 +1111,18 @@ describe('the office in depth', () => {
     expect(pay.rows.some((row) => row.label === 'Can rise to')).toBe(false);
     // The hero's tile says the same, and its source row stands on the maximum's proof.
     const hero = presentHero(data, t, ctx, pageActions());
-    expect(hero.tiles[0]).toMatchObject({
+    expect(hero.leads[0]).toMatchObject({
       label: 'Pay',
       value: { text: '$12,000' },
       qualifier: 'upTo',
       line: 'a year',
     });
-    expect(hero.sources.length).toBeGreaterThan(0);
+    expect(hero.source).not.toBeNull();
   });
 
   it('pay and maximum', () => {
     const pay = presentPay(DEPTH.office, t, ctx, pageActions(), DEPTH.depth);
-    if (pay.figure.kind !== 'number') {
+    if (pay.figure?.kind !== 'number') {
       throw new Error('a paid office states its pay as a number');
     }
     expect(pay.figure.number.value.text).toBe('$52,900');
@@ -1072,19 +1166,19 @@ describe('the office in depth', () => {
 
   it('budget basis', () => {
     const page = pageActions();
-    const census = presentBudget(DEPTH.office, t, ctx, page, {
+    const census = budgetOf(DEPTH.office, t, ctx, page, {
       ...DEPTH.depth,
       budget: { ...DEPTH.depth.budget, basis: 'census_total_expenditure' },
     });
     expect(census.number.label).toBe('Total spending, 2022');
     expect(census.caption).toBe('Census of Governments');
-    const school = presentBudget(DEPTH.office, t, ctx, page, {
+    const school = budgetOf(DEPTH.office, t, ctx, page, {
       ...DEPTH.depth,
       budget: { ...DEPTH.depth.budget, basis: 'school_total_expenditure' },
     });
     expect(school.caption).toBe('School district finance survey');
     // With no basis sent the figure keeps its plain label and has no caption.
-    const plain = presentBudget(DEPTH.office, t, ctx, page, DEPTH.depth);
+    const plain = budgetOf(DEPTH.office, t, ctx, page, DEPTH.depth);
     expect(plain.number.label).toBe('Budget, 2022');
     expect(plain.caption).toBeNull();
     // The figure opens its own footing.
@@ -1197,15 +1291,15 @@ describe('the office in depth', () => {
       pageActions(),
       data.depth,
     );
-    expect(holders.rows[0]?.retention).toBe('Faces a retention vote on Nov 7, 2028.');
+    expect(holders[0]?.retention).toBe('Faces a retention vote on Nov 7, 2028.');
     // A seat on a nonpartisan ballot says so, whatever the holder's party.
-    expect(holders.rows[0]?.person.tags).toEqual([{ text: 'Nonpartisan', variant: 'neutral' }]);
+    expect(holders[0]?.person.tags).toEqual([{ text: 'Nonpartisan', variant: 'neutral' }]);
   });
 
   it('holder line', () => {
     const page = pageActions();
     const holders = presentHolders(DEPTH.office, DEPTH.officeholders, t, ctx, page, DEPTH.depth);
-    const [row] = holders.rows;
+    const [row] = holders;
     expect(row?.person.line).toBe('Holder since 2019 · term ends Jan 4, 2027');
     expect(row?.person.tags).toEqual([{ text: 'Democratic', variant: 'neutral' }]);
     expect(row?.person.note).toBeNull();
@@ -1249,7 +1343,7 @@ describe('the office in depth', () => {
         ctx,
         pageActions(),
         { ...DEPTH.depth, holders: [{ ...each, since, termEndsOn }] },
-      ).rows[0]?.person.line ?? null;
+      )[0]?.person.line ?? null;
     // No proof, or a date before the holder took the seat: the line says the year alone.
     expect(lineWith({ value: '2027-01-04', proof: null })).toBe('Holder since 2019');
     expect(lineWith({ ...each.termEndsOn, value: '2018-01-01' })).toBe('Holder since 2019');
@@ -1271,7 +1365,7 @@ describe('the office in depth', () => {
       pageActions(),
       data.depth,
     );
-    const [row] = holders.rows;
+    const [row] = holders;
     expect(row?.person.line).toBe('Holder since 2025 · term ends Jan 1, 2029');
     // The result's year is not sent with the derivation, so the note names no year.
     expect(row?.person.note).toBe('From an election result.');
@@ -1294,15 +1388,15 @@ describe('the office in depth', () => {
         },
       ],
     });
-    expect(dated.rows[0]?.person.note).toBe('From the 2024 result.');
+    expect(dated[0]?.person.note).toBe('From the 2024 result.');
   });
 
   it('party conflict', () => {
     const data = dataOf(fixtures.officePartyConflict);
     const sent = presentHolders(data.office, data.officeholders, t, ctx, pageActions(), data.depth);
     // The office is sent only that the sources differ: the party named, and the note.
-    expect(sent.rows[0]?.person.tags).toEqual([{ text: 'Democratic', variant: 'neutral' }]);
-    expect(sent.rows[0]?.person.note).toBe('Sources differ on party.');
+    expect(sent[0]?.person.tags).toEqual([{ text: 'Democratic', variant: 'neutral' }]);
+    expect(sent[0]?.person.note).toBe('Sources differ on party.');
 
     // Where what each source says is sent, every party is a tag of its own, and none is picked.
     const [each] = data.depth.holders;
@@ -1334,18 +1428,18 @@ describe('the office in depth', () => {
         },
       ],
     });
-    expect(both.rows[0]?.person.tags).toEqual([
+    expect(both[0]?.person.tags).toEqual([
       { text: 'Democratic', variant: 'neutral' },
       { text: 'Independent', variant: 'neutral' },
     ]);
-    expect(both.rows[0]?.person.note).toBe('Sources differ on party.');
+    expect(both[0]?.person.note).toBe('Sources differ on party.');
   });
 
   it('fusion parties share one tag, and an unknown party in a partisan seat says so once', () => {
     const fusion = dataOf(fixtures.officeFusion);
     expect(
-      presentHolders(fusion.office, fusion.officeholders, t, ctx, pageActions(), fusion.depth)
-        .rows[0]?.person.tags,
+      presentHolders(fusion.office, fusion.officeholders, t, ctx, pageActions(), fusion.depth)[0]
+        ?.person.tags,
     ).toEqual([{ text: 'Democratic, working families', variant: 'neutral' }]);
 
     const [each] = DEPTH.depth.holders;
@@ -1361,10 +1455,8 @@ describe('the office in depth', () => {
         },
       ],
     });
-    expect(unknown.rows[0]?.person.tags).toEqual([
-      { text: 'Party not known yet', variant: 'unknown' },
-    ]);
-    expect(unknown.rows[0]?.person.note).toBeNull();
+    expect(unknown[0]?.person.tags).toEqual([{ text: 'Party not known yet', variant: 'unknown' }]);
+    expect(unknown[0]?.person.note).toBeNull();
   });
 
   it('candidates carry the status, then the party', () => {
@@ -1415,12 +1507,8 @@ describe('the office in depth', () => {
     expect(electoral?.jointTicket).toBeNull();
     // The hero states electoral votes, never a count of votes to win.
     const hero = presentHero(data, t, ctx, pageActions());
-    expect(hero.tiles.map((tile) => tile.label)).toEqual([
-      'Pay',
-      'Electoral votes to win',
-      'Filing deadline',
-    ]);
-    expect(hero.tiles[1]).toMatchObject({ value: { text: '270', about: false }, line: 'of 538' });
+    expect(hero.leads.map((tile) => tile.label)).toEqual(['Pay', 'Electoral votes to win']);
+    expect(hero.leads[1]).toMatchObject({ value: { text: '270', about: false }, line: 'of 538' });
 
     // The Vice President's page says the two are elected on one ticket.
     const vice = dataOf(fixtures.officeVicePresident);
@@ -1468,7 +1556,7 @@ describe('the office in depth', () => {
     const data = dataOf(fixtures.officeStaleFacts);
     const page = pageActions();
     const pay = presentPay(data.office, t, ctx, page, data.depth);
-    if (pay.figure.kind !== 'number') {
+    if (pay.figure?.kind !== 'number') {
       throw new Error('a paid office states its pay as a number');
     }
     // A stale value keeps its value and its tile; one caption says its age.
@@ -1483,7 +1571,7 @@ describe('the office in depth', () => {
     );
     expect(pay.sources[0]?.text.startsWith('Some facts are out of date ·')).toBe(true);
     // Disputed and stale: "Sources differ." is the caption, and the sheet says both.
-    const budget = presentBudget(data.office, t, ctx, page, data.depth);
+    const budget = budgetOf(data.office, t, ctx, page, data.depth);
     expect(budget.number.value.text).toBe('$84M');
     expect(budget.mark).toEqual({ kind: 'disputed', text: 'Sources differ.' });
     expect(budget.proof?.stale).not.toBeNull();
@@ -1497,7 +1585,7 @@ describe('the office in depth', () => {
   it('a disputed pay names each source with its own figure', () => {
     const data = dataOf(fixtures.officeDisputedPay);
     const pay = presentPay(data.office, t, ctx, pageActions(), data.depth);
-    if (pay.figure.kind !== 'number') {
+    if (pay.figure?.kind !== 'number') {
       throw new Error('a paid office states its pay as a number');
     }
     // The value sent as the pay is the one drawn; nothing settles the difference.
@@ -1513,7 +1601,7 @@ describe('the office in depth', () => {
     const page = pageActions();
     const { office, depth } = DEPTH;
     const pay = presentPay(office, t, ctx, page, depth);
-    if (pay.figure.kind !== 'number') {
+    if (pay.figure?.kind !== 'number') {
       throw new Error('a paid office states its pay as a number');
     }
     expect(pay.figure.proof).not.toBeNull();
@@ -1553,8 +1641,8 @@ describe('the office in depth', () => {
     const filing = presentFiling(office, t, ctx, page, depth);
     check(filing.rows);
     expect(filing.rows.find((row) => row.key === 'electionDate')?.proof).not.toBeNull();
-    expect(presentBudget(office, t, ctx, page, depth).proof).not.toBeNull();
-    for (const row of presentHolders(office, DEPTH.officeholders, t, ctx, page, depth).rows) {
+    expect(budgetOf(office, t, ctx, page, depth).proof).not.toBeNull();
+    for (const row of presentHolders(office, DEPTH.officeholders, t, ctx, page, depth)) {
       expect(row.proof).not.toBeNull();
       expect(row.source).not.toBeNull();
     }
@@ -1567,7 +1655,7 @@ describe('the office in depth', () => {
   it('a report from a footing starts on the field, or on the office as a whole', () => {
     const page = pageActions();
     presentPay(DEPTH.office, t, ctx, page, DEPTH.depth);
-    presentBudget(DEPTH.office, t, ctx, page, DEPTH.depth);
+    budgetOf(DEPTH.office, t, ctx, page, DEPTH.depth);
     const asked = page.proofBind.mock.calls.map(([field]) => field);
     // The pay is a field a report names; the most it can rise to and the budget are not.
     expect(asked).toContain('pay_amount_cents');
@@ -1664,6 +1752,56 @@ describe('what it takes to win, how to run and how to support', () => {
     );
   });
 
+  it("names no committee's kind before the names have loaded", () => {
+    const { money } = WIN.win.path;
+    const holder = money.holders[0];
+    const whole = holder?.kinds ?? null;
+    if (holder === undefined || whole === null) {
+      throw new Error('the fixture has a holder with a breakdown');
+    }
+    /** The office, its first holder's money cut to `kinds`. */
+    const withKinds = (kinds: Partial<typeof whole>): OfficeReadyData => ({
+      ...WIN,
+      win: {
+        ...WIN.win,
+        path: {
+          ...WIN.win.path,
+          money: { ...money, holders: [{ ...holder, kinds: { ...whole, ...kinds } }] },
+        },
+      },
+    });
+    const committees = [{ fecKind: 'pac_labor', cents: 2_000_000 }];
+    const data = withKinds({ committees });
+    expect(winNamesCommittees(data.win)).toBe(true);
+    expect(winNamesCommittees(withKinds({ committees: [] }).win)).toBe(false);
+
+    // The app before the funding, record and method catalogs have loaded: their keys read as keys.
+    const early = ((key: string, vars?: Readonly<Record<string, string | number>>) =>
+      /^(funding|record|method):/u.test(key) ? key : t(key, vars)) as TFunction;
+    const RAW = /(funding|record|method):[a-z]/u;
+    expect(JSON.stringify(presentWin(data, early, ctx, pageActions()))).toMatch(RAW);
+    expect(JSON.stringify(presentWin(data, early, ctx, pageActions(), false))).not.toMatch(RAW);
+
+    const waiting = presentWin(data, t, ctx, pageActions(), false);
+    const full = presentWin(data, t, ctx, pageActions());
+    const detailsOf = (win: typeof full): string[] =>
+      (win?.parts.find((part) => part.key === 'money')?.details ?? []).map((line) =>
+        JSON.stringify(line),
+      );
+    // One sentence waits; the headline and the rest of the card stand as they will.
+    expect(detailsOf(full).length - detailsOf(waiting).length).toBe(1);
+    expect(waiting?.headline.map((line) => line.text)).toEqual(
+      full?.headline.map((line) => line.text),
+    );
+    expect(waiting?.parts.map((part) => part.key)).toEqual(full?.parts.map((part) => part.key));
+  });
+
+  it('an estimate is rounded, and a small one to a whole', () => {
+    expect([7.25, 50.87, 347, 1151, 6927.6, 12_345].map(roundEstimate)).toEqual([
+      7, 51, 345, 1150, 6950, 12_500,
+    ]);
+  });
+
   it('the headline leads the block', () => {
     const win = presentWin(WIN, t, ctx, pageActions());
     expect(win?.headline.map((sentence) => sentence.text)).toEqual([
@@ -1706,17 +1844,14 @@ describe('what it takes to win, how to run and how to support', () => {
     expect(off?.partTestIDs).not.toHaveProperty('money');
     // Switched off is not unknown: nothing of the block says "not known yet".
     expect(off?.parts.every((part) => part.unknown === null)).toBe(true);
-    // Not known is said, with the page we look at.
+    // A part nobody knows is not on the card: the line under it names the part once.
     const unknown = presentWin(dataOf(fixtures.officeWinSomeUnknown), t, ctx, pageActions());
-    const money = unknown?.parts.find((part) => part.key === 'money');
-    expect(money?.summary).toBeNull();
-    expect(money?.unknown).toEqual({
-      text: 'not known yet',
-      whereWeLook: {
-        label: 'example.test',
-        url: 'https://example.test/fixture-state-finance/search',
-      },
-    });
+    expect(unknown?.parts.length).toBeGreaterThan(0);
+    expect(unknown?.parts.every((part) => part.unknown === null)).toBe(true);
+    expect(unknown?.parts.some((part) => part.key === 'money')).toBe(false);
+    expect(presentMissing(dataOf(fixtures.officeWinSomeUnknown).sections, 'win', t)).toContain(
+      'campaign money',
+    );
     // An office with every part off has no block at all.
     expect(
       presentWin({ ...WIN, win: { ...WIN.win, parts: [] } }, t, ctx, pageActions()),

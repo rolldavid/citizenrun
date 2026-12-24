@@ -3,20 +3,18 @@ import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { CalendarBlock } from '@/features/run/components/calendar-block';
-import { FiledSurveyDialog } from '@/features/run/components/filed-survey-dialog';
-import { NotRunning } from '@/features/run/components/not-running';
-import { errorSentence } from '@/features/run/components/present-run-plan';
-import { calendarIsAside, RunPlanContent } from '@/features/run/components/run-plan-content';
-import { useRunPresent } from '@/features/run/components/run-plan-parts';
+import { errorSentence, useRunPresent } from '@/features/run/components/run-plan-parts';
+import { useRunPlanReady } from '@/features/run/components/run-plan-ready-loader';
 import type { RunPlanViewModel } from '@/features/run/view-models/run-plan.types';
 import { useRunPlanViewModel } from '@/features/run/view-models/use-run-plan-view-model';
-import { dismissTo, goBack } from '@/lib/navigation';
+import { dismissTo, goBack, useScreenFocused } from '@/lib/navigation';
+import { drawnState } from '@/lib/on-demand';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import type { ScreenProps } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
+import { ToastOutlet } from '@/ui/components/toast';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
@@ -88,7 +86,9 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
   const inSheet = breakpoint === 'compact';
   // No drawing inside a sheet: the sentence is enough there.
   const art = inSheet ? 'none' : 'chair';
-  switch (vm.status) {
+  // What draws a ready plan arrives on demand: the loading blocks keep its place until then.
+  const shown = drawnState(vm, useRunPlanReady());
+  switch (shown.status) {
     case 'loading':
       return (
         <Frame onClose={leave}>
@@ -106,7 +106,7 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
       return (
         <Frame onClose={leave}>
           <View style={STATE}>
-            {vm.code === 'not_found' ? (
+            {shown.code === 'not_found' ? (
               <EmptyState
                 kind="empty"
                 art={art}
@@ -123,8 +123,12 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
                 kind="error"
                 art={art}
                 title={t('common:states.errorTitle')}
-                body={errorSentence(vm.code, t)}
-                action={{ label: t('common:ui.retry'), onPress: vm.onRetry, testID: 'run.retry' }}
+                body={errorSentence(shown.code, t)}
+                action={{
+                  label: t('common:ui.retry'),
+                  onPress: shown.onRetry,
+                  testID: 'run.retry',
+                }}
                 testID="run.error"
               />
             )}
@@ -140,20 +144,22 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
               art={art}
               title={t('common:states.offlineTitle')}
               body={t('common:states.offlineBody')}
-              action={{ label: t('common:ui.retry'), onPress: vm.onRetry, testID: 'run.retry' }}
+              action={{ label: t('common:ui.retry'), onPress: shown.onRetry, testID: 'run.retry' }}
               testID="run.offline"
             />
           </View>
         </Frame>
       );
     case 'ready': {
-      const { data } = vm;
+      const { stale, data } = shown.vm;
+      const { CalendarBlock, FiledSurveyDialog, NotRunning, RunPlanContent, calendarIsAside } =
+        shown.parts;
       const close = (): void => {
         dismissTo(data.officeHref);
       };
       if (data.kind === 'notRunning') {
         return (
-          <Frame onClose={close} offline={vm.stale}>
+          <Frame onClose={close} offline={stale}>
             <View style={STATE}>
               <NotRunning data={data} t={t} />
             </View>
@@ -165,10 +171,10 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
       return (
         <Frame
           onClose={close}
-          offline={vm.stale}
+          offline={stale}
           {...(beside ? { aside: <CalendarBlock data={data} t={t} ctx={ctx} /> } : {})}
         >
-          <RunPlanContent data={data} stale={vm.stale} inSheet={inSheet} breakpoint={breakpoint} />
+          <RunPlanContent data={data} stale={stale} inSheet={inSheet} breakpoint={breakpoint} />
           {/* The filing question, over the plan and after the plan's own dialogs. */}
           {data.filedSurvey === null ? null : (
             <FiledSurveyDialog open={data.filedSurvey.open} onAnswer={data.filedSurvey.onAnswer} />
@@ -177,15 +183,19 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
       );
     }
     default:
-      return assertNever(vm);
+      return assertNever(shown);
   }
 }
 
 /** The run plan in every state of its view-model, all of them one visit. */
 export function RunPlanScreenView({ vm }: { vm: RunPlanViewModel }): JSX.Element {
+  const { breakpoint } = useBreakpoint();
+  const focused = useScreenFocused();
   return (
     <ScreenVisit>
       <RunPlanStates vm={vm} />
+      {/* iOS lays the sheet over the whole app, the toast's own host with it, so the sheet draws it. */}
+      {breakpoint === 'compact' ? <ToastOutlet place="window" active={focused} /> : null}
     </ScreenVisit>
   );
 }

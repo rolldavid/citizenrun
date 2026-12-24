@@ -13,12 +13,13 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { presentRowCard } from '@/ui/present/present-row-card';
 import { FIXTURE_NOW, OFFICE_FIXTURES } from '@/ui/present/office-summary.fixtures';
 import { motion } from '@/ui/motion';
-import { color, rule, size, space } from '@/ui/tokens';
+import { color, radius, rule, size, space } from '@/ui/tokens';
 import { HeroTransitionProvider } from '@/ui/transition';
 
 import { MediaGrid, mediaGridLayout } from './media-grid';
 import type { MediaGridProps } from './media-grid';
 import { GROUND, PREVIEW, STATES } from './media-grid.fixtures';
+import { squareCorners } from './media-grid-layout';
 import { OfficeTile } from './office-tile';
 import { InteractionPreview } from './pressable';
 import type { InteractionPreviewState } from './pressable';
@@ -153,6 +154,9 @@ const STATE_NAMES = [
   'mixedNarrow',
   'photoNoBlurhash',
   'photosLoading',
+  'squares',
+  'squaresShortRow',
+  'squaresLoading',
   'hover',
   'pressed',
 ] as const;
@@ -324,7 +328,7 @@ describe('MediaGrid', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the seventeen states', () => {
+  it('the fixtures hold the twenty states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.media-grid-${kebab(state)}`);
@@ -407,10 +411,10 @@ describe('MediaGrid', () => {
       const cells = cellsOf(grid, STATES.hover);
       expect(cells).toHaveLength(6);
       for (const cell of cells) {
-        // Each cell draws the one outline of a cell under a pointer, in the theme's rule.
+        // Each cell draws the one outline of a cell under a pointer, in the text's color.
         const outlines = outlinesIn(cell);
         expect(outlines).toHaveLength(1);
-        expect(outlines[0]?.style.borderTopColor).toBe(written(color[theme].rule));
+        expect(outlines[0]?.style.borderTopColor).toBe(written(color[theme].text));
         // Nothing is pressed: the content is where it rests.
         expect(AT_REST).toContain(frameOf(cell).style.transform);
       }
@@ -653,7 +657,7 @@ describe('MediaGrid', () => {
           expect(outlines, JSON.stringify(preview)).toHaveLength(1);
           const [outline] = outlines as [HTMLElement];
           // A 2-point rule inside the cell's own box, over nothing but the cell.
-          expect(outline.style.borderTopColor).toBe(written(color[theme].rule));
+          expect(outline.style.borderTopColor).toBe(written(color[theme].text));
           expect(outline.style.top).toBe('0px');
           expect(outline.style.left).toBe('0px');
           expect(outline.style.right).toBe('0px');
@@ -681,6 +685,27 @@ describe('MediaGrid', () => {
       }
     }
     expect(outlinesIn(draw(STATES.photosThree, 360))).toHaveLength(0);
+  });
+
+  it('says which cell the pointer or the focus is on, and when it has left', () => {
+    const onCellHover = vi.fn<(id: string | null) => void>();
+    draw({ ...STATES.explore, onCellHover }, 360);
+    expect(onCellHover).not.toHaveBeenCalled();
+    draw({ ...STATES.explore, onCellHover }, 360, {}, { focused: true });
+    expect(onCellHover.mock.calls.map(([id]) => id)).toEqual(
+      STATES.explore.cells.map((cell) => cell.id),
+    );
+    onCellHover.mockClear();
+    cleanup();
+    expect(onCellHover).toHaveBeenLastCalledWith(null);
+  });
+
+  it('outlines the marked canvas cells as a pointer does, and no other', () => {
+    const [first] = STATES.explore.cells;
+    if (first === undefined) throw new Error('no cell');
+    const grid = draw({ ...STATES.explore, marked: [first.id] }, 488);
+    const outlined = cellsOf(grid, STATES.explore).map((cell) => outlinesIn(cell).length);
+    expect(outlined).toEqual(STATES.explore.cells.map((cell) => (cell.id === first.id ? 1 : 0)));
   });
 
   it('the link over the canvas', () => {
@@ -864,6 +889,66 @@ describe('MediaGrid', () => {
       expect(within(grid).queryByRole('link')).toBeNull();
       expect(grid.querySelector('[data-photo]')).toBeNull();
     }
+  });
+
+  it('squares stand as one shape', () => {
+    setViewport(1440, 900);
+    const grid = draw(STATES.squares, 630);
+    const cells = cellsOf(grid, STATES.squares);
+    expect(cells).toHaveLength(9);
+    // Three to a row with the grid gap between them, each as high as it is wide.
+    const side = mediaGridLayout({ width: 630, columns: 3, gap: size.gridGap }).cellWidth;
+    const boxes = cells.map((cell) => {
+      const box = cell.querySelector<HTMLElement>('[style*="aspect-ratio"]');
+      if (box === null) throw new Error('the cell draws no box');
+      return box;
+    });
+    for (const box of boxes) {
+      expect(parseFloat(box.style.width)).toBeCloseTo(side);
+      expect(['1', '1 / 1']).toContain(box.style.aspectRatio);
+    }
+    // Round only at the corners of the whole.
+    const card = `${String(radius.card)}px`;
+    expect(boxes[0]?.style.borderTopLeftRadius).toBe(card);
+    expect(boxes[2]?.style.borderTopRightRadius).toBe(card);
+    expect(boxes[6]?.style.borderBottomLeftRadius).toBe(card);
+    expect(boxes[8]?.style.borderBottomRightRadius).toBe(card);
+    expect(boxes[4]?.style.borderTopLeftRadius).toBe('0px');
+    expect(boxes[0]?.style.borderBottomLeftRadius).toBe('0px');
+  });
+
+  it('a square never becomes a row card, and a phone draws it to the edges', () => {
+    setViewport(390, 844);
+    draw(STATES.squaresShortRow, 390);
+    // An office is a cell here too, however narrow: three to a row at every width.
+    expect(spans()).toEqual([1, 1, 1, 1, 1]);
+    const [first] = cellsOf(draw(STATES.squares, 390), STATES.squares);
+    const box = first?.querySelector<HTMLElement>('[style*="aspect-ratio"]');
+    expect(box?.style.borderTopLeftRadius).toBe('0px');
+  });
+
+  it('what stands after the cells scrolls with them, once', () => {
+    setViewport(390, 844);
+    const after = createElement('div', { 'data-testid': 'after-the-cells' });
+    const grid = draw({ ...STATES.squares, status: 'end', end: after }, 390);
+    const drawn = screen.getAllByTestId('after-the-cells');
+    expect(drawn).toHaveLength(1);
+    const last = cellsOf(grid, STATES.squares).at(-1);
+    expect(last?.compareDocumentPosition(drawn[0] as HTMLElement)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    // While there are more cells to come it is not reached.
+    draw({ ...STATES.squares, status: 'ready', end: after }, 390);
+    expect(screen.queryByTestId('after-the-cells')).toBeNull();
+  });
+
+  it('the corners of a grid whose last row is not full', () => {
+    const at = (index: number): object =>
+      squareCorners({ index, count: 5, columns: 3, radius: radius.card });
+    expect(at(3)).toMatchObject({ borderBottomLeftRadius: radius.card });
+    // The last corner of the shape is empty, so no cell rounds it.
+    expect(at(4)).toMatchObject({ borderBottomRightRadius: 0 });
+    expect(at(2)).toMatchObject({ borderTopRightRadius: radius.card, borderBottomRightRadius: 0 });
   });
 
   it('fixtures match the builders', () => {

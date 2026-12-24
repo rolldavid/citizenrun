@@ -81,6 +81,31 @@ function labelNameSql(sourceName: SQL, kind: SQL, state: SQL): SQL {
     else ${name} end)`;
 }
 
+// An area this many pixels wide holds its name beside its pin.
+const NAMED_WIDTH_PX = 110;
+// A map tile is this many pixels wide on the screen.
+const TILE_WIDTH_PX = 512;
+
+/** The whole zoom nearest the one at which an area is NAMED_WIDTH_PX wide. */
+function widthZoomSql(geom: SQL): SQL {
+  const degrees = sql`nullif(st_xmax(${geom}) - st_xmin(${geom}), 0)`;
+  return sql`round(ln(${(NAMED_WIDTH_PX * 360) / TILE_WIDTH_PX}::float8 / ${degrees}) / ln(2::float8))`;
+}
+
+/**
+ * The zoom an area's name is in the tiles from: the zoom of its kind, or an earlier one where the
+ * area is wide enough by then, but never before its outline is drawn.
+ */
+function areaMinZoomSql(kind: SQL, population: SQL, geom: SQL): SQL {
+  return sql`(case
+    when ${kind} in ('county', 'upper', 'lower', 'court', 'school', 'ward', 'water', 'fire', 'hospital', 'soil', 'transit', 'power', 'other')
+    then greatest(
+      case when ${kind} = 'county' then 5 when ${kind} in ('upper', 'lower', 'court') then 7
+        when ${kind} in ('school', 'ward') then 8 else 9 end,
+      least(${minZoomSql(kind, population)}, ${widthZoomSql(geom)}))
+    else ${minZoomSql(kind, population)} end)::smallint`;
+}
+
 function minZoomSql(kind: SQL, population: SQL): SQL {
   return sql`(case ${kind}
     when 'state' then 3
@@ -126,7 +151,7 @@ export async function refreshDistrictLabels(db: Db | Tx): Promise<number> {
 ), want as materialized (
   select n.id, n.level, n.kind, n.state,
          case when twins.id is null then n.short_name else n.source_name end as name,
-         ${minZoomSql(sql`n.kind`, sql`n.population`)} as min_zoom,
+         ${areaMinZoomSql(sql`n.kind`, sql`n.population`, sql`n.geom`)} as min_zoom,
          -coalesce(n.population, 0) as rank,
          st_transform(n.label_point, 3857) as point
   from named n

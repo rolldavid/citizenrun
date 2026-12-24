@@ -718,15 +718,15 @@ describe('List', () => {
 
     // [window, the feed column there, the room the shell leaves beside it]
     for (const [width, height, column, free] of [
-      // A rail of 72 and a column of 600: 74 beside it.
-      [820, 1180, 600, size.columnGap],
-      // 36 beside it: a part of what was asked.
-      [744, 1133, 600, 36],
+      // A rail of 72 and a column of 630: 59 beside it.
+      [820, 1180, 630, size.columnGap],
+      // 21 beside it: a part of what was asked.
+      [744, 1133, 630, 21],
       // The column fills the room beside the rail: none.
       [640, 900, 568, 0],
-      // Beside the right column the feed column keeps one column gap on each side.
+      // Beside the right column the two stand as one block: the rest is at each side of it.
       [1440, 900, 630, size.columnGap],
-      [1236, 800, 588, size.columnGap],
+      [1236, 800, 600, gutter.regular],
       // Alone at expanded it has more than that beside it, and takes no more than was asked.
       [1024, 768, 630, size.columnGap],
     ] as const) {
@@ -796,10 +796,10 @@ describe('List', () => {
         .map((skeleton) => skeleton.parentElement?.style.width ?? '');
     // [window, the feed column there: a card is as wide, however short the window]
     for (const [viewport, column] of [
-      [[820, 1180], 600],
+      [[820, 1180], 630],
       [[1440, 900], 630],
       [[1440, 720], 630],
-      [[1236, 800], 588],
+      [[1236, 800], 600],
       [[1024, 768], 630],
     ] as const) {
       setViewport(viewport[0], viewport[1]);
@@ -941,7 +941,7 @@ describe('List', () => {
         />,
       );
       const given = handed<Row>();
-      expect(given.maintainVisibleContentPosition, String(anchor)).toBeUndefined();
+      expect(given.maintainVisibleContentPosition, String(anchor)).toEqual({ disabled: true });
       expect(given.onStartReached, String(anchor)).toBeUndefined();
       expect(typeof given.onEndReached, String(anchor)).toBe('function');
       // The paging edge is the end: the notice of a failed page follows the last item.
@@ -1043,7 +1043,7 @@ describe('List', () => {
     flash.standIn = true;
     cleanup();
     renderWithProviders(
-      <ShellLayout {...SHELL_STATES.signedOutHome} active="home" breakpoint="compact">
+      <ShellLayout {...SHELL_STATES.signedIn} active="home" breakpoint="compact">
         <List<Row> {...STATES.anchoredBottom} />
       </ShellLayout>,
     );
@@ -1090,6 +1090,30 @@ describe('List', () => {
     expect(flash.scrollToEnd).toHaveBeenCalledTimes(3);
     view.rerender(thread(2, rows.slice(0, 24)));
     expect(flash.scrollToEnd).toHaveBeenCalledTimes(3);
+
+    // Two frames later it asks again, once: a busy phone can scroll before the item is drawn.
+    cleanup();
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+    try {
+      flash.scrollToEnd.mockClear();
+      const busy = renderWithProviders(thread(0));
+      busy.rerender(thread(1, rows.slice(0, 21)));
+      expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+      vi.advanceTimersToNextFrame();
+      expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+      vi.advanceTimersToNextFrame();
+      expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+      vi.runAllTimers();
+      expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+      // A list that is closed first asks nothing more.
+      busy.rerender(thread(2, rows.slice(0, 22)));
+      expect(flash.scrollToEnd).toHaveBeenCalledTimes(3);
+      cleanup();
+      vi.runAllTimers();
+      expect(flash.scrollToEnd).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
 
     // Under reduced motion it jumps.
     cleanup();
@@ -1155,6 +1179,27 @@ describe('List', () => {
     scrollTo(333);
     expect(flash.scrollToOffset).not.toHaveBeenCalled();
     expect(recallOffset(key)).toBe(700);
+  });
+
+  it('shows what arrives before the first item at its top, and keeps its place further down', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const key = '/offices#arrivals';
+    draw(<List<Row> {...STATES.ready} restoreKey={key} />);
+    // At the top the library holds nothing in place, so an item put first is seen.
+    expect(handed<Row>().maintainVisibleContentPosition).toEqual({ disabled: true });
+    // Further down its default stands: the items in view stay where they are.
+    scrollTo(640);
+    expect(handed<Row>().maintainVisibleContentPosition).toBeUndefined();
+    scrollTo(0);
+    expect(handed<Row>().maintainVisibleContentPosition).toEqual({ disabled: true });
+    // A list that opens where it was left keeps its place from its first frame.
+    scrollTo(640);
+    draw(<List<Row> {...STATES.ready} restoreKey={key} />);
+    const frames = flash.props as FlashListProps<Row>[]; // recorded by the stand-in, as in handed()
+    expect(frames.map((props) => props.maintainVisibleContentPosition)).toEqual(
+      frames.map(() => undefined),
+    );
   });
 
   it('takes its offset back when it is shown again after being hidden', () => {
@@ -1287,7 +1332,7 @@ describe('List', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
     const inShell = (active: 'home' | 'explore'): JSX.Element => (
-      <ShellLayout {...SHELL_STATES.signedOutHome} active={active} breakpoint="compact">
+      <ShellLayout {...SHELL_STATES.signedIn} active={active} breakpoint="compact">
         <List<Row> {...STATES.ready} />
       </ShellLayout>
     );
@@ -1932,8 +1977,8 @@ function Cells({
 }): JSX.Element {
   return (
     <ListKeyboardScope active={active}>
-      {keys.map((key) => (
-        <ListCell key={key} itemKey={key} testID="feed.list-cell">
+      {keys.map((key, index) => (
+        <ListCell key={key} itemKey={key} position={index + 1} testID="feed.list-cell">
           <FocusProbe id={key} {...(key === 'b' && onMount !== undefined ? { onMount } : {})} />
           {createElement('button', { type: 'button', 'data-testid': `probe.inner-${key}` })}
         </ListCell>
@@ -1967,6 +2012,15 @@ function pressKey(key: string): void {
 }
 
 describe('C-List keyboard items', () => {
+  it('names each cell by its place in the list', () => {
+    renderWithProviders(<Cells />);
+    expect(cellsOf().map((each) => each.getAttribute('aria-label'))).toEqual([
+      'Item 1',
+      'Item 2',
+      'Item 3',
+    ]);
+  });
+
   it('nextFocusIndex', () => {
     const table: readonly [number | null, 1 | -1, number, number | null, number | null][] = [
       [null, 1, 10, 3, 3],

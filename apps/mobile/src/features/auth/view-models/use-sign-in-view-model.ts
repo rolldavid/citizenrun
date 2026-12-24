@@ -1,11 +1,12 @@
 import { STATE_CODES, StartEmailSignInBodySchema } from '@citizenrun/shared';
 import type { SessionInfo, SignupDetails } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { buildVariants, hidesAppleSignIn } from '@/lib/env';
-import { publicPageUrl, rememberNext, replaceWith, welcomeHref } from '@/lib/navigation';
+import { canGoBack, goBack, publicPageUrl, rememberNext, replaceWith } from '@/lib/navigation';
 import { dropPendingAction } from '@/lib/pending-action';
+import { chosenSignUpMethod, forgetSignUpMethod } from '@/lib/sign-up-request';
 import { failureCode, useIsOnline } from '@/lib/view-models/query';
 import type { ApiFailure, Outcome } from '@/lib/view-models/query';
 import { ageAssurance } from '@/platform/age-assurance';
@@ -105,6 +106,10 @@ async function checkAge(): Promise<SignInEvent> {
 /** SCR-sign-in. The route file passes the `next` parameter. */
 export function useSignInViewModel(input: { next: string | null }): SignInViewModel {
   const [state, dispatch] = useReducer(signInReducer, INITIAL_SIGN_IN_STATE);
+  // Read once, as the screen opens: the prompt that asked has already offered every way in.
+  const [chosenMethod] = useState(chosenSignUpMethod);
+  useEffect(forgetSignUpMethod, []);
+  const [canLeave] = useState(canGoBack);
   const offline = !useIsOnline();
   const client = useQueryClient();
   const inFlight = useRef(false);
@@ -162,7 +167,8 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   });
 
   const onSubmitEmail = (typed: string): void => {
-    if (offline || emailCode.email.status === 'sending' || inFlight.current) return;
+    if (offline || state.providersBusy || inFlight.current) return;
+    if (emailCode.email.status === 'sending') return;
     const email = typed.trim().toLowerCase();
     if (!StartEmailSignInBodySchema.safeParse({ email }).success) {
       dispatch(
@@ -287,6 +293,8 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   const onBack = (): void => {
     const { blocked } = state;
     if (blocked === 'adultsOnly') {
+      // The welcome address draws this same screen, so the refusal is cleared here too.
+      dispatch({ type: 'clearBlock' });
       replaceWith('/welcome');
       return;
     }
@@ -296,7 +304,7 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
       return;
     }
     if (state.stage === 'methods') {
-      replaceWith(welcomeHref(input.next));
+      goBack('/');
       return;
     }
     dispatch({ type: 'back' });
@@ -305,6 +313,7 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   return {
     stage: state.stage,
     signingUp: isSigningUp(state),
+    chosenMethod,
     providersBusy: state.providersBusy,
     // D-455: before any other rule
     appleButton: hidesAppleSignIn(buildVariants) ? null : providers.appleButton,
@@ -337,9 +346,7 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
         : null,
     blocked: state.blocked,
     offline,
-    onChooseEmail: () => {
-      dispatch({ type: 'chooseEmail' });
-    },
+    canLeave,
     onBack,
   };
 }

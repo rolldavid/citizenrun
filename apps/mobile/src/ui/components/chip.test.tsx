@@ -168,6 +168,14 @@ describe('Chip', () => {
     warnings.mockRestore();
   });
 
+  it('on a surface it is filled with the well, and glows once chosen', () => {
+    for (const selected of [false, true]) {
+      const { root } = draw({ onSurface: true, selected });
+      expect(root.style.backgroundColor).toBe(written(color.light.well));
+      expect(root.style.boxShadow).toBe(selected ? drawnShadow('light', 'brand') : '');
+    }
+  });
+
   it('the fixtures hold the thirteen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {

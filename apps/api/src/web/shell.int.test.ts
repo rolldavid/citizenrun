@@ -17,6 +17,7 @@ import {
 import type { OfficeRow } from '@citizenrun/db';
 import {
   DOCUMENT_PAGE_CSS,
+  LANDING_HERO_CSS,
   PUBLIC_HERO_CSS,
   PublicPageDataSchema,
   STATE_CODES,
@@ -817,29 +818,81 @@ async function scoredOffice(
   });
 }
 
-/** Thirteen states, each with two scored offices; the first office of state i ranks 100 - i. */
-async function thirteenStates(testApp: TestApp): Promise<OfficeRow[]> {
-  const best: OfficeRow[] = [];
-  for (const [index, state] of STATE_CODES.slice(0, 13).entries()) {
-    best.push(await scoredOffice(testApp, state, String(100 - index)));
-    await scoredOffice(testApp, state, String(10 - index / 100));
+/** The kinds of office of `closingSoon`, each with its own drawing. */
+const ROW_TYPES = [
+  'mayor',
+  'sheriff',
+  'county-clerk',
+  'county-treasurer',
+  'county-assessor',
+  'school-board',
+  'city-council',
+] as const;
+
+/** An office with its pay on record whose next election's filing closes `days` days from now. */
+async function closingOffice(
+  testApp: TestApp,
+  state: string,
+  days: number,
+  overrides: Parameters<typeof insertOffice>[1] = {},
+): Promise<OfficeRow> {
+  const dayAfter = (count: number) =>
+    new Date(testApp.deps.clock.now().getTime() + count * DAY_MS).toISOString().slice(0, 10);
+  const deadline = dayAfter(days);
+  const office = await scoredOffice(testApp, state, '10', {
+    payAnnualCents: 5_290_000,
+    payAmountCents: 5_290_000,
+    payKind: 'salary',
+    payPeriod: 'year',
+    nextFilingDeadline: deadline,
+    ...overrides,
+  });
+  await insertElection(
+    testApp.deps.db,
+    { officeId: office.id, filingDeadline: deadline, electionDate: dayAfter(days + 30) },
+    { now: testApp.deps.clock.now() },
+  );
+  return office;
+}
+
+/** Seven kinds of office in seven states; the first ranks highest and the last closes first. */
+async function closingSoon(testApp: TestApp): Promise<OfficeRow[]> {
+  const made: OfficeRow[] = [];
+  for (const [index, officeTypeId] of ROW_TYPES.entries()) {
+    const state = STATE_CODES[index];
+    if (state === undefined) {
+      throw new Error('there are more states than kinds');
+    }
+    made.push(
+      await closingOffice(testApp, state, 60 - index, {
+        officeTypeId,
+        rankBase: String(100 - index),
+      }),
+    );
   }
-  return best;
+  return made;
 }
 
 describe('the landing page and the public pages', () => {
-  it('landing data has 12 offices and no post', async () => {
+  it('landing data has one featured office, five whose filing closes soon, and no post', async () => {
     const testApp = await createTestApp();
-    const best = await thirteenStates(testApp);
+    const made = await closingSoon(testApp);
     const first = STATE_CODES[0];
-    await scoredOffice(testApp, first, '1000', { placeholder: true });
-    await scoredOffice(testApp, first, '1001', { retiredAt: testApp.deps.clock.now() });
-    await scoredOffice(testApp, 'ZZ', null);
+    // Each of these ranks above every office of the page and is none it may show.
+    const above = { officeTypeId: 'coop-board', rankBase: '1000' };
+    await closingOffice(testApp, first, 40, { ...above, placeholder: true });
+    await closingOffice(testApp, first, 40, { ...above, retiredAt: testApp.deps.clock.now() });
+    await closingOffice(testApp, first, 40, { ...above, payAnnualCents: null });
+    await closingOffice(testApp, first, 40, { ...above, retentionOnly: true });
+    await closingOffice(testApp, first, 40, { ...above, officeTypeId: 'district-attorney' });
+    await closingOffice(testApp, first, -2, above);
+    await closingOffice(testApp, first, 200, above);
+    await scoredOffice(testApp, first, '1000', { officeTypeId: 'coop-board' });
     const marker = await insertUser(testApp.deps.db, { handle: 'test_marker_handle' });
     await insertPost(testApp.deps.db, { authorId: marker.id });
     await insertDeclaration(testApp.deps.db, {
       userId: marker.id,
-      officeId: best[0]?.id ?? '',
+      officeId: made[0]?.id ?? '',
       public: true,
     });
 
@@ -858,12 +911,18 @@ describe('the landing page and the public pages', () => {
     expect(html).toContain(
       '<meta property="og:image:alt" content="See the offices you could run for.">',
     );
-    expect(html).not.toContain('os-hero');
+    // The first view is written into the page, with its own stylesheet and no picture.
+    expect(html).toContain('<div id="os-hero" class="os-landing">');
+    expect(html).toContain('<h1 class="os-landing__title">See the offices you could run for.</h1>');
+    expect(html).toContain(`<style>${LANDING_HERO_CSS}</style>`);
     expect(html).not.toContain(PUBLIC_HERO_CSS);
+    expect(html).not.toMatch(/<div id="os-hero"[\s\S]*<img /);
     expect(html).not.toContain('test_marker_handle');
 
     const sample = landingOffices(html);
-    expect(sample.map((office) => office.id)).toEqual(best.slice(0, 12).map((office) => office.id));
+    // The best scored is featured; the next five stand in the order their filing closes.
+    const row = made.slice(1, 6).reverse();
+    expect(sample.map((office) => office.id)).toEqual([made[0], ...row].map((it) => it?.id));
     for (const office of sample) {
       expect(office.viewer).toEqual({
         following: false,
@@ -874,34 +933,42 @@ describe('the landing page and the public pages', () => {
     }
   });
 
+  it('with nothing that closes soon, one office with a later deadline is featured alone', async () => {
+    const testApp = await createTestApp();
+    const best = await closingOffice(testApp, 'CA', 300, { officeTypeId: 'mayor', rankBase: '50' });
+    await closingOffice(testApp, 'TX', 200, { officeTypeId: 'sheriff', rankBase: '40' });
+    const html = await (await send(testApp, 'GET', '/')).text();
+    expect(landingOffices(html).map((office) => office.id)).toEqual([best.id]);
+  });
+
   it('the sample is cached for one hour', async () => {
     const testApp = await createTestApp();
-    const best = await thirteenStates(testApp);
-    const firstIds = landingOffices(await (await send(testApp, 'GET', '/')).text()).map(
-      (office) => office.id,
-    );
-    const thirteenth = best[12];
-    if (thirteenth === undefined) {
-      throw new Error('thirteen states were made');
+    const made = await closingSoon(testApp);
+    const read = async () =>
+      landingOffices(await (await send(testApp, 'GET', '/')).text()).map((office) => office.id);
+    const firstIds = await read();
+    const seventh = made[6];
+    if (seventh === undefined) {
+      throw new Error('seven offices were made');
     }
+    expect(firstIds).not.toContain(seventh.id);
     await testApp.deps.db
       .update(offices)
       .set({ rankBase: '5000' })
-      .where(eq(offices.id, thirteenth.id));
+      .where(eq(offices.id, seventh.id));
 
     testApp.fakes.clock.advance(HOUR_MS - 1_000);
-    const cached = landingOffices(await (await send(testApp, 'GET', '/')).text());
-    expect(cached.map((office) => office.id)).toEqual(firstIds);
+    expect(await read()).toEqual(firstIds);
 
     testApp.fakes.clock.advance(2_000);
-    const rebuilt = landingOffices(await (await send(testApp, 'GET', '/')).text());
-    expect(rebuilt[0]?.id).toBe(thirteenth.id);
-    expect(rebuilt).toHaveLength(12);
+    const rebuilt = await read();
+    expect(rebuilt[0]).toBe(seventh.id);
+    expect(rebuilt).toHaveLength(6);
   });
 
   it('a failed read serves the last sample and is tried again after a minute', async () => {
     const testApp = await createTestApp();
-    const office = await scoredOffice(testApp, 'CA', '30');
+    const office = await closingOffice(testApp, 'CA', 60, { officeTypeId: 'mayor' });
     const read = async () => {
       const response = await send(testApp, 'GET', '/');
       expect(response.status).toBe(200);
@@ -909,7 +976,10 @@ describe('the landing page and the public pages', () => {
     };
     expect(await read()).toEqual([office.id]);
 
-    const added = await scoredOffice(testApp, 'TX', '40');
+    const added = await closingOffice(testApp, 'TX', 50, {
+      officeTypeId: 'sheriff',
+      rankBase: '40',
+    });
     testApp.fakes.clock.advance(HOUR_MS);
     const execute = vi
       .spyOn(testApp.deps.db, 'execute')
@@ -929,7 +999,7 @@ describe('the landing page and the public pages', () => {
 
   it('a failed first read opens the page with no office', async () => {
     const testApp = await createTestApp();
-    const office = await scoredOffice(testApp, 'CA', '30');
+    const office = await closingOffice(testApp, 'CA', 60, { officeTypeId: 'mayor' });
     const execute = vi
       .spyOn(testApp.deps.db, 'execute')
       .mockRejectedValue(new Error('canceling statement due to statement timeout'));
@@ -945,12 +1015,12 @@ describe('the landing page and the public pages', () => {
     expect(again.map((entry) => entry.id)).toEqual([office.id]);
   });
 
-  it('fewer states give a shorter sample', async () => {
+  it('with no office that has its pay and a deadline ahead, the page opens with none', async () => {
     const testApp = await createTestApp();
-    const one = await scoredOffice(testApp, 'CA', '30');
-    const two = await scoredOffice(testApp, 'TX', '40');
-    const html = await (await send(testApp, 'GET', '/')).text();
-    expect(landingOffices(html).map((office) => office.id)).toEqual([two.id, one.id]);
+    await scoredOffice(testApp, 'CA', '30');
+    const response = await send(testApp, 'GET', '/');
+    expect(response.status).toBe(200);
+    expect(landingOffices(await response.text())).toEqual([]);
   });
 
   it('the signed-in home is the plain shell', async () => {
@@ -998,6 +1068,40 @@ describe('the landing page and the public pages', () => {
       expect(html, path).toContain('id="os-page-data"');
     }
     expectRedirect(await send(testApp, 'GET', '/activity'), '/?next=%2Factivity');
+  });
+
+  it('the app starts after the image of a hero, and at once without one', async () => {
+    const testApp = await createTestApp();
+    const { db } = testApp.deps;
+    const office = await scoredOffice(testApp, 'ZZ', '10');
+    const person = await insertPerson(db);
+    const running = `<script src="${CHUNK}" defer></script>`;
+    const held = `<link rel="preload" as="script" href="${CHUNK}" fetchpriority="low" data-os-app>`;
+
+    const withImage = await send(testApp, 'GET', `/office/${office.slug}`);
+    const image = await withImage.text();
+    expect(image).toMatch(/<div id="os-hero"[\s\S]*<img /);
+    expect(image).toContain(held);
+    expect(image).toContain(`<script>${HERO_FIRST_JS}</script>`);
+    expect(image).not.toContain(running);
+    const policy = directives(withImage.headers.get('content-security-policy') ?? '');
+    expect(policy.get('script-src')).toContain(sha256Source(HERO_FIRST_JS));
+
+    // A person with no photo: the hero holds no image to wait for.
+    const text = await (await send(testApp, 'GET', `/c/${person.slug}`)).text();
+    expect(text).toContain('id="os-hero"');
+    expect(text).not.toMatch(/<div id="os-hero"[\s\S]*<img /);
+    for (const html of [text, await (await send(testApp, 'GET', '/')).text()]) {
+      expect(html).toContain(running);
+      expect(html).not.toContain('data-os-app');
+    }
+
+    // With the summary switched off no hero is written, so nothing is waited for.
+    summary.on = false;
+    const off = await (await send(testApp, 'GET', `/office/${office.slug}`)).text();
+    summary.on = null;
+    expect(off).toContain(running);
+    expect(off).not.toContain('data-os-app');
   });
 
   it('the app starts after the image of a hero, and at once without one', async () => {

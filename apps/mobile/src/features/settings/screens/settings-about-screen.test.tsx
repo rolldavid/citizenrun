@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as fixtures from '@/features/settings/view-models/settings-about.fixtures';
 import type { SettingsAboutViewModel } from '@/features/settings/view-models/settings-about.types';
 import { renderWithProviders, setViewport } from '@/test/render';
+import { color } from '@/ui/tokens';
 
 import { SettingsAboutScreenView } from './settings-about-screen';
 
@@ -51,6 +52,20 @@ function draw(vm: SettingsAboutViewModel): HTMLElement {
   return screen.getByTestId('settings.about');
 }
 
+/** The nearest thing behind an element that is painted as a surface, or null on the bare page. */
+function surfaceUnder(element: HTMLElement): HTMLElement | null {
+  const painted = document.createElement('div');
+  painted.style.backgroundColor = color.light.surface;
+  let behind = element.parentElement;
+  while (
+    behind !== null &&
+    window.getComputedStyle(behind).backgroundColor !== painted.style.backgroundColor
+  ) {
+    behind = behind.parentElement;
+  }
+  return behind;
+}
+
 function rowIds(root: HTMLElement): string[] {
   return [...root.querySelectorAll('[data-testid^="settings.about-"]')]
     .map((row) => row.getAttribute('data-testid') ?? '')
@@ -65,6 +80,29 @@ function pressed(root: HTMLElement): string[] {
     .filter((id) => id.startsWith('settings.about-'));
 }
 
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  let drawn = 0;
+  for (const role of CONTROL_ROLES) {
+    const controls = screen.queryAllByRole(role);
+    drawn += controls.length;
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      controls.length,
+    );
+  }
+  // Every state has a control: a bare page would pass for a named one.
+  expect(drawn, fixture).toBeGreaterThan(0);
+}
+
+describe('renders every fixture with named controls', () => {
+  it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+    draw(vm);
+    expectNamedControls(name);
+  });
+});
+
 describe('SettingsAboutScreenView', () => {
   it('renders every fixture', () => {
     expect(Object.keys(FIXTURES).sort()).toEqual([
@@ -77,6 +115,15 @@ describe('SettingsAboutScreenView', () => {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
     }
+  });
+
+  it('stands the policy rows on one card', () => {
+    const root = draw(fixtures.aboutM9);
+    const rows = pressed(root).map((id) => screen.getByTestId(id));
+    // The nearest surface behind each row is the same card.
+    const cards = new Set(rows.map(surfaceUnder));
+    expect(cards.size).toBe(1);
+    expect(cards.has(null)).toBe(false);
   });
 
   it('one heading, the sentences, the links', () => {
@@ -132,13 +179,18 @@ describe('SettingsAboutScreenView', () => {
         .map((heading) => heading.textContent),
     ).toEqual(['Where the data comes from', 'Policies and help']);
 
-    // Every source as it is given, in its order, one item each.
-    const items = within(root).getAllByRole('listitem');
-    expect(items.map((item) => item.textContent)).toEqual(
-      SOURCE_CREDITS.map((source) => source.name),
+    // Every source once, in the order given: a publisher of many files is credited by one line.
+    const credited = SOURCE_CREDITS.filter(
+      (source, index) => SOURCE_CREDITS.findIndex((other) => other.name === source.name) === index,
     );
+    expect(credited.length).toBeLessThan(SOURCE_CREDITS.length);
+    expect(new Set(credited.map((source) => source.name))).toEqual(
+      new Set(SOURCE_CREDITS.map((source) => source.name)),
+    );
+    const items = within(root).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual(credited.map((source) => source.name));
     // One link per source with a secure address, opening outside the app.
-    const linked = SOURCE_CREDITS.flatMap((source, index) =>
+    const linked = credited.flatMap((source, index) =>
       source.url?.startsWith('https://') === true ? [{ ...source, index }] : [],
     );
     expect(linked.length).toBeGreaterThan(0);

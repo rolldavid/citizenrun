@@ -36,6 +36,7 @@ export * from './tooltip';
 export * from './toast';
 export * from './form-field';
 export * from './text-field';
+export * from './zip-field';
 export * from './search-field';
 export * from './address-field';
 export * from './handle-field';
@@ -96,6 +97,7 @@ export * from './pill';
 export * from './hero';
 export * from './featured-card';
 export * from './fact-tile';
+export * from './fact-tiles';
 export * from './group-card';
 // C-ProgressRing's and C-ProgressCard's files also export the arc and the frame they share with
 // the deadline components; `@/ui` takes the components alone.

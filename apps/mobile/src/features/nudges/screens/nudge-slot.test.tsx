@@ -29,6 +29,9 @@ const INLINE: readonly [InlineNudgeId, NudgeViewModel, string][] = [
   ['activity_empty', fixtures.nudgeActivityEmpty.nudge, 'Turn on alerts in the app.'],
 ];
 
+/** The roles a person presses, types in or picks: each control of one needs a name. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
 /** Renders one slot, in place of whatever was drawn before, and gives back what holds it. */
 function draw(vm: NudgeViewModel): HTMLElement {
   cleanup();
@@ -70,6 +73,19 @@ describe('NudgeSlotView', () => {
     expect(warnings).not.toHaveBeenCalled();
     errors.mockRestore();
     warnings.mockRestore();
+  });
+
+  it('renders every fixture with named controls', () => {
+    for (const [name, specimen] of Object.entries(fixtures)) {
+      draw(specimen.nudge);
+      // A fixture with a nudge draws its button and its close button; one without draws neither.
+      expect(screen.queryAllByRole('button'), name).toHaveLength(specimen.nudge === null ? 0 : 2);
+      for (const role of CONTROL_ROLES) {
+        expect(screen.queryAllByRole(role, { name: /\S/ }), `${name}: ${role}`).toHaveLength(
+          screen.queryAllByRole(role).length,
+        );
+      }
+    }
   });
 
   it('an empty slot keeps no height', () => {

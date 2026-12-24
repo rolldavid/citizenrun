@@ -1,35 +1,78 @@
-import { assertNever, formatDate } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
-import { illustrationFor } from '../art/office-art.tsx';
+import {
+  assertNever,
+  formatDate,
+  OFFICE_FAMILY_TINT,
+  OFFICE_ILLUSTRATION_FAMILY,
+} from '@citizenrun/shared';
+import type { LevelId, OfficeSummary, TFunction } from '@citizenrun/shared';
+import { validOutline } from '../art/district-shape.tsx';
+import { illustrationFor } from '../art/illustration.ts';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
-import { clipText, measureText } from '../layout-text.ts';
+import { fitNumber, measureText } from '../layout-text.ts';
 import type { TextStyle } from '../layout-text.ts';
 import { compactCountText, compactMoneyText, countText, moneyText } from './figures.ts';
-import { filingCount, officePay } from './office-facts.ts';
-import type { FilingCount, OfficePay } from './office-facts.ts';
-import { leadIssueId, officeTitleText, placeText } from './office-text.ts';
-import type { BigNumberModel } from './region-models.ts';
+import {
+  filingCount,
+  FLAG_DAYS,
+  isFarDeadline,
+  officePay,
+  YEAR_FROM_DAYS,
+} from './office-facts.ts';
+import type { OfficePay } from './office-facts.ts';
+import { leadIssueId, levelLabel, officeTitleText, placeText } from './office-text.ts';
 import type { RunAgainstData } from './run-against.ts';
 
-// CARD-thumbnail: the models of the grid thumbnails, one kind per template of a card. The office
-// thumbnail makes the same choice of figure and takes the same estimate word as the office's card,
-// under a caption short enough for a cell, and no thumbnail shows a day count without its date. The
-// builders of the other kinds are in thumbnail-kinds.ts, which the server reaches (D-1052); of
-// those the app takes only the filing's statement builder, from the root entry.
+// CARD-thumbnail: the models of the grid thumbnails, one kind per template of a card. This file
+// builds the office's: a picture, the filing date, the title, the level with the place, and the one
+// strongest figure known. What is not known is left off, never said. The candidate's builder is in
+// thumbnail-candidate.ts, and the builders of the kinds only the server draws are in
+// thumbnail-kinds.ts (D-1052).
+
+type Outline = { svg: string; bbox: [number, number, number, number] };
+
+/** The tints an office's picture may stand on: decoration, and never the coral that says Run (D-909). */
+export type ThumbTint = (typeof OFFICE_FAMILY_TINT)[keyof typeof OFFICE_FAMILY_TINT];
+
+/** The one figure at the foot of an office's tile, with the words before and after it. */
+export type ThumbFigure = {
+  /** The estimate word; null for an exact figure. */
+  before: string | null;
+  value: string;
+  /** What the figure counts; null where the value says it. */
+  after: string | null;
+};
 
 /** CARD-thumbnail: one member per kind of thumbnail. */
 export type ThumbModel =
   | {
       kind: 'office';
-      /** The lead issue, whose tile the thumbnail carries; null for none. */
+      /** The lead issue, whose tile stands on the picture; null for none. */
       issueId: string | null;
+      picture: { kind: 'drawing'; illustrationId: string } | { kind: 'district'; outline: Outline };
+      tint: ThumbTint;
+      /** When filing closes; null when it has closed or no date is known. `soon`: seven days or fewer. */
+      date: { text: string; soon: boolean } | null;
       /** The office title, or what stands for a title the face cannot draw. */
       title: string;
-      illustrationId: string;
-      big: BigNumberModel;
-      /** The day count with its date, the date alone, or the place; '' when nothing of the place can be drawn. */
-      lastLine: string;
+      level: LevelId;
+      /** The place, or the level's name when nothing of the place can be drawn. */
+      place: string;
+      /** The strongest known figure; null when none is known. */
+      figure: ThumbFigure | null;
+    }
+  | {
+      kind: 'candidate';
+      /** The person's photo; null stands their initials in its place. */
+      photoHref: string | null;
+      initials: string;
+      /** Where the candidacy stands: "Filed"; null for a status that is no filing. */
+      tag: string | null;
+      name: string;
+      /** The office and its place. */
+      line: string;
+      /** What the tile is of: "Candidate". */
+      word: string;
     }
   | {
       kind: 'poster';
@@ -39,7 +82,7 @@ export type ThumbModel =
       office: string;
       /** Drawn in the district's place when there is no outline. */
       illustrationId: string;
-      outline: { svg: string; bbox: [number, number, number, number] } | null;
+      outline: Outline | null;
     }
   | {
       kind: 'deadline';
@@ -69,52 +112,55 @@ export type ThumbModel =
 /** The office member of CARD-thumbnail. */
 export type OfficeThumbModel = Extract<ThumbModel, { kind: 'office' }>;
 
-/** The width the figure is fitted to, after its estimate word: the measure. */
-export const THUMB_FIGURE_WIDTH = CANVAS.measure;
-/** The room inside the last line's pill, at its left and right. */
-export const THUMB_LINE_PADDING = 44;
-/** The width the last line keeps to: its pill's inner width. */
-export const THUMB_LINE_WIDTH = CANVAS.measure - 2 * THUMB_LINE_PADDING;
-/** The estimate word before the figure: the size of the thumbnail's other words, the smallest a thumbnail sets. */
-export const THUMB_ABOUT_STYLE: TextStyle = { face: 'medium', size: CANVAS.type.thumb.caption };
-export const THUMB_CAPTION_STYLE: TextStyle = { face: 'medium', size: CANVAS.type.thumb.caption };
-export const THUMB_LINE_STYLE: TextStyle = { face: 'medium', size: CANVAS.type.thumb.line };
+const TYPE = CANVAS.type.gridTile;
 
-/** The units between the estimate word and the figure after it. */
-const ABOUT_GAP = 22;
-/** The most code points a thumbnail caption may have. */
-const CAPTION_BUDGET = 14;
-/** From this many days the date prints its year in place of the weekday. */
-const YEAR_FROM_DAYS = 330;
+/** The left and right edge of a tile's words, and the width between them. */
+export const TILE_MARGIN = 65;
+export const TILE_MEASURE = CANVAS.width - 2 * TILE_MARGIN;
+/** The words beside the figure, the place and the date: the smallest a thumbnail sets. */
+export const TILE_WORDS: TextStyle = { face: 'medium', size: TYPE.words };
+/** The room between the figure and a word beside it. */
+export const FIGURE_GAP = 22;
+/** The widest a date may run in its pill: what the issue's tile leaves it. */
+export const DATE_WIDTH = 742;
 
-/** The width the estimate word takes before the figure, with its gap; 0 without a word. */
-export function thumbAboutPrefix(aboutWord: string | null): number {
-  return aboutWord === null ? 0 : measureText(aboutWord, THUMB_ABOUT_STYLE) + ABOUT_GAP;
+/** The width the words beside a figure take, with their gaps. */
+export function figureWordsWidth(figure: ThumbFigure): number {
+  return [figure.before, figure.after]
+    .filter((word): word is string => word !== null)
+    .reduce((width, word) => width + measureText(word, TILE_WORDS) + FIGURE_GAP, 0);
 }
 
-/** True when a figure after its estimate word is wider than the measure at the figure's smallest size. */
-function overflowsThumb(value: string, aboutWord: string | null): boolean {
-  const width = measureText(value, { face: 'bold', size: CANVAS.type.thumb.bigNumber.min });
-  return thumbAboutPrefix(aboutWord) + width > THUMB_FIGURE_WIDTH;
+/** True when a figure of `size` is wider with its words than the tile. */
+function overflows(figure: ThumbFigure, size: number): boolean {
+  const width = measureText(figure.value, { face: 'bold', size });
+  return figureWordsWidth(figure) + width > TILE_MEASURE;
 }
 
-/** A figure for the thumbnail: in full, or compact only when it is too wide at the smallest size. */
-function figure(
+/**
+ * The size a figure is set at: the largest at which it stands on one line with its words. Between
+ * the longest words, "about" and "per day served", it may go down to the size of the words.
+ */
+export function figureSize(figure: ThumbFigure): number {
+  const { min, max } = TYPE.figure;
+  return fitNumber(figure.value, TILE_MEASURE - figureWordsWidth(figure), {
+    min: overflows(figure, min) ? TYPE.words : min,
+    max,
+  });
+}
+
+/** A figure in full, or compact only when it is too wide at the smallest size. */
+function figureOf(
+  words: Pick<ThumbFigure, 'before' | 'after'>,
   full: string,
   compact: () => string,
-  aboutWord: string | null,
-  caption: string,
-): BigNumberModel {
-  return {
-    kind: 'figure',
-    value: overflowsThumb(full, aboutWord) ? compact() : full,
-    aboutWord,
-    caption,
-  };
+): ThumbFigure {
+  const whole = { ...words, value: full };
+  return overflows(whole, TYPE.figure.min) ? { ...words, value: compact() } : whole;
 }
 
-/** The caption under pay: its period alone. The hours a week do not fit a cell. */
-function payCaption(period: OfficePay['period'], t: TFunction): string {
+/** What a paid amount is paid for: its period alone. */
+function payWord(period: Exclude<OfficePay['period'], 'none'>, t: TFunction): string {
   switch (period) {
     case 'year':
       return t('cards:thumb.captionYear');
@@ -124,79 +170,82 @@ function payCaption(period: OfficePay['period'], t: TFunction): string {
       return t('cards:thumb.captionMeeting');
     case 'day':
       return t('cards:thumb.captionDay');
-    case 'none':
-      return t('cards:thumb.captionUnpaid');
     default:
       return assertNever(period);
   }
 }
 
-/**
- * The one figure of a thumbnail: the first of pay, votes to win and days to file that is known,
- * or the unknown phrase for pay when none is.
- */
-function bigOf(
-  data: RunAgainstData,
-  filing: FilingCount,
+/** The strongest known figure: what the office pays, else the votes it takes to win; null for neither. */
+function strongestFigure(
+  office: OfficeSummary,
   t: TFunction,
   ctx: CardContext,
-): BigNumberModel {
-  const { office } = data;
+): ThumbFigure | null {
   const pay = officePay(office);
   if (pay !== null) {
-    const { cents } = pay;
-    return figure(
+    const { cents, period } = pay;
+    if (period === 'none') {
+      return { before: null, value: t('cards:thumb.unpaid'), after: null };
+    }
+    return figureOf(
+      { before: pay.about ? t('common:about') : null, after: payWord(period, t) },
       moneyText(cents, ctx),
       () => compactMoneyText(cents, t, ctx),
-      pay.about ? t('common:about') : null,
-      payCaption(pay.period, t),
     );
   }
   const votes = office.votesToWin;
-  if (votes !== null) {
-    return figure(
-      countText(votes, ctx),
-      () => compactCountText(votes, t, ctx),
-      office.votesEstimated === true ? t('common:about') : null,
-      t('cards:thumb.captionVotes'),
-    );
+  if (votes === null) {
+    return null;
   }
-  if (filing.kind === 'countable') {
-    const { days } = filing;
-    return figure(
-      countText(days, ctx),
-      () => compactCountText(days, t, ctx),
-      null,
-      t('cards:thumb.captionDays', { count: days }),
-    );
-  }
-  return {
-    kind: 'unknown',
-    phrase: t('common:notKnownYet'),
-    caption: t('cards:run.captionPayOnly'),
-  };
+  return figureOf(
+    {
+      before: office.votesEstimated === true ? t('common:about') : null,
+      after: t('cards:thumb.captionVotes'),
+    },
+    countText(votes, ctx),
+    () => compactCountText(votes, t, ctx),
+  );
 }
 
 /**
- * The last line: the day count with its date, or the date alone when both do not fit; with no
- * deadline to count to, the place, cut to the line's width.
+ * When filing closes, as the pill says it: the day count with its date; past a year, the month and
+ * the year with no count. A count never goes without its date, and a date is never cut: where both
+ * do not fit, the date stands alone.
  */
-function lastLineOf(
-  data: RunAgainstData,
-  filing: FilingCount,
-  t: TFunction,
-  ctx: CardContext,
-): string {
+function dateOf(office: OfficeSummary, t: TFunction, ctx: CardContext): OfficeThumbModel['date'] {
+  const filing = filingCount(office, ctx);
   if (filing.kind !== 'countable') {
-    return clipText(placeText(data.office, t), THUMB_LINE_STYLE, THUMB_LINE_WIDTH);
+    return null;
   }
-  const date = formatDate(
-    filing.date,
-    ctx.locale,
-    filing.days >= YEAR_FROM_DAYS ? 'medium' : 'weekdayShort',
-  );
-  const line = t('cards:thumb.daysDate', { count: filing.days, date });
-  return measureText(line, THUMB_LINE_STYLE) > THUMB_LINE_WIDTH ? date : line;
+  const { days } = filing;
+  if (isFarDeadline(days)) {
+    return { text: formatDate(filing.date, ctx.locale, 'monthYear'), soon: false };
+  }
+  const date = formatDate(filing.date, ctx.locale, days >= YEAR_FROM_DAYS ? 'medium' : 'short');
+  const whole = t('cards:thumb.daysDate', { count: days, date });
+  return {
+    text: measureText(whole, TILE_WORDS) > DATE_WIDTH ? date : whole,
+    soon: days <= FLAG_DAYS,
+  };
+}
+
+/** True when the drawing of an office's type was made for that type, and not lent by another. */
+function hasOwnDrawing(officeTypeId: string): boolean {
+  return illustrationFor(officeTypeId) === officeTypeId;
+}
+
+/** The office's own drawing; else the shape of its district; else the drawing its type is lent. */
+function pictureOf(office: OfficeSummary): OfficeThumbModel['picture'] {
+  const { outline } = office;
+  return !hasOwnDrawing(office.officeTypeId) && outline !== null && validOutline(outline.svg)
+    ? { kind: 'district', outline }
+    : { kind: 'drawing', illustrationId: illustrationFor(office.officeTypeId) };
+}
+
+/** The tint of the family an office's drawing belongs to, as C-OfficeTile takes it. */
+function tintOf(office: OfficeSummary): ThumbTint {
+  const family = OFFICE_ILLUSTRATION_FAMILY[illustrationFor(office.officeTypeId)];
+  return family === undefined ? 'tintBlue' : OFFICE_FAMILY_TINT[family];
 }
 
 /** The office thumbnail of one office. Pure: reads no clock; the date comes from ctx.now. */
@@ -206,57 +255,32 @@ export function buildOfficeThumb(
   ctx: CardContext,
 ): OfficeThumbModel {
   const { office } = data;
-  const filing = filingCount(office, ctx);
+  const place = placeText(office, t);
   return {
     kind: 'office',
     issueId: leadIssueId(office),
+    picture: pictureOf(office),
+    tint: tintOf(office),
+    date: dateOf(office, t, ctx),
     title: officeTitleText(office, t),
-    illustrationId: illustrationFor(office.officeTypeId),
-    big: bigOf(data, filing, t, ctx),
-    lastLine: lastLineOf(data, filing, t, ctx),
+    level: office.level,
+    place: place === '' ? levelLabel(office.level, t) : place,
+    figure: strongestFigure(office, t, ctx),
   };
-}
-
-/** The length of a string in code points. */
-function lengthOf(text: string): number {
-  return Array.from(text).length;
-}
-
-function bigProblems(big: BigNumberModel): string[] {
-  const problems: string[] = [];
-  if (big.kind === 'figure') {
-    if (overflowsThumb(big.value, big.aboutWord)) {
-      problems.push(`big number "${big.value}" does not fit the measure`);
-    }
-    if (big.aboutWord !== null && lengthOf(big.aboutWord) > CANVAS.budget.aboutWord) {
-      problems.push(
-        `estimate word "${big.aboutWord}" is over ${String(CANVAS.budget.aboutWord)} characters`,
-      );
-    }
-  } else {
-    const smallest = CANVAS.type.heroUnknown.at(-1) ?? CANVAS.type.heroUnknown[0];
-    if (measureText(big.phrase, { face: 'medium', size: smallest }) > THUMB_FIGURE_WIDTH) {
-      problems.push(`unknown phrase "${big.phrase}" does not fit the measure`);
-    }
-  }
-  if (lengthOf(big.caption) > CAPTION_BUDGET) {
-    problems.push(`caption "${big.caption}" is over ${String(CAPTION_BUDGET)} characters`);
-  } else if (measureText(big.caption, THUMB_CAPTION_STYLE) > THUMB_FIGURE_WIDTH) {
-    problems.push(`caption "${big.caption}" does not fit the measure`);
-  }
-  return problems;
 }
 
 /**
  * One sentence per fit problem of the office thumbnail; [] when every line keeps to its slot. A
- * place is cut to the last line's width when the model is built, so a last line that is still too
- * wide is a day count or a date. A last line that fell back to the date alone is no problem.
+ * title or a place that is cut when it is drawn is data, and is no problem here.
  */
 export function thumbFitProblems(model: OfficeThumbModel): string[] {
+  const { date, figure } = model;
   return [
-    ...bigProblems(model.big),
-    ...(measureText(model.lastLine, THUMB_LINE_STYLE) > THUMB_LINE_WIDTH
-      ? [`thumbnail line "${model.lastLine}" does not fit its pill`]
+    ...(date !== null && measureText(date.text, TILE_WORDS) > DATE_WIDTH
+      ? [`thumbnail date "${date.text}" does not fit its pill`]
+      : []),
+    ...(figure !== null && overflows(figure, TYPE.words)
+      ? [`thumbnail figure "${figure.value}" does not fit with its words`]
       : []),
   ];
 }

@@ -50,7 +50,7 @@ test.describe('District maps', () => {
     const path = `/office/${officeSlug}`;
     await page.goto(path);
     const card = page.getByTestId(office.miniMap);
-    await expect(card).toHaveAccessibleName(/^Map with /);
+    await expect(card).toHaveAccessibleName(/ Map with .+ highlighted$/);
     await expect(page.getByTestId(office.miniMapPart.id('map'))).toHaveAttribute(
       'data-map-state',
       'ready',
@@ -60,7 +60,7 @@ test.describe('District maps', () => {
       3,
     );
     const label = await card.getAttribute('aria-label');
-    const place = /^Map with (.+?) highlighted/.exec(label ?? '')?.[1];
+    const place = / Map with (.+?) highlighted$/.exec(label ?? '')?.[1];
     if (!place) throw new Error('The preview must identify its district');
     await card.focus();
     await page.keyboard.press('Enter');
@@ -82,7 +82,7 @@ test.describe('District maps', () => {
     const { districtHolder } = seedFacts();
     await page.goto(`/c/${districtHolder.person}`);
     const card = page.getByTestId(person.miniMap);
-    await expect(card).toHaveAccessibleName(/^Map with /);
+    await expect(card).toHaveAccessibleName(/ on the map$/);
     await card.click();
     await selected(page, districtHolder.office);
   });
@@ -111,7 +111,6 @@ test('sign in returns a visitor to the district', async ({ page, context }, test
   expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(district);
   // The link Explore gives a visitor there, which names the district to come back to.
   await page.goto(`/sign-in?next=${encodeURIComponent(district)}`);
-  await page.getByTestId(auth.emailOption).click();
   await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();

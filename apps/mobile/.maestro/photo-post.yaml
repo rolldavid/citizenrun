@@ -7,6 +7,9 @@ appId: ${APP_ID}
 tags:
   - m05
   - photo-post
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - launchApp:
     clearState: true
@@ -40,10 +43,12 @@ tags:
     when:
       platform: iOS
     commands:
+      # One photo of this year, as the picker names it: the tab and the grid begin with the word too.
       - tapOn:
-          text: 'Photo.*'
+          text: 'Photo, [^,]+, \d+:\d+.[AP]M'
           index: 0
-      - tapOn: 'Add'
+      # "Add" until iOS 26; iOS 27 draws a tick that is read as "Done".
+      - tapOn: 'Add|Done'
 - extendedWaitUntil:
     visible:
       id: 'post.crop-confirm'
@@ -57,7 +62,10 @@ tags:
 - tapOn:
     id: 'post.tag-row'
 # The office's title, read from the local stack the flow runs against.
-- evalScript: "${output.officeTitle = json(http.get((typeof API_ORIGIN === 'undefined' ? 'http://localhost:8080' : API_ORIGIN) + '/v1/offices/' + officeWithDeadline).body).title}"
+- runScript:
+    file: scripts/office-title.js
+    env:
+      OFFICE: ${officeWithDeadline}
 - tapOn:
     id: 'post.tag-office-search'
 - inputText: ${output.officeTitle}
@@ -70,18 +78,23 @@ tags:
     index: 0
 - assertVisible:
     id: 'post.tag-office-chosen-.*'
-- hideKeyboard
-# The sheet is closed by drawing it down by its grabber.
-- swipe:
-    from:
-      id: 'post.tag-sheet-grabber'
-    direction: DOWN
+# On an iPhone the grabber is above the keyboard, and hiding it takes a drag over the list's rows.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+# The sheet is closed by its grabber, a button: the sheet does not follow a drag yet.
+- tapOn:
+    id: 'post.tag-sheet-grabber'
 - extendedWaitUntil:
     notVisible:
       id: 'post.tag-sheet'
     timeout: 15000
+# The post is processed within seconds, so the tap does not wait for the screen to rest.
 - tapOn:
     id: 'post.submit'
+    waitToSettleTimeoutMs: 200
 # Home, at once: the post is sent, then processed.
 - extendedWaitUntil:
     visible:

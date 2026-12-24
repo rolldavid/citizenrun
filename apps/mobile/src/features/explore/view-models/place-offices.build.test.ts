@@ -73,6 +73,12 @@ describe('the offices of a place', () => {
     ).toEqual({ issue: 'climate', fitsDayJob: 'true', minImpact: 25 });
   });
 
+  it('counts the one level chosen, and each group asks for its own', () => {
+    const filters = { ...DEFAULT_EXPLORE_FILTERS, level: 'county' as const };
+    expect(placeFilterParams(filters, null)).toEqual({ level: 'county' });
+    expect(placeGroupListParams(PLACE.district.id, 'local', filters, null, 4).level).toBe('local');
+  });
+
   it('asks for one level of the place in the chosen order', () => {
     const filters = { ...DEFAULT_EXPLORE_FILTERS, sort: 'pay' as const };
     expect(placeGroupListParams(PLACE.district.id, 'special', filters, null, 20)).toEqual({

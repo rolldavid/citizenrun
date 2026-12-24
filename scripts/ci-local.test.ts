@@ -336,6 +336,11 @@ describe('the nightly local forms', () => {
     ]);
     expect(args).toContain(`APP_ID=${development.androidPackage}`);
     expect(args).toContain(`APP_SCHEME=${development.scheme}`);
+    // The candidate flow signs in as the emulator's own helper; the nightly job names the same one.
+    expect(args).toContain('HELPER_EMAIL=seed_user_17@example.test');
+    expect(readFileSync(join(ROOT, '.github/workflows/nightly.yml'), 'utf8')).toContain(
+      'args+=(-e "HELPER_EMAIL=seed_user_17@example.test")',
+    );
     expect(BRAND.variants.development.androidPackage).toBe(development.androidPackage);
     // Read from the brand module, never written into the script.
     const source = readFileSync(join(ROOT, 'scripts/ci-local.ts'), 'utf8');
@@ -365,19 +370,27 @@ describe('the nightly local forms', () => {
     );
     const reverse8080 = commands.indexOf('/sdk/platform-tools/adb reverse tcp:8080 tcp:8080');
     const reverse8090 = commands.indexOf('/sdk/platform-tools/adb reverse tcp:8090 tcp:8090');
+    // The object store: the phone uploads straight to it.
+    const reverse8333 = commands.indexOf('/sdk/platform-tools/adb reverse tcp:8333 tcp:8333');
     const flowsAt = commands.findIndex((line) => line.startsWith('maestro test '));
     expect(reverse8080).toBeGreaterThanOrEqual(0);
     expect(reverse8090).toBeGreaterThanOrEqual(0);
     expect(flowsAt).toBe(commands.length - 1);
     expect(reverse8080).toBeLessThan(flowsAt);
     expect(reverse8090).toBeLessThan(flowsAt);
+    expect(reverse8333).toBeGreaterThanOrEqual(0);
+    expect(reverse8333).toBeLessThan(flowsAt);
     expect(commands.at(-1)).toBe(['maestro', ...flows].join(' '));
-    // The nightly job's flow script maps the same two ports before its flows run.
+    // The nightly job's flow script maps the same ports before its flows run.
     const nightly = readFileSync(join(ROOT, '.github/workflows/nightly.yml'), 'utf8');
     const script = nightly.slice(nightly.indexOf('maestro-run.sh" <<EOF'));
     const flowLine = script.indexOf('maestro test --exclude-tags text-scale');
     expect(flowLine).toBeGreaterThan(0);
-    for (const line of ['adb reverse tcp:8080 tcp:8080', 'adb reverse tcp:8090 tcp:8090']) {
+    for (const line of [
+      'adb reverse tcp:8080 tcp:8080',
+      'adb reverse tcp:8090 tcp:8090',
+      'adb reverse tcp:8333 tcp:8333',
+    ]) {
       const at = script.indexOf(line);
       expect(at, line).toBeGreaterThan(0);
       expect(at, line).toBeLessThan(flowLine);

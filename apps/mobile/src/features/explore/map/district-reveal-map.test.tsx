@@ -4,16 +4,21 @@ import {
   mercatorBoundsToLngLat,
   outlineToGeoJson,
 } from '@citizenrun/shared';
-import { act, screen } from '@testing-library/react';
+import { act, cleanup, screen } from '@testing-library/react';
 import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { map } from '@/platform/map';
-import type { LngLatBounds, MapPadding, MapSurfaceProps } from '@/platform/map';
+import type {
+  LngLatBounds,
+  MapFeatureCollection,
+  MapPadding,
+  MapSurfaceProps,
+} from '@/platform/map';
 import { mapFake } from '@/test/platform/map';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { size, space } from '@/ui/tokens';
+import { size, rule, space } from '@/ui/tokens';
 
 import {
   FIXTURE_REVEAL_CITY,
@@ -26,6 +31,7 @@ import { DistrictRevealMap } from './district-reveal-map';
 import type { DistrictRevealMapProps } from './district-reveal-map';
 import { boundsAtMaxZoom } from './home-bounds';
 import { buildRevealLayers } from './layers';
+import { mapLevelTokens } from './level-tokens';
 import type { MapViewerDistrict } from './office-map.types';
 import { REVEAL_PADDING, revealBounds } from './use-district-reveal';
 
@@ -57,6 +63,8 @@ function revealProps(overrides: Partial<DistrictRevealMapProps> = {}): DistrictR
     districts: FIXTURE_REVEAL_ORDER,
     shown: FIXTURE_REVEAL_ORDER.length,
     stepMs: 0,
+    // As the hook answers it, for districts of which none covers a whole state.
+    settled: (overrides.shown ?? 3) >= (overrides.districts ?? FIXTURE_REVEAL_ORDER).length,
     testID: TEST_ID,
     onStateChange: () => undefined,
     ...overrides,
@@ -122,6 +130,19 @@ function RecordingSurface(props: MapSurfaceProps): JSX.Element {
   return <FakeSurface {...props} />;
 }
 
+function allDrawn(): MapFeatureCollection['features'] {
+  return mapFake.lastProps()?.geojson['cr-overlay']?.features ?? [];
+}
+
+/** The outlines, without the polygons of their fills. */
+function linesDrawn(): MapFeatureCollection['features'] {
+  return allDrawn().filter((feature) => feature.properties['kind'] === 'reveal');
+}
+
+function layersAt(shown: number, theme: 'light' | 'dark'): MapSurfaceProps['layers'] {
+  return buildRevealLayers(shown, mapThemeTokens(theme), mapLevelTokens(theme));
+}
+
 describe('DistrictRevealMap', () => {
   beforeEach(() => {
     mapFake.reset();
@@ -135,18 +156,29 @@ describe('DistrictRevealMap', () => {
 
   it('outlines in order', () => {
     draw();
-    const features = mapFake.lastProps()?.geojson['cr-overlay']?.features ?? [];
+    const features = linesDrawn();
     expect(features).toEqual(
       FIXTURE_REVEAL_ORDER.map((district, index) => ({
         type: 'Feature',
         id: null,
         geometry: district.outline === null ? null : outlineToGeoJson(district.outline),
-        properties: { kind: 'reveal', order: index + 1 },
+        properties: { kind: 'reveal', level: district.level, order: index + 1 },
       })),
     );
     expect(features.map((feature) => feature.properties['order'])).toEqual([1, 2, 3]);
     expect(features.every((feature) => feature.geometry.type === 'MultiLineString')).toBe(true);
     expect(Object.keys(mapFake.lastProps()?.geojson ?? {})).toEqual(['cr-overlay']);
+    // Each has its fill beside it, as a polygon of the same ring.
+    const fills = allDrawn().filter((feature) => feature.properties['kind'] === 'reveal-fill');
+    expect(fills.map((feature) => feature.properties)).toEqual(
+      features.map((feature) => ({ ...feature.properties, kind: 'reveal-fill' })),
+    );
+    expect(fills.map((feature) => feature.geometry)).toEqual(
+      features.map((feature) => ({
+        type: 'Polygon',
+        coordinates: feature.geometry.coordinates,
+      })),
+    );
   });
 
   it('an outline that does not parse draws nothing and keeps its place', () => {
@@ -158,24 +190,17 @@ describe('DistrictRevealMap', () => {
       },
     };
     draw({ districts: [FIXTURE_REVEAL_CITY, broken, FIXTURE_REVEAL_ORDER[2] ?? broken] });
-    const features = mapFake.lastProps()?.geojson['cr-overlay']?.features ?? [];
-    expect(features.map((feature) => feature.properties['order'])).toEqual([1, 3]);
-    expect(JSON.stringify(features)).not.toContain('C10');
+    expect(linesDrawn().map((feature) => feature.properties['order'])).toEqual([1, 3]);
+    expect(JSON.stringify(allDrawn())).not.toContain('C10');
   });
 
   it('layers', () => {
     draw();
-    expect(mapFake.lastProps()?.layers).toEqual(buildRevealLayers(3, mapThemeTokens('light')));
-    expect(mapFake.lastProps()?.layerIds).toEqual([
-      'cr-mask',
-      'cr-mask-edge',
-      'cr-reveal-casing',
-      'cr-reveal-line',
-    ]);
+    expect(mapFake.lastProps()?.layers).toEqual(layersAt(3, 'light'));
     mapFake.reset();
     draw({ shown: 2 }, { theme: 'dark' });
-    expect(mapFake.lastProps()?.layers).toEqual(buildRevealLayers(2, mapThemeTokens('dark')));
-    expect(mapFake.lastProps()?.layers).not.toEqual(buildRevealLayers(2, mapThemeTokens('light')));
+    expect(mapFake.lastProps()?.layers).toEqual(layersAt(2, 'dark'));
+    expect(mapFake.lastProps()?.layers).not.toEqual(layersAt(2, 'light'));
   });
 
   it('the surface is given the base style, the sources and the zoom range', () => {
@@ -292,7 +317,7 @@ describe('DistrictRevealMap', () => {
     expect(mapFake.lastProps()?.initialPadding).toEqual(REVEAL_PADDING);
     expect(REVEAL_PADDING).toEqual(X6);
     // None is drawn yet, and a map that is ready with none drawn does not move.
-    expect(mapFake.lastProps()?.layers).toEqual(buildRevealLayers(0, mapThemeTokens('light')));
+    expect(mapFake.lastProps()?.layers).toEqual(layersAt(0, 'light'));
     ready();
     expect(fits()).toEqual([]);
     // Where the surface was created does not follow the steps.
@@ -335,22 +360,63 @@ describe('DistrictRevealMap', () => {
   it('the outlines follow shown', () => {
     const drawn = draw({ shown: 0, stepMs: 240 });
     const lineFilter = (): unknown =>
-      mapFake.lastProps()?.layers.find((layer) => layer.id === 'cr-reveal-line')?.filter;
+      mapFake.lastProps()?.layers.find((layer) => layer.id === 'cr-reveal-county-line')?.filter;
     const casingFilter = (): unknown =>
-      mapFake.lastProps()?.layers.find((layer) => layer.id === 'cr-reveal-casing')?.filter;
+      mapFake.lastProps()?.layers.find((layer) => layer.id === 'cr-reveal-county-casing')?.filter;
     for (const shown of [0, 1, 2, 3]) {
       drawn.redraw({ shown, stepMs: 240 });
-      const expected = ['all', ['==', ['get', 'kind'], 'reveal'], ['<=', ['get', 'order'], shown]];
+      const expected = [
+        'all',
+        ['==', ['get', 'kind'], 'reveal'],
+        ['==', ['get', 'level'], 'county'],
+        ['<=', ['get', 'order'], shown],
+      ];
       expect(lineFilter(), String(shown)).toEqual(expected);
       expect(casingFilter(), String(shown)).toEqual(expected);
     }
     // Every district is in the source from the start, numbered in reveal order; only the filter moves.
-    const features = mapFake.lastProps()?.geojson['cr-overlay']?.features ?? [];
-    expect(features.map((feature) => feature.properties)).toEqual([
-      { kind: 'reveal', order: 1 },
-      { kind: 'reveal', order: 2 },
-      { kind: 'reveal', order: 3 },
+    expect(linesDrawn().map((feature) => feature.properties)).toEqual([
+      { kind: 'reveal', level: 'local', order: 1 },
+      { kind: 'reveal', level: 'special', order: 2 },
+      { kind: 'reveal', level: 'county', order: 3 },
     ]);
+  });
+
+  it('steps out to the whole state, then settles on the districts that do not cover it', () => {
+    const state: MapViewerDistrict = {
+      ...FIXTURE_REVEAL_CITY,
+      districtId: 'd_fixture_reveal_state',
+      name: 'Fixture State',
+      level: 'state',
+      outline: {
+        svg: 'M0 0 L1000 0 L1000 500 L0 500 Z',
+        bbox: [-9_300_000, 4_000_000, -8_300_000, 4_500_000],
+      },
+    };
+    const districts = [...FIXTURE_REVEAL_ORDER, state];
+    const drawn = draw({ districts, shown: 3, settled: false, stepMs: 180 });
+    ready();
+    drawn.redraw({ shown: 4, settled: false, stepMs: 180 });
+    drawn.redraw({ shown: 4, settled: true, stepMs: 240 });
+    expect(fits().map((fit) => [fit.bounds, fit.opts.durationMs])).toEqual([
+      [unionOf(districts), 180],
+      [unionOf(FIXTURE_REVEAL_ORDER), 240],
+    ]);
+    expect(fits()[1]?.opts.padding).toEqual(REVEAL_PADDING);
+    // The state is a line alone.
+    expect(allDrawn().filter((feature) => feature.properties['order'] === 4)).toEqual([
+      expect.objectContaining({ properties: { kind: 'reveal', level: 'statewide', order: 4 } }),
+    ]);
+
+    // Drawn at once, as under reduced motion, the map opens on the last frame and never moves.
+    cleanup();
+    mapFake.reset();
+    draw({ districts, shown: 4, settled: true, stepMs: 0 });
+    expect(mapFake.lastProps()?.initialBounds).toEqual(
+      boundsAtMaxZoom(unionOf(FIXTURE_REVEAL_ORDER), { width: 390, height: 488 }, X6, 12),
+    );
+    ready();
+    expect(fits()).toEqual([]);
   });
 
   it('without the sequence the camera is fitted to all districts and never moves', () => {
@@ -462,6 +528,25 @@ describe('DistrictRevealMap', () => {
     expect(['', '1']).toContain(block.style.opacity);
   });
 
+  it('the keyboard ring is drawn inside the box, for the keyboard only', () => {
+    draw();
+    ready();
+    const ringId = `${TEST_ID}-focus-ring`;
+    expect(screen.queryByTestId(ringId)).toBeNull();
+    act(() => {
+      mapFake.emitFocus({ focused: true, keyboard: true });
+    });
+    expect(screen.getByTestId(ringId).style.borderTopWidth).toBe(`${String(rule.focus)}px`);
+    act(() => {
+      mapFake.emitFocus({ focused: true, keyboard: false });
+    });
+    expect(screen.queryByTestId(ringId)).toBeNull();
+    act(() => {
+      mapFake.emitFocus({ focused: false, keyboard: false });
+    });
+    expect(screen.queryByTestId(ringId)).toBeNull();
+  });
+
   it('attribution', () => {
     draw();
     expect(mapFake.lastProps()?.attributionPosition).toBe('bottom-right');
@@ -491,5 +576,18 @@ describe('DistrictRevealMap', () => {
     expect(mapFake.mountCount()).toBe(0);
     expect(rendered).toEqual([]);
     expect(onStateChange).not.toHaveBeenCalled();
+  });
+
+  it('fills the box it is put in where asked, and is 4:5 otherwise', () => {
+    const boxOf = (fills: boolean): HTMLElement => {
+      const view = renderWithProviders(<DistrictRevealMap {...revealProps({ fills })} />);
+      const box = screen.getByTestId(`${TEST_ID}-cover-top`).parentElement as HTMLElement;
+      const style = box.cloneNode() as HTMLElement;
+      view.unmount();
+      return style;
+    };
+    expect(boxOf(false).style.aspectRatio).not.toBe('');
+    expect(boxOf(true).style.aspectRatio).toBe('');
+    expect(boxOf(true).style.height).toBe('100%');
   });
 });

@@ -5,9 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { SettingsFrame } from '@/features/settings/components/settings-frame';
+import { SettingsCard, SettingsFrame } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
 import type { SettingsT } from '@/features/settings/components/settings-translation';
+import { useSettingsPanes } from '@/features/settings/components/use-settings-panes';
 import type { SettingsAboutViewModel } from '@/features/settings/view-models/settings-about.types';
 import { useSettingsAboutViewModel } from '@/features/settings/view-models/use-settings-about-view-model';
 import { useRecordCatalogs } from '@/lib/record-catalogs';
@@ -23,6 +24,18 @@ type AboutLink = SettingsAboutViewModel['links'][number];
 const LINKS: ViewStyle = { marginTop: space.x1 };
 /** A source is linked only where its address is a secure one. */
 const SECURE = 'https://';
+
+/**
+ * Each source once, where it is first given: one publisher gives many files, and the page credits
+ * the publisher.
+ */
+function creditedOnce(
+  sources: SettingsAboutViewModel['sources'],
+): SettingsAboutViewModel['sources'] {
+  return sources.filter(
+    (source, index) => sources.findIndex((other) => other.name === source.name) === index,
+  );
+}
 
 /** The catalog that names the two method pages. */
 const METHOD_NAMESPACES = ['method'] as const;
@@ -100,11 +113,13 @@ function linkRow(link: AboutLink, t: SettingsT, method: { t: MethodT } | null): 
 export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
   const method = useTranslation(METHOD_NAMESPACES);
+  // Beside the list the pane's title is the page's, so the page draws none of its own.
+  const inPane = useSettingsPanes() !== null;
   const methodLoaded = useRecordCatalogs(vm.links.some((link) => METHOD_LINKS.has(link.id)));
   return (
     <SettingsFrame
       state={{ status: 'ready', data: vm, refreshing: false, stale: false }}
-      title={null}
+      title={inPane ? t('settings:row.about') : null}
       parentHref="/settings"
       width="longForm"
       firstGroup={null}
@@ -123,7 +138,7 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
                 {
                   kind: 'list',
                   ordered: false,
-                  items: data.sources.map((source, index) => {
+                  items: creditedOnce(data.sources).map((source, index) => {
                     // A source's place in the list is its id: the list is drawn as given.
                     const id = `settings.about-source-${String(index)}`;
                     return source.url?.startsWith(SECURE) === true ? (
@@ -145,7 +160,7 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
           <>
             <Prose
               blocks={[
-                { kind: 'title', text: BRAND.displayName },
+                ...(inPane ? [] : [{ kind: 'title' as const, text: BRAND.displayName }]),
                 { kind: 'paragraph', text: t('settings:about.what') },
                 { kind: 'paragraph', text: t('settings:about.notGovernment') },
                 ...sources,
@@ -153,23 +168,25 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
               ]}
             />
             <View style={LINKS}>
-              {rows.map((row, index) => (
-                <ListRow
-                  key={row.testID}
-                  title={row.title}
-                  trailing={{ kind: 'chevron' }}
-                  // A page of the app opens in place; onOpen takes a page outside it to the browser.
-                  {...(row.internal
-                    ? { href: row.url }
-                    : {
-                        onPress: () => {
-                          data.onOpen(row.url);
-                        },
-                      })}
-                  divider={index < rows.length - 1}
-                  testID={row.testID}
-                />
-              ))}
+              <SettingsCard>
+                {rows.map((row, index) => (
+                  <ListRow
+                    key={row.testID}
+                    title={row.title}
+                    trailing={{ kind: 'chevron' }}
+                    // A page of the app opens in place; onOpen takes a page outside it to the browser.
+                    {...(row.internal
+                      ? { href: row.url }
+                      : {
+                          onPress: () => {
+                            data.onOpen(row.url);
+                          },
+                        })}
+                    divider={index < rows.length - 1}
+                    testID={row.testID}
+                  />
+                ))}
+              </SettingsCard>
             </View>
           </>
         );

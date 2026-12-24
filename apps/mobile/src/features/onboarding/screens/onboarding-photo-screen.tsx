@@ -1,15 +1,18 @@
 import { assertNever } from '@citizenrun/shared';
+import { useRef } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { ViewInstance } from 'react-native';
 
+import { AuthScreen } from '@/features/auth';
+import type { AuthAction, AuthNotice } from '@/features/auth';
 import { PhotoControl } from '@/features/onboarding/components/photo-control';
 import { photoFailureText } from '@/features/onboarding/components/photo-failure';
-import type { StepNotice } from '@/features/onboarding/components/step-footer';
-import { StepFrame } from '@/features/onboarding/components/step-frame';
 import { STEP_NAMESPACES } from '@/features/onboarding/components/step-translation';
 import type { OnboardingPhotoViewModel } from '@/features/onboarding/view-models/photo.types';
 import { useOnboardingPhotoViewModel } from '@/features/onboarding/view-models/use-onboarding-photo-view-model';
 import { head } from '@/platform/head';
+import { useFocusOnMount } from '@/ui/focus';
 
 type Photo = OnboardingPhotoViewModel['photo'];
 
@@ -28,13 +31,21 @@ function hasPhoto(photo: Photo): boolean {
   }
 }
 
-/** SCR-onboarding-photo: step 2 of sign-up. Add a profile photo, or skip. */
+/**
+ * SCR-onboarding-photo: step 2 of sign-up. Add a profile photo, or skip. Choosing is the action until
+ * there is a photo; sending it is the action after that, and skipping is quiet both times.
+ */
 export function OnboardingPhotoScreenView({ vm }: { vm: OnboardingPhotoViewModel }): JSX.Element {
   const { t } = useTranslation(STEP_NAMESPACES);
   const { photo } = vm;
   const ready = hasPhoto(photo);
+  const uploading = photo.status === 'uploading';
+  const skipping = vm.skipStatus === 'sending';
+  const actionRef = useRef<ViewInstance>(null);
+  // Nothing is typed here, so the step's action starts with the focus.
+  useFocusOnMount(actionRef);
 
-  const noticeOf = (): StepNotice | null => {
+  const noticeOf = (): AuthNotice | null => {
     if (photo.status !== 'failed') {
       return null;
     }
@@ -69,33 +80,42 @@ export function OnboardingPhotoScreenView({ vm }: { vm: OnboardingPhotoViewModel
     }
   };
 
+  const choose: AuthAction = {
+    label: ready ? t('onboarding:photo.chooseAnother') : t('onboarding:photo.choose'),
+    onPress: vm.onChoose,
+    disabled: uploading || skipping,
+    testID: 'onboarding.photo-choose',
+  };
+  const skip: AuthAction = {
+    label: t('onboarding:photo.skip'),
+    onPress: vm.onSkip,
+    disabled: uploading,
+    busy: skipping,
+    testID: 'onboarding.photo-skip',
+  };
+  const send: AuthAction = {
+    label: t('onboarding:photo.continue'),
+    onPress: vm.onContinue,
+    disabled: skipping,
+    busy: uploading,
+    testID: 'onboarding.photo-continue',
+  };
+
   return (
-    <StepFrame
+    <AuthScreen
       step={2}
       onBack={null}
       title={t('onboarding:photo.title')}
-      helper={t('onboarding:photo.body')}
+      body={t('onboarding:photo.body')}
       offline={vm.offline}
       notice={noticeOf()}
-      footer={{
-        primary: {
-          // A button that waits says what it waits for.
-          label: ready ? t('onboarding:photo.continue') : t('onboarding:photo.needPhoto'),
-          onPress: vm.onContinue,
-          disabled: !ready || vm.skipStatus === 'sending',
-          busy: photo.status === 'uploading',
-          testID: 'onboarding.photo-continue',
-        },
-      }}
+      controlTakesFocus={true}
+      action={ready ? { ...send, ref: actionRef } : { ...choose, icon: 'image', ref: actionRef }}
+      quiet={ready ? [choose, skip] : [skip]}
       testID="onboarding.photo"
     >
-      <PhotoControl
-        photo={photo}
-        skipStatus={vm.skipStatus}
-        onChoose={vm.onChoose}
-        onSkip={vm.onSkip}
-      />
-    </StepFrame>
+      <PhotoControl photo={photo} />
+    </AuthScreen>
   );
 }
 

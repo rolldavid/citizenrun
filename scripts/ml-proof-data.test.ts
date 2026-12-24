@@ -10,17 +10,21 @@ import {
   FEED_FEATURE_NAMES,
   FEED_RANKER_MODELS,
   ITEM_KEY_PATTERN,
+  MATCHER_FEATURES,
+  MATCHER_MODEL_NAME,
   VOTES_MODEL_ALPHAS,
   VOTES_MODEL_CODES,
   VOTES_MODEL_FEATURES,
   VOTES_MODEL_NAMES,
   civicId,
   compileVotesModels,
+  decideFilingMatch,
   easeFeatureValues,
   isHoldout,
   linearPredict,
   linearRaw,
   looksLikeAddress,
+  matcherFloorOf,
   normalizeQuery,
   recomputeEase,
 } from '@citizenrun/shared';
@@ -155,6 +159,13 @@ describe('the guard', () => {
       {
         env: {
           DATABASE_URL: 'postgresql://citizenrun:citizenrun@db.example.test:5432/citizenrun_e2e',
+        },
+        value: 'db.example.test',
+      },
+      {
+        env: {
+          DATABASE_URL:
+            'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_e2e?host=db.example.test',
         },
         value: 'db.example.test',
       },
@@ -1361,6 +1372,43 @@ function named(first: string, last: string, suffix: ProofNameParts['suffix'] = n
 
 const FLAGS = { sameOffice: true, aliasHit: false, partyMatch: null };
 
+/** The L2 logistic fit of ML-train-matcher (C = 1) over all the rows, by gradient descent. */
+function fittedMatcher(rows: readonly ReturnType<typeof proofDecisionRow>[]): LinearModelFile {
+  const n = rows.length;
+  const columns = MATCHER_FEATURES.map((name) => {
+    const raw = rows.map((r) => {
+      const value = r.features?.[name] ?? null;
+      return value === null ? null : Number(value);
+    });
+    const known = raw.filter((v) => v !== null);
+    const fill = known.reduce((sum, v) => sum + v, 0) / known.length;
+    const filled = raw.map((v) => v ?? fill);
+    const deviation = Math.sqrt(filled.reduce((sum, v) => sum + (v - fill) ** 2, 0) / n);
+    const scale = deviation === 0 ? 1 : deviation;
+    return { name, mean: fill, scale, x: filled.map((v) => (v - fill) / scale), coef: 0 };
+  });
+  let intercept = 0;
+  for (let step = 0; step < 3000; step += 1) {
+    const errors = rows.map((r, i) => {
+      const z = columns.reduce((sum, c) => sum + c.coef * (c.x[i] ?? 0), intercept);
+      return 1 / (1 + Math.exp(-z)) - (r.resolution === 'matched' ? 1 : 0);
+    });
+    intercept -= errors.reduce((sum, e) => sum + e, 0) / n;
+    for (const c of columns) {
+      c.coef -= (errors.reduce((sum, e, i) => sum + e * (c.x[i] ?? 0), 0) + c.coef) / n;
+    }
+  }
+  return {
+    format: 'linear-v1',
+    name: MATCHER_MODEL_NAME,
+    version: V1,
+    link: 'logit',
+    intercept,
+    features: columns.map(({ name, coef, mean, scale }) => ({ name, coef, mean, scale, sign: 0 })),
+    metrics: {},
+  };
+}
+
 describe('the filing matcher proof', () => {
   it('parses the matcher modes', () => {
     expect(parseProofDataArgs(['--matcher', '--part', 'one'])).toEqual({
@@ -1444,6 +1492,15 @@ describe('the filing matcher proof', () => {
     expect(values('same_office')).toEqual(new Set([true, false]));
     expect(values('alias_hit').has(true)).toBe(true);
     expect(values('party_match')).toEqual(new Set([null, true, false]));
+  });
+
+  it('a matcher fitted on the decisions meets the replay floor', () => {
+    const model = fittedMatcher(range(MATCHER_PROOF.defaultDecisions).map(proofDecisionRow));
+    expect(matcherFloorOf(model)).toEqual({ matched: 6, needed: 6 });
+    // It is no yes to everything: a similar name of the same office still goes to review.
+    const similar = proofCandidate(named('Anne', 'Lee'), named('Ann', 'Lee'), FLAGS);
+    expect(similar.sameOffice).toBe(true);
+    expect(decideFilingMatch([similar], model).decision).toBe('queue');
   });
 
   it('features are the nine stored values', () => {

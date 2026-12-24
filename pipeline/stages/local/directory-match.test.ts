@@ -2061,4 +2061,401 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     ]);
     expect(placed.counts['seat_unknown']).toBe(1);
   });
+
+  it('matches real PA, NJ, and MO party precinct/committee titles with municipal-class isolation and holds 2020 VTD matches', () => {
+    const paBeaverDem = rowJurisdiction('party:PA:42007:democratic', {
+      state: 'PA',
+      kind: 'party',
+      name: 'Beaver County Democratic Party',
+    });
+    const paBucksDem = rowJurisdiction('party:PA:42017:democratic', {
+      state: 'PA',
+      kind: 'party',
+      name: 'Bucks County Democratic Party',
+    });
+    const paLycomingRep = rowJurisdiction('party:PA:42081:republican', {
+      state: 'PA',
+      kind: 'party',
+      name: 'Lycoming County Republican Party',
+    });
+    const njSussexDem = rowJurisdiction('party:NJ:34037:democratic', {
+      state: 'NJ',
+      kind: 'party',
+      name: 'Sussex County Democratic Party',
+    });
+    const moGreeneDem = rowJurisdiction('party:MO:29077:democratic', {
+      state: 'MO',
+      kind: 'party',
+      name: 'Greene County Democratic Party',
+    });
+    const orMultnomahDem = rowJurisdiction('party:OR:41051:democratic', {
+      state: 'OR',
+      kind: 'party',
+      name: 'Multnomah County Democratic Party',
+    });
+
+    // Real 2020 Census VTD names for Beaver, Bucks, Lycoming (PA), Sussex (NJ), county_approx (MO),
+    // and real 2026 official Multnomah County (OR) precinct boundary.
+    const rawOffices: readonly BOffice[] = [
+      rowOffice('pa-beaver-dem-county', {
+        jurisdiction_key: paBeaverDem.source_key,
+        district_key: `county_approx:${paBeaverDem.source_key}`,
+        office_type_id: 'party-precinct-committee',
+        title: 'Beaver County Democratic Party County Committee Member',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('pa-beaver-dem-rochester-d1', {
+        jurisdiction_key: paBeaverDem.source_key,
+        district_key: 'tiger:vtd:42007001430',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Beaver County Democratic Party County Committee Member, Precinct ROCHESTER DISTRICT 01',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('pa-beaver-dem-rochester-d2', {
+        jurisdiction_key: paBeaverDem.source_key,
+        district_key: 'tiger:vtd:42007001445',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Beaver County Democratic Party County Committee Member, Precinct ROCHESTER DISTRICT 02',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('pa-beaver-dem-rochester-w1', {
+        jurisdiction_key: paBeaverDem.source_key,
+        district_key: 'tiger:vtd:42007001460',
+        office_type_id: 'party-precinct-committee',
+        title: 'Beaver County Democratic Party County Committee Member, Precinct ROCHESTER WARD 01',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('pa-beaver-dem-east-rochester', {
+        jurisdiction_key: paBeaverDem.source_key,
+        district_key: 'tiger:vtd:42007000670',
+        office_type_id: 'party-precinct-committee',
+        title: 'Beaver County Democratic Party County Committee Member, Precinct EAST ROCHESTER',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('pa-bucks-dem-county', {
+        jurisdiction_key: paBucksDem.source_key,
+        district_key: `county_approx:${paBucksDem.source_key}`,
+        office_type_id: 'party-precinct-committee',
+        title: 'Bucks County Democratic Party County Committee Member',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('pa-bucks-dem-bedminster-east', {
+        jurisdiction_key: paBucksDem.source_key,
+        district_key: 'tiger:vtd:42017000010',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Bucks County Democratic Party County Committee Member, Precinct BEDMINSTER DISTRICT EAST',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('pa-bucks-dem-bensalem-le1', {
+        jurisdiction_key: paBucksDem.source_key,
+        district_key: 'tiger:vtd:42017000030',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Bucks County Democratic Party County Committee Member, Precinct BENSALEM DISTRICT LOWER EAST DIVISION 01',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('pa-bucks-dem-doylestown-w1', {
+        jurisdiction_key: paBucksDem.source_key,
+        district_key: 'tiger:vtd:42017000832',
+        office_type_id: 'party-precinct-committee',
+        title: 'Bucks County Democratic Party County Committee Member, Precinct DOYLESTOWN WARD 01',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('pa-bucks-dem-doylestown-w1-d1', {
+        jurisdiction_key: paBucksDem.source_key,
+        district_key: 'tiger:vtd:42017000890',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Bucks County Democratic Party County Committee Member, Precinct DOYLESTOWN WARD 01 DISTRICT 01',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('pa-lycoming-rep-anthony', {
+        jurisdiction_key: paLycomingRep.source_key,
+        district_key: 'tiger:vtd:42081000010',
+        office_type_id: 'party-precinct-committee',
+        title: 'Lycoming County Republican Party County Committee Member, Precinct ANTHONY',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('pa-lycoming-rep-hughesville-w1', {
+        jurisdiction_key: paLycomingRep.source_key,
+        district_key: 'tiger:vtd:42081000200',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Lycoming County Republican Party County Committee Member, Precinct HUGHESVILLE WARD 01',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('nj-sussex-dem-andover-boro-1', {
+        jurisdiction_key: njSussexDem.source_key,
+        district_key: 'tiger:vtd:3403700001',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Sussex County Democratic Party County Committee Member, Precinct Andover borough voting district 1',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('nj-sussex-dem-andover-twp-1', {
+        jurisdiction_key: njSussexDem.source_key,
+        district_key: 'tiger:vtd:3403700002',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Sussex County Democratic Party County Committee Member, Precinct Andover township voting district 1',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('mo-greene-dem-county', {
+        jurisdiction_key: moGreeneDem.source_key,
+        district_key: 'county_approx:party:MO:29077:democratic',
+        office_type_id: 'party-precinct-committee',
+        title: 'Greene County Democratic Party Committeeman or Committeewoman',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('or-multnomah-dem-2801', {
+        jurisdiction_key: orMultnomahDem.source_key,
+        district_key: 'precinct:OR:41051:2801',
+        office_type_id: 'party-precinct-committee',
+        title: 'Multnomah County Democratic Party Precinct Committee Person, Precinct 2801',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+    ];
+
+    const records = new Map(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    const offices = rawOffices.map(bodyOfficeOf);
+    const forUnit = (key: string) => offices.filter((o) => o.jurisdictionKey === key);
+
+    // Beaver County PA: Rochester Borough 1 and Rochester Township 1 MUST NEVER share 42007001430.
+    const rochesterBoro = matchPartyOffice({
+      officeTitle: 'Committeeperson',
+      seat: 'Rochester Borough 1',
+      unitName: paBeaverDem.name,
+      unitOffices: forUnit(paBeaverDem.source_key),
+      records,
+    });
+    const rochesterTwp = matchPartyOffice({
+      officeTitle: 'Committeeperson',
+      seat: 'Rochester Township 1',
+      unitName: paBeaverDem.name,
+      unitOffices: forUnit(paBeaverDem.source_key),
+      records,
+    });
+    expect(rochesterBoro).toEqual({ listed: 'seat_unknown' });
+    expect(rochesterTwp).toEqual({ listed: 'seat_unknown' });
+
+    // Bare Committeeman / Committeewoman / Committeeperson match real Bucks & Lycoming PA 2020 VTDs
+    // and are held (precinct_vtd_unverified) rather than seated on 2020 boundaries.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Committeeperson',
+        seat: 'Bedminster Township East',
+        unitName: paBucksDem.name,
+        unitOffices: forUnit(paBucksDem.source_key),
+        records,
+      }),
+    ).toEqual({
+      listed: 'precinct_vtd_unverified',
+      matchedSlug: 'pa-bucks-dem-bedminster-east',
+    });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Committeeperson',
+        seat: 'Bensalem Township Lower East 1',
+        unitName: paBucksDem.name,
+        unitOffices: forUnit(paBucksDem.source_key),
+        records,
+      }),
+    ).toEqual({
+      listed: 'precinct_vtd_unverified',
+      matchedSlug: 'pa-bucks-dem-bensalem-le1',
+    });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Committeeman',
+        seat: 'Anthony',
+        unitName: paLycomingRep.name,
+        unitOffices: forUnit(paLycomingRep.source_key),
+        records,
+      }),
+    ).toEqual({
+      listed: 'precinct_vtd_unverified',
+      matchedSlug: 'pa-lycoming-rep-anthony',
+    });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Committeewoman',
+        seat: 'Hughesville 1',
+        unitName: paLycomingRep.name,
+        unitOffices: forUnit(paLycomingRep.source_key),
+        records,
+      }),
+    ).toEqual({
+      listed: 'precinct_vtd_unverified',
+      matchedSlug: 'pa-lycoming-rep-hughesville-w1',
+    });
+
+    // Unknown precinct returns seat_unknown rather than falling back to county_approx.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Committeeperson',
+        seat: 'Nonexistent Township 99',
+        unitName: paBucksDem.name,
+        unitOffices: forUnit(paBucksDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+
+    // Sussex NJ: unclear class with both borough and township returns seat_unknown; two different
+    // known classes never match; explicit borough resolves uniquely and holds on 2020 VTD.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'County Committee Member',
+        seat: 'Andover District 1',
+        unitName: njSussexDem.name,
+        unitOffices: forUnit(njSussexDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'County Committee Member',
+        seat: 'Andover Borough District 1',
+        unitName: njSussexDem.name,
+        unitOffices: forUnit(njSussexDem.source_key),
+        records,
+      }),
+    ).toEqual({
+      listed: 'precinct_vtd_unverified',
+      matchedSlug: 'nj-sussex-dem-andover-boro-1',
+    });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'County Committee Member',
+        seat: 'Andover Township District 1',
+        unitName: njSussexDem.name,
+        unitOffices: forUnit(njSussexDem.source_key),
+        records,
+      }),
+    ).toEqual({
+      listed: 'precinct_vtd_unverified',
+      matchedSlug: 'nj-sussex-dem-andover-twp-1',
+    });
+
+    // Greene MO: Central Committeeman / Committeewoman seats on the county_approx party committee.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Central Committeeman',
+        seat: '1st Ward A',
+        unitName: moGreeneDem.name,
+        unitOffices: forUnit(moGreeneDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'mo-greene-dem-county', seat: '1st Ward A' });
+
+    // 2026 official precinct boundary (OR Multnomah, not tiger:vtd:) still resolves directly.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeperson',
+        seat: '2801',
+        unitName: orMultnomahDem.name,
+        unitOffices: forUnit(orMultnomahDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'or-multnomah-dem-2801', seat: '2801' });
+  });
+
+  it('strips generic multi-word member/board role labels as seat without stripping executive/officer roles, and classifies Chief of Police/Marshal', () => {
+    for (const genericSeat of [
+      'School Committee Member',
+      'City Councilor',
+      'Town Councilor',
+      'Council Member',
+      'City Council Member',
+      'Town Council Member',
+      'Board of Commissioners',
+      'Board of County Commissioners',
+      'Board of Supervisors',
+      'Board of Education',
+      'Police Juror',
+      'Magistrate',
+    ]) {
+      expect(
+        effectiveDirectorySeat({
+          seat: genericSeat,
+          role: null,
+          office_title: 'Governing Body',
+          body_name: 'Governing Body',
+        }),
+        genericSeat,
+      ).toBeNull();
+    }
+
+    // Executive/officer titles and real seat labels must NEVER be stripped.
+    for (const preservedSeat of [
+      'Mayor',
+      'Secretary',
+      'Treasurer',
+      'District 1',
+      'Ward 4',
+      'At-Large',
+      'Position 2',
+      'Appling County',
+    ]) {
+      expect(
+        effectiveDirectorySeat({
+          seat: preservedSeat,
+          role: null,
+          office_title: 'Governing Body',
+          body_name: 'Governing Body',
+        }),
+        preservedSeat,
+      ).toBe(preservedSeat);
+    }
+
+    expect(canonicalRowOfficerFamily('Chief of Police')).toBe('police_chief');
+    expect(canonicalRowOfficerFamily('Town Marshal')).toBe('police_chief');
+    expect(canonicalRowOfficerFamily('Marshal')).toBe('police_chief');
+    expect(canonicalRowOfficerFamily('Deputy Marshal')).toBeNull();
+    expect(canonicalRowOfficerFamily('Assistant Chief of Police')).toBeNull();
+  });
 });

@@ -71,7 +71,8 @@ function passesAuto({ c, score }: Scored): boolean {
 
 function queueReasons({ c, score }: Scored): QueueReason[] {
   const reasons: QueueReason[] = [];
-  if (c.sameJurisdiction && score >= QUEUE_MIN) {
+  // An exact name in the same place is always looked at, whatever the matcher makes of it.
+  if (c.sameJurisdiction && (score >= QUEUE_MIN || c.nameSim >= 1)) {
     reasons.push('name_similar_in_jurisdiction');
   }
   if (c.sameLast && c.nicknameHit) {

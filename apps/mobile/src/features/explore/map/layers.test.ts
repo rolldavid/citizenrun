@@ -27,7 +27,9 @@ import {
 } from './__fixtures__/layer-states.fixtures';
 import { LABEL_LAYERS, LABEL_LAYER_IDS } from './layer-ids';
 import {
+  LABEL_ANCHORS,
   LABEL_STYLES,
+  labelDrawn,
   LEVEL_ORDER,
   MAP_LEVELS,
   SOURCE_ORDER,
@@ -132,7 +134,7 @@ function everyOutput(theme: ThemeName): MapLayerSpec[] {
       ...buildLayers(state, fixtureDeps(theme, false)),
     ]),
     ...buildMaskLayers(tokens),
-    ...buildRevealLayers(3, tokens),
+    ...buildRevealLayers(3, tokens, mapLevelTokens(tokens.theme)),
   ];
 }
 
@@ -286,7 +288,7 @@ describe('layers', () => {
           { name: `${name} hover`, layers: buildLayers(state, fixtureDeps(theme, true)) },
           { name, layers: buildLayers(state, fixtureDeps(theme, false)) },
         ]),
-        { name: 'reveal', layers: buildRevealLayers(3, tokens) },
+        { name: 'reveal', layers: buildRevealLayers(3, tokens, mapLevelTokens(tokens.theme)) },
       ];
       for (const { name, layers } of cases) {
         const style = fullStyle(theme, layers);
@@ -340,8 +342,8 @@ describe('layers', () => {
       }
     }
     walk(
-      buildRevealLayers(2, mapThemeTokens('light')),
-      buildRevealLayers(2, mapThemeTokens('dark')),
+      buildRevealLayers(2, mapThemeTokens('light'), mapLevelTokens('light')),
+      buildRevealLayers(2, mapThemeTokens('dark'), mapLevelTokens('dark')),
       [],
     );
     expect(differences).toBeGreaterThan(0);
@@ -370,10 +372,10 @@ describe('layers', () => {
   it('layer ids are stable', () => {
     const withHover = dataLayerIds(true);
     const without = dataLayerIds(false);
-    expect(withHover).toHaveLength(89);
-    expect(without).toHaveLength(79);
-    expect(new Set(withHover).size).toBe(89);
-    expect(new Set(without).size).toBe(79);
+    expect(withHover).toHaveLength(93);
+    expect(without).toHaveLength(83);
+    expect(new Set(withHover).size).toBe(93);
+    expect(new Set(without).size).toBe(83);
     for (const { state } of LAYER_TEST_STATES) {
       expect(buildLayers(state, fixtureDeps('light', true)).map((spec) => spec.id)).toEqual(
         withHover,
@@ -439,7 +441,7 @@ describe('layers', () => {
       }
     }
     // Both reduced-motion values and every layer id were drawn.
-    expect(seen.size).toBe(89 * 2);
+    expect(seen.size).toBe(93 * 2);
   });
 
   it('only the chosen level is filled, in its own color', () => {
@@ -658,27 +660,31 @@ describe('layers', () => {
         // Above the mask and the base map's water, so a coast name is never cut.
         expect(spec.before).toBe('anchor-top');
         expect(spec.layout.visibility, `${chosen} ${name}`).toBe(
-          style.onlyWith === null || style.onlyWith === chosen ? 'visible' : 'none',
+          labelDrawn(style, chosen) ? 'visible' : 'none',
         );
         expect(spec.layout['text-field']).toEqual(['get', 'name']);
         expect(spec.layout['symbol-sort-key']).toEqual(['get', 'rank']);
         // Names give way to each other and to pins: none is forced over another.
         expect(spec.layout['text-allow-overlap']).toBeUndefined();
-        // A county's name alone may stand above or below its point, to clear a city's.
-        expect(spec.layout['text-variable-anchor']).toEqual(
-          name === 'county' ? ['center', 'top', 'bottom'] : undefined,
-        );
+        // An area's pin stands on its name's own point: every name may stand under, over or beside it.
+        expect(spec.layout['text-variable-anchor']).toEqual(LABEL_ANCHORS);
+        expect(LABEL_ANCHORS[0]).toBe('center');
         expect(spec.paint['text-color']).toBe(
           style.level === null ? color.light.textSecondary : levelColor[style.level].light,
         );
         expect(spec.paint['text-halo-color']).toBe(color.light.bg);
       }
     }
-    const always = LABEL_LAYERS.filter((name) => LABEL_STYLES[name].onlyWith === null);
-    expect(always).toEqual(['precinct', 'place', 'township', 'county', 'city', 'state']);
-    // Every kind the tiles name is drawn by exactly one layer.
-    const kinds = LABEL_LAYERS.flatMap((name) => LABEL_STYLES[name].kinds);
-    expect(new Set(kinds).size).toBe(kinds.length);
+    const always = ['city', 'county', 'place', 'precinct', 'state', 'township'];
+    for (const chosen of LEVEL_ORDER) {
+      // With any level chosen a kind is drawn by one layer at most, and these always by one.
+      const drawn = LABEL_LAYERS.filter((name) => labelDrawn(LABEL_STYLES[name], chosen)).flatMap(
+        (name) => LABEL_STYLES[name].kinds,
+      );
+      expect(new Set(drawn).size, chosen).toBe(drawn.length);
+      expect(drawn, chosen).toEqual(expect.arrayContaining(always));
+    }
+    const kinds = new Set(LABEL_LAYERS.flatMap((name) => LABEL_STYLES[name].kinds));
     expect([...kinds].sort()).toEqual(
       [
         'city',
@@ -714,6 +720,39 @@ describe('layers', () => {
       ['match', ['get', 'kind'], [...LABEL_STYLES.special.kinds], true, false],
       ['==', ['get', 'level'], 'special'],
     ]);
+  });
+
+  it('the names of the chosen level win a place over every other name', () => {
+    for (const chosen of LEVEL_ORDER) {
+      const ids = buildLayers(stateNamed(chosen), fixtureDeps('light', false)).map(({ id }) => id);
+      const drawn = LABEL_LAYERS.filter((name) => labelDrawn(LABEL_STYLES[name], chosen));
+      // The map library places the topmost layer first.
+      const places = (own: boolean): number[] =>
+        drawn
+          .filter((name) => (LABEL_STYLES[name].level === chosen) === own)
+          .map((name) => ids.indexOf(`cr-label-${name}`));
+      expect(places(true).length, chosen).toBeGreaterThan(0);
+      expect(Math.min(...places(true)), chosen).toBeGreaterThan(Math.max(...places(false)));
+    }
+  });
+
+  it('a name moved off its point clears the largest pin that can stand there', () => {
+    const deps = fixtureDeps('light', false);
+    const D = deps.tokens.dims;
+    const { large, glyphShare } = deps.tokens.pin;
+    const spec = byId(buildLayers(stateNamed('county'), deps), 'cr-label-chosen-county');
+    const offset = Number(spec.layout['text-radial-offset']) * D.labelSize;
+    // The library takes back 7/24 of an em from an offset up or down, where the line has room of its own.
+    const vertical = offset - (7 / 24) * D.labelSize;
+    // What the library keeps free round a pin's glyph, and round a count of one line.
+    const glyph = (large * glyphShare) / 2 + D.collisionPadding;
+    const count = (1.2 * D.labelSize) / 2 + D.collisionPadding;
+    expect(vertical).toBeGreaterThanOrEqual(Math.max(glyph, count) + D.labelPadding);
+    // What is drawn round it: the disc, or the largest bubble, with its keyline.
+    expect(vertical).toBeGreaterThan(large / 2 + D.pinKeyline);
+    expect(vertical).toBeGreaterThan(D.bubbleRadius4 + D.bubbleKeyline);
+    // At a corner the offset is shared by both ways: it still clears the count of a bubble.
+    expect(offset / Math.SQRT2).toBeGreaterThanOrEqual(count + D.labelPadding);
   });
 
   it('a tile version without the newer sources draws what it has', () => {
@@ -869,31 +908,57 @@ describe('layers', () => {
       'line-width': tokens.dims.faintLine,
     });
 
-    const reveal = buildRevealLayers(2, tokens);
+    const reveal = buildRevealLayers(2, tokens, mapLevelTokens(tokens.theme));
     expect(reveal.map((spec) => spec.id)).toEqual([
       'cr-mask',
       'cr-mask-edge',
-      'cr-reveal-casing',
-      'cr-reveal-line',
+      'cr-reveal-federal-fill',
+      'cr-reveal-state-fill',
+      'cr-reveal-county-fill',
+      'cr-reveal-local-fill',
+      'cr-reveal-special-fill',
+      'cr-reveal-statewide-line',
+      'cr-reveal-special-casing',
+      'cr-reveal-special-line',
+      'cr-reveal-local-casing',
+      'cr-reveal-local-line-far',
+      'cr-reveal-local-line',
+      'cr-reveal-county-casing',
+      'cr-reveal-county-line',
+      'cr-reveal-state-casing',
+      'cr-reveal-state-line',
+      'cr-reveal-federal-casing',
+      'cr-reveal-federal-line',
     ]);
+    const levels = mapLevelTokens(tokens.theme);
     for (const spec of reveal.slice(2)) {
+      const level = spec.id.split('-')[2];
+      const fill = spec.type === 'fill';
       expect(spec.source).toBe('cr-overlay');
       expect(spec.sourceLayer).toBeNull();
-      expect(spec.before).toBe('anchor-line');
-      expect(spec.layout).toEqual({ 'line-join': 'miter' });
+      expect(spec.before).toBe(fill ? 'anchor-fill' : 'anchor-line');
       expect(spec.filter).toEqual([
         'all',
-        ['==', ['get', 'kind'], 'reveal'],
+        ['==', ['get', 'kind'], fill ? 'reveal-fill' : 'reveal'],
+        ['==', ['get', 'level'], level],
         ['<=', ['get', 'order'], 2],
       ]);
     }
-    expect(reveal[2]?.paint).toEqual({
-      'line-color': tokens.lineCasing,
-      'line-width': tokens.dims.selectionCasing,
+    // Each level's fill, color and line are the ones the map by level draws it with.
+    const chosen = buildLayers(stateNamed('county'), fixtureDeps('light', false));
+    for (const part of ['casing', 'line']) {
+      const own = reveal.find((spec) => spec.id === `cr-reveal-county-${part}`);
+      const by = chosen.find((spec) => spec.id === `cr-county-${part}`);
+      expect(by?.paint).toMatchObject(own?.paint ?? { missing: part });
+    }
+    expect(reveal.find((spec) => spec.id === 'cr-reveal-county-fill')?.paint).toEqual({
+      'fill-color': levels.fill.county,
+      'fill-opacity': 1,
     });
-    expect(reveal[3]?.paint).toEqual({
-      'line-color': tokens.selection,
-      'line-width': tokens.dims.selectionLine,
+    // The state is one thin whole line, with no casing and no fill.
+    expect(reveal.find((spec) => spec.id === 'cr-reveal-statewide-line')?.paint).toEqual({
+      'line-color': levels.color.state,
+      'line-width': tokens.dims.districtLine,
     });
     // buildLayers draws the same two mask layers.
     const layers = buildLayers(stateNamed('federal'), fixtureDeps('light', true));
@@ -904,14 +969,18 @@ describe('layers', () => {
     expect(interactiveLayerIds('county')).toEqual([
       'cr-pins-hit',
       'cr-bubbles-hit',
-      'cr-label-state',
-      'cr-label-city',
       'cr-label-congress',
-      'cr-label-county',
+      'cr-label-chosen-state',
       'cr-label-chamber',
-      'cr-label-township',
+      'cr-label-chosen-county',
+      'cr-label-chosen-city',
+      'cr-label-chosen-township',
       'cr-label-local',
       'cr-label-special',
+      'cr-label-state',
+      'cr-label-city',
+      'cr-label-county',
+      'cr-label-township',
       'cr-label-precinct',
       'cr-county-fill',
     ]);

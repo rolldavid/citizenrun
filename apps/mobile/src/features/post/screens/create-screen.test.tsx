@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/post/view-models/create.fixtures';
 import type { CreateViewModel } from '@/features/post/view-models/create.types';
@@ -17,6 +17,7 @@ import { gutter, size, space } from '@/ui/tokens';
 import { boxWidthFor } from '../components/create-frame';
 
 import { CreateScreenView } from './create-screen';
+import { loadCreateLater } from '../components/create-later-loader';
 
 /** What the screen hands the cropper. */
 type CropperProps = Parameters<typeof LazyCropper>[0];
@@ -176,6 +177,11 @@ const RATIO_ROW = space.x4 + size.segmented;
 /** The box is four wide by five high. */
 const BOX = 4 / 5;
 
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadCreateLater();
+}, 60_000);
+
 beforeEach(() => {
   markNavigationReady();
   videoFake.reset();
@@ -185,6 +191,19 @@ afterEach(() => {
   resetRouterMock();
   resetNavigationState();
 });
+
+/** The roles of everything a person can press, tick, choose or type in. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on the page has a name a screen reader says. */
+function expectNamedControls(said: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(
+      screen.queryAllByRole(role, { name: /\S/u }),
+      `${said}: a ${role} with no name`,
+    ).toHaveLength(screen.queryAllByRole(role).length);
+  }
+}
 
 describe('CreateScreenView', () => {
   it('the fixtures cover the three stages in both forms', () => {
@@ -199,7 +218,7 @@ describe('CreateScreenView', () => {
     ]);
   });
 
-  it.each(NAMES)('renders %s', (name) => {
+  it.each(NAMES)('renders every fixture with named controls: %s', (name) => {
     const vm = FIXTURES[name];
     if (vm === undefined) throw new Error(`no fixture ${name}`);
     const errors = vi.spyOn(console, 'error');
@@ -219,6 +238,7 @@ describe('CreateScreenView', () => {
         expect(screen.getByRole('heading', { level: 1, name: 'New post' }), where).toBeTruthy();
       }
       // Every control has a role, a name and an id a test can find it by.
+      expectNamedControls(where);
       const drawn = controls();
       expect(drawn.length, where).toBeGreaterThan(0);
       for (const control of drawn) {
@@ -292,6 +312,19 @@ describe('CreateScreenView', () => {
       expect(dialog.contains(screen.getByTestId('post.drop-zone')), String(viewport[0])).toBe(true);
       expect(screen.queryByTestId('post.file-input'), String(viewport[0])).toBeNull();
     }
+  });
+
+  it('the drop zone stands whole, clear of the edges of its pane', () => {
+    draw(fixture('createPickDialog'), { theme: 'light' });
+    const zone = screen.getByRole('group', { name: 'Drag photos or a video here' });
+    // The dialog's own ground shows round the zone, so its edge and its corners are its own.
+    expect(zone.parentElement?.style.padding).toBe(`${String(space.x4)}px`);
+    // A preview fills the pane from edge to edge.
+    draw(fixture('createDialogDetails'), { theme: 'light' });
+    const pane = screen
+      .getByTestId('post.details-preview')
+      .closest<HTMLElement>('[style*="position: absolute"]');
+    expect(pane?.style.padding ?? '').toBe('');
   });
 
   it('a file held over the page names the zone by what dropping does', () => {

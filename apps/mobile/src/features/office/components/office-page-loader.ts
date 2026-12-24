@@ -1,4 +1,8 @@
+import type { CardContext } from '@citizenrun/cards';
+import type { OfficeDetail, TFunction } from '@citizenrun/shared';
 import { useCallback, useEffect, useState } from 'react';
+
+import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
 import type * as OfficePageModule from './office-page';
 
@@ -32,6 +36,25 @@ export function loadOfficePage(): Promise<OfficePageParts> {
       throw error;
     });
   return loading;
+}
+
+/**
+ * The office as the sign-up prompt shows it. Its place and its drawing come from the page's parts,
+ * which have loaded before anyone can press an action; without them it is named by its title.
+ */
+export function officeSignUpSubject(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+): SignUpSubject {
+  return (
+    loaded?.presentSignUpSubject(office, t, ctx) ?? {
+      kind: 'office',
+      title: office.title,
+      detail: null,
+      illustration: null,
+    }
+  );
 }
 
 /**

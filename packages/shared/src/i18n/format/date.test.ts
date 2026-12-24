@@ -9,6 +9,8 @@ const EXPECTED: readonly (readonly [DateStyle, string])[] = [
   ['short', 'Mar 5'],
   ['weekday', 'Friday, March 5, 2027'],
   ['weekdayShort', 'Fri, Mar 5'],
+  ['weekdayMedium', 'Fri, Mar 5, 2027'],
+  ['monthYear', 'Mar 2027'],
 ];
 
 describe('formatDate', () => {

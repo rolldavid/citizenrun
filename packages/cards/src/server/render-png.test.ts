@@ -790,8 +790,8 @@ describe('plain canvas markup', () => {
     );
   }
 
-  it('covers the hello card, the twelve office fixtures and every feed and share fixture', () => {
-    expect(CARD_FIXTURES.slice(0, 13).map((fixture) => fixture.name)).toEqual([
+  it('covers the hello card, the eleven office fixtures and every feed and share fixture', () => {
+    expect(CARD_FIXTURES.slice(0, 12).map((fixture) => fixture.name)).toEqual([
       'hello',
       'run-against known',
       'run-against allUnknown',
@@ -799,16 +799,15 @@ describe('plain canvas markup', () => {
       'run-against lowConfidence',
       'run-against longTitle',
       'run-against titleNotDrawable',
-      'run-against runForNoHolder',
-      'run-against runForLongTitle',
-      'run-against runForNoIssue',
-      'run-against runForTitleNotDrawable',
-      'run-against runForAmpersand',
-      'run-against openSeatKeepsIssueKicker',
+      'run-against noHolder',
+      'run-against noHolderNoIssue',
+      'run-against noHolderAmpersand',
+      'run-against openSeatNoHolder',
+      'run-against farDeadline',
     ]);
     // Fourteen feed canvases, seven posters, five deadlines, eight headline cards, five thumbnails
     // of the other kinds and two share images.
-    expect(CARD_FIXTURES.slice(13).map((fixture) => fixture.name)).toEqual(
+    expect(CARD_FIXTURES.slice(12).map((fixture) => fixture.name)).toEqual(
       FEED_AND_SHARE_FIXTURES.map((fixture) => fixture.name),
     );
     expect(FEED_AND_SHARE_FIXTURES).toHaveLength(41);

@@ -20,6 +20,7 @@ const CODE = {
 export const signInMethods = {
   stage: 'methods',
   signingUp: false,
+  chosenMethod: null,
   providersBusy: false,
   appleButton: FIXTURE_APPLE_BUTTON,
   googleButton: FIXTURE_GOOGLE_BUTTON,
@@ -34,7 +35,7 @@ export const signInMethods = {
   agreements: null,
   blocked: null,
   offline: false,
-  onChooseEmail: noop,
+  canLeave: false,
   onBack: noop,
 } satisfies SignInViewModel;
 
@@ -70,9 +71,25 @@ export const signInMethodsNoApple = {
   appleButton: null,
 } satisfies SignInViewModel;
 
+/** Email was chosen in the sign-up prompt: its field has the focus, and the page it came from is behind. */
 export const signInEmail = {
   ...signInMethods,
-  stage: 'email',
+  chosenMethod: 'email',
+  canLeave: true,
+} satisfies SignInViewModel;
+
+/** Apple was chosen in the prompt: its button comes first. */
+export const signInAppleFirst = {
+  ...signInMethods,
+  chosenMethod: 'apple',
+  canLeave: true,
+} satisfies SignInViewModel;
+
+/** Google was chosen in the prompt: its button comes first. */
+export const signInGoogleFirst = {
+  ...signInMethods,
+  chosenMethod: 'google',
+  canLeave: true,
 } satisfies SignInViewModel;
 
 export const signInEmailSending = {
@@ -165,6 +182,6 @@ export const signInStateUnavailable = {
 } satisfies SignInViewModel;
 
 export const signInOffline = {
-  ...signInEmail,
+  ...signInMethods,
   offline: true,
 } satisfies SignInViewModel;

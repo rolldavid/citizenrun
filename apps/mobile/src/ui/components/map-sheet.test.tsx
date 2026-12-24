@@ -512,9 +512,9 @@ describe('MapSheet', () => {
     });
     expect(area.style.outlineStyle).toBe('');
 
-    // The panel's list, under its header and rule, is the same area.
+    // The panel's list, under its header and rule and above its foot, is the same area.
     draw(STATES.loading, EXPANDED);
-    const scroller = screen.getByTestId(STATES.loading.testID).lastElementChild;
+    const scroller = screen.getByTestId(STATES.loading.testID).children.item(2);
     if (!(scroller instanceof HTMLElement)) throw new Error('the panel has no scroll area');
     expect(within(scroller).getAllByRole('progressbar')).toHaveLength(3);
     expect(scroller.style.outlineStyle).toBe('');
@@ -1409,6 +1409,80 @@ describe('MapSheet', () => {
     const root = screen.getByTestId(STATES.byLevelEmpty.testID);
     expect(root.textContent).toContain('No offices here match your filters.');
     expect(root.querySelector('[data-testid$="-head"]')).toBeNull();
+  });
+
+  it('a row says its pay and its date on one line, and draws no line for what is not known', () => {
+    draw(STATES.byLevel, EXPANDED);
+    const { testID } = STATES.byLevel;
+    const links = within(screen.getByTestId(`${testID}-group-county`)).getAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual([
+      'County TreasurerPays about $52,900 a year · closes Fri, Nov 27',
+      expect.stringMatching(/^County ClerkPays \$61,200 a year$/),
+      expect.stringMatching(/Closes Fri, Nov 27$/),
+    ]);
+    // The date alone: nothing stands before it, and no separator either.
+    expect(links[2]?.textContent).not.toContain('·');
+    // A date a person acts on is in the full ink, on the same line as the pay.
+    const date = within(links[0] ?? document.body).getByText('closes Fri, Nov 27');
+    expect(date.style.color).toBe(written(color.light.text));
+    expect(date.parentElement?.textContent).toBe('Pays about $52,900 a year · closes Fri, Nov 27');
+  });
+
+  it('the first row "Show all" brings takes the focus the button held', () => {
+    const { testID } = STATES.byLevel;
+    const [county, ...others] = STATES.byLevel.groups;
+    const drawn = draw(STATES.byLevel, EXPANDED);
+    fireEvent.click(screen.getByTestId(`${testID}-group-county-more`));
+    const more = STATES.half.offices.slice(0, 2).map((office) => ({
+      ...office,
+      id: `${office.id}-more`,
+    }));
+    drawn.rerender(
+      <MapSheet
+        {...STATES.byLevel}
+        groups={[{ ...county, offices: [...county.offices, ...more], more: null }, ...others]}
+      />,
+    );
+    const links = within(screen.getByTestId(`${testID}-group-county`)).getAllByRole('link');
+    expect(links).toHaveLength(5);
+    expect(document.activeElement).toBe(links[3]);
+  });
+
+  it('over the map: an icon closes it by the same name, and its box alone casts the shadow', () => {
+    const onClose = vi.fn();
+    draw({ ...STATES.byLevel, focusHeading: true, onClose }, EXPANDED);
+    const { testID, closeLabel } = STATES.byLevel;
+    expect(screen.getByTestId(testID).style.boxShadow).toBe('');
+    const close = screen.getByTestId(`${testID}-close`);
+    expect(close.getAttribute('aria-label')).toBe(closeLabel);
+    expect(close.textContent).toBe('');
+    fireEvent.click(close);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('Escape closes the place alone: the key goes no further than the panel', () => {
+    const onClose = vi.fn();
+    const heard = vi.fn();
+    window.addEventListener('keydown', heard);
+    try {
+      draw({ ...STATES.byLevel, onClose }, EXPANDED);
+      const head = screen.getByTestId(`${STATES.byLevel.testID}-group-county-head`);
+      fireEvent.keyDown(head, { key: 'Escape' });
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(heard).not.toHaveBeenCalled();
+      // Any other key is left alone.
+      fireEvent.keyDown(head, { key: '/' });
+      expect(heard).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener('keydown', heard);
+    }
+  });
+
+  it("the panel's foot stays in view under the rows that scroll", () => {
+    draw(STATES.byLevel, EXPANDED);
+    const panel = screen.getByTestId(STATES.byLevel.testID);
+    expect(panel.lastElementChild?.textContent).toBe(STATES.byLevel.caution);
+    expect(panel.children.item(2)?.textContent).not.toContain(STATES.byLevel.caution);
   });
 
   it("moves focus to the place's name when asked, and takes none otherwise", () => {

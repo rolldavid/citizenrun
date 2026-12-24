@@ -21,6 +21,8 @@ export type DistrictReveal = {
   shown: number;
   /** True when shown === order.length. */
   done: boolean;
+  /** True once the camera belongs on the person's own districts: the last frame (D-1100). */
+  settled: boolean;
   /** The camera's duration per step; 0 jumps. */
   stepMs: number;
 };
@@ -55,7 +57,59 @@ export function revealOrder(districts: readonly MapViewerDistrict[]): MapViewerD
 /** MAP-district-reveal: every district at once, no camera step. */
 export function revealState(districts: readonly MapViewerDistrict[]): DistrictReveal {
   const order = revealOrder(districts);
-  return { order, shown: order.length, done: true, stepMs: 0 };
+  return { order, shown: order.length, done: true, settled: true, stepMs: 0 };
+}
+
+/** How far the edges of two outlines of one shape may lie apart, as a share of its size: outlines are drawn on a coarse grid. */
+const SAME_EDGE = 0.01;
+
+type Box = NonNullable<MapViewerDistrict['outline']>['bbox'];
+
+/** How far each edge of `inner` lies inside `outer`, as a share of `outer`; negative outside it. */
+function insets(outer: Box, inner: Box): number[] {
+  const width = outer[2] - outer[0];
+  const height = outer[3] - outer[1];
+  return [
+    (inner[0] - outer[0]) / width,
+    (inner[1] - outer[1]) / height,
+    (outer[2] - inner[2]) / width,
+    (outer[3] - inner[3]) / height,
+  ];
+}
+
+/**
+ * The districts of `order` that cover the whole state, by id: the state itself, and any district of
+ * its shape, such as a state's only congressional district. A district does not say so itself: the
+ * state is the largest of the state level, and holds every district but a federal one.
+ */
+export function statewideIds(order: readonly MapViewerDistrict[]): ReadonlySet<string> {
+  const boxes = order.flatMap((district) =>
+    district.outline === null ? [] : [{ district, box: district.outline.bbox }],
+  );
+  const state = boxes.findLast(({ district }) => district.level === 'state');
+  if (
+    state === undefined ||
+    !boxes.every(
+      ({ district, box }) =>
+        district.level === 'federal' ||
+        insets(state.box, box).every((inset) => inset >= -SAME_EDGE),
+    )
+  ) {
+    return new Set();
+  }
+  return new Set(
+    boxes
+      .filter(({ box }) => insets(state.box, box).every((inset) => Math.abs(inset) <= SAME_EDGE))
+      .map(({ district }) => district.districtId),
+  );
+}
+
+/** The districts the last frame holds: all but the statewide ones, or every one where all are. */
+export function homeDistricts(order: readonly MapViewerDistrict[]): readonly MapViewerDistrict[] {
+  const statewide = statewideIds(order);
+  if (statewide.size === 0) return order;
+  const own = order.filter((district) => !statewide.has(district.districtId));
+  return own.length === 0 ? order : own;
 }
 
 /** The room kept around the outlines on every side. */
@@ -81,16 +135,28 @@ export function revealBounds(
   );
 }
 
-/** The camera move of one step: fit the districts drawn so far, never above AUTO_MAX_ZOOM (INV-48); null when nothing is drawn. */
+/** Where the camera stands: on the districts drawn so far, and once settled on the person's own. */
+export function revealTarget(
+  order: readonly MapViewerDistrict[],
+  shown: number,
+  settled: boolean,
+): LngLatBounds | null {
+  if (!settled) return revealBounds(order, shown);
+  const own = homeDistricts(order);
+  return revealBounds(own, own.length);
+}
+
+/** The camera move of one step: fit its target, never above AUTO_MAX_ZOOM (INV-48); null when nothing is drawn. */
 export function revealFit(
   order: readonly MapViewerDistrict[],
   shown: number,
+  settled: boolean,
   stepMs: number,
 ): {
   bounds: LngLatBounds;
   opts: { durationMs: number; padding: MapPadding; maxZoom: number };
 } | null {
-  const bounds = revealBounds(order, shown);
+  const bounds = revealTarget(order, shown, settled);
   if (bounds === null) return null;
   // INV-48
   return { bounds, opts: { durationMs: stepMs, padding: REVEAL_PADDING, maxZoom: AUTO_MAX_ZOOM } };
@@ -106,7 +172,9 @@ export function DistrictRevealPin(props: { shown: number; children: ReactNode })
 
 /**
  * MAP-district-reveal-sequence. Without `sequence`, every district at once. With it, nothing until
- * `ready`, then one district every motion.duration.revealStep, smallest first. A map that is not
+ * `ready`, then one district every motion.duration.revealStep, smallest first. Where a district covers
+ * the whole state and others do not, one move more settles on those others (D-1100); the steps before
+ * it are shorter by as much, so the reveal lasts no longer than one step a district. A map that is not
  * ready within motion.duration.cameraFly, and a `sequence` that is or turns false, give every
  * district at once for the rest of the hook's life: what has been drawn is never taken back, and a
  * sequence never starts after it. The interval alone paces the steps; no step waits for the camera.
@@ -119,6 +187,10 @@ export function useDistrictReveal(
   const pin = useContext(DistrictRevealPinContext);
   const order = useMemo(() => revealOrder(districts), [districts]);
   const total = order.length;
+  const settles = useMemo(() => homeDistricts(order).length < total, [order, total]);
+  const pace = settles
+    ? Math.floor((motion.duration.revealStep * (total - 1)) / total)
+    : motion.duration.revealStep;
   // The reveal is the hook's to pace: there is something to draw and no fixture holds the step.
   const live = pin === null && total > 0;
   /** True once every district has been drawn at once: for good. */
@@ -151,21 +223,26 @@ export function useDistrictReveal(
     const interval = setInterval(() => {
       drawn += 1;
       setSteps(drawn - 1);
-      if (drawn >= total) clearInterval(interval);
-    }, motion.duration.revealStep);
+      if (drawn >= total + (settles ? 1 : 0)) clearInterval(interval);
+    }, pace);
     return () => {
       clearInterval(interval);
     };
-  }, [running, total]);
+  }, [running, total, settles, pace]);
 
   return useMemo(() => {
     if (pin !== null) {
-      return { order, shown: Math.min(Math.max(pin, 0), total), done: pin >= total, stepMs: 0 };
+      const done = pin >= total;
+      return { order, shown: Math.min(Math.max(pin, 0), total), done, settled: done, stepMs: 0 };
     }
     if (!sequence || fallen || total === 0) {
-      return { order, shown: total, done: true, stepMs: 0 };
+      return { order, shown: total, done: true, settled: true, stepMs: 0 };
     }
     const shown = started ? Math.min(steps + 1, total) : 0;
-    return { order, shown, done: shown === total, stepMs: motion.duration.sheet };
-  }, [pin, order, total, sequence, fallen, started, steps]);
+    const done = shown === total;
+    const settled = done && (!settles || steps >= total);
+    // Each step out ends before the next begins; the move that settles takes the whole of a sheet's.
+    const stepMs = settles && !settled ? pace : motion.duration.sheet;
+    return { order, shown, done, settled, stepMs };
+  }, [pin, order, total, sequence, fallen, started, steps, settles, pace]);
 }

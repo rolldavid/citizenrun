@@ -71,6 +71,12 @@ export function waBatch5Title(unitName: string, title: string, seat: string | nu
     : null;
 }
 
+export function waBatch5District(row: DirectoryHolder): string | null {
+  return row.directory === DIRECTORY && row.seat && /^\d{3}$/u.test(row.seat)
+    ? `precinct:WA:53029:IS00000${row.seat}`
+    : null;
+}
+
 export function waBatch5Unit(
   row: DirectoryHolder,
   units: readonly Pick<BJurisdiction, 'kind' | 'name' | 'source_key' | 'state'>[],

@@ -1,25 +1,32 @@
+import { useContext } from 'react';
 import type { JSX } from 'react';
-import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
 
+import { EmptyState } from '@/ui/components/empty-state';
 import { Screen } from '@/ui/components/screen';
-import { Text } from '@/ui/components/text';
-import { space } from '@/ui/tokens';
 
 import { useInboxT } from './inbox-t';
+import { NewMessageContext } from './new-message';
 
-const TOP: ViewStyle = { paddingTop: space.x6 };
-
-/** The right pane with no thread open: one quiet sentence, flush left at the gutter. */
+/** The right pane with no conversation open: what to do next, in the middle of the pane. */
 export function MessagesPaneEmpty(): JSX.Element {
   const { t } = useInboxT();
+  const onNewMessage = useContext(NewMessageContext);
   return (
-    <Screen width="full" appBar={null} testID="messages.pane-empty">
-      <View style={TOP}>
-        <Text role="body" tone="secondary">
-          {t('messages:pane.empty')}
-        </Text>
-      </View>
+    <Screen width="center" appBar={null} testID="messages.pane-empty">
+      <EmptyState
+        title={t('messages:pane.empty')}
+        body={t('messages:pane.body')}
+        {...(onNewMessage === null
+          ? {}
+          : {
+              action: {
+                label: t('messages:new'),
+                onPress: onNewMessage,
+                variant: 'primary' as const,
+                testID: 'messages.pane-new',
+              },
+            })}
+      />
     </Screen>
   );
 }

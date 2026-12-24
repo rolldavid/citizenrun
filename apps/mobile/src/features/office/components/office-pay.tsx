@@ -1,49 +1,53 @@
 import type { JSX } from 'react';
 import { View } from 'react-native';
 
-import { BigNumber } from '@/ui/components/big-number';
-import { FactTile, FactTiles } from '@/ui/components/fact-tile';
+import { FactTile } from '@/ui/components/fact-tile';
+import { FactTiles } from '@/ui/components/fact-tiles';
 import { SectionHeader } from '@/ui/components/section-header';
 import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { useTheme } from '@/ui/theme';
-import { textScale } from '@/ui/tokens';
 
-import { FactGrid, SOURCES, UNDER, WashFigure, saidWith } from './office-facts';
+import {
+  FactGrid,
+  SOURCES,
+  UNDER,
+  WashFigure,
+  WashValue,
+  saidWith,
+  washName,
+} from './office-facts';
 import type { WashPress } from './office-facts';
+import { UnknownLine } from './office-missing';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentPay } from './present-office';
 
 /**
- * Block 5: the pay stated large once, on the wash; then what the office asks and gives as tiles;
- * then the sources the section stands on. At large text the figure steps down a size, as a wash
- * tile's does (C-FactTile), so it stands whole inside its panel on a phone: a figure is never cut.
- * Where only the most the law allows is known, the figure is that as a wash tile, with "up to"
+ * Block 5: the pay on the wash, as large as the page's lead tiles; then what the office asks and
+ * gives as tiles; then the sources the section stands on. Where only the most the law allows is known, the figure is that as a wash tile, with "up to"
  * before it: never the pay itself (D-317). The figure and every tile with a proof of its own open
- * that proof, and carry the one caption that says a value is disputed or past its target (D-945).
+ * that proof, and what nobody knows is one line under them. They carry the one caption that says a
+ * value is disputed or past its target (D-945).
  */
 export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
-  const theme = useTheme();
-  const layout = useBreakpoint();
   const pay = presentPay(data.office, t, ctx, page, data.depth);
   const { figure } = pay;
-  const largeText = Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
-  /** What makes the wash panel one target: the name it is read by, with its caption after it. */
-  const pressOf = (name: string, caption: string | null, onPress?: () => void): WashPress | null =>
+  /** What makes the wash panel one target: the name it is read by. */
+  const pressOf = (label: string, onPress?: () => void): WashPress | null =>
     onPress === undefined
       ? null
       : {
-          label: saidWith(name, caption),
+          label,
           hint: t('common:proof.hint'),
           onPress,
           testID: `${OFFICE_TEST_IDS.proofOpen}-pay`,
         };
-  let stated: JSX.Element;
-  if (figure.kind === 'upTo') {
+  let stated: JSX.Element | null = null;
+  if (figure === null) {
+    stated = null;
+  } else if (figure.kind === 'upTo') {
     stated = (
       <FactTiles>
         <FactTile {...figure.tile} />
@@ -53,17 +57,35 @@ export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
     const caption = figure.mark?.text ?? null;
     stated =
       figure.kind === 'unpaid' ? (
-        <WashFigure caption={caption} press={pressOf(figure.text, caption, figure.onPress)}>
+        <WashFigure
+          caption={caption}
+          press={pressOf(saidWith(figure.text, caption), figure.onPress)}
+        >
           <Text role="title" testID={figure.testID}>
             {figure.text}
           </Text>
         </WashFigure>
       ) : (
         <WashFigure
-          caption={caption}
-          press={pressOf(figure.number.accessibilityLabel, caption, figure.onPress)}
+          // One caption: the period, or how the value stands, and then the period is over it.
+          label={caption === null ? t('office:pay.label') : figure.number.label}
+          caption={caption ?? figure.number.label}
+          press={pressOf(
+            caption === null
+              ? saidWith(
+                  washName(t('office:pay.label'), figure.number.value, null, t),
+                  figure.number.label,
+                )
+              : washName(
+                  saidWith(t('office:pay.label'), figure.number.label),
+                  figure.number.value,
+                  caption,
+                  t,
+                ),
+            figure.onPress,
+          )}
         >
-          <BigNumber {...figure.number} size={largeText ? 'display' : figure.number.size} />
+          <WashValue value={figure.number.value} testID={figure.number.testID} />
         </WashFigure>
       );
   }
@@ -71,9 +93,12 @@ export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
     <View>
       <SectionHeader label={t('office:section.pay')} />
       {stated}
-      <View style={UNDER}>
-        <FactGrid rows={pay.rows} />
-      </View>
+      {pay.rows.length === 0 ? null : (
+        <View style={stated === null ? null : UNDER}>
+          <FactGrid rows={pay.rows} />
+        </View>
+      )}
+      <UnknownLine data={data} t={t} section="pay" />
       {pay.sources.length === 0 ? null : (
         <View style={SOURCES}>
           {pay.sources.map((source) => (

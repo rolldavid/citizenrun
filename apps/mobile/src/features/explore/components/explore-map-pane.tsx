@@ -1,12 +1,15 @@
 import type { CardContext } from '@citizenrun/cards';
 import { useMemo, useState } from 'react';
-import type { JSX, RefObject } from 'react';
+import type { JSX, ReactNode, RefObject } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import type { MapPadding } from '@/platform/map';
+import { usePresence } from '@/ui/components/dialog';
 import { useGestureParts } from '@/ui/components/gesture-parts-loader';
 import { elevationStyle } from '@/ui/elevation';
+import { useFade, useReducedMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { mapStyle, radius, size } from '@/ui/tokens';
 
@@ -29,8 +32,8 @@ export type ExploreMapPaneProps = {
   stale: boolean;
   ctx: CardContext;
   /**
-   * 'over': the sheet of a selected place lies over the map. 'beside': the results column draws it.
-   * 'side': the wide map, with the place's panel over its left side.
+   * 'over': the sheet of a selected place lies over the map. 'beside': the results draw it, beside
+   * the map or under it. 'side': the wide map, with the place's panel over its left side.
    */
   sheet: 'over' | 'beside' | 'side';
   /** The wide-map button's state; null where the map has no list beside it to hide. */
@@ -44,6 +47,8 @@ export type ExploreSheetProps = {
   ctx: CardContext;
   /** True moves focus to the place's name when the panel opens. */
   focusHeading?: boolean;
+  /** Where the sheet form first stands. Default 'half'. */
+  initialDetent?: 'peek' | 'half' | 'full';
   onCoveredHeightChange?: (height: number) => void;
 };
 
@@ -62,20 +67,37 @@ const SIDE_PANEL: ViewStyle = {
 // What the panel covers of the map: the camera and the key keep to the right of it.
 const SIDE_INSETS: MapPadding = { ...NO_INSETS, left: mapStyle.controlInset + size.mapPanel };
 
+/** The box of the wide map's panel. It fades in with its shadow, and stands at once under reduced motion. */
+function SidePanel({ children }: { children: ReactNode }): JSX.Element {
+  const theme = useTheme();
+  const { shown } = usePresence(true);
+  const reduced = useReducedMotion();
+  const fade = useFade(shown || reduced);
+  return (
+    <Animated.View
+      style={[SIDE_PANEL, elevationStyle(theme.name, 'overlay'), fade]}
+      testID={EXPLORE_TEST_IDS.mapSidePanel}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
 /** The issue the map is narrowed to: the map's own while it is drawn, else the chip's. */
 export function mapIssueOf(map: ExploreMap, selectedIssueId: string | null): string | null {
   return map.props === null ? selectedIssueId : map.props.filter.issueId;
 }
 
 /**
- * The offices of the selected place, as C-MapSheet: a sheet over the map on a phone and a tablet,
- * a panel in the results column on a desktop. It draws once the sheet's code has loaded.
+ * The offices of the selected place, as C-MapSheet: a sheet over the map on a phone, a sheet over
+ * the results on a tablet, a panel in the results column on a desktop. It draws once the sheet's code has loaded.
  */
 export function ExploreSheet({
   sheet,
   issueId,
   ctx,
   focusHeading = false,
+  initialDetent,
   onCoveredHeightChange,
 }: ExploreSheetProps): JSX.Element | null {
   const { t } = useExploreT();
@@ -87,6 +109,7 @@ export function ExploreSheet({
     <parts.MapSheet
       {...presentSheet(sheet, { issueId }, t, ctx, focusHeading)}
       testID={EXPLORE_TEST_IDS.mapSheet}
+      {...(initialDetent === undefined ? {} : { initialDetent })}
       {...(onCoveredHeightChange === undefined ? {} : { onCoveredHeightChange })}
     />
   );
@@ -106,7 +129,6 @@ export function ExploreMapPane({
   sheet,
   wide,
 }: ExploreMapPaneProps): JSX.Element {
-  const theme = useTheme();
   const over = sheet === 'over';
   const side = sheet === 'side' && map.sheet !== null;
   /** What the sheet last said it covers; 0 while there is none. */
@@ -150,17 +172,14 @@ export function ExploreMapPane({
         />
       ) : null}
       {side && map.sheet !== null ? (
-        <View
-          style={[SIDE_PANEL, elevationStyle(theme.name, 'overlay')]}
-          testID={EXPLORE_TEST_IDS.mapSidePanel}
-        >
+        <SidePanel>
           <ExploreSheet
             sheet={map.sheet}
             issueId={mapIssueOf(map, selectedIssueId)}
             ctx={ctx}
             focusHeading={true}
           />
-        </View>
+        </SidePanel>
       ) : null}
     </View>
   );

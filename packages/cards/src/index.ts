@@ -34,24 +34,25 @@ export {
 } from './layout-text.ts';
 export { canDraw, foldForCanvas } from './text/fold.ts';
 export { officeSourceLines } from './text/source-line.ts';
-export { illustrationFor, OfficeArtSvg } from './art/office-art.tsx';
+export { illustrationFor } from './art/illustration.ts';
+export { OfficeArtSvg } from './art/office-art.tsx';
 export type { OfficeArtSvgProps } from './art/office-art.tsx';
 export { OfficeGlyphSvg } from './art/office-glyph.tsx';
 export type { OfficeGlyphSvgProps } from './art/office-glyph.tsx';
-export { OFFICE_ART_IDS, OFFICE_ART_META } from './generated/index.ts';
+export { OFFICE_ART_IDS, OFFICE_ART_META } from './generated/office-ids.ts';
 export { eligiblePhotoUrl, feedCardCanvases, planStickers } from './feed.ts';
 export type { CanvasPage, CardContext, FeedCanvasOptions } from './feed.ts';
 export { CardCanvas } from './templates/card-canvas.tsx';
 export { ThumbnailCanvas } from './templates/thumbnail.tsx';
-export { StatementThumbnailCanvas } from './templates/thumbnail-statement.tsx';
-export type { StatementThumbnailCanvasProps } from './templates/thumbnail-statement.tsx';
+export { CandidateThumbnailCanvas } from './templates/thumbnail-candidate.tsx';
+export type { CandidateThumbnailCanvasProps } from './templates/thumbnail-candidate.tsx';
 export { buildOfficeThumb } from './model/thumbnail.ts';
-export { buildStatementThumb } from './model/thumbnail-kinds.ts';
+export { buildCandidateThumb } from './model/thumbnail-candidate.ts';
 export type { ThumbModel } from './model/thumbnail.ts';
 export {
-  altText as runAgainstAltText,
   altTextSentences as runAgainstAltTextSentences,
   buildRunAgainstModel,
+  runAgainstAltText,
 } from './model/run-against.ts';
 export type { RunAgainstData, RunAgainstModel } from './model/run-against.ts';
 export { buildOfficeHeroModel, heroAltText } from './model/office-hero.ts';
@@ -104,7 +105,7 @@ export {
 } from './model/paid-offices.ts';
 export {
   buildNewFilingModel,
-  altText as newFilingAltText,
+  newFilingAltText,
   altTextSentences as newFilingAltTextSentences,
 } from './model/new-filing.ts';
 export {

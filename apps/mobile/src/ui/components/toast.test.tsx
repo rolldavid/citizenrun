@@ -10,6 +10,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
 import { AppShell } from '@/ui/shells/app-shell';
+import { ACCOUNT } from '@/ui/shells/viewer.fixtures';
 import { clearBottomChrome, reportBottomChrome } from '@/ui/shells/bottom-chrome';
 import { clearSideChrome, reportSideChrome } from '@/ui/shells/side-chrome';
 import { ThemeProvider } from '@/ui/theme';
@@ -361,23 +362,21 @@ describe('Toast', () => {
       clearSideChrome('probe');
     });
 
-    // Expanded, with no rail: centered in the capped row, which is centered in the window.
+    // Expanded, with no rail: centered in the window.
     setViewport(...EXPANDED);
-    const margin = (EXPANDED[0] - size.contentMax) / 2;
-    expect(margin).toBeGreaterThan(0);
-    expect(layer().style.left).toBe(`${String(margin)}px`);
-    expect(layer().style.right).toBe(`${String(margin)}px`);
+    expect(layer().style.left).toBe('0px');
+    expect(layer().style.right).toBe('0px');
     expect(layer().style.bottom).toBe(`${String(space.x6)}px`);
-    // Right of the labeled rail, inside the capped row.
+    // Right of the labeled rail, centered in the rest of the window.
     act(() => {
       reportSideChrome('probe', size.rail);
     });
-    expect(layer().style.left).toBe(`${String(margin + size.rail)}px`);
-    expect(layer().style.right).toBe(`${String(margin)}px`);
+    expect(layer().style.left).toBe(`${String(size.rail)}px`);
+    expect(layer().style.right).toBe('0px');
     act(() => {
       clearSideChrome('probe');
     });
-    expect(layer().style.left).toBe(`${String(margin)}px`);
+    expect(layer().style.left).toBe('0px');
   });
 
   it('stands above the footer of a screen at medium and expanded', () => {
@@ -409,10 +408,9 @@ describe('Toast', () => {
           onNavigate={() => undefined}
           onReselect={() => undefined}
           unread={{ activity: 0, messages: 0 }}
-          place={null}
+          viewer={ACCOUNT}
           topBar={null}
           banner={null}
-          signedIn={true}
         >
           <View testID={PAGE} />
         </AppShell>
@@ -430,13 +428,12 @@ describe('Toast', () => {
       }
       return drawn.style.left;
     };
-    const margin = (EXPANDED[0] - size.contentMax) / 2;
     expect(leftOf('app', COMPACT)).toBe('0px');
     expect(leftOf('app', MEDIUM)).toBe(`${String(size.railIcon)}px`);
-    expect(leftOf('app', EXPANDED)).toBe(`${String(margin + size.rail)}px`);
+    expect(leftOf('app', EXPANDED)).toBe(`${String(size.rail)}px`);
     // Welcome, sign-in, onboarding and the system screens have no rail: the toast is centered.
     expect(leftOf('bare', MEDIUM)).toBe('0px');
-    expect(leftOf('bare', EXPANDED)).toBe(`${String(margin)}px`);
+    expect(leftOf('bare', EXPANDED)).toBe('0px');
   });
 
   it('is drawn inside an open dialog, above its scrim, and nowhere else', () => {
@@ -528,13 +525,10 @@ describe('Toast', () => {
       expect(words().style.color, name).toBe(written(color.dark.inverseText));
       expect(words().style.fontSize, name).toBe(`${String(typeRoles.label.size * 1.3)}px`);
       // It stands where the host would set it: above the bottom chrome, right of the rail.
-      const margin = (viewport[0] - Math.min(viewport[0], size.contentMax)) / 2;
       expect(drawn?.style.bottom, name).toBe(
         `${String(viewport === COMPACT ? size.tabBar + space.x4 : space.x6)}px`,
       );
-      expect(drawn?.style.left, name).toBe(
-        `${String(viewport === COMPACT ? 0 : margin + size.railIcon)}px`,
-      );
+      expect(drawn?.style.left, name).toBe(`${String(viewport === COMPACT ? 0 : size.railIcon)}px`);
       expect(drawn?.style.zIndex, name).toBe(String(z.toast));
 
       // Without the outlet the host draws it, in the app's theme and at the app's text size.

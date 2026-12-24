@@ -61,8 +61,7 @@ const OTHER_HOST_LINK = 'https://example.com/fec/report';
 const FEC_HOSTS: ReadonlySet<string> = new Set(['docquery.fec.gov', 'www.fec.gov']);
 /**
  * The campaign's own Donate and Volunteer links and the "I'll help" control of a person's page
- * (06b section 8.1). The web build draws none of them yet, so the registry cannot hold them; the
- * journey asserts by these ids that none stands beside the inline section.
+ * (06b section 8.1). The journey asserts by these ids that none stands beside the section.
  */
 const SOLICITING = {
   donate: 'person.donate',
@@ -139,6 +138,13 @@ function collectReports(page: Page): void {
   });
 }
 
+/** Opens the Funding tab of a person's page and waits for its rows. */
+async function openFunding(page: Page, slug: string, pick: FundingPick): Promise<void> {
+  await page.goto(`/c/${slug}`);
+  await page.getByTestId(person.tab.id('funding')).click();
+  await sectionReady(page, pick);
+}
+
 /** Waits until the person's Funding section has drawn its rows, not its loading blocks. */
 async function sectionReady(page: Page, pick: FundingPick): Promise<void> {
   await expect(page.getByTestId(funding.section).first()).toBeVisible();
@@ -207,9 +213,8 @@ function registerJourney(): void {
       const page = await anon.newPage();
       await freezeClock(page);
 
-      await test.step('1: the section stands inline, with nothing of it in the HTML', async () => {
-        await page.goto(`/c/${slug}`);
-        await sectionReady(page, pick);
+      await test.step('1: the section stands in its tab, with nothing of it in the HTML', async () => {
+        await openFunding(page, slug, pick);
         for (const id of [...Object.values(SOLICITING), person.fundingEntry]) {
           await expect(page.getByTestId(id), id).toHaveCount(0);
         }
@@ -306,8 +311,7 @@ function registerJourney(): void {
       });
 
       await test.step('5: "How this is counted" shows the method\'s numbers', async () => {
-        await page.goto(`/c/${slug}`);
-        await sectionReady(page, pick);
+        await openFunding(page, slug, pick);
         await page.getByTestId(funding.methodLink).click();
         await expect
           .poll(() => {

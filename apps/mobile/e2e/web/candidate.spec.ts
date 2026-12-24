@@ -14,8 +14,8 @@ import { seedUser, signedInState } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
 
 // TEST-e2e-candidate: as seed user 16, who made no help offer in the seed, the claimed person's
-// page shows the status tag, the filing timeline and the website; Donate and Volunteer each open a
-// new tab with no opener; "I'll help" records the offer and opens the thread. An unclaimed person
+// page shows the status tag, the website and, under Filings, the filing timeline; Donate and
+// Volunteer each name the site they lead to, then open a new tab with no opener; "I'll help" records the offer and opens the thread. An unclaimed person
 // created from filings says so. Every value comes from the seed facts and the API.
 
 const { person, messages } = SELECTORS;
@@ -131,6 +131,16 @@ async function apiDelete(page: Page, path: string, client: string): Promise<void
   expect(response.status(), `DELETE ${path} answers`).toBe(200);
 }
 
+/** Opens the window that says where Donate or Volunteer leads, and checks the site it names. */
+async function expectLeaves(
+  page: Page,
+  ids: { open: string; domain: string },
+  domain: string,
+): Promise<void> {
+  await page.getByTestId(ids.open).click();
+  await expect(page.getByTestId(ids.domain)).toHaveText(domain);
+}
+
 /** Presses a link that opens a new tab and checks the tab: the link's address and no opener. */
 async function expectOpensTab(page: Page, testID: string, url: string): Promise<void> {
   const before = page.url();
@@ -193,23 +203,37 @@ test("a claimed profile shows the candidate's tools", async ({ browser }, testIn
 
     await test.step('the header and the candidate tools', async () => {
       await expect(page.getByTestId(person.badge)).toBeVisible();
-      await expect(page.getByTestId(person.timeline).first()).toBeVisible();
       await expect(page.getByTestId(person.website)).toContainText(domainOf(website, 'website'));
-      await expect(page.getByTestId(person.donate)).toBeVisible();
-      await expect(page.getByTestId(person.volunteer)).toBeVisible();
-      await expect(page.getByTestId(person.donateDomain)).toHaveText(
-        domainOf(donateUrl, 'donate link'),
-      );
-      await expect(page.getByTestId(person.volunteerDomain)).toHaveText(
-        domainOf(volunteerUrl, 'volunteer link'),
-      );
+      await expect(page.getByTestId(person.donateOpen)).toBeVisible();
+      await expect(page.getByTestId(person.volunteerOpen)).toBeVisible();
+      // Nothing leaves the app until the window that names the site is open.
+      await expect(page.getByTestId(person.donate)).toHaveCount(0);
+      await expect(page.getByTestId(person.volunteer)).toHaveCount(0);
       await expect(page.getByTestId(person.helpButton)).toBeVisible();
       await expectNoA11yViolations(page);
       await shot(page, 'candidate-claimed');
     });
 
+    await test.step('Filings holds the timeline', async () => {
+      await page.getByTestId(person.tab.id('filings')).click();
+      await expect(page.getByTestId(person.timeline).first()).toBeVisible();
+      await expectNoA11yViolations(page);
+      await page.getByTestId(person.tab.id('posts')).click();
+    });
+
     await test.step('Donate and Volunteer open new tabs with no opener', async () => {
+      await expectLeaves(
+        page,
+        { open: person.donateOpen, domain: person.donateDomain },
+        domainOf(donateUrl, 'donate link'),
+      );
+      await expectNoA11yViolations(page);
       await expectOpensTab(page, person.donate, donateUrl);
+      await expectLeaves(
+        page,
+        { open: person.volunteerOpen, domain: person.volunteerDomain },
+        domainOf(volunteerUrl, 'volunteer link'),
+      );
       await expectOpensTab(page, person.volunteer, volunteerUrl);
       await expectNoA11yViolations(page);
     });
@@ -266,8 +290,8 @@ test('an unclaimed profile says it came from public filings', async ({ browser }
     await expect(page.getByTestId(person.unclaimedNote)).toBeVisible();
     await expect(page.getByTestId(person.follow)).toBeVisible();
     await expect(page.getByTestId(person.claim)).toBeVisible();
-    await expect(page.getByTestId(person.donate)).toHaveCount(0);
-    await expect(page.getByTestId(person.volunteer)).toHaveCount(0);
+    await expect(page.getByTestId(person.donateOpen)).toHaveCount(0);
+    await expect(page.getByTestId(person.volunteerOpen)).toHaveCount(0);
     await expect(page.getByTestId(person.helpButton)).toHaveCount(0);
     await expectNoA11yViolations(page);
     await shot(page, 'candidate-unclaimed');

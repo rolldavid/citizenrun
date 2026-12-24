@@ -1,6 +1,7 @@
 import { cleanup, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import * as fixtures from '@/features/system/view-models/not-found.fixtures';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 
@@ -40,7 +41,27 @@ function draw(options: RenderWithProvidersOptions = {}): HTMLElement {
   return screen.getByTestId('system.not-found');
 }
 
+/** The roles a person works a screen by. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      screen.queryAllByRole(role).length,
+    );
+  }
+}
+
 describe('NotFoundScreenView', () => {
+  // One case per fixture, so none of them has to draw the whole set inside one time limit.
+  describe('renders every fixture with named controls', () => {
+    it.each(Object.keys(fixtures))('%s', (name) => {
+      draw();
+      expectNamedControls(name);
+    });
+  });
+
   it('renders', () => {
     for (const viewport of VIEWPORTS) {
       sized(viewport);
@@ -52,18 +73,20 @@ describe('NotFoundScreenView', () => {
     }
   });
 
-  it('has a level 1 title, the body and a link home', () => {
+  it('has a level 1 title, the body and a link to Explore', () => {
     sized(COMPACT);
     const root = draw();
     const titles = screen.getAllByRole('heading', { level: 1 });
-    expect(titles.map((title) => title.textContent)).toEqual(['This page does not exist.']);
+    expect(titles.map((title) => title.textContent)).toEqual(['That page is not here']);
     expect(screen.getAllByRole('heading')).toHaveLength(1);
     expect(document.activeElement).toBe(titles[0]);
-    expect(within(root).getByText('Check the link, or start from Home.')).toBeTruthy();
-    const home = screen.getByTestId('system.not-found-home');
-    expect(home.textContent).toBe('Go to Home');
-    expect(home.getAttribute('role')).toBe('link');
-    expect(home.getAttribute('href')).toBe('/');
+    expect(
+      within(root).getByText('The link may be old, or the page may have been removed.'),
+    ).toBeTruthy();
+    const explore = screen.getByTestId('system.not-found-explore');
+    expect(explore.textContent).toBe('Explore offices');
+    expect(explore.getAttribute('role')).toBe('link');
+    expect(explore.getAttribute('href')).toBe('/explore');
     // One way on, and nothing else to press.
     expect(root.querySelectorAll('a, button, [role="button"], [role="link"]')).toHaveLength(1);
   });

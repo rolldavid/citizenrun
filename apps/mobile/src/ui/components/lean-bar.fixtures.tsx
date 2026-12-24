@@ -3,8 +3,8 @@ import type { ColorToken } from '@/ui/tokens';
 import type { LeanBarProps } from './lean-bar';
 import type { InteractionPreviewState } from './pressable';
 
-const DEMOCRATIC = 'Democratic';
-const REPUBLICAN = 'Republican';
+const DEMOCRATIC = 'More Democratic';
+const REPUBLICAN = 'More Republican';
 
 export const STATES = {
   dem: {
@@ -25,7 +25,7 @@ export const STATES = {
     accessibilityLabel: 'Leans Republican by 15 points.',
     testID: 'gallery.lean-bar-rep',
   },
-  // An estimate: the share reads the raw points, the figure the rounded ones.
+  // An estimate: the disc's place reads the raw points, the figure the rounded ones.
   approximate: {
     points: -12.75,
     text: 'R+13',
@@ -44,7 +44,7 @@ export const STATES = {
     accessibilityLabel: 'Votes about evenly.',
     testID: 'gallery.lean-bar-even',
   },
-  // 90% filled.
+  // Past half the bar: the disc stands at its end.
   strong: {
     points: 80,
     text: 'D+80',

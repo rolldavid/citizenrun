@@ -11,7 +11,7 @@ import { focusRingStyle } from '@/ui/focus';
 import { useTheme } from '@/ui/theme';
 import { radius, rule } from '@/ui/tokens';
 
-import { Pressable, useInteractionPreview } from './pressable';
+import { Pressable, useInteractionPreview, useOnGradientSurface } from './pressable';
 import { Text, useInTextRun } from './text';
 
 export type LinkProps = {
@@ -33,6 +33,8 @@ export type LinkProps = {
   userContent?: boolean;
   /** The accessible name; without it the name is the link's own text. */
   label?: string;
+  /** Called with nothing before an underlined in-app link in a line of text is followed. */
+  onPress?: () => void;
   testID: string;
   children: ReactNode;
 };
@@ -88,6 +90,7 @@ type RunLinkProps = {
   inverse: boolean;
   /** The accessible name; empty where the words are the name. */
   name: string;
+  onPress: (() => void) | undefined;
   testID: string;
   children: ReactNode;
 };
@@ -102,10 +105,12 @@ function RunLink({
   userContent,
   inverse,
   name,
+  onPress,
   testID,
   children,
 }: RunLinkProps): JSX.Element {
   const theme = useTheme();
+  const onGradient = useOnGradientSurface();
   const preview = useInteractionPreview();
   const [isHovered, setHovered] = useState(false);
   const [isFocused, setFocused] = useState(false);
@@ -120,6 +125,7 @@ function RunLink({
     textUnderlineOffset: UNDERLINE_OFFSET,
     whiteSpace: 'normal',
     ...(focused ? focusRingStyle(theme, radius.none) : {}),
+    ...(focused && onGradient ? { outlineColor: theme.color.focusRingOnHero } : {}),
   };
   // The web's text reports a pointer and its focus; a phone's text has neither and reads none of these.
   const pointerAndFocus = {
@@ -140,7 +146,18 @@ function RunLink({
   const outsideAnchor = userContent ? OUTSIDE_USER_ANCHOR : OUTSIDE_ANCHOR;
   assertRouterPath(href); // the router's generated route types cannot name a path that arrives as a prop
   return (
-    <RouterLink href={href} asChild {...(external ? outside : {})}>
+    <RouterLink
+      href={href}
+      asChild
+      {...(external ? outside : {})}
+      {...(onPress === undefined
+        ? {}
+        : {
+            onPress: () => {
+              onPress();
+            },
+          })}
+    >
       <NativeText
         {...(external ? outsideAnchor : {})}
         aria-label={name === '' ? undefined : name}
@@ -168,6 +185,7 @@ export function Link({
   tone = 'default',
   userContent = false,
   label,
+  onPress,
   testID,
   children,
 }: LinkProps): JSX.Element {
@@ -215,6 +233,7 @@ export function Link({
         userContent={written}
         inverse={inverse}
         name={accessibleName}
+        onPress={onPress}
         testID={testID}
       >
         {content}

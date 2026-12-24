@@ -41,6 +41,8 @@ export type PressableProps = {
   pressScale?: 'control' | 'icon';
   /** Default 'none'; 'fill' paints hoverBg under a pointer. */
   hover?: 'fill' | 'none';
+  /** Look only. True: as tall as the box it stands in, beside a taller neighbour. Default false. */
+  stretch?: boolean;
   /** The visible size, from which the hit slop up to the smallest target is worked out. */
   drawn?: { width: number; height: number };
   /** Played on press. */
@@ -205,6 +207,8 @@ function toggledState(
   };
 }
 
+const STRETCH: ViewStyle = { flexGrow: 1 };
+
 /**
  * C-Pressable: the one press target. Pressed runs MO-press on its content (a scale, never a move),
  * paints pressedBg, or both; a pointer paints hoverBg where asked; focus draws the ring. A control
@@ -224,6 +228,7 @@ export function Pressable({
   feedback = 'move',
   pressScale = 'control',
   hover = 'none',
+  stretch = false,
   drawn,
   haptic,
   radius: corner = radius.control,
@@ -351,6 +356,7 @@ export function Pressable({
   // One plain object: the router's link refuses a child whose style is a list.
   const style: ViewStyle = {
     borderRadius: corner,
+    ...(stretch ? STRETCH : {}),
     ...(disabled ? {} : { cursor: 'pointer' }),
     ...(moves ? {} : painted),
     ...(focused ? ring : {}),
@@ -410,7 +416,13 @@ export function Pressable({
       onKeyDown={onKeyDown}
     >
       {reach === undefined ? null : <View style={reach} />}
-      {moves ? <Animated.View style={[motion.style, painted]}>{content}</Animated.View> : content}
+      {moves ? (
+        <Animated.View style={[stretch ? STRETCH : null, motion.style, painted]}>
+          {content}
+        </Animated.View>
+      ) : (
+        content
+      )}
     </NativePressable>
   );
 

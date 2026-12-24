@@ -1,7 +1,7 @@
 // D-1088: Explore for a visitor's ZIP code. The code travels in request bodies only. It is no part of a
 // query key: each hook numbers the codes it has seen in memory, and its answers are dropped with their
 // last observer.
-import type { ExploreItemPage, OfficeListPage, ZipPlace } from '@citizenrun/shared';
+import type { ExploreItemPage, Level, OfficeListPage, ZipPlace } from '@citizenrun/shared';
 import { lookupZip, queryExplore, queryOffices } from '@citizenrun/shared/api';
 import type { ListOfficesParams, QueryOfficesBody } from '@citizenrun/shared/api';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -62,19 +62,29 @@ export type ExploreListParams = Pick<
   | 'deadlineWithin'
   | 'minImpact'
   | 'minEase'
+  | 'level'
   | 'sort'
   | 'limit'
 >;
 
+const LEVELS: readonly Level[] = ['federal', 'state', 'county', 'local', 'special'];
+
+/** The levels of the list query's text, as the body names them. */
+function levelsIn(text: string): Level[] {
+  const named = text.split(',');
+  return LEVELS.filter((level) => named.includes(level));
+}
+
 /** Explore's filters as the body of E-EXP-02: what E-EXP-01 takes as text, in its own types. */
 export function officesBodyOf(params: ExploreListParams, zip: string): QueryOfficesBody {
-  const { issue, fitsDayJob, minPay, minImpact, minEase, ...same } = params;
+  const { issue, level, fitsDayJob, minPay, minImpact, minEase, ...same } = params;
   return {
     ...same,
     ...(minPay == null ? {} : { minPay }),
     ...(minImpact == null ? {} : { minImpact }),
     ...(minEase == null ? {} : { minEase }),
     ...(issue === undefined ? {} : { issue: issue.split(',') }),
+    ...(level === undefined ? {} : { level: levelsIn(level) }),
     ...(fitsDayJob === undefined ? {} : { fitsDayJob: fitsDayJob === 'true' }),
     zip,
   };

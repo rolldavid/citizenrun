@@ -34,6 +34,8 @@ export interface PersonDetail {
   retiredAt: string | null;
   viewer: PersonDetailViewer;
   /** @nullable */
+  nameAsFiled: string | null;
+  /** @nullable */
   photoLicense: string | null;
   /** @nullable */
   photoSourceUrl: string | null;

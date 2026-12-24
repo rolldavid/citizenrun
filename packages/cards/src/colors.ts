@@ -1,5 +1,8 @@
+import { level, LEVEL_IDS } from '@citizenrun/shared';
+import type { LevelColor, LevelId } from '@citizenrun/shared';
+
 // CARD-colors (D-270): a canvas reads no theme and no token module. Its caller builds these colors
-// from the token values and passes them in.
+// from the token values and passes them in; the colors of the levels are the shared table's.
 
 export type CardTheme = 'light' | 'dark';
 
@@ -12,6 +15,9 @@ export type IssueCanvasColors = {
   tintLight: string;
 };
 
+/** The colors of one level of government: the tint of its mark and the glyph on it. */
+export type LevelCanvasColors = { color: string; tint: string };
+
 export type CanvasColors = {
   theme: CardTheme;
   bg: string;
@@ -21,6 +27,8 @@ export type CanvasColors = {
   rule: string;
   ruleSoft: string;
   track: string;
+  /** Where a photo stands, and what shows while a person has none. */
+  well: string;
   brand: string;
   onBrand: string;
   brandText: string;
@@ -49,12 +57,19 @@ export type CanvasColors = {
   lightText: string;
   lightTextSecondary: string;
   issue: Readonly<Record<string, IssueCanvasColors>>;
+  level: Readonly<Record<LevelId, LevelCanvasColors>>;
 };
 
 type CoreColorName = Exclude<
   keyof CanvasColors,
-  'theme' | 'issue' | 'lightText' | 'lightTextSecondary'
+  'theme' | 'issue' | 'level' | 'lightText' | 'lightTextSecondary'
 >;
+
+function levelColorsOf(theme: CardTheme, value: LevelColor): LevelCanvasColors {
+  return theme === 'light'
+    ? { color: value.light, tint: value.tintLight }
+    : { color: value.dark, tint: value.tintDark };
+}
 
 /**
  * Builds the colors of one theme from the token module's values. Pure. `light` is the light
@@ -80,6 +95,9 @@ export function canvasColorsFrom(
       },
     ]),
   );
+  const levels = Object.fromEntries(
+    LEVEL_IDS.map((id) => [id, levelColorsOf(theme, level[id])]),
+  ) as Record<LevelId, LevelCanvasColors>;
   return {
     theme,
     bg: core.bg,
@@ -89,6 +107,7 @@ export function canvasColorsFrom(
     rule: core.rule,
     ruleSoft: core.ruleSoft,
     track: core.track,
+    well: core.well,
     brand: core.brand,
     onBrand: core.onBrand,
     brandText: core.brandText,
@@ -112,6 +131,7 @@ export function canvasColorsFrom(
     lightText: light.text,
     lightTextSecondary: light.textSecondary,
     issue,
+    level: levels,
   };
 }
 
@@ -128,13 +148,14 @@ export type ArtRoles = {
 };
 
 /**
- * The colors a drawing takes on a paper canvas. Its second surface is the art tint whatever issue
- * the card is about: no issue color enters a drawing.
+ * The colors a drawing takes on a paper canvas, or on the tint named by `paper`: what shows through
+ * a drawing is its ground. Its second surface is the art tint whatever issue the card is about: no
+ * issue color enters a drawing.
  */
-export function artRoles(colors: CanvasColors): ArtRoles {
+export function artRoles(colors: CanvasColors, paper: string = colors.surface): ArtRoles {
   return {
     ink: colors.artStart,
-    paper: colors.surface,
+    paper,
     tone: colors.artTint,
     spot: colors.accent,
     body: [colors.artStart, colors.artEnd],

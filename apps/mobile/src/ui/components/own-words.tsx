@@ -42,6 +42,8 @@ const CONTROLS: ViewStyle = {
   flexWrap: 'wrap',
   gap: space.x2,
   marginTop: space.x1,
+  // A quiet button's words stand on the text's edge.
+  marginLeft: -space.x2,
 };
 
 /**
@@ -68,7 +70,7 @@ export function OwnWords({
       ) : (
         <>
           {line === null ? null : (
-            <Text role="body" selectable={true}>
+            <Text role="caption" tone="secondary" selectable={true}>
               {line}
             </Text>
           )}
