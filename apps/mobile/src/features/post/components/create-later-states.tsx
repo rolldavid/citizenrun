@@ -5,15 +5,19 @@ import type { ViewStyle } from 'react-native';
 
 import { EmptyState } from '@/ui/components/empty-state';
 import { Skeleton } from '@/ui/components/skeleton';
-import { size, space } from '@/ui/tokens';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useTheme } from '@/ui/theme';
+import { rule, size, space } from '@/ui/tokens';
 
 import { errorSentence, usePostT } from './use-post-t';
 
 const PREVIEW: ViewStyle = { paddingTop: space.x4 };
 const FIELD: ViewStyle = { marginTop: space.x4 };
-const LABEL: ViewStyle = { marginBottom: space.x2 };
-/** The caption field before anything is typed: three lines of text in a field's frame. */
-const CAPTION_HEIGHT = size.input + 2 * typeRoles.body.lineHeight;
+const LABEL: ViewStyle = { marginBottom: space.x2, justifyContent: 'center' };
+/** The lines of text the caption field shows before anything is typed. */
+const CAPTION_LINES = 3;
+/** What a field's frame takes over and under its text: its room and its outline. */
+const FRAME = 2 * (space.x1 + rule.control);
 
 /** Out of a screen reader's way: every loading block after the first, which says nothing new. */
 const QUIET = {
@@ -22,8 +26,14 @@ const QUIET = {
   importantForAccessibility: 'no-hide-descendants',
 } as const;
 
-/** The details of a post while their code loads: blocks where the preview, the field and the row stand. */
+/**
+ * The details of a post while their code loads: blocks where the preview, the caption's label and
+ * field and the tag row stand, each as tall as what takes its place, at the text size in use.
+ */
 export function LaterWaiting({ withPreview }: { withPreview: boolean }): JSX.Element {
+  const theme = useTheme();
+  const layout = useBreakpoint();
+  const scale = theme.textScale * layout.fontScale;
   return (
     <View testID="post.details-loading">
       {withPreview ? (
@@ -32,12 +42,17 @@ export function LaterWaiting({ withPreview }: { withPreview: boolean }): JSX.Ele
         </View>
       ) : null}
       <View style={withPreview ? FIELD : null}>
-        <View style={LABEL}>
+        <View style={[LABEL, { height: typeRoles.label.lineHeight * scale }]}>
           <Skeleton shape="line" />
         </View>
         <View {...QUIET}>
-          <Skeleton shape="block" height={CAPTION_HEIGHT} />
+          <Skeleton
+            shape="block"
+            height={CAPTION_LINES * typeRoles.body.lineHeight * scale + FRAME}
+          />
         </View>
+        {/* The line of the count under the field, which starts empty. */}
+        <View style={{ height: space.x2 + typeRoles.caption.lineHeight * scale }} />
       </View>
       <View style={FIELD} {...QUIET}>
         <Skeleton shape="block" height={size.listRowMin} />
