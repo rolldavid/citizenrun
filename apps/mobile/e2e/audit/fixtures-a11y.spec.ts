@@ -79,7 +79,7 @@ for (const entry of auditedEntries()) {
       .toEqual([]);
     expect
       .soft(
-        indexesOf(stops, (stop) => stop.ringVisible === false),
+        indexesOf(stops, (stop) => !stop.ringVisible),
         'stops with no visible focus ring',
       )
       .toEqual([]);
