@@ -1,4 +1,4 @@
-import { SOURCE_URL_MAX, formatDate, parseSafeUrl } from '@citizenrun/shared';
+import { SOURCE_URL_MAX, formatDate, parseSafeUrl, termHasRun } from '@citizenrun/shared';
 import type { CandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
@@ -321,8 +321,9 @@ function dateNote(proof: Proof | null, t: TFunction, ctx: PresentCtx): string | 
 /**
  * One office the person holds or held, as a C-ListRow: the plain office tile, the office's title,
  * and its term. A seat held now says the year it began and the day its term ends, as far as each
- * is known, with a note under a date that was worked out (D-942); a seat that ended says the year
- * it ended. The row opens the office. `facts` are the seat's depth facts, null where none came.
+ * is known, with a note under a date that was worked out (D-942); a term end that is past by the
+ * office's own calendar says the day the term ran to (D-1111). A seat that ended says the year it
+ * ended. The row opens the office. `facts` are the seat's depth facts, null where none came.
  */
 export function presentSeat(
   item: PersonReadyData['seats'][number],
@@ -334,17 +335,24 @@ export function presentSeat(
   const office = seat.office.title;
   const since = seat.since === null ? null : yearOf(seat.since);
   const end = seat.termEnd === null ? null : formatDate(seat.termEnd, ctx.locale, 'medium');
+  const over = seat.termEnd !== null && termHasRun(seat.termEnd, seat.timezone, ctx.now);
   let subtitle: string;
   let line: string | null = null;
   if (seat.current && since !== null && end !== null) {
-    subtitle = t('profile:seat.sinceEnds', { since, end });
-    line = t('profile:seat.term', { office, since, end });
+    subtitle = over
+      ? t('profile:seat.sinceRan', { since, end })
+      : t('profile:seat.sinceEnds', { since, end });
+    line = over
+      ? t('profile:seat.termTo', { office, since, end })
+      : t('profile:seat.term', { office, since, end });
   } else if (seat.current && since !== null) {
     subtitle = t('profile:person.since', { year: since });
     line = t('profile:seat.termSince', { office, since });
   } else if (seat.current && end !== null) {
-    subtitle = t('profile:seat.ends', { end });
-    line = t('profile:seat.termEnds', { office, end });
+    subtitle = over ? t('profile:seat.ran', { end }) : t('profile:seat.ends', { end });
+    line = over
+      ? t('profile:seat.termRan', { office, end })
+      : t('profile:seat.termEnds', { office, end });
   } else if (!seat.current && seat.until !== null) {
     subtitle = t('profile:person.until', { year: yearOf(seat.until) });
   } else {
@@ -425,8 +433,8 @@ function proofFor(
 
 /**
  * The Facts group of a holder's or a candidate's page (D-943 item 5): the party, and for a seat
- * held now the year it began, the day its term ends and the seat's next election, each a tile one
- * tap from its footing where it has one. A party nobody knows is said once, by the header's tag,
+ * held now the year it began, the day its term ends or ran to and the seat's next election, each a
+ * tile one tap from its footing where it has one. A party nobody knows is said once, by the header's tag,
  * and a start nobody knows by the seat's own row: neither is a tile here. The term's end and the
  * next election stand as "not known yet" where no source gives them; the election is left out
  * while the seat's office is still on its way, so nothing is called unknown before it is read. On
@@ -473,6 +481,7 @@ export function presentPersonFacts(
   const held = data.seats.findIndex((each) => each.seat.current);
   const seat = held === -1 ? null : (depth.seats[held] ?? null);
   if (seat !== null) {
+    const zone = data.seats[held]?.seat.timezone ?? null;
     if (seat.since.value !== null) {
       const label = t('profile:facts.since');
       const text = yearOf(seat.since.value);
@@ -488,7 +497,8 @@ export function presentPersonFacts(
         testID: id('since'),
       });
     }
-    const endLabel = t('profile:facts.termEnds');
+    const over = seat.termEndsOn.value !== null && termHasRun(seat.termEndsOn.value, zone, ctx.now);
+    const endLabel = over ? t('profile:facts.termRan') : t('profile:facts.termEnds');
     const endText =
       seat.termEndsOn.value === null
         ? null

@@ -13,6 +13,7 @@ import {
   isAbout,
   partyLabel,
   roundDiv,
+  termHasRun,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -1824,6 +1825,11 @@ function shownTermEnd(each: HolderDepth | undefined): string | null {
   return value;
 }
 
+/** Whether a stated term end is past by the office's own calendar: it is then never said as ahead (D-1111). */
+function termOver(office: OfficeDetail, termEnd: string | null, ctx: CardContext): boolean {
+  return termEnd !== null && termHasRun(termEnd, office.jurisdiction.timezone, ctx.now);
+}
+
 /** The first source of a proof says what it stands behind, where it does not say a value already. */
 function saying(part: FieldProofProps, said: string): FieldProofProps {
   const [own, ...others] = part.sources;
@@ -1838,6 +1844,7 @@ function saying(part: FieldProofProps, said: string): FieldProofProps {
  * least sure of them. Null where none of the three has a proof.
  */
 function holderProof(
+  office: OfficeDetail,
   name: string,
   each: HolderDepth,
   termEnd: string | null,
@@ -1868,7 +1875,10 @@ function holderProof(
     );
   }
   if (termEnd !== null && each.termEndsOn.proof !== null) {
-    const said = t('office:holder.until', { end: day(termEnd) });
+    const end = day(termEnd);
+    const said = termOver(office, termEnd, ctx)
+      ? t('office:holder.ran', { end })
+      : t('office:holder.until', { end });
     parts.push(
       saying(presentFieldProof(holderName, said, each.termEndsOn.proof, t, ctx, bind, day), said),
     );
@@ -1954,8 +1964,8 @@ function holderSourceLine(
 
 /**
  * One holder as the page words them, in the hero and in "Who holds it" alike (D-944): the party as
- * tags, the year the holder took the seat and the day the term ends on one line, and one note where
- * the sources differ on the party or a date is worked out, disputed or past its target.
+ * tags, the year the holder took the seat and the day the term ends or ran to on one line, and one
+ * note where the sources differ on the party or a date is worked out, disputed or past its target.
  */
 function holderParts(
   office: OfficeDetail,
@@ -1981,6 +1991,7 @@ function holderParts(
   );
   const termEnd = shownTermEnd(each);
   const end = termEnd === null ? null : formatDate(termEnd, ctx.locale, 'medium');
+  const over = termOver(office, termEnd, ctx);
   const year = holder.since === null ? null : holder.since.slice(0, 4);
   let line: string;
   if (holder.seatLabel !== null && holder.seatLabel !== '') {
@@ -1991,14 +2002,26 @@ function holderParts(
             seat: holder.seatLabel,
             since: t('office:holder.since', { year }),
           });
-    line = end === null ? seat : t('office:holder.term', { holder: seat, date: end });
+    line =
+      end === null
+        ? seat
+        : over
+          ? t('office:holder.termRan', { holder: seat, date: end })
+          : t('office:holder.term', { holder: seat, date: end });
   } else if (year !== null) {
     line =
       end === null
         ? t('office:holder.since', { year })
-        : t('office:holder.sinceUntil', { since: year, end });
+        : over
+          ? t('office:holder.sinceRan', { since: year, end })
+          : t('office:holder.sinceUntil', { since: year, end });
   } else {
-    line = end === null ? t('office:holder.current') : t('office:holder.until', { end });
+    line =
+      end === null
+        ? t('office:holder.current')
+        : over
+          ? t('office:holder.ran', { end })
+          : t('office:holder.until', { end });
   }
   // One caption for the dates: the term's where the row states it, else the day the seat was taken.
   const mark =
@@ -2034,7 +2057,9 @@ export function presentHolders(
       ctx,
     );
     const proof =
-      each === undefined ? null : holderProof(holder.person.name, each, termEnd, t, ctx, page);
+      each === undefined
+        ? null
+        : holderProof(office, holder.person.name, each, termEnd, t, ctx, page);
     const line = each === undefined ? null : holderSourceLine(each, termEnd, t, ctx);
     const retentionNext = each?.retentionNext ?? null;
     return {

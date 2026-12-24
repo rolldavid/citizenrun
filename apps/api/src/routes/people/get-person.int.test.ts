@@ -130,6 +130,7 @@ describe('GET /v1/people/:idOrSlug', () => {
         since: '2021-01-04',
         until: null,
         termEnd: null,
+        timezone: null,
         current: true,
         // The office's partisan is not known, so the seat keeps the person's own party (D-944).
         partyLabel: {
@@ -373,6 +374,20 @@ describe('GET /v1/people/:idOrSlug', () => {
     expect(detail.claimedBy?.id).toBe(owner.id);
     const auth = await signIn(db, one, 'bearer');
     expect((await detailOf(person.slug, { auth })).viewer.following).toBe(true);
+  });
+
+  it("a seat carries the zone of its office's place", async () => {
+    const { db } = testApp.deps;
+    const person = await insertPerson(db);
+    const place = await insertJurisdiction(db, { timezone: 'Pacific/Honolulu' });
+    const office = await insertOffice(db, { jurisdictionId: place.id });
+    await insertOfficeholder(db, {
+      personId: person.id,
+      officeId: office.id,
+      termEnd: '2026-12-31',
+    });
+    const detail = await detailOf(person.slug);
+    expect(detail.seats[0]).toMatchObject({ termEnd: '2026-12-31', timezone: 'Pacific/Honolulu' });
   });
 
   it('the photo has no blurhash and the stored size', async () => {

@@ -1,4 +1,4 @@
-// L-photo-license (D-089, D-1110): a share-alike photo is shown whole on the person's own page, with
+// D-089, D-1110: a share-alike photo is shown whole on the person's own page, with
 // its credit and licence, and nowhere else.
 
 /** A licence as a page words and links it. */

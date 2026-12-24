@@ -952,6 +952,7 @@ export const personDetailWithPartyFixture: PersonDetail = {
       since: '2023-01-02',
       until: null,
       termEnd: null,
+      timezone: 'America/New_York',
       current: true,
       partyLabel: partyLabelNonpartisanFixture,
     },

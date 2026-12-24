@@ -121,6 +121,7 @@ export const profile = {
     party: 'Party',
     since: 'In office since',
     termEnds: 'Term ends',
+    termRan: 'Term ran to',
     nextElection: 'Next election for this seat',
     day: '{{date}}',
   },
@@ -130,6 +131,10 @@ export const profile = {
     termEnds: '{{office}} · term ends {{end}}',
     sinceEnds: 'Since {{since}} · term ends {{end}}',
     ends: 'Term ends {{end}}',
+    termTo: '{{office}} · since {{since}}, term ran to {{end}}',
+    termRan: '{{office}} · term ran to {{end}}',
+    sinceRan: 'Since {{since}} · term ran to {{end}}',
+    ran: 'Term ran to {{end}}',
     derived: 'From the {{year}} result.',
   },
   claim: {

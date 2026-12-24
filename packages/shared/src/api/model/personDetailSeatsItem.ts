@@ -23,6 +23,8 @@ export type PersonDetailSeatsItem = {
    * @pattern ^\d{4}-\d{2}-\d{2}$
    */
   termEnd: string | null;
+  /** @nullable */
+  timezone: string | null;
   current: boolean;
   partyLabel: PartyLabel;
 };

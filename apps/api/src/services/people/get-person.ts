@@ -54,6 +54,7 @@ type SeatRow = {
   since: string | null;
   until: string | null;
   termEnd: string | null;
+  timezone: string | null;
   id: string;
   slug: string;
   title: string;
@@ -114,6 +115,7 @@ async function readSeats(
                oh.since::text as since,
                oh.until::text as until,
                oh.term_end::text as "termEnd",
+               j.timezone,
                o.id,
                o.slug,
                o.title,
@@ -142,6 +144,7 @@ async function readSeats(
     since: row.since,
     until: row.until,
     termEnd: row.termEnd,
+    timezone: row.timezone,
     current: row.until === null,
     partyLabel: partyLabelInOffice(
       input.partyLabel,

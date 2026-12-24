@@ -56,6 +56,7 @@ const TREASURER: PersonDetail['seats'][number] = {
   since: '2019-01-01',
   until: null,
   termEnd: null,
+  timezone: 'America/New_York',
   current: true,
   partyLabel: PARTY,
 };

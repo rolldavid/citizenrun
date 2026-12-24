@@ -77,6 +77,7 @@ const TREASURER_SEAT: Seat = {
   since: '2019-01-01',
   until: null,
   termEnd: null,
+  timezone: 'America/Chicago',
   current: true,
   partyLabel: DEMOCRATIC_LABEL,
 };
@@ -87,6 +88,7 @@ const DEPUTY_SEAT: Seat = {
   since: '2015-01-01',
   until: '2018-12-31',
   termEnd: null,
+  timezone: 'America/Chicago',
   current: false,
   partyLabel: DEMOCRATIC_LABEL,
 };
@@ -946,6 +948,7 @@ export const personNonpartisanJudge: PersonViewModel = ready(
           since: '2014-01-06',
           until: null,
           termEnd: '2029-01-01',
+          timezone: 'America/Chicago',
           current: true,
           partyLabel: NONPARTISAN_SEAT_LABEL,
         },
@@ -1056,6 +1059,7 @@ export const personPresident: PersonViewModel = ready(
           since: '2025-01-20',
           until: null,
           termEnd: '2029-01-20',
+          timezone: 'America/Chicago',
           current: true,
           partyLabel: PRESIDENT_LABEL,
         },
