@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { CopyObjectCommand } from '@aws-sdk/client-s3';
 import { dataOwnerUploads } from '@citizenrun/db';
 import {
   captureLogs,
@@ -121,6 +122,44 @@ describe('J-data-ops.save-copy', () => {
     expect(again.outcome).toBe('completed');
     expect(await uploadRow(upload.id)).toEqual(copied);
     expect(await listTestKeys('data', 'owner-saves/')).toHaveLength(2);
+  });
+
+  it('a media object left by a failed delete is deleted by the next run', async () => {
+    const upload = await insertUpload();
+    await putTestObject('media', upload.mediaKey, BODY, 'application/pdf');
+    const media = await getTestBucket('media');
+    // Every media call but the copy into the trash reaches the store.
+    const client = new Proxy(media.client, {
+      get(target, property): unknown {
+        if (property !== 'send') {
+          return Reflect.get(target, property, target);
+        }
+        return (command: unknown, options: unknown): unknown =>
+          command instanceof CopyObjectCommand
+            ? Promise.reject(new Error('fixture trash copy failure'))
+            : Reflect.apply(target.send.bind(target), target, [command, options]);
+      },
+    });
+    const clock = new FakeClock(NOW);
+    const first = await runJob(
+      dataOpsSaveCopy,
+      { uploadId: upload.id },
+      { clock, storage: { media: { client, bucket: media.bucket } } },
+    );
+    expect(first.outcome).toBe('failed');
+    const copied = await uploadRow(upload.id);
+    expect(copied).toMatchObject({ copiedAt: NOW, failedReason: null });
+    expect(await getTestObject('media', upload.mediaKey)).toEqual(BODY);
+
+    const second = await runJob(
+      dataOpsSaveCopy,
+      { uploadId: upload.id },
+      { clock: new FakeClock(new Date(NOW.getTime() + 60_000)), retryCount: 1 },
+    );
+    expect(second.outcome).toBe('completed');
+    expect(await getTestObject('media', upload.mediaKey)).toBeNull();
+    expect(await getTestObject('media', `trash/2027-01-11/${upload.mediaKey}`)).toEqual(BODY);
+    expect(await uploadRow(upload.id)).toEqual(copied);
   });
 
   it('a missing object gives missing', async () => {
