@@ -182,4 +182,24 @@ describe('validateWebsite', () => {
       kept: false,
     });
   });
+
+  it('rejects hijacked gambling, foreign-spam, and parked domains without requesting them, and rejects redirects to them', async () => {
+    const { fetcher, transport } = await realFetcher((_req, url) =>
+      url.hostname === 'www.expired-district.org'
+        ? { status: 302, headers: { location: 'https://m.betpipo18.com/' }, body: '' }
+        : { status: 200, headers: { 'content-type': 'text/html' }, body: PAGE },
+    );
+    expect(websiteRequestUrl('https://m.betpipo18.com/')).toBeNull();
+    expect(websiteRequestUrl('https://disdiksukoharjo.com/')).toBeNull();
+    await expect(validateWebsite(fetcher, 'https://m.betpipo18.com/', 'CO')).resolves.toEqual({
+      kind: 'invalid',
+    });
+    await expect(validateWebsite(fetcher, 'https://disdiksukoharjo.com/', 'CO')).resolves.toEqual({
+      kind: 'invalid',
+    });
+    expect(transport.requests).toEqual([]);
+    await expect(
+      validateWebsite(fetcher, 'https://www.expired-district.org/', 'CO'),
+    ).resolves.toEqual({ kind: 'invalid' });
+  });
 });

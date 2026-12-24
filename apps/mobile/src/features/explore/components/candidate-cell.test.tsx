@@ -1,5 +1,5 @@
-import { canvasColorsFrom, StatementThumbnailCanvas } from '@citizenrun/cards';
-import type { StatementThumbnailCanvasProps } from '@citizenrun/cards';
+import { CandidateThumbnailCanvas, canvasColorsFrom } from '@citizenrun/cards';
+import type { CandidateThumbnailCanvasProps } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { ReactElement } from 'react';
@@ -98,15 +98,15 @@ describe('candidateCellParts', () => {
 describe('presentCandidateCell', () => {
   const colors = canvasColorsFrom('light', color.light, issue);
 
-  it("draws the filing's statement thumbnail", () => {
+  it('draws the person over the office they run for', () => {
     const cell = first(exploreGrid);
     const drawn = presentCandidateCell(cell, t, ctx, colors);
     expect(drawn).toMatchObject(candidateCellParts(cell, t, ctx));
-    expect(drawn.canvas.type).toBe(StatementThumbnailCanvas);
-    // The cell's canvas is the statement thumbnail's element, checked above.
-    const { model } = (drawn.canvas as ReactElement<StatementThumbnailCanvasProps>).props;
-    expect(model.kind).toBe('statement');
-    expect(model.statement).toBe(`Someone filed for ${cell.office.title}.`);
+    expect(drawn.canvas.type).toBe(CandidateThumbnailCanvas);
+    // The cell's canvas is the candidate thumbnail's element, checked above.
+    const { model } = (drawn.canvas as ReactElement<CandidateThumbnailCanvasProps>).props;
+    expect(model).toMatchObject({ kind: 'candidate', name: 'Fixture Candidate Lee', tag: 'Filed' });
+    expect(model.line.startsWith(cell.office.title)).toBe(true);
   });
 
   it('keeps a cell that is handed in again', () => {

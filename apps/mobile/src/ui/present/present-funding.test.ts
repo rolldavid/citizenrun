@@ -43,7 +43,7 @@ import type {
  * presenters take the caller's own row type and hand the same rows back.
  */
 type MoneyRow = MoneyRowShape & {
-  channel: 'direct' | 'earmarked_through' | 'state_direct';
+  channel: 'direct' | 'earmarked_through' | 'state_direct' | 'state_ie';
   cycle: number;
   amountCents: number | null;
   count: number | null;
@@ -82,6 +82,7 @@ function direct(letter: string, amountCents: number, over: Partial<MoneyRow> = {
     key: `money:direct:${fecId}:2026`,
     channel: 'direct',
     committee: { fecId, name, nameAsFiled: name, hasPage: true },
+    recipientCommittee: { fecId: 'C00000099', name: CAMPAIGN },
     cycle: 2026,
     amountCents,
     count: null,
@@ -150,6 +151,7 @@ function group(name: MoneyGroupName, rows: MoneyRow[], over: Partial<MoneyGroup>
 function period(over: Partial<MoneyPeriod> = {}): MoneyPeriod {
   return {
     cycle: 2026,
+    through: null,
     coverageLine: null,
     raised: RAISED,
     noCommitteeMoney: null,
@@ -215,7 +217,10 @@ describe('presentMoneyRow', () => {
       testID: 'funding.group-campaign-row-0',
     });
     expect(presented).toEqual({
+      cents: 1_000_000,
       props: {
+        name: 'Fixture Committee A PAC',
+        figure: { text: '$10,000', share: null },
         line: 'Fixture Committee A PAC gave $10,000 to Fixture for Congress in 2025-26, net of refunds and voided contributions.',
         sideLine:
           'Fixture Committee A PAC is registered as a multicandidate committee, which may give a candidate $5,000 per election.',
@@ -436,16 +441,31 @@ describe('presentFundingPeriod', () => {
     expect(
       props.totals.map((total) => [total.id, total.quiet, total.testID, total.reportTestID]),
     ).toEqual([
-      ['raised', false, 'funding.raised', null],
       ['typeBreakdown', false, null, null],
       ['typeBreakdownRow', true, 'funding.type-breakdown-0', null],
       ['typeBreakdownRow', true, 'funding.type-breakdown-1', null],
       ['registrantTotal', true, null, null],
       ['individualsTotal', false, null, null],
     ]);
-    expect(props.totals[0]?.text).toBe(
-      "Dana Fixture's campaign reported raising $1,250,000 in 2025-26.",
-    );
+    // What was raised leads, with its whole sentence, and is not said twice. No line sends the
+    // individuals' one amount, and their two are not added: the sentence says them.
+    expect(props.figures).toEqual({
+      total: {
+        label: 'Raised, 2025-26',
+        value: '$1,250,000',
+        lines: ["Dana Fixture's campaign reported raising $1,250,000 in 2025-26."],
+        testID: 'funding.raised',
+      },
+      parts: [
+        {
+          id: 'committees',
+          label: 'From committees',
+          value: '$180,000',
+          lines: [],
+          testID: 'funding.from-committees',
+        },
+      ],
+    });
     // No total carries a report control but the zero of committee money.
     expect(props.totals.every((total) => total.report === null && !total.underReview)).toBe(true);
     // A period that is not covered: its one line.
@@ -460,6 +480,106 @@ describe('presentFundingPeriod', () => {
     );
     expect(gap.props.totals).toEqual([]);
     expect(typeof gap.props.coverageLine).toBe('string');
+  });
+
+  it('an amount that is not known says so, and none is worked out', () => {
+    const figures = (fields: Partial<MoneyPeriod>): unknown =>
+      presentFundingPeriod(period(fields), t, ctx, bind()).props.figures;
+    const breakdown = line('money.type_breakdown', { committeeCents: 18_000_000, cycle: 2026 });
+    const both = line('money.individuals_total', {
+      itemizedCents: 70_000_000,
+      unitemizedCents: 15_000_000,
+      cycle: 2026,
+    });
+    const sources = (amountCents: number): NonNullable<MoneyPeriod['sourceLines']> => ({
+      lines: [line('money.sources_individuals', { amountCents })],
+    });
+    // Both sent: both drawn, and the raised line says how far its reports run.
+    expect(
+      figures({
+        through: '2026-09-30',
+        typeBreakdown: breakdown,
+        individualsTotal: both,
+        sourceLines: sources(85_000_000),
+      }),
+    ).toMatchObject({
+      total: {
+        lines: [
+          "Dana Fixture's campaign reported raising $1,250,000 in 2025-26.",
+          'Built from reports through Wednesday, September 30, 2026.',
+        ],
+      },
+      parts: [{ value: '$180,000' }, { value: '$850,000' }],
+    });
+    // One sent and nothing at all about the other: the other is not known.
+    expect(figures({ typeBreakdown: breakdown })).toMatchObject({
+      parts: [
+        { id: 'committees', value: '$180,000' },
+        { id: 'individuals', value: null },
+      ],
+    });
+    expect(figures({ sourceLines: sources(85_000_000) })).toMatchObject({
+      parts: [
+        { id: 'committees', value: null },
+        { id: 'individuals', value: '$850,000' },
+      ],
+    });
+    // An amount its own sentence does not bear out is not drawn.
+    expect(figures({ individualsTotal: both, sourceLines: sources(80_000_000) })).toMatchObject({
+      parts: [],
+    });
+    // The total is not known where parts of it are; a line that is no amount is no figure.
+    expect(figures({ raised: null, typeBreakdown: breakdown })).toMatchObject({
+      total: { label: 'Raised, 2025-26', value: null, lines: [] },
+    });
+    expect(figures({ raised: null, noCommitteeMoney: HELD })).toBeNull();
+    // A period with nothing in it at all is not a bare heading: its total is said to be unknown.
+    expect(figures({ raised: null })).toEqual({
+      total: { label: 'Raised, 2025-26', value: null, lines: [], testID: 'funding.raised' },
+      parts: [],
+    });
+  });
+
+  it('a bar is as long as the row is to the largest amount of its group', () => {
+    const shown = (rows: MoneyRow[]): unknown =>
+      presentFundingPeriod(
+        period({ groups: [group('campaign', rows)] }),
+        t,
+        ctx,
+        bind(),
+      ).props.groups[0]?.rows.map((row) => row.figure);
+    // In the order sent, never sorted.
+    expect(shown([direct('C', 500_000), direct('A', 1_000_000), direct('B', 1)])).toEqual([
+      { text: '$5,000', share: 0.5 },
+      { text: '$10,000', share: 1 },
+      { text: '$0.01', share: 0.000001 },
+    ]);
+    // Money others spent is not money the campaign was given: neither is a measure of the other.
+    const spent = direct('S', 4_000_000, { channel: 'state_ie' });
+    expect(shown([direct('C', 500_000), direct('A', 1_000_000), spent])).toEqual([
+      { text: '$5,000', share: 0.5 },
+      { text: '$10,000', share: 1 },
+      { text: '$40,000', share: null },
+    ]);
+    // One amount has nothing to be compared with.
+    expect(shown([direct('A', 1_000_000), smallGroup()])).toEqual([
+      { text: '$10,000', share: null },
+      null,
+    ]);
+    // A row under review, one whose sentence states another amount, and one taken back.
+    const other = direct('B', 250_000, { amountCents: 260_000 });
+    const back = direct('D', -5_000);
+    expect(shown([direct('A', 1_000_000, { underReview: true, line: HELD }), other, back])).toEqual(
+      [null, null, null],
+    );
+    // A total over people is sent under the campaign's own committee: it names no one.
+    const people = direct('A', 1_000_000, {
+      recipientCommittee: { fecId: 'C00000001', name: CAMPAIGN },
+    });
+    expect(presentMoneyRow(people, t, ctx, rowBind)?.props).toMatchObject({
+      name: null,
+      figure: null,
+    });
   });
 
   it('no none from an empty list', () => {
@@ -596,10 +716,8 @@ describe('presentFundingPeriod', () => {
     );
     expect(many.dropped).toBe(5);
     // What is left keeps its order and its ids by position.
-    expect(many.props.totals.map((total) => total.testID)).toEqual([
-      'funding.raised',
-      'funding.type-breakdown-0',
-    ]);
+    expect(many.props.figures?.total?.testID).toBe('funding.raised');
+    expect(many.props.totals.map((total) => total.testID)).toEqual(['funding.type-breakdown-0']);
     expect(many.props.groups.map((each) => each.id)).toEqual(['campaign', 'others']);
     expect(many.props.groups[0]?.rows.map((row) => row.testID)).toEqual([
       'funding.group-campaign-row-0',
@@ -996,46 +1114,40 @@ describe('funding scopes', () => {
 
   it('the summary stands in place of raised', () => {
     const current = render({ cycle: 2026 }, { stateSummary });
-    expect(current.props.totals).toEqual([
-      {
-        id: 'stateSummary',
-        text: expect.stringContaining('$184,500'),
-        quiet: false,
-        report: null,
-        underReview: false,
-        testID: null,
-        reportTestID: null,
+    // A state's total is of contributions reported: it is never called raised.
+    expect(current.props.figures).toEqual({
+      total: {
+        label: 'Contributions reported',
+        value: '$184,500',
+        lines: [expect.stringContaining('$184,500 in contributions')],
+        testID: 'funding.raised',
       },
-    ]);
+      parts: [],
+    });
+    expect(current.props.totals).toEqual([]);
     expect(current.dropped).toBe(0);
   });
 
   it('the summary only in the default period', () => {
-    expect(render({ cycle: 2026 }, { stateSummary }).props.totals[0]?.id).toBe('stateSummary');
+    const labelOf = (result: ReturnType<typeof render>): string | undefined =>
+      result.props.figures?.total?.label;
+    expect(labelOf(render({ cycle: 2026 }, { stateSummary }))).toBe('Contributions reported');
     for (const options of [{ defaultCycle: 2026 }, { defaultCycle: null }]) {
       const older = render({ cycle: 2024 }, { stateSummary, ...options });
-      expect(older.props.totals.map(({ id }) => id)).toEqual(['raised']);
+      expect(labelOf(older)).toBe('Raised, 2023-24');
     }
   });
 
   it('as filed under the summary', () => {
     const options = { stateSummary, asFiled: true };
-    expect(render({}, options).props.totals).toEqual([
-      expect.objectContaining({ id: 'stateSummary' }),
-      asFiled,
-    ]);
+    expect(render({}, options).props.figures?.total?.label).toBe('Contributions reported');
+    expect(render({}, options).props.totals).toEqual([asFiled]);
   });
 
   it('as filed in every covered period', () => {
     const options = { stateSummary, asFiled: true };
-    expect(render({ cycle: 2026 }, options).props.totals.map(({ id }) => id)).toEqual([
-      'stateSummary',
-      'stateAsFiled',
-    ]);
-    expect(render({ cycle: 2024 }, options).props.totals).toEqual([
-      asFiled,
-      expect.objectContaining({ id: 'raised' }),
-    ]);
+    expect(render({ cycle: 2026 }, options).props.totals).toEqual([asFiled]);
+    expect(render({ cycle: 2024 }, options).props.totals).toEqual([asFiled]);
     const gap = render(
       {
         cycle: 2022,
@@ -1045,18 +1157,21 @@ describe('funding scopes', () => {
       options,
     );
     expect(gap.props.totals).toEqual([]);
+    expect(gap.props.figures ?? null).toBeNull();
     expect(gap.props.coverageLine).toBeTruthy();
   });
 
   it('an as-filed scope with no summary draws the as-filed line first in block 6', () => {
     const result = render({}, { stateSummary: null, asFiled: true });
-    expect(result.props.totals).toEqual([asFiled, expect.objectContaining({ id: 'raised' })]);
+    expect(result.props.totals).toEqual([asFiled]);
+    expect(result.props.figures?.total?.label).toBe('Raised, 2025-26');
     expect(result.dropped).toBe(0);
   });
 
   it('an unknown summary template is dropped and counted', () => {
     const result = render({}, { stateSummary: newer(), asFiled: true });
-    expect(result.props.totals).toEqual([asFiled, expect.objectContaining({ id: 'raised' })]);
+    expect(result.props.totals).toEqual([asFiled]);
+    expect(result.props.figures?.total?.label).toBe('Raised, 2025-26');
     expect(result.dropped).toBe(1);
   });
 
@@ -1070,11 +1185,7 @@ describe('funding scopes', () => {
       platformTotals: [platform('Fixture Pay Platform')],
       groups: [group('campaign', [direct('A', 100_000)])],
     });
-    expect(props.totals.map(({ id }) => id)).toEqual([
-      'raised',
-      'individualsTotal',
-      'platformTotal',
-    ]);
+    expect(props.totals.map(({ id }) => id)).toEqual(['individualsTotal', 'platformTotal']);
     expect(props.totals.at(-1)).toEqual({
       id: 'platformTotal',
       text: "Donors' contributions passed on through Fixture Pay Platform, a payment platform, as the campaign reported them: $48,150 in 2025-26.",
@@ -1114,7 +1225,7 @@ describe('funding scopes', () => {
 
   it('a state period draws none', () => {
     const state = render({ platformTotals: [], groups: [group('state', [row])] }, { stateSummary });
-    expect(state.props.totals.map(({ id }) => id)).toEqual(['stateSummary']);
+    expect(state.props.totals).toEqual([]);
   });
 
   it('matched by name is the last note', () => {
@@ -1387,6 +1498,7 @@ describe('the money in depth', () => {
         people: newer(),
       },
       t,
+      ctx,
       () => undefined,
     );
     expect(partly.dropped).toBe(3);
@@ -1398,7 +1510,12 @@ describe('the money in depth', () => {
     expect(partly.group?.parts).toEqual([0, 1]);
     // Nothing with words: no heading over nothing.
     expect(
-      presentSpendingGroup({ heading: spending.heading, purposes: [], people: newer() }, t, null),
+      presentSpendingGroup(
+        { heading: spending.heading, purposes: [], people: newer() },
+        t,
+        ctx,
+        null,
+      ),
     ).toEqual({ group: null, dropped: 1 });
   });
 
@@ -1406,6 +1523,7 @@ describe('the money in depth', () => {
     const only = presentSpendingGroup(
       { heading: spending.heading, purposes: [], people: spending.people },
       t,
+      ctx,
       () => undefined,
     );
     expect(only.group?.rows.map((row) => row.line)).toEqual(['Payments to people: $18,400.']);
@@ -1413,7 +1531,7 @@ describe('the money in depth', () => {
     expect(only.group?.rows[0]?.receipt).toBeNull();
     expect(only.group?.parts).toEqual([0]);
     // No total sent: no line about people, and none is made from the payments.
-    const none = presentSpendingGroup({ ...spending, people: null }, t, () => undefined);
+    const none = presentSpendingGroup({ ...spending, people: null }, t, ctx, () => undefined);
     expect(none.group?.rows.some((row) => row.line.includes('people'))).toBe(false);
     expect(none.group?.rows).toHaveLength(5);
     expect(none.dropped).toBe(0);
@@ -1427,7 +1545,7 @@ describe('the money in depth', () => {
       report('lobby-3', 'Fixture Road Builders', 9_000, { sourceUrl: 'http://not-safe.example' }),
       report('lobby-4', 'Fixture Newer Group', 1, { line: newer() }),
     ];
-    const { group: drawn, dropped } = presentLobbyingGroup(lines, t, {
+    const { group: drawn, dropped } = presentLobbyingGroup(lines, t, ctx, {
       onOpenRow: (key) => {
         opened.push(key);
       },
@@ -1453,7 +1571,7 @@ describe('the money in depth', () => {
     drawn?.rows[1]?.receipt?.onPress();
     expect(opened).toEqual(['lobby-1']);
     // An empty list is no group: never a "none".
-    expect(presentLobbyingGroup([], t, { onOpenRow: () => undefined })).toEqual({
+    expect(presentLobbyingGroup([], t, ctx, { onOpenRow: () => undefined })).toEqual({
       group: null,
       dropped: 0,
     });

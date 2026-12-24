@@ -9,6 +9,8 @@ import { size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { Button } from './button';
+import { WordSpace } from './fact-row';
+import { FigureHead } from './figure-head';
 import { Icon } from './icon';
 import { Popover } from './popover';
 import { Pressable } from './pressable';
@@ -19,6 +21,11 @@ import { UnderReview } from './under-review';
 export type FamilyLinesProps = {
   /** The body's name, where a person's lines come from more than one body. */
   body: string | null;
+  /**
+   * The counts the family's own sentence states, worded, and their share from 0 to 1; null for a
+   * family that states none.
+   */
+  figure: { text: string; share: number } | null;
   /** The family's sentences, in the order sent. */
   lines: readonly string[];
   /**
@@ -38,30 +45,33 @@ export type FamilyLinesProps = {
 
 const LINES: ViewStyle = { gap: space.x1 };
 const NAME: ViewStyle = { marginBottom: space.x1 };
+const FIGURE: ViewStyle = { marginBottom: space.x2 };
 // The side line with its mark after it; a sentence that wraps gives the mark its room.
 const SIDE_LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 const GIVES_WAY: ViewStyle = { flexShrink: 1 };
 // The small button keeps its own width, under the sentences.
-const CONTROL: ViewStyle = { marginTop: space.x1, alignItems: 'flex-start' };
+const CONTROL: ViewStyle = { marginTop: space.x1, marginLeft: -space.x2, alignItems: 'flex-start' };
 
 /**
- * What the side line draws: one line of body text. Its target reaches past that, above and below,
+ * What the side line draws: one line of caption text. Its target reaches past that, above and below,
  * up to the smallest target, so the line keeps the place every other line has.
  */
 const SIDE_LINE_DRAWN = {
   width: size.target,
-  height: typography.body.style.lineHeight ?? size.target,
+  height: typography.caption.style.lineHeight ?? size.target,
 };
 
 /**
- * C-FamilyLines: one measure family's sentences for a person, as they were sent and in that order,
- * every one in the same type. The category, where there is one, is a sentence like the others, and
+ * C-FamilyLines: one measure family's counts for a person over its sentences, as they were sent and
+ * in that order, every one in the same type. The counts are "7 of 9" with a thin bar in the text's
+ * ink, and are those a sentence under them states; they look alike whichever way they fall. The category, where there is one, is a sentence like the others, and
  * "for" and "against" look alike. The side line opens the rule that places a vote on a side: a
  * popover by the line, and a sheet on a phone. A held family is the notice and nothing else.
- * Nothing is counted, compared or turned into a bar here.
+ * Nothing is counted or compared here.
  */
 export function FamilyLines({
   body,
+  figure,
   lines,
   sideRule,
   underReview,
@@ -75,8 +85,9 @@ export function FamilyLines({
     setOpen(false);
   };
 
+  // A body's name leads its counts, and stands alone over a family that states none.
   const name =
-    body === null ? null : (
+    body === null || figure !== null ? null : (
       <View style={NAME}>
         <Text role="caption" tone="secondary" testID={`${testID}-body`}>
           {body}
@@ -104,6 +115,17 @@ export function FamilyLines({
   return (
     <View testID={testID}>
       {name}
+      {figure === null ? null : (
+        <View style={FIGURE} testID={`${testID}-figure`}>
+          <FigureHead
+            name={body}
+            nameTestID={`${testID}-body`}
+            figure={figure.text}
+            share={figure.share}
+          />
+          <WordSpace />
+        </View>
+      )}
       <View style={LINES}>
         {lines.map((line, index) =>
           opens && index === sideRule.index ? (
@@ -122,7 +144,7 @@ export function FamilyLines({
             >
               <View style={SIDE_LINE}>
                 <View style={GIVES_WAY}>
-                  <Text role="body" selectable={true}>
+                  <Text role="caption" tone="secondary" selectable={true}>
                     {line}
                   </Text>
                 </View>
@@ -130,7 +152,7 @@ export function FamilyLines({
               </View>
             </Pressable>
           ) : (
-            <Text key={index} role="body" selectable={true}>
+            <Text key={index} role="caption" tone="secondary" selectable={true}>
               {line}
             </Text>
           ),

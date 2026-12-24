@@ -45,6 +45,8 @@ export type RecordSectionProps = {
   executive?: ReactNode;
   /** The disclosures and ethics records, drawn by the host. */
   documents?: ReactNode;
+  /** What the topics' counts are of, over the first of them; null where none has a count. */
+  topicsNote: string | null;
   /** The topics, in the order sent. */
   topics: readonly RecordTopicProps[];
   footers: RecordFootersProps;
@@ -72,8 +74,8 @@ const AFTER_HEADER: ViewStyle = { marginTop: space.x3 };
 const BLOCK: ViewStyle = { marginTop: space.x4 };
 const LINES: ViewStyle = { gap: space.x1 };
 const BODY_PART: ViewStyle = { marginTop: space.x3 };
-const TOPIC: ViewStyle = { marginTop: space.x6 };
-const UNDER_RULE: ViewStyle = { marginTop: space.x4 };
+const TOPICS: ViewStyle = { marginTop: space.x6, gap: space.x2 };
+const TOPICS_NOTE: ViewStyle = { marginBottom: space.x1 };
 const AFTER_TOPICS: ViewStyle = { marginTop: space.x6 };
 // The lens at the end of its own row under the heading.
 const LENS: ViewStyle = { marginTop: space.x3, alignItems: 'flex-end' };
@@ -85,7 +87,7 @@ const SELECT: ViewStyle = { alignSelf: 'stretch', maxWidth: size.rightColumn };
  * counted; the coverage line of a record that cannot be shown in full; each body with its as-of
  * line, its summary, what its counted votes are made of, and its attendance and committee seats;
  * the executive actions and the filed documents, each a group of its own; the topics in the order
- * sent, each after a rule, with the control that keeps only the viewer's topics under the heading;
+ * sent, a card for each under the line that says what their counts are of, with the control that keeps only the viewer's topics under the heading;
  * the owner's list of other topics; and the fixed footers. One column, nothing sticky. A combined
  * profile keeps the lead in view and opens the rest under the summary.
  * No topic is reordered, colored or grouped by how its counts fall, and
@@ -96,6 +98,7 @@ export function RecordSection({
   method,
   coverage,
   bodies,
+  topicsNote,
   topics,
   footers,
   ownerReply,
@@ -152,14 +155,20 @@ export function RecordSection({
         </View>
       ) : null}
       {preview ? groups : null}
-      {topics.map((topic) => (
-        <View key={topic.testID} style={TOPIC}>
-          <Rule variant="soft" />
-          <View style={UNDER_RULE}>
-            <RecordTopic {...topic} />
-          </View>
+      {topics.length === 0 ? null : (
+        <View style={TOPICS}>
+          {topicsNote === null ? null : (
+            <View style={TOPICS_NOTE}>
+              <Text role="caption" tone="secondary">
+                {topicsNote}
+              </Text>
+            </View>
+          )}
+          {topics.map((topic) => (
+            <RecordTopic key={topic.testID} {...topic} />
+          ))}
         </View>
-      ))}
+      )}
     </>
   );
   return (

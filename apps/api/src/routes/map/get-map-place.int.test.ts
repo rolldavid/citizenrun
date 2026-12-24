@@ -1,4 +1,9 @@
-import { prepareOverlapRuns, recomputeOverlaps, selectDueOverlaps } from '@citizenrun/db';
+import {
+  prepareOverlapRuns,
+  rateLimits,
+  recomputeOverlaps,
+  selectDueOverlaps,
+} from '@citizenrun/db';
 import {
   insertDistrict,
   insertDistrictFallback,
@@ -6,10 +11,12 @@ import {
   insertOffice,
   insertUser,
   setOfficeIssues,
+  setUserIssues,
 } from '@citizenrun/db/testing';
 import { ErrorEnvelopeSchema, MapPlaceSchema, OfficeListPageSchema } from '@citizenrun/shared';
 import type { MapPlace, OfficeListPage } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
+import { randomToken } from '@citizenrun/shared/crypto';
+import { like, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
@@ -61,7 +68,8 @@ beforeEach(async () => {
   };
   const office = async (key: Key, officeTypeId: string, more = {}) =>
     insertOffice(db, { districtId: ids[key], officeTypeId, state: 'ZZ', ...more });
-  const sheriff = await office('county', 'sheriff', { ease: '70' });
+  const scores = { scale: '0.8', pivot: '1', termFactor: '1', rankBase: '0.32' };
+  const sheriff = await office('county', 'sheriff', { ease: '70', ...scores });
   await setOfficeIssues(db, sheriff.id, [{ issueId: 'climate', relevance: 2 }]);
   await office('city', 'mayor');
   await office('city', 'city-council', { ease: '50' });
@@ -82,15 +90,22 @@ function get(
   return testApp.request.get(path, { auth: as, query });
 }
 
-async function placeOf(id: string, query: Record<string, string> = {}): Promise<MapPlace> {
-  const response = await get(`/v1/map/places/${id}`, query, auth);
+async function placeOf(
+  id: string,
+  query: Record<string, string> = {},
+  as: TestAuth | null = auth,
+): Promise<MapPlace> {
+  const response = await get(`/v1/map/places/${id}`, query, as);
   const text = await response.text();
   expect(response.status, text).toBe(200);
   return MapPlaceSchema.parse(JSON.parse(text));
 }
 
-async function listOf(query: Record<string, string>): Promise<OfficeListPage> {
-  const response = await get('/v1/offices', query, auth);
+async function listOf(
+  query: Record<string, string>,
+  as: TestAuth | null = auth,
+): Promise<OfficeListPage> {
+  const response = await get('/v1/offices', query, as);
   const text = await response.text();
   expect(response.status, text).toBe(200);
   return OfficeListPageSchema.parse(JSON.parse(text));
@@ -159,14 +174,13 @@ describe('GET /v1/map/places/{districtId}', () => {
     expect(special.total).toBe(1);
   });
 
-  it('refuses an unknown or retired district, a bad query and a signed-out caller', async () => {
+  it('refuses an unknown or retired district and a bad query', async () => {
     const missing = '0b0c8a0e-0000-4000-8000-000000000001';
     expect((await get(`/v1/map/places/${missing}`, {}, auth)).status).toBe(404);
     expect((await get('/v1/map/places/not-an-id', {}, auth)).status).toBe(400);
     expect((await get(`/v1/map/places/${ids.county}`, { level: 'galactic' }, auth)).status).toBe(
       400,
     );
-    expect((await get(`/v1/map/places/${ids.county}`, {}, null)).status).toBe(401);
     const list = await get('/v1/offices', { place: missing }, auth);
     expect(list.status).toBe(400);
     expect(ErrorEnvelopeSchema.parse(await list.json()).error.fields).toEqual({
@@ -176,5 +190,80 @@ describe('GET /v1/map/places/{districtId}', () => {
       sql`update districts set retired_at = now() where id = ${ids.city}::uuid`,
     );
     expect((await get(`/v1/map/places/${ids.city}`, {}, auth)).status).toBe(404);
+  });
+
+  // A visitor with no account (D-1088).
+  it('answers a visitor as it answers a person who chose no issue, counts and rows', async () => {
+    await workOverlaps();
+    for (const id of [ids.county, ids.city, ids.state]) {
+      for (const query of [{}, { issue: 'climate' }, { minEase: '34' }]) {
+        expect(await placeOf(id, query, null)).toEqual(await placeOf(id, query));
+      }
+      for (const { level, count } of (await placeOf(id, {}, null)).groups) {
+        const query = { place: id, level, sort: 'opportunity', limit: '20' };
+        const page = await listOf(query, null);
+        expect(page.items, level).toHaveLength(count);
+        expect(page.items).toEqual((await listOf(query)).items);
+      }
+    }
+  });
+
+  it('pages a visitor through the offices of a place', async () => {
+    await workOverlaps();
+    const query = { place: ids.county, sort: 'opportunity', limit: '3' };
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    do {
+      const page: OfficeListPage = await listOf(
+        cursor === null ? query : { ...query, cursor },
+        null,
+      );
+      seen.push(...page.items.map((office) => office.id));
+      cursor = page.nextCursor;
+    } while (cursor !== null);
+    expect(new Set(seen).size).toBe(7);
+    expect(seen).toHaveLength(7);
+  });
+
+  it("weighs Impact by a person's own issues and never by them for a visitor", async () => {
+    await workOverlaps();
+    const { db } = testApp.deps;
+    const expiresAt = new Date(NOW.getTime() + 90 * 86_400_000);
+    const user = await insertUser(db);
+    await setUserIssues(db, user.id, [{ issueId: 'transit' }]);
+    const personal = await signIn(db, user, 'bearer', { expiresAt });
+    const query = { minImpact: '1' };
+    // The sheriff touches climate alone, which this person did not choose.
+    expect(countsOf(await placeOf(ids.county, query, personal))[2]).toBe(0);
+    expect(countsOf(await placeOf(ids.county, query, null))[2]).toBe(1);
+    const list = { ...query, place: ids.county, level: 'county' };
+    expect((await listOf(list, personal)).items).toHaveLength(0);
+    expect((await listOf(list, null)).items).toHaveLength(1);
+  });
+
+  it('refuses a session that ended and does not take it for a visitor', async () => {
+    for (const kind of ['cookie', 'bearer'] as const) {
+      const ended = { kind, token: randomToken() };
+      expect((await get(`/v1/map/places/${ids.county}`, {}, ended)).status, kind).toBe(401);
+    }
+  });
+
+  it("counts one unit of a visitor's day for the counts, and one for each office read", async () => {
+    await workOverlaps();
+    const { db } = testApp.deps;
+    const counted = async (): Promise<number[]> =>
+      (await db.select().from(rateLimits).where(like(rateLimits.key, 'ip:%:list_day:1d'))).map(
+        (row) => row.count,
+      );
+    // Seven offices ten times and thirty places are the hundred units that are stored together.
+    for (let read = 0; read < 10; read += 1) {
+      expect((await listOf({ place: ids.county, limit: '20' }, null)).items).toHaveLength(7);
+    }
+    for (let read = 0; read < 29; read += 1) {
+      await placeOf(ids.county, {}, null);
+    }
+    expect(await counted()).toEqual([]);
+    await placeOf(ids.county, {}, null);
+    expect(await counted()).toEqual([100]);
   });
 });

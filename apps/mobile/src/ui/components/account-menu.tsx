@@ -78,8 +78,10 @@ export function AccountMenu({
   // The @ is part of a handle as it is written, not a word of the catalog.
   const handle = account.handle === null ? null : `@${account.handle}`;
   const shown = account.name ?? handle;
+  // The name holds every word the button shows, the handle too, as a person says what they see.
+  const words = [account.name, handle].filter((word) => word !== null).join(' ');
   const label =
-    shown === null ? t('common:ui.account.menu') : t('common:ui.account.button', { name: shown });
+    words === '' ? t('common:ui.account.menu') : t('common:ui.account.button', { name: words });
   const themeWord = {
     system: t('settings:appearance.system'),
     light: t('settings:appearance.light'),

@@ -14,28 +14,32 @@ export type HelpButtonProps = {
   help: { offered: boolean; sending: boolean; onToggle: () => void };
   /** The page is shown from the cache with no connection: an offer cannot be sent. */
   stale: boolean;
+  fullWidth?: boolean;
   t: TFunction;
 };
 
 /**
- * "I'll help": the main action of a profile that takes offers. Once the viewer has offered it
- * reads as done, and a press takes the offer back. While the offer is on its way it is busy.
+ * "I'll help": beside Follow on a profile that takes offers. Once the viewer has offered it reads
+ * as done, and a press takes the offer back. While the offer is on its way it is busy.
  */
-export function HelpButton({ help, stale, t }: HelpButtonProps): JSX.Element {
+export function HelpButton({ help, stale, fullWidth = false, t }: HelpButtonProps): JSX.Element {
   if (stale) {
     return (
       <Button
-        variant="primary"
+        variant="secondary"
         label={t('common:states.offlineAction')}
         disabled={true}
+        fullWidth={fullWidth}
         testID={HELP_BUTTON_TEST_ID}
       />
     );
   }
   return (
     <Button
-      variant="primary"
+      variant="secondary"
+      icon="volunteer"
       label={help.offered ? t('profile:person.helping') : t('profile:person.help')}
+      fullWidth={fullWidth}
       done={help.offered}
       busy={help.sending}
       onPress={help.onToggle}
