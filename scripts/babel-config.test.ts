@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { repoRoot } from './lib/repo-root.ts';
 
 // apps/mobile/babel.config.cjs writes each value imported by name from the generated API client's
-// entry, or from the shared package's, as a request of its own, which metro.config.cjs resolves to
-// the file that defines it.
+// entry, from the shared package's or the card package's, or from a feature's index, as a request of
+// its own, which metro.config.cjs resolves to the file that defines it.
 
 type Babel = {
   transformSync: (
@@ -86,6 +86,53 @@ describe('babel.config.cjs', () => {
     expect(code).toContain('limits');
   });
 
+  it('gives each value imported from another split entry a request of its own', () => {
+    const code = transform(
+      [
+        "import { illustrationFor } from '@citizenrun/cards';",
+        "import { cycleLabel } from '@citizenrun/shared/funding';",
+        "import { countClaim } from '@citizenrun/shared/record';",
+        "import { type OfficeToggles, useOfficeToggles } from '@/features/office';",
+        'export const used = [illustrationFor, cycleLabel, countClaim, useOfficeToggles];',
+        'export type Used = OfficeToggles;',
+      ].join('\n'),
+    );
+    expect(requests(code)).toEqual([
+      '@citizenrun/cards/root/illustrationFor',
+      '@citizenrun/shared/funding/root/cycleLabel',
+      '@citizenrun/shared/record/root/countClaim',
+      '@/features/office/root/useOfficeToggles',
+    ]);
+  });
+
+  it('splits the list package and the presenters the same way', () => {
+    const code = transform(
+      [
+        "import { FlashList, useRecyclingState } from '@shopify/flash-list';",
+        "import { presentOfficeRow } from '@/ui/present';",
+        'export const used = [FlashList, useRecyclingState, presentOfficeRow];',
+      ].join('\n'),
+    );
+    expect(requests(code)).toEqual([
+      '@shopify/flash-list/root/FlashList',
+      '@shopify/flash-list/root/useRecyclingState',
+      '@/ui/present/root/presentOfficeRow',
+    ]);
+  });
+
+  it('reads a function of uuid as the default export of its own file', () => {
+    const code = transform("import { v7 as newId } from 'uuid';\nexport const used = newId();");
+    expect(requests(code)).toEqual(['uuid/root/v7']);
+    expect(code).toContain('.default');
+    expect(code).not.toContain('.v7');
+  });
+
+  it('keeps a split entry whole where a load on demand asks for it', () => {
+    const code = transform("export const load = () => import('@/features/funding');");
+    expect(code).toContain('@/features/funding');
+    expect(code).not.toContain('@/features/funding/root');
+  });
+
   it('keeps the shared entry whole in a build of another app', () => {
     const code = transform(
       "import { ApiError } from '@citizenrun/shared';\nexport const used = ApiError;",
@@ -97,11 +144,16 @@ describe('babel.config.cjs', () => {
   it('leaves other imports alone', () => {
     const code = transform(
       [
-        "import { countClaim } from '@citizenrun/shared/record';",
+        "import { FinishedActionSlot } from '@/features/auth/root';",
+        "import { postMedia } from '@citizenrun/cards/slide';",
         "import { session } from '@/platform/session';",
-        'export const used = [countClaim, session];',
+        'export const used = [FinishedActionSlot, postMedia, session];',
       ].join('\n'),
     );
-    expect(requests(code)).toEqual(['@citizenrun/shared/record', '@/platform/session']);
+    expect(requests(code)).toEqual([
+      '@/features/auth/root',
+      '@citizenrun/cards/slide',
+      '@/platform/session',
+    ]);
   });
 });

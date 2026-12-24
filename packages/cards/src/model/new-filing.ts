@@ -1,6 +1,6 @@
 import { assertNever, formatDate } from '@citizenrun/shared';
 import type { CandidacyView, TFunction } from '@citizenrun/shared';
-import { illustrationFor } from '../art/office-art.tsx';
+import { illustrationFor } from '../art/illustration.ts';
 import type { CardContext } from '../feed.ts';
 import { foldForCanvas } from '../text/fold.ts';
 import { checkedDate } from '../text/source-line.ts';
@@ -129,3 +129,6 @@ export function altTextSentences(data: NewFilingData, t: TFunction, ctx: CardCon
 export function altText(data: NewFilingData, t: TFunction, ctx: CardContext): string {
   return altTextSentences(data, t, ctx).join(' ');
 }
+
+// The package's entry exports it under this name, which an app build looks up in this module.
+export { altText as newFilingAltText };

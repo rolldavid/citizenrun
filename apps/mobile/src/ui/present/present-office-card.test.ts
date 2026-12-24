@@ -8,7 +8,7 @@ import type { OfficeActions, OfficeEntry } from '@/lib/view-models/common.types'
 import { winLineOf } from '@/lib/view-models/win';
 import { closingLineText } from '@/ui/components/deadline-line';
 
-import { WIN_LINE_BUDGET } from './office-row-parts';
+import { WIN_LINE_BUDGET } from './office-win-line';
 import {
   LAST_RESULT_FIXTURES,
   OFFICE_DEPTH_FIXTURES,

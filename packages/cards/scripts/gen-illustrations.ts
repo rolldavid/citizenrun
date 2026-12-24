@@ -12,8 +12,8 @@ import { ART_GROUPS, ART_RULES } from './art-rules.ts';
 import type { ArtGroup, ArtGroupRules, SentinelRole } from './art-rules.ts';
 
 // CARD-art-gen (D-276): lints every art source, then turns each into a typed component through SVGO
-// and SVGR, and writes the generated folder with its prop types, its index and the office-type map
-// (CARD-art-ids). `pnpm cards:gen` runs it.
+// and SVGR, and writes the generated folder with its prop types, a module for each kind of drawing
+// with an index over them, and the office-type map (CARD-art-ids). `pnpm cards:gen` runs it.
 
 export type GenerateResult = {
   written: readonly string[];
@@ -260,8 +260,8 @@ function officeMeta(source: Source): string {
 }
 
 /**
- * The name the index gives a component. A drawing and its glyph share an id, so the office and pin
- * components are imported under their group's name; the issue icons keep their own names.
+ * The name a map's module gives a component. A drawing and its glyph share an id, so the office and
+ * pin components are imported under their group's name; the issue icons keep their own names.
  */
 function localNameOf(group: ArtGroup, id: string): string {
   const name = componentNameOf(id);
@@ -277,72 +277,69 @@ function localNameOf(group: ArtGroup, id: string): string {
   }
 }
 
-/** The office drawings' maps and the glyphs' map, keyed by illustration id in file-name order (CARD-art-ids). */
-function officeMaps(offices: readonly Source[], pins: readonly Source[]): string[] {
-  const officeRules = ART_RULES.offices;
-  const pinRules = ART_RULES.pins;
-  const entries = (sources: readonly Source[], group: ArtGroup): string =>
-    sources.map((source) => `'${source.id}': ${localNameOf(group, source.id)},`).join('\n');
+/** The names every map of a kind of drawing reads. */
+const OFFICE_IDS_MODULE = 'office-ids.ts';
+/** The module that holds a group's map: the interface draws glyphs and icons with no drawing loaded. */
+const MAP_MODULES: Readonly<Record<ArtGroup, string>> = {
+  offices: 'office-art.ts',
+  pins: 'pin-glyphs.ts',
+  issues: 'issue-icons.ts',
+};
+
+/** The illustration ids in file-name order with each drawing's own facts (CARD-art-ids). */
+function officeIdsModule(offices: readonly Source[]): string {
   return [
     `export const OFFICE_ART_IDS = [${offices.map((source) => `'${source.id}'`).join(', ')}] as const;`,
     'export type OfficeArtId = (typeof OFFICE_ART_IDS)[number];',
-    `export const ${officeRules.mapName} = {\n${entries(offices, 'offices')}\n} as const satisfies Readonly<Record<OfficeArtId, ComponentType<${officeRules.propsType}>>>;`,
-    `export const ${pinRules.mapName} = {\n${entries(pins, 'pins')}\n} as const satisfies Readonly<Record<OfficeArtId, ComponentType<${pinRules.propsType}>>>;`,
     `export const OFFICE_ART_META = {\n${offices.map(officeMeta).join('\n')}\n} as const satisfies Readonly<Record<OfficeArtId, { spot: readonly [number, number]; placeholderOf: string | null }>>;`,
-  ];
+  ].join('\n');
 }
 
-function indexModule(byGroup: ReadonlyMap<ArtGroup, readonly Source[]>): string {
-  const lines: string[] = [];
-  const typeImports = new Set<string>();
-  const componentImports: string[] = [];
-  const maps: string[] = [];
+/** A group's components keyed by id: the issue icons in the issues' order, the others in file-name order. */
+function mapModule(group: ArtGroup, sources: readonly Source[]): string {
+  const rules = ART_RULES[group];
+  const present = new Set(sources.map((source) => source.id));
+  const ids =
+    group === 'issues' ? ISSUE_IDS.filter((id) => present.has(id)) : sources.map(({ id }) => id);
+  const key = group === 'issues' ? 'IssueId' : 'OfficeArtId';
+  return [
+    `import type { ComponentType } from 'react';`,
+    ...(group === 'issues' ? [`import type { IssueId } from '@citizenrun/shared';`] : []),
+    ...sources.map(({ id }) => {
+      const name = componentNameOf(id);
+      const local = localNameOf(group, id);
+      return `import { ${name === local ? name : `${name} as ${local}`} } from './${group}/${id}.tsx';`;
+    }),
+    ...(group === 'issues' ? [] : [`import type { OfficeArtId } from './${OFFICE_IDS_MODULE}';`]),
+    `import type { ${rules.propsType} } from './types.ts';`,
+    '',
+    `export const ${rules.mapName} = {\n${ids.map((id) => `'${id}': ${localNameOf(group, id)},`).join('\n')}\n} as const satisfies Readonly<Record<${key}, ComponentType<${rules.propsType}>>>;`,
+  ].join('\n');
+}
+
+/**
+ * The modules over the drawings, by file name, and the index that names what each holds. No office
+ * module is written while there is no drawing to key it.
+ */
+function mapModules(byGroup: ReadonlyMap<ArtGroup, readonly Source[]>): Map<string, string> {
+  const modules = new Map<string, string>();
+  const index: string[] = [];
   const offices = byGroup.get('offices') ?? [];
-  // No office map is written while there is no drawing to key it.
-  const indexed = ART_GROUPS.filter(
-    (group) => (byGroup.get(group)?.length ?? 0) > 0 && (group === 'issues' || offices.length > 0),
-  );
-  for (const group of indexed) {
-    const sources = byGroup.get(group) ?? [];
-    for (const source of sources) {
-      const name = componentNameOf(source.id);
-      const local = localNameOf(group, source.id);
-      componentImports.push(
-        `import { ${name === local ? name : `${name} as ${local}`} } from './${group}/${source.id}.tsx';`,
-      );
-    }
-  }
   if (offices.length > 0) {
-    typeImports.add(ART_RULES.offices.propsType);
-    typeImports.add(ART_RULES.pins.propsType);
-    maps.push(...officeMaps(offices, byGroup.get('pins') ?? []));
-  }
-  const issues = byGroup.get('issues') ?? [];
-  if (issues.length > 0) {
-    const rules = ART_RULES.issues;
-    typeImports.add(rules.propsType);
-    const present = new Set(issues.map((source) => source.id));
-    const entries = ISSUE_IDS.filter((id) => present.has(id)).map(
-      (id) => `'${id}': ${componentNameOf(id)},`,
-    );
-    maps.push(
-      `export const ${rules.mapName} = {\n${entries.join('\n')}\n} as const satisfies Readonly<Record<IssueId, ComponentType<${rules.propsType}>>>;`,
+    modules.set(OFFICE_IDS_MODULE, officeIdsModule(offices));
+    index.push(
+      `export { OFFICE_ART_IDS, OFFICE_ART_META } from './${OFFICE_IDS_MODULE}';`,
+      `export type { OfficeArtId } from './${OFFICE_IDS_MODULE}';`,
     );
   }
-  if (indexed.length > 0) {
-    lines.push(`import type { ComponentType } from 'react';`);
+  for (const group of ART_GROUPS) {
+    const sources = byGroup.get(group) ?? [];
+    if (group === 'issues' ? sources.length === 0 : offices.length === 0) continue;
+    modules.set(MAP_MODULES[group], mapModule(group, sources));
+    index.push(`export { ${ART_RULES[group].mapName} } from './${MAP_MODULES[group]}';`);
   }
-  if (issues.length > 0) {
-    lines.push(`import type { IssueId } from '@citizenrun/shared';`);
-  }
-  lines.push(...componentImports);
-  if (typeImports.size > 0) {
-    lines.push(
-      `import type { ${[...typeImports].sort((a, b) => a.localeCompare(b, 'en')).join(', ')} } from './types.ts';`,
-    );
-  }
-  lines.push('', ...maps, `export type { GlyphProps, OfficeArtRoles } from './types.ts';`);
-  return lines.join('\n');
+  index.push(`export type { GlyphProps, OfficeArtRoles } from './types.ts';`);
+  return modules.set('index.ts', index.join('\n'));
 }
 
 /** Writes `content` unless the file already holds it; returns whether it wrote. */
@@ -430,11 +427,18 @@ export async function generateIllustrations(
   }
   const typesPath = `${GENERATED}/types.ts`;
   await write(typesPath, await formatTs(typesModule(), join(packageRoot, typesPath), prettier));
-  const indexPath = `${GENERATED}/index.ts`;
-  await write(
-    indexPath,
-    await formatTs(indexModule(byGroup), join(packageRoot, indexPath), prettier),
-  );
+  const modules = mapModules(byGroup);
+  for (const [name, code] of modules) {
+    const path = `${GENERATED}/${name}`;
+    await write(path, await formatTs(code, join(packageRoot, path), prettier));
+  }
+  for (const name of [OFFICE_IDS_MODULE, ...Object.values(MAP_MODULES)]) {
+    const path = `${GENERATED}/${name}`;
+    if (!modules.has(name) && (await filesOf(join(packageRoot, GENERATED))).includes(name)) {
+      await rm(join(packageRoot, path));
+      removed.push(path);
+    }
+  }
   await write(
     OFFICE_TYPE_MAP,
     await formatTs(officeTypeModule(officeTypes), join(packageRoot, OFFICE_TYPE_MAP), prettier),
