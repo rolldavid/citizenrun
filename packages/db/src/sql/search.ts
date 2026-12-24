@@ -186,18 +186,89 @@ export type NameOfficeRow = { officeId: string; score: number };
 /** The most offices ranked that hold every typed word, that have the nearest titles, and of the nearest places. */
 export const SEARCH_HITS = { words: 2_000, titles: 200, places: 1_000 } as const;
 
+/** The pages a bounded read asks the disk for at once. */
+const READS_AT_ONCE = 64;
+
 /**
- * Runs `read` with sequential scans off. A capped read of the offices that hold a word has no
- * order, so the planner may prefer to walk the table, which is long where those offices lie together.
+ * Runs `read` for a capped number of rows that lie anywhere in a wide table. Sequential scans are off:
+ * such a read has no order, so the planner may prefer to walk the table, which is long where the rows
+ * lie together. A bitmap scan asks for many pages at once, or a page not in memory costs a wait each.
  */
-export async function withoutSeqScan<T>(db: Db | Tx, read: (tx: Tx) => Promise<T>): Promise<T> {
+export async function withBoundedReads<T>(db: Db | Tx, read: (tx: Tx) => Promise<T>): Promise<T> {
   return db.transaction(async (tx) => {
-    await tx.execute(sql`set local enable_seqscan = off`);
+    const [before] = await tx.execute<{ seq: string; io: string }>(
+      sql`select current_setting('enable_seqscan') as seq,
+                 current_setting('effective_io_concurrency') as io`,
+      'objects',
+    );
+    await tx.execute(
+      sql`select set_config('enable_seqscan', 'off', true),
+                 set_config('effective_io_concurrency', ${String(READS_AT_ONCE)}, true)`,
+    );
     const result = await read(tx);
-    // Within a caller's transaction the setting would outlive this read.
-    await tx.execute(sql`set local enable_seqscan to default`);
+    if (before !== undefined) {
+      // Within a caller's transaction the settings would outlive this read.
+      await tx.execute(
+        sql`select set_config('enable_seqscan', ${before.seq}, true),
+                   set_config('effective_io_concurrency', ${before.io}, true)`,
+      );
+    }
     return result;
   });
+}
+
+/** The least similarity `%` takes as near (pg_trgm.similarity_threshold). */
+const NEAR_MIN = 0.3;
+
+/**
+ * The ranking of `nameOffices`. Each part scores its offices where it reads them. The place's
+ * similarity comes from the near places, or with `everyPlace` from the row of each office's place.
+ */
+function nameOfficesSql(
+  normalized: string,
+  most: { words: number; titles: number; places: number },
+  everyPlace: boolean,
+): SQL {
+  const columns = sql`o.id, o.title, o.search, o.jurisdiction_id`;
+  return sql`-- index: offices_search, offices_title_near, offices_pkey, jurisdictions_name_near, offices_jurisdiction
+with q as (select websearch_to_tsquery('english', ${normalized}) as tsq),
+near as materialized (
+  select j.id, j.retired_at, similarity(j.name, ${normalized}) as near
+  from jurisdictions j where j.name % ${normalized}                     -- jurisdictions_name_near
+),
+hits as (
+  (select ${columns} from offices o
+    where o.search @@ websearch_to_tsquery('english', ${normalized}) and o.retired_at is null   -- offices_search
+    limit ${most.words})
+  union all
+  (select ${columns}
+   from (select o.id from offices o
+          where o.title % ${normalized} and o.retired_at is null        -- offices_title_near
+          order by similarity(o.title, ${normalized}) desc, o.id
+          limit ${most.titles}) t
+   join offices o on o.id = t.id)
+  union all
+  (select ${columns}
+   from (select n.id, n.near from near n where n.retired_at is null
+          order by n.near desc, n.id limit ${most.places}) j
+   cross join lateral (select ${columns} from offices o
+                        where o.jurisdiction_id = j.id and o.retired_at is null) o   -- offices_jurisdiction
+   order by j.near desc, j.id, o.id
+   limit ${most.places})
+),
+scored as (
+  select h.id, similarity(h.title, ${normalized}) as title_score,
+         greatest(ts_rank_cd(h.search, q.tsq, 32), similarity(h.title, ${normalized}),
+                  ${everyPlace ? sql`similarity(p.name, ${normalized})` : sql`p.near`}) as score
+  from hits h
+  cross join q
+  left join ${everyPlace ? sql`jurisdictions` : sql`near`} p on p.id = h.jurisdiction_id
+)
+select s.id, max(s.score) as score
+from scored s
+group by s.id
+order by score desc, max(s.title_score) desc, s.id
+limit 50`;
 }
 
 /**
@@ -211,40 +282,14 @@ export async function nameOffices(
   normalized: string,
   most: { words: number; titles: number; places: number } = SEARCH_HITS,
 ): Promise<NameOfficeRow[]> {
-  const rows = await withoutSeqScan(db, (tx) =>
-    tx.execute<{ id: string; score: NumberText }>(
-      sql`-- index: offices_search, offices_title_near, jurisdictions_name_trgm, offices_jurisdiction
-with q as (select websearch_to_tsquery('english', ${normalized}) as tsq),
-hits as (
-  (select o.id from offices o
-    where o.search @@ websearch_to_tsquery('english', ${normalized}) and o.retired_at is null   -- offices_search
-    limit ${most.words})
-  union
-  (select o.id from offices o
-    where o.title % ${normalized} and o.retired_at is null              -- offices_title_near
-    order by similarity(o.title, ${normalized}) desc, o.id
-    limit ${most.titles})
-  union
-  (select o.id
-   from (select j.id, similarity(j.name, ${normalized}) as near from jurisdictions j
-          where j.name % ${normalized} and j.retired_at is null         -- jurisdictions_name_trgm
-          order by near desc, j.id limit ${most.places}) j
-   cross join lateral (select o.id from offices o
-                        where o.jurisdiction_id = j.id and o.retired_at is null) o   -- offices_jurisdiction
-   order by j.near desc, j.id, o.id
-   limit ${most.places})
-)
-select o.id,
-       greatest(ts_rank_cd(o.search, q.tsq, 32), similarity(o.title, ${normalized}), similarity(j.name, ${normalized})) as score
-from hits h
-join offices o on o.id = h.id
-join jurisdictions j on j.id = o.jurisdiction_id
-cross join q
-order by score desc, similarity(o.title, ${normalized}) desc, o.id
-limit 50`,
-      'objects',
-    ),
-  );
+  type Row = { id: string; score: NumberText };
+  const rows = await withBoundedReads(db, async (tx) => {
+    const near = await tx.execute<Row>(nameOfficesSql(normalized, most, false), 'objects');
+    // A place that is not near scores below NEAR_MIN, so it can only change a page that does too.
+    return near.every((row) => toNumber(row.score) >= NEAR_MIN)
+      ? near
+      : tx.execute<Row>(nameOfficesSql(normalized, most, true), 'objects');
+  });
   return rows.map((row) => ({ officeId: row.id, score: toNumber(row.score) }));
 }
 
