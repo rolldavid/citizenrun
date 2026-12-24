@@ -1388,6 +1388,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       pay_range: null,
       template_seats: draft.templateSeats,
       population: draft.population,
+      ...(draft.termStart === null ? {} : { term_start: draft.termStart.node.value }),
     } satisfies OfficeRefRow);
     // Without a rules module a congressional office takes its regular generals (step 4a).
     const congressional = federalOfficeOf(ref);

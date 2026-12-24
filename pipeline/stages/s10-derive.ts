@@ -33,6 +33,8 @@ import { dataDir } from '../lib/paths.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { StageId, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
 import { readYamlFile } from '../lib/yaml.ts';
+import { readTemplateOutput } from '../templates/output.ts';
+import type { TermStartRule } from '../templates/schema.ts';
 import { deriveHolders } from './derive/holders.ts';
 import { legistarClientOf, loadHistories, termHistory } from './derive/histories.ts';
 import { notRunning } from './derive/not-running.ts';
@@ -50,9 +52,12 @@ import {
 import type { Counts, DerivedFact } from './derive/output.ts';
 import { termLimited } from './derive/term-limited.ts';
 import { vacancies, vacancyClient, vacancyQuote } from './derive/vacancies.ts';
+import { CONGRESS_TERM_START } from './federal.ts';
 import { VacancyRowSchema } from './local/holders.ts';
 import { S09_LOCAL_FILES } from './s09-local.ts';
 import { stateElections } from './shared/elections-io.ts';
+import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
+import type { OfficeRefRow } from './shared/office-ref.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
 
@@ -168,6 +173,83 @@ function sortFacts(facts: readonly DerivedFact[]): DerivedFact[] {
   return [...facts].sort((a, b) => byteOrder(factKey(a), factKey(b)));
 }
 
+type TermStartEntry = {
+  readonly key: string;
+  readonly term_start: { readonly value: TermStartRule } | null;
+};
+
+export type TermStartTemplate = {
+  readonly government_types: readonly { readonly offices: readonly TermStartEntry[] }[];
+  readonly statewide: readonly TermStartEntry[];
+  readonly special_districts: readonly { readonly offices: readonly TermStartEntry[] }[];
+  readonly party_committee: { readonly offices: readonly TermStartEntry[] };
+  readonly legislature: readonly {
+    readonly office_type: string;
+    readonly term_start: { readonly value: TermStartRule } | null;
+  }[];
+};
+
+/**
+ * Resolves each office's cited term-start rule from its office reference row, federal
+ * constitutional rule, or state template entry. Offices with no cited rule are omitted.
+ */
+export function resolveTermStarts(
+  offices: readonly BOffice[],
+  officeRefs: readonly OfficeRefRow[],
+  template: TermStartTemplate | null,
+): Map<string, TermStartRule> {
+  const byTemplateKey = new Map<string, TermStartRule>();
+  const byChamberType = new Map<string, TermStartRule>();
+  if (template !== null) {
+    const recordEntry = (key: string, rule: TermStartRule | null) => {
+      if (rule !== null) byTemplateKey.set(key, rule);
+    };
+    for (const group of template.government_types) {
+      for (const entry of group.offices) recordEntry(entry.key, entry.term_start?.value ?? null);
+    }
+    for (const entry of template.statewide) {
+      recordEntry(entry.key, entry.term_start?.value ?? null);
+    }
+    for (const block of template.special_districts) {
+      for (const entry of block.offices) recordEntry(entry.key, entry.term_start?.value ?? null);
+    }
+    for (const entry of template.party_committee.offices) {
+      recordEntry(entry.key, entry.term_start?.value ?? null);
+    }
+    for (const chamber of template.legislature) {
+      if (chamber.term_start !== null) {
+        byChamberType.set(chamber.office_type, chamber.term_start.value);
+      }
+    }
+  }
+
+  const refBySlug = new Map<string, OfficeRefRow>();
+  for (const ref of officeRefs) refBySlug.set(ref.slug, ref);
+
+  const termStarts = new Map<string, TermStartRule>();
+  for (const office of offices) {
+    const ref = refBySlug.get(office.slug);
+    if (ref?.term_start !== undefined && ref.term_start !== null) {
+      termStarts.set(office.slug, ref.term_start);
+      continue;
+    }
+    if (office.office_type_id === 'us-house' || office.office_type_id === 'us-senate') {
+      termStarts.set(office.slug, CONGRESS_TERM_START.value);
+      continue;
+    }
+    if (office.office_type_id === 'state-senate' || office.office_type_id === 'state-house') {
+      const chamberRule = byChamberType.get(office.office_type_id);
+      if (chamberRule !== undefined) termStarts.set(office.slug, chamberRule);
+      continue;
+    }
+    if (ref?.template_key !== null && ref?.template_key !== undefined) {
+      const entryRule = byTemplateKey.get(ref.template_key);
+      if (entryRule !== undefined) termStarts.set(office.slug, entryRule);
+    }
+  }
+  return termStarts;
+}
+
 /** Stage 10a with the filings sources and office levels `deps` gives. */
 export function makeS10Derive(deps: S10Deps): StageModule {
   return {
@@ -203,6 +285,16 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         ...(await rows('s02-coops', 'offices', BOfficeSchema)),
         ...(await rows('s04-expand', 'offices', BOfficeSchema)),
       ];
+      const officeRefs: OfficeRefRow[] = [
+        ...((await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ??
+          []),
+        ...((await loadStageRows(ctx, 's02-coops', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ??
+          []),
+        ...((await loadStageRows(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ??
+          []),
+      ];
+      const templateOutput = await readTemplateOutput(ctx, state);
+      const termStarts = resolveTermStarts(offices, officeRefs, templateOutput?.template ?? null);
       const sourced: BOfficeholder[] = [];
       const people = new Map<string, BPerson>();
       for (const stage of ['s02-known', 's02-coops', 's09-people', 's09-local'] as const) {
@@ -261,6 +353,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         ...(idaho ? { idaho } : {}),
         today: ctx.today,
         offices,
+        termStarts,
         results,
         resultsCheckedAt: resultsMeta?.finished_at ?? ctx.now.toISOString(),
         datasetOf: datasetOf(resultsMeta),
@@ -344,6 +437,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         await opts.out.writeRows(S10_DERIVE_FILES.people, holders.people),
         await opts.out.writeRows(S10_DERIVE_FILES.personAliases, holders.aliases),
         await opts.out.writeRows(S10_DERIVE_FILES.officeholders, holders.officeholders),
+        await opts.out.writeRows(S10_DERIVE_FILES.elects, holders.elects),
         await opts.out.writeRows(S10_DERIVE_FILES.facts, facts),
       ];
       return {

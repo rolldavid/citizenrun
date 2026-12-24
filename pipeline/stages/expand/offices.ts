@@ -475,6 +475,7 @@ export function entryOffices(
       template_seats: variant.templateSeats,
       population,
       ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
+      ...(entry.term_start === null ? {} : { term_start: entry.term_start.value }),
     };
     const joined = officePay({
       office: {
@@ -723,6 +724,7 @@ export function placeholderEntryOffice(
       pay_range: null,
       template_seats: null,
       population: unit.population,
+      ...(entry.term_start === null ? {} : { term_start: entry.term_start.value }),
     },
     seatsUpNext: 'none',
     statewide: false,
