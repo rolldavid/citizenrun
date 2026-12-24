@@ -21,6 +21,9 @@ const FOOTER_LINKS = [
 const MONEY_FOOTER =
   'This line names committees that gave or passed on money. Committees often give to people who already share their views. It does not show why anyone voted as they did.';
 
+const TOPICS_NOTE =
+  'Recorded votes we could match to an issue. Each row says which side it counts. Press a row to see every vote.';
+
 const EMPTY_TOPIC = {
   families: [],
   largerBills: [],
@@ -47,6 +50,7 @@ function countedTopic(
     families: [
       {
         body,
+        figure: { text: `${String(k)} of 9`, share: k / 9 },
         lines: [
           `Voted for ${String(k)} of 9 contested measures that would expand ${program}. (2023 to 2026, ${house})`,
           `The ${house} passed ${String(j)} of these 9.`,
@@ -151,6 +155,7 @@ export const STATES = {
         composition: [SENATE_COMPOSITION],
       },
     ],
+    topicsNote: TOPICS_NOTE,
     topics: [
       countedTopic('gallery.record-section-directed-topic-0', 'A', null, 'for'),
       countedTopic('gallery.record-section-directed-topic-1', 'B', null, 'against'),
@@ -163,6 +168,7 @@ export const STATES = {
     bodies: [
       { id: 'zz-house', name: null, lines: [AS_OF_HOUSE], summary: null, composition: null },
     ],
+    topicsNote: null,
     topics: [
       listedTopic('gallery.record-section-listed-topic-0', 'A', 4),
       listedTopic('gallery.record-section-listed-topic-1', 'B', 2),
@@ -179,6 +185,7 @@ export const STATES = {
       testID: 'gallery.record-section-fixed-state-coverage',
     },
     bodies: [],
+    topicsNote: null,
     topics: [
       {
         ...EMPTY_TOPIC,
@@ -238,6 +245,7 @@ export const STATES = {
         composition: null,
       },
     ],
+    topicsNote: TOPICS_NOTE,
     topics: [
       countedTopic('gallery.record-section-two-bodies-topic-0', 'A', 'Fixture Senate', 'for'),
     ],
@@ -268,6 +276,7 @@ export const STATES = {
         ],
       },
     ],
+    topicsNote: TOPICS_NOTE,
     topics: [
       {
         ...PRIOR_TOPIC,
@@ -275,6 +284,7 @@ export const STATES = {
           ...PRIOR_TOPIC.families,
           {
             body: 'Fixture House',
+            figure: { text: '4 of 5', share: 0.8 },
             lines: [
               'As a Fixture House member (2019 to 2022): voted for 4 of 5 contested measures that would expand fixture program A.',
             ],
@@ -296,6 +306,7 @@ export const STATES = {
       testID: 'gallery.record-section-documents-only-coverage',
     },
     bodies: [],
+    topicsNote: null,
     topics: [],
     footers: footers('documents-only', []),
   },

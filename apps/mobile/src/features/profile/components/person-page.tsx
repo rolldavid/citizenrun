@@ -1,38 +1,31 @@
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
 import { useFundingParts } from '@/features/profile/components/funding-parts';
-import { MenuAnchor } from '@/features/profile/components/menu-anchor';
 import { PostGrid } from '@/features/profile/components/post-grid';
 import {
   presentPersonFacts,
   presentPersonHeader,
-  presentPersonPartyProof,
+  presentPersonOrigin,
   presentPersonSupport,
-  presentSeat,
 } from '@/features/profile/components/present-person';
 import { useRecordParts } from '@/features/profile/components/record-parts';
-import { PublicFooter } from '@/features/nudges';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
+import type { PostCell } from '@/features/profile/view-models/user-profile.types';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { useNow } from '@/lib/now';
+import type { Paged } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
+import { CandidateHeader } from '@/ui/components/candidate-header';
 import { EmptyState } from '@/ui/components/empty-state';
-import { WordSpace } from '@/ui/components/fact-row';
-import { FactTile } from '@/ui/components/fact-tile';
-import { FactTiles } from '@/ui/components/fact-tiles';
 import { FieldProofSheet } from '@/ui/components/field-proof-sheet';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
-import { GroupCard } from '@/ui/components/group-card';
-import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { Menu } from '@/ui/components/menu';
-import { ProfileDetails } from '@/ui/components/profile-details';
-import { ProfileHeader } from '@/ui/components/profile-header';
-import { RowIcon } from '@/ui/components/row-icon';
 import { Screen } from '@/ui/components/screen';
-import { SectionHeader } from '@/ui/components/section-header';
+import { Skeleton } from '@/ui/components/skeleton';
+import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { presentItemMenu } from '@/ui/present/item-menu';
 import type { FieldProofBind } from '@/ui/present/present-field-proof';
@@ -40,267 +33,135 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 import { noSnippet } from '@/ui/web-attrs';
 
-import { CandidacyTimeline } from './candidacy-timeline';
 import { ClaimDialog } from './claim-dialog';
 import { LinksSheet, useLinksSheet } from './links-sheet';
+import { MoreButton } from './more-button';
 import { personActions } from './person-actions';
+import { PersonAside } from './person-aside';
+import { PersonFilings } from './person-filings';
+import { PersonLineText } from './person-line';
 import { PersonNotices } from './person-notices';
-import { PersonPositionsGroup } from './person-positions';
-import { PersonSupportLinks } from './person-support';
-import { PersonTags, PersonTagsLine, useTagsUnder } from './person-tags';
+import { PersonTabs, personTabsOf } from './person-tabs';
+import type { PersonTab } from './person-tabs';
 import { PERSON_TEST_IDS } from './person-test-ids';
-import { PersonWhere } from './person-where';
-import type { PersonFact, PresentCtx, PresentedSeat } from './present-person';
+import type { PresentCtx } from './present-person';
 import { usePersonLocale, usePersonT } from './use-person-t';
 
 type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
 
-/** The row that leads to a person's Record where the section stands on its own screen. */
-const RECORD_ENTRY_TEST_ID = 'person.record-entry';
-
-const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
-// The box of the posts fills the screen under the bar: their grid scrolls the page.
+// On a phone the page starts under its bar; from medium up there is none, and it starts where the
+// column beside it does.
+const TOP: ViewStyle = { paddingTop: space.x3 };
+const TOP_NO_BAR: ViewStyle = { paddingTop: space.x6 };
+const END: ViewStyle = { paddingBottom: space.x12 };
+// The box of the posts fills the screen: their grid scrolls the page.
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
-// The page over the posts that tag the person: the grid's first cells stand a step under it.
-const OVER_POSTS: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x2 };
-const POSTS_HEAD: ViewStyle = { paddingBottom: space.x2 };
-const SECTION: ViewStyle = { paddingTop: space.x4 };
-const NONE: ViewStyle = { paddingVertical: space.x3 };
+// The tag's holder stands where the tag itself would.
+const TAG: ViewStyle = { alignSelf: 'center' };
+const WAITING_ROWS: ViewStyle = { gap: space.x2 };
+
+/** A handle as it is written. */
+const AT = '@';
 
 /** Stands where a handler is asked for and its control is not drawn. */
 function nothing(): void {
   // No control calls it.
 }
-// The offices held, each a row card.
-const ROWS: ViewStyle = { gap: space.x2 };
 
-/**
- * The Facts group: the dated, sourced facts of a holder or a candidate as tiles, two to a row. A
- * tile with a footing is one target that opens it. Nothing is drawn for a person with no facts.
- */
-function PersonFacts({
-  facts,
-  label,
-  onOpen,
-}: {
-  facts: readonly PersonFact[];
-  label: string;
-  onOpen: (proof: FieldProofProps) => void;
-}): JSX.Element | null {
-  if (facts.length === 0) {
-    return null;
-  }
+/** The posts until their first page answers: a grid that waits, and asks for nothing. */
+const POSTS_WAITING: Paged<PostCell> = {
+  items: [],
+  status: 'loading',
+  onEndReached: nothing,
+  onRetryMore: nothing,
+};
+/** The posts when their first page failed: none to draw, and the way to try again in their place. */
+const POSTS_FAILED: Paged<PostCell> = { ...POSTS_WAITING, status: 'end' };
+
+/** The rows of a section whose code and words are on their way. */
+function SectionLoading(): JSX.Element {
   return (
-    <View style={SECTION} testID={DEPTH_TEST_IDS.personFacts}>
-      <SectionHeader label={label} />
-      <FactTiles>
-        {facts.map(({ id, proof, ...tile }) => (
-          <FactTile
-            key={id}
-            {...tile}
-            proof={proof}
-            {...(proof === null
-              ? {}
-              : {
-                  onPress: () => {
-                    onOpen(proof);
-                  },
-                })}
-          />
-        ))}
-      </FactTiles>
+    <View style={WAITING_ROWS}>
+      <Skeleton shape="row" />
+      <Skeleton shape="row" />
     </View>
   );
 }
 
 /**
- * One office held, as a row card that opens the office. A term with its end is longer than a line
- * on a phone, so it wraps and is never cut, and a date that was worked out says so under it.
- */
-function SeatRow({ seat, current }: { seat: PresentedSeat; current: boolean }): JSX.Element {
-  const t = usePersonT();
-  const { row, line, note } = seat;
-  const leading = <RowIcon name={current ? 'pin' : 'clock'} />;
-  if (line === null) {
-    return <ListRow {...row} leading={leading} form="floating" />;
-  }
-  return (
-    <RowNameContext.Provider
-      value={
-        note === null ? line : t('common:ui.factTile.withCaption', { name: line, caption: note })
-      }
-    >
-      <ListRow
-        {...row}
-        subtitle={
-          <>
-            <WordSpace />
-            <Text role="caption" tone="secondary">
-              {row.subtitle}
-            </Text>
-            {note === null ? null : (
-              <>
-                <WordSpace />
-                <Text role="caption" tone="secondary">
-                  {note}
-                </Text>
-              </>
-            )}
-          </>
-        }
-        leading={leading}
-        form="floating"
-      />
-    </RowNameContext.Provider>
-  );
-}
-
-/** The full explanation travels with each link, including on narrow screens at large text. */
-function EvidenceEntry({
-  title,
-  subtitle,
-  href,
-  testID,
-  icon,
-}: {
-  title: string;
-  subtitle: string;
-  href: string;
-  testID: string;
-  icon: 'layers' | 'coins';
-}): JSX.Element {
-  return (
-    <RowNameContext.Provider value={`${title}. ${subtitle}`}>
-      <ListRow
-        leading={<RowIcon name={icon} />}
-        title={title}
-        subtitle={
-          <>
-            <WordSpace />
-            <Text role="caption" tone="secondary">
-              {subtitle}
-            </Text>
-          </>
-        }
-        trailing={{ kind: 'chevron' }}
-        href={href}
-        form="floating"
-        testID={testID}
-      />
-    </RowNameContext.Provider>
-  );
-}
-
-/**
- * The Record on the person's page, after the offices held and before Funding, each under its own
- * heading. Where the page asks for help for the person, the section stands on its own screen and
- * one row leads there; the row reads the same for every person, whatever their record holds.
- * Everywhere else the section stands here in full, in the form its own screen draws. Nothing is
- * drawn, and no room is kept, for a person with no Record to show. The block's code and words load
- * on demand: it is drawn once they have.
+ * The Record in its tab, in the form its own screen draws. The tab stands only where the section
+ * does: a page that asks for help for the person links to the section's own screen instead.
  */
 function PersonRecord({ data }: { data: PersonReadyData }): JSX.Element | null {
-  const t = usePersonT();
-  const { record, soliciting } = data;
-  const parts = useRecordParts(record !== null);
-  if (record === null || parts === null) {
-    return null;
-  }
-  if (soliciting) {
-    return (
-      <View style={SECTION}>
-        <EvidenceEntry
-          icon="layers"
-          title={t('record:ui.entry.title')}
-          subtitle={t('record:ui.entry.subtitle')}
-          href={record.href}
-          testID={RECORD_ENTRY_TEST_ID}
-        />
-      </View>
-    );
-  }
-  const { section } = record;
+  const section = data.record?.section ?? null;
+  const parts = useRecordParts(section !== null);
   if (section === null) {
     return null;
   }
-  return (
-    <View style={SECTION}>
-      {'model' in section ? (
-        <parts.RecordSectionBlock model={section.model} />
-      ) : (
-        <parts.RecordSectionForPerson person={section.person} />
-      )}
-    </View>
+  if (parts === null) {
+    return <SectionLoading />;
+  }
+  return 'model' in section ? (
+    <parts.RecordSectionBlock model={section.model} />
+  ) : (
+    <parts.RecordSectionForPerson person={section.person} />
   );
 }
 
-/**
- * Funding on the person's page, after the offices held. Where the page asks for help for the
- * person, the section stands on its own screen and one row leads there; the row reads the same for
- * every person. Everywhere else the section stands here in full. Nothing is drawn, and no room is
- * kept, for a person with no Funding to show. The block's code and words load on demand: it is
- * drawn once they have.
- */
+/** Funding in its tab, by the same rule. */
 function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null {
-  const t = usePersonT();
-  const { funding, soliciting } = data;
-  const parts = useFundingParts(funding !== null);
-  if (funding === null || parts === null) {
-    return null;
-  }
-  if (soliciting) {
-    return (
-      <View style={SECTION}>
-        <EvidenceEntry
-          icon="coins"
-          title={t('funding:ui.entry.title')}
-          subtitle={t('funding:ui.entry.subtitle')}
-          href={funding.href}
-          testID={PERSON_TEST_IDS.fundingEntry}
-        />
-      </View>
-    );
-  }
-  const { section } = funding;
+  const section = data.funding?.section ?? null;
+  const parts = useFundingParts(section !== null);
   if (section === null) {
     return null;
   }
-  return (
-    <View style={SECTION}>
-      {'model' in section ? (
-        <parts.FundingSectionBlock model={section.model} />
-      ) : (
-        <parts.FundingSectionForPerson personId={section.personId} />
-      )}
-    </View>
+  if (parts === null) {
+    return <SectionLoading />;
+  }
+  return 'model' in section ? (
+    <parts.FundingSectionBlock model={section.model} />
+  ) : (
+    <parts.FundingSectionForPerson personId={section.personId} />
   );
 }
 
-/** A handle as it is written. */
-const AT = '@';
-
 /**
- * The page itself: the header every person gets with its actions and the campaign's own links,
- * what the page has to say under it, the facts of a holder or a candidate, where they stand on the
- * viewer's issues, the filing timeline, the offices held, each a way to its office, then the
- * Record and Funding, then the posts that tag the person. One sheet shows the
- * footing of whichever fact was pressed (D-943 item 5). The posts never hold the page back:
- * until their first page answers the page ends at Funding, and from then on their grid scrolls the
- * page. A visitor with no session on the web finds the public footer under the page at every
- * width. The screen loads this module on demand (D-1058).
+ * The page of a candidate or an officeholder: the header every person gets, what the page has to
+ * say under it, then its sections as tabs. Posts are the ones that tag the person, as every
+ * profile's grid; Record and Funding stand in tabs where the page does not ask for help for the
+ * person, and are links to their own screens where it does (D-948); Filings holds the timeline, the
+ * facts with their footings and the offices held. Beside the tabs at expanded, and under them
+ * elsewhere, stand the district, the office and where the page came from. One sheet shows the
+ * footing of whichever fact was pressed (D-943 item 5). The screen loads this module on demand
+ * (D-1058).
  */
 export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void }): JSX.Element {
   const t = usePersonT();
   const locale = usePersonLocale();
   const now = useNow();
   const ctx = useMemo<PresentCtx>(() => ({ locale, now }), [locale, now]);
+  const layout = useBreakpoint();
+  const compact = layout.breakpoint === 'compact';
+  const expanded = layout.breakpoint === 'expanded';
   const anchor = useRef<HostInstance>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const { data, stale } = vm;
-  const { person, seats, posts, claim, owner } = data;
+  const { person, claim, owner } = data;
   const linksSheet = useLinksSheet(owner);
-  const layout = useBreakpoint();
-  // The footing on show: the one sheet of the page, for the party's tags and for every tile.
+
+  // The tab asked for, with the person it was asked of: another person's page starts at its posts,
+  // and so does this one when the section it showed is gone.
+  const [asked, setAsked] = useState<{ of: string; tab: PersonTab }>({
+    of: person.id,
+    tab: 'posts',
+  });
+  const tab: PersonTab =
+    asked.of === person.id && personTabsOf(data).includes(asked.tab) ? asked.tab : 'posts';
+  const besideMoney = tab === 'record' || tab === 'funding';
+  const failed = data.posts === null && data.onRetryPosts !== null;
+  const posts = data.posts ?? (failed ? POSTS_FAILED : POSTS_WAITING);
+
+  // The footing on show: the one sheet of the page, for every fact.
   const [proof, setProof] = useState<FieldProofProps | null>(null);
   const bind = useMemo<FieldProofBind>(
     () => ({
@@ -312,157 +173,138 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
     }),
     [],
   );
-  const { tags, ...header } = presentPersonHeader(data, t);
-  const partyProof = presentPersonPartyProof(data, t, ctx, bind);
-  const facts = presentPersonFacts(data, t, ctx, bind, layout.breakpoint === 'compact');
+
+  const { tag, line, ...header } = presentPersonHeader(data, t, ctx);
   const support = presentPersonSupport(data, t, ctx);
-  const tagsUnder = useTagsUnder(tags);
-  const tagProps = {
-    tags,
-    onOpenParty:
-      partyProof === null
-        ? null
-        : (): void => {
-            setProof(partyProof);
-          },
-  };
+  const { actions, quiet } = personActions(data, t, {
+    onEditLinks: linksSheet.onOpen,
+    stale,
+    besideMoney,
+    support,
+  });
+  // At expanded the column beside the page says where it came from.
+  const origin = expanded ? null : presentPersonOrigin(data, t);
+
   // A person is no account: the menu names none, so it never offers a block.
   const items = presentItemMenu(data.menu, t, { handle: null, deleteLabel: 'plain' });
-  const page = (
-    <>
-      <GroupCard>
-        <ProfileHeader
-          {...header}
-          tag={tags.length === 0 || tagsUnder ? null : <PersonTags {...tagProps} />}
-          actions={[
-            // The row under the header's words: tags too long for the name's line stand first
-            // there, on a line of their own, then the actions.
-            ...(tags.length > 0 && tagsUnder ? [<PersonTagsLine key="tags" {...tagProps} />] : []),
-            ...personActions(data, t, {
-              onClaim: claim === null ? nothing : claim.onOpen,
-              onEditLinks: linksSheet.onOpen,
-              stale,
-            }),
-          ]}
-          testID={PERSON_TEST_IDS.header}
-        />
-        {/* The campaign's own pages stand under the header's words and its actions, so Follow
-            keeps its place on every person's page. */}
-        {support === null ? null : <PersonSupportLinks support={support} />}
-      </GroupCard>
+  const openMenu = (): void => {
+    setMenuOpen(true);
+  };
+
+  const aside = (
+    <PersonAside
+      data={data}
+      support={support}
+      besideMoney={besideMoney}
+      besideFilings={tab === 'filings'}
+      // Under the posts it moves from the loading page to the grid's end.
+      settling={!expanded && tab === 'posts' && posts.status === 'loading'}
+      stale={stale}
+      t={t}
+      ctx={ctx}
+    />
+  );
+  const top = (
+    <View style={compact ? TOP : TOP_NO_BAR}>
+      <CandidateHeader
+        {...header}
+        tag={
+          tag === null ? null : (
+            <View style={TAG} testID={PERSON_TEST_IDS.badge}>
+              <Tag label={tag.label} variant={tag.variant} />
+            </View>
+          )
+        }
+        line={line === null ? null : <PersonLineText line={line} />}
+        notes={[
+          ...header.notes,
+          ...(origin === null ? [] : [{ text: origin, testID: PERSON_TEST_IDS.unclaimedNote }]),
+          ...(owner?.photoPending === true
+            ? [{ text: t('profile:own.photoPending'), testID: PERSON_TEST_IDS.photoPending }]
+            : []),
+        ]}
+        actions={actions}
+        quiet={quiet}
+        more={
+          compact || items.length === 0 ? null : (
+            <MoreButton anchor={anchor} onPress={openMenu} t={t} testID={PERSON_TEST_IDS.more} />
+          )
+        }
+        testID={PERSON_TEST_IDS.header}
+      />
       <PersonNotices
         data={data}
         onTryPhotoAgain={owner === null ? nothing : owner.onChoosePhoto}
         t={t}
       />
-      <PersonFacts facts={facts} label={t('profile:section.facts')} onOpen={setProof} />
-      {/* Another person's page starts with every summary closed. */}
-      <PersonPositionsGroup key={`positions:${person.id}`} data={data} t={t} ctx={ctx} />
-      <CandidacyTimeline data={data} t={t} ctx={ctx} />
-      <View style={SECTION}>
-        <SectionHeader label={t('profile:person.seats')} />
-        {seats.length === 0 ? (
-          <View style={NONE}>
-            <Text role="body">{t('profile:person.noSeats')}</Text>
-          </View>
-        ) : (
-          <View style={ROWS}>
-            {seats.map((item, index) => (
-              // A person may have held one office twice, so the place in the list is in the key.
-              <SeatRow
-                key={`${item.seat.office.id}-${String(index)}`}
-                seat={presentSeat(item, data.depth.seats[index] ?? null, t, ctx)}
-                current={item.seat.current}
-              />
-            ))}
-          </View>
-        )}
-        <PersonWhere t={t} where={data.where} />
-      </View>
-      <ProfileDetails.Provider
-        key={person.id}
-        value={
-          data.record?.section && data.funding?.section
-            ? {
-                record: {
-                  open: t('profile:person.votesOpen'),
-                  close: t('profile:person.votesClose'),
-                },
-                funding: {
-                  open: t('profile:person.moneyOpen'),
-                  close: t('profile:person.moneyClose'),
-                },
-              }
-            : null
-        }
-      >
-        <PersonRecord data={data} />
-        <PersonFunding data={data} />
-      </ProfileDetails.Provider>
-    </>
-  );
-  return (
-    <>
-      <Screen
-        width="profile"
-        offline={stale}
-        scroll={posts === null}
-        appBar={{
-          variant: 'screen',
-          // The header's name is the page's heading where it stands over a handle; the bar then
-          // shows the handle, as an account's page does.
-          ...(header.handle === null
-            ? { title: person.name }
-            : {
-                title: null,
-                center: (
-                  <Text role="meta" align="center" numberOfLines={1}>
-                    {AT + header.handle}
-                  </Text>
-                ),
-              }),
-          onBack,
-          action:
-            items.length === 0
-              ? null
-              : {
-                  icon: 'more',
-                  label: t('common:ui.more'),
-                  onPress: () => {
-                    setMenuOpen(true);
-                  },
-                  testID: PERSON_TEST_IDS.more,
-                },
+      <PersonTabs
+        data={data}
+        active={tab}
+        onChange={(next) => {
+          setAsked({ of: person.id, tab: next });
         }}
-        {...(data.publicPage === null
-          ? {}
-          : { footer: <PublicFooter chrome={data.publicPage} testID="public.footer" /> })}
-        testID={PERSON_TEST_IDS.screen}
-      >
-        <MenuAnchor anchor={anchor} />
-        {posts === null ? (
-          <View style={PAGE}>{page}</View>
-        ) : (
+        t={t}
+      />
+    </View>
+  );
+
+  const section = (label: string, content: ReactNode): JSX.Element => (
+    <View style={END}>
+      {top}
+      <View role="tabpanel" aria-label={label}>
+        {content}
+      </View>
+      {expanded ? null : aside}
+    </View>
+  );
+  const body = (): JSX.Element => {
+    switch (tab) {
+      case 'record':
+        return section(t('profile:person.tabRecord'), <PersonRecord data={data} />);
+      case 'funding':
+        return section(t('profile:person.tabFunding'), <PersonFunding data={data} />);
+      case 'filings':
+        return section(
+          t('profile:person.tabFilings'),
+          <PersonFilings
+            data={data}
+            facts={presentPersonFacts(data, t, ctx, bind, compact)}
+            onOpenProof={setProof}
+            t={t}
+            ctx={ctx}
+          />,
+        );
+      case 'posts': {
+        return (
           // What people posted is theirs: search engines are told not to quote it (INV-19). The
-          // grid scrolls the page, so the one view that holds the posts holds the page over them.
-          <View style={FILL} testID={PERSON_TEST_IDS.posts} {...noSnippet()}>
+          // grid scrolls the page, so the one view that holds the posts holds the page over them,
+          // and says so only once there are posts in it.
+          <View
+            style={FILL}
+            role="tabpanel"
+            aria-label={t('profile:person.tabPosts')}
+            testID={PERSON_TEST_IDS.posts}
+            {...(data.posts === null ? {} : noSnippet())}
+          >
             <PostGrid
               posts={posts}
-              top={
-                <View style={OVER_POSTS}>
-                  {page}
-                  <View style={[SECTION, POSTS_HEAD]}>
-                    {/* The sentence holds the person's name, so it runs past the four words a
-                      section header takes: it is drawn as the same line of type. */}
-                    <Text role="eyebrow" tone="brand" heading={2}>
-                      {person.claimed
-                        ? t('profile:person.postsClaimed')
-                        : t('profile:person.posts', { name: person.name })}
-                    </Text>
-                  </View>
-                </View>
+              top={top}
+              empty={
+                failed ? (
+                  <EmptyState
+                    kind="error"
+                    title={t('common:states.errorTitle')}
+                    action={{
+                      label: t('common:ui.retry'),
+                      onPress: data.onRetryPosts ?? nothing,
+                      testID: PERSON_TEST_IDS.postsRetry,
+                    }}
+                  />
+                ) : (
+                  <EmptyState title={t('profile:person.noPostsNamed', { name: person.name })} />
+                )
               }
-              empty={<EmptyState art="none" title={t('profile:person.noPosts')} />}
+              end={expanded ? null : aside}
               t={t}
               onRefresh={data.onRefresh}
               refreshing={vm.refreshing}
@@ -470,7 +312,50 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
               testID={PERSON_TEST_IDS.postGrid}
             />
           </View>
-        )}
+        );
+      }
+    }
+  };
+
+  return (
+    <>
+      <Screen
+        width="page"
+        offline={stale}
+        scroll={tab !== 'posts'}
+        aside={aside}
+        appBar={
+          compact
+            ? {
+                variant: 'screen',
+                // The name is the page's heading, right under the bar.
+                title: null,
+                onBack,
+                // A claimed page is its owner's account too; an unclaimed one is no account.
+                ...(person.claimedBy === null
+                  ? {}
+                  : {
+                      center: (
+                        <Text role="meta" align="center" numberOfLines={1}>
+                          {AT + person.claimedBy.handle}
+                        </Text>
+                      ),
+                    }),
+                action:
+                  items.length === 0
+                    ? null
+                    : {
+                        icon: 'more',
+                        label: t('common:ui.more'),
+                        onPress: openMenu,
+                        testID: PERSON_TEST_IDS.moreBar,
+                      },
+              }
+            : null
+        }
+        testID={PERSON_TEST_IDS.screen}
+      >
+        {body()}
       </Screen>
       <Menu
         open={menuOpen}

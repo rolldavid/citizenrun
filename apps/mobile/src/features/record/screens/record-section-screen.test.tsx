@@ -124,8 +124,14 @@ function inControl(node: HTMLElement): boolean {
 
 /** Every element that draws words. */
 function words(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>('[dir="auto"]')];
+  // The space that keeps two boxes' words apart in the page's text draws nothing.
+  return [...root.querySelectorAll<HTMLElement>('[dir="auto"]')].filter(
+    (node) => node.textContent.trim() !== '',
+  );
 }
+
+/** What a topic's counts read: "7 of 9". */
+const COUNTS = /^[\d,]+ of [\d,]+$/u;
 
 /** A text's style as family and size. */
 function styleOf(node: HTMLElement): string {
@@ -336,10 +342,11 @@ describe('RecordSectionScreenView', () => {
     expect(current.textContent).not.toContain('Fixture House');
     expect(
       words(prior)
-        .slice(0, 2)
+        .slice(0, 3)
         .map((node) => node.textContent),
     ).toEqual([
       'Fixture House',
+      '4 of 5',
       'As a Fixture House member (2019 to 2022): voted for 4 of 5 contested measures that would expand fixture program A.',
     ]);
     expect(prior.textContent).not.toContain('Fixture Senate');
@@ -372,6 +379,7 @@ describe('RecordSectionScreenView', () => {
     ]);
     const [bodyStrong] = stylesOf(['bodyStrong']);
     const numerals = stylesOf(['display']);
+    const counts = stylesOf(['numeralHeading']);
     for (const name of [
       'recordDirected',
       'recordListed',
@@ -387,9 +395,15 @@ describe('RecordSectionScreenView', () => {
       draw(fixture(name));
       const root = section();
       for (const node of words(root)) {
+        if (COUNTS.test(node.textContent)) {
+          // Number type stands on a topic's counts alone, in the text's own ink.
+          expect(counts, `${name}: ${node.textContent}`).toContain(styleOf(node));
+          expect(node.style.color, name).toBe(written(color.light.text));
+          continue;
+        }
         expect(allowed, `${name}: ${node.textContent}`).toContain(styleOf(node));
         expect(numerals, `${name}: ${node.textContent}`).not.toContain(styleOf(node));
-        // No figure is set in tabular numerals: nothing here is a number to compare.
+        // No other figure is set in tabular numerals.
         expect(node.style.fontVariant, name).toBe('');
       }
       expect(
@@ -519,6 +533,7 @@ describe('RecordSectionScreenView', () => {
           expect(
             labels.has(text) ||
               data.has(text) ||
+              COUNTS.test(text) ||
               inControl(node) ||
               /^(Reply from|Updated|Checked) /u.test(text),
             `${name}: ${text}`,

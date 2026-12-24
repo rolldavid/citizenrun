@@ -927,6 +927,7 @@ export const candidacyViewFusionFixture: CandidacyView = {
 /** The person page of that person: the proof of party, and a seat on a nonpartisan board. */
 export const personDetailWithPartyFixture: PersonDetail = {
   ...personSummaryWithPartyFixture,
+  nameAsFiled: null,
   photoLicense: null,
   photoSourceUrl: null,
   photoSource: null,

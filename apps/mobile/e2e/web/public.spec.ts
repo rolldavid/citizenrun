@@ -26,7 +26,7 @@ import { shot } from './helpers/shot.ts';
 // pages with their footer, the announcement bar, the keyboard, and where "Open in app" leads; and
 // that the inbox's nudge shows once a visit to a member. In all four projects.
 
-const { appbar, feed, landing, messages, office, shell } = SELECTORS;
+const { appbar, feed, landing, messages, office, person, profile, shell } = SELECTORS;
 const publicIds = SELECTORS.public;
 
 const CASE_TIMEOUT_MS = 180_000;
@@ -52,14 +52,14 @@ const IPHONE_AGENT =
 const ANDROID_AGENT =
   'Mozilla/5.0 (Linux; Android 14; Pixel 6a) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
 
-/** A public page: its name, its path and the id of its footer. */
+/** A public page: its name, its path and the id of what the app draws last: its footer, or the page. */
 type PublicPage = {
   name: 'office' | 'person' | 'user' | 'post';
   path: string;
-  /** The footer under the page; null on the office page, whose actions stand there for everyone. */
-  footer: string | null;
   /** What is drawn once the app has the page. */
   ready: string;
+  /** The id of its footer; null for an office and a profile, which read the same for everyone. */
+  footer: string | null;
 };
 
 function isDesktop(testInfo: TestInfo): boolean {
@@ -98,8 +98,8 @@ async function publicPages(
     {
       name: 'office',
       path: `/office/${facts.officeWithDeadline}`,
-      footer: null,
       ready: office.actions,
+      footer: null,
     },
   ];
   if (facts.claimedPerson === null) {
@@ -108,23 +108,23 @@ async function publicPages(
     pages.push({
       name: 'person',
       path: `/c/${facts.claimedPerson}`,
-      footer: publicIds.footer,
-      ready: publicIds.footer,
+      ready: person.screen,
+      footer: null,
     });
   }
   pages.push(
-    { name: 'user', path: `/u/${POSTER}`, footer: publicIds.footer, ready: publicIds.footer },
+    { name: 'user', path: `/u/${POSTER}`, ready: profile.content, footer: null },
     {
       name: 'post',
       path: `/p/${await postOfSeed02(request)}`,
-      footer: publicIds.footer,
       ready: publicIds.footer,
+      footer: publicIds.footer,
     },
   );
   return pages;
 }
 
-/** Opens a public page and waits until the app has it: its last part drawn and the network quiet. */
+/** Opens a public page and waits until the app has it: drawn, and the network quiet. */
 async function openPublic(page: Page, target: PublicPage): Promise<Response> {
   const response = await page.goto(target.path);
   if (response === null) {
@@ -259,13 +259,14 @@ test('public pages', async ({ page }, testInfo) => {
     const response = await openPublic(page, target);
     expect(response.status(), target.name).toBe(200);
     if (target.footer === null) {
-      // The office page keeps its actions for a visitor, and no footer stands under them.
-      await expect(page.getByTestId(office.actions)).toBeVisible();
       await expect(page.getByTestId(publicIds.footer)).toHaveCount(0);
     } else {
       const footer = page.getByTestId(target.footer);
       await expect(footer.getByTestId(publicIds.openInApp)).toBeVisible();
       await expect(footer.getByTestId(publicIds.signUp)).toBeVisible();
+    }
+    if (target.name === 'office') {
+      await expect(page.getByTestId(office.actions)).toBeVisible();
     }
     if (target.name === 'user' || target.name === 'post') {
       expect(response.headers()['x-robots-tag'] ?? '', `${target.name}: X-Robots-Tag`).toContain(
@@ -284,8 +285,8 @@ test('announcement bar', async ({ page }) => {
   const target: PublicPage = {
     name: 'office',
     path: `/office/${readSeedFacts().officeWithDeadline}`,
-    footer: null,
     ready: office.actions,
+    footer: null,
   };
   const bar = page.getByTestId(appbar.close);
   const reloadAt = async (offset: number): Promise<void> => {
@@ -406,17 +407,18 @@ test('keyboard', async ({ page }, testInfo) => {
   }
 });
 
-test('open in app targets', async ({ browser, baseURL }, testInfo) => {
+test('open in app targets', async ({ browser, baseURL, request }, testInfo) => {
   if (baseURL === undefined) {
     throw new Error('The project has no base URL');
   }
   const { host } = new URL(baseURL);
-  const path = `/u/${POSTER}`;
+  // The footer that offers the app stands under a post.
+  const path = `/p/${await postOfSeed02(request)}`;
   const target: PublicPage = {
-    name: 'user',
+    name: 'post',
     path,
-    footer: publicIds.footer,
     ready: publicIds.footer,
+    footer: publicIds.footer,
   };
   const universal = `https://${host}${path}`;
   // The web export's variant, as the app's configuration reads it: development when none is named.
@@ -428,7 +430,7 @@ test('open in app targets', async ({ browser, baseURL }, testInfo) => {
     `intent://${host}${path}#Intent;scheme=https;package=${androidPackage}` +
     `;S.browser_fallback_url=${encodeURIComponent(universal)};end`;
 
-  /** Opens the user page as this browser, closes the bar and answers the page and its beacons. */
+  /** Opens the post page as this browser, closes the bar and answers the page and its beacons. */
   const visit = async (userAgent: string | null) => {
     const page = await visitorPage(browser, userAgent);
     await watchCsp(page);

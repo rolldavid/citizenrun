@@ -3,24 +3,27 @@ import { Rect } from '@citizenrun/cards/primitives';
 import { OfficeArt } from '../art/office-art.tsx';
 import { CANVAS } from '../canvas.ts';
 import { artRoles } from '../colors.ts';
-import type { CanvasColors } from '../colors.ts';
 import { baselineFromCapTop, layoutText } from '../layout-text.ts';
-import type { ThumbModel } from '../model/thumbnail.ts';
-import { useCanvasId } from '../primitives/gradients.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
 import { IssueTile } from '../regions/kicker.tsx';
-import { ART_SIZE, ART_X, Frame, tileIssue, TITLE, TOP } from './thumbnail.tsx';
+import { Frame, tileIssue } from './thumbnail.tsx';
 import type { KindProps } from './thumbnail.tsx';
 
-// CARD-thumbnail, the statement kind: a filing's or a story's statement in the title's place beside
-// the office's drawing. The app draws a filing's in Explore's grid, so this file is reached from the
-// root entry; the other kinds stay in thumbnail-kinds.tsx, which only the server reaches (D-1052).
+// CARD-thumbnail, the statement kind: a filing's or a story's statement beside the office's drawing.
+// Like the kinds of thumbnail-kinds.tsx, only the server reaches it (D-1052).
 
-export type StatementThumbnailCanvasProps = {
-  model: Extract<ThumbModel, { kind: 'statement' }>;
-  colors: CanvasColors;
-  width: number;
-};
+/** The top of the tile and of the drawing. */
+export const TOP = 66;
+/** The drawing: whole, square, against the right margin. */
+const ART_SIZE = 340;
+const ART_X = CANVAS.width - CANVAS.margin - ART_SIZE;
+/** The statement's column, which stops short of the drawing, and its cap top under a tile and without one. */
+export const TITLE = {
+  width: 560,
+  capTopTiled: 226,
+  capTopAlone: 80,
+  lineGap: 6,
+} as const;
 
 /** One line of a thumbnail's text and its baseline. */
 export type Line = { text: string; baseline: number };
@@ -121,7 +124,7 @@ export function layoutStatementThumb(statement: string, tiled: boolean): Stateme
   return last ?? { size: steps[0][0], lines: [], cut: false };
 }
 
-/** A filing's or a story's thumbnail: the office thumbnail without its number block, the statement in the title's place. */
+/** A filing's or a story's thumbnail: the statement beside the office's drawing, under the lead issue's tile. */
 export function StatementThumb(props: KindProps<'statement'>): JSX.Element {
   const { model, colors, width, id } = props;
   const issueId = tileIssue(model.issueId, colors);
@@ -158,12 +161,4 @@ export function StatementThumb(props: KindProps<'statement'>): JSX.Element {
       />
     </Frame>
   );
-}
-/**
- * A statement thumbnail as a 4:5 canvas `width` wide. It is hidden from screen readers: the cell
- * around it carries the alt text of the card it stands for.
- */
-export function StatementThumbnailCanvas(props: StatementThumbnailCanvasProps): JSX.Element {
-  const { model, colors, width } = props;
-  return StatementThumb({ model, colors, width, id: useCanvasId() });
 }

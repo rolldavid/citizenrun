@@ -99,23 +99,25 @@ export function waInactiveReports(refs: NonNullable<Input['refs']>) {
   return new Set(waElectedSources.filter((s) => inactive.has(s.fips)).map((s) => s.key));
 }
 
-// Clark and Clallam's direct rosters separately attest a three-digit
-// precinct number and a title. Only these two readers may test that
-// number against Washington's official code (never a generic VTD cast).
+// Clark, Clallam, and Kitsap direct rosters separately attest a three-digit
+// precinct number and a title. Only these readers may test that number
+// against Washington's official code (never a generic VTD cast).
 export function waRosterDistrict(
   county: string,
   attest: string | null | undefined,
   record: { district_key?: string | null; partisan?: boolean | null } | undefined,
 ) {
   if (
-    (county !== '53009' && county !== '53011') ||
+    (county !== '53009' && county !== '53011' && county !== '53035') ||
     !record?.partisan ||
     !record.district_key ||
     !attest?.startsWith('tiger:vtd:' + county + '000')
   )
     return false;
   const id = attest.slice(-3);
-  if (!/^[1-9]\d{2}$/u.test(id) || attest !== 'tiger:vtd:' + county + '000' + id) return false;
+  const validId =
+    county === '53035' ? /^\d{3}$/u.test(id) && id !== '000' : /^[1-9]\d{2}$/u.test(id);
+  if (!validId || attest !== 'tiger:vtd:' + county + '000' + id) return false;
   const mapped = washingtonPrecinct(record.district_key);
   return mapped?.county === county && mapped.code.slice(2) === id.padStart(8, '0');
 }

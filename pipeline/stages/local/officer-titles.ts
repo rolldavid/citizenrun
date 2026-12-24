@@ -54,10 +54,22 @@ export function neNsaSheriffTitle(unitName: string, role: string): string | null
     : null;
 }
 
+/** Anchor counties hosting each Maine statutory Prosecutorial District office (30-A M.R.S. § 254). */
+const ME_PROSECUTORIAL_ANCHOR_COUNTY: Readonly<Record<string, number>> = Object.freeze({
+  'York County': 1,
+  'Cumberland County': 2,
+  'Oxford County': 3,
+  'Kennebec County': 4,
+  'Penobscot County': 5,
+  'Sagadahoc County': 6,
+  'Hancock County': 7,
+  'Aroostook County': 8,
+});
+
 /**
  * Maps a Maine MCCA non-commissioner county officer row to its canonical county office title.
- * County Commissioners resolve through `directoryRole` + `placeMember`, while multi-county
- * District Attorneys stay null here so they never guess onto a single county office.
+ * County Commissioners resolve through `directoryRole` + `placeMember`, while District Attorneys
+ * resolve strictly on each prosecutorial district's modeled anchor county.
  */
 export function meMccaOfficerTitle(
   unitName: string,
@@ -70,6 +82,12 @@ export function meMccaOfficerTitle(
   if (role === 'County Treasurer' && seat === null) return `${county} Treasurer`;
   if (role === 'Register of Probate' && seat === null) return `${county} Register of Probate`;
   if (role === 'Judge of Probate' && seat === null) return `${county} Judge of Probate`;
+  if (role === 'District Attorney' && seat === null) {
+    const districtNum = ME_PROSECUTORIAL_ANCHOR_COUNTY[county];
+    return districtNum !== undefined
+      ? `District Attorney, Prosecutorial District ${String(districtNum)}`
+      : null;
+  }
   if (role === 'Register of Deeds') {
     if (seat === null) return `${county} Register of Deeds`;
     if (seat === 'North') return `${county} Register of Deeds, Northern District`;

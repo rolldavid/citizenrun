@@ -384,7 +384,7 @@ describe('OwnProfileScreenView', () => {
     expect(handle.getAttribute('role')).not.toBe('heading');
     expect(root.querySelector('h1')?.textContent ?? 'Fixture Person').toBe('Fixture Person');
     // The way into settings is named and goes where the view-model says.
-    const settings = screen.getByTestId('profile.settings');
+    const settings = screen.getByTestId('profile.settings-bar');
     expect(settings.getAttribute('role')).toBe('button');
     expect(nameOf(settings)).toBe('Settings');
     expect(before(handle, settings)).toBe(true);
@@ -397,12 +397,17 @@ describe('OwnProfileScreenView', () => {
   it('keeps the settings action at every width', () => {
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       draw(fixtures.ownProfilePosts, viewport);
-      // The one way into settings: the bar stays on this tab's root in the wider shells.
+      const name = String(viewport[0]);
+      // A labeled button in the header, and on a phone the gear of the bar over it too.
       const settings = screen.getByTestId('profile.settings');
-      expect(nameOf(settings), String(viewport[0])).toBe(t('profile:own.settings'));
-      expect(before(settings, screen.getByTestId('profile.header')), String(viewport[0])).toBe(
-        true,
+      expect(settings.textContent, name).toBe(t('profile:own.settings'));
+      expect(settings.getAttribute('href'), name).toBe('/settings');
+      expect(screen.getByTestId('profile.header').contains(settings), name).toBe(true);
+      expect(screen.queryByTestId('profile.settings-bar') !== null, name).toBe(
+        viewport === COMPACT,
       );
+      // From medium up there is no bar, and the handle stands once, under the name.
+      expect(screen.getAllByText('@test_fixture'), name).toHaveLength(viewport === COMPACT ? 2 : 1);
     }
   });
 
@@ -415,16 +420,21 @@ describe('OwnProfileScreenView', () => {
     expect(headings[0]?.textContent).toBe('Fixture Person');
     expect(header.contains(headings[0] ?? null)).toBe(true);
     expect(within(header).getByText('Night shift, day questions.')).toBeTruthy();
-    // One action: the way into editing the profile, as a link.
+    // The way into editing the profile, as a link, then the one into settings.
     const edit = screen.getByTestId('profile.edit');
     expect(nameOf(edit)).toBe('Edit profile');
     expect(edit.getAttribute('role')).toBe('link');
     expect(edit.getAttribute('href')).toBe('/settings/profile');
-    expect(within(header).getAllByRole('link')).toEqual([edit]);
-    // The counts of the public profile, each a whole phrase, under the bio and over the action.
+    const chip = within(header).queryAllByTestId('profile.running-chip');
+    expect(within(header).getAllByRole('link')).toEqual([
+      ...chip,
+      edit,
+      screen.getByTestId('profile.settings'),
+    ]);
+    // The counts of the public profile, each a whole phrase, over the words and the actions.
     const stats = screen.getByTestId('profile.header-stats');
-    expect(stats.textContent).toBe('12 posts·48 followers·31 following');
-    expect(before(within(header).getByText('Night shift, day questions.'), stats)).toBe(true);
+    expect(stats.textContent).toBe('12 posts48 followers31 following');
+    expect(before(stats, within(header).getByText('Night shift, day questions.'))).toBe(true);
     expect(before(stats, edit)).toBe(true);
     // The two that open a list are the header's buttons; the posts are text.
     expect(
@@ -434,6 +444,26 @@ describe('OwnProfileScreenView', () => {
     ).toEqual(['profile.followers', 'profile.following']);
     expect(nameOf(screen.getByTestId('profile.followers'))).toBe('48 followers');
     expect(nameOf(screen.getByTestId('profile.following'))).toBe('31 following');
+  });
+
+  it('what the viewer runs for in public is a chip that opens the office', () => {
+    const ready = readyOf(fixtures.ownProfileRunning);
+    const [run] = ready.data.running.items;
+    if (run === undefined || ready.data.profile === null) throw new Error('the fixture has both');
+    const { office } = run.declaration;
+    const running = [{ declarationId: run.declaration.id, office, filed: true }];
+    const profile = { ...ready.data.profile, running };
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(withData(ready, { profile }), viewport);
+      const chip = screen.getByTestId('profile.running-chip');
+      expect(screen.getByTestId('profile.header').contains(chip)).toBe(true);
+      expect(chip.getAttribute('href')).toBe(`/office/${office.slug}`);
+      expect(nameOf(chip)).toBe(`Running for ${office.title}. ${t('profile:user.filed')}`);
+      expect(within(chip).getByText(office.title)).toBeTruthy();
+    }
+    // Runs that only the viewer can see are no part of the public profile, and make no chip.
+    draw(withData(ready, { profile: { ...profile, running: [] } }));
+    expect(screen.queryByTestId('profile.running-chip')).toBeNull();
   });
 
   it('the counts open the lists', () => {
@@ -524,7 +554,7 @@ describe('OwnProfileScreenView', () => {
     expect(create.getAttribute('href')).toBe(vm.data.createHref);
     // The header and the tabs stay over it, and the count says none.
     expect(screen.getByTestId('profile.header-stats').textContent).toBe(
-      '0 posts·48 followers·31 following',
+      '0 posts48 followers31 following',
     );
     expect(screen.getAllByRole('tablist')).toHaveLength(1);
     expect(screen.getByTestId(POST_GRID).querySelectorAll('[data-cell]')).toHaveLength(0);
@@ -667,7 +697,7 @@ describe('OwnProfileScreenView', () => {
     const grid = gridAt(PHONE_GRID);
     const cards = within(grid)
       .getAllByRole('link')
-      .filter((link) => link.getAttribute('data-testid') !== 'profile.edit');
+      .filter((link) => !screen.getByTestId('profile.header').contains(link));
     // Every bookmark is a row card that opens its office, under the grid's id for it.
     expect(cards).toHaveLength(2);
     expect(cards.map((card) => card.getAttribute('data-testid'))).toEqual(
@@ -690,7 +720,7 @@ describe('OwnProfileScreenView', () => {
     expect(
       within(seven)
         .getAllByRole('link')
-        .filter((link) => link.getAttribute('data-testid') !== 'profile.edit'),
+        .filter((link) => !screen.getByTestId('profile.header').contains(link)),
     ).toHaveLength(7);
     expect(seven.querySelectorAll('svg text')).toHaveLength(0);
     expect(nativeWords(seven)).toContain('filing deadline not known yet');
@@ -702,7 +732,7 @@ describe('OwnProfileScreenView', () => {
     const grid = gridAt(WIDE_GRID);
     const cells = within(grid)
       .getAllByRole('link')
-      .filter((link) => link.getAttribute('data-testid') !== 'profile.edit');
+      .filter((link) => !screen.getByTestId('profile.header').contains(link));
     // Seven canvas cells, each a link named by the card's alt text.
     expect(cells).toHaveLength(7);
     expect(cells.map(nameOf)).toEqual(altTexts(vm));
@@ -797,10 +827,10 @@ describe('OwnProfileScreenView', () => {
       expect(drawn.style.height, String(scale)).toBe('');
       expect(drawn.style.maxHeight, String(scale)).toBe('');
       expect(drawn.style.webkitLineClamp, String(scale)).toBe('');
-      // So is the name, which stays the first heading.
+      // The name stays the first heading: two lines of it, and all of it with larger text.
       const heading = screen.getByRole('heading', { level: 1 });
       expect(heading.textContent, String(scale)).toBe(name);
-      expect(heading.style.webkitLineClamp, String(scale)).toBe('');
+      expect(heading.style.webkitLineClamp, String(scale)).toBe(scale === 1 ? '2' : '');
       expect(heading.style.height, String(scale)).toBe('');
       // The link is offered by its domain alone.
       expect(screen.getByTestId('profile.header-link').textContent, String(scale)).toBe(
@@ -848,9 +878,10 @@ describe('OwnProfileScreenView', () => {
   it('generic states', () => {
     // Loading: blocks in the shape of the header and the rows, with the tab words between them.
     draw(fixtures.ownProfileLoading);
+    tell(screen.getByTestId('profile.grid-loading'), PHONE_GRID, PHONE_GRID);
     const blocks = screen.getAllByRole('progressbar', { hidden: true });
-    // The header's disc and its lines, then three rows.
-    expect(blocks).toHaveLength(5);
+    // The header's disc and its lines, then nine squares.
+    expect(blocks).toHaveLength(11);
     for (const block of blocks) {
       expect(block.getAttribute('aria-label')).toBe('Loading');
     }
@@ -860,6 +891,7 @@ describe('OwnProfileScreenView', () => {
     expect(screen.getByTestId('profile.tab-posts').getAttribute('aria-selected')).toBe('true');
     // The bar says nothing of the viewer yet.
     expect(screen.queryByTestId('profile.settings')).toBeNull();
+    expect(screen.queryByTestId('profile.settings-bar')).toBeNull();
     expect(screen.queryByText(/^@/)).toBeNull();
     expect(screen.queryByTestId('profile.header')).toBeNull();
 
@@ -872,6 +904,7 @@ describe('OwnProfileScreenView', () => {
     fireEvent.click(retry);
     expect(onRetry).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('profile.settings')).toBeNull();
+    expect(screen.queryByTestId('profile.settings-bar')).toBeNull();
     expect(screen.queryByRole('tablist')).toBeNull();
 
     // Offline with nothing kept: its own sentence, and the same way to ask again.

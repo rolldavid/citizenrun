@@ -5,9 +5,13 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import type { ReportControl } from '@/ui/present/present-funding';
-import { rule, size, space } from '@/ui/tokens';
+import { radius, rule, size, space } from '@/ui/tokens';
 
 import { Button } from './button';
+import { FactTile } from './fact-tile';
+import { FactTiles } from './fact-tiles';
+import { WordSpace } from './fact-row';
+import { GradientFill } from './gradient-fill';
 import { GroupCard } from './group-card';
 import { Link } from './link';
 import { MoneyGroupHeading } from './money-group-heading';
@@ -17,10 +21,29 @@ import { Notice } from './notice';
 import { ProfileDisclosure } from './profile-details';
 import { Rule } from './rule';
 import { Skeleton } from './skeleton';
+import { Tag } from './tag';
 import { Text } from './text';
 import { UnderReview } from './under-review';
 
+/** One figure of a period, as it was sent: its label, the amount, and the words that qualify it. */
+export type FundingFigure = {
+  label: string;
+  /** Null reads "not known yet". */
+  value: string | null;
+  /** The sentence the amount was sent in, and the date its reports run through. */
+  lines: readonly string[];
+  testID: string | null;
+};
+
 export type FundingPeriodProps = {
+  /**
+   * The amounts the period leads with: what was raised, then where it came from. Null or absent for
+   * a period that was sent no such amount.
+   */
+  figures?: {
+    total: FundingFigure | null;
+    parts: readonly (FundingFigure & { id: 'committees' | 'individuals' })[];
+  } | null;
   totals: readonly {
     id:
       | 'raised'
@@ -101,7 +124,19 @@ const UNDER_REVIEW_ID = 'funding.under-review';
 const PERIOD: ViewStyle = { gap: space.x6 };
 const TOTALS: ViewStyle = { gap: space.x3 };
 const UNDER: ViewStyle = { marginTop: space.x1 };
-// The room over a row that begins a part of its group.
+const FIGURES: ViewStyle = { gap: space.x2 + space.pip };
+const RAISED: ViewStyle = {
+  borderRadius: radius.row,
+  overflow: 'hidden',
+  paddingVertical: space.x3 + space.pip,
+  paddingHorizontal: space.x3 + space.pip,
+};
+const RAISED_LINE: ViewStyle = { marginTop: space.x1, alignItems: 'flex-start' };
+/** The most characters of an amount that stands in its larger size, and in half a row, on a phone. */
+const LARGE_MAX = 11;
+const HALF_MAX = 9;
+// The room between two rows, and over a row that begins a part of its group.
+const ROW: ViewStyle = { marginTop: space.x2 };
 const PART: ViewStyle = { marginTop: space.x4 };
 const LINE: ViewStyle = { paddingVertical: space.x3 };
 const CONTROLS: ViewStyle = {
@@ -179,6 +214,67 @@ function TotalLine({ total, reportTestID }: { total: Total; reportTestID: string
   );
 }
 
+/** What was raised, on the wash: the label, the amount in number type and its whole sentence. */
+function RaisedTile({ label, value, lines, testID }: FundingFigure): JSX.Element {
+  return (
+    <View style={RAISED} testID={testID ?? undefined}>
+      <GradientFill gradient="wash" />
+      <Text role="eyebrow" tone="secondary">
+        {label}
+      </Text>
+      <WordSpace />
+      <View style={RAISED_LINE}>
+        {value === null ? (
+          <Tag variant="unknown" />
+        ) : (
+          <Text role={value.length > LARGE_MAX ? 'numeralTitle' : 'numeralDisplay'} tabular={true}>
+            {value}
+          </Text>
+        )}
+      </View>
+      {lines.map((line) => (
+        <View key={line} style={RAISED_LINE}>
+          <WordSpace />
+          <Text role="caption" tone="secondary" selectable={true}>
+            {line}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** The period's amounts: what was raised over where it came from, each as it was sent. */
+function Figures({
+  figures,
+}: {
+  figures: NonNullable<FundingPeriodProps['figures']>;
+}): JSX.Element {
+  const { total, parts } = figures;
+  // A long amount takes the whole row, so it never breaks inside a number.
+  const wide = parts.length === 1 || parts.some(({ value }) => (value?.length ?? 0) > HALF_MAX);
+  return (
+    <View style={FIGURES}>
+      {total === null ? null : <RaisedTile {...total} />}
+      {parts.length === 0 ? null : (
+        <FactTiles>
+          {parts.map((part) => (
+            <FactTile
+              key={part.id}
+              label={part.label}
+              value={{ text: part.value, about: false }}
+              valueRole="numeral"
+              line={part.lines[0] ?? null}
+              form={wide ? 'wide' : 'plain'}
+              {...(part.testID === null ? {} : { testID: part.testID })}
+            />
+          ))}
+        </FactTiles>
+      )}
+    </View>
+  );
+}
+
 /** Two groups of bars in the place of the rows that are loading; each says that it is loading. */
 function WaitingRows(): JSX.Element {
   return (
@@ -221,11 +317,14 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
       {rows.length === 0 ? null : (
         <View role="list" aria-label={heading.text}>
           {rows.map((row, index) => {
-            // A part of the group begins with room over it; every other row with a soft rule.
-            const begins = index > 0 && parts?.includes(index) === true;
+            // A part of the group begins with more room over it than the rows keep between them.
+            const begins = parts?.includes(index) === true;
             return (
-              <View key={row.testID} role="listitem" style={begins ? PART : null}>
-                {index === 0 || begins ? null : <Rule variant="soft" />}
+              <View
+                key={row.testID}
+                role="listitem"
+                style={index === 0 ? null : begins ? PART : ROW}
+              >
                 <MoneyRow {...row} />
               </View>
             );
@@ -342,14 +441,16 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
 }
 
 /**
- * C-FundingPeriod: one two-year period of a person's funding. Its totals as sentences, each in the
- * order given, then its groups: a heading, the rows split by soft rules, the one line a group may
- * carry, and "Show all" with its paging. A period that is not covered draws its one line and no
+ * C-FundingPeriod: one two-year period of a person's funding. It leads with what was raised and
+ * where it came from, each amount in number type with its sentence; then the other totals as
+ * sentences in the order given, then its groups: a heading, a card for each row, the one line a
+ * group may carry, and "Show all" with its paging. A period that is not covered draws its one line and no
  * group of its own. Where the money comes from stands under the totals, as it is given. The groups
  * of the scope follow the period's own. Nothing is summed, sorted or moved between groups, and a
  * group has no total.
  */
 export function FundingPeriod({
+  figures = null,
   totals,
   coverageLine,
   sources,
@@ -361,7 +462,7 @@ export function FundingPeriod({
   const shown = [...(coverageLine === null ? groups : []), ...(scopeGroups ?? [])];
   // Keep direct links and held filings visible. Only summarize a period with totals.
   const preview =
-    totals.length > 0 &&
+    (figures !== null || totals.length > 0) &&
     shown.length > 0 &&
     shown.every(
       (group) =>
@@ -372,6 +473,7 @@ export function FundingPeriod({
   const details = shown.map((group) => <FundingGroup key={group.id} group={group} />);
   return (
     <View style={PERIOD} testID={testID}>
+      {figures === null ? null : <Figures figures={figures} />}
       {totals.length === 0 ? null : (
         <GroupCard>
           <View style={TOTALS}>

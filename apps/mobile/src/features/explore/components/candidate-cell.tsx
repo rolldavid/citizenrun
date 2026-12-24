@@ -1,4 +1,4 @@
-import { buildStatementThumb, newFilingAltText, StatementThumbnailCanvas } from '@citizenrun/cards';
+import { buildCandidateThumb, CandidateThumbnailCanvas, newFilingAltText } from '@citizenrun/cards';
 import type { CanvasColors, CardContext } from '@citizenrun/cards';
 import type { TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
@@ -40,9 +40,8 @@ export function candidateCellParts(
 }
 
 /**
- * One candidate as a whole cell of the grid: its parts and the statement kind of CARD-thumbnail,
- * that the person filed for the office, beside the office's drawing (D-572). The grid gives the
- * thumbnail its cell's width.
+ * One candidate as a whole cell of the grid: its parts and the candidate kind of CARD-thumbnail, the
+ * person over the office they run for. The grid gives the thumbnail its cell's width.
  */
 export function presentCandidateCell(
   cell: CandidateCell,
@@ -53,8 +52,8 @@ export function presentCandidateCell(
   const { candidacy, office } = cell;
   return {
     ...candidateCellParts(cell, t, ctx),
-    canvas: createElement(StatementThumbnailCanvas, {
-      model: buildStatementThumb({ office, candidacy }, t, ctx),
+    canvas: createElement(CandidateThumbnailCanvas, {
+      model: buildCandidateThumb({ office, candidacy }, t),
       colors,
       width: 0,
     }),

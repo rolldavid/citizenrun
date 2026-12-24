@@ -7,7 +7,6 @@ import {
 } from '../__fixtures__/office.fixtures.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
 import { buildOfficeHeroModel } from '../model/office-hero.ts';
-import { runForApplies } from '../model/office-text.ts';
 import type { RunAgainstModel } from '../model/run-against.ts';
 import { kickerFitProblems, officeTopFitProblems, runAgainstFitProblems } from './fit.ts';
 import { modelOf, t } from './testing/support.ts';
@@ -20,56 +19,31 @@ const known = modelOf(RUN_AGAINST_FIXTURES.known);
 
 describe('fit problems', () => {
   it('fixtures keep to their slots', () => {
-    // A kicker that names the office holds data, which the region may cut; a catalog label may not be.
     for (const [name, data] of Object.entries(RUN_AGAINST_FIXTURES)) {
-      expect(
-        runAgainstFitProblems(modelOf(data), { kickerHoldsData: runForApplies(data) }),
-        name,
-      ).toEqual([]);
+      expect(runAgainstFitProblems(modelOf(data)), name).toEqual([]);
     }
     for (const [name, data] of Object.entries(OFFICE_HERO_FIXTURES)) {
       expect(
-        officeTopFitProblems(buildOfficeHeroModel(data, t, FIXTURE_CTX, NO_PHOTO_OPTIONS), {
-          kickerHoldsData: runForApplies(data),
-        }),
+        officeTopFitProblems(buildOfficeHeroModel(data, t, FIXTURE_CTX, NO_PHOTO_OPTIONS)),
         name,
       ).toEqual([]);
     }
   });
 
-  it('a data title may be cut', () => {
-    const model = modelOf(RUN_AGAINST_FIXTURES.runForLongTitle);
-    const capitals = 'RUN FOR FIXTURE REGIONAL WATER AND SANITATION DISTRICT BOARD MEMBERS';
-    expect(runAgainstFitProblems(model, { kickerHoldsData: true })).toEqual([]);
-    expect(officeTopFitProblems(model.top, { kickerHoldsData: true })).toEqual([]);
-    // The checks are still made for a catalog label, and by default.
-    const over = [`kicker label "${capitals}" is over 30 characters`];
-    expect(runAgainstFitProblems(model, { kickerHoldsData: false })).toEqual(over);
-    expect(runAgainstFitProblems(model)).toEqual(over);
-    expect(officeTopFitProblems(model.top)).toEqual(over);
-
-    // Within the 30 characters and still too wide for the row: the cut is named, unless it is data.
+  it('a kicker is never cut', () => {
+    const over: RunAgainstModel = {
+      ...known,
+      top: { ...known.top, kicker: { issueId: 'property-taxes', label: 'x'.repeat(31) } },
+    };
+    const problem = [`kicker label "${'X'.repeat(31)}" is over 30 characters`];
+    expect(runAgainstFitProblems(over)).toEqual(problem);
+    expect(officeTopFitProblems(over.top)).toEqual(problem);
+    // Within the 30 characters and still too wide for the row: the cut is named.
     const wide: RunAgainstModel = {
       ...known,
       top: { ...known.top, kicker: { issueId: 'property-taxes', label: 'W'.repeat(30) } },
     };
     expect(runAgainstFitProblems(wide)).toEqual([`kicker label "${'W'.repeat(30)}" is cut`]);
-    expect(runAgainstFitProblems(wide, { kickerHoldsData: true })).toEqual([]);
-
-    // Only the kicker's checks are left out: every other line is checked as before.
-    const caption = 'a'.repeat(45);
-    expect(
-      runAgainstFitProblems(
-        { ...model, big: { ...model.big, caption } },
-        { kickerHoldsData: true },
-      ),
-    ).toEqual([`caption "${caption}" is over 40 characters`]);
-    expect(
-      officeTopFitProblems(
-        { ...model.top, sticker: 'Nobody ran in 2022.' },
-        { kickerHoldsData: true },
-      ),
-    ).toEqual(['sticker "NOBODY RAN IN 2022." is over 18 characters']);
   });
 
   it('a problem is found', () => {

@@ -13,6 +13,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
 import { Text } from '@/ui/components/text';
+import { color } from '@/ui/tokens';
 
 import * as fixtures from '../view-models/funding-section.fixtures';
 import type { FundingSectionData, FundingSectionModel } from '../view-models/funding-section.types';
@@ -119,7 +120,22 @@ function inControl(node: HTMLElement): boolean {
 
 /** Every element that draws words. */
 function words(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>('[dir="auto"]')];
+  // The space that keeps two boxes' words apart in the page's text draws nothing.
+  return [...root.querySelectorAll<HTMLElement>('[dir="auto"]')].filter(
+    (node) => node.textContent.trim() !== '',
+  );
+}
+
+/** A color as the page writes it back, so a token and a rendered color compare. */
+function written(value: string): string {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  return probe.style.color;
+}
+
+/** The sentence a row says: what a screen reader is told of it. */
+function saidBy(item: HTMLElement): string | null | undefined {
+  return item.querySelector('[role="group"]')?.getAttribute('aria-label');
 }
 
 /** A text's style as family and size. */
@@ -269,7 +285,17 @@ describe('FundingSectionScreenView', () => {
     );
     // The county's rows as filed, with the county's own site after them.
     const rows = within(screen.getByTestId('funding.group-state')).getAllByRole('listitem');
-    expect(rows.map((row) => words(row)[0]?.textContent)).toEqual([
+    expect(
+      rows.map((row) =>
+        words(row)
+          .slice(0, 2)
+          .map((node) => node.textContent),
+      ),
+    ).toEqual([
+      ['Fixture Neighborhood Alliance', '$4,200'],
+      ['Fixture Small Business Council', '$2,600'],
+    ]);
+    expect(rows.map(saidBy)).toEqual([
       'Fixture Neighborhood Alliance $4,200 (7 contributions)',
       'Fixture Small Business Council $2,600 (5 contributions)',
     ]);
@@ -315,7 +341,7 @@ describe('FundingSectionScreenView', () => {
     // Each purpose's subtotal is the first row of its payments, in the order sent; the people paid
     // are one total at the end, with no name.
     const rows = within(spending).getAllByRole('listitem');
-    expect(rows.map((row) => words(row)[0]?.textContent)).toEqual([
+    expect(rows.map(saidBy)).toEqual([
       'Advertising: $15,620 in total.',
       'Fixture Media Group: $12,500 for Advertising, Monday, September 14, 2026.',
       'Fixture Print Shop: $3,120 for Advertising, Sunday, August 30, 2026.',
@@ -327,8 +353,8 @@ describe('FundingSectionScreenView', () => {
     expect(rows.map((row) => within(row).queryAllByRole('button').length)).toEqual([
       0, 1, 1, 0, 1, 0,
     ]);
-    // Every row is drawn the same, whatever its purpose and whoever was paid.
-    const styles = rows.map((row) => {
+    // Every row with a name is drawn the same, whatever its purpose and whoever was paid.
+    const styles = rows.slice(0, -1).map((row) => {
       const line = words(row)[0];
       return line === undefined ? '' : `${styleOf(line)} ${line.style.color}`;
     });
@@ -367,11 +393,7 @@ describe('FundingSectionScreenView', () => {
     expect(lobbying.compareDocumentPosition(screen.getByTestId('funding.footer'))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
-    expect(
-      within(lobbying)
-        .getAllByRole('listitem')
-        .map((row) => words(row)[0]?.textContent),
-    ).toEqual([
+    expect(within(lobbying).getAllByRole('listitem').map(saidBy)).toEqual([
       'Fixture Growers Council reported spending $480 related to Dana Fixture in 2025.',
       'Fixture Utility Company reported spending related to Dana Fixture in 2025.',
     ]);
@@ -467,16 +489,22 @@ describe('FundingSectionScreenView', () => {
       screen.getByTestId('funding.scope-federal'),
     );
     const period = screen.getByTestId('funding.section-period');
-    expect(words(period)[0]?.textContent).toContain(
+    // What was reported to the state leads under its own words, and is never called raised.
+    expect(
+      words(period)
+        .slice(0, 2)
+        .map((node) => node.textContent),
+    ).toEqual(['Contributions reported', '$184,500']);
+    expect(words(period)[2]?.textContent).toContain(
       '$184,500 in contributions to the Fixture Disclosure Commission',
     );
-    expect(screen.queryByTestId('funding.raised')).toBeNull();
+    expect(screen.getByTestId('funding.raised').textContent).not.toMatch(/raised/iu);
     expect(screen.queryByTestId('funding.group-others')).toBeNull();
     expect(period.textContent).not.toContain('Totals for this state are shown as filed.');
     expect(period.textContent).not.toContain('Matched to this person');
     const state = screen.getByTestId('funding.group-state');
     const rows = within(state).getAllByRole('listitem');
-    expect(rows.map((row) => words(row)[0]?.textContent)).toEqual([
+    expect(rows.map(saidBy)).toEqual([
       'Fixture Builders Association $12,500 (6 contributions)',
       'Fixture Growers Council $8,000 (5 contributions)',
       'Fixture Nurses Union $15,000 (9 contributions)',
@@ -507,9 +535,9 @@ describe('FundingSectionScreenView', () => {
     expect(screen.queryByTestId('funding.scope')).toBeNull();
     const period = screen.getByTestId('funding.section-period');
     const lines = words(period);
-    expect(lines[summary ? 1 : 0]?.textContent).toBe('Totals for this state are shown as filed.');
+    expect(lines[summary ? 3 : 0]?.textContent).toBe('Totals for this state are shown as filed.');
     expect(period.textContent.includes('$98,700 in contributions')).toBe(summary);
-    if (summary) expect(lines[0]?.textContent).toContain('$98,700 in contributions');
+    if (summary) expect(lines[2]?.textContent).toContain('$98,700 in contributions');
     else expect(period.textContent).not.toContain('by the categories the campaign filed');
     const rows = within(screen.getByTestId('funding.group-state')).getAllByRole('listitem');
     expect(rows).toHaveLength(3);
@@ -895,6 +923,7 @@ describe('FundingSectionScreenView', () => {
       'display',
     ]).filter((style) => !allowed.includes(style));
     expect(numerals.length).toBeGreaterThan(0);
+    const inks = [color.light.text, color.dark.text].map(written);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       draw(vm);
       const section = screen.getByTestId(SECTION);
@@ -905,6 +934,12 @@ describe('FundingSectionScreenView', () => {
           continue;
         }
         const style = styleOf(node);
+        // Number type stands on an amount alone, in the text's own ink, and on nothing else.
+        if (/^\$[\d,.]+$/u.test(node.textContent)) {
+          expect(numerals, `${name}: ${node.textContent}`).toContain(style);
+          expect(inks, `${name}: ${node.textContent}`).toContain(node.style.color);
+          continue;
+        }
         expect(allowed, `${name}: ${node.textContent}`).toContain(style);
         expect(numerals, `${name}: ${node.textContent}`).not.toContain(style);
         if (style === bodyStrong && SCOPE_FIXTURES.some((fixture) => fixture === name)) {
@@ -916,8 +951,9 @@ describe('FundingSectionScreenView', () => {
             'funding.group-others',
           );
         }
-        // The strong weight stands on headings only, a column's among them: never on a sentence,
-        // an amount or a share.
+        // The strong weight stands on headings and on a figure's label only, a column's heading
+        // among them: never on a sentence, a name or a share.
+        if (node.style.textTransform === 'uppercase') continue;
         if (style === bodyStrong || /-(?:Bold|ExtraBold)$/u.test(node.style.fontFamily)) {
           expect(
             node.closest(
@@ -927,14 +963,18 @@ describe('FundingSectionScreenView', () => {
           ).not.toBeNull();
         }
       }
-      // No bar, meter, ring or picture: the section is words and rules.
+      // No meter, ring or picture: a row's bar says what its sentence says, and is hidden.
       if (vm?.status === 'ready') {
         expect(section.querySelector('img, [role="meter"]'), name).toBeNull();
         // The only drawings are the chevron of something to press and the mark of a notice: a
         // held item, or pages that did not load.
         for (const drawing of section.querySelectorAll<HTMLElement>('svg')) {
           expect(
-            inControl(drawing) || drawing.closest('[role="status"], [role="alert"]') !== null,
+            inControl(drawing) ||
+              drawing.closest('[role="status"], [role="alert"]') !== null ||
+              // The ground of the raised amount.
+              (drawing.closest('[data-testid="funding.raised"]') !== null &&
+                drawing.closest('[aria-hidden="true"]') !== null),
             name,
           ).toBe(true);
         }
@@ -1077,8 +1117,14 @@ describe('FundingSectionScreenView', () => {
           lines += 1;
           continue;
         }
-        // What is left is a fixed label: the heading, or the words of something to press.
-        expect(labels.has(text) || inControl(node), `${name}: ${text}`).toBe(true);
+        // What is left is a fixed label: the heading, or the words of something to press; or what a
+        // row leads with, its name and its amount as they were sent.
+        const row = node.closest('[role="group"]');
+        const leads = row !== null && words(row as HTMLElement).indexOf(node) < 2;
+        expect(
+          labels.has(text) || inControl(node) || leads || /^\$[\d,.]+$/u.test(text),
+          `${name}: ${text}`,
+        ).toBe(true);
       }
       expect(lines, name).toBeGreaterThan(0);
     }

@@ -70,6 +70,8 @@ export type ResultsSourceId =
   | 'ga-sos-results'
   | 'hi-oe-results'
   | 'id-results'
+  | 'il-sbe-results'
+  | 'in-results'
   | 'ma-sos-results'
   | 'md-sbe-results'
   | 'md-sbe-results-dem'

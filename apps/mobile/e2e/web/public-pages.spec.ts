@@ -42,6 +42,12 @@ async function insideNoSnippet(element: Locator): Promise<boolean> {
   return element.evaluate((node) => node.closest('[data-nosnippet]') !== null);
 }
 
+/** Opens a section of a person's fixture by its tab and waits until it is drawn. */
+async function openSection(page: Page, tab: 'record' | 'funding', section: Locator): Promise<void> {
+  await page.getByTestId(person.tab.id(tab)).click();
+  await expect(section.first()).toBeVisible();
+}
+
 /** Opens a fixture route and waits until the element the step reads is drawn. */
 async function open(page: Page, path: string, ready: Locator): Promise<void> {
   await page.goto(path);
@@ -51,13 +57,14 @@ async function open(page: Page, path: string, ready: Locator): Promise<void> {
 test.describe('record and funding may appear in snippets', () => {
   test('the Funding section on a person page is quotable', async ({ page }) => {
     const section = page.getByTestId(funding.section);
-    await open(page, ROUTES.inline, section);
+    await open(page, ROUTES.inline, page.getByTestId(person.screen));
+    await openSection(page, 'funding', section);
     await expect(section).toHaveCount(1);
     expect(await insideNoSnippet(section)).toBe(false);
     await expectNoA11yViolations(page);
   });
 
-  test('the Funding entry row is quotable', async ({ page }) => {
+  test('the link to Funding is quotable', async ({ page }) => {
     const entry = page.getByTestId(person.fundingEntry);
     await open(page, ROUTES.entry, entry);
     await expect(entry).toHaveCount(1);
@@ -84,14 +91,15 @@ test.describe('record and funding may appear in snippets', () => {
   });
 
   test('the record blocks are quotable', async ({ page }) => {
-    // Block 5a inline, beside the Funding section.
+    // The Record in its tab, on a page with Funding in the next.
     const section = page.getByTestId(record.section);
-    await open(page, ROUTES.recordInline, section);
+    await open(page, ROUTES.recordInline, page.getByTestId(person.screen));
+    await openSection(page, 'record', section);
     await expect(section).toHaveCount(1);
     expect(await insideNoSnippet(section)).toBe(false);
     await expectNoA11yViolations(page);
 
-    // Its entry row, where "I'll help" moves the section to its own screen.
+    // The link to it, where "I'll help" moves the section to its own screen.
     const entry = page.getByTestId(person.recordEntry);
     await open(page, ROUTES.recordEntry, entry);
     await expect(entry).toHaveCount(1);
@@ -100,7 +108,8 @@ test.describe('record and funding may appear in snippets', () => {
 
     // The Record alone, with Funding switched off.
     const alone = page.getByTestId(record.section);
-    await open(page, ROUTES.recordOnly, alone);
+    await open(page, ROUTES.recordOnly, page.getByTestId(person.screen));
+    await openSection(page, 'record', alone);
     await expect(alone).toHaveCount(1);
     expect(await insideNoSnippet(alone)).toBe(false);
     await expect(page.getByTestId(funding.section)).toHaveCount(0);
@@ -118,8 +127,8 @@ test.describe('record and funding may appear in snippets', () => {
 });
 
 // TEST-public-pages, the Playwright half: on the built stack, the server's hero and page data, the
-// app's take-over of the four public pages, their layout shift, the public footer and its sign-in
-// links, `data-nosnippet` on user content, the document title, D-165's Lighthouse preset and the
+// app's take-over of the four public pages, their layout shift, the public footer of an office and a
+// post and its sign-in links, `data-nosnippet` on user content, the document title, D-165's Lighthouse preset and the
 // information links. Logged-out pages are opened in a new context with no session and one client
 // address (TC-26); signed-in pages as seed user 01. No step takes a screenshot.
 
@@ -247,7 +256,10 @@ const LighthouseFailuresSchema = z
   .loose();
 
 type PageName = 'office' | 'person' | 'user' | 'post';
-/** A public page: its path, the id of its footer and the element drawn once the app has it. */
+/**
+ * A public page: its path, the id of its footer and the element drawn once the app has it. An office
+ * and a profile have no footer: they read the same for a visitor and a member.
+ */
 type PublicPage = { name: PageName; path: string; footer: string | null; ready: string };
 
 /** The seed facts this journey reads; a missing file or key fails it. */
@@ -297,12 +309,12 @@ async function publicPages(context: BrowserContext, testInfo: TestInfo): Promise
     pages.push({
       name: 'person',
       path: `/c/${facts.claimedPerson}`,
-      footer: publicIds.footer,
+      footer: null,
       ready: person.screen,
     });
   }
   pages.push(
-    { name: 'user', path: `/u/${POSTER}`, footer: publicIds.footer, ready: profile.content },
+    { name: 'user', path: `/u/${POSTER}`, footer: null, ready: profile.content },
     {
       name: 'post',
       path: `/p/${await postOfSeed02(context)}`,
@@ -380,11 +392,13 @@ function layoutShift(page: Page): Promise<number> {
   return page.evaluate(() => (window as unknown as { __layoutShift: number }).__layoutShift);
 }
 
-/** Waits for the take-over: the server's hero is gone and the page's footer is drawn. */
+/** Waits for the take-over: the server's hero is gone, and the page and its footer are drawn. */
 async function takenOver(page: Page, target: PublicPage): Promise<void> {
   await expect(page.getByTestId(target.ready).first()).toBeVisible();
   await expect(page.locator('#os-hero')).toHaveCount(0);
-  await expect(page.getByTestId(target.footer ?? office.actions)).toBeVisible();
+  if (target.footer !== null) {
+    await expect(page.getByTestId(target.footer)).toBeVisible();
+  }
 }
 
 /** The path and the `next` parameter of a URL or link, read against the base URL. */
@@ -558,7 +572,9 @@ test.describe('the public pages are taken over from the server', () => {
     }
   });
 
-  test('logged-out visitors get the footer', async ({ browser }, testInfo) => {
+  test('logged-out visitors get the footer of an office and a post', async ({
+    browser,
+  }, testInfo) => {
     const base = baseUrlOf(testInfo);
     const context = await visitorContext(browser);
     const page = await context.newPage();
@@ -567,12 +583,14 @@ test.describe('the public pages are taken over from the server', () => {
         await page.goto(target.path);
         await takenOver(page, target);
         if (target.footer === null) {
-          // The office page draws its three actions for a visitor, and no footer under them.
-          for (const action of [office.runButton, office.followButton, office.bookmarkButton]) {
-            await expect(page.getByTestId(action).filter({ visible: true })).toHaveCount(1);
+          await expect(page.getByTestId(publicIds.footer), target.name).toHaveCount(0);
+          if (target.name === 'office') {
+            // The office page draws its three actions for a visitor.
+            for (const action of [office.runButton, office.followButton, office.bookmarkButton]) {
+              await expect(page.getByTestId(action).filter({ visible: true })).toHaveCount(1);
+            }
+            await expectNoA11yViolations(page);
           }
-          await expect(page.getByTestId(publicIds.footer)).toHaveCount(0);
-          await expectNoA11yViolations(page);
           continue;
         }
         const footer = page.getByTestId(target.footer);
@@ -630,6 +648,11 @@ test.describe('the public pages are taken over from the server', () => {
       await expect(page.getByTestId(ready).first()).toBeVisible();
       await expect(page.locator('#os-hero')).toHaveCount(0);
       await page.getByTestId(action).filter({ visible: true }).click();
+      const asked = page.getByTestId(SELECTORS.signUp.prompt);
+      await expect(asked).toBeVisible();
+      await expect(page).toHaveURL((url) => url.pathname === path);
+      await expectNoA11yViolations(page);
+      await asked.getByTestId('sign-up-prompt-email').click();
       await expect(page).toHaveURL((url) => url.pathname === '/sign-in');
       expect(signInTarget(page.url(), base)).toEqual({ path: '/sign-in', next: path });
       expect(writes, 'no write was sent').toEqual([]);

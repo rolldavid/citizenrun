@@ -15,7 +15,8 @@ import { View } from 'react-native';
 import { map } from '@/platform/map';
 import type { MapFeatureCollection, MapHandle, MapVectorSource } from '@/platform/map';
 import { useTheme } from '@/ui/theme';
-import { space } from '@/ui/tokens';
+import { level as levelColors, space } from '@/ui/tokens';
+import type { LevelId } from '@/ui/tokens';
 import { boundsAtMaxZoom } from './home-bounds';
 import { buildDistrictMapLayers } from './layers';
 import { AUTO_MAX_ZOOM, MIN_ZOOM, MAX_ZOOM } from './map-constants';
@@ -25,6 +26,8 @@ export type DistrictMapProps = {
   styleUrl: string;
   sources: readonly MapVectorSource[];
   outline: OutlineInput;
+  /** Draws the district in this level's color; without it, in the line of a selection. */
+  level?: LevelId;
   testID: string;
   accessibilityLabel: string;
   onStateChange: (status: Status) => void;
@@ -69,6 +72,7 @@ export function DistrictMap({
   outline,
   styleUrl,
   sources,
+  level,
   testID,
   accessibilityLabel,
   onStateChange,
@@ -79,7 +83,19 @@ export function DistrictMap({
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const data = useMemo(() => districtOverlay(outline), [outline]);
   const geojsonSources = useMemo(() => (data ? [{ id: OVERLAY_SOURCE_ID, data }] : []), [data]);
-  const layers = useMemo(() => buildDistrictMapLayers(mapThemeTokens(theme.name)), [theme.name]);
+  const layers = useMemo(() => {
+    const light = theme.name === 'light';
+    const colors = level === undefined ? null : levelColors[level];
+    return buildDistrictMapLayers(
+      mapThemeTokens(theme.name),
+      colors === null
+        ? null
+        : {
+            fill: light ? colors.fillLight : colors.fillDark,
+            line: light ? colors.light : colors.dark,
+          },
+    );
+  }, [level, theme.name]);
   const attributionShort = t('explore:map.attributionShort');
   const webStyle = useMemo(
     () => ({
