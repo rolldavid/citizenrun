@@ -631,7 +631,8 @@ const FEED_ITEMS: readonly FeedItem[] = [
   postItem(PHOTO_POST, followsUser('Ames Fixture')),
   RUN_AGAINST,
   TAGGING,
-  deadlineItem(1, CLERK, '2026-11-24'),
+  // The one card of this feed that shows who holds the office.
+  deadlineItem(1, { ...CLERK, featuredOfficeholder: person(5) }, '2026-11-24'),
   issueSpotlightItem('property-taxes', [COMMISSION, ASSESSOR, WATER, SCHOOL]),
   sleeperWinItem(
     SHERIFF,
@@ -1133,13 +1134,14 @@ export const homeSuggestionsPerson = ready({
   },
 }) satisfies HomeViewModel;
 
-// Suggested offices, like the ones the viewer follows or bookmarks: the base office's type, Ease
-// and Impact, in invented places.
+// Suggested offices, like the ones the viewer follows or bookmarks: each of its own type, with the
+// base office's Ease and Impact, in invented places.
 
 /** A suggested office numbered `number`, titled `title`, in the invented place `place`. */
 function suggestedOffice(
   number: number,
   title: string,
+  officeTypeId: string,
   place: { id: string; name: string },
   following: boolean,
 ): OfficeSummary {
@@ -1151,6 +1153,7 @@ function suggestedOffice(
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/-$/, '')}`,
     title,
+    officeTypeId,
     jurisdiction: { ...TREASURER.jurisdiction, id: place.id, name: place.name },
     district: { ...TREASURER.district, name: place.name },
     viewer: { ...TREASURER.viewer, following },
@@ -1161,16 +1164,24 @@ const SECOND_COUNTY = { id: fid(51), name: 'Fixture Second County' };
 const FAR_COUNTY = { id: fid(52), name: 'Fixture Far County' };
 const FIXTURE_COUNTY = { id: TREASURER.jurisdiction.id, name: TREASURER.jurisdiction.name };
 
-const SUGGESTED_OFFICE_A = suggestedOffice(41, 'Fixture Town Council', SECOND_COUNTY, false);
+const SUGGESTED_OFFICE_A = suggestedOffice(
+  41,
+  'Fixture Town Council',
+  'city-council',
+  SECOND_COUNTY,
+  false,
+);
 const SUGGESTED_OFFICE_LONG = suggestedOffice(
   42,
   'Fixture Soil and Water Conservation District Supervisor',
+  'soil-water-conservation-board',
   FAR_COUNTY,
   false,
 );
 const SUGGESTED_OFFICE_FOLLOWED = suggestedOffice(
   43,
   'Fixture Board of Education',
+  'school-board',
   FIXTURE_COUNTY,
   true,
 );

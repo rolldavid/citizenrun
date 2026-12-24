@@ -44,6 +44,7 @@ import {
   SCHOOL_FINANCE_URL,
   readSchoolBudgets,
 } from '../sources/school-finance.ts';
+import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { stateBudgets } from './base/budgets.ts';
 import { CoverageRowSchema } from './base/coverage.ts';
@@ -76,6 +77,7 @@ import {
   BudgetRefreshError,
   STATE_GOVERNMENT_BUDGET_COUNTER,
   WebsiteRefreshError,
+  loadSchool,
   runState,
   s01Base,
   stateGovernmentBudget,
@@ -599,6 +601,37 @@ describe('stage 1: joins, populations, districts and zones', () => {
   });
 });
 
+/** Stores the saved school finance sample with its edition record; `seeded` as a hand seed does. */
+async function storeSchoolFinance(bucket: MemoryBucket, seeded: boolean): Promise<void> {
+  const bytes = await s01Sample(SCHOOL_SAMPLE);
+  await bucket.putBytes(
+    bucketKeys.dataset(SCHOOL_FINANCE_DATASET, SCHOOL_FINANCE_EDITION, SCHOOL_FINANCE_FILE),
+    bytes,
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  );
+  await bucket.putJson(
+    bucketKeys.dataset(SCHOOL_FINANCE_DATASET, SCHOOL_FINANCE_EDITION, EDITION_RECORD_FILE),
+    {
+      dataset: SCHOOL_FINANCE_DATASET,
+      edition: SCHOOL_FINANCE_EDITION,
+      downloaded_on: '2026-11-26',
+      source_url: SCHOOL_FINANCE_URL,
+      seeded,
+      files: [
+        {
+          name: SCHOOL_FINANCE_FILE,
+          url: SCHOOL_FINANCE_URL,
+          sha256: 'b'.repeat(64),
+          bytes: bytes.byteLength,
+          etag: null,
+          last_modified: null,
+        },
+      ],
+    },
+    EditionRecordSchema,
+  );
+}
+
 describe('stage 1: the module and the state run', () => {
   it('declares its blocking checks and the 51 states', async () => {
     expect(s01Base.id).toBe('s01-base');
@@ -636,36 +669,21 @@ describe('stage 1: the module and the state run', () => {
     ]);
   });
 
+  it('a hand-seeded school finance file is read and asks for no seed', async () => {
+    const page = { kind: 'body', contentType: 'text/html', body: '<html></html>' } as const;
+    const { bucket, ctx } = scriptedRun((url) => (url === SCHOOL_FINANCE_URL ? page : undefined));
+    expect(await loadSchool(ctx)).toEqual({ map: null, needsSeed: true });
+
+    await storeSchoolFinance(bucket, true);
+    const loaded = await loadSchool(ctx);
+    expect(loaded.needsSeed).toBe(false);
+    expect(loaded.map?.size).toBeGreaterThan(0);
+  });
+
   it('school districts carry their budget', async () => {
     // The saved listing and school finance samples, stored as the base stage leaves them.
     const { bucket, ctx } = scriptedRun(() => undefined);
-    const bytes = await s01Sample(SCHOOL_SAMPLE);
-    await bucket.putBytes(
-      bucketKeys.dataset(SCHOOL_FINANCE_DATASET, SCHOOL_FINANCE_EDITION, SCHOOL_FINANCE_FILE),
-      bytes,
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    );
-    await bucket.putJson(
-      bucketKeys.dataset(SCHOOL_FINANCE_DATASET, SCHOOL_FINANCE_EDITION, EDITION_RECORD_FILE),
-      {
-        dataset: SCHOOL_FINANCE_DATASET,
-        edition: SCHOOL_FINANCE_EDITION,
-        downloaded_on: '2026-11-26',
-        source_url: SCHOOL_FINANCE_URL,
-        seeded: false,
-        files: [
-          {
-            name: SCHOOL_FINANCE_FILE,
-            url: SCHOOL_FINANCE_URL,
-            sha256: 'b'.repeat(64),
-            bytes: bytes.byteLength,
-            etag: null,
-            last_modified: null,
-          },
-        ],
-      },
-      EditionRecordSchema,
-    );
+    await storeSchoolFinance(bucket, false);
     const schoolBudgets = await readSchoolBudgets(ctx);
     const units = (await rowsOf(await s01Sample(LISTING_SAMPLE))).filter(
       (row) => row.fips_state === '01',

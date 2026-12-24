@@ -1,5 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { arch, cpus, platform } from 'node:os';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { z } from 'zod';
@@ -481,8 +483,93 @@ export async function writeBaseline(
   await writeFormatted(configPath, `${JSON.stringify(withBaseline(config, measures), null, 2)}\n`);
 }
 
-/** Checks the web export against the budget; `--update` also rewrites the baseline. */
+/** The figures of BUD-web-js's record: each route's total, and whether every route meets the budget. */
+export function bundleReport(input: {
+  routes: Record<string, { entry: number; common: number; route: number }>;
+  limitBytes: number;
+  lazyViolations: readonly { route: string; module: string }[];
+}): { routes: Record<string, RouteSizes>; pass: boolean } {
+  const routes = Object.fromEntries(
+    Object.entries(input.routes).map(([name, { entry, common, route }]) => [
+      name,
+      { entry, common, route, total: entry + common + route },
+    ]),
+  );
+  return {
+    routes,
+    pass:
+      input.lazyViolations.length === 0 &&
+      Object.values(routes).every(({ total }) => total < input.limitBytes),
+  };
+}
+
+/** Where and when a report was made; `device` never holds a host name (D-411). */
+export type ReportMeta = {
+  date: string;
+  gitSha: string | null;
+  environment: 'local' | 'ci';
+  device: string;
+};
+
+function reportMeta(root: string): ReportMeta {
+  const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' });
+  const { CI } = process.env;
+  return {
+    date: new Date().toISOString(),
+    gitSha: head.status === 0 ? head.stdout.trim() : null,
+    environment: CI === undefined || CI === '' ? 'local' : 'ci',
+    device: `${cpus()[0]?.model ?? 'unknown processor'} (${platform()} ${arch()})`,
+  };
+}
+
+/**
+ * Writes the measurement as BUD-web-js's record. `pass` is the budget itself: a settled miss still
+ * misses it, and so does a route whose chunks could not all be told.
+ */
+export function writeReport(
+  path: string,
+  measures: readonly RouteMeasure[],
+  limitBytes: number,
+  root: string,
+  meta: ReportMeta,
+): void {
+  const lazyViolations = measures.flatMap(({ route, lazyModules }) =>
+    lazyModules.map((module) => ({ route, module: normaliseSource(module, root) })),
+  );
+  const { routes, pass } = bundleReport({
+    routes: Object.fromEntries(measures.map(({ route, sizes }) => [route, sizes])),
+    limitBytes,
+    lazyViolations,
+  });
+  const complete = measures.every(
+    ({ routeFile, missing, unresolved }) =>
+      routeFile !== null && missing.length === 0 && unresolved.length === 0,
+  );
+  mkdirSync(dirname(path), { recursive: true });
+  const record = { ...meta, limitBytes, routes, lazyViolations, pass: pass && complete };
+  writeFileSync(path, `${JSON.stringify(record, null, 2)}\n`);
+}
+
+/** The file `--report` names, null without the flag, undefined when the flag has no value. */
+export function reportPath(args: readonly string[]): string | null | undefined {
+  const index = args.indexOf('--report');
+  if (index === -1) {
+    return null;
+  }
+  const value = args[index + 1];
+  return value === undefined || value === '' || value.startsWith('--') ? undefined : resolve(value);
+}
+
+/**
+ * Checks the web export against the budget; `--update` also rewrites the baseline, and
+ * `--report <file>` also writes the measurement as a record.
+ */
 export async function main(args: readonly string[]): Promise<number> {
+  const report = reportPath(args);
+  if (report === undefined) {
+    console.error('--report needs a file');
+    return 2;
+  }
   const root = repoRoot();
   const configPath = join(root, 'docs/perf/web-bundle.json');
   const distDir = join(root, 'apps/mobile/dist');
@@ -508,6 +595,10 @@ export async function main(args: readonly string[]): Promise<number> {
   const problems = bundleProblems(measures, config.limitBytes, config.settled, config.lazy);
   for (const problem of problems) {
     console.error(problem);
+  }
+  if (report !== null) {
+    writeReport(report, measures, config.limitBytes, root, reportMeta(root));
+    console.log('wrote the report');
   }
   return problems.length === 0 ? 0 : 1;
 }
