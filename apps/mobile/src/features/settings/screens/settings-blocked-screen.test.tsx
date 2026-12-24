@@ -247,6 +247,22 @@ describe('SettingsBlockedScreenView', () => {
     expect(called).toEqual(['test_bell']);
   });
 
+  it('beside the settings list a short list is drawn whole, and a longer one scrolls', () => {
+    draw(fixtures.blockedList, EXPANDED);
+    const short = screen.getByTestId('settings.blocked-list');
+    expect(short.style.flexGrow).toBe('');
+    expect(within(short).getAllByTestId(ROW)).toHaveLength(3);
+    // With more to read the list fills the card and scrolls in it, whatever it holds so far.
+    const { data } = fixtures.blockedList;
+    draw(
+      { ...fixtures.blockedList, data: { ...data, blocked: { ...data.blocked, status: 'ready' } } },
+      EXPANDED,
+    );
+    const list = screen.getByTestId('settings.blocked-list');
+    expect(list.parentElement?.style.flexGrow).toBe('1');
+    expect(screen.getAllByTestId(ROW)).toHaveLength(3);
+  });
+
   it('rows are not links', () => {
     const root = draw(fixtures.blockedList);
     for (const row of screen.getAllByTestId(ROW)) {
