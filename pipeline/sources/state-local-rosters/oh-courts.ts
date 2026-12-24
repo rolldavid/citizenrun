@@ -106,9 +106,25 @@ export function ohCourtRows(html: string, updates: string, day: string, expected
     table.length !== 1 ||
     !tr.length ||
     table.find('[hidden],[aria-hidden=true]').length ||
-    digest(changes) !== expected.changes
+    !changes.length
   )
     return null;
+  const noticeChanged = digest(changes) !== expected.changes;
+  // Any updated notice text holds only the counties, districts and courts it names; the rest go on.
+  const notice = changes.join(' ').toLowerCase();
+  const named = (county: string, court: string) => {
+    if (!noticeChanged) return false;
+    const countyLow = county.toLowerCase();
+    const countyAbbr = county.replace(/ County$/u, ' Co.').toLowerCase();
+    const courtLow = court.toLowerCase();
+    const districtLow = court.replace(/ Court of Appeals$/u, '').toLowerCase();
+    return (
+      notice.includes(courtLow) ||
+      notice.includes(countyLow) ||
+      (countyAbbr !== countyLow && notice.includes(countyAbbr)) ||
+      (districtLow !== courtLow && notice.includes(districtLow))
+    );
+  };
   const [heading, ...body] = tr.map((e) => $(e).children('th,td').toArray());
   if (
     !heading ||
@@ -121,24 +137,39 @@ export function ohCourtRows(html: string, updates: string, day: string, expected
     if (cells.length !== 6) return null;
     facts.push([0, 1, 4, 5].map((i) => words($(cells[i]).text())));
   }
-  if (digest(facts) !== expected.directory) return null;
-  const excluded = new Set<string>(),
-    seen = new Map<string, string>(),
-    rows: DirectoryRow[] = [];
-  for (const [name = '', court = '', county = '', code = ''] of facts) {
-    if (!ohCourtPeriod(day, code)) continue;
-    const row = name.startsWith('Hon. ') ? ohJudge(county, court, code, name.slice(5), day) : null;
-    const id = row?.holder && nameKey(row.holder.first, row.holder.last);
-    if (!row || !id) {
-      excluded.add(court);
-      continue;
-    }
+  const whole = facts.length >= 600 && new Set(facts.map((f) => f[2])).size === 88;
+  if ((digest(facts) !== expected.directory || noticeChanged) && !whole) return null;
+
+  // First pass across the entire table: hold every court sharing a same-name judge,
+  // even when one of those rows is held by a notice, transition rule, or term cutoff.
+  const excluded = new Set<string>();
+  const seen = new Map<string, string>();
+  for (const [name = '', court = ''] of facts) {
+    if (!name.startsWith('Hon. ')) continue;
+    const p = holderName(name.slice(5));
+    const id = p && nameKey(p.first, p.last);
+    if (!id) continue;
     const prior = seen.get(id);
     if (prior) {
       excluded.add(prior);
       excluded.add(court);
     }
     seen.set(id, court);
+  }
+
+  const rows: DirectoryRow[] = [];
+  for (const [name = '', court = '', county = '', code = ''] of facts) {
+    if (!ohCourtPeriod(day, code)) continue;
+    if (named(county, court)) {
+      excluded.add(court);
+      continue;
+    }
+    const row = name.startsWith('Hon. ') ? ohJudge(county, court, code, name.slice(5), day) : null;
+    const id = row?.holder && nameKey(row.holder.first, row.holder.last);
+    if (!row || !id) {
+      excluded.add(court);
+      continue;
+    }
     rows.push(row);
   }
   return rows.filter((r) => r.officeTitle && !excluded.has(r.officeTitle));

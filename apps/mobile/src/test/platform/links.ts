@@ -19,6 +19,7 @@ export type LinksFakeCall =
   | { op: 'openAppSettings' }
   | { op: 'openStoreListing' }
   | { op: 'reloadOnce'; reason: ReloadReason }
+  | { op: 'loadAgain'; path: string }
   | { op: 'subscribeKeyDown' }
   | { op: 'fontsReady'; faces: readonly PageFontFace[] }
   | { op: 'followAppTarget'; href: string }
@@ -36,6 +37,7 @@ type HistoryStepListener = (step: HistoryStep) => boolean;
 const calls: LinksFakeCall[] = [];
 const keyListeners = new Set<KeyListener>();
 const historyStepListeners = new Set<HistoryStepListener>();
+const backHolds: (() => void)[] = [];
 const reloaded = new Set<ReloadReason>();
 const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
@@ -95,6 +97,11 @@ export const links: Links = {
     }
     return answer;
   },
+  // As the phones answer; a test of the website mocks it.
+  loadAgain: (path) => {
+    calls.push({ op: 'loadAgain', path });
+    return false;
+  },
   subscribeKeyDown: (listener) => {
     calls.push({ op: 'subscribeKeyDown' });
     keyListeners.add(listener);
@@ -141,6 +148,13 @@ export const links: Links = {
       historyStepListeners.delete(listener);
     };
   },
+  holdBack: (onBack) => {
+    backHolds.push(onBack);
+    return () => {
+      const at = backHolds.indexOf(onBack);
+      if (at !== -1) backHolds.splice(at, 1);
+    };
+  },
 };
 
 export const linksFake = {
@@ -160,6 +174,12 @@ export const linksFake = {
       if (listener(step)) return true;
     }
     return false;
+  },
+  /** The system's Back: runs the newest hold and answers whether one took it. */
+  pressBack: (): boolean => {
+    const onBack = backHolds.at(-1);
+    onBack?.();
+    return onBack !== undefined;
   },
   setAppSettingsSupported: (value: boolean): void => {
     state.appSettingsSupported = value;
@@ -211,6 +231,7 @@ export const linksFake = {
     calls.length = 0;
     keyListeners.clear();
     historyStepListeners.clear();
+    backHolds.length = 0;
     reloaded.clear();
     scriptedReloads.clear();
     state.appSettingsSupported = true;

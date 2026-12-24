@@ -158,6 +158,39 @@ function petitionLimit(state: string, out: TrackOut): Citation | null {
     section === 'RSMo 115.321.4'
   )
     return rule.citation;
+  if (
+    state === 'ND' &&
+    out.track === 'nonpartisan' &&
+    rule.value.count === 300 &&
+    (section === 'N.D.C.C. § 40-21-07' || section === 'N.D.C.C. § 16.1-11-11')
+  )
+    return rule.citation;
+  if (
+    state === 'SD' &&
+    out.track === 'party_primary' &&
+    rule.value.count === 50 &&
+    (section === 'SDCL 12-6-7' ||
+      section === 'SDCL 12-6-4' ||
+      section === 'SDCL 12-6-4 (before SL 2026, ch 35, § 5)')
+  )
+    return rule.citation;
+  if (
+    state === 'SC' &&
+    ((out.track === 'independent' &&
+      rule.value.count === 10_000 &&
+      (section === 'S.C. Code § 7-13-351' || section === 'S.C. Code § 7-11-70')) ||
+      (out.track === 'nonpartisan' &&
+        rule.value.count === 100 &&
+        section === 'S.C. Code § 48-9-1220'))
+  )
+    return rule.citation;
+  if (
+    state === 'MD' &&
+    out.track === 'independent' &&
+    rule.value.count === 10_000 &&
+    section === 'Md. Code, Election Law § 5-703(e)(1)'
+  )
+    return rule.citation;
   if (state !== 'VT' || rule.value.count !== 30) return null;
   if (
     (out.track === 'nonpartisan' && section === '17 V.S.A. § 2681(b)') ||

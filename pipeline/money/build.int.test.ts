@@ -669,15 +669,18 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
       { cycle: 2028, summary_through: null, spending_through: null },
     ]);
 
-    // A partially populated 2028 cycle (missing remaining required files) still fails.
+    // A partially populated early 2028 cycle (before 2028 has any prior populated output)
+    // is treated as empty so a single early FEC file does not block the build.
     const { ctx: partialCtx } = buildContext(bucket, '2027-01-02T13:00:00.000Z', testRunId());
     await writeBulk(partialCtx, (bulk) => {
       bulk['fec_cm_2028'] = [];
     });
     const partial = await runMoneyBuild(partialCtx, { spendingOnly: false }, TOPICS);
-    expect(moneyBuildExitCode(partial)).toBe(1);
-    expect(partial.checks).toContainEqual(
-      expect.objectContaining({ name: 'input:s07-money-bulk', passed: false }),
-    );
+    expect(moneyBuildExitCode(partial)).toBe(0);
+    expect(partial.checks).toContainEqual({
+      name: 'current_cycle_loaded',
+      passed: true,
+      detail: 'cycle 2028',
+    });
   });
 });

@@ -9,6 +9,7 @@ export type AccountActionKind =
   | 'follow_person'
   | 'follow_user'
   | 'message'
+  | 'help'
   | 'like_post'
   | 'comment'
   | 'post';
@@ -32,6 +33,8 @@ export function signUpWords(
       return { title: t('ui.signUp.followUser', { name }), body: t('ui.signUp.followBody') };
     case 'message':
       return { title: t('ui.signUp.message', { name }), body: t('ui.signUp.messageBody') };
+    case 'help':
+      return { title: t('ui.signUp.help', { name }), body: t('ui.signUp.helpBody') };
     case 'like_post':
       return { title: t('ui.signUp.like'), body: t('ui.signUp.likeBody') };
     case 'comment':
@@ -63,6 +66,8 @@ export function pendingWords(t: TFunction, kind: AccountActionKind, name: string
         : t('ui.pending.followPerson', { name });
     case 'message':
       return name === null ? t('ui.pending.messagePlain') : t('ui.pending.message', { name });
+    case 'help':
+      return name === null ? t('ui.pending.helpPlain') : t('ui.pending.help', { name });
     case 'like_post':
       return t('ui.pending.like');
     case 'comment':

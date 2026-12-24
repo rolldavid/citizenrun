@@ -1,4 +1,4 @@
-/** The seventeen module names, in the form used in error codes' first segment. */
+/** The eighteen module names, in the form used in error codes' first segment. */
 export type PlatformModuleName =
   | 'session'
   | 'map'
@@ -16,7 +16,8 @@ export type PlatformModuleName =
   | 'age_assurance'
   | 'query_client'
   | 'head'
-  | 'restore_key';
+  | 'restore_key'
+  | 'slide_image';
 
 /**
  * A permission as the caller must treat it.

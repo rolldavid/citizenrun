@@ -102,6 +102,11 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 5, day: null, nth_weekday: { n: 3, weekday: mon }, year_offset: 0 }
+          source_url: 'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2027%20Candidates%20Guide.pdf'
+          quote: 'at noon on the third Monday in May'
+          citation: 'Illinois State Board of Elections, 2027 Candidates Guide (65 ILCS 20/21-5(b), 21-12)'
         schedule: il_muni_chicago
         track_set: il_muni_nonpartisan_primary
         partisan: null
@@ -150,6 +155,11 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 5, day: null, nth_weekday: { n: 3, weekday: mon }, year_offset: 0 }
+          source_url: 'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2027%20Candidates%20Guide.pdf'
+          quote: 'at noon on the third Monday in May'
+          citation: 'Illinois State Board of Elections, 2027 Candidates Guide (65 ILCS 20/21-5(b), 21-12)'
         schedule: il_muni_chicago
         track_set: il_muni_nonpartisan_primary
         partisan: null

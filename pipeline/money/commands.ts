@@ -25,7 +25,7 @@ import {
   RAW_STAGE_ID,
 } from './build-inputs.ts';
 import { moneyBuildExitCode, runMoneyBuild } from './build.ts';
-import { bulkFileName, bulkMetaCycles, moneyBulkExitCode, runMoneyBulk } from './bulk.ts';
+import { bulkFileName, moneyBulkExitCode, runMoneyBulk } from './bulk.ts';
 import {
   conduitFiles,
   excludedFromConduits,
@@ -286,15 +286,18 @@ async function moneyRaw(
   let links;
   try {
     const bulkMeta = await requiredMeta(ctx, BULK_STAGE);
-    const publishedCycles = bulkMetaCycles(bulkMeta);
+    const bulkNames = new Set(bulkMeta.files.map((file) => file.name));
+    const requiredDatasets = ['fec-cm', 'fec-pas2', 'fec-oth', 'fec-committee-summary'] as const;
+    const hasAll = (cycle: number): boolean =>
+      requiredDatasets.every((dataset) => bulkNames.has(bulkFileName(dataset, cycle)));
     // A bulk file holds hundreds of thousands of kept rows; spreading them as call arguments
     // overflows the stack, so they are appended one by one.
     for (const cycle of configuredCycles) {
-      if (cycle > currentCycle && !publishedCycles.has(cycle)) {
+      if (cycle > currentCycle && !hasAll(cycle)) {
         continue;
       }
       cycles.push(cycle);
-      if (cycle === currentCycle && !publishedCycles.has(cycle)) {
+      if (cycle === currentCycle && !hasAll(cycle)) {
         summaries.set(cycle, new Map());
         continue;
       }

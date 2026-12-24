@@ -596,6 +596,25 @@ describe('useUserProfileViewModel on a public page', () => {
     resetSignUpRequest();
   });
 
+  it("logged out: I'll help asks in place and names who is helped", async () => {
+    setViewerPresence('signedOut');
+    const reply = json(200, { ...BELL, help: { offered: false } });
+    stub.use(profileRoutes([{ method: 'GET', path: PROFILE_PATH, reply }]));
+    const hook = await mount({ signedIn: false });
+    const { help } = dataOf(hook.result.current);
+    expect(help).not.toBeNull();
+    act(() => {
+      help?.onToggle();
+    });
+    expect(signUpRequest()).toMatchObject({
+      action: { kind: 'help', userId: BELL.id, handle: HANDLE },
+      subject: { title: BELL.name },
+    });
+    expect(routerCalls).toEqual([]);
+    expect(stub.requests.filter((request) => request.method !== 'GET')).toEqual([]);
+    resetSignUpRequest();
+  });
+
   it('publicPage set without a session on the web, null when signed in and in the phone apps', async () => {
     stub.use(profileRoutes());
 

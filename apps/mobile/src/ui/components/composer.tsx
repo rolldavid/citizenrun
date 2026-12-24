@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable as NativePressable, Text as NativeText, TextInput, View } from 'react-native';
@@ -40,6 +40,8 @@ export type ComposerProps = {
   closedText?: string | null;
   /** The ids of the named parts, where a caller's differ from the derived `<testID>-<part>` ids. */
   partTestIDs?: { field?: string; send?: string; image?: string; closed?: string };
+  /** Given, the field takes the focus when this answers true. It is asked as the field is drawn. */
+  takeFocus?: (() => boolean) | null;
   /** The ground it stands on: the page, or the surface of a dialog. Default 'page'. */
   ground?: 'page' | 'surface';
   testID: string;
@@ -118,6 +120,7 @@ export function Composer({
   replyingTo = null,
   closedText = null,
   partTestIDs,
+  takeFocus = null,
   ground = 'page',
   testID,
 }: ComposerProps): JSX.Element {
@@ -130,6 +133,10 @@ export function Composer({
   const countId = useId();
   const [isFocused, setFocused] = useState(false);
   const text = useFieldTextStyle(false);
+
+  useEffect(() => {
+    if (takeFocus?.() === true) input.current?.focus();
+  }, [takeFocus]);
 
   const bar: ViewStyle = {
     backgroundColor: ground === 'page' ? theme.color.bg : theme.color.surface,

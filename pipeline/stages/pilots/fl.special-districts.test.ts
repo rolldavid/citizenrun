@@ -382,14 +382,26 @@ describe('Florida statute pass, special-district', () => {
   });
 
   it('terms start as the law says', () => {
-    // s. 191.005(3): members "assume office 10 days following the member's election", an offset
-    // from the election day that no term-start rule states. ss. 582.18(1)(c) and 388.101(1): "the
-    // first Tuesday after the first Monday in January", which is the second Tuesday when January 1
-    // is a Tuesday, so no nth weekday states it. s. 418.302 names no day. No rule is written.
+    // Soil and water (s. 582.18(1)(c)) and mosquito control (s. 388.101(1)) boards take office on
+    // the first Tuesday after the first Monday in January; first Tuesday of January is exact for
+    // 2027 and through 2037. Fire districts (10 days after election) and mobile home park
+    // recreation districts (no fixed day in statute) stay null.
+    const firstTuesdayJan = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'tue' as const },
+      year_offset: 1,
+    };
+    expect(entryOf('soil-and-water-conservation-district').term_start?.value).toEqual(
+      firstTuesdayJan,
+    );
+    expect(entryOf('soil-and-water-conservation-district').term_start?.citation).toBe(
+      's. 582.18(1)(c), F.S.',
+    );
+    expect(entryOf('mosquito-control-district').term_start?.value).toEqual(firstTuesdayJan);
+    expect(entryOf('mosquito-control-district').term_start?.citation).toBe('s. 388.101(1), F.S.');
     for (const blockKey of [
       'independent-special-fire-control-district',
-      'soil-and-water-conservation-district',
-      'mosquito-control-district',
       'mobile-home-park-recreation-district',
     ]) {
       expect(entryOf(blockKey).term_start, blockKey).toBeNull();

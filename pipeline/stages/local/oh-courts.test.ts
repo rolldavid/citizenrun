@@ -257,4 +257,57 @@ describe('Ohio Judicial Conference directory', () => {
     held.read.payload.retained_checks = { [key]: at };
     expect(ohSeats({ ...held, now: new Date('2026-12-31') })).toHaveLength(0);
   });
+
+  it('accepts full 88-county directory updates, holds only the named county/court, and holds same-name judges across the whole table', () => {
+    const bigFacts: string[][] = [];
+    // Build 88 counties (total >= 600 rows): county 0 = Lake County (4 judges), county 1 = Adams County (with same-name judge), others = 7 rows each.
+    bigFacts.push(
+      ['Hon. Shared Name', 'Lake Co. Common Pleas Court', 'Lake County', 'CP1'],
+      ['Hon. Lake Two', 'Lake Co. Common Pleas Court', 'Lake County', 'CP1'],
+      ['Hon. Lake Three', 'Lake Co. Common Pleas Court', 'Lake County', 'CP1'],
+      ['Hon. Lake Four', 'Lake Co. Common Pleas Court', 'Lake County', 'CP1'],
+      ['Hon. Shared Name', 'Adams Co. Common Pleas Court', 'Adams County', 'CP1'],
+      ['Hon. Adams Two', 'Adams Co. Common Pleas Court', 'Adams County', 'CP1'],
+      ['Hon. Notice Target', 'Summit Co. Common Pleas Court', 'Summit County', 'CP1'],
+      ['Hon. Summit Two', 'Summit Co. Common Pleas Court', 'Summit County', 'CP1'],
+    );
+    const wordOf = (n: number) => {
+      const letters = 'abcdefghijklmnopqrstuvwxyz';
+      return (
+        (letters[Math.floor(n / 676) % 26] ?? 'a').toUpperCase() +
+        (letters[Math.floor(n / 26) % 26] ?? 'a') +
+        (letters[n % 26] ?? 'a')
+      );
+    };
+    for (let c = 3; c < 88; c++) {
+      const cname = `County${wordOf(c)} County`;
+      const courtName = `County${wordOf(c)} Co. Common Pleas Court`;
+      for (let j = 0; j < 7; j++) {
+        const idx = c * 10 + j;
+        bigFacts.push([`Hon. First${wordOf(idx)} Last${wordOf(idx)}`, courtName, cname, 'CP1']);
+      }
+    }
+    const html =
+      '<table><tr><th>Judge Name</th><th>Court</th><th>Address</th><th>Phone &amp; Fax</th><th>County</th><th>Jurisdiction</th></tr>' +
+      bigFacts
+        .map(
+          ([name, place, county, code]) =>
+            `<tr><td>${name ?? ''}</td><td>${place ?? ''}</td><td>100 Court Sq</td><td>555-0100</td><td>${county ?? ''}</td><td>${code ?? ''}</td></tr>`,
+        )
+        .join('') +
+      '</table>';
+
+    // Updated notice names Adams County (where Shared Name sits) and Summit County.
+    // Whole-table same-name hold must STILL hold all 4 Lake County judges too, while keeping unaffected counties.
+    const rows = ohCourtRows(
+      html,
+      '<p>Update: Adams County judge reassignment and Summit Co. Common Pleas retirement.</p>',
+      day,
+    );
+    expect(rows).not.toBeNull();
+    expect(rows?.some((r) => r.unit.name === 'Adams County')).toBe(false);
+    expect(rows?.some((r) => r.unit.name === 'Summit County')).toBe(false);
+    expect(rows?.some((r) => r.unit.name === 'Lake County')).toBe(false);
+    expect(rows?.length).toBe(85 * 7);
+  });
 });

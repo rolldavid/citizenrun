@@ -470,9 +470,13 @@ const TERM_STARTS: Record<string, readonly [unknown, string] | null> = {
   'public-utility-district-director': [FIRST_FRIDAY_OF_DECEMBER, section('ELEC', '10554')],
   'memorial-district-director': [FIRST_FRIDAY_OF_DECEMBER, section('ELEC', '10554')],
   'police-protection-district-commissioner': [FIRST_FRIDAY_OF_DECEMBER, section('ELEC', '10554')],
-  // "the first Monday after the first day of January" (Harbors and Navigation Code § 6050) and
-  // AC Transit's dated terms (Public Utilities Code § 24863): no rule form states them.
-  'harbor-district-commissioner': null,
+  // Harbor commissioners start on the first Monday after January 1 (Harbors and Navigation Code
+  // § 6050; first Monday of January is exact for 2027). AC Transit's dated terms (Public Utilities
+  // Code § 24863) have no rule.
+  'harbor-district-commissioner': [
+    { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+    section('HNC', '6050'),
+  ],
   'airport-district-director': [FIRST_FRIDAY_OF_DECEMBER, section('ELEC', '10554')],
   'bay-area-rapid-transit-district-director': [FIRST_FRIDAY_OF_DECEMBER, section('ELEC', '10554')],
   'alameda-contra-costa-transit-district-director': null,

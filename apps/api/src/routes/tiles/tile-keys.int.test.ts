@@ -1,4 +1,10 @@
-import { insertTileVersion, insertTileWorld, resetStorage } from '@citizenrun/db/testing';
+import { refreshDistrictLabels, refreshDistrictOfficeCounts } from '@citizenrun/db';
+import {
+  TILE_WORLD_TODAY,
+  insertTileVersion,
+  insertTileWorld,
+  resetStorage,
+} from '@citizenrun/db/testing';
 import { TILE_KEYS_READ, tileOf } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
@@ -10,7 +16,7 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 
 // TEST-tiles `tile keys match the client` (D-552): every property name the client reads is in a
-// decoded fixture tile.
+// decoded fixture tile: a tile of districts, of offices or of names.
 
 const VERSION = 't0abcdef0001';
 
@@ -27,6 +33,12 @@ describe('tile keys', () => {
     await resetStorage();
     const app = await createTestApp();
     const world = await insertTileWorld(app.deps.db);
+    await refreshDistrictLabels(app.deps.db);
+    await refreshDistrictOfficeCounts(app.deps.db, {
+      state: 'ZZ',
+      issues: [],
+      today: TILE_WORLD_TODAY,
+    });
     await insertTileVersion(app.deps.db, {
       version: VERSION,
       status: 'current',
@@ -51,15 +63,23 @@ describe('tile keys', () => {
         `/tiles/${VERSION}/offices/5/${String(wide.x)}/${String(wide.y)}.mvt`,
         'offices',
       )),
+      ...(await propertyNames(
+        app,
+        `/tiles/${VERSION}/labels/13/${String(city.x)}/${String(city.y)}.mvt`,
+        'labels',
+      )),
     ]);
     for (const name of TILE_KEYS_READ.plain) {
       expect(names.has(name), name).toBe(true);
     }
-    for (const family of TILE_KEYS_READ.perIssue) {
-      const prefix = `${family}:`;
+    const prefixes = [
+      ...TILE_KEYS_READ.perIssue.map((family) => `${family}:`),
+      ...TILE_KEYS_READ.filterPrefixes,
+    ];
+    for (const prefix of prefixes) {
       expect(
         [...names].some((name) => name.startsWith(prefix) && name.length > prefix.length),
-        family,
+        prefix,
       ).toBe(true);
     }
   });

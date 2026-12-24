@@ -1,5 +1,6 @@
 // D-1088: finishes, once, what a person pressed before they had an account. Every write it sends is one
-// the API answers the same way twice (a follow, a bookmark, a like, a Run that is already open).
+// the API answers the same way twice (a follow, a bookmark, a like, an offer of help, a Run that is
+// already open).
 import type { ErrorCode, Me, UserProfile } from '@citizenrun/shared';
 import {
   bookmarkOffice,
@@ -8,6 +9,7 @@ import {
   followUser,
   getUser,
   likePost,
+  offerHelp,
   runForOffice,
 } from '@citizenrun/shared/api';
 import type { QueryClient } from '@tanstack/react-query';
@@ -45,6 +47,7 @@ function writeOf(action: PendingAction): (() => Promise<unknown>) | null {
       return () => likePost(action.postId);
     case 'comment':
     case 'message':
+    case 'help':
       return null;
   }
 }
@@ -74,10 +77,27 @@ async function openThread(action: { userId: string; handle: string }): Promise<O
   return { ok: true, opens: `/messages/to-${profile.id}` };
 }
 
+/** Offers help. The thread opens with the first message already sent; with no thread the page stays. */
+async function sendHelp(userId: string, client: QueryClient): Promise<Outcome> {
+  const sent = await attempt(() => offerHelp(userId));
+  if (!sent.ok) {
+    return { ok: false, code: failureCode(sent.failure) };
+  }
+  const { conversationId } = sent.value;
+  await client.invalidateQueries();
+  return {
+    ok: true,
+    opens: conversationId === null ? null : `/messages/${conversationId}`,
+  };
+}
+
 async function perform(record: PendingActionRecord, client: QueryClient): Promise<Outcome> {
   const { action, from } = record;
   if (action.kind === 'message') {
     return openThread(action);
+  }
+  if (action.kind === 'help') {
+    return sendHelp(action.userId, client);
   }
   const write = writeOf(action);
   if (write === null) {
@@ -137,9 +157,9 @@ async function finish(record: PendingActionRecord, client: QueryClient): Promise
   }
 }
 
-/** A person cannot follow or message themselves: the press was made on the account they signed in to. */
+/** A person cannot follow, message or help themselves: the press was made on the account they signed in to. */
 function isOwnAccount(action: PendingAction, me: Me): boolean {
-  return (action.kind === 'follow_user' || action.kind === 'message') && action.userId === me.id;
+  return 'userId' in action && action.userId === me.id;
 }
 
 /** Runs the kept press of a person who has landed: signed in, set up, and past sign-in and onboarding. */

@@ -17,7 +17,7 @@ import type { OfficeMapHandle, OfficeMapProps } from '../map/office-map.types';
 import type { ExploreMap, ExploreMapSheet } from '../view-models/explore.types';
 
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
-import { useExploreMapParts } from './explore-map-loader';
+import { useExploreMapLoad } from './explore-map-loader';
 import { ExploreMapStandIn } from './explore-map-stand-in';
 import { presentSheet } from './present-explore';
 import { useExploreT } from './use-explore-t';
@@ -143,8 +143,9 @@ export function ExploreMapPane({
 
   const { props } = map;
   const mounts = props !== null && map.status !== 'unsupported';
-  // The map's code is a chunk of its own: until it has loaded, the pane shows a loading map.
-  const parts = useExploreMapParts(mounts);
+  // The map's code is a chunk of its own: until it has loaded, the pane shows a loading map, and where
+  // it did not arrive, the notice that asks for it again.
+  const { parts, failed, retry } = useExploreMapLoad(mounts);
   return (
     <View style={PANE}>
       {props !== null && mounts && parts !== null ? (
@@ -156,7 +157,7 @@ export function ExploreMapPane({
           wide={wide}
         />
       ) : mounts ? (
-        <ExploreMapStandIn state="loading" onRetry={map.onRetry} />
+        <ExploreMapStandIn state={failed ? 'error' : 'loading'} onRetry={retry} />
       ) : (
         <ExploreMapStandIn
           state={map.status === 'error' ? 'error' : stale ? 'offline' : 'loading'}

@@ -306,6 +306,11 @@ describe('buildShell', () => {
     const pending = { ...input, session: { kind: 'pending' }, path: '/explore' } as const;
     expect(buildShell({ ...pending, presence: 'present' }).viewer).toBe('account');
     expect(buildShell({ ...pending, presence: 'unknown' }).viewer).toBe('unknown');
+    // Nobody could say who is here: drawn as for a visitor.
+    expect(buildShell({ ...pending, presence: 'absent' })).toMatchObject({
+      viewer: 'visitor',
+      signedIn: false,
+    });
   });
 
   it('names the person at the foot of the rail with the small picture', () => {

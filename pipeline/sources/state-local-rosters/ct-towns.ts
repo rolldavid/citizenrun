@@ -39,9 +39,14 @@ export const ctBooks = [
 ] as const;
 export type CtBook = (typeof ctBooks)[number];
 export const ctDate = '2026-09-22';
-// Withdraw both dated lists before the new registrar term under CGS § 9-190a.
-// This is a source cutoff. It is not an individual term date.
-export const ctPeriod = (day: string) => day >= '2026-12-20' && day < '2027-01-06';
+// Registrars of voters elected in November 2026 take office January 6, 2027 (CGS § 9-190a).
+// Town clerks are elected in odd-numbered municipal years (May 2027 for Union, November 2027 otherwise).
+export function ctPeriod(day: string, book?: CtBook | string): boolean {
+  if (day < '2026-12-20') return false;
+  const key = typeof book === 'string' ? book : book?.key;
+  if (key === 'ct-sots-registrars') return day < '2027-01-06';
+  return day < '2027-11-01';
+}
 export const isCtBook = (id: string) => ctBooks.some((b) => b.key === id);
 
 export function ctOfficer(book: CtBook, town: string, name: string, tag: string, day: string) {
@@ -50,7 +55,8 @@ export function ctOfficer(book: CtBook, town: string, name: string, tag: string,
   // § 9-192 provides for an appointed replacement in the registrar office.
   // Neither deputy registrars nor assistants have the listed registrar title.
   if (
-    !ctPeriod(day) ||
+    !ctPeriod(day, book) ||
+    (book.key === 'ct-sots-town-clerks' && town === 'Union' && day >= '2027-05-01') ||
     !/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(town) ||
     !(tag === 'Elec' || tag === 'Re-e' || (book.size === 2 && tag === 'Appo')) ||
     !holder?.first ||
@@ -85,7 +91,7 @@ export function hasElection(group: readonly { quote: string }[]) {
 export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], day: string) {
   const cover = pages[0];
   if (
-    !ctPeriod(day) ||
+    !ctPeriod(day, book) ||
     pages.length !== book.pages ||
     !cover?.some((p) => p.str === 'State of Connecticut' && p.y === 713) ||
     !cover.some((p) => p.str === book.header && p.y === 569) ||
@@ -132,7 +138,8 @@ export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], da
 
 export async function readCtTown(ctx: RunContext, book: CtBook): Promise<DirectoryRead> {
   const { key: directory, url } = book;
-  if (!ctBooks.includes(book) || !ctPeriod(ctx.today)) return { kind: 'not_found', directory, url };
+  if (!ctBooks.includes(book) || !ctPeriod(ctx.today, book))
+    return { kind: 'not_found', directory, url };
   const chunks: Uint8Array[] = [];
   const response = await ctx.fetcher.stream(
     {

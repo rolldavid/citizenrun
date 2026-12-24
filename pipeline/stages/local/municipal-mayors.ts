@@ -1,13 +1,20 @@
+import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import { weeklyRotation } from '../../sources/state-local-rosters/weekly.ts';
-import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { iowaDirectories } from '../../sources/state-local-rosters/ia.ts';
 import {
   isIaLeague,
+  leagueCouncilFact,
   leagueDays,
   leagueDay,
   leagueFact,
 } from '../../sources/state-local-rosters/ia-league.ts';
-import { mascDay, mascDays, mascFact, isMasc } from '../../sources/state-local-rosters/sc-masc.ts';
+import {
+  mascCouncilFact,
+  mascDay,
+  mascDays,
+  mascFact,
+  isMasc,
+} from '../../sources/state-local-rosters/sc-masc.ts';
 import type { LeagueTarget } from '../../sources/state-local-rosters/municipal-profiles.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
@@ -125,23 +132,117 @@ export function municipalMayorTargets(input: Input, state: State) {
   return targets.sort((a, b) => a.place.localeCompare(b.place));
 }
 
+type CouncilTarget = LeagueTarget & Position & { seats: number; placeholder: boolean };
+
+export function municipalCouncilTargets(input: Input, state: State): CouncilTarget[] {
+  const units = new Map(
+    input.units.filter((u) => u.state === state && u.census_active).map((u) => [u.source_key, u]),
+  );
+  const countyByCode = new Map<string, BJurisdiction | null>();
+  const councils: OfficeRefRow[] = [];
+  const seen = new Set<string>(),
+    ambiguous = new Set<string>();
+  for (const ref of input.refs ?? []) {
+    const u = units.get(ref.jurisdiction_key);
+    if (!u || ref.jurisdiction_kind !== u.kind) continue;
+    const code = ref.county_geoid;
+    if (
+      u.kind === 'county' &&
+      code &&
+      ref.origin === 's04-expand' &&
+      ref.district_key === 'tiger:county:' + code &&
+      u.name.endsWith(' County')
+    ) {
+      const prior = countyByCode.get(code);
+      countyByCode.set(code, prior === undefined || prior === u ? u : null);
+    }
+    if (u.kind !== 'city' || ref.office_type_id !== 'city-council') continue;
+    for (const key of [u.name, ref.district_key, u.source_key, ref.slug]) {
+      if (seen.has(key)) ambiguous.add(key);
+      seen.add(key);
+    }
+    councils.push(ref);
+  }
+  const targets: CouncilTarget[] = [];
+  for (const r of councils) {
+    const unit = r.jurisdiction_key,
+      city = units.get(unit),
+      code = r.county_geoid,
+      district = r.district_key;
+    if (
+      !city ||
+      !code ||
+      !/^\d{5}$/.test(code) ||
+      !code.startsWith(state === 'SC' ? '45' : '19') ||
+      (state === 'IA' && covered.has(code)) ||
+      !(city.name.endsWith(' city') || (state === 'SC' && city.name.endsWith(' town'))) ||
+      !/^tiger:place:\d{7}$/.test(district) ||
+      !district.startsWith('tiger:place:' + code.slice(0, 2)) ||
+      [city.name, district, unit, r.slug].some((k) => ambiguous.has(k)) ||
+      r.origin !== 's04-expand' ||
+      r.party !== null ||
+      r.stagger_group !== null
+    )
+      continue;
+    const county = countyByCode.get(code),
+      o = input.records?.get(r.slug);
+    if (!county || !o || o.district_key !== district) continue;
+    if (state === 'IA') {
+      if (
+        r.template_key !== 'city-council' ||
+        r.partisan !== false ||
+        r.seats < 1 ||
+        o.placeholder ||
+        o.title !== city.name + ' Council'
+      )
+        continue;
+    } else {
+      if (
+        r.template_key !== 'city-council-placeholder' ||
+        r.partisan !== null ||
+        r.seats !== 1 ||
+        !o.placeholder ||
+        o.title !== city.name + ' Municipal Council'
+      )
+        continue;
+    }
+    targets.push({
+      unit,
+      slug: r.slug,
+      seats: r.seats,
+      placeholder: o.placeholder,
+      place: district.slice(-7),
+      city: city.name.slice(0, -5),
+      county: state === 'SC' ? county.name : county.name.slice(0, -7),
+      kind: city.name.endsWith(' city') ? 'city' : 'town',
+    });
+  }
+  return targets.sort((a, b) => a.place.localeCompare(b.place));
+}
+
 export function municipalMayorSeats(
   input: Input & { rows: readonly DirectoryHolder[]; today: string },
 ) {
   const seats = new Map<DirectoryHolder, Position>();
   const state = input.rows.some((r) => isMasc(r.directory)) ? 'SC' : 'IA';
   const cities = new Map(municipalMayorTargets(input, state).map((t) => [t.city, t]));
+  const councilCities = new Map(municipalCouncilTargets(input, state).map((t) => [t.city, t]));
   const rows = input.rows.filter((r) =>
     state === 'SC' ? isMasc(r.directory) : isIaLeague(r.directory),
   );
+  const councilTitle = state === 'SC' ? 'Councilmember' : 'Council Member';
+  const councilBody = state === 'SC' ? 'Municipal Council' : 'City Council';
+  const mayorRows = rows.filter((r) => r.office_title !== councilTitle);
+  const councilRows = rows.filter((r) => r.office_title === councilTitle);
+
   const seen = new Set<string>(),
     duplicates = new Set<string>();
-  for (const row of rows)
+  for (const row of mayorRows)
     for (const key of [row.source_url, row.unit_name]) {
       if (seen.has(key)) duplicates.add(key);
       seen.add(key);
     }
-  for (const r of rows) {
+  for (const r of mayorRows) {
     const target = cities.get(r.unit_name);
     if (
       !target ||
@@ -195,6 +296,78 @@ export function municipalMayorSeats(
       continue;
     seats.set(r, { unit: target.unit, slug: target.slug });
   }
+
+  const councilGroups = new Map<string, { target: CouncilTarget; rows: DirectoryHolder[] }>();
+  for (const r of councilRows) {
+    const target = councilCities.get(r.unit_name);
+    if (!target || !retainLeague(input.today, r) || !r.name) continue;
+    const parts = r.quote.split(' … ');
+    const proof =
+      state === 'SC'
+        ? mascCouncilFact(
+            target,
+            r.source_url,
+            r.name,
+            parts[4] ?? '',
+            parts[6] ?? '',
+            r.read_on,
+            input.today,
+            r.directory,
+          )
+        : leagueCouncilFact(target, r.source_url, r.name, parts[5] ?? '', r.read_on);
+    const holder = proof?.holder;
+    if (
+      !proof ||
+      !holder ||
+      proof.directory !== r.directory ||
+      r.quote !== proof.quote ||
+      r.unit_kind !== target.kind ||
+      r.office_title !== councilTitle ||
+      r.body_name !== councilBody ||
+      holder.first !== r.first ||
+      holder.middle !== r.middle ||
+      holder.last !== r.last ||
+      holder.suffix !== r.suffix ||
+      r.seat !== null ||
+      r.role !== null ||
+      r.term_start !== null ||
+      r.term_end !== null ||
+      r.term_years !== null ||
+      r.body_size !== null ||
+      r.meeting_schedule !== null ||
+      r.body_page !== null ||
+      r.unit_site !== null ||
+      r.council_term ||
+      r.as_of ||
+      r.roster_party ||
+      r.saved_at
+    )
+      continue;
+    const group = councilGroups.get(target.slug) ?? { target, rows: [] };
+    group.rows.push(r);
+    councilGroups.set(target.slug, group);
+  }
+
+  for (const { target, rows: group } of councilGroups.values()) {
+    const idCount = new Map<string, number>();
+    const urlSet = new Set<string>();
+    for (const r of group) {
+      urlSet.add(r.source_url);
+      const id = nameKey(r.first, r.last);
+      if (id) idCount.set(id, (idCount.get(id) ?? 0) + 1);
+    }
+    if (urlSet.size !== 1) continue;
+    const unique = group.filter((r) => {
+      const id = nameKey(r.first, r.last);
+      return id !== null && idCount.get(id) === 1;
+    });
+    if (!unique.length) continue;
+    if (!target.placeholder && unique.length > target.seats) continue;
+    for (const r of unique) {
+      seats.set(r, { unit: target.unit, slug: target.slug });
+    }
+  }
+
   return seats;
 }
 

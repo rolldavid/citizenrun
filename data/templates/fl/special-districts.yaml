@@ -169,7 +169,11 @@ special_districts:
           quote: 'The term of office of each supervisor shall be 4 years, except that two supervisors shall be elected to serve for initial terms of 2 years, respectively, from the date of their election as provided in this chapter.'
           citation: 's. 582.19(2), F.S.'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.18'
+          quote: 'shall assume office on the first Tuesday after the first Monday in January following the election'
+          citation: 's. 582.18(1)(c), F.S.'
         schedule: 'fl_district_general'
         track_set: 'fl_district_qualifying'
         partisan:
@@ -272,7 +276,11 @@ special_districts:
           quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
           citation: 's. 388.101(1), F.S.'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
         schedule: 'fl_district_general'
         track_set: 'fl_district_qualifying'
         partisan:

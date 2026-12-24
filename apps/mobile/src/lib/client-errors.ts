@@ -28,7 +28,7 @@ const NAME_PATTERN = /^[A-Za-z0-9_$.]+$/;
 const NAME_MAX = 100;
 const CODE_PATTERN = /^[a-z][a-z0-9_.]{0,63}$/;
 const CHUNK_LOAD_MESSAGE =
-  /Loading chunk [\w-]+ failed|Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Failed to load bundle/i;
+  /Loading chunk [\w-]+ failed|Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Failed to load bundle|Loading module \S+ failed/i;
 
 /** Expo Router segments as a route pattern ('/office/[slug]'); null when it fails E-SAFE-02's route pattern. */
 export function routePattern(segments: readonly string[]): string | null {

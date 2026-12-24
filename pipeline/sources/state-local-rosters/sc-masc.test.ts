@@ -12,7 +12,15 @@ import {
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { MASC, mascDay, mascDays, mascMayor, mascLinks, readMascGroups } from './sc-masc.ts';
+import {
+  MASC,
+  mascDay,
+  mascDays,
+  mascMayor,
+  mascOfficials,
+  mascLinks,
+  readMascGroups,
+} from './sc-masc.ts';
 
 const today = '2026-12-20',
   checkedAt = today + 'T22:00:00Z';
@@ -241,8 +249,22 @@ it('reads linked pages for the selected group and holds the entire host on refus
   const targets = [t, { ...t, city: 'More Example', place: '4500501' }];
   const reads = await readMascGroups(ctx, targets, skip);
   expect(reads).toMatchObject([
-    { kind: 'ok', directory: 'sc-masc-3', rows: [{ directory: 'sc-masc-3' }] },
-    { kind: 'ok', directory: 'sc-masc-4', rows: [{ directory: 'sc-masc-4', readOn: today }] },
+    {
+      kind: 'ok',
+      directory: 'sc-masc-3',
+      rows: [
+        { directory: 'sc-masc-3', officeTitle: 'Mayor' },
+        { directory: 'sc-masc-3', officeTitle: 'Councilmember' },
+      ],
+    },
+    {
+      kind: 'ok',
+      directory: 'sc-masc-4',
+      rows: [
+        { directory: 'sc-masc-4', officeTitle: 'Mayor', readOn: today },
+        { directory: 'sc-masc-4', officeTitle: 'Councilmember', readOn: today },
+      ],
+    },
   ]);
   expect(calls).toEqual([
     MASC,
@@ -257,4 +279,60 @@ it('reads linked pages for the selected group and holds the entire host on refus
   challenged = true;
   expect(await readMascGroups(ctx, targets, skip)).toMatchObject([{ kind: 'refused' }]);
   expect(calls.at(-1)).toBe(MASC + '?page=6');
+});
+
+it('keeps Councilmember rows from MASC profiles for odd-year schedules and places them on placeholder councils', () => {
+  const multiHtml = html.replace(
+    '<tr><td><strong>Councilmember</strong></td><td>Casey Sample</td></tr>',
+    '<tr><td><strong>Councilmember</strong></td><td>Casey Sample<i class="far fa-award"></i></td></tr>' +
+      '<tr><td><strong>Councilmember</strong></td><td>Jordan Tester</td></tr>' +
+      '<tr><td><strong>Councilmember</strong></td><td>Vacant Seat</td></tr>' +
+      '<tr><td><strong>Clerk</strong></td><td>Staff Clerk</td></tr>',
+  );
+  const parsed = mascOfficials(multiHtml, t, url, today);
+  expect(parsed.map((r) => [r.officeTitle, r.bodyName, r.holder?.full])).toEqual([
+    ['Mayor', null, 'Lee Example'],
+    ['Councilmember', 'Municipal Council', 'Casey Sample'],
+    ['Councilmember', 'Municipal Council', 'Jordan Tester'],
+  ]);
+  expect(JSON.stringify(parsed)).not.toMatch(/@|Staff Clerk|Vacant/);
+
+  // Even-year schedule holds councilmember rows too.
+  const evenParsed = mascOfficials(multiHtml.replace('odd years', 'even years'), t, url, today);
+  expect(evenParsed).toHaveLength(1);
+  expect(evenParsed[0]).toMatchObject({ officeTitle: null, holder: null });
+
+  const f = model();
+  const city = f.units.find((u) => u.kind === 'city');
+  if (city === undefined) throw new Error('Expected city unit in fixture');
+  const councilOffice = office('sc-fixture-town-council', {
+    office_type_id: 'city-council',
+    title: city.name + ' Municipal Council',
+    jurisdiction_key: city.source_key,
+    district_key: 'tiger:place:' + t.place,
+    seats: 1,
+    placeholder: true,
+  });
+  const councilRef = officeRef(councilOffice.slug, {
+    jurisdiction_kind: 'city',
+    jurisdiction_key: city.source_key,
+    district_key: councilOffice.district_key,
+    template_key: 'city-council-placeholder',
+    office_type_id: 'city-council',
+    county_geoid: '45001',
+    seats: 1,
+  });
+  const storedRows = parsed.map(directoryHolderOf).filter((r) => r !== null);
+  const placed = placeDirectoryRows({
+    ...f,
+    offices: [...f.offices, bodyOfficeOf(councilOffice)],
+    records: new Map([...f.records, [councilOffice.slug, councilOffice]]),
+    refs: [...f.refs, councilRef],
+    rows: storedRows,
+  });
+  expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+    ['sc-fixture-town-mayor', 'Lee Example'],
+    ['sc-fixture-town-council', 'Casey Sample'],
+    ['sc-fixture-town-council', 'Jordan Tester'],
+  ]);
 });

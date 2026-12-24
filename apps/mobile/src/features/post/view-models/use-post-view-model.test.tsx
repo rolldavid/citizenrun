@@ -10,7 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
-import { takePendingAction } from '@/lib/pending-action';
+import { requestCommentFocus, resetPendingAction, takePendingAction } from '@/lib/pending-action';
+import { resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { setSessionPresence } from '@/lib/session-state';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
@@ -131,6 +132,8 @@ beforeEach(() => {
 afterEach(() => {
   page.answer = null;
   resetViewerPresenceForTests();
+  resetPendingAction();
+  resetSignUpRequest();
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
@@ -728,11 +731,49 @@ describe('usePostViewModel on a public page', () => {
     expect(nextOf(data.publicPage?.signUpHref ?? '')).toBe(`/p/${FIXTURE_POST_ID}`);
     // The footer's own onReady removes the hero, not the hook.
     expect(heroRemovals()).toBe(0);
+  });
+
+  it("a visitor's like and comment ask for an account in place", async () => {
+    setViewerPresence('signedOut');
+    page.answer = postPage(BELL_POST);
+    routes();
+    const hook = await loaded({ me: null });
+    const subject = {
+      kind: 'post',
+      title: BELL_POST.author.name,
+      detail: BELL_POST.caption,
+      thumbnail: null,
+    };
     act(() => {
-      data.composer.onAskToComment();
+      dataOf(hook.result.current).entry.onToggleLike();
     });
-    expect(takePendingAction()?.action).toEqual({ kind: 'comment', postId: FIXTURE_POST_ID });
-    expect(nextOf(routerCalls.at(-1)?.path ?? '')).toBe(`/p/${FIXTURE_POST_ID}`);
+    expect(signUpRequest()).toMatchObject({
+      action: { kind: 'like_post', postId: FIXTURE_POST_ID },
+      subject,
+    });
+    act(() => {
+      dataOf(hook.result.current).composer.onAskToComment();
+    });
+    expect(signUpRequest()).toMatchObject({
+      action: { kind: 'comment', postId: FIXTURE_POST_ID },
+      subject,
+    });
+    // The page is not left, and nothing is kept until a way in is chosen.
+    expect(routerCalls).toEqual([]);
+    expect(takePendingAction()).toBeNull();
+  });
+
+  it('the field is asked to take the focus while the page stands open, once', async () => {
+    routes();
+    const hook = await loaded();
+    const composer = () => dataOf(hook.result.current).composer;
+    expect(composer().focusAsked).toBe(false);
+    act(() => {
+      requestCommentFocus(FIXTURE_POST_ID);
+    });
+    expect(composer().focusAsked).toBe(true);
+    expect(composer().takeFocus()).toBe(true);
+    expect(composer().takeFocus()).toBe(false);
   });
 
   it('publicPage is null when signed in and in the phone apps', async () => {

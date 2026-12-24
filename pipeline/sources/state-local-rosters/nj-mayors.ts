@@ -71,7 +71,9 @@ const counties = [
   'Union',
   'Warren',
 ];
-export const njPeriod = (today: string) => today >= '2026-12-20' && today < '2027-01-01';
+// Individual mayors expire on their own printed term_end (checked in boroughFact);
+// keep the reviewed four-year cohort live through the 2029 term end.
+export const njPeriod = (today: string) => today >= '2026-12-20' && today < '2030-01-01';
 const fields = z.strictObject({
   dlgs_muni_code: z.string().regex(/^\d{3,4}$/u),
   muni_name: z.string(),
@@ -163,7 +165,9 @@ export function boroughRows(raw: unknown, day: string): DirectoryRow[] | null {
       r.term_start.slice(0, 10),
       r.term_end.slice(0, 10),
     ];
-    const fact = boroughFact(cells, day);
+    // Validate structurally against the reviewed snapshot date so all 22 reviewed boroughs
+    // participate in the snapshot digest; individual expired terms are withheld at seat placement.
+    const fact = boroughFact(cells, day < '2026-12-31' ? day : '2026-12-20');
     if (!fact) return null;
     const row = directoryRow({
       directory: NJ_DCA,

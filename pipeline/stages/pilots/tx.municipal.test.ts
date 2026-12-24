@@ -534,6 +534,8 @@ describe('Texas statute pass, municipal', () => {
   it('terms start as the law says', () => {
     // Houston's council page: "with each term beginning on January 2" after the November election.
     for (const key of [
+      'houston-mayor',
+      'houston-controller',
       'houston-council-district',
       ...[1, 2, 3, 4, 5].map((n) => `houston-council-at-large-position-${String(n)}`),
     ]) {
@@ -545,12 +547,10 @@ describe('Texas statute pass, municipal', () => {
     }
     const houston = entry('houston-council-district').term_start?.value;
     expect(houston === undefined ? null : termStartDate(houston, 2027)).toBe('2028-01-02');
-    // The council page states the start for council members only; San Antonio's charter § 5 as
-    // printed in 2021 ("beginning on the first day of June") no longer fits its November cycle, and
-    // the general-law and charter cities of the placeholder each set their own: no rule.
+    // San Antonio's charter § 5 as printed in 2021 ("beginning on the first day of June") no
+    // longer fits its November cycle, and the general-law and charter cities of the placeholder
+    // each set their own: no rule.
     for (const key of [
-      'houston-mayor',
-      'houston-controller',
       'san-antonio-mayor',
       'san-antonio-council-district',
       'city-governing-body',
