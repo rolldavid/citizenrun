@@ -154,6 +154,7 @@ export function buildLanding(input: LandingInput): LandingViewModel {
     people,
     // A person in the rows is not drawn a second time beside them.
     pictures: picturesOf(strip, candidates.slice(PEOPLE_MAX)),
+    raceLoading: input.highlightsPending,
     zip: input.zip,
     publicPage: { ...input.publicPage, signUpHref },
   };

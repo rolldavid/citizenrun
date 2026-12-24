@@ -1,7 +1,7 @@
 import {
+  buildCandidateThumb,
   buildOfficeThumb,
   buildRunAgainstModel,
-  buildStatementThumb,
   newFilingAltText,
   runAgainstAltText,
 } from '@citizenrun/cards';
@@ -90,15 +90,15 @@ export function presentOfficeTile(
   return { model: buildOfficeThumb(data, t, ctx), alt: runAgainstAltText(data, t, ctx) };
 }
 
-/** A filing as a 4:5 tile: its statement and the words that name the link. */
+/** A filing as a 4:5 tile: who filed, for which office, and the words that name the link. */
 export function presentFilingTile(
   item: Pick<LandingCandidate, 'candidacy' | 'office'>,
   t: TFunction,
   ctx: CardContext,
-): { model: ReturnType<typeof buildStatementThumb>; alt: string } {
+): { model: ReturnType<typeof buildCandidateThumb>; alt: string } {
   const { candidacy, office } = item;
   return {
-    model: buildStatementThumb({ office, candidacy }, t, ctx),
+    model: buildCandidateThumb({ office, candidacy }, t),
     // The alt text reads no count of filings.
     alt: newFilingAltText({ office, candidacy, filedCount: null }, t, ctx),
   };

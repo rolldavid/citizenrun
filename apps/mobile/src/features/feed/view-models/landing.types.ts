@@ -40,6 +40,7 @@ export type LandingViewModel = {
   soon: readonly OfficeEntry[]; // pay on record and a filing deadline ahead, the nearest first
   people: readonly LandingPerson[]; // two at most
   pictures: readonly LandingPicture[]; // four at most
+  raceLoading: boolean; // the people and the pictures are on their way
   zip: LandingZip;
   publicPage: PublicPageChrome;
 };

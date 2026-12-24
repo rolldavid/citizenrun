@@ -27,7 +27,8 @@ const SECTIONS: ViewStyle = { width: '100%', alignSelf: 'center' };
  * SCR-landing: what a visitor with no session sees at `/` on the web. The hero says what the
  * product is and what one office pays, with that office's card and the ZIP field; under it stand the
  * offices whose filing closes soon, the people running, and how the numbers are made. A section with
- * no rows to show is left out, and nothing is drawn in its place.
+ * no rows to show is left out, and nothing is drawn in its place. How tall the people are is known
+ * only once they are here, so what stands under them is drawn then and is never pushed down.
  */
 export function LandingPageView({ vm }: { vm: LandingViewModel }): JSX.Element {
   const layout = useLandingLayout();
@@ -54,9 +55,18 @@ export function LandingPageView({ vm }: { vm: LandingViewModel }): JSX.Element {
           {loading || vm.soon.length >= SOON_MIN ? (
             <LandingSoon entries={vm.soon} loading={loading} layout={layout} />
           ) : null}
-          <LandingRace people={vm.people} pictures={vm.pictures} layout={layout} />
-          <LandingCount layout={layout} />
-          <LandingFooter chrome={vm.publicPage} layout={layout} />
+          <LandingRace
+            people={vm.people}
+            pictures={vm.pictures}
+            loading={vm.raceLoading}
+            layout={layout}
+          />
+          {vm.raceLoading ? null : (
+            <>
+              <LandingCount layout={layout} />
+              <LandingFooter chrome={vm.publicPage} layout={layout} />
+            </>
+          )}
         </View>
       </View>
     </Screen>

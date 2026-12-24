@@ -1,4 +1,4 @@
-import { StatementThumbnailCanvas } from '@citizenrun/cards';
+import { CandidateThumbnailCanvas } from '@citizenrun/cards';
 import type { PostView } from '@citizenrun/shared';
 import { Suspense, useMemo } from 'react';
 import type { JSX } from 'react';
@@ -10,6 +10,7 @@ import { Avatar } from '@/ui/components/avatar';
 import { FollowButton } from '@/ui/components/follow-button';
 import { MediaImage } from '@/ui/components/media-tap-layer';
 import { PersonRow } from '@/ui/components/person-row';
+import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
 import { motion } from '@/ui/motion';
 import { presentPostCell } from '@/ui/present/post-cell';
@@ -20,7 +21,7 @@ import { candidacyLine } from '../view-models/landing-subject';
 import type { LandingPerson, LandingPicture } from '../view-models/landing.types';
 
 import type { LandingLayout } from './landing-layout';
-import { LandingTile, TILE_RATIO, useCanvasColors, useLandingText } from './landing-parts';
+import { LandingTile, TILE_RATIO, Unread, useCanvasColors, useLandingText } from './landing-parts';
 import { presentFilingTile } from './landing-present';
 
 const PICTURES: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap' };
@@ -149,7 +150,7 @@ function FilingPicture({
       needsFonts={true}
       testID={`landing.filing-${picture.candidacy.id}`}
     >
-      <StatementThumbnailCanvas model={model} colors={colors} width={width} />
+      <CandidateThumbnailCanvas model={model} colors={colors} width={width} />
     </LandingTile>
   );
 }
@@ -159,35 +160,50 @@ function perLine(count: number, room: number): number {
   return room < size.landing.people ? Math.min(2, count) : count;
 }
 
+/** What holds the place of two people and four pictures while they are on their way. */
+const WAITING = { people: [0, 1], pictures: [0, 1, 2, 3] } as const;
+const ROW_HEIGHT = size.button + 2 * space.x2;
+
 /** The people running and what they post: two rows to follow and four pictures, where there are any. */
 export function LandingRace({
   people,
   pictures,
+  loading,
   layout,
 }: {
   people: readonly LandingPerson[];
   pictures: readonly LandingPicture[];
+  loading: boolean;
   layout: LandingLayout;
 }): JSX.Element {
   const { t } = useLandingText();
   const { form, content, gap, tileGap } = layout;
   const wide = form === 'expanded';
-  const beside = wide && (pictures.length > 0 || people.length > 0);
+  const pictured = loading || pictures.length > 0;
+  const beside = wide && (pictured || people.length > 0);
   const room = beside ? content - size.landing.people - gap : content;
   // A lone picture in a wide place would tower over the words: a line of four sets the width.
-  const line = perLine(Math.max(pictures.length, wide ? 4 : 1), room);
+  const count = loading ? WAITING.pictures.length : pictures.length;
+  const line = perLine(Math.max(count, wide ? 4 : 1), room);
   const width = Math.min(
     (room - tileGap * (line - 1)) / line,
     form === 'compact' ? room : size.landing.card.min,
   );
-  const rows =
-    people.length === 0 ? null : (
+  const rows = loading ? (
+    <Unread>
       <View style={{ gap: space.x2 }}>
-        {people.map((person) => (
-          <Person key={person.candidacy.id} person={person} />
+        {WAITING.people.map((index) => (
+          <Skeleton key={index} shape="block" height={ROW_HEIGHT} />
         ))}
       </View>
-    );
+    </Unread>
+  ) : people.length === 0 ? null : (
+    <View style={{ gap: space.x2 }}>
+      {people.map((person) => (
+        <Person key={person.candidacy.id} person={person} />
+      ))}
+    </View>
+  );
   return (
     <View
       style={
@@ -206,9 +222,22 @@ export function LandingRace({
             {t('feed:landing.raceBody')}
           </Text>
         </View>
-        {beside && pictures.length === 0 ? null : rows}
+        {beside && !pictured ? null : rows}
       </View>
-      {pictures.length > 0 ? (
+      {loading ? (
+        <Unread>
+          <View
+            style={[PICTURES, { gap: tileGap, ...(beside ? { width: room } : {}) }]}
+            testID="landing.pictures-loading"
+          >
+            {WAITING.pictures.map((index) => (
+              <View key={index} style={{ width, height: width / TILE_RATIO }}>
+                <Skeleton shape="cell" width={width} />
+              </View>
+            ))}
+          </View>
+        </Unread>
+      ) : pictures.length > 0 ? (
         <View
           style={[PICTURES, { gap: tileGap, ...(beside ? { width: room } : {}) }]}
           testID="landing.pictures"
