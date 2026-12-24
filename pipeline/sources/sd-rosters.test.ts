@@ -1142,7 +1142,7 @@ describe('linking directors to expanded offices', () => {
 
     // Annual spring filing drift (+14 days past 1 year) stays current, then expires past 420 days.
     const springGrace = linkSdHolders({
-      districts: [txDistricts[4]!],
+      districts: txDistricts.slice(4, 5),
       holders: [
         holder({
           district_id: '920005',
@@ -1153,14 +1153,14 @@ describe('linking directors to expanded offices', () => {
           as_of: '2026-03-14',
         }),
       ],
-      units: [txUnits[4]!],
-      offices: [txOffices[4]!],
+      units: txUnits.slice(4, 5),
+      offices: txOffices.slice(4, 5),
       today: '2027-03-28',
     });
     expect(springGrace.links).toHaveLength(1);
 
     const expired = linkSdHolders({
-      districts: [txDistricts[4]!],
+      districts: txDistricts.slice(4, 5),
       holders: [
         holder({
           district_id: '920005',
@@ -1171,8 +1171,8 @@ describe('linking directors to expanded offices', () => {
           as_of: '2026-03-14',
         }),
       ],
-      units: [txUnits[4]!],
-      offices: [txOffices[4]!],
+      units: txUnits.slice(4, 5),
+      offices: txOffices.slice(4, 5),
       today: '2027-06-01',
     });
     expect(expired.links).toEqual([]);

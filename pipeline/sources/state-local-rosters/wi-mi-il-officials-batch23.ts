@@ -300,7 +300,10 @@ export function parseMarquetteWiLines(
         termEnd,
         selection: 'elected',
         sourceUrl,
-        quote: `${unit.name} | ${label} | ${holder.full} | Term ${termEnd}`,
+        quote:
+          termEnd !== null
+            ? `${unit.name} | ${label} | ${holder.full} | Term ${termEnd}`
+            : `${unit.name} | ${label} | ${holder.full}`,
         readOn,
       }),
     );
@@ -419,9 +422,7 @@ export function parseManitowocLines(
         if (STAFF_SKIP.test(full)) {
           continue;
         }
-        const m = full.match(
-          /^(Chairperson|Supervisor)\s*[-–]?\s+([^.…]+?)(?:\.{2,}|…|$)/iu,
-        );
+        const m = full.match(/^(Chairperson|Supervisor)\s*[-–]?\s+([^.…]+?)(?:\.{2,}|…|$)/iu);
         if (m?.[1] !== undefined && m[2] !== undefined) {
           const lbl = words(m[1]);
           const holder = cleanHolder(m[2]);

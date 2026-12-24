@@ -111,9 +111,9 @@ describe('WI, MI, and IL batch 23 bulk county directory adapters', () => {
       ['town', 'Cedar', 'Town Chairperson', '2027-04', 'Morgan Ellis'],
       ['town', 'Cedar', 'Town Supervisor', '2027-04', 'Casey Bennett'],
     ]);
-    expect(parseManitowocLines([p1, p2], 'https://example.gov/manitowoc.pdf', '2027-05-01')).toEqual(
-      [],
-    );
+    expect(
+      parseManitowocLines([p1, p2], 'https://example.gov/manitowoc.pdf', '2027-05-01'),
+    ).toEqual([]);
   });
 
   it('parses Clinton MI commissioners, townships, and multi-name active city council rows', () => {

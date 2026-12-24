@@ -498,8 +498,7 @@ export function matchDirectoryUnit(
     row.unit_county !== undefined &&
     row.unit_county !== null &&
     row.unit_county.trim() !== '' &&
-    row.unit_kind !== 'county' &&
-    row.unit_kind !== 'state'
+    row.unit_kind !== 'county'
   ) {
     const wantedCounty = directoryPlaceKey(row.unit_county);
     if (wantedCounty !== '') {

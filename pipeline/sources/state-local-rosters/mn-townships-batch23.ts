@@ -313,9 +313,7 @@ export function parseBeltramiLines(
   // Detect column x-boundaries dynamically from officer rows so layout shifts across editions still parse cleanly.
   const office =
     /^(?:Clerk|Treasurer|Clerk\/Treasurer|Supervisor|Mayor|Council Member|Deputy Clerk)$/iu;
-  const shaped = pages
-    .flat()
-    .filter((l) => l.length >= 4 && office.test(words(l[0]?.str ?? '')));
+  const shaped = pages.flat().filter((l) => l.length >= 4 && office.test(words(l[0]?.str ?? '')));
   const mid = (n: number, fallback: number): number => {
     if (shaped.length === 0) return fallback;
     const xs = shaped.map((l) => l[n]?.x ?? fallback).sort((a, b) => a - b);

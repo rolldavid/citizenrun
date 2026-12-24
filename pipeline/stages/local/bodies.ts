@@ -107,7 +107,10 @@ export function isSafePlaceholderRosterPage(html: string, officeTypeId: string):
   if (titleText !== '') headings.push(titleText);
   $('h1, h2').each((_, el) => {
     const node = $(el);
-    if (node.closest('nav,header,footer,aside,[role=navigation],[hidden],[aria-hidden="true"]').length > 0) {
+    if (
+      node.closest('nav,header,footer,aside,[role=navigation],[hidden],[aria-hidden="true"]')
+        .length > 0
+    ) {
       return;
     }
     const hText = node.text().replace(/\s+/gu, ' ').trim();

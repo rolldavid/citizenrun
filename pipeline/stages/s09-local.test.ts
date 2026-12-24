@@ -5575,7 +5575,12 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       people: [],
       officeholders: [],
       holdings: [
-        mkPageHolding(councilSlug, 'body_page', 'Avery Quill', 'https://www.fixturecity.gov/council'),
+        mkPageHolding(
+          councilSlug,
+          'body_page',
+          'Avery Quill',
+          'https://www.fixturecity.gov/council',
+        ),
         ...names.map((n) =>
           mkPageHolding(councilSlug, 'roster_page', n, 'https://www.fixturecity.gov/members'),
         ),
@@ -5642,7 +5647,11 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       new Set([councilSlug]),
     );
     expect(primaryPlusStray.holdings).toHaveLength(5);
-    expect(primaryPlusStray.holdings.every((h) => h.proof.source_url === 'https://www.fixturecity.gov/council')).toBe(true);
+    expect(
+      primaryPlusStray.holdings.every(
+        (h) => h.proof.source_url === 'https://www.fixturecity.gov/council',
+      ),
+    ).toBe(true);
 
     // Special-district web page stays rejected on unsized placeholders.
     const waterModel = rosterPageHoldings(

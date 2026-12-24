@@ -5907,8 +5907,7 @@ export function rosterPageHoldings(
     const names = byOffice.get(row.office_key) ?? new Map<string, HolderRow>();
     if (!names.has(key)) names.set(key, row);
     byOffice.set(row.office_key, names);
-    const officePages =
-      rowsByPage.get(row.office_key) ?? new Map<string, Map<string, HolderRow>>();
+    const officePages = rowsByPage.get(row.office_key) ?? new Map<string, Map<string, HolderRow>>();
     const pageRows = officePages.get(row.url) ?? new Map<string, HolderRow>();
     if (!pageRows.has(key)) pageRows.set(key, row);
     officePages.set(row.url, pageRows);
@@ -6340,8 +6339,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       holding.proof.source_url !== null
     ) {
       const sourceBucket = `${holding.kind}:${holding.proof.source_url}`;
-      const bySource =
-        pageSourcesByOffice.get(holding.officeKey) ?? new Map<string, Set<string>>();
+      const bySource = pageSourcesByOffice.get(holding.officeKey) ?? new Map<string, Set<string>>();
       const set = bySource.get(sourceBucket) ?? new Set<string>();
       set.add(key);
       bySource.set(sourceBucket, set);

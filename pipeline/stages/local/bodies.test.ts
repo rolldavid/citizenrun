@@ -1230,7 +1230,10 @@ describe('the loaders', () => {
         placeholderBodies: new Set([placeholderCouncil.slug]),
       });
       expect(badOut.members, slugSuffix).toEqual([]);
-      expect(badOut.listed.every((r) => r.reason === 'over_seats'), slugSuffix).toBe(true);
+      expect(
+        badOut.listed.every((r) => r.reason === 'over_seats'),
+        slugSuffix,
+      ).toBe(true);
     }
   });
 
