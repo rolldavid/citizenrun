@@ -195,15 +195,26 @@ const BodyPageUrlSchema = SafeUrlSchema.refine(
 /** The office columns that link to the governing body's pages (D-1017). */
 const BODY_PAGE_COLUMNS = ['body_page_url', 'contact_url'] as const;
 
-/** A body page link is proved by the page it was read on and its link text; no link, no proof. */
-function bodyPageProved(
-  value: string | null | undefined,
+/** A value proved by the page it was read on and the text there (a body page link by its link text, a pay minimum by the law's words); no value, no proof. */
+function quoted(
+  value: string | number | null | undefined,
   proof: FieldMetaRow | undefined,
 ): boolean {
   if (value === null || value === undefined) {
     return proof === undefined;
   }
   return proof !== undefined && proof.source_url !== null && proof.quote !== null;
+}
+
+/** True when any column of the pay minimum holds a value (D-1111). */
+function hasPayMin(o: {
+  pay_min_cents?: number | null | undefined;
+  pay_min_period?: string | null | undefined;
+  pay_min_annual_cents?: number | null | undefined;
+}): boolean {
+  return [o.pay_min_cents, o.pay_min_period, o.pay_min_annual_cents].some(
+    (value) => (value ?? null) !== null,
+  );
 }
 
 export const BOfficeSchema = z
@@ -258,6 +269,11 @@ export const BOfficeSchema = z
     // D-1111: false when the number of seats is not known; `seats` is then 1 and states nothing.
     // Absent or null reads as true. Such an office is not a placeholder: its other facts are known.
     seats_known: z.boolean().nullable().optional(),
+    // D-1111: the least a law lets the body pay, shown in the law's words. It is never pay: nothing
+    // sorts, filters or ranks by it. Optional so a row of an earlier revision still parses.
+    pay_min_cents: z.int().min(0).nullable().optional(),
+    pay_min_period: z.enum(['meeting', 'day', 'month', 'year']).nullable().optional(),
+    pay_min_annual_cents: z.int().min(0).nullable().optional(),
     field_meta: FieldMetaMapSchema,
   })
   .refine(
@@ -304,13 +320,23 @@ export const BOfficeSchema = z
       (o.pay_max_cents === null && o.pay_max_period === null && o.pay_max_annual_cents === null),
   ) // a placeholder office has no pay maximum
   .refine(
-    (o) => BODY_PAGE_COLUMNS.every((column) => bodyPageProved(o[column], o.field_meta[column])),
+    (o) => BODY_PAGE_COLUMNS.every((column) => quoted(o[column], o.field_meta[column])),
     'a body page or contact page needs its page URL and link text in field_meta, and a null one no proof',
   ) // D-1017
   .refine(
     (o) => o.seats_known !== false || (!o.placeholder && o.seats === 1),
     'an office whose number of seats is not known is no placeholder and has seats 1',
-  ); // D-1111
+  ) // D-1111
+  .refine(
+    (o) =>
+      !hasPayMin(o) || ((o.pay_min_cents ?? null) !== null && (o.pay_min_period ?? null) !== null),
+    'a pay minimum is an amount with its period',
+  ) // D-1111, as the maximum
+  .refine((o) => !o.placeholder || !hasPayMin(o), 'a placeholder office has no pay minimum')
+  .refine(
+    (o) => quoted(o.pay_min_cents, o.field_meta.pay_min_cents),
+    "a pay minimum needs the law's URL and words in field_meta, and a null one no proof",
+  );
 export type BOffice = z.infer<typeof BOfficeSchema>;
 
 export const BOfficePowerSchema = z

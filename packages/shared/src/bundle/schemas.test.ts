@@ -807,6 +807,74 @@ describe('bundle row schemas', () => {
     expect(parsed.pay_max_annual_cents).toBeNull();
   });
 
+  describe('the pay minimum of an office', () => {
+    const law = {
+      source_url: 'https://example.test/fixture-code',
+      quote: 'The salary shall be not less than $30,000 a year.',
+      confidence: 'high',
+      checked_at: '2026-12-24T03:00:00.000Z',
+    };
+    const base = ROW_FIXTURES.offices;
+    const minimum = {
+      ...base,
+      pay_min_cents: 3_000_000,
+      pay_min_period: 'year',
+      pay_min_annual_cents: 3_000_000,
+      field_meta: { ...base.field_meta, pay_min_cents: law },
+    };
+
+    it("parses with the law's words and never touches the pay or the maximum", () => {
+      const parsed = BOfficeSchema.parse(minimum);
+      expect(parsed.pay_min_cents).toBe(3_000_000);
+      expect(parsed.pay_min_period).toBe('year');
+      expect(parsed.pay_min_annual_cents).toBe(3_000_000);
+      expect(parsed.pay_amount_cents).toBe(base.pay_amount_cents);
+      expect(parsed.pay_annual_cents).toBe(base.pay_annual_cents);
+      expect(parsed.pay_max_cents).toBeNull();
+      for (const period of ['meeting', 'day', 'month', 'year']) {
+        const row = { ...minimum, pay_min_period: period, pay_min_annual_cents: null };
+        expect(passes('offices', row), period).toBe(true);
+      }
+      expect('pay_min_cents' in base).toBe(false);
+      expect(BOfficeSchema.parse(base).pay_min_cents ?? null).toBeNull();
+    });
+
+    it('needs its amount and its period', () => {
+      expect(passes('offices', { ...minimum, pay_min_period: null })).toBe(false);
+      expect(passes('offices', { ...base, pay_min_period: 'month' })).toBe(false);
+      expect(passes('offices', { ...base, pay_min_annual_cents: 3_000_000 })).toBe(false);
+      expect(passes('offices', { ...minimum, pay_min_period: 'week' })).toBe(false);
+      expect(passes('offices', { ...minimum, pay_min_cents: -1 })).toBe(false);
+      expect(passes('offices', { ...minimum, pay_min_cents: 1.5 })).toBe(false);
+      expect(passes('offices', { ...minimum, pay_min_annual_cents: -1 })).toBe(false);
+    });
+
+    it("needs the law's URL and words, and a null minimum has no proof", () => {
+      const low = { ...law, confidence: 'low' };
+      const withProof = (proof: unknown) => ({
+        ...minimum,
+        field_meta: { ...base.field_meta, pay_min_cents: proof },
+      });
+      expect(passes('offices', { ...minimum, field_meta: base.field_meta })).toBe(false);
+      expect(passes('offices', withProof({ ...low, quote: null }))).toBe(false);
+      expect(passes('offices', withProof({ ...low, source_url: null }))).toBe(false);
+      expect(
+        passes('offices', { ...base, field_meta: { ...base.field_meta, pay_min_cents: law } }),
+      ).toBe(false);
+    });
+
+    it('is not for a placeholder', () => {
+      const bare = {
+        pay_annual_cents: null,
+        filing_fee_cents: null,
+        signatures_required: null,
+        where_to_file: null,
+      };
+      expect(passes('offices', { ...minimum, ...bare })).toBe(true);
+      expect(passes('offices', { ...minimum, ...bare, placeholder: true })).toBe(false);
+    });
+  });
+
   it('an office whose number of seats is not known says so and is no placeholder', () => {
     const office = ROW_FIXTURES.offices;
     const unknown = { ...office, seats: 1, body_size: null, seats_up_next: null };

@@ -250,6 +250,12 @@ describe('the loader columns', () => {
     expect(columnType('offices', 'pay_max_annual_cents')).toBe('bigint');
   });
 
+  it('records the pay minimum', () => {
+    expect(columnType('offices', 'pay_min_cents')).toBe('bigint');
+    expect(columnType('offices', 'pay_min_period')).toBe('text');
+    expect(columnType('offices', 'pay_min_annual_cents')).toBe('bigint');
+  });
+
   it('records whether the number of seats is known', () => {
     expect(columnType('offices', 'seats_known')).toBe('bool');
   });

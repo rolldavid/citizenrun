@@ -4193,6 +4193,21 @@ describe('the approved facts migrations', () => {
     ]);
   });
 
+  it('an office has a nullable pay minimum with its validated checks', async () => {
+    expect(
+      await columnsOf('offices', ['pay_min_cents', 'pay_min_period', 'pay_min_annual_cents']),
+    ).toEqual([
+      { name: 'pay_min_annual_cents', type: 'bigint', nullable: 'YES', default: null },
+      { name: 'pay_min_cents', type: 'bigint', nullable: 'YES', default: null },
+      { name: 'pay_min_period', type: 'text', nullable: 'YES', default: null },
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.offices'::regclass and contype = 'c' and convalidated
+          and conname in ('offices_pay_min_cents_check', 'offices_pay_min_period_check')`),
+    ).toEqual(['offices_pay_min_cents_check', 'offices_pay_min_period_check']);
+  });
+
   it('the seats of an office are known unless a row says otherwise', async () => {
     expect(await columnsOf('offices', ['seats_known'])).toEqual([
       { name: 'seats_known', type: 'boolean', nullable: 'NO', default: 'true' },

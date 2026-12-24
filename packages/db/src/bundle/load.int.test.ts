@@ -2749,6 +2749,80 @@ describe('loadBundle with pay maximums', () => {
   });
 });
 
+describe('loadBundle with pay minimums', () => {
+  const LAW = {
+    source_url: 'https://example.test/fixture-code',
+    quote: 'The salary shall be not less than $30,000 a year.',
+    confidence: 'high',
+    checked_at: '2027-01-15T00:00:00.000Z',
+  };
+
+  /** The ZZ bundle with a yearly minimum on office 1. */
+  function payMinBundle(cents: number): FixtureRows {
+    const files = zzBundle({ today: TODAY });
+    const seat = only(rowsOf(files, 'offices').filter((row) => row.source_key === officeSlug(1)));
+    seat.pay_min_cents = cents;
+    seat.pay_min_period = 'year';
+    seat.pay_min_annual_cents = cents;
+    seat.field_meta = { pay_min_cents: LAW };
+    return files;
+  }
+
+  async function minimums(): Promise<Record<string, unknown>[]> {
+    return query(
+      sql`select slug, pay_min_cents::int as cents, pay_min_period as period,
+                 pay_min_annual_cents::int as annual, field_meta,
+                 coalesce(pay_amount_cents, pay_annual_cents, pay_max_cents, pay_max_annual_cents,
+                          pay_sort_cents, term_pay_cents, effective_hourly_cents) as pay
+          from offices where pay_min_cents is not null order by slug`,
+    );
+  }
+
+  it('the minimum loads with its proof, is never pay, and the same rows again write nothing', async () => {
+    const db = getTestDb();
+    const { result } = await loadFixture(db, input(0, payMinBundle(3_000_000)), { now: NOW });
+    expect(result.status).toBe('loaded');
+    expect(await minimums()).toEqual([
+      {
+        slug: officeSlug(1),
+        cents: 3_000_000,
+        period: 'year',
+        annual: 3_000_000,
+        field_meta: { pay_min_cents: LAW },
+        pay: null,
+      },
+    ]);
+    const again = await loadFixture(db, input(1, payMinBundle(3_000_000)), { now: LATER });
+    expect(again.result.status).toBe('loaded');
+    expect(await changesOf(again.bundleId)).toEqual([]);
+  });
+
+  it('a changed minimum marks the office changed, and a revert restores it', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, payMinBundle(3_000_000)), { now: NOW });
+    const { bundleId } = await loadFixture(db, input(1, payMinBundle(3_600_000)), { now: LATER });
+    expect(await minimums()).toMatchObject([{ cents: 3_600_000 }]);
+    expect((await office(officeSlug(1))).changed_at).toBe(LATER.toISOString());
+    expect((await office(officeSlug(2))).changed_at).toBe(NOW.toISOString());
+    await revertBundle(db, bundleId, THIRD);
+    expect(await minimums()).toMatchObject([{ cents: 3_000_000, annual: 3_000_000 }]);
+  });
+
+  it('the table refuses a minimum of another period or below zero', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, payMinBundle(3_000_000)), { now: NOW });
+    for (const change of [
+      sql`pay_min_period = 'week'`,
+      sql`pay_min_cents = -1`,
+      sql`pay_min_annual_cents = -1`,
+    ]) {
+      await expect(
+        db.execute(sql`update offices set ${change} where slug = ${officeSlug(1)}`),
+      ).rejects.toThrow();
+    }
+  });
+});
+
 describe('loadBundle with an unknown number of seats', () => {
   async function unknownSeats(): Promise<{ slug: string; placeholder: boolean; seats: number }[]> {
     return query(
