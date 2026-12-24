@@ -1650,15 +1650,32 @@ const LIST_TEXT_HITS = 30_000;
 type TextRead = 'first' | 'matches' | null;
 
 /**
- * The ids of the states' offices that match the typed words, at most LIST_TEXT_HITS of them by the
- * words. `also` is a test of the office `h` that leaves out those of no use to the page.
+ * The ids of the states' offices that match the typed words, at most `most` of them by the words.
+ * The list's other filters, and `also`, a test of the office `o`, are asked of each office before it
+ * counts, so that the limit never drops one that the list holds.
  */
-export function textHits(q: string, states: readonly string[], also: SQL = sql`true`): SQL {
+export function textHits(
+  q: string,
+  states: readonly string[],
+  filters: OfficeListFilters,
+  todayPagoPago: string,
+  also: SQL = sql`true`,
+  most: number = LIST_TEXT_HITS,
+): SQL {
+  const tests = sql.join(
+    [
+      ...officeListFilterSql({ ...filters, minImpact: null, q: null }, todayPagoPago, sql`null`),
+      also,
+    ],
+    sql` and `,
+  );
   // index: offices_search, offices_title_near
-  return sql`(select h.id from offices h
-              where h.search @@ websearch_to_tsquery('english', ${q}) and h.retired_at is null
-                and h.state = any(${sql.param(states)}::char(2)[]) and ${also}
-              limit ${LIST_TEXT_HITS})
+  return sql`(select o.id from offices o
+              ${filterJoins(filters)}
+              where o.search @@ websearch_to_tsquery('english', ${q}) and o.retired_at is null
+                and not o.placeholder
+                and o.state = any(${sql.param(states)}::char(2)[]) and ${tests}
+              limit ${most})
              union
              select h.id from offices h where h.title % ${q} and h.retired_at is null`;
 }
@@ -1722,7 +1739,7 @@ function narrowedPageSql(
             ${limit}`;
   const hits =
     text === 'matches' && filters.q !== null
-      ? sql`with hits as materialized (${textHits(filters.q, input.states)}) `
+      ? sql`with hits as materialized (${textHits(filters.q, input.states, filters, todayPagoPago)}) `
       : sql``;
   // index: offices_list, office_issues_list, office_issues_pkey, user_issues_pkey, jurisdictions_pkey
   return sql`${hits}select o.id, o.k, false as p, o.next_filing_deadline::text as "nextFilingDeadline",

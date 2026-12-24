@@ -22,6 +22,7 @@ import {
   officeListRankedPage,
   officeListSetPage,
   officeSummaryRows,
+  textHits,
 } from './civic.ts';
 import type {
   OfficeListAfter,
@@ -295,6 +296,38 @@ describe('L-office-list statements', () => {
       filters: { q: 'treasurer' },
     });
     expect(idsOf(rows).sort()).toEqual([vector.id, trigram.id].sort());
+  });
+
+  it('an office that a filter leaves out never takes a place among the counted matches', async () => {
+    const db = getTestDb();
+    const county = await insertJurisdiction(db, { kind: 'county' });
+    const made = [];
+    // Of the offices that hold the word, only the last inserted pays enough and is a county's.
+    for (const pay of [null, 10_000, 20_000, 9_000_000]) {
+      const office = await insertOffice(db, {
+        jurisdictionId: county.id,
+        title: 'Fixture Common Word Holder',
+        payAnnualCents: pay,
+      });
+      made.push({ id: office.id, state: office.state });
+    }
+    await refreshOfficeSearch(
+      db,
+      made.map((office) => office.id),
+    );
+    const states = [...new Set(made.map((office) => office.state))];
+    const hits = await db.execute<{ id: string }>(
+      textHits(
+        'holder',
+        states,
+        { ...NO_FILTERS, jurisdictionKinds: ['county'], minPayCents: 5_000_000 },
+        TODAY,
+        sql`true`,
+        1,
+      ),
+      'objects',
+    );
+    expect(hits.map((hit) => hit.id)).toEqual([made.at(-1)?.id]);
   });
 
   it('the descending keyset puts nulls last and breaks ties by id', async () => {
