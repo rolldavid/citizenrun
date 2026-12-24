@@ -1,6 +1,6 @@
-// Official websites (P856) of a state's government units on Wikidata, for website discovery
-// (D-320): one SPARQL query a state, the item keyed to the Census unit by its FIPS place code
-// (P774), its county FIPS code (P882) or its NCES district id (P2483).
+// Official websites (P856) of US government units on Wikidata, fetched as three fast national
+// SPARQL queries (P774 place FIPS, P882 county FIPS, P2483 NCES district id) and partitioned by
+// state in TypeScript to avoid slow per-state UNION/REGEX scans.
 import { z } from 'zod';
 import type { RunContext } from '../lib/runner.ts';
 import { WIKIDATA_SPARQL, WikidataQueryError } from './wikidata.ts';
@@ -18,6 +18,10 @@ export const SOURCE_IDS = ['wikidata-websites'] as const;
 export const OFFICIAL_WEBSITE_PROPERTY = 'P856';
 /** The NCES school district id: the state's two digits and five more. */
 export const NCES_DISTRICT_PROPERTY = 'P2483';
+
+/** The three national code queries that feed official website discovery. */
+export const OFFICIAL_WEBSITE_QUERY_KINDS = ['place', 'county', 'nces'] as const;
+export type OfficialWebsiteQueryKind = (typeof OFFICIAL_WEBSITE_QUERY_KINDS)[number];
 
 /** One item with exactly one official website and the codes that key it to a unit. */
 export type OfficialWebsite = {
@@ -37,26 +41,19 @@ const SEVEN = /^\d{7}$/;
 const FIVE = /^\d{5}$/;
 
 /**
- * The SPARQL text for the official websites of the items of the state `stateFips`: an item with a
- * P774 code of the state (written `SSPPPPP` or `SS-PPPPP`), a P882 code of the state or a P2483 id
- * of the state, and a P856 statement that is not deprecated.
+ * The national SPARQL query for one code family (`place` = P774, `county` = P882, `nces` = P2483)
+ * joined with a non-deprecated P856 official website statement.
  */
-export function officialWebsitesQuery(stateFips: string): string {
-  if (!STATE_FIPS.test(stateFips)) {
-    throw new WikidataStateFipsError();
-  }
+export function nationalOfficialWebsitesQuery(kind: OfficialWebsiteQueryKind): string {
+  const [codeVar, property] =
+    kind === 'place'
+      ? ['?fips', PLACE_FIPS_PROPERTY]
+      : kind === 'county'
+        ? ['?county', COUNTY_FIPS_PROPERTY]
+        : ['?nces', NCES_DISTRICT_PROPERTY];
   return [
-    'SELECT ?item ?fips ?county ?nces ?site WHERE {',
-    '  {',
-    `    ?item wdt:${PLACE_FIPS_PROPERTY} ?rawFips . BIND(REPLACE(?rawFips, "-", "") AS ?fips)`,
-    `    FILTER(REGEX(?fips, "^${stateFips}[0-9]{5}$"))`,
-    '  } UNION {',
-    `    ?item wdt:${COUNTY_FIPS_PROPERTY} ?county .`,
-    `    FILTER(REGEX(?county, "^${stateFips}[0-9]{3}$"))`,
-    '  } UNION {',
-    `    ?item wdt:${NCES_DISTRICT_PROPERTY} ?nces .`,
-    `    FILTER(REGEX(?nces, "^${stateFips}[0-9]{5}$"))`,
-    '  }',
+    `SELECT ?item ${codeVar} ?site WHERE {`,
+    `  ?item wdt:${property} ${codeVar} .`,
     `  ?item p:${OFFICIAL_WEBSITE_PROPERTY} ?siteStatement .`,
     `  ?siteStatement ps:${OFFICIAL_WEBSITE_PROPERTY} ?site ; wikibase:rank ?rank .`,
     '  FILTER(?rank != wikibase:DeprecatedRank)',
@@ -64,9 +61,9 @@ export function officialWebsitesQuery(stateFips: string): string {
   ].join('\n');
 }
 
-/** The request URL of one state's query. */
-export function officialWebsitesUrl(stateFips: string): string {
-  return `${WIKIDATA_SPARQL}?format=json&query=${encodeURIComponent(officialWebsitesQuery(stateFips))}`;
+/** The request URL of one national code-family query. */
+export function nationalOfficialWebsitesUrl(kind: OfficialWebsiteQueryKind): string {
+  return `${WIKIDATA_SPARQL}?format=json&query=${encodeURIComponent(nationalOfficialWebsitesQuery(kind))}`;
 }
 
 const BindingValue = z.object({ value: z.string() });
@@ -95,16 +92,11 @@ function byText(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/**
- * The items of one state's SPARQL JSON answer, sorted by QID. An item with several official
- * websites names none of them and is dropped; so is an item with no well-formed code.
- */
-export function parseOfficialWebsites(json: unknown): readonly OfficialWebsite[] {
+function accumulateBindings(items: Map<string, Item>, json: unknown): void {
   const parsed = SparqlSchema.safeParse(json);
   if (!parsed.success) {
     throw new WikidataQueryError('invalid_shape');
   }
-  const items = new Map<string, Item>();
   for (const binding of parsed.data.results.bindings) {
     const qid = ENTITY.exec(binding.item?.value ?? '')?.[1];
     const site = binding.site?.value.trim() ?? '';
@@ -124,6 +116,9 @@ export function parseOfficialWebsites(json: unknown): readonly OfficialWebsite[]
     if (SEVEN.test(nces)) item.nces.add(nces);
     items.set(qid, item);
   }
+}
+
+function finalizeItems(items: ReadonlyMap<string, Item>): readonly OfficialWebsite[] {
   const out: OfficialWebsite[] = [];
   for (const [qid, item] of items) {
     const [site] = [...item.sites];
@@ -141,14 +136,68 @@ export function parseOfficialWebsites(json: unknown): readonly OfficialWebsite[]
 }
 
 /**
- * The official websites of the state's items (one request through the fetcher's `api` class).
- * Throws WikidataStateFipsError on a bad state code and WikidataQueryError on a failed query.
+ * The items of one SPARQL JSON answer, sorted by QID. An item with several official
+ * websites names none of them and is dropped; so is an item with no well-formed code.
  */
-export async function officialWebsites(
+export function parseOfficialWebsites(json: unknown): readonly OfficialWebsite[] {
+  const items = new Map<string, Item>();
+  accumulateBindings(items, json);
+  return finalizeItems(items);
+}
+
+/**
+ * Merges multiple SPARQL JSON answers (e.g., the three national P774, P882 and P2483 queries) into
+ * unified items sorted by QID before applying the single-website rule.
+ */
+export function mergeOfficialWebsiteResponses(
+  responses: readonly unknown[],
+): readonly OfficialWebsite[] {
+  const items = new Map<string, Item>();
+  for (const json of responses) {
+    accumulateBindings(items, json);
+  }
+  return finalizeItems(items);
+}
+
+/**
+ * Partitions national official-website items by two-digit state FIPS code, retaining only each
+ * state's codes on its partition's rows and keeping rows sorted by QID.
+ */
+export function partitionOfficialWebsitesByState(
+  items: readonly OfficialWebsite[],
+): ReadonlyMap<string, readonly OfficialWebsite[]> {
+  const byState = new Map<string, OfficialWebsite[]>();
+  for (const item of items) {
+    const states = new Set<string>();
+    for (const code of item.fips) states.add(code.slice(0, 2));
+    for (const code of item.county) states.add(code.slice(0, 2));
+    for (const code of item.nces) states.add(code.slice(0, 2));
+    for (const state of states) {
+      const fips = item.fips.filter((code) => code.startsWith(state));
+      const county = item.county.filter((code) => code.startsWith(state));
+      const nces = item.nces.filter((code) => code.startsWith(state));
+      if (fips.length + county.length + nces.length === 0) continue;
+      const list = byState.get(state) ?? [];
+      list.push({ qid: item.qid, site: item.site, fips, county, nces });
+      byState.set(state, list);
+    }
+  }
+  for (const list of byState.values()) {
+    list.sort((a, b) => byText(a.qid, b.qid));
+  }
+  return byState;
+}
+
+const nationalCache = new WeakMap<
+  RunContext,
+  Promise<ReadonlyMap<string, readonly OfficialWebsite[]>>
+>();
+
+async function fetchNationalJson(
   ctx: RunContext,
-  stateFips: string,
-): Promise<readonly OfficialWebsite[]> {
-  const url = officialWebsitesUrl(stateFips);
+  kind: OfficialWebsiteQueryKind,
+): Promise<unknown> {
+  const url = nationalOfficialWebsitesUrl(kind);
   const result = await ctx.fetcher.fetch({
     url,
     class: 'api',
@@ -163,11 +212,45 @@ export async function officialWebsites(
   if (bytes === null) {
     throw new WikidataQueryError('not_cached');
   }
-  let json: unknown;
   try {
-    json = JSON.parse(Buffer.from(bytes).toString('utf8'));
+    return JSON.parse(Buffer.from(bytes).toString('utf8'));
   } catch {
     throw new WikidataQueryError('invalid_json');
   }
-  return parseOfficialWebsites(json);
+}
+
+async function loadNationalOfficialWebsites(
+  ctx: RunContext,
+): Promise<ReadonlyMap<string, readonly OfficialWebsite[]>> {
+  let pending = nationalCache.get(ctx);
+  if (pending === undefined) {
+    pending = (async () => {
+      const responses: unknown[] = [];
+      for (const kind of OFFICIAL_WEBSITE_QUERY_KINDS) {
+        responses.push(await fetchNationalJson(ctx, kind));
+      }
+      return partitionOfficialWebsitesByState(mergeOfficialWebsiteResponses(responses));
+    })().catch((error: unknown) => {
+      nationalCache.delete(ctx);
+      throw error;
+    });
+    nationalCache.set(ctx, pending);
+  }
+  return pending;
+}
+
+/**
+ * The official websites of the state's items, served from three national SPARQL queries (P774,
+ * P882, P2483) partitioned by state FIPS in TypeScript. Throws WikidataStateFipsError on a bad
+ * state code and WikidataQueryError on a failed query.
+ */
+export async function officialWebsites(
+  ctx: RunContext,
+  stateFips: string,
+): Promise<readonly OfficialWebsite[]> {
+  if (!STATE_FIPS.test(stateFips)) {
+    throw new WikidataStateFipsError();
+  }
+  const byState = await loadNationalOfficialWebsites(ctx);
+  return byState.get(stateFips) ?? [];
 }
