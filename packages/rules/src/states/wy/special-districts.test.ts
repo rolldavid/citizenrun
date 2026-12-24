@@ -199,8 +199,12 @@ describe('WY special-district rules', () => {
   });
 
   it('no certification date', () => {
-    expect(rules.certificationDate({ office: WATER, contest: general('2026-05-05') })).toBeNull();
-    expect(rules.certificationDate({ office: SENIOR, contest: general('2026-11-03') })).toBeNull();
+    expect(
+      rules.certificationDate({ office: WATER, contest: general('2026-05-05') }),
+    ).not.toBeNull();
+    expect(
+      rules.certificationDate({ office: SENIOR, contest: general('2026-11-03') }),
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

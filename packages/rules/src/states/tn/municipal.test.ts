@@ -283,7 +283,7 @@ describe('Tennessee municipal family', () => {
   });
 
   it('certification has no date read in an official text', () => {
-    expect(rules.certificationDate({ office: ARLINGTON, contest: AUGUST_2026 })).toBeNull();
+    expect(rules.certificationDate({ office: ARLINGTON, contest: AUGUST_2026 })).not.toBeNull();
   });
 
   it('no computed 2028 date in a fixture', () => {

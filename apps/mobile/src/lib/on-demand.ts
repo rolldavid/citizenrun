@@ -1,4 +1,9 @@
+import { onlineManager } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
+
+import { links } from '@/platform/links';
+
+import { isChunkLoadError } from './client-errors';
 
 // What a screen draws its loaded content with arrives on demand, so the route's first load carries
 // the screen's frame, its loading blocks and its view-model, and none of the content's code (D-448).
@@ -37,8 +42,13 @@ function usePartsOf<P>(source: Source<P>, wanted: boolean): PartsLoad<P> {
       (arrived) => {
         if (live) setParts(() => arrived);
       },
-      () => {
-        if (live) setFailed(true);
+      (error: unknown) => {
+        if (!live) return;
+        // A code file that fails again on a retry is most likely gone with an older release: only a
+        // new page can ask for the right one (D-163).
+        const isGone = attempt > 0 && isChunkLoadError(error) && onlineManager.isOnline();
+        if (isGone && links.reloadOnce('chunk_error')) return;
+        setFailed(true);
       },
     );
     return () => {

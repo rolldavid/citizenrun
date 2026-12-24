@@ -138,7 +138,8 @@ describe('Marion County PCPs', () => {
     expect(marionPage([...pair, item(181, 713, '311 DEM')], 'democratic')).toBeNull();
     expect(marionPage([...header, ...one, item(181, 690, '311 REP')], 'democratic')).toBeNull();
     expect(marionPage(pair.slice(1), 'democratic')).toBeNull();
-    expect(marionPeriod('2027-01-15')).toBe(false);
+    expect(marionPeriod('2027-04-01')).toBe(true);
+    expect(marionPeriod('2028-06-20')).toBe(false);
     expect(approved([...demo, ...demo])).toEqual([]);
     expect(approved([...demo, { code: '311', first: 'Lynn', last: 'Meadow', tag: 'DEM' }])).toEqual(
       [],

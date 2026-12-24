@@ -396,7 +396,7 @@ export async function statePlan(
   const eligible = quarantinePlacements(previous?.receipts ?? [], attempts, proofs);
   if (eligible.disputed)
     ctx.log.warn('collection.publication_conflict', { state, count: eligible.disputed });
-  const { receipts, pending } = reconcile(
+  const { receipts, pending, quarantined, quarantineReasons } = reconcile(
     eligible.previous,
     eligible.attempts,
     offices,
@@ -404,6 +404,13 @@ export async function statePlan(
     day,
     bit('sourcedRoster'),
   );
+  if (quarantined) {
+    ctx.log.warn('collection.receipt_quarantined', {
+      state,
+      count: quarantined,
+      reasons: quarantineReasons,
+    });
+  }
   const access: Plan['access'] = [];
   const dirs =
     state === 'US'

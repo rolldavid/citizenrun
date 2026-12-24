@@ -21,10 +21,12 @@ import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { listZip, openZipEntry } from '../lib/zip.ts';
 import {
+  EDITION_FILES_DIR,
   EDITION_RECORD_FILE,
   datasetTempFile,
   ensureDatasetFile,
   readEditionRecord,
+  rememberEditionRecord,
 } from './dataset.ts';
 import type { EnsureDatasetFileOptions } from './dataset.ts';
 import { MEDSL_MIRRORS, loadMirrorFile } from './medsl-mirror.ts';
@@ -368,7 +370,7 @@ export async function* readMedslRows(
 }
 
 /** True when `head` (the first bytes of a body) is a zip, or a text whose first line holds every MEDSL column. */
-export function looksLikeMedslFile(head: Uint8Array): boolean {
+export function looksLikeMedslFile(head: Uint8Array, year: number | null = null): boolean {
   if (ZIP_SIGNATURE.every((byte, i) => head[i] === byte)) {
     return true;
   }
@@ -378,7 +380,7 @@ export function looksLikeMedslFile(head: Uint8Array): boolean {
   const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
   const delimiter = firstLine.includes('\t') ? '\t' : ',';
   const names = firstLine.split(delimiter).map((name) => name.trim().replace(/^"|"$/g, ''));
-  return missingMedslColumns(names).length === 0;
+  return missingMedslColumns(names, year).length === 0;
 }
 
 // --- picking a state's file ---
@@ -810,7 +812,11 @@ async function download(
   guestbook: boolean,
 ): Promise<Downloaded> {
   const recording = recorder(ctx);
-  const result = await ensureDatasetFile(recording.ctx, { ...opts, maxBytes: MEDSL_MAX_BYTES });
+  const result = await ensureDatasetFile(recording.ctx, {
+    ...opts,
+    maxBytes: MEDSL_MAX_BYTES,
+    perFileRecord: true,
+  });
   if ('key' in result) {
     // The edition record was written through the recording context; read it into this one so
     // `datasetEntry` finds it.
@@ -1008,17 +1014,26 @@ async function loadPicked(
   // the catalog entry, is read as it is without re-fetching from Dataverse.
   const record = await readEditionRecord(ctx, datasetId, edition);
   const seededKey = bucketKeys.dataset(datasetId, edition, fileName);
+  const fileExists = (await ctx.bucket.head(seededKey)) !== null;
   const hasStored =
-    record !== null &&
-    record.files.some((entry) => entry.name === fileName) &&
-    (await ctx.bucket.head(seededKey)) !== null;
+    record !== null && record.files.some((entry) => entry.name === fileName) && fileExists;
   const seeded = record?.seeded === true && hasStored;
   const verifiedStored =
     !seeded &&
-    hasStored &&
+    fileExists &&
     file.md5 !== null &&
     (await md5Of(ctx, seededKey)) === file.md5 &&
-    looksLikeMedslFile(await headOf(ctx, seededKey));
+    looksLikeMedslFile(await headOf(ctx, seededKey), year);
+  if (verifiedStored && record === null) {
+    rememberEditionRecord(ctx, {
+      dataset: datasetId,
+      edition,
+      downloaded_on: /^\d{4}-\d{2}-\d{2}$/.test(edition) ? edition : ctx.today,
+      source_url: sourceUrl,
+      seeded: false,
+      files: [],
+    });
+  }
   const mirror = MEDSL_MIRRORS[year];
   if (!seeded && !verifiedStored && dataset.guestbook && mirror !== undefined) {
     // The Dataverse would answer 400 behind its guestbook: the year's GitHub copy is read instead,
@@ -1081,10 +1096,42 @@ async function loadPicked(
  * is `needs_seed`; a year or state with no file, or an alias file holding another state's rows, is
  * `not_found`.
  */
+const PART_SUFFIX = /\.part-[^/]+$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const FALLBACK_MEDSL_SOURCE_URL = `${DATAVERSE}/dataverse/medsl`;
+
+function pickStoredFileName(
+  fileNames: readonly string[],
+  year: MedslYear,
+  state: string,
+  codes: ReadonlySet<string>,
+  aliases: MedslFileAliases,
+): { name: string; isAlias: boolean } | null {
+  const own = fileNames.filter(
+    (name) => !isDocument(name) && stateTokens(name, codes).includes(state),
+  );
+  const whole = own.filter((name) => !isLocal(name));
+  const files = whole.length > 0 ? whole : own;
+  if (files.length > 0) {
+    const shortest = Math.min(...files.map((name) => stem(name).length));
+    const picked = files.filter((name) => stem(name).length === shortest);
+    if (picked.length === 1 && picked[0] !== undefined) {
+      return { name: picked[0], isAlias: false };
+    }
+    return null;
+  }
+  const aliasName = aliases[year]?.[state];
+  if (aliasName !== undefined && fileNames.includes(aliasName)) {
+    return { name: aliasName, isAlias: true };
+  }
+  return null;
+}
+
 /**
  * Reads an already-stored or seeded MEDSL release from the bucket when Dataverse is unreachable or
- * blocked and no cached catalog exists yet. Only returns an edition whose stored state file exists
- * and passes the MEDSL header/format probe.
+ * blocked. Checks recorded files from `_edition.json` / `_files/` first, then falls back to direct
+ * objects listed under the dataset prefix. Only returns a file that exists in storage and passes
+ * the MEDSL header/format probe.
  */
 async function loadStoredMedslYear(
   ctx: RunContext,
@@ -1097,52 +1144,92 @@ async function loadStoredMedslYear(
 ): Promise<MedslYearSource | null> {
   const prefix = `datasets/${datasetId}/`;
   const editions = new Set<string>();
+  const objectsByEdition = new Map<string, { name: string; lastModified: Date }[]>();
   for await (const obj of ctx.bucket.list(prefix)) {
     const rest = obj.key.slice(prefix.length);
     const slash = rest.indexOf('/');
     if (slash <= 0) continue;
-    if (rest.slice(slash + 1) === EDITION_RECORD_FILE) {
-      editions.add(rest.slice(0, slash));
+    const edition = rest.slice(0, slash);
+    const rel = rest.slice(slash + 1);
+    editions.add(edition);
+    if (
+      rel === EDITION_RECORD_FILE ||
+      rel.startsWith(`${EDITION_FILES_DIR}/`) ||
+      rel.includes('/') ||
+      PART_SUFFIX.test(rel)
+    ) {
+      continue;
     }
+    const list = objectsByEdition.get(edition) ?? [];
+    list.push({ name: rel, lastModified: obj.lastModified });
+    objectsByEdition.set(edition, list);
   }
   const ordered = [...editions].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
   for (const edition of ordered) {
     const record = await readEditionRecord(ctx, datasetId, edition);
-    if (record === null || record.files.length === 0) continue;
-    const own = record.files.filter(
-      (entry) => !isDocument(entry.name) && stateTokens(entry.name, codes).includes(state),
-    );
-    const whole = own.filter((entry) => !isLocal(entry.name));
-    const files = whole.length > 0 ? whole : own;
-    const shortest = files.length > 0 ? Math.min(...files.map((e) => stem(e.name).length)) : 0;
-    const picked = files.filter((entry) => stem(entry.name).length === shortest);
-    let chosen = picked.length === 1 ? picked[0] : undefined;
-    let isAlias = false;
-    if (chosen === undefined && files.length === 0) {
-      const aliasName = aliases[year]?.[state];
-      if (aliasName !== undefined) {
-        chosen = record.files.find((entry) => entry.name === aliasName);
-        isAlias = chosen !== undefined;
+    const candidates: { name: string; isAlias: boolean; unlisted: boolean }[] = [];
+    if (record !== null && record.files.length > 0) {
+      const fromRecord = pickStoredFileName(
+        record.files.map((entry) => entry.name),
+        year,
+        state,
+        codes,
+        aliases,
+      );
+      if (fromRecord !== null) {
+        candidates.push({ ...fromRecord, unlisted: false });
       }
     }
-    if (chosen === undefined) continue;
-    const key = bucketKeys.dataset(datasetId, edition, chosen.name);
-    if ((await ctx.bucket.head(key)) === null) continue;
-    if (!looksLikeMedslFile(await headOf(ctx, key))) continue;
-    ctx.log.warn('medsl.stored_edition_fallback', {
-      dataset: datasetId,
-      edition,
-      state,
-      reason,
-    });
-    const source: MedslYearSource = {
-      status: 'ok',
-      datasetId,
-      edition,
-      sourceUrl: record.source_url,
-      lines: yearChecked(storedLines(ctx, key, chosen.name), year),
-    };
-    return checkedAlias(source, state, year, isAlias);
+    const storedObjects = objectsByEdition.get(edition) ?? [];
+    if (storedObjects.length > 0) {
+      const fromListing = pickStoredFileName(
+        storedObjects.map((entry) => entry.name),
+        year,
+        state,
+        codes,
+        aliases,
+      );
+      if (
+        fromListing !== null &&
+        !candidates.some((candidate) => candidate.name === fromListing.name)
+      ) {
+        candidates.push({ ...fromListing, unlisted: true });
+      }
+    }
+    for (const candidate of candidates) {
+      const key = bucketKeys.dataset(datasetId, edition, candidate.name);
+      const info = await ctx.bucket.head(key);
+      if (info === null) continue;
+      if (!looksLikeMedslFile(await headOf(ctx, key), year)) continue;
+      const sourceUrl = record?.source_url ?? FALLBACK_MEDSL_SOURCE_URL;
+      if (record === null) {
+        rememberEditionRecord(ctx, {
+          dataset: datasetId,
+          edition,
+          downloaded_on: ISO_DATE.test(edition)
+            ? edition
+            : info.lastModified.toISOString().slice(0, 10),
+          source_url: sourceUrl,
+          seeded: false,
+          files: [],
+        });
+      }
+      ctx.log.warn('medsl.stored_edition_fallback', {
+        dataset: datasetId,
+        edition,
+        state,
+        reason,
+        ...(candidate.unlisted ? { unlisted: true } : {}),
+      });
+      const source: MedslYearSource = {
+        status: 'ok',
+        datasetId,
+        edition,
+        sourceUrl,
+        lines: yearChecked(storedLines(ctx, key, candidate.name), year),
+      };
+      return checkedAlias(source, state, year, candidate.isAlias);
+    }
   }
   return null;
 }
@@ -1155,7 +1242,23 @@ export async function loadMedslYear(
 ): Promise<MedslYearSource> {
   const datasetId = `medsl-precinct-${String(year)}`;
   try {
-    return await loadDataverse(ctx, year, state, aliases);
+    const loaded = await loadDataverse(ctx, year, state, aliases);
+    if (loaded.status === 'failed') {
+      const codes = new Set([...STATE_CODES, state]);
+      const stored = await loadStoredMedslYear(
+        ctx,
+        year,
+        state,
+        datasetId,
+        codes,
+        aliases,
+        loaded.detail,
+      );
+      if (stored !== null) {
+        return stored;
+      }
+    }
+    return loaded;
   } catch (error) {
     if (error instanceof MedslRequestError) {
       const codes = new Set([...STATE_CODES, state]);

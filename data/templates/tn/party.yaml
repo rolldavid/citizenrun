@@ -148,3 +148,39 @@ party_committee:
       wikidata_position: null
       roster_url: null
       placeholder: true
+    # County party chair chosen under party rules; statutory vacancy committees include each
+    # county's chair (Tenn. Code Ann. § 2-13-204(b)(2)). No public ballot election or filing.
+    - key: 'county-chair'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} County Chair'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html'
+          quote: "If the office is to be filled by the voters of more than one (1) county, the party's chairs of its county executive committees in those counties whose voters will fill the office shall form a committee to determine the method of nomination."
+          citation: 'Tenn. Code Ann. § 2-13-204(b)(2)'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'tn_party_county_chair'
+      track_set: 'tn_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html'
+        quote: "If the office is to be filled by the voters of more than one (1) county, the party's chairs of its county executive committees in those counties whose voters will fill the office shall form a committee to determine the method of nomination."
+        citation: 'Tenn. Code Ann. § 2-13-204(b)(2)'
+      powers: []
+      pay:
+        local: true
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null

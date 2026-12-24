@@ -645,17 +645,73 @@ describe('the tx-tec parsers', () => {
     });
   });
 
-  it('the fixture filers are the officeholder and speaker accounts and the committees, every other role counted by its code', () => {
+  it('includes JCOH judicial accounts for covered appellate offices and drops non-covered judicial offices', () => {
+    const base = FILERS.rows.find((row) => row['filerTypeCd'] === 'COH');
+    if (base === undefined) throw new Error('filers.csv holds no COH row');
+    const scJustice = {
+      ...base,
+      filerIdent: '00090233',
+      filerTypeCd: 'JCOH',
+      filerName: 'Fixture, Judge (The Honorable)',
+      filerHoldOfficeCd: 'JUSTICE_SC',
+      filerHoldOfficeDistrict: '',
+      ctaSeekOfficeCd: 'JUSTICE_SC',
+      ctaSeekOfficeDistrict: '',
+    };
+    const coaJustice = {
+      ...base,
+      filerIdent: '00012321',
+      filerTypeCd: 'JCOH',
+      filerName: 'Sample, Justice (Mr.)',
+      filerHoldOfficeCd: '',
+      filerHoldOfficeDistrict: '',
+      ctaSeekOfficeCd: 'JUSTICE_COA',
+      ctaSeekOfficeDistrict: '5',
+    };
+    const districtJudge = {
+      ...base,
+      filerIdent: '00020445',
+      filerTypeCd: 'JCOH',
+      filerName: 'Other, Judge',
+      filerHoldOfficeCd: 'JUDGEDIST',
+      filerHoldOfficeDistrict: '133',
+      ctaSeekOfficeCd: 'JUDGEDIST',
+      ctaSeekOfficeDistrict: '133',
+    };
+    const parsed = parseTxFilerRows([scJustice, coaJustice, districtJudge]);
+    expect(parsed.filers).toEqual([
+      {
+        filerId: '00012321',
+        officeText: 'JUSTICE_COA',
+        district: '5',
+        candidateName: 'Sample, Justice (Mr.)',
+        electionYear: null,
+      },
+      {
+        filerId: '00090233',
+        officeText: 'JUSTICE_SC',
+        district: null,
+        candidateName: 'Fixture, Judge',
+        electionYear: null,
+      },
+    ]);
+    expect(parsed.dropped).toEqual({ role_other_office: 1 });
+    for (const filer of parsed.filers) {
+      expect(txTecProfile.statewideOfficeOf?.(filer.officeText)).toBe('state-appellate-judge');
+    }
+  });
+
+  it('the fixture filers are the officeholder, judicial, and speaker accounts and the committees, every other role counted by its code', () => {
     const parsed = parseTxFilerRows(FILERS.rows);
     const kept = FILERS.rows.filter((row) =>
-      ['COH', 'SPK', 'SPAC'].includes(row['filerTypeCd'] ?? ''),
+      ['COH', 'JCOH', 'SPK', 'SPAC'].includes(row['filerTypeCd'] ?? ''),
     );
     expect(parsed.filers.length).toBeGreaterThan(0);
     expect(parsed.filers.map((filer) => filer.filerId)).toEqual(
       [...new Set(kept.map((row) => row['filerIdent'] ?? ''))].sort(),
     );
     const others = FILERS.rows.filter(
-      (row) => !['COH', 'SPK', 'SPAC'].includes(row['filerTypeCd'] ?? ''),
+      (row) => !['COH', 'JCOH', 'SPK', 'SPAC'].includes(row['filerTypeCd'] ?? ''),
     );
     for (const row of others) {
       expect(parsed.dropped[`role:${row['filerTypeCd'] ?? ''}`]).toBeGreaterThan(0);

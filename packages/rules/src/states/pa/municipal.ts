@@ -9,6 +9,7 @@
 // exception (D-330): the state default is given.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { paCountyCertification } from '../statutory-certification.ts';
 import {
   TUESDAY,
   addDays,
@@ -443,8 +444,6 @@ export const paMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...PA_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  // The county board's computation and certification of the returns (25 P.S. § 3154) was not
-  // read for a computable day: no date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => paCountyCertification(contest),
   runPlan,
 };

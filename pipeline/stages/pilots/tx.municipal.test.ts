@@ -184,6 +184,7 @@ describe('Texas municipal family', () => {
       ...[1, 2, 3, 4, 5].map((n) => `houston-council-at-large-position-${String(n)}`),
       'san-antonio-mayor',
       'san-antonio-council-district',
+      'municipal-mayor',
       'city-governing-body',
     ]);
     const entry = (key: string) => type?.offices.find((o) => o.key === key);
@@ -293,14 +294,15 @@ describe('Texas municipal family', () => {
     );
   });
 
-  it('a city without a read governing body gets the placeholder', () => {
-    // Exactly one office from the placeholder entry (PIPE-expand step 2), with every act-on field
-    // null; no step 3 placeholder.
+  it('a city without a read governing body gets the default mayor and the placeholder', () => {
     expect(unitOffices(QUINTANA)).toEqual([
       ['Quintana town Governing Body', 'city-council', 1, true, 'tiger:place:4860164'],
+      ['Quintana town Mayor', 'mayor', 1, false, 'tiger:place:4860164'],
     ]);
-    const body = officesOf(run, QUINTANA)[0];
+    const body = officesOf(run, QUINTANA).find((o) => o.office_type_id === 'city-council');
     expect([body?.term_years, body?.pay_annual_cents]).toEqual([null, null]);
+    const mayor = officesOf(run, QUINTANA).find((o) => o.office_type_id === 'mayor');
+    expect([mayor?.seats, mayor?.term_years, mayor?.partisan]).toEqual([1, null, false]);
   });
 
   it('an inactive city gets no office', () => {
@@ -534,6 +536,8 @@ describe('Texas statute pass, municipal', () => {
   it('terms start as the law says', () => {
     // Houston's council page: "with each term beginning on January 2" after the November election.
     for (const key of [
+      'houston-mayor',
+      'houston-controller',
       'houston-council-district',
       ...[1, 2, 3, 4, 5].map((n) => `houston-council-at-large-position-${String(n)}`),
     ]) {
@@ -545,12 +549,10 @@ describe('Texas statute pass, municipal', () => {
     }
     const houston = entry('houston-council-district').term_start?.value;
     expect(houston === undefined ? null : termStartDate(houston, 2027)).toBe('2028-01-02');
-    // The council page states the start for council members only; San Antonio's charter § 5 as
-    // printed in 2021 ("beginning on the first day of June") no longer fits its November cycle, and
-    // the general-law and charter cities of the placeholder each set their own: no rule.
+    // San Antonio's charter § 5 as printed in 2021 ("beginning on the first day of June") no
+    // longer fits its November cycle, and the general-law and charter cities of the placeholder
+    // each set their own: no rule.
     for (const key of [
-      'houston-mayor',
-      'houston-controller',
       'san-antonio-mayor',
       'san-antonio-council-district',
       'city-governing-body',

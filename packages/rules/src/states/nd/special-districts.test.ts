@@ -142,6 +142,13 @@ describe('North Dakota special-districts family rules', () => {
     expect(
       tracksOf(SWA_BOWMAN_DIRECTOR, { date: '2026-11-03', kind: 'general', party: null }),
     ).toEqual([]);
+    // N.D.C.C. § 61-24.5-06 sets a 2% requirement with no signature cap, so signatures stay null.
+    const [primaryTrack] = tracksOf(SWA_BOWMAN_DIRECTOR, {
+      date: '2028-06-13',
+      kind: 'primary',
+      party: null,
+    });
+    expect(primaryTrack?.signatures).toBeNull();
   });
 
   it('city offices are on the June ballot', () => {

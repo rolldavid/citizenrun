@@ -281,7 +281,7 @@ describe('MO school and education rules', () => {
         office: fixtureOffice('MO', SCHOOL_BOARD, 'hand'),
         contest: APRIL_2026,
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

@@ -6,6 +6,7 @@
 // counties by PDF coordinate proximity to each uppercase county label (excluding the
 // consolidated City and County of Denver and City and County of Broomfield sidebars).
 // The PDF contains no personal contact data; every emitted row passes `cleanRows`.
+import { IsoDateSchema } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanRows,
@@ -185,6 +186,75 @@ function mergeNearbyLines(items: readonly PdfItem[]): MergedLine[] {
   });
 }
 
+const MONTHS: Readonly<Record<string, string>> = {
+  january: '01',
+  jan: '01',
+  february: '02',
+  feb: '02',
+  march: '03',
+  mar: '03',
+  april: '04',
+  apr: '04',
+  may: '05',
+  june: '06',
+  jun: '06',
+  july: '07',
+  jul: '07',
+  august: '08',
+  aug: '08',
+  september: '09',
+  sept: '09',
+  sep: '09',
+  october: '10',
+  oct: '10',
+  november: '11',
+  nov: '11',
+  december: '12',
+  dec: '12',
+};
+
+function validFullDate(iso: string, readOn: string): string | null {
+  if (!IsoDateSchema.safeParse(iso).success) return null;
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts) || new Date(ts).toISOString().slice(0, 10) !== iso) return null;
+  return iso <= readOn ? iso : null;
+}
+
+/** Extracts an explicit full YYYY-MM-DD date from the PDF lines when printed; null when only a year is shown. */
+function extractFullAsOfDate(lines: readonly MergedLine[], readOn: string): string | null {
+  for (const line of lines) {
+    const text = line.text.replace(/\b(20\d)\s+(\d)\b/gu, '$1$2');
+    const isoMatch = /\b(20\d{2}-\d{2}-\d{2})\b/u.exec(text);
+    if (isoMatch?.[1]) {
+      const checked = validFullDate(isoMatch[1], readOn);
+      if (checked !== null) return checked;
+    }
+    const namedMatch =
+      /\b(january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\.?\s+(\d{1,2}),?\s+(20\d{2})\b/iu.exec(
+        text,
+      );
+    if (namedMatch?.[1] && namedMatch[2] && namedMatch[3]) {
+      const month = MONTHS[namedMatch[1].toLowerCase()];
+      if (month !== undefined) {
+        const checked = validFullDate(
+          `${namedMatch[3]}-${month}-${namedMatch[2].padStart(2, '0')}`,
+          readOn,
+        );
+        if (checked !== null) return checked;
+      }
+    }
+    const slashMatch = /\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/u.exec(text);
+    if (slashMatch?.[1] && slashMatch[2] && slashMatch[3]) {
+      const checked = validFullDate(
+        `${slashMatch[3]}-${slashMatch[1].padStart(2, '0')}-${slashMatch[2].padStart(2, '0')}`,
+        readOn,
+      );
+      if (checked !== null) return checked;
+    }
+  }
+  return null;
+}
+
 type CountyAnchor = {
   readonly county: string;
   readonly x: number;
@@ -216,6 +286,8 @@ export function parseCoCciCommissioners(
     }
   }
   if (asOfYear === null) return null;
+  // DirectoryHolderSchema requires a full YYYY-MM-DD date when asOf is set; never emit a bare year.
+  const asOfDate = extractFullAsOfDate(lines, opts.readOn);
 
   // Locate county anchors (combining two-line "SAN" + "MIGUEL" if split vertically).
   const anchors: CountyAnchor[] = [];
@@ -331,7 +403,7 @@ export function parseCoCciCommissioners(
         bodyName: 'Board of County Commissioners',
         holder,
         selection: 'elected',
-        asOf: asOfYear,
+        asOf: asOfDate,
         sourceUrl: opts.sourceUrl,
         quote: `${bestAnchor.county} | ${asOfYear} Colorado County Commissioners | ${holder.full}`,
         readOn: opts.readOn,

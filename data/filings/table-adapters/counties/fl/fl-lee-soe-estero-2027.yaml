@@ -30,6 +30,7 @@ status_map:
   'Filed': filed
   'Qualified': qualified
   'Unopposed': qualified
+  'Elected': qualified
   'Runoff': advanced
   'Withdrawn': withdrawn
   'Redesignated': withdrawn

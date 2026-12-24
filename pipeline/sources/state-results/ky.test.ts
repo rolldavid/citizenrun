@@ -8,8 +8,12 @@ import {
   kyPrimaryDay,
   kyYearPageUrl,
   parseKyPdf,
+  parseKyRecapIndexLinks,
+  parseKyRecapPdf,
+  parseKyRecapPdfLinks,
   parseKyYearPageLinks,
 } from './ky.ts';
+import { listStoredExports } from './store.ts';
 import { ResultsFormatError } from './types.ts';
 
 type DrawCell = { readonly x: number; readonly y: number; readonly text: string };
@@ -265,6 +269,210 @@ describe('ky-sbe-results', () => {
     expect(parsed.tallies).toHaveLength(1);
     expect(parsed.tallies[0]?.contestName).toBe('United States Senator');
     expect(parsed.tallies.every((t) => t.candidates.every((c) => c.name.length <= 240))).toBe(true);
+  });
+
+  it('follows the second recap index page and stores multiple county recap PDFs for one election date', async () => {
+    const year2026Html = `<!doctype html>
+<html><body>
+  <a href="/results/2020-2029/Documents/2026%20General%20Election%20Certification.pdf">2026 General Election Certification</a>
+  <a href="/results/2020-2029/Pages/2026General-Recap-Sheets.aspx">2026 General Recap Sheets</a>
+</body></html>`;
+    const recapIndexHtml = `<!doctype html>
+<html><body>
+  <a href="/results/2020-2029/2026ElectionReports/GeneralRecaps/Adair.pdf">Adair</a>
+  <a href="/results/2020-2029/2026ElectionReports/GeneralRecaps/Powell.pdf">Powell County</a>
+  <a href="/results/2020-2029/2026ElectionReports/GeneralRecaps/AuditReport.pdf">Audit Report</a>
+</body></html>`;
+
+    const recapIndex = parseKyRecapIndexLinks(year2026Html, kyYearPageUrl(2026), 2026);
+    expect([...recapIndex.entries()]).toEqual([
+      ['2026-11-03', 'https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx'],
+    ]);
+    const countyLinks = parseKyRecapPdfLinks(
+      recapIndexHtml,
+      'https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx',
+    );
+    expect(countyLinks).toEqual([
+      {
+        county: 'Adair',
+        url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Adair.pdf',
+      },
+      {
+        county: 'Powell',
+        url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Powell.pdf',
+      },
+    ]);
+
+    const statewidePdf = await syntheticKyPdf([
+      [
+        { x: 300, y: 383, text: 'Commonwealth of Kentucky' },
+        { x: 268, y: 301, text: 'Official 2026 General Election Results' },
+        { x: 342, y: 251, text: 'For the office of' },
+        { x: 320, y: 235, text: 'United States Senator' },
+      ],
+      [
+        { x: 36, y: 547, text: 'Commonwealth of Kentucky' },
+        { x: 584, y: 547, text: '2026 General Election Results' },
+        { x: 365, y: 453, text: 'Republican Party' },
+        { x: 390, y: 426, text: 'Fixture SEN' },
+        { x: 245, y: 395, text: 'Adair' },
+        { x: 395, y: 395, text: '1,000' },
+        { x: 245, y: 375, text: 'Total Votes' },
+        { x: 395, y: 375, text: '1,000' },
+      ],
+    ]);
+    const adairRecapPdf = await syntheticKyPdf([
+      [
+        { x: 36, y: 560, text: 'OFFICIAL RECAPITULATION - ADAIR COUNTY, KENTUCKY' },
+        { x: 36, y: 544, text: 'GENERAL ELECTION HELD ON NOVEMBER 3, 2026' },
+        { x: 36, y: 510, text: 'COUNTY JUDGE/EXECUTIVE (Vote for One)' },
+        { x: 36, y: 492, text: 'Larry Russell Bryant REP 1,200 800 3,450 5,450' },
+        { x: 36, y: 478, text: 'Pat Opponent DEM 400 250 1,100 1,750' },
+        { x: 36, y: 450, text: 'CITY COUNCIL City of Columbia (Vote for 6)' },
+        { x: 36, y: 432, text: 'Alice Council 400 200 600' },
+        { x: 36, y: 418, text: 'Bob Council 350 150 500' },
+        { x: 36, y: 404, text: 'Write-In: Cara Writein 45' },
+      ],
+    ]);
+    const powellRecapPdf = await syntheticKyPdf([
+      [
+        { x: 36, y: 560, text: 'POWELL COUNTY, KENTUCKY - PRECINCT RESULTS REPORT' },
+        { x: 36, y: 544, text: 'GENERAL ELECTION HELD ON NOVEMBER 3, 2026' },
+        { x: 36, y: 510, text: 'SHERIFF (Vote for 1)' },
+        { x: 36, y: 492, text: 'REP Danny Rogers 300 450 750' },
+        { x: 36, y: 478, text: 'DEM Sam Challenger 200 300 500' },
+      ],
+      [
+        { x: 36, y: 560, text: 'Precinct 2' },
+        { x: 36, y: 510, text: 'SHERIFF (Vote for 1)' },
+        { x: 36, y: 492, text: 'REP Danny Rogers 150 250 400' },
+        { x: 36, y: 478, text: 'DEM Sam Challenger 100 200 300' },
+      ],
+    ]);
+
+    const { ctx } = tableContext({
+      [kyYearPageUrl(2026)]: new TextEncoder().encode(year2026Html),
+      'https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx':
+        new TextEncoder().encode(recapIndexHtml),
+      'https://elect.ky.gov/results/2020-2029/Documents/2026%20General%20Election%20Certification.pdf':
+        statewidePdf,
+      'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Adair.pdf':
+        adairRecapPdf,
+      'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Powell.pdf':
+        powellRecapPdf,
+    });
+
+    expect(SOURCE.severalPerDate).toBe(true);
+    const stored = await SOURCE.fetchDate(ctx, '2026-11-03', null);
+    expect(stored).not.toBeNull();
+    const allStored = await listStoredExports(ctx, SOURCE);
+    expect(allStored).toHaveLength(3);
+
+    const adairParsed = await parseKyPdf(adairRecapPdf, { date: '2026-11-03', county: 'Adair' });
+    expect(adairParsed.official).toBe(true);
+    expect(adairParsed.tallies.find((t) => t.contestName === 'COUNTY JUDGE/EXECUTIVE')).toEqual({
+      contestName: 'COUNTY JUDGE/EXECUTIVE',
+      jurisdictionText: 'Adair',
+      districtText: null,
+      partyText: null,
+      electionLabel: '2026 General Election',
+      magnitude: 1,
+      candidates: [
+        { name: 'Larry Russell Bryant', partyText: 'REP', votes: 5450, writeIn: false },
+        { name: 'Pat Opponent', partyText: 'DEM', votes: 1750, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+    expect(
+      adairParsed.tallies.find((t) => t.contestName === 'CITY COUNCIL City of Columbia'),
+    ).toEqual({
+      contestName: 'CITY COUNCIL City of Columbia',
+      jurisdictionText: 'Adair',
+      districtText: null,
+      partyText: null,
+      electionLabel: '2026 General Election',
+      magnitude: 6,
+      candidates: [
+        { name: 'Alice Council', partyText: null, votes: 600, writeIn: false },
+        { name: 'Bob Council', partyText: null, votes: 500, writeIn: false },
+        { name: 'Cara Writein', partyText: null, votes: 45, writeIn: true },
+      ],
+      writeInTotal: 0,
+    });
+
+    // Leading party codes (Powell/Lee layout) and precinct summing across pages
+    const powellParsed = await parseKyRecapPdf(powellRecapPdf, {
+      date: '2026-11-03',
+      county: 'Powell',
+    });
+    expect(powellParsed.official).toBe(true);
+    expect(powellParsed.tallies).toEqual([
+      {
+        contestName: 'SHERIFF',
+        jurisdictionText: 'Powell',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Danny Rogers', partyText: 'REP', votes: 1150, writeIn: false },
+          { name: 'Sam Challenger', partyText: 'DEM', votes: 800, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+    ]);
+  });
+
+  it('supports Electionware two-line headers, skips Nov 2024 city contests, and rejects misfiled primary recaps', async () => {
+    const kenton2024Recap = await syntheticKyPdf([
+      [
+        { x: 36, y: 560, text: 'KENTON COUNTY, KENTUCKY' },
+        { x: 36, y: 544, text: 'GENERAL ELECTION HELD ON NOVEMBER 5, 2024' },
+        { x: 36, y: 510, text: 'MAYOR City of Covington' },
+        { x: 36, y: 496, text: 'Vote For 1' },
+        { x: 36, y: 480, text: '4,200 61.5% Outgoing Mayor' },
+        { x: 36, y: 466, text: '2,630 38.5% Runner Up' },
+        { x: 36, y: 430, text: 'CITY COMMISSIONERS City of Covington' },
+        { x: 36, y: 416, text: 'Vote For 4' },
+        { x: 36, y: 400, text: '3,100 25.0% Outgoing Comm' },
+        { x: 36, y: 360, text: 'MEMBER BOARD of EDUCATION 2nd Educational District' },
+        { x: 36, y: 346, text: 'Vote For 1' },
+        { x: 36, y: 330, text: '5,120 100.0% Sitting School Member' },
+        { x: 36, y: 290, text: 'CIRCUIT COURT CLERK' },
+        { x: 36, y: 276, text: 'Vote For 1' },
+        { x: 36, y: 260, text: '18,400 64.0% Sitting Clerk (REP)' },
+      ],
+    ]);
+
+    const parsed2024 = await parseKyRecapPdf(kenton2024Recap, { date: '2024-11-05' });
+    expect(parsed2024.official).toBe(true);
+    // City contests from Nov 2024 (terms ending Dec 31, 2026) are skipped; school board and clerk stay.
+    expect(parsed2024.tallies.map((t) => t.contestName)).toEqual([
+      'CIRCUIT COURT CLERK',
+      'MEMBER BOARD of EDUCATION 2nd Educational District',
+    ]);
+    expect(parsed2024.tallies[0]).toMatchObject({
+      jurisdictionText: 'Kenton',
+      magnitude: 1,
+      candidates: [{ name: 'Sitting Clerk', partyText: 'REP', votes: 18400, writeIn: false }],
+    });
+    expect(parsed2024.tallies[1]).toMatchObject({
+      jurisdictionText: 'Kenton',
+      magnitude: 1,
+      candidates: [{ name: 'Sitting School Member', partyText: null, votes: 5120, writeIn: false }],
+    });
+
+    // Misfiled May primary uploaded under a November filename lacks `GENERAL ELECTION HELD ON`.
+    const misfiledPrimary = await syntheticKyPdf([
+      [
+        { x: 36, y: 560, text: 'ROBERTSON COUNTY, KENTUCKY - RECAPITULATION' },
+        { x: 36, y: 544, text: 'PRIMARY ELECTION HELD ON MAY 19, 2026' },
+        { x: 36, y: 510, text: 'SHERIFF (Vote for 1)' },
+        { x: 36, y: 492, text: 'Primary Candidate REP 300' },
+      ],
+    ]);
+    const rejected = await parseKyPdf(misfiledPrimary, { date: '2026-11-03', county: 'Robertson' });
+    expect(rejected).toEqual({ official: false, tallies: [] });
   });
 
   it('rejects non-PDF bytes', async () => {

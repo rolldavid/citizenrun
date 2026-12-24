@@ -349,10 +349,13 @@ describe('WI statewide family', () => {
     // The constitutional officers are elected in 1970 and every four years (art. VI, sec. 1):
     // 2026 in the window. The Lieutenant Governor has a primary of his or her own.
     for (const title of CONSTITUTIONAL) {
-      expect(dates(stateOffice(title).slug), title).toEqual(Y2026);
+      expect(dates(stateOffice(title).slug), title).toEqual([...Y2026, '2030-11-05 general']);
     }
     // Senate district 1 (odd) is elected in 2026, district 2 (even) in 2028.
-    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:55001').slug)).toEqual(Y2026);
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:55001').slug)).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:55002').slug)).toEqual(Y2028);
     // Every Assembly and congressional district every even year.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldl:55010').slug)).toEqual([

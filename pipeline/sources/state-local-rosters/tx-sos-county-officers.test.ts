@@ -75,12 +75,18 @@ function mockContext(
 }
 
 describe('Texas Secretary of State county officers adapter', () => {
-  it('maps Sheriff and County Treasurer to canonical Texas template titles', () => {
+  it('maps Sheriff, County Treasurer, County Judge, and County Clerk to canonical Texas template titles', () => {
     expect(txSosCountyOfficerTitle('Anderson County', 'Sheriff')).toBe('Anderson County Sheriff');
     expect(txSosCountyOfficerTitle('Anderson County', 'County Treasurer')).toBe(
       'Anderson County Treasurer',
     );
-    expect(txSosCountyOfficerTitle('Anderson County', 'County Judge')).toBeNull();
+    expect(txSosCountyOfficerTitle('Anderson County', 'County Judge')).toBe(
+      'Anderson County Judge',
+    );
+    expect(txSosCountyOfficerTitle('Anderson County', 'County Clerk')).toBe(
+      'Anderson County Clerk',
+    );
+    expect(txSosCountyOfficerTitle('Anderson County', 'Tax Assessor-Collector')).toBeNull();
   });
 
   it('validates official Texas county websites and rejects state portal or social hosts', () => {
@@ -165,7 +171,7 @@ describe('Texas Secretary of State county officers adapter', () => {
     }
   });
 
-  it('reads both role endpoints via fetcher and fails closed on count mismatch', async () => {
+  it('reads all four role endpoints including District & County Clerk via fetcher and fails closed on count mismatch', async () => {
     const okCtx = mockContext({
       [txSosRolePageUrl('Sheriff', 0)]: {
         status: 200,
@@ -189,17 +195,49 @@ describe('Texas Secretary of State county officers adapter', () => {
           },
         ]),
       },
+      [txSosRolePageUrl('County judge', 0)]: {
+        status: 200,
+        body: renderTxPage('County judge', 1, [
+          {
+            county: 'Travis County',
+            name: 'Jordan Mercer',
+            title: 'County Judge',
+            website: 'https://www.traviscountytx.gov/',
+          },
+        ]),
+      },
+      [txSosRolePageUrl('County clerk', 0)]: {
+        status: 200,
+        body: renderTxPage('County clerk', 2, [
+          {
+            county: 'Travis County',
+            name: 'Morgan Reyes',
+            title: 'County Clerk',
+            website: 'https://www.traviscountytx.gov/',
+          },
+          {
+            county: 'Borden County',
+            name: 'Riley Ellis',
+            title: 'District & County Clerk',
+            website: 'https://www.co.borden.tx.us/',
+          },
+        ]),
+      },
     });
     const res = await readTxSosCountyOfficers(okCtx);
     expect(res.kind).toBe('ok');
     if (res.kind === 'ok') {
       expect(res.counts).toEqual({
-        documents: 2,
-        rows: 2,
-        holders: 2,
+        documents: 4,
+        rows: 5,
+        holders: 5,
         droppedContact: 0,
         unread: 0,
       });
+      expect(
+        res.rows.find((r) => r.unit.name === 'Borden County' && r.officeTitle === 'County Clerk')
+          ?.holder?.full,
+      ).toBe('Riley Ellis');
     }
 
     const mismatchCtx = mockContext({

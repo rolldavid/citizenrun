@@ -105,8 +105,16 @@ it('rejects incomplete or duplicate county headings and changes to the dated reg
   pages[71] = pages[72] = [item(160, 610, 'HARRISON COUNTY')];
   pages[130] = [item(160, 610, 'YAZOO COUNTY')];
   expect(readMississippiPages(pages, today)).toMatchObject({ kind: 'ok', counts: { holders: 6 } });
+  expect(readMississippiPages(pages, '2026-12-31')).toMatchObject({
+    kind: 'ok',
+    counts: { holders: 6 },
+  });
+  expect(readMississippiPages(pages, '2027-01-02')).toMatchObject({
+    kind: 'ok',
+    counts: { holders: 6 },
+  });
   expect(readMississippiPages(pages.slice(1), today).kind).toBe('format');
-  expect(readMississippiPages(pages, '2027-01-01').kind).toBe('format');
+  expect(readMississippiPages(pages, '2028-01-03').kind).toBe('format');
   for (const i of [3, 48, 72, 101, 130]) {
     const changed = pages.slice();
     changed[i] = [item(160, 610, 'ALCORN COUNTY')];
@@ -185,9 +193,49 @@ it('checks FIPS, county, template, single seat and district identity together ev
   expect(placeDirectoryRows({ ...m, refs: [] }).holdings).toEqual([]);
   expect(placeDirectoryRows({ ...m, rows: [...m.rows, ...m.rows] }).holdings).toEqual([]);
   expect(placeDirectoryRows({ ...m, today: '2027-01-01' }).holdings).toEqual([]);
+  const jan2Rows = msCounty(page(), 'ALCORN COUNTY', 50, '2027-01-02')
+    .map(directoryHolderOf)
+    .filter((r) => r !== null);
   expect(
     placeDirectoryRows({
       ...m,
+      rows: jan2Rows,
+      today: '2027-01-02',
+      checkedAt: '2027-01-02T10:00:00.000Z',
+    }).holdings,
+  ).toHaveLength(6);
+  const jan2028Rows = msCounty(page(), 'ALCORN COUNTY', 50, '2028-01-02')
+    .map(directoryHolderOf)
+    .filter((r) => r !== null);
+  expect(
+    placeDirectoryRows({
+      ...m,
+      rows: jan2028Rows,
+      today: '2028-01-02',
+      checkedAt: '2028-01-02T10:00:00.000Z',
+    }).holdings,
+  ).toHaveLength(6);
+  expect(
+    placeDirectoryRows({
+      ...m,
+      rows: jan2028Rows,
+      today: '2028-01-03',
+      checkedAt: '2028-01-03T10:00:00.000Z',
+    }).holdings,
+  ).toEqual([]);
+  // Within 7 days of read_on, a failed fetch retains prior rows; past 7 days from read_on it expires.
+  expect(
+    placeDirectoryRows({
+      ...m,
+      outcomes: { [MS_DIRECTORY.key]: 'failed' },
+      retainedChecks: { [MS_DIRECTORY.key]: checkedAt },
+    }).holdings,
+  ).toHaveLength(6);
+  expect(
+    placeDirectoryRows({
+      ...m,
+      today: '2026-12-28',
+      checkedAt: '2026-12-28T10:00:00.000Z',
       outcomes: { [MS_DIRECTORY.key]: 'failed' },
       retainedChecks: { [MS_DIRECTORY.key]: checkedAt },
     }).holdings,
@@ -205,7 +253,10 @@ it('isolates the terms review to the exact PDF and removes temporary bytes when 
   );
   expect(msCurrent('2026-04-28')).toBe(false);
   expect(msCurrent('2026-12-31')).toBe(true);
-  expect((await readMississippi({ today: '2027-01-01' } as RunContext)).kind).toBe('not_found');
+  expect(msCurrent('2027-01-02')).toBe(true);
+  expect(msCurrent('2028-01-02')).toBe(true);
+  expect(msCurrent('2028-01-03')).toBe(false);
+  expect((await readMississippi({ today: '2028-01-03' } as RunContext)).kind).toBe('not_found');
   let removed: string[] = [];
   const ctx = {
     today,

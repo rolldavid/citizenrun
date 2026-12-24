@@ -326,6 +326,10 @@ export const bucketKeys = Object.freeze({
   bodyFailures: (st: string) => `pipeline-state/body-failures/${state(st)}.json`,
   slugs: (kind: 'offices' | 'people') => `pipeline-state/slugs/${kind}.json.gz`,
   aiQueue: () => 'pipeline-state/ai/queue.ndjson.gz',
+  aiChangeCursor: (mode: 'daily' | 'urgent' = 'daily') =>
+    mode === 'urgent'
+      ? 'pipeline-state/ai/change-cursor-urgent.json'
+      : 'pipeline-state/ai/change-cursor.json',
   fieldReportsProcessed: () => 'pipeline-state/field-reports/processed.json',
   stageOut: (s: StageId, st: string, file: string) =>
     `stage-out/${stage(s)}/${partition(st)}/${name(file)}`,

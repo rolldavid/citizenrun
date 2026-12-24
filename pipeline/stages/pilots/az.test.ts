@@ -690,9 +690,22 @@ describe('Arizona, the merged template', () => {
     // The executive officers every fourth year from 1970: 2026 in the window. The Lieutenant
     // Governor runs with the Governor at the general election and files nothing of its own.
     const statewide = capture('statewide');
-    expect(elections(statewide, STATE, 'Governor of Arizona')).toEqual(STATE_2026);
+    const stateGeneral2030: ElectionRow = [
+      '2030-11-05',
+      'general',
+      null,
+      [
+        ['independent', '2030-02-25', '2030-03-25'],
+        ['write_in', '2030-06-08', '2030-09-06'],
+      ],
+    ];
+    expect(elections(statewide, STATE, 'Governor of Arizona')).toEqual([
+      ...STATE_2026,
+      stateGeneral2030,
+    ]);
     expect(elections(statewide, STATE, 'Lieutenant Governor of Arizona')).toEqual([
       ['2026-11-03', 'general', null, []],
+      ['2030-11-05', 'general', null, []],
     ]);
     // The Corporation Commission every even year; three seats up next, in 2028 (art. 15, sec.
     // 1(B): two seats in 2026, three in 2028).
@@ -724,15 +737,24 @@ describe('Arizona, the merged template', () => {
     expect(elections(counties, COCHISE, 'Cochise County Board of Supervisors')).toEqual(county2028);
     // Greenlee's superior court judge is elected in 2026; Maricopa's are retained, with no year
     // until a derived cycle gives one.
-    expect(elections(counties, GREENLEE, 'Judge of the Superior Court, Greenlee County')).toEqual(
-      countyYear(
+    expect(elections(counties, GREENLEE, 'Judge of the Superior Court, Greenlee County')).toEqual([
+      ...countyYear(
         PARTIES,
         '2026-07-21',
         '2026-11-03',
         ['2026-02-23', '2026-03-23'],
         ['2026-05-22', '2026-06-08', '2026-09-04'],
       ),
-    );
+      [
+        '2030-11-05',
+        'general',
+        null,
+        [
+          ['independent', '2030-02-25', '2030-03-25'],
+          ['write_in', '2030-06-10', '2030-09-06'],
+        ],
+      ],
+    ]);
     expect(elections(counties, MARICOPA, 'Judge of the Superior Court, Maricopa County')).toEqual(
       [],
     );

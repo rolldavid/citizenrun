@@ -347,13 +347,19 @@ describe('Illinois counties fragment', () => {
       'DeKalb County Clerk',
       'DeKalb County Treasurer',
     ]) {
-      expect(electionDates(DEKALB_COUNTY, title), title).toEqual(ELECTED_2026);
+      expect(electionDates(DEKALB_COUNTY, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     for (const title of [
       'Cook County Assessor',
       'President of the Cook County Board of Commissioners',
     ]) {
-      expect(electionDates(COOK_COUNTY, title), title).toEqual(ELECTED_2026);
+      expect(electionDates(COOK_COUNTY, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     // 1980 and every 4 years (2A-13, 2A-14, 2A-15, 2A-21): 2028.
     for (const title of [
@@ -372,15 +378,19 @@ describe('Illinois counties fragment', () => {
     // 10 ILCS 5/2A-22: every commissioner district in 2026.
     for (const n of [1, 17]) {
       const title = `Cook County Board of Commissioners, District ${String(n)}`;
-      expect(electionDates(COOK_COUNTY, title), title).toEqual(ELECTED_2026);
+      expect(electionDates(COOK_COUNTY, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
       expect(officeByTitle(COOK_COUNTY, title).district_key).toBe(
         `parent_fallback:${COOK_COUNTY}:${String(n)}`,
       );
     }
     // 35 ILCS 200/5-5(c): the first district in 2026, the second in 2026 and 2028, the third in 2028.
-    expect(electionDates(COOK_COUNTY, 'Cook County Board of Review, District 1')).toEqual(
-      ELECTED_2026,
-    );
+    expect(electionDates(COOK_COUNTY, 'Cook County Board of Review, District 1')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(electionDates(COOK_COUNTY, 'Cook County Board of Review, District 2')).toEqual([
       ...ELECTED_2026,
       ...ELECTED_2028,

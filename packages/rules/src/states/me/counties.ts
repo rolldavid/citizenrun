@@ -11,6 +11,7 @@
 // office of that schedule has no year a read source gives, so the expansion reads it as not known
 // yet (D-923).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { meCountyCertification } from '../statutory-certification.ts';
 import {
   TUESDAY,
   addDays,
@@ -677,7 +678,6 @@ export const meCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: ME_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // No canvass section that fixes a computable certification day was read (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }, holidays) => meCountyCertification(contest, holidays),
   runPlan,
 };

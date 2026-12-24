@@ -4804,6 +4804,8 @@
           "null"
         ],
         "enum": [
+          "wrong_person",
+          "no_longer_in_office",
           "title",
           "seats",
           "body_size",
@@ -10617,6 +10619,13 @@
               }
             ]
           },
+          "featuredHolderTermEndedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "openSeat": {
             "type": [
               "string",
@@ -10684,6 +10693,12 @@
                 "$ref": "#/components/schemas/FieldMeta"
               },
               "whereToFile": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "bodyPageUrl": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "contactUrl": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
               "seats": {
@@ -10770,6 +10785,9 @@
               "null"
             ]
           },
+          "seatsKnown": {
+            "type": "boolean"
+          },
           "benefits": {
             "type": [
               "array",
@@ -10807,6 +10825,18 @@
             ]
           },
           "whereToFile": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bodyPageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contactUrl": {
             "type": [
               "string",
               "null"
@@ -11412,8 +11442,18 @@
                     },
                     "termEnd": {
                       "$ref": "#/components/schemas/FieldMeta"
+                    },
+                    "termEndedOn": {
+                      "$ref": "#/components/schemas/FieldMeta"
                     }
                   }
+                },
+                "termEndedOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                 },
                 "seatUpNext": {
                   "type": [
@@ -11509,6 +11549,7 @@
                 "since",
                 "termEnd",
                 "fieldMeta",
+                "termEndedOn",
                 "seatUpNext",
                 "termLimited",
                 "notRunning",
@@ -11520,6 +11561,10 @@
                 "positions"
               ]
             }
+          },
+          "holdersNotKnown": {
+            "type": "integer",
+            "minimum": 0
           },
           "boardControl": {
             "type": [
@@ -11667,6 +11712,7 @@
           "featuredHolderSince",
           "featuredHolderTermEnd",
           "featuredHolderParty",
+          "featuredHolderTermEndedOn",
           "openSeat",
           "lastResult",
           "electoral",
@@ -11678,12 +11724,15 @@
           "termYears",
           "termLimitTerms",
           "electorateCount",
+          "seatsKnown",
           "benefits",
           "meetingTimes",
           "payChangeNote",
           "termPayCents",
           "effectiveHourlyCents",
           "whereToFile",
+          "bodyPageUrl",
+          "contactUrl",
           "partySelection",
           "eligibility",
           "budget",
@@ -11703,6 +11752,7 @@
           "results",
           "electorContests",
           "officeholders",
+          "holdersNotKnown",
           "boardControl",
           "candidates",
           "candidatesCount",
@@ -12343,6 +12393,13 @@
               }
             ]
           },
+          "featuredHolderTermEndedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "openSeat": {
             "type": [
               "string",
@@ -12479,6 +12536,7 @@
           "featuredHolderSince",
           "featuredHolderTermEnd",
           "featuredHolderParty",
+          "featuredHolderTermEndedOn",
           "openSeat",
           "lastResult",
           "electoral",
@@ -13284,6 +13342,9 @@
               "null"
             ]
           },
+          "profilePhoto": {
+            "$ref": "#/components/schemas/ProfilePhoto"
+          },
           "photoSource": {
             "type": [
               "string",
@@ -13404,6 +13465,33 @@
                   ],
                   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                 },
+                "timezone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "termEndedOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "fieldMeta": {
+                  "type": "object",
+                  "properties": {
+                    "since": {
+                      "$ref": "#/components/schemas/FieldMeta"
+                    },
+                    "termEnd": {
+                      "$ref": "#/components/schemas/FieldMeta"
+                    },
+                    "termEndedOn": {
+                      "$ref": "#/components/schemas/FieldMeta"
+                    }
+                  }
+                },
                 "current": {
                   "type": "boolean"
                 },
@@ -13417,6 +13505,9 @@
                 "since",
                 "until",
                 "termEnd",
+                "timezone",
+                "termEndedOn",
+                "fieldMeta",
                 "current",
                 "partyLabel"
               ]
@@ -13560,6 +13651,7 @@
           "nameAsFiled",
           "photoLicense",
           "photoSourceUrl",
+          "profilePhoto",
           "photoSource",
           "origin",
           "website",
@@ -14842,6 +14934,40 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "ProfilePhoto": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "media": {
+            "$ref": "#/components/schemas/Media"
+          },
+          "credit": {
+            "type": "string"
+          },
+          "licenseId": {
+            "type": "string"
+          },
+          "licenseName": {
+            "type": "string"
+          },
+          "licenseUrl": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "media",
+          "credit",
+          "licenseId",
+          "licenseName",
+          "licenseUrl",
+          "sourceUrl"
         ]
       },
       "ProfileRunningEntry": {

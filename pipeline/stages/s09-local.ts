@@ -356,7 +356,7 @@ import {
 } from '../sources/state-local-rosters/ca-county.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
-import { mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
+import { MTA_TERM_END, mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
 import {
   isMta,
   mtaDays,
@@ -1668,6 +1668,22 @@ import {
   readTxOcaAttorneys,
   txOcaAttorneyTitle,
 } from '../sources/state-local-rosters/tx-oca-attorneys.ts';
+import { TX_JP, readTexasJusticesOfThePeace } from '../sources/state-local-rosters/tx-jp.ts';
+import {
+  TX_CONSTABLES,
+  readTexasConstables,
+} from '../sources/state-local-rosters/tx-constables.ts';
+import { TX_TML_MUNICIPAL, readTexasTmlMunicipal } from '../sources/state-local-rosters/tx-tml.ts';
+import {
+  KS_KSDE_SCHOOL_BOARDS,
+  readKansasKsdeSchoolBoards,
+} from '../sources/state-local-rosters/ks-ksde-schools.ts';
+import {
+  FL_VOTER_FOCUS_KEY,
+  readFlVoterFocus,
+} from '../sources/state-local-rosters/fl-voter-focus.ts';
+import { validateRosterRead } from '../sources/state-local-rosters/straighten.ts';
+import { readSharedSystemDirectories } from './local/shared-systems.ts';
 import {
   TX_HOUSTON_COUNCIL,
   readHoustonCouncil,
@@ -2604,6 +2620,7 @@ import {
 } from '../sources/state-local-rosters/in-iaswcd-swcd-websites.ts';
 import {
   FL_FAC_COMMISSIONERS,
+  flFacSeatCurrent,
   readFlFacCommissioners,
 } from '../sources/state-local-rosters/fl-fac-commissioners.ts';
 import {
@@ -4618,7 +4635,9 @@ export function placeDirectoryRows(input: {
     )
       continue;
     const status = input.outcomes?.[row.directory];
-    const carried = status !== undefined && interrupted.has(status);
+    const carried =
+      status !== undefined &&
+      (interrupted.has(status) || (isMta(row.directory) && status === 'format'));
     const original = input.retainedChecks?.[row.directory];
     const attemptedAt = input.attemptedAt?.[row.directory] ?? input.checkedAt;
     const checkedAt = carried ? (row.saved_at ?? original) : attemptedAt;
@@ -4665,10 +4684,11 @@ export function placeDirectoryRows(input: {
               ohioBatch4Source(row.directory) !== undefined ||
               ohioBatch7Source(row.directory) !== undefined ||
               ohioBatch8Source(row.directory) !== undefined)) ||
-          !(
-            Date.parse(input.today) - Date.parse(row.as_of ?? row.read_on) <=
-            ROSTER_REFRESH_DAYS * 86400000
-          ) ||
+          (!(isMta(row.directory) && input.today < MTA_TERM_END) &&
+            !(
+              Date.parse(input.today) - Date.parse(row.read_on) <=
+              ROSTER_REFRESH_DAYS * 86400000
+            )) ||
           (row.term_start !== null &&
             row.term_start > row.read_on.slice(0, row.term_start.length)) ||
           (row.council_term !== undefined && row.council_term.termEnd < input.today)))
@@ -4876,8 +4896,8 @@ export function placeDirectoryRows(input: {
       manual &&
       (unit?.state !== 'MO' ||
         unit.kind !== 'county' ||
-        !inManualPeriod(input.today) ||
-        !inManualPeriod(row.read_on) ||
+        !inManualPeriod(input.today, row.office_title ?? '', row.unit_name) ||
+        !inManualPeriod(row.read_on, row.office_title ?? '', row.unit_name) ||
         row.read_on > input.today ||
         (row.saved_at !== undefined &&
           (row.saved_at.slice(0, 10) !== row.read_on ||
@@ -4885,6 +4905,14 @@ export function placeDirectoryRows(input: {
         !row.source_url.startsWith(MO_MANUAL.url + '#page='))
     ) {
       noteDrop(row, 'manual_out_of_scope');
+      continue;
+    }
+    if (
+      row.directory === FL_FAC_COMMISSIONERS.key &&
+      row.name !== null &&
+      !flFacSeatCurrent(row.unit_name, row.office_title, row.seat, input.today)
+    ) {
+      noteDrop(row, 'directory_out_of_scope');
       continue;
     }
     const tennessee = row.directory === TN_COMPTROLLER.key || row.directory === TN_SHERIFFS.key;
@@ -5917,13 +5945,15 @@ export function withoutContactData(holding: RosterHolding): RosterHolding | null
 }
 
 /**
- * PIPE-confidence over a state's local holders (B4): a roster holding names a current holder of the
- * same office with the same name key, which a second distinct source raises to high, and fills the
- * seat, start and term end that holder leaves unknown; a holding no current holder answers to is a
- * new medium holder under the roster person key. An office whose new holders would pass its seats
- * keeps none of them (listed `over_seats`). Results-derived holders only confirm. Every holding is
- * first cleared of contact values (`withoutContactData`); one refused is counted `roster_personal`,
- * one trimmed `roster_contact_trimmed`.
+ * Merges roster holdings onto a state's local offices: a roster holding matching a current holder
+ * of the same office with the same name key confirms it (raising to high from a second distinct
+ * source when there is no capacity clash) and fills unknown seat/term/website fields; an unmatched
+ * holding creates a new medium holder. When two or more independent lists clash over a sized board
+ * (`|union| > seats`), the corroborated intersection (names present in >=2 independent lists) is
+ * kept first, and remaining slots up to `seats` are filled from the single winning list ranked by
+ * newer evidence date, then higher source authority, then fuller coverage up to `seats`, without
+ * exceeding `seats` or raising confidence on the clash. Single overfull lists and conflicting
+ * unsized placeholder bodies still reject their new rows (`over_seats`).
  */
 export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const counts: Record<string, number> = {
@@ -5969,17 +5999,107 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   >();
   const listed: ListedHolderRow[] = [];
 
-  const confirm = (sourceKey: string, url: string, holding: RosterHolding | null): void => {
+  type ListMember = {
+    readonly sourceKey: string;
+    readonly nameKey: string;
+    readonly proof: FieldMetaRow | undefined;
+  };
+  type OfficeList = {
+    readonly listKey: string;
+    authority: number;
+    maxDate: string;
+    readonly members: Map<string, ListMember>;
+  };
+  const authorityOfKind = (kind: RosterKind): number => {
+    switch (kind) {
+      case 'directory':
+        return 4;
+      case 'body_page':
+        return 3;
+      case 'special_district':
+        return 2;
+      case 'roster_page':
+        return 1;
+    }
+  };
+  const authorityOfPrior = (sourceUrl: string | null): number => {
+    const host = hostName(sourceUrl)?.toLowerCase() ?? '';
+    if (host === '' || host.endsWith('wikidata.org') || host.endsWith('wikipedia.org')) return 0;
+    return 2;
+  };
+  const listKeyOfHolding = (holding: RosterHolding): string => {
+    if (holding.kind === 'directory') {
+      return `directory:${holding.directory ?? hostName(holding.proof.source_url) ?? holding.proof.source_url ?? 'unknown'}`;
+    }
+    return `site:${hostName(holding.proof.source_url) ?? holding.proof.source_url ?? holding.kind}`;
+  };
+  const listKeyOfPrior = (row: BOfficeholder): string => {
+    const url = row.field_meta['person']?.source_url ?? null;
+    return `site:${hostName(url) ?? row.source_key}`;
+  };
+  const officeLists = new Map<string, Map<string, OfficeList>>();
+  const recordListMember = (
+    office: string,
+    listKey: string,
+    authority: number,
+    member: ListMember,
+  ): void => {
+    let byList = officeLists.get(office);
+    if (byList === undefined) {
+      byList = new Map<string, OfficeList>();
+      officeLists.set(office, byList);
+    }
+    let list = byList.get(listKey);
+    const checked = member.proof?.checked_at ?? '';
+    if (list === undefined) {
+      list = { listKey, authority, maxDate: checked, members: new Map() };
+      byList.set(listKey, list);
+    } else {
+      if (authority > list.authority) list.authority = authority;
+      if (checked > list.maxDate) list.maxDate = checked;
+    }
+    if (!list.members.has(member.nameKey)) {
+      list.members.set(member.nameKey, member);
+    }
+  };
+  for (const row of input.officeholders) {
+    if (row.until !== null) continue;
+    const nk = keyOf(row.person_key);
+    if (nk === null) continue;
+    recordListMember(
+      row.office_key,
+      listKeyOfPrior(row),
+      authorityOfPrior(row.field_meta['person']?.source_url ?? null),
+      { sourceKey: row.source_key, nameKey: nk, proof: row.field_meta['person'] },
+    );
+  }
+
+  // Track confidence upgrades during the holdings pass so any office that clashes never keeps
+  // a raised confidence level.
+  const preConfirmMeta = new Map<string, FieldMetaRow>();
+  const preConfirmHighBumped = new Set<string>();
+
+  const confirm = (
+    sourceKey: string,
+    url: string,
+    holding: RosterHolding | null,
+    allowRaiseConfidence = true,
+  ): void => {
     const row = rows.get(sourceKey);
     if (row === undefined) return;
     const meta: Record<string, FieldMetaRow> = { ...row.field_meta };
     const own = meta['person'];
     if (
+      allowRaiseConfidence &&
       own !== undefined &&
       own.source_url !== url &&
       own.confidence !== 'high' &&
       !sameOfficerSite(own.source_url, url)
     ) {
+      if (!preConfirmMeta.has(sourceKey)) {
+        preConfirmMeta.set(sourceKey, own);
+        preConfirmHighBumped.add(sourceKey);
+      }
       meta['person'] = { ...own, confidence: 'high', second_source_url: url };
       bump('roster_high');
     }
@@ -6025,9 +6145,18 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     if (holding !== found) bump('roster_contact_trimmed');
     const key = holderNameKey(holding.first, holding.last, holding.name);
     if (key === null) continue;
+    const listKey = listKeyOfHolding(holding);
+    const listAuthority = authorityOfKind(holding.kind);
     const same = currentOn(holding.officeKey).filter((row) => keyOf(row.person_key) === key);
     if (same.length > 0) {
-      for (const row of same) confirm(row.source_key, holding.proof.source_url ?? '', holding);
+      for (const row of same) {
+        confirm(row.source_key, holding.proof.source_url ?? '', holding);
+        recordListMember(holding.officeKey, listKey, listAuthority, {
+          sourceKey: row.source_key,
+          nameKey: key,
+          proof: holding.proof,
+        });
+      }
       bump('roster_confirmed');
       continue;
     }
@@ -6080,6 +6209,11 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       }),
     );
     index(holding.officeKey, sourceKey);
+    recordListMember(holding.officeKey, listKey, listAuthority, {
+      sourceKey,
+      nameKey: key,
+      proof: holding.proof,
+    });
     if (holding.carried) retained.add(sourceKey);
     const kinds =
       added.get(holding.officeKey) ??
@@ -6093,18 +6227,20 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   }
 
   // Only new candidates enter this map. Confirmations never get separate credit.
-  // Record the capacity decision before removing any overfull office's new holders.
+  // Record the capacity decision before removing any overfull office's rejected holders.
   const attempts: Attempt[] = [];
+  const resolvedClashOffices = new Set<string>();
+  const compareLists = (a: OfficeList, b: OfficeList): number =>
+    b.maxDate.localeCompare(a.maxDate) ||
+    b.authority - a.authority ||
+    b.members.size - a.members.size;
   for (const [office, keys] of added) {
     const seats = input.seats.get(office) ?? 1;
-    const totalCurrent = currentOn(office).length;
+    const currentRows = currentOn(office);
+    const totalCurrent = currentRows.length;
+    const isPlaceholderBody = input.placeholderBodies?.has(office) === true && seats === 1;
     let rejected = totalCurrent > seats;
-    if (
-      rejected &&
-      input.placeholderBodies?.has(office) === true &&
-      seats === 1 &&
-      totalCurrent <= PLACEHOLDER_BODY_MAX_SEATS
-    ) {
+    if (rejected && isPlaceholderBody && totalCurrent <= PLACEHOLDER_BODY_MAX_SEATS) {
       // Unsized placeholder governing bodies have `seats: 1` solely as a schema stub. Accept a
       // multi-member roster when a single official directory provides all new sitting members
       // with no prior holder on the office and within the plausible governing-body ceiling.
@@ -6122,6 +6258,175 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       }
       if (priorCurrent === 0 && allDirectory && newDirectories.size === 1) {
         rejected = false;
+      }
+    }
+    if (rejected && !isPlaceholderBody && seats >= 2) {
+      // Two-list conflict resolution on a sized multi-seat board: keep the corroborated intersection
+      // (holders present in >=2 independent lists) first, then fill remaining slots up to `seats`
+      // from the single winning list ranked by newer evidence date, higher source authority, then
+      // fuller coverage up to `seats`. Never exceed `seats` and never raise confidence on a clash.
+      const lists = [...(officeLists.get(office)?.values() ?? [])];
+      if (lists.length >= 2) {
+        const listCounts = new Map<string, number>();
+        for (const list of lists) {
+          for (const nk of list.members.keys()) {
+            listCounts.set(nk, (listCounts.get(nk) ?? 0) + 1);
+          }
+        }
+        const intersection = new Set<string>();
+        for (const [nk, count] of listCounts) {
+          if (count >= 2) intersection.add(nk);
+        }
+        if (intersection.size <= seats) {
+          const remaining = seats - intersection.size;
+          let winner: OfficeList | null = null;
+          if (remaining > 0) {
+            const candidates = lists.filter((list) => {
+              if (list.members.size > seats) return false;
+              let extras = 0;
+              for (const nk of list.members.keys()) {
+                if (!intersection.has(nk)) extras += 1;
+              }
+              return extras > 0 && extras <= remaining;
+            });
+            candidates.sort(compareLists);
+            if (
+              candidates.length === 1 ||
+              (candidates.length >= 2 &&
+                candidates[0] !== undefined &&
+                candidates[1] !== undefined &&
+                compareLists(candidates[0], candidates[1]) < 0)
+            ) {
+              winner = candidates[0] ?? null;
+            }
+          }
+          const keptNames = new Set<string>(intersection);
+          if (winner !== null) {
+            for (const nk of winner.members.keys()) {
+              keptNames.add(nk);
+            }
+          }
+          if (keptNames.size > 0 && keptNames.size <= seats) {
+            resolvedClashOffices.add(office);
+            bump('roster_conflict_resolved');
+            const keptKeys = new Set<string>();
+            const disputedKeptKeys: string[] = [];
+            const droppedRows: BOfficeholder[] = [];
+            for (const row of currentRows) {
+              const nk = keyOf(row.person_key);
+              if (nk !== null && keptNames.has(nk)) {
+                keptKeys.add(row.source_key);
+                if (!intersection.has(nk)) disputedKeptKeys.push(row.source_key);
+              } else {
+                droppedRows.push(row);
+              }
+            }
+            // Revert any confidence upgrade that happened before the clash was detected.
+            for (const keptKey of keptKeys) {
+              const originalMeta = preConfirmMeta.get(keptKey);
+              if (originalMeta !== undefined) {
+                const keptRow = rows.get(keptKey);
+                if (keptRow !== undefined) {
+                  rows.set(keptKey, {
+                    ...keptRow,
+                    field_meta: { ...keptRow.field_meta, person: originalMeta },
+                  });
+                }
+                if (preConfirmHighBumped.has(keptKey)) {
+                  counts['roster_high'] = Math.max(0, (counts['roster_high'] ?? 0) - 1);
+                  preConfirmHighBumped.delete(keptKey);
+                }
+              }
+            }
+            // Record the superseded holder(s) as structured field conflicts on the disputed seat(s).
+            const conflictEntries = droppedRows
+              .map((dropped) => {
+                const person = people.get(dropped.person_key);
+                const proof = dropped.field_meta['person'];
+                if (person === undefined || proof === undefined) return null;
+                return {
+                  value: person.name.slice(0, 500),
+                  source_url: proof.source_url,
+                  quote: proof.quote,
+                  checked_at: proof.checked_at,
+                };
+              })
+              .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
+              .slice(0, 5);
+            if (conflictEntries.length > 0) {
+              const targetKeys =
+                disputedKeptKeys.length > 0 ? disputedKeptKeys : [...keptKeys].slice(0, 1);
+              for (const targetKey of targetKeys) {
+                const targetRow = rows.get(targetKey);
+                const personMeta = targetRow?.field_meta['person'];
+                if (targetRow === undefined || personMeta === undefined) continue;
+                const mergedConflicts = [...(personMeta.conflict ?? []), ...conflictEntries].slice(
+                  0,
+                  5,
+                );
+                const candidate: BOfficeholder = {
+                  ...targetRow,
+                  field_meta: {
+                    ...targetRow.field_meta,
+                    person: { ...personMeta, conflict: mergedConflicts },
+                  },
+                };
+                if (BOfficeholderSchema.safeParse(candidate).success) {
+                  rows.set(targetKey, candidate);
+                }
+              }
+            }
+            // Emit attempts for all newly added rows and remove dropped rows (new or prior).
+            for (const [key, { kind }] of keys) {
+              const row = rows.get(key);
+              if (row === undefined) continue;
+              const rowRejected = !keptKeys.has(key);
+              const proof = row.field_meta['person'];
+              if (
+                !retained.has(key) &&
+                proof?.source_url?.startsWith('https://') &&
+                proof.checked_at
+              ) {
+                attempts.push({
+                  office,
+                  method: ATTEMPT_METHOD[kind],
+                  checked: proof.checked_at,
+                  digest: evidenceDigest(
+                    office,
+                    row.person_key,
+                    proof.source_url,
+                    proof.checked_at,
+                  ),
+                  rejected: rowRejected,
+                });
+              }
+              if (!rowRejected) continue;
+              rows.delete(key);
+              current.get(office)?.delete(key);
+              bump('roster_over_seats');
+              const person = people.get(row.person_key);
+              const url = row.field_meta['person']?.source_url;
+              if (person !== undefined && url !== undefined && url !== null) {
+                listed.push({
+                  source: kind,
+                  unit_key: null,
+                  office_key: office,
+                  name: person.name,
+                  seat_label: row.seat_label,
+                  reason: 'over_seats',
+                  source_url: url,
+                });
+              }
+            }
+            for (const dropped of droppedRows) {
+              if (keys.has(dropped.source_key)) continue;
+              rows.delete(dropped.source_key);
+              current.get(office)?.delete(dropped.source_key);
+              bump('roster_over_seats');
+            }
+            continue;
+          }
+        }
       }
     }
     for (const [key, { kind }] of keys) {
@@ -6159,9 +6464,10 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
 
   // Results-derived holders confirm a holder of the same name on the office; they never place one.
   for (const derived of input.derived) {
+    const allowRaise = !resolvedClashOffices.has(derived.officeKey);
     for (const row of currentOn(derived.officeKey)) {
       if (keyOf(row.person_key) === derived.nameKey) {
-        confirm(row.source_key, derived.sourceUrl, null);
+        confirm(row.source_key, derived.sourceUrl, null, allowRaise);
         bump('derived_confirmed');
       }
     }
@@ -7415,7 +7721,7 @@ async function runRosters(
             !txCountyPartyConfig(key) &&
             !txPartyBatch3Config(key) &&
             !txBatch4Config(key) &&
-            interrupted.has(read.kind) &&
+            (interrupted.has(read.kind) || (isMta(key) && read.kind === 'format')) &&
             at !== undefined &&
             previous.length > 0;
           if (keep) {
@@ -7443,8 +7749,33 @@ async function runRosters(
           counts['nyc_council_directory'] = read.rows.length;
           counts['nyc_council_terms'] = terms?.size ?? 0;
         }
+        const guard = validateRosterRead({ rows: read.rows });
+        const blockedIndices = new Set<number>();
+        if (!guard.ok) {
+          for (const violation of guard.violations) {
+            if (
+              (violation.guard === 'contact_pii' || violation.guard === 'office_word_as_name') &&
+              violation.rowIndex !== undefined
+            ) {
+              blockedIndices.add(violation.rowIndex);
+            }
+          }
+          if (blockedIndices.size > 0) {
+            counts['directory_guard_blocked'] =
+              (counts['directory_guard_blocked'] ?? 0) + blockedIndices.size;
+            ctx.log.warn('local.directory_guard_violation', {
+              state,
+              directory: key,
+              blockedRows: blockedIndices.size,
+            });
+          }
+        }
         const start = rows.length;
-        for (const row of read.rows) {
+        for (const [rowIndex, row] of read.rows.entries()) {
+          if (blockedIndices.has(rowIndex)) {
+            dropped += 1;
+            continue;
+          }
           const kept = directoryHolderOf(row);
           const term = row.seat ? terms?.get(row.seat) : undefined;
           if (kept === null) dropped += 1;
@@ -8573,6 +8904,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [FL_20CIR_JUDGES.key, readFl20CirJudges],
     [FL_1CIR_JUDGES.key, (ctx) => readFl1CirJudges(ctx)],
     [FL_2CIR_JUDGES.key, (ctx) => readFl2CirJudges(ctx)],
+    [FL_VOTER_FOCUS_KEY, (ctx) => readFlVoterFocus(ctx)],
   ],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
@@ -8791,6 +9123,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ],
     [KS_CRAWFORD_PRECINCT_COMMITTEE.key, (ctx) => readKsCrawfordPrecinctCommittee(ctx)],
     [KS_FRANKLIN_PRECINCT_COMMITTEE.key, (ctx) => readKsFranklinPrecinctCommittee(ctx)],
+    [KS_KSDE_SCHOOL_BOARDS.key, (ctx) => readKansasKsdeSchoolBoards(ctx)],
   ],
   ND: [
     ...ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
@@ -9271,6 +9604,9 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_SAT_SHERIFFS.key, readTxSatSheriffs],
     [TX_ASKTED_SCHOOL_WEBSITES.key, readTxSchoolWebsites],
     [TX_CTAT_TREASURERS.key, readTxCtatTreasurers],
+    [TX_JP.key, (ctx) => readTexasJusticesOfThePeace(ctx)],
+    [TX_CONSTABLES.key, (ctx) => readTexasConstables(ctx)],
+    [TX_TML_MUNICIPAL.key, (ctx) => readTexasTmlMunicipal(ctx)],
   ],
   UT: [
     [UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)],
@@ -9514,6 +9850,8 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     }
     const registered = await readRegistryRosters(ctx, { states: [state], skip });
     appendAll(reads, registered.reads);
+    const shared = await readSharedSystemDirectories(ctx, state, units, skip);
+    appendAll(reads, shared);
     return reads;
   },
   async specialDistricts(ctx, state) {

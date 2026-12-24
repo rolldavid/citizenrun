@@ -250,7 +250,7 @@ describe('Mississippi courts family', () => {
       title,
       'trial-judge',
       seats,
-      null,
+      seats,
       4,
       false,
       false,
@@ -470,22 +470,28 @@ describe('Mississippi courts family', () => {
     ).toEqual([
       ['2026-11-03', 'general', null],
       ['2026-12-01', 'general_runoff', null],
+      ['2030-11-05', 'general', null],
     ]);
-    // Court of Appeals: the First District elects in 2022, 2026 and 2030, so 2026 alone in the window;
+    // Court of Appeals: the First District elects in 2022, 2026 and 2030;
     // the Second in 2024, 2026, 2032 and 2034.
-    for (const ordinal of ['First', 'Second']) {
-      expect(
-        electionView(
-          officeSlug(
-            'state:MS',
-            `Judge of the Court of Appeals of Mississippi, ${ordinal} District`,
-          ),
-        ),
-      ).toEqual([
-        ['2026-11-03', 'general', null],
-        ['2026-12-01', 'general_runoff', null],
-      ]);
-    }
+    expect(
+      electionView(
+        officeSlug('state:MS', 'Judge of the Court of Appeals of Mississippi, First District'),
+      ),
+    ).toEqual([
+      ['2026-11-03', 'general', null],
+      ['2026-12-01', 'general_runoff', null],
+      ['2030-11-05', 'general', null],
+    ]);
+    expect(
+      electionView(
+        officeSlug('state:MS', 'Judge of the Court of Appeals of Mississippi, Second District'),
+      ),
+    ).toEqual([
+      ['2026-11-03', 'general', null],
+      ['2026-12-01', 'general_runoff', null],
+      ['2032-11-02', 'general', null],
+    ]);
     // Chancellors and county judges with the circuit judges (§§ 23-15-1015, 9-9-5).
     for (const [jurisdiction, title] of [
       [
@@ -497,6 +503,7 @@ describe('Mississippi courts family', () => {
       expect(electionView(officeSlug(jurisdiction, title))).toEqual([
         ['2026-11-03', 'general', null],
         ['2026-12-01', 'general_runoff', null],
+        ['2030-11-05', 'general', null],
       ]);
     }
     // Justice court judges: 2027, on the nonpartisan ballot (§ 23-15-193, § 9-11-2).

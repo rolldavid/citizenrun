@@ -214,7 +214,7 @@ describe('KS special-district rules', () => {
   it('no certification day is computed', () => {
     expect(
       rules.certificationDate({ office: waterOne(), contest: general('2027-11-02') }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

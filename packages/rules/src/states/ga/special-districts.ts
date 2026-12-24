@@ -9,6 +9,7 @@
 // placeholders and name no schedule.
 import { daysBefore, novemberElectionDay } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { gaLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -235,8 +236,6 @@ export const gaSpecialDistrictsPart: StateRulesPart = {
   runPlanOfficeTypes: [SWCD_TYPE],
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
-  // The election superintendent sends certified results to the Commission "as soon as
-  // practicable" (Ga. Comp. R. & Regs. 600-9-1-.04(2)(e)(v)): no date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }, holidays) => gaLocalCertification(contest, holidays),
   runPlan,
 };

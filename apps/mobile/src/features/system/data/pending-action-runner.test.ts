@@ -136,6 +136,33 @@ describe('runPendingAction', () => {
     expect(pendingActionResult()).toMatchObject({ status: 'failed', errorCode: 'forbidden' });
   });
 
+  it('an offer of help is sent once and opens the thread it made', async () => {
+    const thread = '01890000-0000-7000-8000-0000007000aa';
+    const action = { kind: 'help', userId: ID, handle: 'test_bell' } as const;
+    const path = `/v1/users/${ID}/help`;
+    answer(path, json(200, { offered: true, conversationId: thread }));
+    await press(action, '/u/test_bell');
+    await runPendingAction(ME, client);
+    expect(stub.requests.map((request) => `${request.method} ${request.path}`)).toEqual([
+      `POST ${path}`,
+    ]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/${thread}` }]);
+    expect(pendingActionResult()).toMatchObject({ action, status: 'done' });
+
+    // With no thread to open, the page stays; a person who takes no offers is said to take none.
+    answer(path, json(200, { offered: true, conversationId: null }));
+    await press(action, '/u/test_bell');
+    expect(routerCalls).toEqual([]);
+    expect(pendingActionResult()).toMatchObject({ status: 'done' });
+    answer(path, apiError(403, 'help_not_available'));
+    await press(action, '/u/test_bell');
+    expect(routerCalls).toEqual([]);
+    expect(pendingActionResult()).toMatchObject({
+      status: 'failed',
+      errorCode: 'help_not_available',
+    });
+  });
+
   it('a handle that has passed to someone else opens nothing', async () => {
     const profile = fixtureUserProfile({ canMessage: true });
     answer(`/v1/users/${profile.handle}`, json(200, profile), 'GET');
@@ -144,8 +171,9 @@ describe('runPendingAction', () => {
     expect(pendingActionResult()?.errorCode).toBe('not_found');
   });
 
-  it("the person's own account is neither followed nor messaged", async () => {
+  it("the person's own account is neither followed nor offered help", async () => {
     await press({ kind: 'follow_user', userId: ME.id, handle: 'test_ames' }, '/');
+    await press({ kind: 'help', userId: ME.id, handle: 'test_ames' }, '/');
     expect(stub.requests).toEqual([]);
     expect(pendingActionResult()).toBeNull();
   });

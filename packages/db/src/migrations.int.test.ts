@@ -4174,6 +4174,60 @@ describe('the jurisdiction employment migration', () => {
   });
 });
 
+// The columns of the approved facts (D-1111): a row the previous code writes names none of them.
+describe('the approved facts migrations', () => {
+  async function columnsOf(table: string, names: readonly string[]): Promise<unknown[]> {
+    return rows(
+      sql`select column_name as name, data_type as type, is_nullable as nullable,
+                 column_default as "default"
+          from information_schema.columns
+          where table_schema = 'public' and table_name = ${table}
+            and column_name = any(${sql.param([...names])}::text[])
+          order by column_name`,
+    );
+  }
+
+  it('an officeholder has a nullable day its term ended', async () => {
+    expect(await columnsOf('officeholders', ['term_ended_on'])).toEqual([
+      { name: 'term_ended_on', type: 'date', nullable: 'YES', default: null },
+    ]);
+  });
+
+  it('an office has a nullable pay minimum with its validated checks', async () => {
+    expect(
+      await columnsOf('offices', ['pay_min_cents', 'pay_min_period', 'pay_min_annual_cents']),
+    ).toEqual([
+      { name: 'pay_min_annual_cents', type: 'bigint', nullable: 'YES', default: null },
+      { name: 'pay_min_cents', type: 'bigint', nullable: 'YES', default: null },
+      { name: 'pay_min_period', type: 'text', nullable: 'YES', default: null },
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.offices'::regclass and contype = 'c' and convalidated
+          and conname in ('offices_pay_min_cents_check', 'offices_pay_min_period_check')`),
+    ).toEqual(['offices_pay_min_cents_check', 'offices_pay_min_period_check']);
+  });
+
+  it('the seats of an office are known unless a row says otherwise', async () => {
+    expect(await columnsOf('offices', ['seats_known'])).toEqual([
+      { name: 'seats_known', type: 'boolean', nullable: 'NO', default: 'true' },
+    ]);
+  });
+
+  it('a jurisdiction has a nullable last day and a successor that is a jurisdiction', async () => {
+    expect(await columnsOf('jurisdictions', ['ended_on', 'successor_id'])).toEqual([
+      { name: 'ended_on', type: 'date', nullable: 'YES', default: null },
+      { name: 'successor_id', type: 'uuid', nullable: 'YES', default: null },
+    ]);
+    const validated = await rows<{ validated: boolean }>(
+      sql`select convalidated as validated from pg_constraint
+          where conrelid = 'public.jurisdictions'::regclass
+            and conname = 'jurisdictions_successor_id_fkey'`,
+    );
+    expect(validated).toEqual([{ validated: true }]);
+  });
+});
+
 // T-office_pay_years and B-office_pay_years (D-1024): the table the pay years migration adds, its
 // checks, and the loader's upsert and delete of the rows a full bundle carries.
 describe('the office pay years migration', () => {

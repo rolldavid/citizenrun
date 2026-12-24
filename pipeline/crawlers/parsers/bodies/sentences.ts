@@ -220,7 +220,7 @@ const PAY_WORDS =
 const LABELLED_PAY =
   /^(?:the\s+)?(?:mayor|council[- ]?(?:members?|m[ae]n|wom[ae]n|persons?|lors?|ors?)|councilmembers?|alder(?:m[ae]n|wom[ae]n|persons?)|commissioners?|supervisors?|trustees?|directors?|board\s+members?|select(?:m[ae]n|wom[ae]n|persons?)|legislators?|freeholders?)\s*(?::|\||[–—-])\s*\$\s?\d/i;
 const NOT_PAY =
-  /\b(?:fees?|budget|tax(?:es)?|bonds?|grants?|fines?|million|billion|levy|reimburs\w*|mileage|expenses?|travel|allowance|per\s+diem|deposit|cost|costs|donations?|contributions?|revenue|appropriat\w*)\b/i;
+  /\b(?:fees?|budget|tax(?:es)?|bonds?|grants?|fines?|million|billion|levy|reimburs\w*|mileage|expenses?|travel|allowance|per\s+diem|deposit|cost|costs|donations?|contributions?|revenue|appropriat\w*|percent(?:age)?)\b|%/i;
 const AMOUNT = /\$\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?(?![\d,]\d)/g;
 const YEAR_WORDS =
   /\b(?:annual(?:ly)?|(?:per|a|each|every)\s+year|yearly|per\s+annum)\b|\/\s*(?:year|yr\.?)(?![a-z])/i;

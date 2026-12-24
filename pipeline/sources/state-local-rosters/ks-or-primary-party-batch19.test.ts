@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { directoryHolderOf } from '../../stages/s09-local.ts';
+import { matchDirectoryUnit } from '../../stages/local/directory-match.ts';
 import {
   KS_OR_PARTY_BATCH19_SOURCES,
   SOURCE_IDS,
@@ -75,10 +77,94 @@ describe('ks-or-primary-party-batch19', () => {
     );
     expect(read.kind).toBe('ok');
     if (read.kind !== 'ok') return;
-    expect(read.rows.map((r) => [r.party, r.role, r.seat, r.holder?.full])).toEqual([
-      ['Democratic', 'Precinct Committeeman', 'Olathe Township Precinct 01', 'Alice Example'],
+    expect(
+      read.rows.map((r) => [r.party, r.unit.name, r.unit.kind, r.role, r.seat, r.holder?.full]),
+    ).toEqual([
+      [
+        'democratic',
+        'Johnson County Democratic Party',
+        null,
+        'Precinct Committeeman',
+        'Olathe Township Precinct 01',
+        'Alice Example',
+      ],
     ]);
     expect(read.counts.droppedContact).toBe(0);
+    const stored = read.rows.map(directoryHolderOf);
+    expect(stored.every((r) => r !== null)).toBe(true);
+    const first = stored[0];
+    if (!first) throw Error('missing stored row');
+    expect(first.roster_party).toBe('democratic');
+    expect(
+      matchDirectoryUnit(first, [
+        { source_key: 'census:200001', kind: 'county', name: 'Johnson County' },
+        {
+          source_key: 'party:KS:20091:democratic',
+          kind: 'party',
+          name: 'Johnson County Democratic Party',
+        },
+      ]),
+    ).toBe('party:KS:20091:democratic');
+  });
+
+  it('accepts Democratic and Republican labels in any letter case across KS and OR headers', () => {
+    const ksLines = [
+      'Johnson County, KS 2026 Primary Election August 4, 2026 Official Final Results',
+      'DEMOCRATIC Precinct Committeeman Olathe Township Precinct 02',
+      'Vote For 1',
+      'TOTAL',
+      'Nora Example 70',
+      'Write-In Totals 0',
+      'Total Votes Cast 70',
+      'republican Precinct Committeewoman Shawnee Ward 1 Precinct 03',
+      'Vote For 1',
+      'TOTAL',
+      'Owen Sample 65',
+      'Write-In Totals 0',
+      'Total Votes Cast 65',
+    ];
+    const ksRead = parseKsElectionwareLines(
+      {
+        key: 'ks-johnson-precinct-committee',
+        county: 'Johnson',
+        bodyPage: 'https://www.jocoelection.org/events-elections/august-4-2026-primary-election',
+        officialBannerRe: /Official Final Results/iu,
+        asOfDefault: '2026-08-17',
+      },
+      ksLines,
+      'https://www.jocoelection.org/sites/default/files/2026-08/test.pdf',
+      TODAY,
+    );
+    expect(ksRead.kind).toBe('ok');
+    if (ksRead.kind !== 'ok') return;
+    expect(ksRead.rows.map((r) => [r.party, r.unit.name])).toEqual([
+      ['democratic', 'Johnson County Democratic Party'],
+      ['republican', 'Johnson County Republican Party'],
+    ]);
+    expect(ksRead.rows.every((r) => directoryHolderOf(r) !== null)).toBe(true);
+
+    const orLines = [
+      'Clackamas County, May 19, 2026 Primary Election',
+      'Official Results',
+      'Precinct Committee Person - DEMOCRATIC - 201 (Vote for 1)',
+      'Nora Example 50 100.00%',
+      'Total 50 100.00%',
+      'Precinct Committee Person - republican - 202 (Vote for 1)',
+      'Owen Sample 45 100.00%',
+      'Total 45 100.00%',
+    ];
+    const orRead = parseOrClackamasPcpLines(
+      orLines,
+      'https://docs.clackamas.us/documents/drupal/test-id',
+      TODAY,
+    );
+    expect(orRead.kind).toBe('ok');
+    if (orRead.kind !== 'ok') return;
+    expect(orRead.rows.map((r) => [r.party, r.unit.name])).toEqual([
+      ['democratic', 'Clackamas County Democratic Party'],
+      ['republican', 'Clackamas County Republican Party'],
+    ]);
+    expect(orRead.rows.every((r) => directoryHolderOf(r) !== null)).toBe(true);
   });
 
   it('parses Clackamas OR PCP lines with ORS 248.015 3-vote floor and write-in check', () => {
@@ -104,10 +190,26 @@ describe('ks-or-primary-party-batch19', () => {
     );
     expect(read.kind).toBe('ok');
     if (read.kind !== 'ok') return;
-    expect(read.rows.map((r) => [r.party, r.seat, r.holder?.full])).toEqual([
-      ['Democratic', 'Precinct 101', 'Alice Example'],
-      ['Democratic', 'Precinct 101', 'Bob Sample'],
+    expect(
+      read.rows.map((r) => [r.party, r.unit.name, r.unit.kind, r.seat, r.holder?.full]),
+    ).toEqual([
+      ['democratic', 'Clackamas County Democratic Party', null, 'Precinct 101', 'Alice Example'],
+      ['democratic', 'Clackamas County Democratic Party', null, 'Precinct 101', 'Bob Sample'],
     ]);
+    const stored = read.rows.map(directoryHolderOf);
+    expect(stored.every((r) => r !== null)).toBe(true);
+    const first = stored[0];
+    if (!first) throw Error('missing stored row');
+    expect(
+      matchDirectoryUnit(first, [
+        { source_key: 'census:410001', kind: 'county', name: 'Clackamas County' },
+        {
+          source_key: 'party:OR:41005:democratic',
+          kind: 'party',
+          name: 'Clackamas County Democratic Party',
+        },
+      ]),
+    ).toBe('party:OR:41005:democratic');
     expect(ksOrPartyBatch19Period('or-clackamas-pcp', '2026-05-01')).toBe(false);
     expect(ksOrPartyBatch19Period('or-clackamas-pcp', TODAY)).toBe(true);
   });

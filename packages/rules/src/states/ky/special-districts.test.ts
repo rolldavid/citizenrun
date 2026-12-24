@@ -224,7 +224,9 @@ describe('KY special-district rules', () => {
       }),
     ).toEqual([]);
     expect(rules.filingTracks({ office: SWCD, contest: general('2027-11-02') })).toEqual([]);
-    expect(rules.certificationDate({ office: SWCD, contest: general('2026-11-03') })).toBeNull();
+    expect(
+      rules.certificationDate({ office: SWCD, contest: general('2026-11-03') }),
+    ).not.toBeNull();
   });
 
   it('no closing hour without a source', () => {

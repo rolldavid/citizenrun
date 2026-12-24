@@ -130,12 +130,12 @@ const COUNTY_KEYS = [...MOVED_KEYS, ...ADDED_KEYS];
  * the qualifications of R.C. 309.02 and 311.01(B).
  */
 const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
-  'county-commissioner': ['pay'],
-  'county-auditor': ['body_size', 'stagger'],
-  'county-treasurer': ['body_size', 'stagger', 'pay'],
+  'county-commissioner': ['pay', 'eligibility'],
+  'county-auditor': ['body_size', 'stagger', 'eligibility'],
+  'county-treasurer': ['body_size', 'stagger', 'pay', 'eligibility'],
   'prosecuting-attorney': ['body_size', 'stagger', 'pay', 'eligibility', 'job_restrictions'],
   sheriff: ['body_size', 'stagger', 'eligibility', 'pay'],
-  'county-recorder': ['body_size', 'stagger', 'pay'],
+  'county-recorder': ['body_size', 'stagger', 'pay', 'eligibility'],
 };
 
 /** The fields the statute pass filled on a moved entry, each empty in the single file (D-942). */
@@ -315,13 +315,31 @@ describe('Ohio counties fragment', () => {
     // The completed qualifications, each from its office's own section.
     const kinds = (key: string) =>
       (after.get(key)?.eligibility ?? []).map((e) => [e.kind, e.citation]);
-    expect(kinds('prosecuting-attorney')).toEqual([['other', 'R.C. 309.02']]);
+    const GUIDE_CIT = 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide';
+    expect(kinds('prosecuting-attorney')).toEqual([
+      ['other', 'R.C. 309.02'],
+      ['residency', GUIDE_CIT],
+      ['registered_voter', GUIDE_CIT],
+    ]);
     expect(kinds('sheriff')).toEqual([
       ['residency', 'R.C. 311.01(B)(2)'],
       ['other', 'R.C. 311.01(B)(4)'],
+      ['registered_voter', GUIDE_CIT],
+      [
+        'other',
+        'County Commissioners Association of Ohio, County Commissioner Handbook (R.C. 311.01(B))',
+      ],
     ]);
-    expect(kinds('county-engineer')).toEqual([['other', 'R.C. 315.02']]);
-    expect(kinds('county-coroner')).toEqual([['other', 'R.C. 313.02(A)(1)']]);
+    expect(kinds('county-engineer')).toEqual([
+      ['other', 'R.C. 315.02'],
+      ['residency', GUIDE_CIT],
+      ['registered_voter', GUIDE_CIT],
+    ]);
+    expect(kinds('county-coroner')).toEqual([
+      ['other', 'R.C. 313.02(A)(1)'],
+      ['residency', GUIDE_CIT],
+      ['registered_voter', GUIDE_CIT],
+    ]);
     expect(after.get('prosecuting-attorney')?.job_restrictions.map((e) => e.kind)).toEqual([
       'outside_employment_ban',
     ]);
@@ -398,7 +416,10 @@ describe('Ohio counties fragment', () => {
 
   it('county officers are elected in their dated years', () => {
     // The auditor: Franklin County's 2026 schedule ("County Auditor (F.T.C. 3-8-2027)").
-    expect(electionDates(MERCER_COUNTY, 'Mercer County Auditor')).toEqual(ELECTED_2026);
+    expect(electionDates(MERCER_COUNTY, 'Mercer County Auditor')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // The commissioners: R.C. 305.01's two groups, one seat in 2026 and two in 2028.
     expect(electionDates(MERCER_COUNTY, 'Mercer County Board of Commissioners')).toEqual([
       ...ELECTED_2026,
@@ -431,7 +452,10 @@ describe('Ohio counties fragment', () => {
     ]) {
       expect(electionDates(SUMMIT_COUNTY, title), title).toEqual(ELECTED_2028);
     }
-    expect(electionDates(SUMMIT_COUNTY, 'Summit County Council, At Large')).toEqual(ELECTED_2026);
+    expect(electionDates(SUMMIT_COUNTY, 'Summit County Council, At Large')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // Cuyahoga: the executive from 2010 and the odd districts in 2026, the even districts and the
     // prosecuting attorney in 2028.
     for (const title of [
@@ -439,7 +463,10 @@ describe('Ohio counties fragment', () => {
       'Cuyahoga County Council, District 1',
       'Cuyahoga County Council, District 11',
     ]) {
-      expect(electionDates(CUYAHOGA_COUNTY, title), title).toEqual(ELECTED_2026);
+      expect(electionDates(CUYAHOGA_COUNTY, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     for (const title of [
       'Cuyahoga County Council, District 2',

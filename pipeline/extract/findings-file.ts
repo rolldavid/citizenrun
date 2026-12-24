@@ -32,6 +32,7 @@ export const FindingsFileSchema = z.strictObject({
   collected_at: IsoInstantSchema,
   findings: z.array(FindingSchema).max(2000),
   dropped: z.record(z.string(), z.int().min(0)),
+  attempt: z.int().min(1).max(10).optional(),
 });
 
 export type Finding = z.infer<typeof FindingSchema>;

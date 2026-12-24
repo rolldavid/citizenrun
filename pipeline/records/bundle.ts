@@ -163,6 +163,8 @@ export type RecordsBundleOptions = {
   readonly sources?: SourcesFile;
   /** The position summaries' pairs (PIPE-ai-summary); read only when a findings file exists. */
   readonly summarySource?: (ctx: RunContext) => Promise<MeasureSource>;
+  /** Wall clock for checking worker load status freshness; default `() => new Date()`. */
+  readonly clock?: () => Date;
 };
 
 export type RecordsBundleOutcome = { result: StageResult; published: string | null };
@@ -986,10 +988,15 @@ export async function runRecordsBundle(
     }).sort(([a], [b]) => byteOrder(a, b)),
   );
   const last = await ctx.bucket.readIndexFile(lastBundleKey(), LastRecordsBundleSchema);
-  const loads = await currentLoads(ctx.bucket, ctx.now);
+  const clock = opts.clock ?? (() => new Date());
+  const loadStatus = await currentLoads(ctx.bucket, clock);
+  if (loadStatus.status !== 'ok') {
+    ctx.log.warn('records.load_status_unavailable', { reason: loadStatus.status });
+  }
+  const loads = loadStatus.report;
   if (
     sameInputs(last, fingerprint) &&
-    !retryReferences(loads, loaded.people.fullVersion, last, ctx.now)
+    !retryReferences(loads, loaded.people.fullVersion, last, clock())
   ) {
     ctx.log.info('records.bundle_skipped', { reason: 'nothing_new' });
     return outcome([{ name: 'bundle_skipped', passed: true, detail: 'nothing_new' }], null);
@@ -1227,10 +1234,16 @@ export async function runRecordsBundle(
     }
     throw error;
   }
-  const failure = await activeReferenceFailure(ctx.bucket, loads, loaded.people.fullVersion, [
-    ...encoded,
-    ...executiveFiles,
-  ]);
+  const publishLoadStatus = await currentLoads(ctx.bucket, clock);
+  if (publishLoadStatus.status !== 'ok') {
+    ctx.log.warn('records.load_status_unavailable', { reason: publishLoadStatus.status });
+  }
+  const failure = await activeReferenceFailure(
+    ctx.bucket,
+    publishLoadStatus.report,
+    loaded.people.fullVersion,
+    [...encoded, ...executiveFiles],
+  );
   if (failure) {
     ctx.log.warn('records.full_dependency', { detail: failure });
     return refused(ctx, 'active_full_references', failure);

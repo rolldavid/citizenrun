@@ -19,6 +19,7 @@ import {
 } from '../../dates.ts';
 import type { HolidayCalendar, Versioned } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { moLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -359,7 +360,6 @@ export const moSpecialDistrictsPart: StateRulesPart = {
   runPlanOfficeTypes: RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => aprilTracks(office, contest, holidays),
-  // The canvass sections were not read for this family: no date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => moLocalCertification(contest),
   runPlan,
 };

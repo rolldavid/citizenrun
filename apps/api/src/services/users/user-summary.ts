@@ -19,6 +19,7 @@ type UserSummaryDbRow = {
   photoKey: string | null;
   photoWidth: number | null;
   photoHeight: number | null;
+  photoLicense: string | null;
   following: boolean;
 };
 
@@ -40,7 +41,7 @@ export async function loadUserSummaries(
     sql`select u.id, u.handle, u.name, u.avatar_key as "avatarKey",
                p.id as "personId", p.slug as "personSlug", p.name as "personName",
                p.photo_key as "photoKey", p.photo_width as "photoWidth",
-               p.photo_height as "photoHeight",
+               p.photo_height as "photoHeight", p.photo_license as "photoLicense",
                (${viewer} is not null and ${viewer} <> u.id and (
                   exists (select 1 from follows f
                           where f.follower_id = ${viewer} and f.target_type = 'user'
@@ -64,7 +65,8 @@ export async function loadUserSummaries(
         row.personId !== null && row.personSlug !== null
           ? { id: row.personId, slug: row.personSlug }
           : null;
-      // The user's own avatar, else the claimed person's photo, else none.
+      // The user's own avatar, else the claimed person's photo where its licence lets an avatar
+      // show it, else none.
       const avatar =
         row.avatarKey !== null
           ? await toAvatarMedia(row.avatarKey, ctx.media, ctx.now)

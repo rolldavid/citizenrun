@@ -694,7 +694,7 @@ function boardSentence(office: OfficeDetail, t: TFunction, ctx: CardContext): st
   if (bodySize !== null && bodySize > 1) {
     return t('office:impact.input.board', { size: formatNumber(bodySize, ctx.locale) });
   }
-  return office.seats === 1 ? t('office:impact.input.boardOne') : null;
+  return office.seatsKnown && office.seats === 1 ? t('office:impact.input.boardOne') : null;
 }
 
 /**
@@ -738,7 +738,9 @@ export function presentImpactInputs(
     {
       id: 'board',
       sentence: boardSentence(office, t, ctx),
-      unknownLabel: t('office:impact.input.boardUnknown'),
+      unknownLabel: office.seatsKnown
+        ? t('office:impact.input.boardUnknown')
+        : t('office:impact.input.seatsUnknown'),
       source: ofField('bodySize'),
     },
     {

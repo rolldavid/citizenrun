@@ -1,6 +1,6 @@
 import { routeClassOf } from '@citizenrun/shared';
 import type { RouteClass } from '@citizenrun/shared';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { dismissTo, isAtLocation, replaceWith } from '@/lib/navigation';
 
@@ -27,12 +27,19 @@ export function useNavigationGuard(): void {
   const upgradeBlocked = useUpgradeBlocked();
   const minorEnded = useMinorEnded();
   const target = result.kind === 'redirect' ? result.to : null;
+  const signedIn = input.session.kind === 'ready';
   // Guard row 12: `/create` at medium or expanded goes to `/` with the create dialog open.
   const opensCreateDialog = path === '/create' && input.breakpoint !== 'compact' && target === '/';
+  // The row is for opening `/create`. A phone turned on its side while the screen is open keeps it,
+  // with the post being made on it.
+  const createScreenOpen = useRef(false);
 
   useEffect(() => {
     if (boot !== 'ready' || !navigatorReady || upgradeBlocked || minorEnded) return;
+    if (path !== '/create') createScreenOpen.current = false;
+    else if (target === null && signedIn) createScreenOpen.current = true;
     if (target === null || isAtLocation(target, path, next)) return;
+    if (opensCreateDialog && createScreenOpen.current) return;
     // Dismissing goes back to the target where the stack holds it, and replaces where it does not.
     if (leavesSignInFlow(routeClass, target)) dismissTo(target);
     else replaceWith(target);
@@ -47,5 +54,6 @@ export function useNavigationGuard(): void {
     upgradeBlocked,
     minorEnded,
     opensCreateDialog,
+    signedIn,
   ]);
 }

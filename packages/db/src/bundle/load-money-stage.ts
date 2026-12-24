@@ -454,10 +454,61 @@ export async function stageMoneyFiles(
   return report;
 }
 
-/** `<n> failing rows: <file>:<line>, ...` with at most MONEY_FAILURES_KEPT references. */
-export function failureDetail(total: number, failures: readonly GateFailure[]): string {
+const MONEY_DETAIL_MAX = 2000;
+const SAFE_SCOPE = /^(?:federal|[A-Z]{2}(?:-[A-Z0-9]{2,8})?)$/;
+const SAFE_NAMESPACE = /^[a-z0-9_-]{1,30}$/i;
+
+export type ReferenceFailureSummary = {
+  readonly byFile: readonly { readonly file: MoneyKindFileName; readonly count: number }[];
+  readonly byScopeNamespace: readonly {
+    readonly scope: string;
+    readonly namespace: string;
+    readonly count: number;
+  }[];
+};
+
+function safeScope(scope: string): string {
+  return SAFE_SCOPE.test(scope) ? scope : 'unknown';
+}
+
+function safeNamespace(namespace: string): string {
+  return SAFE_NAMESPACE.test(namespace) ? namespace : 'other';
+}
+
+/**
+ * `<n> failing rows: <file>:<line>, ...` with at most MONEY_FAILURES_KEPT references, or with
+ * optional per-file and per-scope/namespace counts before the line references (counts, scopes,
+ * and key namespaces only — never a person key or name).
+ */
+export function failureDetail(
+  total: number,
+  failures: readonly GateFailure[],
+  summary?: ReferenceFailureSummary,
+): string {
   const refs = failures
     .slice(0, MONEY_FAILURES_KEPT)
-    .map((failure) => `${failure.file}:${String(failure.line)}`);
-  return `${String(total)} failing rows: ${refs.join(', ')}`;
+    .map((failure) => `${failure.file}:${String(failure.line)}`)
+    .join(', ');
+  if (
+    summary === undefined ||
+    (summary.byFile.length === 0 && summary.byScopeNamespace.length === 0)
+  ) {
+    return `${String(total)} failing rows: ${refs}`.slice(0, MONEY_DETAIL_MAX);
+  }
+  const parts: string[] = [];
+  if (summary.byFile.length > 0) {
+    parts.push(summary.byFile.map((entry) => `${entry.file}=${String(entry.count)}`).join(' '));
+  }
+  if (summary.byScopeNamespace.length > 0) {
+    parts.push(
+      summary.byScopeNamespace
+        .map(
+          (entry) =>
+            `${safeScope(entry.scope)}/${safeNamespace(entry.namespace)}=${String(entry.count)}`,
+        )
+        .join(' '),
+    );
+  }
+  parts.push(refs);
+  return `${String(total)} failing rows: ${parts.join(' | ')}`.slice(0, MONEY_DETAIL_MAX);
 }

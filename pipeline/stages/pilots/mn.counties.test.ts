@@ -199,8 +199,16 @@ describe('MN counties family', () => {
     // The window runs from 2025-10-30 to 2029-12-03. The county officers are elected in 2026 and
     // 2030 (Minn. Stat. 382.01: 1918 and every fourth year); the state primary is the second
     // Tuesday in August and the general the first Tuesday after the first Monday in November.
-    expect(dates('Traverse County Sheriff')).toEqual(['2026-08-11 primary', '2026-11-03 general']);
-    expect(dates('Hennepin County Attorney')).toEqual(['2026-08-11 primary', '2026-11-03 general']);
+    expect(dates('Traverse County Sheriff')).toEqual([
+      '2026-08-11 primary',
+      '2026-11-03 general',
+      '2030-11-05 general',
+    ]);
+    expect(dates('Hennepin County Attorney')).toEqual([
+      '2026-08-11 primary',
+      '2026-11-03 general',
+      '2030-11-05 general',
+    ]);
     // Each commissioner district's years are its county board's (375.025, subd. 4).
     expect(dates('Traverse County Commissioner, District 1')).toEqual([]);
     expect(dates('Olmsted County Commissioner, District 7')).toEqual([]);

@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { jurisdiction, office } from '../../bundle/testing/rows.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { bodyOfficeOf } from '../../stages/local/bodies.ts';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import {
+  FL_FAC_AS_OF,
   FL_FAC_COMMISSIONERS,
   FL_FAC_PDF_URL,
+  flFacSeatCurrent,
   parseFlFacDirectoryPages,
   readFlFacCommissioners,
 } from './fl-fac-commissioners.ts';
@@ -60,13 +65,22 @@ describe('Florida FAC 2026 County Directory adapter', () => {
     { x: 112, y: 221, str: 'District 3', width: 40 },
   ];
 
-  it('parses county websites, meeting schedules, and sitting commissioners while dropping contact PII', () => {
+  it('parses county websites, meeting schedules, and sitting commissioners with asOf while withholding post-Nov-17 even districts', () => {
+    const before = parseFlFacDirectoryPages([samplePage], {
+      sourceUrl: FL_FAC_PDF_URL,
+      readOn: '2026-11-16',
+    });
+    expect(before).not.toBeNull();
+    expect(before?.rows).toHaveLength(3);
+    expect(before?.rows.every((r) => r.asOf === FL_FAC_AS_OF)).toBe(true);
+
     const parsed = parseFlFacDirectoryPages([samplePage], {
       sourceUrl: FL_FAC_PDF_URL,
       readOn: '2026-12-23',
     });
     expect(parsed).not.toBeNull();
-    expect(parsed?.rows).toHaveLength(3);
+    expect(parsed?.rows).toHaveLength(2);
+    expect(parsed?.rows.every((r) => r.asOf === FL_FAC_AS_OF)).toBe(true);
     const siteRow = parsed?.rows.find((r) => r.unitSite !== null);
     expect(siteRow?.unit.name).toBe('Alachua County');
     expect(siteRow?.unitSite).toBe('https://alachuacounty.us/');
@@ -76,7 +90,6 @@ describe('Florida FAC 2026 County Directory adapter', () => {
     const holders = parsed?.rows.filter((r) => r.holder !== null) ?? [];
     expect(holders.map((r) => [r.holder?.full, r.seat, r.officeTitle])).toEqual([
       ['Jordan Patel', 'District 1', 'County Commissioner'],
-      ['Morgan Reyes', 'District 2', 'County Commissioner'],
     ]);
   });
 
@@ -86,10 +99,100 @@ describe('Florida FAC 2026 County Directory adapter', () => {
     expect(read.kind).toBe('ok');
     if (read.kind === 'ok') {
       expect(read.directory).toBe(FL_FAC_COMMISSIONERS.key);
-      expect(read.counts.rows).toBe(3);
-      expect(read.counts.holders).toBe(2);
+      expect(read.counts.rows).toBe(2);
+      expect(read.counts.holders).toBe(1);
       expect(read.counts.droppedContact).toBe(0);
+      expect(read.rows.every((r) => r.asOf === FL_FAC_AS_OF)).toBe(true);
     }
+  });
+
+  it('withholds Nov 17 turned-over seats fail-closed on parse and cached replay', () => {
+    expect(
+      flFacSeatCurrent('Alachua County', 'County Commissioner', 'District 1', '2026-11-17'),
+    ).toBe(true);
+    expect(
+      flFacSeatCurrent('Alachua County', 'County Commissioner', 'District 2', '2026-11-16'),
+    ).toBe(true);
+    expect(
+      flFacSeatCurrent('Alachua County', 'County Commissioner', 'District 2', '2026-11-17'),
+    ).toBe(false);
+    expect(
+      flFacSeatCurrent('Alachua County', 'County Commissioner', 'District 4', '2026-12-24'),
+    ).toBe(false);
+    expect(
+      flFacSeatCurrent('Alachua County', 'County Commissioner', 'District 5', '2026-12-24'),
+    ).toBe(true);
+    expect(
+      flFacSeatCurrent('Alachua County', 'County Commissioner', 'At-Large Group 1', '2026-12-24'),
+    ).toBe(false);
+    expect(flFacSeatCurrent('Alachua County', 'County Commissioner', null, '2026-12-24')).toBe(
+      false,
+    );
+    expect(
+      flFacSeatCurrent('Orange County', 'County Commissioner', 'District 1', '2026-11-17'),
+    ).toBe(false);
+    expect(flFacSeatCurrent('Orange County', 'Mayor', null, '2026-11-17')).toBe(false);
+    expect(
+      flFacSeatCurrent('Hillsborough County', 'County Commissioner', 'District 1', '2026-11-17'),
+    ).toBe(false);
+    expect(flFacSeatCurrent('Miami-Dade County', 'Mayor', null, '2026-12-24')).toBe(true);
+    expect(
+      flFacSeatCurrent('Miami-Dade County', 'County Commissioner', 'District 13', '2026-12-24'),
+    ).toBe(true);
+    expect(
+      flFacSeatCurrent('Miami-Dade County', 'County Commissioner', 'District 12', '2026-12-24'),
+    ).toBe(false);
+    expect(
+      flFacSeatCurrent('Duval County', 'County Council', 'At-Large Group 1', '2026-12-24'),
+    ).toBe(true);
+    expect(flFacSeatCurrent('Duval County', 'County Council', 'District 1', '2027-07-01')).toBe(
+      false,
+    );
+    expect(
+      flFacSeatCurrent('Alachua County', 'County Commissioner', 'District 1', '2028-11-21'),
+    ).toBe(false);
+
+    // Cached pre-turnover rows must also drop District 2 on replay at 2026-11-17 / 2026-12-24.
+    const preRows =
+      parseFlFacDirectoryPages([samplePage], {
+        sourceUrl: FL_FAC_PDF_URL,
+        readOn: '2026-11-16',
+      })
+        ?.rows.map(directoryHolderOf)
+        .filter((r) => r !== null) ?? [];
+    const unit = jurisdiction('census:990012', {
+      state: 'FL',
+      name: 'Alachua County',
+      kind: 'county',
+      census_active: true,
+    });
+    const d1 = office('fl-alachua-d1', {
+      jurisdiction_key: unit.source_key,
+      title: 'Alachua County Commissioner, District 1',
+      office_type_id: 'county-commission',
+      seats: 1,
+    });
+    const d2 = office('fl-alachua-d2', {
+      jurisdiction_key: unit.source_key,
+      title: 'Alachua County Commissioner, District 2',
+      office_type_id: 'county-commission',
+      seats: 1,
+    });
+    const placed = placeDirectoryRows({
+      rows: preRows,
+      units: [unit],
+      offices: [bodyOfficeOf(d1), bodyOfficeOf(d2)],
+      records: new Map([
+        [d1.slug, d1],
+        [d2.slug, d2],
+      ]),
+      outcomes: { [FL_FAC_COMMISSIONERS.key]: 'ok' },
+      today: '2026-12-24',
+      checkedAt: '2026-12-24T10:00:00.000Z',
+    });
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['fl-alachua-d1', 'Jordan Patel'],
+    ]);
   });
 
   it('returns null on invalid date or missing county overview pages', () => {

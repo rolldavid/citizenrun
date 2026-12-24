@@ -187,6 +187,7 @@ describe('UT school and education boards', () => {
       ['2026-06-23', 'primary', 'democratic'],
       ['2026-06-23', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     expect(elections('State Board of Education, District 3')).toEqual([
       ['2028-06-27', 'primary', 'democratic'],

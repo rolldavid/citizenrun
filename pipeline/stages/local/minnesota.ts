@@ -96,6 +96,7 @@ export function townshipSeats(input: {
           ? ' Township'
           : '');
     const years = row.quote.split(' … ').slice(3).join(' … ');
+    if (!townshipYear(row.read_on, years) || !townshipYear(input.today, years)) continue;
     const evidence = townshipOfficer({ town, title, name: row.name, years }, s, row.read_on);
     if (
       !evidence ||

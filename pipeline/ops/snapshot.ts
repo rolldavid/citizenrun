@@ -34,7 +34,7 @@ import type { RunContext } from '../lib/runner.ts';
 import { UNREACHABLE_FAILURES, buildBlockers } from './blockers.ts';
 import type { CrawlHostCounts, FetchQueueCounts } from './blockers.ts';
 import { coverageRows } from './coverage-rows.ts';
-import { cronsOf, readSchedules } from './schedules.ts';
+import { checkDailyAiSubmitFromRuns, cronsOf, readSchedules } from './schedules.ts';
 
 /** The crawl reports and index files read: the last 8 days (PIPE-ops-snapshot). */
 export const CRAWL_LOOKBACK_DAYS = 8;
@@ -332,6 +332,15 @@ export async function runOpsSnapshot(
   opts: OpsSnapshotOptions,
 ): Promise<OpsSnapshotResult> {
   const { snapshot, bytes, skippedBlockers } = await buildOpsSnapshot(ctx, opts);
+  const submitAlarm = await checkDailyAiSubmitFromRuns(ctx.bucket, ctx.now);
+  if (!submitAlarm.ok) {
+    ctx.log.warn('ops_snapshot.ai_submit_stale', {
+      reason: submitAlarm.reason,
+      lastSuccessAt: submitAlarm.lastSuccessAt,
+      ageHours: submitAlarm.ageHours,
+      thresholdHours: submitAlarm.thresholdHours,
+    });
+  }
   const keys = { dated: bucketKeys.opsSnapshot(opsStamp(ctx.now)), latest: bucketKeys.opsLatest() };
   await ctx.bucket.putJson(keys.dated, snapshot, OpsSnapshotSchema);
   await ctx.bucket.putJson(keys.latest, snapshot, OpsSnapshotSchema);

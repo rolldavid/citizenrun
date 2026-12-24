@@ -34,13 +34,18 @@ describe('landingLayout', () => {
     expect(at(430, 932).stacked).toBe(true);
   });
 
-  it('draws five tiles from 1200, four under it, and a row that scrolls under expanded', () => {
+  it('fills its width with three tiles and their words, and scrolls only where three have no room', () => {
     expect(at(1200, 900).columns).toBe(5);
     expect(at(1199, 900).columns).toBe(4);
-    expect(at(820, 1180)).toMatchObject({ columns: null, tile: 200 });
+    const tablet = at(820, 1180);
+    expect(tablet.columns).toBe(3);
+    expect(tablet.tile).toBeGreaterThanOrEqual(200);
+    for (const layout of [tablet, at(1100, 800), at(1440, 900)]) {
+      const columns = layout.columns ?? 0;
+      expect(layout.tile * columns + layout.tileGap * (columns - 1)).toBeCloseTo(layout.content);
+    }
+    expect(at(620, 900)).toMatchObject({ columns: null, tile: 200 });
     expect(at(390, 844)).toMatchObject({ columns: null, tile: 180 });
-    const wide = at(1440, 900);
-    expect(wide.tile * 5 + wide.tileGap * 4).toBeCloseTo(wide.content);
   });
 
   it('widens the content on a very wide window', () => {

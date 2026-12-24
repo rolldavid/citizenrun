@@ -280,9 +280,16 @@ export async function scanOffices(
   const pin = await readManifest(bucket, version, BundleManifestSchema, 'full:manifest');
   if (pin.manifest.kind !== 'full' || pin.manifest.schema_revision > BUNDLE_SCHEMA_REVISION)
     throw new Error('Unsupported full edition');
-  async function* rows<T>(name: BundleFileName, schema: z.ZodType<T>) {
+  async function* rows<T>(
+    name: BundleFileName,
+    schema: z.ZodType<T>,
+    opts: { readonly optional?: boolean } = {},
+  ) {
     const files = pin.manifest.files.filter((f) => f.name === name);
-    if (!files.length) throw new Error('Missing office scan input');
+    if (!files.length) {
+      if (opts.optional) return;
+      throw new Error('Missing office scan input');
+    }
     for (const file of files) {
       let count = 0;
       for await (const row of verifiedRows(
@@ -418,7 +425,8 @@ export async function scanOffices(
     if (office && /^https?:[/][/]/u.test(p.source_url ?? '') && p.quote?.trim())
       office.attributes |= bit('citedAuthority');
   }
-  for await (const r of rows('results', resultSchema)) {
+  const resultsMeasured = pin.manifest.files.some((f) => f.name === 'results');
+  for await (const r of rows('results', resultSchema, { optional: true })) {
     if (
       r.certified &&
       r.election_date <= today &&
@@ -588,6 +596,7 @@ export async function scanOffices(
     places,
     proofs,
     observations,
+    resultsMeasured,
   };
 }
 
@@ -680,7 +689,11 @@ export async function publishPriorities(
     claims,
     payClaims,
     publishedAt,
+    resultsMeasured,
   } = await scanOffices(bucket, version, day, assignments);
+  if (!resultsMeasured) {
+    ctx.log.warn('office_scan.results_not_measured', { version });
+  }
   const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
   if (pointer?.version !== version) throw new Error('Publication changed while scanning');
   const lines = [
@@ -691,6 +704,12 @@ export async function publishPriorities(
       ' on ' +
       day +
       '. Office counts, including placeholders. A roster gap requires a new check for missing evidence or a headcount mismatch. Partial and over-capacity counts exclude placeholders. Basics cover at least one track at the earliest closing date through day 60. Threshold gaps lack a basic track with a fee or signature count at that same close. Margin means any past certified general, general runoff or special with a margin. These counts precede app loading and identity checks.',
+    ...(resultsMeasured
+      ? []
+      : [
+          '',
+          'Results file was omitted from this publication; certified-outcome and margin signals were not measured.',
+        ]),
     '',
     '| Scope | Offices | Placeholders | Holder | Result only | Pay | Powers | Margin | Future election | Closing | Roster gaps | Filing gaps | Threshold gaps | Page without holder | Partial | Over capacity | Sourced roster | Priority units |',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
@@ -883,10 +902,16 @@ export async function publishPriorities(
           });
         }
         reports.push('| ' + summary(feedback.plan).join(' | ') + ' |');
-      } catch {
+      } catch (error) {
         // A missing or damaged method ledger cannot block evidence collection or erase its history.
         unavailable.push(code);
-        ctx.log.warn('collection.plan_unavailable', { state: code });
+        ctx.log.warn('collection.plan_unavailable', {
+          state: code,
+          errorClass: error instanceof Error ? error.name.slice(0, 100) : 'UnknownError',
+          errorMessage: (error instanceof Error ? error.message : String(error))
+            .replace(/https?:\/\/\S+/gu, '[url]')
+            .slice(0, 300),
+        });
       }
     }
     if (code === 'US') continue;
@@ -953,7 +978,7 @@ export async function publishPriorities(
   });
   const dispatchMetrics = summarizeBudgetedDispatch(nationalSchedule);
   const prioritizedOrder = orderWorkBySchedule(order, nationalSchedule);
-  if (!unavailable.length && !incomplete.length && !missing.length && prioritizedOrder.length) {
+  if (prioritizedOrder.length) {
     try {
       const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
       if (active?.version === version)
@@ -1060,7 +1085,7 @@ export async function publishPriorities(
     topCmsPatterns: 20,
     topResultsStates: 15,
   });
-  if (!unavailable.length && !incomplete.length) {
+  if (reports.length) {
     try {
       const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
       if (active?.version === version) {

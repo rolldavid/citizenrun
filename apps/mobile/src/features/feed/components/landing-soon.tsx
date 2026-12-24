@@ -11,6 +11,7 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
+import { SOON_TILES } from './landing-layout';
 import type { LandingLayout } from './landing-layout';
 import {
   LandingTile,
@@ -22,7 +23,7 @@ import {
 import { presentOfficeTile } from './landing-present';
 
 /** Under three tiles there is no row: the section is left out. */
-export const SOON_MIN = 3;
+export const SOON_MIN = SOON_TILES;
 
 const HEADING: ViewStyle = {
   flexDirection: 'row',
@@ -32,6 +33,8 @@ const HEADING: ViewStyle = {
   marginBottom: space.x4,
 };
 const WORDS: ViewStyle = { flexShrink: 1 };
+/** The words in the columns before the tiles: the title at the top, the way on at the foot. */
+const BESIDE: ViewStyle = { flex: 1, justifyContent: 'space-between', gap: space.x4 };
 const ROW: ViewStyle = { flexDirection: 'row' };
 /** The room a tile's shadow and its focus ring take inside the area that scrolls. */
 const ROOM = space.x6;
@@ -77,37 +80,40 @@ export function LandingSoon({
   const { t, ctx } = useLandingText();
   const colors = useCanvasColors();
   const { columns, tile, tileGap, side, content } = layout;
-  const shown = columns === null ? entries : entries.slice(0, columns);
+  const beside = layout.form === 'expanded';
   const tiles = loading
-    ? Array.from({ length: columns ?? SOON_MIN }, (_, index) => (
+    ? Array.from({ length: SOON_TILES }, (_, index) => (
         <View key={index} role="listitem" style={{ width: tile, height: tile / TILE_RATIO }}>
           <Skeleton shape="cell" width={tile} />
         </View>
       ))
-    : shown.map((entry) => (
+    : entries.slice(0, SOON_TILES).map((entry) => (
         <View key={entry.itemKey} role="listitem">
           <OfficeTileLink entry={entry} width={tile} t={t} ctx={ctx} colors={colors} />
         </View>
       ));
-  return (
-    <View testID="landing.soon">
-      <View style={HEADING}>
-        <View style={WORDS}>
-          <Text role="heading" heading={2}>
-            {t('feed:landing.soonTitle')}
-          </Text>
-          <Text role="caption" tone="secondary">
-            {t('feed:landing.soonBody')}
-          </Text>
-        </View>
-        {layout.form === 'compact' ? null : (
-          <MoreLink
-            label={t('feed:landing.exploreAll')}
-            href="/explore"
-            testID="landing.explore-all"
-          />
-        )}
+  const head = (
+    <View style={beside ? BESIDE : HEADING}>
+      <View style={WORDS}>
+        <Text role="heading" heading={2}>
+          {t('feed:landing.soonTitle')}
+        </Text>
+        <Text role="caption" tone="secondary">
+          {t('feed:landing.soonBody')}
+        </Text>
       </View>
+      {layout.form === 'compact' ? null : (
+        <MoreLink
+          label={t('feed:landing.exploreAll')}
+          href="/explore"
+          testID="landing.explore-all"
+        />
+      )}
+    </View>
+  );
+  return (
+    <View testID="landing.soon" style={beside ? [ROW, { gap: tileGap }] : null}>
+      {head}
       {columns === null ? (
         // The row runs to the window's edges and starts where the words above it start.
         <ScrollView

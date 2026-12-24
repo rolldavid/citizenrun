@@ -420,14 +420,21 @@ describe('Illinois statute pass, special-district', () => {
       expect(termStartDate(exposition.term_start.value, 2027)).toBe('2027-05-03');
       expect(termStartDate(exposition.term_start.value, 2029)).toBe('2029-05-07');
     }
-    // The water reclamation district's "first Tuesday after the first Monday in the month following
-    // the month of their election" is not a rule the schema states; the park and library statutes
-    // fix no day.
-    for (const key of [
-      'metropolitan-water-reclamation-district',
-      'park-district',
-      'public-library-district',
-    ]) {
+    // Library trustees start on the third Monday of May following the consolidated election
+    // (75 ILCS 16/30-10). The water reclamation district's "first Tuesday after the first Monday
+    // in the month following the month of their election" (2026-12-08, the second Tuesday when
+    // December 1 is Tuesday) is not a rule the schema states; park districts fix no day.
+    const library = entryOf('public-library-district');
+    expect(library.term_start?.value).toEqual({
+      month: 5,
+      day: null,
+      nth_weekday: { n: 3, weekday: 'mon' },
+      year_offset: 0,
+    });
+    if (library.term_start !== null) {
+      expect(termStartDate(library.term_start.value, 2027)).toBe('2027-05-17');
+    }
+    for (const key of ['metropolitan-water-reclamation-district', 'park-district']) {
       expect(entryOf(key).term_start, key).toBeNull();
     }
   });

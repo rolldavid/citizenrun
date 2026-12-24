@@ -1,0 +1,124 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "07714e14-bb9f-408b-9de6-fab3cb56406d",
+  "prevIds": [
+    "87d4cba9-0930-42b9-ae0e-b8af315a1372"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jurisdictions",
+        "ended_on"
+      ],
+      "writes": [
+        "s|col|public.jurisdictions.ended_on",
+        "n|col|public.jurisdictions.ended_on",
+        "e|col|public.jurisdictions.ended_on"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jurisdictions",
+        "successor_id"
+      ],
+      "writes": [
+        "s|col|public.jurisdictions.successor_id",
+        "n|col|public.jurisdictions.successor_id",
+        "e|col|public.jurisdictions.successor_id"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "jurisdictions"
+      ],
+      "writes": [
+        "s|fk|public.jurisdictions.jurisdictions_successor_id_fkey",
+        "n|fk|public.jurisdictions.jurisdictions_successor_id_fkey",
+        "e|fk|public.jurisdictions.jurisdictions_successor_id_fkey",
+        "n|con|public.jurisdictions.jurisdictions_successor_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public",
+        "n|tbl|public.jurisdictions",
+        "n|sch|public",
+        "n|col|public.jurisdictions.successor_id",
+        "n|col|public.jurisdictions.id",
+        "e|uniqueness|public.jurisdictions.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jurisdictions",
+        "name": "ended_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jurisdictions",
+        "name": "successor_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jurisdictions",
+        "name": "jurisdictions_successor_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "successor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "jurisdictions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    }
+  ]
+}

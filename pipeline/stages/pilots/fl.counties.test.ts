@@ -255,7 +255,10 @@ describe('Florida counties fragment', () => {
       }
       for (const office of ['Commissioner, District 2', 'Commissioner, District 4']) {
         const title = `${county} ${office}`;
-        expect(electionDates(key, title), title).toEqual(CYCLE_2026);
+        expect(electionDates(key, title), title).toEqual([
+          ...CYCLE_2026,
+          ['2030-11-05', 'general', null],
+        ]);
       }
     }
     // Miami-Dade's charter offices: nonpartisan at the primary, the general holding the runoff;
@@ -263,6 +266,7 @@ describe('Florida counties fragment', () => {
     expect(electionDates(MIAMI_DADE, 'Miami-Dade County Commissioner, District 2')).toEqual([
       ['2026-08-18', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2030-08-20', 'primary', null],
     ]);
     for (const title of ['Miami-Dade County Mayor', 'Miami-Dade County Commissioner, District 3']) {
       expect(electionDates(MIAMI_DADE, title), title).toEqual([
@@ -364,7 +368,10 @@ describe('Florida counties fragment', () => {
     // Circuits 1 to 19 elect in 2024 and 2028, the 20th in 2022 and 2026 (the Division's
     // calendars); s. 99.061(1): noon of the 120th day to noon of the 116th, with the Department.
     expect(electionDates(STATE, 'State Attorney, Judicial Circuit 11')).toEqual(CYCLE_2028);
-    expect(electionDates(STATE, 'Public Defender, Judicial Circuit 20')).toEqual(CYCLE_2026);
+    expect(electionDates(STATE, 'Public Defender, Judicial Circuit 20')).toEqual([
+      ...CYCLE_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     const attorney = officeByTitle(STATE, 'State Attorney, Judicial Circuit 20');
     const primary = electionsOf(run, attorney.slug).find(
       (e) => e.kind === 'primary' && e.party === 'democratic',
@@ -695,36 +702,40 @@ describe('Florida statute pass, county', () => {
   });
 
   it('terms start as the law says', () => {
-    // Every office of this family starts its term on a day the term-start shape cannot hold:
-    // county commissioners "on the second Tuesday following such election" (100.041(2)(a)),
-    // Miami-Dade's mayor and commissioners "on the second Tuesday next succeeding the date of the
-    // general election in November" (charter s. 3.01(C)), the supervisor of elections "on the
-    // first Tuesday after the first Monday in January succeeding his or her election" (98.015(1)),
-    // and the other county officers on that same day (100.041(4)); no section read gives the
-    // state attorneys' or public defenders' first day in a form the shape holds either. So no
-    // entry writes one, and each office's term end stays "not known yet".
+    // Constitutional county row officers take office on the first Tuesday after the first Monday
+    // in January (s. 100.041(4)); first Tuesday of January is exact through 2037. County
+    // commissioners remain null until charter-county start dates are separated from non-charter
+    // counties.
+    const rowOfficers = new Set([
+      'clerk-of-the-circuit-court',
+      'sheriff',
+      'supervisor-of-elections',
+      'tax-collector',
+      'property-appraiser',
+      'miami-dade-property-appraiser',
+    ]);
+    const firstTuesdayJan = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'tue' as const },
+      year_offset: 1,
+    };
     expect(own).toHaveLength(65);
     for (const entry of own) {
-      expect(entry.term_start, entry.key).toBeNull();
+      if (rowOfficers.has(entry.key)) {
+        expect(entry.term_start?.value, entry.key).toEqual(firstTuesdayJan);
+        expect(entry.term_start?.citation, entry.key).toBe('s. 100.041(4), F.S.');
+      } else {
+        expect(entry.term_start, entry.key).toBeNull();
+      }
     }
-    for (const key of ['county-commissioner-district-2', 'miami-dade-mayor', 'sheriff']) {
+    for (const key of ['county-commissioner-district-2', 'miami-dade-mayor']) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }
-    // The nearest rules the shape holds miss the statute's day: the first Tuesday in January is
-    // January 1 after the 2040 election, a week before the first Tuesday after the first Monday
-    // (January 8, 2041); the second Tuesday is January 9 after the 2028 election, a week after it
-    // (January 2, 2029, the first Monday being January 1).
-    expect(
-      termStartDate(
-        { month: 1, day: null, nth_weekday: { n: 1, weekday: 'tue' }, year_offset: 1 },
-        2040,
-      ),
-    ).toBe('2041-01-01');
-    expect(
-      termStartDate(
-        { month: 1, day: null, nth_weekday: { n: 2, weekday: 'tue' }, year_offset: 1 },
-        2028,
-      ),
-    ).toBe('2029-01-09');
+    expect(mergedEntry('sheriff').term_start?.value).toEqual(firstTuesdayJan);
+    // The nearest rule the shape holds matches 2029 (January 2) and diverges after the 2040
+    // election (January 1 vs January 8, 2041).
+    expect(termStartDate(firstTuesdayJan, 2028)).toBe('2029-01-02');
+    expect(termStartDate(firstTuesdayJan, 2040)).toBe('2041-01-01');
   });
 });

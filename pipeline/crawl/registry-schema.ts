@@ -329,22 +329,14 @@ export const BODY_PLATFORMS = [
 ] as const;
 export type BodyPlatform = (typeof BODY_PLATFORMS)[number];
 
-/** Platforms a body is recorded on but that are never crawled (D-331). */
-export const FORBIDDEN_BODY_PLATFORMS = [
-  'boarddocs',
-  'civicweb',
-  'civicclerk',
-  'municode',
-] as const;
+/** Platforms a body is recorded on but that are never crawled due to challenge gates. */
+export const FORBIDDEN_BODY_PLATFORMS = ['boarddocs', 'civicclerk'] as const;
 export type ForbiddenBodyPlatform = (typeof FORBIDDEN_BODY_PLATFORMS)[number];
 
 /** Only the meeting domains of each forbidden platform, including their subdomains. */
 const FORBIDDEN_PLATFORM_DOMAINS: readonly (readonly [string, ForbiddenBodyPlatform])[] = [
   ['boarddocs.com', 'boarddocs'],
-  ['civicweb.net', 'civicweb'],
   ['civicclerk.com', 'civicclerk'],
-  ['municodemeetings.com', 'municode'],
-  ['meetings.municode.com', 'municode'],
 ];
 
 /** The forbidden platform a host belongs to, or null. */
@@ -456,17 +448,12 @@ function checkBody(
 export const GoverningBodyRowSchema = z.strictObject(governingBodyFields).superRefine(checkBody);
 export type GoverningBodyRow = z.infer<typeof GoverningBodyRowSchema>;
 
-// Older discoveries could include Municode meeting pages alongside the unit's own pages.
-// Validate the original shape (including duplicates and role checks) before dropping only
-// those links. A blocked site still fails. A unit with no pages left needs rediscovery.
+// Validate stored discoveries against the active governing-body schema.
 const StoredBodyPageSchema = GoverningBodyPageSchema.safeExtend({ url: RegistryUrlSchema });
 export const StoredGoverningBodySchema = GoverningBodyRowSchema.safeExtend({
   pages: z.array(StoredBodyPageSchema).min(1).max(REGISTRY_PAGES_MAX),
 })
-  .transform((row) => {
-    const pages = row.pages.filter((page) => forbiddenPlatformOfUrl(page.url) !== 'municode');
-    return pages.length === 0 ? null : { ...row, pages };
-  })
+  .transform((row): GoverningBodyRow | null => row)
   .pipe(GoverningBodyRowSchema.nullable());
 
 /** One entry of `governing-bodies.yaml`: a verified body that adds to or corrects a discovered one. */

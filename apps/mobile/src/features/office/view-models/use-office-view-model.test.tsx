@@ -83,11 +83,16 @@ function postsRoute(items: readonly unknown[], nextCursor: string | null = null)
   };
 }
 
+/** Before the fixture office's filing closes, on November 27 at 5:00 pm in New York. */
+const BEFORE_CLOSING = new Date('2026-11-20T15:00:00.000Z');
+
 let stub: ApiStub;
 const failures: OptimisticFailure[] = [];
 let unsubscribe: () => void = () => undefined;
 
 beforeEach(() => {
+  // The clock only: the queries keep their own timers.
+  vi.useFakeTimers({ toFake: ['Date'], now: BEFORE_CLOSING });
   stub = installApiStub([]);
   configureTestApiClient();
   markNavigationReady();
@@ -96,6 +101,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   unsubscribe();
   page.answer = null;
   resetViewerPresenceForTests();
@@ -170,6 +176,23 @@ describe('useOfficeViewModel', () => {
     expect(data.issues).toEqual(FIXTURE.issues);
     expect(data.actions.runState).toBe('idle');
     expect(requests('GET', DETAIL_PATH)[0]?.query).toEqual({});
+  });
+
+  it('an open page takes Run away at the closing minute', async () => {
+    vi.setSystemTime(new Date('2026-11-27T21:59:59.900Z'));
+    stub.use([ISSUES, detailRoute(json(200, OFFICE))]);
+    const hook = await loaded();
+    expect(readyOf(hook.result.current).actions.runState).toBe('idle');
+
+    // The closing minute comes while the page stays open: no focus, no new answer.
+    vi.setSystemTime(new Date('2026-11-27T22:00:00.000Z'));
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).actions).toMatchObject({
+        runState: 'unavailable',
+        runUnavailable: 'closed',
+      });
+    });
+    expect(requests('GET', DETAIL_PATH)).toHaveLength(1);
   });
 
   it('not found', async () => {

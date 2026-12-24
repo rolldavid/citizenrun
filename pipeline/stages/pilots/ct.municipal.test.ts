@@ -908,6 +908,13 @@ describe('Connecticut statute pass, municipal', () => {
         'in each municipality which holds its municipal election on the first Monday of May in the odd-numbered years, in the absence of such special act or charter provision, or action of the legislative body, such terms shall begin on the first day of July following the municipal election at which such official is elected',
       citation: 'Conn. Gen. Stat. § 9-187a(1)',
     };
+    const REGISTRAR_TERM = {
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'wed' }, year_offset: 1 },
+      source_url: CHAP('146'),
+      quote:
+        'from the Wednesday following the first Monday of the January next succeeding their election',
+      citation: 'Conn. Gen. Stat. 9-190a',
+    };
     const expected: Record<string, unknown> = {
       'hartford-mayor': HARTFORD_TERM,
       'hartford-council': HARTFORD_TERM,
@@ -918,7 +925,10 @@ describe('Connecticut statute pass, municipal', () => {
       'waterbury-city-clerk': WATERBURY_TWO,
       'waterbury-city-sheriff': WATERBURY_TWO,
       'waterbury-aldermen': WATERBURY_TWO,
+      'waterbury-registrars': REGISTRAR_TERM,
       'town-clerk': TOWN_CLERK,
+      'town-registrars': REGISTRAR_TERM,
+      'city-registrars': REGISTRAR_TERM,
       'union-first-selectman': MAY_TOWN,
       'union-selectmen': MAY_TOWN,
       'union-clerk': MAY_TOWN,
@@ -926,10 +936,9 @@ describe('Connecticut statute pass, municipal', () => {
       'union-tax-collector': MAY_TOWN,
       'union-board-of-assessment-appeals': MAY_TOWN,
     };
-    // No rule is written where the law's day is no fixed day or nth weekday of a month: the
-    // November towns' other officers begin "on the second Tuesday next following the day of the
-    // municipal election" (§ 9-187a(2)), the registrars "from the Wednesday following the first
-    // Monday of the January next succeeding their election" (§ 9-190a).
+    // No rule is written where the law's day is relative to the election date: the November towns'
+    // other officers begin "on the second Tuesday next following the day of the municipal
+    // election" (§ 9-187a(2)). Registrars carry the first Wednesday of January (§ 9-190a).
     for (const key of Object.keys(CITED)) {
       expect(mergedEntry(key).term_start ?? null, key).toEqual(expected[key] ?? null);
     }

@@ -130,6 +130,7 @@ export function makeHolder(overrides: Partial<Holder> = {}): Holder {
     seatLabel: null,
     since: '2024-01-01',
     termEnd: '2028-01-01',
+    termEndedOn: null,
     fieldMeta: { since: makeMeta(), termEnd: makeMeta() },
     seatUpNext: null,
     termLimited: null,

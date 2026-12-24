@@ -44,6 +44,7 @@ async function rowsFor(
     viewerId,
     singleIssueId: null,
     todayPagoPago: TODAY,
+    now: new Date(`${TODAY}T20:00:00.000Z`),
   });
   return new Map(rows.map((row) => [row.id, row]));
 }
@@ -824,6 +825,7 @@ describe('officeSummaryRows', () => {
         viewerId: null,
         singleIssueId: null,
         todayPagoPago: TODAY,
+        now: new Date(`${TODAY}T20:00:00.000Z`),
       }),
     ).toEqual([]);
     expect(sent).toBe(0);
@@ -833,6 +835,7 @@ describe('officeSummaryRows', () => {
       viewerId: null,
       singleIssueId: null,
       todayPagoPago: TODAY,
+      now: new Date(`${TODAY}T20:00:00.000Z`),
     });
     expect(sent).toBe(1);
   });

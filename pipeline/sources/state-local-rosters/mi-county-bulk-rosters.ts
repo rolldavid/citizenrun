@@ -254,10 +254,64 @@ export function parseMiMacombTownshipsPdf(
   let currentTownship = '';
   let currentOffice: 'Supervisor' | 'Clerk' | 'Treasurer' | 'Trustee' | null = null;
 
+  let place: 'city' | 'village' | null = null;
+  let placeName = '';
+  let placeOffice = '';
   for (const page of pages) {
     const lines = groupPdfLines(page, 2);
     for (const line of lines) {
       const fullLine = lineSlice(line, 0, 560);
+      const section = /^(CITY|VILLAGE|TOWNSHIP)\s+OFFICIALS\b/iu.exec(fullLine)?.[1]?.toUpperCase();
+      if (section !== undefined) {
+        place = section === 'CITY' ? 'city' : section === 'VILLAGE' ? 'village' : null;
+        if (!/cont'd/iu.test(fullLine)) placeName = '';
+      }
+      if (place !== null && section === undefined) {
+        if (
+          /\(\d{3}\)\s*\d{3}-\d{4}/u.test(lineSlice(line, 440, 560)) &&
+          lineSlice(line, 20, 40) !== ''
+        ) {
+          placeName = words(
+            lineSlice(line, 20, 250).replace(/^Village of |,? A Michigan City$/giu, ''),
+          );
+          placeOffice = '';
+          continue;
+        }
+        const label = lineSlice(line, 60, 147);
+        if (label !== '' && !/^(?:At[- ]Large|\d(?:st|nd|rd|th) District)/iu.test(label))
+          placeOffice = label;
+        const office = {
+          Mayor: 'Mayor',
+          President: 'President',
+          Clerk: 'Clerk',
+          Treasurer: 'Treasurer',
+          Council: 'Council Member',
+          Commission: 'Commissioner',
+          Commissioners: 'Commissioner',
+          Trustees: 'Trustee',
+        }[placeOffice];
+        const term = /term\s+ending\s+(20\d\d)/iu.exec(lineSlice(line, 215, 560))?.[1];
+        if (placeName === '' || office === undefined || term === undefined) continue;
+        const who = parseRosterPerson(
+          words(lineSlice(line, 145, 254).replace(/\*|\s*Appt'd.*$/giu, '')),
+        );
+        if (who === null) unread.push(`${placeName} | ${office} | ${fullLine}`);
+        else
+          rows.push(
+            directoryRow({
+              directory,
+              unit: { state: 'MI', name: placeName, kind: place, county: 'Macomb' },
+              officeTitle: office,
+              holder: who,
+              termEnd: term,
+              selection: /Appt'd/iu.test(fullLine) ? 'appointed' : 'elected',
+              sourceUrl: source.sourceUrl,
+              quote: words(`${placeName} | ${office} | ${who.full} | term ending ${term}`),
+              readOn: source.readOn,
+            }),
+          );
+        continue;
+      }
       if (/^TOWNSHIP\s+OFFICIALS\b/iu.test(fullLine)) {
         inTownships = true;
         continue;

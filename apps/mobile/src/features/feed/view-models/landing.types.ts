@@ -42,5 +42,7 @@ export type LandingViewModel = {
   pictures: readonly LandingPicture[]; // four at most
   raceLoading: boolean; // the people and the pictures are on their way
   zip: LandingZip;
+  /** "How we count" and the corrections page are open, so the page links them. */
+  methodLinks: boolean;
   publicPage: PublicPageChrome;
 };

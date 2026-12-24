@@ -447,4 +447,99 @@ describe('applyBodyPagePlaceholders', () => {
     expect(ungrounded.replaced).toBe(0);
     expect(ungrounded.offices[0]?.placeholder).toBe(true);
   });
+
+  it('graduates proven-elected school boards and special-district boards while refusing appointed boards', () => {
+    const electedSchool = office({
+      source_key: 'zz-elected-school-board',
+      slug: 'zz-elected-school-board',
+      office_type_id: 'school-board',
+      title: 'Fixture ISD Board of Trustees',
+    });
+    const electedSchoolRef = OfficeRefRowSchema.parse({
+      ...officeRef(electedSchool),
+      jurisdiction_kind: 'school_district',
+      schedule: 'zz_school_may',
+    });
+
+    const electedWater = office({
+      source_key: 'zz-elected-water-board',
+      slug: 'zz-elected-water-board',
+      office_type_id: 'water-district-board',
+      title: 'Fixture Water District Board of Directors',
+    });
+    const electedWaterRef = OfficeRefRowSchema.parse({
+      ...officeRef(electedWater),
+      jurisdiction_kind: 'special_district',
+      schedule: null,
+    });
+
+    const appointedDistrict = office({
+      source_key: 'zz-appointed-hospital-board',
+      slug: 'zz-appointed-hospital-board',
+      office_type_id: 'hospital-district-board',
+      title: 'Fixture Hospital District Board of Managers',
+    });
+    const appointedDistrictRef = OfficeRefRowSchema.parse({
+      ...officeRef(appointedDistrict),
+      jurisdiction_kind: 'special_district',
+      schedule: 'zz_no_public_election',
+    });
+
+    const unverifiedSpecial = office({
+      source_key: 'zz-unverified-fire-board',
+      slug: 'zz-unverified-fire-board',
+      office_type_id: 'fire-district-board',
+      title: 'Fixture Fire District Board',
+    });
+    const unverifiedSpecialRef = OfficeRefRowSchema.parse({
+      ...officeRef(unverifiedSpecial),
+      jurisdiction_kind: 'special_district',
+      schedule: 'zz_no_public_election',
+    });
+
+    const out = applyBodyPagePlaceholders({
+      facts: [
+        fact(
+          electedSchool.slug,
+          'body_size',
+          7,
+          'The Board of Trustees consists of seven members serving four-year terms.',
+        ),
+        fact(
+          electedWater.slug,
+          'body_size',
+          5,
+          'The District is governed by five locally elected directors.',
+        ),
+        fact(
+          appointedDistrict.slug,
+          'body_size',
+          5,
+          'The five members of the Board of Managers are appointed by the County Commissioners Court.',
+        ),
+        fact(
+          unverifiedSpecial.slug,
+          'body_size',
+          5,
+          'The Fire District Board consists of five members.',
+        ),
+      ],
+      offices: [electedSchool, electedWater, appointedDistrict, unverifiedSpecial],
+      officeRefs: [electedSchoolRef, electedWaterRef, appointedDistrictRef, unverifiedSpecialRef],
+    });
+
+    expect(out.replaced).toBe(2);
+    expect(out.offices.find((o) => o.slug === electedSchool.slug)).toMatchObject({
+      placeholder: false,
+      seats: 7,
+      body_size: 7,
+    });
+    expect(out.offices.find((o) => o.slug === electedWater.slug)).toMatchObject({
+      placeholder: false,
+      seats: 5,
+      body_size: 5,
+    });
+    expect(out.offices.find((o) => o.slug === appointedDistrict.slug)?.placeholder).toBe(true);
+    expect(out.offices.find((o) => o.slug === unverifiedSpecial.slug)?.placeholder).toBe(true);
+  });
 });

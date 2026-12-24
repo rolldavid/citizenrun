@@ -294,7 +294,15 @@ describe('Oregon municipal family', () => {
     }
     // Portland's Mayor in 2028 (first 2024, every four years); its Auditor in 2026 (first 2026).
     expect(electionRows(officeOf(PORTLAND, 'mayor').slug)).toEqual([y2028]);
-    expect(electionRows(officeOf(PORTLAND, 'city-officer').slug)).toEqual([y2026]);
+    expect(electionRows(officeOf(PORTLAND, 'city-officer').slug)).toEqual([
+      y2026,
+      [
+        '2030-11-05',
+        'general',
+        ['incumbent', '2030-06-05', '2030-08-20', '17:00'],
+        ['nonpartisan', '2030-06-05', '2030-08-27', '17:00'],
+      ],
+    ]);
     // A council district's four-year seats fall in the cycle its district number sets (charter
     // 3-101), which a by-district entry cannot give: no dated election.
     for (const office of officesOf(run, PORTLAND).filter(

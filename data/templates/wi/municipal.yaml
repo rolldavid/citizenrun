@@ -206,7 +206,27 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 61.19
+          - kind: residency
+            value: resident of the village for the 28 days in a row before the election
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 61.19
+          - kind: other
+            value: a U.S. citizen and an elector of the village, that is, a person who may vote there
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
+            quote: No person not a resident elector in such village shall be elected to any office therein.
+            citation: Wis. Stat. 61.19
+          - kind: other
+            value: no unpardoned felony conviction, and no conviction for a misdemeanor that violates the public trust
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/21
+            quote: A statement that the candidate has not been convicted of any misdemeanor designated under state or federal law as a violation of the public trust or any felony for which the candidate has not been pardoned
+            citation: Wis. Stat. 8.21(4)(a)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -253,7 +273,27 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 61.19
+          - kind: residency
+            value: resident of the village for the 28 days in a row before the election
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 61.19
+          - kind: other
+            value: a U.S. citizen and an elector of the village, that is, a person who may vote there
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
+            quote: No person not a resident elector in such village shall be elected to any office therein.
+            citation: Wis. Stat. 61.19
+          - kind: other
+            value: no unpardoned felony conviction, and no conviction for a misdemeanor that violates the public trust
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/21
+            quote: A statement that the candidate has not been convicted of any misdemeanor designated under state or federal law as a violation of the public trust or any felony for which the candidate has not been pardoned
+            citation: Wis. Stat. 8.21(4)(a)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -300,7 +340,27 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 61.19
+          - kind: residency
+            value: resident of the village for the 28 days in a row before the election
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 61.19
+          - kind: other
+            value: a U.S. citizen and an elector of the village, that is, a person who may vote there
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
+            quote: No person not a resident elector in such village shall be elected to any office therein.
+            citation: Wis. Stat. 61.19
+          - kind: other
+            value: no unpardoned felony conviction, and no conviction for a misdemeanor that violates the public trust
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/21
+            quote: A statement that the candidate has not been convicted of any misdemeanor designated under state or federal law as a violation of the public trust or any felony for which the candidate has not been pardoned
+            citation: Wis. Stat. 8.21(4)(a)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -342,7 +402,27 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 61.19
+          - kind: residency
+            value: resident of the village for the 28 days in a row before the election
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 61.19
+          - kind: other
+            value: a U.S. citizen and an elector of the village, that is, a person who may vote there
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
+            quote: No person not a resident elector in such village shall be elected to any office therein.
+            citation: Wis. Stat. 61.19
+          - kind: other
+            value: no unpardoned felony conviction, and no conviction for a misdemeanor that violates the public trust
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/21
+            quote: A statement that the candidate has not been convicted of any misdemeanor designated under state or federal law as a violation of the public trust or any felony for which the candidate has not been pardoned
+            citation: Wis. Stat. 8.21(4)(a)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -426,7 +506,27 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 61.19
+          - kind: residency
+            value: resident of the village for the 28 days in a row before the election
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 61.19
+          - kind: other
+            value: a U.S. citizen and an elector of the village, that is, a person who may vote there
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
+            quote: No person not a resident elector in such village shall be elected to any office therein.
+            citation: Wis. Stat. 61.19
+          - kind: other
+            value: no unpardoned felony conviction, and no conviction for a misdemeanor that violates the public trust
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/21
+            quote: A statement that the candidate has not been convicted of any misdemeanor designated under state or federal law as a violation of the public trust or any felony for which the candidate has not been pardoned
+            citation: Wis. Stat. 8.21(4)(a)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -510,7 +610,27 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 61.19
+          - kind: residency
+            value: resident of the village for the 28 days in a row before the election
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 61.19
+          - kind: other
+            value: a U.S. citizen and an elector of the village, that is, a person who may vote there
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
+            quote: No person not a resident elector in such village shall be elected to any office therein.
+            citation: Wis. Stat. 61.19
+          - kind: other
+            value: no unpardoned felony conviction, and no conviction for a misdemeanor that violates the public trust
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/21
+            quote: A statement that the candidate has not been convicted of any misdemeanor designated under state or federal law as a violation of the public trust or any felony for which the candidate has not been pardoned
+            citation: Wis. Stat. 8.21(4)(a)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -569,7 +689,27 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 60.30(2)(a)
+          - kind: residency
+            value: resident of the town, with 28 days in a row of residence by the day the term starts
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 60.30(2)(a)
+          - kind: other
+            value: a U.S. citizen and an elector of the town, that is, a person who may vote there
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+            quote: Only an elector of the town may hold a town office, other than an assessor appointed under s. 60.307 or a town clerk, town treasurer or combined town clerk and town treasurer appointed under sub. (1e).
+            citation: Wis. Stat. 60.30(2)(a)
+          - kind: other
+            value: no unpardoned felony conviction, and no conviction for a misdemeanor that violates the public trust
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/21
+            quote: A statement that the candidate has not been convicted of any misdemeanor designated under state or federal law as a violation of the public trust or any felony for which the candidate has not been pardoned
+            citation: Wis. Stat. 8.21(4)(a)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -613,7 +753,27 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 60.30(2)(a)
+          - kind: residency
+            value: resident of the town, with 28 days in a row of residence by the day the term starts
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 60.30(2)(a)
+          - kind: other
+            value: a U.S. citizen and an elector of the town, that is, a person who may vote there
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+            quote: Only an elector of the town may hold a town office, other than an assessor appointed under s. 60.307 or a town clerk, town treasurer or combined town clerk and town treasurer appointed under sub. (1e).
+            citation: Wis. Stat. 60.30(2)(a)
+          - kind: other
+            value: no unpardoned felony conviction, and no conviction for a misdemeanor that violates the public trust
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/21
+            quote: A statement that the candidate has not been convicted of any misdemeanor designated under state or federal law as a violation of the public trust or any felony for which the candidate has not been pardoned
+            citation: Wis. Stat. 8.21(4)(a)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -657,7 +817,27 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 60.30(2)(a)
+          - kind: residency
+            value: resident of the town, with 28 days in a row of residence by the day the term starts
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
+            quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
+            citation: Wis. Stat. 6.02(1), with 60.30(2)(a)
+          - kind: other
+            value: a U.S. citizen and an elector of the town, that is, a person who may vote there
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+            quote: Only an elector of the town may hold a town office, other than an assessor appointed under s. 60.307 or a town clerk, town treasurer or combined town clerk and town treasurer appointed under sub. (1e).
+            citation: Wis. Stat. 60.30(2)(a)
+          - kind: other
+            value: no unpardoned felony conviction, and no conviction for a misdemeanor that violates the public trust
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/21
+            quote: A statement that the candidate has not been convicted of any misdemeanor designated under state or federal law as a violation of the public trust or any felony for which the candidate has not been pardoned
+            citation: Wis. Stat. 8.21(4)(a)
         job_restrictions: []
         district: null
         wikidata_position: null

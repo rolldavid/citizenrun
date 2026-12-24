@@ -20,6 +20,7 @@
 // result-derived cycle and no filing track (D-923).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { kyLocalCertification } from '../statutory-certification.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import {
   FRIDAY,
@@ -477,7 +478,6 @@ export const kyMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...KY_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  // The canvass and certification sections were not read for city offices: no date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => kyLocalCertification(contest),
   runPlan,
 };

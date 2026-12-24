@@ -85,6 +85,51 @@ describe('useMe', () => {
     });
   });
 
+  describe('when the server cannot say who is here', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+    const pass = async (ms: number): Promise<void> => {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(ms);
+      });
+    };
+
+    it('says so, and asks again with longer waits until an answer comes', async () => {
+      stub.use([{ method: 'GET', path: '/v1/me', reply: apiError(503, 'unavailable') }]);
+      setBoot('ready');
+      const { result } = renderHookWithClient(() => useMe());
+      expect(result.current.checkFailed).toBe(false);
+      await pass(0);
+      expect(result.current).toMatchObject({ me: null, checkFailed: true });
+      expect(stub.requests).toHaveLength(1);
+      await pass(5_000);
+      expect(stub.requests).toHaveLength(2);
+      // The next wait is longer, and the failure stands while it is asked again.
+      await pass(9_000);
+      expect(stub.requests).toHaveLength(2);
+      expect(result.current.checkFailed).toBe(true);
+
+      stub.use([{ method: 'GET', path: '/v1/me', reply: json(200, fixtureMe()) }]);
+      await pass(1_500);
+      expect(result.current).toMatchObject({ checkFailed: false, me: { handle: 'test_fixture' } });
+      const asked = stub.requests.length;
+      await pass(300_000);
+      expect(stub.requests).toHaveLength(asked);
+    });
+
+    it('does not ask again for a version that is refused', async () => {
+      stub.use([{ method: 'GET', path: '/v1/me', reply: apiError(426, 'upgrade_required') }]);
+      setBoot('ready');
+      renderHookWithClient(() => useMe());
+      await pass(300_000);
+      expect(stub.requests).toHaveLength(1);
+    });
+  });
+
   it('does not ask without a session', async () => {
     setBoot('ready');
     setSessionPresence('absent');

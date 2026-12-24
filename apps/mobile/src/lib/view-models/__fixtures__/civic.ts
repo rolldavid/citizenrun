@@ -209,6 +209,7 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
     featuredOfficeholder: null,
     featuredHolderSince: null,
     featuredHolderTermEnd: null,
+    featuredHolderTermEndedOn: null,
     featuredHolderParty: null,
     openSeat: null,
     lastResult: LAST_RESULTS[overrides.id ?? TREASURER_ID] ?? null,

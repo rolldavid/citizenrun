@@ -367,6 +367,7 @@ describe('Arizona courts family', () => {
       expect(electionView(officeSlug(key, title)), title).toEqual([
         ...PRIMARIES_2026,
         ['2026-11-03', 'general', null],
+        ['2030-11-05', 'general', null],
       ]);
     }
     // No source read gives Mohave's years, nor those of any retention question (D-923): none until
@@ -397,7 +398,9 @@ describe('Arizona courts family', () => {
       ['party_primary', '2026-02-23', '2026-03-23', '17:00', 'the county elections officer'],
       ['write_in', '2026-02-23', '2026-05-22', '17:00', null],
     ]);
-    const general = only(elections.filter((e) => e.kind === 'general'));
+    const general = only(
+      elections.filter((e) => e.kind === 'general' && e.election_date.startsWith('2026-')),
+    );
     expect(
       tracksOf(run, general.source_key)
         .map((t) => [t.track, t.opens_on, t.closes_on, t.closes_time])
@@ -604,8 +607,12 @@ describe('Arizona statute pass, court', () => {
       'A.R.S. § 22-111',
     ]);
     expect(byKey.get('justice-of-the-peace-placeholder')?.term_years?.value).toBe(4);
-    // Sec. 12 fixes no start for a retained superior court judge's term: none is written.
-    expect(start('superior-court-judge-maricopa')).toEqual([null, null]);
+    // Ariz. Const. art. VI, sec. 12(A): superior court terms begin on the first Monday in January
+    // next succeeding the election, including in retention counties.
+    expect(start('superior-court-judge-maricopa')).toEqual([
+      firstMondayInJanuary,
+      'Ariz. Const. art. VI, sec. 12(A)',
+    ]);
   });
 
   it('the registered rules ask no retention question without a derived year', () => {

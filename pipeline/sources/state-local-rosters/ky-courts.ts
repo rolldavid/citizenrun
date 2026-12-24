@@ -3,7 +3,7 @@
 import { nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
-import { kyCounties, kyPeriod, kyStream } from './ky.ts';
+import { kyCounties, kyStream } from './ky.ts';
 import {
   countsOf,
   directoryRow,
@@ -17,6 +17,16 @@ import {
 
 const root = 'https://www.kycourts.gov/Courts/County-Information/Pages/';
 export const KY_COURTS = { key: 'ky-courts', url: root + 'default.aspx' };
+
+// Kentucky Constitution §§ 97, 119: district judges (4-year terms) turned over on
+// January 4, 2027, while circuit judges (8-year terms, elected 2022) and circuit
+// court clerks (6-year terms, elected 2024) serve until January 2031.
+export type KyCourtKind = 'circuit' | 'district' | 'clerk';
+export function kyCourtPeriod(day: string, kind?: KyCourtKind): boolean {
+  if (day < '2026-12-20') return false;
+  if (kind === 'district') return day < '2027-01-04';
+  return day < '2031-01-06';
+}
 export const kyPages = kyCounties
   .map((n, i) => {
     const label = n === 'Larue' ? 'LaRue' : n;
@@ -49,14 +59,17 @@ export function kyCourtFact(
   place: string,
   day: string,
 ) {
-  if (!kyPeriod(day)) return null;
   const clerk = place === 'Circuit Court Clerk';
+  let kind: KyCourtKind;
   if (clerk) {
-    if (court !== '' || title !== 'Circuit Court Clerk') return null;
+    kind = 'clerk';
+    if (!kyCourtPeriod(day, kind) || court !== '' || title !== 'Circuit Court Clerk') return null;
   } else {
     const match = kyPosition(place);
     if (!match) return null;
     const circuit = match.area.startsWith('court-circuit-');
+    kind = circuit ? 'circuit' : 'district';
+    if (!kyCourtPeriod(day, kind)) return null;
     if (circuit ? !['Family Court', 'Circuit Court'].includes(court) : court !== 'District Court')
       return null;
     if (
@@ -100,7 +113,7 @@ export function kyCourtRows(html: string, page: KyPage, day: string) {
   const $ = load(html, { sourceCodeLocationInfo: true }),
     list = $('.card-row');
   if (
-    !kyPeriod(day) ||
+    !kyCourtPeriod(day) ||
     $('h1').length !== 1 ||
     words($('h1').text()) !== page.label ||
     list.length !== 1 ||
@@ -128,6 +141,12 @@ export function kyCourtRows(html: string, page: KyPage, day: string) {
       h.children('.court-name').length !== (clerk ? 0 : 1)
     )
       return null;
+    const kind: KyCourtKind = clerk
+      ? 'clerk'
+      : area.startsWith('court-circuit-')
+        ? 'circuit'
+        : 'district';
+    if (!kyCourtPeriod(day, kind)) continue;
     const title = clerk ? place : words(h.clone().children().remove().end().text());
     const row = kyCourtFact(page, words(name.text()), title, court, place, day);
     if (row) rows.push(row);
@@ -148,7 +167,7 @@ function published(html: string) {
 
 export async function readKyCourts(ctx: RunContext): Promise<DirectoryRead> {
   const { key: directory, url } = KY_COURTS;
-  if (!kyPeriod(ctx.today)) return { kind: 'not_found', directory, url };
+  if (!kyCourtPeriod(ctx.today)) return { kind: 'not_found', directory, url };
   const rows: DirectoryRow[] = [],
     failed: string[] = [];
   const stop = Date.now() + 10 * 60 * 1000;

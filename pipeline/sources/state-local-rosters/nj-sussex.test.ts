@@ -60,7 +60,10 @@ describe('Sussex clerk district pairs', () => {
     const now = new Date(day + 'T01:00:00Z');
     expect(sussexPrecincts(districts, day, now)?.size).toBe(119);
     expect(sussexPrecincts(districts.slice(1), day, now)).toBeNull();
-    expect(sussexPrecincts(districts, '2027-03-21', now)).toBeNull();
+    expect(sussexPrecincts(districts, '2027-04-01', new Date('2027-04-01T01:00:00Z'))?.size).toBe(
+      119,
+    );
+    expect(sussexPrecincts(districts, '2027-06-08', now)).toBeNull();
   });
   it('rejects changed or stale source links and withholds incomplete or ambiguous pairs', () => {
     const html =
@@ -171,7 +174,7 @@ describe('Sussex clerk district pairs', () => {
       { outcomes: { [SUSSEX_COMMITTEE.key]: 'refused' } },
       { rows: [{ ...saved, as_of: '2026-05-18' }] },
       { rows: [{ ...saved, body_page: SUSSEX_2026.republican }] },
-      { today: '2027-02-08' },
+      { today: '2027-06-08' },
       { units: [unit, unit] },
     ])
       expect(placeDirectoryRows({ ...input, ...change }).holdings).toEqual([]);

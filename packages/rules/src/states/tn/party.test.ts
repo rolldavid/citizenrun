@@ -10,6 +10,8 @@ import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   STATE_EXECUTIVE_COMMITTEE_KEYS,
+  TN_PARTY_COUNTY_CHAIR,
+  TN_PARTY_NO_FILING,
   TN_PARTY_PRIMARY,
   TN_PARTY_RUN_PLAN_OFFICE_TYPE,
   TN_PARTY_STATE_EXECUTIVE_COMMITTEE,
@@ -89,21 +91,38 @@ describe('Tennessee party part', () => {
   it('ids carry the family prefix', () => {
     // The pipeline's family test checks that data/templates/tn/party.yaml names each id.
     expect(tnPartyPart.family).toBe('party');
-    expect(tnPartyPart.schedules).toEqual([TN_PARTY_STATE_EXECUTIVE_COMMITTEE]);
-    expect(tnPartyPart.trackSets).toEqual([TN_PARTY_PRIMARY]);
+    expect(tnPartyPart.schedules).toEqual([
+      TN_PARTY_STATE_EXECUTIVE_COMMITTEE,
+      TN_PARTY_COUNTY_CHAIR,
+    ]);
+    expect(tnPartyPart.trackSets).toEqual([TN_PARTY_PRIMARY, TN_PARTY_NO_FILING]);
     for (const id of [...tnPartyPart.schedules, ...tnPartyPart.trackSets]) {
       expect(id.startsWith('tn_party_')).toBe(true);
     }
-    for (const id of tnPartyPart.schedules) {
-      expect(TN_PARTY_FIXTURES.some((f) => f.contests.some((c) => c.office.schedule === id))).toBe(
-        true,
-      );
-    }
-    for (const id of tnPartyPart.trackSets) {
-      expect(TN_PARTY_FIXTURES.some((f) => f.cases.some((c) => c.office.trackSet === id))).toBe(
-        true,
-      );
-    }
+    expect(
+      TN_PARTY_FIXTURES.some((f) =>
+        f.contests.some((c) => c.office.schedule === TN_PARTY_STATE_EXECUTIVE_COMMITTEE),
+      ),
+    ).toBe(true);
+    expect(
+      TN_PARTY_FIXTURES.some((f) => f.cases.some((c) => c.office.trackSet === TN_PARTY_PRIMARY)),
+    ).toBe(true);
+    const countyChair = {
+      ...fixtureOffice('TN', SHELBY_COMMITTEEMAN, 'county-chair'),
+      templateKey: 'county-chair',
+      schedule: TN_PARTY_COUNTY_CHAIR,
+      trackSet: TN_PARTY_NO_FILING,
+    };
+    expect(tnPartyPart.contests({ office: countyChair, year: 2026 }, federalCalendar)).toEqual([]);
+    expect(
+      tnPartyPart.filingTracks(
+        {
+          office: countyChair,
+          contest: { date: '2026-08-06', kind: 'primary', party: 'democratic' },
+        },
+        federalCalendar,
+      ),
+    ).toEqual([]);
     expect(
       TN_PARTY_FIXTURES.flatMap((f) => [...f.contests, ...f.cases]).every((item) =>
         (STATE_EXECUTIVE_COMMITTEE_KEYS as readonly string[]).includes(item.office.templateKey),

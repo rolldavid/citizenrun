@@ -334,9 +334,107 @@ describe('scheduled office evidence', () => {
     expect(await bucket.getJson(key, PlanSchema)).toEqual(before);
     const raw = Buffer.from('{"broken":true}');
     await bucket.putBytes(key, raw, 'application/json');
-    expect((await publish(bucket)).unavailable).toContain('WA');
+    const { log, lines } = captureLogger();
+    const partial = await publishPriorities(fixtureContext(bucket, { log }), version, day);
+    expect(partial.unavailable).toContain('WA');
+    expect(partial.unavailable).not.toContain('KY');
     expect(Buffer.from((await bucket.getBytes(key)) ?? [])).toEqual(raw);
     expect((await readPriorities(bucket, 'WA', day)).size).toBeGreaterThan(0);
+    // Exact error details are logged and healthy state outputs are still written.
+    const warnLine = lines.find((line) => line.parsed.event === 'collection.plan_unavailable');
+    expect(warnLine?.parsed).toMatchObject({
+      state: 'WA',
+      errorClass: expect.any(String),
+      errorMessage: expect.any(String),
+    });
+    expect(await bucket.getJson(planKey('KY'), PlanSchema)).not.toBeNull();
+    expect(await bucket.getJson(CMS_FAILURE_REPORT_KEY, CmsFailureReportSchema)).not.toBeNull();
+  });
+
+  it('quarantines a single conflicting receipt without dropping the state plan', async () => {
+    const bucket = await bundle();
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: 'bundles/' + version + '/manifest.json',
+        published_at: BEFORE_AS_OF,
+      },
+      BundlePointerSchema,
+    );
+    const conflictDigest = zeroYieldDigest(
+      'ky-fixture-house-1',
+      'body-page',
+      'sourcedRoster',
+      '2027-04-10T09:00:00.000Z',
+    );
+    const healthyDigest = zeroYieldDigest(
+      'ky-fixture-house-1',
+      'state-directory',
+      'sourcedRoster',
+      '2027-04-11T09:00:00.000Z',
+    );
+    const checks = [
+      'local',
+      'judges',
+      'directories',
+      'rosters',
+      'photos',
+      'member_types',
+      'wikidata',
+    ].map((name) => ({ name, passed: true, detail: 'ok' }));
+    await writeStageOutput(bucket, 's09-local', 'KY', {
+      [ATTEMPTS_FILE]: [
+        {
+          office: 'ky-fixture-house-1',
+          method: 'body-page',
+          checked: '2027-04-10T09:00:00.000Z',
+          digest: conflictDigest,
+          rejected: false,
+          outcome: 'zero_yield',
+        },
+        {
+          office: 'ky-fixture-house-1',
+          method: 'body-page',
+          checked: '2027-04-12T09:00:00.000Z',
+          digest: conflictDigest,
+          rejected: false,
+          outcome: 'zero_yield',
+        },
+        {
+          office: 'ky-fixture-house-1',
+          method: 'state-directory',
+          checked: '2027-04-11T09:00:00.000Z',
+          digest: healthyDigest,
+          rejected: false,
+          outcome: 'zero_yield',
+        },
+      ],
+    });
+    const stageMeta = await bucket.getJson(
+      bucketKeys.stageMeta('s09-local', 'KY'),
+      StageMetaSchema,
+    );
+    if (!stageMeta) throw new Error('Missing stage meta');
+    await bucket.putJson(
+      bucketKeys.stageMeta('s09-local', 'KY'),
+      { ...stageMeta, checks },
+      StageMetaSchema,
+    );
+    const { log, lines } = captureLogger();
+    const published = await publishPriorities(fixtureContext(bucket, { log }), version, day);
+    expect(published.unavailable).toEqual([]);
+    const plan = await bucket.getJson(planKey('KY'), PlanSchema);
+    expect(plan).not.toBeNull();
+    expect(plan?.receipts.map((r) => r.digest)).toEqual([healthyDigest]);
+    expect(
+      lines.find((line) => line.parsed.event === 'collection.receipt_quarantined')?.parsed,
+    ).toMatchObject({
+      state: 'KY',
+      count: 1,
+      reasons: { date: 1 },
+    });
   });
   it('rejects changed or missing files and superseded publications before writing priorities', async () => {
     const bucket = await bundle();
@@ -824,6 +922,55 @@ describe('scheduled office evidence', () => {
     expect(result.markdown).not.toMatch(/https?:|fixture:|ky-fixture-|wa-fixture-/u);
     const savedOrder = await bucket.getJson(ORDER_KEY, OrderSchema);
     if (savedOrder) expect(OrderSchema.safeParse(savedOrder).success).toBe(true);
+  });
+
+  it('runs cleanly when results is omitted from the manifest while still requiring core files', async () => {
+    const bucket = createMemoryBucket();
+    const rows = editionRows('before');
+    await writeBundle(bucket, {
+      version,
+      createdAt: BEFORE_AS_OF,
+      rows: { ...rows, office_powers: [] },
+    });
+
+    const scan = await scanOffices(bucket, version, day);
+    expect(scan.resultsMeasured).toBe(false);
+    expect(scan.states.get('KY')?.offices).toBeGreaterThan(0);
+    expect(scan.states.get('KY')?.holders).toBe(2);
+    expect(scan.states.get('KY')?.margin).toBe(0);
+
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: 'bundles/' + version + '/manifest.json',
+        published_at: BEFORE_AS_OF,
+      },
+      BundlePointerSchema,
+    );
+    const { log, lines } = captureLogger();
+    const published = await publishPriorities(fixtureContext(bucket, { log }), version, day);
+    expect(published.markdown).toContain(
+      'Results file was omitted from this publication; certified-outcome and margin signals were not measured.',
+    );
+    expect(published.markdown).toContain('| KY |');
+    expect(lines.some((line) => line.parsed.event === 'office_scan.results_not_measured')).toBe(
+      true,
+    );
+
+    // Core files such as offices and officeholders remain strictly required.
+    const missingCore = createMemoryBucket();
+    const withoutOffices = { ...rows };
+    delete withoutOffices.offices;
+    await writeBundle(missingCore, {
+      version,
+      createdAt: BEFORE_AS_OF,
+      rows: { ...withoutOffices, office_powers: [] },
+    });
+    await expect(scanOffices(missingCore, version, day)).rejects.toThrow(
+      'Missing office scan input',
+    );
   });
 });
 

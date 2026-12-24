@@ -4,25 +4,23 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 
 import { navigateTo } from '@/lib/navigation';
-import type { Href } from '@/lib/view-models/common.types';
 import { failureCode, readApiFailure } from '@/lib/view-models/query';
-
-import { signInHrefFor } from '../view-models/person.build';
 
 import { afterOffer } from './help-offer';
 import { INBOX_QUERIES, PERSON_DETAIL_QUERIES, USER_PROFILE_QUERIES } from './person-cache';
 
 /**
  * "I'll help" (E-HELP-01) and its withdrawal (E-HELP-02). Not optimistic: `offered` is the input
- * until the refetched read changes it. It reports no feed event itself.
+ * until the refetched read changes it. With no session it sends nothing and calls `onAsk`. It reports
+ * no feed event itself.
  */
 export function useHelpOffer(input: {
   candidateUserId: string | null;
   offered: boolean;
   signedIn: boolean;
-  returnPath: Href;
+  onAsk: () => void;
 }): { offered: boolean; sending: boolean; errorCode: ErrorCode | null; toggle: () => void } {
-  const { candidateUserId, offered, signedIn, returnPath } = input;
+  const { candidateUserId, offered, signedIn, onAsk } = input;
   const client = useQueryClient();
   const offer = useOfferHelp();
   const withdraw = useWithdrawHelp();
@@ -35,7 +33,7 @@ export function useHelpOffer(input: {
   const toggle = useCallback(() => {
     if (candidateUserId === null || inFlight.current) return;
     if (!signedIn) {
-      navigateTo(signInHrefFor(returnPath));
+      onAsk();
       return;
     }
     inFlight.current = true;
@@ -70,7 +68,7 @@ export function useHelpOffer(input: {
         ...settled,
       },
     );
-  }, [candidateUserId, client, offered, offerMutate, returnPath, signedIn, withdrawMutate]);
+  }, [candidateUserId, client, offered, offerMutate, onAsk, signedIn, withdrawMutate]);
 
   return { offered, sending: offer.isPending || withdraw.isPending, errorCode, toggle };
 }

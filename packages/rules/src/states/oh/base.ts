@@ -487,6 +487,7 @@ const SCHEDULES = [
   'oh_pension_board',
   'oh_committee_presidential',
   'oh_committee_gubernatorial',
+  'oh_party_county_chair',
   OH_CITY_CHARTER,
 ] as const;
 const TRACK_SETS = [
@@ -494,6 +495,7 @@ const TRACK_SETS = [
   'oh_nonpartisan',
   'oh_judicial',
   'oh_precinct_committee',
+  'oh_party_no_filing',
   'oh_swcd',
   'oh_pension_board',
   OH_CITY_CHARTER,
@@ -647,7 +649,8 @@ function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
       return even ? [] : [general(year, MUNICIPAL_GENERAL)];
     case 'oh_swcd':
     case 'oh_pension_board':
-      // The district or the system's board sets the date (PIPE-rules-fixtures rule 7).
+    case 'oh_party_county_chair':
+      // Chosen by the district, board, or county central committee organization meeting.
       return [];
     case OH_CITY_CHARTER:
       return charterCityContests(office, year);
@@ -1194,6 +1197,7 @@ function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly Tra
     }
     case 'oh_swcd':
     case 'oh_pension_board':
+    case 'oh_party_no_filing':
     case OH_CITY_CHARTER:
       // A charter city's charter sets its own petition and deadline; none is computed here yet.
       return [];
@@ -1212,7 +1216,11 @@ const CANVASS_COMPLETE = cite(
 );
 
 function ohCertification(office: OfficeRef, contestRef: ContestRef): Computed<IsoDate> | null {
-  if (office.schedule === 'oh_swcd' || office.schedule === 'oh_pension_board') {
+  if (
+    office.schedule === 'oh_swcd' ||
+    office.schedule === 'oh_pension_board' ||
+    office.schedule === 'oh_party_county_chair'
+  ) {
     return null;
   }
   // The text in force before the current version is not read: no date before it (D-322).

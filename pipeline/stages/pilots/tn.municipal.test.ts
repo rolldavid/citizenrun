@@ -164,13 +164,13 @@ describe('Tennessee municipal family', () => {
     // 6 August 2026 and Thursday 3 August 2028. Each group elects every fourth year from its first.
     const nov26: [string, string, null] = ['2026-11-03', 'general', null];
     const nov28: [string, string, null] = ['2028-11-07', 'general', null];
-    expect(datesOf(BARTLETT, 'mayor')).toEqual([nov26]);
+    expect(datesOf(BARTLETT, 'mayor')).toEqual([nov26, ['2030-11-05', 'general', null]]);
     expect(datesOf(BARTLETT, 'city-council')).toEqual([nov26, nov28]);
     expect(datesOf(COLLIERVILLE, 'mayor')).toEqual([nov28]);
     expect(datesOf(COLLIERVILLE, 'city-council')).toEqual([nov26, nov28]);
-    expect(datesOf(GERMANTOWN, 'mayor')).toEqual([nov26]);
+    expect(datesOf(GERMANTOWN, 'mayor')).toEqual([nov26, ['2030-11-05', 'general', null]]);
     expect(datesOf(GERMANTOWN, 'city-council')).toEqual([nov26, nov28]);
-    expect(datesOf(LAKELAND, 'mayor')).toEqual([nov26]);
+    expect(datesOf(LAKELAND, 'mayor')).toEqual([nov26, ['2030-11-05', 'general', null]]);
     expect(datesOf(MILLINGTON, 'mayor')).toEqual([nov28]);
     expect(datesOf(MILLINGTON, 'city-council')).toEqual([nov26, nov28]);
     expect(datesOf(ARLINGTON, 'mayor')).toEqual([['2028-08-03', 'general', null]]);

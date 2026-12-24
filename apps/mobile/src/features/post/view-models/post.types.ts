@@ -43,7 +43,8 @@ export type PostData = {
     onReply: (commentId: string) => void;
     onCancelReply: () => void;
     signInHref: Href;
-    onAskToComment: () => void; // mode 'signedOut': sign-in, then this post with the field in focus
+    onAskToComment: () => void; // mode 'signedOut': the sign-up prompt, then this post with the field in focus
+    focusAsked: boolean; // the field should take the focus now: takeFocus answers true
     takeFocus: () => boolean; // true once, when the viewer pressed Comment before they had an account
   };
   repost: {

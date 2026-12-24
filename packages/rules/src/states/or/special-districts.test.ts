@@ -210,7 +210,9 @@ describe('OR special-district rules', () => {
   });
 
   it('no certification date is computed', () => {
-    expect(rules.certificationDate({ office: FIRE, contest: election('2027-05-18') })).toBeNull();
+    expect(
+      rules.certificationDate({ office: FIRE, contest: election('2027-05-18') }),
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

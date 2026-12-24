@@ -22,6 +22,7 @@ import {
   ENHANCED_VOTING_STATES,
   RESULTS_STATES,
   STATE_RESULTS_SOURCES,
+  certifiedOf,
   isArchivedDate,
   runStateResults,
   yearCounts,
@@ -541,10 +542,11 @@ describe('the registered sources', () => {
       'ny-sboe-results',
       'ny-nyc-boe-results',
     ]);
-    // County sources, city recaps, Montana category pages, and Wisconsin LTSB slices store several exports per date.
+    // County sources, KY county recaps, city recaps, Montana category pages, and Wisconsin LTSB slices store several exports per date.
     for (const list of Object.values(STATE_RESULTS_SOURCES)) {
       for (const s of list) {
         const multiple =
+          s.id === 'ky-sbe-results' ||
           s.id === 'mt-results' ||
           s.id === 'nj-dos-results' ||
           s.id === 'ny-nyc-boe-results' ||
@@ -572,5 +574,87 @@ describe('the registered sources', () => {
       const [first] = STATE_RESULTS_SOURCES[state] ?? [];
       expect(await first?.listDates(ctx)).toBeNull();
     }
+  });
+});
+
+describe('certifiedOf', () => {
+  const contest = {
+    officeSlug: 'zz-mayor',
+    kind: 'general' as const,
+    party: null,
+    electionKey: 'zz-mayor|2026-11-03|general|',
+  };
+
+  it('requires fetchedAt strictly after certifiedOn when a statutory date exists', () => {
+    const certification = new Map([[contest.electionKey, '2026-11-17']]);
+    expect(
+      certifiedOf({
+        today: '2026-11-20',
+        contest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-04T04:00:00.000Z',
+        certifiedStated: true,
+        certification,
+        archivedCertification: null,
+      }),
+    ).toBe(false);
+    expect(
+      certifiedOf({
+        today: '2026-11-20',
+        contest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-17T23:00:00.000Z',
+        certifiedStated: false,
+        certification,
+        archivedCertification: null,
+      }),
+    ).toBe(false);
+    expect(
+      certifiedOf({
+        today: '2026-11-20',
+        contest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-18T08:00:00.000Z',
+        certifiedStated: false,
+        certification,
+        archivedCertification: null,
+      }),
+    ).toBe(true);
+  });
+
+  it('accepts recent certifiedStated exports without a statutory date only when fetched more than 2 days after election day', () => {
+    expect(
+      certifiedOf({
+        today: '2026-11-20',
+        contest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-05T12:00:00.000Z',
+        certifiedStated: true,
+        certification: new Map(),
+        archivedCertification: null,
+      }),
+    ).toBe(false);
+    expect(
+      certifiedOf({
+        today: '2026-11-20',
+        contest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-06T08:00:00.000Z',
+        certifiedStated: true,
+        certification: new Map(),
+        archivedCertification: null,
+      }),
+    ).toBe(true);
+    expect(
+      certifiedOf({
+        today: '2026-11-20',
+        contest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-18T08:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: null,
+      }),
+    ).toBe(false);
   });
 });

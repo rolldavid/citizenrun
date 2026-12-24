@@ -121,6 +121,9 @@ it('requires current statewide county coverage and keeps no contact columns', ()
   ])
     expect(circuitRows(bad, day)).toBeNull();
   expect(circuitRows(html, '2027-01-01')).toBeNull();
+  const htmlDiv6 = html.replaceAll('Division 1', 'Division 6');
+  expect(circuitRows(htmlDiv6, '2027-01-02')).toHaveLength(75);
+  expect(circuitRows(htmlDiv6, '2031-01-01')).toBeNull();
   for (const bad of [
     'Former Judge',
     'Acting Officer',
@@ -220,11 +223,19 @@ it('holds missing, duplicated, changed or contested circuit assignments', () => 
     [],
   );
 });
-it('never re-dates a failed pass or uses a pre-turnover read in the new year', () => {
+it('never re-dates a failed pass and stops 2026 divisions on Jan 1 while keeping 2024 divisions', () => {
   const input = sample(),
     { read } = input;
   for (const now of ['2026-12-20', '2026-12-29', '2027-01-01'])
     expect(arCircuitSeats({ ...input, now: new Date(now) })).toEqual([]);
+  const lateDec = sample();
+  lateDec.read.read_on = '2026-12-30';
+  lateDec.read.read_at = '2026-12-30T12:00:00.000Z';
+  lateDec.read.payload.attempted_at = { [key]: lateDec.read.read_at };
+  for (const row of lateDec.read.payload.rows) row.read_on = '2026-12-30';
+  expect(arCircuitSeats({ ...lateDec, now: new Date('2026-12-31T12:00:00.000Z') })).toHaveLength(8);
+  const jan2 = arCircuitSeats({ ...lateDec, now: new Date('2027-01-02T12:00:00.000Z') });
+  expect(jan2.map((h) => [h.officeKey, h.seatLabel])).toEqual([[split.record.slug, 'Division 6']]);
   for (const change of [
     { outcomes: { [key]: 'fetch_error' } },
     { attempted_at: {} },

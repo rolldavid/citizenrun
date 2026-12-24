@@ -1,3 +1,4 @@
+import { endedTermSql, officeTodaySql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import { NOTIFY_BATCH_SIZE } from './batching.ts';
@@ -34,15 +35,18 @@ type MoneyOfficeDbRow = { office_id: string; person_id: string; cycle: number };
 /**
  * The offices of the event's people: for each person id in `stats.new_money_people[scope]` of the
  * bundle, the newest covered cycle of the scope's loaded cycles with a total, unless a finance link
- * of the person is held; then each unretired office the person holds (`officeholders.until` null)
+ * of the person is held; then each unretired office the person holds (`officeholders.until` null, and
+ * the term not ended at `now` on the office's own day, D-1114)
  * or has a filed candidacy for in the office's next election. One statement.
  */
 export async function readMoneyOffices(
   db: Db | Tx,
-  input: { bundleId: string; scope: string },
+  input: { bundleId: string; scope: string; now: Date },
 ): Promise<MoneyOffice[]> {
+  const { inTerm } = endedTermSql('oh', officeTodaySql(sql`hj.timezone`, input.now));
   // index: data_bundles_pkey, money_person_cycles_person_key, money_scopes_scope_key,
-  // record_holds_active_person, officeholders_person, candidacies_person
+  // record_holds_active_person, officeholders_person, offices_pkey, jurisdictions_pkey,
+  // candidacies_person
   const rows = await db.execute<MoneyOfficeDbRow>(
     sql`/* alert-new-money */
         with ids as (
@@ -68,7 +72,11 @@ export async function readMoneyOffices(
         ),
         seats as (
           select oh.person_id, oh.office_id
-          from cycles join officeholders oh on oh.person_id = cycles.person_id and oh.until is null
+          from cycles
+          join officeholders oh on oh.person_id = cycles.person_id and oh.until is null
+          join offices ho on ho.id = oh.office_id
+          join jurisdictions hj on hj.id = ho.jurisdiction_id
+          where ${inTerm}
           union
           select c.person_id, e.office_id
           from cycles
@@ -121,7 +129,7 @@ export async function moneyFollowerBatch(
  */
 export async function moneyRecipients(
   db: Db | Tx,
-  input: { bundleId: string; scope: string },
+  input: { bundleId: string; scope: string; now: Date },
 ): Promise<MoneyRecipient[]> {
   const out: MoneyRecipient[] = [];
   for (const office of await readMoneyOffices(db, input)) {

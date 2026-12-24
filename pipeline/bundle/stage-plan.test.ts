@@ -10,9 +10,12 @@ import { calendarInput } from '../stages/shared/calendar-input.ts';
 import { stageMeta } from './testing/rows.ts';
 import {
   calendarPlan,
-  staleCalendar,
   groupByHost,
   hostsOf,
+  resultsOfficesInput,
+  staleCalendar,
+  staleResults,
+  staleResultsStates,
   stagesNotRun,
   templateHosts,
 } from './stage-plan.ts';
@@ -130,6 +133,7 @@ describe('office calendar dependencies', () => {
       groups: ['NH,VT'],
       coverage: { base: 4, known: 2, expanded: 2, deadlines: 2 },
       stale: ['NH (s02-known/s04-expand, s02-known/s05-deadlines)'],
+      staleResults: [],
     });
     expect((await calendarPlan(bucket, files, 'all')).groups).toEqual(['DE,NH,RI,VT']);
     expect(bucket.keys()).toEqual(keys);
@@ -161,5 +165,76 @@ describe('office calendar dependencies', () => {
     expect(staleCalendar({ known: null, templates, expand: null, deadlines })).toEqual([
       's04-expand/s05-deadlines',
     ]);
+  });
+
+  it('marks s07-results stale when s04-expand is updated in one state', async () => {
+    const earlier = '2026-11-01T00:00:00.000Z';
+    const updated = '2026-11-01T02:00:00.000Z';
+    const nhExpand = stageMeta('s04-expand', 'NH', {
+      started_at: updated,
+      finished_at: updated,
+      files: [
+        { name: 'office_refs', rows: 10, sha256: 'c'.repeat(64) },
+        { name: 'offices', rows: 10, sha256: 'd'.repeat(64) },
+      ],
+    });
+    const nhResults = stageMeta('s07-results', 'NH', {
+      started_at: earlier,
+      finished_at: earlier,
+    });
+    const deExpand = stageMeta('s04-expand', 'DE', {
+      started_at: earlier,
+      finished_at: earlier,
+    });
+    const deResults = stageMeta('s07-results', 'DE', {
+      started_at: updated,
+      finished_at: updated,
+    });
+
+    expect(staleResults({ expand: nhExpand, results: nhResults })).toEqual([
+      's04-expand/s07-results',
+    ]);
+    expect(staleResults({ expand: deExpand, results: deResults })).toEqual([]);
+    expect(staleResults({ expand: null, results: nhResults })).toEqual([]);
+    expect(staleResults({ expand: nhExpand, results: null })).toEqual([]);
+
+    // When results records exact expanded office hashes, an unchanged rebuild is not stale,
+    // while a change to offices marks results stale.
+    const nhResultsWithHash = { ...nhResults, checks: [resultsOfficesInput(nhExpand)] };
+    expect(staleResults({ expand: nhExpand, results: nhResultsWithHash })).toEqual([]);
+    const nhExpandChanged = {
+      ...nhExpand,
+      files: [
+        { name: 'office_refs', rows: 12, sha256: 'c'.repeat(64) },
+        { name: 'offices', rows: 12, sha256: 'e'.repeat(64) },
+      ],
+    };
+    expect(staleResults({ expand: nhExpandChanged, results: nhResultsWithHash })).toEqual([
+      's04-expand/s07-results',
+    ]);
+
+    const bucket = createMemoryBucket();
+    const dir = mkdtempSync(join(tmpdir(), 'stage-plan-results-'));
+    const files = ['NH', 'DE'].map((state) => {
+      const path = join(dir, state + '.yaml');
+      writeFileSync(path, 'url: https://example.test/rules');
+      return { state, path };
+    });
+    for (const meta of [
+      stageMeta('s01-base', 'NH'),
+      stageMeta('s01-base', 'DE'),
+      nhExpand,
+      nhResults,
+      deExpand,
+      deResults,
+    ]) {
+      await bucket.putJson(bucketKeys.stageMeta(meta.stage, meta.state), meta, StageMetaSchema);
+    }
+
+    expect(await staleResultsStates(bucket, ['NH', 'DE'])).toEqual(['NH']);
+    const plan = await calendarPlan(bucket, files, ['DE']);
+    expect(plan.staleResults).toEqual(['NH']);
+    // Calendar staleness remains separate so full bundle publishing is not blocked by results lag.
+    expect(plan.stale).toEqual([]);
   });
 });

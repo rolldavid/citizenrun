@@ -12,9 +12,6 @@ export const PULSE_WITHIN_DAYS = 14; // MAP-pulse
 export { COHORTS } from './layer-ids'; // MAP-pins
 export const MAP_SPRITE_UNIT = 24; // MAP-sprite
 export const NO_DAY = 99_999_999; // MAP-issue-metric
-export const FAR = 50_000_000; // MAP-issue-metric
-export const PIN_MEDIUM_FROM_BUCKET = 2; // PC7B-19
-export const PIN_LARGE_FROM_BUCKET = 4; // PC7B-19
 export const BUBBLE_THREE_DIGITS = 100; // PC7B-02
 export const BUBBLE_FOUR_DIGITS = 1_000; // PC7B-02; also the "K" divisor
 export const ATTRIBUTION_FULL_FROM = 600; // MAP-attribution: the full credit line from this map width

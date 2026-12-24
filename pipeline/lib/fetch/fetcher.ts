@@ -48,7 +48,7 @@ import {
 import type { ApiKeyVariable, BlockReason, SourceHostRules } from './hosts.ts';
 import { DailyCapError, HostLimiter, MIN_GAP_MS } from './rate.ts';
 import { readHostModes, recordHostResult, repairHostState } from './host-modes.ts';
-import { NO_MODE_RULES, effectiveMode } from './modes.ts';
+import { NO_MODE_RULES, effectiveMode, isBrowserLocalProbeDue } from './modes.ts';
 import type { HostModes, ModeRules } from './modes.ts';
 import { isUrlTermsUnread } from './policy.ts';
 import { ROBOTS_MAX_BYTES, RobotsCache, robotsDecision } from './robots.ts';
@@ -399,8 +399,19 @@ export function modeFromRegisterOnly(cls: FetchClass, keyed: boolean): boolean {
   return cls === 'api' || cls === 'dataset' || keyed;
 }
 
+/** True when a response body is empty or contains only whitespace characters. */
+function isEmptyOrWhitespace(bytes: Uint8Array): boolean {
+  if (bytes.byteLength === 0) {
+    return true;
+  }
+  if (bytes.byteLength > CHALLENGE_SCAN_BYTES) {
+    return false;
+  }
+  return Buffer.from(bytes).toString('utf8').trim().length === 0;
+}
+
 /**
- * The challenge a 2xx body under CHALLENGE_SCAN_BYTES is, or null (7.1 rule 5): Incapsula serves
+ * The challenge a 2xx body under CHALLENGE_SCAN_BYTES is, or null: Incapsula serves
  * its interstitial with a 200, and a challenge body is never stored.
  */
 function scanSmallBody(status: number, headers: Headers, body: Uint8Array): ChallengeMarker | null {
@@ -410,6 +421,7 @@ function scanSmallBody(status: number, headers: Headers, body: Uint8Array): Chal
   return classifyChallenge({
     status,
     bodyHead: Buffer.from(body).toString('utf8'),
+    bodyBytes: body.byteLength,
     setCookies: headers.getSetCookie(),
   });
 }
@@ -620,9 +632,11 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     })();
     return registryLoad;
   };
-  // Hosts struck in this run, and hosts whose strikes this run has already reset.
+  // Hosts struck in this run, hosts whose strikes this run has already reset, and expired
+  // browser-local hosts that already received their single re-probe in this run.
   const struck = new Set<string>();
   const reset = new Set<string>();
+  const probedBrowserLocal = new Set<string>();
 
   /** In CI, an answer without a challenge resets the host's strikes, once per host and run. */
   const resetStrikes = async (host: string): Promise<void> => {
@@ -631,12 +645,20 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     }
     const modes = await hostModes();
     const known = Object.hasOwn(modes, host) ? modes[host] : undefined;
-    if (!struck.has(host) && (known === undefined || known.consecutive_challenges === 0)) {
+    if (
+      !struck.has(host) &&
+      (known === undefined ||
+        (known.consecutive_challenges === 0 && known.mode !== 'browser-local'))
+    ) {
       return;
     }
     reset.add(host);
     struck.delete(host);
-    await recordHostResult(bucket, host, 'ok', isoAt(clock.now()));
+    probedBrowserLocal.delete(host);
+    const updated = await recordHostResult(bucket, host, 'ok', isoAt(clock.now()));
+    if (deps.hostModes === undefined) {
+      modesLoad = Promise.resolve(updated);
+    }
   };
 
   /**
@@ -674,7 +696,10 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     }
     struck.add(host);
     reset.delete(host);
-    await recordHostResult(bucket, host, 'challenge', nowIso);
+    const updated = await recordHostResult(bucket, host, 'challenge', nowIso);
+    if (deps.hostModes === undefined) {
+      modesLoad = Promise.resolve(updated);
+    }
   };
 
   /** In CI, a host tried again after its cooldown that answered without a block is ok again. */
@@ -905,6 +930,10 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         if (read.over) {
           return { kind: 'final', result: { kind: 'error', status, reason: 'too_large' } };
         }
+        // WAF challenges (e.g., AWS WAF) often answer HTTP 202 with an empty or whitespace body.
+        if (status === 202 && method !== 'HEAD' && isEmptyOrWhitespace(read.bytes)) {
+          return { kind: 'block', status, reason: 'challenge' };
+        }
         const marker = scanSmallBody(status, response.headers, read.bytes);
         if (marker !== null) {
           return { kind: 'block', status, reason: 'challenge', marker };
@@ -921,8 +950,11 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         );
       }
       const length = nonNegativeInt(response.headers.get('content-length'));
-      if (length !== null && length < CHALLENGE_SCAN_BYTES) {
-        // A small file is read whole and scanned before it is stored (7.1 rule 5).
+      if (
+        (length !== null && length < CHALLENGE_SCAN_BYTES) ||
+        (status === 202 && method !== 'HEAD')
+      ) {
+        // A small file (or an HTTP 202 response) is read and scanned before it is stored.
         let read: { bytes: Uint8Array; over: boolean };
         try {
           read = await readLimited(response.body, mode.maxBytes);
@@ -931,6 +963,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         }
         if (read.over) {
           return { kind: 'final', result: { kind: 'error', status, reason: 'too_large' } };
+        }
+        if (status === 202 && method !== 'HEAD' && isEmptyOrWhitespace(read.bytes)) {
+          return { kind: 'block', status, reason: 'challenge' };
         }
         const marker = scanSmallBody(status, response.headers, read.bytes);
         if (marker !== null) {
@@ -1583,19 +1618,27 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     trace: Trace,
   ): Promise<FetchResult | Streamed | null> => {
     const target = parseTarget(req.url);
+    const host = target.url.hostname.toLowerCase();
     // An API, a dataset or a keyed API is moved only by a register row's mode, never by the
-    // recorded host modes (D-1005).
-    const registerOnly = modeFromRegisterOnly(
-      req.class,
-      carriesApiKey(target.url.hostname.toLowerCase(), req.headers ?? {}),
-    );
+    // recorded host modes.
+    const registerOnly = modeFromRegisterOnly(req.class, carriesApiKey(host, req.headers ?? {}));
+    const recordedModes = registerOnly ? {} : await hostModes();
+    const recorded = Object.hasOwn(recordedModes, host) ? recordedModes[host] : undefined;
+    const allowBrowserLocalProbe =
+      recorded !== undefined &&
+      !isForbidden(host) &&
+      !probedBrowserLocal.has(host) &&
+      isBrowserLocalProbeDue(recorded, clock.now());
+    if (allowBrowserLocalProbe) {
+      probedBrowserLocal.add(host);
+    }
     const effective = effectiveMode(
       target.url.href,
       deps.modeRules ?? NO_MODE_RULES,
-      registerOnly ? {} : await hostModes(),
+      recordedModes,
+      allowBrowserLocalProbe ? clock.now() : undefined,
     );
     if (effective.mode === 'http' && !req.schoolShell) return null;
-    const host = target.url.hostname.toLowerCase();
     if (req.schoolShell) {
       // An application shell gets no exception to a registered mode, hold,
       // path restriction or challenge, including on the publisher's CDNs.

@@ -64,4 +64,39 @@ describe('worker load report', () => {
       ).loads.map((r) => r.active),
     ).toEqual([null, null]);
   });
+
+  it('preserves money gate names, load_error, and superseded on rejected loads', () => {
+    const base = { active: null, loaded_ms: null, counts: null };
+    const status = buildLoadStatus(
+      [
+        {
+          ...base,
+          kind: 'money',
+          latest: '20261220T225238Z-money',
+          status: 'rejected',
+          failed_gate: 'money_gate_13',
+        },
+        {
+          ...base,
+          kind: 'records',
+          latest: '20261220T225238Z-records',
+          status: 'rejected',
+          failed_gate: 'load_error',
+        },
+        {
+          ...base,
+          kind: 'filings',
+          latest: '20261220T225238Z-filings',
+          status: 'rejected',
+          failed_gate: 'superseded',
+        },
+      ],
+      now,
+    );
+    expect(status.loads.map((load) => [load.kind, load.failed_gate])).toEqual([
+      ['money', 'money_gate_13'],
+      ['records', 'load_error'],
+      ['filings', 'superseded'],
+    ]);
+  });
 });

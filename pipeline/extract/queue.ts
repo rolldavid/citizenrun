@@ -22,7 +22,7 @@ import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
-import { holderFindingsStale } from './unit-versions.ts';
+import { holderFindingsStale, retryableFindingsStale } from './unit-versions.ts';
 
 export const QueueRefSchema = z.strictObject({
   ref: z.string().regex(/^[oc]\d{1,3}$/),
@@ -357,11 +357,14 @@ export async function findingsExist(
   textSha256: string,
   pass: 'A' | 'B',
 ): Promise<boolean> {
-  if (pass === 'B') {
-    return (await bucket.head(bucketKeys.findings(textSha256, pass))) !== null;
-  }
   const file = await bucket.getJson(bucketKeys.findings(textSha256, pass), z.unknown());
-  return file !== null && !(await holderFindingsStale(bucket, file));
+  if (file === null) {
+    return false;
+  }
+  if (pass === 'B') {
+    return !retryableFindingsStale(file);
+  }
+  return !(await holderFindingsStale(bucket, file));
 }
 
 export type MergeCounts = {

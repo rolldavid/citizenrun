@@ -7,7 +7,14 @@
 import { gunzipSync } from 'node:zlib';
 import { CONTEST_FIELDS, EXTRACTION_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
-import { readChangeEvents } from '../crawl/change-events.ts';
+import { IsoInstantSchema } from '@citizenrun/shared';
+import { z } from 'zod';
+import {
+  ChangeEventSchema,
+  SHARD_KEY,
+  changeEventKeys,
+  readChangeEvents,
+} from '../crawl/change-events.ts';
 import type { ChangeEvent } from '../crawl/change-events.ts';
 import type { GoverningBodyRole, GoverningBodyRow } from '../crawl/registry-schema.ts';
 import { readCrawlInputs } from '../crawlers/inputs.ts';
@@ -25,10 +32,12 @@ import { pageKindOf } from '../crawlers/select.ts';
 import { unitsForPage } from '../crawlers/units.ts';
 import type { KeptPage } from '../crawlers/units.ts';
 import { bucketKeys } from '../lib/bucket.ts';
-import { NdjsonLineError } from '../lib/ndjson.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { NdjsonLineError, readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { loadStateBodies } from '../stages/local/bodies.ts';
+import { fileGroups } from './parallel-files.ts';
 import type { QueueEntry, QueuePageKind } from './queue.ts';
 import type { PageIndexRow } from './stage6-files.ts';
 
@@ -45,6 +54,86 @@ const DATE_FIELDS: readonly ExtractionField[] = EXTRACTION_FIELDS.filter((field)
 /** `body:<role>`: a registered body page no code parser read, extracted by the AI passes. */
 const BODY_AI_REASON = 'body:';
 const DAY_MS = 86_400_000;
+const CHANGE_FILE_SUFFIX = '.ndjson.gz';
+const CHANGE_KEY_DAY = /^pipeline-state\/changes\/[A-Z]{2}\/(\d{4}-\d{2}-\d{2})\//;
+const STATE_READ_CONCURRENCY = 8;
+
+/** Fingerprint of one processed change-event shard file. */
+export const ChangeCursorFileSchema = z.strictObject({
+  last_modified: IsoInstantSchema,
+  size: z.int().min(0),
+});
+export type ChangeCursorFile = z.infer<typeof ChangeCursorFileSchema>;
+
+/** Persisted cursor of already-processed change-event shard files for active lookback days. */
+export const ChangeCursorSchema = z.strictObject({
+  version: z.literal(1),
+  updated_at: IsoInstantSchema,
+  files: z.record(z.string().min(1).max(200), ChangeCursorFileSchema),
+});
+export type ChangeCursor = z.infer<typeof ChangeCursorSchema>;
+
+/** Reads the change-events cursor for daily or urgent mode; an absent or invalid file is null. */
+export async function readChangeCursor(
+  bucket: DataBucket,
+  urgent: boolean,
+): Promise<ChangeCursor | null> {
+  return bucket.readIndexFile(
+    bucketKeys.aiChangeCursor(urgent ? 'urgent' : 'daily'),
+    ChangeCursorSchema,
+  );
+}
+
+/** Persists the change-events cursor for daily or urgent mode. */
+export async function writeChangeCursor(
+  bucket: DataBucket,
+  urgent: boolean,
+  cursor: ChangeCursor,
+): Promise<void> {
+  await bucket.putJson(
+    bucketKeys.aiChangeCursor(urgent ? 'urgent' : 'daily'),
+    cursor,
+    ChangeCursorSchema,
+  );
+}
+
+function isShardFile(key: string, prefix: string): boolean {
+  if (!key.startsWith(prefix) || !key.endsWith(CHANGE_FILE_SUFFIX)) {
+    return false;
+  }
+  return SHARD_KEY.test(key.slice(prefix.length, key.length - CHANGE_FILE_SUFFIX.length));
+}
+
+function daysBetween(since: string, until: string): string[] {
+  const out: string[] = [];
+  const end = new Date(`${until}T00:00:00.000Z`).getTime();
+  for (let at = new Date(`${since}T00:00:00.000Z`).getTime(); at <= end; at += DAY_MS) {
+    out.push(new Date(at).toISOString().slice(0, 10));
+  }
+  return out;
+}
+
+function sameCursorFiles(
+  a: Readonly<Record<string, ChangeCursorFile>>,
+  b: Readonly<Record<string, ChangeCursorFile>>,
+): boolean {
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+  for (const key of keysA) {
+    const left = a[key];
+    const right = b[key];
+    if (
+      left === undefined ||
+      right === undefined ||
+      left.last_modified !== right.last_modified ||
+      left.size !== right.size
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
 
 /** What `changeEntries` reads besides the events: the state's crawl inputs and its bodies. */
 export type ChangeInputs = {
@@ -360,10 +449,62 @@ async function readChangeInputs(ctx: RunContext, state: string): Promise<ChangeI
   return { crawl: await readCrawlInputs(ctx, state), bodies: await loadStateBodies(ctx, state) };
 }
 
+/** Reads unread or updated shard files for one state from `since` to today, skipping files already in `seenFiles`. */
+async function readStateChangesWithCursor(
+  ctx: RunContext,
+  state: string,
+  since: string,
+  seenFiles: Readonly<Record<string, ChangeCursorFile>>,
+): Promise<{
+  readonly events: ChangeEvent[];
+  readonly readFiles: Readonly<Record<string, ChangeCursorFile>>;
+  readonly skippedFiles: number;
+}> {
+  const events: ChangeEvent[] = [];
+  const readFiles: Record<string, ChangeCursorFile> = {};
+  let skippedFiles = 0;
+  for (const d of daysBetween(since, ctx.today)) {
+    const prefix = changeEventKeys.dayPrefix(state, d);
+    const objects: { readonly key: string; readonly lastModified: Date; readonly size: number }[] =
+      [];
+    for await (const object of ctx.bucket.list(prefix)) {
+      if (isShardFile(object.key, prefix)) {
+        objects.push(object);
+      }
+    }
+    objects.sort((a, b) => byString(a.key, b.key));
+    for (const object of objects) {
+      const fingerprint: ChangeCursorFile = {
+        last_modified: object.lastModified.toISOString(),
+        size: object.size,
+      };
+      const seen = seenFiles[object.key];
+      if (
+        seen !== undefined &&
+        seen.last_modified === fingerprint.last_modified &&
+        seen.size === fingerprint.size
+      ) {
+        skippedFiles += 1;
+        continue;
+      }
+      const found = await ctx.bucket.getStream(object.key);
+      if (found === null) {
+        continue;
+      }
+      for await (const event of readNdjsonGz(found.body, ChangeEventSchema)) {
+        events.push(event);
+      }
+      readFiles[object.key] = fingerprint;
+    }
+  }
+  return { events: latestEvents(events), readFiles, skippedFiles };
+}
+
 /**
  * The change entries of one state since `since`: nothing is read beyond the events and the page
- * index unless a changed page is one stage 6 selected and holds another text for. A change file
- * that does not parse skips the state with a warning; the crawl's incoming files still cover it.
+ * index unless a changed page is one stage 6 selected and holds another text for. Shard files
+ * matching `seenFiles` are skipped without reading their contents. A change file that does not
+ * parse skips the state with a warning; the crawl's incoming files still cover it.
  */
 export async function stateChangeEntries(
   ctx: RunContext,
@@ -372,20 +513,33 @@ export async function stateChangeEntries(
     readonly since: string;
     readonly kinds?: ReadonlySet<QueuePageKind>;
     readonly inputs?: ChangeInputsReader;
+    readonly seenFiles?: Readonly<Record<string, ChangeCursorFile>>;
   },
-): Promise<{ readonly entries: readonly QueueEntry[]; readonly counts: ChangeCounts }> {
+): Promise<{
+  readonly entries: readonly QueueEntry[];
+  readonly counts: ChangeCounts;
+  readonly readFiles: Readonly<Record<string, ChangeCursorFile>>;
+  readonly skippedFiles: number;
+}> {
   let events: ChangeEvent[];
+  let readFiles: Readonly<Record<string, ChangeCursorFile>>;
+  let skippedFiles: number;
   try {
-    events = await readStateChanges(ctx, state, opts.since);
+    ({ events, readFiles, skippedFiles } = await readStateChangesWithCursor(
+      ctx,
+      state,
+      opts.since,
+      opts.seenFiles ?? {},
+    ));
   } catch (error) {
     if (error instanceof NdjsonLineError) {
       ctx.log.warn('ai_changes.unreadable', { state, line: error.lineNumber });
-      return { entries: [], counts: emptyCounts() };
+      return { entries: [], counts: emptyCounts(), readFiles: {}, skippedFiles: 0 };
     }
     throw error;
   }
   if (events.length === 0) {
-    return { entries: [], counts: emptyCounts() };
+    return { entries: [], counts: emptyCounts(), readFiles, skippedFiles };
   }
   const index = await readPageIndex(ctx.bucket, state);
   if (!events.some((event) => typeof candidateRow(event, index) !== 'string')) {
@@ -395,10 +549,81 @@ export async function stateChangeEntries(
       const reason = candidateRow(event, index);
       if (typeof reason === 'string') counts[reason] += 1;
     }
-    return { entries: [], counts };
+    return { entries: [], counts, readFiles, skippedFiles };
   }
   const inputs = await (opts.inputs ?? readChangeInputs)(ctx, state);
-  return changeEntries(ctx, events, inputs, opts.kinds === undefined ? {} : { kinds: opts.kinds });
+  const built = await changeEntries(
+    ctx,
+    events,
+    inputs,
+    opts.kinds === undefined ? {} : { kinds: opts.kinds },
+  );
+  return { ...built, readFiles, skippedFiles };
+}
+
+export type ChangeEntriesCursorResult = {
+  readonly entries: readonly QueueEntry[];
+  readonly cursor: ChangeCursor;
+  readonly cursorChanged: boolean;
+  readonly skippedFiles: number;
+};
+
+/**
+ * Reads change entries across all states using the persisted change-events cursor so already
+ * processed shard files are skipped. Returns the updated cursor without writing it so the caller
+ * can persist it only after the queue write succeeds.
+ */
+export async function readChangesWithCursor(
+  ctx: RunContext,
+  opts: {
+    readonly urgent: boolean;
+    readonly states?: readonly string[];
+    readonly inputs?: ChangeInputsReader;
+  },
+): Promise<ChangeEntriesCursorResult> {
+  const since = changesSince(ctx.today);
+  const states = opts.states ?? PIPELINE_STATES.map((row) => row.code);
+  const existing = await readChangeCursor(ctx.bucket, opts.urgent);
+  const seenFiles = existing?.files ?? {};
+  const entries: QueueEntry[] = [];
+  const total = emptyCounts();
+  const nextFiles: Record<string, ChangeCursorFile> = {};
+  for (const [key, fingerprint] of Object.entries(seenFiles)) {
+    const day = CHANGE_KEY_DAY.exec(key)?.[1];
+    if (day !== undefined && day >= since) {
+      nextFiles[key] = fingerprint;
+    }
+  }
+  let skippedFiles = 0;
+  for await (const { result } of fileGroups(
+    states,
+    (state) => state,
+    (state) =>
+      stateChangeEntries(ctx, state, {
+        since,
+        seenFiles,
+        ...(opts.urgent ? { kinds: URGENT_PAGE_KINDS } : {}),
+        ...(opts.inputs === undefined ? {} : { inputs: opts.inputs }),
+      }),
+    STATE_READ_CONCURRENCY,
+  )) {
+    for (const entry of result.entries) entries.push(entry);
+    for (const name of Object.keys(total) as (keyof ChangeCounts)[]) {
+      total[name] += result.counts[name];
+    }
+    skippedFiles += result.skippedFiles;
+    for (const [key, fingerprint] of Object.entries(result.readFiles)) {
+      nextFiles[key] = fingerprint;
+    }
+  }
+  const cursorChanged = !sameCursorFiles(seenFiles, nextFiles);
+  const cursor: ChangeCursor = {
+    version: 1,
+    updated_at: ctx.now.toISOString(),
+    files: Object.fromEntries(Object.entries(nextFiles).sort(([a], [b]) => byString(a, b))),
+  };
+  ctx.log.info('ai_changes.read', { since, urgent: opts.urgent, ...total, skippedFiles });
+  return { entries, cursor, cursorChanged, skippedFiles };
 }
 
 /**
@@ -413,21 +638,5 @@ export async function changeEntriesSince(
     readonly inputs?: ChangeInputsReader;
   },
 ): Promise<readonly QueueEntry[]> {
-  const since = changesSince(ctx.today);
-  const states = opts.states ?? PIPELINE_STATES.map((row) => row.code);
-  const entries: QueueEntry[] = [];
-  const total = emptyCounts();
-  for (const state of states) {
-    const result = await stateChangeEntries(ctx, state, {
-      since,
-      ...(opts.urgent ? { kinds: URGENT_PAGE_KINDS } : {}),
-      ...(opts.inputs === undefined ? {} : { inputs: opts.inputs }),
-    });
-    for (const entry of result.entries) entries.push(entry);
-    for (const name of Object.keys(total) as (keyof ChangeCounts)[]) {
-      total[name] += result.counts[name];
-    }
-  }
-  ctx.log.info('ai_changes.read', { since, urgent: opts.urgent, ...total });
-  return entries;
+  return (await readChangesWithCursor(ctx, opts)).entries;
 }

@@ -103,6 +103,8 @@ function press(hook: Awaited<ReturnType<typeof loaded>>, pick: (data: OfficeRead
 }
 
 beforeEach(() => {
+  // Before the fixture office's filing closes. The clock only: the queries keep their own timers.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-20T15:00:00.000Z') });
   order.length = 0;
   markNavigationReady();
   setSessionPresence('present');
@@ -113,6 +115,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   unsink();
   vi.unstubAllGlobals();
   resetRouterMock();

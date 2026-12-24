@@ -1205,7 +1205,7 @@ describe('blocked hosts are marked, not evaded', () => {
   it('in CI a first-request 403 mark on shared object storage is lifted; every other mark stays', async () => {
     const bucket = createMemoryBucket();
     const clock = new TestClock('2026-12-15T12:00:00.000Z');
-    const since = '2026-12-10T00:00:00.000Z';
+    const since = '2026-12-14T00:00:00.000Z';
     const mark = (reason: 'first_request_403' | 'challenge') => ({
       status: 'blocked_from_ci' as const,
       since,
@@ -2772,5 +2772,104 @@ describe('live fetch soft-block and magic-byte guard', () => {
     );
     expect(xlsxRes.kind).toBe('ok');
     expect(await okHost.bucket.head('datasets/ok/2026/valid.xlsx')).not.toBeNull();
+  });
+
+  it('treats HTTP 202 with an empty or whitespace-only body as a refusal/challenge without caching', async () => {
+    const bucket = createMemoryBucket();
+    const { fetcher } = await makeFetcher({
+      isCi: true,
+      bucket,
+      handler: (_req, url) => {
+        if (url.pathname === '/robots.txt') return robotsAnswer(url);
+        if (url.pathname === '/waf-empty') return { status: 202, body: '' };
+        if (url.pathname === '/waf-spaces') return { status: 202, body: '   \n\t  ' };
+        if (url.pathname === '/real-202') {
+          return { status: 202, contentType: 'application/json', body: '{"accepted":true}' };
+        }
+        return { status: 404, body: 'missing' };
+      },
+    });
+
+    // Empty 202 on fetch() is treated as a challenge/refusal and never cached.
+    expect(
+      await fetcher.fetch({ url: 'https://waf-empty.example.gov/waf-empty', class: 'crawl' }),
+    ).toEqual({ kind: 'challenge', status: 202 });
+    expect(bucket.keys().filter((k) => k.startsWith('cache/raw/'))).toEqual([]);
+
+    // Whitespace-only 202 on download() is also treated as a challenge/refusal and never stored.
+    expect(
+      await fetcher.download(
+        { url: 'https://waf-spaces.example.gov/waf-spaces', class: 'adapter' },
+        'downloads/waf.html',
+      ),
+    ).toEqual({ kind: 'challenge', status: 202 });
+    expect(await bucket.head('downloads/waf.html')).toBeNull();
+
+    // A 202 with an actual payload still succeeds normally.
+    const accepted = await fetcher.fetch({
+      url: 'https://api-202.example.gov/real-202',
+      class: 'api',
+    });
+    expect(accepted.kind).toBe('ok');
+  });
+
+  it('re-probes an expired browser-local host once after 14 days and resets it on clean 200 OK', async () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const t0 = Date.parse('2026-12-01T12:00:00.000Z');
+    const since = new Date(t0).toISOString();
+    const probeAt = new Date(t0 + 14 * DAY_MS).toISOString();
+    const clock = new TestClock(new Date(t0 + 13 * DAY_MS).toISOString());
+
+    const { fetcher, bucket, transport } = await makeFetcher({
+      isCi: true,
+      clock,
+      handler: (_req, url) => {
+        if (url.pathname === '/robots.txt') return robotsAnswer(url);
+        return {
+          status: 200,
+          contentType: 'text/html',
+          body: '<html><body><h1>City Council</h1><p>Welcome to our public page.</p></body></html>',
+        };
+      },
+    });
+    await bucket.putBytes(
+      bucketKeys.browserHostModes(),
+      Buffer.from(
+        JSON.stringify({
+          'reopen.example.gov': {
+            mode: 'browser-local',
+            consecutive_challenges: 2,
+            last_result: 'challenge',
+            last_checked_at: since,
+            since,
+            next_probe_at: probeAt,
+            strike_basis: 'challenge_page',
+          },
+        }),
+      ),
+      'application/json',
+    );
+
+    // Before 14 days elapse, requests stay local_only and never hit the transport.
+    expect(
+      await fetcher.fetch({ url: 'https://reopen.example.gov/council', class: 'crawl' }),
+    ).toEqual({ kind: 'disallowed', reason: 'local_only' });
+    expect(transport.requests).toHaveLength(0);
+
+    // At 14 days, a single clean re-probe runs; on 200 OK it clears browser-local from host-modes.json.
+    clock.set(probeAt);
+    const probed = await fetcher.fetch({
+      url: 'https://reopen.example.gov/council',
+      class: 'crawl',
+    });
+    expect(probed.kind).toBe('ok');
+    expect((await readHostModes(bucket))['reopen.example.gov']).toBeUndefined();
+
+    // Subsequent requests proceed normally without browser-local blocking.
+    const next = await fetcher.fetch({
+      url: 'https://reopen.example.gov/meetings',
+      class: 'crawl',
+    });
+    expect(next.kind).toBe('ok');
   });
 });

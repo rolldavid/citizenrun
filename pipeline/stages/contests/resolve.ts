@@ -371,13 +371,134 @@ function findUnit(
   const folded = foldUnitName(name, rule.strip_words);
   const named = folded === '' ? [] : (unitsNamed(units, rule).get(folded) ?? []);
   const [first] = named;
-  if (first === undefined) return 'unit_not_found';
+  if (first === undefined) {
+    // Special districts on county ballots often omit the county prefix ("FIRE DISTRICT 3" for
+    // "Skagit County Fire Protection District 3"); retry within the reporting county when known.
+    if (rule.unit_kind === 'special_district' && group.countyFips !== null) {
+      return findCountyPrefixedSpecialDistrict(name, group.countyFips, rule, units);
+    }
+    // New England towns are classified as `township` in Census while some rules target `city` (and vice versa).
+    // Never cross-match when the extracted unit text explicitly names the opposite municipal class.
+    if (
+      NEW_ENGLAND_STATES.has(rule.state) &&
+      (rule.unit_kind === 'city' || rule.unit_kind === 'township')
+    ) {
+      const altKind: InventoryUnitKind = rule.unit_kind === 'city' ? 'township' : 'city';
+      const rawText = `${group.officeText} ${name}`;
+      const explicitConflict =
+        (altKind === 'township' && /\bcity\b/iu.test(rawText)) ||
+        (altKind === 'city' && /\btown(?:ship)?\b/iu.test(rawText));
+      if (!explicitConflict) {
+        const altStrip = [...new Set([...rule.strip_words, 'city', 'town', 'township'])];
+        const altFolded = foldUnitName(name, altStrip);
+        if (altFolded !== '') {
+          return findUnitByKind(units, altKind, altStrip, altFolded, group.countyFips);
+        }
+      }
+    }
+    return 'unit_not_found';
+  }
   if (named.length === 1) return first;
   // Several units share the name: the row's county tells them apart.
   const fips = group.countyFips;
   const inCounty = fips === null ? [] : named.filter((u) => u.countyGeoids.includes(fips));
   const [only] = inCounty;
   return only !== undefined && inCounty.length === 1 ? only : 'unit_ambiguous';
+}
+
+const NEW_ENGLAND_STATES: ReadonlySet<string> = new Set(['CT', 'MA', 'ME', 'NH', 'RI', 'VT']);
+
+function normalizeSpecialDistrict(text: string): string {
+  return text
+    .replace(/\bfire protection districts?\b/gu, 'fire district')
+    .replace(/\bfire dists?\b/gu, 'fire district')
+    .replace(/\bwater and sewer districts?\b/gu, 'water sewer district')
+    .replace(/\bno\s+(?=\d)/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function findUnitByKind(
+  units: readonly UnitIndexEntry[],
+  kind: InventoryUnitKind,
+  stripWords: readonly string[],
+  foldedName: string,
+  countyFips: string | null,
+): UnitIndexEntry | 'unit_not_found' | 'unit_ambiguous' {
+  const words = foldedWords(stripWords);
+  const hits: UnitIndexEntry[] = [];
+  for (const unit of units) {
+    if (!unit.active || unit.kind !== kind) continue;
+    const folded = stripTokens(
+      unit.folded.split(' ').filter((t) => t !== ''),
+      words,
+    ).join(' ');
+    if (folded === foldedName) hits.push(unit);
+  }
+  const [first] = hits;
+  if (first === undefined) return 'unit_not_found';
+  if (hits.length === 1) return first;
+  const inCounty =
+    countyFips === null ? [] : hits.filter((u) => u.countyGeoids.includes(countyFips));
+  const [only] = inCounty;
+  return only !== undefined && inCounty.length === 1 ? only : 'unit_ambiguous';
+}
+
+function findCountyPrefixedSpecialDistrict(
+  name: string,
+  countyFips: string,
+  rule: LocalContestRule,
+  units: readonly UnitIndexEntry[],
+): UnitIndexEntry | 'unit_not_found' | 'unit_ambiguous' {
+  const counties = units.filter(
+    (u) => u.active && u.kind === 'county' && u.countyGeoids.includes(countyFips),
+  );
+  if (counties.length !== 1) return 'unit_not_found';
+  const county = counties[0];
+  if (county === undefined) return 'unit_not_found';
+  const countyBase = foldUnitName(county.name, ['county']);
+  const prefixedFolded = foldUnitName(`${county.name} ${name}`, rule.strip_words);
+  const byExact = (unitsNamed(units, rule).get(prefixedFolded) ?? []).filter((u) =>
+    u.countyGeoids.includes(countyFips),
+  );
+  if (byExact.length === 1 && byExact[0] !== undefined) return byExact[0];
+  if (byExact.length > 1) return 'unit_ambiguous';
+
+  // Match special districts in this county after stripping the county prefix and normalizing
+  // common district wording (e.g., "FIRE DISTRICT 3" -> "Skagit County Fire Protection District 3").
+  const words = foldedWords(rule.strip_words);
+  const targetStripped = foldUnitName(name, rule.strip_words);
+  const targetNorm = normalizeSpecialDistrict(foldUnitName(name, []));
+  const countyPrefixes = [`${countyBase} county `, `${countyBase} `];
+  const hits: UnitIndexEntry[] = [];
+  for (const unit of units) {
+    if (
+      !unit.active ||
+      unit.kind !== 'special_district' ||
+      !unit.countyGeoids.includes(countyFips)
+    ) {
+      continue;
+    }
+    let withoutCounty = unit.folded;
+    for (const prefix of countyPrefixes) {
+      if (withoutCounty.startsWith(prefix)) {
+        withoutCounty = withoutCounty.slice(prefix.length);
+        break;
+      }
+    }
+    const stripped = stripTokens(
+      withoutCounty.split(' ').filter((t) => t !== ''),
+      words,
+    ).join(' ');
+    if (
+      (targetStripped !== '' && stripped === targetStripped) ||
+      (targetNorm !== '' && normalizeSpecialDistrict(withoutCounty) === targetNorm)
+    ) {
+      hits.push(unit);
+    }
+  }
+  if (hits.length === 1 && hits[0] !== undefined) return hits[0];
+  return hits.length > 1 ? 'unit_ambiguous' : 'unit_not_found';
 }
 
 /** The seat label of a placed contest: null for the whole unit, or why it cannot be read. */
@@ -389,7 +510,8 @@ function readLabel(
   if (rule.district_from === 'none') return { label: null };
   const raw =
     rule.district_from === 'district' ? group.districtText : match.groups?.[rule.district_from];
-  const label = collapse(raw);
+  const collapsed = collapse(raw);
+  const label = collapsed === null ? null : collapsed.toUpperCase();
   if (label === null || LABEL_WHOLE.test(label)) return { label: null };
   if (
     LABEL_NUMBER.test(label) ||

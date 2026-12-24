@@ -20,6 +20,7 @@ const BASE: OfficeScoringInput = {
   partisan: false,
   placeholder: false,
   seats: 1,
+  seatsKnown: true,
   bodySize: 1,
   seatsUpNext: 1,
   termYears: 4,

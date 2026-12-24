@@ -264,10 +264,13 @@ describe('AZ statewide family', () => {
       'Arizona State Treasurer',
       'Arizona State Mine Inspector',
     ]) {
-      expect(dates(title), title).toEqual(PARTISAN_2026);
+      expect(dates(title), title).toEqual([...PARTISAN_2026, '2030-11-05 general']);
     }
     // The Lieutenant Governor runs on the governor nominee's ticket (art. 5, sec. 1(C)).
-    expect(dates('Lieutenant Governor of Arizona')).toEqual(['2026-11-03 general']);
+    expect(dates('Lieutenant Governor of Arizona')).toEqual([
+      '2026-11-03 general',
+      '2030-11-05 general',
+    ]);
     // The Commission is elected every even year: 2026 (group A) and 2028 (group B, 18 July and
     // 7 November 2028).
     expect(dates('Arizona Corporation Commissioner')).toEqual([

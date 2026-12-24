@@ -76,6 +76,10 @@ import {
   FinanceCalendarsFileSchema,
   financeCalendarProblems,
   loadFinanceCalendars,
+  BUNDLE_WITHHOLDS_FILE,
+  BundleWithholdsFileSchema,
+  activeBundleWithholds,
+  loadBundleWithholds,
 } from './data-files.ts';
 import type {
   DataFileFinding,
@@ -245,14 +249,9 @@ describe('the register files', () => {
   it('records ci_status unknown everywhere and the state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
-    // The five hosts whose terms forbid reuse, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC
-    // and LegiScan (D-331), and the Colorado, Nebraska and Florida election offices, whose terms
-    // forbid automated collection and whose lists (the candidate lists and TRACER's candidate
-    // registrations) are read only from owner-saved copies (D-989, D-1005), and the Senate's eFD
-    // search, behind a terms gate (D-331 rule 2, D-942), and BoardDocs, CivicWeb, the CivicClerk
-    // portals and Municode Meetings, the meeting platforms that refuse collection (12b 1.8);
-    // robots.txt alone forbids none (D-982).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(19);
+    // Commercial/competitor directories, LDA hosts, Senate eFD search behind a terms gate,
+    // and meeting platforms that answer challenge pages (BoardDocs, CivicClerk portals).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(13);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -279,6 +278,7 @@ describe('the register files', () => {
       'ia-clarity-results',
       'ia-sos-results',
       'id-results',
+      'il-regional-enr',
       'il-sbe-results',
       'in-results',
       'ks-sos-results',
@@ -297,6 +297,7 @@ describe('the register files', () => {
       'nc-enrs',
       'nd-enr-results',
       'nd-results',
+      'ne-county-results',
       'ne-sos-results',
       'nh-sos-results',
       'nj-dos-results',
@@ -312,6 +313,7 @@ describe('the register files', () => {
       'sc-results',
       'sd-sos-results',
       'sd-sos-results-leg',
+      'smartresults',
       'tn-sos-results',
       'tx-sos-results',
       'tx-tlc-results',
@@ -698,12 +700,14 @@ describe('sourceHostRules', () => {
     expect(rules.forbiddenHosts).not.toContain('www2.census.gov');
     // The hosts of the state results exports, refused on election night (7.1 rule 6).
     expect([...rules.resultsHosts].sort()).toEqual([
+      'accessliberty.com',
       'acvote.alamedacountyca.gov',
       'alamedacountyca.gov',
       'api.resultsnd.sos.nd.gov',
       'app.enhancedvoting.com',
       'archive.sos.idaho.gov',
       'arkansas.tally-enr.com',
+      'countyelectionresults.nebraska.gov',
       'ct.elstats.civera.com',
       'ct.elstats3.civera.com',
       'data.capitol.texas.gov',
@@ -727,12 +731,15 @@ describe('sourceHostRules', () => {
       'enr.indianavoters.in.gov',
       'files.hawaii.gov',
       'historical.elections.virginia.gov',
+      'livevoterturnout.com',
       'miboecfr.nictusa.com',
       'nm.elstats.civera.com',
       'nm.elstats3.civera.com',
+      'platinumelectionresults.com',
       'records.sos.state.or.us',
       'results.elections.myflorida.com',
       'results.enr.clarityelections.com',
+      'results.gbsvote.com',
       'results.okelections.gov',
       'results.okelections.us',
       'results.saccounty.gov',
@@ -766,6 +773,7 @@ describe('sourceHostRules', () => {
       'www.elections.alaska.gov',
       'www.elections.il.gov',
       'www.enr-scvotes.org',
+      'www.livevoterturnout.com',
       'www.maine.gov',
       'www.michigan.gov',
       'www.nj.gov',
@@ -1516,6 +1524,7 @@ const DATA_FILE_LOADERS_FILES: Readonly<Record<string, true>> = Object.fromEntri
     'search-synonyms.yaml',
     'medsl-office-map.yaml',
     'office-types.yaml',
+    'bundle-withholds.yaml',
   ].map((file) => [file, true]),
 );
 
@@ -3312,5 +3321,62 @@ describe('crawl_host adapter primary URL uniqueness', () => {
   it('committed data/sources.yaml has no unallowlisted duplicate crawl_host adapter primary URLs', async () => {
     const sources = await loadSources();
     expect(findDuplicateAdapterUrls(sources)).toEqual([]);
+  });
+});
+
+describe('data/bundle-withholds.yaml', () => {
+  it('validates the committed bundle withholds file with no active withholds', async () => {
+    const entries = await loadBundleWithholds();
+    expect(entries).toEqual([]);
+    expect(activeBundleWithholds(entries, '2027-01-07')).toEqual([]);
+  });
+
+  it('rejects non-withholdable files, invalid calendar dates, extra fields and duplicate entries', () => {
+    const valid = [
+      '- file: results',
+      '  reason: Hold out results until upstream state recovery finishes.',
+      "  expires_on: '2027-01-07'",
+    ].join('\n');
+    expect(problemsOf(valid, BundleWithholdsFileSchema)).toEqual([]);
+    expect(problemsOf('[]\n', BundleWithholdsFileSchema)).toEqual([]);
+
+    for (const disallowed of ['people', 'forms', 'offices', 'jurisdictions', 'elections']) {
+      const yaml = [
+        `- file: ${disallowed}`,
+        '  reason: Should be refused.',
+        "  expires_on: '2027-01-07'",
+      ].join('\n');
+      expect(problemsOf(yaml, BundleWithholdsFileSchema), disallowed).not.toEqual([]);
+    }
+
+    // Invalid calendar date and unexpected field are refused.
+    expect(
+      problemsOf(
+        "- file: results\n  reason: Bad date.\n  expires_on: '2027-02-30'\n",
+        BundleWithholdsFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(problemsOf(`${valid}\n  extra: nope\n`, BundleWithholdsFileSchema)).not.toEqual([]);
+
+    // Duplicate file entries are refused.
+    expect(problemsOf(`${valid}\n${valid}\n`, BundleWithholdsFileSchema)).not.toEqual([]);
+  });
+
+  it('returns an empty list when bundle-withholds.yaml is absent and loads custom files', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-withholds-'));
+    try {
+      await expect(loadBundleWithholds(dir)).resolves.toEqual([]);
+      await writeFile(
+        join(dir, BUNDLE_WITHHOLDS_FILE),
+        "- file: results\n  reason: Temporary hold.\n  expires_on: '2027-01-07'\n",
+      );
+      const loaded = await loadBundleWithholds(dir);
+      expect(loaded).toEqual([
+        { file: 'results', reason: 'Temporary hold.', expires_on: '2027-01-07' },
+      ]);
+      expect(Object.isFrozen(loaded)).toBe(true);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

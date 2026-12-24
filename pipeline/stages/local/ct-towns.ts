@@ -51,7 +51,8 @@ export function ctHoldings(input: {
     if (
       read.payload.outcomes[book.key] !== 'ok' ||
       read.payload.retained_checks?.[book.key] !== undefined ||
-      !ctPeriod(day) ||
+      !ctPeriod(day, book) ||
+      !ctPeriod(today, book) ||
       day > today ||
       !(Date.parse(at) <= Date.parse(read.read_at)) ||
       !(Date.parse(today) - Date.parse(day) <= 7 * 86400000)

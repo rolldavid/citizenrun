@@ -115,14 +115,74 @@ describe('buildElections beyond the window', () => {
     expect(out.elections.map((e) => e.election_date)).toEqual(['2028-11-07']);
   });
 
-  it('a county office gets nothing more', () => {
+  it('a county office gets nothing more when the rules emit no later year', () => {
     const out = build([COUNTY]);
     expect(out.elections.map((e) => e.election_date)).toEqual(['2026-11-03']);
   });
 
-  it('a Senate office of stage 4 gets nothing more', () => {
+  it('a Senate office of stage 4 gets nothing more when the rules emit no later year', () => {
     const out = build([{ ...SENATE, origin: 's04-expand' }]);
     expect(out.elections.map((e) => e.election_date)).toEqual(['2026-11-03']);
+  });
+
+  it('dates 4-year and 6-year local offices whose next scheduled election is in November 2030', () => {
+    const LOCAL_CYCLE_RULES: StateRules = {
+      ...ZZ_RULES,
+      contests({ office, year }) {
+        if (office.schedule === 'zz_four_year' && year % 4 === 2) {
+          return [general(novemberElectionDay(year), office.officeTypeId)];
+        }
+        if (office.schedule === 'zz_six_year' && (year - 2024) % 6 === 0) {
+          return [general(novemberElectionDay(year), office.officeTypeId)];
+        }
+        if (office.schedule === 'zz_two_year' && year % 2 === 0) {
+          return [general(novemberElectionDay(year), office.officeTypeId)];
+        }
+        return [];
+      },
+    };
+    const fourYear = { ...COUNTY, slug: 'zz-four-year-commissioner', schedule: 'zz_four_year' };
+    const sixYear = {
+      ...COUNTY,
+      slug: 'zz-six-year-assessor',
+      schedule: 'zz_six_year',
+      term_years: 6,
+    };
+    const twoYear = {
+      ...COUNTY,
+      slug: 'zz-two-year-clerk',
+      schedule: 'zz_two_year',
+      term_years: 2,
+    };
+    const unscheduled = {
+      ...COUNTY,
+      slug: 'zz-unscheduled-board',
+      schedule: null,
+      track_set: null,
+      term_years: null,
+    };
+    const out = buildElections({
+      refs: [fourYear, sixYear, twoYear, unscheduled].map((r) => ({ ref: r, statewide: false })),
+      rules: LOCAL_CYCLE_RULES,
+      state: 'ZZ',
+      today: TODAY,
+      now: NOW,
+      newestRetrievedOn: null,
+    });
+    // 4-year office elected in Nov 2026 (past today) gets its Nov 2030 election past the 1,095-day window.
+    expect(out.contestsBySlug.get(fourYear.slug)?.map((c) => c.date)).toEqual([
+      '2026-11-03',
+      '2030-11-05',
+    ]);
+    // 6-year office with zero contests in the window (2024..2030) gets its Nov 2030 election.
+    expect(out.contestsBySlug.get(sixYear.slug)?.map((c) => c.date)).toEqual(['2030-11-05']);
+    // 2-year office already has an upcoming election inside the 1,095-day window (2028) and gets nothing extra.
+    expect(out.contestsBySlug.get(twoYear.slug)?.map((c) => c.date)).toEqual([
+      '2026-11-03',
+      '2028-11-07',
+    ]);
+    // Unscheduled office stays undated.
+    expect(out.contestsBySlug.get(unscheduled.slug)).toEqual([]);
   });
 });
 
@@ -314,7 +374,8 @@ describe('buildElections with a result-derived cycle', () => {
     const board = { ...SHERIFF, slug: 'zz-fixture-county-board', template_key: 'cited-board' };
     const out = run([{ ...board, derived_cycle: derivedCycle(2024, 4) }]);
     expect(out.derivedElections).toBe(0);
-    expect(out.elections.map((e) => e.election_date)).toEqual(['2026-11-03']);
+    // Elected in Nov 2026 (past today) and next up in Nov 2030 beyond the 1,095-day window.
+    expect(out.elections.map((e) => e.election_date)).toEqual(['2026-11-03', '2030-11-05']);
     const meta = out.elections[0]?.field_meta['election_date'];
     expect(meta?.derived).toBeUndefined();
     expect(meta?.rule_citation).toBe('ZZ Fixture Code 201');

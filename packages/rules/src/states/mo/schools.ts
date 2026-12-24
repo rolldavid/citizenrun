@@ -21,6 +21,7 @@ import {
 } from '../../dates.ts';
 import { MO_WRITE_IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { moLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -464,7 +465,6 @@ export const moSchoolsPart: StateRulesPart = {
   runPlanOfficeTypes: ['school-board', 'community-college-board'],
   contests: ({ office, year }) => contestsFor(office, year),
   filingTracks: ({ office, contest }, holidays) => tracksFor(office, contest, holidays),
-  // No section read gives a computable day a school or trustee result is certified (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => moLocalCertification(contest),
   runPlan: runPlanFor,
 };

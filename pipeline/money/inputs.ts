@@ -23,6 +23,7 @@ import {
   readStageRows as readRunnerRows,
 } from '../lib/runner.ts';
 import type { RunContext, StageId, StageOutput } from '../lib/runner.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
 import { CONGRESS_DATASET, LEGISLATORS_FILE } from '../sources/congress.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
 import { metaFileName } from '../filings/state-files.ts';
@@ -239,9 +240,18 @@ function sha256Hex(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
+const COVERED_STATES: ReadonlySet<string> = new Set(PIPELINE_STATES.map((s) => s.code));
+
+/** Keeps only legislators in states covered by the people build (`PIPELINE_STATES`). */
+export function filterCoveredLegislators(members: readonly Legislator[]): Legislator[] {
+  return members.filter((member) => COVERED_STATES.has(member.state));
+}
+
 /**
  * The members of the newest complete edition of the `congress-legislators` dataset: an edition
  * whose record lists the file with the SHA-256 its bytes have. [] with the warning when none is.
+ * Members outside `PIPELINE_STATES` (such as territorial delegates) are excluded to match the
+ * people build.
  */
 export async function loadLegislators(ctx: RunContext): Promise<Legislator[]> {
   const prefix = `datasets/${CONGRESS_DATASET}/`;
@@ -267,7 +277,12 @@ export async function loadLegislators(ctx: RunContext): Promise<Legislator[]> {
     if (bytes === null || sha256Hex(bytes) !== listed.sha256) {
       continue;
     }
-    return parseMoneyLegislators(new TextDecoder('utf-8').decode(bytes));
+    const all = await parseMoneyLegislators(new TextDecoder('utf-8').decode(bytes));
+    const members = filterCoveredLegislators(all);
+    if (members.length !== all.length) {
+      ctx.log.info('money.members_outside_coverage', { members: all.length - members.length });
+    }
+    return members;
   }
   inputMissing(ctx, { stage: CONGRESS_DATASET, scope: 'US', file: LEGISLATORS_FILE });
   return [];

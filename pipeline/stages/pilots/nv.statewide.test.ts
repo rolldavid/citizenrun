@@ -390,14 +390,17 @@ describe('NV statewide family', () => {
     // officers: the two major parties' primaries on the second Tuesday in June 2026 and the general
     // of 3 November 2026 (NRS 293.175, 293.12755); the next in 2030, outside the window.
     for (const [, , title] of EXECUTIVES) {
-      expect(dates(stateOffice(title).slug), title).toEqual(Y2026);
+      expect(dates(stateOffice(title).slug), title).toEqual([...Y2026, '2030-11-05 general']);
     }
     // The Assembly and the House of Representatives every even year; 2028's primary is June 13.
     for (const key of ['tiger:sldl:32001', 'tiger:cd:3201']) {
       expect(dates(refOf((r) => r.district_key === key).slug), key).toEqual([...Y2026, ...Y2028]);
     }
     // The Senate's halves: District 2 in 2026, District 1 in 2028.
-    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:32002').slug)).toEqual(Y2026);
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:32002').slug)).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:32001').slug)).toEqual(Y2028);
   });
 

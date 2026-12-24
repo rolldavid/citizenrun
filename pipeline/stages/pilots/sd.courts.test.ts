@@ -241,7 +241,7 @@ describe('South Dakota courts family', () => {
         'South Dakota Circuit Court Judge, Second Circuit',
         'trial-judge',
         14,
-        null,
+        14,
         8,
         false,
         'county_union:SD:court-circuit-2',
@@ -250,7 +250,7 @@ describe('South Dakota courts family', () => {
         'South Dakota Circuit Court Judge, Seventh Circuit',
         'trial-judge',
         8,
-        null,
+        8,
         8,
         false,
         'county_union:SD:court-circuit-7',
@@ -327,16 +327,25 @@ describe('South Dakota courts family', () => {
     expect(
       tracksOf(run, retention.source_key).map((t) => [t.track, t.closes_on, t.where_to_file]),
     ).toEqual([['incumbent', '2028-08-01', 'the Secretary of State']]);
-    // No other seat and no circuit is voted on in the window.
+    // First District's retention year is not known; Second/Third retain in 2030, Fifth in 2032;
+    // the circuits are next elected in 2030.
+    expect(
+      electionView(officeSlug('South Dakota Supreme Court Justice, First District (retention)')),
+    ).toEqual([]);
     for (const title of [
-      'South Dakota Supreme Court Justice, First District (retention)',
       'South Dakota Supreme Court Justice, Second District (retention)',
       'South Dakota Supreme Court Justice, Third District (retention)',
-      'South Dakota Supreme Court Justice, Fifth District (retention)',
+    ]) {
+      expect(electionView(officeSlug(title)), title).toEqual([['2030-11-05', 'retention', null]]);
+    }
+    expect(
+      electionView(officeSlug('South Dakota Supreme Court Justice, Fifth District (retention)')),
+    ).toEqual([['2032-11-02', 'retention', null]]);
+    for (const title of [
       'South Dakota Circuit Court Judge, Second Circuit',
       'South Dakota Circuit Court Judge, Seventh Circuit',
     ]) {
-      expect(electionView(officeSlug(title)), title).toEqual([]);
+      expect(electionView(officeSlug(title)), title).toEqual([['2030-11-05', 'general', null]]);
     }
   });
 

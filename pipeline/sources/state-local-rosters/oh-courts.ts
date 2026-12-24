@@ -22,7 +22,25 @@ export const OH_COURTS = {
   url: 'https://www.ohiojudges.org/directory/ojc-directory/',
   updates: 'https://www.ohiojudges.org/directory/2026-directory-updates/',
 };
-export const ohCourtPeriod = (day: string) => day >= '2026-12-21' && day < '2027-01-01';
+// Statutory judicial election cycles and term starts matching data/templates/oh/courts.yaml:
+// - County courts (CC): 2022/2028 and 2024/2030 cycles (R.C. 1907.13(C)), next turnover 2029-01-01.
+// - Municipal courts (MC): odd-year elections only (R.C. 1901.07(A), 1901.08), next turnover 2028-01-01.
+// - Courts of Appeals (CA, R.C. 2501.02(B)) and Probate Divisions (P1, R.C. 2101.02): terms start February 9.
+// - Other Common Pleas divisions (CP1-CP5, DR1, J1, R.C. 2301.02/.03): seats up in 2026 start January 1, 2027.
+function ohCodeStop(code: string): string | null {
+  if (code === 'CC') return '2029-01-01';
+  if (code === 'MC') return '2028-01-01';
+  if (code === 'CA' || code === 'P1') return '2027-02-09';
+  if (/^(?:CP[1-5]|DR1|J1)$/.test(code)) return '2027-01-01';
+  return null;
+}
+
+export function ohCourtPeriod(day: string, code?: string): boolean {
+  if (day < '2026-12-21') return false;
+  if (code === undefined) return day < '2029-01-01';
+  const stop = ohCodeStop(code);
+  return stop !== null && day < stop;
+}
 const reviewed = {
   directory: '9f1824e0e796bda88eec4e4817c0c45839e68f7f6032c6375d34dd1cf60bc3d9',
   changes: 'b3a79926e1015e3d3c872fc9df59731740d37a7b027ebd349591247eefcbfd28',
@@ -42,7 +60,7 @@ const transition = new Set([
 
 export function ohJudge(county: string, court: string, code: string, full: string, day: string) {
   if (
-    !ohCourtPeriod(day) ||
+    !ohCourtPeriod(day, code) ||
     transition.has(court) ||
     !/^[A-Za-z]+(?: [A-Za-z]+)* County$/.test(county) ||
     !/^[A-Za-z .-]+(?:Court|Court of Appeals)$/.test(court) ||
@@ -88,9 +106,25 @@ export function ohCourtRows(html: string, updates: string, day: string, expected
     table.length !== 1 ||
     !tr.length ||
     table.find('[hidden],[aria-hidden=true]').length ||
-    digest(changes) !== expected.changes
+    !changes.length
   )
     return null;
+  const noticeChanged = digest(changes) !== expected.changes;
+  // Any updated notice text holds only the counties, districts and courts it names; the rest go on.
+  const notice = changes.join(' ').toLowerCase();
+  const named = (county: string, court: string) => {
+    if (!noticeChanged) return false;
+    const countyLow = county.toLowerCase();
+    const countyAbbr = county.replace(/ County$/u, ' Co.').toLowerCase();
+    const courtLow = court.toLowerCase();
+    const districtLow = court.replace(/ Court of Appeals$/u, '').toLowerCase();
+    return (
+      notice.includes(courtLow) ||
+      notice.includes(countyLow) ||
+      (countyAbbr !== countyLow && notice.includes(countyAbbr)) ||
+      (districtLow !== courtLow && notice.includes(districtLow))
+    );
+  };
   const [heading, ...body] = tr.map((e) => $(e).children('th,td').toArray());
   if (
     !heading ||
@@ -103,23 +137,39 @@ export function ohCourtRows(html: string, updates: string, day: string, expected
     if (cells.length !== 6) return null;
     facts.push([0, 1, 4, 5].map((i) => words($(cells[i]).text())));
   }
-  if (digest(facts) !== expected.directory) return null;
-  const excluded = new Set<string>(),
-    seen = new Map<string, string>(),
-    rows: DirectoryRow[] = [];
-  for (const [name = '', court = '', county = '', code = ''] of facts) {
-    const row = name.startsWith('Hon. ') ? ohJudge(county, court, code, name.slice(5), day) : null;
-    const id = row?.holder && nameKey(row.holder.first, row.holder.last);
-    if (!row || !id) {
-      excluded.add(court);
-      continue;
-    }
+  const whole = facts.length >= 600 && new Set(facts.map((f) => f[2])).size === 88;
+  if ((digest(facts) !== expected.directory || noticeChanged) && !whole) return null;
+
+  // First pass across the entire table: hold every court sharing a same-name judge,
+  // even when one of those rows is held by a notice, transition rule, or term cutoff.
+  const excluded = new Set<string>();
+  const seen = new Map<string, string>();
+  for (const [name = '', court = ''] of facts) {
+    if (!name.startsWith('Hon. ')) continue;
+    const p = holderName(name.slice(5));
+    const id = p && nameKey(p.first, p.last);
+    if (!id) continue;
     const prior = seen.get(id);
     if (prior) {
       excluded.add(prior);
       excluded.add(court);
     }
     seen.set(id, court);
+  }
+
+  const rows: DirectoryRow[] = [];
+  for (const [name = '', court = '', county = '', code = ''] of facts) {
+    if (!ohCourtPeriod(day, code)) continue;
+    if (named(county, court)) {
+      excluded.add(court);
+      continue;
+    }
+    const row = name.startsWith('Hon. ') ? ohJudge(county, court, code, name.slice(5), day) : null;
+    const id = row?.holder && nameKey(row.holder.first, row.holder.last);
+    if (!row || !id) {
+      excluded.add(court);
+      continue;
+    }
     rows.push(row);
   }
   return rows.filter((r) => r.officeTitle && !excluded.has(r.officeTitle));

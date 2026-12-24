@@ -92,6 +92,11 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.291'
             quote: 'Except as provided in section 162.563, the voters of each seven-director district other than urban districts shall, at municipal elections, elect two directors who are citizens of the United States and resident taxpayers of the district, who have resided in the district for one year next preceding their election or appointment, and who are at least twenty-four years of age.'
             citation: 'RSMo 162.291'
+          - kind: 'residency'
+            value: 'resident taxpayer of the district who has resided in the district for one year next preceding the election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.291'
+            quote: 'Except as provided in section 162.563, the voters of each seven-director district other than urban districts shall, at municipal elections, elect two directors who are citizens of the United States and resident taxpayers of the district, who have resided in the district for one year next preceding their election or appointment, and who are at least twenty-four years of age.'
+            citation: 'RSMo 162.291'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -492,6 +497,11 @@ government_types:
         eligibility:
           - kind: 'min_age'
             value: '24'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.291'
+            quote: 'Except as provided in section 162.563, the voters of each seven-director district other than urban districts shall, at municipal elections, elect two directors who are citizens of the United States and resident taxpayers of the district, who have resided in the district for one year next preceding their election or appointment, and who are at least twenty-four years of age.'
+            citation: 'RSMo 162.291'
+          - kind: 'residency'
+            value: 'resident taxpayer of the district who has resided in the district for one year next preceding the election'
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.291'
             quote: 'Except as provided in section 162.563, the voters of each seven-director district other than urban districts shall, at municipal elections, elect two directors who are citizens of the United States and resident taxpayers of the district, who have resided in the district for one year next preceding their election or appointment, and who are at least twenty-four years of age.'
             citation: 'RSMo 162.291'

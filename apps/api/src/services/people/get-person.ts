@@ -1,4 +1,4 @@
-import { users, visibleUser } from '@citizenrun/db';
+import { endedTermSql, officeTodaySql, users, visibleUser } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { fieldFamily, fieldMetaEntries, toFieldMeta } from '@citizenrun/shared';
 import type { CandidacyView, PartyLabel, PersonDetail, UserSummary } from '@citizenrun/shared';
@@ -7,12 +7,13 @@ import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
+import { toProfilePhoto } from '../../lib/media.ts';
 import { civicReadContextOf, loadCampaignLinks, loadCandidacyViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { candidateToolsOn } from '../help/candidate-tools.ts';
 import { helpAvailability } from '../help/eligibility.ts';
-import { partyLabelInOffice } from '../offices/office-detail.ts';
+import { officeholderFieldMeta, partyLabelInOffice } from '../offices/office-detail.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { personPositions, viewerPositionIssues } from './positions.ts';
@@ -28,6 +29,10 @@ import { personToolsState } from './tools-state.ts';
 type DetailRow = {
   /** people.name as stored, the source's spelling. */
   storedName: string;
+  photoKey: string | null;
+  photoWidth: number | null;
+  photoHeight: number | null;
+  photoCredit: string | null;
   photoLicense: string | null;
   photoSourceUrl: string | null;
   origin: string | null;
@@ -41,7 +46,6 @@ type DetailRow = {
   /** people.pending_links as stored; sent to the owner only (D-801). */
   pendingLinks: unknown;
   photoPendingSet: boolean;
-  hasPhoto: boolean;
   photoRole: string | null;
 };
 
@@ -50,6 +54,9 @@ type SeatRow = {
   since: string | null;
   until: string | null;
   termEnd: string | null;
+  timezone: string | null;
+  termEndedOn: string | null;
+  current: boolean;
   id: string;
   slug: string;
   title: string;
@@ -57,6 +64,8 @@ type SeatRow = {
   jurisdictionName: string;
   retiredAt: string | null;
   partisan: boolean | null;
+  /** officeholders.field_meta as stored: the proof of the seat's dates. */
+  fieldMeta: unknown;
   /** offices.field_meta.partisan as stored. */
   partisanMeta: unknown;
 };
@@ -72,6 +81,10 @@ async function readDetail(db: Db, personId: string): Promise<DetailRow | null> {
   // index: people_pkey, follows_target
   const rows = await db.execute<DetailRow>(
     sql`select p.name as "storedName",
+               p.photo_key as "photoKey",
+               p.photo_width as "photoWidth",
+               p.photo_height as "photoHeight",
+               p.photo_credit as "photoCredit",
                p.photo_license as "photoLicense",
                p.photo_source_url as "photoSourceUrl",
                p.origin ->> 'created_by' as origin,
@@ -82,7 +95,6 @@ async function readDetail(db: Db, personId: string): Promise<DetailRow | null> {
                p.volunteer_url as "volunteerUrl",
                p.pending_links as "pendingLinks",
                p.photo_pending_key is not null as "photoPendingSet",
-               p.photo_key is not null as "hasPhoto",
                p.overrides -> 'photo_key' ->> 'role' as "photoRole",
                (select count(distinct f.follower_id)::int
                 from follows f
@@ -96,17 +108,23 @@ async function readDetail(db: Db, personId: string): Promise<DetailRow | null> {
   return rows[0] ?? null;
 }
 
-/** The person's seats, current first, then by end date, each with the person's party in that seat's office's context. */
+/** The person's seats: those still in term first (D-1114), then one whose term ended while the person is still named as the holder, then by end date; each with the person's party in that seat's office's context. */
 async function readSeats(
   db: Db,
   input: { personId: string; partyLabel: PartyLabel; now: Date; ctx: CivicReadContext },
 ): Promise<PersonDetail['seats']> {
+  const ended = endedTermSql('oh', officeTodaySql(sql`j.timezone`, input.now));
+  const current = sql`(oh.until is null and ${ended.shown})`;
   // index: officeholders_person, offices_pkey, jurisdictions_pkey
   const rows = await db.execute<SeatRow>(
     sql`select oh.seat_label as "seatLabel",
                oh.since::text as since,
                oh.until::text as until,
                oh.term_end::text as "termEnd",
+               j.timezone,
+               (${ended.endedOn})::text as "termEndedOn",
+               ${current} as current,
+               oh.field_meta as "fieldMeta",
                o.id,
                o.slug,
                o.title,
@@ -119,7 +137,7 @@ async function readSeats(
         join offices o on o.id = oh.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
         where oh.person_id = ${input.personId}::uuid
-        order by (oh.until is not null), oh.until desc, oh.id`,
+        order by (oh.until is null and ${ended.inTerm}) desc, ${current} desc, oh.until desc, oh.id`,
     'objects',
   );
   return rows.map((row) => ({
@@ -135,13 +153,28 @@ async function readSeats(
     since: row.since,
     until: row.until,
     termEnd: row.termEnd,
-    current: row.until === null,
+    timezone: row.timezone,
+    termEndedOn: row.termEndedOn,
+    fieldMeta: seatProofs(row, input),
+    current: row.current,
     partyLabel: partyLabelInOffice(
       input.partyLabel,
       { partisan: row.partisan, partisanMeta: partisanMetaOf(row, input) },
       input.now,
     ),
   }));
+}
+
+/** The proof of a seat's dates; a stored proof that does not parse is logged and left out. */
+function seatProofs(
+  row: SeatRow,
+  input: { now: Date; ctx: CivicReadContext },
+): PersonDetail['seats'][number]['fieldMeta'] {
+  const proof = officeholderFieldMeta(row.fieldMeta, row, { now: input.now });
+  for (const column of proof.invalid) {
+    input.ctx.log.warn('civic.field_meta_invalid', { column });
+  }
+  return proof.entries;
 }
 
 /** The proof of a nonpartisan seat's `partisan`; read only when it decides the label. */
@@ -278,7 +311,7 @@ function photoSourceOf(detail: DetailRow): PersonDetail['photoSource'] {
   if (detail.photoRole === 'owner') {
     return 'owner';
   }
-  return detail.hasPhoto ? 'public_record' : null;
+  return detail.photoKey !== null ? 'public_record' : null;
 }
 
 /** The candidate keys of PersonDetail: the owner, the tools, help, links and the viewer's claim (D-095, D-480, D-798, D-801). */
@@ -388,6 +421,7 @@ export async function loadPersonDetail(
     return null;
   }
   const candidate = await readCandidateKeys(deps, { personId: summary.id, detail, viewerId, now });
+  const profilePhoto = await toProfilePhoto(detail, deps.storage.media, now);
   // The proof of party, only when the person has one (D-944).
   const proof = fieldMetaEntries(detail.fieldMeta, [['party', 'party', summary.party]], {
     table: 'people',
@@ -399,8 +433,9 @@ export async function loadPersonDetail(
   return {
     ...summary,
     nameAsFiled: detail.storedName === summary.name ? null : detail.storedName,
-    photoLicense: detail.photoLicense,
-    photoSourceUrl: detail.photoSourceUrl,
+    photoLicense: summary.photo === null ? null : detail.photoLicense,
+    photoSourceUrl: summary.photo === null ? null : detail.photoSourceUrl,
+    profilePhoto,
     photoSource: candidate.photoSource,
     origin: originOf(detail.origin),
     website: detail.website,

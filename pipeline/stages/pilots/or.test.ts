@@ -336,18 +336,38 @@ describe('Oregon, the merged template', () => {
       ['2026-05-19', 'primary', 'democratic', DECLARATION_2026],
       ['2026-05-19', 'primary', 'republican', DECLARATION_2026],
       ['2026-11-03', 'general', null, CERTIFICATE_2026],
+      [
+        '2030-11-05',
+        'general',
+        null,
+        [
+          ['incumbent', '2030-06-05', '2030-08-20'],
+          ['independent', '2030-06-05', '2030-08-27'],
+        ],
+      ],
     ]);
+    const nonpartisanPrimary2030: ElectionRow = [
+      '2030-05-21',
+      'primary',
+      null,
+      [
+        ['incumbent', '2029-09-13', '2030-03-05'],
+        ['nonpartisan', '2029-09-13', '2030-03-12'],
+      ],
+    ];
     // The Labor Commissioner: the nonpartisan primary and the general, which needs no filing.
     expect(
       elections(capture('statewide'), STATE, 'Commissioner of the Bureau of Labor and Industries'),
     ).toEqual([
       ['2026-05-19', 'primary', null, NONPARTISAN_2026],
       ['2026-11-03', 'general', null, []],
+      nonpartisanPrimary2030,
     ]);
     // Marion's district attorney, elected in 2022 and so again in 2026 (the 2022 abstract).
     expect(elections(capture('counties'), MARION, 'Marion County District Attorney')).toEqual([
       ['2026-05-19', 'primary', null, NONPARTISAN_2026],
       ['2026-11-03', 'general', null, []],
+      nonpartisanPrimary2030,
     ]);
     // A county commissioner on the partisan ballot, elected in part at each even-year election.
     expect(

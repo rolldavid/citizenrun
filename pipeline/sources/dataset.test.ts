@@ -3,16 +3,19 @@ import { bucketKeys } from '../lib/bucket.ts';
 import {
   DatasetRecordMissingError,
   DatasetUnavailableError,
+  EditionFileRecordSchema,
   EditionRecordSchema,
   datasetEntry,
   directoryLinks,
+  editionFileRecordKey,
   ensureDatasetFile,
   readEditionRecord,
   requireDatasetFile,
 } from './dataset.ts';
 import type { EditionRecord } from './dataset.ts';
-import { scriptedRun } from './dataset.fixtures.ts';
+import { scriptedFetcher, scriptedRun, testContext } from './dataset.fixtures.ts';
 import type { Answer } from './dataset.fixtures.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
 
 const URL = 'https://www2.census.gov/programs-surveys/fixture/2026/fixture.zip';
 const FILE_KEY = bucketKeys.dataset('fixture-set', '2026', 'fixture.zip');
@@ -214,6 +217,156 @@ describe('ensureDatasetFile', () => {
     }));
     await ensureDatasetFile(ctx, { ...OPTS, unconditional: true });
     expect(fetcher.requests[0]?.req.conditional).toBeUndefined();
+  });
+
+  it('20 concurrent parallel writers lose zero entries through per-file metadata records', async () => {
+    const bucket = createMemoryBucket();
+    const dataset = 'parallel-set';
+    const edition = '2026-05-01';
+    const count = 20;
+
+    // Barrier ensures all 20 writers read the empty edition record before any downloads finish,
+    // reproducing the concurrent lost-update race on _edition.json.
+    let arrived = 0;
+    let releaseBarrier!: () => void;
+    const barrier = new Promise<void>((resolve) => {
+      releaseBarrier = resolve;
+    });
+
+    const writers = Array.from({ length: count }, (_, index) => {
+      const id = String(index + 1).padStart(2, '0');
+      const file = `state-${id}.csv`;
+      const url = `https://example.test/datasets/${file}`;
+      const body = Buffer.from(`state,rows\nS${id},${String(index + 10)}\n`);
+      const baseFetcher = scriptedFetcher(bucket, () => ({
+        kind: 'body',
+        contentType: 'text/csv',
+        body,
+      }));
+      const gatedFetcher = {
+        ...baseFetcher,
+        async download(
+          req: Parameters<typeof baseFetcher.download>[0],
+          key: Parameters<typeof baseFetcher.download>[1],
+        ) {
+          arrived += 1;
+          if (arrived === count) {
+            releaseBarrier();
+          }
+          await barrier;
+          return baseFetcher.download(req, key);
+        },
+      };
+      const ctx = testContext(bucket, gatedFetcher);
+      const uniqueCtx = Object.freeze({ ...ctx, runId: `parallel-run-${id}` });
+      return {
+        file,
+        url,
+        bytes: body.byteLength,
+        promise: ensureDatasetFile(uniqueCtx, {
+          dataset,
+          edition,
+          url,
+          file,
+          sourceUrl: 'https://example.test/datasets/',
+          perFileRecord: true,
+        }),
+      };
+    });
+
+    const results = await Promise.all(writers.map((w) => w.promise));
+    for (const result of results) {
+      expect('key' in result).toBe(true);
+    }
+
+    // Even if _edition.json only kept the last writer's entry, readEditionRecord merges all 20.
+    const readerCtx = testContext(
+      bucket,
+      scriptedFetcher(bucket, () => undefined),
+    );
+    const merged = await readEditionRecord(readerCtx, dataset, edition);
+    expect(merged).not.toBeNull();
+    expect(merged?.files).toHaveLength(count);
+    expect(merged?.files.map((f) => f.name)).toEqual(writers.map((w) => w.file));
+    for (const writer of writers) {
+      const fileRec = await bucket.getJson(
+        editionFileRecordKey(dataset, edition, writer.file),
+        EditionFileRecordSchema,
+      );
+      expect(fileRec?.file.name).toBe(writer.file);
+      expect(fileRec?.file.bytes).toBe(writer.bytes);
+    }
+  });
+
+  it('merges legacy _edition.json with per-file records and supports per-file-only editions', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = testContext(
+      bucket,
+      scriptedFetcher(bucket, () => undefined),
+    );
+    const dataset = 'merge-set';
+    const edition = '2026-06-01';
+
+    // Per-file record alone (no _edition.json) is readable.
+    await bucket.putJson(
+      editionFileRecordKey(dataset, edition, 'alpha.csv'),
+      {
+        dataset,
+        edition,
+        downloaded_on: '2026-06-02',
+        source_url: 'https://example.test/merge/',
+        seeded: false,
+        file: {
+          name: 'alpha.csv',
+          url: 'https://example.test/merge/alpha.csv',
+          sha256: 'a'.repeat(64),
+          bytes: 12,
+          etag: null,
+          last_modified: null,
+        },
+      },
+      EditionFileRecordSchema,
+    );
+    const perFileOnly = await readEditionRecord(ctx, dataset, edition);
+    expect(perFileOnly?.files.map((f) => f.name)).toEqual(['alpha.csv']);
+    expect(perFileOnly?.source_url).toBe('https://example.test/merge/');
+
+    // Adding a legacy _edition.json with beta.csv merges both files and keeps per-file alpha.csv.
+    await bucket.putJson(
+      bucketKeys.dataset(dataset, edition, '_edition.json'),
+      {
+        dataset,
+        edition,
+        downloaded_on: '2026-06-01',
+        source_url: 'https://example.test/merge/',
+        seeded: false,
+        files: [
+          {
+            name: 'alpha.csv',
+            url: 'https://example.test/merge/alpha.csv',
+            sha256: '0'.repeat(64),
+            bytes: 1,
+            etag: null,
+            last_modified: null,
+          },
+          {
+            name: 'beta.csv',
+            url: 'https://example.test/merge/beta.csv',
+            sha256: 'b'.repeat(64),
+            bytes: 34,
+            etag: null,
+            last_modified: null,
+          },
+        ],
+      },
+      EditionRecordSchema,
+    );
+    const merged = await readEditionRecord(ctx, dataset, edition);
+    expect(merged?.files.map((f) => [f.name, f.sha256])).toEqual([
+      ['alpha.csv', 'a'.repeat(64)],
+      ['beta.csv', 'b'.repeat(64)],
+    ]);
+    expect(merged?.downloaded_on).toBe('2026-06-02');
   });
 });
 

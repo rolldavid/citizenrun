@@ -378,6 +378,7 @@ describe('Tennessee, the merged template', () => {
         .map((o) => [o.title, o.office_type_id, o.seats, o.party_selection])
         .sort(byTitle),
     ).toEqual([
+      ['Davidson County Democratic Party County Chair', 'party-committee', 1, 'primary_ballot'],
       [
         'Davidson County Democratic Party State Executive Committeeman',
         'party-committee',
@@ -533,7 +534,14 @@ describe('Tennessee, the merged template', () => {
       ],
     ]);
     for (const office of onUnions) {
-      expect(electionsOf(r, office.slug), office.title).toEqual([]);
+      if (office.title === 'District Attorney General, Judicial District 30') {
+        expect(
+          electionsOf(r, office.slug).map((e) => [e.election_date, e.kind, e.party]),
+          office.title,
+        ).toEqual([['2030-08-01', 'general', null]]);
+      } else {
+        expect(electionsOf(r, office.slug), office.title).toEqual([]);
+      }
     }
   });
 
@@ -821,6 +829,7 @@ describe('Tennessee statute pass, merged', () => {
     expect(r.template.template.party_committee.offices.map((o) => [o.key, o.term_start])).toEqual([
       ['state-executive-committeeman', null],
       ['state-executive-committeewoman', null],
+      ['county-chair', null],
     ]);
   });
 });
