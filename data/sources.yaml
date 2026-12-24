@@ -60211,7 +60211,7 @@
   credit: false
   notes: 'Derives annual office salaries strictly for races with filing fees exceeding $10.00 (RCW 29A.24.091); excludes zero and flat $10 fees and never reads incumbent names or contact columns.'
   cadence: yearly
-  schedule: { workflow: pipeline-daily.yml, job: pay, cron: '0 6 * * *' }
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
 - id: in-gateway-budgets
   kind: dataset
@@ -60231,7 +60231,7 @@
   credit: false
   notes: 'Reads Form 1 line-item budget CSV/TSV files for single-seat elected township trustees and clerk-treasurers; sums split fund lines and never divides multi-seat board totals.'
   cadence: yearly
-  schedule: { workflow: pipeline-daily.yml, job: pay, cron: '0 6 * * *' }
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
 - id: transparent-utah
   kind: dataset
@@ -60251,7 +60251,7 @@
   credit: false
   notes: 'Reads seeded Transparent Utah CSV/JSON exports filtered strictly to elected local positions; rejects appointed staff and never retains employee names or contact fields.'
   cadence: yearly
-  schedule: { workflow: pipeline-daily.yml, job: pay, cron: '0 6 * * *' }
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
 - id: county-canvass-pdf
   kind: crawl_host

@@ -15,13 +15,13 @@ const STRUCK: HostModeEntry = {
 describe('localOnlySources', () => {
   it('names the adapters whose register row is forbidden, manual or browser-local', async () => {
     const local = localOnlySources(FILING_ADAPTERS, await loadSources(), {});
-    // Colorado and Nebraska: terms forbid automated collection (manual, forbidden).
-    expect(local).toContain('co-sos');
-    expect(local).toContain('co-tracer-candidates');
-    expect(local).toContain('ne-sos');
-    // New Hampshire: the host challenges the honest browser (browser-local).
+    // New Hampshire and Ohio: hosts challenge automated collection (browser-local).
     expect(local).toContain('nh-sos');
-    // Read over HTTP or through the browser in CI.
+    expect(local).toContain('oh-notices');
+    // Public government filing registries read over HTTP or through the browser in CI.
+    expect(local).not.toContain('co-sos');
+    expect(local).not.toContain('co-tracer-candidates');
+    expect(local).not.toContain('ne-sos');
     expect(local).not.toContain('mt-sos');
     expect(local).not.toContain('nc-sbe');
     expect(local).not.toContain('wa-sos');
