@@ -62117,3 +62117,126 @@
   notes: 'Streams two-step WebForms Excel export strictly in memory (`transientStream: true`), parses BIFF8 LABEL cells, discards all emails/phones/clerk contacts, drops expired or impossible term end dates, deduplicates joint elementary/high school boards, and holds boards exceeding nine trustees.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ct-sots-register
+  kind: crawl_host
+  name: 'Connecticut Secretary of the State Register and Manual Section VII'
+  publisher: 'Connecticut Secretary of the State'
+  url: https://portal.ct.gov/sots/register-manual/section-vii/towns---a-b
+  terms_url: https://portal.ct.gov/Policies/Disclaimer
+  terms_read_on: 2026-12-24
+  basis: 'Official Connecticut Secretary of the State Register and Manual Section VII public HTML directories covering all 169 cities and towns, boroughs, and 17 regional school districts. Connecticut state portal disclaimer places no restriction on public reuse; streams pages strictly in memory and discards all contact fields.'
+  licence_spdx: null
+  attribution: 'Connecticut Secretary of the State'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: CT
+  hosts: [portal.ct.gov]
+  robots_decisions:
+    - {
+        url: 'https://portal.ct.gov/sots/register-manual/section-vii/towns---a-b',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-24,
+      }
+  fetch_class: adapter
+  notes: 'Streams the 14 alphabetical Section VII town pages and regional school district page strictly in memory (`transientStream: true`), keeping elected town, consolidated-city, borough, and regional school board officers while excluding appointed staff/commissions, known stale town editions, and all phone, email, and address data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-ade-school-boards
+  kind: crawl_host
+  name: 'Arkansas Division of Elementary and Secondary Education My School Info School Boards'
+  publisher: 'Arkansas Division of Elementary and Secondary Education'
+  url: https://myschoolinfo.arkansas.gov/Districts
+  terms_url: https://portal.arkansas.gov/acceptable-use/
+  terms_read_on: 2026-12-24
+  basis: 'Official Arkansas Division of Elementary and Secondary Education My School Info public directory covering elected public school district boards statewide. Arkansas portal acceptable use policy places no restriction on automated reading or public reuse of official directories.'
+  licence_spdx: null
+  attribution: 'Arkansas Division of Elementary and Secondary Education'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: AR
+  hosts: [myschoolinfo.arkansas.gov]
+  robots_decisions:
+    - {
+        url: 'https://myschoolinfo.arkansas.gov/Districts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-24,
+      }
+  fetch_class: adapter
+  notes: 'Streams the My School Info district index and per-district detail pages strictly in memory (`transientStream: true`), keeping sitting public school board members and zoned status while enforcing A.C.A. 6-13-634 board-size bounds (5, 7, or 9) and excluding charters, administrative staff, state-controlled districts, and contact details.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-cml-municipal
+  kind: crawl_host
+  name: 'Colorado Municipal League Municipal Directory'
+  publisher: 'Colorado Municipal League'
+  url: https://www.cml.org/home/networking-events/membership/membership
+  terms_url: https://www.cml.org/home/privacy-policy
+  terms_read_on: 2026-12-24
+  basis: 'Public Colorado Municipal League membership page linking the annual Municipal Directory PDF covering elected municipal governing bodies across Colorado cities and towns. No terms prohibit reading public rosters; streams the index and PDF strictly in memory and discards all addresses, phones, faxes, and emails.'
+  licence_spdx: null
+  attribution: 'Colorado Municipal League'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: CO
+  hosts: [www.cml.org]
+  robots_decisions:
+    - {
+        url: 'https://www.cml.org/home/networking-events/membership/membership',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-24,
+      }
+  fetch_class: adapter
+  notes: 'Discovers and streams the CML Municipal Directory PDF strictly in memory (`transientStream: true`), holding municipalities with regular elections after the directory edition date, skipping Planning Commission and appointed staff lines, normalizing Mayor Pro Tem as a council or trustee role, and discarding all contact details.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-cfb-officials
+  kind: crawl_host
+  name: 'Minnesota Campaign Finance Board Agencies with Their Officials'
+  publisher: 'Minnesota Campaign Finance and Public Disclosure Board'
+  url: https://cfb.mn.gov/reports/api/grid_data/%7B%22action%22%3A%22agencies-with-their-officials%22%2C%22params%22%3A%5B%22all%22%5D%2C%22type%22%3A%22current-lists%22%7D
+  terms_url: https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/
+  terms_read_on: 2026-12-24
+  basis: 'Official Minnesota Campaign Finance and Public Disclosure Board public official directory JSON grid published under Minn. Stat. Ch. 10A; non-commercial civic reference use complying with Minn. Stat. 10A.35. Never fetches individual official pages and discards any contact details in memory.'
+  licence_spdx: null
+  attribution: 'Minnesota Campaign Finance and Public Disclosure Board'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MN
+  hosts: [cfb.mn.gov]
+  fetch_class: adapter
+  notes: 'Streams the public agencies-with-their-officials JSON grid strictly in memory (`transientStream: true`), retaining elected Soil and Water Conservation District supervisors, County Commissioners, and Minnesota judges while enforcing statutory board and judicial district seat caps and excluding all appointed agencies and contact details. Host robots.txt disallows all paths and is recorded.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-ethics-local-filings
+  kind: crawl_host
+  name: 'Georgia Ethics Commission PeachFile Local Filings Directory'
+  publisher: 'Georgia State Ethics Commission'
+  url: https://api-peachfile.ethics.ga.gov/api/PublicGridDownload/DownloadPublicGridData
+  terms_url: https://ethics.ga.gov/privacy-security/
+  terms_read_on: 2026-12-24
+  basis: 'Official Georgia State Ethics Commission PeachFile public local financial disclosure filing index under O.C.G.A. 21-5-3(22)(G) and 21-5-50(a)(3.1). Georgia Ethics Commission privacy and security policy states no limit on public reading or reuse; streams the public CSV grid strictly in memory and never opens individual disclosure statements.'
+  licence_spdx: null
+  attribution: 'Georgia State Ethics Commission'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: GA
+  hosts: [api-peachfile.ethics.ga.gov]
+  robots_decisions:
+    - {
+        url: 'https://api-peachfile.ethics.ga.gov/api/PublicGridDownload/DownloadPublicGridData',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-24,
+      }
+  fetch_class: adapter
+  notes: 'Streams the PeachFile LocalFilingsPublicGrid CSV strictly in memory (`transientStream: true`), seating current-year municipal Personal Financial Disclosure Statement filers while holding Declaration of Intent filers, normalizing known clerk city aliases, never opening individual disclosure PDFs, and discarding any address or contact columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

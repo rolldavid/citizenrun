@@ -1771,6 +1771,26 @@ import {
   readMtOpiTrustees,
 } from '../sources/state-local-rosters/mt-opi-trustees.ts';
 import {
+  CT_SOTS_REGISTER,
+  readCtSotsRegister,
+} from '../sources/state-local-rosters/ct-sots-register.ts';
+import {
+  AR_ADE_SCHOOL_BOARDS,
+  readArAdeSchoolBoards,
+} from '../sources/state-local-rosters/ar-ade-school-boards.ts';
+import {
+  CO_CML_MUNICIPAL,
+  readCoCmlMunicipal,
+} from '../sources/state-local-rosters/co-cml-municipal.ts';
+import {
+  MN_CFB_OFFICIALS,
+  readMnCfbOfficials,
+} from '../sources/state-local-rosters/mn-cfb-officials.ts';
+import {
+  GA_ETHICS_LOCAL_FILINGS,
+  readGaEthicsLocalFilings,
+} from '../sources/state-local-rosters/ga-ethics-local-filings.ts';
+import {
   CO_DENVER_COUNCIL,
   readDenverCouncil,
 } from '../sources/state-local-rosters/co-denver-council.ts';
@@ -9207,6 +9227,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CO_AURORA_COUNCIL.key, readAuroraCouncil],
     [CO_CCCA_CLERKS.key, (ctx) => readCoCccaClerks(ctx)],
     [CO_CCI_COMMISSIONERS.key, (ctx) => readCoCciCommissioners(ctx)],
+    [CO_CML_MUNICIPAL.key, (ctx) => readCoCmlMunicipal(ctx)],
     ...CO_SPECIAL_DISTRICT_BOARD_READERS,
     [CO_DEMOCRATIC_COUNTY_CHAIRS.key, (ctx) => readCoDemocraticCountyChairs(ctx)],
     [CO_DEMOCRATIC_OFFICERS.key, (ctx) => readCoDemocraticOfficers(ctx)],
@@ -9219,6 +9240,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CT_GOV_WEBSITES.key, readCtWebsites],
     [CT_PROBATE_JUDGES.key, readCtProbateJudges],
     [CT_REPUBLICAN_TOWN_COMMITTEE_CHAIRS.key, readCtGopTownChairs],
+    [CT_SOTS_REGISTER.key, (ctx) => readCtSotsRegister(ctx)],
   ],
   DC: [
     [DC_ANC.key, readAncDirectory],
@@ -9254,6 +9276,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [GA_CPCJ_PROBATE_JUDGES.key, readGaCpcjProbateJudges],
     [GA_PACGA_PROSECUTORS.key, readGaPacgaProsecutors],
     [GA_DEMOCRATIC_OFFICERS.key, (ctx) => readGaDemocraticOfficers(ctx)],
+    [GA_ETHICS_LOCAL_FILINGS.key, (ctx) => readGaEthicsLocalFilings(ctx)],
   ],
   FL: [
     [FL_DOS.key, () => Promise.resolve(readFloridaDos())],
@@ -9467,6 +9490,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MN_STPAUL_COUNCIL.key, readStPaulCouncil],
     [MN_MASWCD_SWCD_WEBSITES.key, readMnMaswcdSwcdWebsites],
     ...MN_BATCH23_READERS,
+    [MN_CFB_OFFICIALS.key, (ctx) => readMnCfbOfficials(ctx)],
   ],
   MO: [
     [MO_MANUAL.key, readMissouriManual],
@@ -9676,6 +9700,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [AR_ARACD_MEETINGS.key, readArArcdMeetings],
     [AR_AAC_COUNTY_OFFICERS.key, (ctx) => readArAacCountyOfficers(ctx)],
     [AR_DISTRICT_JUDGES.key, (ctx) => readArDistrictJudges(ctx)],
+    [AR_ADE_SCHOOL_BOARDS.key, (ctx) => readArAdeSchoolBoards(ctx)],
     [
       AR_DEMOCRATIC_EXECUTIVE_COMMITTEE.key,
       (ctx) => readStatePartyBatch19(ctx, 'ar-democratic-executive-committee'),

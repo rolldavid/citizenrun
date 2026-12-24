@@ -1975,6 +1975,15 @@ describe('s09-local roster sources (B4)', () => {
               failed: [],
               unreadLines: [],
             },
+            {
+              kind: 'ok',
+              directory: 'co-cml-municipal',
+              rows: [],
+              counts: emptyCounts,
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
             ...CO_SPECIAL_DISTRICT_IDS.map((directory) => ({
               kind: 'ok' as const,
               directory,
