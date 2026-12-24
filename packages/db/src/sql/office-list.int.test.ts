@@ -450,7 +450,10 @@ describe('L-office-list statements', () => {
       });
       if (n % 4 !== 3) {
         await setOfficeIssues(db, office.id, [
-          { issueId: n % 2 === 0 ? issue : otherIssue, relevance: (n % 3) + 1 },
+          {
+            issueId: n % 2 === 0 ? issue : otherIssue,
+            relevance: ([1, 2, 3] as const)[n % 3] ?? 1,
+          },
         ]);
       }
     }
