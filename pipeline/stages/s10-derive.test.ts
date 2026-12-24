@@ -222,16 +222,20 @@ describe('s10-derive', () => {
       holder_conflict: 0,
     });
 
-    // On 2027-01-04: DISTRICT_1 seats Dana Fox, SHERIFF keeps sourced holder and flags conflict.
+    // On 2027-01-04: DISTRICT_1 seats Dana Fox and SHERIFF replaces the stale sourced holder with Jordan Lee.
     const ctxOnStart = filingsRunContext({ bucket, now: '2027-01-04T12:00:00.000Z' });
     expect((await runStage(module, ctxOnStart, [STATE], { dryRun: false })).exitCode).toBe(0);
     expect(
       (await rows(bucket, 'officeholders', BOfficeholderSchema)).map((row) => row.source_key),
-    ).toEqual([`${DISTRICT_1}|result:${DISTRICT_1}:dana fox|`]);
+    ).toEqual([
+      `${DISTRICT_1}|result:${DISTRICT_1}:dana fox|`,
+      `${SHERIFF}|result:${SHERIFF}:jordan lee|`,
+    ]);
     expect(await rows(bucket, 'elects', ElectRowSchema)).toEqual([]);
     expect(await counts(bucket)).toMatchObject({
-      derived_holders: 1,
-      holder_conflict: 1,
+      derived_holders: 2,
+      derived_replaced_sourced: 1,
+      holder_conflict: 0,
     });
   });
 

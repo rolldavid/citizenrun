@@ -425,8 +425,8 @@ describe('derived holders', () => {
     ]);
     expect(before.counts).toEqual({ derived_elected: 1 });
 
-    // On term start: still never replaces the sourced holder, but now reports the conflict.
-    const onStart = deriveHolders(
+    // On term start with stale sourced evidence (checked_at < handover): replaces the sourced holder.
+    const onStartStale = deriveHolders(
       input({
         today: '2027-01-04',
         offices: [office(SHERIFF, { term_years: 4 })],
@@ -436,10 +436,30 @@ describe('derived holders', () => {
         people,
       }),
     );
-    expect(onStart.officeholders).toEqual([]);
-    expect(onStart.elects).toEqual([]);
-    expect(onStart.conflicts).toHaveLength(1);
-    expect(onStart.counts).toEqual({ holder_conflict: 1 });
+    expect(onStartStale.people.map((row) => row.name)).toEqual(['Dana Fox']);
+    expect(onStartStale.elects).toEqual([]);
+    expect(onStartStale.conflicts).toEqual([]);
+    expect(onStartStale.counts).toEqual({ derived_holders: 1, derived_replaced_sourced: 1 });
+
+    // On term start with fresh sourced evidence (checked_at >= handover): keeps sourced holder and reports conflict.
+    const freshSourced: BOfficeholder = {
+      ...sourced,
+      field_meta: { person: proof({ checked_at: '2027-01-04T12:00:00.000Z' }) },
+    };
+    const onStartFresh = deriveHolders(
+      input({
+        today: '2027-01-04',
+        offices: [office(SHERIFF, { term_years: 4 })],
+        termStarts,
+        results: [win2026],
+        holders: [freshSourced],
+        people,
+      }),
+    );
+    expect(onStartFresh.officeholders).toEqual([]);
+    expect(onStartFresh.elects).toEqual([]);
+    expect(onStartFresh.conflicts).toHaveLength(1);
+    expect(onStartFresh.counts).toEqual({ holder_conflict: 1 });
   });
 
   it('holds back a recent winner when the office has no cited term-start rule', () => {
@@ -594,7 +614,13 @@ describe('derived holders', () => {
         results: [class2024, class2026],
       }),
     );
-    expect(staggeredOnStart.people.map((p) => p.name).sort()).toEqual(['Dana Fox', 'Ellis Ward']);
+    expect(staggeredOnStart.people.map((p) => p.name).sort()).toEqual([
+      'Alex Chen',
+      'Blair Kim',
+      'Casey Diaz',
+      'Dana Fox',
+      'Ellis Ward',
+    ]);
     expect(staggeredOnStart.elects).toEqual([]);
   });
 
@@ -662,5 +688,281 @@ describe('derived holders', () => {
     expect(
       seatClaim(janRunoff, [janRunoff, win2026], FIRST_MONDAY_OF_JANUARY, 4, '2027-01-05'),
     ).toEqual({ state: 'seated', from: '2027-01-05', to: '2031-01-06' });
+  });
+
+  it('stacks multi-seat cohorts with deduplication and withholds when unique winners exceed seats', () => {
+    const termStarts = new Map([[DISTRICT_1, FIRST_MONDAY_OF_JANUARY]]);
+    const class2024 = result(DISTRICT_1, '2024-11-05', {
+      candidates: [
+        { name: 'Alex Chen', party: null, votes: 1200, winner: true },
+        { name: 'Blair Kim', party: null, votes: 1100, winner: true },
+      ],
+    });
+    const class2026Repeat = result(DISTRICT_1, '2026-11-03', {
+      candidates: [
+        { name: 'Alex Chen', party: null, votes: 1500, winner: true },
+        { name: 'Dana Fox', party: null, votes: 1400, winner: true },
+      ],
+    });
+    // Alex Chen won in both 2024 and 2026: deduplicated keeping newest term (3 unique <= 3 seats).
+    const deduped = deriveHolders(
+      input({
+        today: '2027-01-04',
+        offices: [office(DISTRICT_1, { seats: 3, term_years: 4 })],
+        termStarts,
+        results: [class2024, class2026Repeat],
+      }),
+    );
+    expect(deduped.people.map((p) => p.name).sort()).toEqual([
+      'Alex Chen',
+      'Blair Kim',
+      'Dana Fox',
+    ]);
+    const alexHolder = deduped.officeholders.find((h) => h.person_key.endsWith(':alex chen'));
+    expect(alexHolder?.field_meta['person']?.derived?.inputs).toEqual([
+      `${DISTRICT_1}|2026-11-03|general|`,
+    ]);
+
+    // When unique active winners across stacked cohorts exceed office.seats, withhold the entire board.
+    const overSeated = deriveHolders(
+      input({
+        today: '2027-01-04',
+        offices: [office(DISTRICT_1, { seats: 2, term_years: 4 })],
+        termStarts,
+        results: [class2024, class2026Repeat],
+      }),
+    );
+    expect(overSeated.officeholders).toEqual([]);
+    expect(overSeated.counts).toEqual({ derived_over_seats: 3 });
+  });
+
+  it('blocks multi-seat derivation in CT under minority-representation law while allowing single-seat CT offices', () => {
+    const ctBoard = 'ct-ansonia-board-of-aldermen';
+    const ctMayor = 'ct-ansonia-mayor';
+    const termStarts = new Map([
+      [ctBoard, FIRST_MONDAY_OF_JANUARY],
+      [ctMayor, FIRST_MONDAY_OF_JANUARY],
+    ]);
+    const out = deriveHolders(
+      input({
+        state: 'CT',
+        today: '2027-01-04',
+        offices: [
+          office(ctBoard, { seats: 3, term_years: 2 }),
+          office(ctMayor, { seats: 1, term_years: 2 }),
+        ],
+        termStarts,
+        results: [
+          result(ctBoard, '2025-11-04', {
+            candidates: [
+              { name: 'Alex Chen', party: 'democratic', votes: 900, winner: true },
+              { name: 'Blair Kim', party: 'democratic', votes: 850, winner: true },
+              { name: 'Casey Diaz', party: 'democratic', votes: 800, winner: true },
+            ],
+          }),
+          result(ctMayor, '2025-11-04', {
+            candidates: [{ name: 'Dana Fox', party: 'republican', votes: 1400, winner: true }],
+          }),
+        ],
+      }),
+    );
+    expect(out.officeholders.map((h) => h.office_key)).toEqual([ctMayor]);
+    expect(out.people.map((p) => p.name)).toEqual(['Dana Fox']);
+    expect(out.counts).toMatchObject({ ct_minority_rep_skipped: 1, derived_holders: 1 });
+  });
+
+  it('quarantines older cohorts on multi-seat boards when a special or unexpired contest intervenes', () => {
+    const termStarts = new Map([[DISTRICT_1, FIRST_MONDAY_OF_JANUARY]]);
+    const class2024 = result(DISTRICT_1, '2024-11-05', {
+      candidates: [
+        { name: 'Alex Chen', party: null, votes: 1200, winner: true },
+        { name: 'Blair Kim', party: null, votes: 1100, winner: true },
+      ],
+    });
+    const special2025 = result(DISTRICT_1, '2025-11-04', {
+      source_key: `${DISTRICT_1}|2025-11-04|special|`,
+      kind: 'special',
+      candidates: [{ name: 'Jordan Lee', party: null, votes: 700, winner: true }],
+    });
+    const class2026 = result(DISTRICT_1, '2026-11-03', {
+      candidates: [
+        { name: 'Dana Fox', party: null, votes: 1400, winner: true },
+        { name: 'Ellis Ward', party: null, votes: 1300, winner: true },
+      ],
+    });
+    // 2024 cohort is quarantined by the 2025 special; only the 2026 cohort seats.
+    const out = deriveHolders(
+      input({
+        today: '2027-01-04',
+        offices: [office(DISTRICT_1, { seats: 5, term_years: 4 })],
+        termStarts,
+        results: [class2024, special2025, class2026],
+      }),
+    );
+    expect(out.people.map((p) => p.name).sort()).toEqual(['Dana Fox', 'Ellis Ward']);
+  });
+
+  it('supports LA outright primaries when a candidate wins a strict majority', () => {
+    const laOffice = 'la-orleans-parish-sheriff';
+    const termStarts = new Map([[laOffice, FIRST_MONDAY_OF_JANUARY]]);
+    const electionKey = `${laOffice}|2026-11-03|primary|`;
+    const outrightElection = {
+      source_key: electionKey,
+      office_key: laOffice,
+      election_date: '2026-11-03',
+      kind: 'primary' as const,
+      party: null,
+      turnout_class: 'midterm_general' as const,
+      deadline_conflict: null,
+      elects_outright: true,
+      field_meta: {},
+    };
+    const majorityWin = result(laOffice, '2026-11-03', {
+      source_key: electionKey,
+      election_key: electionKey,
+      kind: 'primary',
+      total_votes: 1000,
+      candidates: [
+        { name: 'Dana Fox', party: null, votes: 550, winner: true },
+        { name: 'Lee Morgan', party: null, votes: 450, winner: false },
+      ],
+    });
+    const out = deriveHolders(
+      input({
+        state: 'LA',
+        today: '2027-01-04',
+        offices: [office(laOffice, { term_years: 4 })],
+        elections: [outrightElection],
+        termStarts,
+        results: [majorityWin],
+      }),
+    );
+    expect(out.people.map((p) => p.name)).toEqual(['Dana Fox']);
+
+    // Plurality (< 50%) in an outright primary goes to runoff and must not seat a winner.
+    const pluralityOnly = result(laOffice, '2026-11-03', {
+      source_key: electionKey,
+      election_key: electionKey,
+      kind: 'primary',
+      total_votes: 1000,
+      candidates: [
+        { name: 'Dana Fox', party: null, votes: 420, winner: true },
+        { name: 'Lee Morgan', party: null, votes: 380, winner: false },
+        { name: 'Robin Hale', party: null, votes: 200, winner: false },
+      ],
+    });
+    const noMajority = deriveHolders(
+      input({
+        state: 'LA',
+        today: '2027-01-04',
+        offices: [office(laOffice, { term_years: 4 })],
+        elections: [outrightElection],
+        termStarts,
+        results: [pluralityOnly],
+      }),
+    );
+    expect(noMajority.officeholders).toEqual([]);
+  });
+
+  it('replaces a sourced holder only when all four replacement conditions hold', () => {
+    const termStarts = new Map([[SHERIFF, FIRST_MONDAY_OF_JANUARY]]);
+    const win2026 = result(SHERIFF, '2026-11-03', {
+      candidates: [{ name: 'Dana Fox', party: null, votes: 1400, winner: true }],
+    });
+    const staleSourced: BOfficeholder = holder(SHERIFF, 'legistar:zz-county:101', {
+      source_key: `${SHERIFF}|legistar:zz-county:101|2023-01-02`,
+      since: '2023-01-02',
+      term_end: '2027-01-04',
+      field_meta: { person: proof({ checked_at: '2026-12-20T06:00:00.000Z' }) },
+    });
+    const people = peopleOf(
+      person('legistar:zz-county:101', {
+        name: 'Lee Morgan',
+        first_name: 'Lee',
+        last_name: 'Morgan',
+      }),
+    );
+
+    // All 4 conditions hold: cited term start, today >= 2027-01-04, term_end <= 2027-01-04, checked_at < 2027-01-04.
+    const replaced = deriveHolders(
+      input({
+        today: '2027-01-04',
+        offices: [office(SHERIFF, { term_years: 4 })],
+        termStarts,
+        results: [win2026],
+        holders: [staleSourced],
+        people,
+      }),
+    );
+    expect(replaced.people.map((p) => p.name)).toEqual(['Dana Fox']);
+    expect(replaced.officeholders[0]?.since).toBe('2027-01-04');
+    expect(replaced.officeholders[0]?.term_end).toBe('2031-01-06');
+    expect(replaced.conflicts).toEqual([]);
+    expect(replaced.counts).toEqual({ derived_holders: 1, derived_replaced_sourced: 1 });
+
+    // (a) Fails when no cited TermStartRule exists.
+    const noRule = deriveHolders(
+      input({
+        today: '2027-02-15',
+        offices: [office(SHERIFF, { term_years: 4 })],
+        results: [win2026],
+        holders: [staleSourced],
+        people,
+      }),
+    );
+    expect(noRule.officeholders).toEqual([]);
+    expect(noRule.conflicts).toHaveLength(1);
+
+    // (b) Fails before handover date (today < claim.from).
+    const beforeHandover = deriveHolders(
+      input({
+        today: '2027-01-03',
+        offices: [office(SHERIFF, { term_years: 4 })],
+        termStarts,
+        results: [win2026],
+        holders: [staleSourced],
+        people,
+      }),
+    );
+    expect(beforeHandover.officeholders).toEqual([]);
+    expect(beforeHandover.elects.map((e) => e.name)).toEqual(['Dana Fox']);
+
+    // (c) Fails when sourced holder's term has not ended (e.g., newer since after election).
+    const notEnded = deriveHolders(
+      input({
+        today: '2027-01-04',
+        offices: [office(SHERIFF, { term_years: 4 })],
+        termStarts,
+        results: [win2026],
+        holders: [
+          {
+            ...staleSourced,
+            since: '2026-11-15',
+            term_end: '2029-01-01',
+          },
+        ],
+        people,
+      }),
+    );
+    expect(notEnded.officeholders).toEqual([]);
+
+    // (d) Fails when sourced page was checked on or after handover (newer official page wins).
+    const newerPage = deriveHolders(
+      input({
+        today: '2027-01-06',
+        offices: [office(SHERIFF, { term_years: 4 })],
+        termStarts,
+        results: [win2026],
+        holders: [
+          {
+            ...staleSourced,
+            field_meta: { person: proof({ checked_at: '2027-01-05T06:00:00.000Z' }) },
+          },
+        ],
+        people,
+      }),
+    );
+    expect(newerPage.officeholders).toEqual([]);
+    expect(newerPage.conflicts).toHaveLength(1);
   });
 });
