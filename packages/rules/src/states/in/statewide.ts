@@ -10,6 +10,7 @@
 // and names the section (its candidate guide, administrators manual or election calendar). The
 // holidays are those of `holidays.ts`, which the composition passes in.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { inCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -603,8 +604,8 @@ function filingTracks(ctx: FilingContext): readonly TrackOut[] {
 // Certification (D-322). No text read fixes the day the state's results are final, so none is
 // given.
 
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
+function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  return inCertification(contest);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -733,6 +734,6 @@ export const inStatewidePart: StateRulesPart = {
   runPlanOfficeTypes: IN_STATEWIDE_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks({ office, contest, holidays }),
-  certificationDate: () => certificationDate(),
+  certificationDate: ({ contest }) => certificationDate(contest),
   runPlan: (officeTypeId, track, on) => runPlan(officeTypeId, track, on),
 };

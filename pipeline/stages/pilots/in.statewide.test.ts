@@ -397,17 +397,15 @@ describe('Indiana statute pass, statewide', () => {
     );
   });
 
-  it('no term start is written for the statewide offices or the chambers', () => {
-    // The constitution's articles on these terms (art. 4, art. 5 and art. 6) and the officers'
-    // statutes were not readable, and no Election Division publication states when a term begins.
-    for (const key of [
-      'governor',
-      'lieutenant-governor',
-      'attorney-general',
-      'secretary-of-state',
-      'state-comptroller',
-      'treasurer-of-state',
-    ]) {
+  it('statewide term starts follow the Indiana Election Calendar', () => {
+    // Secretary of state, state comptroller, and treasurer of state start on January 1 following
+    // the general election (IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4).
+    const jan1 = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    for (const key of ['secretary-of-state', 'state-comptroller', 'treasurer-of-state']) {
+      expect(entry(key).term_start?.value, key).toEqual(jan1);
+    }
+    // Governor, lieutenant governor, attorney general and legislative chambers remain null.
+    for (const key of ['governor', 'lieutenant-governor', 'attorney-general']) {
       expect(entry(key).term_start, key).toBeNull();
     }
     for (const chamber of merged.template.template.legislature) {

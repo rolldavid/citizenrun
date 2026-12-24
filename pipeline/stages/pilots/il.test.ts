@@ -282,12 +282,12 @@ describe('Illinois pilot expansion', () => {
       const party = key.split(':')[3];
       const offices = officesOf(run, key);
       expect(offices.map((o) => [o.office_type_id, o.party_selection])).toEqual([
+        ['party-committee', 'primary_ballot'],
         ['party-precinct-committee', 'primary_ballot'],
       ]);
       // 10 ILCS 5/7-8(b): every 2 years at the general primary, the third Tuesday in March.
-      const primary = electionsOf(run, offices[0]?.slug ?? '').find(
-        (e) => e.election_date === '2028-03-21',
-      );
+      const precinct = only(offices.filter((o) => o.office_type_id === 'party-precinct-committee'));
+      const primary = electionsOf(run, precinct.slug).find((e) => e.election_date === '2028-03-21');
       expect(primary).toMatchObject({ kind: 'primary', party });
     }
   });
@@ -582,7 +582,11 @@ describe('Illinois, every family', () => {
     // 10 ILCS 5/7-8(b): Cook's township committeepersons in 2022, 2026 and 2030, its ward
     // committeepersons in 2024 and 2028; precinct committeepersons every 2 years outside Cook.
     for (const party of ['democratic', 'republican']) {
-      const cook = only(officesOf(r, `party:IL:17031:${party}`));
+      const cook = only(
+        officesOf(r, `party:IL:17031:${party}`).filter((o) =>
+          o.title.includes('Ward or Township Committeeperson'),
+        ),
+      );
       expect([cook.office_type_id, cook.title]).toEqual([
         'party-committee',
         `Cook County ${party === 'democratic' ? 'Democratic' : 'Republican'} Party Ward or Township Committeeperson`,
@@ -591,7 +595,11 @@ describe('Illinois, every family', () => {
         ['2026-03-17', 'primary', party],
         ['2028-03-21', 'primary', party],
       ]);
-      const dekalb = only(officesOf(r, `party:IL:17037:${party}`));
+      const dekalb = only(
+        officesOf(r, `party:IL:17037:${party}`).filter(
+          (o) => o.office_type_id === 'party-precinct-committee',
+        ),
+      );
       expect(dekalb.office_type_id).toBe('party-precinct-committee');
       expect(datesOf(r, dekalb.slug)).toEqual([
         ['2026-03-17', 'primary', party],
@@ -716,7 +724,11 @@ describe('Illinois statute pass, merged', () => {
   it('party: a precinct committeeperson is a primary voter of the party', () => {
     // 10 ILCS 5/7-10: the statement of candidacy.
     for (const party of ['democratic', 'republican']) {
-      const office = only(officesOf(run, `party:IL:17037:${party}`));
+      const office = only(
+        officesOf(run, `party:IL:17037:${party}`).filter(
+          (o) => o.office_type_id === 'party-precinct-committee',
+        ),
+      );
       expect(
         (office.eligibility ?? [])
           .filter((e) => e.kind === 'party_member')

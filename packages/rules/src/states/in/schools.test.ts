@@ -237,7 +237,7 @@ describe('IN school and education rules', () => {
         office: fixtureOffice('IN', SCHOOL_BOARD, 'hand'),
         contest: GENERAL_2026,
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

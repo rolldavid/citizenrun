@@ -1016,6 +1016,8 @@ describe('Ohio statute pass, court', () => {
       ['ironton-municipal-court-judge', { month: 1, day: 1 }, 2029, '2030-01-01'],
       ['municipal-court-judge-lakewood', { month: 1, day: 1 }, 2027, '2028-01-01'],
       ['municipal-court-judge-findlay', { month: 1, day: 1 }, 2027, '2028-01-01'],
+      ['probate-judge-cuyahoga', { month: 2, day: 9 }, 2026, '2027-02-09'],
+      ['common-pleas-drug-court-judge-hamilton', { month: 1, day: 3 }, 2026, '2027-01-03'],
     ] as const) {
       const start = mergedEntry(key).term_start;
       expect(start?.value, key).toEqual({ ...value, nth_weekday: null, year_offset: 1 });
@@ -1033,7 +1035,6 @@ describe('Ohio statute pass, court', () => {
       'common-pleas-judge-franklin',
       'common-pleas-judge-1a',
       'common-pleas-juvenile-court-judge-cuyahoga',
-      'probate-judge-cuyahoga',
       'municipal-court-judge-franklin',
       'municipal-court-judge-delaware',
       // R.C. 1907.11(A): Belmont's and Jefferson's two 1994 judges begin on 1 and 2 January; R.C.

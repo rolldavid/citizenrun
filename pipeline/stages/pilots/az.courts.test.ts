@@ -604,8 +604,12 @@ describe('Arizona statute pass, court', () => {
       'A.R.S. § 22-111',
     ]);
     expect(byKey.get('justice-of-the-peace-placeholder')?.term_years?.value).toBe(4);
-    // Sec. 12 fixes no start for a retained superior court judge's term: none is written.
-    expect(start('superior-court-judge-maricopa')).toEqual([null, null]);
+    // Ariz. Const. art. VI, sec. 12(A): superior court terms begin on the first Monday in January
+    // next succeeding the election, including in retention counties.
+    expect(start('superior-court-judge-maricopa')).toEqual([
+      firstMondayInJanuary,
+      'Ariz. Const. art. VI, sec. 12(A)',
+    ]);
   });
 
   it('the registered rules ask no retention question without a derived year', () => {

@@ -200,7 +200,7 @@ export const PartyCommitteeSchema = z.strictObject({
   seats_rule: cited(text(300)), // 'one per precinct per party', 'one or more per precinct'
   term_years: cited(z.number().positive()).nullable(),
   parties: z.array(PartySchema).min(1),
-  offices: z.array(OfficeEntrySchema).min(1).max(2), // party-precinct-committee and, where provided, party-committee
+  offices: z.array(OfficeEntrySchema).min(1).max(4), // party-precinct-committee and, where provided, party-committee offices
 });
 
 // A salary for a day of legislative service is neither a meeting payment

@@ -31,13 +31,13 @@ describe('dueElectionDates', () => {
     expect(due('2027-08-04T13:00:00.000Z')).toEqual(['2027-08-03']);
   });
 
-  it('forty-five days past is due', () => {
-    // 12:00 in Los Angeles on 2027-09-17.
-    expect(due('2027-09-17T19:00:00.000Z')).toEqual(['2027-08-03']);
+  it('sixty days past is due', () => {
+    // 12:00 in Los Angeles on 2027-10-02 (60 days after 2027-08-03).
+    expect(due('2027-10-02T19:00:00.000Z')).toEqual(['2027-08-03']);
   });
 
-  it('forty-six days past is not', () => {
-    expect(due('2027-09-18T19:00:00.000Z')).toEqual([]);
+  it('sixty-one days past is not', () => {
+    expect(due('2027-10-03T19:00:00.000Z')).toEqual([]);
   });
 
   it('election day itself is not due', () => {

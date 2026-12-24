@@ -9,6 +9,7 @@
 // is rolled.
 import { TUESDAY, daysBefore, nthWeekdayOfMonth, novemberElectionDay } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { orLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -267,7 +268,6 @@ export const orSpecialDistrictsPart: StateRulesPart = {
         throw new RangeError(`or special districts: unknown track set ${office.trackSet}`);
     }
   },
-  // ORS 255.295 sets when the result is determined, not a certification date this part computes (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }, holidays) => orLocalCertification(contest, holidays),
   runPlan,
 };

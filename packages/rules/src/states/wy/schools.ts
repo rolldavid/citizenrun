@@ -13,6 +13,7 @@
 // less than seventy days before the general (22-5-307). 22-2-110(a) moves a period's first day back
 // and its last day forward off a Saturday, Sunday or full legal holiday.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { wyLocalCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -358,8 +359,8 @@ function filingTracks(ctx: FilingContext): readonly TrackOut[] {
 // the state canvassing board at the time the Secretary of State sets (22-16-118): no day is fixed,
 // so none is given.
 
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
+function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  return wyLocalCertification(contest);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -485,6 +486,6 @@ export const wySchoolsPart: StateRulesPart = {
   runPlanOfficeTypes: WY_SCHOOL_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks({ office, contest, holidays }),
-  certificationDate: () => certificationDate(),
+  certificationDate: ({ contest }) => certificationDate(contest),
   runPlan: (officeTypeId, track, on) => runPlan(officeTypeId, track, on),
 };

@@ -23,7 +23,7 @@ import { loadTimezoneRegister, zoneForState } from '../../lib/timezones.ts';
 import { concurrentTopOffice, emptyDateOffices } from '../../stages/s07-results-map.ts';
 import type { DateOffices } from '../../stages/s07-results-map.ts';
 import { electionWindow } from '../../stages/shared/contests.ts';
-import { tallyToResult } from './aggregate.ts';
+import { resolveContestMagnitude, tallyToResult } from './aggregate.ts';
 import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { localDateTime } from './due.ts';
@@ -275,8 +275,11 @@ function historyRows(input: {
   const rows: BResult[] = [];
   for (const { stored, tally, contest } of resolved) {
     const office = offices.get(contest.officeSlug);
-    const magnitude =
-      tally.magnitude ?? input.seatsUpNext.get(contest.officeSlug) ?? office?.seats ?? null;
+    const magnitude = resolveContestMagnitude({
+      tally,
+      seatsUpNext: input.seatsUpNext.get(contest.officeSlug),
+      officeSeats: office?.seats,
+    });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.turnout.get(contest.electionKey) ?? null);
     if (turnoutClass === null) {
@@ -292,7 +295,7 @@ function historyRows(input: {
         if (!(error instanceof RangeError)) throw error;
       }
     }
-    if (magnitude === null || magnitude < 1 || turnoutClass === null) {
+    if (turnoutClass === null) {
       counts.unmapped += 1;
       continue;
     }

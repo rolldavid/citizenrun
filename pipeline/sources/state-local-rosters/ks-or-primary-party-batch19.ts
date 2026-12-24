@@ -274,7 +274,8 @@ const KS_SEDGWICK_SPEC: KsCountySpec = {
   asOfDefault: '2026-08-15',
 };
 
-const KS_CONTEST_RE = /^(DEM|REP)\s+(?:For\s+)?Precinct\s+(Committeeman|Committeewoman)\s+(.+)$/iu;
+const KS_CONTEST_RE =
+  /^(DEM(?:OCRAT(?:IC)?)?|REP(?:UBLICAN)?)\s+(?:For\s+)?Precinct\s+(Committeeman|Committeewoman)\s+(.+)$/iu;
 const KS_WRITE_IN_TOTAL_RE = /^Write-In Totals\s+([\d,]+)$/iu;
 const KS_CANDIDATE_RE = /^(.+?)\s+([\d,]+)$/u;
 
@@ -295,7 +296,7 @@ export function parseKsElectionwareLines(
   let contests = 0;
 
   type ActiveContest = {
-    readonly party: 'Democratic' | 'Republican';
+    readonly party: 'democratic' | 'republican';
     readonly role: 'Precinct Committeeman' | 'Precinct Committeewoman';
     readonly seat: string;
     readonly header: string;
@@ -324,16 +325,17 @@ export function parseKsElectionwareLines(
         const dedupeKey = `${cur.party}|${cur.role}|${cur.seat.toLowerCase()}|${personId(holder)}`;
         if (!seen.has(dedupeKey)) {
           seen.add(dedupeKey);
+          const partyLabel = cur.party === 'democratic' ? 'Democratic' : 'Republican';
           const row = directoryRow({
             directory: spec.key,
             unit: {
               state: 'KS',
-              name: `${spec.county} County`,
-              kind: 'county',
+              name: `${spec.county} County ${partyLabel} Party`,
+              kind: null,
               county: `${spec.county} County`,
             },
-            officeTitle: `${cur.party} ${cur.role}`,
-            bodyName: `${spec.county} County ${cur.party} Party Central Committee`,
+            officeTitle: `${partyLabel} ${cur.role}`,
+            bodyName: `${spec.county} County ${partyLabel} Party Central Committee`,
             seat: cur.seat,
             holder,
             role: cur.role,
@@ -362,7 +364,7 @@ export function parseKsElectionwareLines(
     const contestMatch = KS_CONTEST_RE.exec(line);
     if (contestMatch?.[1] && contestMatch[2] && contestMatch[3]) {
       flush();
-      const party = contestMatch[1].toUpperCase() === 'DEM' ? 'Democratic' : 'Republican';
+      const party = contestMatch[1].toUpperCase().startsWith('DEM') ? 'democratic' : 'republican';
       const role =
         contestMatch[2].toLowerCase() === 'committeeman'
           ? 'Precinct Committeeman'
@@ -453,7 +455,7 @@ export function parseOrClackamasPcpLines(
   let contests = 0;
 
   type ActiveOr = {
-    readonly party: 'Democratic' | 'Republican';
+    readonly party: 'democratic' | 'republican';
     readonly seat: string;
     readonly header: string;
     readonly magnitude: number;
@@ -490,16 +492,17 @@ export function parseOrClackamasPcpLines(
       if (seen.has(dedupeKey)) continue;
       seen.add(dedupeKey);
 
+      const partyLabel = active.party === 'democratic' ? 'Democratic' : 'Republican';
       const row = directoryRow({
         directory: key,
         unit: {
           state: 'OR',
-          name: 'Clackamas County',
-          kind: 'county',
+          name: `Clackamas County ${partyLabel} Party`,
+          kind: null,
           county: 'Clackamas County',
         },
-        officeTitle: `${active.party} Precinct Committeeperson`,
-        bodyName: `Clackamas County ${active.party} Central Committee`,
+        officeTitle: `${partyLabel} Precinct Committeeperson`,
+        bodyName: `Clackamas County ${partyLabel} Central Committee`,
         seat: `Precinct ${active.seat}`,
         holder,
         party: active.party,
@@ -526,7 +529,7 @@ export function parseOrClackamasPcpLines(
     if (contestMatch?.[1] && contestMatch[2] && contestMatch[3]) {
       flush();
       cur = {
-        party: contestMatch[1].toLowerCase() === 'democratic' ? 'Democratic' : 'Republican',
+        party: contestMatch[1].toLowerCase() === 'democratic' ? 'democratic' : 'republican',
         seat: words(contestMatch[2]),
         header: line,
         magnitude: Number(contestMatch[3]),

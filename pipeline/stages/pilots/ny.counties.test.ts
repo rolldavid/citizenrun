@@ -826,10 +826,16 @@ describe('New York statute pass, county', () => {
     expect(sheriffStart === null ? null : termStartDate(sheriffStart.value, 2026)).toBe(
       '2027-01-01',
     );
-    // Each charter or local law sets the executive's and the legislature's terms; § 400(1-a) leaves
-    // out the city's district attorneys.
-    expect(entry('county', 'county-executive').term_start).toBeNull();
+    // Public Officers Law § 4 sets 1 January as the default term start for county executives and
+    // New York City district attorneys; county legislatures remain null.
+    expect(entry('county', 'county-executive').term_start?.value).toEqual(rule);
+    expect(entry('county', 'county-executive').term_start?.citation).toBe(
+      'N.Y. Public Officers Law § 4',
+    );
     expect(entry('county', 'county-legislature').term_start).toBeNull();
-    expect(entry('city', 'nyc-district-attorney-new-york').term_start).toBeNull();
+    expect(entry('city', 'nyc-district-attorney-new-york').term_start?.value).toEqual(rule);
+    expect(entry('city', 'nyc-district-attorney-new-york').term_start?.citation).toBe(
+      'N.Y. Public Officers Law § 4',
+    );
   });
 });

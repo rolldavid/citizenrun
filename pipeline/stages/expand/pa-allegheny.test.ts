@@ -99,8 +99,9 @@ describe('Allegheny Democratic committee capacity', () => {
     const now = new Date(ALLEGHENY_2026.checkedAt);
     expect(alleghenyReviewActive('2026-12-20', now)).toBe(true);
     expect(alleghenyReviewActive('2026-12-20', new Date(now.getTime() - 1))).toBe(false);
-    expect(alleghenyReviewActive('2027-03-20', now)).toBe(false);
-    expect(alleghenyReviewActive('2026-12-20', new Date('2027-03-20'))).toBe(false);
+    expect(alleghenyReviewActive('2027-04-01', new Date('2027-04-01T12:00:00.000Z'))).toBe(true);
+    expect(alleghenyReviewActive('2028-04-25', now)).toBe(false);
+    expect(alleghenyReviewActive('2026-12-20', new Date('2028-04-25'))).toBe(false);
     expect(alleghenyPrecincts([vtd], '2026-12-20', now)).toBeNull();
     const changed = Array.from({ length: 1325 }, (_, i) => ({
       ...vtd,

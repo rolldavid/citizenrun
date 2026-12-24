@@ -575,16 +575,26 @@ describe('Nebraska statute pass, school', () => {
       expect(termStartDate(omaha.term_start.value, 2026)).toBe('2027-01-04');
       expect(termStartDate(omaha.term_start.value, 2028)).toBe('2029-01-01');
     }
-    // The other boards begin on "the first Thursday after the first Tuesday in January" (Neb.
-    // Const. art. XVII, sec. 5; 32-543 ends the Class I, II and III terms on that day), which the
-    // rule's shape cannot state; the Class IV board follows the city's election under a charter
-    // not read: none is written.
+    // Class I, II and III school boards (32-543) and community college boards (Neb. Const. art.
+    // XVII, sec. 5) start on the first Thursday after the first Tuesday in January (exact as the
+    // first Thursday in January for 2027 and 2029).
+    const firstThu = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'thu' },
+      year_offset: 1,
+    };
     for (const key of [
       'board-of-education',
-      'lincoln-board-district-1',
-      'esu-board',
       'community-college-at-large',
       'community-college-district-members',
+    ]) {
+      expect(entries.get(key)?.term_start?.value, key).toEqual(firstThu);
+    }
+    // Lincoln's Class IV board follows its charter; ESU, regents and state board stay null.
+    for (const key of [
+      'lincoln-board-district-1',
+      'esu-board',
       'regent-district-1',
       'state-board-of-education-district-1',
     ]) {

@@ -36,6 +36,10 @@ export const PL_2023_C288_URL = 'https://pub.njleg.gov/Bills/2022/PL23/288_.HTM'
 
 /** The schedule and track set of a county committee seat. */
 export const NJ_PARTY_COUNTY_COMMITTEE = 'nj_party_county_committee';
+/** The schedule of a county committee chair chosen at the county committee's organization meeting. */
+export const NJ_PARTY_COUNTY_CHAIR = 'nj_party_county_chair';
+/** The track set of a party office whose candidates file no paper with an election officer. */
+export const NJ_PARTY_NO_FILING = 'nj_party_no_filing';
 
 /** The office type whose run plan the part answers. */
 export const COUNTY_COMMITTEE_TYPE = 'party-precinct-committee';
@@ -227,13 +231,13 @@ function electedIn(office: OfficeRef, year: number): boolean {
 }
 
 function assertSchedule(office: OfficeRef): void {
-  if (office.schedule !== NJ_PARTY_COUNTY_COMMITTEE) {
+  if (office.schedule !== NJ_PARTY_COUNTY_COMMITTEE && office.schedule !== NJ_PARTY_COUNTY_CHAIR) {
     throw new RangeError(`NJ party: unknown schedule ${office.schedule}`);
   }
 }
 
 function assertTrackSet(office: OfficeRef): void {
-  if (office.trackSet !== NJ_PARTY_COUNTY_COMMITTEE) {
+  if (office.trackSet !== NJ_PARTY_COUNTY_COMMITTEE && office.trackSet !== NJ_PARTY_NO_FILING) {
     throw new RangeError(`NJ party: unknown track set ${office.trackSet}`);
   }
 }
@@ -241,6 +245,9 @@ function assertTrackSet(office: OfficeRef): void {
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertSchedule(office);
   assertServed(year);
+  if (office.schedule === NJ_PARTY_COUNTY_CHAIR) {
+    return [];
+  }
   // Section 19:5-3 leaves the interval to each committee's bylaws: only a derived cycle gives a year.
   if (!electedIn(office, year)) {
     return [];
@@ -294,6 +301,9 @@ function petitionTrack(primary: Primary): TrackOut {
 function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
   assertTrackSet(office);
   assertServed(yearOf(contest.date));
+  if (office.trackSet === NJ_PARTY_NO_FILING) {
+    return [];
+  }
   const primary = primaryOfContest(contest);
   // A write-in needs no filing (section 19:23-8(f) counts votes only), so there is no write-in track.
   return primary === null ? [] : [petitionTrack(primary)];
@@ -303,6 +313,9 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
 function certificationDate(office: OfficeRef, contest: ContestRef): Computed<IsoDate> | null {
   assertSchedule(office);
   assertServed(yearOf(contest.date));
+  if (office.schedule === NJ_PARTY_COUNTY_CHAIR) {
+    return null;
+  }
   const primary = primaryOfContest(contest);
   return primary === null
     ? null
@@ -380,8 +393,8 @@ function runPlan(
 
 export const njPartyPart: StateRulesPart = {
   family: 'party',
-  schedules: [NJ_PARTY_COUNTY_COMMITTEE],
-  trackSets: [NJ_PARTY_COUNTY_COMMITTEE],
+  schedules: [NJ_PARTY_COUNTY_COMMITTEE, NJ_PARTY_COUNTY_CHAIR],
+  trackSets: [NJ_PARTY_COUNTY_COMMITTEE, NJ_PARTY_NO_FILING],
   runPlanOfficeTypes: [COUNTY_COMMITTEE_TYPE],
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => filingTracks(office, contest),

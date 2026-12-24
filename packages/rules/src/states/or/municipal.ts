@@ -4,7 +4,8 @@
 // nominating primary is a local difference, left to notices), the withdrawal deadline of
 // ORS 249.830(2)(b), and from 1 January 2026 the earlier deadline of an elected incumbent (2024
 // Oregon Laws, HB 4024 section 17b). Every filing closes at 5 p.m. (ORS 246.021(1)).
-import type { StateRulesPart } from '../../compose.ts';
+import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { orLocalCertification } from '../statutory-certification.ts';
 import {
   addDays,
   daysBefore,
@@ -181,8 +182,11 @@ function filingTracks(input: {
 // ---------------------------------------------------------------------------------------------
 // Certification (D-322): no section read gives the city elections officer a computable date.
 
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
+function certificationDate(
+  input: { readonly contest: ContestRef },
+  holidays: StateHolidays,
+): Computed<IsoDate> | null {
+  return orLocalCertification(input.contest, holidays);
 }
 
 // ---------------------------------------------------------------------------------------------

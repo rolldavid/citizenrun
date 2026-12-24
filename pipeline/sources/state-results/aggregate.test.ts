@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { BResultSchema } from '@citizenrun/shared';
 import type { BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { choiceRole, tallyToResult } from './aggregate.ts';
+import { choiceRole, resolveContestMagnitude, tallyToResult } from './aggregate.ts';
 import { ncEnrs } from './nc.ts';
 import type { ContestTally } from './types.ts';
 
@@ -35,7 +35,7 @@ function tally(
 
 function build(
   contest: ContestTally,
-  magnitude = 1,
+  magnitude: number | null = 1,
   overrides: Partial<Parameters<typeof tallyToResult>[0]> = {},
 ): ReturnType<typeof tallyToResult> {
   return tallyToResult({
@@ -245,6 +245,33 @@ describe('tallyToResult', () => {
     ]);
   });
 
+  it('withholds all winners when seat count is unknown instead of guessing', () => {
+    const result = row(
+      build(
+        tally(
+          [
+            ['Alice', 500],
+            ['Bob', 400],
+            ['Cara', 300],
+            ['WriteInPerson', 50, true],
+          ],
+          25,
+        ),
+        null,
+      ),
+    );
+    expect(BResultSchema.parse(result)).toEqual(result);
+    expect(result.total_votes).toBe(1275);
+    expect(result.winner_votes).toBeNull();
+    expect(result.margin_votes).toBeNull();
+    expect(result.contested).toBeNull();
+    expect(result.candidates).toEqual([
+      { name: 'Alice', party: null, votes: 500, winner: false },
+      { name: 'Bob', party: null, votes: 400, winner: false },
+      { name: 'Cara', party: null, votes: 300, winner: false },
+    ]);
+  });
+
   it('the row parses', () => {
     const result = row(
       build(
@@ -263,6 +290,65 @@ describe('tallyToResult', () => {
     expect(result.certified).toBe(true);
     expect(result.source_url).toBe(SOURCE_URL);
     expect(result.checked_at).toBe(CHECKED_AT);
+  });
+});
+
+describe('resolveContestMagnitude', () => {
+  it('follows the fallback tiers and only uses office size when office size is 1', () => {
+    // Tier 1: explicit tally.magnitude wins over everything else
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Council (Vote for 4)', magnitude: 2 },
+        seatsUpNext: 3,
+        officeSeats: 5,
+      }),
+    ).toBe(2);
+    // Tier 2: contest title when tally.magnitude is null or < 1
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'City Council (Vote for Two)', magnitude: null },
+        seatsUpNext: 4,
+        officeSeats: 7,
+      }),
+    ).toBe(2);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Village Trustee (3)', magnitude: -1 },
+        seatsUpNext: 5,
+        officeSeats: 6,
+      }),
+    ).toBe(3);
+    // Tier 3: seatsUpNext when tally and title state no count
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Board of Trustees', magnitude: null },
+        seatsUpNext: 2,
+        officeSeats: 5,
+      }),
+    ).toBe(2);
+    // Tier 4: office size ONLY when office size is 1
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'County Sheriff', magnitude: null },
+        seatsUpNext: null,
+        officeSeats: 1,
+      }),
+    ).toBe(1);
+    // Multi-seat office with unknown count returns null (never falls back to full board size)
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'City Council At-Large', magnitude: null },
+        seatsUpNext: null,
+        officeSeats: 7,
+      }),
+    ).toBeNull();
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'City Council At-Large', magnitude: null },
+        seatsUpNext: null,
+        officeSeats: null,
+      }),
+    ).toBeNull();
   });
 });
 

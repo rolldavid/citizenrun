@@ -65,6 +65,33 @@ describe('classifyChallenge', () => {
     expect(classifyChallenge({ status: 200, bodyHead: sized })).toBe('incapsula');
   });
 
+  it('a 200 body >= 4096 bytes with _Incapsula_Resource and >= 50 visible words is NOT a challenge', () => {
+    const prose = Array.from({ length: 80 }, (_, i) => `government${String(i)}`).join(' ');
+    const filler = ' '.repeat(24_000);
+    const body = `<!doctype html><html><head><script src="/_Incapsula_Resource?SWJIYLWA=abc"></script></head><body><main><h1>State Portal</h1><p>${prose}</p></main><!--${filler}--></body></html>`;
+    expect(Buffer.byteLength(body)).toBeGreaterThan(24_000);
+    expect(classifyChallenge({ status: 200, bodyHead: body })).toBeNull();
+    expect(detectDisguisedBlockPage(Buffer.from(body, 'utf8'), 'html')).toBeNull();
+    expect(detectDisguisedBlockPage(Buffer.from(body, 'utf8'), 'any')).toBeNull();
+  });
+
+  it('a 200 body >= 4096 bytes with _Incapsula_Resource but < 50 visible words IS incapsula', () => {
+    const paddedScript = 'x'.repeat(5000);
+    const body = `<!doctype html><html><head><script src="/_Incapsula_Resource?SWJIYLWA=abc"></script><script>var a="${paddedScript}";</script></head><body><p>Please wait</p></body></html>`;
+    expect(Buffer.byteLength(body)).toBeGreaterThanOrEqual(4096);
+    expect(classifyChallenge({ status: 200, bodyHead: body })).toBe('incapsula');
+    expect(detectDisguisedBlockPage(Buffer.from(body, 'utf8'), 'html')).toEqual({
+      vendor: 'incapsula',
+      reason: 'incapsula_interstitial',
+    });
+  });
+
+  it('a 403 body >= 4096 bytes with _Incapsula_Resource and >= 50 visible words is still incapsula', () => {
+    const prose = Array.from({ length: 80 }, (_, i) => `notice${String(i)}`).join(' ');
+    const body = `<html><head><script src="/_Incapsula_Resource?SWJIYLWA=abc"></script></head><body><p>${prose}</p>${' '.repeat(5000)}</body></html>`;
+    expect(classifyChallenge({ status: 403, bodyHead: body })).toBe('incapsula');
+  });
+
   it('a 302 with incap_ses_ and a 900-byte Loading body is incapsula', () => {
     const body = page(900, 'Loading');
     expect(Buffer.byteLength(body)).toBeLessThan(4096);

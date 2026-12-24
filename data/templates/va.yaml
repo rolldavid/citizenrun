@@ -50,6 +50,15 @@ government_types:
           quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
           citation: Constitution of Virginia, Art. VII, § 4
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/'
+          quote: 'All shall hold office for a term of four years beginning the January 1 next succeeding their election'
+          citation: 'Va. Code 24.2-217'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -108,6 +117,15 @@ government_types:
           quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
           citation: Constitution of Virginia, Art. VII, § 4
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/'
+          quote: 'All shall hold office for a term of four years beginning the January 1 next succeeding their election'
+          citation: 'Va. Code 24.2-217'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -169,6 +187,15 @@ government_types:
           quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
           citation: Constitution of Virginia, Art. VII, § 4
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/'
+          quote: 'All shall hold office for a term of four years beginning the January 1 next succeeding their election'
+          citation: 'Va. Code 24.2-217'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -230,6 +257,15 @@ government_types:
           quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
           citation: Constitution of Virginia, Art. VII, § 4
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/'
+          quote: 'All shall hold office for a term of four years beginning the January 1 next succeeding their election'
+          citation: 'Va. Code 24.2-217'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -296,6 +332,15 @@ government_types:
           quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
           citation: Constitution of Virginia, Art. VII, § 4
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/'
+          quote: 'All shall hold office for a term of four years beginning the January 1 next succeeding their election'
+          citation: 'Va. Code 24.2-217'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -353,6 +398,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -425,6 +479,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -497,6 +560,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -569,6 +641,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -641,6 +722,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -757,6 +847,15 @@ government_types:
           quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
           citation: Constitution of Virginia, Art. VII, § 4
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/'
+          quote: 'All shall hold office for a term of four years beginning the January 1 next succeeding their election'
+          citation: 'Va. Code 24.2-217'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -818,6 +917,15 @@ government_types:
           quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
           citation: Constitution of Virginia, Art. VII, § 4
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/'
+          quote: 'All shall hold office for a term of four years beginning the January 1 next succeeding their election'
+          citation: 'Va. Code 24.2-217'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -879,6 +987,15 @@ government_types:
           quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
           citation: Constitution of Virginia, Art. VII, § 4
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/'
+          quote: 'All shall hold office for a term of four years beginning the January 1 next succeeding their election'
+          citation: 'Va. Code 24.2-217'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -940,6 +1057,15 @@ government_types:
           quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
           citation: Constitution of Virginia, Art. VII, § 4
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/'
+          quote: 'All shall hold office for a term of four years beginning the January 1 next succeeding their election'
+          citation: 'Va. Code 24.2-217'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -1009,6 +1135,15 @@ government_types:
           quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
           citation: Constitution of Virginia, Art. VII, § 4
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/'
+          quote: 'All shall hold office for a term of four years beginning the January 1 next succeeding their election'
+          citation: 'Va. Code 24.2-217'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -1110,6 +1245,15 @@ government_types:
           quote: 'Virginia Beach Mayor 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -1184,6 +1328,15 @@ government_types:
           quote: 'Norfolk Mayor 4 Ward 1 1 4 1 4 Ward 2 1 4 1 4 Ward 3 1 4 1 4 Ward 4 1 4 1 4 Ward 5 1 4 1 4 Superward 6 1 4 Superward 7 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -1258,6 +1411,15 @@ government_types:
           quote: 'Richmond Mayor 4 District 1 1 4 District 2 1 4 District 3 1 4 District 4 1 4 District 5 1 4 District 6 1 4 District 7 1 4 District 8 1 4 District 9 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -1320,6 +1482,15 @@ government_types:
           quote: 'Virginia Beach Mayor 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -1396,6 +1567,15 @@ government_types:
           quote: 'Virginia Beach Mayor 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -1472,6 +1652,15 @@ government_types:
           quote: 'Virginia Beach Mayor 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -1548,6 +1737,15 @@ government_types:
           quote: 'Virginia Beach Mayor 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -1624,6 +1822,15 @@ government_types:
           quote: 'Virginia Beach Mayor 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -1700,6 +1907,15 @@ government_types:
           quote: 'Virginia Beach Mayor 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -1776,6 +1992,15 @@ government_types:
           quote: 'Virginia Beach Mayor 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -1852,6 +2077,15 @@ government_types:
           quote: 'Virginia Beach Mayor 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -1928,6 +2162,15 @@ government_types:
           quote: 'Virginia Beach Mayor 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -2004,6 +2247,15 @@ government_types:
           quote: 'Virginia Beach Mayor 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -2080,6 +2332,15 @@ government_types:
           quote: 'However, beginning with the elections to be held in 2008, and subject to approval by referendum as called for by this act, council members shall be elected for a term of four years.'
           citation: 'Richmond City Charter § 3.01 (2020 Acts c. 827)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan:
@@ -2156,6 +2417,15 @@ government_types:
           quote: 'Norfolk Mayor 4 Ward 1 1 4 1 4 Ward 2 1 4 1 4 Ward 3 1 4 1 4 Ward 4 1 4 1 4 Ward 5 1 4 1 4 Superward 6 1 4 Superward 7 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -2232,6 +2502,15 @@ government_types:
           quote: 'Norfolk Mayor 4 Ward 1 1 4 1 4 Ward 2 1 4 1 4 Ward 3 1 4 1 4 Ward 4 1 4 1 4 Ward 5 1 4 1 4 Superward 6 1 4 Superward 7 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -2308,6 +2587,15 @@ government_types:
           quote: 'Norfolk Mayor 4 Ward 1 1 4 1 4 Ward 2 1 4 1 4 Ward 3 1 4 1 4 Ward 4 1 4 1 4 Ward 5 1 4 1 4 Superward 6 1 4 Superward 7 1 4'
           citation: 'Department of Elections, City Council Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -2402,6 +2690,15 @@ government_types:
           quote: 'Virginia Beach At Large 1 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -2459,6 +2756,15 @@ government_types:
           quote: 'Virginia Beach At Large 1 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -2516,6 +2822,15 @@ government_types:
           quote: 'Virginia Beach At Large 1 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -2573,6 +2888,15 @@ government_types:
           quote: 'Virginia Beach At Large 1 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -2630,6 +2954,15 @@ government_types:
           quote: 'Virginia Beach At Large 1 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -2687,6 +3020,15 @@ government_types:
           quote: 'Virginia Beach At Large 1 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -2744,6 +3086,15 @@ government_types:
           quote: 'Virginia Beach At Large 1 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -2801,6 +3152,15 @@ government_types:
           quote: 'Virginia Beach At Large 1 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -2858,6 +3218,15 @@ government_types:
           quote: 'Virginia Beach At Large 1 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -2915,6 +3284,15 @@ government_types:
           quote: 'Virginia Beach At Large 1 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -2972,6 +3350,15 @@ government_types:
           quote: 'Virginia Beach At Large 1 4 District 1 1 4 District 2 1 4 1 4 District 3 1 4 District 4 1 4 1 4 District 5 1 4 District 6 1 4 1 4 District 7 1 4 District 8 1 4 1 4 District 9 1 4 1 4 District 10 1 4 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -3029,6 +3416,15 @@ government_types:
           quote: 'Richmond District 1 1 4 District 2 1 4 District 3 1 4 District 4 1 4 District 5 1 4 District 6 1 4 District 7 1 4 District 8 1 4 District 9 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -3086,6 +3482,15 @@ government_types:
           quote: 'Norfolk Ward 1 1 4 1 4 Ward 2 1 4 1 4 Ward 3 1 4 1 4 Ward 4 1 4 1 4 Ward 5 1 4 1 4 Superward 6 1 4 Superward 7 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -3143,6 +3548,15 @@ government_types:
           quote: 'Norfolk Ward 1 1 4 1 4 Ward 2 1 4 1 4 Ward 3 1 4 1 4 Ward 4 1 4 1 4 Ward 5 1 4 1 4 Superward 6 1 4 Superward 7 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -3200,6 +3614,15 @@ government_types:
           quote: 'Norfolk Ward 1 1 4 1 4 Ward 2 1 4 1 4 Ward 3 1 4 1 4 Ward 4 1 4 1 4 Ward 5 1 4 1 4 Superward 6 1 4 Superward 7 1 4'
           citation: 'Department of Elections, City School Board Elections, November Even-Numbered Years'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -3253,6 +3676,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -3306,6 +3738,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -3359,6 +3800,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -3412,6 +3862,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -3465,6 +3924,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
+          quote: 'shall be held at the time of the November general election for terms to commence January 1'
+          citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -3935,6 +4403,15 @@ special_districts:
           quote: At its 2002 Session, the General Assembly enacted legislation establishing uniform four-year terms for Soil and Water Conservation District Directors.
           citation: Department of Elections, Election Schedule, Soil and Water Conservation District Directors, 2027 – 2039
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-530/'
+          quote: 'The terms of office of elected district directors shall begin on January 1 following the November general election'
+          citation: 'Va. Code 10.1-530'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -3992,6 +4469,15 @@ special_districts:
           quote: At its 2002 Session, the General Assembly enacted legislation establishing uniform four-year terms for Soil and Water Conservation District Directors.
           citation: Department of Elections, Election Schedule, Soil and Water Conservation District Directors, 2027 – 2039
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-530/'
+          quote: 'The terms of office of elected district directors shall begin on January 1 following the November general election'
+          citation: 'Va. Code 10.1-530'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -4049,6 +4535,15 @@ special_districts:
           quote: At its 2002 Session, the General Assembly enacted legislation establishing uniform four-year terms for Soil and Water Conservation District Directors.
           citation: Department of Elections, Election Schedule, Soil and Water Conservation District Directors, 2027 – 2039
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-530/'
+          quote: 'The terms of office of elected district directors shall begin on January 1 following the November general election'
+          citation: 'Va. Code 10.1-530'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
@@ -4106,6 +4601,15 @@ special_districts:
           quote: At its 2002 Session, the General Assembly enacted legislation establishing uniform four-year terms for Soil and Water Conservation District Directors.
           citation: Department of Elections, Election Schedule, Soil and Water Conservation District Directors, 2027 – 2039
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-530/'
+          quote: 'The terms of office of elected district directors shall begin on January 1 following the November general election'
+          citation: 'Va. Code 10.1-530'
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null

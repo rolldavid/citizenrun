@@ -252,7 +252,11 @@ describe('New York municipal family', () => {
         ],
       ].map(([key, restrictions, powers]) => [
         key,
-        ['New York City Charter § 1139', 'N.Y. Public Officers Law § 3(1)'],
+        [
+          'New York City Charter § 1139',
+          'N.Y. Public Officers Law § 3(1)',
+          'N.Y. Public Officers Law § 3(1)',
+        ],
         restrictions,
         powers,
       ]),
@@ -843,19 +847,19 @@ describe('New York statute pass, municipal', () => {
     // A town officer elected in November 2027 takes office on 1 January 2028.
     const town = entry('town-supervisor').term_start?.value;
     expect(town === undefined ? null : termStartDate(town, 2027)).toBe('2028-01-01');
+    // Public Officers Law § 4 sets 1 January as the default start for Buffalo mayor/comptroller and
+    // Syracuse auditor where no charter fixes another day.
+    for (const key of ['buffalo-mayor', 'buffalo-comptroller', 'syracuse-auditor']) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.citation], key).toEqual([
+        JANUARY_FIRST_NEXT_YEAR,
+        'N.Y. Public Officers Law § 4',
+      ]);
+    }
     // Village Law § 3-302(1), (2): the term begins at the official year, the first Monday of the
     // month after the village's own election, whose month each village may move: no fixed rule.
-    // Buffalo's mayor and comptroller articles and Syracuse's auditor section fix no start day;
-    // the placeholders' charters were not read.
-    for (const key of [
-      'village-mayor',
-      'village-trustees',
-      'buffalo-mayor',
-      'buffalo-comptroller',
-      'syracuse-auditor',
-      'city-mayor',
-      'city-council',
-    ]) {
+    // Placeholder city charters were not read.
+    for (const key of ['village-mayor', 'village-trustees', 'city-mayor', 'city-council']) {
       expect(entry(key).term_start, key).toBeNull();
     }
   });

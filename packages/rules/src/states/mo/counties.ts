@@ -12,6 +12,7 @@ import { DISTRICT_SIGNATURES, independentPlan } from './independent.ts';
 import { LOCAL_FILING_FROM, localWriteInPlan } from './local-filing.ts';
 import { MO_WRITE_IN_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { moLocalCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -368,8 +369,7 @@ export const moCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: MO_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
-  // No canvass or certification section has been read, so no date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => moLocalCertification(contest),
   runPlan,
   countyPay,
 };

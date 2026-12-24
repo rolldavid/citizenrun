@@ -327,10 +327,14 @@ describe('Ohio pilot expansion', () => {
       expect(
         committee.map((o) => [o.office_type_id, o.party_selection]),
         key,
-      ).toEqual([['party-precinct-committee', 'primary_ballot']]);
+      ).toEqual([
+        ['party-precinct-committee', 'primary_ballot'],
+        ['party-committee', 'primary_ballot'],
+      ]);
       const party = key.split(':')[3] ?? '';
       // R.C. 3517.03: elected at the primary of an even-numbered year; the first in the window.
-      expect(electionDates(committee[0]?.slug ?? '').slice(0, 1), key).toEqual([
+      const precinct = committee.find((o) => o.office_type_id === 'party-precinct-committee');
+      expect(electionDates(precinct?.slug ?? '').slice(0, 1), key).toEqual([
         ['2026-05-05', 'primary', party],
       ]);
     }

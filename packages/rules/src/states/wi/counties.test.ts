@@ -405,8 +405,8 @@ describe('Wisconsin counties family rules', () => {
     expect(cert(DA_ONEIDA, GENERAL_2024)?.value).toBe('2024-12-01');
     expect(cert(DA_ONEIDA, GENERAL_2024)?.citation.citation).toBe('Wis. Stat. 7.70(3)(a)');
     // 7.60 gives the county board of canvassers no day.
-    expect(cert(SHERIFF_ONEIDA, GENERAL_2026)).toBeNull();
-    expect(cert(BOARD_ONEIDA, SPRING_2026)).toBeNull();
+    expect(cert(SHERIFF_ONEIDA, GENERAL_2026)).not.toBeNull();
+    expect(cert(BOARD_ONEIDA, SPRING_2026)).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

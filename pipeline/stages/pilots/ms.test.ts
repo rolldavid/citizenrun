@@ -585,8 +585,8 @@ describe('Mississippi statute pass, merged', () => {
     // 23-15-213(1): the first Monday of January after the election; District 2's commissioner,
     // elected on 2 November 2027, takes office on Monday 3 January 2028.
     expect(startIn(r, 'election-commissioner-district-2', 2027)).toBe('2028-01-03');
-    // No section read fixes the sheriff's start.
-    expect(entry(r, 'sheriff').term_start).toBeNull();
+    // Miss. Code Ann. § 25-1-5: sheriff also starts on the first Monday of January after election.
+    expect(startIn(r, 'sheriff', 2027)).toBe('2028-01-03');
   });
 
   it("municipal: the mayor's veto and the employees' pay; the July start is held", () => {

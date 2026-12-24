@@ -6,6 +6,7 @@
 // (D-923, D-942). The salaries the code sets are minimums the county commissioners may raise, so
 // the template's `county_pay` is local and this part gives no `countyPay` (D-317).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { paCountyCertification } from '../statutory-certification.ts';
 import {
   TUESDAY,
   addDays,
@@ -490,8 +491,6 @@ export const paCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: PA_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // The county board's computation and certification (Election Code sec. 1404) sets no day a
-  // date can be computed from, so none is given (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => paCountyCertification(contest),
   runPlan,
 };

@@ -8,6 +8,7 @@
 import { SATURDAY, daysBefore, nthWeekdayOfMonth } from '../../dates.ts';
 import { NJ_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { njLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -179,8 +180,6 @@ export const njSpecialDistrictsPart: StateRulesPart = {
     }
     return fireTracks(contestRef);
   },
-  // The clerk and tellers canvass and certify the results after the polls close (N.J.S.A.
-  // 40A:14-77); no section read gives a computable certification date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => njLocalCertification(contest),
   runPlan,
 };

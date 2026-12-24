@@ -18,6 +18,7 @@
 //   the incumbent's earlier deadline (ORS 260.034).
 // - or_county_nonpartisan: the nonpartisan declaration of candidacy in the same window.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { orLocalCertification } from '../statutory-certification.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import type { KeyCycleLike } from '../../cycles.ts';
 import {
@@ -466,11 +467,11 @@ function certificationDate(
   contest: ContestRef,
   holidays: StateHolidays,
 ): Computed<IsoDate> | null {
-  if (
-    office.officeTypeId !== 'district-attorney' ||
-    (contest.kind !== 'primary' && contest.kind !== 'general')
-  ) {
+  if (contest.kind !== 'primary' && contest.kind !== 'general') {
     return null;
+  }
+  if (office.officeTypeId !== 'district-attorney') {
+    return orLocalCertification(contest, holidays);
   }
   // ORS 187.010(3) lets an act due on a holiday be done on the next business day.
   const date = addDays(contest.date, 37);

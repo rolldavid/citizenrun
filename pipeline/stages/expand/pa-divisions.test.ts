@@ -116,8 +116,9 @@ describe('Philadelphia Ward Executive Committee primary review', () => {
     expect(philadelphiaReviewActive('2026-12-20', checked)).toBe(true);
     expect(philadelphiaReviewActive('2026-12-20', new Date(checked.getTime() - 1))).toBe(false);
     expect(philadelphiaReviewActive('2026-12-19', checked)).toBe(false);
-    expect(philadelphiaReviewActive('2027-03-20', checked)).toBe(false);
-    expect(philadelphiaReviewActive('2027-03-19', new Date('2027-03-20'))).toBe(false);
+    expect(philadelphiaReviewActive('2027-04-01', new Date('2027-04-01T12:00:00.000Z'))).toBe(true);
+    expect(philadelphiaReviewActive('2030-05-21', checked)).toBe(false);
+    expect(philadelphiaReviewActive('2030-05-20', new Date('2030-05-21'))).toBe(false);
   });
   it('keeps the party-code conflict local and never mutates the statewide template', () => {
     const divisions = new Map([[vtd.source_key, '0304']]);

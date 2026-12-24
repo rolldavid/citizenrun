@@ -268,7 +268,7 @@ describe('Kentucky statute pass, party', () => {
         const offices = officesOf(mergedRun, `party:KY:${geoid}:${party}`);
         expect(
           offices.map((o) => [o.office_type_id, o.term_years, o.party_selection, o.eligibility]),
-        ).toEqual([['party-committee', null, 'party_meeting', []]]);
+        ).toEqual([['party-committee', null, 'party_meeting', null]]);
         const [office] = offices;
         expect(office?.title.startsWith(name)).toBe(true);
         expect(electionsOf(mergedRun, office?.slug ?? '')).toEqual([]);

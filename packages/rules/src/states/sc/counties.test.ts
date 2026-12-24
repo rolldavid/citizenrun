@@ -448,6 +448,6 @@ describe('South Carolina counties family rules', () => {
         office: office(SHERIFF, 'cert'),
         contest: { date: '2026-11-03', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });

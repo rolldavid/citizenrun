@@ -406,25 +406,30 @@ function officeOf(
         : map(contestRow(state, tally, electionDate, sourceUrl), parse);
     }
     case 'inventory': {
-      if (source === undefined || inventory === null) return null;
-      const county =
-        source.severalPerDate === true
-          ? siteCountyFips(tally.jurisdictionText, inventory.units)
-          : null;
-      const found = resolveInventoryContest(inventoryGroup(source, tally, county), {
-        ...inventory,
-        state,
-      });
-      if ('officeSlug' in found) {
-        // A county site holds only its county's votes: a unit the Census lists in another county
-        // (a city or school district reaching over the county line) gets no partial result.
-        return county === null || inCounty(found.key, county, inventory.units)
-          ? found.officeSlug
-          : null;
+      if (source === undefined) return null;
+      if (inventory !== null) {
+        const county =
+          source.severalPerDate === true
+            ? siteCountyFips(tally.jurisdictionText, inventory.units)
+            : null;
+        const found = resolveInventoryContest(inventoryGroup(source, tally, county), {
+          ...inventory,
+          state,
+        });
+        if ('officeSlug' in found) {
+          // A county site holds only its county's votes: a unit the Census lists in another county
+          // (a city or school district reaching over the county line) gets no partial result.
+          return county === null || inCounty(found.key, county, inventory.units)
+            ? found.officeSlug
+            : null;
+        }
+      } else if (state !== 'NC' && state !== 'WA' && state !== 'LA' && state !== 'VA') {
+        return null;
       }
-      // A contest the inventory does not place (a statewide or legislative office) goes to the
-      // state's results contest map, when the state has one. A county site's export holds only its
-      // county's votes of such a contest, so a several-per-date source's is left unplaced.
+      // A contest the inventory does not place (or when no inventory context is passed for a
+      // statewide source) goes to the state's results contest map, when the state has one. A county
+      // site's export holds only its county's votes of such a contest, so a several-per-date
+      // source's is left unplaced.
       const map = source.severalPerDate === true ? undefined : CONTEST_MAPS[state];
       return map === undefined
         ? null
@@ -503,8 +508,7 @@ export function resolveResultContest(
     officeSlug === null &&
     state === 'NC' &&
     source?.id === 'nc-enrs' &&
-    source.severalPerDate !== true &&
-    (source.resolver ?? 'filing_map') === 'filing_map'
+    source.severalPerDate !== true
   ) {
     return resolveNcBoardPrimary(tally, contestRow(state, tally, electionDate, sourceUrl), parse);
   }

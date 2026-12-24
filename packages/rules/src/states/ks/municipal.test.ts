@@ -367,6 +367,6 @@ describe('Kansas municipal family', () => {
         office: COUNCIL,
         contest: { date: '2025-11-04', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });

@@ -240,6 +240,15 @@ statewide:
       source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
       quote: 'no person shall be eligible to either of said offices, more than eight years in any period of twelve years.'
       citation: 'Ind. Const. art. 6, sec. 1'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+      quote: 'First day of term for an individual elected to the following offices in the 2026 general election: secretary of state, state comptroller, and treasurer of state. (IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4).'
+      citation: 'IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4'
     schedule: 'in_convention'
     track_set: 'in_convention_office'
     partisan:
@@ -294,6 +303,15 @@ statewide:
       source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
       quote: 'no person shall be eligible to either of said offices, more than eight years in any period of twelve years.'
       citation: 'Ind. Const. art. 6, sec. 1'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+      quote: 'First day of term for an individual elected to the following offices in the 2026 general election: secretary of state, state comptroller, and treasurer of state. (IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4).'
+      citation: 'IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4'
     schedule: 'in_convention'
     track_set: 'in_convention_office'
     partisan:
@@ -348,6 +366,15 @@ statewide:
       source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
       quote: 'no person shall be eligible to either of said offices, more than eight years in any period of twelve years.'
       citation: 'Ind. Const. art. 6, sec. 1'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+      quote: 'First day of term for an individual elected to the following offices in the 2026 general election: secretary of state, state comptroller, and treasurer of state. (IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4).'
+      citation: 'IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4'
     schedule: 'in_convention'
     track_set: 'in_convention_office'
     partisan:

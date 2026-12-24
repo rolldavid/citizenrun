@@ -137,6 +137,7 @@ describe('Illinois party family', () => {
     expect(committee.offices.map((o) => [o.key, o.schedule, o.track_set])).toEqual([
       ['precinct-committeeperson', 'il_general_primary', 'il_precinct_committee'],
       ['ward-or-township-committeeperson', 'il_party_ward_township', 'il_precinct_committee'],
+      ['county-chair', 'il_party_county_chair', 'il_party_no_filing'],
     ]);
     for (const office of committee.offices) {
       expect(MODULE.schedules).toContain(office.schedule);
@@ -219,6 +220,14 @@ describe('Illinois party family', () => {
     // number no source states, as one seat each party.
     expect(view('party:IL:17031:democratic')).toEqual([
       [
+        'Cook County Democratic Party County Chair',
+        'party-committee',
+        1,
+        null,
+        'primary_ballot',
+        'county_approx:party:IL:17031:democratic',
+      ],
+      [
         'Cook County Democratic Party Ward or Township Committeeperson',
         'party-committee',
         1,
@@ -229,6 +238,14 @@ describe('Illinois party family', () => {
     ]);
     expect(view('party:IL:17031:republican')).toEqual([
       [
+        'Cook County Republican Party County Chair',
+        'party-committee',
+        1,
+        null,
+        'primary_ballot',
+        'county_approx:party:IL:17031:republican',
+      ],
+      [
         'Cook County Republican Party Ward or Township Committeeperson',
         'party-committee',
         1,
@@ -237,8 +254,16 @@ describe('Illinois party family', () => {
         'county_approx:party:IL:17031:republican',
       ],
     ]);
-    // DeKalb: one precinct committeeperson office per party, two-year terms.
+    // DeKalb: one county chair and one precinct committeeperson office per party.
     expect(view('party:IL:17037:democratic')).toEqual([
+      [
+        'DeKalb County Democratic Party County Chair',
+        'party-committee',
+        1,
+        null,
+        'primary_ballot',
+        'county_approx:party:IL:17037:democratic',
+      ],
       [
         'DeKalb County Democratic Party Precinct Committeeperson',
         'party-precinct-committee',
@@ -250,6 +275,14 @@ describe('Illinois party family', () => {
     ]);
     expect(view('party:IL:17037:republican')).toEqual([
       [
+        'DeKalb County Republican Party County Chair',
+        'party-committee',
+        1,
+        null,
+        'primary_ballot',
+        'county_approx:party:IL:17037:republican',
+      ],
+      [
         'DeKalb County Republican Party Precinct Committeeperson',
         'party-precinct-committee',
         1,
@@ -260,31 +293,50 @@ describe('Illinois party family', () => {
     ]);
     // The family's offices only: no party office takes another family's key.
     const partyOffices = run.expand.officeRefs.filter((r) => r.jurisdiction_kind === 'party');
-    expect([...new Set(partyOffices.map((r) => r.template_key))].sort()).toEqual(PARTY_KEYS);
+    expect([...new Set(partyOffices.map((r) => r.template_key))].sort()).toEqual([
+      'county-chair',
+      ...PARTY_KEYS,
+    ]);
   });
 
   it("Cook County's committeepersons are elected at each general primary, in turn", () => {
     // Window 2025-10-12 to 2029-11-15. Townships in 2026 (1970 and every 4 years), wards in 2028
     // (1972 and every 4 years); the third Tuesday in March: 17 March 2026, 21 March 2028.
     for (const party of ['democratic', 'republican']) {
-      const office = only(officesOf(run, `party:IL:17031:${party}`));
+      const office = only(
+        officesOf(run, `party:IL:17031:${party}`).filter((o) =>
+          o.title.endsWith('Ward or Township Committeeperson'),
+        ),
+      );
       expect(electionsOf(run, office.slug).map((e) => [e.election_date, e.kind, e.party])).toEqual([
         ['2026-03-17', 'primary', party],
         ['2028-03-21', 'primary', party],
       ]);
-      const precinct = only(officesOf(run, `party:IL:17037:${party}`));
+      const precinct = only(
+        officesOf(run, `party:IL:17037:${party}`).filter(
+          (o) => o.office_type_id === 'party-precinct-committee',
+        ),
+      );
       expect(
         electionsOf(run, precinct.slug).map((e) => [e.election_date, e.kind, e.party]),
       ).toEqual([
         ['2026-03-17', 'primary', party],
         ['2028-03-21', 'primary', party],
       ]);
+      const chair = only(
+        officesOf(run, `party:IL:17037:${party}`).filter((o) => o.title.endsWith(' County Chair')),
+      );
+      expect(electionsOf(run, chair.slug)).toEqual([]);
     }
   });
 
   it('publishes the petition window and separate ten-signer proof only on the non-Cook precinct primary', () => {
     for (const county of ['17031', '17037']) {
-      const office = only(officesOf(run, 'party:IL:' + county + ':democratic'));
+      const office = only(
+        officesOf(run, 'party:IL:' + county + ':democratic').filter(
+          (o) => !o.title.endsWith(' County Chair'),
+        ),
+      );
       const election = only(
         electionsOf(run, office.slug).filter((e) => e.election_date === '2028-03-21'),
       );
@@ -320,7 +372,11 @@ describe('Illinois party family', () => {
   });
 
   it('the Cook committeepersons file with the county clerk on the published 2026 dates', () => {
-    const office = only(officesOf(run, 'party:IL:17031:democratic'));
+    const office = only(
+      officesOf(run, 'party:IL:17031:democratic').filter((o) =>
+        o.title.endsWith('Ward or Township Committeeperson'),
+      ),
+    );
     const election = only(
       electionsOf(run, office.slug).filter((e) => e.election_date === '2026-03-17'),
     );
@@ -355,7 +411,11 @@ describe('Illinois party family', () => {
       ['residency', 'resident of the township or part of a township outside Chicago'],
       ['other', 'not ineligible to vote because of a felony conviction'],
     ]);
-    const office = only(officesOf(run, 'party:IL:17031:republican'));
+    const office = only(
+      officesOf(run, 'party:IL:17031:republican').filter((o) =>
+        o.title.endsWith('Ward or Township Committeeperson'),
+      ),
+    );
     expect((office.eligibility ?? []).filter((e) => e.kind === 'residency')).toHaveLength(2);
   });
 });
@@ -406,7 +466,11 @@ describe('Illinois statute pass, party', () => {
     // the fragment's quote and page.
     const precinctRows = entry(committee, 'precinct-committeeperson').eligibility;
     for (const party of ['democratic', 'republican']) {
-      const office = only(officesOf(merged, `party:IL:17037:${party}`));
+      const office = only(
+        officesOf(merged, `party:IL:17037:${party}`).filter(
+          (o) => o.office_type_id === 'party-precinct-committee',
+        ),
+      );
       expect(office.office_type_id).toBe('party-precinct-committee');
       const eligibility = office.eligibility ?? [];
       expect(eligibility.map((e) => [e.kind, e.value, e.source_url])).toEqual([
@@ -424,7 +488,11 @@ describe('Illinois statute pass, party', () => {
 
     // Cook (17031): the ward or township committeeperson's rows, the same way.
     const cookRows = entry(committee, 'ward-or-township-committeeperson').eligibility;
-    const cook = only(officesOf(merged, 'party:IL:17031:democratic'));
+    const cook = only(
+      officesOf(merged, 'party:IL:17031:democratic').filter((o) =>
+        o.title.endsWith('Ward or Township Committeeperson'),
+      ),
+    );
     expect(cook.office_type_id).toBe('party-committee');
     const cookEligibility = cook.eligibility ?? [];
     expect(cookEligibility.map((e) => [e.kind, e.value])).toEqual([

@@ -10,6 +10,7 @@
 // run plan's collect_signatures step quotes the section that offers the endorsement route (08
 // PIPE-rules-api; 03b section 4.14).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { ctMunicipalCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   addDays,
@@ -436,7 +437,6 @@ export const ctSchoolsPart: StateRulesPart = {
     SCHEDULES.has(office.schedule) ? contests(office.schedule, year) : [],
   filingTracks: ({ office, contest }, holidays) =>
     office.trackSet === CT_SCHOOL_PARTISAN ? partisanTracks(contest, holidays) : [],
-  // No section read gives a computable day on which a municipal election's result is certified (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => ctMunicipalCertification(contest),
   runPlan,
 };

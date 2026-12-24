@@ -1,0 +1,591 @@
+import { createHash } from 'node:crypto';
+import {
+  BUNDLE_LOAD_STATUS_KEY,
+  BundleLoadStatusSchema,
+  BundleManifestSchema,
+  BundlePointerSchema,
+} from '@citizenrun/shared';
+import type { BOffice, BOfficeholder, BundleLoadStatus, BundleManifest } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import type { PipelineEnv } from '../env.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { NO_FETCHER, StageMetaSchema, createRunContext } from '../lib/runner.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import type { MemoryBucket } from '../testing/memory-bucket.ts';
+import { emptyRows } from './assemble.ts';
+import type { Assembled } from './assemble.ts';
+import {
+  DIRECTORY_FUNNEL_FILE,
+  STATE_HOLDER_DROP_MIN_PERCENT,
+  buildStateDirectoryFunnel,
+  detectStateHolderDrops,
+  emitBundleDirectoryFunnelLogs,
+  previousStateHolderCounts,
+  reconcileBundleDirectoryFunnel,
+  summarizeBundleDirectoryFunnel,
+} from './directory-funnel.ts';
+import type { DirectoryMergeAttribution } from './directory-funnel.ts';
+import { readInputs } from './inputs.ts';
+import { applyPrecinctRamp } from './merge.ts';
+import { district, holder, jurisdiction, office, officeRef } from './testing/rows.ts';
+
+const ENV: PipelineEnv = Object.freeze({
+  DATA_BUCKET: 'unused',
+  DATA_ENDPOINT: 'http://localhost:8333',
+  DATA_REGION: 'us-east-1',
+  DATA_ACCESS_KEY_ID: 'unused',
+  DATA_SECRET_ACCESS_KEY: 'unused',
+  S3_FORCE_PATH_STYLE: true,
+  LOG_LEVEL: 'debug',
+  PIPELINE_RUN_ID: 'funnel-test',
+  FEC_API_KEY: null,
+  PIPELINE_SCRATCH_URL: null,
+  ANTHROPIC_API_KEY: null,
+  AI_BUDGET_USD: null,
+  AI_LABELS_BUDGET_USD: null,
+  isCi: false,
+});
+
+async function writeBundleEdition(
+  bucket: MemoryBucket,
+  version: string,
+  holderRows: readonly BOfficeholder[],
+): Promise<void> {
+  const jurRows = [
+    jurisdiction('state:TX', { state: 'TX', kind: 'state' }),
+    jurisdiction('state:NJ', { state: 'NJ', kind: 'state' }),
+  ];
+  const offRows = [
+    office('tx-gov', { jurisdiction_key: 'state:TX' }),
+    office('nj-gov', { jurisdiction_key: 'state:NJ' }),
+  ];
+  const filesSpec = [
+    { name: 'jurisdictions', rows: jurRows },
+    { name: 'offices', rows: offRows },
+    { name: 'officeholders', rows: holderRows },
+  ] as const;
+  const files: BundleManifest['files'] = [];
+  for (const spec of filesSpec) {
+    const bytes = encodeNdjsonGz(spec.rows);
+    const path = `${spec.name}.ndjson.gz`;
+    await bucket.putBytes(`bundles/${version}/${path}`, bytes, 'application/gzip');
+    files.push({
+      name: spec.name,
+      state: null,
+      path,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      bytes: bytes.byteLength,
+      rows: spec.rows.length,
+    });
+  }
+  const manifest: BundleManifest = {
+    format: 'citizenrun-bundle',
+    kind: 'full',
+    version,
+    schema_version: 1,
+    schema_revision: 24,
+    created_at: '2026-12-23T02:00:00.000Z',
+    git_sha: 'a'.repeat(40),
+    geometry_version: null,
+    tiger_vintage: null,
+    states: ['NJ', 'TX'],
+    files,
+    assets: [],
+    datasets: {},
+    checks: [],
+    filing_sources: [],
+    two_source_fields: 0,
+    coverage_path: null,
+    attribution_path: null,
+  };
+  await bucket.putJson(`bundles/${version}/manifest.json`, manifest, BundleManifestSchema);
+}
+
+describe('directory funnel accounting', () => {
+  it('reports 4,687 matched NJ party rows and 0 seated/landed when rejected for over_seats', () => {
+    const njDirs = [
+      { key: 'nj-bergen-democratic-committee', count: 500 },
+      { key: 'nj-bergen-republican-committee', count: 487 },
+      { key: 'nj-essex-democratic-committee', count: 450 },
+      { key: 'nj-essex-republican-committee', count: 420 },
+      { key: 'nj-hudson-democratic-committee', count: 430 },
+      { key: 'nj-middlesex-democratic-committee', count: 420 },
+      { key: 'nj-middlesex-republican-committee', count: 410 },
+      { key: 'nj-monmouth-democratic-committee', count: 400 },
+      { key: 'nj-monmouth-republican-committee', count: 390 },
+      { key: 'nj-morris-democratic-committee', count: 390 },
+      { key: 'nj-morris-republican-committee', count: 390 },
+    ] as const;
+
+    const freshRawRows = new Map<string, number>();
+    const freshOutcomes = new Map<string, string>();
+    const outcomes: Record<string, string> = {};
+    const matchedHoldingsByDirectory = new Map<string, number>();
+    const storedRowsByDirectory = new Map<string, number>();
+    const mergeAttribution: Record<string, DirectoryMergeAttribution> = {};
+    const offices: BOffice[] = [];
+
+    for (const [dirIdx, dir] of njDirs.entries()) {
+      const standInSlug = `nj-county-${String(dirIdx)}-party-committee`;
+      offices.push(office(standInSlug, { seats: 1, placeholder: true }));
+      outcomes[dir.key] = 'ok';
+      freshOutcomes.set(dir.key, 'ok');
+      freshRawRows.set(dir.key, dir.count);
+      storedRowsByDirectory.set(dir.key, dir.count);
+      matchedHoldingsByDirectory.set(dir.key, dir.count);
+      mergeAttribution[dir.key] = {
+        peopleSeated: 0,
+        soleSource: 0,
+        confirmedSource: 0,
+        lossReasons: { roster_over_seats: dir.count },
+        seatedByOffice: {},
+      };
+    }
+
+    const stageFunnel = buildStateDirectoryFunnel({
+      state: 'NJ',
+      registeredDirectories: njDirs.map((d) => d.key),
+      outcomes,
+      freshRawRows,
+      freshOutcomes,
+      storedRowsByDirectory,
+      matchedHoldingsByDirectory,
+      mergeAttribution,
+    });
+
+    expect(stageFunnel).toHaveLength(11);
+    expect(stageFunnel.reduce((sum, r) => sum + r.rows_matched, 0)).toBe(4687);
+    expect(stageFunnel.reduce((sum, r) => sum + r.people_seated, 0)).toBe(0);
+    expect(stageFunnel.reduce((sum, r) => sum + (r.loss_reasons.roster_over_seats ?? 0), 0)).toBe(
+      4687,
+    );
+
+    const postBundle = reconcileBundleDirectoryFunnel({
+      rows: stageFunnel,
+      finalOffices: offices,
+      finalOfficeholders: [],
+    });
+    expect(postBundle.reduce((sum, r) => sum + r.rows_matched, 0)).toBe(4687);
+    expect(postBundle.reduce((sum, r) => sum + r.people_seated, 0)).toBe(0);
+    expect(postBundle.reduce((sum, r) => sum + r.people_landed, 0)).toBe(0);
+    for (const row of postBundle) {
+      expect(row.loss_reasons.roster_over_seats).toBe(row.rows_matched);
+      expect(row.people_landed).toBe(0);
+    }
+  });
+
+  it('tracks holders seated on county stand-in offices that are later dropped by applyPrecinctRamp', () => {
+    const countyStandIn = office('nj-bergen-county-party-standin', {
+      office_type_id: 'party-precinct-committee',
+      jurisdiction_key: 'party:NJ:003:dem',
+      district_key: 'county_approx:34003',
+    });
+    const precinctSeat = office('nj-bergen-precinct-01', {
+      office_type_id: 'party-precinct-committee',
+      jurisdiction_key: 'party:NJ:003:dem',
+      district_key: 'tiger:vtd:340030001',
+    });
+    const seatedHolder = holder('nj-bergen-county-party-standin', 'roster:nj-standin:1');
+    const assembled: Assembled = {
+      states: [
+        {
+          state: 'NJ',
+          rows: {
+            ...emptyRows(),
+            jurisdictions: [jurisdiction('party:NJ:003:dem', { state: 'NJ', kind: 'party' })],
+            districts: [district('county_approx:34003'), district('tiger:vtd:340030001')],
+            offices: [countyStandIn, precinctSeat],
+            officeholders: [seatedHolder],
+          },
+          facts: [],
+          origins: new Map(),
+          counts: {},
+        },
+      ],
+      geometry: new Map(),
+      assets: [],
+      officeRefs: new Map([
+        [countyStandIn.slug, officeRef(countyStandIn.slug, { ramp: 'county' })],
+        [precinctSeat.slug, officeRef(precinctSeat.slug, { ramp: 'precinct' })],
+      ]),
+      zipCentroids: [],
+      givenNameAliases: [],
+      electorContests: [],
+      powerPhrases: [],
+      searchSynonyms: [],
+    };
+
+    const ramped = applyPrecinctRamp(assembled, ['NJ'], { offices: 0, states: new Set() });
+    expect(ramped.ramp.admitted).toEqual(['NJ']);
+    expect(ramped.droppedOffices.has(countyStandIn.source_key)).toBe(true);
+    const njState = ramped.assembled.states[0];
+    expect(njState?.rows.officeholders).toHaveLength(0);
+
+    const stageFunnel = buildStateDirectoryFunnel({
+      state: 'NJ',
+      registeredDirectories: ['nj-bergen-party'],
+      outcomes: { 'nj-bergen-party': 'ok' },
+      freshRawRows: new Map([['nj-bergen-party', 12]]),
+      freshOutcomes: new Map([['nj-bergen-party', 'ok']]),
+      storedRowsByDirectory: new Map([['nj-bergen-party', 12]]),
+      matchedHoldingsByDirectory: new Map([['nj-bergen-party', 12]]),
+      mergeAttribution: {
+        'nj-bergen-party': {
+          peopleSeated: 12,
+          soleSource: 12,
+          confirmedSource: 0,
+          lossReasons: {},
+          seatedByOffice: { [countyStandIn.source_key]: 12 },
+        },
+      },
+    });
+
+    const summary = summarizeBundleDirectoryFunnel({
+      states: [
+        {
+          state: 'NJ',
+          offices: njState?.rows.offices ?? [],
+          officeholders: njState?.rows.officeholders ?? [],
+          directoryFunnel: stageFunnel,
+        },
+      ],
+      rampDroppedOffices: ramped.droppedOffices,
+    });
+
+    expect(summary.directories).toHaveLength(1);
+    expect(summary.directories[0]).toMatchObject({
+      directory: 'nj-bergen-party',
+      rows_read: 12,
+      rows_matched: 12,
+      people_seated: 12,
+      people_landed: 0,
+      dropped_in_bundle: { precinct_ramp_dropped: 12 },
+    });
+    expect(summary.totals.dropped_in_bundle).toBe(12);
+  });
+
+  it('includes silent zero-row, failed, skipped, cached, and not_due directories in funnel output', () => {
+    const funnel = buildStateDirectoryFunnel({
+      state: 'AR',
+      registeredDirectories: [
+        'ar-ok-zero-rows',
+        'ar-failed-fetch',
+        'ar-skipped-unrun',
+        'ar-not-due-gated',
+        'ar-cached-rows',
+        'ar-schema-rejected',
+      ],
+      outcomes: {
+        'ar-ok-zero-rows': 'ok',
+        'ar-failed-fetch': 'refused',
+        'ar-cached-rows': 'ok',
+        'ar-schema-rejected': 'ok',
+      },
+      freshRawRows: new Map([
+        ['ar-ok-zero-rows', 0],
+        ['ar-failed-fetch', 0],
+        ['ar-schema-rejected', 25],
+      ]),
+      freshOutcomes: new Map([
+        ['ar-ok-zero-rows', 'ok'],
+        ['ar-failed-fetch', 'refused'],
+        ['ar-schema-rejected', 'ok'],
+      ]),
+      schemaUnkept: new Map([['ar-schema-rejected', 25]]),
+      storedRowsByDirectory: new Map([['ar-cached-rows', 18]]),
+      notDueDirectories: new Set(['ar-not-due-gated']),
+      matchedHoldingsByDirectory: new Map([['ar-cached-rows', 18]]),
+      mergeAttribution: {
+        'ar-cached-rows': {
+          peopleSeated: 18,
+          soleSource: 15,
+          confirmedSource: 3,
+          lossReasons: {},
+          seatedByOffice: { 'ar-pulaski-quorum-court': 18 },
+        },
+      },
+    });
+
+    const byKey = new Map(funnel.map((row) => [row.directory, row]));
+    expect(byKey.size).toBe(6);
+    expect(byKey.get('ar-ok-zero-rows')).toMatchObject({ status: 'empty', rows_read: 0 });
+    expect(byKey.get('ar-failed-fetch')).toMatchObject({
+      status: 'failed',
+      raw_outcome: 'refused',
+    });
+    expect(byKey.get('ar-skipped-unrun')).toMatchObject({ status: 'skipped', rows_read: 0 });
+    expect(byKey.get('ar-not-due-gated')).toMatchObject({ status: 'not_due', rows_read: 0 });
+    expect(byKey.get('ar-cached-rows')).toMatchObject({
+      status: 'cached',
+      rows_read: 18,
+      people_seated: 18,
+      sole_source: 15,
+      confirmed_source: 3,
+    });
+    expect(byKey.get('ar-schema-rejected')).toMatchObject({
+      status: 'ok',
+      rows_read: 25,
+      people_seated: 0,
+      loss_reasons: { schema_unkept: 25 },
+    });
+  });
+
+  it('warns on a state losing >1% and >=10 holders even when national total grows', () => {
+    expect(STATE_HOLDER_DROP_MIN_PERCENT).toBe(1);
+    const drops = detectStateHolderDrops({
+      previousByState: { TX: 7400, CA: 4000, WY: 200, OH: 1000 },
+      // TX drops 133 (~1.8% -> warned at 1% threshold), CA grows +600 (national total rises +467),
+      // WY drops 5 (2.5% but <10 people -> ignored), OH drops 10 (exact 1.0% -> ignored)
+      currentByState: { TX: 7267, CA: 4600, WY: 195, OH: 990 },
+    });
+
+    expect(drops).toEqual([
+      {
+        state: 'TX',
+        previous: 7400,
+        current: 7267,
+        dropped: 133,
+        drop_percent: 1.8,
+      },
+    ]);
+
+    expect(
+      detectStateHolderDrops({
+        previousByState: { TX: 7400 },
+        currentByState: { TX: 7267 },
+        expectedTurnoverStates: new Set(['TX']),
+      }),
+    ).toEqual([]);
+  });
+
+  it('compares against the accepted edition from currentLoads rather than an unaccepted latest pointer', async () => {
+    const bucket = createMemoryBucket();
+    const acceptedVersion = '20261223T020000Z-full';
+    const unacceptedLatest = '20261224T020000Z-full';
+
+    await writeBundleEdition(bucket, acceptedVersion, [
+      holder('tx-gov', 'person:tx:1'),
+      holder('tx-gov', 'person:tx:2'),
+      holder('tx-gov', 'person:tx:former', { until: '2025-01-01' }),
+      holder('nj-gov', 'person:nj:1'),
+    ]);
+    await writeBundleEdition(bucket, unacceptedLatest, [holder('tx-gov', 'person:tx:only-one')]);
+
+    // Latest pointer points to the newer unaccepted edition, while load status reports acceptedVersion.
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version: unacceptedLatest,
+        manifest: `bundles/${unacceptedLatest}/manifest.json`,
+        published_at: '2026-12-24T02:10:00.000Z',
+      },
+      BundlePointerSchema,
+    );
+    const loadStatus: BundleLoadStatus = {
+      checked_at: '2026-12-24T02:30:00.000Z',
+      loads: [
+        {
+          kind: 'full',
+          latest: unacceptedLatest,
+          status: 'rejected',
+          failed_gate: 'shrink:officeholders',
+          active: {
+            version: acceptedVersion,
+            loaded_at: '2026-12-23T02:20:00.000Z',
+            rows: { officeholders: 3 },
+          },
+        },
+      ],
+    };
+    await bucket.putJson(BUNDLE_LOAD_STATUS_KEY, loadStatus, BundleLoadStatusSchema);
+
+    const result = await previousStateHolderCounts(
+      { bucket },
+      { clock: () => new Date('2026-12-24T02:45:00.000Z') },
+    );
+    expect(result).toEqual({
+      status: 'ok',
+      version: acceptedVersion,
+      counts: new Map([
+        ['TX', 2],
+        ['NJ', 1],
+      ]),
+    });
+
+    const logged: Array<{
+      level: string;
+      event: string;
+      fields: Readonly<Record<string, unknown>> | undefined;
+    }> = [];
+    const summary = summarizeBundleDirectoryFunnel({
+      states: [
+        {
+          state: 'TX',
+          offices: [office('tx-gov')],
+          officeholders: [holder('tx-gov', 'person:tx:1'), holder('tx-gov', 'person:tx:2')],
+        },
+      ],
+      previousHolders: result,
+    });
+    emitBundleDirectoryFunnelLogs(
+      {
+        info: (event, fields) => logged.push({ level: 'info', event, fields }),
+        warn: (event, fields) => logged.push({ level: 'warn', event, fields }),
+      },
+      summary,
+    );
+    expect(logged).toContainEqual({
+      level: 'info',
+      event: 'bundle.state_holder_comparison',
+      fields: {
+        baseline_version: acceptedVersion,
+        states_compared: 1,
+        drops: 0,
+      },
+    });
+  });
+
+  it('logs a clear warning whenever no accepted baseline comparison is possible', async () => {
+    const bucket = createMemoryBucket();
+    const missing = await previousStateHolderCounts({ bucket });
+    expect(missing).toEqual({ status: 'unavailable', reason: 'missing' });
+
+    const logged: Array<{
+      level: string;
+      event: string;
+      fields: Readonly<Record<string, unknown>> | undefined;
+    }> = [];
+    const summary = summarizeBundleDirectoryFunnel({
+      states: [{ state: 'TX', offices: [office('tx-gov')], officeholders: [] }],
+      previousHolders: missing,
+    });
+    emitBundleDirectoryFunnelLogs(
+      {
+        info: (event, fields) => logged.push({ level: 'info', event, fields }),
+        warn: (event, fields) => logged.push({ level: 'warn', event, fields }),
+      },
+      summary,
+    );
+    expect(logged).toContainEqual({
+      level: 'warn',
+      event: 'bundle.state_holder_comparison_unavailable',
+      fields: { reason: 'missing' },
+    });
+
+    // Stale load status also reports and logs clearly instead of failing silently.
+    const staleStatus: BundleLoadStatus = {
+      checked_at: '2026-12-23T00:00:00.000Z',
+      loads: [
+        {
+          kind: 'full',
+          latest: '20261223T020000Z-full',
+          status: 'loaded',
+          failed_gate: null,
+          active: {
+            version: '20261223T020000Z-full',
+            loaded_at: '2026-12-22T23:50:00.000Z',
+            rows: {},
+          },
+        },
+      ],
+    };
+    await bucket.putJson(BUNDLE_LOAD_STATUS_KEY, staleStatus, BundleLoadStatusSchema);
+    const stale = await previousStateHolderCounts(
+      { bucket },
+      { clock: () => new Date('2026-12-24T12:00:00.000Z') },
+    );
+    expect(stale).toEqual({ status: 'unavailable', reason: 'stale' });
+  });
+
+  it('guards readInputs against an unreadable directory_funnel file without stopping the bundle', async () => {
+    const bucket = createMemoryBucket();
+    const putStageFile = async (
+      stage: 's01-base' | 's09-local',
+      state: string,
+      files: readonly { name: string; rows: readonly Record<string, unknown>[] }[],
+    ) => {
+      const metaFiles = [];
+      for (const file of files) {
+        const bytes = encodeNdjsonGz(file.rows);
+        await bucket.putBytes(
+          bucketKeys.stageOut(stage, state, `${file.name}.ndjson.gz`),
+          bytes,
+          'application/gzip',
+        );
+        metaFiles.push({
+          name: file.name,
+          rows: file.rows.length,
+          sha256: createHash('sha256').update(bytes).digest('hex'),
+        });
+      }
+      await bucket.putJson(
+        bucketKeys.stageMeta(stage, state),
+        {
+          stage,
+          state,
+          run_id: 'test-run',
+          started_at: '2026-12-24T00:00:00.000Z',
+          finished_at: '2026-12-24T00:01:00.000Z',
+          git_sha: '0'.repeat(40),
+          datasets: {},
+          files: metaFiles,
+          checks: [],
+        },
+        StageMetaSchema,
+      );
+    };
+
+    await putStageFile('s01-base', 'ZZ', [
+      { name: 'jurisdictions', rows: [jurisdiction('state:ZZ', { state: 'ZZ', kind: 'state' })] },
+      { name: 'districts', rows: [district('tiger:state:99', { jurisdiction_key: 'state:ZZ' })] },
+      { name: 'district_fallbacks', rows: [] },
+      { name: 'geometry', rows: [] },
+      { name: 'coverage', rows: [] },
+    ]);
+    await putStageFile('s09-local', 'ZZ', [
+      { name: 'people', rows: [] },
+      { name: 'person_aliases', rows: [] },
+      { name: 'officeholders', rows: [] },
+      { name: 'facts', rows: [] },
+      { name: 'assets', rows: [] },
+      {
+        name: DIRECTORY_FUNNEL_FILE,
+        rows: [
+          {
+            directory: 'zz-broken-dir',
+            state: 'ZZ',
+            status: 'ok',
+            rows_read: 1,
+            rows_matched: 0,
+            people_seated: 0,
+            sole_source: 0,
+            confirmed_source: 0,
+            // Unknown future loss reason must never crash the whole national bundle.
+            loss_reasons: { future_unrecognized_reason: 1 },
+          },
+        ],
+      },
+    ]);
+
+    const { log, lines } = captureLogger();
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-24T02:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    const inputs = await readInputs(ctx, ['ZZ']);
+    expect(inputs.states).toHaveLength(1);
+    expect(inputs.states[0]?.local?.directory_funnel).toEqual([]);
+    expect(
+      lines.some(
+        (line) =>
+          line.parsed.event === 'bundle.directory_funnel_unreadable' && line.parsed.state === 'ZZ',
+      ),
+    ).toBe(true);
+  });
+});

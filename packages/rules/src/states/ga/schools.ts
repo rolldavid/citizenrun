@@ -10,6 +10,7 @@
 // holiday reaches, so no date is rolled.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
+import { gaLocalCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -423,7 +424,6 @@ export const gaSchoolsPart: StateRulesPart = {
     }
     throw new RangeError(`ga schools: unknown track set ${office.trackSet}`);
   },
-  // No canvass or certification section was read for these offices: no computable date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }, holidays) => gaLocalCertification(contest, holidays),
   runPlan: schoolRunPlan,
 };
