@@ -3572,6 +3572,178 @@ describe('contact values in roster holdings (D-084)', () => {
     expect(runaway.officeholders).toEqual([]);
     expect(runaway.counts['roster_over_seats']).toBe(46);
   });
+
+  it('resolves a 5-seat board clash by keeping 4 corroborated members plus 1 from the newer list without raising confidence', () => {
+    const board = 'zz-fixture-city-council';
+    const olderChecked = '2026-01-10T12:00:00.000Z';
+    const newerChecked = '2026-06-15T12:00:00.000Z';
+    const oldUrl = 'https://directory.example.gov/boards/fixture';
+    const newUrl = 'https://www.fixturecity.example.gov/council';
+    const makeMember = (
+      first: string,
+      last: string,
+      opts: { kind: 'directory' | 'body_page'; directory?: string; url: string; checkedAt: string },
+    ): RosterHolding =>
+      holding(board, `${first} ${last}`, {
+        kind: opts.kind,
+        ...(opts.directory === undefined ? {} : { directory: opts.directory }),
+        name: `${first} ${last}`,
+        first,
+        last,
+        proof: {
+          source_url: opts.url,
+          quote: `Councilmember ${first} ${last}`,
+          confidence: 'medium',
+          checked_at: opts.checkedAt,
+        },
+      });
+
+    const olderList = [
+      ['Alice', 'Alder'],
+      ['Bob', 'Birch'],
+      ['Carol', 'Cedar'],
+      ['Dave', 'Dogwood'],
+      ['Eve', 'Elm'],
+    ].map(([first, last]) =>
+      makeMember(first ?? '', last ?? '', {
+        kind: 'directory',
+        directory: 'zz-state-dir',
+        url: oldUrl,
+        checkedAt: olderChecked,
+      }),
+    );
+    const newerList = [
+      ['Alice', 'Alder'],
+      ['Bob', 'Birch'],
+      ['Carol', 'Cedar'],
+      ['Dave', 'Dogwood'],
+      ['Frank', 'Fir'],
+    ].map(([first, last]) =>
+      makeMember(first ?? '', last ?? '', {
+        kind: 'body_page',
+        url: newUrl,
+        checkedAt: newerChecked,
+      }),
+    );
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...olderList, ...newerList],
+      seats: new Map([[board, 5]]),
+      derived: [],
+    });
+
+    const peopleByKey = new Map(merged.people.map((p) => [p.source_key, p]));
+    const seatedNames = merged.officeholders
+      .map((row) => peopleByKey.get(row.person_key)?.name)
+      .sort();
+    expect(seatedNames).toEqual([
+      'Alice Alder',
+      'Bob Birch',
+      'Carol Cedar',
+      'Dave Dogwood',
+      'Frank Fir',
+    ]);
+    // Never exceed seats, never raise confidence on a clash, and record conflict cleanly.
+    expect(merged.officeholders).toHaveLength(5);
+    expect(
+      merged.officeholders.every((row) => row.field_meta['person']?.confidence === 'medium'),
+    ).toBe(true);
+    expect(
+      merged.officeholders.every(
+        (row) => row.field_meta['person']?.second_source_url === undefined,
+      ),
+    ).toBe(true);
+    expect(merged.counts['roster_high']).toBe(0);
+    expect(merged.counts['roster_conflict_resolved']).toBe(1);
+    expect(merged.counts['roster_over_seats']).toBe(1);
+    const frankRow = merged.officeholders.find(
+      (row) => peopleByKey.get(row.person_key)?.name === 'Frank Fir',
+    );
+    expect(frankRow?.field_meta['person']?.conflict).toEqual([
+      {
+        value: 'Eve Elm',
+        source_url: oldUrl,
+        quote: 'Councilmember Eve Elm',
+        checked_at: olderChecked,
+      },
+    ]);
+    expect(merged.listed.map((row) => [row.name, row.reason])).toEqual([['Eve Elm', 'over_seats']]);
+    expect(merged.attempts.filter((a) => !a.rejected)).toHaveLength(5);
+    expect(merged.attempts.filter((a) => a.rejected)).toHaveLength(1);
+  });
+
+  it('breaks same-date ties by source authority and coverage, and keeps only intersection on an unbreakable tie', () => {
+    const board = 'zz-fixture-school-board';
+    const sameDate = '2026-06-15T12:00:00.000Z';
+    const makeMember = (
+      first: string,
+      last: string,
+      kind: 'directory' | 'roster_page',
+      url: string,
+      directory?: string,
+    ): RosterHolding =>
+      holding(board, `${first} ${last}`, {
+        kind,
+        ...(directory === undefined ? {} : { directory }),
+        name: `${first} ${last}`,
+        first,
+        last,
+        proof: {
+          source_url: url,
+          quote: `Board Member ${first} ${last}`,
+          confidence: 'medium',
+          checked_at: sameDate,
+        },
+      });
+
+    // Higher authority (directory > roster_page) breaks a same-date tie for the disputed seat.
+    const byAuthority = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        makeMember('Alice', 'Alder', 'roster_page', 'https://county.example.gov/roster'),
+        makeMember('Bob', 'Birch', 'roster_page', 'https://county.example.gov/roster'),
+        makeMember('Eve', 'Elm', 'roster_page', 'https://county.example.gov/roster'),
+        makeMember('Alice', 'Alder', 'directory', 'https://state.example.gov/dir', 'state-dir'),
+        makeMember('Bob', 'Birch', 'directory', 'https://state.example.gov/dir', 'state-dir'),
+        makeMember('Frank', 'Fir', 'directory', 'https://state.example.gov/dir', 'state-dir'),
+      ],
+      seats: new Map([[board, 3]]),
+      derived: [],
+    });
+    const authorityPeople = new Map(byAuthority.people.map((p) => [p.source_key, p.name]));
+    expect(byAuthority.officeholders.map((r) => authorityPeople.get(r.person_key)).sort()).toEqual([
+      'Alice Alder',
+      'Bob Birch',
+      'Frank Fir',
+    ]);
+    expect(byAuthority.counts['roster_high']).toBe(0);
+
+    // Unbreakable tie (same date, authority and coverage) keeps the 2 corroborated members only.
+    const tied = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        makeMember('Alice', 'Alder', 'directory', 'https://dir-a.example.gov/b', 'dir-a'),
+        makeMember('Bob', 'Birch', 'directory', 'https://dir-a.example.gov/b', 'dir-a'),
+        makeMember('Eve', 'Elm', 'directory', 'https://dir-a.example.gov/b', 'dir-a'),
+        makeMember('Alice', 'Alder', 'directory', 'https://dir-b.example.gov/b', 'dir-b'),
+        makeMember('Bob', 'Birch', 'directory', 'https://dir-b.example.gov/b', 'dir-b'),
+        makeMember('Frank', 'Fir', 'directory', 'https://dir-b.example.gov/b', 'dir-b'),
+      ],
+      seats: new Map([[board, 3]]),
+      derived: [],
+    });
+    const tiedPeople = new Map(tied.people.map((p) => [p.source_key, p.name]));
+    expect(tied.officeholders.map((r) => tiedPeople.get(r.person_key)).sort()).toEqual([
+      'Alice Alder',
+      'Bob Birch',
+    ]);
+    expect(tied.counts['roster_over_seats']).toBe(2);
+    expect(tied.counts['roster_high']).toBe(0);
+  });
 });
 
 describe('live cloud drop and matching leak fixes', () => {
