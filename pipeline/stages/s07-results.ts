@@ -172,6 +172,11 @@ export const MEDSL_YEARS_CHECK = 'medsl_years';
 /** The blocking check of the state part: the export could be read in the stored format. */
 export const RESULTS_EXPORT_FORMAT_CHECK = 'results_export_format';
 
+/** The blocking check: the state's total results did not drop past the shrink threshold. */
+export const RESULTS_SHRINK_CHECK = 'results_shrink';
+export const RESULTS_SHRINK_MAX_PCT = 5;
+export const RESULTS_SHRINK_MIN_ROWS = 25;
+
 /** The check of the state part, with the export's counts as JSON (PIPE-results-state). */
 export const RESULTS_EXPORT_CHECK = 'results_export';
 
@@ -180,6 +185,8 @@ export type ResultsPart = NonNullable<StageOptions['part']>;
 
 export type S07ResultsDeps = {
   readonly withScratchDb: typeof withScratchDb;
+  /** The MEDSL year loader; loadMedslYear unless a test gives another. */
+  readonly loadMedslYear?: typeof loadMedslYear;
   /** The state exports' run; runStateResults unless a test gives another. */
   readonly runStateResults?: typeof runStateResults;
   /** The hosts of data/sources.yaml entries with `results_host: true`. */
@@ -894,12 +901,50 @@ function yearDetail(source: MedslYearSource): string {
   return source.status === 'ok' ? 'ok' : `${source.status}:${source.detail}`;
 }
 
+export type ResultsShrinkCheck = {
+  readonly state: string;
+  readonly previous: number;
+  readonly current: number;
+  readonly drop: number;
+  readonly passed: boolean;
+};
+
+/**
+ * Evaluates whether a state's total results fell by more than 5% and more than 25 rows compared
+ * to its previous stored output. Passes when there is no previous output or when results grow.
+ */
+export function checkResultsShrink(
+  state: string,
+  current: number,
+  previous: number | null,
+): ResultsShrinkCheck {
+  if (previous === null || previous <= 0) {
+    return { state, previous: previous ?? 0, current, drop: 0, passed: true };
+  }
+  const drop = previous - current;
+  const shrunk = drop > RESULTS_SHRINK_MIN_ROWS && drop * 100 > RESULTS_SHRINK_MAX_PCT * previous;
+  return { state, previous, current, drop: Math.max(0, drop), passed: !shrunk };
+}
+
+/** The blocking `results_shrink` check for one state. */
+export function resultsShrinkCheck(state: string, current: number, previous: number | null): Check {
+  const checked = checkResultsShrink(state, current, previous);
+  return {
+    name: RESULTS_SHRINK_CHECK,
+    passed: checked.passed,
+    detail:
+      previous === null
+        ? `rows=${String(current)} previous=none`
+        : `state=${state} rows=${String(current)} previous=${String(previous)} drop=${String(checked.drop)}`,
+  };
+}
+
 /** Stage 7's results step with the scratch database `deps.withScratchDb` gives. */
 export function makeS07Results(deps: S07ResultsDeps): HistoryStageModule {
   return {
     id: 's07-results',
     milestone: 3,
-    blockingChecks: [MEDSL_YEARS_CHECK, RESULTS_EXPORT_FORMAT_CHECK],
+    blockingChecks: [MEDSL_YEARS_CHECK, RESULTS_EXPORT_FORMAT_CHECK, RESULTS_SHRINK_CHECK],
     async states(ctx) {
       // The national run (`US`, PIPE-results-money step 8) comes after the states stage 2 wrote.
       const states = await listStageStates(ctx, 's02-known');
@@ -1000,6 +1045,7 @@ async function previousOutput(ctx: RunContext, state: string) {
   const stored = (await loadStageRows(ctx, 's07-results', state, 'results', StoredRowSchema)) ?? [];
   const results: StoredRow[] = stored.map((raw) => ({ raw, row: BResultSchema.parse(raw) }));
   return {
+    hasPrevious: meta !== null,
     results,
     unmapped: (await loadStageRows(ctx, 's07-results', state, 'unmapped', StoredRowSchema)) ?? [],
     coverage: (await loadStageRows(ctx, 's07-results', state, 'coverage', StoredRowSchema)) ?? [],
@@ -1450,12 +1496,31 @@ async function runPart(
     datasets,
   });
 
+  const writeChecked = async (
+    results: readonly Readonly<Record<string, unknown>>[],
+    unmapped: readonly Readonly<Record<string, unknown>>[],
+    coverage: readonly Readonly<Record<string, unknown>>[],
+    checks: readonly Check[],
+    datasets: Datasets,
+    previousCount: number | null,
+  ): Promise<StageResult> => {
+    const shrink = resultsShrinkCheck(state, results.length, previousCount);
+    const allChecks = [...checks, shrink];
+    if (!shrink.passed) {
+      return { files: [], checks: allChecks, datasets };
+    }
+    return write(results, unmapped, coverage, allChecks, datasets);
+  };
+
   if (part === 'state') {
     crosswalk = await districtHistory(ctx, state);
     // Never the MEDSL path: the previous output's MEDSL rows, files and checks are kept.
     const previous = await previousOutput(ctx, state);
+    const previousCount = previous.hasPrevious ? previous.results.length : null;
     const medsl = previous.results.filter((item) => !isStateExportRow(item.row, hosts));
-    const keptChecks = previous.checks.filter((check) => !isExportCheck(check.name));
+    const keptChecks = previous.checks.filter(
+      (check) => !isExportCheck(check.name) && check.name !== RESULTS_SHRINK_CHECK,
+    );
     const keptDatasets = Object.fromEntries(
       Object.entries(previous.datasets).filter(([id]) => !STATE_EXPORT_DATASETS.has(id)),
     );
@@ -1496,12 +1561,18 @@ async function runPart(
         previous.coverage,
         await previousModeConflicts(ctx, state),
       );
-      return write(
+      return writeChecked(
         merged.results,
         previous.unmapped,
         merged.coverage,
-        [...previous.checks.filter((check) => !isHistoryCheck(check.name)), ...history.checks],
+        [
+          ...previous.checks.filter(
+            (check) => !isHistoryCheck(check.name) && check.name !== RESULTS_SHRINK_CHECK,
+          ),
+          ...history.checks,
+        ],
         { ...history.datasets, ...previous.datasets },
+        previousCount,
       );
     }
     const exported = await statePart(
@@ -1523,12 +1594,13 @@ async function runPart(
       previous.coverage,
       await previousModeConflicts(ctx, state),
     );
-    return write(
+    return writeChecked(
       merged.results,
       previous.unmapped,
       merged.coverage,
       [...keptChecks, ...exported.checks],
       { ...keptDatasets, ...exported.datasets },
+      previousCount,
     );
   }
 
@@ -1540,13 +1612,36 @@ async function runPart(
   }
   crosswalk = fresh.crosswalk;
   const previous = await previousOutput(ctx, state);
+  const previousCount = previous.hasPrevious ? previous.results.length : null;
   const previousExport = previous.results.filter((item) => isStateExportRow(item.row, hosts));
   const medsl: (StoredRow | BResult)[] = [...fresh.results];
+  const current = new Set(offices.refs.map((ref) => ref.slug));
+  const keys = new Set(fresh.results.map((row) => row.source_key));
+  // Keep previous rows of any MEDSL year that failed to read so an upstream outage cannot drop it.
+  for (const id of fresh.failedMedslDatasets) {
+    const dataset = previous.datasets[id];
+    if (dataset === undefined) continue;
+    const retained = previous.results.filter(
+      ({ row }) =>
+        !isStateExportRow(row, hosts) &&
+        row.source_url === dataset.source_url &&
+        current.has(row.office_key) &&
+        !keys.has(row.source_key),
+    );
+    if (retained.length === 0) continue;
+    appendAll(medsl, retained);
+    for (const { row } of retained) keys.add(row.source_key);
+    fresh.datasets[id] = dataset;
+    fresh.coverage.push({ name: `retained:${id}`, value: retained.length });
+    ctx.log.warn('s07_results.medsl_year_retained', {
+      state,
+      dataset: id,
+      rows: retained.length,
+    });
+  }
   // Weekly and later-window runs do not reopen the national files. Keep their rows for
   // offices still present, with their original provenance, unless a fresh release covers them.
   if (deps.fromYear === undefined || deps.fromYear > 2018) {
-    const current = new Set(offices.refs.map((ref) => ref.slug));
-    const keys = new Set(fresh.results.map((row) => row.source_key));
     for (const id of MEDSL_HISTORY_IDS) {
       const dataset = previous.datasets[id];
       if (dataset === undefined) continue;
@@ -1558,6 +1653,7 @@ async function runPart(
       );
       if (retained.length === 0) continue;
       appendAll(medsl, retained);
+      for (const { row } of retained) keys.add(row.source_key);
       fresh.datasets[id] = dataset;
       fresh.coverage.push({ name: `retained:${id}`, value: retained.length });
     }
@@ -1573,7 +1669,7 @@ async function runPart(
       fresh.coverage,
       fresh.modeConflicts,
     );
-    return write(
+    return writeChecked(
       merged.results,
       fresh.unmapped,
       merged.coverage,
@@ -1584,6 +1680,7 @@ async function runPart(
           Object.entries(previous.datasets).filter(([id]) => STATE_EXPORT_DATASETS.has(id)),
         ),
       },
+      previousCount,
     );
   }
   // `all`: MEDSL first, then the state part on the fresh MEDSL rows.
@@ -1616,12 +1713,13 @@ async function runPart(
     fresh.coverage,
     fresh.modeConflicts,
   );
-  return write(
+  return writeChecked(
     merged.results,
     fresh.unmapped,
     merged.coverage,
     [...fresh.checks, ...exported.checks],
     { ...fresh.datasets, ...exported.datasets },
+    previousCount,
   );
 }
 
@@ -1638,6 +1736,8 @@ type MedslPart =
       modeConflicts: readonly ConflictRow[];
       checks: Check[];
       datasets: Datasets;
+      /** By-state MEDSL dataset ids that failed to read in this run. */
+      failedMedslDatasets: readonly string[];
     };
 
 /** The state's offices from stage 2 and stage 4: their references and titles. */
@@ -1738,8 +1838,9 @@ async function medslPart(
     {};
   const sources: { year: MedslYear; source: MedslHistorySource }[] = [];
   // The by-state releases are always read. The two national files supplement 2018 independently.
+  const readMedslYear = deps.loadMedslYear ?? loadMedslYear;
   for (const year of MEDSL_YEARS) {
-    sources.push({ year, source: await loadMedslYear(ctx, year, state) });
+    sources.push({ year, source: await readMedslYear(ctx, year, state) });
   }
   if (deps.fromYear !== undefined && deps.fromYear <= 2018) {
     for (const source of await loadMedslHistorySources(ctx, state, deps.fromYear)) {
@@ -1832,6 +1933,7 @@ async function medslPart(
   const skippedRegularSenateDates = new Set<string>();
   const checkedAt = ctx.now.toISOString();
   const yearsRead = new Set<MedslYear>();
+  const failedMedslDatasets: string[] = [];
   for (const { year, source } of sources) {
     const history = HISTORY_DATASETS.has(source.datasetId);
     let detail = yearDetail(source);
@@ -1915,6 +2017,9 @@ async function medslPart(
       }
     }
     if (history && !passed) bump(counts, `missing:${source.datasetId}`);
+    if (!history && !passed && (source.status === 'failed' || source.status === 'ok')) {
+      failedMedslDatasets.push(source.datasetId);
+    }
     ctx.log.info('s07_results.year', {
       state,
       year,
@@ -2046,6 +2151,11 @@ async function medslPart(
     .map(([name, value]) => CoverageRowSchema.parse({ name, value }))
     .sort((a, b) => byteOrder(a.name, b.name));
 
+  const failedSet = new Set(failedMedslDatasets);
+  const keptDatasets = Object.fromEntries(
+    Object.entries(datasets).filter(([id]) => !failedSet.has(id)),
+  );
+
   // 10. Written by the part's caller.
   return {
     kind: 'rows',
@@ -2056,7 +2166,8 @@ async function medslPart(
     coverage,
     modeConflicts,
     checks,
-    datasets,
+    datasets: keptDatasets,
+    failedMedslDatasets,
   };
 }
 

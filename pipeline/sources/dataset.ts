@@ -11,6 +11,8 @@ import type { RunContext } from '../lib/runner.ts';
 import { toTempFile } from '../lib/zip.ts';
 
 export const EDITION_RECORD_FILE = '_edition.json';
+/** Folder holding one metadata record per stored file so parallel writers never clobber each other. */
+export const EDITION_FILES_DIR = '_files';
 
 const EditionFileSchema = z.strictObject({
   name: z.string().min(1).max(200),
@@ -20,6 +22,18 @@ const EditionFileSchema = z.strictObject({
   etag: z.string().max(500).nullable(),
   last_modified: z.string().max(100).nullable(),
 });
+type EditionFile = z.infer<typeof EditionFileSchema>;
+
+export const EditionFileRecordSchema = z.strictObject({
+  dataset: z.string().min(1).max(100),
+  edition: z.string().min(1).max(100),
+  downloaded_on: IsoDateSchema,
+  confirmed_on: IsoDateSchema.optional(),
+  source_url: SafeUrlSchema,
+  seeded: z.boolean(),
+  file: EditionFileSchema,
+});
+export type EditionFileRecord = z.infer<typeof EditionFileRecordSchema>;
 
 export const EditionRecordSchema = z.strictObject({
   dataset: z.string().min(1).max(100),
@@ -73,17 +87,120 @@ function runCache(ctx: RunContext): RunCache {
 }
 
 const recordId = (dataset: string, edition: string): string => `${dataset}/${edition}`;
+const FILE_RECORD_BATCH = 16;
 
-/** The edition record of a dataset edition, or null when there is none. */
+function editionPrefix(dataset: string, edition: string): string {
+  const recordKey = bucketKeys.dataset(dataset, edition, EDITION_RECORD_FILE);
+  return recordKey.slice(0, -EDITION_RECORD_FILE.length);
+}
+
+/** Prefix holding per-file metadata records for a dataset edition. */
+export function editionFilesPrefix(dataset: string, edition: string): string {
+  return `${editionPrefix(dataset, edition)}${EDITION_FILES_DIR}/`;
+}
+
+/** Bucket key for one file's metadata record (`_files/<name>.json`) under a dataset edition. */
+export function editionFileRecordKey(dataset: string, edition: string, file: string): string {
+  // Validate dataset, edition, and file name segments through bucketKeys.dataset.
+  bucketKeys.dataset(dataset, edition, file);
+  return `${editionFilesPrefix(dataset, edition)}${file}.json`;
+}
+
+/** Records an edition metadata object in this run's in-memory cache without writing to storage. */
+export function rememberEditionRecord(ctx: RunContext, record: EditionRecord): void {
+  runCache(ctx).records.set(recordId(record.dataset, record.edition), record);
+}
+
+function mergeEditionRecords(
+  legacy: EditionRecord | null,
+  fileRecords: readonly EditionFileRecord[],
+): EditionRecord | null {
+  const first = legacy ?? fileRecords[0];
+  if (first === undefined) {
+    return null;
+  }
+  const filesByName = new Map<string, EditionFile>();
+  for (const file of legacy?.files ?? []) {
+    filesByName.set(file.name, file);
+  }
+  let downloadedOn = legacy?.downloaded_on ?? first.downloaded_on;
+  let confirmedOn = legacy?.confirmed_on;
+  let seeded = legacy?.seeded ?? false;
+  for (const rec of fileRecords) {
+    filesByName.set(rec.file.name, rec.file);
+    if (rec.downloaded_on > downloadedOn) {
+      downloadedOn = rec.downloaded_on;
+    }
+    if (
+      rec.confirmed_on !== undefined &&
+      (confirmedOn === undefined || rec.confirmed_on > confirmedOn)
+    ) {
+      confirmedOn = rec.confirmed_on;
+    }
+    seeded ||= rec.seeded;
+  }
+  const files = [...filesByName.values()].sort((a, b) =>
+    a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+  );
+  return {
+    dataset: first.dataset,
+    edition: first.edition,
+    downloaded_on: downloadedOn,
+    ...(confirmedOn !== undefined && confirmedOn > downloadedOn
+      ? { confirmed_on: confirmedOn }
+      : {}),
+    source_url: legacy?.source_url ?? first.source_url,
+    seeded,
+    files,
+  };
+}
+
+async function readFileRecords(
+  ctx: RunContext,
+  dataset: string,
+  edition: string,
+): Promise<EditionFileRecord[]> {
+  const prefix = editionFilesPrefix(dataset, edition);
+  const keys: string[] = [];
+  for await (const obj of ctx.bucket.list(prefix)) {
+    const rel = obj.key.slice(prefix.length);
+    if (rel.endsWith('.json') && !rel.includes('/')) {
+      keys.push(obj.key);
+    }
+  }
+  const records: EditionFileRecord[] = [];
+  for (let i = 0; i < keys.length; i += FILE_RECORD_BATCH) {
+    const batch = await Promise.all(
+      keys
+        .slice(i, i + FILE_RECORD_BATCH)
+        .map((key) => ctx.bucket.getJson(key, EditionFileRecordSchema)),
+    );
+    for (const item of batch) {
+      if (item !== null) {
+        records.push(item);
+      }
+    }
+  }
+  return records;
+}
+
+/**
+ * The edition record of a dataset edition, merging the legacy `_edition.json` with any per-file
+ * records under `_files/`, or null when neither exists.
+ */
 export async function readEditionRecord(
   ctx: RunContext,
   dataset: string,
   edition: string,
 ): Promise<EditionRecord | null> {
-  const record = await ctx.bucket.getJson(
-    bucketKeys.dataset(dataset, edition, EDITION_RECORD_FILE),
-    EditionRecordSchema,
-  );
+  const [legacy, fileRecords] = await Promise.all([
+    ctx.bucket.getJson(
+      bucketKeys.dataset(dataset, edition, EDITION_RECORD_FILE),
+      EditionRecordSchema,
+    ),
+    readFileRecords(ctx, dataset, edition),
+  ]);
+  const record = mergeEditionRecords(legacy, fileRecords);
   if (record !== null) {
     runCache(ctx).records.set(recordId(dataset, edition), record);
   }
@@ -96,7 +213,29 @@ async function writeEditionRecord(ctx: RunContext, record: EditionRecord): Promi
     record,
     EditionRecordSchema,
   );
-  runCache(ctx).records.set(recordId(record.dataset, record.edition), record);
+  const cache = runCache(ctx).records;
+  const id = recordId(record.dataset, record.edition);
+  const existing = cache.get(id);
+  if (existing === undefined) {
+    cache.set(id, record);
+    return;
+  }
+  const byName = new Map(existing.files.map((file) => [file.name, file]));
+  for (const file of record.files) {
+    byName.set(file.name, file);
+  }
+  cache.set(id, {
+    ...record,
+    files: [...byName.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)),
+  });
+}
+
+async function writeEditionFileRecord(ctx: RunContext, record: EditionFileRecord): Promise<void> {
+  await ctx.bucket.putJson(
+    editionFileRecordKey(record.dataset, record.edition, record.file.name),
+    record,
+    EditionFileRecordSchema,
+  );
 }
 
 const HTML = /^text\/html\b/i;
@@ -149,6 +288,17 @@ export async function ensureDatasetFile(
       }
       // A revalidation is a fetch: the record keeps the day the source was confirmed (D-968).
       if (record !== null && (record.confirmed_on ?? record.downloaded_on) < ctx.today) {
+        if (listed !== null) {
+          await writeEditionFileRecord(ctx, {
+            dataset: record.dataset,
+            edition: record.edition,
+            downloaded_on: record.downloaded_on,
+            confirmed_on: ctx.today,
+            source_url: record.source_url,
+            seeded: record.seeded,
+            file: listed,
+          });
+        }
         await writeEditionRecord(ctx, { ...record, confirmed_on: ctx.today });
       }
       cache.confirmed.add(fileKey);
@@ -182,6 +332,16 @@ export async function ensureDatasetFile(
         etag: result.etag,
         last_modified: result.lastModified,
       };
+      const sourceUrl = record?.source_url ?? opts.sourceUrl ?? opts.url;
+      const seeded = record?.seeded ?? false;
+      await writeEditionFileRecord(ctx, {
+        dataset: opts.dataset,
+        edition: opts.edition,
+        downloaded_on: ctx.today,
+        source_url: sourceUrl,
+        seeded,
+        file: entry,
+      });
       const files = (record?.files ?? []).filter((file) => file.name !== opts.file);
       files.push(entry);
       files.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
@@ -189,8 +349,8 @@ export async function ensureDatasetFile(
         dataset: opts.dataset,
         edition: opts.edition,
         downloaded_on: ctx.today,
-        source_url: record?.source_url ?? opts.sourceUrl ?? opts.url,
-        seeded: record?.seeded ?? false,
+        source_url: sourceUrl,
+        seeded,
         files,
       });
       cache.confirmed.add(fileKey);
