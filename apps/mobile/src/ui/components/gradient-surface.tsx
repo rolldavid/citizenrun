@@ -14,7 +14,7 @@ import {
 } from '@/ui/motion';
 import type { AnimatedStyle } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { glow, radius } from '@/ui/tokens';
+import { glow, radius, size } from '@/ui/tokens';
 import type { GlowToken, LinearGradientToken } from '@/ui/tokens';
 
 import { OnGradientSurface } from './pressable';
@@ -42,6 +42,9 @@ const HALF_TURN = 180;
 
 /** How often a surface that moves looks whether it is still on the screen. */
 const ON_SCREEN_CHECK_MS = 500;
+
+/** The widest a block's glows are measured by: the column of a phone and a little more. */
+const BLOCK_GLOW_WIDEST = size.authPanel;
 
 const SURFACE: ViewStyle = { overflow: 'hidden' };
 
@@ -82,14 +85,21 @@ function gradientLine(
   };
 }
 
-/** Where a glow's centre stands in the box and how far it reaches: all shares of the box's width. */
-function glowPlace(token: GlowToken, box: Box): { x: number; y: number; reach: number } {
+/**
+ * Where a glow's centre stands in the box and how far it reaches: all shares of one width, the box's
+ * own, or on a block of a wide page the widest a glow is measured by, so it stays in its corner.
+ */
+function glowPlace(
+  token: GlowToken,
+  box: Box,
+  share: number,
+): { x: number; y: number; reach: number } {
   const [inX, inY] = token.centre;
   const fromRight = token.corner === 'top-right';
   return {
-    x: fromRight ? box.width - inX * box.width : inX * box.width,
-    y: fromRight ? inY * box.width : box.height - inY * box.width,
-    reach: token.radius * box.width,
+    x: fromRight ? box.width - inX * share : inX * share,
+    y: fromRight ? inY * share : box.height - inY * share,
+    reach: token.radius * share,
   };
 }
 
@@ -133,10 +143,12 @@ function GlowLayer(props: {
   token: GlowToken;
   id: string;
   box: Box;
+  /** The width the glow's token is a share of. */
+  share: number;
   float: AnimatedStyle;
 }): JSX.Element {
-  const { token, id, box, float } = props;
-  const { x, y, reach } = glowPlace(token, box);
+  const { token, id, box, share, float } = props;
+  const { x, y, reach } = glowPlace(token, box, share);
   const side = reach * 2;
   const place: ViewStyle = {
     position: 'absolute',
@@ -185,6 +197,8 @@ export function GradientSurface({
   // What the drift and the two floats share: together they are one of the surfaces that move.
   const [surface] = useState<object>(() => ({}));
   const [box, setBox] = useState<Box | null>(null);
+  const share =
+    box === null ? 0 : corners === 'heroBlock' ? Math.min(box.width, BLOCK_GLOW_WIDEST) : box.width;
   const hasCoral = glows.includes('coral');
   const hasSky = glows.includes('sky');
 
@@ -258,10 +272,22 @@ export function GradientSurface({
               </Svg>
             </Animated.View>
             {hasCoral ? (
-              <GlowLayer token={glow.coral} id={`coral-${id}`} box={box} float={coralFloat} />
+              <GlowLayer
+                token={glow.coral}
+                id={`coral-${id}`}
+                box={box}
+                share={share}
+                float={coralFloat}
+              />
             ) : null}
             {hasSky ? (
-              <GlowLayer token={glow.sky} id={`sky-${id}`} box={box} float={skyFloat} />
+              <GlowLayer
+                token={glow.sky}
+                id={`sky-${id}`}
+                box={box}
+                share={share}
+                float={skyFloat}
+              />
             ) : null}
           </>
         )}

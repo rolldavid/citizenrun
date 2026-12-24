@@ -48,6 +48,8 @@ export type HeroFrameProps = {
 const CLEAR_OF_GLOW = space.x12 + space.x2;
 /** The bars that stand for a title and its lines while they load. */
 const LOADING_LINES = 3;
+// A title's measure, clear of the glow on a wide hero.
+const LOADING: ViewStyle = { width: '100%', maxWidth: size.actionCard };
 /** The room under the hero's last line. */
 const UNDER_LAST_LINE = space.x8 + space.x3;
 
@@ -160,7 +162,9 @@ export function HeroFrame({
           >
             <View style={stacked ? TITLE_BLOCK : TITLE_COLUMN}>
               {title === null ? (
-                <Skeleton shape="line" lines={LOADING_LINES} tone="hero" />
+                <View style={LOADING}>
+                  <Skeleton shape="line" lines={LOADING_LINES} tone="hero" />
+                </View>
               ) : (
                 <Text
                   ref={titleRef}

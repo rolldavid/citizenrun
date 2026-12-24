@@ -21,6 +21,9 @@ const LOADING_LINES = 6;
 /** The first facts while they load: the two that lead. */
 const TILES = ['first', 'second'] as const;
 
+/** The room of the hero's pill while it loads. */
+const PILL = size.actionCard / 2;
+
 const FILL: ViewStyle = { flex: 1, overflow: 'hidden' };
 const FIRST: ViewStyle = { marginTop: -size.heroOverlap };
 const LINES: ViewStyle = { paddingTop: space.x6 };
@@ -87,6 +90,12 @@ export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Elem
             <HeroFrame
               appBar={{ variant: 'screen', title: null, onBack }}
               form={layout.breakpoint === 'compact' ? 'bleed' : 'block'}
+              // As high as the pill, so nothing moves when the office's own comes.
+              pill={
+                <View {...QUIET}>
+                  <Skeleton shape="block" width={PILL} height={space.x8} tone="hero" />
+                </View>
+              }
               title={null}
               drawing={<View />}
               testID={OFFICE_TEST_IDS.heroLoading}
