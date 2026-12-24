@@ -6,7 +6,6 @@ import type { GestureResponderEvent, ViewStyle } from 'react-native';
 
 import { replaceWith } from '@/lib/navigation';
 import { Dialog } from '@/ui/components/dialog';
-import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
 import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
@@ -28,12 +27,12 @@ type SettingsData = Extract<SettingsViewModel, { status: 'ready' }>['data'];
 const FIRST_PAGE = '/settings/profile';
 const LIST_PATH = '/settings';
 
-const GROUP: ViewStyle = { marginTop: space.x6 };
+const GROUP: ViewStyle = { marginTop: space.x4 + space.x1 };
 // The rows stand on one card, each with the corner of what holds it less the card's own edge.
 const CARD: ViewStyle = { gap: space.pip, padding: space.x1, borderRadius: radius.row };
-const VERSION: ViewStyle = { marginTop: space.x4, paddingHorizontal: space.x4 };
-// The label of a group starts where the icons of its rows do.
-const HEAD: ViewStyle = { paddingLeft: space.x4 };
+const VERSION: ViewStyle = { marginTop: space.x4, paddingHorizontal: space.x3 };
+// The label of a group stands a little in from the card's edge.
+const HEAD: ViewStyle = { paddingLeft: space.x3, paddingBottom: space.x2 };
 
 type RowSpec = Pick<SettingsRowProps, 'icon' | 'label' | 'testID'> & { href: string };
 
@@ -235,7 +234,9 @@ export function SettingsList({
       {groups.map((group, index) => (
         <View key={group.label} style={index === 0 ? null : GROUP}>
           <View style={HEAD}>
-            <SectionHeader label={group.label} level={2} />
+            <Text role="eyebrow" tone="secondary" heading={2}>
+              {group.label}
+            </Text>
           </View>
           <Card>{group.rows.map((row, place) => pageRow(row, group.from + place))}</Card>
         </View>
