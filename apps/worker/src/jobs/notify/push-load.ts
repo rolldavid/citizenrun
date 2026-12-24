@@ -3,6 +3,7 @@ import type { Db, FlagReader } from '@citizenrun/db';
 import {
   BRAND,
   displayPersonName,
+  localDateTimeIn,
   SuspendedReasonSchema,
   usesGenericAlert,
 } from '@citizenrun/shared';
@@ -528,15 +529,17 @@ async function loadOpenDeclarations(
  * The render input for rows of one recipient, newest first: a fixed number of queries for the
  * whole set, whatever its size and types. Rows whose target fails its schema, whose office is gone,
  * whose actor has no handle or whose deadline no row states any more are left out; a target that
- * fails logs `notify.push.target_invalid` with the row's id. A suspension notice while the support
- * address is not known is left out with
- * `notify.push.skipped` `no_support_email`: its sentence names that address (04 section 4.7).
+ * fails logs `notify.push.target_invalid` with the row's id, and an unknown deadline
+ * `notify.push.skipped` `deadline_unknown`. `now` tells which filing tracks have closed. A
+ * suspension notice while the support address is not known is left out with `notify.push.skipped`
+ * `no_support_email`: its sentence names that address.
  */
 export async function loadPushRows(
   db: Db,
   recipientId: string,
   rows: readonly StoredNotification[],
   log: Logger,
+  now: Date,
   flags: FlagReader | null = null,
 ): Promise<PushRow[]> {
   const parsed: Parsed[] = [];
@@ -660,18 +663,21 @@ export async function loadPushRows(
         break;
       }
       case 'deadline_reminder': {
-        const deadline = currentDeadline(elections.get(row.electionId), row, declaration);
-        if (deadline !== null) {
-          out.push({
-            type: row.type,
-            id: row.id,
-            electionId: row.electionId,
-            closesOn: deadline.closesOn,
-            office,
-            declared: declaration !== null,
-            generic,
-          });
+        const today = localDateTimeIn(office.timezone, now).date;
+        const deadline = currentDeadline(elections.get(row.electionId), row, declaration, today);
+        if (deadline === null) {
+          log.info('notify.push.skipped', { reason: 'deadline_unknown' });
+          break;
         }
+        out.push({
+          type: row.type,
+          id: row.id,
+          electionId: row.electionId,
+          closesOn: deadline.closesOn,
+          office,
+          declared: declaration !== null,
+          generic,
+        });
         break;
       }
       case 'deadline_changed':

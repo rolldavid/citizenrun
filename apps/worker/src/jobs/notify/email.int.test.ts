@@ -3,6 +3,7 @@ import {
   adminAlertRow,
   deadlineChangedRow,
   deadlineReminderRow,
+  filingTracks,
   declarations,
   rateLimits,
   removalRequests,
@@ -742,6 +743,16 @@ describe('J-notify.email deadline emails', () => {
     expect(mailer.sent).toHaveLength(1);
     expect(skipsOf('deadline_reminder')).toEqual(['deadline_passed', 'not_declared']);
     expect(skipsOf('deadline_changed')).toEqual(['declaration_ended']);
+  });
+
+  it('a reminder whose deadline no row states any more is not emailed', async () => {
+    brand.contacts = { ...FIXTURE_CONTACTS };
+    const scenario = await reminderScenario();
+    await getTestDb().update(filingTracks).set({ closesOn: null, closesTime: null });
+    const result = await runJob(notifyEmail, reminderPayload(scenario), deadlineRun());
+    expect(result.outcome).toBe('completed');
+    expect(result.mailer.sent).toEqual([]);
+    expect(skipsOf('deadline_reminder')).toEqual(['deadline_unknown']);
   });
 
   it('skips a notification that is gone or of another type', async () => {

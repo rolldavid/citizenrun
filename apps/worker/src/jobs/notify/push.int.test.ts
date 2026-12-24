@@ -23,6 +23,7 @@ import {
   insertConversation,
   insertDeclaration,
   insertElection,
+  insertFilingTrack,
   insertHelpOffer,
   insertJurisdiction,
   insertMessage,
@@ -513,7 +514,43 @@ describe('J-notify.push', () => {
     const result = await run(single(reminder.id), DAY, push);
     expect(result.outcome).toBe('completed');
     expect(push.messages).toEqual([]);
+    expect(lines('notify.push.skipped').map((line) => line.parsed)).toEqual([
+      expect.objectContaining({ reason: 'deadline_unknown' }),
+    ]);
     expect(await pushedAt(reminder.id)).toBeNull();
+  });
+
+  it("a reminder of a moved track names its new day, never a closed track's", async () => {
+    const db = getTestDb();
+    const target = await office();
+    const user = await recipient();
+    await token(user.id, 'America/Los_Angeles');
+    const election = await insertElection(db, { officeId: target.id });
+    // DAY is 2027-03-02: the own track has closed and the incumbent track moved to 03-08.
+    await insertFilingTrack(db, {
+      electionId: election.id,
+      track: 'nonpartisan',
+      opensOn: null,
+      closesOn: '2027-02-01',
+    });
+    await insertFilingTrack(db, {
+      electionId: election.id,
+      track: 'incumbent',
+      opensOn: null,
+      closesOn: '2027-03-08',
+    });
+    await insertDeclaration(db, { userId: user.id, officeId: target.id, nameInAlerts: true });
+    const reminder = await row(
+      user.id,
+      'deadline_reminder',
+      { ...reminderTarget(target.id, '2027-03-05'), id: election.id },
+      DAY,
+    );
+    const push = new FakePush();
+    await run(single(reminder.id), DAY, push);
+    expect(push.messages.map((message) => [message.body, message.collapseId])).toEqual([
+      [`Filing for ${target.title} closes in 6 days.`, `n:deadline:${election.id}:2027-03-08`],
+    ]);
   });
 
   it('data holds ids only', async () => {

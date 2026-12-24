@@ -266,7 +266,7 @@ async function sendDeadlineEmail(payload: DeadlineEmail, ctx: JobContext): Promi
     ctx.log.info('email.skipped', { template, reason });
   };
 
-  const facts = await loadDeadlineEmailFacts(ctx.db, payload.notificationId, template);
+  const facts = await loadDeadlineEmailFacts(ctx.db, payload.notificationId, template, now);
   if (facts === null) {
     skip('no_notification');
     return;

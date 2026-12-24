@@ -85,17 +85,29 @@ function deadlineOf(date: StoredDeadline, track: ReminderTrack | undefined): Cur
   };
 }
 
+const DAY_MS = 86_400_000;
+
+// Whole days between two `YYYY-MM-DD` dates, whichever is first.
+function daysApart(a: string, b: string): number {
+  return Math.abs(Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / DAY_MS;
+}
+
 /**
- * The deadline a reminder names now. For an open declaration, the track its ballot line selects:
- * the one still closing on the stored date, the declarer's own before the incumbent track, else,
- * when that date moved, the own track that closes first. With no declaration, or no such track,
- * the election's headline deadline. Null when the election is retired or states no date any more:
- * a date no row holds is not sent. An election that is not held keeps the stored values.
+ * The deadline a reminder names now (D-1115); `today` is the calendar date in the office's zone.
+ * For an open declaration, the track its ballot line selects: the one still closing on the stored
+ * date, the declarer's own before the incumbent track. When no selected track closes that day any
+ * more, the date moved: of the tracks still open, the own ones first, the one closing nearest to
+ * the stored date. A closed track is taken only when every one has closed, and the caller then
+ * skips the reminder. With no declaration, or no such track, the election's headline deadline; for
+ * a follower a track still closing on the stored date goes before a headline that moved off it.
+ * Null when the election is retired or states no date any more: a date no row holds is not sent.
+ * An election that is not held keeps the stored values.
  */
 export function currentDeadline(
   election: ReminderElection | undefined,
   stored: StoredDeadline,
   declaration: { ballotLine: string | null } | null,
+  today: string,
 ): CurrentDeadline | null {
   if (election === undefined) {
     return deadlineOf(stored, undefined);
@@ -116,15 +128,25 @@ export function currentDeadline(
         Number(a.track === 'incumbent') - Number(b.track === 'incumbent');
       const dated = selected.filter(isDated);
       const [unmoved] = dated.filter((row) => row.closesOn === stored.closesOn).sort(byKind);
-      const [first] = [...dated].sort(
+      const open = dated.filter((row) => row.closesOn >= today);
+      const [moved] = (open.length > 0 ? open : dated).sort(
         (a, b) =>
-          byKind(a, b) || compareText(a.closesOn, b.closesOn) || compareText(a.track, b.track),
+          byKind(a, b) ||
+          daysApart(a.closesOn, stored.closesOn) - daysApart(b.closesOn, stored.closesOn) ||
+          compareText(a.closesOn, b.closesOn) ||
+          compareText(a.track, b.track),
       );
-      const chosen = unmoved ?? first;
+      const chosen = unmoved ?? moved;
       return chosen === undefined ? null : deadlineOf(chosen, chosen);
     }
   }
   const { filingDeadline } = election;
+  if (declaration === null && filingDeadline !== stored.closesOn) {
+    const kept = tracks.filter(isDated).find((row) => row.closesOn === stored.closesOn);
+    if (kept !== undefined) {
+      return deadlineOf(kept, kept);
+    }
+  }
   if (filingDeadline === null) {
     return null;
   }

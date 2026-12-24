@@ -15,6 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { loadDeadlineEmailFacts } from './email-data.ts';
 
 const CLOSES_ON = '2027-04-01';
+const NOW = new Date('2027-03-18T16:00:00.000Z');
 
 // A partisan office in New York's zone with one election whose `party_primary` and `independent`
 // tracks both close on CLOSES_ON, at different confidences.
@@ -82,7 +83,7 @@ describe('loadDeadlineEmailFacts', () => {
     });
     const id = await reminderFor(independent.id, office.id, election.id, declared.id);
 
-    const facts = await loadDeadlineEmailFacts(db, id, 'deadline_reminder');
+    const facts = await loadDeadlineEmailFacts(db, id, 'deadline_reminder', NOW);
 
     expect(facts).toEqual({
       userId: independent.id,
@@ -106,7 +107,7 @@ describe('loadDeadlineEmailFacts', () => {
       ballotLine: 'party:democratic',
     });
     const primaryId = await reminderFor(democrat.id, office.id, election.id, primary.id);
-    const primaryFacts = await loadDeadlineEmailFacts(db, primaryId, 'deadline_reminder');
+    const primaryFacts = await loadDeadlineEmailFacts(db, primaryId, 'deadline_reminder', NOW);
     expect(primaryFacts?.track).toEqual({
       confidence: 'high',
       sourceUrl: 'https://elections.example.test/primary',
@@ -115,7 +116,7 @@ describe('loadDeadlineEmailFacts', () => {
     // A follower has no declaration: the first track by kind.
     const follower = await insertUser(db);
     const followedId = await reminderFor(follower.id, office.id, election.id, null);
-    const followed = await loadDeadlineEmailFacts(db, followedId, 'deadline_reminder');
+    const followed = await loadDeadlineEmailFacts(db, followedId, 'deadline_reminder', NOW);
     expect(followed?.declaration).toBeNull();
     expect(followed?.track).toEqual({ confidence: 'low', sourceUrl: null });
   });
@@ -139,7 +140,7 @@ describe('loadDeadlineEmailFacts', () => {
     });
     const id = await reminderFor(user.id, office.id, election.id, declared.id);
 
-    const facts = await loadDeadlineEmailFacts(db, id, 'deadline_reminder');
+    const facts = await loadDeadlineEmailFacts(db, id, 'deadline_reminder', NOW);
 
     expect(facts?.track).toEqual({
       confidence: 'high',
@@ -163,7 +164,7 @@ describe('loadDeadlineEmailFacts', () => {
       .set({ closesTime: '12:00' })
       .where(and(eq(filingTracks.electionId, election.id), eq(filingTracks.track, 'independent')));
 
-    const facts = await loadDeadlineEmailFacts(db, id, 'deadline_reminder');
+    const facts = await loadDeadlineEmailFacts(db, id, 'deadline_reminder', NOW);
 
     expect(facts?.reminder).toEqual({
       electionId: election.id,
@@ -188,7 +189,7 @@ describe('loadDeadlineEmailFacts', () => {
       .set({ closesOn: null, closesTime: null })
       .where(and(eq(filingTracks.electionId, election.id), eq(filingTracks.track, 'independent')));
 
-    const facts = await loadDeadlineEmailFacts(db, id, 'deadline_reminder');
+    const facts = await loadDeadlineEmailFacts(db, id, 'deadline_reminder', NOW);
 
     expect(facts?.declaration?.isOpen).toBe(true);
     expect(facts?.reminder).toBeNull();
@@ -218,7 +219,7 @@ describe('loadDeadlineEmailFacts', () => {
       }),
     });
 
-    const facts = await loadDeadlineEmailFacts(db, row.id, 'deadline_changed');
+    const facts = await loadDeadlineEmailFacts(db, row.id, 'deadline_changed', NOW);
 
     expect(facts?.declaration).toEqual({ isOpen: false, isPublic: true, nameInAlerts: false });
     expect(facts?.reminder).toBeNull();
@@ -232,8 +233,8 @@ describe('loadDeadlineEmailFacts', () => {
     const user = await insertUser(db);
     const id = await reminderFor(user.id, office.id, election.id, null);
 
-    expect(await loadDeadlineEmailFacts(db, newId(), 'deadline_reminder')).toBeNull();
-    expect(await loadDeadlineEmailFacts(db, id, 'deadline_changed')).toBeNull();
-    expect(await loadDeadlineEmailFacts(db, id, 'deadline_reminder')).not.toBeNull();
+    expect(await loadDeadlineEmailFacts(db, newId(), 'deadline_reminder', NOW)).toBeNull();
+    expect(await loadDeadlineEmailFacts(db, id, 'deadline_changed', NOW)).toBeNull();
+    expect(await loadDeadlineEmailFacts(db, id, 'deadline_reminder', NOW)).not.toBeNull();
   });
 });

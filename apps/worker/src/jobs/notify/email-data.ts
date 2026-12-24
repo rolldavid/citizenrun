@@ -9,7 +9,7 @@ import {
   users,
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { SuspendedReasonSchema } from '@citizenrun/shared';
+import { SuspendedReasonSchema, localDateTimeIn } from '@citizenrun/shared';
 import type { AccountNoticeKind, SuspendedReason } from '@citizenrun/shared';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { currentDeadline, loadReminderElections } from './reminder-deadline.ts';
@@ -42,13 +42,14 @@ const DECLARATION_COLUMNS = {
 };
 
 /**
- * The facts of one deadline email, read when it is sent. Null when the notification is gone or is
+ * The facts of one deadline email, read when it is sent at `now`. Null when the notification is gone or is
  * not of the template's type.
  */
 export async function loadDeadlineEmailFacts(
   db: Db,
   notificationId: string,
   template: 'deadline_reminder' | 'deadline_changed',
+  now: Date,
 ): Promise<DeadlineEmailFacts | null> {
   const [row] = await db
     .select({
@@ -118,6 +119,7 @@ export async function loadDeadlineEmailFacts(
           (await loadReminderElections(db, [reminderTarget.id])).get(reminderTarget.id),
           { closesOn: reminderTarget.closes_on, closesTime: reminderTarget.closes_time },
           declaration === undefined ? null : { ballotLine: declaration.ballotLine },
+          localDateTimeIn(office.timezone, now).date,
         );
   const reminder: DeadlineEmailFacts['reminder'] =
     reminderTarget === null || deadline === null
