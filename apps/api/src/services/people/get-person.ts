@@ -106,7 +106,7 @@ async function readDetail(db: Db, personId: string): Promise<DetailRow | null> {
   return rows[0] ?? null;
 }
 
-/** The person's seats, current first, then by end date, each with the person's party in that seat's office's context. */
+/** The person's seats: those still in term first (D-1114), then one whose term ended while the person is still named as the holder, then by end date; each with the person's party in that seat's office's context. */
 async function readSeats(
   db: Db,
   input: { personId: string; partyLabel: PartyLabel; now: Date; ctx: CivicReadContext },
@@ -134,7 +134,7 @@ async function readSeats(
         join offices o on o.id = oh.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
         where oh.person_id = ${input.personId}::uuid
-        order by ${current} desc, oh.until desc, oh.id`,
+        order by (oh.until is null and ${ended.inTerm}) desc, ${current} desc, oh.until desc, oh.id`,
     'objects',
   );
   return rows.map((row) => ({

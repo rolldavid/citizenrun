@@ -540,8 +540,9 @@ export async function officeSummaryRows(
   // A single-seat office: seats = 1 and body_size null or 1 (L-holders-up-next), never one whose
   // number of seats is not known (D-1111).
   const singleSeat = sql`(o.seats_known and o.seats = 1 and (o.body_size is null or o.body_size = 1))`;
-  // D-1111: a holder whose term ended is featured with the mark, and then no longer; what such a
-  // holder said of the race for the next term no longer opens the seat.
+  // D-1111: a holder whose term ended is featured with the mark, after every holder in their term
+  // (D-1114), and then no longer; what such a holder said of the race for the next term no longer
+  // opens the seat.
   const ended = endedTermSql('oh', officeTodaySql(sql`j.timezone`, input.now));
   // The Pago Pago date keeps every deadline still open somewhere; the exact test is
   // pickNextElection's, in the jurisdiction's zone. A runoff or a retention is never fileable
@@ -796,7 +797,8 @@ export async function officeSummaryRows(
           join people p on p.id = oh.person_id
           where oh.office_id = o.id and oh.until is null and ${ended.shown}
             and (${singleSeat} or oh.seat_up_next = true)
-          order by oh.seat_up_next desc nulls last, oh.since nulls last, p.name
+          order by ${ended.inTerm} desc, oh.seat_up_next desc nulls last, oh.since nulls last,
+                   p.name
           limit 1
         ) fh on true
         left join lateral (

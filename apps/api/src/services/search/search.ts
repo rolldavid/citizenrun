@@ -109,8 +109,8 @@ async function searchPersonIds(db: Db, normalized: string): Promise<string[]> {
 /**
  * For each person, the OfficeRef of the office of their newest candidacy (latest election date,
  * then candidacy id), else of a current seat (`until` null, and the person still named as its holder,
- * D-1111; first by `since`, then id); a person
- * with neither is absent. One statement for every person of the page.
+ * D-1111; one still in term first, D-1114, then by `since`, then id); a person with neither is absent.
+ * One statement for every person of the page.
  */
 async function personOffices(
   db: Db,
@@ -118,7 +118,7 @@ async function personOffices(
   now: Date,
 ): Promise<Map<string, OfficeRef>> {
   const found = new Map<string, OfficeRef>();
-  const { shown } = endedTermSql('oh', officeTodaySql(sql`hj.timezone`, now));
+  const { shown, inTerm } = endedTermSql('oh', officeTodaySql(sql`hj.timezone`, now));
   if (personIds.length === 0) {
     return found;
   }
@@ -144,7 +144,7 @@ async function personOffices(
              join offices ho on ho.id = oh.office_id
              join jurisdictions hj on hj.id = ho.jurisdiction_id
              where oh.person_id = pe.id and oh.until is null and ${shown}
-             order by oh.since asc nulls last, oh.id
+             order by ${inTerm} desc, oh.since asc nulls last, oh.id
              limit 1)
           ) pick
           order by pick.tier

@@ -39,10 +39,9 @@ import type { ApiEnv as RouterEnv } from '../router.ts';
 import {
   civicReadContextOf,
   loadOfficeSummaries,
-  loadPersonSummaries,
 } from '../services/civic/loaders.ts';
 import type { CivicReadContext } from '../services/civic/loaders.ts';
-import { featuredPersonIds } from '../services/feed/featured-person.ts';
+import { loadFeaturedOffices } from '../services/feed/featured-person.ts';
 import { loadPersonDetail } from '../services/people/get-person.ts';
 import { currentTileVersion } from '../services/tiles/tile-version.ts';
 import { encodeOgImage, OG_CONTENT_TYPES } from './og-encode.ts';
@@ -236,19 +235,22 @@ async function loadRunAgainstData(
   options: OgOptions,
   ctx: CivicReadContext,
 ): Promise<RunAgainstSource | null> {
-  const offices = await loadOfficeSummaries(db, { ids: [officeId], viewerId: null, now, ctx });
-  const office = offices.get(officeId);
-  if (office === undefined) {
+  const summaries = await loadOfficeSummaries(db, { ids: [officeId], viewerId: null, now, ctx });
+  const featured = await loadFeaturedOffices(db, {
+    offices: [...summaries.values()],
+    viewerId: null,
+    now,
+    ctx,
+  });
+  const shown = featured.get(officeId);
+  if (shown === undefined) {
     return null;
   }
-  const featuredId = (await featuredPersonIds(db, [office.id], now)).get(office.id) ?? null;
-  let featuredPerson: PersonSummary | null = null;
-  let photo: OgPhoto | null = null;
-  if (featuredId !== null) {
-    const persons = await loadPersonSummaries(db, { ids: [featuredId], viewerId: null, now, ctx });
-    featuredPerson = persons.get(featuredId) ?? null;
-    photo = choosePhoto(await photoColumnsOf(db, featuredId), options);
-  }
+  const { office, featuredPerson } = shown;
+  const photo =
+    featuredPerson === null
+      ? null
+      : choosePhoto(await photoColumnsOf(db, featuredPerson.id), options);
   // No feed item exists in a preview, so there is no result to state.
   const data: RunAgainstData = { office, featuredPerson, lastResult: null };
   return {

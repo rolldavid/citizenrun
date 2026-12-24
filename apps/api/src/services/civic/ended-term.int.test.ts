@@ -13,10 +13,12 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import { personPreviewStatus } from '../../web/og.ts';
-import { featuredPersonIds } from '../feed/featured-person.ts';
+import { featuredPersonIds, loadFeaturedOffices } from '../feed/featured-person.ts';
+import { civicReadContextOf, loadOfficeSummaries } from './loaders.ts';
 
-// D-1111: a holder whose term ended by law with no successor on file is shown with the mark from that
-// day through the 90th day after it, and named by nothing from the 91st, on the office's own day. The
+// D-1111, D-1114: a term's stated end is its last day. The holder is in their term through it, is shown
+// with the mark from the day after it through the 90th day after it, and is named by nothing from the
+// 91st, on the office's own day. A holder in their term comes before one whose term ended. The
 // same instant is asked of every read that names a holder, so they can never disagree.
 
 const NAME = 'Fixture Endedterm Holder';
@@ -99,9 +101,12 @@ async function readAt(
 const NOON = 'T17:00:00.000Z';
 
 describe('a term that ended with no successor on file', () => {
-  it('the day before: the holder is in their term', async () => {
+  it.each([
+    ['the day before the last day', `2027-01-03${NOON}`],
+    ['the last day itself', `2027-01-04${NOON}`],
+  ])('%s: the holder is in their term', async (_name, at) => {
     const held = await seat();
-    const read = await readAt(`2027-01-03${NOON}`, held);
+    const read = await readAt(at, held);
     expect(read.office.officeholders).toMatchObject([
       { person: { name: NAME }, termEndedOn: null, fieldMeta: {} },
     ]);
@@ -121,7 +126,7 @@ describe('a term that ended with no successor on file', () => {
   });
 
   it.each([
-    ['the day itself', `2027-01-04${NOON}`],
+    ['the day after the last day', `2027-01-05${NOON}`],
     ['day 90', `2027-04-04T16:00:00.000Z`],
   ])('%s: the holder is shown with the mark', async (_name, at) => {
     const held = await seat();
@@ -166,8 +171,8 @@ describe('a term that ended with no successor on file', () => {
   });
 
   it("the day is the office's own, not the server's", async () => {
-    // 2027-01-04 05:30 in UTC: the 4th in New York, still the 3rd in Honolulu.
-    const at = '2027-01-04T05:30:00.000Z';
+    // 2027-01-05 05:30 in UTC: the 5th in New York, still the 4th in Honolulu.
+    const at = '2027-01-05T05:30:00.000Z';
     const east = await readAt(at, await seat());
     expect(east.office.officeholders[0]?.termEndedOn).toBe(ENDED_ON);
     const west = await readAt(at, await seat({ timezone: 'Pacific/Honolulu' }));
@@ -203,8 +208,8 @@ describe('a term that ended with no successor on file', () => {
     await insertBookmark(db, { userId: viewer.id, officeId: held.officeId });
     const answers: Array<{ marked: boolean; named: boolean }> = [];
     for (const at of [
-      `2027-01-03${NOON}`,
       `2027-01-04${NOON}`,
+      `2027-01-05${NOON}`,
       '2027-04-04T16:00:00.000Z',
       '2027-04-05T16:00:00.000Z',
     ]) {
@@ -223,5 +228,134 @@ describe('a term that ended with no successor on file', () => {
       { marked: true, named: true },
       { marked: false, named: false },
     ]);
+  });
+});
+
+describe('several holders, and several seats', () => {
+  const AFTER = `2027-01-05${NOON}`;
+  const SUCCESSOR = 'Fixture Interm Holder';
+
+  /** An office with a holder whose term ended, in office longer, beside one still in their term. */
+  async function shared(
+    columns: { seats?: number; bodySize?: number | null; seatUpNext?: boolean | null } = {},
+  ): Promise<{ officeId: string; slug: string; endedId: string; inTermId: string }> {
+    const { db } = testApp.deps;
+    const place = await insertJurisdiction(db, { timezone: 'America/New_York' });
+    const office = await insertOffice(db, {
+      jurisdictionId: place.id,
+      seats: columns.seats ?? 1,
+      bodySize: columns.bodySize ?? null,
+    });
+    const gone = await insertPerson(db, { name: NAME });
+    const serving = await insertPerson(db, { name: SUCCESSOR });
+    await insertOfficeholder(db, {
+      officeId: office.id,
+      personId: gone.id,
+      since: '2010-01-04',
+      termEndedOn: ENDED_ON,
+      seatUpNext: columns.seatUpNext ?? null,
+    });
+    await insertOfficeholder(db, {
+      officeId: office.id,
+      personId: serving.id,
+      since: '2025-01-06',
+      seatUpNext: columns.seatUpNext ?? null,
+    });
+    return { officeId: office.id, slug: office.slug, endedId: gone.id, inTermId: serving.id };
+  }
+
+  async function featuredAt(at: string, officeId: string) {
+    const { db } = testApp.deps;
+    const now = new Date(at);
+    const ctx = civicReadContextOf(testApp.deps);
+    const summaries = await loadOfficeSummaries(db, { ids: [officeId], viewerId: null, now, ctx });
+    const shown = await loadFeaturedOffices(db, {
+      offices: [...summaries.values()],
+      viewerId: null,
+      now,
+      ctx,
+    });
+    return shown.get(officeId);
+  }
+
+  it.each([
+    ['one seat', {}],
+    ['a body with several seats up next', { seats: 5, bodySize: 5, seatUpNext: true }],
+  ])('%s: the holder in their term is featured, with no mark', async (_name, columns) => {
+    const held = await shared(columns);
+    testApp.deps.clock.set(new Date(AFTER));
+    const office = OfficeDetailSchema.parse(JSON.parse(await text(`/v1/offices/${held.officeId}`)));
+    expect(office).toMatchObject({
+      featuredOfficeholder: { id: held.inTermId },
+      featuredHolderSince: '2025-01-06',
+      featuredHolderTermEndedOn: null,
+    });
+    expect(
+      (await featuredPersonIds(testApp.deps.db, [held.officeId], new Date(AFTER))).get(
+        held.officeId,
+      ),
+    ).toBe(held.inTermId);
+    expect(await featuredAt(AFTER, held.officeId)).toMatchObject({
+      featuredPerson: { id: held.inTermId },
+      office: { featuredHolderTermEndedOn: null },
+    });
+  });
+
+  it('a stand-in the summary does not feature carries the mark of their own row', async () => {
+    // One seat of a larger body: the summary features nobody, and the card's stand-in is the holder.
+    const { db } = testApp.deps;
+    const office = await insertOffice(db, { seats: 1, bodySize: 7 });
+    const person = await insertPerson(db, { name: NAME });
+    await insertOfficeholder(db, {
+      officeId: office.id,
+      personId: person.id,
+      termEndedOn: ENDED_ON,
+    });
+    expect(await featuredAt(`2027-01-04${NOON}`, office.id)).toMatchObject({
+      featuredPerson: { id: person.id },
+      office: { featuredOfficeholder: null, featuredHolderTermEndedOn: null },
+    });
+    expect(await featuredAt(AFTER, office.id)).toMatchObject({
+      featuredPerson: { id: person.id },
+      office: { featuredOfficeholder: null, featuredHolderTermEndedOn: ENDED_ON },
+    });
+    expect(await featuredAt('2027-04-05T16:00:00.000Z', office.id)).toMatchObject({
+      featuredPerson: null,
+      office: { featuredHolderTermEndedOn: null },
+    });
+  });
+
+  it("a person's seats still in term come first, on their page, its preview and in search", async () => {
+    const { db, clock } = testApp.deps;
+    const place = await insertJurisdiction(db, { timezone: 'America/New_York' });
+    const person = await insertPerson(db, { name: 'Fixture Twoseats Person' });
+    const ids: string[] = [];
+    // The ended seat is the older one and has the lower id: only the rule puts it second.
+    for (const [index, given] of [
+      { since: '2010-01-04', termEndedOn: ENDED_ON },
+      { since: '2025-01-06', termEndedOn: null },
+      { since: '2001-01-01', termEndedOn: '2026-01-05' },
+    ].entries()) {
+      const office = await insertOffice(db, { jurisdictionId: place.id });
+      ids.push(office.id);
+      await insertOfficeholder(db, {
+        id: `00000000-0000-7000-8000-00000000000${String(index + 1)}`,
+        officeId: office.id,
+        personId: person.id,
+        ...given,
+      });
+    }
+    clock.set(new Date(AFTER));
+    const detail = PersonDetailSchema.parse(JSON.parse(await text(`/v1/people/${person.slug}`)));
+    expect(detail.seats.map((each) => [each.office.id, each.current, each.termEndedOn])).toEqual([
+      [ids[1], true, null],
+      [ids[0], true, ENDED_ON],
+      [ids[2], false, '2026-01-05'],
+    ]);
+    expect(personPreviewStatus(detail)).toMatchObject({ status: 'holds', office: { id: ids[1] } });
+    const found = JSON.parse(await text('/v1/search?q=Fixture%20Twoseats')) as {
+      items: Array<{ kind: string; office?: { id: string } }>;
+    };
+    expect(found.items.find((item) => item.kind === 'person')?.office?.id).toBe(ids[1]);
   });
 });
