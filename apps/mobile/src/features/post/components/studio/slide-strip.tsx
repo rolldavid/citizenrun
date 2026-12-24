@@ -8,9 +8,7 @@ import type { HostInstance, ScrollViewInstance, ViewInstance, ViewStyle } from '
 import {
   GestureDetector,
   GestureHandlerRootView,
-  useHoverGesture,
   usePanGesture,
-  useSimultaneousGestures,
 } from 'react-native-gesture-handler';
 import type { PanGestureActiveEvent } from 'react-native-gesture-handler';
 import Animated, {
@@ -33,6 +31,7 @@ import { playHaptic } from '@/ui/haptic';
 import { motion, useReducedMotion, useSettleValue } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
+import { useTouchAction } from '@/ui/touch-action';
 
 import { outlineOf } from './choices';
 import { SlidePicture } from './slide-picture';
@@ -46,6 +45,8 @@ const PER_ROW = 5;
 /** How far the pointer goes, and how long a finger rests, before a thumbnail is picked up. */
 const DRAG_FROM = 6;
 const HOLD_MS = 250;
+/** A distance no finger goes: a drag that waits for the rest is not begun by a movement. */
+const NEVER_FROM = 100_000;
 /** A row that scrolls keeps room for the outline of the slide in view, and for one that is lifted. */
 const ROW_ROOM = space.x2;
 
@@ -289,12 +290,6 @@ export function SlideStrip({
 
   // A pointer drags at once; a finger rests first, so that the row still scrolls under it.
   const [pointer, setPointer] = useState(false);
-  const hover = useHoverGesture({
-    onBegin: () => {
-      'worklet';
-      scheduleOnRN(setPointer, true);
-    },
-  });
   const atOnce = pointer || wide;
   const onActivate = (event: PanGestureActiveEvent): void => {
     'worklet';
@@ -313,22 +308,16 @@ export function SlideStrip({
     'worklet';
     scheduleOnRN(drop);
   };
-  // Two drags, one of them on: a drag that has once waited for a rest cannot be told not to.
-  const drag = usePanGesture({
-    enabled: total > 1 && atOnce,
-    minDistance: DRAG_FROM,
-    onActivate,
-    onUpdate,
-    onFinalize,
-  });
-  const rested = usePanGesture({
-    enabled: total > 1 && !atOnce,
-    activateAfterLongPress: HOLD_MS,
-    onActivate,
-    onUpdate,
-    onFinalize,
-  });
-  const gesture = useSimultaneousGestures(drag, rested, hover);
+  const gesture = usePanGesture(
+    useTouchAction(wide ? 'none' : 'pan-x', {
+      enabled: total > 1,
+      minDistance: atOnce ? DRAG_FROM : NEVER_FROM,
+      activateAfterLongPress: atOnce ? 0 : HOLD_MS,
+      onActivate,
+      onUpdate,
+      onFinalize,
+    }),
+  );
 
   // The slide in view is in the row's view too.
   const carriedId = carried?.id;
@@ -360,6 +349,9 @@ export function SlideStrip({
           role="list"
           aria-label={t('post:studio.slides')}
           testID={testID}
+          onPointerEnter={(event) => {
+            setPointer(event.nativeEvent.pointerType !== 'touch');
+          }}
         >
           {slides.map((slide, index) => (
             <Thumb
