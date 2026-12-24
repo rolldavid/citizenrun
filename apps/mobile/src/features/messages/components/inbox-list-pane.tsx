@@ -2,7 +2,7 @@ import { assertNever } from '@citizenrun/shared';
 import { useEffect, useMemo, useRef } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { TextInstance, ViewStyle } from 'react-native';
 
 import { NudgeSlot } from '@/features/nudges';
 import { goBack, replaceWith } from '@/lib/navigation';
@@ -10,6 +10,7 @@ import { useNow } from '@/lib/now';
 import { Banner } from '@/ui/components/banner';
 import { ConversationRow } from '@/ui/components/conversation-row';
 import { EmptyState } from '@/ui/components/empty-state';
+import { IconButton } from '@/ui/components/icon-button';
 import { List } from '@/ui/components/list';
 import { Notice } from '@/ui/components/notice';
 import { Screen } from '@/ui/components/screen';
@@ -17,11 +18,11 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { Tabs } from '@/ui/components/tabs';
 import { Text } from '@/ui/components/text';
 import { showToast } from '@/ui/components/toast';
-import { AppBar } from '@/ui/shells/app-bar';
+import { useFocusOnMount } from '@/ui/focus';
 import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useShell } from '@/ui/shells/app-shell';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import type { ConversationEntry, InboxReady, InboxViewModel } from '../view-models/inbox.types';
 
@@ -50,6 +51,19 @@ const HOME = '/';
 const WAITING = [0, 1, 2, 3, 4, 5] as const;
 
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
+// The pane is narrow, so its rows stand closer to its edges than a screen's.
+const PANE_GUTTER = space.x4;
+const PANE_HEAD: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: space.x3,
+  minHeight: size.target,
+  marginTop: space.x6,
+  // The words start where the words of a row card do.
+  paddingLeft: PANE_GUTTER + space.x2,
+  paddingRight: PANE_GUTTER,
+};
 const TABS: ViewStyle = { paddingTop: space.x2 };
 const NOTE: ViewStyle = { paddingTop: space.x3 };
 // The rows start a step under the tabs, inside the list, so the first row's shadow is drawn whole.
@@ -126,9 +140,9 @@ function ReadyBox({ data, box, variant, refreshing, stale }: ReadyProps): JSX.El
   // A screen stands inside its column's gutter and a pane has none of its own. The list runs the
   // whole width either way, so a row card's shadow is not cut at its edge, and each cell keeps the
   // gutter itself.
-  const pad: ViewStyle = pane ? { paddingHorizontal: layout.gutter } : {};
+  const pad: ViewStyle = pane ? { paddingHorizontal: PANE_GUTTER } : {};
   const bleed: ViewStyle = pane ? {} : { marginHorizontal: -layout.gutter };
-  const cell: ViewStyle = { paddingHorizontal: layout.gutter };
+  const cell: ViewStyle = { paddingHorizontal: pane ? PANE_GUTTER : layout.gutter };
 
   // Messages are paused. One banner stands on a screen: the shell's comes first.
   const paused = !dmsOpen.enabled && shell.banner === null;
@@ -254,8 +268,7 @@ function NoData({
   variant: InboxListPaneProps['variant'];
 }): JSX.Element {
   const { t } = useInboxT();
-  const layout = useBreakpoint();
-  const pad: ViewStyle = variant === 'pane' ? { paddingHorizontal: layout.gutter } : {};
+  const pad: ViewStyle = variant === 'pane' ? { paddingHorizontal: PANE_GUTTER } : {};
   const art = variant === 'pane' ? 'none' : 'chair';
 
   const content = (): JSX.Element => {
@@ -316,11 +329,34 @@ function NoData({
   );
 }
 
+/** The head of the list pane: the title at its start and New message at its end. */
+function PaneHead({ onNewMessage }: { onNewMessage: (() => void) | null }): JSX.Element {
+  const { t } = useInboxT();
+  const title = useRef<TextInstance>(null);
+  useFocusOnMount(title);
+  return (
+    <View style={PANE_HEAD}>
+      <Text ref={title} role="heading" heading={1} numberOfLines={1}>
+        {t('messages:title')}
+      </Text>
+      {onNewMessage === null ? null : (
+        <IconButton
+          icon="edit"
+          variant="framed"
+          label={t('messages:new')}
+          onPress={onNewMessage}
+          testID="messages.new"
+        />
+      )}
+    </View>
+  );
+}
+
 /**
  * The inbox or Requests: the bar, the two boxes as tabs and the conversations of the one showing,
- * in every state. On a phone and a tablet it is the whole screen. Beside an open thread it is the
- * list pane: the same bar with no way back and the same content, and no screen of its own, so the
- * page keeps the one main landmark of the screen at its right.
+ * in every state. By itself it is the whole screen. Beside an open thread it is the list pane: a
+ * head with no way back over the same content, and no screen of its own, so the page keeps the one
+ * main landmark of the screen at its right.
  */
 export function InboxListPane({ vm, box, variant }: InboxListPaneProps): JSX.Element {
   const { t } = useInboxT();
@@ -339,26 +375,9 @@ export function InboxListPane({ vm, box, variant }: InboxListPaneProps): JSX.Ele
     showToast({ kind: 'error', text: refusal });
   }, [seq, refusal]);
 
-  const appBar: AppBarProps = {
-    variant: 'screen',
-    title: t('messages:title'),
-    onBack:
-      variant === 'screen'
-        ? () => {
-            goBack(HOME);
-          }
-        : null,
-    // No new message while messages are paused.
-    action:
-      ready !== null && ready.data.dmsOpen.enabled
-        ? {
-            icon: 'edit',
-            label: t('messages:new'),
-            onPress: ready.data.onNewMessage,
-            testID: 'messages.new',
-          }
-        : null,
-  };
+  // No new message while messages are paused.
+  const onNewMessage =
+    ready !== null && ready.data.dmsOpen.enabled ? ready.data.onNewMessage : null;
 
   const content =
     vm.status === 'ready' ? (
@@ -376,11 +395,27 @@ export function InboxListPane({ vm, box, variant }: InboxListPaneProps): JSX.Ele
   if (variant === 'pane') {
     return (
       <View style={FILL}>
-        <AppBar {...appBar} />
+        <PaneHead onNewMessage={onNewMessage} />
         {content}
       </View>
     );
   }
+  const appBar: AppBarProps = {
+    variant: 'screen',
+    title: t('messages:title'),
+    onBack: () => {
+      goBack(HOME);
+    },
+    action:
+      onNewMessage === null
+        ? null
+        : {
+            icon: 'edit',
+            label: t('messages:new'),
+            onPress: onNewMessage,
+            testID: 'messages.new',
+          },
+  };
   return (
     <Screen
       width="column"

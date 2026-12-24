@@ -2,12 +2,13 @@ import { usePathname } from 'expo-router';
 import type { JSX } from 'react';
 
 import { head } from '@/platform/head';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
 import { InboxListPane } from '../components/inbox-list-pane';
 import { useInboxT } from '../components/inbox-t';
 import { MessagesSplitView } from '../components/messages-split';
+import { NewMessageContext } from '../components/new-message';
 import { MessagesPaneEmpty } from '../components/pane-empty';
+import { useMessagePanes } from '../components/use-message-panes';
 import { inboxRouteInputFor } from '../view-models/inbox.build';
 import type { InboxViewModel } from '../view-models/inbox.types';
 import { useInboxViewModel } from '../view-models/use-inbox-view-model';
@@ -15,8 +16,8 @@ import { useInboxViewModel } from '../view-models/use-inbox-view-model';
 type Box = 'inbox' | 'requests';
 
 /**
- * SCR-messages: every state of the inbox, drawn from its view-model. On a phone and a tablet it is
- * one screen. On a wide screen it is the list pane beside the right pane with no thread open, as
+ * SCR-messages: every state of the inbox, drawn from its view-model. On a phone it is one
+ * screen. On a wider screen it is the list pane beside the right pane with no thread open, as
  * `/messages` opens there. `box` says which box the tabs show, which a state with no data cannot.
  */
 export function InboxScreenView({
@@ -26,14 +27,18 @@ export function InboxScreenView({
   vm: InboxViewModel;
   box?: Box;
 }): JSX.Element {
-  const layout = useBreakpoint();
-  if (layout.breakpoint !== 'expanded') {
+  const panes = useMessagePanes();
+  if (panes === null) {
     return <InboxListPane vm={vm} box={box} variant="screen" />;
   }
   return (
-    <MessagesSplitView list={<InboxListPane vm={vm} box={box} variant="pane" />}>
-      <MessagesPaneEmpty />
-    </MessagesSplitView>
+    <NewMessageContext.Provider
+      value={vm.status === 'ready' && vm.data.dmsOpen.enabled ? vm.data.onNewMessage : null}
+    >
+      <MessagesSplitView list={<InboxListPane vm={vm} box={box} variant="pane" />}>
+        <MessagesPaneEmpty />
+      </MessagesSplitView>
+    </NewMessageContext.Provider>
   );
 }
 
@@ -42,7 +47,7 @@ export function RequestsScreenView({ vm }: { vm: InboxViewModel }): JSX.Element 
   return <InboxScreenView vm={vm} box="requests" />;
 }
 
-/** The inbox or Requests as one screen, from the route: below the width that has two panes. */
+/** The inbox or Requests as one screen, from the route: below the width that holds two panes. */
 function ConnectedInbox({
   box,
   share,
@@ -65,15 +70,11 @@ function ConnectedInbox({
  */
 export function InboxScreen({ box, share }: { box: Box; share?: string | string[] }): JSX.Element {
   const { t } = useInboxT();
-  const layout = useBreakpoint();
+  const panes = useMessagePanes();
   return (
     <>
       <head.Title>{t('common:documentTitle', { title: t('messages:title') })}</head.Title>
-      {layout.breakpoint === 'expanded' ? (
-        <MessagesPaneEmpty />
-      ) : (
-        <ConnectedInbox box={box} share={share} />
-      )}
+      {panes === null ? <ConnectedInbox box={box} share={share} /> : <MessagesPaneEmpty />}
     </>
   );
 }

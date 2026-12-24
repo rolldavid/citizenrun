@@ -14,6 +14,7 @@ import type { ThreadMessage } from '../view-models/thread.types';
 
 import { useInboxT } from './inbox-t';
 import type { ThreadRow } from './present-message-rows';
+import { THREAD_COLUMN } from './thread-column';
 import { OlderMessagesSkeleton } from './thread-skeleton';
 
 export type ThreadListProps = {
@@ -93,7 +94,7 @@ export function ThreadList({
     [onVisibleChange, messageIds],
   );
 
-  const renderItem = useCallback(
+  const draw = useCallback(
     (row: ThreadRow): ReactElement => {
       switch (row.kind) {
         case 'stamp':
@@ -142,6 +143,12 @@ export function ThreadList({
     },
     [renderBubble, bubbleRefs, gutter, t],
   );
+  // The list runs the width of the pane, so it scrolls wherever the pointer is; each line of it
+  // keeps to the thread's column.
+  const renderItem = useCallback(
+    (row: ThreadRow): ReactElement => <View style={THREAD_COLUMN}>{draw(row)}</View>,
+    [draw],
+  );
 
   return (
     <List<ThreadRow>
@@ -154,7 +161,7 @@ export function ThreadList({
       status={listStatus(status, rows.length)}
       header={status === 'loadingMore' ? <OlderMessagesSkeleton /> : null}
       end={null}
-      {...(empty === null ? {} : { empty })}
+      {...(empty === null ? {} : { empty: <View style={THREAD_COLUMN}>{empty}</View> })}
       // An older page is asked for only while none is on its way.
       {...(status === 'ready' ? { onEndReached } : {})}
       onRetryMore={onRetryMore}

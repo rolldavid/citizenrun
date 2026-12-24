@@ -164,18 +164,19 @@ describe('ConversationRow', () => {
       const row = draw(fixture, { theme, textScale: scale }, PREVIEWS[state]);
       const card = cardOf(row);
       const name = `${state} ${theme} ${String(scale)}`;
-      const quiet = written(selected ? color[theme].onBrand : color[theme].textSecondary);
-      const strong = written(selected ? color[theme].onBrand : color[theme].text);
-      // A row card: a raised surface with the row's corner, its padding and its least height.
+      const quiet = written(color[theme].textSecondary);
+      const strong = written(selected ? color[theme].onTintBlue : color[theme].text);
+      // A row card: a raised surface with the row's corner, its padding and its least height. The
+      // open thread's row lies flat.
       expect(card.style.flexDirection, name).toBe('row');
       expect(card.style.paddingLeft, name).toBe(`${String(space.rowPadding)}px`);
       expect(card.style.paddingTop, name).toBe(`${String(space.x2)}px`);
-      expect(card.style.boxShadow, name).not.toBe('');
+      expect(card.style.boxShadow !== '', name).toBe(!selected);
       expect(card.style.height, name).toBe('');
       expect(card.style.backgroundColor, name).toBe(
         written(
           selected
-            ? color[theme].brand
+            ? color[theme].tintBlue
             : state === 'pressed'
               ? color[theme][colorAliases.pressedBg]
               : color[theme].surface,
@@ -201,7 +202,9 @@ describe('ConversationRow', () => {
       const preview = screen.getByTestId(`${fixture.testID}-preview`);
       expect(preview.textContent, name).toBe(fixture.preview ?? REMOVED);
       expect(preview.style.fontFamily, name).toBe(typography.caption.style.fontFamily);
-      expect(preview.style.color, name).toBe(fixture.unread ? strong : quiet);
+      expect(preview.style.color, name).toBe(
+        fixture.unread || selected ? written(color[theme].text) : quiet,
+      );
     }
     expect(errors).not.toHaveBeenCalled();
     expect(warnings).not.toHaveBeenCalled();
@@ -309,27 +312,33 @@ describe('ConversationRow', () => {
   });
 
   it('selected', () => {
-    expect(colorAliases.selectedBg).toBe('brand');
-    expect(colorAliases.selectedText).toBe('onBrand');
     for (const theme of ['light', 'dark'] as const) {
       const row = draw(STATES.selectedUnread, { theme });
       // The open thread's row says so: the page marks the current item, a phone the selected state.
       expect(targetOf(STATES.selectedUnread.testID).accessibilityState).toEqual({ selected: true });
       expect(row.getAttribute('aria-current')).toBe('page');
-      // The ground is the selected ground, and every word, the icon and the dot read on it.
-      expect(cardOf(row).style.backgroundColor, theme).toBe(written(color[theme].brand));
-      const on = written(color[theme].onBrand);
-      expect(within(row).getByText('Dana Okafor').style.color, theme).toBe(on);
-      expect(within(row).getByText('@dana.okafor').style.color, theme).toBe(on);
-      expect(within(row).getByText('3 h').style.color, theme).toBe(on);
+      // The ground is the blue tint: the name in its own color, the message at full contrast.
+      expect(cardOf(row).style.backgroundColor, theme).toBe(written(color[theme].tintBlue));
+      const quiet = written(color[theme].textSecondary);
+      expect(within(row).getByText('Dana Okafor').style.color, theme).toBe(
+        written(color[theme].onTintBlue),
+      );
+      expect(within(row).getByText('@dana.okafor').style.color, theme).toBe(quiet);
+      expect(within(row).getByText('3 h').style.color, theme).toBe(quiet);
+      draw(STATES.selected, { theme });
+      expect(
+        screen.getByTestId('gallery.conversation-row-selected-preview').style.color,
+        theme,
+      ).toBe(written(color[theme].text));
+      draw(STATES.selectedUnread, { theme });
       expect(
         screen.getByTestId('gallery.conversation-row-selected-unread-dot').style.backgroundColor,
         theme,
-      ).toBe(on);
+      ).toBe(written(color[theme].brand));
       // A pointer and a press leave the ground as it is.
       for (const preview of [{ hovered: true }, { pressed: true }]) {
         expect(cardOf(draw(STATES.selected, { theme }, preview)).style.backgroundColor).toBe(
-          written(color[theme].brand),
+          written(color[theme].tintBlue),
         );
       }
     }

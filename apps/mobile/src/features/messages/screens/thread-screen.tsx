@@ -17,18 +17,21 @@ import { showToast } from '@/ui/components/toast';
 import { playHaptic } from '@/ui/haptic';
 import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { size, space } from '@/ui/tokens';
+import { useTheme } from '@/ui/theme';
+import { rule, space } from '@/ui/tokens';
 
 import { errorSentence, useInboxT } from '../components/inbox-t';
 import { presentMessage } from '../components/present-message';
 import type { BubbleCtx } from '../components/present-message';
 import { threadRows } from '../components/present-message-rows';
 import { threadAppBarProps } from '../components/thread-app-bar';
+import { THREAD_COLUMN } from '../components/thread-column';
 import { ThreadComposer } from '../components/thread-composer';
 import { DeleteConversationDialog, RemoveMessageDialog } from '../components/thread-dialogs';
 import { ThreadList } from '../components/thread-list';
 import { BubbleMenu, ConversationMenu } from '../components/thread-menus';
 import { ThreadSkeleton } from '../components/thread-skeleton';
+import { useMessagePanes } from '../components/use-message-panes';
 import type { ThreadMessage, ThreadToast, ThreadViewModel } from '../view-models/thread.types';
 import { useThreadViewModel } from '../view-models/use-thread-view-model';
 
@@ -40,10 +43,11 @@ const INBOX = '/messages';
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 const STATE: ViewStyle = { paddingTop: space.x4 };
 const NEW_PAIR: ViewStyle = { paddingTop: space.x4 };
-// One quiet line under the bar, at the gutter the screen keeps.
+// One quiet line under the bar.
 const UNVERIFIED: ViewStyle = { paddingVertical: space.x2 };
-// As wide as the screen's column, and in the middle of a wider window with it.
-const FOOT_COLUMN: ViewStyle = { width: '100%', maxWidth: size.feedColumn, alignSelf: 'center' };
+// What stands at the foot draws a hairline over itself: it lies on the foot's own, which runs the
+// width of the pane.
+const FOOT_COLUMN: ViewStyle = { ...THREAD_COLUMN, marginTop: -rule.hairline };
 
 /** Leaves the thread: back to where it was opened from, or to the inbox. */
 function leave(): void {
@@ -85,10 +89,10 @@ function StateFrame({
   onBack: (() => void) | null;
   children: ReactNode;
 }): JSX.Element {
-  const layout = useBreakpoint();
+  const panes = useMessagePanes();
   return (
     <Screen
-      width={layout.breakpoint === 'expanded' ? 'full' : 'column'}
+      width={panes === null ? 'column' : 'full'}
       appBar={{ variant: 'screen', title: null, onBack }}
       testID="messages.thread-screen"
     >
@@ -105,7 +109,10 @@ function ReadyThread({ vm, onBack }: { vm: Ready; onBack: (() => void) | null })
   const { data } = vm;
   const { conversation, other, composer, messages, block, toast, zone } = data;
   const otherName = other.user.name ?? other.user.handle;
-  const expanded = layout.breakpoint === 'expanded';
+  const panes = useMessagePanes();
+  const theme = useTheme();
+  // The messages, the line over them and the composer keep one column in the middle of the pane.
+  const inPane = panes !== null;
 
   const menuAnchor = useRef<HostInstance | null>(null);
   // What a message's menu stands by before any bubble was drawn: nothing.
@@ -240,7 +247,7 @@ function ReadyThread({ vm, onBack }: { vm: Ready; onBack: (() => void) | null })
 
   // A help thread whose candidate holds no approved claim says so once, in plain words.
   const unverified = data.unverifiedCandidate ? (
-    <View style={UNVERIFIED}>
+    <View style={[UNVERIFIED, THREAD_COLUMN, { paddingHorizontal: inPane ? layout.gutter : 0 }]}>
       <Text role="caption" tone="secondary" testID="messages.unverified">
         {t('messages:thread.unverified')}
       </Text>
@@ -272,10 +279,14 @@ function ReadyThread({ vm, onBack }: { vm: Ready; onBack: (() => void) | null })
   return (
     <>
       <Screen
-        width={expanded ? 'full' : 'column'}
+        width={inPane ? 'full' : 'column'}
         scroll={false}
         appBar={appBar}
-        footer={expanded ? foot : <View style={FOOT_COLUMN}>{foot}</View>}
+        footer={
+          <View style={{ borderTopWidth: rule.hairline, borderTopColor: theme.color.ruleSoft }}>
+            <View style={FOOT_COLUMN}>{foot}</View>
+          </View>
+        }
         offline={vm.stale}
         onRetry={data.onRefresh}
         testID="messages.thread-screen"
@@ -345,17 +356,16 @@ function ReadyThread({ vm, onBack }: { vm: Ready; onBack: (() => void) | null })
 }
 
 /**
- * SCR-messages-id: every state of a thread, drawn from its view-model. On a phone and a tablet it
- * is a screen of its own with a way back; on a wide screen it is the right pane beside the list of
+ * SCR-messages-id: every state of a thread, drawn from its view-model. On a phone it is a
+ * screen of its own with a way back; on a wider screen it is the right pane beside the list of
  * conversations, with none. The document's title names Messages and never the other member.
  */
 export function ThreadScreenView({ vm }: { vm: ThreadViewModel }): JSX.Element {
   const { t } = useInboxT();
-  const layout = useBreakpoint();
-  const expanded = layout.breakpoint === 'expanded';
-  const onBack = expanded ? null : leave;
+  const panes = useMessagePanes();
+  const onBack = panes === null ? leave : null;
   // Beside the list of conversations a state draws no chair.
-  const art = expanded ? 'none' : 'chair';
+  const art = panes === null ? 'chair' : 'none';
 
   const content = (): JSX.Element => {
     switch (vm.status) {

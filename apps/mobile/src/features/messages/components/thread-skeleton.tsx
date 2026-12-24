@@ -7,6 +7,9 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
+import { THREAD_COLUMN } from './thread-column';
+import { useMessagePanes } from './use-message-panes';
+
 /** A bubble that is still loading: how much of the thread's width it takes, and whose side it is on. */
 type Block = { share: DimensionValue; yours: boolean };
 
@@ -24,8 +27,8 @@ const OLDER_BLOCKS: readonly Block[] = [
 ];
 
 const BLOCKS: ViewStyle = { gap: space.x2 };
-const THREAD: ViewStyle = { paddingTop: space.x4 };
-const OLDER: ViewStyle = { paddingVertical: space.x2 };
+const THREAD: ViewStyle = { ...THREAD_COLUMN, paddingTop: space.x4 };
+const OLDER: ViewStyle = { ...THREAD_COLUMN, paddingVertical: space.x2 };
 const PERSON: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
 // The name's bar is as wide as a short name: a share of the bar's middle.
 const NAME: ViewStyle = { width: '40%' };
@@ -60,10 +63,10 @@ function Blocks({ blocks }: { blocks: readonly Block[] }): JSX.Element {
  * and name will stand, and four bubble-shaped blocks at alternating sides. No spinner.
  */
 export function ThreadSkeleton({ onBack }: { onBack: (() => void) | null }): JSX.Element {
-  const layout = useBreakpoint();
+  const panes = useMessagePanes();
   return (
     <Screen
-      width={layout.breakpoint === 'expanded' ? 'full' : 'column'}
+      width={panes === null ? 'column' : 'full'}
       appBar={{
         variant: 'screen',
         title: null,

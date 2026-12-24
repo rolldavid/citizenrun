@@ -107,6 +107,8 @@ vi.mock('../view-models/use-inbox-view-model', async () => {
 
 const COMPACT = [390, 844] as const;
 const MEDIUM = [820, 1180] as const;
+/** A window past the phone sizes whose slot is too narrow for a list and a thread side by side. */
+const NARROW = [640, 900] as const;
 const EXPANDED = [1440, 900] as const;
 /** A thread's id, as its route writes it. */
 const THREAD = '01890000-0000-7000-8000-000000002801';
@@ -143,8 +145,8 @@ afterEach(() => {
 });
 
 describe('MessagesLayout', () => {
-  it('compact renders the stack only', () => {
-    for (const viewport of [COMPACT, MEDIUM]) {
+  it('renders the stack only where two panes do not fit', () => {
+    for (const viewport of [COMPACT, NARROW]) {
       setRoute('/messages');
       draw(viewport);
       expect(screen.getByTestId('test.stack')).toBeTruthy();
@@ -170,6 +172,16 @@ describe('MessagesLayout', () => {
     expect(pane.querySelector('[role="main"]')).toBeNull();
     expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: false });
     expect(selectedTab()).toBe('messages.tabs-inbox');
+  });
+
+  it('a tablet has the two panes too, with a narrower list', () => {
+    setRoute(`/messages/${THREAD}`);
+    draw(EXPANDED);
+    expect(screen.getByTestId('messages.list-pane').style.width).toBe('360px');
+    draw(MEDIUM);
+    expect(screen.getByTestId('messages.list-pane').style.width).toBe('300px');
+    expect(screen.getByTestId('test.stack')).toBeTruthy();
+    expect(lastInput()).toEqual({ box: 'inbox', selectedId: THREAD, share: false });
   });
 
   it('the pane remembers the box', () => {

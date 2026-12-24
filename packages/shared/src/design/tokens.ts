@@ -620,6 +620,9 @@ export const size = {
   pageBlock: 1008, // officeContent, columnGap and actionCard side by side
   settingsList: 320,
   settingsPane: 560,
+  messagesListMedium: 300, // the list of conversations beside a thread at medium
+  settingsListMedium: 260, // the settings list beside its pane at medium
+  besideMin: 320, // the least width of a pane beside a list; with less the two are screens of their own
   authPanel: 420, // sign-in and the onboarding steps
   authPanelWide: 560, // the issue picker and the reveal
   landingMax: { base: 1120, wide: 1240 }, // the landing's content; wide from windowFrom.four
