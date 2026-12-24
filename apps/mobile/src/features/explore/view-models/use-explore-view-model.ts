@@ -484,14 +484,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   );
   const { offices: searchOffices, people: searchPeople, users: searchUsers } = sections;
 
-  // The / default's request, taken each time Explore gains focus; never during render.
-  const screenFocused = useScreenFocused();
-  useEffect(() => {
-    if (screenFocused && takeSearchFocusRequest()) {
-      update((current) => ({ focusSeq: current.focusSeq + 1 }));
-    }
-  }, [screenFocused]);
-
   // The map's inputs.
   const resources = useMapResources();
   const districts = useMyDistricts(hasLocation);
@@ -1117,6 +1109,18 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   // A visitor has no Me to wait for.
   const sources = isVisitor ? [querySource(issuesQuery)] : [meSource, querySource(issuesQuery)];
   const viewState = viewStateOf(gridSeen ? sources : [...sources, gridState], ready, online);
+  const drawn =
+    viewState.status === 'ready' && viewState.data !== null && (me !== null || isVisitor);
+
+  // The / default's request, taken each time Explore gains focus and once its search field is there:
+  // a request made while the screen was loading had no field to land in. Never during render.
+  const screenFocused = useScreenFocused();
+  useEffect(() => {
+    if (screenFocused && takeSearchFocusRequest()) {
+      update((current) => ({ focusSeq: current.focusSeq + 1 }));
+    }
+  }, [screenFocused, drawn]);
+
   if (viewState.status !== 'ready') return viewState;
   if (viewState.data === null || (me === null && !isVisitor)) return { status: 'loading' };
   // A grid that is loading its first page shows its skeleton cells, not the refreshing mark.
