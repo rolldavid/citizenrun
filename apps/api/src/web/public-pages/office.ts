@@ -9,7 +9,7 @@ import type { PublicPageResult } from '../inject.ts';
 import { officeImageMeta } from '../og.ts';
 import type { OfficeImageMeta } from '../og.ts';
 import { hasUpperCase, pageContextOf } from './context.ts';
-import { heroImg, officeFacts } from './hero-format.ts';
+import { heroImg, officeFacts, officialLinks } from './hero-format.ts';
 
 const SHARE_WIDTH = 1080;
 const SHARE_HEIGHT = 1350;
@@ -94,6 +94,7 @@ export async function officePage(
     (image === null ? '' : cardParts(detail.id, image)) +
     `<section class="os-hero__facts" aria-label="${escapeHtml(t('office:publicPage.factsLabel'))}">` +
     `<dl>${facts}</dl>` +
+    officialLinks(detail, t) +
     `<p class="os-hero__note">${escapeHtml(t('common:confirmBeforeFiling'))}</p>` +
     '</section></div>';
   return publicPageResult({

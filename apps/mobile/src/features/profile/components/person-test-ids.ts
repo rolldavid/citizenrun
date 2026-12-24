@@ -7,6 +7,7 @@ export const PERSON_TEST_IDS = {
   notFoundAction: 'person.not-found-action',
   retry: 'person.screen-retry',
   seat: 'person.seat',
+  seatSource: 'person.term-source',
   fundingEntry: 'person.funding-entry',
   recordEntry: 'person.record-entry',
   tab: 'person.tab',

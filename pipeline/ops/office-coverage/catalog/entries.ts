@@ -318,6 +318,13 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     grain: 'office',
     upstream: ['offices.electorate'],
   }),
+  entry('office.body-pages', 'collected', ['OfficeDetail#bodyPageUrl', 'OfficeDetail#contactUrl'], {
+    owner: 'pipeline/s09-people',
+    grain: 'office',
+    upstream: ['offices.body_page_url', 'offices.contact_url'],
+    freshness: 'reference',
+    note: 'The pages of the body, never of a person; no contact page is sent for a judge or a prosecutor.',
+  }),
   proof('office.proof', ['OfficeSummary#fieldMeta.**', 'OfficeDetail#fieldMeta.**'], {
     ...OFFICES,
     upstream: ['offices.field_meta'],
@@ -345,7 +352,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
   entry(
     'jurisdiction.contact',
     'collected',
-    ['JurisdictionRef#website', 'JurisdictionRef#timezone'],
+    ['JurisdictionRef#website', 'JurisdictionRef#timezone', 'PersonDetail#seats[].timezone'],
     {
       owner: 'pipeline/s01-base',
       grain: 'jurisdiction',
@@ -1049,10 +1056,11 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'OfficeDetail#officeholders[].seatLabel',
       'OfficeDetail#officeholders[].since',
       'OfficeDetail#officeholders[].termEnd',
+      'OfficeDetail#officeholders[].termEndedOn',
       'OfficeDetail#officeholders[].seatUpNext',
       'OfficeDetail#officeholders[].termLimited',
       'OfficeDetail#officeholders[].notRunning',
-      ...onOffice('featuredHolderSince', 'featuredHolderTermEnd'),
+      ...onOffice('featuredHolderSince', 'featuredHolderTermEnd', 'featuredHolderTermEndedOn'),
     ],
     {
       ...HOLDER,
@@ -1060,6 +1068,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
         'officeholders.seat_label',
         'officeholders.since',
         'officeholders.term_end',
+        'officeholders.term_ended_on',
         'officeholders.seat_up_next',
         'officeholders.term_limited',
         'officeholders.not_running',
@@ -1069,10 +1078,22 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       note: 'The office and tenure are matched before the person; a certified winner may never take office.',
     },
   ),
-  proof('holder.proof', ['OfficeDetail#officeholders[].fieldMeta.**'], {
-    ...HOLDER,
-    upstream: ['officeholders.field_meta'],
+  proof(
+    'holder.proof',
+    ['OfficeDetail#officeholders[].fieldMeta.**', 'PersonDetail#seats[].fieldMeta.**'],
+    {
+      ...HOLDER,
+      upstream: ['officeholders.field_meta'],
+      dimensions: ['holder'],
+    },
+  ),
+  entry('holder.not-known', 'derived', ['OfficeDetail#holdersNotKnown'], {
+    owner: 'api/offices',
+    grain: 'office',
+    upstream: ['officeholders.term_ended_on', 'jurisdictions.timezone'],
+    missing: 'always_present',
     dimensions: ['holder'],
+    note: 'Seats whose last holder is no longer named: the term ended and no successor is on file.',
   }),
   entry(
     'holder.cash',
@@ -1245,6 +1266,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'officeholders.since',
       'officeholders.until',
       'officeholders.term_end',
+      'officeholders.term_ended_on',
     ],
     missing: 'empty_list_known',
     dimensions: ['holder'],

@@ -753,6 +753,12 @@ export const OfficeSummarySchema = z
     featuredHolderTermEnd: nullableDate,
     /** The featured officeholder's party in this office's context; null with featuredOfficeholder (D-944). */
     featuredHolderParty: PartyLabelSchema.nullable(),
+    /**
+     * The day the term of the holder a card features ended by law while no successor is on file, for
+     * the 90 days the holder is still shown; null for a holder in their term. Never worked out from
+     * the term's end, and sent also where a live body's featuredOfficeholder is not (D-1111).
+     */
+    featuredHolderTermEndedOn: nullableDate,
     openSeat: z.enum(['vacant', 'term_limited', 'not_running']).nullable(),
     lastResult: OfficeLastResultSchema.nullable(),
     /** Non-null only for us-president and us-vice-president. */
@@ -1215,6 +1221,13 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   termPayCents: nullableInt,
   effectiveHourlyCents: nullableInt,
   whereToFile: nullableText,
+  /** The official page of the governing body, with its proof in `fieldMeta`; null without one (D-1110). */
+  bodyPageUrl: nullableText,
+  /**
+   * The official contact page of the governing body, never a person's, with its proof in `fieldMeta`;
+   * null without one, and always null for a judge or a prosecutor (D-1110).
+   */
+  contactUrl: nullableText,
   partySelection: PartySelectionSchema.nullable(),
   eligibility: z
     .array(
@@ -1347,7 +1360,10 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       fieldMeta: z.object({
         since: FieldMetaSchema.optional(),
         termEnd: FieldMetaSchema.optional(),
+        termEndedOn: FieldMetaSchema.optional(),
       }),
+      /** As OfficeSummary.featuredHolderTermEndedOn, for this holder. */
+      termEndedOn: nullableDate,
       seatUpNext: z.boolean().nullable(),
       termLimited: z.boolean().nullable(),
       notRunning: z.boolean().nullable(),
@@ -1359,6 +1375,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       positions: PersonPositionsSchema,
     }),
   ),
+  /** The seats whose last holder's term ended more than 90 days ago with no successor on file: who holds them is not known (D-1111). */
+  holdersNotKnown: z.number().int().min(0),
   boardControl: z
     .object({
       seats: z.number().int(),
@@ -1395,6 +1413,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     filingFeeCents: FieldMetaSchema.optional(),
     signaturesRequired: FieldMetaSchema.optional(),
     whereToFile: FieldMetaSchema.optional(),
+    bodyPageUrl: FieldMetaSchema.optional(),
+    contactUrl: FieldMetaSchema.optional(),
     seats: FieldMetaSchema.optional(),
     bodySize: FieldMetaSchema.optional(),
     seatsUpNext: FieldMetaSchema.optional(),
@@ -1722,6 +1742,20 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
       since: nullableDate,
       until: nullableDate,
       termEnd: nullableDate,
+      /** The zone of the office's place, by which its dates are past or ahead. */
+      timezone: nullableText,
+      /**
+       * The day the term ended by law while no successor is on file. With `current` true the person is
+       * still shown as the holder; after 90 days `current` is false and who holds the seat is not known
+       * (D-1111).
+       */
+      termEndedOn: nullableDate,
+      /** The proof of each date above that has one, as an office's holder has them. */
+      fieldMeta: z.object({
+        since: FieldMetaSchema.optional(),
+        termEnd: FieldMetaSchema.optional(),
+        termEndedOn: FieldMetaSchema.optional(),
+      }),
       current: z.boolean(),
       /** The person's party in that seat's office's context (D-944). */
       partyLabel: PartyLabelSchema,
@@ -1773,8 +1807,13 @@ export const PERSON_RECORD_KEYS = ['record', 'funding'] as const;
 // ---------------------------------------------------------------------------------------------------
 // Field reports
 
-/** The office and election columns a field report may name (L-field-report-fields). */
+/**
+ * What a field report may name (L-field-report-fields): two things that can be wrong about who holds
+ * the office, then the office and election columns.
+ */
 export const FIELD_REPORT_FIELDS = [
+  'wrong_person',
+  'no_longer_in_office',
   'title',
   'seats',
   'body_size',

@@ -124,6 +124,27 @@ describe('the office top', () => {
     expect(linesOf(drawn).map((line) => line.text)).not.toContain('Carol Wynn');
   });
 
+  it('two lines that read as one sentence are drawn together or not at all', () => {
+    const ended = {
+      ...known.top,
+      holder: {
+        line1: 'Term ended',
+        line2: 'successor not confirmed',
+        together: true as const,
+      },
+    };
+    expect(layoutOfficeTop(ended, 590).holder).toEqual({ line1: null, line2: null });
+    // A sticker stands in the first line's place: the second would mean nothing under it.
+    expect(layoutOfficeTop(ended, Infinity, { x: 66, y: 478, text: 'NOBODY RAN' }).holder).toEqual({
+      line1: null,
+      line2: null,
+    });
+    expect(layoutOfficeTop(ended, Infinity).holder).toEqual({
+      line1: { text: 'Term ended', baseline: 512 },
+      line2: { text: 'successor not confirmed', baseline: 560 },
+    });
+  });
+
   it('four lines drop the holder', () => {
     const model = modelOf(RUN_AGAINST_FIXTURES.longTitle);
     expect(model.top.holder).not.toBeNull();

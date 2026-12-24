@@ -328,10 +328,19 @@ describe('the public page heads', () => {
     [person('won'), 'Fixture Person won the election for Mayor, Fixture City, ZZ.'],
     [
       person('lost', [
-        { current: false, office: RACE_OFFICE },
-        { current: true, office: HOLDER_OFFICE },
+        { current: false, termEndedOn: null, office: RACE_OFFICE },
+        { current: true, termEndedOn: null, office: HOLDER_OFFICE },
       ]),
       'Fixture Person holds the office of County Treasurer, Fixture County, ZZ.',
+    ],
+    // D-1111: a term that ended with no successor on file is never said to be held.
+    [
+      person(null, [{ current: true, termEndedOn: '2027-01-04', office: HOLDER_OFFICE }]),
+      'Fixture Person held the office of County Treasurer, Fixture County, ZZ. Term ended, successor not confirmed.',
+    ],
+    [
+      person(null, [{ current: false, termEndedOn: '2027-01-04', office: HOLDER_OFFICE }]),
+      'Fixture Person, from public records.',
     ],
     [person('withdrawn'), 'Fixture Person, from public records.'],
     [person(null), 'Fixture Person, from public records.'],

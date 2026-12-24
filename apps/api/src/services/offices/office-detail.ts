@@ -23,6 +23,7 @@ import type {
   PublicDeclarationView,
   ResultView,
 } from '@citizenrun/shared';
+import { mayLinkContact, provenLink } from './official-links.ts';
 import { buildWinPath } from './win-path.ts';
 import type { WinPathInput, WinPathRow } from './win-path.ts';
 
@@ -50,6 +51,8 @@ export type OfficeDetailRow = {
   meetingTimes: OfficeDetail['meetingTimes'];
   payChangeNote: string | null;
   whereToFile: string | null;
+  bodyPageUrl: string | null;
+  contactUrl: string | null;
   partySelection: OfficeDetail['partySelection'];
   eligibility: StoredEligibility[] | null;
   entrenched: boolean | null;
@@ -136,6 +139,8 @@ export type OfficeDetailInput = {
   officeholders: OfficeholderInput[];
   /** `people.party` of every current officeholder, for the party split. */
   holderParties: ReadonlyArray<string | null>;
+  /** The seats whose holder is not known, their last holder's term having ended too long ago (D-1111). */
+  holdersNotKnown: number;
   candidates: CandidacyView[];
   candidatesCount: number;
   /** Each listed person's record pointer by person id (officeRecordPointers); a person absent from it gets null. */
@@ -314,17 +319,18 @@ function effortOf(stored: unknown): OfficeDetail['effort'] {
   };
 }
 
-/** The proof of one officeholder's `since` and `termEnd` from its stored `field_meta` (a null date has none); `invalid` names the stored keys that did not parse. */
+/** The proof of one officeholder's `since`, `termEnd` and `termEndedOn` from its stored `field_meta` (a null date has none); `invalid` names the stored keys that did not parse. */
 export function officeholderFieldMeta(
   stored: unknown,
-  dates: { since: string | null; termEnd: string | null },
+  dates: { since: string | null; termEnd: string | null; termEndedOn: string | null },
   read: { now: Date; windowOpen?: boolean },
-): { entries: Partial<Record<'since' | 'termEnd', FieldMeta>>; invalid: string[] } {
+): { entries: Partial<Record<'since' | 'termEnd' | 'termEndedOn', FieldMeta>>; invalid: string[] } {
   return fieldMetaEntries(
     stored,
     [
       ['since', 'since', dates.since],
       ['termEnd', 'term_end', dates.termEnd],
+      ['termEndedOn', 'term_ended_on', dates.termEndedOn],
     ],
     { table: 'officeholders', ...read },
   );
@@ -337,6 +343,14 @@ export function buildOfficeDetail(
 ): OfficeDetail {
   const { summary, row } = input;
   const read = { now: input.now, windowOpen: summary.filingStatus === 'open' };
+  // Withheld before its proof is read, so neither is sent for a judge or a prosecutor.
+  const contactUrl = mayLinkContact({
+    officeTypeId: summary.officeTypeId,
+    title: summary.title,
+    jurisdictionName: summary.jurisdiction.name,
+  })
+    ? row.contactUrl
+    : null;
   const { entries, invalid } = fieldMetaEntries(
     row.fieldMeta,
     [
@@ -356,6 +370,8 @@ export function buildOfficeDetail(
       ['filingFeeCents', 'filing_fee_cents', summary.filingFeeCents],
       ['signaturesRequired', 'signatures_required', summary.signaturesRequired],
       ['whereToFile', 'where_to_file', row.whereToFile],
+      ['bodyPageUrl', 'body_page_url', row.bodyPageUrl],
+      ['contactUrl', 'contact_url', contactUrl],
       ['seats', 'seats', summary.seats],
       ['bodySize', 'body_size', summary.bodySize],
       ['seatsUpNext', 'seats_up_next', summary.seatsUpNext],
@@ -373,6 +389,9 @@ export function buildOfficeDetail(
   if (summary.fieldMeta.filingDeadline !== undefined) {
     fieldMeta.filingDeadline = summary.fieldMeta.filingDeadline;
   }
+
+  const bodyPageUrl = provenLink(row.bodyPageUrl, fieldMeta.bodyPageUrl);
+  const contactLink = provenLink(contactUrl, fieldMeta.contactUrl);
 
   let budgetMeta = null;
   if (row.budgetCents !== null && isRecord(row.jurisdictionFieldMeta)) {
@@ -402,6 +421,8 @@ export function buildOfficeDetail(
     termPayCents: termPayCents(summary.payAnnualCents, row.termYears),
     effectiveHourlyCents: effectiveHourlyCents(summary.payAnnualCents, summary.hoursPerWeek),
     whereToFile: row.whereToFile,
+    bodyPageUrl,
+    contactUrl: contactLink,
     partySelection: row.partySelection,
     eligibility:
       row.eligibility === null
@@ -445,6 +466,7 @@ export function buildOfficeDetail(
       fundingPointer: input.fundingPointer,
       positions: input.positions.get(holder.person.id) ?? null,
     })),
+    holdersNotKnown: input.holdersNotKnown,
     boardControl: boardControlOf(summary, row.seatsKnown, input.holderParties),
     candidates: input.candidates.map((candidacy) => ({
       ...candidacy,

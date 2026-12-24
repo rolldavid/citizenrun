@@ -21,13 +21,18 @@ export function fundingShownFor(person: PersonDetail): boolean {
   return !person.rosterOnly && person.funding !== null;
 }
 
+/** The seat the person is named as the holder of: one still in term comes first (D-1114). */
+function currentSeat(person: PersonDetail): PersonDetail['seats'][number] | undefined {
+  return person.seats.find((seat) => seat.current);
+}
+
 /** An office title as data: the newest candidacy's, else the first current seat's, else null. */
 export function personLineOf(person: PersonDetail): string | null {
   const candidacy = person.candidacies[0];
   if (candidacy !== undefined) {
     return candidacy.office.title;
   }
-  return person.seats.find((seat) => seat.current)?.office.title ?? null;
+  return currentSeat(person)?.office.title ?? null;
 }
 
 export function personFundingPerson(person: PersonDetail): PersonFundingPerson {
@@ -37,6 +42,7 @@ export function personFundingPerson(person: PersonDetail): PersonFundingPerson {
     slug: person.slug,
     photo: person.photo,
     line: personLineOf(person),
+    termEnded: person.candidacies.length === 0 && currentSeat(person)?.termEndedOn != null,
     href: `/c/${person.slug}`,
   };
 }

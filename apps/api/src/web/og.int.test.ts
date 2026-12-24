@@ -24,6 +24,7 @@ import {
   insertPerson,
   insertPost,
   insertPostMedia,
+  insertRecordBody,
   insertRepost,
   insertTileVersion,
   insertUser,
@@ -34,7 +35,7 @@ import {
 import { BRAND, color, createI18n, issue, newId } from '@citizenrun/shared';
 import type { PersonDetail, TFunction } from '@citizenrun/shared';
 import { slideDesign } from '@citizenrun/shared/testing';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { RATE_LIMIT_POLICIES } from '../config/rate-limits.ts';
@@ -555,6 +556,40 @@ describe('the office share image', () => {
   );
 });
 
+describe("an office whose body's records are live", () => {
+  it('its preview names nobody and draws no photo; another office keeps its holder', async () => {
+    const db = testApp.deps.db;
+    await insertRecordBody(db, { congress: 'us-house', stage: 'listed', listedOn: '2026-01-05' });
+    const person = await insertPerson(db, {
+      photoKey: `people/fixture-${newId()}.jpg`,
+      photoWidth: 400,
+      photoHeight: 500,
+      photoLicense: 'LicenseRef-PD-USGov',
+    });
+    // One seat of a larger body: the summary features nobody, so the holder would stand in.
+    const live = await insertOffice(db, { officeTypeId: 'us-house', seats: 1, bodySize: 7 });
+    const other = await insertOffice(db, { seats: 1, bodySize: 7 });
+    for (const office of [live, other]) {
+      await insertOfficeholder(db, {
+        officeId: office.id,
+        personId: person.id,
+        since: '2025-01-03',
+      });
+    }
+    const shown = async (id: string) => {
+      const source = await loadOgSource(testApp.deps, paramsOf(id), { photoSlotEnabled: true });
+      if (source === null) {
+        throw new Error('the fixture office was not found');
+      }
+      return [officeData(source).featuredPerson?.id ?? null, source.photo !== null];
+    };
+    expect(await shown(live.id)).toEqual([person.id, true]);
+    await db.execute(sql`update app_flags set enabled = true where key = 'records_on'`);
+    expect(await shown(live.id)).toEqual([null, false]);
+    expect(await shown(other.id)).toEqual([person.id, true]);
+  });
+});
+
 describe('what the route refuses', () => {
   it('an unknown office is 404', async () => {
     const response = await send(shareUrl(newId()));
@@ -834,7 +869,11 @@ function personDetailFixture(parts: {
       status,
       office: officeRef(title),
     })),
-    seats: parts.seats.map(({ current, title }) => ({ current, office: officeRef(title) })),
+    seats: parts.seats.map(({ current, title }) => ({
+      current,
+      termEndedOn: null,
+      office: officeRef(title),
+    })),
   } as unknown as PersonDetail; // personPreviewStatus reads only these keys of the detail
 }
 

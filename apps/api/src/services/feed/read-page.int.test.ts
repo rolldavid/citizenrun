@@ -20,9 +20,11 @@ import {
   insertFeedHide,
   insertFeedSnapshot,
   insertJurisdiction,
+  insertOfficeholder,
   insertOffice,
   insertPerson,
   insertPost,
+  insertRecordBody,
   insertReport,
   insertRepost,
   insertResult,
@@ -161,6 +163,7 @@ async function readPage(
   offset: number,
   limit: number,
   featuresOn = true,
+  now = new Date(),
 ): Promise<FeedPage> {
   const page = await db.transaction((tx) =>
     readFeedPage(
@@ -169,7 +172,7 @@ async function readPage(
       snapshot,
       offset,
       limit,
-      new Date(),
+      now,
       { modelCache: app.deps.modelCache, isFlagOn: () => Promise.resolve(featuresOn) },
       civicReadContextOf(app.deps),
     ),
@@ -407,6 +410,88 @@ describe('readFeedPage', () => {
     },
     LONG_TIMEOUT_MS,
   );
+
+  it("a card of an office whose body's records are live names nobody, whatever was stored", async () => {
+    const viewer = await insertUser(db);
+    await insertRecordBody(db, { congress: 'us-house', stage: 'listed', listedOn: '2026-01-05' });
+    // One seat of a larger body: the summary features nobody, so the holder would stand in.
+    const live = await insertOffice(db, { officeTypeId: 'us-house', seats: 1, bodySize: 7 });
+    const other = await insertOffice(db, { seats: 1, bodySize: 7 });
+    const holder = await insertPerson(db);
+    for (const office of [live, other]) {
+      await insertOfficeholder(db, {
+        officeId: office.id,
+        personId: holder.id,
+        since: '2025-01-03',
+      });
+    }
+    const snapshot = await storeSnapshot(viewer.id, [
+      runAgainstItem(live.id, holder.id),
+      runAgainstItem(other.id, holder.id),
+    ]);
+    const named = async () => {
+      const page = await readPage(snapshot, 0, 12);
+      return [live, other].map(
+        (office) =>
+          itemOf(page, officeItemKey(office.id), 'run_against').featuredPerson?.id ?? null,
+      );
+    };
+    expect(await named()).toEqual([holder.id, holder.id]);
+    await db.execute(sql`update app_flags set enabled = true where key = 'records_on'`);
+    expect(await named()).toEqual([null, holder.id]);
+  });
+
+  it("a stored item's holder is read again: the mark, then the successor, never a stale name", async () => {
+    const viewer = await insertUser(db);
+    const place = await insertJurisdiction(db, { timezone: 'America/New_York' });
+    // One seat of a larger body: the summary features nobody, so the item's person is a stand-in.
+    const standIn = await insertOffice(db, { jurisdictionId: place.id, seats: 1, bodySize: 7 });
+    const single = await insertOffice(db, { jurisdictionId: place.id, seats: 1 });
+    const gone = await insertPerson(db);
+    for (const office of [standIn, single]) {
+      await insertOfficeholder(db, {
+        officeId: office.id,
+        personId: gone.id,
+        since: '2010-01-04',
+        termEndedOn: '2027-01-04',
+      });
+    }
+    const snapshot = await storeSnapshot(viewer.id, [
+      runAgainstItem(standIn.id, gone.id),
+      runAgainstItem(single.id, gone.id),
+    ]);
+    const at = async (day: string) => {
+      const page = await readPage(snapshot, 0, 12, true, new Date(`${day}T17:00:00.000Z`));
+      return [standIn, single].map((office) => {
+        const item = itemOf(page, officeItemKey(office.id), 'run_against');
+        return [item.featuredPerson?.id ?? null, item.office.featuredHolderTermEndedOn];
+      });
+    };
+    expect(await at('2027-01-04')).toEqual([
+      [gone.id, null],
+      [gone.id, null],
+    ]);
+    expect(await at('2027-01-05')).toEqual([
+      [gone.id, '2027-01-04'],
+      [gone.id, '2027-01-04'],
+    ]);
+    expect(await at('2027-04-05')).toEqual([
+      [null, null],
+      [null, null],
+    ]);
+    const next = await insertPerson(db);
+    for (const office of [standIn, single]) {
+      await insertOfficeholder(db, {
+        officeId: office.id,
+        personId: next.id,
+        since: '2027-01-05',
+      });
+    }
+    expect(await at('2027-01-06')).toEqual([
+      [next.id, null],
+      [next.id, null],
+    ]);
+  });
 
   it(
     'story counts',

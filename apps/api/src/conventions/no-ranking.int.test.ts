@@ -47,6 +47,7 @@ import {
   isFeaturedPath,
   isWinLineItemPath,
   maskFeatured,
+  runAgainstPersonsOf,
   propertyNames,
   referencedSchemas,
   winLinesOf,
@@ -974,6 +975,16 @@ describe('the ranking paths with the state, Form 3L, earlier-office and local ro
       expect(withoutWinLineItems(maskFeatured(emptied.get(name)?.body)), name).toEqual(
         withoutWinLineItems(maskFeatured(filled.get(name)?.body)),
       );
+    }
+    // A run-against card names nobody while the body is live, and the holder once it is not. That is
+    // the only way the two reads of a card may differ.
+    const live = runAgainstPersonsOf(filled.get('feed')?.body);
+    const after = runAgainstPersonsOf(emptied.get('feed')?.body);
+    const changed = [...after].filter(([officeId, person]) => live.get(officeId) !== person);
+    expect(changed.length).toBeGreaterThan(0);
+    for (const [officeId, person] of changed) {
+      expect(live.get(officeId)).toBeNull();
+      expect(person).not.toBeNull();
     }
     // Before masking, the council office's card showed no featured officeholder; emptied, it does.
     const differing: string[] = [];

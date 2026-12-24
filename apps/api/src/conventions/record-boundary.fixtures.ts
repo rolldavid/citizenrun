@@ -37,6 +37,9 @@ export const FEATURED_KEYS: readonly string[] = [
   'featuredHolderParty',
 ];
 
+/** The person a run-against item of the feed names beside its office: the same officeholder (L-22). */
+const FEATURED_PERSON_KEY = 'featuredPerson';
+
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -45,13 +48,16 @@ function isObject(value: unknown): value is Record<string, unknown> {
 export function isFeaturedPath(path: string): boolean {
   const parts = path.split('.');
   const last = parts.at(-1) ?? '';
-  if (FEATURED_KEYS.includes(last)) {
+  if (FEATURED_KEYS.includes(last) || last === FEATURED_PERSON_KEY) {
     return true;
   }
   return parts.at(-2) === 'fieldMeta' && last.startsWith('featuredHolder');
 }
 
-/** The value with every featured-officeholder field of every office summary set to null. */
+/**
+ * The value with every featured-officeholder field of every office summary, and the person of every
+ * run-against item, set to null.
+ */
 export function maskFeatured(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(maskFeatured);
@@ -60,9 +66,10 @@ export function maskFeatured(value: unknown): unknown {
     return value;
   }
   const summary = 'featuredOfficeholder' in value;
+  const runAgainst = value['type'] === 'run_against';
   return Object.fromEntries(
     Object.entries(value).map(([key, child]) => {
-      if (summary && FEATURED_KEYS.includes(key)) {
+      if ((summary && FEATURED_KEYS.includes(key)) || (runAgainst && key === FEATURED_PERSON_KEY)) {
         return [key, null];
       }
       if (summary && key === 'fieldMeta' && isObject(child)) {
@@ -74,6 +81,20 @@ export function maskFeatured(value: unknown): unknown {
         ];
       }
       return [key, maskFeatured(child)];
+    }),
+  );
+}
+
+/** The office of every run-against item in a parsed body, with the person its card names, or null. */
+export function runAgainstPersonsOf(value: unknown): Map<unknown, unknown> {
+  const items = isObject(value) && Array.isArray(value['items']) ? value['items'] : [];
+  return new Map(
+    items.flatMap((item): Array<[unknown, unknown]> => {
+      if (!isObject(item) || item['type'] !== 'run_against' || !isObject(item['office'])) {
+        return [];
+      }
+      const person = item[FEATURED_PERSON_KEY];
+      return [[item['office']['id'], isObject(person) ? person['id'] : null]];
     }),
   );
 }

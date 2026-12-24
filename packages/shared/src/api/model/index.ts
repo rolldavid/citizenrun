@@ -521,6 +521,7 @@ export * from './personDetailPendingLinks.ts';
 export * from './personDetailPhotoSource.ts';
 export * from './personDetailRecord.ts';
 export * from './personDetailSeatsItem.ts';
+export * from './personDetailSeatsItemFieldMeta.ts';
 export * from './personDetailTools.ts';
 export * from './personDetailViewer.ts';
 export * from './personDetailViewerClaimStatus.ts';

@@ -9,6 +9,7 @@ import {
   runAgainstHolderParty,
 } from '../__fixtures__/office.fixtures.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
+import { HOLDER_COLUMN } from '../regions/holder-column.ts';
 import { STICKER_MAX_WIDTH } from '../regions/office-top.tsx';
 import { dataOf, officeWith, t } from '../regions/testing/support.ts';
 import {
@@ -22,6 +23,7 @@ import {
   placeAltText,
   placeText,
 } from './office-text.ts';
+import { buildRunAgainstModel, holderSentence } from './run-against.ts';
 
 beforeAll(() => {
   setStrictGlyphs(true);
@@ -313,6 +315,33 @@ describe('the holder line names the party', () => {
     // A stored party key is data: one the Regular face lacks a character of is left off whole.
     const data = held(partyOf('kaʻū'), { featuredHolderSince: null });
     expect(holderLine(data, t)).toEqual({ text: 'current holder', party: null });
+  });
+
+  it('a term that ended with no successor on file is said in place of the party and the year', () => {
+    const data = held(partyOf('green'), { featuredHolderTermEndedOn: '2027-01-04' });
+    const second = 'successor not confirmed';
+    expect(holderLine(data, t)).toEqual({ text: second, party: null });
+    // The canvas cuts a line wider than its column: neither line of the mark is ever cut.
+    expect(widthOf(second)).toBeLessThanOrEqual(HOLDER_COLUMN);
+    expect(holderModel(data, t)).toEqual({ line1: 'Term ended', line2: second, together: true });
+    expect(holderSentence({ ...data, lastResult: null }, t)).toBe(
+      "Carol Wynn's term ended, successor not confirmed.",
+    );
+    // The canvas does not name the person, so it draws no photo of them either.
+    const options = { stickerAllowed: false, photoHrefFor: () => 'photo' };
+    const photoOf = (termEndedOn: string | null): string | null =>
+      buildRunAgainstModel(
+        {
+          ...data,
+          office: { ...data.office, featuredHolderTermEndedOn: termEndedOn },
+          lastResult: null,
+        },
+        t,
+        FIXTURE_CTX,
+        options,
+      ).top.photoHref;
+    expect(photoOf('2027-01-04')).toBeNull();
+    expect(photoOf(null)).toBe('photo');
   });
 
   it('a featured person who is not the holder of record', () => {

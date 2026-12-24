@@ -96,6 +96,7 @@ export const LANDING_OFFICE_BASE: OfficeSummary = {
   featuredOfficeholder: null,
   featuredHolderSince: null,
   featuredHolderTermEnd: null,
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: null,
   openSeat: null,
   lastResult: null,

@@ -186,7 +186,7 @@ describe('civic shapes', () => {
     }
   });
 
-  it("office detail's fieldMeta has its 24 keys", () => {
+  it("office detail's fieldMeta has its 26 keys", () => {
     expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape).sort()).toEqual(
       [
         'payAnnualCents',
@@ -204,6 +204,8 @@ describe('civic shapes', () => {
         'filingFeeCents',
         'signaturesRequired',
         'whereToFile',
+        'bodyPageUrl',
+        'contactUrl',
         'seats',
         'bodySize',
         'seatsUpNext',
@@ -215,7 +217,7 @@ describe('civic shapes', () => {
         'filingDeadline',
       ].sort(),
     );
-    expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape)).toHaveLength(24);
+    expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape)).toHaveLength(26);
     expect(Object.keys(OfficeSummarySchema.shape.fieldMeta.shape)).toEqual([
       'payAnnualCents',
       'payAmountCents',
@@ -360,7 +362,7 @@ describe('term end and retention', () => {
       'termEnd',
       'fieldMeta',
     ]);
-    expect(Object.keys(holder.shape.fieldMeta.shape)).toEqual(['since', 'termEnd']);
+    expect(Object.keys(holder.shape.fieldMeta.shape)).toEqual(['since', 'termEnd', 'termEndedOn']);
     const seat = PersonDetailSchema.shape.seats.element;
     const seatKeys = Object.keys(seat.shape);
     expect(seatKeys.indexOf('termEnd')).toBe(seatKeys.indexOf('until') + 1);
@@ -643,12 +645,14 @@ describe('FieldReportInput', () => {
     ).toBe(false);
   });
 
-  it('field report fields are the 24 of the list', () => {
-    expect(FIELD_REPORT_FIELDS).toHaveLength(24);
+  it('field report fields are the 26 of the list', () => {
+    expect(FIELD_REPORT_FIELDS).toHaveLength(26);
+    // The two about the holder come first, where a person who knows of one looks.
+    expect(FIELD_REPORT_FIELDS.slice(0, 2)).toEqual(['wrong_person', 'no_longer_in_office']);
     expect(FIELD_REPORT_FIELDS).toContain('title');
     expect(FIELD_REPORT_FIELDS).toContain('petition_due');
     expect(FIELD_REPORT_FIELDS).not.toContain('fits_day_job');
-    expect(new Set(FIELD_REPORT_FIELDS).size).toBe(24);
+    expect(new Set(FIELD_REPORT_FIELDS).size).toBe(26);
     expect(FieldReportInputSchema.safeParse({ field: 'fits_day_job', message: 'x' }).success).toBe(
       false,
     );

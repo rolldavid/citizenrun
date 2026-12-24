@@ -49,6 +49,8 @@ const CLAIMED = dataOf(fixtures.personClaimed);
 const UNCLAIMED = dataOf(fixtures.personUnclaimed);
 const OWN = dataOf(fixtures.personOwn);
 const CTX: PresentCtx = { locale: 'en', now: new Date('2027-05-01T12:00:00.000Z') };
+/** A day before the fixtures' terms end. */
+const IN_TERM: PresentCtx = { ...CTX, now: new Date('2026-11-15T12:00:00.000Z') };
 
 /** The newest candidacy of a fixture's person. */
 function newestOf(data: PersonReadyData): CandidacyView {
@@ -253,13 +255,16 @@ describe('presentPersonHeader', () => {
     expect(lineOf(holder, after)).toMatch(/^County Treasurer\u00a0· /u);
     // The row beside the page names the office of the line, with its term or the election's day.
     expect(presentPersonOfficeRow(holder, t, CTX)).toMatchObject({
-      title: 'Mayor',
-      subtitle: 'Election on Nov 2, 2027',
-      href: headerOf(holder).line?.officeHref,
+      row: {
+        title: 'Mayor',
+        subtitle: 'Election on Nov 2, 2027',
+        href: headerOf(holder).line?.officeHref,
+      },
+      note: null,
     });
     expect(presentPersonOfficeRow(holder, t, { ...CTX, now: after })).toMatchObject({
-      title: 'County Treasurer',
-      href: headerOf(holder, after).line?.officeHref,
+      row: { title: 'County Treasurer', href: headerOf(holder, after).line?.officeHref },
+      note: null,
     });
     expect(presentPersonOfficeRow(dataOf(fixtures.personNoCurrentSeat), t, CTX)).toBeNull();
   });
@@ -552,7 +557,7 @@ describe('presentSeat', () => {
   it('seats with term ends', () => {
     const data = dataOf(fixtures.personTermEnds);
     const [treasurer, deputy] = data.seats.map((item, index) =>
-      presentSeat(item, data.depth.seats[index] ?? null, t, CTX),
+      presentSeat(item, data.depth.seats[index] ?? null, t, IN_TERM),
     );
     // The seat held now: the year it began and the day its term ends.
     expect(treasurer?.row.title).toBe('County Treasurer');
@@ -584,6 +589,79 @@ describe('presentSeat', () => {
     expect(both.line).toContain('since 2021, term ends Jan 2, 2029');
   });
 
+  it('a term that ended with no successor on file has the mark, then a holder nobody knows', () => {
+    const ended = {
+      since: '2023-01-02',
+      until: null,
+      termEnd: '2027-01-04',
+      termEndedOn: '2027-01-04',
+    };
+    const marked = seat({ ...ended, current: true });
+    const shown = presentSeat(marked, null, t, CTX);
+    expect(shown.row.subtitle).toBe('Term ended, successor not confirmed');
+    expect(shown.line).toBe('County Treasurer · term ended, successor not confirmed');
+    expect(shown.note).toBe('Term ran to Jan 4, 2027');
+    const after = presentSeat(seat({ ...ended, current: false }), null, t, CTX);
+    expect(after.row.subtitle).toBe('Term ended Jan 4, 2027 · holder not known yet');
+    expect(after.line).toBeNull();
+    // Neither the header's tag nor a fact says the person is in office.
+    const data = reread(OFFICEHOLDER, { candidacies: [], seats: [marked.seat] });
+    expect(headerOf(data).tag).toEqual({ label: 'Term ended', variant: 'outline' });
+    // The row beside the tabs says the day too, so the first screen says when the term ended.
+    expect(presentPersonOfficeRow(data, t, CTX)).toMatchObject({
+      row: { subtitle: 'Term ended, successor not confirmed' },
+      note: 'Term ran to Jan 4, 2027',
+    });
+    const facts = presentPersonFacts(data, t, CTX, BIND, false);
+    const labels = facts.map((fact) => fact.label);
+    expect(labels).toEqual(expect.arrayContaining(['Took office', 'Term ran to']));
+    expect(labels).not.toContain('In office since');
+    const gone = reread(data, { seats: [{ ...marked.seat, current: false }] });
+    expect(headerOf(gone).tag).toBeNull();
+  });
+
+  it('a term end that is past is never said as ahead, by the calendar of the office', () => {
+    const held = seat({ current: true, since: '2021-01-04', termEnd: '2026-12-31' });
+    const zoned = { ...held, seat: { ...held.seat, timezone: 'America/New_York' } };
+    const said = (item: typeof zoned, now: string): { subtitle: unknown; line: string | null } => {
+      const { row, line } = presentSeat(item, null, t, { ...CTX, now: new Date(now) });
+      return { subtitle: row.subtitle, line };
+    };
+    const ahead = {
+      subtitle: 'Since 2021 · term ends Dec 31, 2026',
+      line: 'County Treasurer · since 2021, term ends Dec 31, 2026',
+    };
+    const past = {
+      subtitle: 'Since 2021 · term ran to Dec 31, 2026',
+      line: 'County Treasurer · since 2021, term ran to Dec 31, 2026',
+    };
+    expect(said(zoned, '2026-12-30T17:00:00Z')).toEqual(ahead);
+    expect(said(zoned, '2026-12-31T17:00:00Z')).toEqual(ahead);
+    // 02:00 UTC on January 1 is still the last day in New York.
+    expect(said(zoned, '2027-01-01T02:00:00Z')).toEqual(ahead);
+    expect(said(zoned, '2027-01-01T17:00:00Z')).toEqual(past);
+    // 06:00 UTC is January 1 in New York and December 31 in Honolulu.
+    const honolulu = { ...held, seat: { ...held.seat, timezone: 'Pacific/Honolulu' } };
+    expect(said(zoned, '2027-01-01T06:00:00Z')).toEqual(past);
+    expect(said(honolulu, '2027-01-01T06:00:00Z')).toEqual(ahead);
+    // With no start year the end stands alone.
+    const endOnly = { ...zoned, seat: { ...zoned.seat, since: null } };
+    expect(said(endOnly, '2027-01-01T17:00:00Z')).toEqual({
+      subtitle: 'Term ran to Dec 31, 2026',
+      line: 'County Treasurer · term ran to Dec 31, 2026',
+    });
+  });
+
+  it('the fact tile of a term that is over is labelled as past', () => {
+    const data = dataOf(fixtures.personTermEnds);
+    const labelOn = (now: string): string | undefined =>
+      presentPersonFacts(data, t, { ...CTX, now: new Date(now) }, BIND, false).find(
+        (fact) => fact.id === 'termEnds',
+      )?.label;
+    expect(labelOn('2027-01-04T18:00:00Z')).toBe('Term ends');
+    expect(labelOn('2027-01-05T18:00:00Z')).toBe('Term ran to');
+  });
+
   it('a date worked out from a result says so under the term', () => {
     const item = seat({ current: true, since: '2021-01-04', termEnd: '2029-01-02' });
     const officeId = item.seat.office.id;
@@ -593,6 +671,7 @@ describe('presentSeat', () => {
         officeId,
         since: { value: '2021-01-04', proof: null },
         termEndsOn: { value: '2029-01-02', proof: fromResult(2024) },
+        termEndedOn: { value: null, proof: null },
       },
       t,
       CTX,
@@ -605,6 +684,7 @@ describe('presentSeat', () => {
         officeId,
         since: { value: '2021-01-04', proof: fromResult(null) },
         termEndsOn: { value: '2029-01-02', proof: null },
+        termEndedOn: { value: null, proof: null },
       },
       t,
       CTX,
@@ -617,6 +697,7 @@ describe('presentSeat', () => {
         officeId,
         since: { value: '2015-01-01', proof: null },
         termEndsOn: { value: '2018-12-31', proof: fromResult(2014) },
+        termEndedOn: { value: null, proof: null },
       },
       t,
       CTX,
@@ -644,7 +725,7 @@ describe('presentSeat', () => {
 describe('presentPersonFacts', () => {
   it('facts tiles carry proofs', () => {
     const data = dataOf(fixtures.personTermEnds);
-    const facts = presentPersonFacts(data, t, CTX, BIND, false);
+    const facts = presentPersonFacts(data, t, IN_TERM, BIND, false);
     expect(facts.map((fact) => [fact.id, fact.label, fact.value.text])).toEqual([
       ['party', 'Party', 'Democratic'],
       ['since', 'In office since', '2019'],

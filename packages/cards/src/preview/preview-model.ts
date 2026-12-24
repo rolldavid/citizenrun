@@ -129,6 +129,8 @@ function statusLine(status: PersonInput['status'], office: string | null, t: TFu
       return t('cards:preview.won', { office });
     case 'holds':
       return t('cards:preview.holds', { office });
+    case 'term_ended':
+      return t('cards:preview.held', { office });
     case 'none':
       return t('cards:preview.publicRecords');
     default:
@@ -187,22 +189,28 @@ function partsOf(
       };
     }
     case 'person': {
+      // The mark is wider than a line of the frame, so it takes two, each drawn whole as on the office
+      // canvas; the office held comes after it.
+      const ended = input.status === 'term_ended' && input.officeTitle !== null;
       const canvas =
         input.officeCard === null ? null : canvasOf(input.officeCard, input.photoDataUri, t, ctx);
+      const line = statusLine(input.status, drawnOffice(input, canvas), t);
       return {
         kind: 'candidate',
         left: canvas === null ? { kind: 'chair' } : { kind: 'canvas', canvas },
         title: foldForCanvas(input.name, TITLE_FACE),
-        second: {
-          text: statusLine(input.status, drawnOffice(input, canvas), t),
-          face: 'regular',
-        },
-        third: input.officeCard === null ? '' : dealText(input.officeCard, t, ctx),
+        second: { text: ended ? t('cards:preview.ended') : line, face: 'regular' },
+        third: [
+          ...(ended ? [t('cards:preview.notConfirmed'), `${line}.`] : []),
+          ...(input.officeCard === null ? [] : [dealText(input.officeCard, t, ctx)]),
+        ].join(' '),
         caution: canvas !== null,
         // The name and the office as written, never folded (D-271).
         alt: t('cards:alt.previewPerson', {
           name: input.name,
-          line: statusLine(input.status, input.officeTitle, t),
+          line: ended
+            ? `${statusLine(input.status, input.officeTitle, t)}. ${t('cards:preview.termEnded')}`
+            : statusLine(input.status, input.officeTitle, t),
         }),
       };
     }

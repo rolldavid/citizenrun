@@ -1,4 +1,4 @@
-import { users, visibleUser } from '@citizenrun/db';
+import { endedTermSql, officeTodaySql, users, visibleUser } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { fieldFamily, fieldMetaEntries, toFieldMeta } from '@citizenrun/shared';
 import type { CandidacyView, PartyLabel, PersonDetail, UserSummary } from '@citizenrun/shared';
@@ -13,7 +13,7 @@ import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { candidateToolsOn } from '../help/candidate-tools.ts';
 import { helpAvailability } from '../help/eligibility.ts';
-import { partyLabelInOffice } from '../offices/office-detail.ts';
+import { officeholderFieldMeta, partyLabelInOffice } from '../offices/office-detail.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { personPositions, viewerPositionIssues } from './positions.ts';
@@ -54,6 +54,9 @@ type SeatRow = {
   since: string | null;
   until: string | null;
   termEnd: string | null;
+  timezone: string | null;
+  termEndedOn: string | null;
+  current: boolean;
   id: string;
   slug: string;
   title: string;
@@ -61,6 +64,8 @@ type SeatRow = {
   jurisdictionName: string;
   retiredAt: string | null;
   partisan: boolean | null;
+  /** officeholders.field_meta as stored: the proof of the seat's dates. */
+  fieldMeta: unknown;
   /** offices.field_meta.partisan as stored. */
   partisanMeta: unknown;
 };
@@ -103,17 +108,23 @@ async function readDetail(db: Db, personId: string): Promise<DetailRow | null> {
   return rows[0] ?? null;
 }
 
-/** The person's seats, current first, then by end date, each with the person's party in that seat's office's context. */
+/** The person's seats: those still in term first (D-1114), then one whose term ended while the person is still named as the holder, then by end date; each with the person's party in that seat's office's context. */
 async function readSeats(
   db: Db,
   input: { personId: string; partyLabel: PartyLabel; now: Date; ctx: CivicReadContext },
 ): Promise<PersonDetail['seats']> {
+  const ended = endedTermSql('oh', officeTodaySql(sql`j.timezone`, input.now));
+  const current = sql`(oh.until is null and ${ended.shown})`;
   // index: officeholders_person, offices_pkey, jurisdictions_pkey
   const rows = await db.execute<SeatRow>(
     sql`select oh.seat_label as "seatLabel",
                oh.since::text as since,
                oh.until::text as until,
                oh.term_end::text as "termEnd",
+               j.timezone,
+               (${ended.endedOn})::text as "termEndedOn",
+               ${current} as current,
+               oh.field_meta as "fieldMeta",
                o.id,
                o.slug,
                o.title,
@@ -126,7 +137,7 @@ async function readSeats(
         join offices o on o.id = oh.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
         where oh.person_id = ${input.personId}::uuid
-        order by (oh.until is not null), oh.until desc, oh.id`,
+        order by (oh.until is null and ${ended.inTerm}) desc, ${current} desc, oh.until desc, oh.id`,
     'objects',
   );
   return rows.map((row) => ({
@@ -142,13 +153,28 @@ async function readSeats(
     since: row.since,
     until: row.until,
     termEnd: row.termEnd,
-    current: row.until === null,
+    timezone: row.timezone,
+    termEndedOn: row.termEndedOn,
+    fieldMeta: seatProofs(row, input),
+    current: row.current,
     partyLabel: partyLabelInOffice(
       input.partyLabel,
       { partisan: row.partisan, partisanMeta: partisanMetaOf(row, input) },
       input.now,
     ),
   }));
+}
+
+/** The proof of a seat's dates; a stored proof that does not parse is logged and left out. */
+function seatProofs(
+  row: SeatRow,
+  input: { now: Date; ctx: CivicReadContext },
+): PersonDetail['seats'][number]['fieldMeta'] {
+  const proof = officeholderFieldMeta(row.fieldMeta, row, { now: input.now });
+  for (const column of proof.invalid) {
+    input.ctx.log.warn('civic.field_meta_invalid', { column });
+  }
+  return proof.entries;
 }
 
 /** The proof of a nonpartisan seat's `partisan`; read only when it decides the label. */
