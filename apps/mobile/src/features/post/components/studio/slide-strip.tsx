@@ -203,7 +203,7 @@ export type SlideStripProps = {
   onAddPhotos: () => void;
   onAddText: () => void;
   announce: (text: string) => void;
-  /** A thumbnail that is carried, for a still: which one, and how far. */
+  /** A thumbnail that is carried, for a still: which one, and how far from its own place. */
   carriedStill?: { index: number; to: number; x: number; y: number };
   t: TFunction;
   testID: string;
@@ -244,8 +244,9 @@ export function SlideStrip({
   const cell = { width, height: slideHeight(width, ratio) };
   const at = slides.findIndex((slide) => slide.id === selectedId);
 
-  const carriedX = useSharedValue(carriedStill?.x ?? 0);
-  const carriedY = useSharedValue(carriedStill?.y ?? 0);
+  const lifting = cellAt(carriedStill?.index ?? 0, perRow, cell);
+  const carriedX = useSharedValue(lifting.x + (carriedStill?.x ?? 0));
+  const carriedY = useSharedValue(lifting.y + (carriedStill?.y ?? 0));
   const stillId = carriedStill === undefined ? undefined : slides[carriedStill.index]?.id;
   const [carried, setCarried] = useState<{ id: string; to: number } | null>(
     stillId === undefined || carriedStill === undefined
