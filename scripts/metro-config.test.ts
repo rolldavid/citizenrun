@@ -201,7 +201,7 @@ describe('metro.config.cjs', () => {
     expect(resolve(context, `${ROOT_ENTRY}/root/NoSuchName`, 'web')).toEqual(ROOT_INDEX);
   });
 
-  it('resolves every value the app imports from a split entry to a module that holds it', async () => {
+  it('resolves every value the app imports from a split entry to a module that holds it', () => {
     const resolve = resolveRequest();
     const entries: [string, string][] = [
       ['@citizenrun/shared/record', join(SHARED, 'record/index.ts')],
