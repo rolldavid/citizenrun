@@ -1520,6 +1520,48 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: waitForGallerySection,
   },
+  {
+    id: 'dev-gallery-section-visitor-bar',
+    path: '/dev/gallery?only=visitor-bar',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-account-menu',
+    path: '/dev/gallery?only=account-menu',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-sign-up-prompt',
+    path: '/dev/gallery?only=sign-up-prompt',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-pending-action-row',
+    path: '/dev/gallery?only=pending-action-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-candidate-header',
+    path: '/dev/gallery?only=candidate-header',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-map-card',
+    path: '/dev/gallery?only=map-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-leave-popover',
+    path: '/dev/gallery?only=leave-popover',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
   // The gallery at 130% text, one section at a time, as above: the whole of it at that size is
   // taller still.
   {
@@ -2527,6 +2569,48 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-record-pointer-x130',
     path: '/dev/gallery?only=record-pointer&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-visitor-bar-x130',
+    path: '/dev/gallery?only=visitor-bar&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-account-menu-x130',
+    path: '/dev/gallery?only=account-menu&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-sign-up-prompt-x130',
+    path: '/dev/gallery?only=sign-up-prompt&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-pending-action-row-x130',
+    path: '/dev/gallery?only=pending-action-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-candidate-header-x130',
+    path: '/dev/gallery?only=candidate-header&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-map-card-x130',
+    path: '/dev/gallery?only=map-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-leave-popover-x130',
+    path: '/dev/gallery?only=leave-popover&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
