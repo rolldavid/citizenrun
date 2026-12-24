@@ -82,6 +82,7 @@ type DeclaredRow = {
   declaration_id: string;
   user_id: string;
   office_id: string;
+  /** Null also when the stored election is retired or past (L-ballot-select rule 5). */
   stored_election_id: string | null;
   ballot_line: string | null;
   notification_settings: unknown;
@@ -136,7 +137,10 @@ async function declaredPairs(
 ): Promise<ReminderPair[]> {
   const candidates = await db.execute<DeclaredRow>(
     sql`select d.id as declaration_id, d.user_id, d.office_id,
-               d.election_id as stored_election_id, d.ballot_line,
+               (select s.id from elections s
+                where s.id = d.election_id and s.retired_at is null
+                  and s.election_date >= ${window.today}::date) as stored_election_id,
+               d.ballot_line,
                u.notification_settings, o.partisan, o.next_election_id, j.timezone,
                t.election_id, t.track,
                (select array_agg(ft.track order by ft.track) from filing_tracks ft

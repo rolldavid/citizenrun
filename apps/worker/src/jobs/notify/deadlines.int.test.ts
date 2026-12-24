@@ -106,6 +106,8 @@ type TrackSpec = {
 type ElectionSpec = {
   kind?: string;
   party?: string | null;
+  /** 2027-11-02 unless given. */
+  electionDate?: string;
   retired?: boolean;
   tracks: readonly TrackSpec[];
 };
@@ -149,7 +151,7 @@ async function fixtureOffice(spec: OfficeSpec = {}): Promise<Fixture> {
       officeId: office.id,
       kind: electionSpec.kind ?? 'general',
       party: electionSpec.party ?? null,
-      electionDate: '2027-11-02',
+      electionDate: electionSpec.electionDate ?? '2027-11-02',
     });
     for (const track of electionSpec.tracks) {
       await insertFilingTrack(db, {
@@ -449,6 +451,36 @@ describe('J-notify.deadlines', () => {
       ]);
     }
     expect(await remindersOf(writeIn.userId)).toEqual([]);
+  });
+
+  it('a stored election that is retired or past gives way to the one the line selects', async () => {
+    const fixture = await fixtureOffice({
+      partisan: true,
+      elections: [
+        { kind: 'general', electionDate: '2025-11-04', tracks: [] },
+        {
+          kind: 'general',
+          electionDate: '2027-11-09',
+          retired: true,
+          tracks: [{ track: 'independent', closesOn: CLOSES_ON }],
+        },
+        { kind: 'general', tracks: [{ track: 'independent', closesOn: CLOSES_ON }] },
+      ],
+      next: 2,
+    });
+    const [past, retired, open] = fixture.electionIds;
+    const runners = [
+      await declarer(fixture, { ballotLine: 'independent', electionId: past ?? null }),
+      await declarer(fixture, { ballotLine: 'independent', electionId: retired ?? null }),
+      await declarer(fixture, { ballotLine: null, electionId: retired ?? null }),
+    ];
+
+    await run(at(14));
+    for (const runner of runners) {
+      expect(summary(await remindersOf(runner.userId))).toEqual([
+        { election: open, closesOn: CLOSES_ON, days: 14, threshold: 14 },
+      ]);
+    }
   });
 
   it('a followed office counts to the headline deadline', async () => {
