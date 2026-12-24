@@ -8,7 +8,8 @@ import type { ReportControl } from '@/ui/present/present-funding';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { Button } from './button';
-import { FactTile, FactTiles } from './fact-tile';
+import { FactTile } from './fact-tile';
+import { FactTiles } from './fact-tiles';
 import { WordSpace } from './fact-row';
 import { GradientFill } from './gradient-fill';
 import { GroupCard } from './group-card';

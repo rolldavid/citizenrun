@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { DeadlineBlock } from '@/ui/components/deadline-block';
-import { FactTile, FactTiles } from '@/ui/components/fact-tile';
+import { FactTile } from '@/ui/components/fact-tile';
+import { FactTiles } from '@/ui/components/fact-tiles';
 import { Icon } from '@/ui/components/icon';
 import { Link } from '@/ui/components/link';
 import { Notice } from '@/ui/components/notice';

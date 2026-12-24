@@ -82,7 +82,7 @@ async function publicPages(request: APIRequestContext, testInfo: TestInfo): Prom
     {
       name: 'office page',
       path: `/office/${facts.officeWithDeadline}`,
-      ready: office.publicFooter,
+      ready: office.actions,
     },
   ];
   if (facts.claimedPerson === null) {

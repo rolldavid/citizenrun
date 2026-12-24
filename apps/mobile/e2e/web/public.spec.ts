@@ -56,8 +56,9 @@ const ANDROID_AGENT =
 type PublicPage = {
   name: 'office' | 'person' | 'user' | 'post';
   path: string;
+  /** What is drawn once the app has the page. */
   ready: string;
-  /** The id of its footer; null for a profile, which reads the same for a visitor and a member. */
+  /** The id of its footer; null for an office and a profile, which read the same for everyone. */
   footer: string | null;
 };
 
@@ -97,8 +98,8 @@ async function publicPages(
     {
       name: 'office',
       path: `/office/${facts.officeWithDeadline}`,
-      ready: office.publicFooter,
-      footer: office.publicFooter,
+      ready: office.actions,
+      footer: null,
     },
   ];
   if (facts.claimedPerson === null) {
@@ -262,7 +263,7 @@ test('public pages', async ({ page }, testInfo) => {
       await expect(footer.getByTestId(publicIds.openInApp)).toBeVisible();
       await expect(footer.getByTestId(publicIds.signUp)).toBeVisible();
     }
-    if (target.name === 'office' && isDesktop(testInfo)) {
+    if (target.name === 'office') {
       await expect(page.getByTestId(office.actions)).toBeVisible();
     }
     if (target.name === 'user' || target.name === 'post') {
@@ -282,8 +283,8 @@ test('announcement bar', async ({ page }) => {
   const target: PublicPage = {
     name: 'office',
     path: `/office/${readSeedFacts().officeWithDeadline}`,
-    ready: office.publicFooter,
-    footer: office.publicFooter,
+    ready: office.actions,
+    footer: null,
   };
   const bar = page.getByTestId(appbar.close);
   const reloadAt = async (offset: number): Promise<void> => {
@@ -404,17 +405,18 @@ test('keyboard', async ({ page }, testInfo) => {
   }
 });
 
-test('open in app targets', async ({ browser, baseURL }, testInfo) => {
+test('open in app targets', async ({ browser, baseURL, request }, testInfo) => {
   if (baseURL === undefined) {
     throw new Error('The project has no base URL');
   }
   const { host } = new URL(baseURL);
-  const path = `/office/${readSeedFacts().officeWithDeadline}`;
+  // The footer that offers the app stands under a post.
+  const path = `/p/${await postOfSeed02(request)}`;
   const target: PublicPage = {
-    name: 'office',
+    name: 'post',
     path,
-    ready: office.publicFooter,
-    footer: office.publicFooter,
+    ready: publicIds.footer,
+    footer: publicIds.footer,
   };
   const universal = `https://${host}${path}`;
   // The web export's variant, as the app's configuration reads it: development when none is named.
@@ -426,7 +428,7 @@ test('open in app targets', async ({ browser, baseURL }, testInfo) => {
     `intent://${host}${path}#Intent;scheme=https;package=${androidPackage}` +
     `;S.browser_fallback_url=${encodeURIComponent(universal)};end`;
 
-  /** Opens the office page as this browser, closes the bar and answers the page and its beacons. */
+  /** Opens the post page as this browser, closes the bar and answers the page and its beacons. */
   const visit = async (userAgent: string | null) => {
     const page = await visitorPage(browser, userAgent);
     await watchCsp(page);
@@ -490,7 +492,7 @@ test('open in app targets', async ({ browser, baseURL }, testInfo) => {
   await expect(desktop.page.getByTestId(`${publicIds.qr}-google`)).toHaveCount(0);
   await expectBeacon(desktop.log, 'desktop');
   await expectNoA11yViolations(desktop.page);
-  await expectNoCspViolations(desktop.page, 'the office page with the code open');
+  await expectNoCspViolations(desktop.page, 'the user page with the code open');
   await desktop.page.context().close();
 
   await testInfo.attach('open-in-app-targets', {

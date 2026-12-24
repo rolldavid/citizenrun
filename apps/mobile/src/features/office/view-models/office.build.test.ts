@@ -66,6 +66,7 @@ function input(overrides: Partial<OfficeBuildInput> = {}): OfficeBuildInput {
       onShowAll: noop,
       onSelectIssue: noop,
       onOpenSource: noop,
+      onSignInToReport: noop,
       onRefresh: noop,
       onOpenMap: noop,
     },

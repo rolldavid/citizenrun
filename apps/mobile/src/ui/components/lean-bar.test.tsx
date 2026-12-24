@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, rule, size } from '@/ui/tokens';
+import { color, size } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 import type { TypeRole } from '@/ui/typography';
 
@@ -39,27 +39,27 @@ function draw(props: LeanBarProps, options: RenderWithProvidersOptions = {}): HT
   return screen.getByTestId(props.testID);
 }
 
-/** The part hidden from screen readers, and the figure row, the bar and the labels inside it. */
+/** The part hidden from screen readers, and the head, the track, its tick and its disc inside it. */
 function partsOf(root: HTMLElement): {
   hidden: HTMLElement;
-  figureRow: HTMLElement;
-  bar: HTMLElement;
-  fill: HTMLElement;
-  labels: HTMLElement;
+  head: HTMLElement;
+  track: HTMLElement;
+  tick: HTMLElement;
+  disc: HTMLElement;
 } {
   const hidden = root.firstElementChild;
-  const [figureRow, bar, labels] = hidden === null ? [] : [...hidden.children];
-  const fill = bar?.firstElementChild;
+  const [head, track] = hidden === null ? [] : [...hidden.children];
+  const [tick, disc] = track === undefined ? [] : [...track.children];
   if (
     !(hidden instanceof HTMLElement) ||
-    !(figureRow instanceof HTMLElement) ||
-    !(bar instanceof HTMLElement) ||
-    !(fill instanceof HTMLElement) ||
-    !(labels instanceof HTMLElement)
+    !(head instanceof HTMLElement) ||
+    !(track instanceof HTMLElement) ||
+    !(tick instanceof HTMLElement) ||
+    !(disc instanceof HTMLElement)
   ) {
-    throw new Error('the bar draws no figure, bar and labels');
+    throw new Error('the bar draws no head, track, tick and disc');
   }
-  return { hidden, figureRow, bar, fill, labels };
+  return { hidden, head, track, tick, disc };
 }
 
 function expectRole(words: HTMLElement, role: TypeRole, scale: number, name: string): void {
@@ -90,26 +90,32 @@ describe('LeanBar', () => {
             expect(root.textContent, name).toBe(UNKNOWN);
             continue;
           }
+          // Large text puts the figure over the sides, so no word of theirs is cut.
+          const said =
+            scale === 1
+              ? [props.leadingLabel, props.text, props.trailingLabel]
+              : [props.text, props.leadingLabel, props.trailingLabel];
           expect(root.textContent, name).toBe(
-            `${props.text}${props.approximate ? APPROXIMATE : ''}${props.leadingLabel}${props.trailingLabel}`,
+            `${said.join('')}${props.approximate ? APPROXIMATE : ''}`,
           );
           const figure = screen.getByText(props.text);
-          expectRole(figure, 'numeralHeading', scale, name);
+          expectRole(figure, 'heading', scale, name);
           expect(figure.style.color, name).toBe(written(color[theme].text));
           for (const label of [props.leadingLabel, props.trailingLabel]) {
-            expectRole(screen.getByText(label), 'caption', scale, name);
+            const side = screen.getByText(label);
+            expectRole(side, 'label', scale, name);
+            expect(side.style.color, name).toBe(written(color[theme].textSecondary));
           }
           if (props.approximate) {
             const word = screen.getByText(APPROXIMATE);
             expectRole(word, 'caption', scale, name);
             expect(word.style.color, name).toBe(written(color[theme].textSecondary));
           }
-          // One round bar of the progress height across the measure, in its outline.
-          const { bar } = partsOf(root);
-          expect(parseFloat(bar.style.height), name).toBe(size.progress);
-          expect(parseFloat(bar.style.borderTopWidth), name).toBe(rule.control);
-          expect(bar.style.borderTopColor, name).toBe(written(color[theme].rule));
-          expect(bar.style.overflow || bar.style.overflowX, name).toBe('hidden');
+          if (scale !== 1) continue;
+          // One neutral track of the progress height across the measure.
+          const { track } = partsOf(root);
+          expect(parseFloat(track.style.height), name).toBe(size.progress);
+          expect(track.style.backgroundColor, name).toBe(written(color[theme].track));
         }
       }
     }
@@ -161,61 +167,55 @@ describe('LeanBar', () => {
   it('one element with the caller’s sentence', () => {
     const root = draw(STATES.dem);
     expect(screen.getByRole('img', { name: 'Leans Democratic by 12 points.' })).toBe(root);
-    const { hidden, figureRow, bar, labels } = partsOf(root);
+    const { hidden, head, track } = partsOf(root);
     expect(hidden.getAttribute('aria-hidden')).toBe('true');
-    for (const part of [figureRow, bar, labels]) {
+    for (const part of [head, track]) {
       expect(hidden.contains(part)).toBe(true);
     }
     // Nothing inside is a stop or a name of its own.
     expect(root.querySelectorAll('[tabindex], [role], [aria-label]')).toHaveLength(0);
   });
 
-  it('the share', () => {
-    const cases: readonly (readonly [StateName, string, string])[] = [
-      ['dem', '56%', 'flex-start'],
-      ['rep', '57.5%', 'flex-end'],
-      ['approximate', '56.375%', 'flex-end'],
-      ['strong', '90%', 'flex-start'],
-      ['even', '50.2%', 'flex-start'],
+  it('the disc stands where the district votes', () => {
+    const cases: readonly (readonly [StateName, string])[] = [
+      ['dem', '38%'],
+      ['rep', '65%'],
+      ['approximate', '62.75%'],
+      ['even', '49.6%'],
+      // Never past an end.
+      ['strong', '0%'],
     ];
-    for (const [state, width, from] of cases) {
-      const { bar, fill } = partsOf(draw(ALL[state]));
-      expect(fill.style.width, state).toBe(width);
-      expect(bar.style.justifyContent, state).toBe(from);
-      // The fill is the bar's one child; the rest of the bar is empty.
-      expect(bar.children, state).toHaveLength(1);
+    for (const [state, left] of cases) {
+      const { tick, disc, track } = partsOf(draw(ALL[state]));
+      expect(disc.style.left, state).toBe(left);
+      expect(tick.style.left, state).toBe('50%');
+      // Nothing fills the track: the tick and the disc are all it holds.
+      expect(track.children, state).toHaveLength(2);
+      // The disc is centered on its place.
+      expect(parseFloat(disc.style.marginLeft), state).toBe(-parseFloat(disc.style.width) / 2);
     }
-    // The share never passes the whole bar.
-    const { fill } = partsOf(draw({ ...STATES.strong, points: 140, text: 'D+140' }));
-    expect(fill.style.width).toBe('100%');
+    expect(partsOf(draw({ ...STATES.rep, points: -140, text: 'R+140' })).disc.style.left).toBe(
+      '100%',
+    );
   });
 
-  it('the figure at the leading end', () => {
-    expect(partsOf(draw(STATES.dem)).figureRow.style.justifyContent).toBe('flex-start');
-    expect(partsOf(draw(STATES.rep)).figureRow.style.justifyContent).toBe('flex-end');
-    const { figureRow } = partsOf(draw(STATES.approximate));
-    expect(figureRow.style.justifyContent).toBe('flex-end');
-    expect(figureRow.style.alignItems).toBe('baseline');
-    // "Approximate" stands beside the figure, after it, on its row.
-    expect([...figureRow.children].map((child) => child.textContent)).toEqual([
-      'R+13',
-      APPROXIMATE,
-    ]);
-    expect(partsOf(draw(STATES.dem)).figureRow.textContent).toBe('D+12');
-    // The party words stand at the two ends, the leading one first.
-    const { labels } = partsOf(draw(STATES.rep));
-    expect(labels.style.justifyContent).toBe('space-between');
-    expect([...labels.children].map((child) => child.textContent)).toEqual([
-      'Democratic',
-      'Republican',
-    ]);
+  it('the figure stands between the two sides', () => {
+    for (const state of ['dem', 'rep'] as const) {
+      const { head } = partsOf(draw(STATES[state]));
+      expect(head.style.alignItems).toBe('baseline');
+      expect([...head.children].map((child) => child.textContent)).toEqual([
+        'More Democratic',
+        STATES[state].text,
+        'More Republican',
+      ]);
+    }
   });
 
   it('unknown', () => {
     const root = draw(STATES.unknown);
     expect(screen.getByText(UNKNOWN)).toBeDefined();
-    expect(screen.queryByText('Democratic')).toBeNull();
-    expect(screen.queryByText('Republican')).toBeNull();
+    expect(screen.queryByText('More Democratic')).toBeNull();
+    expect(screen.queryByText('More Republican')).toBeNull();
     expect(root.firstElementChild?.children).toHaveLength(1);
     // Points with no figure is a caller's mistake, caught in development.
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -235,11 +235,18 @@ describe('LeanBar', () => {
           if (part.style.borderTopColor !== '') borders.add(part.style.borderTopColor);
         }
       }
-      // The brand fill whichever party leads, and the rule outline: never Run red, never a gradient.
-      expect([...fills], theme).toEqual([written(color[theme].brand)]);
-      expect([...borders], theme).toEqual([written(color[theme].rule)]);
+      // The track, the tick, and the disc in the text's color in a ring of its card's ground.
+      const tokens = color[theme];
+      expect(new Set(fills), theme).toEqual(
+        new Set([written(tokens.track), written(tokens.rule), written(tokens.text)]),
+      );
+      // The unknown tag's outline is the other border.
+      expect(new Set(borders), theme).toEqual(
+        new Set([written(tokens.surface), written(tokens.rule)]),
+      );
       for (const value of [...fills, ...borders]) {
         expect(value, theme).not.toBe(written(color[theme].accent));
+        expect(value, theme).not.toBe(written(color[theme].brand));
         expect(value, theme).not.toBe(written(color[theme].danger));
       }
     }

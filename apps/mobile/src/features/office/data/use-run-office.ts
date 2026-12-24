@@ -16,13 +16,18 @@ import { reportActionFailure } from '@/lib/optimistic-failures';
 import { askForAccount } from '@/lib/pending-action';
 import { useSessionPresence } from '@/lib/session-state';
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
+import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
 import { patchOfficeViewerEverywhere } from './office-cache';
 
 export type RunOfficeTarget = Pick<OfficeSummary, 'id' | 'slug' | 'viewer'>;
 
 export type RunOffice = {
-  run: (office: RunOfficeTarget, options: { openPlan: boolean }) => void;
+  /** `subject` is what the sign-up prompt shows a visitor; without one their press opens sign-in. */
+  run: (
+    office: RunOfficeTarget,
+    options: { openPlan: boolean; subject?: SignUpSubject | null },
+  ) => void;
   /** The office whose E-RUN-01 is in flight. */
   pendingOfficeId: string | null;
 };
@@ -74,10 +79,13 @@ export function useRunOffice(): RunOffice {
   }, []);
 
   const run = useCallback(
-    (office: RunOfficeTarget, options: { openPlan: boolean }) => {
+    (office: RunOfficeTarget, options: { openPlan: boolean; subject?: SignUpSubject | null }) => {
       if (!signedIn) {
-        // A signed-out press sends no request: it goes to sign-in, and the Run is finished after it.
-        askForAccount({ kind: 'run', officeId: office.id, slug: office.slug });
+        // A signed-out press sends no request: the visitor is asked, and the Run is finished after.
+        askForAccount(
+          { kind: 'run', officeId: office.id, slug: office.slug },
+          options.subject === undefined ? {} : { subject: options.subject },
+        );
         return;
       }
       if (office.viewer.running) {

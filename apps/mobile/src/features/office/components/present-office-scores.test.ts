@@ -228,8 +228,8 @@ describe('how the district votes', () => {
       points: 4.2,
       text: 'D+4',
       approximate: false,
-      leadingLabel: 'Democratic',
-      trailingLabel: 'Republican',
+      leadingLabel: 'More Democratic',
+      trailingLabel: 'More Republican',
       testID: 'office.lean',
     });
     expect(ready?.label).toBe('How the district votes: D+4.');
@@ -250,8 +250,8 @@ describe('how the district votes', () => {
     expect(republican?.bar).toMatchObject({
       points: -0.5,
       text: 'R+1',
-      leadingLabel: 'Democratic',
-      trailingLabel: 'Republican',
+      leadingLabel: 'More Democratic',
+      trailingLabel: 'More Republican',
     });
     expect(republican?.label).toBe('How the district votes: R+1.');
 
@@ -262,7 +262,7 @@ describe('how the district votes', () => {
       points: null,
       text: null,
       approximate: false,
-      leadingLabel: 'Democratic',
+      leadingLabel: 'More Democratic',
     });
     expect(unknown?.label).toBe('How the district votes is not known yet.');
     // An office whose kind of ballot nobody knows still shows that the lean is not known.
@@ -546,8 +546,8 @@ describe('the campaign', () => {
   it('effort', () => {
     const effort = presentEffort(OFFICE, t, ctx);
     // Both are estimates: each is drawn with "about" before it.
-    expect(effort.hours).toEqual({ text: '1,151 hours', about: true });
-    expect(effort.cost).toEqual({ text: '$6,927.60', about: true });
+    expect(effort.hours).toEqual({ text: '1,150 hours', about: true });
+    expect(effort.cost).toEqual({ text: '$6,950', about: true });
     expect(effort.assumptions).toEqual([
       { key: 'conversations_per_vote', text: '3 conversations for each vote needed' },
       { key: 'conversations_per_hour', text: '12 conversations an hour' },

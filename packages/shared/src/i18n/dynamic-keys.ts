@@ -94,18 +94,6 @@ const AWAITING_READER: readonly string[] = [
   'funding:ui.lead.donors_other',
   'funding:ui.lead.largestFirst',
   'messages:pane.body',
-  'office:lean.moreDemocratic',
-  'office:lean.moreRepublican',
-  'office:missing.tag',
-  'office:missing.fields',
-  'office:missing.tell',
-  'office:missing.title',
-  'office:missing.body',
-  'office:actionCard.left_one',
-  'office:actionCard.left_other',
-  'office:actionCard.lastDay',
-  'office:actionCard.closes',
-  'office:actionCard.noSignatures',
 ];
 
 export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [

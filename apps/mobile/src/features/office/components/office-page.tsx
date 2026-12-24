@@ -14,9 +14,10 @@ import { OfficeDeal } from '@/features/office/components/office-deal';
 import { OfficeEffort } from '@/features/office/components/office-effort';
 import { OfficeElectoral } from '@/features/office/components/office-electoral';
 import { OfficeFiling } from '@/features/office/components/office-filing';
-import { OfficeHero } from '@/features/office/components/office-hero';
+import { OfficeFirstFacts, OfficeHero } from '@/features/office/components/office-hero';
 import { OfficeHolders } from '@/features/office/components/office-holders';
 import { OfficeLean } from '@/features/office/components/office-lean';
+import { StillCollecting } from '@/features/office/components/office-missing';
 import { OfficeNotices } from '@/features/office/components/office-notices';
 import { NO_PANEL_OPEN } from '@/features/office/components/office-panels';
 import type { OfficePanel, OfficePanels } from '@/features/office/components/office-panels';
@@ -29,48 +30,39 @@ import { OfficeSources } from '@/features/office/components/office-sources';
 import { OfficeWin } from '@/features/office/components/office-win';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { OfficeWhere } from '@/features/office/components/office-where';
-import { presentActions } from '@/features/office/components/present-office';
+import { presentActions, presentPageSources } from '@/features/office/components/present-office';
 import type { OfficeBlockId } from '@/features/office/components/present-office';
-import { presentLean } from '@/features/office/components/present-office-scores';
+import { hasDeal, presentLean } from '@/features/office/components/present-office-scores';
+import { PAGE_TOP, useOfficeFrame } from '@/features/office/components/use-office-frame';
 import { useOfficeT } from '@/features/office/components/use-office-t';
-import type { OfficeViewModel } from '@/features/office/view-models/office.types';
-import { NudgeSlot, PublicFooter } from '@/features/nudges';
+import type { OfficeSectionId, OfficeViewModel } from '@/features/office/view-models/office.types';
+import { NudgeSlot } from '@/features/nudges';
 import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { useNow } from '@/lib/now';
 import { ActionRow } from '@/ui/components/action-row';
-import { Button } from '@/ui/components/button';
 import { Screen, useHeroTop, useScreenScrollProps } from '@/ui/components/screen';
 import { focusTarget } from '@/ui/focus';
 import { useEntrance } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { rule, size, space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 import { HeroTarget } from '@/ui/transition';
+
+// The screen asks the loaded parts for it when a visitor presses an action.
+export { presentSignUpSubject } from '@/features/office/components/present-office';
 
 type ReadyOffice = Extract<OfficeViewModel, { status: 'ready' }>;
 
 const FILL: ViewStyle = { flex: 1 };
-// The room a focus ring takes outside its control. The scroll area cuts off what leaves it, so it
-// reaches at least that far past its content at both sides, and the content keeps its place.
-const RING_ROOM = rule.focus + rule.focusGap;
 const CONTENT: ViewStyle = { paddingBottom: space.x12 };
-// The hero's tiles ride over its edge, so the hero is drawn over the block after it.
-const HERO: ViewStyle = { zIndex: 1 };
-// The room above a block: the deal stands close under the hero, a section stands apart.
-const UNDER_HERO: ViewStyle = { paddingTop: space.x3 };
-const SHORTCUTS: ViewStyle = {
-  flexDirection: 'row',
-  flexWrap: 'wrap',
-  columnGap: space.x1,
-  justifyContent: 'space-between',
-  marginBottom: space.x4,
-};
-const SECTION: ViewStyle = { paddingTop: space.x8 };
-// The nudge that follows a follow is a row of its own a step over the bar of actions. The gap
-// stands only between what is drawn, so the footer is the bar alone while there is no nudge.
-const OVER_BAR: ViewStyle = { gap: space.x2 };
-// Beside the page the same nudge stands under the action card and travels with it.
+const SECTION: ViewStyle = { paddingTop: space.x6 };
+// The nudge that follows a follow stands under the card and travels with it.
 const UNDER_CARD: ViewStyle = { gap: space.x4 };
+// On a phone and a tablet the same nudge is a row of its own a step over the bar of actions. The
+// gap stands only between what is drawn, so the footer is the bar alone while there is no nudge.
+const OVER_BAR: ViewStyle = { gap: space.x2 };
+/** The rail's place among the scroll area's children, for the child that stays in view. */
+const RAIL_INDEX = [1];
 
 type BlockProps = {
   id: OfficeBlockId;
@@ -139,11 +131,13 @@ type PageScrollProps = {
   scrollRef: RefObject<ScrollViewInstance | null>;
   area: ViewStyle;
   inside: ViewStyle;
+  /** The places of the children that stay at the top as the page scrolls; null for none. */
+  pinned: number[] | null;
   children: ReactNode;
 };
 
 /** The page's scroll area. It tells the screen how far it has scrolled, for the hero at its top. */
-function PageScroll({ scrollRef, area, inside, children }: PageScrollProps): JSX.Element {
+function PageScroll({ scrollRef, area, inside, pinned, children }: PageScrollProps): JSX.Element {
   const told = useScreenScrollProps();
   return (
     <ScrollView
@@ -152,6 +146,7 @@ function PageScroll({ scrollRef, area, inside, children }: PageScrollProps): JSX
       contentContainerStyle={[CONTENT, inside]}
       keyboardShouldPersistTaps="handled"
       {...(told ?? {})}
+      {...(pinned === null ? {} : { stickyHeaderIndices: pinned })}
       showsVerticalScrollIndicator={false}
     >
       {children}
@@ -161,11 +156,11 @@ function PageScroll({ scrollRef, area, inside, children }: PageScrollProps): JSX
 
 /**
  * The page itself: one scroll area holding the blocks in their order, with the actions in a bar
- * under it, or in a card beside it when the window is wide. A visitor with no session on the web
- * finds the public footer under the page at every width: it takes the bar's place, and stands
- * under the page beside the card. The screen loads this module on demand (D-1058). Block 1 is where
- * a card's transition lands (MO-card-to-page): the target stands still round the block, so the frame
- * it reports is the hero's resting one while the block enters inside it.
+ * under it, or on a card beside it when the window is wide, for a visitor as for anyone. A block
+ * whose facts nobody knows is not drawn, and the last one names those blocks. The screen loads this
+ * module on demand (D-1058). Block 1 is where a card's transition lands (MO-card-to-page): the
+ * target stands still round the block, so the frame it reports is the hero's resting one while the
+ * block enters inside it.
  */
 export function OfficePage({
   vm,
@@ -185,21 +180,15 @@ export function OfficePage({
   const scrollRef = useRef<ScrollViewInstance>(null);
   const shareAnchor = useRef<ViewInstance>(null);
   const tops = useRef(new Map<OfficeBlockId, number>());
-  const controls = useRef<ViewInstance>(null);
-  const holders = useRef<ViewInstance>(null);
-  const filing = useRef<ViewInstance>(null);
+  // Where the blocks after the hero start in the scroll area: each says where it stands among them.
+  const columnsTop = useRef(0);
   const win = useRef<ViewInstance>(null);
-  const shortcuts = [
-    { id: 'controls', icon: 'layers', target: controls, label: t('office:jump.controls') },
-    { id: 'holders', icon: 'people', target: holders, label: t('office:jump.holders') },
-    { id: 'filing', icon: 'calendar', target: filing, label: t('office:jump.filing') },
-  ] as const;
 
   const scrollToBlock = useCallback((id: OfficeBlockId): void => {
     const y = tops.current.get(id);
     if (y !== undefined) {
       // A cut: the page never glides to a section.
-      scrollRef.current?.scrollTo({ x: 0, y, animated: false });
+      scrollRef.current?.scrollTo({ x: 0, y: columnsTop.current + y, animated: false });
     }
   }, []);
   const place = useCallback((id: OfficeBlockId, y: number): void => {
@@ -228,159 +217,184 @@ export function OfficePage({
 
   const { data, stale } = vm;
   const { office } = data;
-  // An office whose every part is switched off has no such block.
-  const hasWin = data.win.parts.length > 0;
+  const { byId } = data.sections;
+  /** A section is drawn where the page holds one of its facts. */
+  const holds = (id: OfficeSectionId): boolean => byId[id].known.length > 0;
+  const hasWin = holds('win');
+  // Nobody filed is a fact only once the filing window is known.
+  const hasRunning =
+    data.candidates.total > 0 ||
+    data.declaredRunners.total > 0 ||
+    byId.filing.known.includes('filingDeadline');
+  const hasSources = data.fieldReport !== null || presentPageSources(office, t, ctx).length > 0;
   const block = { data, t, ctx };
-  const lean = presentLean(office, t);
-  const compact = layout.breakpoint === 'compact';
-  // On a phone the scroll area leaves the frame's gutters, so the hero reaches both edges, and its
-  // content takes them back. Beside the rail the column is centered and the scroll area runs to
-  // both edges of the window, so the page scrolls from anywhere in it. Beside the action card,
-  // and in a window with nothing to spare, it reaches out by a focus ring's room and no more.
-  const spare =
-    compact || layout.showsRightColumn
-      ? 0
-      : Math.max(0, (layout.mainWidth - (size.officeContent + layout.gutter * 2)) / 2);
-  const reach = compact ? layout.gutter : Math.max(RING_ROOM, spare);
-  const area: ViewStyle = { marginHorizontal: -reach };
-  const inside: ViewStyle = { paddingHorizontal: reach };
-  const bleed: ViewStyle = compact ? { marginHorizontal: -layout.gutter } : {};
-  // Under the page: the public footer for a visitor with no session on the web, at every width,
-  // in the place of the bar of actions; else that bar, where no action card stands beside the page.
-  let footer: JSX.Element | null = null;
-  if (data.publicPage !== null) {
-    footer = <PublicFooter chrome={data.publicPage} testID={OFFICE_TEST_IDS.publicFooter} />;
-  } else if (!layout.showsRightColumn) {
-    // The nudge keeps the gutter the bar's buttons keep, and the bar still runs edge to edge. It
-    // stands in the footer, under the scroll area, so nothing on the page moves when it comes.
-    footer = (
-      <View style={[OVER_BAR, { paddingHorizontal: layout.gutter }]}>
-        <NudgeSlot slot="after_follow_office" eligible={true} />
-        <View style={{ marginHorizontal: -layout.gutter }}>
-          <ActionRow {...presentActions(office, data.actions, t)} layout="sticky" />
-        </View>
+  const lean = holds('lean') ? presentLean(office, t) : null;
+  const frame = useOfficeFrame();
+  const { wide, spare } = frame;
+  // The card stays beside the page as it scrolls, but not where the window is too low to hold it:
+  // there it scrolls away with the hero, so its end can be reached.
+  const [cardHeight, setCardHeight] = useState(0);
+  const pinned = wide && cardHeight + 2 * PAGE_TOP <= layout.freeHeight;
+  // The card never hangs past the page's end.
+  const columns: ViewStyle = wide ? { ...frame.columns, minHeight: cardHeight } : frame.columns;
+  // The nudge of a person who can follow. A visitor follows nothing before they have an account.
+  const nudge =
+    data.publicPage === null ? <NudgeSlot slot="after_follow_office" eligible={true} /> : null;
+  // Under the page: the bar of actions, where no action card stands beside it. The nudge and the
+  // buttons keep the content's place, and the bar runs edge to edge. It stands under the scroll
+  // area, so nothing on the page moves when the nudge comes.
+  const footer = wide ? null : (
+    <View style={[OVER_BAR, { paddingHorizontal: layout.gutter }]}>
+      {nudge}
+      <View style={{ marginHorizontal: -(layout.gutter + spare) }}>
+        <ActionRow {...presentActions(office, data.actions, t)} layout="sticky" sideRoom={spare} />
       </View>
-    );
-  }
-  // Beside the page: the action card, and under it the nudge of a person who can follow. A visitor
-  // with no session follows nothing, so no nudge can follow.
-  let aside: JSX.Element | null = null;
-  if (layout.showsRightColumn) {
-    const card = <OfficeActionCard data={data} t={t} ctx={ctx} onOpenPanel={openPanel} />;
-    aside =
-      data.publicPage === null ? (
-        <View style={UNDER_CARD}>
-          {card}
-          <NudgeSlot slot="after_follow_office" eligible={true} />
-        </View>
-      ) : (
-        card
-      );
-  }
+    </View>
+  );
+  const hero = (
+    <View key="hero" style={frame.hero}>
+      <HeroTarget kind="cardToPage" heroKey={heroKey} ready={true} testID={OFFICE_TEST_IDS.hero}>
+        <Block id="hero" enter={0} onPlace={place}>
+          <OfficeHero {...block} onBack={onBack} />
+          <ShareAnchor anchor={shareAnchor} />
+        </Block>
+      </HeroTarget>
+    </View>
+  );
+  const rail = wide ? (
+    <View key="rail" style={frame.rail}>
+      <View
+        style={[frame.card, UNDER_CARD]}
+        onLayout={(event: LayoutChangeEvent) => {
+          setCardHeight(event.nativeEvent.layout.height);
+        }}
+      >
+        <OfficeActionCard data={data} t={t} ctx={ctx} onOpenPanel={openPanel} />
+        {nudge}
+      </View>
+    </View>
+  ) : null;
 
   return (
     <Screen
-      width="page"
+      width={wide ? 'full' : 'page'}
       scroll={false}
       offline={stale}
       // The bar stands on the hero, whose title is the page's heading.
       appBar={null}
-      {...(aside === null ? {} : { aside })}
       {...(footer === null ? {} : { footer })}
       testID={OFFICE_TEST_IDS.screen}
     >
       <OfficeSheets vm={vm} t={t} ctx={ctx} onScrollToBlock={scrollToBlock}>
-        <PageScroll scrollRef={scrollRef} area={area} inside={inside}>
-          <View style={[HERO, bleed]}>
-            <HeroTarget
-              kind="cardToPage"
-              heroKey={heroKey}
-              ready={true}
-              testID={OFFICE_TEST_IDS.hero}
-            >
-              <Block id="hero" enter={0} onPlace={place}>
-                <OfficeHero {...block} onBack={onBack} />
-                <ShareAnchor anchor={shareAnchor} />
-              </Block>
-            </HeroTarget>
-          </View>
-          <Block id="notices" enter={1} onPlace={place}>
-            <OfficeNotices data={data} t={t} />
-          </Block>
-          <Block id="deal" enter={2} style={UNDER_HERO} onPlace={place}>
-            <View style={SHORTCUTS}>
-              {shortcuts.map(({ id, target, label, icon }) => (
-                <Button
-                  variant="quiet"
-                  icon={icon}
-                  size="sm"
-                  key={id}
-                  label={label}
-                  onPress={() => {
-                    if (target.current !== null) focusTarget(target.current);
-                    scrollToBlock(id);
-                  }}
-                  testID={`${OFFICE_TEST_IDS.jump}-${id}`}
+        <PageScroll
+          scrollRef={scrollRef}
+          area={frame.area}
+          inside={frame.inside}
+          pinned={pinned ? RAIL_INDEX : null}
+        >
+          {hero}
+          {rail}
+          <View
+            key="columns"
+            style={columns}
+            onLayout={(event: LayoutChangeEvent) => {
+              columnsTop.current = event.nativeEvent.layout.y;
+            }}
+          >
+            <Block id="facts" enter={1} onPlace={place}>
+              <OfficeFirstFacts {...block} />
+            </Block>
+            <Block id="notices" enter={2} onPlace={place}>
+              <OfficeNotices data={data} t={t} />
+            </Block>
+            {hasDeal(data, t) ? (
+              <Block id="deal" enter={3} style={SECTION} onPlace={place}>
+                <OfficeDeal
+                  {...block}
+                  onOpenPanel={openPanel}
+                  onOpenWin={hasWin ? openWin : null}
                 />
-              ))}
-            </View>
-            <OfficeDeal {...block} onOpenPanel={openPanel} onOpenWin={hasWin ? openWin : null} />
-          </Block>
-          {data.depth.electoral === null ? null : (
-            <Block id="electoral" style={SECTION} onPlace={place}>
-              <OfficeElectoral {...block} />
+              </Block>
+            ) : null}
+            {holds('pay') ? (
+              <Block id="pay" enter={4} style={SECTION} onPlace={place}>
+                <OfficePay {...block} />
+              </Block>
+            ) : null}
+            {holds('filing') ? (
+              <Block id="filing" enter={5} style={SECTION} onPlace={place}>
+                <OfficeFiling {...block} />
+              </Block>
+            ) : null}
+            {lean === null ? null : (
+              <Block id="lean" style={SECTION} onPlace={place}>
+                <OfficeLean lean={lean} t={t} />
+              </Block>
+            )}
+            {holds('results') ? (
+              <Block id="results" style={SECTION} onPlace={place}>
+                <OfficeResults {...block} />
+              </Block>
+            ) : null}
+            {data.depth.electoral === null ? null : (
+              <Block id="electoral" style={SECTION} onPlace={place}>
+                <OfficeElectoral {...block} />
+              </Block>
+            )}
+            {hasWin ? (
+              <Block id="win" target={win} style={SECTION} onPlace={place}>
+                <OfficeWin {...block} />
+              </Block>
+            ) : null}
+            {hasRunning ? (
+              <Block id="running" style={SECTION} onPlace={place}>
+                <OfficeRunning {...block} stale={stale} />
+              </Block>
+            ) : null}
+            {data.officeholders.length === 0 ? null : (
+              <Block id="holders" style={SECTION} onPlace={place}>
+                <OfficeHolders {...block} />
+              </Block>
+            )}
+            {holds('controls') ? (
+              <Block id="controls" style={SECTION} onPlace={place}>
+                <OfficeControls {...block} />
+              </Block>
+            ) : null}
+            {holds('budget') ? (
+              <Block id="budget" style={SECTION} onPlace={place}>
+                <OfficeBudget {...block} />
+              </Block>
+            ) : null}
+            {holds('board') ? (
+              <Block id="board" style={SECTION} onPlace={place}>
+                <OfficeBoard {...block} />
+              </Block>
+            ) : null}
+            <Block id="where" style={SECTION} onPlace={place}>
+              <OfficeWhere data={data} t={t} />
             </Block>
-          )}
-          {hasWin ? (
-            <Block id="win" target={win} enter={3} style={SECTION} onPlace={place}>
-              <OfficeWin {...block} />
-            </Block>
-          ) : null}
-          <Block id="where" enter={4} style={SECTION} onPlace={place}>
-            <OfficeWhere data={data} t={t} />
-          </Block>
-          <Block id="pay" enter={5} style={SECTION} onPlace={place}>
-            <OfficePay {...block} />
-          </Block>
-          <Block id="controls" target={controls} style={SECTION} onPlace={place}>
-            <OfficeControls {...block} />
-          </Block>
-          <Block id="budget" style={SECTION} onPlace={place}>
-            <OfficeBudget {...block} />
-          </Block>
-          <Block id="results" style={SECTION} onPlace={place}>
-            <OfficeResults {...block} />
-          </Block>
-          {lean === null ? null : (
-            <Block id="lean" style={SECTION} onPlace={place}>
-              <OfficeLean lean={lean} t={t} />
-            </Block>
-          )}
-          <Block id="holders" target={holders} style={SECTION} onPlace={place}>
-            <OfficeHolders {...block} />
-          </Block>
-          {office.boardControl === null ? null : (
-            <Block id="board" style={SECTION} onPlace={place}>
-              <OfficeBoard {...block} />
-            </Block>
-          )}
-          <Block id="filing" target={filing} style={SECTION} onPlace={place}>
-            <OfficeFiling {...block} />
-          </Block>
-          <Block id="effort" style={SECTION} onPlace={place}>
-            <OfficeEffort {...block} panels={panels} onTogglePanel={togglePanel} />
-          </Block>
-          <Block id="sources" style={SECTION} onPlace={place}>
-            <OfficeSources {...block} stale={stale} />
-          </Block>
-          <Block id="running" style={SECTION} onPlace={place}>
-            <OfficeRunning {...block} stale={stale} />
-          </Block>
-          {data.posts === null || data.posts.items.length === 0 ? null : (
-            <Block id="posts" style={SECTION} onPlace={place}>
-              <OfficePosts posts={data.posts} t={t} />
-            </Block>
-          )}
+            {holds('effort') ? (
+              <Block id="effort" style={SECTION} onPlace={place}>
+                <OfficeEffort {...block} panels={panels} onTogglePanel={togglePanel} />
+              </Block>
+            ) : null}
+            {hasSources ? (
+              <Block id="sources" style={SECTION} onPlace={place}>
+                <OfficeSources {...block} stale={stale} />
+              </Block>
+            ) : null}
+            {data.posts === null || data.posts.items.length === 0 ? null : (
+              <Block id="posts" style={SECTION} onPlace={place}>
+                <OfficePosts posts={data.posts} t={t} />
+              </Block>
+            )}
+            {data.sections.empty.length === 0 ? null : (
+              <Block id="still" style={SECTION} onPlace={place}>
+                <StillCollecting data={data} t={t} />
+              </Block>
+            )}
+          </View>
         </PageScroll>
         <ShareMenu vm={data.shareMenu} anchor={shareAnchor} />
         <SafetyOverlays report={data.report} block={data.block} />

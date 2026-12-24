@@ -3844,6 +3844,7 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'office-slug-office-ready', path: '/dev/screens/office-slug/officeReady', auth: 'none' },
+  { id: 'office-slug-office-gaps', path: '/dev/screens/office-slug/officeGaps', auth: 'none' },
   {
     id: 'office-slug-office-ready-sources',
     path: '/dev/screens/office-slug/officeReady',

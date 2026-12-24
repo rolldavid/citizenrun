@@ -15,11 +15,17 @@ import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
 
 import { FactGrid, UNDER } from './office-facts';
+import { UnknownLine } from './office-missing';
 import type { OfficePanel, OfficePanels } from './office-panels';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { presentEasePhrase, presentImpactPhrase, presentPageSources } from './present-office';
+import {
+  isKnown,
+  presentEasePhrase,
+  presentImpactPhrase,
+  presentPageSources,
+} from './present-office';
 import type { Fact } from './present-office';
 import { presentEaseInputs, presentEffort, presentImpactInputs } from './present-office-scores';
 import { presentHolderRecord } from './present-office-win';
@@ -73,7 +79,7 @@ export function OfficeEffort({
   // What the office does about each issue leads the panel; the holder's record follows it.
   const ofIssues = impactInputs.filter((input) => input.id.startsWith('issue-'));
   const ofOffice = impactInputs.filter((input) => !input.id.startsWith('issue-'));
-  const facts: Fact[] = [
+  const all: Fact[] = [
     {
       key: 'effortHours',
       label: t('office:effort.campaignTime'),
@@ -87,89 +93,99 @@ export function OfficeEffort({
       testID: `${OFFICE_TEST_IDS.field}-effortCostCents`,
     },
   ];
+  // What nobody knows is named in the line under the section.
+  const facts = all.filter(isKnown);
+  const hasMeter = office.ease !== null || office.impact !== null;
   return (
     <View>
       <SectionHeader label={t('office:section.effort')} />
       <View style={METERS}>
-        <View>
-          <Meter
-            form="page"
-            name={t('office:meter.easeName')}
-            score={office.ease}
-            phrase={presentEasePhrase(office, t)}
-            expanded={panels.ease}
-            onPress={() => {
-              onTogglePanel('ease');
-            }}
-            itemKey={`office:${office.id}:ease`}
-            testID={OFFICE_TEST_IDS.meterEase}
-          />
-          {panels.ease ? (
-            <View style={PANEL}>
-              <GroupCard>
-                <MeterInputs
-                  inputs={presentEaseInputs(office, t, ctx)}
-                  sourceLink={{
-                    confidence: office.easeConfidence,
-                    text: t('office:meter.sourcesLink'),
-                    onPress: openPageSources,
-                    testID: OFFICE_TEST_IDS.easeInputsSources,
-                  }}
-                  testID={OFFICE_TEST_IDS.easeInputs}
-                />
-              </GroupCard>
-            </View>
-          ) : null}
-        </View>
-        <View>
-          <Meter
-            form="page"
-            name={t('office:meter.impactName')}
-            score={office.impact}
-            phrase={presentImpactPhrase(office, t)}
-            expanded={panels.impact}
-            onPress={() => {
-              onTogglePanel('impact');
-            }}
-            itemKey={`office:${office.id}:impact`}
-            testID={OFFICE_TEST_IDS.meterImpact}
-          />
-          {panels.impact ? (
-            <View style={PANEL}>
-              <GroupCard>
-                {holderRecord === null ? (
+        {office.ease === null ? null : (
+          <View>
+            <Meter
+              form="page"
+              name={t('office:meter.easeName')}
+              score={office.ease}
+              phrase={presentEasePhrase(office, t)}
+              expanded={panels.ease}
+              onPress={() => {
+                onTogglePanel('ease');
+              }}
+              itemKey={`office:${office.id}:ease`}
+              testID={OFFICE_TEST_IDS.meterEase}
+            />
+            {panels.ease ? (
+              <View style={PANEL}>
+                <GroupCard>
                   <MeterInputs
-                    inputs={impactInputs}
-                    sourceLink={impactSources}
-                    testID={OFFICE_TEST_IDS.impactInputs}
+                    inputs={presentEaseInputs(office, t, ctx)}
+                    sourceLink={{
+                      confidence: office.easeConfidence,
+                      text: t('office:meter.sourcesLink'),
+                      onPress: openPageSources,
+                      testID: OFFICE_TEST_IDS.easeInputsSources,
+                    }}
+                    testID={OFFICE_TEST_IDS.easeInputs}
                   />
-                ) : (
-                  <View style={PARTS} testID={OFFICE_TEST_IDS.impactInputs}>
-                    {ofIssues.length === 0 ? null : <MeterInputs inputs={ofIssues} />}
-                    <View
-                      style={[RECORD, { backgroundColor: theme.color.bg }]}
-                      testID={OFFICE_TEST_IDS.impactRecord}
-                    >
-                      <Text role="body">{holderRecord.lead}</Text>
-                      {holderRecord.items.map((item) => (
-                        <Text key={item.key} role="body">
-                          <Link href={item.href} testID={item.testID}>
-                            {item.text}
-                          </Link>
-                        </Text>
-                      ))}
+                </GroupCard>
+              </View>
+            ) : null}
+          </View>
+        )}
+        {office.impact === null ? null : (
+          <View>
+            <Meter
+              form="page"
+              name={t('office:meter.impactName')}
+              score={office.impact}
+              phrase={presentImpactPhrase(office, t)}
+              expanded={panels.impact}
+              onPress={() => {
+                onTogglePanel('impact');
+              }}
+              itemKey={`office:${office.id}:impact`}
+              testID={OFFICE_TEST_IDS.meterImpact}
+            />
+            {panels.impact ? (
+              <View style={PANEL}>
+                <GroupCard>
+                  {holderRecord === null ? (
+                    <MeterInputs
+                      inputs={impactInputs}
+                      sourceLink={impactSources}
+                      testID={OFFICE_TEST_IDS.impactInputs}
+                    />
+                  ) : (
+                    <View style={PARTS} testID={OFFICE_TEST_IDS.impactInputs}>
+                      {ofIssues.length === 0 ? null : <MeterInputs inputs={ofIssues} />}
+                      <View
+                        style={[RECORD, { backgroundColor: theme.color.bg }]}
+                        testID={OFFICE_TEST_IDS.impactRecord}
+                      >
+                        <Text role="body">{holderRecord.lead}</Text>
+                        {holderRecord.items.map((item) => (
+                          <Text key={item.key} role="body">
+                            <Link href={item.href} testID={item.testID}>
+                              {item.text}
+                            </Link>
+                          </Text>
+                        ))}
+                      </View>
+                      <MeterInputs inputs={ofOffice} sourceLink={impactSources} />
                     </View>
-                    <MeterInputs inputs={ofOffice} sourceLink={impactSources} />
-                  </View>
-                )}
-              </GroupCard>
-            </View>
-          ) : null}
+                  )}
+                </GroupCard>
+              </View>
+            ) : null}
+          </View>
+        )}
+      </View>
+      {facts.length === 0 ? null : (
+        <View style={hasMeter ? UNDER : null}>
+          <FactGrid rows={facts} />
         </View>
-      </View>
-      <View style={UNDER}>
-        <FactGrid rows={facts} />
-      </View>
+      )}
+      <UnknownLine data={data} t={t} section="effort" />
       {effort.assumptions.length === 0 ? null : (
         <View style={UNDER}>
           <Disclosure

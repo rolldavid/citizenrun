@@ -5,7 +5,6 @@ import type { ViewStyle } from 'react-native';
 import { IssueTile } from '@/ui/components/issue-tile';
 import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { SectionHeader } from '@/ui/components/section-header';
-import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
@@ -26,7 +25,6 @@ const RELEVANCE_LINE: ViewStyle = {
 const WORDS: ViewStyle = { flexShrink: 1 };
 const TILES: ViewStyle = { flexDirection: 'row', gap: space.x1, marginLeft: 'auto' };
 const DESCRIPTION: ViewStyle = { marginTop: space.x1 };
-const NONE: ViewStyle = { alignItems: 'flex-start', gap: space.x2, paddingVertical: space.x3 };
 
 /** What a power's row says as one target: its name, how far the office decides it, and what it is. */
 function nameOf(row: PowerRow): string {
@@ -87,22 +85,15 @@ function Power({ row }: { row: PowerRow }): JSX.Element {
  */
 export function OfficeControls({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
-  const controls = presentControls(data.office, data.issues, t, ctx, page);
+  const rows = presentControls(data.office, data.issues, t, ctx, page);
   return (
     <View>
       <SectionHeader label={t('office:section.controls')} />
-      {controls.none === null ? (
-        <View style={ROWS}>
-          {controls.rows.map((row) => (
-            <Power key={row.key} row={row} />
-          ))}
-        </View>
-      ) : (
-        <View style={NONE}>
-          <Text role="body">{controls.none}</Text>
-          <Tag variant="unknown" />
-        </View>
-      )}
+      <View style={ROWS}>
+        {rows.map((row) => (
+          <Power key={row.key} row={row} />
+        ))}
+      </View>
     </View>
   );
 }

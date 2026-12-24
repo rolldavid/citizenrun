@@ -20,7 +20,6 @@ import { presentHolders } from './present-office';
 import type { Fact } from './present-office';
 import { presentCash } from './present-office-scores';
 
-const NONE: ViewStyle = { paddingVertical: space.x3 };
 const ENTRENCHED: ViewStyle = { marginTop: space.x2 };
 // A caption under a holder's row starts where the row's words start being read: at the row's edge.
 const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
@@ -63,44 +62,38 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   return (
     <View>
       <SectionHeader label={t('office:section.holders')} />
-      {holders.none === null ? (
-        <View style={ROWS}>
-          {holders.rows.map(({ person: row, source, retention }, index) => {
-            const reported = cash[index] ?? null;
-            const holder = data.officeholders[index]?.holder;
-            return (
-              <Fragment key={row.testID}>
-                <PersonRow {...row} />
-                {retention === null ? null : (
-                  <View style={UNDER_ROW}>
-                    <Text role="caption" tone="secondary">
-                      {retention}
-                    </Text>
-                  </View>
-                )}
-                {source === null ? null : <SourceLink {...source} />}
-                {holder === undefined ? null : (
-                  <OfficePersonDepth
-                    data={data}
-                    t={t}
-                    ctx={ctx}
-                    index={index}
-                    person={holder.person}
-                    href={data.officeholders[index]?.entry.href ?? null}
-                  />
-                )}
-                <OfficeRecordPointer item={holder} slug={holder?.person.slug} t={t} />
-                <OfficeFundingPointer item={holder} slug={holder?.person.slug} t={t} />
-                {reported === null ? null : <FactGrid rows={[reported]} />}
-              </Fragment>
-            );
-          })}
-        </View>
-      ) : (
-        <View style={NONE}>
-          <Text role="body">{holders.none}</Text>
-        </View>
-      )}
+      <View style={ROWS}>
+        {holders.map(({ person: row, source, retention }, index) => {
+          const reported = cash[index] ?? null;
+          const holder = data.officeholders[index]?.holder;
+          return (
+            <Fragment key={row.testID}>
+              <PersonRow {...row} />
+              {retention === null ? null : (
+                <View style={UNDER_ROW}>
+                  <Text role="caption" tone="secondary">
+                    {retention}
+                  </Text>
+                </View>
+              )}
+              {source === null ? null : <SourceLink {...source} />}
+              {holder === undefined ? null : (
+                <OfficePersonDepth
+                  data={data}
+                  t={t}
+                  ctx={ctx}
+                  index={index}
+                  person={holder.person}
+                  href={data.officeholders[index]?.entry.href ?? null}
+                />
+              )}
+              <OfficeRecordPointer item={holder} slug={holder?.person.slug} t={t} />
+              <OfficeFundingPointer item={holder} slug={holder?.person.slug} t={t} />
+              {reported === null ? null : <FactGrid rows={[reported]} />}
+            </Fragment>
+          );
+        })}
+      </View>
       {data.office.entrenched === true ? (
         <View style={ENTRENCHED}>
           <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.holderEntrenched}>
