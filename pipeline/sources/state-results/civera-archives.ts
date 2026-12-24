@@ -1,0 +1,1250 @@
+// Generalized ElectionStats / Civera county and municipal archive reader: supports both v2 CSV
+// search exports (`/api/download_search.csv`) and v1 HTML search pages (`/eng/contests/search/...`),
+// strips Civera non-candidate count rows (`Registered Voters`, `Total Votes Cast`,
+// `Total Ballots Cast`, `Blanks`, `Under Votes`, `Over Votes`), and enforces public-host-only
+// access by rejecting Civera staging hosts (`*.elstats2.civera.com`).
+import type { StateCode } from '@citizenrun/shared';
+import { load } from 'cheerio';
+import { parse as parseCsv } from 'csv-parse/sync';
+import { z } from 'zod';
+import type { RunContext } from '../../lib/runner.ts';
+import { parseVoteFor } from './county-canvass-pdf.ts';
+import {
+  ContestAccumulator,
+  cleanCell,
+  countCell,
+  decodeText,
+  fetchPage,
+  sortTallies,
+} from './read.ts';
+import { downloadExport } from './store.ts';
+import { ResultsFetchError, ResultsFormatError } from './types.ts';
+import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
+
+export type CiveraArchiveVersion = 'v1' | 'v2';
+
+export type CiveraArchiveConfig = {
+  readonly tenant: string;
+  readonly state: StateCode;
+  readonly jurisdiction: string;
+  readonly host: string;
+  readonly version: CiveraArchiveVersion;
+  readonly newestElection?: string | null | undefined;
+  readonly historyFrom?: string | undefined;
+  readonly readsSeatCount?: boolean | undefined;
+};
+
+export type CiveraArchiveEvent = {
+  readonly id: number;
+  readonly date: string;
+  readonly label: string;
+};
+
+export type CiveraParseOptions = {
+  readonly date?: string | undefined;
+  readonly yearFrom?: number | undefined;
+  readonly yearTo?: number | undefined;
+};
+
+const DEFAULT_HISTORY_FROM = '2022-01-01';
+
+// --- Public Host Guard (Reject Staging Hosts) ----------------------------------------------------
+
+const STAGING_CIVERA_HOST_RE = /(?:^|\.)elstats2\.civera\.com$/iu;
+const VALID_DNS_HOSTNAME_RE =
+  /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/iu;
+const PRIVATE_OR_LOCAL_HOST_RE =
+  /^(?:localhost|.*\.local|.*\.internal|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)$/iu;
+
+/** True when a hostname or URL targets a Civera staging/pre-prod host (`*.elstats2.civera.com`). */
+export function isStagingCiveraHost(hostOrUrl: string): boolean {
+  const trimmed = hostOrUrl.trim();
+  if (trimmed === '') return false;
+  let hostname = trimmed;
+  if (trimmed.includes('://')) {
+    try {
+      hostname = new URL(trimmed).hostname;
+    } catch {
+      return STAGING_CIVERA_HOST_RE.test(trimmed);
+    }
+  }
+  return STAGING_CIVERA_HOST_RE.test(hostname.toLowerCase());
+}
+
+/** Validates that a Civera archive host is a public county/city production hostname, never staging. */
+export function assertPublicCiveraHost(hostOrUrl: string, sourceId = 'civera-archives'): string {
+  const trimmed = hostOrUrl.trim();
+  if (trimmed === '') {
+    throw new ResultsFormatError(sourceId, 'Civera archive host is empty');
+  }
+  let hostname = trimmed.toLowerCase();
+  if (trimmed.includes('://')) {
+    let parsed: URL;
+    try {
+      parsed = new URL(trimmed);
+    } catch {
+      throw new ResultsFormatError(sourceId, `invalid Civera archive URL: ${trimmed}`);
+    }
+    if (parsed.protocol !== 'https:') {
+      throw new ResultsFormatError(sourceId, `Civera archive URL must use https: ${trimmed}`);
+    }
+    hostname = parsed.hostname.toLowerCase();
+  }
+  if (STAGING_CIVERA_HOST_RE.test(hostname)) {
+    throw new ResultsFormatError(
+      sourceId,
+      `Civera staging host is forbidden (public county hosts only): ${hostname}`,
+    );
+  }
+  if (!VALID_DNS_HOSTNAME_RE.test(hostname) || PRIVATE_OR_LOCAL_HOST_RE.test(hostname)) {
+    throw new ResultsFormatError(sourceId, `invalid public Civera hostname: ${hostname}`);
+  }
+  return hostname;
+}
+
+// --- Junk Candidate Row Stripping ----------------------------------------------------------------
+
+const CIVERA_JUNK_CANDIDATES: ReadonlySet<string> = new Set([
+  'REGISTERED VOTERS',
+  'TOTAL REGISTERED VOTERS',
+  'TOTAL VOTES CAST',
+  'TOTAL BALLOTS CAST',
+  'TOTAL VOTES',
+  'BALLOTS CAST',
+  'TIMES CAST',
+  'TIMES COUNTED',
+  'BLANKS',
+  'BLANK',
+  'BLANK VOTES',
+  'BLANK BALLOTS',
+  'BLANK/VOID',
+  'UNDER VOTES',
+  'UNDERVOTES',
+  'UNDERVOTE',
+  'UNDER VOTE',
+  'OVER VOTES',
+  'OVERVOTES',
+  'OVERVOTE',
+  'OVER VOTE',
+  'CONTEST TOTAL',
+  'CONTEST TOTALS',
+  'CAST VOTES',
+  'SPOILED',
+  'VOID',
+  'VOIDS',
+  'NO CANDIDATE',
+  'NONE',
+  'NONE OF THESE CANDIDATES',
+  'NONE OF THE ABOVE',
+  'NOT ASSIGNED',
+  'UNASSIGNED',
+  'TURNOUT',
+  'VOTER TURNOUT',
+  'PRECINCTS REPORTING',
+]);
+
+const CIVERA_AGGREGATE_WRITEINS: ReadonlySet<string> = new Set([
+  'WRITE-IN',
+  'WRITE-INS',
+  'WRITE IN',
+  'WRITE INS',
+  'WRITEIN',
+  'WRITEINS',
+  'WRITE-IN VOTES',
+  'WRITE IN VOTES',
+  'WRITE-IN TOTALS',
+  'WRITE IN TOTALS',
+  'ALL OTHERS',
+  'OTHERS',
+  'ALL OTHER VOTES',
+  'SCATTERING',
+  'SCATTERED',
+  'UNRESOLVED WRITE-IN',
+  'UNRESOLVED WRITE-INS',
+  'UNQUALIFIED WRITE-INS',
+  'MISC',
+]);
+
+const UNKNOWN_CANDIDATE = 'UNKNOWN CANDIDATE';
+
+/** True when a candidate label is a Civera statistical/non-candidate row that must be stripped. */
+export function isCiveraJunkCandidate(name: string): boolean {
+  const upper = cleanCell(name).replace(/\s+/gu, ' ').toUpperCase();
+  if (upper === '') return true;
+  if (CIVERA_JUNK_CANDIDATES.has(upper)) return true;
+  if (
+    /^(?:TOTAL\s+(?:VOTES|BALLOTS|REGISTERED)|REGISTERED\s+VOTERS|UNDER\s*VOTES?|OVER\s*VOTES?|BLANKS?)\b/u.test(
+      upper,
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/** Classifies a Civera row choice into a junk count line, an aggregate write-in line, or a candidate. */
+export function classifyCiveraChoice(
+  name: string,
+): 'junk' | 'aggregate_writein' | 'unknown_candidate' | 'candidate' {
+  const upper = cleanCell(name).replace(/\s+/gu, ' ').toUpperCase();
+  if (upper === UNKNOWN_CANDIDATE) return 'unknown_candidate';
+  if (isCiveraJunkCandidate(upper)) return 'junk';
+  if (CIVERA_AGGREGATE_WRITEINS.has(upper)) return 'aggregate_writein';
+  return 'candidate';
+}
+
+// --- Verified Public County/City Archive Registry ------------------------------------------------
+
+/**
+ * Verified public county and municipal ElectionStats / Civera archive hosts.
+ * Excludes all staging-only hosts (`*.elstats2.civera.com`), refused hosts, and broken certificates.
+ */
+export const CIVERA_PUBLIC_ARCHIVES: readonly CiveraArchiveConfig[] = Object.freeze([
+  // v2 CSV API public county/city hosts
+  {
+    tenant: 'contracostaca',
+    state: 'CA',
+    jurisdiction: 'Contra Costa County',
+    host: 'pastresults.contracostavote.gov',
+    version: 'v2',
+    newestElection: '2026-06-02',
+  },
+  {
+    tenant: 'deltaco',
+    state: 'CO',
+    jurisdiction: 'Delta County',
+    host: 'deltaco.elstats3.civera.com',
+    version: 'v2',
+    newestElection: '2026-06-30',
+  },
+  {
+    tenant: 'dentontx',
+    state: 'TX',
+    jurisdiction: 'Denton County',
+    host: 'dentontx.elstats3.civera.com',
+    version: 'v2',
+    newestElection: '2024-06-15',
+  },
+  {
+    tenant: 'donaananm',
+    state: 'NM',
+    jurisdiction: 'Dona Ana County',
+    host: 'donaananm.elstats3.civera.com',
+    version: 'v2',
+    newestElection: '2025-11-04',
+  },
+  {
+    tenant: 'gloucesternj',
+    state: 'NJ',
+    jurisdiction: 'Gloucester County',
+    host: 'electionhistory.gloucestercountynj.gov',
+    version: 'v2',
+    newestElection: '2026-11-03',
+  },
+  {
+    tenant: 'humboldtca',
+    state: 'CA',
+    jurisdiction: 'Humboldt County',
+    host: 'humboldtca.elstats.civera.com',
+    version: 'v2',
+    newestElection: '2026-11-03',
+  },
+  {
+    tenant: 'jimwellstx',
+    state: 'TX',
+    jurisdiction: 'Jim Wells County',
+    host: 'electionhistory.jimwellscountyelections.gov',
+    version: 'v2',
+    newestElection: '2026-11-03',
+  },
+  {
+    tenant: 'laplataco',
+    state: 'CO',
+    jurisdiction: 'La Plata County',
+    host: 'laplataco.elstats3.civera.com',
+    version: 'v2',
+    newestElection: '2024-11-05',
+  },
+  {
+    tenant: 'laportetx',
+    state: 'TX',
+    jurisdiction: 'City of La Porte',
+    host: 'laportetx.elstats3.civera.com',
+    version: 'v2',
+    newestElection: '2026-05-02',
+  },
+  {
+    tenant: 'larimerco',
+    state: 'CO',
+    jurisdiction: 'Larimer County',
+    host: 'larimerco.elstats3.civera.com',
+    version: 'v2',
+    newestElection: '2024-11-05',
+  },
+  {
+    tenant: 'macombmi',
+    state: 'MI',
+    jurisdiction: 'Macomb County',
+    host: 'pastelections.macombgov.org',
+    version: 'v2',
+    newestElection: '2026-08-04',
+  },
+  {
+    tenant: 'marinca',
+    state: 'CA',
+    jurisdiction: 'Marin County',
+    host: 'pastelections.marincounty.gov',
+    version: 'v2',
+    newestElection: '2026-11-03',
+  },
+  {
+    tenant: 'mesaco',
+    state: 'CO',
+    jurisdiction: 'Mesa County',
+    host: 'electionstats.mesacounty.us',
+    version: 'v2',
+    newestElection: '2026-06-30',
+  },
+  {
+    tenant: 'sanjoaquinca',
+    state: 'CA',
+    jurisdiction: 'San Joaquin County',
+    host: 'electionstats.sjgov.org',
+    version: 'v2',
+    newestElection: '2026-06-02',
+  },
+  {
+    tenant: 'sanmiguelco',
+    state: 'CO',
+    jurisdiction: 'San Miguel County',
+    host: 'sanmiguelco.elstats3.civera.com',
+    version: 'v2',
+    newestElection: '2026-06-30',
+  },
+  {
+    tenant: 'sanpatriciotx',
+    state: 'TX',
+    jurisdiction: 'San Patricio County',
+    host: 'electionstats.sanpatriciocountytx.gov',
+    version: 'v2',
+    newestElection: '2025-11-04',
+  },
+  {
+    tenant: 'santafenm',
+    state: 'NM',
+    jurisdiction: 'Santa Fe County',
+    host: 'santafenm.elstats3.civera.com',
+    version: 'v2',
+    newestElection: '2024-11-05',
+  },
+  {
+    tenant: 'sonomaca',
+    state: 'CA',
+    jurisdiction: 'Sonoma County',
+    host: 'electionstats.sonomacounty.ca.gov',
+    version: 'v2',
+    newestElection: '2024-11-05',
+  },
+  {
+    tenant: 'tompkinsny',
+    state: 'NY',
+    jurisdiction: 'Tompkins County',
+    host: 'electionhistory.tompkinscountyny.gov',
+    version: 'v2',
+    newestElection: '2026-06-23',
+  },
+  {
+    tenant: 'yoloca',
+    state: 'CA',
+    jurisdiction: 'Yolo County',
+    host: 'electionstats.elections.yolocounty.gov',
+    version: 'v2',
+    newestElection: '2026-06-02',
+  },
+  {
+    tenant: 'yumaco',
+    state: 'CO',
+    jurisdiction: 'Yuma County',
+    host: 'pastelections.yumacounty.net',
+    version: 'v2',
+    newestElection: '2024-11-05',
+  },
+
+  // v1 HTML search public county hosts
+  {
+    tenant: 'hancockil',
+    state: 'IL',
+    jurisdiction: 'Hancock County',
+    host: 'electionstats.hancockcounty-il.gov',
+    version: 'v1',
+    newestElection: '2026-03-17',
+  },
+  {
+    tenant: 'lakeco',
+    state: 'CO',
+    jurisdiction: 'Lake County',
+    host: 'electionhistory.lakecountyco.gov',
+    version: 'v1',
+    newestElection: '2026-11-03',
+  },
+  {
+    tenant: 'macoupinil',
+    state: 'IL',
+    jurisdiction: 'Macoupin County',
+    host: 'pastresults.macoupinvotes.gov',
+    version: 'v1',
+    newestElection: '2026-03-17',
+  },
+  {
+    tenant: 'marquettemi',
+    state: 'MI',
+    jurisdiction: 'Marquette County',
+    host: 'electionarchive.mqtco.org',
+    version: 'v1',
+    newestElection: '2026-11-03',
+  },
+  {
+    tenant: 'montroseco',
+    state: 'CO',
+    jurisdiction: 'Montrose County',
+    host: 'electionstats.montrosecounty.net',
+    version: 'v1',
+    newestElection: '2026-11-03',
+  },
+  {
+    tenant: 'peoriail',
+    state: 'IL',
+    jurisdiction: 'Peoria County',
+    host: 'electionarchive.peoriaelections.gov',
+    version: 'v1',
+    newestElection: '2026-03-17',
+  },
+  {
+    tenant: 'saguacheco',
+    state: 'CO',
+    jurisdiction: 'Saguache County',
+    host: 'saguachepastelections.colorado.gov',
+    version: 'v1',
+    newestElection: '2026-11-03',
+  },
+  {
+    tenant: 'tooeleut',
+    state: 'UT',
+    jurisdiction: 'Tooele County',
+    host: 'electionarchive.tooeleco.gov',
+    version: 'v1',
+    newestElection: '2026-11-03',
+  },
+  {
+    tenant: 'tuolumneca',
+    state: 'CA',
+    jurisdiction: 'Tuolumne County',
+    host: 'electionhistory.tuolumnecounty.ca.gov',
+    version: 'v1',
+    newestElection: '2026-06-02',
+  },
+  {
+    tenant: 'washtenawmi',
+    state: 'MI',
+    jurisdiction: 'Washtenaw County',
+    host: 'electionarchive.washtenaw.org',
+    version: 'v1',
+    newestElection: '2025-11-04',
+  },
+]);
+
+const KNOWN_TENANT_METADATA: ReadonlyMap<
+  string,
+  { readonly state: StateCode; readonly jurisdiction: string }
+> = new Map(
+  CIVERA_PUBLIC_ARCHIVES.map((entry) => [
+    entry.tenant,
+    { state: entry.state, jurisdiction: entry.jurisdiction },
+  ]),
+);
+
+function parseCompactIsoDate(raw: string): string | null {
+  const trimmed = cleanCell(raw);
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(trimmed)) return trimmed;
+  const compact = /^(\d{4})(\d{2})(\d{2})$/u.exec(trimmed);
+  if (compact?.[1] !== undefined && compact[2] !== undefined && compact[3] !== undefined) {
+    return `${compact[1]}-${compact[2]}-${compact[3]}`;
+  }
+  return null;
+}
+
+const VALID_STATE_CODES: ReadonlySet<string> = new Set([
+  'AL',
+  'AK',
+  'AZ',
+  'AR',
+  'CA',
+  'CO',
+  'CT',
+  'DE',
+  'DC',
+  'FL',
+  'GA',
+  'HI',
+  'ID',
+  'IL',
+  'IN',
+  'IA',
+  'KS',
+  'KY',
+  'LA',
+  'ME',
+  'MD',
+  'MA',
+  'MI',
+  'MN',
+  'MS',
+  'MO',
+  'MT',
+  'NE',
+  'NV',
+  'NH',
+  'NJ',
+  'NM',
+  'NY',
+  'NC',
+  'ND',
+  'OH',
+  'OK',
+  'OR',
+  'PA',
+  'RI',
+  'SC',
+  'SD',
+  'TN',
+  'TX',
+  'UT',
+  'VT',
+  'VA',
+  'WA',
+  'WV',
+  'WI',
+  'WY',
+]);
+
+/**
+ * Loads public county/city ElectionStats hosts from the vendor counties CSV format, filtering out
+ * staging-only tenants (`*.elstats2.civera.com`), refused hosts, and non-DNS placeholders.
+ */
+export function parseCiveraVendorCsv(csvText: string): readonly CiveraArchiveConfig[] {
+  const rows: string[][] = parseCsv(csvText, {
+    delimiter: ',',
+    relax_column_count: true,
+    skip_empty_lines: true,
+    record_delimiter: ['\r\n', '\n'],
+  });
+  const [header, ...body] = rows;
+  if (header === undefined) return [];
+  const col = (name: string): number =>
+    header.findIndex((h) => cleanCell(h).toLowerCase() === name.toLowerCase());
+  const vendorIdx = col('vendor');
+  const tenantIdx = col('tenant');
+  const addressIdx = col('public address');
+  const versionIdx = col('version');
+  const newestIdx = col('newest election');
+  const noteIdx = col('note');
+  const refusalIdx = col('refusal_on_record');
+  if (vendorIdx === -1 || tenantIdx === -1 || addressIdx === -1 || versionIdx === -1) {
+    return [];
+  }
+
+  const out: CiveraArchiveConfig[] = [];
+  for (const row of body) {
+    if (cleanCell(row[vendorIdx]).toLowerCase() !== 'electionstats') continue;
+    const tenant = cleanCell(row[tenantIdx]).toLowerCase();
+    const rawHost = cleanCell(row[addressIdx]);
+    const versionRaw = cleanCell(row[versionIdx]).toLowerCase();
+    const note = noteIdx === -1 ? '' : cleanCell(row[noteIdx]).toLowerCase();
+    const refusal = refusalIdx === -1 ? '' : cleanCell(row[refusalIdx]);
+    if (refusal !== '' || /\b(?:refused|certificate fails|staging|blocked)\b/iu.test(note)) {
+      continue;
+    }
+    if (versionRaw !== 'v1' && versionRaw !== 'v2') continue;
+    if (isStagingCiveraHost(rawHost)) continue;
+
+    let validatedHost: string;
+    try {
+      validatedHost = assertPublicCiveraHost(rawHost);
+    } catch {
+      continue;
+    }
+
+    const known = KNOWN_TENANT_METADATA.get(tenant);
+    const suffixState = tenant.slice(-2).toUpperCase();
+    const state =
+      known?.state ?? (VALID_STATE_CODES.has(suffixState) ? (suffixState as StateCode) : null);
+    if (state === null) continue;
+
+    const fallbackJurisdiction =
+      tenant.slice(0, -2).charAt(0).toUpperCase() + tenant.slice(1, -2) + ' County';
+
+    out.push({
+      tenant,
+      state,
+      jurisdiction: known?.jurisdiction ?? fallbackJurisdiction,
+      host: validatedHost,
+      version: versionRaw,
+      newestElection: newestIdx === -1 ? null : parseCompactIsoDate(row[newestIdx] ?? ''),
+    });
+  }
+  return out;
+}
+
+// --- URL Builders (v1 and v2) --------------------------------------------------------------------
+
+/** Builds the v2 ElectionStats search page URL (`https://<host>/search`). */
+export function buildCiveraV2SearchUrl(
+  archive: Pick<CiveraArchiveConfig, 'host' | 'tenant'>,
+): string {
+  const host = assertPublicCiveraHost(archive.host, archive.tenant);
+  return `https://${host}/search`;
+}
+
+/**
+ * Builds the v2 ElectionStats CSV download URL (`/api/download_search.csv?search=...`) for either
+ * specific event IDs or an inclusive year range.
+ */
+export function buildCiveraV2DownloadUrl(
+  archive: Pick<CiveraArchiveConfig, 'host' | 'tenant'>,
+  query:
+    | { readonly eventIds: readonly number[] }
+    | { readonly yearFrom: number; readonly yearTo: number },
+): string {
+  const host = assertPublicCiveraHost(archive.host, archive.tenant);
+  const globalFilter =
+    'eventIds' in query
+      ? { events: [...query.eventIds].sort((a, b) => a - b) }
+      : { years: { from: query.yearFrom, to: query.yearTo } };
+  const search = {
+    global: globalFilter,
+    ballotQuestions: { text: '', types: [], number: '', divisions: [] },
+    contests: { candidates: [], divisions: [], offices: [] },
+    specialElectionsOnly: false,
+    voterStats: false,
+    stages: [],
+  };
+  return `https://${host}/api/download_search.csv?search=${encodeURIComponent(JSON.stringify(search))}`;
+}
+
+/** Builds a v1 ElectionStats HTML contest search URL (`/eng/contests/search/year_from:Y/year_to:Y`). */
+export function buildCiveraV1SearchUrl(
+  archive: Pick<CiveraArchiveConfig, 'host' | 'tenant'>,
+  options: {
+    readonly yearFrom: number;
+    readonly yearTo: number;
+    readonly stage?: string | undefined;
+  },
+): string {
+  const host = assertPublicCiveraHost(archive.host, archive.tenant);
+  const base = `https://${host}/eng/contests/search/year_from:${String(options.yearFrom)}/year_to:${String(options.yearTo)}`;
+  if (options.stage !== undefined && options.stage.trim() !== '') {
+    return `${base}/stage:${encodeURIComponent(options.stage.trim())}`;
+  }
+  return base;
+}
+
+// --- v2 Search Page Events & CSV Parser ----------------------------------------------------------
+
+const MONTHS: Readonly<Record<string, string>> = Object.freeze({
+  Jan: '01',
+  Feb: '02',
+  Mar: '03',
+  Apr: '04',
+  May: '05',
+  Jun: '06',
+  Jul: '07',
+  Aug: '08',
+  Sep: '09',
+  Oct: '10',
+  Nov: '11',
+  Dec: '12',
+});
+
+const NextDataSchema = z.object({
+  props: z.object({
+    pageProps: z.object({
+      suggestions: z.object({
+        events: z.array(z.object({ id: z.int().min(1), name: z.string() })),
+      }),
+    }),
+  }),
+});
+
+/** Extracts election events (`id`, ISO `date`, `label`) from a v2 ElectionStats `/search` page. */
+export function parseCiveraV2Events(sourceId: string, html: string): readonly CiveraArchiveEvent[] {
+  const $ = load(html);
+  const json = $('script#__NEXT_DATA__').text();
+  let data: z.infer<typeof NextDataSchema>;
+  try {
+    data = NextDataSchema.parse(JSON.parse(json));
+  } catch {
+    throw new ResultsFormatError(sourceId, 'the search page carries no list of elections');
+  }
+  const events: CiveraArchiveEvent[] = [];
+  for (const event of data.props.pageProps.suggestions.events) {
+    const named = /^(?<y>\d{4}) (?<m>[A-Z][a-z]{2}) (?<d>\d{2}) - (?<label>.+)$/u.exec(event.name);
+    const month = MONTHS[named?.groups?.['m'] ?? ''];
+    if (named !== null && month !== undefined) {
+      events.push({
+        id: event.id,
+        date: `${named.groups?.['y'] ?? ''}-${month}-${named.groups?.['d'] ?? ''}`,
+        label: (named.groups?.['label'] ?? '').trim(),
+      });
+      continue;
+    }
+    const iso = /^(?<date>\d{4}-\d{2}-\d{2})\s*[-–—]\s*(?<label>.+)$/u.exec(event.name);
+    if (iso?.groups?.['date'] !== undefined) {
+      events.push({
+        id: event.id,
+        date: iso.groups['date'],
+        label: (iso.groups['label'] ?? '').trim(),
+      });
+    }
+  }
+  return events;
+}
+
+const REQUIRED_V2_COLUMNS = [
+  'contest_id',
+  'election_date',
+  'office_name',
+  'candidate_name',
+  'division_type',
+  'division_name',
+  'votes',
+] as const;
+
+const DIVISION_PRIORITY = [
+  'County',
+  'Locality',
+  'City/Town',
+  'Municipality',
+  'Township',
+  'Ward',
+  'Precinct',
+  'Polling Place',
+] as const;
+
+const ROW_DEDUPE_KEYS = [
+  'division_id',
+  'division_name',
+  'candidate_id',
+  'candidate_name',
+  'candidate_party_id',
+  'vote_channel',
+] as const;
+
+type CsvRow = Readonly<Record<string, string>>;
+
+function csvCell(row: CsvRow, key: string): string {
+  return cleanCell(row[key]);
+}
+
+function selectDivisionLevel(sourceId: string, rows: readonly CsvRow[]): readonly CsvRow[] {
+  for (const level of DIVISION_PRIORITY) {
+    const matched = rows.filter((row) => csvCell(row, 'division_type') === level);
+    if (matched.length > 0) return matched;
+  }
+  const levels = new Set(rows.map((row) => csvCell(row, 'division_type')));
+  if (levels.size !== 1) {
+    throw new ResultsFormatError(
+      sourceId,
+      'a contest is reported at multiple unknown division levels',
+    );
+  }
+  return rows;
+}
+
+function deduplicateV2Rows(sourceId: string, rows: readonly CsvRow[]): readonly CsvRow[] {
+  const seen = new Map<string, string>();
+  const out: CsvRow[] = [];
+  for (const row of rows) {
+    const key = ROW_DEDUPE_KEYS.map((col) => csvCell(row, col)).join('|');
+    const votes = csvCell(row, 'votes');
+    const prior = seen.get(key);
+    if (prior === undefined) {
+      seen.set(key, votes);
+      out.push(row);
+    } else if (prior !== votes) {
+      throw new ResultsFormatError(
+        sourceId,
+        'a division carries conflicting vote counts for the same candidate',
+      );
+    }
+  }
+  return out;
+}
+
+/**
+ * Parses a v2 ElectionStats CSV download into CitizenRun `ContestTally` records.
+ * Supports both 26-column and 30-column schemas, deduplicates multi-parent division rows, drops
+ * suppressed (`*`) counts and ballot questions, and strips all Civera junk candidate rows.
+ */
+export function parseCiveraV2Csv(
+  archive: Pick<CiveraArchiveConfig, 'tenant' | 'jurisdiction' | 'host' | 'readsSeatCount'>,
+  text: string,
+  options?: CiveraParseOptions,
+): readonly ContestTally[] {
+  const sourceId = `civera-${archive.tenant}`;
+  assertPublicCiveraHost(archive.host, sourceId);
+
+  let rows: string[][];
+  try {
+    rows = parseCsv(text, {
+      delimiter: ',',
+      relax_column_count: false,
+      skip_empty_lines: true,
+      record_delimiter: ['\r\n', '\n'],
+    });
+  } catch {
+    throw new ResultsFormatError(sourceId, 'the export is not a well-formed CSV file');
+  }
+  const [header, ...body] = rows;
+  if (header === undefined) {
+    throw new ResultsFormatError(sourceId, 'the CSV export is empty');
+  }
+  const headerTrimmed = header.map((col) => cleanCell(col));
+  for (const required of REQUIRED_V2_COLUMNS) {
+    if (!headerTrimmed.includes(required)) {
+      throw new ResultsFormatError(
+        sourceId,
+        `the CSV header is missing required column "${required}"`,
+      );
+    }
+  }
+
+  const byContest = new Map<string, CsvRow[]>();
+  for (const values of body) {
+    const row: CsvRow = Object.fromEntries(headerTrimmed.map((col, i) => [col, values[i] ?? '']));
+    if (csvCell(row, 'question_text') !== '' || csvCell(row, 'office_name') === '') continue;
+
+    const rawDate = csvCell(row, 'election_date');
+    if (options?.date !== undefined && !rawDate.startsWith(options.date)) continue;
+    const year = Number(rawDate.slice(0, 4));
+    if (options?.yearFrom !== undefined && (!Number.isInteger(year) || year < options.yearFrom)) {
+      continue;
+    }
+    if (options?.yearTo !== undefined && (!Number.isInteger(year) || year > options.yearTo)) {
+      continue;
+    }
+
+    const contestId = csvCell(row, 'contest_id');
+    if (contestId === '') {
+      throw new ResultsFormatError(sourceId, 'a candidate row names no contest_id');
+    }
+    const list = byContest.get(contestId) ?? [];
+    list.push(row);
+    byContest.set(contestId, list);
+  }
+
+  const readsSeatCount = archive.readsSeatCount !== false;
+  const tallies: ContestTally[] = [];
+
+  for (const contestRows of byContest.values()) {
+    const first = contestRows[0];
+    if (first === undefined) continue;
+
+    const summed = deduplicateV2Rows(sourceId, selectDivisionLevel(sourceId, contestRows));
+    if (summed.some((row) => csvCell(row, 'votes') === '*')) continue;
+
+    const districtType = csvCell(first, 'district_type');
+    const districtName = csvCell(first, 'district_name');
+    const districtText = districtType === 'State' ? null : districtName || null;
+    const officeName = csvCell(first, 'office_name');
+    const modifier = csvCell(first, 'office_modifier');
+    const contestTitle = modifier === '' ? officeName : `${officeName} ${modifier}`;
+
+    const acc = new ContestAccumulator(contestTitle, {
+      districtText,
+      partyText: csvCell(first, 'primary_party') || null,
+      electionLabel: csvCell(first, 'election_type') || null,
+    });
+
+    for (const row of summed) {
+      const candidateName = csvCell(row, 'candidate_name');
+      const role = classifyCiveraChoice(candidateName);
+      const votes = countCell(sourceId, row['votes']) ?? 0;
+
+      if (role === 'junk') continue;
+      if (role === 'unknown_candidate') {
+        if (votes !== 0) {
+          throw new ResultsFormatError(
+            sourceId,
+            'votes are counted for an unnamed Unknown Candidate',
+          );
+        }
+        continue;
+      }
+      if (role === 'aggregate_writein') {
+        acc.writeInTotal += votes;
+        continue;
+      }
+
+      const rawSeats = readsSeatCount ? countCell(sourceId, row['number_seats']) : null;
+      acc.add({
+        choice: candidateName,
+        namedWriteIn: null,
+        partyText: csvCell(row, 'candidate_party_name') || null,
+        votes,
+        place: archive.jurisdiction,
+        magnitude: rawSeats !== null && rawSeats > 0 ? rawSeats : null,
+      });
+    }
+
+    const built = acc.tally(sourceId, archive.jurisdiction);
+    if (built.candidates.length > 0 || built.writeInTotal > 0) {
+      tallies.push(built);
+    }
+  }
+
+  return sortTallies(tallies);
+}
+
+/** True when a v2 CSV records at least one official `is_winner === 'true'` determination for `date`. */
+export function hasCiveraV2OfficialWinners(text: string, date: string): boolean {
+  let rows: string[][];
+  try {
+    rows = parseCsv(text, {
+      delimiter: ',',
+      relax_column_count: false,
+      skip_empty_lines: true,
+      record_delimiter: ['\r\n', '\n'],
+    });
+  } catch {
+    return false;
+  }
+  const [header, ...body] = rows;
+  if (header === undefined) return false;
+  const dateIdx = header.indexOf('election_date');
+  const winnerIdx = header.indexOf('is_winner');
+  if (dateIdx === -1 || winnerIdx === -1) return false;
+  return body.some(
+    (values) =>
+      cleanCell(values[dateIdx]).startsWith(date) &&
+      cleanCell(values[winnerIdx]).toLowerCase() === 'true',
+  );
+}
+
+// --- v1 HTML Search Page Parser ("ran for N seats") ----------------------------------------------
+
+const RAN_FOR_SEATS_RE =
+  /\bran\s+for\s+(?<count>\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+seats?\b/iu;
+
+const V1_NUMBER_WORDS: Readonly<Record<string, number>> = Object.freeze({
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+});
+
+/** Extracts the contest seat count from ElectionStats v1 text (`"ran for 3 seats"`, `"ran for 1 seat"`, `"Vote for Two"`). */
+export function parseCiveraV1SeatCount(text: string): number | null {
+  const ranMatch = RAN_FOR_SEATS_RE.exec(text);
+  const raw = ranMatch?.groups?.['count']?.toLowerCase();
+  if (raw !== undefined) {
+    if (/^\d+$/u.test(raw)) {
+      const parsed = Number(raw);
+      return parsed > 0 ? parsed : null;
+    }
+    return V1_NUMBER_WORDS[raw] ?? null;
+  }
+  return parseVoteFor(text);
+}
+
+const V1_WRITE_IN_MARKER = /\(Write-?In\)/iu;
+const V1_PRIMARY_STAGE =
+  /^(Democratic|Republican|Libertarian|Green(?:-Rainbow)?|Constitution|Nonpartisan)\s+Primary$/iu;
+const V1_BALLOT_QUESTION_RE =
+  /\b(?:ballot\s+question|referendum|proposition|constitutional\s+amendment|millage|bond\s+proposal)\b/iu;
+
+function parseV1Votes(sourceId: string, raw: string): number | null {
+  const stripped = cleanCell(raw).replace(/,(?=\d{3}(?:\D|$))/gu, '');
+  if (stripped === '' || stripped === '-' || stripped === '*') return null;
+  if (!/^\d{1,12}$/u.test(stripped)) {
+    throw new ResultsFormatError(sourceId, `invalid vote count "${raw}" in v1 HTML`);
+  }
+  return Number(stripped);
+}
+
+/**
+ * Parses an ElectionStats v1 HTML contest search page (`/eng/contests/search/...`) into CitizenRun
+ * `ContestTally` records. Extracts `"ran for N seats"` magnitudes, strips junk count rows
+ * (`Registered Voters`, `Total Votes Cast`, `Total Ballots Cast`, `Blanks`, `Under Votes`,
+ * `Over Votes`), preserves named write-ins, and sums aggregate write-in rows into `writeInTotal`.
+ */
+export function parseCiveraV1Html(
+  archive: Pick<CiveraArchiveConfig, 'tenant' | 'jurisdiction' | 'host'>,
+  html: string,
+  options?: CiveraParseOptions,
+): readonly ContestTally[] {
+  const sourceId = `civera-${archive.tenant}`;
+  assertPublicCiveraHost(archive.host, sourceId);
+
+  const $ = load(html);
+  const table = $('table#search_results_table');
+  const contestRows =
+    table.length > 0
+      ? table.find('> tbody > tr.election_item, > tbody > tr.contest_item').toArray()
+      : $('.election_item, .contest_item').toArray();
+
+  if (contestRows.length === 0) {
+    throw new ResultsFormatError(sourceId, 'the v1 search page contains no contest items');
+  }
+
+  const tallies: ContestTally[] = [];
+
+  for (const itemEl of contestRows) {
+    const item = $(itemEl);
+    const isTableRow = itemEl.tagName.toLowerCase() === 'tr';
+
+    let rowYearStr = '';
+    let office = '';
+    let districtRaw = '';
+    let stage = '';
+    let rowContextText = '';
+    let candRows: ReturnType<typeof $> = $('');
+
+    if (isTableRow) {
+      const cells = item.children('td');
+      rowYearStr = cleanCell(cells.eq(0).text());
+      office = cleanCell(cells.eq(1).text()).replace(/\s+/gu, ' ');
+      districtRaw = cleanCell(cells.eq(2).text()).replace(/\s+/gu, ' ');
+      stage = cleanCell(cells.eq(3).text()).replace(/\s+/gu, ' ');
+      rowContextText = cleanCell(item.text()).replace(/\s+/gu, ' ');
+      candRows = cells.eq(4).find('table.candidates > tbody > tr');
+      if (candRows.length === 0) {
+        candRows = item.find('table.candidates tr');
+      }
+    } else {
+      rowContextText = cleanCell(item.text()).replace(/\s+/gu, ' ');
+      rowYearStr = cleanCell(item.find('.year, .election-date, .date').first().text());
+      office = cleanCell(item.find('.office, .contest-name, h2, h3').first().text()).replace(
+        /\s+/gu,
+        ' ',
+      );
+      districtRaw = cleanCell(item.find('.district').first().text()).replace(/\s+/gu, ' ');
+      stage = cleanCell(item.find('.stage, .election-type').first().text()).replace(/\s+/gu, ' ');
+      candRows = item.find('table.candidates tbody tr, table tbody tr');
+    }
+
+    if (office === '' || V1_BALLOT_QUESTION_RE.test(office)) continue;
+
+    const yearMatch = /\b(20\d{2})\b/u.exec(rowYearStr || rowContextText);
+    const year = yearMatch?.[1] !== undefined ? Number(yearMatch[1]) : null;
+    if (options?.date !== undefined) {
+      const wantYear = Number(options.date.slice(0, 4));
+      if (year !== null && year !== wantYear) continue;
+    }
+    if (options?.yearFrom !== undefined && (year === null || year < options.yearFrom)) continue;
+    if (options?.yearTo !== undefined && (year === null || year > options.yearTo)) continue;
+
+    const magnitude = parseCiveraV1SeatCount(rowContextText);
+    const primaryMatch = V1_PRIMARY_STAGE.exec(stage);
+    const districtText =
+      districtRaw === '' || /^(?:statewide|countywide|at[- ]large)$/iu.test(districtRaw)
+        ? null
+        : districtRaw;
+    const electionLabel =
+      stage !== ''
+        ? year !== null
+          ? `${String(year)} ${stage}`
+          : stage
+        : year !== null
+          ? String(year)
+          : null;
+
+    const acc = new ContestAccumulator(office, {
+      districtText,
+      partyText: primaryMatch?.[1] ?? null,
+      electionLabel,
+    });
+
+    candRows.each((_, candEl) => {
+      const tr = $(candEl);
+      if (tr.hasClass('other-candidates') || tr.hasClass('more_info')) return;
+
+      const voteCellText = cleanCell(
+        tr.children('td.number').first().text() ||
+          tr.children('td.votes').first().text() ||
+          tr.children('td').last().text(),
+      );
+      const votes = parseV1Votes(sourceId, voteCellText);
+      if (votes === null) return;
+
+      const rawName = cleanCell(
+        tr.find('td.candidate .name').text() ||
+          tr.find('.candidate-name').text() ||
+          tr.children('td.candidate').first().text() ||
+          tr.children('td').first().text(),
+      ).replace(/\s+/gu, ' ');
+
+      if (tr.hasClass('non_candidate')) {
+        if (
+          tr.hasClass('n_all_other_votes') ||
+          classifyCiveraChoice(rawName) === 'aggregate_writein'
+        ) {
+          acc.writeInTotal += votes;
+        }
+        return;
+      }
+
+      const role = classifyCiveraChoice(rawName);
+      if (role === 'junk') return;
+      if (role === 'unknown_candidate') {
+        if (votes !== 0) {
+          throw new ResultsFormatError(
+            sourceId,
+            'votes are counted for Unknown Candidate in v1 HTML',
+          );
+        }
+        return;
+      }
+      if (role === 'aggregate_writein') {
+        acc.writeInTotal += votes;
+        return;
+      }
+
+      const partyRaw = cleanCell(
+        tr.find('td.candidate .party').text() || tr.find('.party').text(),
+      ).replace(/\s+/gu, ' ');
+      const isWriteIn = V1_WRITE_IN_MARKER.test(partyRaw) || V1_WRITE_IN_MARKER.test(rawName);
+      const cleanName = rawName.replace(V1_WRITE_IN_MARKER, '').trim();
+      const cleanParty = partyRaw.replace(V1_WRITE_IN_MARKER, '').trim();
+      if (cleanName === '') return;
+
+      acc.add({
+        choice: cleanName,
+        namedWriteIn: isWriteIn ? cleanName : null,
+        partyText: cleanParty === '' ? null : cleanParty,
+        votes,
+        place: archive.jurisdiction,
+        magnitude,
+      });
+    });
+
+    const built = acc.tally(sourceId, archive.jurisdiction);
+    if (built.candidates.length > 0 || built.writeInTotal > 0) {
+      tallies.push(built);
+    }
+  }
+
+  return sortTallies(tallies);
+}
+
+// --- StateResultsSource Factory ------------------------------------------------------------------
+
+/**
+ * Wraps any verified public county/city ElectionStats archive (v1 or v2) as a `StateResultsSource`.
+ * Refuses to construct a source for any staging host (`*.elstats2.civera.com`).
+ */
+export function createCiveraArchiveSource(archive: CiveraArchiveConfig): StateResultsSource {
+  assertPublicCiveraHost(archive.host, archive.tenant);
+  const sourceId = `${archive.state.toLowerCase()}-county-results` as ResultsSourceId;
+  const historyFrom = archive.historyFrom ?? DEFAULT_HISTORY_FROM;
+
+  if (archive.version === 'v2') {
+    const eventsByRun = new WeakMap<RunContext, Promise<readonly CiveraArchiveEvent[] | null>>();
+    const source: StateResultsSource = {
+      id: sourceId,
+      state: archive.state,
+      status: 'export',
+      resolver: 'inventory',
+      certifiedLabel: null,
+      parserVersion: 1,
+
+      async listDates(ctx: RunContext): Promise<readonly string[] | null> {
+        const events = await runEvents(ctx);
+        if (events === null) return null;
+        return [...new Set(events.map((e) => e.date))].filter((date) => date >= historyFrom).sort();
+      },
+
+      async fetchDate(
+        ctx: RunContext,
+        date: string,
+        previous: StoredExport | null,
+      ): Promise<StoredExport | null> {
+        const events = await runEvents(ctx);
+        if (events === null) {
+          throw new ResultsFetchError(sourceId, 'search_page_not_found');
+        }
+        const ids = events.filter((e) => e.date === date).map((e) => e.id);
+        if (ids.length === 0) return null;
+        return downloadExport(ctx, source, {
+          date,
+          url: buildCiveraV2DownloadUrl(archive, { eventIds: ids }),
+          fileName: `${archive.tenant}-download_search.csv`,
+          previous,
+        });
+      },
+
+      parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {
+        return Promise.resolve().then(() => parseCiveraV2Csv(archive, decodeText(raw), { date }));
+      },
+
+      certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
+        return Promise.resolve(hasCiveraV2OfficialWinners(decodeText(raw), stored.date));
+      },
+    };
+
+    function runEvents(ctx: RunContext): Promise<readonly CiveraArchiveEvent[] | null> {
+      let pending = eventsByRun.get(ctx);
+      if (pending === undefined) {
+        pending = fetchPage(ctx, source, buildCiveraV2SearchUrl(archive)).then((page) =>
+          page === null ? null : parseCiveraV2Events(sourceId, decodeText(page.bytes)),
+        );
+        eventsByRun.set(ctx, pending);
+      }
+      return pending;
+    }
+
+    return source;
+  }
+
+  // v1 HTML search archive source
+  const source: StateResultsSource = {
+    id: sourceId,
+    state: archive.state,
+    status: 'export',
+    resolver: 'inventory',
+    certifiedLabel: null,
+    parserVersion: 1,
+
+    listDates(): Promise<readonly string[] | null> {
+      return Promise.resolve(null);
+    },
+
+    async fetchDate(
+      ctx: RunContext,
+      date: string,
+      previous: StoredExport | null,
+    ): Promise<StoredExport | null> {
+      const year = Number(date.slice(0, 4));
+      if (!Number.isInteger(year) || year < 2000 || year > 2100) return null;
+      return downloadExport(ctx, source, {
+        date,
+        url: buildCiveraV1SearchUrl(archive, { yearFrom: year, yearTo: year }),
+        fileName: `${archive.tenant}-${String(year)}.html`,
+        previous,
+      });
+    },
+
+    parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {
+      return Promise.resolve().then(() => parseCiveraV1Html(archive, decodeText(raw), { date }));
+    },
+  };
+
+  return source;
+}
