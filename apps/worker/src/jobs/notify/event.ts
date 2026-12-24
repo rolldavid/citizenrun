@@ -29,6 +29,7 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
+import { bundleAllows } from './bundle-wait.ts';
 import { moneyFollowerBatch, readMoneyOffices } from './money-recipients.ts';
 import { readFilingSubject, readNewCandidacy } from './new-candidacy.ts';
 import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
@@ -61,7 +62,6 @@ type DropReason =
   | 'actor_inactive'
   | 'office_mismatch'
   | 'ended'
-  | 'bundle_not_loaded'
   | 'recipient_inactive'
   | 'not_mine'
   | 'not_ready'
@@ -80,11 +80,6 @@ type DropReason =
   | 'unclaimed';
 
 type Counts = { recipients: number; inserted: number };
-
-/** Seconds until a notice whose bundle is still loading is looked at again. */
-const LOADING_RETRY_SECONDS = 900; // D-1115
-/** A bundle still loading this long after its row was made drops its notices. */
-const LOADING_LIMIT_MS = 24 * 60 * 60 * 1000; // D-1115
 
 // The keyset start: no user id sorts before it.
 const FIRST_USER_ID = '00000000-0000-0000-0000-000000000000';
@@ -278,35 +273,7 @@ type ChangedSubject = {
   status: string;
   notification_settings: unknown;
   next_election_id: string | null;
-  bundle_status: string | null;
-  /** The bundle row's `created_at` in epoch milliseconds. */
-  bundle_created_ms: number | null;
 };
-
-// A notice whose bundle is still loading: the same event is sent again to start later, so a slow
-// load loses no notice. The throttle makes a retried job send it once: its key is the notice's own
-// dedupe identity, and the next look falls in a later window. Past the limit it is dropped.
-async function waitForLoad(
-  payload: DeadlineChangedEvent,
-  ctx: JobContext,
-  now: Date,
-  createdMs: number,
-): Promise<void> {
-  const { event, declarationId, bundleId } = payload;
-  if (now.getTime() - createdMs >= LOADING_LIMIT_MS) {
-    ctx.log.warn('notify.event.dropped', { notifyEvent: event, reason: 'bundle_still_loading' });
-    return;
-  }
-  // A throttled send returns null: the notice is queued already.
-  await ctx.enqueue('notify.event', payload, {
-    startAfter: LOADING_RETRY_SECONDS,
-    throttle: {
-      seconds: LOADING_RETRY_SECONDS,
-      key: `deadline_changed:${declarationId}:${bundleId ?? ''}`,
-    },
-  });
-  ctx.log.info('notify.event.waiting', { notifyEvent: event });
-}
 
 async function deadlineChanged(
   payload: DeadlineChangedEvent,
@@ -316,13 +283,10 @@ async function deadlineChanged(
   const { event } = payload;
   const [subject] = await ctx.db.execute<ChangedSubject>(
     sql`select d.id, d.user_id, d.office_id, d.election_id, d.ended_at,
-               u.status, u.notification_settings, o.next_election_id,
-               b.status as bundle_status,
-               (extract(epoch from b.created_at) * 1000)::float8 as bundle_created_ms
+               u.status, u.notification_settings, o.next_election_id
         from declarations d
         join users u on u.id = d.user_id
         join offices o on o.id = d.office_id
-        left join data_bundles b on b.id = ${payload.bundleId}::uuid
         where d.id = ${payload.declarationId}::uuid`,
     'objects',
   );
@@ -336,15 +300,6 @@ async function deadlineChanged(
   }
   if (subject.ended_at !== null) {
     drop(ctx, event, 'ended');
-    return;
-  }
-  if (subject.bundle_status === 'loading' && subject.bundle_created_ms !== null) {
-    await waitForLoad(payload, ctx, now, subject.bundle_created_ms);
-    return;
-  }
-  // A reverted or rejected bundle cancels its notices.
-  if (payload.bundleId !== null && subject.bundle_status !== 'loaded') {
-    drop(ctx, event, 'bundle_not_loaded');
     return;
   }
   if (subject.status !== 'active') {
@@ -1103,7 +1058,7 @@ async function newCandidacy(payload: NewCandidacyEvent, ctx: JobContext): Promis
   const { event } = payload;
   const read = await readNewCandidacy(
     ctx.db,
-    { candidacyId: payload.candidacyId, bundleId: payload.bundleId, now: ctx.now() },
+    { candidacyId: payload.candidacyId, now: ctx.now() },
     ctx.flags,
   );
   if ('dropped' in read) {
@@ -1178,13 +1133,13 @@ async function heartbeat(ctx: JobContext): Promise<void> {
 
 // A candidacy that is only registered (D-945): `new_registration` to the office's followers and its
 // declarers, as `new_filing` tells them but with no "Is this you?" prompt. A candidacy that filed
-// before the job ran is told as `new_filing`; a withdrawn, disqualified or reported one, or one of a
-// reverted bundle, is told nothing. Pushes debounced 60 seconds per user, no email.
+// before the job ran is told as `new_filing`; a withdrawn, disqualified or reported one is told
+// nothing. Pushes debounced 60 seconds per user, no email.
 async function newRegistration(payload: NewRegistrationEvent, ctx: JobContext): Promise<void> {
   const { event } = payload;
   const found = await readFilingSubject(
     ctx.db,
-    { candidacyId: payload.candidacyId, bundleId: payload.bundleId, now: ctx.now() },
+    { candidacyId: payload.candidacyId, now: ctx.now() },
     event,
   );
   if ('dropped' in found) {
@@ -1217,26 +1172,12 @@ async function newRegistration(payload: NewRegistrationEvent, ctx: JobContext): 
   finish(ctx, event, totals);
 }
 
-// The bundle's status, or null when it is gone.
-async function bundleStatus(ctx: JobContext, bundleId: string): Promise<string | null> {
-  // index: data_bundles_pkey
-  const [row] = await ctx.db.execute<{ status: string }>(
-    sql`select status from data_bundles where id = ${bundleId}::uuid`,
-    'objects',
-  );
-  return row?.status ?? null;
-}
-
 // A holder's recorded votes in one records load (D-945 item 4, D-948): one `new_vote` row per
 // follower and office, carrying the count, the follower's matching issues and the headline vote.
-// Sent only while `records_on` is on and the bundle is loaded; each follower batch is written in its
-// own transaction, with its pushes debounced 15 minutes per user. No email.
+// Sent only while `records_on` is on; each follower batch is written in its own transaction, with its
+// pushes debounced 15 minutes per user. No email.
 async function newVotes(payload: NewVotesEvent, ctx: JobContext): Promise<void> {
   const { event } = payload;
-  if ((await bundleStatus(ctx, payload.bundleId)) !== 'loaded') {
-    drop(ctx, event, 'bundle_not_loaded');
-    return;
-  }
   if (!(await ctx.flags.isOn('records_on'))) {
     drop(ctx, event, 'switch_off');
     return;
@@ -1269,14 +1210,10 @@ async function newVotes(payload: NewVotesEvent, ctx: JobContext): Promise<void> 
 }
 
 // New money in one scope (D-948): one `new_money` row per follower, office and person whose covered
-// cycle total the load changed. Sent only while `funding_on` is on and the bundle is loaded; a scope
-// with no loaded cycle admits no person (fundingShown). Batches and pushes as `new_votes`; no email.
+// cycle total the load changed. Sent only while `funding_on` is on; a scope with no loaded cycle
+// admits no person (fundingShown). Batches and pushes as `new_votes`; no email.
 async function newMoney(payload: NewMoneyEvent, ctx: JobContext): Promise<void> {
   const { event } = payload;
-  if ((await bundleStatus(ctx, payload.bundleId)) !== 'loaded') {
-    drop(ctx, event, 'bundle_not_loaded');
-    return;
-  }
   if (!(await ctx.flags.isOn('funding_on'))) {
     drop(ctx, event, 'switch_off');
     return;
@@ -1318,6 +1255,9 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
   work: QUEUE_OPTIONS['notify.event'].work,
   async handle(payload, ctx) {
     const now = ctx.now();
+    if ('bundleId' in payload && !(await bundleAllows(ctx, payload, now))) {
+      return;
+    }
     switch (payload.event) {
       case 'public_declaration':
         return publicDeclaration(payload, ctx, now);

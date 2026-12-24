@@ -102,11 +102,7 @@ describe('newCandidacyFanout', () => {
     for (const status of ['committee_registered', 'withdrawn', 'disqualified']) {
       const subject = await scene(status);
       expect(
-        await readNewCandidacy(
-          db,
-          { candidacyId: subject.candidacyId, bundleId: null, now: NOW },
-          flags(),
-        ),
+        await readNewCandidacy(db, { candidacyId: subject.candidacyId, now: NOW }, flags()),
       ).toEqual({ dropped: 'not_notifiable' });
     }
     const reported = await scene();
@@ -116,11 +112,7 @@ describe('newCandidacyFanout', () => {
       status: 'open',
     });
     expect(
-      await readNewCandidacy(
-        db,
-        { candidacyId: reported.candidacyId, bundleId: null, now: NOW },
-        flags(),
-      ),
+      await readNewCandidacy(db, { candidacyId: reported.candidacyId, now: NOW }, flags()),
     ).toEqual({ dropped: 'reported' });
     const reverted = await insertDataBundle(db, { status: 'reverted' });
     const subject = await scene();
@@ -134,7 +126,7 @@ describe('newCandidacyFanout', () => {
     expect(
       await readNewCandidacy(
         db,
-        { candidacyId: '0190a000-0000-7000-8000-000000000009', bundleId: null, now: NOW },
+        { candidacyId: '0190a000-0000-7000-8000-000000000009', now: NOW },
         flags(),
       ),
     ).toEqual({ dropped: 'gone' });

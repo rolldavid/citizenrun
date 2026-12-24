@@ -451,84 +451,6 @@ describe('J-notify.event deadline_changed', () => {
     ]);
   });
 
-  describe('while its bundle is still loading', () => {
-    async function loading(createdAt: string) {
-      const { officeId, election, user, declaration } = await scene();
-      const bundle = await insertDataBundle(getTestDb(), {
-        status: 'loading',
-        createdAt: new Date(createdAt),
-      });
-      const payload: NotifyEvent = {
-        event: 'deadline_changed',
-        declarationId: declaration.id,
-        officeId,
-        electionId: election?.id ?? null,
-        bundleId: bundle.id,
-        changes: CHANGES,
-      };
-      return { user, bundle, payload };
-    }
-
-    async function settle(bundleId: string, status: string): Promise<void> {
-      await getTestDb().execute(
-        sql`update data_bundles set status = ${status} where id = ${bundleId}::uuid`,
-      );
-    }
-
-    it('a notice is sent again to start 15 minutes later, once per window', async () => {
-      const { payload } = await loading('2027-03-01T15:00:01.000Z');
-      await run(payload);
-      expect(await rows()).toEqual([]);
-      const queued = await peekQueue('notify.event');
-      expect(queued.map((job) => job.data)).toEqual([payload]);
-      const delay = (queued[0]?.startAfter.getTime() ?? 0) - Date.now();
-      expect(delay).toBeGreaterThan(890_000);
-      expect(delay).toBeLessThanOrEqual(901_000);
-      expect(logLines('notify.event.waiting')).toHaveLength(1);
-      expect(logLines('notify.event.dropped')).toEqual([]);
-
-      // The same job again, as pg-boss retries one whose completion was lost.
-      await run(payload);
-      expect(await peekQueue('notify.event')).toHaveLength(1);
-    });
-
-    it('it goes out once the bundle is loaded', async () => {
-      const { user, bundle, payload } = await loading('2027-03-02T14:30:00.000Z');
-      await run(payload);
-      await settle(bundle.id, 'loaded');
-      const [queued] = await peekQueue('notify.event');
-      const resent = queued?.data as NotifyEvent;
-      await run(resent, '2027-03-02T15:15:00.000Z');
-      await run(resent, '2027-03-02T15:15:10.000Z');
-      expect(await rows(user.id)).toHaveLength(1);
-      expect(await peekQueue('notify.push')).toHaveLength(1);
-      expect(await peekQueue('notify.email')).toHaveLength(1);
-      expect(await peekQueue('notify.event')).toHaveLength(1);
-    });
-
-    it.each(['reverted', 'rejected'])('it is dropped when the bundle is %s', async (status) => {
-      const { bundle, payload } = await loading('2027-03-02T14:30:00.000Z');
-      await run(payload);
-      await settle(bundle.id, status);
-      await run(payload, '2027-03-02T15:15:00.000Z');
-      expect(await rows()).toEqual([]);
-      expect(await peekQueue('notify.event')).toHaveLength(1);
-      expect(logLines('notify.event.dropped')).toEqual([
-        expect.objectContaining({ reason: 'bundle_not_loaded' }),
-      ]);
-    });
-
-    it('it is dropped with a warning 24 hours after the bundle row was made', async () => {
-      const { payload } = await loading('2027-03-01T15:00:00.000Z');
-      await run(payload);
-      expect(await rows()).toEqual([]);
-      expect(await peekQueue('notify.event')).toEqual([]);
-      expect(logLines('notify.event.dropped')).toEqual([
-        expect.objectContaining({ level: 'warn', reason: 'bundle_still_loading' }),
-      ]);
-    });
-  });
-
   it("an ended declaration's notice is dropped", async () => {
     const db = getTestDb();
     const { officeId, election, declaration } = await scene();
@@ -2815,6 +2737,195 @@ describe('J-notify.event new_money', () => {
 });
 
 // E-13: each recipient of an inserted row hears `notification` once, in the batch's transaction.
+describe('J-notify.event while the bundle of a notice is still loading', () => {
+  type BundleEvent = Extract<NotifyEvent, { bundleId: string | null }>;
+  type Scene = { payload: BundleEvent; userId: string };
+  type RowType = 'deadline_changed' | 'new_filing' | 'new_registration' | 'new_vote' | 'new_money';
+
+  const NOW_MS = Date.parse(NOW);
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const QUARTER_HOUR_LATER = '2027-03-02T15:15:00.000Z';
+
+  const at = (ms: number): string => new Date(ms).toISOString();
+
+  async function candidacyScene(event: 'new_candidacy' | 'new_registration', bundleId: string) {
+    const db = getTestDb();
+    const { id: officeId } = await office();
+    const election = await insertElection(db, { officeId, electionDate: '2027-11-02' });
+    const person = await insertPerson(db, { name: 'Fixture Filer' });
+    const candidacy = await insertCandidacy(db, {
+      personId: person.id,
+      electionId: election.id,
+      status: event === 'new_candidacy' ? 'filed' : 'committee_registered',
+    });
+    const fan = await followerOf(officeId);
+    return { payload: { event, candidacyId: candidacy.id, bundleId }, userId: fan.id };
+  }
+
+  async function deadlineScene(bundleId: string): Promise<Scene> {
+    const { id: officeId } = await office();
+    const user = await insertUser(getTestDb());
+    const declaration = await insertDeclaration(getTestDb(), { userId: user.id, officeId });
+    const payload = {
+      event: 'deadline_changed',
+      declarationId: declaration.id,
+      officeId,
+      electionId: null,
+      bundleId,
+      changes: [{ field: 'closes_on', old: '2027-03-05', new: '2027-03-12', formId: null }],
+    } satisfies NotifyEvent;
+    return { payload, userId: user.id };
+  }
+
+  async function votesScene(bundleId: string): Promise<Scene> {
+    const w = await voteWorld();
+    const { rollCall } = await holderVote(w, '2027-03-01', null);
+    const fan = await followerOf(w.officeId);
+    await setStats(bundleId, { new_roll_calls: { 'us-house': [rollCall.id] } });
+    return { payload: { event: 'new_votes', bundleId, bodyKey: 'us-house' }, userId: fan.id };
+  }
+
+  async function moneyScene(bundleId: string): Promise<Scene> {
+    const w = await moneyWorld();
+    const fan = await followerOf(w.holderOffice);
+    await setStats(bundleId, { new_money_people: { federal: [w.holder] } });
+    return { payload: { event: 'new_money', bundleId, scope: 'federal' }, userId: fan.id };
+  }
+
+  async function setStats(bundleId: string, stats: Record<string, unknown>): Promise<void> {
+    await getTestDb().execute(
+      sql`update data_bundles set stats = ${JSON.stringify(stats)}::jsonb where id = ${bundleId}::uuid`,
+    );
+  }
+
+  async function settle(bundleId: string, status: string): Promise<void> {
+    await getTestDb().execute(
+      sql`update data_bundles set status = ${status} where id = ${bundleId}::uuid`,
+    );
+  }
+
+  async function loading(kind: string, createdAt = '2027-03-02T14:30:00.000Z') {
+    return insertDataBundle(getTestDb(), {
+      kind,
+      status: 'loading',
+      createdAt: new Date(createdAt),
+    });
+  }
+
+  /** Takes the waiting copy off the queue, as the worker does when its time comes. */
+  async function takeQueued(): Promise<BundleEvent> {
+    const queued = await peekQueue('notify.event');
+    expect(queued).toHaveLength(1);
+    await getTestDb().execute(sql`delete from pgboss.job where name = 'notify.event'`);
+    return queued[0]?.data as BundleEvent;
+  }
+
+  // Every event a bundle raises, with each kind of bundle that raises it and the row it writes.
+  const CASES: readonly [
+    BundleEvent['event'],
+    string,
+    RowType,
+    (bundleId: string) => Promise<Scene>,
+  ][] = [
+    ['deadline_changed', 'full', 'deadline_changed', deadlineScene],
+    ['new_candidacy', 'full', 'new_filing', (id) => candidacyScene('new_candidacy', id)],
+    ['new_candidacy', 'filings', 'new_filing', (id) => candidacyScene('new_candidacy', id)],
+    [
+      'new_registration',
+      'full',
+      'new_registration',
+      (id) => candidacyScene('new_registration', id),
+    ],
+    [
+      'new_registration',
+      'filings',
+      'new_registration',
+      (id) => candidacyScene('new_registration', id),
+    ],
+    ['new_votes', 'records', 'new_vote', votesScene],
+    ['new_money', 'money', 'new_money', moneyScene],
+  ];
+
+  describe.each(CASES)('%s of a %s bundle', (event, kind, rowType, sceneOf) => {
+    it('is sent again to start 15 minutes later, once per window, from a payload with no first wait', async () => {
+      const bundle = await loading(kind);
+      const { payload } = await sceneOf(bundle.id);
+      await run(payload);
+      expect(await rows()).toEqual([]);
+      const queued = await peekQueue('notify.event');
+      expect(queued.map((job) => job.data)).toEqual([{ ...payload, waitingSinceMs: NOW_MS }]);
+      const delay = (queued[0]?.startAfter.getTime() ?? 0) - Date.now();
+      expect(delay).toBeGreaterThan(890_000);
+      expect(delay).toBeLessThanOrEqual(901_000);
+      expect(logLines('notify.event.waiting')).toEqual([
+        expect.objectContaining({ notifyEvent: event }),
+      ]);
+      expect(dropReasons()).toEqual([]);
+
+      // The same job again, as pg-boss retries one whose completion was lost.
+      await run(payload);
+      expect(await peekQueue('notify.event')).toHaveLength(1);
+    });
+
+    it('goes out once when the bundle is loaded', async () => {
+      const bundle = await loading(kind);
+      const { payload, userId } = await sceneOf(bundle.id);
+      await run(payload);
+      await settle(bundle.id, 'loaded');
+      const resent = await takeQueued();
+      await run(resent, QUARTER_HOUR_LATER);
+      await run(resent, '2027-03-02T15:15:10.000Z');
+      expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[userId, rowType]]);
+      expect(await peekQueue('notify.push')).toHaveLength(1);
+      expect(await peekQueue('notify.event')).toEqual([]);
+    });
+
+    it('goes out when its bundle was made days before it was approved', async () => {
+      const bundle = await loading(kind, '2027-02-26T09:00:00.000Z');
+      const { payload, userId } = await sceneOf(bundle.id);
+      await run(payload);
+      await settle(bundle.id, 'loaded');
+      await run(await takeQueued(), QUARTER_HOUR_LATER);
+      expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[userId, rowType]]);
+    });
+
+    it.each(['reverted', 'rejected', 'held'])(
+      'is dropped when the bundle is %s',
+      async (status) => {
+        const bundle = await loading(kind);
+        const { payload } = await sceneOf(bundle.id);
+        await run(payload);
+        await settle(bundle.id, status);
+        await run(await takeQueued(), QUARTER_HOUR_LATER);
+        expect(await rows()).toEqual([]);
+        expect(await peekQueue('notify.event')).toEqual([]);
+        expect(dropReasons()).toEqual(['bundle_not_loaded']);
+      },
+    );
+
+    it('is dropped with a warning 24 hours after its own first wait', async () => {
+      const bundle = await loading(kind);
+      const { payload } = await sceneOf(bundle.id);
+      await run(payload);
+      // Each wait keeps the first one's time.
+      await run(await takeQueued(), at(NOW_MS + DAY_MS - 1));
+      const last = await takeQueued();
+      expect(last).toEqual({ ...payload, waitingSinceMs: NOW_MS });
+      expect(dropReasons()).toEqual([]);
+      await run(last, at(NOW_MS + DAY_MS));
+      expect(await rows()).toEqual([]);
+      expect(await peekQueue('notify.event')).toEqual([]);
+      expect(logLines('notify.event.dropped')).toEqual([
+        expect.objectContaining({
+          level: 'warn',
+          notifyEvent: event,
+          reason: 'bundle_still_loading',
+        }),
+      ]);
+    });
+  });
+});
+
 describe('J-notify.event live events', () => {
   it('each recipient of an inserted row gets one notification event', async () => {
     const db = getTestDb();

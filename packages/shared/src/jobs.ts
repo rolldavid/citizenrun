@@ -257,6 +257,10 @@ const RecordBodyKey = z.string().regex(/^[a-z0-9:_-]{1,80}$/);
 // A money scope: federal, a state's two-letter code, or a local scope `<ST>-<LOCAL>`.
 const MoneyScope = z.string().regex(/^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/);
 
+// When a notice of a bundle that was still loading first waited, in epoch milliseconds; absent until
+// then (D-1115).
+const WaitingSinceMs = z.number().int().positive().optional();
+
 /** The events a `notify.event` job turns into notifications (D-432). */
 export const NotifyEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('like'), postId: Id, actorId: Id }).strict(),
@@ -273,11 +277,21 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('post_live'), postId: Id }).strict(),
   z.object({ event: z.literal('help_offer'), userId: Id, candidateUserId: Id }).strict(),
   z
-    .object({ event: z.literal('new_candidacy'), candidacyId: Id, bundleId: Id.nullable() })
+    .object({
+      event: z.literal('new_candidacy'),
+      candidacyId: Id,
+      bundleId: Id.nullable(),
+      waitingSinceMs: WaitingSinceMs,
+    })
     .strict(),
   // A candidacy that is only committee_registered (D-945).
   z
-    .object({ event: z.literal('new_registration'), candidacyId: Id, bundleId: Id.nullable() })
+    .object({
+      event: z.literal('new_registration'),
+      candidacyId: Id,
+      bundleId: Id.nullable(),
+      waitingSinceMs: WaitingSinceMs,
+    })
     .strict(),
   z.object({ event: z.literal('public_declaration'), declarationId: Id }).strict(),
   z
@@ -289,6 +303,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       // Both null when raised by an admin correction rather than a bundle (D-432).
       bundleId: Id.nullable(),
       changes: z.array(DeadlineChangeSchema).min(1).max(20),
+      waitingSinceMs: WaitingSinceMs,
     })
     .strict(),
   z.object({ event: z.literal('claim_decided'), claimId: Id }).strict(),
@@ -327,9 +342,23 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       { message: 'a record report alert names a record report' },
     ),
   // The roll calls a records load inserted for one body, read from the bundle's stats (D-945).
-  z.object({ event: z.literal('new_votes'), bundleId: Id, bodyKey: RecordBodyKey }).strict(),
+  z
+    .object({
+      event: z.literal('new_votes'),
+      bundleId: Id,
+      bodyKey: RecordBodyKey,
+      waitingSinceMs: WaitingSinceMs,
+    })
+    .strict(),
   // The people whose covered cycle total a money load changed in one scope (D-948).
-  z.object({ event: z.literal('new_money'), bundleId: Id, scope: MoneyScope }).strict(),
+  z
+    .object({
+      event: z.literal('new_money'),
+      bundleId: Id,
+      scope: MoneyScope,
+      waitingSinceMs: WaitingSinceMs,
+    })
+    .strict(),
 ]);
 export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
 
