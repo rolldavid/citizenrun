@@ -24,8 +24,12 @@ import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   annualSchoolElection,
   NJ_SCHOOL_ANNUAL,
+  NJ_SCHOOL_NOVEMBER,
+  NJ_SCHOOL_NOVEMBER_PETITION,
   NJ_SCHOOL_PETITION,
   njSchoolsPart,
+  novemberSchoolElection,
+  novemberSchoolPetitionDue,
 } from './schools.ts';
 
 const rules = partRulesForTest('NJ', njSchoolsPart);
@@ -84,11 +88,31 @@ describe('NJ school and education rules', () => {
   // That each id is named by an entry of data/templates/nj/schools.yaml is asserted in
   // pipeline/stages/pilots/nj.schools.test.ts, which reads the fragment.
   it('ids carry the family prefix', () => {
-    expect(njSchoolsPart.schedules).toEqual([NJ_SCHOOL_ANNUAL]);
-    expect(njSchoolsPart.trackSets).toEqual([NJ_SCHOOL_PETITION]);
+    expect(njSchoolsPart.schedules).toEqual([NJ_SCHOOL_ANNUAL, NJ_SCHOOL_NOVEMBER]);
+    expect(njSchoolsPart.trackSets).toEqual([NJ_SCHOOL_PETITION, NJ_SCHOOL_NOVEMBER_PETITION]);
     for (const id of [...njSchoolsPart.schedules, ...njSchoolsPart.trackSets]) {
       expect(id.startsWith('nj_school_'), id).toBe(true);
     }
+  });
+
+  it('November school boards vote in November with petition due 4 p.m. on the last Monday in July', () => {
+    expect(novemberSchoolElection(2027)).toBe('2027-11-02');
+    expect(novemberSchoolPetitionDue(2027)).toBe('2027-07-26');
+    const novOffice = {
+      ...fixtureOffice('NJ', BOARD_OF_EDUCATION, 'nj-nov-school-2027'),
+      schedule: NJ_SCHOOL_NOVEMBER,
+      trackSet: NJ_SCHOOL_NOVEMBER_PETITION,
+    };
+    const contests = rules.contests({ office: novOffice, year: 2027 });
+    expect(contests.map((c) => [c.date, c.kind])).toEqual([['2027-11-02', 'general']]);
+    const contest = contests[0];
+    expect(contest).toBeDefined();
+    if (!contest) return;
+    const [track] = rules.filingTracks({ office: novOffice, contest });
+    expect(track?.closesOn.value).toBe('2027-07-26');
+    expect(track?.closesTime?.value).toBe('16:00');
+    expect(track?.whereToFile?.value).toBe('the county clerk');
+    expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
   });
 
   it('one track of each kind', () => {

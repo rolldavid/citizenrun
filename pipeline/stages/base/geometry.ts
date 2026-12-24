@@ -341,16 +341,32 @@ export async function readLayer(
   return featuresFromGeoJson(json, { layer });
 }
 
+const FIELD_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/u;
+
 /**
- * Steps 1 and 2 for a layer that arrives as GeoJSON (a registered ward layer): cleaned once, the id
- * and name read from the fields given.
+ * Steps 1 and 2 for a layer that arrives as GeoJSON (a registered ward layer): cleaned once,
+ * optionally dissolved by `dissolveFields`, and the id and name read from the fields given.
  */
 export async function readGeoJsonLayer(
   json: object,
-  opts: { layer: string; fields: { id: string; name: string } },
+  opts: {
+    layer: string;
+    fields: { id: string; name: string };
+    dissolveFields?: readonly string[];
+  },
 ): Promise<{ features: LayerFeature[]; invalid: string[] }> {
+  const dissolve = opts.dissolveFields?.filter((field) => field.length > 0) ?? [];
+  let dissolveCmd = '';
+  if (dissolve.length > 0) {
+    for (const field of dissolve) {
+      if (!FIELD_NAME.test(field)) {
+        throw new LayerFieldError(opts.layer, field);
+      }
+    }
+    dissolveCmd = ` -dissolve ${dissolve.join(',')}`;
+  }
   const cleaned = await runMapshaper(
-    `-i layer.json ${INPUT_PRECISION} -clean -o out.json format=geojson ${OUTPUT_PRECISION}`,
+    `-i layer.json ${INPUT_PRECISION} -clean${dissolveCmd} -o out.json format=geojson ${OUTPUT_PRECISION}`,
     { 'layer.json': json },
   );
   return featuresFromGeoJson(cleaned, opts);

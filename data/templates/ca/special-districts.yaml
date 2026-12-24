@@ -1,4 +1,3 @@
-# California: special districts (PIPE-template-schema; the special-districts fragment, D-950).
 schema_version: 1
 state: CA
 special_districts:
@@ -29,7 +28,7 @@ special_districts:
       - key: county-water-district-director
         office_type: water-district-board
         applies_to: null
-        title: '{jurisdiction} Director'
+        title: "{jurisdiction} Director"
         seats:
           arrangement: at_large
           count:
@@ -79,7 +78,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Voter of the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=30500
+            quote: each of whom, whether elected or appointed, shall be a voter of the district
+            citation: Cal. Water Code § 30500
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -112,7 +116,7 @@ special_districts:
       - key: municipal-water-district-director
         office_type: water-district-board
         applies_to: null
-        title: '{jurisdiction} Director, {label}'
+        title: "{jurisdiction} Director, {label}"
         seats:
           arrangement: by_district
           count: null
@@ -162,7 +166,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the division that elects the seat.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71250
+            quote: Each director shall be a resident of the division from which he is elected.
+            citation: Cal. Water Code § 71250
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -171,12 +180,12 @@ special_districts:
     enabling_statute:
       value: Irrigation District Law
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21550
-      quote: 'Each district shall contain five divisions unless otherwise provided by the more recent of:'
+      quote: "Each district shall contain five divisions unless otherwise provided by the more recent of:"
       citation: Cal. Water Code § 21550
     elected:
       value: true
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21551
-      quote: 'Directors shall be elected by the division each represents unless otherwise provided by the more recent of:'
+      quote: "Directors shall be elected by the division each represents unless otherwise provided by the more recent of:"
       citation: Cal. Water Code § 21551
     classifier:
       function_names:
@@ -194,20 +203,20 @@ special_districts:
       - key: irrigation-district-director
         office_type: water-district-board
         applies_to: null
-        title: '{jurisdiction} Director, {label}'
+        title: "{jurisdiction} Director, {label}"
         seats:
           arrangement: by_district
           count: null
           district_count:
             value: 5
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21550
-            quote: 'Each district shall contain five divisions unless otherwise provided by the more recent of:'
+            quote: "Each district shall contain five divisions unless otherwise provided by the more recent of:"
             citation: Cal. Water Code § 21550
           label_pattern: Division {n}
         body_size:
           value: 5
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21550
-          quote: 'Each district shall contain five divisions unless otherwise provided by the more recent of:'
+          quote: "Each district shall contain five divisions unless otherwise provided by the more recent of:"
           citation: Cal. Water Code § 21550
         stagger: []
         term_years:
@@ -244,7 +253,22 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the division the seat represents.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21100
+            quote: shall be a voter and a landowner in the district and a resident of the division that he or she represents at the time of his or her nomination or appointment and through his or her entire term
+            citation: Cal. Water Code § 21100(a)
+          - kind: registered_voter
+            value: Voter in the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21100
+            quote: shall be a voter and a landowner in the district and a resident of the division that he or she represents at the time of his or her nomination or appointment and through his or her entire term
+            citation: Cal. Water Code § 21100(a)
+          - kind: other
+            value: Owns land in the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21100
+            quote: shall be a voter and a landowner in the district and a resident of the division that he or she represents at the time of his or her nomination or appointment and through his or her entire term
+            citation: Cal. Water Code § 21100(a)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -297,7 +321,7 @@ special_districts:
       - key: healthcare-district-director
         office_type: hospital-district-board
         applies_to: null
-        title: '{jurisdiction} Director'
+        title: "{jurisdiction} Director"
         seats:
           arrangement: at_large
           count:
@@ -352,7 +376,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Registered voter living in the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100
+            quote: each of whom shall be a registered voter residing in the district
+            citation: Cal. Health & Safety Code § 32100
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -389,7 +418,7 @@ special_districts:
       - key: community-services-district-director
         office_type: special-district-other
         applies_to: null
-        title: '{jurisdiction} Director'
+        title: "{jurisdiction} Director"
         seats:
           arrangement: at_large
           count:
@@ -433,18 +462,23 @@ special_districts:
           - power: public-employee-bargaining
             relevance: 3
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61060
-            quote: '(f) To appoint employees, to define their qualifications and duties, and to provide a schedule of compensation for performance of their duties.'
+            quote: (f) To appoint employees, to define their qualifications and duties, and to provide a schedule of compensation for performance of their duties.
             citation: Cal. Government Code § 61060(f)
           - power: property-tax-levy
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61121
-            quote: 'A district may levy special taxes pursuant to: (a) Article 3.5 (commencing with Section 50075) of Chapter 1 of Part 1 of Division 1 of Title 5. The special taxes shall be applied uniformly to all taxpayers or all real property within the district, except that unimproved property may be taxed at a lower rate than improved property.'
+            quote: "A district may levy special taxes pursuant to: (a) Article 3.5 (commencing with Section 50075) of Chapter 1 of Part 1 of Division 1 of Title 5. The special taxes shall be applied uniformly to all taxpayers or all real property within the district, except that unimproved property may be taxed at a lower rate than improved property."
             citation: Cal. Government Code § 61121(a)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Voter of the district (or of the division, for a division seat).
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61040
+            quote: No person shall be a candidate for the board of directors unless he or she is a voter of the district or the proposed district.
+            citation: Cal. Gov. Code § 61040(b)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -529,7 +563,7 @@ special_districts:
       - key: sanitary-district-director
         office_type: water-district-board
         applies_to: null
-        title: '{jurisdiction} Director'
+        title: "{jurisdiction} Director"
         seats:
           arrangement: at_large
           count:
@@ -573,18 +607,23 @@ special_districts:
           - power: property-tax-levy
             relevance: 3
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=6697
-            quote: 'District taxes may be assessed, levied, and collected for any or all of the following purposes: (a) To pay the principal and interest of the bonds issued by the district. (b) To raise money for any of the purposes stated in Sections 6512 and 6660 hereof. (c) To pay any lawful claims against the district. (d) To pay the running expenses of the district.'
+            quote: "District taxes may be assessed, levied, and collected for any or all of the following purposes: (a) To pay the principal and interest of the bonds issued by the district. (b) To raise money for any of the purposes stated in Sections 6512 and 6660 hereof. (c) To pay any lawful claims against the district. (d) To pay the running expenses of the district."
             citation: Cal. Health and Safety Code § 6697
           - power: public-employee-bargaining
             relevance: 3
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=6517
-            quote: 'It may employ and pay necessary agents and assistants.'
+            quote: It may employ and pay necessary agents and assistants.
             citation: Cal. Health and Safety Code § 6517
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the district when nomination papers are issued.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person
+            citation: Cal. Gov. Code § 24001
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -608,7 +647,7 @@ special_districts:
         - 81 - SOLID WASTE MANAGEMENT
       name_patterns:
         - (county|co) sanitation dist
-        - 'sanitation districts of '
+        - "sanitation districts of "
     offices: []
   - key: municipal-utility-district-power
     enabling_statute:
@@ -634,7 +673,7 @@ special_districts:
           name_pattern: ^Sacramento Municipal Utility District$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Director, {label}'
+        title: "{jurisdiction} Director, {label}"
         seats:
           arrangement: by_district
           count: null
@@ -687,7 +726,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the ward.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11801
+            quote: The directors shall be residents and voters of the respective wards from which they are nominated.
+            citation: Cal. Pub. Util. Code § 11801
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -698,7 +742,7 @@ special_districts:
           name_pattern: ^(?!Sacramento Municipal Utility District$).*$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Director, {label}'
+        title: "{jurisdiction} Director, {label}"
         seats:
           arrangement: by_district
           count: null
@@ -751,7 +795,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the district when nomination papers are issued.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person
+            citation: Cal. Gov. Code § 24001
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -785,7 +834,7 @@ special_districts:
           name_pattern: ^(?!East Bay Municipal Utility District$).*$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Director, {label}'
+        title: "{jurisdiction} Director, {label}"
         seats:
           arrangement: by_district
           count: null
@@ -833,7 +882,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the ward.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11801
+            quote: The directors shall be residents and voters of the respective wards from which they are nominated.
+            citation: Cal. Pub. Util. Code § 11801
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -866,7 +920,7 @@ special_districts:
       - key: public-utility-district-director
         office_type: public-power-board
         applies_to: null
-        title: '{jurisdiction} Director'
+        title: "{jurisdiction} Director"
         seats:
           arrangement: at_large
           count:
@@ -931,7 +985,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=15952
+            quote: A director at large shall be a resident and qualified elector of the district.
+            citation: Cal. Pub. Util. Code § 15952
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -958,7 +1017,7 @@ special_districts:
       - key: memorial-district-director
         office_type: special-district-other
         applies_to: null
-        title: '{jurisdiction} Director'
+        title: "{jurisdiction} Director"
         seats:
           arrangement: at_large
           count:
@@ -999,11 +1058,11 @@ special_districts:
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
         powers:
-          - power: 'property-tax-levy'
+          - power: property-tax-levy
             relevance: 3
-            source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1192'
-            quote: 'Every district may: (a) Cause to be levied and collected in any year a special tax not to exceed three-tenths of one cent ($0.003) on the one dollar ($1) of assessed valuation of all the taxable property in the district'
-            citation: 'Cal. Mil. & Vet. Code § 1192(a)'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1192
+            quote: "Every district may: (a) Cause to be levied and collected in any year a special tax not to exceed three-tenths of one cent ($0.003) on the one dollar ($1) of assessed valuation of all the taxable property in the district"
+            citation: Cal. Mil. & Vet. Code § 1192(a)
         pay:
           kind: none
           amount_cents: 0
@@ -1013,7 +1072,17 @@ special_districts:
           citation: Cal. Military and Veterans Code § 1197
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Registered voter living in the district at the election.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1197
+            quote: five members who shall be registered electors residing within the district or proposed district at the time of their election
+            citation: Cal. Mil. & Vet. Code § 1197
+          - kind: other
+            value: Most seats are kept for veterans.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1197
+            quote: A majority of the seats on the board shall be designated for veterans, as defined in Section 940.
+            citation: Cal. Mil. & Vet. Code § 1197
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1038,7 +1107,7 @@ special_districts:
       - key: police-protection-district-commissioner
         office_type: special-district-other
         applies_to: null
-        title: '{jurisdiction} Commissioner'
+        title: "{jurisdiction} Commissioner"
         seats:
           arrangement: at_large
           count:
@@ -1098,7 +1167,12 @@ special_districts:
           citation: Cal. Health and Safety Code § 20069
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=20060
+            quote: each of whom shall be a resident of the district
+            citation: Cal. Health & Safety Code § 20060
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1124,7 +1198,7 @@ special_districts:
       - key: harbor-district-commissioner
         office_type: special-district-other
         applies_to: null
-        title: '{jurisdiction} Commissioner'
+        title: "{jurisdiction} Commissioner"
         seats:
           arrangement: at_large
           count:
@@ -1173,7 +1247,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the district when nomination papers are issued.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person
+            citation: Cal. Gov. Code § 24001
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1198,7 +1277,7 @@ special_districts:
       - key: airport-district-director
         office_type: special-district-other
         applies_to: null
-        title: '{jurisdiction} Director'
+        title: "{jurisdiction} Director"
         seats:
           arrangement: at_large
           count:
@@ -1248,7 +1327,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=22401
+            quote: Each director shall be a resident of the district.
+            citation: Cal. Pub. Util. Code § 22401
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1273,7 +1357,7 @@ special_districts:
       - key: bay-area-rapid-transit-district-director
         office_type: transit-board
         applies_to: null
-        title: '{jurisdiction} Director, {label}'
+        title: "{jurisdiction} Director, {label}"
         seats:
           arrangement: by_district
           count: null
@@ -1328,7 +1412,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the election district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=28747.6
+            quote: Members of the board shall be residents and voters of the district and of the geographical area making up the election district from which they are elected.
+            citation: Cal. Pub. Util. Code § 28747.6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1353,7 +1442,7 @@ special_districts:
       - key: alameda-contra-costa-transit-district-director
         office_type: transit-board
         applies_to: null
-        title: '{jurisdiction} Director, {label}'
+        title: "{jurisdiction} Director, {label}"
         seats:
           arrangement: by_district
           count: null
@@ -1392,7 +1481,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the ward.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=24801
+            quote: The directors shall be residents and voters of the respective wards from which they are nominated.
+            citation: Cal. Pub. Util. Code § 24801
         job_restrictions: []
         district: null
         wikidata_position: null

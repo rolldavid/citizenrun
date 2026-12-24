@@ -1,40 +1,36 @@
-# Maine: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/me/).
-# Every elected board here is sized by each unit's own apportionment, vote or charter, so each takes
-# a placeholder entry (08 section 5.6 rule 2) and is elected on the dates its municipalities set.
-# Powers and pay are read in Title 20-A (D-942); a placeholder office takes neither (PIPE-expand step 2).
 schema_version: 1
-state: 'ME'
+state: ME
 government_types:
-  - key: 'career-technical-education-region'
-    kind: 'school_district'
+  - key: career-technical-education-region
+    kind: school_district
     unit_type_codes: null
     school_levels:
-      - '05 - SPECIAL OR VOCATIONAL EDUCATION'
+      - 05 - SPECIAL OR VOCATIONAL EDUCATION
     elected:
       value: false
-      source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec8452.html'
-      quote: 'At that meeting the school board shall appoint its authorized number of members to the cooperative board.'
-      citation: '20-A M.R.S. 8452(5)'
+      source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec8452.html
+      quote: At that meeting the school board shall appoint its authorized number of members to the cooperative board.
+      citation: 20-A M.R.S. 8452(5)
     offices: []
-  - key: 'school-district'
-    kind: 'school_district'
+  - key: school-district
+    kind: school_district
     unit_type_codes: null
     school_levels: null
     elected:
       value: true
-      source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec2302.html'
-      quote: 'shall elect at its annual meeting a school committee of 3 to hold office as provided in section 2305'
-      citation: '20-A M.R.S. 2302'
+      source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec2302.html
+      quote: shall elect at its annual meeting a school committee of 3 to hold office as provided in section 2305
+      citation: 20-A M.R.S. 2302
     offices:
-      - key: 'sad-board-of-directors'
-        office_type: 'school-board'
+      - key: sad-board-of-directors
+        office_type: school-board
         applies_to:
-          name_pattern: '^School Administrati(?:ve|on) District '
+          name_pattern: "^School Administrati(?:ve|on) District "
           population_min: null
           population_max: null
-        title: '{jurisdiction} Board of Directors'
+        title: "{jurisdiction} Board of Directors"
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count: null
           district_count: null
           label_pattern: null
@@ -42,44 +38,54 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        schedule: 'me_school_unit'
-        track_set: 'me_school_local'
+        schedule: me_school_unit
+        track_set: me_school_local
         partisan: null
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html'
-            quote: 'The school board shall elect, by majority vote of the full membership, the superintendent.'
-            citation: '20-A M.R.S. 1051(2)'
-          - power: 'property-tax-levy'
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html
+            quote: The school board shall elect, by majority vote of the full membership, the superintendent.
+            citation: 20-A M.R.S. 1051(2)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1310.html'
-            quote: "In accordance with the budget approved by the voters at an annual budget meeting and in substantially the same form as the warrant of the Treasurer of State for taxes, the board of directors shall issue its warrants to the assessors of each member municipality requiring them to assess upon the taxable estates within the municipality an amount which is that municipality's share of the district's costs."
-            citation: '20-A M.R.S. 1310(1)'
-          - power: 'public-employee-bargaining'
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1310.html
+            quote: In accordance with the budget approved by the voters at an annual budget meeting and in substantially the same form as the warrant of the Treasurer of State for taxes, the board of directors shall issue its warrants to the assessors of each member municipality requiring them to assess upon the taxable estates within the municipality an amount which is that municipality's share of the district's costs.
+            citation: 20-A M.R.S. 1310(1)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec13201.html'
-            quote: 'The superintendent shall nominate all teachers, subject to such regulations governing salaries and the qualifications of teachers as the school board makes.'
-            citation: '20-A M.R.S. 13201(1)'
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec13201.html
+            quote: The superintendent shall nominate all teachers, subject to such regulations governing salaries and the qualifications of teachers as the school board makes.
+            citation: 20-A M.R.S. 13201(1)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: Must live in the town or subdistrict that elects the seat. Moving away empties it.
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Ach103.pdf
+            quote: When a school director changes residency from the municipality or subdistrict from which elected.
+            citation: 20-A M.R.S. § 1254(1)(B)
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: Neither the member nor the member's spouse may work in a public school the board runs.
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1002.html
+            quote: A member of a school board or spouse of a member may not be an employee in a public school within the jurisdiction of the school board to which the member is elected
+            citation: 20-A M.R.S. § 1002(2)
         district: null
         wikidata_position: null
         roster_url: null
         seat_count_known: false
-      - key: 'rsu-board-of-directors'
-        office_type: 'school-board'
+      - key: rsu-board-of-directors
+        office_type: school-board
         applies_to:
-          name_pattern: '^Regional School Unit '
+          name_pattern: "^Regional School Unit "
           population_min: null
           population_max: null
-        title: '{jurisdiction} Board of Directors'
+        title: "{jurisdiction} Board of Directors"
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count: null
           district_count: null
           label_pattern: null
@@ -87,44 +93,54 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        schedule: 'me_school_unit'
-        track_set: 'me_school_local'
+        schedule: me_school_unit
+        track_set: me_school_local
         partisan: null
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html'
-            quote: 'The school board shall elect, by majority vote of the full membership, the superintendent.'
-            citation: '20-A M.R.S. 1051(2)'
-          - power: 'property-tax-levy'
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html
+            quote: The school board shall elect, by majority vote of the full membership, the superintendent.
+            citation: 20-A M.R.S. 1051(2)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1489.html'
-            quote: "In accordance with the budget approved by the voters at an annual budget meeting and in substantially the same form as the warrant of the Treasurer of State for taxes, the regional school unit board shall issue its warrants to the assessors of each member municipality requiring them to assess upon the taxable estates within the municipality an amount that is that municipality's share of the regional school unit's costs."
-            citation: '20-A M.R.S. 1489(1)'
-          - power: 'public-employee-bargaining'
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1489.html
+            quote: In accordance with the budget approved by the voters at an annual budget meeting and in substantially the same form as the warrant of the Treasurer of State for taxes, the regional school unit board shall issue its warrants to the assessors of each member municipality requiring them to assess upon the taxable estates within the municipality an amount that is that municipality's share of the regional school unit's costs.
+            citation: 20-A M.R.S. 1489(1)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec13201.html'
-            quote: 'The superintendent shall nominate all teachers, subject to such regulations governing salaries and the qualifications of teachers as the school board makes.'
-            citation: '20-A M.R.S. 13201(1)'
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec13201.html
+            quote: The superintendent shall nominate all teachers, subject to such regulations governing salaries and the qualifications of teachers as the school board makes.
+            citation: 20-A M.R.S. 13201(1)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: Must live in the town or subdistrict that elects the seat. Moving away empties it.
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Ach103-A.pdf
+            quote: When a regional school unit board director changes residency from the municipality or subdistrict from which elected.
+            citation: 20-A M.R.S. § 1474(1)(B)
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: Neither the member nor the member's spouse may work in a public school the board runs.
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1002.html
+            quote: A member of a school board or spouse of a member may not be an employee in a public school within the jurisdiction of the school board to which the member is elected
+            citation: 20-A M.R.S. § 1002(2)
         district: null
         wikidata_position: null
         roster_url: null
         seat_count_known: false
-      - key: 'csd-school-committee'
-        office_type: 'school-board'
+      - key: csd-school-committee
+        office_type: school-board
         applies_to:
-          name_pattern: '^(?:Boothbay-Boothbay Harbor|Deer Isle-Stonington|Wells-Ogunquit) Community School District$'
+          name_pattern: ^(?:Boothbay-Boothbay Harbor|Deer Isle-Stonington|Wells-Ogunquit) Community School District$
           population_min: null
           population_max: null
-        title: '{jurisdiction} School Committee'
+        title: "{jurisdiction} School Committee"
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count: null
           district_count: null
           label_pattern: null
@@ -132,44 +148,49 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        schedule: 'me_school_unit'
-        track_set: 'me_school_local'
+        schedule: me_school_unit
+        track_set: me_school_local
         partisan: null
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html'
-            quote: 'In a community school district, the district school committee shall elect the superintendent.'
-            citation: '20-A M.R.S. 1051(6)(C)'
-          - power: 'property-tax-levy'
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html
+            quote: In a community school district, the district school committee shall elect the superintendent.
+            citation: 20-A M.R.S. 1051(6)(C)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1703.html'
-            quote: "In accordance with the budget approved by the voters at the annual budget meeting and in substantially the same form as the warrant of the Treasurer of State for taxes, the district school committee shall issue its warrants to the assessors of each member municipality requiring them to assess upon the taxable estates within each municipality an amount that is that municipality's share of the community school district's costs."
-            citation: '20-A M.R.S. 1703(1)'
-          - power: 'public-employee-bargaining'
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1703.html
+            quote: In accordance with the budget approved by the voters at the annual budget meeting and in substantially the same form as the warrant of the Treasurer of State for taxes, the district school committee shall issue its warrants to the assessors of each member municipality requiring them to assess upon the taxable estates within each municipality an amount that is that municipality's share of the community school district's costs.
+            citation: 20-A M.R.S. 1703(1)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec13201.html'
-            quote: 'The superintendent shall nominate all teachers, subject to such regulations governing salaries and the qualifications of teachers as the school board makes.'
-            citation: '20-A M.R.S. 13201(1)'
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec13201.html
+            quote: The superintendent shall nominate all teachers, subject to such regulations governing salaries and the qualifications of teachers as the school board makes.
+            citation: 20-A M.R.S. 13201(1)
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility: []
-        job_restrictions: []
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: Neither the member nor the member's spouse may work in a public school the board runs.
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1002.html
+            quote: A member of a school board or spouse of a member may not be an employee in a public school within the jurisdiction of the school board to which the member is elected
+            citation: 20-A M.R.S. § 1002(2)
         district: null
         wikidata_position: null
         roster_url: null
         placeholder: true
-      - key: 'csd-board-of-trustees'
-        office_type: 'school-board'
+      - key: csd-board-of-trustees
+        office_type: school-board
         applies_to:
-          name_pattern: '^(?!Boothbay-Boothbay Harbor |Deer Isle-Stonington |Wells-Ogunquit ).* Community School District'
+          name_pattern: ^(?!Boothbay-Boothbay Harbor |Deer Isle-Stonington |Wells-Ogunquit ).* Community School District
           population_min: null
           population_max: null
-        title: '{jurisdiction} Board of Trustees'
+        title: "{jurisdiction} Board of Trustees"
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count: null
           district_count: null
           label_pattern: null
@@ -177,39 +198,44 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        schedule: 'me_school_unit'
-        track_set: 'me_school_local'
+        schedule: me_school_unit
+        track_set: me_school_local
         partisan: null
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1651.html'
-            quote: 'Determine the representation of each municipality on the district school committee.'
-            citation: '20-A M.R.S. 1651(2)(C)'
-          - power: 'public-fund-investment'
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1651.html
+            quote: Determine the representation of each municipality on the district school committee.
+            citation: 20-A M.R.S. 1651(2)(C)
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1702.html'
-            quote: 'The district board of trustees may borrow funds to pay for: A. Current operational expenditures of the community school district in an amount not to exceed the gross budget approved by the voters at the annual meeting.'
-            citation: '20-A M.R.S. 1702(1)(A)'
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1702.html
+            quote: "The district board of trustees may borrow funds to pay for: A. Current operational expenditures of the community school district in an amount not to exceed the gross budget approved by the voters at the annual meeting."
+            citation: 20-A M.R.S. 1702(1)(A)
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility: []
-        job_restrictions: []
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: Neither the member nor the member's spouse may work in a public school the board runs.
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1002.html
+            quote: A member of a school board or spouse of a member may not be an employee in a public school within the jurisdiction of the school board to which the member is elected
+            citation: 20-A M.R.S. § 1002(2)
         district: null
         wikidata_position: null
         roster_url: null
         placeholder: true
-      - key: 'school-committee'
-        office_type: 'school-board'
+      - key: school-committee
+        office_type: school-board
         applies_to:
-          name_pattern: '^(?!School Administrati(?:ve|on) District |Regional School Unit |.* Community School District|Indian Island$|Indian Township$|Pleasant Point$|Education of Children in Unorganized)'
+          name_pattern: ^(?!School Administrati(?:ve|on) District |Regional School Unit |.* Community School District|Indian Island$|Indian Township$|Pleasant Point$|Education of Children in Unorganized)
           population_min: null
           population_max: null
-        title: '{jurisdiction} School Committee'
+        title: "{jurisdiction} School Committee"
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count: null
           district_count: null
           label_pattern: null
@@ -231,26 +257,36 @@ government_types:
           source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1003.html
           quote: Immediately upon being elected and sworn in
           citation: 20-A M.R.S. 1003
-        schedule: 'me_school_unit'
-        track_set: 'me_school_local'
+        schedule: me_school_unit
+        track_set: me_school_local
         partisan: null
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html'
-            quote: 'The school board shall elect, by majority vote of the full membership, the superintendent.'
-            citation: '20-A M.R.S. 1051(2)'
-          - power: 'public-employee-bargaining'
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html
+            quote: The school board shall elect, by majority vote of the full membership, the superintendent.
+            citation: 20-A M.R.S. 1051(2)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec13201.html'
-            quote: 'The superintendent shall nominate all teachers, subject to such regulations governing salaries and the qualifications of teachers as the school board makes.'
-            citation: '20-A M.R.S. 13201(1)'
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec13201.html
+            quote: The superintendent shall nominate all teachers, subject to such regulations governing salaries and the qualifications of teachers as the school board makes.
+            citation: 20-A M.R.S. 13201(1)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: Must live in the town or subdistrict that elects the seat. Moving away empties it.
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Ach111.pdf
+            quote: When a member changes residency from the municipality or subdistrict from which elected.
+            citation: 20-A M.R.S. § 2305(3)(B)
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: Neither the member nor the member's spouse may work in a public school the board runs.
+            source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1002.html
+            quote: A member of a school board or spouse of a member may not be an employee in a public school within the jurisdiction of the school board to which the member is elected
+            citation: 20-A M.R.S. § 1002(2)
         district: null
         wikidata_position: null
         roster_url: null

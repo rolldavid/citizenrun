@@ -1,50 +1,49 @@
-# South Dakota: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/sd/).
 schema_version: 1
-state: 'SD'
+state: SD
 calendar_pages:
-  - url: 'https://sdsos.gov/elections-voting/upcoming-elections/municipal-school-information/default.aspx'
-    scope: 'school_district'
-    notes: 'City and school election calendars, nominating petition forms and guides for school board candidates.'
+  - url: https://sdsos.gov/elections-voting/upcoming-elections/municipal-school-information/default.aspx
+    scope: school_district
+    notes: City and school election calendars, nominating petition forms and guides for school board candidates.
 government_types:
-  - key: 'school-district'
-    kind: 'school_district'
+  - key: school-district
+    kind: school_district
     unit_type_codes: null
     school_levels:
-      - '01 - ELEMENTARY ONLY'
-      - '03 - ELEMENTARY AND SECONDARY'
+      - 01 - ELEMENTARY ONLY
+      - 03 - ELEMENTARY AND SECONDARY
     elected:
       value: true
-      source_url: 'https://sdlegislature.gov/api/Statutes/13-8-1.html'
-      quote: 'The school board is an elected body created according to the laws of the state to serve as the governing board of a school district'
-      citation: 'SDCL 13-8-1'
+      source_url: https://sdlegislature.gov/api/Statutes/13-8-1.html
+      quote: The school board is an elected body created according to the laws of the state to serve as the governing board of a school district
+      citation: SDCL 13-8-1
     offices:
-      - key: 'lennox-school-board'
-        office_type: 'school-board'
+      - key: lennox-school-board
+        office_type: school-board
         applies_to:
-          name_pattern: '^Lennox School District 41-4$'
+          name_pattern: ^Lennox School District 41-4$
           population_min: null
           population_max: null
-        title: '{jurisdiction} School Board'
+        title: "{jurisdiction} School Board"
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count:
             value: 7
-            source_url: 'https://www.lennox.k12.sd.us/page/school-board'
-            quote: 'The Board consists of seven (7) members, elected at large by the registered voters of the district.'
-            citation: 'Lennox School District 41-4, School Board'
+            source_url: https://www.lennox.k12.sd.us/page/school-board
+            quote: The Board consists of seven (7) members, elected at large by the registered voters of the district.
+            citation: Lennox School District 41-4, School Board
           district_count: null
           label_pattern: null
         body_size:
           value: 7
-          source_url: 'https://www.lennox.k12.sd.us/page/school-board'
-          quote: 'The Board consists of seven (7) members, elected at large by the registered voters of the district.'
-          citation: 'Lennox School District 41-4, School Board'
+          source_url: https://www.lennox.k12.sd.us/page/school-board
+          quote: The Board consists of seven (7) members, elected at large by the registered voters of the district.
+          citation: Lennox School District 41-4, School Board
         stagger: []
         term_years:
           value: 3
-          source_url: 'https://www.lennox.k12.sd.us/page/school-board'
-          quote: 'Board members will hold office for terms of three (3) years.'
-          citation: 'Lennox School District 41-4, School Board'
+          source_url: https://www.lennox.k12.sd.us/page/school-board
+          quote: Board members will hold office for terms of three (3) years.
+          citation: Lennox School District 41-4, School Board
         term_limit_terms: null
         term_start:
           value:
@@ -58,80 +57,80 @@ government_types:
           source_url: https://sdlegislature.gov/api/Statutes/13-8-14.html
           quote: shall qualify and assume membership at the first meeting of the school board following the canvass of the votes
           citation: SDCL 13-8-14
-        schedule: 'sd_school_board'
-        track_set: 'sd_school_nonpartisan'
+        schedule: sd_school_board
+        track_set: sd_school_nonpartisan
         partisan:
           value: false
-          source_url: 'https://sdlegislature.gov/api/Statutes/13-7-13.html'
-          quote: 'No party affiliation may appear on the ballot and the names of the candidates for the respective vacancies shall be printed on the ballot.'
-          citation: 'SDCL 13-7-13'
+          source_url: https://sdlegislature.gov/api/Statutes/13-7-13.html
+          quote: No party affiliation may appear on the ballot and the names of the candidates for the respective vacancies shall be printed on the ballot.
+          citation: SDCL 13-7-13
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://sdlegislature.gov/api/Statutes/13-8-39.html'
-            quote: 'As provided and limited by law, the school board has general charge, direction and management of the schools of the district and control and care of all property belonging to it.'
-            citation: 'SDCL 13-8-39'
-          - power: 'property-tax-levy'
+            source_url: https://sdlegislature.gov/api/Statutes/13-8-39.html
+            quote: As provided and limited by law, the school board has general charge, direction and management of the schools of the district and control and care of all property belonging to it.
+            citation: SDCL 13-8-39
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://sdlegislature.gov/api/Statutes/10-12-42.html'
-            quote: 'The school district may elect to tax at less than the maximum amounts set forth in this section.'
-            citation: 'SDCL 10-12-42; the school board is the governing board of the district, 13-8-1'
-          - power: 'public-employee-bargaining'
+            source_url: https://sdlegislature.gov/api/Statutes/10-12-42.html
+            quote: The school district may elect to tax at less than the maximum amounts set forth in this section.
+            citation: SDCL 10-12-42; the school board is the governing board of the district, 13-8-1
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://sdlegislature.gov/api/Statutes/3-18-8.2.html'
-            quote: 'Any school district issuing contracts to teachers for the ensuing year, but prior to reaching agreement with the representatives of the recognized employee unit, shall issue the contracts under the same terms and conditions as for the current year.'
-            citation: "SDCL 3-18-8.2; the board fixes each employee's compensation, 13-10-2"
-          - power: 'public-fund-investment'
+            source_url: https://sdlegislature.gov/api/Statutes/3-18-8.2.html
+            quote: Any school district issuing contracts to teachers for the ensuing year, but prior to reaching agreement with the representatives of the recognized employee unit, shall issue the contracts under the same terms and conditions as for the current year.
+            citation: SDCL 3-18-8.2; the board fixes each employee's compensation, 13-10-2
+          - power: public-fund-investment
             relevance: 3
-            source_url: 'https://sdlegislature.gov/api/Statutes/13-16-15.html'
-            quote: 'The school board of every school district shall by resolution duly adopted at any annual, regular, or special meeting designate any bank or banks within the state as depositories for the funds or any part or parts of the funds of the district.'
-            citation: 'SDCL 13-16-15'
+            source_url: https://sdlegislature.gov/api/Statutes/13-16-15.html
+            quote: The school board of every school district shall by resolution duly adopted at any annual, regular, or special meeting designate any bank or banks within the state as depositories for the funds or any part or parts of the funds of the district.
+            citation: SDCL 13-16-15
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
-          - kind: 'residency'
-            value: 'resident voter of the school district'
-            source_url: 'https://sdlegislature.gov/api/Statutes/13-7-6.html'
-            quote: 'No candidate for elective school board membership may be nominated unless the candidate is a resident voter of the school district and unless the candidate files a nominating petition with the business manager of the school district.'
-            citation: 'SDCL 13-7-6'
-          - kind: 'other'
-            value: 'holds no elective county, municipal or state office, nor any office incompatible with board membership'
-            source_url: 'https://sdlegislature.gov/api/Statutes/13-7-3.html'
-            quote: 'No elective county, municipal, or state officer or the holder of any other office, the duties of which are incompatible or inconsistent with the duties of a school board member, shall be eligible for such membership.'
-            citation: 'SDCL 13-7-3'
+          - kind: residency
+            value: resident voter of the school district
+            source_url: https://sdlegislature.gov/api/Statutes/13-7-6.html
+            quote: No candidate for elective school board membership may be nominated unless the candidate is a resident voter of the school district and unless the candidate files a nominating petition with the business manager of the school district.
+            citation: SDCL 13-7-6
+          - kind: other
+            value: holds no elective county, municipal or state office, nor any office incompatible with board membership
+            source_url: https://sdlegislature.gov/api/Statutes/13-7-3.html
+            quote: No elective county, municipal, or state officer or the holder of any other office, the duties of which are incompatible or inconsistent with the duties of a school board member, shall be eligible for such membership.
+            citation: SDCL 13-7-3
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-      - key: 'sioux-valley-school-board'
-        office_type: 'school-board'
+      - key: sioux-valley-school-board
+        office_type: school-board
         applies_to:
-          name_pattern: '^Sioux Valley School District 05-5$'
+          name_pattern: ^Sioux Valley School District 05-5$
           population_min: null
           population_max: null
-        title: '{jurisdiction} School Board'
+        title: "{jurisdiction} School Board"
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count:
             value: 5
-            source_url: 'https://www.svs.k12.sd.us/page/bb-school-board-legal-status'
-            quote: 'The Board will consist of 5 members, elected at large by the registered voters of the district.'
-            citation: 'Sioux Valley School District 5-5, Policy BB, School Board Legal Status'
+            source_url: https://www.svs.k12.sd.us/page/bb-school-board-legal-status
+            quote: The Board will consist of 5 members, elected at large by the registered voters of the district.
+            citation: Sioux Valley School District 5-5, Policy BB, School Board Legal Status
           district_count: null
           label_pattern: null
         body_size:
           value: 5
-          source_url: 'https://www.svs.k12.sd.us/page/bb-school-board-legal-status'
-          quote: 'The Board will consist of 5 members, elected at large by the registered voters of the district.'
-          citation: 'Sioux Valley School District 5-5, Policy BB, School Board Legal Status'
+          source_url: https://www.svs.k12.sd.us/page/bb-school-board-legal-status
+          quote: The Board will consist of 5 members, elected at large by the registered voters of the district.
+          citation: Sioux Valley School District 5-5, Policy BB, School Board Legal Status
         stagger: []
         term_years:
           value: 3
-          source_url: 'https://www.svs.k12.sd.us/page/bb-school-board-legal-status'
-          quote: 'Except as otherwise provided by law, Board members will hold office for terms of three years.'
-          citation: 'Sioux Valley School District 5-5, Policy BB, School Board Legal Status'
+          source_url: https://www.svs.k12.sd.us/page/bb-school-board-legal-status
+          quote: Except as otherwise provided by law, Board members will hold office for terms of three years.
+          citation: Sioux Valley School District 5-5, Policy BB, School Board Legal Status
         term_limit_terms: null
         term_start:
           value:
@@ -145,59 +144,59 @@ government_types:
           source_url: https://sdlegislature.gov/api/Statutes/13-8-14.html
           quote: shall qualify and assume membership at the first meeting of the school board following the canvass of the votes
           citation: SDCL 13-8-14
-        schedule: 'sd_school_board'
-        track_set: 'sd_school_nonpartisan'
+        schedule: sd_school_board
+        track_set: sd_school_nonpartisan
         partisan:
           value: false
-          source_url: 'https://sdlegislature.gov/api/Statutes/13-7-13.html'
-          quote: 'No party affiliation may appear on the ballot and the names of the candidates for the respective vacancies shall be printed on the ballot.'
-          citation: 'SDCL 13-7-13'
+          source_url: https://sdlegislature.gov/api/Statutes/13-7-13.html
+          quote: No party affiliation may appear on the ballot and the names of the candidates for the respective vacancies shall be printed on the ballot.
+          citation: SDCL 13-7-13
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://sdlegislature.gov/api/Statutes/13-8-39.html'
-            quote: 'As provided and limited by law, the school board has general charge, direction and management of the schools of the district and control and care of all property belonging to it.'
-            citation: 'SDCL 13-8-39'
-          - power: 'property-tax-levy'
+            source_url: https://sdlegislature.gov/api/Statutes/13-8-39.html
+            quote: As provided and limited by law, the school board has general charge, direction and management of the schools of the district and control and care of all property belonging to it.
+            citation: SDCL 13-8-39
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://sdlegislature.gov/api/Statutes/10-12-42.html'
-            quote: 'The school district may elect to tax at less than the maximum amounts set forth in this section.'
-            citation: 'SDCL 10-12-42; the school board is the governing board of the district, 13-8-1'
-          - power: 'public-employee-bargaining'
+            source_url: https://sdlegislature.gov/api/Statutes/10-12-42.html
+            quote: The school district may elect to tax at less than the maximum amounts set forth in this section.
+            citation: SDCL 10-12-42; the school board is the governing board of the district, 13-8-1
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://sdlegislature.gov/api/Statutes/3-18-8.2.html'
-            quote: 'Any school district issuing contracts to teachers for the ensuing year, but prior to reaching agreement with the representatives of the recognized employee unit, shall issue the contracts under the same terms and conditions as for the current year.'
-            citation: "SDCL 3-18-8.2; the board fixes each employee's compensation, 13-10-2"
-          - power: 'public-fund-investment'
+            source_url: https://sdlegislature.gov/api/Statutes/3-18-8.2.html
+            quote: Any school district issuing contracts to teachers for the ensuing year, but prior to reaching agreement with the representatives of the recognized employee unit, shall issue the contracts under the same terms and conditions as for the current year.
+            citation: SDCL 3-18-8.2; the board fixes each employee's compensation, 13-10-2
+          - power: public-fund-investment
             relevance: 3
-            source_url: 'https://sdlegislature.gov/api/Statutes/13-16-15.html'
-            quote: 'The school board of every school district shall by resolution duly adopted at any annual, regular, or special meeting designate any bank or banks within the state as depositories for the funds or any part or parts of the funds of the district.'
-            citation: 'SDCL 13-16-15'
+            source_url: https://sdlegislature.gov/api/Statutes/13-16-15.html
+            quote: The school board of every school district shall by resolution duly adopted at any annual, regular, or special meeting designate any bank or banks within the state as depositories for the funds or any part or parts of the funds of the district.
+            citation: SDCL 13-16-15
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
-          - kind: 'residency'
-            value: 'resident voter of the school district'
-            source_url: 'https://sdlegislature.gov/api/Statutes/13-7-6.html'
-            quote: 'No candidate for elective school board membership may be nominated unless the candidate is a resident voter of the school district and unless the candidate files a nominating petition with the business manager of the school district.'
-            citation: 'SDCL 13-7-6'
-          - kind: 'other'
-            value: 'holds no elective county, municipal or state office, nor any office incompatible with board membership'
-            source_url: 'https://sdlegislature.gov/api/Statutes/13-7-3.html'
-            quote: 'No elective county, municipal, or state officer or the holder of any other office, the duties of which are incompatible or inconsistent with the duties of a school board member, shall be eligible for such membership.'
-            citation: 'SDCL 13-7-3'
+          - kind: residency
+            value: resident voter of the school district
+            source_url: https://sdlegislature.gov/api/Statutes/13-7-6.html
+            quote: No candidate for elective school board membership may be nominated unless the candidate is a resident voter of the school district and unless the candidate files a nominating petition with the business manager of the school district.
+            citation: SDCL 13-7-6
+          - kind: other
+            value: holds no elective county, municipal or state office, nor any office incompatible with board membership
+            source_url: https://sdlegislature.gov/api/Statutes/13-7-3.html
+            quote: No elective county, municipal, or state officer or the holder of any other office, the duties of which are incompatible or inconsistent with the duties of a school board member, shall be eligible for such membership.
+            citation: SDCL 13-7-3
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-      - key: 'school-board'
-        office_type: 'school-board'
+      - key: school-board
+        office_type: school-board
         applies_to: null
-        title: '{jurisdiction} School Board'
+        title: "{jurisdiction} School Board"
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count: null
           district_count: null
           label_pattern: null
@@ -217,39 +216,44 @@ government_types:
           source_url: https://sdlegislature.gov/api/Statutes/13-8-14.html
           quote: shall qualify and assume membership at the first meeting of the school board following the canvass of the votes
           citation: SDCL 13-8-14
-        schedule: 'sd_school_board'
-        track_set: 'sd_school_nonpartisan'
+        schedule: sd_school_board
+        track_set: sd_school_nonpartisan
         partisan:
           value: false
-          source_url: 'https://sdlegislature.gov/api/Statutes/13-7-13.html'
-          quote: 'No party affiliation may appear on the ballot and the names of the candidates for the respective vacancies shall be printed on the ballot.'
-          citation: 'SDCL 13-7-13'
+          source_url: https://sdlegislature.gov/api/Statutes/13-7-13.html
+          quote: No party affiliation may appear on the ballot and the names of the candidates for the respective vacancies shall be printed on the ballot.
+          citation: SDCL 13-7-13
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://sdlegislature.gov/api/Statutes/13-8-39.html'
-            quote: 'As provided and limited by law, the school board has general charge, direction and management of the schools of the district and control and care of all property belonging to it.'
-            citation: 'SDCL 13-8-39'
-          - power: 'property-tax-levy'
+            source_url: https://sdlegislature.gov/api/Statutes/13-8-39.html
+            quote: As provided and limited by law, the school board has general charge, direction and management of the schools of the district and control and care of all property belonging to it.
+            citation: SDCL 13-8-39
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://sdlegislature.gov/api/Statutes/10-12-42.html'
-            quote: 'The school district may elect to tax at less than the maximum amounts set forth in this section.'
-            citation: 'SDCL 10-12-42; the school board is the governing board of the district, 13-8-1'
-          - power: 'public-employee-bargaining'
+            source_url: https://sdlegislature.gov/api/Statutes/10-12-42.html
+            quote: The school district may elect to tax at less than the maximum amounts set forth in this section.
+            citation: SDCL 10-12-42; the school board is the governing board of the district, 13-8-1
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://sdlegislature.gov/api/Statutes/3-18-8.2.html'
-            quote: 'Any school district issuing contracts to teachers for the ensuing year, but prior to reaching agreement with the representatives of the recognized employee unit, shall issue the contracts under the same terms and conditions as for the current year.'
-            citation: "SDCL 3-18-8.2; the board fixes each employee's compensation, 13-10-2"
-          - power: 'public-fund-investment'
+            source_url: https://sdlegislature.gov/api/Statutes/3-18-8.2.html
+            quote: Any school district issuing contracts to teachers for the ensuing year, but prior to reaching agreement with the representatives of the recognized employee unit, shall issue the contracts under the same terms and conditions as for the current year.
+            citation: SDCL 3-18-8.2; the board fixes each employee's compensation, 13-10-2
+          - power: public-fund-investment
             relevance: 3
-            source_url: 'https://sdlegislature.gov/api/Statutes/13-16-15.html'
-            quote: 'The school board of every school district shall by resolution duly adopted at any annual, regular, or special meeting designate any bank or banks within the state as depositories for the funds or any part or parts of the funds of the district.'
-            citation: 'SDCL 13-16-15'
+            source_url: https://sdlegislature.gov/api/Statutes/13-16-15.html
+            quote: The school board of every school district shall by resolution duly adopted at any annual, regular, or special meeting designate any bank or banks within the state as depositories for the funds or any part or parts of the funds of the district.
+            citation: SDCL 13-16-15
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Voter who lives in the school district.
+            source_url: https://sdsos.gov/elections-voting/upcoming-elections/general-information/office-term-limits-and-qualifications.aspx
+            quote: Resident voter, may not hold an incompatible office.
+            citation: South Dakota Secretary of State, Qualifications to Hold Office & Term Limits, School Board Members
         job_restrictions: []
         district: null
         wikidata_position: null

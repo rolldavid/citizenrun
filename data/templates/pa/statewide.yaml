@@ -641,7 +641,13 @@ legislature:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
       citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 11835109
+      period: year
+      source_url: https://pacodeandbulletin.gov/secure/pabulletin/data/vol56/56-48/56_48_ga.pdf
+      quote: the salary for legislators for the period beginning December 1, 2026 through November 30, 2027 will be $118,351.09.
+      citation: Pennsylvania Bulletin Vol. 56, No. 48 (General Assembly cost-of-living salary notice, Dec. 1, 2026 through Nov. 30, 2027; rank-and-file member base pay excluding leadership supplements)
     schedule: 'pa_primary_general'
     track_set: 'pa_partisan'
     powers:
@@ -720,7 +726,13 @@ legislature:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
       citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 11835109
+      period: year
+      source_url: https://pacodeandbulletin.gov/secure/pabulletin/data/vol56/56-48/56_48_ga.pdf
+      quote: the salary for legislators for the period beginning December 1, 2026 through November 30, 2027 will be $118,351.09.
+      citation: Pennsylvania Bulletin Vol. 56, No. 48 (General Assembly cost-of-living salary notice, Dec. 1, 2026 through Nov. 30, 2027; rank-and-file member base pay excluding leadership supplements)
     schedule: 'pa_primary_general'
     track_set: 'pa_partisan'
     powers:

@@ -171,7 +171,9 @@ describe('Alaska municipal fragment', () => {
       'first-class-mayor',
       'first-class-city-council',
       'second-class-city-council-a-k',
+      'second-class-city-council-small-a-k',
       'second-class-city-council-l-z',
+      'second-class-city-council-small-l-z',
       'city-governing-body',
     ]);
     const ids = [AK_MUNI_CHARTER, AK_MUNI_KETCHIKAN, AK_MUNI_REGULAR].sort();
@@ -192,9 +194,14 @@ describe('Alaska municipal fragment', () => {
     // sizes, so no city is left to step 3's placeholder. The split over every listing name is in
     // the family record.
     const placeholder = municipalOffices().filter((o) => o.placeholder === true);
-    expect(placeholder.map((o) => o.key)).toEqual(['city-governing-body']);
+    expect(placeholder.map((o) => o.key)).toEqual([
+      'second-class-city-council-small-a-k',
+      'second-class-city-council-small-l-z',
+      'city-governing-body',
+    ]);
     const homeRuleMayor = municipalOffices().find((o) => o.key === 'home-rule-mayor');
-    expect(placeholder[0]?.applies_to).toEqual(homeRuleMayor?.applies_to);
+    const homeRuleBody = placeholder.find((o) => o.key === 'city-governing-body');
+    expect(homeRuleBody?.applies_to).toEqual(homeRuleMayor?.applies_to);
     for (const key of UNITS) {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
       // No step 3 placeholder, which is titled with the unit's name alone.
@@ -226,13 +233,14 @@ describe('Alaska municipal fragment', () => {
       ['Nome city City Council', 'city-council', 6, false],
       ['Nome city Mayor', 'mayor', 1, false],
     ]);
-    // A second class city's mayor is elected by and from the council (AS 29.20.230(b)).
+    // Second class cities with population <= 1,000 set council size (3 to 7) by ordinance
+    // under ch. 59 SLA 2026 § 6, so they expand as placeholders until ordinances are read.
     for (const [key, name] of [
       [SAVOONGA, 'Savoonga city'],
       [BREVIG_MISSION, 'Brevig Mission city'],
       [SAXMAN, 'Saxman city'],
     ] as const) {
-      expect(unitOffices(key), name).toEqual([[`${name} City Council`, 'city-council', 7, false]]);
+      expect(unitOffices(key), name).toEqual([[`${name} City Council`, 'city-council', 1, true]]);
     }
   });
 
@@ -248,7 +256,8 @@ describe('Alaska municipal fragment', () => {
     // Its charter sets the day of its election, which no entry reads: no election (D-330).
     expect(electionDates(NORTH_POLE, 'North Pole city Governing Body')).toEqual([]);
     // The cited cities keep their sourced counts and get no placeholder office.
-    for (const key of UNITS.filter((k) => k !== NORTH_POLE)) {
+    const smallSecondClass = new Set([NORTH_POLE, SAVOONGA, BREVIG_MISSION, SAXMAN]);
+    for (const key of UNITS.filter((k) => !smallSecondClass.has(k))) {
       expect(
         officesOf(run, key).filter((o) => o.placeholder),
         key,
@@ -278,9 +287,6 @@ describe('Alaska municipal fragment', () => {
     for (const [key, title] of [
       [NOME, 'Nome city Mayor'],
       [NOME, 'Nome city City Council'],
-      [SAVOONGA, 'Savoonga city City Council'],
-      [BREVIG_MISSION, 'Brevig Mission city City Council'],
-      [SAXMAN, 'Saxman city City Council'],
       [FAIRBANKS, 'Fairbanks city Mayor'],
       [FAIRBANKS, 'Fairbanks city City Council'],
       [SITKA, 'Sitka city and borough Mayor'],
@@ -477,16 +483,13 @@ describe('Alaska statute pass, municipal', () => {
       [KETCHIKAN, 'Ketchikan city Mayor', 'ketchikan-mayor'],
       [NOME, 'Nome city City Council', 'first-class-city-council'],
       [NOME, 'Nome city Mayor', 'first-class-mayor'],
-      [SAVOONGA, 'Savoonga city City Council', 'second-class-city-council-l-z'],
-      [BREVIG_MISSION, 'Brevig Mission city City Council', 'second-class-city-council-a-k'],
-      [SAXMAN, 'Saxman city City Council', 'second-class-city-council-l-z'],
     ] as const) {
       const rows = powerRows(unit, title);
       expect(rows, title).toEqual(entryRows(key));
       expect(rows.length, title).toBe(EXPECTED[key]?.length);
     }
     expect(
-      powerRows(SAVOONGA, 'Savoonga city City Council').find((r) => r[0] === 'property-tax-levy'),
+      entryRows('second-class-city-council-l-z').find((r) => r[0] === 'property-tax-levy'),
     ).toEqual([
       'property-tax-levy',
       2,

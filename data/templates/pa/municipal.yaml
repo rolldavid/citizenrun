@@ -471,7 +471,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          [
+            {
+              kind: min_age,
+              value: At least 18.,
+              source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM,
+              quote: An individual must be at least 18 years of age.,
+              citation: 11 Pa.C.S. § 11201(1),
+            },
+            {
+              kind: residency,
+              value: Resident of the city for at least one year before the election.,
+              source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM,
+              quote: An individual must be a resident of the city where the individual was elected for not less than one year before the date of the individual's election.,
+              citation: 11 Pa.C.S. § 11201(3),
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -584,8 +600,33 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          [
+            {
+              kind: min_age,
+              value: At least 18.,
+              source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM,
+              quote: 'A council member shall: (1) Be at least 18 years of age.',
+              citation: 11 Pa.C.S. § 11001(a),
+            },
+            {
+              kind: residency,
+              value: 'Lived in the city for at least one year before the election (ward seats: in the ward).',
+              source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM,
+              quote: A council member shall reside in the city from which elected and shall have resided in the city continuously for at least one year before election.,
+              citation: 11 Pa.C.S. § 11001(b),
+            },
+          ]
+        job_restrictions:
+          [
+            {
+              kind: outside_employment_ban,
+              value: 'Must give up any US, state, county or city job or office, and any office in a school district in the city.',
+              source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM,
+              quote: The following individuals may not serve as a council member while continuing to hold the incompatible office or employment,
+              citation: 11 Pa.C.S. § 11001(c),
+            },
+          ]
         district: null
         wikidata_position: null
         roster_url: null
@@ -635,7 +676,30 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          [
+            {
+              kind: min_age,
+              value: At least 21.,
+              source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM,
+              quote: ndividual must be at least 21 years of age.,
+              citation: 11 Pa.C.S. § 11701(a),
+            },
+            {
+              kind: residency,
+              value: Resident of the city for at least one year before the election.,
+              source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM,
+              quote: The individual must be a resident of the city for at least one year before the individual's election to the position of city controller.,
+              citation: 11 Pa.C.S. § 11701(a),
+            },
+            {
+              kind: other,
+              value: Must be an accountant.,
+              source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM,
+              quote: The individual must be an accountant.,
+              citation: 11 Pa.C.S. § 11701(a),
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -686,7 +750,30 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          [
+            {
+              kind: min_age,
+              value: At least 21.,
+              source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM,
+              quote: ndividual must be at least 21 years of age.,
+              citation: 11 Pa.C.S. § 11401,
+            },
+            {
+              kind: residency,
+              value: Resident of the city for at least one year before the election.,
+              source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM,
+              quote: An individual must be a resident of the city for at least one year before the individual's election.,
+              citation: 11 Pa.C.S. § 11401,
+            },
+            {
+              kind: other,
+              value: Must be an accountant. Must also be a qualified tax collector.,
+              source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM,
+              quote: An individual must be an accountant.,
+              citation: 11 Pa.C.S. § 11401,
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -771,8 +858,33 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          [
+            {
+              kind: min_age,
+              value: At least 25 when elected.,
+              source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582,
+              quote: "A councilmember shall be a citizen of the United States, shall have been a resident of the City for at least one year prior to the councilmember's election, and shall be at least twenty-five years of age when elected to office.",
+              citation: Philadelphia Home Rule Charter § 2-103,
+            },
+            {
+              kind: residency,
+              value: 'US citizen. Resident of the city for at least one year before the election. District seats: one year in the district.',
+              source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582,
+              quote: "A councilmember shall be a citizen of the United States, shall have been a resident of the City for at least one year prior to the councilmember's election, and shall be at least twenty-five years of age when elected to office.",
+              citation: Philadelphia Home Rule Charter § 2-103,
+            },
+          ]
+        job_restrictions:
+          [
+            {
+              kind: resign_to_run,
+              value: 'A city officer or employee must resign before running, unless seeking re-election.',
+              source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582,
+              quote: "No officer or employee of the City, except elected officers running for re-election, shall be a candidate for nomination or election to any public office unless the officer or employee shall have first resigned from the officer's or employee's then office or employment.",
+              citation: Philadelphia Home Rule Charter § 10-107(5),
+            },
+          ]
         district: null
         wikidata_position: null
         roster_url: null
@@ -856,8 +968,33 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          [
+            {
+              kind: min_age,
+              value: At least 25 when elected.,
+              source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582,
+              quote: "A councilmember shall be a citizen of the United States, shall have been a resident of the City for at least one year prior to the councilmember's election, and shall be at least twenty-five years of age when elected to office.",
+              citation: Philadelphia Home Rule Charter § 2-103,
+            },
+            {
+              kind: residency,
+              value: 'US citizen. Resident of the city for at least one year before the election. District seats: one year in the district.',
+              source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582,
+              quote: "A councilmember shall be a citizen of the United States, shall have been a resident of the City for at least one year prior to the councilmember's election, and shall be at least twenty-five years of age when elected to office.",
+              citation: Philadelphia Home Rule Charter § 2-103,
+            },
+          ]
+        job_restrictions:
+          [
+            {
+              kind: resign_to_run,
+              value: 'A city officer or employee must resign before running, unless seeking re-election.',
+              source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582,
+              quote: "No officer or employee of the City, except elected officers running for re-election, shall be a candidate for nomination or election to any public office unless the officer or employee shall have first resigned from the officer's or employee's then office or employment.",
+              citation: Philadelphia Home Rule Charter § 10-107(5),
+            },
+          ]
         district: null
         wikidata_position: null
         roster_url: null
@@ -916,8 +1053,33 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          [
+            {
+              kind: min_age,
+              value: At least 25 at the election.,
+              source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582,
+              quote: The Mayor shall have been a resident of the City for at least three years preceding the Mayor's election and shall be at least twenty-five years of age at the time of the Mayor's election.,
+              citation: Philadelphia Home Rule Charter § 3-300,
+            },
+            {
+              kind: residency,
+              value: Resident of the city for at least three years before the election.,
+              source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582,
+              quote: The Mayor shall have been a resident of the City for at least three years preceding the Mayor's election and shall be at least twenty-five years of age at the time of the Mayor's election.,
+              citation: Philadelphia Home Rule Charter § 3-300,
+            },
+          ]
+        job_restrictions:
+          [
+            {
+              kind: resign_to_run,
+              value: 'A city officer or employee must resign before running, unless seeking re-election.',
+              source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582,
+              quote: "No officer or employee of the City, except elected officers running for re-election, shall be a candidate for nomination or election to any public office unless the officer or employee shall have first resigned from the officer's or employee's then office or employment.",
+              citation: Philadelphia Home Rule Charter § 10-107(5),
+            },
+          ]
         district: null
         wikidata_position: null
         roster_url: null

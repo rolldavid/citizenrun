@@ -1,745 +1,785 @@
 schema_version: 1
-state: 'FL'
+state: FL
 calendar_pages:
-  - url: 'https://dos.fl.gov/elections/for-voters/election-dates/'
-    scope: 'state'
-    notes: "The Division of Elections' election dates page, which links the Election Dates and Activities Calendar."
-  - url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
-    scope: 'state'
+  - url: https://dos.fl.gov/elections/for-voters/election-dates/
+    scope: state
+    notes: The Division of Elections' election dates page, which links the Election Dates and Activities Calendar.
+  - url: https://dos.fl.gov/elections/candidates-committees/qualifying/
+    scope: state
     notes: "The Division of Elections' qualifying page: the cycle's qualifying periods, fees and petition deadlines."
 parties_with_primaries:
-  - 'democratic'
-  - 'republican'
+  - democratic
+  - republican
 statewide:
-  - key: 'governor'
-    office_type: 'governor'
+  - key: governor
+    office_type: governor
     applies_to: null
-    title: 'Governor of Florida'
+    title: Governor of Florida
     seats:
-      arrangement: 'at_large'
+      arrangement: at_large
       count:
         value: 1
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
-        citation: 'Art. IV, s. 5(a), Fla. Const.'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+        citation: Art. IV, s. 5(a), Fla. Const.
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://www.flsenate.gov/Laws/Constitution'
-      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
-      citation: 'Art. IV, s. 5(a), Fla. Const.'
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+      citation: Art. IV, s. 5(a), Fla. Const.
     stagger:
-      - group: 'A'
+      - group: A
         seats: 1
         every: 4
         first: 2022
     term_years:
       value: 4
-      source_url: 'https://www.flsenate.gov/Laws/Constitution'
-      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
-      citation: 'Art. IV, s. 5(a), Fla. Const.'
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+      citation: Art. IV, s. 5(a), Fla. Const.
     term_limit_terms: null
     term_start: null
-    schedule: 'fl_cabinet'
-    track_set: 'fl_state'
+    schedule: fl_cabinet
+    track_set: fl_state
     partisan:
       value: true
-      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
-      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
-      citation: 's. 101.151(3)(a), F.S.'
+      source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html
+      quote: (3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.
+      citation: s. 101.151(3)(a), F.S.
     powers:
-      - power: 'state-legislation'
+      - power: state-legislation
         relevance: 2
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'Every bill passed by the legislature shall be presented to the governor for approval and shall become a law if the governor approves and signs it, or fails to veto it within seven consecutive days after presentation.'
-        citation: 'Art. III, s. 8(a), Fla. Const.'
-      - power: 'pension-investment'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: Every bill passed by the legislature shall be presented to the governor for approval and shall become a law if the governor approves and signs it, or fails to veto it within seven consecutive days after presentation.
+        citation: Art. III, s. 8(a), Fla. Const.
+      - power: pension-investment
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0215/Sections/0215.44.html'
-        quote: 'the Board of Administration, sometimes referred to in this chapter as “board” or “Trustees of the State Board of Administration,” composed of the Governor as chair, the Chief Financial Officer, and the Attorney General, shall invest all the funds in the System Trust Fund, as defined in s. 121.021 (36), and all other funds specifically required by law to be invested by the board pursuant to ss. 215.44 - 215.53 to the fullest extent that is consistent with the cash requirements, trust agreement, and investment objectives of the fund.'
-        citation: 's. 215.44(1), F.S. (the System Trust Fund holds and invests the Florida Retirement System contributions, s. 121.021(36))'
-      - power: 'public-fund-investment'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0215/Sections/0215.44.html
+        quote: the Board of Administration, sometimes referred to in this chapter as “board” or “Trustees of the State Board of Administration,” composed of the Governor as chair, the Chief Financial Officer, and the Attorney General, shall invest all the funds in the System Trust Fund, as defined in s. 121.021 (36), and all other funds specifically required by law to be invested by the board pursuant to ss. 215.44 - 215.53 to the fullest extent that is consistent with the cash requirements, trust agreement, and investment objectives of the fund.
+        citation: s. 215.44(1), F.S. (the System Trust Fund holds and invests the Florida Retirement System contributions, s. 121.021(36))
+      - power: public-fund-investment
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0215/Sections/0215.44.html'
-        quote: 'Notwithstanding any other law to the contrary, the State Board of Administration may invest any funds of any state agency, any state university or college, any unit of local government, or any direct-support organization thereof pursuant to the terms of a trust agreement with the head of the state agency or the governing body of the state university or college, unit of local government, or direct-support organization thereof, and may invest such funds in the Local Government Surplus Funds Trust Fund created by s. 218.405 without a trust agreement upon completion of enrollment materials provided by the board.'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0215/Sections/0215.44.html
+        quote: Notwithstanding any other law to the contrary, the State Board of Administration may invest any funds of any state agency, any state university or college, any unit of local government, or any direct-support organization thereof pursuant to the terms of a trust agreement with the head of the state agency or the governing body of the state university or college, unit of local government, or direct-support organization thereof, and may invest such funds in the Local Government Surplus Funds Trust Fund created by s. 218.405 without a trust agreement upon completion of enrollment materials provided by the board.
         citation: 's. 215.44(1), F.S. (the board: the Governor as chair, the Chief Financial Officer and the Attorney General, s. 215.44(1); Art. IV, s. 4(e), Fla. Const.)'
-      - power: 'state-land-leasing'
+      - power: state-land-leasing
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0253/Sections/0253.51.html'
-        quote: 'The Board of Trustees of the Internal Improvement Trust Fund is hereby authorized and empowered to negotiate, sell, and convey leasehold estates in and to lands the title to which is vested in any state board, department or agency thereof or lands the title to which is vested in the state with its control and management in any such board, department or agency, for the purpose of the development thereof, and the production therefrom, of oil and gas, to any person, firm, corporation or association authorized to do business in the state, upon such terms and conditions as may be agreed upon by the contracting parties, not inconsistent with law and the provisions of the chapter.'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0253/Sections/0253.51.html
+        quote: The Board of Trustees of the Internal Improvement Trust Fund is hereby authorized and empowered to negotiate, sell, and convey leasehold estates in and to lands the title to which is vested in any state board, department or agency thereof or lands the title to which is vested in the state with its control and management in any such board, department or agency, for the purpose of the development thereof, and the production therefrom, of oil and gas, to any person, firm, corporation or association authorized to do business in the state, upon such terms and conditions as may be agreed upon by the contracting parties, not inconsistent with law and the provisions of the chapter.
         citation: 's. 253.51, F.S. (the trustees: the Governor, the Attorney General, the Chief Financial Officer and the Commissioner of Agriculture, s. 253.02(1); Art. IV, s. 4(f), Fla. Const.)'
-      - power: 'property-assessment'
+      - power: property-assessment
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0195/Sections/0195.002.html'
-        quote: 'The Department of Revenue shall have general supervision of the assessment and valuation of property so that all property will be placed on the tax rolls and shall be valued according to its just valuation, as required by the constitution.'
-        citation: 's. 195.002(1), F.S. (the head of the Department of Revenue is the Governor and Cabinet, s. 20.21(1))'
-      - power: 'election-administration'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0195/Sections/0195.002.html
+        quote: The Department of Revenue shall have general supervision of the assessment and valuation of property so that all property will be placed on the tax rolls and shall be valued according to its just valuation, as required by the constitution.
+        citation: s. 195.002(1), F.S. (the head of the Department of Revenue is the Governor and Cabinet, s. 20.21(1))
+      - power: election-administration
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0102/Sections/0102.111.html'
-        quote: 'The Elections Canvassing Commission shall meet at 9 a.m. on the 9th day after a primary election and at 9 a.m. on the 14th day after a general election to certify the returns of the election for each federal, state, and multicounty office and for each constitutional amendment.'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0102/Sections/0102.111.html
+        quote: The Elections Canvassing Commission shall meet at 9 a.m. on the 9th day after a primary election and at 9 a.m. on the 14th day after a general election to certify the returns of the election for each federal, state, and multicounty office and for each constitutional amendment.
         citation: 's. 102.111(2), F.S. (the commission: the Governor and two members of the Cabinet the Governor selects, s. 102.111(1))'
-      - power: 'insurance-rate-review'
+      - power: insurance-rate-review
         relevance: 1
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0020/Sections/0020.121.html'
-        quote: 'Each director is agency head for purposes of final agency action under chapter 120 for all areas within the regulatory authority delegated to the director’s office. (d) Appointment and qualifications of directors. — The commission shall appoint or remove each director by a majority vote consisting of at least three affirmative votes, with both the Governor and the Chief Financial Officer on the prevailing side.'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0020/Sections/0020.121.html
+        quote: Each director is agency head for purposes of final agency action under chapter 120 for all areas within the regulatory authority delegated to the director’s office. (d) Appointment and qualifications of directors. — The commission shall appoint or remove each director by a majority vote consisting of at least three affirmative votes, with both the Governor and the Chief Financial Officer on the prevailing side.
         citation: 's. 20.121(3)(c), (d), F.S. (the Financial Services Commission: the Governor, the Attorney General, the Chief Financial Officer and the Commissioner of Agriculture, s. 20.121(3); its Office of Insurance Regulation is responsible for insurers and their rates, s. 20.121(3)(a)1.)'
-      - power: 'election-rules-enforcement'
+      - power: election-rules-enforcement
         relevance: 1
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0106/Sections/0106.24.html'
-        quote: 'The President of the Senate, the Speaker of the House of Representatives, the minority leader of the Senate, and the minority leader of the House of Representatives shall each provide a list of six nominees to the Governor for initial appointment to the commission. The Governor may appoint two members to the commission from each list.'
-        citation: 's. 106.24(1)(b), F.S. (the Florida Elections Commission investigates and determines violations of chapters 104 and 106, s. 106.25(1))'
-      - power: 'utility-rates'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0106/Sections/0106.24.html
+        quote: The President of the Senate, the Speaker of the House of Representatives, the minority leader of the Senate, and the minority leader of the House of Representatives shall each provide a list of six nominees to the Governor for initial appointment to the commission. The Governor may appoint two members to the commission from each list.
+        citation: s. 106.24(1)(b), F.S. (the Florida Elections Commission investigates and determines violations of chapters 104 and 106, s. 106.25(1))
+      - power: utility-rates
         relevance: 1
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0300-0399/0350/Sections/0350.031.html'
-        quote: 'The Governor shall fill a vacancy occurring on the Public Service Commission by appointment of one of the applicants nominated by the council only after a background investigation of such applicant has been conducted by the Florida Department of Law Enforcement.'
-        citation: 's. 350.031(7), F.S. (the commission prescribes the rates of public utilities, s. 366.05(1)(a))'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0300-0399/0350/Sections/0350.031.html
+        quote: The Governor shall fill a vacancy occurring on the Public Service Commission by appointment of one of the applicants nominated by the council only after a background investigation of such applicant has been conducted by the Florida Department of Law Enforcement.
+        citation: s. 350.031(7), F.S. (the commission prescribes the rates of public utilities, s. 366.05(1)(a))
     pay:
-      kind: 'salary'
+      kind: salary
       amount_cents: 14140000
-      period: 'year'
-      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
-      quote: 'Governor.................................................. 141,400'
-      citation: 'Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)'
+      period: year
+      source_url: https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML
+      quote: Governor.................................................. 141,400
+      citation: Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)
     pay_range: null
     benefits: null
     eligibility:
-      - kind: 'other'
-        value: 'an elector'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
-      - kind: 'min_age'
+      - kind: other
+        value: an elector
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: min_age
         value: '30'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
-      - kind: 'residency'
-        value: 'resided in Florida for the seven years before the election'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: residency
+        value: resided in Florida for the seven years before the election
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: party_member
+        value: for a party's nomination, a registered member of that party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: 2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.
+        citation: s. 99.021(1)(b)2., F.S.
+      - kind: other
+        value: with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
+        citation: s. 99.021(1)(c), F.S.
     job_restrictions:
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(3), F.S.'
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(4), F.S.'
+      - kind: resign_to_run
+        value: an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(3), F.S.
+      - kind: resign_to_run
+        value: an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(4), F.S.
     district: null
     wikidata_position: null
     roster_url: null
-  - key: 'lieutenant-governor'
-    office_type: 'statewide-executive-other'
+  - key: lieutenant-governor
+    office_type: statewide-executive-other
     applies_to: null
-    title: 'Lieutenant Governor of Florida'
+    title: Lieutenant Governor of Florida
     seats:
-      arrangement: 'at_large'
+      arrangement: at_large
       count:
         value: 1
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
-        citation: 'Art. IV, s. 5(a), Fla. Const.'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+        citation: Art. IV, s. 5(a), Fla. Const.
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://www.flsenate.gov/Laws/Constitution'
-      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
-      citation: 'Art. IV, s. 5(a), Fla. Const.'
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+      citation: Art. IV, s. 5(a), Fla. Const.
     stagger:
-      - group: 'A'
+      - group: A
         seats: 1
         every: 4
         first: 2022
     term_years:
       value: 4
-      source_url: 'https://www.flsenate.gov/Laws/Constitution'
-      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
-      citation: 'Art. IV, s. 5(a), Fla. Const.'
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+      citation: Art. IV, s. 5(a), Fla. Const.
     term_limit_terms: null
     term_start: null
-    schedule: 'fl_cabinet'
-    track_set: 'fl_state'
+    schedule: fl_cabinet
+    track_set: fl_state
     partisan:
       value: true
-      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
-      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
-      citation: 's. 101.151(3)(a), F.S.'
+      source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html
+      quote: (3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.
+      citation: s. 101.151(3)(a), F.S.
     powers:
-      - power: 'state-legislation'
+      - power: state-legislation
         relevance: 1
-        source_url: 'https://www.flsenate.gov/Laws/Constitution#A4S02'
-        quote: 'There shall be a lieutenant governor, who shall perform such duties pertaining to the office of governor as shall be assigned by the governor, except when otherwise provided by law, and such other duties as may be prescribed by law.'
-        citation: 'Art. IV, s. 2, Fla. Const.'
+        source_url: https://www.flsenate.gov/Laws/Constitution#A4S02
+        quote: There shall be a lieutenant governor, who shall perform such duties pertaining to the office of governor as shall be assigned by the governor, except when otherwise provided by law, and such other duties as may be prescribed by law.
+        citation: Art. IV, s. 2, Fla. Const.
     pay:
-      kind: 'salary'
+      kind: salary
       amount_cents: 13551600
-      period: 'year'
-      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
-      quote: 'Lieutenant Governor....................................... 135,516'
-      citation: 'Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)'
+      period: year
+      source_url: https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML
+      quote: Lieutenant Governor....................................... 135,516
+      citation: Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)
     pay_range: null
     benefits: null
     eligibility:
-      - kind: 'other'
-        value: 'an elector'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
-      - kind: 'min_age'
+      - kind: other
+        value: an elector
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: min_age
         value: '30'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
-      - kind: 'residency'
-        value: 'resided in Florida for the seven years before the election'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: residency
+        value: resided in Florida for the seven years before the election
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: party_member
+        value: for a party's nomination, a registered member of that party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: 2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.
+        citation: s. 99.021(1)(b)2., F.S.
+      - kind: other
+        value: with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
+        citation: s. 99.021(1)(c), F.S.
     job_restrictions:
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(3), F.S.'
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(4), F.S.'
+      - kind: resign_to_run
+        value: an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(3), F.S.
+      - kind: resign_to_run
+        value: an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(4), F.S.
     district: null
     wikidata_position: null
     roster_url: null
-  - key: 'attorney-general'
-    office_type: 'attorney-general'
+  - key: attorney-general
+    office_type: attorney-general
     applies_to: null
-    title: 'Attorney General of Florida'
+    title: Attorney General of Florida
     seats:
-      arrangement: 'at_large'
+      arrangement: at_large
       count:
         value: 1
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: '(a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.'
-        citation: 'Art. IV, s. 4(a), Fla. Const.'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.
+        citation: Art. IV, s. 4(a), Fla. Const.
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://www.flsenate.gov/Laws/Constitution'
-      quote: '(a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.'
-      citation: 'Art. IV, s. 4(a), Fla. Const.'
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: (a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.
+      citation: Art. IV, s. 4(a), Fla. Const.
     stagger:
-      - group: 'A'
+      - group: A
         seats: 1
         every: 4
         first: 2022
     term_years:
       value: 4
-      source_url: 'https://www.flsenate.gov/Laws/Constitution'
-      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
-      citation: 'Art. IV, s. 5(a), Fla. Const.'
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+      citation: Art. IV, s. 5(a), Fla. Const.
     term_limit_terms: null
     term_start: null
-    schedule: 'fl_cabinet'
-    track_set: 'fl_state'
+    schedule: fl_cabinet
+    track_set: fl_state
     partisan:
       value: true
-      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
-      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
-      citation: 's. 101.151(3)(a), F.S.'
+      source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html
+      quote: (3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.
+      citation: s. 101.151(3)(a), F.S.
     powers:
-      - power: 'labor-law-enforcement'
+      - power: labor-law-enforcement
         relevance: 2
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'The state attorney general or other official designated by the state legislature may also bring a civil action to enforce this amendment.'
-        citation: 'Art. X, s. 24(e), Fla. Const.'
-      - power: 'pension-investment'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: The state attorney general or other official designated by the state legislature may also bring a civil action to enforce this amendment.
+        citation: Art. X, s. 24(e), Fla. Const.
+      - power: pension-investment
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0215/Sections/0215.44.html'
-        quote: 'the Board of Administration, sometimes referred to in this chapter as “board” or “Trustees of the State Board of Administration,” composed of the Governor as chair, the Chief Financial Officer, and the Attorney General, shall invest all the funds in the System Trust Fund, as defined in s. 121.021 (36), and all other funds specifically required by law to be invested by the board pursuant to ss. 215.44 - 215.53 to the fullest extent that is consistent with the cash requirements, trust agreement, and investment objectives of the fund.'
-        citation: 's. 215.44(1), F.S. (the System Trust Fund holds and invests the Florida Retirement System contributions, s. 121.021(36))'
-      - power: 'public-fund-investment'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0215/Sections/0215.44.html
+        quote: the Board of Administration, sometimes referred to in this chapter as “board” or “Trustees of the State Board of Administration,” composed of the Governor as chair, the Chief Financial Officer, and the Attorney General, shall invest all the funds in the System Trust Fund, as defined in s. 121.021 (36), and all other funds specifically required by law to be invested by the board pursuant to ss. 215.44 - 215.53 to the fullest extent that is consistent with the cash requirements, trust agreement, and investment objectives of the fund.
+        citation: s. 215.44(1), F.S. (the System Trust Fund holds and invests the Florida Retirement System contributions, s. 121.021(36))
+      - power: public-fund-investment
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0215/Sections/0215.44.html'
-        quote: 'Notwithstanding any other law to the contrary, the State Board of Administration may invest any funds of any state agency, any state university or college, any unit of local government, or any direct-support organization thereof pursuant to the terms of a trust agreement with the head of the state agency or the governing body of the state university or college, unit of local government, or direct-support organization thereof, and may invest such funds in the Local Government Surplus Funds Trust Fund created by s. 218.405 without a trust agreement upon completion of enrollment materials provided by the board.'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0215/Sections/0215.44.html
+        quote: Notwithstanding any other law to the contrary, the State Board of Administration may invest any funds of any state agency, any state university or college, any unit of local government, or any direct-support organization thereof pursuant to the terms of a trust agreement with the head of the state agency or the governing body of the state university or college, unit of local government, or direct-support organization thereof, and may invest such funds in the Local Government Surplus Funds Trust Fund created by s. 218.405 without a trust agreement upon completion of enrollment materials provided by the board.
         citation: 's. 215.44(1), F.S. (the board: the Governor as chair, the Chief Financial Officer and the Attorney General, s. 215.44(1); Art. IV, s. 4(e), Fla. Const.)'
-      - power: 'state-land-leasing'
+      - power: state-land-leasing
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0253/Sections/0253.51.html'
-        quote: 'The Board of Trustees of the Internal Improvement Trust Fund is hereby authorized and empowered to negotiate, sell, and convey leasehold estates in and to lands the title to which is vested in any state board, department or agency thereof or lands the title to which is vested in the state with its control and management in any such board, department or agency, for the purpose of the development thereof, and the production therefrom, of oil and gas, to any person, firm, corporation or association authorized to do business in the state, upon such terms and conditions as may be agreed upon by the contracting parties, not inconsistent with law and the provisions of the chapter.'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0253/Sections/0253.51.html
+        quote: The Board of Trustees of the Internal Improvement Trust Fund is hereby authorized and empowered to negotiate, sell, and convey leasehold estates in and to lands the title to which is vested in any state board, department or agency thereof or lands the title to which is vested in the state with its control and management in any such board, department or agency, for the purpose of the development thereof, and the production therefrom, of oil and gas, to any person, firm, corporation or association authorized to do business in the state, upon such terms and conditions as may be agreed upon by the contracting parties, not inconsistent with law and the provisions of the chapter.
         citation: 's. 253.51, F.S. (the trustees: the Governor, the Attorney General, the Chief Financial Officer and the Commissioner of Agriculture, s. 253.02(1); Art. IV, s. 4(f), Fla. Const.)'
-      - power: 'property-assessment'
+      - power: property-assessment
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0195/Sections/0195.002.html'
-        quote: 'The Department of Revenue shall have general supervision of the assessment and valuation of property so that all property will be placed on the tax rolls and shall be valued according to its just valuation, as required by the constitution.'
-        citation: 's. 195.002(1), F.S. (the head of the Department of Revenue is the Governor and Cabinet, s. 20.21(1))'
-      - power: 'charging-decisions'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0195/Sections/0195.002.html
+        quote: The Department of Revenue shall have general supervision of the assessment and valuation of property so that all property will be placed on the tax rolls and shall be valued according to its just valuation, as required by the constitution.
+        citation: s. 195.002(1), F.S. (the head of the Department of Revenue is the Governor and Cabinet, s. 20.21(1))
+      - power: charging-decisions
         relevance: 1
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'The statewide prosecutor shall have concurrent jurisdiction with the state attorneys to prosecute violations of criminal laws occurring or having occurred, in two or more judicial circuits as part of a related transaction, or when any such offense is affecting or has affected two or more judicial circuits as provided by general law. The statewide prosecutor shall be appointed by the attorney general from not less than three persons nominated by the judicial nominating commission for the supreme court, or as otherwise provided by general law.'
-        citation: 'Art. IV, s. 4(b), Fla. Const.'
-      - power: 'insurance-rate-review'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: The statewide prosecutor shall have concurrent jurisdiction with the state attorneys to prosecute violations of criminal laws occurring or having occurred, in two or more judicial circuits as part of a related transaction, or when any such offense is affecting or has affected two or more judicial circuits as provided by general law. The statewide prosecutor shall be appointed by the attorney general from not less than three persons nominated by the judicial nominating commission for the supreme court, or as otherwise provided by general law.
+        citation: Art. IV, s. 4(b), Fla. Const.
+      - power: insurance-rate-review
         relevance: 1
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0020/Sections/0020.121.html'
-        quote: 'Each director is agency head for purposes of final agency action under chapter 120 for all areas within the regulatory authority delegated to the director’s office. (d) Appointment and qualifications of directors. — The commission shall appoint or remove each director by a majority vote consisting of at least three affirmative votes, with both the Governor and the Chief Financial Officer on the prevailing side.'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0020/Sections/0020.121.html
+        quote: Each director is agency head for purposes of final agency action under chapter 120 for all areas within the regulatory authority delegated to the director’s office. (d) Appointment and qualifications of directors. — The commission shall appoint or remove each director by a majority vote consisting of at least three affirmative votes, with both the Governor and the Chief Financial Officer on the prevailing side.
         citation: 's. 20.121(3)(c), (d), F.S. (the Financial Services Commission: the Governor, the Attorney General, the Chief Financial Officer and the Commissioner of Agriculture, s. 20.121(3); its Office of Insurance Regulation is responsible for insurers and their rates, s. 20.121(3)(a)1.)'
     pay:
-      kind: 'salary'
+      kind: salary
       amount_cents: 13998800
-      period: 'year'
-      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
-      quote: 'Attorney General.......................................... 139,988'
-      citation: 'Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)'
+      period: year
+      source_url: https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML
+      quote: Attorney General.......................................... 139,988
+      citation: Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)
     pay_range: null
     benefits: null
     eligibility:
-      - kind: 'other'
-        value: 'an elector'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
-      - kind: 'min_age'
+      - kind: other
+        value: an elector
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: min_age
         value: '30'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
-      - kind: 'residency'
-        value: 'resided in Florida for the seven years before the election'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
-      - kind: 'other'
-        value: 'a member of The Florida Bar for the five years before the election'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'The attorney general must have been a member of the bar of Florida for the preceding five years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: residency
+        value: resided in Florida for the seven years before the election
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: other
+        value: a member of The Florida Bar for the five years before the election
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: The attorney general must have been a member of the bar of Florida for the preceding five years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: party_member
+        value: for a party's nomination, a registered member of that party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: 2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.
+        citation: s. 99.021(1)(b)2., F.S.
+      - kind: other
+        value: with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
+        citation: s. 99.021(1)(c), F.S.
     job_restrictions:
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(3), F.S.'
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(4), F.S.'
+      - kind: resign_to_run
+        value: an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(3), F.S.
+      - kind: resign_to_run
+        value: an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(4), F.S.
     district: null
     wikidata_position: null
     roster_url: null
-  - key: 'chief-financial-officer'
-    office_type: 'state-treasurer'
+  - key: chief-financial-officer
+    office_type: state-treasurer
     applies_to: null
-    title: 'Chief Financial Officer of Florida'
+    title: Chief Financial Officer of Florida
     seats:
-      arrangement: 'at_large'
+      arrangement: at_large
       count:
         value: 1
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: '(a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.'
-        citation: 'Art. IV, s. 4(a), Fla. Const.'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.
+        citation: Art. IV, s. 4(a), Fla. Const.
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://www.flsenate.gov/Laws/Constitution'
-      quote: '(a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.'
-      citation: 'Art. IV, s. 4(a), Fla. Const.'
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: (a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.
+      citation: Art. IV, s. 4(a), Fla. Const.
     stagger:
-      - group: 'A'
+      - group: A
         seats: 1
         every: 4
         first: 2022
     term_years:
       value: 4
-      source_url: 'https://www.flsenate.gov/Laws/Constitution'
-      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
-      citation: 'Art. IV, s. 5(a), Fla. Const.'
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+      citation: Art. IV, s. 5(a), Fla. Const.
     term_limit_terms: null
     term_start: null
-    schedule: 'fl_cabinet'
-    track_set: 'fl_state'
+    schedule: fl_cabinet
+    track_set: fl_state
     partisan:
       value: true
-      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
-      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
-      citation: 's. 101.151(3)(a), F.S.'
+      source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html
+      quote: (3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.
+      citation: s. 101.151(3)(a), F.S.
     powers:
-      - power: 'public-fund-investment'
+      - power: public-fund-investment
         relevance: 3
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0017/Sections/0017.57.html'
-        quote: 'The Chief Financial Officer, or other parties with the permission of the Chief Financial Officer, shall deposit the money of the state or any money in the State Treasury in such qualified public depositories of the state as will offer satisfactory collateral security for such deposits, pursuant to chapter 280. It is the duty of the Chief Financial Officer, consistent with the cash requirements of the state, to keep such money fully invested or deposited as provided herein in order that the state may realize maximum earnings and benefits.'
-        citation: 's. 17.57(1)(b), F.S.'
-      - power: 'pension-investment'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0017/Sections/0017.57.html
+        quote: The Chief Financial Officer, or other parties with the permission of the Chief Financial Officer, shall deposit the money of the state or any money in the State Treasury in such qualified public depositories of the state as will offer satisfactory collateral security for such deposits, pursuant to chapter 280. It is the duty of the Chief Financial Officer, consistent with the cash requirements of the state, to keep such money fully invested or deposited as provided herein in order that the state may realize maximum earnings and benefits.
+        citation: s. 17.57(1)(b), F.S.
+      - power: pension-investment
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0215/Sections/0215.44.html'
-        quote: 'the Board of Administration, sometimes referred to in this chapter as “board” or “Trustees of the State Board of Administration,” composed of the Governor as chair, the Chief Financial Officer, and the Attorney General, shall invest all the funds in the System Trust Fund, as defined in s. 121.021 (36), and all other funds specifically required by law to be invested by the board pursuant to ss. 215.44 - 215.53 to the fullest extent that is consistent with the cash requirements, trust agreement, and investment objectives of the fund.'
-        citation: 's. 215.44(1), F.S. (the System Trust Fund holds and invests the Florida Retirement System contributions, s. 121.021(36))'
-      - power: 'state-land-leasing'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0215/Sections/0215.44.html
+        quote: the Board of Administration, sometimes referred to in this chapter as “board” or “Trustees of the State Board of Administration,” composed of the Governor as chair, the Chief Financial Officer, and the Attorney General, shall invest all the funds in the System Trust Fund, as defined in s. 121.021 (36), and all other funds specifically required by law to be invested by the board pursuant to ss. 215.44 - 215.53 to the fullest extent that is consistent with the cash requirements, trust agreement, and investment objectives of the fund.
+        citation: s. 215.44(1), F.S. (the System Trust Fund holds and invests the Florida Retirement System contributions, s. 121.021(36))
+      - power: state-land-leasing
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0253/Sections/0253.51.html'
-        quote: 'The Board of Trustees of the Internal Improvement Trust Fund is hereby authorized and empowered to negotiate, sell, and convey leasehold estates in and to lands the title to which is vested in any state board, department or agency thereof or lands the title to which is vested in the state with its control and management in any such board, department or agency, for the purpose of the development thereof, and the production therefrom, of oil and gas, to any person, firm, corporation or association authorized to do business in the state, upon such terms and conditions as may be agreed upon by the contracting parties, not inconsistent with law and the provisions of the chapter.'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0253/Sections/0253.51.html
+        quote: The Board of Trustees of the Internal Improvement Trust Fund is hereby authorized and empowered to negotiate, sell, and convey leasehold estates in and to lands the title to which is vested in any state board, department or agency thereof or lands the title to which is vested in the state with its control and management in any such board, department or agency, for the purpose of the development thereof, and the production therefrom, of oil and gas, to any person, firm, corporation or association authorized to do business in the state, upon such terms and conditions as may be agreed upon by the contracting parties, not inconsistent with law and the provisions of the chapter.
         citation: 's. 253.51, F.S. (the trustees: the Governor, the Attorney General, the Chief Financial Officer and the Commissioner of Agriculture, s. 253.02(1); Art. IV, s. 4(f), Fla. Const.)'
-      - power: 'property-assessment'
+      - power: property-assessment
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0195/Sections/0195.002.html'
-        quote: 'The Department of Revenue shall have general supervision of the assessment and valuation of property so that all property will be placed on the tax rolls and shall be valued according to its just valuation, as required by the constitution.'
-        citation: 's. 195.002(1), F.S. (the head of the Department of Revenue is the Governor and Cabinet, s. 20.21(1))'
-      - power: 'insurance-rate-review'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0195/Sections/0195.002.html
+        quote: The Department of Revenue shall have general supervision of the assessment and valuation of property so that all property will be placed on the tax rolls and shall be valued according to its just valuation, as required by the constitution.
+        citation: s. 195.002(1), F.S. (the head of the Department of Revenue is the Governor and Cabinet, s. 20.21(1))
+      - power: insurance-rate-review
         relevance: 1
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0020/Sections/0020.121.html'
-        quote: 'Each director is agency head for purposes of final agency action under chapter 120 for all areas within the regulatory authority delegated to the director’s office. (d) Appointment and qualifications of directors. — The commission shall appoint or remove each director by a majority vote consisting of at least three affirmative votes, with both the Governor and the Chief Financial Officer on the prevailing side.'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0020/Sections/0020.121.html
+        quote: Each director is agency head for purposes of final agency action under chapter 120 for all areas within the regulatory authority delegated to the director’s office. (d) Appointment and qualifications of directors. — The commission shall appoint or remove each director by a majority vote consisting of at least three affirmative votes, with both the Governor and the Chief Financial Officer on the prevailing side.
         citation: 's. 20.121(3)(c), (d), F.S. (the Financial Services Commission: the Governor, the Attorney General, the Chief Financial Officer and the Commissioner of Agriculture, s. 20.121(3); its Office of Insurance Regulation is responsible for insurers and their rates, s. 20.121(3)(a)1.)'
     pay:
-      kind: 'salary'
+      kind: salary
       amount_cents: 13998800
-      period: 'year'
-      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
-      quote: 'Chief Financial Officer................................... 139,988'
-      citation: 'Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)'
+      period: year
+      source_url: https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML
+      quote: Chief Financial Officer................................... 139,988
+      citation: Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)
     pay_range: null
     benefits: null
     eligibility:
-      - kind: 'other'
-        value: 'an elector'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
-      - kind: 'min_age'
+      - kind: other
+        value: an elector
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: min_age
         value: '30'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
-      - kind: 'residency'
-        value: 'resided in Florida for the seven years before the election'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: residency
+        value: resided in Florida for the seven years before the election
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: party_member
+        value: for a party's nomination, a registered member of that party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: 2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.
+        citation: s. 99.021(1)(b)2., F.S.
+      - kind: other
+        value: with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
+        citation: s. 99.021(1)(c), F.S.
     job_restrictions:
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(3), F.S.'
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(4), F.S.'
+      - kind: resign_to_run
+        value: an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(3), F.S.
+      - kind: resign_to_run
+        value: an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(4), F.S.
     district: null
-    wikidata_position: 'Q5096742'
-    roster_url: 'https://www.myfloridacfo.com/about/meet-the-cfo'
-  - key: 'commissioner-of-agriculture'
-    office_type: 'statewide-executive-other'
+    wikidata_position: Q5096742
+    roster_url: https://www.myfloridacfo.com/about/meet-the-cfo
+  - key: commissioner-of-agriculture
+    office_type: statewide-executive-other
     applies_to: null
-    title: 'Commissioner of Agriculture of Florida'
+    title: Commissioner of Agriculture of Florida
     seats:
-      arrangement: 'at_large'
+      arrangement: at_large
       count:
         value: 1
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: '(a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.'
-        citation: 'Art. IV, s. 4(a), Fla. Const.'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.
+        citation: Art. IV, s. 4(a), Fla. Const.
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://www.flsenate.gov/Laws/Constitution'
-      quote: '(a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.'
-      citation: 'Art. IV, s. 4(a), Fla. Const.'
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: (a) There shall be a cabinet composed of an attorney general, a chief financial officer, and a commissioner of agriculture.
+      citation: Art. IV, s. 4(a), Fla. Const.
     stagger:
-      - group: 'A'
+      - group: A
         seats: 1
         every: 4
         first: 2022
     term_years:
       value: 4
-      source_url: 'https://www.flsenate.gov/Laws/Constitution'
-      quote: 'At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.'
-      citation: 'Art. IV, s. 5(a), Fla. Const.'
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+      citation: Art. IV, s. 5(a), Fla. Const.
     term_limit_terms: null
     term_start: null
-    schedule: 'fl_cabinet'
-    track_set: 'fl_state'
+    schedule: fl_cabinet
+    track_set: fl_state
     partisan:
       value: true
-      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
-      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
-      citation: 's. 101.151(3)(a), F.S.'
+      source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html
+      quote: (3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.
+      citation: s. 101.151(3)(a), F.S.
     powers:
-      - power: 'state-land-leasing'
+      - power: state-land-leasing
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0253/Sections/0253.51.html'
-        quote: 'The Board of Trustees of the Internal Improvement Trust Fund is hereby authorized and empowered to negotiate, sell, and convey leasehold estates in and to lands the title to which is vested in any state board, department or agency thereof or lands the title to which is vested in the state with its control and management in any such board, department or agency, for the purpose of the development thereof, and the production therefrom, of oil and gas, to any person, firm, corporation or association authorized to do business in the state, upon such terms and conditions as may be agreed upon by the contracting parties, not inconsistent with law and the provisions of the chapter.'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0253/Sections/0253.51.html
+        quote: The Board of Trustees of the Internal Improvement Trust Fund is hereby authorized and empowered to negotiate, sell, and convey leasehold estates in and to lands the title to which is vested in any state board, department or agency thereof or lands the title to which is vested in the state with its control and management in any such board, department or agency, for the purpose of the development thereof, and the production therefrom, of oil and gas, to any person, firm, corporation or association authorized to do business in the state, upon such terms and conditions as may be agreed upon by the contracting parties, not inconsistent with law and the provisions of the chapter.
         citation: 's. 253.51, F.S. (the trustees: the Governor, the Attorney General, the Chief Financial Officer and the Commissioner of Agriculture, s. 253.02(1); Art. IV, s. 4(f), Fla. Const.)'
-      - power: 'property-assessment'
+      - power: property-assessment
         relevance: 2
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0195/Sections/0195.002.html'
-        quote: 'The Department of Revenue shall have general supervision of the assessment and valuation of property so that all property will be placed on the tax rolls and shall be valued according to its just valuation, as required by the constitution.'
-        citation: 's. 195.002(1), F.S. (the head of the Department of Revenue is the Governor and Cabinet, s. 20.21(1))'
-      - power: 'insurance-rate-review'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0195/Sections/0195.002.html
+        quote: The Department of Revenue shall have general supervision of the assessment and valuation of property so that all property will be placed on the tax rolls and shall be valued according to its just valuation, as required by the constitution.
+        citation: s. 195.002(1), F.S. (the head of the Department of Revenue is the Governor and Cabinet, s. 20.21(1))
+      - power: insurance-rate-review
         relevance: 1
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0020/Sections/0020.121.html'
-        quote: 'Each director is agency head for purposes of final agency action under chapter 120 for all areas within the regulatory authority delegated to the director’s office. (d) Appointment and qualifications of directors. — The commission shall appoint or remove each director by a majority vote consisting of at least three affirmative votes, with both the Governor and the Chief Financial Officer on the prevailing side.'
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0020/Sections/0020.121.html
+        quote: Each director is agency head for purposes of final agency action under chapter 120 for all areas within the regulatory authority delegated to the director’s office. (d) Appointment and qualifications of directors. — The commission shall appoint or remove each director by a majority vote consisting of at least three affirmative votes, with both the Governor and the Chief Financial Officer on the prevailing side.
         citation: 's. 20.121(3)(c), (d), F.S. (the Financial Services Commission: the Governor, the Attorney General, the Chief Financial Officer and the Commissioner of Agriculture, s. 20.121(3); its Office of Insurance Regulation is responsible for insurers and their rates, s. 20.121(3)(a)1.)'
     pay:
-      kind: 'salary'
+      kind: salary
       amount_cents: 13998800
-      period: 'year'
-      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
-      quote: 'Commissioner of Agriculture............................... 139,988'
-      citation: 'Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)'
+      period: year
+      source_url: https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML
+      quote: Commissioner of Agriculture............................... 139,988
+      citation: Ch. 2026-232, § 8(1), Laws of Florida (FY 2026-27 annual rate, effective July 1, 2026)
     pay_range: null
     benefits: null
     eligibility:
-      - kind: 'other'
-        value: 'an elector'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
-      - kind: 'min_age'
+      - kind: other
+        value: an elector
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: min_age
         value: '30'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
-      - kind: 'residency'
-        value: 'resided in Florida for the seven years before the election'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.'
-        citation: 'Art. IV, s. 5(b), Fla. Const.'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: residency
+        value: resided in Florida for the seven years before the election
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: When elected, the governor, lieutenant governor and each cabinet member must be an elector not less than thirty years of age who has resided in the state for the preceding seven years.
+        citation: Art. IV, s. 5(b), Fla. Const.
+      - kind: party_member
+        value: for a party's nomination, a registered member of that party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: 2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.
+        citation: s. 99.021(1)(b)2., F.S.
+      - kind: other
+        value: with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
+        citation: s. 99.021(1)(c), F.S.
     job_restrictions:
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(3), F.S.'
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(4), F.S.'
+      - kind: resign_to_run
+        value: an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(3), F.S.
+      - kind: resign_to_run
+        value: an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(4), F.S.
     district: null
-    wikidata_position: 'Q5461290'
-    roster_url: 'https://www.fdacs.gov/About-Us/Meet-Commissioner-Simpson'
+    wikidata_position: Q5461290
+    roster_url: https://www.fdacs.gov/About-Us/Meet-Commissioner-Simpson
 legislature:
-  - office_type: 'state-senate'
-    title: 'State Senator, District {label}'
+  - office_type: state-senate
+    title: State Senator, District {label}
     seats_per_district: null
     district_groups:
-      - group: 'A'
-        districts: 'odd'
+      - group: A
+        districts: odd
         every: 4
         first: 2024
-      - group: 'B'
-        districts: 'even'
+      - group: B
+        districts: even
         every: 4
         first: 2022
     term_years:
       value: 4
-      source_url: 'https://www.flsenate.gov/Laws/Constitution'
-      quote: '(a) SENATORS. Senators shall be elected for terms of four years, those from odd-numbered districts in the years the numbers of which are multiples of four and those from even-numbered districts in even-numbered years the numbers of which are not multiples of four; except, at the election next following a reapportionment, some senators shall be elected for terms of two years when necessary to maintain staggered terms.'
-      citation: 'Art. III, s. 15(a), Fla. Const.'
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: (a) SENATORS. Senators shall be elected for terms of four years, those from odd-numbered districts in the years the numbers of which are multiples of four and those from even-numbered districts in even-numbered years the numbers of which are not multiples of four; except, at the election next following a reapportionment, some senators shall be elected for terms of two years when necessary to maintain staggered terms.
+      citation: Art. III, s. 15(a), Fla. Const.
     term_limit_terms: null
     term_start: null
     partisan:
       value: true
-      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
-      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
-      citation: 's. 101.151(3)(a), F.S.'
+      source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html
+      quote: (3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.
+      citation: s. 101.151(3)(a), F.S.
     pay:
-      kind: 'salary'
+      kind: salary
       amount_cents: 2969700
-      period: 'year'
-      source_url: 'https://edr.state.fl.us/Content/local-government/reports/finsal26.pdf'
-      quote: 'Consequently, the salaries for the Senate President and House Speaker are $41,181 each, and the salaries for all other Senate and House members are $29,697 each.'
-      citation: 'Florida Legislature, EDR, FY 2026–27, p. 8 n. 33, ch. 2026-233 § 137, Laws of Florida. Ordinary member salary excluding Senate President and House Speaker, July 1, 2026 through June 30, 2027.'
-    schedule: 'fl_senate'
-    track_set: 'fl_state'
+      period: year
+      source_url: https://edr.state.fl.us/Content/local-government/reports/finsal26.pdf
+      quote: Consequently, the salaries for the Senate President and House Speaker are $41,181 each, and the salaries for all other Senate and House members are $29,697 each.
+      citation: Florida Legislature, EDR, FY 2026–27, p. 8 n. 33, ch. 2026-233 § 137, Laws of Florida. Ordinary member salary excluding Senate President and House Speaker, July 1, 2026 through June 30, 2027.
+    schedule: fl_senate
+    track_set: fl_state
     powers:
-      - power: 'state-legislation'
+      - power: state-legislation
         relevance: 2
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'The legislative power of the state shall be vested in a legislature of the State of Florida, consisting of a senate composed of one senator elected from each senatorial district and a house of representatives composed of one member elected from each representative district.'
-        citation: 'Fla. Const. art. III, § 1'
-      - power: 'state-health-law'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: The legislative power of the state shall be vested in a legislature of the State of Florida, consisting of a senate composed of one senator elected from each senatorial district and a house of representatives composed of one member elected from each representative district.
+        citation: Fla. Const. art. III, § 1
+      - power: state-health-law
         relevance: 2
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'The legislative power of the state shall be vested in a legislature of the State of Florida, consisting of a senate composed of one senator elected from each senatorial district and a house of representatives composed of one member elected from each representative district.'
-        citation: 'Fla. Const. art. III, § 1'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: The legislative power of the state shall be vested in a legislature of the State of Florida, consisting of a senate composed of one senator elected from each senatorial district and a house of representatives composed of one member elected from each representative district.
+        citation: Fla. Const. art. III, § 1
     eligibility:
-      - kind: 'min_age'
+      - kind: min_age
         value: '21'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
-        citation: 'Art. III, s. 15(c), Fla. Const.'
-      - kind: 'residency'
-        value: 'an elector and resident of the district'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
-        citation: 'Art. III, s. 15(c), Fla. Const.'
-      - kind: 'residency'
-        value: 'resided in Florida for the two years before the election'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
-        citation: 'Art. III, s. 15(c), Fla. Const.'
-      - kind: 'registered_voter'
-        value: 'an elector of the district from which elected'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
-        citation: 'Art. III, s. 15(c), Fla. Const.'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.
+        citation: Art. III, s. 15(c), Fla. Const.
+      - kind: residency
+        value: an elector and resident of the district
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.
+        citation: Art. III, s. 15(c), Fla. Const.
+      - kind: residency
+        value: resided in Florida for the two years before the election
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.
+        citation: Art. III, s. 15(c), Fla. Const.
+      - kind: registered_voter
+        value: an elector of the district from which elected
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.
+        citation: Art. III, s. 15(c), Fla. Const.
     job_restrictions:
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(3), F.S.'
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(4), F.S.'
-      - kind: 'outside_employment_ban'
-        value: 'may not hold at the same time another office under the state, a county or a municipality (a notary public or military officer excepted), nor a civil office of emolument under the United States, another state or a foreign government'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'No person holding any office of emolument under any foreign government, or civil office of emolument under the United States or any other state, shall hold any office of honor or of emolument under the government of this state. No person shall hold at the same time more than one office under the government of the state and the counties and municipalities therein, except that a notary public or military officer may hold another office, and any officer may be a member of a constitution revision commission, taxation and budget reform commission, constitutional convention, or statutory body having only advisory powers.'
-        citation: 'Art. II, s. 5(a), Fla. Const.'
-      - kind: 'outside_employment_ban'
-        value: 'during the term may not personally represent another person or entity for compensation before any state agency other than a court'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'No member of the legislature shall personally represent another person or entity for compensation during term of office before any state agency other than judicial tribunals.'
-        citation: 'Art. II, s. 8(e), Fla. Const.'
-      - kind: 'outside_employment_ban'
-        value: 'during the term may not lobby for compensation on policy, appropriations or procurement before the federal government, the legislature, any state body or agency, or any political subdivision of Florida'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: '(f)(1) For purposes of this subsection, the term “public officer” means a statewide elected officer, a member of the legislature, a county commissioner, a county officer pursuant to Article VIII or county charter, a school board member, a superintendent of schools, an elected municipal officer, an elected special district officer in a special district with ad valorem taxing authority, or a person serving as a secretary, an executive director, or other agency head of a department of the executive branch of state government. (2) A public officer shall not lobby for compensation on issues of policy, appropriations, or procurement before the federal government, the legislature, any state government body or agency, or any political subdivision of this state, during his or her term of office.'
-        citation: 'Art. II, s. 8(f)(1), (2), Fla. Const.'
-  - office_type: 'state-house'
-    title: 'State Representative, District {label}'
+      - kind: resign_to_run
+        value: an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(3), F.S.
+      - kind: resign_to_run
+        value: an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(4), F.S.
+      - kind: outside_employment_ban
+        value: may not hold at the same time another office under the state, a county or a municipality (a notary public or military officer excepted), nor a civil office of emolument under the United States, another state or a foreign government
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: No person holding any office of emolument under any foreign government, or civil office of emolument under the United States or any other state, shall hold any office of honor or of emolument under the government of this state. No person shall hold at the same time more than one office under the government of the state and the counties and municipalities therein, except that a notary public or military officer may hold another office, and any officer may be a member of a constitution revision commission, taxation and budget reform commission, constitutional convention, or statutory body having only advisory powers.
+        citation: Art. II, s. 5(a), Fla. Const.
+      - kind: outside_employment_ban
+        value: during the term may not personally represent another person or entity for compensation before any state agency other than a court
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: No member of the legislature shall personally represent another person or entity for compensation during term of office before any state agency other than judicial tribunals.
+        citation: Art. II, s. 8(e), Fla. Const.
+      - kind: outside_employment_ban
+        value: during the term may not lobby for compensation on policy, appropriations or procurement before the federal government, the legislature, any state body or agency, or any political subdivision of Florida
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (f)(1) For purposes of this subsection, the term “public officer” means a statewide elected officer, a member of the legislature, a county commissioner, a county officer pursuant to Article VIII or county charter, a school board member, a superintendent of schools, an elected municipal officer, an elected special district officer in a special district with ad valorem taxing authority, or a person serving as a secretary, an executive director, or other agency head of a department of the executive branch of state government. (2) A public officer shall not lobby for compensation on issues of policy, appropriations, or procurement before the federal government, the legislature, any state government body or agency, or any political subdivision of this state, during his or her term of office.
+        citation: Art. II, s. 8(f)(1), (2), Fla. Const.
+  - office_type: state-house
+    title: State Representative, District {label}
     seats_per_district: null
     district_groups:
-      - group: 'A'
-        districts: 'all'
+      - group: A
+        districts: all
         every: 2
         first: 2022
     term_years:
       value: 2
-      source_url: 'https://www.flsenate.gov/Laws/Constitution'
-      quote: '(b) REPRESENTATIVES. Members of the house of representatives shall be elected for terms of two years in each even-numbered year.'
-      citation: 'Art. III, s. 15(b), Fla. Const.'
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: (b) REPRESENTATIVES. Members of the house of representatives shall be elected for terms of two years in each even-numbered year.
+      citation: Art. III, s. 15(b), Fla. Const.
     term_limit_terms: null
     term_start: null
     partisan:
       value: true
-      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
-      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
-      citation: 's. 101.151(3)(a), F.S.'
+      source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html
+      quote: (3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.
+      citation: s. 101.151(3)(a), F.S.
     pay:
-      kind: 'salary'
+      kind: salary
       amount_cents: 2969700
-      period: 'year'
-      source_url: 'https://edr.state.fl.us/Content/local-government/reports/finsal26.pdf'
-      quote: 'Consequently, the salaries for the Senate President and House Speaker are $41,181 each, and the salaries for all other Senate and House members are $29,697 each.'
-      citation: 'Florida Legislature, EDR, FY 2026–27, p. 8 n. 33, ch. 2026-233 § 137, Laws of Florida. Ordinary member salary excluding Senate President and House Speaker, July 1, 2026 through June 30, 2027.'
-    schedule: 'fl_house'
-    track_set: 'fl_state'
+      period: year
+      source_url: https://edr.state.fl.us/Content/local-government/reports/finsal26.pdf
+      quote: Consequently, the salaries for the Senate President and House Speaker are $41,181 each, and the salaries for all other Senate and House members are $29,697 each.
+      citation: Florida Legislature, EDR, FY 2026–27, p. 8 n. 33, ch. 2026-233 § 137, Laws of Florida. Ordinary member salary excluding Senate President and House Speaker, July 1, 2026 through June 30, 2027.
+    schedule: fl_house
+    track_set: fl_state
     powers:
-      - power: 'state-legislation'
+      - power: state-legislation
         relevance: 2
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'The legislative power of the state shall be vested in a legislature of the State of Florida, consisting of a senate composed of one senator elected from each senatorial district and a house of representatives composed of one member elected from each representative district.'
-        citation: 'Fla. Const. art. III, § 1'
-      - power: 'state-health-law'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: The legislative power of the state shall be vested in a legislature of the State of Florida, consisting of a senate composed of one senator elected from each senatorial district and a house of representatives composed of one member elected from each representative district.
+        citation: Fla. Const. art. III, § 1
+      - power: state-health-law
         relevance: 2
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'The legislative power of the state shall be vested in a legislature of the State of Florida, consisting of a senate composed of one senator elected from each senatorial district and a house of representatives composed of one member elected from each representative district.'
-        citation: 'Fla. Const. art. III, § 1'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: The legislative power of the state shall be vested in a legislature of the State of Florida, consisting of a senate composed of one senator elected from each senatorial district and a house of representatives composed of one member elected from each representative district.
+        citation: Fla. Const. art. III, § 1
     eligibility:
-      - kind: 'min_age'
+      - kind: min_age
         value: '21'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
-        citation: 'Art. III, s. 15(c), Fla. Const.'
-      - kind: 'residency'
-        value: 'an elector and resident of the district'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
-        citation: 'Art. III, s. 15(c), Fla. Const.'
-      - kind: 'residency'
-        value: 'resided in Florida for the two years before the election'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
-        citation: 'Art. III, s. 15(c), Fla. Const.'
-      - kind: 'registered_voter'
-        value: 'an elector of the district from which elected'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: '(c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.'
-        citation: 'Art. III, s. 15(c), Fla. Const.'
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.
+        citation: Art. III, s. 15(c), Fla. Const.
+      - kind: residency
+        value: an elector and resident of the district
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.
+        citation: Art. III, s. 15(c), Fla. Const.
+      - kind: residency
+        value: resided in Florida for the two years before the election
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.
+        citation: Art. III, s. 15(c), Fla. Const.
+      - kind: registered_voter
+        value: an elector of the district from which elected
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.
+        citation: Art. III, s. 15(c), Fla. Const.
     job_restrictions:
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(3), F.S.'
-      - kind: 'resign_to_run'
-        value: 'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))'
-        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
-        quote: '(4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.'
-        citation: 's. 99.012(4), F.S.'
-      - kind: 'outside_employment_ban'
-        value: 'may not hold at the same time another office under the state, a county or a municipality (a notary public or military officer excepted), nor a civil office of emolument under the United States, another state or a foreign government'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'No person holding any office of emolument under any foreign government, or civil office of emolument under the United States or any other state, shall hold any office of honor or of emolument under the government of this state. No person shall hold at the same time more than one office under the government of the state and the counties and municipalities therein, except that a notary public or military officer may hold another office, and any officer may be a member of a constitution revision commission, taxation and budget reform commission, constitutional convention, or statutory body having only advisory powers.'
-        citation: 'Art. II, s. 5(a), Fla. Const.'
-      - kind: 'outside_employment_ban'
-        value: 'during the term may not personally represent another person or entity for compensation before any state agency other than a court'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: 'No member of the legislature shall personally represent another person or entity for compensation during term of office before any state agency other than judicial tribunals.'
-        citation: 'Art. II, s. 8(e), Fla. Const.'
-      - kind: 'outside_employment_ban'
-        value: 'during the term may not lobby for compensation on policy, appropriations or procurement before the federal government, the legislature, any state body or agency, or any political subdivision of Florida'
-        source_url: 'https://www.flsenate.gov/Laws/Constitution'
-        quote: '(f)(1) For purposes of this subsection, the term “public officer” means a statewide elected officer, a member of the legislature, a county commissioner, a county officer pursuant to Article VIII or county charter, a school board member, a superintendent of schools, an elected municipal officer, an elected special district officer in a special district with ad valorem taxing authority, or a person serving as a secretary, an executive director, or other agency head of a department of the executive branch of state government. (2) A public officer shall not lobby for compensation on issues of policy, appropriations, or procurement before the federal government, the legislature, any state government body or agency, or any political subdivision of this state, during his or her term of office.'
-        citation: 'Art. II, s. 8(f)(1), (2), Fla. Const.'
+      - kind: resign_to_run
+        value: an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (3)(a) No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds. (b) The resignation is irrevocable. (c) The written resignation must be submitted at least 10 days prior to the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(3), F.S.
+      - kind: resign_to_run
+        value: an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html
+        quote: (4)(a) Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other. (b) The resignation is irrevocable. (c) The resignation must be submitted at least 10 days before the first day of qualifying for the office he or she intends to seek.
+        citation: s. 99.012(4), F.S.
+      - kind: outside_employment_ban
+        value: may not hold at the same time another office under the state, a county or a municipality (a notary public or military officer excepted), nor a civil office of emolument under the United States, another state or a foreign government
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: No person holding any office of emolument under any foreign government, or civil office of emolument under the United States or any other state, shall hold any office of honor or of emolument under the government of this state. No person shall hold at the same time more than one office under the government of the state and the counties and municipalities therein, except that a notary public or military officer may hold another office, and any officer may be a member of a constitution revision commission, taxation and budget reform commission, constitutional convention, or statutory body having only advisory powers.
+        citation: Art. II, s. 5(a), Fla. Const.
+      - kind: outside_employment_ban
+        value: during the term may not personally represent another person or entity for compensation before any state agency other than a court
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: No member of the legislature shall personally represent another person or entity for compensation during term of office before any state agency other than judicial tribunals.
+        citation: Art. II, s. 8(e), Fla. Const.
+      - kind: outside_employment_ban
+        value: during the term may not lobby for compensation on policy, appropriations or procurement before the federal government, the legislature, any state body or agency, or any political subdivision of Florida
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (f)(1) For purposes of this subsection, the term “public officer” means a statewide elected officer, a member of the legislature, a county commissioner, a county officer pursuant to Article VIII or county charter, a school board member, a superintendent of schools, an elected municipal officer, an elected special district officer in a special district with ad valorem taxing authority, or a person serving as a secretary, an executive director, or other agency head of a department of the executive branch of state government. (2) A public officer shall not lobby for compensation on issues of policy, appropriations, or procurement before the federal government, the legislature, any state government body or agency, or any political subdivision of this state, during his or her term of office.
+        citation: Art. II, s. 8(f)(1), (2), Fla. Const.
 federal:
   us_house:
     partisan:
       value: true
-      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
-      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
-      citation: 's. 101.151(3)(a), F.S.'
-    schedule: 'fl_biennial'
-    track_set: 'fl_federal'
+      source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html
+      quote: (3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.
+      citation: s. 101.151(3)(a), F.S.
+    schedule: fl_biennial
+    track_set: fl_federal
   us_senate:
     partisan:
       value: true
-      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html'
-      quote: '(3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.'
-      citation: 's. 101.151(3)(a), F.S.'
-    schedule: 'fl_biennial'
-    track_set: 'fl_federal'
+      source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0101/Sections/0101.151.html
+      quote: (3)(a) The names of the candidates of the party that received the highest number of votes for Governor in the last election in which a Governor was elected shall be placed first for each office on the general election ballot, together with an appropriate abbreviation of the party name; the names of the candidates of the party that received the second highest vote for Governor shall be placed second for each office, together with an appropriate abbreviation of the party name.
+      citation: s. 101.151(3)(a), F.S.
+    schedule: fl_biennial
+    track_set: fl_federal
 eligibility_common:
-  - kind: 'other'
-    value: 'not convicted of a felony or adjudicated mentally incompetent, unless civil rights are restored or the disability removed'
-    source_url: 'https://www.flsenate.gov/Laws/Constitution'
-    quote: '(a) No person convicted of a felony, or adjudicated in this or any other state to be mentally incompetent, shall be qualified to vote or hold office until restoration of civil rights or removal of disability.'
-    citation: 'Art. VI, s. 4(a), Fla. Const.'
-  - kind: 'other'
-    value: 'a qualified elector of a Florida county, qualified under the constitution and laws of Florida to hold the office'
-    source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html'
-    quote: 'that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected;'
-    citation: 's. 99.021(1)(a)1., F.S.'
-  - kind: 'party_member'
-    value: "for a party's nomination, a registered member of that party for the 365 consecutive days before qualifying begins"
-    source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html'
-    quote: '2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
-    citation: 's. 99.021(1)(b)2., F.S.'
-  - kind: 'other'
-    value: 'with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins'
-    source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html'
-    quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
-    citation: 's. 99.021(1)(c), F.S.'
+  - kind: other
+    value: not convicted of a felony or adjudicated mentally incompetent, unless civil rights are restored or the disability removed
+    source_url: https://www.flsenate.gov/Laws/Constitution
+    quote: (a) No person convicted of a felony, or adjudicated in this or any other state to be mentally incompetent, shall be qualified to vote or hold office until restoration of civil rights or removal of disability.
+    citation: Art. VI, s. 4(a), Fla. Const.
+  - kind: other
+    value: a qualified elector of a Florida county, qualified under the constitution and laws of Florida to hold the office
+    source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+    quote: that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected;
+    citation: s. 99.021(1)(a)1., F.S.

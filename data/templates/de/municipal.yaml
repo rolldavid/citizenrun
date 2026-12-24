@@ -1,88 +1,80 @@
-# Delaware: municipalities (the municipal fragment, D-950). Every Delaware municipality is a city
-# unit of the listing (UNIT_TYPE 2); the listing holds no township. No general law fixes a
-# municipality's elected offices: the date, the offices and their terms are each charter's
-# (15 Del. C. § 7550(h)). Wilmington elects its mayor, council and treasurer at the general election
-# under Title 15 (§ 7521). Dover, Middletown and Milford are written from their charters on the
-# Delaware Code's municipal charters site, with no computed contest; every other municipality takes
-# the placeholder office. Powers: each council's from its charter and 22 Del. C. § 301 (zoning,
-# every city and incorporated town); each mayor's from its charter or official municipal governance
-# publications (Wilmington's mayor from the FY 2021 ACFR published by Wilmington City Council).
 schema_version: 1
-state: 'DE'
+state: DE
 calendar_pages:
   - url: https://elections.delaware.gov/public/calendar/municipal.html
     scope: city
     notes: "The Department of Elections municipal elections calendar: each municipality's election date"
   - url: https://elections.delaware.gov/municipality/index.html
     scope: city
-    notes: 'Municipal election notices and candidate solicitations the Department posts for municipalities'
+    notes: Municipal election notices and candidate solicitations the Department posts for municipalities
 government_types:
   - key: municipality
     kind: city
-    unit_type_codes: [2]
+    unit_type_codes:
+      - 2
     school_levels: null
     elected:
       value: true
       source_url: https://delcode.delaware.gov/title15/c075/sc04/index.html
-      quote: 'The date and time of municipal elections, the offices up for election, and the terms of those offices shall be as provided in the municipality’s charter and/or ordinance'
-      citation: '15 Del. C. § 7550(h)'
+      quote: The date and time of municipal elections, the offices up for election, and the terms of those offices shall be as provided in the municipality’s charter and/or ordinance
+      citation: 15 Del. C. § 7550(h)
     offices:
       - key: wilmington-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^Wilmington city$'
+          name_pattern: ^Wilmington city$
           population_min: null
           population_max: null
-        title: 'Mayor, {jurisdiction}'
+        title: Mayor, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
-            quote: "The City's Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term."
-            citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal'
+            quote: The City's Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term.
+            citation: City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal
           district_count: null
           label_pattern: null
         body_size:
           value: 1
           source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
-          quote: "The City's Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term."
-          citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal'
+          quote: The City's Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term.
+          citation: City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal
         stagger: []
         term_years:
           value: 4
           source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
-          quote: "The City's Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term."
-          citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal'
+          quote: The City's Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term.
+          citation: City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal
         term_limit_terms: null
         schedule: de_muni_wilmington
         track_set: de_muni_wilmington
         partisan:
           value: true
           source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
-          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
-          citation: '15 Del. C. § 3101A'
+          quote: The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.
+          citation: 15 Del. C. § 3101A
         powers:
           - power: zoning-land-use
             relevance: 2
             source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
-            quote: 'The Mayor may veto any legislation passed by Council. A veto may be overridden by a two-thirds vote of all members of Council.'
-            citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal (Wilmington City Charter § 2-202)'
+            quote: The Mayor may veto any legislation passed by Council. A veto may be overridden by a two-thirds vote of all members of Council.
+            citation: City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal (Wilmington City Charter § 2-202)
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
-            quote: 'The Mayor may veto any legislation passed by Council. A veto may be overridden by a two-thirds vote of all members of Council.'
-            citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal (Wilmington City Charter § 2-202)'
+            quote: The Mayor may veto any legislation passed by Council. A veto may be overridden by a two-thirds vote of all members of Council.
+            citation: City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal (Wilmington City Charter § 2-202)
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
-            quote: 'Ninety days prior to the commencement of a new fiscal year, the Mayor must submit to City Council a proposed operating budget.'
-            citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal (Wilmington City Charter § 4-101)'
+            quote: Ninety days prior to the commencement of a new fiscal year, the Mayor must submit to City Council a proposed operating budget.
+            citation: City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal (Wilmington City Charter § 4-101)
           - power: pension-investment
             relevance: 1
             source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
             quote: 'The Plan is administered by the City’s Board of Pensions and Retirement which consists of the following: the Director of Finance, the Mayor’s Chief of Staff, the City Auditor, the City Solicitor, the Human Resources Director, the City Treasurer, a Member of Council, chosen by the Council, and four other employees who shall be appointed by the Mayor and confirmed by the City Council.'
-            citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Note 10 (Board of Pensions and Retirement)'
+            citation: City of Wilmington, Annual Comprehensive Financial Report FY 2021, Note 10 (Board of Pensions and Retirement)
         pay:
           local: true
         pay_range: null
@@ -95,17 +87,17 @@ government_types:
       - key: wilmington-council-president
         office_type: city-council
         applies_to:
-          name_pattern: '^Wilmington city$'
+          name_pattern: ^Wilmington city$
           population_min: null
           population_max: null
-        title: 'President of City Council, {jurisdiction}'
+        title: President of City Council, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2026/01/0161-A-Resolution-Requesting-DGA-Impose-Term-Limits-for-City-Council-Members-snd-3.pdf
-            quote: 'Council shall consist of twelve (12) members, of whom eight (8) shall be elected from councilmanic districts and four (4) from the city at large, and the president of the council, who shall be elected by the people from the city at large.'
-            citation: 'Wilmington City Charter § 2-100'
+            quote: Council shall consist of twelve (12) members, of whom eight (8) shall be elected from councilmanic districts and four (4) from the city at large, and the president of the council, who shall be elected by the people from the city at large.
+            citation: Wilmington City Charter § 2-100
           district_count: null
           label_pattern: null
         body_size: null
@@ -113,27 +105,37 @@ government_types:
         term_years:
           value: 4
           source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2026/01/0161-A-Resolution-Requesting-DGA-Impose-Term-Limits-for-City-Council-Members-snd-3.pdf
-          quote: 'The terms of council members shall be four (4) years'
-          citation: 'Wilmington City Charter § 2-100'
+          quote: The terms of council members shall be four (4) years
+          citation: Wilmington City Charter § 2-100
         term_limit_terms: null
         schedule: de_muni_wilmington
         track_set: de_muni_wilmington
         partisan:
           value: true
           source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
-          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
-          citation: '15 Del. C. § 3101A'
+          quote: The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.
+          citation: 15 Del. C. § 3101A
         powers:
           - power: zoning-land-use
             relevance: 3
             source_url: https://delcode.delaware.gov/title22/c003/sc01/index.html
-            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
-            citation: '22 Del. C. § 301'
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: 22 Del. C. § 301
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: US citizen. Qualified voter of the city for at least one year before the election.
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2025/12/A-Resolution-Requesting-DGA-to-Amend-City-Charter-Sections-2-101-and-2-103-Rev.-1-1.pdf
+            quote: shall be a citizen of the United States, shall be a qualified elector of the city and shall have been such for at least one year prior to his election
+            citation: Wilmington Home Rule Charter § 2-103
+          - kind: min_age
+            value: At least 25 when elected.
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2025/12/A-Resolution-Requesting-DGA-to-Amend-City-Charter-Sections-2-101-and-2-103-Rev.-1-1.pdf
+            quote: shall not be less than twenty-five (25) years of age when elected to office
+            citation: Wilmington Home Rule Charter § 2-103
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -141,17 +143,17 @@ government_types:
       - key: wilmington-council-at-large
         office_type: city-council
         applies_to:
-          name_pattern: '^Wilmington city$'
+          name_pattern: ^Wilmington city$
           population_min: null
           population_max: null
-        title: 'City Council member at large, {jurisdiction}'
+        title: City Council member at large, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 4
             source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2026/01/0161-A-Resolution-Requesting-DGA-Impose-Term-Limits-for-City-Council-Members-snd-3.pdf
-            quote: 'Council shall consist of twelve (12) members, of whom eight (8) shall be elected from councilmanic districts and four (4) from the city at large, and the president of the council, who shall be elected by the people from the city at large.'
-            citation: 'Wilmington City Charter § 2-100'
+            quote: Council shall consist of twelve (12) members, of whom eight (8) shall be elected from councilmanic districts and four (4) from the city at large, and the president of the council, who shall be elected by the people from the city at large.
+            citation: Wilmington City Charter § 2-100
           district_count: null
           label_pattern: null
         body_size: null
@@ -159,27 +161,37 @@ government_types:
         term_years:
           value: 4
           source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2026/01/0161-A-Resolution-Requesting-DGA-Impose-Term-Limits-for-City-Council-Members-snd-3.pdf
-          quote: 'The terms of council members shall be four (4) years'
-          citation: 'Wilmington City Charter § 2-100'
+          quote: The terms of council members shall be four (4) years
+          citation: Wilmington City Charter § 2-100
         term_limit_terms: null
         schedule: de_muni_wilmington
         track_set: de_muni_wilmington
         partisan:
           value: true
           source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
-          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
-          citation: '15 Del. C. § 3101A'
+          quote: The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.
+          citation: 15 Del. C. § 3101A
         powers:
           - power: zoning-land-use
             relevance: 3
             source_url: https://delcode.delaware.gov/title22/c003/sc01/index.html
-            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
-            citation: '22 Del. C. § 301'
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: 22 Del. C. § 301
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: US citizen. Qualified voter of the city for at least one year before the election.
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2025/12/A-Resolution-Requesting-DGA-to-Amend-City-Charter-Sections-2-101-and-2-103-Rev.-1-1.pdf
+            quote: shall be a citizen of the United States, shall be a qualified elector of the city and shall have been such for at least one year prior to his election
+            citation: Wilmington Home Rule Charter § 2-103
+          - kind: min_age
+            value: At least 25 when elected.
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2025/12/A-Resolution-Requesting-DGA-to-Amend-City-Charter-Sections-2-101-and-2-103-Rev.-1-1.pdf
+            quote: shall not be less than twenty-five (25) years of age when elected to office
+            citation: Wilmington Home Rule Charter § 2-103
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -187,45 +199,55 @@ government_types:
       - key: wilmington-council-district
         office_type: city-council
         applies_to:
-          name_pattern: '^Wilmington city$'
+          name_pattern: ^Wilmington city$
           population_min: null
           population_max: null
-        title: 'City Council member, {jurisdiction} {label}'
+        title: City Council member, {jurisdiction} {label}
         seats:
           arrangement: by_district
           count: null
           district_count:
             value: 8
             source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2026/01/0161-A-Resolution-Requesting-DGA-Impose-Term-Limits-for-City-Council-Members-snd-3.pdf
-            quote: 'Council shall consist of twelve (12) members, of whom eight (8) shall be elected from councilmanic districts and four (4) from the city at large, and the president of the council, who shall be elected by the people from the city at large.'
-            citation: 'Wilmington City Charter § 2-100'
-          label_pattern: 'District {n}'
+            quote: Council shall consist of twelve (12) members, of whom eight (8) shall be elected from councilmanic districts and four (4) from the city at large, and the president of the council, who shall be elected by the people from the city at large.
+            citation: Wilmington City Charter § 2-100
+          label_pattern: District {n}
         body_size: null
         stagger: []
         term_years:
           value: 4
           source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2026/01/0161-A-Resolution-Requesting-DGA-Impose-Term-Limits-for-City-Council-Members-snd-3.pdf
-          quote: 'The terms of council members shall be four (4) years'
-          citation: 'Wilmington City Charter § 2-100'
+          quote: The terms of council members shall be four (4) years
+          citation: Wilmington City Charter § 2-100
         term_limit_terms: null
         schedule: de_muni_wilmington
         track_set: de_muni_wilmington
         partisan:
           value: true
           source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
-          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
-          citation: '15 Del. C. § 3101A'
+          quote: The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.
+          citation: 15 Del. C. § 3101A
         powers:
           - power: zoning-land-use
             relevance: 3
             source_url: https://delcode.delaware.gov/title22/c003/sc01/index.html
-            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
-            citation: '22 Del. C. § 301'
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: 22 Del. C. § 301
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: US citizen. Qualified voter of the city for at least one year before the election.
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2025/12/A-Resolution-Requesting-DGA-to-Amend-City-Charter-Sections-2-101-and-2-103-Rev.-1-1.pdf
+            quote: shall be a citizen of the United States, shall be a qualified elector of the city and shall have been such for at least one year prior to his election
+            citation: Wilmington Home Rule Charter § 2-103
+          - kind: min_age
+            value: At least 25 when elected.
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2025/12/A-Resolution-Requesting-DGA-to-Amend-City-Charter-Sections-2-101-and-2-103-Rev.-1-1.pdf
+            quote: shall not be less than twenty-five (25) years of age when elected to office
+            citation: Wilmington Home Rule Charter § 2-103
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -233,17 +255,17 @@ government_types:
       - key: wilmington-treasurer
         office_type: city-officer
         applies_to:
-          name_pattern: '^Wilmington city$'
+          name_pattern: ^Wilmington city$
           population_min: null
           population_max: null
-        title: 'City Treasurer, {jurisdiction}'
+        title: City Treasurer, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf
-            quote: 'City of Wilmington 2026 2028 2030 2032 2034 Mayor ● ● City Treasurer ● ●'
-            citation: 'Department of Elections, Schedule of Elections (updated 6/12/2025)'
+            quote: City of Wilmington 2026 2028 2030 2032 2034 Mayor ● ● City Treasurer ● ●
+            citation: Department of Elections, Schedule of Elections (updated 6/12/2025)
           district_count: null
           label_pattern: null
         body_size: null
@@ -255,8 +277,8 @@ government_types:
         partisan:
           value: true
           source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
-          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
-          citation: '15 Del. C. § 3101A'
+          quote: The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.
+          citation: 15 Del. C. § 3101A
         powers: []
         pay:
           local: true
@@ -270,30 +292,30 @@ government_types:
       - key: dover-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^Dover city$'
+          name_pattern: ^Dover city$
           population_min: null
           population_max: null
-        title: 'Mayor, {jurisdiction}'
+        title: Mayor, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'a mayor shall be elected by at-large voting by all voters of the city for a term of four years'
-            citation: 'Dover Charter § 6'
+            quote: a mayor shall be elected by at-large voting by all voters of the city for a term of four years
+            citation: Dover Charter § 6
           district_count: null
           label_pattern: null
         body_size:
           value: 1
           source_url: https://charters.delaware.gov/dover.html
-          quote: 'a mayor shall be elected by at-large voting by all voters of the city for a term of four years'
-          citation: 'Dover Charter § 6'
+          quote: a mayor shall be elected by at-large voting by all voters of the city for a term of four years
+          citation: Dover Charter § 6
         stagger: []
         term_years:
           value: 4
           source_url: https://charters.delaware.gov/dover.html
-          quote: 'The term of mayor shall be for a period of four years'
-          citation: 'Dover Charter § 5'
+          quote: The term of mayor shall be for a period of four years
+          citation: Dover Charter § 5
         term_limit_terms: null
         term_start:
           value:
@@ -304,8 +326,8 @@ government_types:
               weekday: mon
             year_offset: 0
           source_url: https://charters.delaware.gov/dover.html
-          quote: 'On the second Monday in May, the mayor and council shall meet at the usual place for holding council meetings and the newly elected officers shall assume the duties of office'
-          citation: 'Dover Charter § 9'
+          quote: On the second Monday in May, the mayor and council shall meet at the usual place for holding council meetings and the newly elected officers shall assume the duties of office
+          citation: Dover Charter § 9
         schedule: de_muni_charter
         track_set: de_muni_charter
         partisan:
@@ -317,18 +339,33 @@ government_types:
           - power: police-jail-budget
             relevance: 2
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The mayor shall appoint a chief of police, subject to confirmation by city council with the affirmative vote of two-thirds of the members elected to city council.'
-            citation: 'Dover Charter § 53'
+            quote: The mayor shall appoint a chief of police, subject to confirmation by city council with the affirmative vote of two-thirds of the members elected to city council.
+            citation: Dover Charter § 53
           - power: zoning-land-use
             relevance: 2
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'No ordinance, resolution, motion or order shall be valid unless it shall have (1) the affirmative vote of a majority of the members elected to the council, and (2) the written approval of the mayor'
-            citation: 'Dover Charter § 10'
+            quote: No ordinance, resolution, motion or order shall be valid unless it shall have (1) the affirmative vote of a majority of the members elected to the council, and (2) the written approval of the mayor
+            citation: Dover Charter § 10
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'US and Delaware citizen. Lived in the city for the 2 years before the election. District seats: live in the district.'
+            source_url: https://charters.delaware.gov/dover.html
+            quote: A resident of the city and having continuously resided therein or in an area annexed to the city during the two (2) years immediately preceding the day of the election
+            citation: Dover City Charter § 5
+          - kind: min_age
+            value: At least 18.
+            source_url: https://charters.delaware.gov/dover.html
+            quote: Eighteen (18) years of age or older
+            citation: Dover City Charter § 5
+          - kind: registered_voter
+            value: Registered voter of the city.
+            source_url: https://charters.delaware.gov/dover.html
+            quote: A registered voter of the City of Dover.
+            citation: Dover City Charter § 5
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -336,30 +373,30 @@ government_types:
       - key: dover-council-at-large
         office_type: city-council
         applies_to:
-          name_pattern: '^Dover city$'
+          name_pattern: ^Dover city$
           population_min: null
           population_max: null
-        title: 'City Council member at large, {jurisdiction}'
+        title: City Council member at large, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'At alternating biennial regular municipal elections held on the third Tuesday in April, five councilmembers shall be elected for a term of four years, four of whom shall be elected by district voting from each of the districts as designated by council and one of whom shall be elected by at-large voting by all voters of the city'
-            citation: 'Dover Charter § 6'
+            quote: At alternating biennial regular municipal elections held on the third Tuesday in April, five councilmembers shall be elected for a term of four years, four of whom shall be elected by district voting from each of the districts as designated by council and one of whom shall be elected by at-large voting by all voters of the city
+            citation: Dover Charter § 6
           district_count: null
           label_pattern: null
         body_size:
           value: 9
           source_url: https://charters.delaware.gov/dover.html
-          quote: 'The council shall be the legislative body of the city and composed of nine (9) members nominated and elected as herein provided.'
-          citation: 'Dover Charter § 5'
+          quote: The council shall be the legislative body of the city and composed of nine (9) members nominated and elected as herein provided.
+          citation: Dover Charter § 5
         stagger: []
         term_years:
           value: 4
           source_url: https://charters.delaware.gov/dover.html
-          quote: 'The terms of the councilmembers shall be for a period of four years'
-          citation: 'Dover Charter § 5'
+          quote: The terms of the councilmembers shall be for a period of four years
+          citation: Dover Charter § 5
         term_limit_terms: null
         term_start:
           value:
@@ -370,8 +407,8 @@ government_types:
               weekday: mon
             year_offset: 0
           source_url: https://charters.delaware.gov/dover.html
-          quote: 'On the second Monday in May, the mayor and council shall meet at the usual place for holding council meetings and the newly elected officers shall assume the duties of office'
-          citation: 'Dover Charter § 9'
+          quote: On the second Monday in May, the mayor and council shall meet at the usual place for holding council meetings and the newly elected officers shall assume the duties of office
+          citation: Dover Charter § 9
         schedule: de_muni_charter
         track_set: de_muni_charter
         partisan:
@@ -383,85 +420,105 @@ government_types:
           - power: building-energy-codes
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The power of the council to adopt ordinances for the safety of the city and its population shall be deemed to embrace the right to prescribe the height and thickness of the walls of any building and the kind and grade of materials used in the construction thereof.'
-            citation: 'Dover Charter § 22'
+            quote: The power of the council to adopt ordinances for the safety of the city and its population shall be deemed to embrace the right to prescribe the height and thickness of the walls of any building and the kind and grade of materials used in the construction thereof.
+            citation: Dover Charter § 22
           - power: local-transport-funding
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The council shall have power to pave or repave, or to cause to be paved, or repaved, the streets and sidewalks of the city, or any part or portion thereof, with such material or materials as it shall determine.'
-            citation: 'Dover Charter § 28'
+            quote: The council shall have power to pave or repave, or to cause to be paved, or repaved, the streets and sidewalks of the city, or any part or portion thereof, with such material or materials as it shall determine.
+            citation: Dover Charter § 28
           - power: police-jail-budget
             relevance: 2
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'There shall be a city police force, the number thereof and their salaries shall be determined by the council, but they shall be chosen and appointed by the mayor.'
-            citation: 'Dover Charter § 53'
+            quote: There shall be a city police force, the number thereof and their salaries shall be determined by the council, but they shall be chosen and appointed by the mayor.
+            citation: Dover Charter § 53
           - power: property-tax-levy
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The amounts determined as aforesaid together with any additional sum or sums authorized to be levied and collected, as in this section hereinafter provided, shall be levied and collected by the council on the property and persons assessed as aforesaid and in accordance with such assessment and according to a rate established by the council.'
-            citation: 'Dover Charter § 48'
+            quote: The amounts determined as aforesaid together with any additional sum or sums authorized to be levied and collected, as in this section hereinafter provided, shall be levied and collected by the council on the property and persons assessed as aforesaid and in accordance with such assessment and according to a rate established by the council.
+            citation: Dover Charter § 48
           - power: public-employee-bargaining
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The salaries or emoluments of all city appointees and city employees shall be determined by the council through the pay system and Collective Bargaining Agreements as amended.'
-            citation: 'Dover Charter § 32'
+            quote: The salaries or emoluments of all city appointees and city employees shall be determined by the council through the pay system and Collective Bargaining Agreements as amended.
+            citation: Dover Charter § 32
           - power: public-power-governance
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The council shall have power to operate a light, power and water plant for the city, and to do all things necessary for its maintenance and operation.'
-            citation: 'Dover Charter § 25'
+            quote: The council shall have power to operate a light, power and water plant for the city, and to do all things necessary for its maintenance and operation.
+            citation: Dover Charter § 25
           - power: rent-tenant-rules
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The council is hereby vested with the authority to adopt ordinances of every kind relating to any subject coming within the powers and functions of the city, or relating to the government of the city, its peace and order, its sanitation, appearance and beauty, the health, safety, convenience and comfort of its population, and the protection and preservation of property, to include regulation of rental properties, safe communities, and land rentals'
-            citation: 'Dover Charter § 18'
+            quote: The council is hereby vested with the authority to adopt ordinances of every kind relating to any subject coming within the powers and functions of the city, or relating to the government of the city, its peace and order, its sanitation, appearance and beauty, the health, safety, convenience and comfort of its population, and the protection and preservation of property, to include regulation of rental properties, safe communities, and land rentals
+            citation: Dover Charter § 18
           - power: water-supply-rates
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The council shall have power to adopt ordinances, rules and regulations in regard to the use for public or private purposes of electric current distributed and or water furnished by the city and the amount to be paid by the users thereof'
-            citation: 'Dover Charter § 25'
+            quote: The council shall have power to adopt ordinances, rules and regulations in regard to the use for public or private purposes of electric current distributed and or water furnished by the city and the amount to be paid by the users thereof
+            citation: Dover Charter § 25
           - power: zoning-land-use
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The council may adopt zoning ordinances limiting and restricting to specified districts, and regulating therein, buildings and structures according to their construction and the nature and extent of their use.'
-            citation: 'Dover Charter § 21'
+            quote: The council may adopt zoning ordinances limiting and restricting to specified districts, and regulating therein, buildings and structures according to their construction and the nature and extent of their use.
+            citation: Dover Charter § 21
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'US and Delaware citizen. Lived in the city for the 2 years before the election. District seats: live in the district.'
+            source_url: https://charters.delaware.gov/dover.html
+            quote: A resident of the city and having continuously resided therein or in an area annexed to the city during the two (2) years immediately preceding the day of the election
+            citation: Dover City Charter § 5
+          - kind: min_age
+            value: At least 18.
+            source_url: https://charters.delaware.gov/dover.html
+            quote: Eighteen (18) years of age or older
+            citation: Dover City Charter § 5
+          - kind: registered_voter
+            value: Registered voter of the city.
+            source_url: https://charters.delaware.gov/dover.html
+            quote: A registered voter of the City of Dover.
+            citation: Dover City Charter § 5
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: May not hold another elected office, city office or city job during the term.
+            source_url: https://charters.delaware.gov/dover.html
+            quote: no councilmembers shall hold any other elected public office, city office, or city employment during the term for which the member was elected to the council
+            citation: Dover City Charter § 5
         district: null
         wikidata_position: null
         roster_url: null
       - key: dover-council-district
         office_type: city-council
         applies_to:
-          name_pattern: '^Dover city$'
+          name_pattern: ^Dover city$
           population_min: null
           population_max: null
-        title: 'City Council member, {jurisdiction} {label}'
+        title: City Council member, {jurisdiction} {label}
         seats:
           arrangement: by_district
           count: null
           district_count:
             value: 4
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The city shall be divided into four (4) election districts'
-            citation: 'Dover Charter § 5'
-          label_pattern: 'District {n}'
+            quote: The city shall be divided into four (4) election districts
+            citation: Dover Charter § 5
+          label_pattern: District {n}
           per_district: 2
         body_size:
           value: 9
           source_url: https://charters.delaware.gov/dover.html
-          quote: 'The council shall be the legislative body of the city and composed of nine (9) members nominated and elected as herein provided.'
-          citation: 'Dover Charter § 5'
+          quote: The council shall be the legislative body of the city and composed of nine (9) members nominated and elected as herein provided.
+          citation: Dover Charter § 5
         stagger: []
         term_years:
           value: 4
           source_url: https://charters.delaware.gov/dover.html
-          quote: 'The terms of the councilmembers shall be for a period of four years'
-          citation: 'Dover Charter § 5'
+          quote: The terms of the councilmembers shall be for a period of four years
+          citation: Dover Charter § 5
         term_limit_terms: null
         term_start:
           value:
@@ -472,8 +529,8 @@ government_types:
               weekday: mon
             year_offset: 0
           source_url: https://charters.delaware.gov/dover.html
-          quote: 'On the second Monday in May, the mayor and council shall meet at the usual place for holding council meetings and the newly elected officers shall assume the duties of office'
-          citation: 'Dover Charter § 9'
+          quote: On the second Monday in May, the mayor and council shall meet at the usual place for holding council meetings and the newly elected officers shall assume the duties of office
+          citation: Dover Charter § 9
         schedule: de_muni_charter
         track_set: de_muni_charter
         partisan:
@@ -485,78 +542,98 @@ government_types:
           - power: building-energy-codes
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The power of the council to adopt ordinances for the safety of the city and its population shall be deemed to embrace the right to prescribe the height and thickness of the walls of any building and the kind and grade of materials used in the construction thereof.'
-            citation: 'Dover Charter § 22'
+            quote: The power of the council to adopt ordinances for the safety of the city and its population shall be deemed to embrace the right to prescribe the height and thickness of the walls of any building and the kind and grade of materials used in the construction thereof.
+            citation: Dover Charter § 22
           - power: local-transport-funding
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The council shall have power to pave or repave, or to cause to be paved, or repaved, the streets and sidewalks of the city, or any part or portion thereof, with such material or materials as it shall determine.'
-            citation: 'Dover Charter § 28'
+            quote: The council shall have power to pave or repave, or to cause to be paved, or repaved, the streets and sidewalks of the city, or any part or portion thereof, with such material or materials as it shall determine.
+            citation: Dover Charter § 28
           - power: police-jail-budget
             relevance: 2
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'There shall be a city police force, the number thereof and their salaries shall be determined by the council, but they shall be chosen and appointed by the mayor.'
-            citation: 'Dover Charter § 53'
+            quote: There shall be a city police force, the number thereof and their salaries shall be determined by the council, but they shall be chosen and appointed by the mayor.
+            citation: Dover Charter § 53
           - power: property-tax-levy
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The amounts determined as aforesaid together with any additional sum or sums authorized to be levied and collected, as in this section hereinafter provided, shall be levied and collected by the council on the property and persons assessed as aforesaid and in accordance with such assessment and according to a rate established by the council.'
-            citation: 'Dover Charter § 48'
+            quote: The amounts determined as aforesaid together with any additional sum or sums authorized to be levied and collected, as in this section hereinafter provided, shall be levied and collected by the council on the property and persons assessed as aforesaid and in accordance with such assessment and according to a rate established by the council.
+            citation: Dover Charter § 48
           - power: public-employee-bargaining
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The salaries or emoluments of all city appointees and city employees shall be determined by the council through the pay system and Collective Bargaining Agreements as amended.'
-            citation: 'Dover Charter § 32'
+            quote: The salaries or emoluments of all city appointees and city employees shall be determined by the council through the pay system and Collective Bargaining Agreements as amended.
+            citation: Dover Charter § 32
           - power: public-power-governance
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The council shall have power to operate a light, power and water plant for the city, and to do all things necessary for its maintenance and operation.'
-            citation: 'Dover Charter § 25'
+            quote: The council shall have power to operate a light, power and water plant for the city, and to do all things necessary for its maintenance and operation.
+            citation: Dover Charter § 25
           - power: rent-tenant-rules
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The council is hereby vested with the authority to adopt ordinances of every kind relating to any subject coming within the powers and functions of the city, or relating to the government of the city, its peace and order, its sanitation, appearance and beauty, the health, safety, convenience and comfort of its population, and the protection and preservation of property, to include regulation of rental properties, safe communities, and land rentals'
-            citation: 'Dover Charter § 18'
+            quote: The council is hereby vested with the authority to adopt ordinances of every kind relating to any subject coming within the powers and functions of the city, or relating to the government of the city, its peace and order, its sanitation, appearance and beauty, the health, safety, convenience and comfort of its population, and the protection and preservation of property, to include regulation of rental properties, safe communities, and land rentals
+            citation: Dover Charter § 18
           - power: water-supply-rates
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The council shall have power to adopt ordinances, rules and regulations in regard to the use for public or private purposes of electric current distributed and or water furnished by the city and the amount to be paid by the users thereof'
-            citation: 'Dover Charter § 25'
+            quote: The council shall have power to adopt ordinances, rules and regulations in regard to the use for public or private purposes of electric current distributed and or water furnished by the city and the amount to be paid by the users thereof
+            citation: Dover Charter § 25
           - power: zoning-land-use
             relevance: 3
             source_url: https://charters.delaware.gov/dover.html
-            quote: 'The council may adopt zoning ordinances limiting and restricting to specified districts, and regulating therein, buildings and structures according to their construction and the nature and extent of their use.'
-            citation: 'Dover Charter § 21'
+            quote: The council may adopt zoning ordinances limiting and restricting to specified districts, and regulating therein, buildings and structures according to their construction and the nature and extent of their use.
+            citation: Dover Charter § 21
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'US and Delaware citizen. Lived in the city for the 2 years before the election. District seats: live in the district.'
+            source_url: https://charters.delaware.gov/dover.html
+            quote: A resident of the city and having continuously resided therein or in an area annexed to the city during the two (2) years immediately preceding the day of the election
+            citation: Dover City Charter § 5
+          - kind: min_age
+            value: At least 18.
+            source_url: https://charters.delaware.gov/dover.html
+            quote: Eighteen (18) years of age or older
+            citation: Dover City Charter § 5
+          - kind: registered_voter
+            value: Registered voter of the city.
+            source_url: https://charters.delaware.gov/dover.html
+            quote: A registered voter of the City of Dover.
+            citation: Dover City Charter § 5
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: May not hold another elected office, city office or city job during the term.
+            source_url: https://charters.delaware.gov/dover.html
+            quote: no councilmembers shall hold any other elected public office, city office, or city employment during the term for which the member was elected to the council
+            citation: Dover City Charter § 5
         district: null
         wikidata_position: null
         roster_url: null
       - key: middletown-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^Middletown town$'
+          name_pattern: ^Middletown town$
           population_min: null
           population_max: null
-        title: 'Mayor, {jurisdiction}'
+        title: Mayor, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://charters.delaware.gov/middletown.html
-            quote: 'In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.'
-            citation: 'Middletown Charter § 2'
+            quote: In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.
+            citation: Middletown Charter § 2
           district_count: null
           label_pattern: null
         body_size:
           value: 1
           source_url: https://charters.delaware.gov/middletown.html
-          quote: 'In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.'
-          citation: 'Middletown Charter § 2'
+          quote: In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.
+          citation: Middletown Charter § 2
         stagger:
           - group: A
             seats: 1
@@ -565,8 +642,8 @@ government_types:
         term_years:
           value: 2
           source_url: https://charters.delaware.gov/middletown.html
-          quote: 'In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.'
-          citation: 'Middletown Charter § 2'
+          quote: In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.
+          citation: Middletown Charter § 2
         term_limit_terms: null
         schedule: de_muni_charter
         track_set: de_muni_charter
@@ -579,13 +656,18 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://charters.delaware.gov/middletown.html
-            quote: 'He shall approve or veto all ordinances, acts or resolutions of Council.'
-            citation: 'Middletown Charter § 7'
+            quote: He shall approve or veto all ordinances, acts or resolutions of Council.
+            citation: Middletown Charter § 7
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Delaware citizen. Resident of the town for at least two years before the election.
+            source_url: https://charters.delaware.gov/middletown.html
+            quote: The Mayor and a majority of Council must have resided in the Town at least two years before election.
+            citation: Middletown Charter § 5
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -593,24 +675,24 @@ government_types:
       - key: middletown-council
         office_type: city-council
         applies_to:
-          name_pattern: '^Middletown town$'
+          name_pattern: ^Middletown town$
           population_min: null
           population_max: null
-        title: 'Town Council member, {jurisdiction}'
+        title: Town Council member, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 6
             source_url: https://charters.delaware.gov/middletown.html
-            quote: 'In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.'
-            citation: 'Middletown Charter § 2'
+            quote: In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.
+            citation: Middletown Charter § 2
           district_count: null
           label_pattern: null
         body_size:
           value: 6
           source_url: https://charters.delaware.gov/middletown.html
-          quote: 'In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.'
-          citation: 'Middletown Charter § 2'
+          quote: In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.
+          citation: Middletown Charter § 2
         stagger:
           - group: A
             seats: 3
@@ -623,8 +705,8 @@ government_types:
         term_years:
           value: 2
           source_url: https://charters.delaware.gov/middletown.html
-          quote: 'In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.'
-          citation: 'Middletown Charter § 2'
+          quote: In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.
+          citation: Middletown Charter § 2
         term_limit_terms: null
         schedule: de_muni_charter
         track_set: de_muni_charter
@@ -638,47 +720,52 @@ government_types:
             relevance: 3
             source_url: https://charters.delaware.gov/middletown.html
             quote: 'To regulate and control the erection of buildings within said Town, and to require licenses or permits to be taken out before the erection or repair of any building:'
-            citation: 'Middletown Charter § 3'
+            citation: Middletown Charter § 3
           - power: local-transport-funding
             relevance: 3
             source_url: https://charters.delaware.gov/middletown.html
-            quote: 'No road tax shall be levied upon any of the property within the limits of said Town by any other taxing authority within the State of Delaware than the Council of said Town, which shall levy all taxes necessary for the maintenance of the streets, lanes and alleys of said Town.'
-            citation: 'Middletown Charter § 13'
+            quote: No road tax shall be levied upon any of the property within the limits of said Town by any other taxing authority within the State of Delaware than the Council of said Town, which shall levy all taxes necessary for the maintenance of the streets, lanes and alleys of said Town.
+            citation: Middletown Charter § 13
           - power: property-tax-levy
             relevance: 3
             source_url: https://charters.delaware.gov/middletown.html
-            quote: 'the said Council shall proceed to levy a tax on the real and personal state, thus valued and assessed, in just and equal portions and rates, sufficient to cover the aggregate of said budget.'
-            citation: 'Middletown Charter § 14'
+            quote: the said Council shall proceed to levy a tax on the real and personal state, thus valued and assessed, in just and equal portions and rates, sufficient to cover the aggregate of said budget.
+            citation: Middletown Charter § 14
           - power: public-employee-bargaining
             relevance: 3
             source_url: https://charters.delaware.gov/middletown.html
-            quote: 'The salaries, fees, or compensation of appointed officers shall be fixed by resolution of Council.'
-            citation: 'Middletown Charter § 5'
+            quote: The salaries, fees, or compensation of appointed officers shall be fixed by resolution of Council.
+            citation: Middletown Charter § 5
           - power: public-power-governance
             relevance: 3
             source_url: https://charters.delaware.gov/middletown.html
-            quote: 'The streets, sidewalks, lanes, alleys, pavements, curbs, gutters, light, power, sewer, and water, in the Town of Middletown shall be under the supervision, management and control of the Council.'
-            citation: 'Middletown Charter § 10'
+            quote: The streets, sidewalks, lanes, alleys, pavements, curbs, gutters, light, power, sewer, and water, in the Town of Middletown shall be under the supervision, management and control of the Council.
+            citation: Middletown Charter § 10
           - power: tax-abatements
             relevance: 3
             source_url: https://charters.delaware.gov/middletown.html
-            quote: 'If any person or persons or corporation shall hereafter set up a plant for manufacturing purposes within the limits of said Town, the Council shall have power to remit the levying of taxes imposed thereon for Town purposes for a period not exceeding ten years; but such remission of taxes shall remain in the discretion of Council.'
-            citation: 'Middletown Charter § 11'
+            quote: If any person or persons or corporation shall hereafter set up a plant for manufacturing purposes within the limits of said Town, the Council shall have power to remit the levying of taxes imposed thereon for Town purposes for a period not exceeding ten years; but such remission of taxes shall remain in the discretion of Council.
+            citation: Middletown Charter § 11
           - power: water-supply-rates
             relevance: 3
             source_url: https://charters.delaware.gov/middletown.html
             quote: 'To supply said Town and its inhabitants with water, and wastewater treatment facilities, and to protect the water to be used from contamination; to provide for the acquisition or erection and maintenance of such works as may be necessary or convenient for supplying water, and to fix, alter, regulate and control the price and use of water and wastewater treatment so supplied:'
-            citation: 'Middletown Charter § 3'
+            citation: Middletown Charter § 3
           - power: zoning-land-use
             relevance: 3
             source_url: https://delcode.delaware.gov/title22/c003/sc01/index.html
-            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
-            citation: '22 Del. C. § 301'
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: 22 Del. C. § 301
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Delaware citizen. Resident of the town for at least one year.
+            source_url: https://charters.delaware.gov/middletown.html
+            quote: a citizen of the State of Delaware, and who has not been a resident of the Town for at least one year
+            citation: Middletown Charter § 5
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -686,30 +773,30 @@ government_types:
       - key: milford-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^Milford city$'
+          name_pattern: ^Milford city$
           population_min: null
           population_max: null
-        title: 'Mayor, {jurisdiction}'
+        title: Mayor, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://charters.delaware.gov/milford.html
-            quote: 'shall be vested in an elective body called the City Council, consisting of a Mayor and 8 Councilmembers.'
-            citation: 'Milford Charter § 4.01'
+            quote: shall be vested in an elective body called the City Council, consisting of a Mayor and 8 Councilmembers.
+            citation: Milford Charter § 4.01
           district_count: null
           label_pattern: null
         body_size:
           value: 1
           source_url: https://charters.delaware.gov/milford.html
-          quote: 'shall be vested in an elective body called the City Council, consisting of a Mayor and 8 Councilmembers.'
-          citation: 'Milford Charter § 4.01'
+          quote: shall be vested in an elective body called the City Council, consisting of a Mayor and 8 Councilmembers.
+          citation: Milford Charter § 4.01
         stagger: []
         term_years:
           value: 3
           source_url: https://charters.delaware.gov/milford.html
-          quote: 'After January 1, 2026, any newly elected/appointed Mayor for the 2026 election, and for each election thereafter, shall serve for a term of 3 years.'
-          citation: 'Milford Charter § 4.01'
+          quote: After January 1, 2026, any newly elected/appointed Mayor for the 2026 election, and for each election thereafter, shall serve for a term of 3 years.
+          citation: Milford Charter § 4.01
         term_limit_terms: null
         term_start:
           value:
@@ -732,13 +819,28 @@ government_types:
           - power: zoning-land-use
             relevance: 1
             source_url: https://charters.delaware.gov/milford.html
-            quote: 'The City Planning Commission shall consist of no less than 5 and no more than 9 members recommended by the Mayor and appointed by City Council.'
-            citation: 'Milford Charter § 5.12'
+            quote: The City Planning Commission shall consist of no less than 5 and no more than 9 members recommended by the Mayor and appointed by City Council.
+            citation: Milford Charter § 5.12
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: US citizen. Lived in the city for the 2 years before the election.
+            source_url: https://charters.delaware.gov/milford.html
+            quote: No person shall be eligible for election as Mayor unless he or she is a citizen of the United States of America, a bona fide resident of the City of Milford and has continuously resided therein for a period of 2 years preceding the day of the election, is over the age of 18 years prior to the day of the election
+            citation: Milford Charter § 4.06(a)
+          - kind: min_age
+            value: Over 18.
+            source_url: https://charters.delaware.gov/milford.html
+            quote: No person shall be eligible for election as Mayor unless he or she is a citizen of the United States of America, a bona fide resident of the City of Milford and has continuously resided therein for a period of 2 years preceding the day of the election, is over the age of 18 years prior to the day of the election
+            citation: Milford Charter § 4.06(a), (b)
+          - kind: other
+            value: Files a criminal background check. Owes the city nothing that is past appeal.
+            source_url: https://charters.delaware.gov/milford.html
+            quote: Persons in arrears and owing the City funds for taxes, special assessments, utility bills, and any other fees or costs and no longer appealable, shall be ineligible for election as Mayor or Councilperson.
+            citation: Milford Charter § 4.06(a), (b), (e)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -746,31 +848,31 @@ government_types:
       - key: milford-council
         office_type: city-council
         applies_to:
-          name_pattern: '^Milford city$'
+          name_pattern: ^Milford city$
           population_min: null
           population_max: null
-        title: 'City Council member, {jurisdiction} {label}'
+        title: City Council member, {jurisdiction} {label}
         seats:
           arrangement: by_district
           count: null
           district_count:
             value: 4
             source_url: https://charters.delaware.gov/milford.html
-            quote: 'There shall be 4 City Council districts to be known as Wards.'
-            citation: 'Milford Charter § 2.07(a)'
-          label_pattern: 'Ward {n}'
+            quote: There shall be 4 City Council districts to be known as Wards.
+            citation: Milford Charter § 2.07(a)
+          label_pattern: Ward {n}
           per_district: 2
         body_size:
           value: 8
           source_url: https://charters.delaware.gov/milford.html
-          quote: 'Two of the members of the City Council shall reside in that portion of the City known and described as the First Ward, 2 in that portion known as the Second Ward, 2 in that portion known as the Third Ward and 2 in that portion known as the Fourth Ward.'
-          citation: 'Milford Charter § 4.01'
+          quote: Two of the members of the City Council shall reside in that portion of the City known and described as the First Ward, 2 in that portion known as the Second Ward, 2 in that portion known as the Third Ward and 2 in that portion known as the Fourth Ward.
+          citation: Milford Charter § 4.01
         stagger: []
         term_years:
           value: 3
           source_url: https://charters.delaware.gov/milford.html
-          quote: 'After January 1, 2027, any newly elected/appointed Councilmember for the 2027 and 2028 elections respectively, and for each election thereafter, shall serve for a term of 3 years.'
-          citation: 'Milford Charter § 4.01'
+          quote: After January 1, 2027, any newly elected/appointed Councilmember for the 2027 and 2028 elections respectively, and for each election thereafter, shall serve for a term of 3 years.
+          citation: Milford Charter § 4.01
         term_limit_terms: null
         term_start:
           value:
@@ -793,28 +895,43 @@ government_types:
           - power: police-jail-budget
             relevance: 3
             source_url: https://charters.delaware.gov/milford.html
-            quote: 'The City Council shall, from time to time, make rules and regulations (which may be proposed by the Chief of Police) as may be necessary for the organization, government and control of the Police Department.'
-            citation: 'Milford Charter § 5.08(a)'
+            quote: The City Council shall, from time to time, make rules and regulations (which may be proposed by the Chief of Police) as may be necessary for the organization, government and control of the Police Department.
+            citation: Milford Charter § 5.08(a)
           - power: property-tax-levy
             relevance: 3
             source_url: https://charters.delaware.gov/milford.html
-            quote: 'The City Council shall determine and fix a rate of taxation which with other anticipated revenue will produce approximately the amount of money necessary to defray the expenses of the City for the current year'
-            citation: 'Milford Charter § 7.09'
+            quote: The City Council shall determine and fix a rate of taxation which with other anticipated revenue will produce approximately the amount of money necessary to defray the expenses of the City for the current year
+            citation: Milford Charter § 7.09
           - power: public-power-governance
             relevance: 3
             source_url: https://charters.delaware.gov/milford.html
-            quote: '(e) Regulate the rate charged for its services or as a public utility.'
-            citation: 'Milford Charter § 4.09(e)'
+            quote: (e) Regulate the rate charged for its services or as a public utility.
+            citation: Milford Charter § 4.09(e)
           - power: zoning-land-use
             relevance: 3
             source_url: https://delcode.delaware.gov/title22/c003/sc01/index.html
-            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
-            citation: '22 Del. C. § 301'
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: 22 Del. C. § 301
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: US citizen. Lived in the ward for one year before the election.
+            source_url: https://charters.delaware.gov/milford.html
+            quote: No person shall be eligible for election as a City Council member unless he or she is a citizen of the United States of America, a bona fide resident of the Ward in the City of Milford where they are seeking election and has continuously resided therein for a period of one year preceding the day of the election, is over the age of 18 years prior to the day of the election
+            citation: Milford Charter § 4.06(b)
+          - kind: min_age
+            value: Over 18.
+            source_url: https://charters.delaware.gov/milford.html
+            quote: No person shall be eligible for election as Mayor unless he or she is a citizen of the United States of America, a bona fide resident of the City of Milford and has continuously resided therein for a period of 2 years preceding the day of the election, is over the age of 18 years prior to the day of the election
+            citation: Milford Charter § 4.06(a), (b)
+          - kind: other
+            value: Files a criminal background check. Owes the city nothing that is past appeal.
+            source_url: https://charters.delaware.gov/milford.html
+            quote: Persons in arrears and owing the City funds for taxes, special assessments, utility bills, and any other fees or costs and no longer appealable, shall be ineligible for election as Mayor or Councilperson.
+            citation: Milford Charter § 4.06(a), (b), (e)
         job_restrictions: []
         district: null
         wikidata_position: null

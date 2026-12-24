@@ -121,6 +121,18 @@ const PLACEHOLDER_TYPE: Readonly<Record<ExpandUnitKind, string>> = {
   special_district: 'special-district-other',
 };
 
+const SCHOOL_DISTRICT_GEOID = /^tiger:(?:unsd|elsd|scsd):(\d{7})$/u;
+
+function targetWardUnitGeoid(target: EntryTarget): string | null {
+  if (target.jurisdictionKind === 'county') {
+    return target.countyGeoid;
+  }
+  if (target.jurisdictionKind === 'school_district') {
+    return SCHOOL_DISTRICT_GEOID.exec(target.ownDistrictKey)?.[1] ?? null;
+  }
+  return target.placeGeoid;
+}
+
 /** The office columns no source of this stage fills. */
 const EMPTY_COLUMNS = {
   vacant_seats_up_next: null,
@@ -185,7 +197,7 @@ function entryPayEvidence(
   if ('rule' in pay) {
     return 'county_pay';
   }
-  if (!payInForce(pay.source_url, ctx.today)) return null;
+  if (!payInForce(pay.source_url, ctx.today, undefined, { allowCarryForward: true })) return null;
   const stated: StatedPay = { kind: pay.kind, amount_cents: pay.amount_cents, period: pay.period };
   const payPath = path + (useNext ? '.next_pay' : '.pay');
   if (
@@ -608,7 +620,8 @@ export function entryOffices(
     for (let n = 1; n <= districtCount.value; n += 1) {
       const label = fillLabel(labelPattern, n);
       const labelKey = kebab(label);
-      const ward = target.placeGeoid === null ? null : `ward:${target.placeGeoid}:${labelKey}`;
+      const wardUnit = targetWardUnitGeoid(target);
+      const ward = wardUnit === null ? null : `ward:${wardUnit}:${labelKey}`;
       let districtKey: string;
       if (ward !== null && union === null && ctx.districtKeys.has(ward)) {
         districtKey = ward;
@@ -849,8 +862,12 @@ export function unitOffices(
   for (const { entry, path } of applying) {
     if (entry.placeholder === true) {
       // Given only when no other entry of the type for the same body applies to the unit.
+      // A targeted placeholder (with applies_to) wins over a catch-all placeholder (applies_to: null).
       const served = applying.some(
-        (other) => other.entry !== entry && other.entry.office_type === entry.office_type,
+        (other) =>
+          other.entry !== entry &&
+          other.entry.office_type === entry.office_type &&
+          (entry.applies_to === null || other.entry.placeholder !== true),
       );
       if (!served) {
         drafts.push(placeholderEntryOffice(unit, entry, path, ctx));

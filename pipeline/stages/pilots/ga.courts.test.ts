@@ -410,9 +410,12 @@ describe('Georgia courts family', () => {
     );
     expect(datesOf(FULTON, 'Judge of the State Court of Fulton County')).toEqual(NONPARTISAN);
     expect(datesOf(MACON_BIBB, 'Judge of the State Court of Bibb County')).toEqual(NONPARTISAN);
-    // No read source dates the district attorneys', probate judges' or chief magistrates' elections.
+    // Probate judges become nonpartisan under 2026 HR 251 effective 2027 (next primary: May 2028;
+    // the test window ends 31 May 2028 so the 20 June runoff is outside it).
     expect(datesOf('state:GA', 'District Attorney, Atlanta Judicial Circuit')).toEqual([]);
-    expect(datesOf(FULTON, 'Judge of the Probate Court of Fulton County')).toEqual([]);
+    expect(datesOf(FULTON, 'Judge of the Probate Court of Fulton County')).toEqual([
+      ['2028-05-23', 'general', null],
+    ]);
     expect(datesOf(ATKINSON, 'Chief Magistrate of Atkinson County')).toEqual([]);
   });
 
