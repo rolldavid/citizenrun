@@ -29,6 +29,8 @@ const LINE: ViewStyle = {
   flexWrap: 'wrap',
   alignItems: 'center',
   minHeight: size.target,
+  // Room for a list that takes two lines; one line has it from the target.
+  paddingVertical: space.x1,
   columnGap: space.x2 + space.pip,
   marginTop: space.x1,
 };

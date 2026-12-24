@@ -1,3 +1,4 @@
+import { typeRoles } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -28,11 +29,17 @@ const FILL: ViewStyle = { flex: 1, overflow: 'hidden' };
 const FIRST: ViewStyle = { marginTop: -size.heroOverlap };
 const LINES: ViewStyle = { paddingTop: space.x6 };
 const BAR: ViewStyle = { paddingVertical: space.x2 };
+/** What stands in a lead tile, line by line. */
+const TILE_LINES =
+  typeRoles.eyebrow.lineHeight + typeRoles.numeralTitle.lineHeight + typeRoles.caption.lineHeight;
+
 // A tile's words, its figure and its caption, on the tile's own surface.
 const TILE: ViewStyle = {
   flexGrow: 1,
   flexBasis: 0,
   minWidth: 0,
+  minHeight: TILE_LINES + 2 * (space.x3 + space.pip),
+  justifyContent: 'center',
   padding: space.x3 + space.pip,
   borderRadius: radius.row,
 };
