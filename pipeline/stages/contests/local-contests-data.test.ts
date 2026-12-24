@@ -177,7 +177,12 @@ const STATE_FILES = readdirSync(FIXTURES)
 const STATES: readonly StateFixture[] = STATE_FILES.map((name) =>
   StateFixtureSchema.parse(readFixture(name)),
 );
-const RESULT_FILES = ['results-sources.json', 'ca-ceda.json', 'in-trustee.json'];
+const RESULT_FILES = [
+  'results-sources.json',
+  'ca-ceda.json',
+  'in-trustee.json',
+  'state-results-rules.json',
+];
 const samples = RESULT_FILES.map((name) => ResultsFixtureSchema.parse(readFixture(name)));
 const RESULTS = {
   groups: samples.flatMap((sample) => sample.groups),

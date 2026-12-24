@@ -176,7 +176,7 @@ describe('CA school and education boards', () => {
           ...after,
           offices: after.offices
             .slice(0, before.offices.length)
-            .map((office) => ({ ...office, powers: [] })),
+            .map((office) => ({ ...office, powers: [], term_start: undefined })),
         },
         key,
       ).toEqual(before);

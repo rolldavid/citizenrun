@@ -608,15 +608,33 @@ describe('Illinois statute pass, county', () => {
         '2026-12-07',
       );
     }
-    // The clerk and the treasurer begin on the first day in December their office is open, which
-    // statute or the county board fixes (55 ILCS 5/3-2001, 3-10001): no rule is written, nor for
-    // the sheriff, whose sections read state no day.
+    // County row officers elected in November take office December 1 (2024 and 2026 Illinois
+    // State Board of Elections Candidates Guides); non-Cook county boards and the Cook County
+    // Board President take office the first Monday of December; township assessors take office
+    // January 1 following election.
+    const dec1 = { month: 12, day: 1, nth_weekday: null, year_offset: 0 };
     for (const title of [
       'DeKalb County Clerk',
       'DeKalb County Treasurer',
       'DeKalb County Sheriff',
+      "DeKalb County State's Attorney",
+      'DeKalb County Clerk of the Circuit Court',
     ]) {
-      expect(entryOf(DEKALB_COUNTY, title).term_start, title).toBeNull();
+      const start = entryOf(DEKALB_COUNTY, title).term_start;
+      expect(start?.value, title).toEqual(dec1);
+      expect(termStartDate(start?.value ?? dec1, 2026), title).toBe('2026-12-01');
     }
+    expect(
+      entryOf(COOK_COUNTY, 'President of the Cook County Board of Commissioners').term_start?.value,
+    ).toEqual(FIRST_MONDAY_OF_DECEMBER);
+    expect(entryOf(DEKALB_COUNTY, 'DeKalb County Board').term_start?.value).toEqual(
+      FIRST_MONDAY_OF_DECEMBER,
+    );
+    expect(entryOf(DEKALB_TOWNSHIP, 'DeKalb township Assessor').term_start?.value).toEqual({
+      month: 1,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
   });
 });

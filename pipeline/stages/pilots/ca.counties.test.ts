@@ -478,8 +478,14 @@ describe('California statute pass, county', () => {
     });
     expect(rule === undefined ? null : termStartDate(rule, 2028)).toBe('2028-12-04');
     expect(rule === undefined ? null : termStartDate(rule, 2032)).toBe('2032-12-06');
-    // Gov. Code § 24200's "first Monday after the January 1 succeeding their election" has no
-    // form in the term-start rule, so the general-law officers carry none (held).
+    // Gov. Code § 24200 sets county officers to noon on the first Monday after January 1
+    // succeeding their election; first Monday of January matches 2027-01-04 for 2026 elections.
+    const firstMondayJan = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' as const },
+      year_offset: 1,
+    };
     for (const key of [
       'board-of-supervisors',
       'county-sheriff',
@@ -493,7 +499,10 @@ describe('California statute pass, county', () => {
       'county-public-administrator',
       'county-coroner',
     ]) {
-      expect(countyEntry(key).term_start, key).toBeNull();
+      const start = countyEntry(key).term_start;
+      expect(start?.value, key).toEqual(firstMondayJan);
+      expect(start?.citation, key).toBe('Cal. Government Code § 24200');
+      expect(termStartDate(start?.value ?? firstMondayJan, 2026), key).toBe('2027-01-04');
     }
   });
 });

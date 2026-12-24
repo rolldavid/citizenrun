@@ -484,7 +484,7 @@ describe('Florida statute pass, county', () => {
     [
       BROWARD,
       'Broward County Commissioner, District 1',
-      'county-commissioner-district-1',
+      'county-commissioner-charter-district-1',
       COMMISSION,
     ],
     [
@@ -696,9 +696,10 @@ describe('Florida statute pass, county', () => {
 
   it('terms start as the law says', () => {
     // Constitutional county row officers take office on the first Tuesday after the first Monday
-    // in January (s. 100.041(4)); first Tuesday of January is exact through 2037. County
-    // commissioners remain null until charter-county start dates are separated from non-charter
-    // counties.
+    // in January (s. 100.041(4)); first Tuesday of January is exact through 2037. Non-charter
+    // county commissioners (47 counties) start on the second Tuesday following the November
+    // general election (s. 100.041(2)(a), F.S.); the 19 non-Miami-Dade charter counties remain
+    // null because s. 100.041(2)(b) permits a charter ordinance to set another date.
     const rowOfficers = new Set([
       'clerk-of-the-circuit-court',
       'sheriff',
@@ -713,18 +714,37 @@ describe('Florida statute pass, county', () => {
       nth_weekday: { n: 1, weekday: 'tue' as const },
       year_offset: 1,
     };
-    expect(own).toHaveLength(65);
+    const nonCharterCommissioners = new Set([
+      'county-commissioner-district-1',
+      'county-commissioner-district-2',
+      'county-commissioner-district-3',
+      'county-commissioner-district-4',
+      'county-commissioner-district-5',
+    ]);
+    const thirdTuesdayNov = {
+      month: 11,
+      day: null,
+      nth_weekday: { n: 3, weekday: 'tue' as const },
+      year_offset: 0,
+    };
+    expect(own).toHaveLength(70);
     for (const entry of own) {
       if (rowOfficers.has(entry.key)) {
         expect(entry.term_start?.value, entry.key).toEqual(firstTuesdayJan);
         expect(entry.term_start?.citation, entry.key).toBe('s. 100.041(4), F.S.');
+      } else if (nonCharterCommissioners.has(entry.key)) {
+        expect(entry.term_start?.value, entry.key).toEqual(thirdTuesdayNov);
+        expect(entry.term_start?.citation, entry.key).toBe('s. 100.041(2)(a), F.S.');
       } else {
         expect(entry.term_start, entry.key).toBeNull();
       }
     }
-    for (const key of ['county-commissioner-district-2', 'miami-dade-mayor']) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
-    }
+    expect(mergedEntry('county-commissioner-district-2').term_start?.value).toEqual(
+      thirdTuesdayNov,
+    );
+    expect(mergedEntry('county-commissioner-charter-district-2').term_start).toBeNull();
+    expect(termStartDate(thirdTuesdayNov, 2026)).toBe('2026-11-17');
+    expect(mergedEntry('miami-dade-mayor').term_start).toBeNull();
     expect(mergedEntry('sheriff').term_start?.value).toEqual(firstTuesdayJan);
     // The nearest rule the shape holds matches 2029 (January 2) and diverges after the 2040
     // election (January 1 vs January 8, 2041).
