@@ -1609,7 +1609,6 @@ const H10: RetentionRule = {
   tables: ['data_owner_uploads'],
   run: (ctx, now) => {
     const cutoff = before(now, OWNER_UPLOAD_ABANDON_MS);
-    // A batch is the most keys one DeleteObjects call takes.
     return runBatches(async () => {
       // index: data_owner_uploads_pending
       const rows = await ctx.db.execute<{ id: string; media_key: string }>(
@@ -1622,11 +1621,13 @@ const H10: RetentionRule = {
       if (rows.length === 0) {
         return 0;
       }
-      await deleteKeys(
+      await deleteMediaObjects(
         ctx.storage.media,
         rows.map((row) => row.media_key),
-        { signal: ctx.signal, afterBatch: () => ctx.touch() },
+        'cleanup',
+        mediaOptions(ctx, now),
       );
+      await ctx.touch();
       return changed(
         ctx,
         sql`update data_owner_uploads set failed_reason = 'abandoned'

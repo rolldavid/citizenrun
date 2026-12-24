@@ -2475,6 +2475,8 @@ describe('J-cleanup.retention', () => {
       completed: { object: true, failedReason: null },
       copied: { object: true, failedReason: null },
     });
+    // Deleted through the media trash (OPS-media-trash).
+    expect(await objectExists(`trash/${isoDay(now)}/${stale.mediaKey}`)).toBe(true);
     expect(ruleRows()['H10']).toBe(1);
   });
 

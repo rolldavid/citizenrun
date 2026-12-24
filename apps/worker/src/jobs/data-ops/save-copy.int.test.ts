@@ -95,6 +95,8 @@ describe('J-data-ops.save-copy', () => {
       failedReason: null,
     });
     expect(await getTestObject('media', upload.mediaKey)).toBeNull();
+    // Deleted through the media trash (OPS-media-trash).
+    expect(await getTestObject('media', `trash/2027-01-11/${upload.mediaKey}`)).toEqual(BODY);
 
     // A second send finds it copied and does nothing.
     const again = await runJob(dataOpsSaveCopy, { uploadId: upload.id }, { clock });
@@ -132,10 +134,12 @@ describe('J-data-ops.save-copy', () => {
   it('an object larger than declared gives too_large and is deleted', async () => {
     const upload = await insertUpload({ declaredBytes: BODY.byteLength - 1 });
     await putTestObject('media', upload.mediaKey, BODY, 'application/pdf');
-    const result = await runJob(dataOpsSaveCopy, { uploadId: upload.id });
+    const clock = new FakeClock(NOW);
+    const result = await runJob(dataOpsSaveCopy, { uploadId: upload.id }, { clock });
     expect(result.outcome).toBe('completed');
     expect(await uploadRow(upload.id)).toMatchObject({ failedReason: 'too_large' });
     expect(await getTestObject('media', upload.mediaKey)).toBeNull();
+    expect(await getTestObject('media', `trash/2027-01-11/${upload.mediaKey}`)).toEqual(BODY);
     expect(await listTestKeys('data', 'owner-saves/')).toEqual([]);
   });
 
