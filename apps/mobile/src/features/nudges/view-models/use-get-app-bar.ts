@@ -27,6 +27,7 @@ export function useGetAppBar(): GetAppBarViewModel {
   return {
     showing,
     text: t(GET_APP_BAR.textKey),
+    shortText: t(GET_APP_BAR.shortTextKey),
     buttonLabel: t(GET_APP_BAR.buttonKey),
     onGetApp: () => {
       const routeClass = routeClassOf(pathname);
