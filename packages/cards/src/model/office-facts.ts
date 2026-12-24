@@ -4,9 +4,11 @@ import {
   formatDate,
   formatNumber,
   isAbout,
+  localDateTimeIn,
 } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
+import { dateLineFits } from '../regions/facts.tsx';
 import {
   compactCountText,
   compactMoneyText,
@@ -26,9 +28,11 @@ import type { BigNumberModel, FactModel } from './region-models.ts';
 /** A fact figure is compact from this many up; a money fact from this many dollars. */
 const FACT_COMPACT_FROM = 10_000;
 /** A day count of this many or fewer puts its label on the flag. */
-const FLAG_DAYS = 7;
-/** From this many days the date line prints the year in place of the weekday. */
-const YEAR_FROM_DAYS = 330;
+export const FLAG_DAYS = 7;
+/** From this many days a date prints its year in place of the weekday. */
+export const YEAR_FROM_DAYS = 330;
+/** The most days a canvas counts. A deadline further away is its month and its year. */
+const COUNTED_DAYS = 365;
 const CENTS = 100;
 
 /** What an office pays, per its period; `none` is an unpaid office. */
@@ -68,7 +72,7 @@ export function officePay(office: OfficeSummary): OfficePay | null {
 
 /** Where an office's filing stands for a day count. */
 export type FilingCount =
-  | { kind: 'countable'; days: number; date: string }
+  | { kind: 'countable'; days: number; date: string; zone: string | null }
   | { kind: 'closed' }
   | { kind: 'noElection' }
   | { kind: 'unknown' };
@@ -97,9 +101,45 @@ export function filingCount(office: OfficeSummary, ctx: CardContext): FilingCoun
       return { kind: window.state };
     }
     const days = window.state === 'open' ? window.daysLeft : window.closesInDays;
-    return { kind: 'countable', days, date: deadline.date };
+    return { kind: 'countable', days, date: deadline.date, zone: deadline.timezone };
   }
   return office.filingStatus === 'no_election' ? { kind: 'noElection' } : { kind: 'unknown' };
+}
+
+/** True when a deadline is too far off to count days to: its month and its year are said instead. */
+export function isFarDeadline(days: number): boolean {
+  return days > COUNTED_DAYS;
+}
+
+/** The first of the lines that fits a fact tile whole; the last, the shortest, when none does. */
+function firstThatFits(lines: readonly [string, ...string[]]): string {
+  return lines.find(dateLineFits) ?? lines.at(-1) ?? lines[0];
+}
+
+/**
+ * The closing date under a day count, whole. Where the tile has no room for it the weekday goes
+ * first, then "closes"; the year goes last, and only in the year that is running.
+ */
+function closesLine(
+  filing: Extract<FilingCount, { kind: 'countable' }>,
+  t: TFunction,
+  ctx: CardContext,
+): string {
+  const { days, date, zone } = filing;
+  const medium = formatDate(date, ctx.locale, 'medium');
+  const dated = t('cards:fact.closesYear', { date: medium });
+  const today = localDateTimeIn(zone, ctx.now).date;
+  const bare =
+    date.slice(0, 4) === today.slice(0, 4)
+      ? [medium, formatDate(date, ctx.locale, 'short')]
+      : [medium];
+  return days >= YEAR_FROM_DAYS
+    ? firstThatFits([dated, ...bare])
+    : firstThatFits([
+        t('cards:fact.closes', { date: formatDate(date, ctx.locale, 'weekdayShort') }),
+        dated,
+        ...bare,
+      ]);
 }
 
 /** A count as a fact figure: compact from 10,000. */
@@ -222,26 +262,35 @@ function votesFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactM
 }
 
 /**
- * Days to file as a fact: the count with its closing date, on the flag at seven days or fewer;
- * or "closed", "none set" or the unknown phrase when the days cannot be counted. A day count is
- * exact, so it never takes the estimate word, and it never appears without its date.
+ * Days to file as a fact: the count with its closing date, on the flag at seven days or fewer; past
+ * a year, the month and the year filing closes with the whole date under them, and no count; or
+ * "closed", "none set" or the unknown phrase when the days cannot be counted. A day count is exact,
+ * so it never takes the estimate word, and it never appears without its date.
  */
 export function daysToFileFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactModel {
   const filing = filingCount(office, ctx);
   switch (filing.kind) {
     case 'countable':
+      if (isFarDeadline(filing.days)) {
+        return {
+          kind: 'figure',
+          value: formatDate(filing.date, ctx.locale, 'monthYear'),
+          aboutWord: null,
+          label: t('cards:fact.filingCloses'),
+          flag: false,
+          dateLine: firstThatFits([
+            formatDate(filing.date, ctx.locale, 'weekdayMedium'),
+            formatDate(filing.date, ctx.locale, 'medium'),
+          ]),
+        };
+      }
       return {
         kind: 'figure',
         value: countText(filing.days, ctx),
         aboutWord: null,
         label: t('cards:fact.daysToFile', { count: filing.days }),
         flag: filing.days <= FLAG_DAYS,
-        dateLine:
-          filing.days >= YEAR_FROM_DAYS
-            ? t('cards:fact.closesYear', { date: formatDate(filing.date, ctx.locale, 'medium') })
-            : t('cards:fact.closes', {
-                date: formatDate(filing.date, ctx.locale, 'weekdayShort'),
-              }),
+        dateLine: closesLine(filing, t, ctx),
       };
     case 'closed':
       return {
@@ -338,7 +387,8 @@ export function officeFigures(
     };
   }
   const filing = filingCount(office, ctx);
-  if (filing.kind === 'countable') {
+  // A deadline too far off to count is no number to lead with: it keeps its own tile.
+  if (filing.kind === 'countable' && !isFarDeadline(filing.days)) {
     return {
       big: bigFigure(
         countText(filing.days, ctx),

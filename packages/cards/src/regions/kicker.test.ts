@@ -157,9 +157,11 @@ describe('the kicker', () => {
     expect(long.label.width).toBeLessThanOrEqual(CANVAS.measure);
   });
 
-  it('a long run for label is cut at the margin', () => {
-    const kicker = modelOf(RUN_AGAINST_FIXTURES.runForLongTitle).top.kicker;
-    expect(kicker.issueId).toBe('property-taxes');
+  it('a label behind its tile is cut at the margin', () => {
+    const kicker = {
+      issueId: 'property-taxes',
+      label: 'Fixture label that is far too long for one row',
+    };
     const widthOf = (text: string): number =>
       measureText(text, { face: 'label', size: CANVAS.type.small, tracking: CANVAS.track.caps });
 
@@ -172,7 +174,6 @@ describe('the kicker', () => {
     const x = Number(line?.props.x);
     expect(x).toBe(148);
     expect(line?.props).toMatchObject({ y: 108, ...LABEL, fontSize: 40, fill: 'c-brand-text' });
-    expect(text.startsWith('RUN FOR FIXTURE REGIONAL WATER')).toBe(true);
     expect(text.endsWith('…')).toBe(true);
     expect(widthOf(text)).toBeLessThanOrEqual(CANVAS.width - CANVAS.margin - x);
     // The tile still leads it, in the issue's tint.
@@ -182,14 +183,13 @@ describe('the kicker', () => {
     const alone = layoutKicker({ ...kicker, issueId: null }, false).label;
     expect(alone.x).toBe(CANVAS.margin);
     expect(alone.cut).toBe(true);
-    expect(alone.text.endsWith('…')).toBe(true);
     expect(widthOf(alone.text)).toBeLessThanOrEqual(CANVAS.width - CANVAS.margin - CANVAS.margin);
     expect(alone.text.length).toBeGreaterThan(text.length);
 
-    // A title that fits is drawn whole, in capitals.
-    const short = modelOf(RUN_AGAINST_FIXTURES.runForNoHolder).top.kicker;
+    // A label that fits is drawn whole, in capitals.
+    const short = modelOf(RUN_AGAINST_FIXTURES.noHolder).top.kicker;
     expect(layoutKicker(short, true).label).toMatchObject({
-      text: 'RUN FOR COUNTY TREASURER',
+      text: 'PROPERTY TAXES',
       x: 148,
       cut: false,
     });

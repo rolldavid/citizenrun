@@ -267,7 +267,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
           testID: FUNDING_DEPTH_TEST_IDS.sources,
         });
   // The reports filed with the state about the person belong to the scope, not to a period.
-  const lobbying = presentLobbyingGroup(money.lobbying, funding, {
+  const lobbying = presentLobbyingGroup(money.lobbying, funding, ctx, {
     onOpenRow: (key) => {
       setDetail({ kind: 'lobbying', key, open: true });
     },

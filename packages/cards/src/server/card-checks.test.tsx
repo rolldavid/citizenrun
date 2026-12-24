@@ -20,7 +20,6 @@ import type { HeadlineModel } from '../model/headline-parts.ts';
 import { buildSpotlightTitleModel } from '../model/issue-spotlight.ts';
 import { buildStoryModel } from '../model/nationwide-story.ts';
 import { buildNewFilingModel } from '../model/new-filing.ts';
-import { runForApplies } from '../model/office-text.ts';
 import { buildPaidTitleModel } from '../model/paid-offices.ts';
 import type { BigNumberModel, FactModel } from '../model/region-models.ts';
 import { buildResultsModel } from '../model/results.ts';
@@ -65,8 +64,8 @@ type Fixture = {
   pseudo: boolean;
   /** The data the canvas was built from: what it may cut is one of its strings. */
   data: unknown;
-  /** The model of a run-against canvas, with whether its kicker names the office. */
-  runAgainst: { model: RunAgainstModel; kickerHoldsData: boolean } | null;
+  /** The model of a run-against canvas; null for every other. */
+  runAgainst: RunAgainstModel | null;
   render: (colors: CanvasColors) => ReactElement;
 };
 
@@ -146,7 +145,7 @@ function feedAndShareFixtures(): Fixture[] {
       themes: BOTH,
       pseudo: fixture.drawLocale === 'pseudo',
       data: fixture.data,
-      runAgainst: { model, kickerHoldsData: runForApplies(fixture.data) },
+      runAgainst: model,
       render: (colors) => createElement(CardCanvas, { page, colors, width: CARD_SIZE.width }),
     });
   }
@@ -303,6 +302,7 @@ function factField(fact: FactModel): Field {
     [tEn('cards:fact.daysToFile_one')]: 'days',
     [tEn('cards:fact.daysToFile_other')]: 'days',
     [tEn('cards:fact.filing')]: 'days',
+    [tEn('cards:fact.filingCloses')]: 'days',
     [tEn('cards:fact.nextElection')]: 'days',
   };
   return byLabel[fact.label] ?? fact.label;
@@ -361,10 +361,10 @@ describe('the feed and share fixtures', () => {
         continue;
       }
       if (fixture.runAgainst !== null) {
-        const { model } = fixture.runAgainst;
-        const [first, second] = model.facts.map(factField);
+        const { big, facts } = fixture.runAgainst;
+        const [first, second] = facts.map(factField);
         expect(first, fixture.name).not.toBe(second);
-        expect([first, second], fixture.name).not.toContain(bigField(model.big));
+        expect([first, second], fixture.name).not.toContain(bigField(big));
       }
       for (const theme of fixture.themes) {
         const texts = textsOf(markupOf(fixture, theme));
@@ -425,12 +425,7 @@ describe('the feed and share fixtures', () => {
         continue;
       }
       if (fixture.runAgainst !== null) {
-        expect(
-          runAgainstFitProblems(fixture.runAgainst.model, {
-            kickerHoldsData: fixture.runAgainst.kickerHoldsData,
-          }),
-          fixture.name,
-        ).toEqual([]);
+        expect(runAgainstFitProblems(fixture.runAgainst), fixture.name).toEqual([]);
         continue;
       }
       const strings = dataStrings(fixture.data).map((value) => value.toLowerCase());
