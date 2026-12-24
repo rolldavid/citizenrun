@@ -1,0 +1,192 @@
+import { Readable } from 'node:stream';
+import { describe, expect, it } from 'vitest';
+import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import {
+  MN_CFB_GRID_URL,
+  MN_CFB_OFFICIALS,
+  MN_CFB_VIEWER_URL,
+  parseMnCfbOfficialsJson,
+  readMnCfbOfficials,
+} from './mn-cfb-officials.ts';
+
+function streamFetcher(
+  bucket: ReturnType<typeof createMemoryBucket>,
+  response: { readonly body: string } | 'challenge',
+): Fetcher & { readonly streamRequests: FetchRequest[] } {
+  const base = fakeFetcher(bucket, {});
+  const streamRequests: FetchRequest[] = [];
+  return {
+    ...base,
+    streamRequests,
+    async stream(req, consumer) {
+      streamRequests.push(req);
+      if (response === 'challenge') return { kind: 'challenge', status: 403 };
+      const bytes = new TextEncoder().encode(response.body);
+      const result = await consumer(Readable.from([bytes]), {
+        status: 200,
+        contentType: 'application/json',
+        etag: null,
+        lastModified: null,
+        contentRange: null,
+        contentLength: bytes.byteLength,
+      });
+      return {
+        kind: 'streamed',
+        finalUrl: req.url,
+        status: 200,
+        bytes: bytes.byteLength,
+        aborted: result === 'abort',
+      };
+    },
+  };
+}
+
+const SAMPLE_GRID_JSON = {
+  data: [
+    // Elected SWCD supervisors (5-seat cap)
+    {
+      agency_name: 'Dakota County SWCD',
+      office_title: 'Supervisor District 1',
+      official_name: 'Nolan, Laura',
+      email: 'laura@example.org',
+      phone: '651-555-0100',
+    },
+    {
+      agency_name: 'Dakota County SWCD',
+      office_title: 'Supervisor District 2',
+      official_name: 'Kevin Walsh',
+    },
+    // Elected County Commissioners (Hennepin allows 7; Aitkin allows 5)
+    {
+      agency_name: 'Aitkin County',
+      office_title: 'County Commissioner District 3',
+      official_name: 'Travis Leiviska',
+      updated_date: '2026-08-15',
+    },
+    // Elected Minnesota Judges
+    {
+      agency_name: 'Minnesota Supreme Court',
+      office_title: 'Chief Justice',
+      official_name: 'Hudson, Natalie',
+    },
+    {
+      agency_name: '8th Judicial District',
+      office_title: 'District Court Judge',
+      official_name: 'Thomas Van Hon',
+    },
+    // Excluded: retired/senior judge, referee, watershed appointee, state agency appointee, staff
+    {
+      agency_name: '8th Judicial District',
+      office_title: 'Senior Judge',
+      official_name: 'Retired Person',
+    },
+    {
+      agency_name: '4th Judicial District',
+      office_title: 'District Court Referee',
+      official_name: 'Appointed Referee',
+    },
+    {
+      agency_name: 'Minnehaha Creek Watershed District',
+      office_title: 'Board Member',
+      official_name: 'Appointed Manager',
+    },
+    {
+      agency_name: 'Metropolitan Council',
+      office_title: 'Council Member',
+      official_name: 'State Appointee',
+    },
+    {
+      agency_name: 'Dakota County SWCD',
+      office_title: 'District Manager',
+      official_name: 'Staff Manager',
+    },
+    // Over-capacity SWCD board (6 > 5) must be held whole
+    { agency_name: 'Overfull SWCD', office_title: 'Supervisor', official_name: 'Alice Alpha' },
+    { agency_name: 'Overfull SWCD', office_title: 'Supervisor', official_name: 'Bob Bravo' },
+    { agency_name: 'Overfull SWCD', office_title: 'Supervisor', official_name: 'Carol Charlie' },
+    { agency_name: 'Overfull SWCD', office_title: 'Supervisor', official_name: 'Dan Delta' },
+    { agency_name: 'Overfull SWCD', office_title: 'Supervisor', official_name: 'Eve Echo' },
+    { agency_name: 'Overfull SWCD', office_title: 'Supervisor', official_name: 'Frank Foxtrot' },
+  ],
+};
+
+describe('Minnesota CFB Agencies with Their Officials reader', () => {
+  it('retains elected SWCD supervisors, County Commissioners, and Judges while excluding appointees, staff, retired judges, PII, and over-capacity rosters', () => {
+    const parsed = parseMnCfbOfficialsJson(SAMPLE_GRID_JSON, {
+      sourceUrl: MN_CFB_VIEWER_URL,
+      readOn: '2026-12-24',
+    });
+    expect(parsed).not.toBeNull();
+    if (!parsed) return;
+
+    expect(
+      parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.seat, r.holder?.full]),
+    ).toEqual([
+      ['county', 'Aitkin', 'County Commissioner', 'District 3', 'Travis Leiviska'],
+      ['special_district', '8th Judicial District', 'District Court Judge', null, 'Thomas Van Hon'],
+      [
+        'special_district',
+        'Minnesota Supreme Court',
+        'Supreme Court Justice',
+        null,
+        'Natalie Hudson',
+      ],
+      [
+        'special_district',
+        'Dakota County Soil and Water Conservation District',
+        'Soil and Water Conservation District Supervisor',
+        'District 2',
+        'Kevin Walsh',
+      ],
+      [
+        'special_district',
+        'Dakota County Soil and Water Conservation District',
+        'Soil and Water Conservation District Supervisor',
+        'District 1',
+        'Laura Nolan',
+      ],
+    ]);
+
+    const serialized = JSON.stringify(parsed.rows);
+    expect(serialized).not.toContain('Retired Person');
+    expect(serialized).not.toContain('Appointed Referee');
+    expect(serialized).not.toContain('Appointed Manager');
+    expect(serialized).not.toContain('State Appointee');
+    expect(serialized).not.toContain('Staff Manager');
+    expect(serialized).not.toContain('Alice Alpha');
+    expect(serialized).not.toContain('laura@example.org');
+    expect(serialized).not.toContain('651-555-0100');
+
+    expect(parsed.unread.some((line) => line.includes('Overfull'))).toBe(true);
+  });
+
+  it('streams the JSON grid strictly in memory with zero bucket writes', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = streamFetcher(bucket, { body: JSON.stringify(SAMPLE_GRID_JSON) });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-24T12:00:00Z') });
+
+    const result = await readMnCfbOfficials(ctx);
+    expect(result.kind).toBe('ok');
+    if (result.kind !== 'ok') return;
+
+    expect(result.directory).toBe(MN_CFB_OFFICIALS.key);
+    expect(result.rows).toHaveLength(5);
+    expect(result.counts.documents).toBe(1);
+    expect(fetcher.streamRequests).toHaveLength(1);
+    expect(fetcher.streamRequests[0]?.url).toBe(MN_CFB_GRID_URL);
+    expect(fetcher.streamRequests[0]?.transientStream).toBe(true);
+    const keys: string[] = [];
+    for await (const entry of bucket.list('')) keys.push(entry.key);
+    expect(keys).toEqual([]);
+  });
+
+  it('returns refused when the grid endpoint answers with a challenge', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = streamFetcher(bucket, 'challenge');
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-24T12:00:00Z') });
+    const result = await readMnCfbOfficials(ctx);
+    expect(result.kind).toBe('refused');
+  });
+});
