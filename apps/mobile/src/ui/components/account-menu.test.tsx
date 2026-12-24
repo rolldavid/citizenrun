@@ -66,15 +66,21 @@ describe('AccountMenu', () => {
 
   it('shows the name and the handle, and names the button by the person', () => {
     const button = draw(STATES.labeled);
-    // The initials, then the words beside them.
-    expect(button.textContent).toBe('CWCarol Wynn@carol_wynn');
-    expect(button.getAttribute('aria-label')).toContain('Carol Wynn');
+    // The initials lie over the button and never in it: its name holds every word in it.
+    expect(button.textContent).toBe('Carol Wynn @carol_wynn');
+    expect(button.getAttribute('aria-label')).toBe('Carol Wynn @carol_wynn, account menu');
+    expect(screen.getByText('CW')).toBeTruthy();
     expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('draws the initials alone over the button in a narrow rail', () => {
+    expect(draw(STATES.icon).textContent).toBe('');
+    expect(screen.getByText('CW')).toBeTruthy();
+  });
+
   it('shows the handle once where there is no name', () => {
-    expect(draw(STATES.handleOnly).textContent).toBe('d@dana_okafor');
-    expect(draw(STATES.noHandle).textContent).toBe('DODana Okafor');
+    expect(draw(STATES.handleOnly).textContent).toBe('@dana_okafor');
+    expect(draw(STATES.noHandle).textContent).toBe('Dana Okafor');
   });
 
   it('opens four rows, the theme in use at the end of Appearance', () => {

@@ -1,11 +1,10 @@
-import { PostViewPageSchema } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page, Response, TestInfo } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
-import { pathOf } from './helpers/api.ts';
 import { expectNoCspViolations, watchCsp } from './helpers/csp.ts';
 import { mapLocator, waitForMapReady } from './helpers/map.ts';
+import { postOfSeed02 } from './helpers/posts.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
 import { seedUser, signedInState } from './helpers/session.ts';
 
@@ -51,25 +50,6 @@ const FIRST_CHUNK = /<script[^>]*\ssrc="(\/_expo\/static\/js\/web\/[^"]+)"/;
 type PublicPage = { name: string; path: string; ready: string };
 /** A signed-in screen; a marker that is hidden by design is only waited for in the page. */
 type Screen = PublicPage & { hiddenMarker?: true };
-
-/** The newest live post of seed account 02: the seed fact, else read from E-USR-02. */
-async function postOfSeed02(request: APIRequestContext): Promise<string> {
-  const fact = readSeedFacts().postOfSeed02;
-  if (fact !== undefined) {
-    return fact;
-  }
-  const answer = await request.get(pathOf('listUserPosts', POSTER), {
-    headers: { 'X-OS-Client': 'web' },
-  });
-  expect(answer.status(), 'E-USR-02 lists the posts').toBe(200);
-  const newest = PostViewPageSchema.parse(await answer.json()).items.find(
-    (entry) => entry.status === 'live',
-  );
-  if (newest === undefined) {
-    throw new Error(`${POSTER} has no live post`);
-  }
-  return newest.id;
-}
 
 /**
  * The landing page and the four public pages. While the sample holds no candidacy the person's

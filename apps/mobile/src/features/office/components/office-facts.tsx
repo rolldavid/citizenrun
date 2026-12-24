@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -96,6 +97,22 @@ export function FactGrid({ rows }: { rows: readonly Fact[] }): JSX.Element {
  */
 export function saidWith(sentence: string, caption: string | null): string {
   return caption === null ? sentence : [sentence, caption].join(' ');
+}
+
+/**
+ * The name of a pressed wash panel that has words over its figure: every word it shows, in the order
+ * it draws them, as a person says what they see.
+ */
+export function washName(
+  label: string,
+  value: DisplayValue,
+  caption: string | null,
+  t: TFunction,
+): string {
+  const text = value.text ?? '';
+  const drawn = value.about ? t('common:aboutValue', { value: text }) : text;
+  const name = t('common:ui.factRow.label', { label, value: drawn });
+  return caption === null ? name : t('common:ui.factTile.withCaption', { name, caption });
 }
 
 /**

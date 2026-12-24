@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import { PostViewPageSchema, brandVariant } from '@citizenrun/shared';
+import { brandVariant } from '@citizenrun/shared';
 import { encodeQr } from '@citizenrun/shared/qr';
 import { expect, test } from '@playwright/test';
 import type {
@@ -13,12 +13,12 @@ import type {
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
-import { pathOf } from './helpers/api.ts';
 import { closeAppBar } from './helpers/app-bar.ts';
 import { E2E_NOW, freezeClock } from './helpers/clock.ts';
 import { expectNoCspViolations, watchCsp } from './helpers/csp.ts';
 import { memberFor } from './helpers/messages.ts';
 import { anyNudge, boxOf, boxesIntersect, nudge, watchBeacons } from './helpers/nudges.ts';
+import { postOfSeed02 } from './helpers/posts.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
 import { shot } from './helpers/shot.ts';
 
@@ -64,25 +64,6 @@ type PublicPage = {
 
 function isDesktop(testInfo: TestInfo): boolean {
   return testInfo.project.name.startsWith('desktop');
-}
-
-/** The newest live post of seed account 02: the seed fact, else read from E-USR-02. */
-async function postOfSeed02(request: APIRequestContext): Promise<string> {
-  const fact = readSeedFacts().postOfSeed02;
-  if (fact !== undefined) {
-    return fact;
-  }
-  const answer = await request.get(pathOf('listUserPosts', POSTER), {
-    headers: { 'X-OS-Client': 'web' },
-  });
-  expect(answer.status(), 'E-USR-02 lists the posts').toBe(200);
-  const newest = PostViewPageSchema.parse(await answer.json()).items.find(
-    (entry) => entry.status === 'live',
-  );
-  if (newest === undefined) {
-    throw new Error(`${POSTER} has no live post`);
-  }
-  return newest.id;
 }
 
 /**
@@ -390,7 +371,8 @@ test('keyboard', async ({ page }, testInfo) => {
     expect(walk.reached, `${target.name}: Tab reaches controls`).toBeGreaterThan(0);
     expect(walk.ringless, `${target.name}: controls focused with no ring`).toEqual([]);
     expect(walk.missed, `${target.name}: controls Tab never reaches`).toEqual([]);
-    if (isDesktop(testInfo)) {
+    // The footer that offers the app stands under a post.
+    if (isDesktop(testInfo) && target.footer !== null) {
       const opener = page.getByTestId(publicIds.openInApp);
       await opener.focus();
       await page.keyboard.press('Enter');

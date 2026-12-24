@@ -118,3 +118,35 @@ describe('a sheet over a dialog on the web', () => {
     expect(modalRoot(DIALOG)?.getAttribute('role')).toBe('dialog');
   });
 });
+
+describe('a sheet on its way out on the web', () => {
+  it.each([
+    { what: 'a phone sheet', width: 390, height: 844 },
+    { what: 'its dialog', width: 1440, height: 900 },
+  ] as const)(
+    '$what can take no focus back from the screen a press on it opened',
+    async ({ width, height }) => {
+      cleanup();
+      setViewport(width, height);
+      const sheet = (open: boolean): JSX.Element => (
+        <Sheet open={open} onClose={() => undefined} title="Fixture sheet" testID={SHEET}>
+          <Button
+            variant="secondary"
+            label="Fixture row"
+            onPress={() => undefined}
+            testID="post.tag-office"
+          />
+        </Sheet>
+      );
+      const view = renderWithProviders(sheet(true));
+      await settle();
+      expect(document.querySelector('[inert]')).toBeNull();
+
+      view.rerender(sheet(false));
+      expect(screen.getByTestId(SHEET).closest('[inert]')).not.toBeNull();
+      // Opened again before it has gone, it takes the focus as before.
+      view.rerender(sheet(true));
+      expect(document.querySelector('[inert]')).toBeNull();
+    },
+  );
+});

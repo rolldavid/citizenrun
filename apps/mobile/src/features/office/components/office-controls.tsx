@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { WordSpace } from '@/ui/components/fact-row';
 import { IssueTile } from '@/ui/components/issue-tile';
 import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { SectionHeader } from '@/ui/components/section-header';
@@ -26,9 +27,12 @@ const WORDS: ViewStyle = { flexShrink: 1 };
 const TILES: ViewStyle = { flexDirection: 'row', gap: space.x1, marginLeft: 'auto' };
 const DESCRIPTION: ViewStyle = { marginTop: space.x1 };
 
-/** What a power's row says as one target: its name, how far the office decides it, and what it is. */
+/**
+ * What a power's row says as one target: every word it shows, in the order it draws them, then the
+ * issues its tiles stand for, which it shows as pictures.
+ */
 function nameOf(row: PowerRow): string {
-  return [row.title, row.relevance, ...row.tiles.map((tile) => tile.label), row.description]
+  return [row.title, row.relevance, row.description, ...row.tiles.map((tile) => tile.label)]
     .filter((part): part is string => part !== null && part !== '')
     .join('. ');
 }
@@ -41,6 +45,7 @@ function Power({ row }: { row: PowerRow }): JSX.Element {
         title={row.title}
         subtitle={
           <>
+            <WordSpace />
             <View style={RELEVANCE_LINE}>
               {row.relevance === null ? null : (
                 <View style={WORDS}>
@@ -63,6 +68,7 @@ function Power({ row }: { row: PowerRow }): JSX.Element {
                 </View>
               )}
             </View>
+            <WordSpace />
             {row.description === '' ? null : (
               <View style={DESCRIPTION}>
                 <Text role="caption" tone="secondary">
