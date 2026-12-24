@@ -26,7 +26,7 @@ import {
 import { useNow } from '@/lib/now';
 import { askForAccount, explorePathOf } from '@/lib/pending-action';
 import type { PendingAction } from '@/lib/pending-action';
-import { useSessionPresence } from '@/lib/session-state';
+import { useAssumedPresence } from '@/lib/session-state';
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 import type { OfficeEntry } from '@/lib/view-models/common.types';
 import { buildUserEntry } from '@/lib/view-models/user-href';
@@ -277,7 +277,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const linked = useOfficeForMap(office);
   const { me, source: meSource } = useMe();
   // Known to have no session: Explore is built from public data alone (D-1088).
-  const presence = useSessionPresence();
+  const presence = useAssumedPresence();
   const isVisitor = presence === 'absent';
   const typedZip = useVisitorZip();
   const zipHome = useZipHome(isVisitor ? typedZip : null);

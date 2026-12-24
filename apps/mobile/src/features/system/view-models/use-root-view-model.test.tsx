@@ -483,6 +483,33 @@ describe('useRootViewModel', () => {
     expect(getSessionPresence()).toBe('present');
   });
 
+  it('draws the shell for a visitor while Me fails on the web, and redirects nobody', async () => {
+    sessionFake.scriptPresence('unknown');
+    setRoute('/explore');
+    stub.use([{ method: 'GET', path: '/v1/me', reply: apiError(503, 'unavailable') }]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.viewer).toBe('visitor');
+    });
+    expect(result.current.shell).toMatchObject({ mode: 'app', active: 'explore', signedIn: false });
+    expect(getViewerPresence()).toBe('signedOut');
+    // Nothing is known, so nothing is ended and nobody is sent away.
+    expect(getSessionPresence()).toBe('unknown');
+    expect(endLocalCalls()).toEqual([]);
+    expect(routerCalls).toEqual([]);
+
+    // The answer takes over when it comes.
+    stub.use([meRoute()]);
+    await act(async () => {
+      await queryClient.get().refetchQueries();
+    });
+    await waitFor(() => {
+      expect(result.current.shell).toMatchObject({ viewer: 'account', signedIn: true });
+    });
+    expect(getSessionPresence()).toBe('present');
+    expect(getViewerPresence()).toBe('signedIn');
+  });
+
   it('treats a 401 from Me as a logout and opens sign-in from a session route', async () => {
     sessionFake.scriptPresence('unknown');
     setRoute('/settings/export');

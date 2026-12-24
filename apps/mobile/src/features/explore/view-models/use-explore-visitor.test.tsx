@@ -14,7 +14,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetDailyLimit } from '@/lib/daily-limit';
 import { resetPendingAction, takePendingAction } from '@/lib/pending-action';
-import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import {
+  resetSessionPresence,
+  setSessionCheckFailed,
+  setSessionPresence,
+} from '@/lib/session-state';
 import { resetSignUpRequest, setSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import { clearVisitorZip, setVisitorZip } from '@/lib/visitor-zip';
 import { queryClient } from '@/platform/query-client';
@@ -219,6 +223,20 @@ function officeIds(hook: Hook): string[] {
 }
 
 describe('Explore for a visitor', () => {
+  it('waits to know who is here, and opens for a visitor where nobody can say', async () => {
+    resetSessionPresence();
+    const hook = mount();
+    await tick(1000);
+    expect(hook.result.current.status).toBe('loading');
+    expect(requests('GET', '/v1/explore')).toEqual([]);
+    act(() => {
+      setSessionCheckFailed(true);
+    });
+    await until(() => hook.result.current.status === 'ready');
+    expect(officeIds(hook)).toEqual([TREASURER.id]);
+    expect(visitorOf(hook).signUpHref).toBe('/sign-in?next=%2Fexplore');
+  });
+
   it('shows the nation and asks nothing that needs a session', async () => {
     const hook = await loaded('map');
     await until(() => dataOf(hook).map.props !== null);

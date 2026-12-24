@@ -24,7 +24,12 @@ import type { GuardSession } from '@/lib/navigation';
 import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
 import { usePushWiring } from '@/lib/push-wiring';
 import { useLiveUpdates } from '@/lib/realtime';
-import { getSessionPresence, setSessionPresence } from '@/lib/session-state';
+import {
+  getSessionPresence,
+  setSessionCheckFailed,
+  setSessionPresence,
+  useAssumedPresence,
+} from '@/lib/session-state';
 import { setViewerPresence } from '@/lib/viewer';
 import type { ViewerPresence } from '@/lib/viewer';
 import { clearVisitorZip } from '@/lib/visitor-zip';
@@ -87,6 +92,12 @@ export function useRootViewModel(): RootViewModel {
     if (me !== null && getSessionPresence() !== 'present') setSessionPresence('present');
   }, [me]);
 
+  const { checkFailed } = g;
+  useEffect(() => {
+    setSessionCheckFailed(checkFailed);
+  }, [checkFailed]);
+  const assumedPresence = useAssumedPresence();
+
   // Logging out closes the create dialog and forgets what a finished press came to. An account has its
   // own districts, so the ZIP code typed before it is dropped (D-1088).
   useEffect(() => {
@@ -144,7 +155,7 @@ export function useRootViewModel(): RootViewModel {
   const shell = buildShell({
     path,
     system,
-    presence: g.presence,
+    presence: assumedPresence,
     session: guardSession,
     me,
     unreadActivity,
@@ -152,8 +163,12 @@ export function useRootViewModel(): RootViewModel {
     showGetAppBar,
   });
 
-  // What the guard knows of the session, for the features that read it (the nudge events, the landing page).
-  const viewerPresence = viewerPresenceOf(g.input.session.kind);
+  // What the shell knows of the session, for the features that read it (the nudge events, the landing page).
+  const viewerPresence = viewerPresenceOf(
+    g.input.session.kind === 'pending' && assumedPresence === 'absent'
+      ? 'none'
+      : g.input.session.kind,
+  );
   useEffect(() => {
     setViewerPresence(viewerPresence);
   }, [viewerPresence]);
