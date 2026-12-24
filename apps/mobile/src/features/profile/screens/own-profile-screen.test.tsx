@@ -134,6 +134,18 @@ const t = createI18n().getFixedT('en') as unknown as TFunction;
 const NOW = new Date();
 const ctx = { locale: 'en', now: NOW };
 const COMPACT = [390, 844] as const;
+/** The roles of everything a person can press, tick, choose or type in. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on the page has a name a screen reader says. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(
+      screen.queryAllByRole(role, { name: /\S/u }),
+      `${fixture}: a ${role} with no name`,
+    ).toHaveLength(screen.queryAllByRole(role).length);
+  }
+}
 const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 /** A phone's grid: the screen less its gutters. A cell of three is too narrow for a canvas. */
@@ -315,39 +327,48 @@ describe('OwnProfileScreenView', () => {
     ['light', EXPANDED, WIDE_GRID],
     ['dark', COMPACT, PHONE_GRID],
     ['dark', EXPANDED, WIDE_GRID],
-  ] as const)('renders every fixture (%s, %j)', (theme, viewport, gridWidth) => {
-    const errors = vi.spyOn(console, 'error');
-    const warnings = vi.spyOn(console, 'warn');
-    for (const [name, vm] of Object.entries(FIXTURES)) {
-      const root = draw(vm, viewport, { theme });
-      if (vm.status === 'ready' && vm.data.tab === 'bookmarks') {
-        gridAt(gridWidth);
+  ] as const)(
+    'renders every fixture with named controls (%s, %j)',
+    (theme, viewport, gridWidth) => {
+      const errors = vi.spyOn(console, 'error');
+      const warnings = vi.spyOn(console, 'warn');
+      for (const [name, vm] of Object.entries(FIXTURES)) {
+        const root = draw(vm, viewport, { theme });
+        if (vm.status === 'ready' && vm.data.tab === 'bookmarks') {
+          gridAt(gridWidth);
+        }
+        if (vm.status === 'ready' && vm.data.tab === 'posts') {
+          gridAt(gridWidth, POST_GRID);
+        }
+        // Every state keeps the frame: the screen, one main heading at most, and never a back button.
+        expect(root.getAttribute('data-testid'), name).toBe('profile.screen');
+        expect(screen.queryAllByRole('heading', { level: 1 }).length, name).toBeLessThanOrEqual(1);
+        expect(screen.queryByTestId('shell.app-bar-back'), name).toBeNull();
+        // A name does not change with the theme: the light pass reads them at each width.
+        if (theme === 'light') {
+          expectNamedControls(name);
+        }
+        if (vm.status === 'ready') {
+          // The handle in the bar, the header, the tabs, and one panel named by the open tab.
+          expect(screen.getByTestId('profile.settings'), name).toBeTruthy();
+          expect(screen.getByTestId('profile.header'), name).toBeTruthy();
+          expect(screen.getAllByRole('tab'), name).toHaveLength(3);
+          const panel = screen.getByRole('tabpanel');
+          expect(nameOf(panel), name).toBe(TAB_NAMES[vm.data.tab]);
+        }
+        // Everything a person can press carries an id.
+        for (const element of root.querySelectorAll('[role="button"], [role="link"], a')) {
+          expect(element.getAttribute('data-testid') ?? '', name).toMatch(TEST_ID);
+        }
       }
-      if (vm.status === 'ready' && vm.data.tab === 'posts') {
-        gridAt(gridWidth, POST_GRID);
-      }
-      // Every state keeps the frame: the screen, one main heading at most, and never a back button.
-      expect(root.getAttribute('data-testid'), name).toBe('profile.screen');
-      expect(screen.queryAllByRole('heading', { level: 1 }).length, name).toBeLessThanOrEqual(1);
-      expect(screen.queryByTestId('shell.app-bar-back'), name).toBeNull();
-      if (vm.status === 'ready') {
-        // The handle in the bar, the header, the tabs, and one panel named by the open tab.
-        expect(screen.getByTestId('profile.settings'), name).toBeTruthy();
-        expect(screen.getByTestId('profile.header'), name).toBeTruthy();
-        expect(screen.getAllByRole('tab'), name).toHaveLength(3);
-        const panel = screen.getByRole('tabpanel');
-        expect(nameOf(panel), name).toBe(TAB_NAMES[vm.data.tab]);
-      }
-      // Everything a person can press carries an id.
-      for (const element of root.querySelectorAll('[role="button"], [role="link"], a')) {
-        expect(element.getAttribute('data-testid') ?? '', name).toMatch(TEST_ID);
-      }
-    }
-    expect(errors).not.toHaveBeenCalled();
-    expect(warnings).not.toHaveBeenCalled();
-    errors.mockRestore();
-    warnings.mockRestore();
-  });
+      expect(errors).not.toHaveBeenCalled();
+      expect(warnings).not.toHaveBeenCalled();
+      errors.mockRestore();
+      warnings.mockRestore();
+    },
+    // Reading every control's name takes longer than drawing it, on a slow machine most of all.
+    60_000,
+  );
 
   it('the app bar', () => {
     const root = draw(fixtures.ownProfileRunning);

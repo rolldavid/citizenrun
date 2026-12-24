@@ -662,6 +662,8 @@ export const SELECTORS = {
     suspendedAppeal: 'system.suspended-appeal',
     suspendedContinue: 'system.suspended-continue',
     suspendedBanner: 'system.suspended-banner',
+    notFoundHome: 'system.not-found-home',
+    updateAction: 'system.update-action',
   },
   safety: {
     reportSheet: 'safety.report-sheet',

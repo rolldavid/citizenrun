@@ -37,6 +37,8 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 const COMPACT = [430, 932] as const;
 const EXPANDED = [1440, 900] as const;
 const MENU = 'safety.share-menu';
+/** The roles of everything a person can press, tick, choose or type in. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
 
 /** The menu and the control it stands by, under the app's toast host. */
 function Anchored({ vm }: { vm: ShareMenuViewModel }): JSX.Element {
@@ -80,6 +82,22 @@ afterEach(() => {
 });
 
 describe('ShareMenu', () => {
+  it('renders every fixture with named controls', () => {
+    const states = Object.entries(fixtures).filter(([name]) => name.startsWith('share'));
+    expect(states).toHaveLength(6);
+    for (const [name, vm] of states) {
+      const view = draw(vm as ShareMenuViewModel);
+      // A menu's rows are menu items; the rest are the roles of every other control.
+      for (const role of [...CONTROL_ROLES, 'menuitem']) {
+        expect(
+          screen.queryAllByRole(role, { name: /\S/u }),
+          `${name}: a ${role} with no name`,
+        ).toHaveLength(screen.queryAllByRole(role).length);
+      }
+      view.unmount();
+    }
+  });
+
   it('items follow the view-model', () => {
     // A phone's own share sheet copies too: one item.
     const phone = draw(fixtures.shareOpenPhone);

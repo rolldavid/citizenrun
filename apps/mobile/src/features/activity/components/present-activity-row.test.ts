@@ -471,6 +471,16 @@ describe('presentActivityRow', () => {
     expect(one?.ageLabel).toBe('56m');
   });
 
+  it('a count of a thousand and more is grouped, in the sentence and in the name', () => {
+    const row = presentActivityRow(
+      rowOf({ ...by([BELL, CRUZ], 1_234_567), type: 'follow' }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(row?.accessibleText).toBe('@test_bell and 1,234,566 other people followed you.');
+  });
+
   it('a grouped repost row reads the grouped sentence with count 2 for three actors and two avatars', () => {
     const three = presentActivityRow(
       rowOf({ ...by([BELL, CRUZ], 3), type: 'repost', post: POST }),

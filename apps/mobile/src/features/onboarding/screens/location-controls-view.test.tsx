@@ -261,7 +261,7 @@ describe('LocationControlsView', () => {
     fireEvent.click(screen.getByTestId(IDS.device));
     expect(find.spies.onUseDevice).not.toHaveBeenCalled();
 
-    // A suggestion: the row is gone with its list, so nothing waits and nothing takes a press.
+    // A suggestion: the row is gone with its list, so Find stands in for it and waits.
     const picked = spied(fixtures.locationSuggestions);
     const third = draw(picked.flow);
     const row = screen.getAllByRole('option')[1];
@@ -270,16 +270,31 @@ describe('LocationControlsView', () => {
     }
     fireEvent.click(row);
     expect(picked.spies.onSelectSuggestion).toHaveBeenLastCalledWith('s1');
+    expect(screen.queryByTestId(IDS.find)).toBeNull();
     third.rerender(controls({ ...picked.flow, submit: sending }));
     expect(isBusy(screen.getByTestId(IDS.device))).toBe(false);
     expect(isDisabled(screen.getByTestId(IDS.device))).toBe(true);
     expect(isDisabled(screen.getByTestId(IDS.address))).toBe(true);
     expect(screen.queryAllByRole('option')).toHaveLength(0);
+    expect(isBusy(screen.getByTestId(IDS.find))).toBe(true);
+    // It waits and takes no press of its own.
+    fireEvent.click(screen.getByTestId(IDS.find));
+    expect(picked.spies.onSubmitAddress).not.toHaveBeenCalled();
 
-    // When the request ends every control takes a press again.
+    // When the request ends every control takes a press again, and Find leaves with it.
     third.rerender(controls(picked.flow));
+    expect(screen.queryByTestId(IDS.find)).toBeNull();
     expect(isDisabled(screen.getByTestId(IDS.device))).toBe(false);
     expect(isDisabled(screen.getByTestId(IDS.address))).toBe(false);
+  });
+
+  it('a request on its way always shows on one control', () => {
+    // The fixture of a request that is on its way, drawn with nothing pressed first.
+    draw(spied(fixtures.locationSending).flow);
+    const waiting = [IDS.device, IDS.find].filter((id) => isBusy(screen.getByTestId(id)));
+    expect(waiting).toEqual([IDS.find]);
+    expect(isDisabled(screen.getByTestId(IDS.device))).toBe(true);
+    expect(isDisabled(screen.getByTestId(IDS.address))).toBe(true);
   });
 
   it('takes no press while the screen says so', () => {

@@ -1,4 +1,5 @@
-import { LIMITS, REPORT_REASONS } from '@citizenrun/shared';
+import { LIMITS, REPORT_REASONS, createI18n } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
 import type { JSX } from 'react';
@@ -38,6 +39,10 @@ const SHEET = 'safety.report-sheet';
 const DIALOG = 'safety.block-dialog';
 const DONE = 'Blocked. Neither of you will see the other.';
 const TYPED = 'The same link, a dozen times.';
+
+/** The roles of everything a person can press, tick, choose or type in. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+const english = createI18n().getFixedT('en') as unknown as TFunction;
 
 type Flows = { report?: ReportFlow; block?: BlockFlow };
 
@@ -358,6 +363,71 @@ describe('SafetyOverlays', () => {
     // Overlays first drawn over a block that is already done say nothing.
     draw({ block: fixtures.blockDone });
     expect(screen.queryByTestId('toast')).toBeNull();
+  });
+
+  it('renders every fixture with named controls', () => {
+    const drawn: string[] = [];
+    for (const [name, fixture] of Object.entries(fixtures)) {
+      // The share menu's states are drawn by the share menu, in its own test.
+      if (name.startsWith('share')) {
+        continue;
+      }
+      const flows: Flows = name.startsWith('report')
+        ? { report: fixture as ReportFlow }
+        : { block: fixture as BlockFlow };
+      const view = draw(flows);
+      for (const role of CONTROL_ROLES) {
+        expect(
+          screen.queryAllByRole(role, { name: /\S/u }),
+          `${name}: a ${role} with no name`,
+        ).toHaveLength(screen.queryAllByRole(role).length);
+      }
+      view.unmount();
+      drawn.push(name);
+    }
+    // Every state of the sheet and of the dialog, and no export of another kind passed over.
+    expect(drawn.filter((name) => name.startsWith('report'))).toHaveLength(10);
+    expect(drawn.filter((name) => name.startsWith('block'))).toHaveLength(5);
+    expect(drawn).toHaveLength(15);
+  });
+
+  it('offers the fourteen reasons in order', () => {
+    draw({ report: fixtures.reportChoosingPost });
+    const options = radios();
+    expect(REPORT_REASONS).toHaveLength(14);
+    expect(options.map((option) => option.getAttribute('data-testid'))).toEqual(
+      REPORT_REASONS.map((reason) => `${SHEET}-reason-${reason}`),
+    );
+    // Each is said in the catalog's words for it, and never as its stored name.
+    const labels: Readonly<Record<(typeof REPORT_REASONS)[number], string>> = {
+      harassment: english('safety:reason.harassment'),
+      threat: english('safety:reason.threat'),
+      doxxing: english('safety:reason.doxxing'),
+      impersonation: english('safety:reason.impersonation'),
+      sexual: english('safety:reason.sexual'),
+      violence: english('safety:reason.violence'),
+      voting_misinfo: english('safety:reason.votingMisinfo'),
+      spam: english('safety:reason.spam'),
+      copyright: english('safety:reason.copyright'),
+      intimate_image: english('safety:reason.intimateImage'),
+      under_18: english('safety:reason.under18'),
+      child_safety: english('safety:reason.childSafety'),
+      manipulated_media: english('safety:reason.manipulatedMedia'),
+      other: english('safety:reason.other'),
+    };
+    expect(new Set(Object.values(labels)).size).toBe(14);
+    options.forEach((option, index) => {
+      const reason = REPORT_REASONS[index];
+      if (reason === undefined) {
+        throw new Error('more options than reasons');
+      }
+      const label = labels[reason];
+      expect(label, reason).toMatch(/^[A-Z]/u);
+      expect(option.textContent.startsWith(label), reason).toBe(true);
+      expect(option.getAttribute('aria-label') ?? option.textContent, reason).toContain(label);
+      expect(option.textContent, reason).not.toContain('safety:');
+      expect(option.textContent, reason).not.toContain('_');
+    });
   });
 
   it('every control has a role, a name and a target of 44 points', () => {
