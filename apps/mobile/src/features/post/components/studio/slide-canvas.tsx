@@ -30,6 +30,7 @@ import { fixed, radius, rule, size, space } from '@/ui/tokens';
 import { handlePlaces, turnsUnder } from './box-geometry';
 import type { BoxPlace } from './box-geometry';
 import { useLiveBox, useLivePhoto } from './live-box';
+import { pageElement } from './page-element';
 import { PhotoLayer, photoView, Thirds } from './photo-layer';
 import { Bin, DegreeChip, Guide, SelectionFrame } from './selection-frame';
 import { SlideBoxStop, SlideBoxView } from './slide-box';
@@ -384,11 +385,8 @@ export function SlideCanvas({
   });
   const surface = useRef<ViewInstance>(null);
   useEffect(() => {
-    const host: unknown = surface.current;
-    if (typeof host !== 'object' || host === null || !('addEventListener' in host)) {
-      return undefined;
-    }
-    const element = host as HTMLElement; // only a browser's element has the method
+    const element = pageElement(surface.current);
+    if (element === null) return undefined;
     const onWheel = (event: WheelEvent): void => {
       if (wheel.current(event.deltaY)) event.preventDefault();
     };
