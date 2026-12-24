@@ -517,7 +517,11 @@ describe('the registered sources', () => {
       'ca-county-results',
       'enhanced-voting',
     ]);
-    expect(STATE_RESULTS_SOURCES.IL?.map((s) => s.id)).toEqual(['clarity-enr', 'enhanced-voting']);
+    expect(STATE_RESULTS_SOURCES.IL?.map((s) => s.id)).toEqual([
+      'il-sbe-results',
+      'clarity-enr',
+      'enhanced-voting',
+    ]);
     expect(STATE_RESULTS_SOURCES.MD?.map((s) => s.id)).toEqual([
       'md-sbe-results',
       'md-sbe-results-dem',

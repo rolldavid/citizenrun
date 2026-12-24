@@ -4,6 +4,7 @@ import { SOURCE_URL_MAX, SafeUrlSchema, parseSafeUrl } from '@citizenrun/shared'
 import { BucketKeyError, bucketKeys } from '../lib/bucket.ts';
 import { ForbiddenHostError } from '../lib/fetch/fetcher.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
+import { isSuspiciousDomain } from './domain-guard.ts';
 
 export const SOURCE_IDS = ['unit-websites'] as const;
 
@@ -52,6 +53,9 @@ export function websiteRequestUrl(webAddress: string): string | null {
       return null;
     }
     if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+      return null;
+    }
+    if (isSuspiciousDomain(url.hostname)) {
       return null;
     }
     return fetchableHost(url.hostname) ? url.href : null;
@@ -106,6 +110,9 @@ export async function validateWebsite(
         return { kind: 'invalid' };
       }
       const final = new URL(result.finalUrl);
+      if (isSuspiciousDomain(final.hostname)) {
+        return { kind: 'invalid' };
+      }
       const website = `${final.origin}${final.pathname}`;
       return SafeUrlSchema.safeParse(website).success
         ? { kind: 'valid', website }

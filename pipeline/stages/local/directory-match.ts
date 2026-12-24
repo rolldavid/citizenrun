@@ -169,7 +169,11 @@ function expandSpecialDistrictName(name: string): string {
     .replace(/\bmt\.(?=\S)/giu, 'mount ')
     .replace(/\bmt\.?\s+/giu, 'mount ')
     .replace(/\bst\.(?=\S)/giu, 'saint ')
-    .replace(/\bft\.(?=\S)/giu, 'fort ');
+    .replace(/\bst\.?\s+/giu, 'saint ')
+    .replace(/\bste\.(?=\S)/giu, 'sainte ')
+    .replace(/\bste\.?\s+/giu, 'sainte ')
+    .replace(/\bft\.(?=\S)/giu, 'fort ')
+    .replace(/\bft\.?\s+/giu, 'fort ');
   for (const [pattern, replacement] of SPECIAL_DISTRICT_ABBREVS) {
     result = result.replace(pattern, replacement);
   }
@@ -204,6 +208,7 @@ function specialDistrictRelaxedBag(name: string): string {
   const hasPort = tokens.includes('port');
   const hasServiceNoun = tokens.some((token) => SPECIAL_SERVICE_NOUNS.has(token));
   const filtered = tokens.filter((token) => {
+    if (token === 'and') return false;
     if ((hasConservation || hasPort) && token === 'county') return false;
     if (hasHospital && token === 'public') return false;
     if (hasServiceNoun && token === 'district') return false;
@@ -713,6 +718,15 @@ export function matchDirectoryUnit(
     if (aliasMatches.length === 1) return aliasMatches[0]?.source_key ?? null;
   }
 
+  // Statewide directories (e.g., judicial-circuit District Attorneys modeled on `state:XX`)
+  // carry `unit_kind: null` and the state's own name (`Georgia`, `Tennessee`, `Kentucky`).
+  if (row.unit_kind === null && !hasCountyCue && !hasCityCue && !hasTownshipCue) {
+    const stateMatch = units.filter(
+      (unit) => unit.kind === 'state' && directoryPlaceKey(unit.name) === key,
+    );
+    if (stateMatch.length === 1) return stateMatch[0]?.source_key ?? null;
+  }
+
   return null;
 }
 
@@ -789,7 +803,9 @@ export function normalizeExactTitle(title: string): string {
     .replace(/\bmt\.(?=\S)/gu, 'mount ')
     .replace(/\bmt\.?\s+/gu, 'mount ')
     .replace(/\bco\.(?=\s|$)/gu, 'county')
-    .replace(/\btwp\.(?=\s|$)/gu, 'township')
+    .replace(/\btwp\.?(?=\s|$)/gu, 'township')
+    .replace(/\bvlg\.?(?=\s|$)/gu, 'village')
+    .replace(/\bhbr\.?(?=\s|$)/gu, 'harbor')
     .replace(/\bdist\.?\s+/gu, 'district ')
     .replace(/\bpct\.?\s+/gu, 'precinct ')
     .replace(/\bwd\.?\s+/gu, 'ward ')
