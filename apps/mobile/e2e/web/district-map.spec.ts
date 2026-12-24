@@ -50,7 +50,7 @@ test.describe('District maps', () => {
     const path = `/office/${officeSlug}`;
     await page.goto(path);
     const card = page.getByTestId(office.miniMap);
-    await expect(card).toHaveAccessibleName(/^Map with /);
+    await expect(card).toHaveAccessibleName(/ Map with .+ highlighted$/);
     await expect(page.getByTestId(office.miniMapPart.id('map'))).toHaveAttribute(
       'data-map-state',
       'ready',
@@ -60,7 +60,7 @@ test.describe('District maps', () => {
       3,
     );
     const label = await card.getAttribute('aria-label');
-    const place = /^Map with (.+?) highlighted/.exec(label ?? '')?.[1];
+    const place = / Map with (.+?) highlighted$/.exec(label ?? '')?.[1];
     if (!place) throw new Error('The preview must identify its district');
     await card.focus();
     await page.keyboard.press('Enter');

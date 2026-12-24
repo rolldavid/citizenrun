@@ -173,8 +173,8 @@ export function MiniMapStill({
     );
   }
   // The name starts with the words the row shows, in the order it draws them, then says what a
-  // press does (D-874). A line that ends a sentence is not given a second full stop.
-  const said = [mapAlt ?? placeName, levelLabel, approximateText, openLabel]
+  // press does (D-874) and what the map shows. A line that ends a sentence is not given a second full stop.
+  const said = [placeName, levelLabel, approximateText, openLabel, mapAlt ?? null]
     .filter((part): part is string => part !== null && part !== '')
     .map((part) => part.replace(/\.$/, ''))
     .join('. ');
