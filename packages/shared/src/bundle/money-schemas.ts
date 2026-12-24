@@ -55,6 +55,7 @@ function check(ctx: Ctx, ok: boolean, name: string): void {
   }
 }
 const isEvenCycle = (n: number) => n % 2 === 0;
+const PositiveCentsSchema = z.int().min(1).max(Number.MAX_SAFE_INTEGER);
 const inList = <T extends string>(value: T | null, list: readonly T[]) =>
   value !== null && list.includes(value);
 
@@ -378,6 +379,8 @@ export const BMoneyScopeSchema = z
     checked_at: IsoInstantSchema,
     // From DONOR_CATEGORIES_REVISION; absent in earlier bundles, which load it as null.
     category_split: CategorySplitSchema.nullable().optional(),
+    // From GIFT_FIGURES_REVISION: the page of the law behind the scope's itemisation thresholds.
+    itemisation_rule_url: SafeUrlSchema.nullable().optional(),
   })
   .refine(
     (s) => (s.category_split ?? []).every((entry) => s.cycles.includes(entry.cycle)),
@@ -593,8 +596,9 @@ export const BFinanceFilerLinkSchema = z
       'linked_committee_match',
       'state_rule',
       'name_match',
+      'auto_link',
       'admin',
-    ]), // name_match: Louisiana only
+    ]), // name_match: Louisiana only; auto_link: a state filer of any state or local scope
     reviewed_on: IsoDateSchema.nullable(),
     checked_at: IsoInstantSchema,
   })
@@ -663,6 +667,12 @@ export const BFinanceFilerLinkSchema = z
       ctx,
       !REVIEWED_METHODS.includes(l.method) || l.reviewed_on !== null,
       'finance_filer_links_reviewed_check',
+    );
+    check(
+      ctx,
+      l.method !== 'auto_link' ||
+        (l.filer_kind === 'state_filer' && !federal && l.reviewed_on === null),
+      'finance_filer_links_auto_link_check',
     );
   });
 
@@ -966,6 +976,20 @@ export const PlatformTotalsSchema = z
     'one entry per platform, in FEC committee id order',
   );
 
+/** The least number of different donors a gift figure of a person cycle rests on (D-1117). */
+export const GIFT_DONOR_FLOOR = 5;
+
+/** Why no campaign report is on file for a person in a period (D-1110). */
+export const NO_REPORT_REASONS = [
+  'office_exempt',
+  'declared_under',
+  'none_listed',
+  'none_on_file',
+] as const;
+export type NoReportReason = (typeof NO_REPORT_REASONS)[number];
+/** The reasons that rest on an amount, so no_report_threshold_cents is set. */
+const THRESHOLD_REASONS: readonly NoReportReason[] = ['declared_under', 'none_on_file'];
+
 export const BMoneyPersonCycleSchema = z
   .strictObject({
     source_key: SourceKeySchema, // <person key>|<scope>|<cycle>
@@ -1004,6 +1028,22 @@ export const BMoneyPersonCycleSchema = z
     second_source_cents: z.int().nullable().default(null),
     second_source_url: SafeUrlSchema.nullable().default(null),
     totals_agreement: z.enum(['agrees', 'conflict', 'no_second_source']).nullable().default(null),
+    // From GIFT_FIGURES_REVISION (D-1117), each absent in an earlier bundle, which loads it as null.
+    // The itemised gifts counted from individuals: about how many people, how many gifts, their sum,
+    // their median and the last day they cover. Set together, from GIFT_DONOR_FLOOR donors.
+    gift_donor_count: z.int().min(GIFT_DONOR_FLOOR).nullable().optional(),
+    gift_count: z.int().min(GIFT_DONOR_FLOOR).nullable().optional(),
+    gift_cents: PositiveCentsSchema.nullable().optional(),
+    gift_median_cents: PositiveCentsSchema.nullable().optional(),
+    gift_through: IsoDateSchema.nullable().optional(),
+    // Money from donors who gave $200 or less in total; a state or local scope only.
+    small_donor_cents: NonNegCentsSchema.nullable().optional(),
+    // The amount above which the law asks for a donor's name; money_scopes.itemisation_rule_url cites it.
+    itemisation_threshold_cents: NonNegCentsSchema.nullable().optional(),
+    // Set exactly when coverage is `no_report` (D-1110).
+    no_report_reason: z.enum(NO_REPORT_REASONS).nullable().optional(),
+    no_report_threshold_cents: PositiveCentsSchema.nullable().optional(),
+    no_report_url: SafeUrlSchema.nullable().optional(),
     coverage: z.enum([
       'covered',
       'no_committee_link',
@@ -1012,6 +1052,7 @@ export const BMoneyPersonCycleSchema = z
       'window_gap',
       'not_covered',
       'no_data_source',
+      'no_report', // from GIFT_FIGURES_REVISION
     ]),
     through: IsoDateSchema.nullable(),
     checked_at: IsoInstantSchema,
@@ -1071,6 +1112,37 @@ export const BMoneyPersonCycleSchema = z
         ((p.candidate_contributions_cents ?? null) === null &&
           (p.candidate_loans_cents ?? null) === null),
       'a state scope has no candidate contributions or loans',
+    );
+    const gifts = [
+      p.gift_donor_count ?? null,
+      p.gift_count ?? null,
+      p.gift_cents ?? null,
+      p.gift_median_cents ?? null,
+      p.gift_through ?? null,
+    ];
+    check(
+      ctx,
+      gifts.every((figure) => figure === null) ||
+        (gifts.every((figure) => figure !== null) &&
+          (p.gift_count ?? 0) >= (p.gift_donor_count ?? 0)),
+      'money_person_cycles_gifts_check',
+    );
+    check(
+      ctx,
+      !federal || (p.small_donor_cents ?? null) === null,
+      'money_person_cycles_small_donor_check',
+    );
+    const reason = p.no_report_reason ?? null;
+    const threshold = p.no_report_threshold_cents ?? null;
+    const lawUrl = p.no_report_url ?? null;
+    check(
+      ctx,
+      p.coverage === 'no_report'
+        ? reason !== null &&
+            lawUrl !== null &&
+            (threshold !== null || !THRESHOLD_REASONS.includes(reason))
+        : reason === null && threshold === null && lawUrl === null,
+      'money_person_cycles_no_report_check',
     );
     check(
       ctx,

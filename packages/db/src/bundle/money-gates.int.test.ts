@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ISSUE_IDS, TOTALS_CHECK_REVISION, newId } from '@citizenrun/shared';
+import { GIFT_FIGURES_REVISION, ISSUE_IDS, TOTALS_CHECK_REVISION, newId } from '@citizenrun/shared';
 import type { KindManifest, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import {
   comparisonKey,
@@ -558,6 +558,25 @@ describe('loadMoneyBundle gates', () => {
         },
         'money_gate_12',
       );
+    });
+
+    it('a candidate with a known reason for no report holds no race back', async () => {
+      const { result } = await load({
+        rows: withChange(world, (rows) => {
+          rows.money_person_cycles.push(
+            personCycle(world.personB, 2026, {
+              election_key: world.electionKey,
+              coverage: 'no_report',
+              no_report_reason: 'office_exempt',
+              no_report_url: 'https://fixture.example.test/law/1',
+              linked_committees: [],
+              candidate_ids: [],
+            }),
+          );
+        }),
+        options: { schemaRevision: GIFT_FIGURES_REVISION },
+      });
+      expect(firstFailedGate(result)).toBeNull();
     });
   });
 
@@ -1180,6 +1199,61 @@ describe('gate rules the row schemas also enforce, on rows staged directly', () 
       filerRow(FIXTURE_GIVER, 2026, { receipts_individual_contributors: 4 }),
       filerRow(FIXTURE_GIVER, 2026, { receipts_individual_contributors: 5 }),
     );
+  });
+
+  it('money_gate_07: gift figures of fewer than five donors, or not all set', async () => {
+    const gifts = {
+      gift_donor_count: 5,
+      gift_count: 5,
+      gift_cents: 250_000,
+      gift_median_cents: 25_000,
+      gift_through: '2026-03-31',
+    };
+    const good = personCycle('fixture:people:direct', 2026, gifts);
+    for (const bad of [
+      { gift_donor_count: 1 },
+      { gift_donor_count: 4, gift_count: 900 },
+      { gift_donor_count: 6 },
+      { gift_cents: 0 },
+      { gift_median_cents: 0 },
+      { gift_donor_count: null },
+      { gift_through: null },
+    ]) {
+      await expectGate(moneyGate07, 'money_person_cycles', { ...good, ...bad }, good);
+    }
+  });
+});
+
+describe('the law behind an itemisation threshold (D-1117)', () => {
+  const LAW = 'https://fixture.example.test/law/2';
+  function thresholdRows(urls: Record<string, string>): MoneyFixtureRows {
+    const rows = totalsCheckRows(world, {
+      ...TOTALS_AGREE,
+      itemisation_threshold_cents: 5_000,
+    });
+    rows.money_scopes = rows.money_scopes.map((row) => ({
+      ...row,
+      itemisation_rule_url: urls[String(row.scope)] ?? null,
+    }));
+    return rows;
+  }
+  const options = () => ({ ...stateOptions(), schemaRevision: GIFT_FIGURES_REVISION });
+
+  it("a threshold whose own scope names no law fails money_gate_01, another scope's law included", async () => {
+    await expectRejected({ rows: thresholdRows({}), options: options() }, 'money_gate_01');
+    await expectRejected(
+      { rows: thresholdRows({ federal: LAW }), options: options() },
+      'money_gate_01',
+    );
+  });
+
+  it('a threshold whose scope names its law loads', async () => {
+    const { result } = await load({
+      rows: thresholdRows({ [FIXTURE_STATE]: LAW }),
+      options: options(),
+    });
+    expect(firstFailedGate(result)).toBeNull();
+    expect(result.status).toBe('loaded');
   });
 });
 

@@ -676,6 +676,113 @@ describe('the funding tables', () => {
     ]);
   });
 
+  it('gift figures: five donors, all five figures or none', async () => {
+    const db = getTestDb();
+    const gifts = {
+      giftDonorCount: 5,
+      giftCount: 5,
+      giftCents: 250_000,
+      giftMedianCents: 25_000,
+      giftThrough: '2026-06-30',
+    } as const;
+    for (const refused of [
+      { giftDonorCount: 4 },
+      { giftDonorCount: 1, giftCount: 500 },
+      { giftDonorCount: 6 },
+      { giftCents: 0 },
+      { giftMedianCents: 0 },
+      { giftDonorCount: null },
+      { giftCount: null },
+      { giftCents: null },
+      { giftMedianCents: null },
+      { giftThrough: null },
+    ]) {
+      await expectCheck(
+        insertMoneyPersonCycle(db, { ...gifts, ...refused }),
+        'money_person_cycles_gifts_check',
+      );
+    }
+    expect(await insertMoneyPersonCycle(db, gifts)).toMatchObject(gifts);
+    expect((await insertMoneyPersonCycle(db)).giftDonorCount).toBeNull();
+  });
+
+  it('small donor money, itemisation thresholds and the missing report', async () => {
+    const db = getTestDb();
+    const state = {
+      scope: 'ZZ',
+      cycle: 2025,
+      windowFirstCycle: 2025,
+      windowFrom: '2024-01-01',
+      windowTo: '2025-12-31',
+    } as const;
+    await expectCheck(
+      insertMoneyPersonCycle(db, { smallDonorCents: 1 }),
+      'money_person_cycles_small_donor_check',
+    );
+    await expectCheck(
+      insertMoneyPersonCycle(db, { ...state, smallDonorCents: -1 }),
+      'money_person_cycles_small_donor_check',
+    );
+    await expectCheck(
+      insertMoneyPersonCycle(db, { itemisationThresholdCents: -1 }),
+      'money_person_cycles_itemisation_check',
+    );
+    await insertMoneyPersonCycle(db, {
+      ...state,
+      smallDonorCents: 0,
+      itemisationThresholdCents: 0,
+    });
+    const url = 'https://www.example.test/law/1';
+    const missing = { ...state, coverage: 'no_report', noReportUrl: url } as const;
+    for (const refused of [
+      { ...missing },
+      { ...missing, noReportReason: 'unknown' },
+      { ...missing, noReportReason: 'office_exempt', noReportUrl: null },
+      { ...missing, noReportReason: 'office_exempt', noReportUrl: 'http://www.example.test/law/1' },
+      { ...missing, noReportReason: 'office_exempt', noReportThresholdCents: 0 },
+      { ...missing, noReportReason: 'declared_under' },
+      { ...missing, noReportReason: 'none_on_file' },
+      { ...missing, noReportReason: 'office_exempt', coverage: 'covered' },
+      { ...state, coverage: 'covered', noReportUrl: url },
+      { ...state, coverage: 'covered', noReportThresholdCents: 50_000 },
+    ]) {
+      await expectCheck(insertMoneyPersonCycle(db, refused), 'money_person_cycles_no_report_check');
+    }
+    for (const noReportReason of ['office_exempt', 'none_listed']) {
+      await insertMoneyPersonCycle(db, { ...missing, noReportReason });
+    }
+    for (const noReportReason of ['declared_under', 'none_on_file']) {
+      await insertMoneyPersonCycle(db, {
+        ...missing,
+        noReportReason,
+        noReportThresholdCents: 50_000,
+      });
+    }
+    await expectCheck(
+      insertMoneyScope(db, { itemisationRuleUrl: 'http://www.example.test/law/2' }),
+      'money_scopes_itemisation_rule_url_check',
+    );
+    expect(
+      (await insertMoneyScope(db, { itemisationRuleUrl: 'https://www.example.test/law/2' }))
+        .itemisationRuleUrl,
+    ).toBe('https://www.example.test/law/2');
+  });
+
+  it('auto_link: a state or local filer with no review date, never a federal link', async () => {
+    const db = getTestDb();
+    const auto = { ...STATE_LINK, method: 'auto_link', reviewedOn: null } as const;
+    await insertFinanceFilerLink(db, { ...auto, scope: 'ZZ' });
+    await insertFinanceFilerLink(db, { ...auto, scope: 'ZZ-TOWN' });
+    await expectCheck(
+      insertFinanceFilerLink(db, { ...auto, scope: 'ZZ', reviewedOn: '2026-01-01' }),
+      'finance_filer_links_auto_link_check',
+    );
+    await expectCheck(
+      insertFinanceFilerLink(db, { ...CAMPAIGN_LINK, method: 'auto_link', reviewedOn: null }),
+      'finance_filer_links_auto_link_check',
+    );
+  });
+
   it('own spending lines: the purpose, basis, filer and source checks hold', async () => {
     const db = getTestDb();
     const line = (overrides: Partial<NewMoneySpendingLineRow>): NewMoneySpendingLineRow => ({

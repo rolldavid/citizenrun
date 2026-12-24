@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ISSUE_IDS, civicId, newId } from '@citizenrun/shared';
+import { GIFT_FIGURES_REVISION, ISSUE_IDS, civicId, newId } from '@citizenrun/shared';
 import { KindBundleStatsSchema } from '@citizenrun/shared/kinds';
 import type { CivicTable } from '@citizenrun/shared';
 import { entitySpellingKey, labelChangeKey, topicLinkKey } from '@citizenrun/shared/funding';
@@ -26,7 +26,9 @@ import {
   FIXTURE_GROUP,
   FIXTURE_LOCAL_SCOPE,
   FIXTURE_MONEY_CREATED_AT,
+  FIXTURE_STATE,
   FIXTURE_STATE_CYCLE,
+  TOTALS_AGREE,
   baseMoneyRows,
   campaignLink,
   directReceipt,
@@ -35,6 +37,7 @@ import {
   stateMoneyRows,
   stateOptions,
   topicBundle,
+  totalsCheckRows,
   withChange,
 } from './__fixtures__/money/build.ts';
 import type { MoneyFixtureOptions, MoneyFixtureRows } from './__fixtures__/money/build.ts';
@@ -336,6 +339,60 @@ describe('loadMoneyBundle', () => {
         'objects',
       );
       expect(covered.map((row) => row.coverage)).toEqual(['covered', 'covered']);
+    });
+
+    /** Person B's federal cycle with a known reason for no report, outside any staged race. */
+    const withNoReport = () =>
+      withChange(world, (rows) => {
+        rows.money_person_cycles.push(
+          personCycle(world.personB, 2026, {
+            coverage: 'no_report',
+            no_report_reason: 'declared_under',
+            no_report_threshold_cents: 500_000,
+            no_report_url: 'https://fixture.example.test/law/1',
+            linked_committees: [],
+            candidate_ids: [],
+          }),
+        );
+      });
+    const reasonOf = async (personId: string) =>
+      one<Record<string, unknown>>(
+        sql`select coverage, no_report_reason as reason, no_report_threshold_cents::int as threshold,
+                   no_report_url as url
+            from money_person_cycles where person_id = ${personId}::uuid and cycle = 2026`,
+      );
+
+    it('a candidate with a known reason for no report leaves the covered one covered', async () => {
+      await insertCandidacy(db, { personId: world.personAId, electionId: world.electionId });
+      await insertCandidacy(db, { personId: world.personBId, electionId: world.electionId });
+      const result = await loaded(withNoReport(), {
+        fixture: { schemaRevision: GIFT_FIGURES_REVISION },
+      });
+      expect(result.stats.race_downgrades).toBe(0);
+      expect((await reasonOf(world.personAId)).coverage).toBe('covered');
+      expect(await reasonOf(world.personBId)).toEqual({
+        coverage: 'no_report',
+        reason: 'declared_under',
+        threshold: 500_000,
+        url: 'https://fixture.example.test/law/1',
+      });
+    });
+
+    it('a race another candidate holds back lowers the row with no report and clears its reason', async () => {
+      const third = await insertPerson(db);
+      for (const personId of [world.personAId, world.personBId, third.id]) {
+        await insertCandidacy(db, { personId, electionId: world.electionId });
+      }
+      const result = await loaded(withNoReport(), {
+        fixture: { schemaRevision: GIFT_FIGURES_REVISION },
+      });
+      expect(result.stats.race_downgrades).toBe(2);
+      expect(await reasonOf(world.personBId)).toEqual({
+        coverage: 'race_pending',
+        reason: null,
+        threshold: null,
+        url: null,
+      });
     });
 
     it('never touches a past election', async () => {
@@ -1133,5 +1190,85 @@ describe('a local scope', () => {
     expect(jobs.map((job) => job.data)).toEqual([
       { event: 'new_money', bundleId, scope: FIXTURE_LOCAL_SCOPE },
     ]);
+  });
+});
+
+describe('the gift figures, small donor money and machine links (D-1110, D-1117)', () => {
+  const FIGURES = {
+    gift_donor_count: 5,
+    gift_count: 9,
+    gift_cents: 450_000,
+    gift_median_cents: 40_000,
+    gift_through: '2025-06-30',
+    small_donor_cents: 90_000,
+    itemisation_threshold_cents: 5_000,
+  };
+  const LAW = 'https://fixture.example.test/law/2';
+
+  /** The state variant with every new field set on its scope, link and person cycle. */
+  function withFigures(): MoneyFixtureRows {
+    const rows = totalsCheckRows(world, { ...TOTALS_AGREE, ...FIGURES });
+    for (const row of rows.money_scopes) {
+      if (row.scope === FIXTURE_STATE) {
+        row.itemisation_rule_url = LAW;
+      }
+    }
+    for (const row of rows.finance_filer_links) {
+      if (row.scope === FIXTURE_STATE) {
+        row.method = 'auto_link';
+        row.reviewed_on = null;
+      }
+    }
+    return rows;
+  }
+
+  async function stored(): Promise<Record<string, unknown>> {
+    return one(
+      sql`select p.gift_donor_count, p.gift_count, p.gift_cents::int as gift_cents,
+                 p.gift_median_cents::int as gift_median_cents, p.gift_through::text as gift_through,
+                 p.small_donor_cents::int as small_donor_cents,
+                 p.itemisation_threshold_cents::int as itemisation_threshold_cents,
+                 s.itemisation_rule_url, l.method, l.reviewed_on::text as reviewed_on
+          from money_person_cycles p
+          join money_scopes s on s.scope = p.scope
+          join finance_filer_links l on l.scope = p.scope and l.person_id = p.person_id
+          where p.scope = ${FIXTURE_STATE}`,
+    );
+  }
+
+  it('an edition with them loads each, and an edition of the revision before then clears them', async () => {
+    await loaded(withFigures(), {
+      fixture: { ...stateOptions(), schemaRevision: GIFT_FIGURES_REVISION },
+    });
+    expect(await stored()).toEqual({
+      ...FIGURES,
+      itemisation_rule_url: LAW,
+      method: 'auto_link',
+      reviewed_on: null,
+    });
+    await loaded(totalsCheckRows(world, TOTALS_AGREE), {
+      fixture: { ...stateOptions(), schemaRevision: GIFT_FIGURES_REVISION - 1 },
+    });
+    expect(await stored()).toEqual({
+      ...Object.fromEntries(Object.keys(FIGURES).map((field) => [field, null])),
+      itemisation_rule_url: null,
+      method: 'state_rule',
+      reviewed_on: expect.any(String) as string,
+    });
+  });
+
+  it('five gifts of one donor never load', async () => {
+    const rows = withFigures();
+    for (const row of rows.money_person_cycles ?? []) {
+      if (row.scope === FIXTURE_STATE) {
+        row.gift_donor_count = 1;
+        row.gift_count = 5;
+      }
+    }
+    const { result } = await load(rows, {
+      fixture: { ...stateOptions(), schemaRevision: GIFT_FIGURES_REVISION },
+    });
+    expect(result.status).toBe('rejected');
+    expect(await countRows('money_person_cycles')).toBe(0);
   });
 });

@@ -36,6 +36,8 @@ import {
   BMoneyWinBenchmarkSchema,
   BMoneySpendingLineSchema,
   BMoneySpendingPayeeSchema,
+  GIFT_DONOR_FLOOR,
+  NO_REPORT_REASONS,
   spendingLineKey,
   WIN_BENCHMARK_SAMPLE_FLOOR,
   winBenchmarkKey,
@@ -602,6 +604,7 @@ describe('key sets equal the columns', () => {
         'state_site_url',
         'checked_at',
         'category_split',
+        'itemisation_rule_url',
       ],
     ],
     [
@@ -751,6 +754,16 @@ describe('key sets equal the columns', () => {
         'second_source_cents',
         'second_source_url',
         'totals_agreement',
+        'gift_donor_count',
+        'gift_count',
+        'gift_cents',
+        'gift_median_cents',
+        'gift_through',
+        'small_donor_cents',
+        'itemisation_threshold_cents',
+        'no_report_reason',
+        'no_report_threshold_cents',
+        'no_report_url',
         'coverage',
         'through',
         'checked_at',
@@ -2040,6 +2053,169 @@ describe('the totals check of a person cycle (D-944)', () => {
     expect(
       BMoneyPersonCycleSchema.safeParse({ ...AGREES, totals_agreement: 'unknown' }).success,
     ).toBe(false);
+  });
+});
+
+describe('the gift figures and the missing report of a person cycle (D-1110, D-1117)', () => {
+  const GIFTS = {
+    gift_donor_count: 5,
+    gift_count: 5,
+    gift_cents: 250_000,
+    gift_median_cents: 25_000,
+    gift_through: '2026-06-30',
+  };
+  const NO_REPORT = {
+    ...STATE_PERSON_CYCLE,
+    coverage: 'no_report',
+    no_report_reason: 'office_exempt',
+    no_report_threshold_cents: null,
+    no_report_url: 'https://fixture.example/law/1',
+  };
+
+  it('five donors with five gifts parse on a federal and a state row, and a row with no new field parses', () => {
+    expect(messages(BMoneyPersonCycleSchema, { ...PERSON_CYCLE, ...GIFTS })).toEqual([]);
+    expect(messages(BMoneyPersonCycleSchema, { ...STATE_PERSON_CYCLE, ...GIFTS })).toEqual([]);
+    expect(messages(BMoneyPersonCycleSchema, PERSON_CYCLE)).toEqual([]);
+    expect(
+      messages(BMoneyPersonCycleSchema, {
+        ...PERSON_CYCLE,
+        ...Object.fromEntries(Object.keys(GIFTS).map((field) => [field, null])),
+      }),
+    ).toEqual([]);
+  });
+
+  it('five gifts of one donor, and four donors with any number of gifts, are refused', () => {
+    for (const gift_donor_count of [0, 1, 4]) {
+      expect(
+        BMoneyPersonCycleSchema.safeParse({
+          ...PERSON_CYCLE,
+          ...GIFTS,
+          gift_donor_count,
+          gift_count: 500,
+        }).success,
+      ).toBe(false);
+    }
+    expect(GIFT_DONOR_FLOOR).toBe(5);
+  });
+
+  it.each(Object.keys(GIFTS))('%s alone missing is refused', (field) => {
+    expect(
+      messages(BMoneyPersonCycleSchema, { ...PERSON_CYCLE, ...GIFTS, [field]: null }),
+    ).toContain('money_person_cycles_gifts_check');
+  });
+
+  it('a sum or a median of zero is refused', () => {
+    for (const field of ['gift_cents', 'gift_median_cents']) {
+      expect(
+        BMoneyPersonCycleSchema.safeParse({ ...PERSON_CYCLE, ...GIFTS, [field]: 0 }).success,
+      ).toBe(false);
+    }
+  });
+
+  failsWith([
+    [
+      'money_person_cycles_gifts_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, ...GIFTS, gift_donor_count: 6 },
+    ],
+    [
+      'money_person_cycles_small_donor_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, small_donor_cents: 0 },
+    ],
+    [
+      'money_person_cycles_no_report_check',
+      BMoneyPersonCycleSchema,
+      { ...NO_REPORT, no_report_reason: null },
+    ],
+    [
+      'money_person_cycles_no_report_check',
+      BMoneyPersonCycleSchema,
+      { ...NO_REPORT, no_report_url: null },
+    ],
+    [
+      'money_person_cycles_no_report_check',
+      BMoneyPersonCycleSchema,
+      { ...NO_REPORT, coverage: 'covered' },
+    ],
+    [
+      'money_person_cycles_no_report_check',
+      BMoneyPersonCycleSchema,
+      { ...NO_REPORT, no_report_reason: 'declared_under' },
+    ],
+    [
+      'money_person_cycles_no_report_check',
+      BMoneyPersonCycleSchema,
+      { ...NO_REPORT, no_report_reason: 'none_on_file' },
+    ],
+    [
+      'money_person_cycles_no_report_check',
+      BMoneyPersonCycleSchema,
+      { ...STATE_PERSON_CYCLE, no_report_threshold_cents: 50_000 },
+    ],
+  ]);
+
+  it('small donor money and a threshold of zero parse on a state row', () => {
+    expect(
+      messages(BMoneyPersonCycleSchema, {
+        ...STATE_PERSON_CYCLE,
+        small_donor_cents: 0,
+        itemisation_threshold_cents: 0,
+      }),
+    ).toEqual([]);
+    expect(
+      BMoneyPersonCycleSchema.safeParse({ ...PERSON_CYCLE, itemisation_threshold_cents: -1 })
+        .success,
+    ).toBe(false);
+  });
+
+  it('each reason parses with its law, and the two that rest on an amount with it', () => {
+    for (const no_report_reason of NO_REPORT_REASONS) {
+      expect(
+        messages(BMoneyPersonCycleSchema, {
+          ...NO_REPORT,
+          no_report_reason,
+          no_report_threshold_cents: 50_000,
+        }),
+        no_report_reason,
+      ).toEqual([]);
+    }
+    for (const no_report_reason of ['office_exempt', 'none_listed']) {
+      expect(messages(BMoneyPersonCycleSchema, { ...NO_REPORT, no_report_reason })).toEqual([]);
+    }
+    for (const bad of [
+      { no_report_reason: 'unknown' },
+      { no_report_threshold_cents: 0 },
+      { no_report_url: 'http://fixture.example/law/1' },
+    ]) {
+      expect(BMoneyPersonCycleSchema.safeParse({ ...NO_REPORT, ...bad }).success).toBe(false);
+    }
+  });
+
+  it('a scope names the page of its itemisation law, https only, or none', () => {
+    const scope = { ...STATE_SCOPE, itemisation_rule_url: 'https://fixture.example/law/2' };
+    expect(messages(BMoneyScopeSchema, scope)).toEqual([]);
+    expect(messages(BMoneyScopeSchema, { ...scope, itemisation_rule_url: null })).toEqual([]);
+    expect(
+      BMoneyScopeSchema.safeParse({ ...scope, itemisation_rule_url: 'http://fixture.example/2' })
+        .success,
+    ).toBe(false);
+  });
+
+  it('auto_link is a state or local filer link with no review date', () => {
+    const link = { ...STATE_FINANCE_LINK, method: 'auto_link', reviewed_on: null };
+    expect(messages(BFinanceFilerLinkSchema, link)).toEqual([]);
+    expect(messages(BFinanceFilerLinkSchema, { ...link, scope: 'ZZ-TOWN' })).toEqual([]);
+    expect(messages(BFinanceFilerLinkSchema, { ...link, reviewed_on: '2026-01-01' })).toEqual([
+      'finance_filer_links_auto_link_check',
+    ]);
+    expect(
+      messages(BFinanceFilerLinkSchema, {
+        ...FINANCE_LINK,
+        method: 'auto_link',
+        reviewed_on: null,
+      }),
+    ).toEqual(['finance_filer_links_auto_link_check']);
   });
 });
 
