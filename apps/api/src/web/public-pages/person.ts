@@ -10,7 +10,14 @@ import { buildPublicPageData, publicPageResult } from '../inject.ts';
 import type { PublicPageResult } from '../inject.ts';
 import { previewImageMeta } from '../og.ts';
 import { hasUpperCase, pageContextOf } from './context.ts';
-import { heroImg, heroLink, personSubtitle, sourceDomain, timelineLine } from './hero-format.ts';
+import {
+  closedSeatLine,
+  heroImg,
+  heroLink,
+  personSubtitle,
+  sourceDomain,
+  timelineLine,
+} from './hero-format.ts';
 
 /** The office the subtitle names: the newest candidacy's, else the first current seat's. */
 function subtitleOffice(detail: PersonDetail): OfficeRef | null {
@@ -94,8 +101,12 @@ export async function personPage(
   });
   const figure = photoFigure(detail, t);
 
-  let subtitle = '';
   const office = subtitleOffice(detail);
+  let subtitle = '';
+  if (office === null) {
+    const closed = closedSeatLine(detail.seats, t);
+    subtitle = closed === '' ? '' : `<p class="os-hero__subtitle">${escapeHtml(closed)}</p>`;
+  }
   if (office !== null) {
     // OfficeRef carries no `partisan`: the office summary is its one reader.
     const summaries = await loadOfficeSummaries(deps.db, {

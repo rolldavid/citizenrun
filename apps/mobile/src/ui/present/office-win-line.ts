@@ -28,7 +28,7 @@ function lengthOf(text: string): number {
  * the holder's money and record included, worded by L-win-path. A line over `budget` leaves out
  * whole clauses from the end, the ballot clause last, so no figure is ever cut; a clause the API
  * sends null is never drawn. An office with no win line yet says how its last general election
- * went, where that is known.
+ * went, where that is known, and so does one whose government has ended (D-1111).
  */
 export function officeWinLine(
   office: OfficeSummary,
@@ -36,7 +36,8 @@ export function officeWinLine(
   ctx: CardContext,
   budget: number,
 ): string | null {
-  const view = winLineOf(office);
+  // Nobody can win an office whose government has ended: only how its last election went is said.
+  const view = office.endedOn === null ? winLineOf(office) : null;
   let text = view === null ? null : presentWinLine(view, t, ctx.locale);
   if (view === null || text === null) {
     return presentLastResult(office, t, ctx);

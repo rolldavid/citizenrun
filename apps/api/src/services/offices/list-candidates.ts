@@ -1,3 +1,4 @@
+import { electionStandsAloneSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, IsoDateSchema, localDateTimeIn } from '@citizenrun/shared';
 import type { OfficeCandidateView, Page } from '@citizenrun/shared';
@@ -93,6 +94,7 @@ export async function listCandidacyIds(
         join people p on p.id = c.person_id
         where e.office_id = ${input.officeId}::uuid
           and ${which}
+          and ${electionStandsAloneSql('e')}
           and not p.roster_only
           ${after}
         order by e.election_date, array_position(${order}, c.status), p.name, c.id
@@ -116,6 +118,7 @@ export async function countUpcomingCandidacies(
         where e.office_id = ${input.officeId}::uuid
           and e.retired_at is null
           and e.election_date >= ${input.today}::date
+          and ${electionStandsAloneSql('e')}
           and not p.roster_only`,
     'objects',
   );

@@ -197,6 +197,7 @@ const OFFICE: OfficeMetaInput = {
   title: 'County Clerk',
   jurisdiction: { name: 'Fixture County', state: 'ZZ' },
   retiredAt: null,
+  endedOn: null,
 };
 const SENTENCES = [
   'County Clerk, Fixture County.',
@@ -257,6 +258,11 @@ describe('the public page heads', () => {
       SENTENCES,
       ctx(),
     );
+    expect(meta.robots).toBe('noindex');
+  });
+
+  it('an office whose government has ended is noindex', () => {
+    const meta = officePageMeta({ ...OFFICE, endedOn: '2026-06-30' }, SENTENCES, ctx());
     expect(meta.robots).toBe('noindex');
   });
 

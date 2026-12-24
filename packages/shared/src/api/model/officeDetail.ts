@@ -7,6 +7,7 @@ import type { ElectionView } from './electionView.ts';
 import type { ElectoralSummary } from './electoralSummary.ts';
 import type { Electorate } from './electorate.ts';
 import type { ElectorContestView } from './electorContestView.ts';
+import type { EndedGovernment } from './endedGovernment.ts';
 import type { FilingStatus } from './filingStatus.ts';
 import type { FinanceReportView } from './financeReportView.ts';
 import type { FitsDayJob } from './fitsDayJob.ts';
@@ -149,6 +150,11 @@ export interface OfficeDetail {
   fieldMeta: OfficeDetailFieldMeta;
   /** @nullable */
   retiredAt: string | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  endedOn: string | null;
   viewer: OfficeDetailViewer;
   officeTypeName: string;
   /** @nullable */
@@ -211,6 +217,7 @@ export interface OfficeDetail {
   /** @minimum 0 */
   declaredRunnersCount: number;
   financeReports: FinanceReportView[];
+  ended: EndedGovernment | null;
   winPath: WinPath;
   changedAt: string;
 }

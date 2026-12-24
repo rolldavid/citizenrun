@@ -1,5 +1,6 @@
 import { jurisdictions, offices, officeTypes } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
+import { localDateTimeIn } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
@@ -9,6 +10,8 @@ export type ResolvedOffice = {
   retiredAt: Date | null;
   timezone: string | null;
   level: string;
+  /** The last day of the office's government as stored, whether or not it has come (D-1111). */
+  governmentEndsOn: string | null;
 };
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -23,12 +26,24 @@ async function readOffice(db: Db | Tx, where: SQL): Promise<ResolvedOffice | nul
       retiredAt: offices.retiredAt,
       timezone: jurisdictions.timezone,
       level: officeTypes.level,
+      governmentEndsOn: jurisdictions.endedOn,
     })
     .from(offices)
     .innerJoin(jurisdictions, eq(jurisdictions.id, offices.jurisdictionId))
     .innerJoin(officeTypes, eq(officeTypes.id, offices.officeTypeId))
     .where(where);
   return row ?? null;
+}
+
+/** Whether the office's government has ended by `now`, on the office's own day (D-1111). */
+export function governmentHasEnded(
+  office: Pick<ResolvedOffice, 'governmentEndsOn' | 'timezone'>,
+  now: Date,
+): boolean {
+  return (
+    office.governmentEndsOn !== null &&
+    office.governmentEndsOn <= localDateTimeIn(office.timezone, now).date
+  );
 }
 
 /** The office a path names by primary key; null when there is none. */

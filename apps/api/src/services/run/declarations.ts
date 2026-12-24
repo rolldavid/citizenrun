@@ -1,4 +1,4 @@
-import { declarations, offices } from '@citizenrun/db';
+import { declarations, jurisdictions, offices } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, PlanStateSchema, newId } from '@citizenrun/shared';
 import type {
@@ -19,6 +19,7 @@ import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { writeAppEvent } from '../events/app-events.ts';
+import { governmentHasEnded, resolveOfficeById } from '../offices/resolve-office.ts';
 import { assertBallotLine, loadBallotContext, selectBallot } from './ballot-select.ts';
 import { buildRunPlan } from './build-run-plan.ts';
 import { toDeclarationViews } from './declaration-view.ts';
@@ -106,15 +107,21 @@ export async function runForOffice(
     async (tx): Promise<{ created: boolean; row: DeclarationRow }> => {
       await lockRunState(tx, viewer.userId);
       // The office is checked even when an open declaration exists.
-      // index: offices_pkey
+      // index: offices_pkey, jurisdictions_pkey
       const [office] = await tx
-        .select({ retiredAt: offices.retiredAt, placeholder: offices.placeholder })
+        .select({
+          retiredAt: offices.retiredAt,
+          placeholder: offices.placeholder,
+          governmentEndsOn: jurisdictions.endedOn,
+          timezone: jurisdictions.timezone,
+        })
         .from(offices)
+        .innerJoin(jurisdictions, eq(jurisdictions.id, offices.jurisdictionId))
         .where(eq(offices.id, officeId));
       if (office === undefined) {
         throw new ApiError('not_found');
       }
-      if (office.retiredAt !== null) {
+      if (office.retiredAt !== null || governmentHasEnded(office, now)) {
         throw new ApiError('office_retired');
       }
       if (office.placeholder) {
@@ -269,6 +276,11 @@ export async function updateDeclaration(
 
     // The public toggle (CTL-41).
     if (patch.isPublic === true && !row.isPublic) {
+      const office = await resolveOfficeById(tx, row.officeId);
+      if (office !== null && governmentHasEnded(office, now)) {
+        // Nobody can be listed as running for it (D-1111); the plan itself stays the owner's.
+        throw new ApiError('office_retired');
+      }
       await checkCanGoPublic(
         tx,
         {

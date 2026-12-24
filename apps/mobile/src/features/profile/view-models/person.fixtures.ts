@@ -79,6 +79,7 @@ const TREASURER_SEAT: Seat = {
   termEnd: null,
   timezone: 'America/Chicago',
   termEndedOn: null,
+  governmentEndedOn: null,
   fieldMeta: {},
   current: true,
   partyLabel: DEMOCRATIC_LABEL,
@@ -92,6 +93,7 @@ const DEPUTY_SEAT: Seat = {
   termEnd: null,
   timezone: 'America/Chicago',
   termEndedOn: null,
+  governmentEndedOn: null,
   fieldMeta: {},
   current: false,
   partyLabel: DEMOCRATIC_LABEL,
@@ -410,6 +412,30 @@ export const personTermEnded = ready(
 export const personSeatNotKnown = ready(
   dataOf({ ...CAROL_WYNN, seats: [{ ...ENDED_SEAT, current: false }, DEPUTY_SEAT] }, false),
 );
+/** The seat closed with its government, on the day it ended (D-1111). */
+export const personGovernmentEnded = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          current: false,
+          until: '2026-06-30',
+          governmentEndedOn: '2026-06-30',
+          fieldMeta: {
+            governmentEndedOn: depthProof(
+              'https://www.wrentown.example/merger-act',
+              'The village shall cease to exist after June 30, 2026.',
+            ),
+          },
+        },
+        DEPUTY_SEAT,
+      ],
+    },
+    false,
+  ),
+);
 export const personNoCurrentSeat = ready(dataOf({ ...CAROL_WYNN, seats: [DEPUTY_SEAT] }, false));
 
 // The candidate states. Carol Wynn stands again for her seat and her profile is unclaimed; Dana
@@ -601,6 +627,7 @@ const DANA_BASE: PersonDetail = {
       termEnd: '2027-12-31',
       timezone: 'America/New_York',
       termEndedOn: null,
+      governmentEndedOn: null,
       fieldMeta: {},
       current: true,
       partyLabel: UNKNOWN_LABEL,
@@ -977,6 +1004,7 @@ export const personNonpartisanJudge: PersonViewModel = ready(
           termEnd: '2029-01-01',
           timezone: 'America/Chicago',
           termEndedOn: null,
+          governmentEndedOn: null,
           fieldMeta: {},
           current: true,
           partyLabel: NONPARTISAN_SEAT_LABEL,
@@ -1090,6 +1118,7 @@ export const personPresident: PersonViewModel = ready(
           termEnd: '2029-01-20',
           timezone: 'America/Chicago',
           termEndedOn: null,
+          governmentEndedOn: null,
           fieldMeta: {},
           current: true,
           partyLabel: PRESIDENT_LABEL,

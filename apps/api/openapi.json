@@ -3064,6 +3064,75 @@
           "resendAvailableAt"
         ]
       },
+      "EndedGovernment": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "on": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "successor": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "$ref": "#/components/schemas/JurisdictionKind"
+              },
+              "state": {
+                "type": "string"
+              },
+              "office": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "slug": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "slug",
+                  "title"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "kind",
+              "state",
+              "office"
+            ]
+          },
+          "fieldMeta": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "successor": {
+                "$ref": "#/components/schemas/FieldMeta"
+              }
+            }
+          }
+        },
+        "required": [
+          "on",
+          "successor",
+          "fieldMeta"
+        ]
+      },
       "ErrorEnvelope": {
         "type": "object",
         "properties": {
@@ -10737,6 +10806,13 @@
             ],
             "format": "date-time"
           },
+          "endedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "viewer": {
             "type": "object",
             "properties": {
@@ -11427,6 +11503,13 @@
                   ],
                   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                 },
+                "until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
                 "termEnd": {
                   "type": [
                     "string",
@@ -11547,6 +11630,7 @@
                 "partyLabel",
                 "seatLabel",
                 "since",
+                "until",
                 "termEnd",
                 "fieldMeta",
                 "termEndedOn",
@@ -11653,6 +11737,9 @@
               "$ref": "#/components/schemas/FinanceReportView"
             }
           },
+          "ended": {
+            "$ref": "#/components/schemas/EndedGovernment"
+          },
           "winPath": {
             "$ref": "#/components/schemas/WinPath"
           },
@@ -11719,6 +11806,7 @@
           "winLine",
           "fieldMeta",
           "retiredAt",
+          "endedOn",
           "viewer",
           "officeTypeName",
           "termYears",
@@ -11759,6 +11847,7 @@
           "declaredRunners",
           "declaredRunnersCount",
           "financeReports",
+          "ended",
           "winPath",
           "changedAt"
         ]
@@ -12457,6 +12546,13 @@
             ],
             "format": "date-time"
           },
+          "endedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "viewer": {
             "type": "object",
             "properties": {
@@ -12543,6 +12639,7 @@
           "winLine",
           "fieldMeta",
           "retiredAt",
+          "endedOn",
           "viewer"
         ]
       },
@@ -13478,6 +13575,13 @@
                   ],
                   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                 },
+                "governmentEndedOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
                 "fieldMeta": {
                   "type": "object",
                   "properties": {
@@ -13488,6 +13592,9 @@
                       "$ref": "#/components/schemas/FieldMeta"
                     },
                     "termEndedOn": {
+                      "$ref": "#/components/schemas/FieldMeta"
+                    },
+                    "governmentEndedOn": {
                       "$ref": "#/components/schemas/FieldMeta"
                     }
                   }
@@ -13507,6 +13614,7 @@
                 "termEnd",
                 "timezone",
                 "termEndedOn",
+                "governmentEndedOn",
                 "fieldMeta",
                 "current",
                 "partyLabel"

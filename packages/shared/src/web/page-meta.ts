@@ -29,6 +29,8 @@ export type OfficeMetaInput = {
   title: string;
   jurisdiction: { name: string; state: string };
   retiredAt: string | null;
+  /** The day the office's government ended, or null (D-1111). */
+  endedOn: string | null;
 };
 
 /** The office of a candidacy or a seat, as the person head names it. */
@@ -146,7 +148,8 @@ function publicHead(parts: HeadParts, ctx: PageMetaContext): PublicPageMeta {
 
 /**
  * The head of `/office/:slug` (E-WEB-15): the description is the card's alt-text sentences after
- * the first (the first alone when there is no other), cut at a sentence end; noindex once retired.
+ * the first (the first alone when there is no other), cut at a sentence end; noindex once
+ * retired or its government ended.
  */
 export function officePageMeta(
   office: OfficeMetaInput,
@@ -163,7 +166,7 @@ export function officePageMeta(
       }),
       description: cutAtSentenceEnd(lines.join(' '), PAGE_DESCRIPTION_MAX),
       canonicalUrl: `${ctx.origin}/office/${office.slug}`,
-      robots: office.retiredAt === null ? 'index' : 'noindex',
+      robots: office.retiredAt === null && office.endedOn === null ? 'index' : 'noindex',
       ogType: 'website',
       imagePath: `/og/office/${office.id}.png`,
     },

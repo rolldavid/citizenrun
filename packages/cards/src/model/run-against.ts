@@ -89,6 +89,10 @@ type Status =
  * margin under the sleeper ratio of the votes cast. A margin with no total of votes is no status.
  */
 function statusOf(data: RunAgainstData): Status | null {
+  // An invitation to run, whichever it is: none for an office whose government ended (D-1111).
+  if (data.office.endedOn !== null) {
+    return null;
+  }
   if (data.office.openSeat !== null) {
     return { kind: 'openSeat' };
   }
@@ -141,6 +145,10 @@ function statusSentence(status: Status, t: TFunction): string | null {
 
 /** The source lines a canvas draws: pay, then filing, then votes only when one of the first two is missing. */
 function canvasSourceLines(office: OfficeSummary, t: TFunction, ctx: CardContext): SourceLines {
+  // The canvas of an office whose government ended draws none of the three figures (D-1111).
+  if (office.endedOn !== null) {
+    return [];
+  }
   const lines = officeSourceLines(office, t, ctx);
   const lineOf = (field: 'pay' | 'filing' | 'votes'): string[] =>
     lines.filter((entry) => entry.field === field).map((entry) => entry.line);
@@ -176,7 +184,7 @@ export function buildRunAgainstModel(
     big,
     facts,
     sources: canvasSourceLines(office, t, ctx),
-    winLine: winLineOf(office, t, ctx),
+    winLine: office.endedOn === null ? winLineOf(office, t, ctx) : null,
   };
 }
 
@@ -316,13 +324,21 @@ export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: Ca
   }
 }
 
+/** The sentence of an office whose government ended: the day, and that nobody can run for it. */
+export function endedAltSentence(endedOn: string, t: TFunction, ctx: CardContext): string {
+  return t('cards:alt.governmentEnded', { date: formatDate(endedOn, ctx.locale, 'long') });
+}
+
 /**
  * The alt text of the canvas as sentences, in order: the title, the holder when there is one, the
  * status when there is one, the pay, the votes to win and the filing deadline. Each is one catalog
  * sentence, and names are as written, never folded. The status is said whether or not the sticker
- * is drawn.
+ * is drawn. An office whose government ended has the title and that alone.
  */
 export function altTextSentences(data: RunAgainstData, t: TFunction, ctx: CardContext): string[] {
+  if (data.office.endedOn !== null) {
+    return [titleSentence(data, t), endedAltSentence(data.office.endedOn, t, ctx)];
+  }
   const holder = holderSentence(data, t);
   const status = statusOf(data);
   const statusLine = status === null ? null : statusSentence(status, t);

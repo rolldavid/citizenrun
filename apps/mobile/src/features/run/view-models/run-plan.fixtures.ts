@@ -327,6 +327,25 @@ export const runPlanNoElection = ready(
   withPlan(withoutElection(BASE_PLAN)),
 ) satisfies RunPlanViewModel;
 
+/** A run for an office whose government ended (D-1111): the notice, the office and the way to stop. */
+export const runPlanGovernmentEnded = (() => {
+  const data = withPlan(withoutElection(BASE_PLAN));
+  const { declaration } = data;
+  return ready({
+    ...data,
+    declaration: {
+      ...declaration,
+      office: {
+        ...declaration.office,
+        endedOn: fixtureDate(-20),
+        nextElection: null,
+        filingDeadline: null,
+        filingStatus: 'no_election',
+      },
+    },
+  });
+})() satisfies RunPlanViewModel;
+
 export const runPlanDeadlinePassed = ready(
   withPlan(
     (() => {

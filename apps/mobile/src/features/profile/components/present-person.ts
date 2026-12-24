@@ -4,7 +4,7 @@ import { createElement } from 'react';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
 import { currentRace } from '@/features/profile/view-models/person.build';
-import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
+import { DEPTH_TEST_IDS, proofOf } from '@/lib/view-models/depth';
 import type { PersonDepth, Proof } from '@/lib/view-models/depth.types';
 import type { SupportLink } from '@/lib/view-models/win.types';
 import type { CandidateHeaderProps } from '@/ui/components/candidate-header';
@@ -332,9 +332,9 @@ function dateNote(proof: Proof | null, t: TFunction, ctx: PresentCtx): string | 
  * and its term. A seat held now says the year it began and the day its term ends, as far as each
  * is known, with a note under a date that was worked out (D-942); a term end that is past by the
  * office's own calendar says the day the term ran to (D-1111). A seat that ended says the year it
- * ended; one whose term ended with no successor on file says so, and after the days its holder is
- * still shown, that the holder is not known. The row opens the office. `facts` are the seat's depth
- * facts, null where none came.
+ * ended, or the day where its government ended (D-1111); one whose term ended with no successor on
+ * file says so, and after the days its holder is still shown, that the holder is not known. The row
+ * opens the office. `facts` are the seat's depth facts, null where none came.
  */
 export function presentSeat(
   item: PersonReadyData['seats'][number],
@@ -369,6 +369,10 @@ export function presentSeat(
     line = over
       ? t('profile:seat.termRan', { office, end })
       : t('profile:seat.termEnds', { office, end });
+  } else if (seat.governmentEndedOn !== null) {
+    subtitle = t('profile:seat.governmentEnded', {
+      end: formatDate(seat.governmentEndedOn, ctx.locale, 'medium'),
+    });
   } else if (!seat.current && seat.until !== null) {
     subtitle = t('profile:person.until', { year: yearOf(seat.until) });
   } else {
@@ -404,8 +408,8 @@ export type SeatSource = Pick<SourceLinkProps, 'confidence' | 'text' | 'testID'>
 };
 
 /**
- * The source of the day a term ended with no successor on file (D-1114); null for every other
- * seat, and for a day with no stored source.
+ * The source of the day a term ended with no successor on file (D-1114), or of the day the seat's
+ * government ended (D-1111); null for every other seat, and for a day with no stored source.
  */
 export function presentSeatSource(
   item: PersonReadyData['seats'][number],
@@ -414,7 +418,11 @@ export function presentSeatSource(
   ctx: PresentCtx,
   bind: FieldProofBind,
 ): SeatSource | null {
-  const { value = null, proof = null } = facts?.termEndedOn ?? {};
+  const { governmentEndedOn, fieldMeta } = item.seat;
+  const { value = null, proof = null } =
+    governmentEndedOn === null
+      ? (facts?.termEndedOn ?? {})
+      : { value: governmentEndedOn, proof: proofOf(fieldMeta.governmentEndedOn) };
   const meta = proof?.meta ?? null;
   if (value === null || proof === null || meta === null) {
     return null;
@@ -424,7 +432,14 @@ export function presentSeatSource(
     confidence: meta.confidence,
     text: sourceLine(meta, t, ctx),
     testID: `${PERSON_TEST_IDS.seatSource}-${item.seat.office.slug}`,
-    proof: presentFieldProof(t('profile:facts.termRan'), day, proof, t, ctx, bind),
+    proof: presentFieldProof(
+      governmentEndedOn === null ? t('profile:facts.termRan') : t('profile:facts.governmentEnded'),
+      day,
+      proof,
+      t,
+      ctx,
+      bind,
+    ),
   };
 }
 

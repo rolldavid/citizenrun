@@ -102,6 +102,11 @@ describe('buildShareModel', () => {
     expect(shareOf(known).caution).toBe('Check filing details with your election office.');
   });
 
+  it('no caution about filing once the government has ended', () => {
+    const ended: RunAgainstData = { ...known, office: { ...known.office, endedOn: '2026-06-30' } };
+    expect(shareOf(ended).caution).toBe('');
+  });
+
   it('pure', () => {
     expect(shareOf(known)).toEqual(shareOf(known));
     // The day comes from ctx.now alone: a later instant gives a smaller count.

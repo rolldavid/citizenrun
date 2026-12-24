@@ -282,7 +282,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(54);
+    expect(Object.keys(FIXTURES)).toHaveLength(55);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -800,6 +800,20 @@ describe('PersonScreenView', () => {
     expect(within(header).getByText('Photo: Fixture Photographer, CC-BY-4.0.')).toBeTruthy();
     draw(fixtures.personOfficeholder);
     expect(screen.queryByText(/^Photo/u)).toBeNull();
+  });
+
+  it('a seat whose government ended closes on that day, with its source', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personGovernmentEnded);
+    // Nobody is in an office that is no more.
+    expect(screen.queryByTestId('person.badge')).toBeNull();
+    openTab('filings');
+    expect(screen.getByTestId('person.seat-county-treasurer-wren').textContent).toContain(
+      'Until Jun 30, 2026, when this government ended',
+    );
+    expect(screen.getByTestId('person.term-source-county-treasurer-wren').textContent).toContain(
+      'wrentown.example',
+    );
   });
 
   it('created from public filings', () => {

@@ -306,7 +306,7 @@ export function OfficePage({
               <OfficeFirstFacts {...block} />
             </Block>
             <Block id="notices" enter={2} onPlace={place}>
-              <OfficeNotices data={data} t={t} />
+              <OfficeNotices {...block} />
             </Block>
             {hasDeal(data, t) ? (
               <Block id="deal" enter={3} style={SECTION} onPlace={place}>
@@ -337,7 +337,7 @@ export function OfficePage({
                 <OfficeResults {...block} />
               </Block>
             ) : null}
-            {data.depth.electoral === null ? null : (
+            {data.depth.electoral === null || office.endedOn !== null ? null : (
               <Block id="electoral" style={SECTION} onPlace={place}>
                 <OfficeElectoral {...block} />
               </Block>

@@ -124,6 +124,7 @@ export const profile = {
     took: 'Took office',
     termEnds: 'Term ends',
     termRan: 'Term ran to',
+    governmentEnded: 'Government ended',
     nextElection: 'Next election for this seat',
     day: '{{date}}',
   },
@@ -140,6 +141,7 @@ export const profile = {
     ended: '{{office}} · term ended, successor not confirmed',
     endedNotKnown: 'Term ended {{end}} · holder not known yet',
     derived: 'From the {{year}} result.',
+    governmentEnded: 'Until {{end}}, when this government ended',
   },
   claim: {
     title: 'Is this you?',
@@ -221,6 +223,7 @@ export const profile = {
     personHolder: '{{name}} holds the office of {{office}}, {{place}}.',
     personTermEnded:
       '{{name}} held the office of {{office}}, {{place}}. Term ended, successor not confirmed.',
+    subtitleGovernmentEnded: 'Held {{office}} until {{date}}, when this government ended',
     subtitleTermEnded: '{{subtitle}} (term ended, successor not confirmed)',
     personOther: '{{name}}, from public records.',
     userTitle: '{{displayName}} (@{{handle}}) | {{appName}}',

@@ -167,7 +167,9 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
         );
       }
       // At the widest size the calendar stands beside the steps, alone in the right column.
-      const beside = calendarIsAside(breakpoint) && data.calendar.events.length > 0;
+      // A run for an ended government has no dates and no filing to ask about (D-1111).
+      const over = data.declaration.office.endedOn !== null;
+      const beside = !over && calendarIsAside(breakpoint) && data.calendar.events.length > 0;
       return (
         <Frame
           onClose={close}
@@ -176,7 +178,7 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
         >
           <RunPlanContent data={data} stale={stale} inSheet={inSheet} breakpoint={breakpoint} />
           {/* The filing question, over the plan and after the plan's own dialogs. */}
-          {data.filedSurvey === null ? null : (
+          {over || data.filedSurvey === null ? null : (
             <FiledSurveyDialog open={data.filedSurvey.open} onAnswer={data.filedSurvey.onAnswer} />
           )}
         </Frame>

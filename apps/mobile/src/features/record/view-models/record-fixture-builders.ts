@@ -388,6 +388,7 @@ export const SENATE_SEAT: PersonDetail['seats'][number] = {
   termEnd: '2027-01-11',
   timezone: 'America/New_York',
   termEndedOn: null,
+  governmentEndedOn: null,
   fieldMeta: {},
   current: true,
   partyLabel: PARTY_LABEL,

@@ -24,6 +24,12 @@ export const cards = {
     retention: 'Retention election {{date}}',
     none: 'No election scheduled',
     filingClosed: 'Filing has closed',
+    ended: 'Ended {{date}}',
+  },
+  // The figure tile of an office whose government ended: no pay, no votes, no day count.
+  ended: {
+    phrase: 'Ended',
+    caption: 'this government no longer exists',
   },
   holder: {
     openSeat: 'Open seat',
@@ -96,6 +102,7 @@ export const cards = {
     held: 'Held {{office}}',
     termEnded: 'Term ended, successor not confirmed',
     ended: 'Term ended',
+    governmentEnded: 'Ended {{date}}. No one can run for this office.',
     notConfirmed: 'Successor not confirmed.',
     publicRecords: 'From public records',
     defaultTitle: 'See the offices you could run for.',
@@ -286,6 +293,7 @@ export const cards = {
     opensIn_other: 'Filing opens in {{count}} days.',
     deadlineClosed: 'Filing is closed.',
     noElection: 'No election is scheduled.',
+    governmentEnded: 'This government ended on {{date}}. No one can run for this office.',
     nobodyRan: 'Nobody ran in {{year}}.',
     wonBy_one: 'The last election was won by {{count, number}} vote.',
     wonBy_other: 'The last election was won by {{count, number}} votes.',

@@ -595,6 +595,7 @@ describe('presentSeat', () => {
       until: null,
       termEnd: '2027-01-04',
       termEndedOn: '2027-01-04',
+      governmentEndedOn: null,
     };
     const marked = seat({ ...ended, current: true });
     const shown = presentSeat(marked, null, t, CTX);

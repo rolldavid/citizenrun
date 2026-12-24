@@ -7,4 +7,5 @@ export type PersonDetailSeatsItemFieldMeta = {
   since?: FieldMeta;
   termEnd?: FieldMeta;
   termEndedOn?: FieldMeta;
+  governmentEndedOn?: FieldMeta;
 };

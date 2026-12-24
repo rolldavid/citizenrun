@@ -237,6 +237,9 @@ export function hasDeal(
   data: Pick<OfficeReadyData, 'office' | 'issues' | 'sections' | 'singleIssue'>,
   t: TFunction,
 ): boolean {
+  if (data.office.endedOn !== null) {
+    return false;
+  }
   return (
     data.singleIssue !== null ||
     data.sections.deal.some((id) => id !== 'impact') ||

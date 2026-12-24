@@ -364,6 +364,16 @@ describe('officeRowClosing', () => {
     });
   });
 
+  it('an office whose government has ended: its place alone, then the day', () => {
+    const ended = office({ endedOn: '2026-06-30' });
+    expect(officeRowLine(ended, t, ctx)).toBe(officeRowPlace(ended, t));
+    expect(officeRowClosing(ended, t, ctx)).toEqual({
+      state: 'none',
+      text: 'government ended Jun 30, 2026',
+      flagLabel: null,
+    });
+  });
+
   it('same closing state as the office card', () => {
     const offices: OfficeSummary[] = [
       ...Object.values(OFFICE_FIXTURES),

@@ -395,6 +395,7 @@ describe('OfficeScreenView', () => {
       ['officeNoElection', 'No election scheduled'],
       ['officePlaceholder', 'No filing details yet'],
       ['officeRetired', 'No longer listed'],
+      ['officeEnded', 'Government ended'],
     ] as const satisfies readonly (readonly [keyof typeof fixtures, string])[];
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
@@ -419,12 +420,17 @@ describe('OfficeScreenView', () => {
         expect(nameOf(run), where).toBe(`${reason}. Run for this office`);
         fireEvent.click(run);
         expect(onRun, where).not.toHaveBeenCalled();
-        // Its neighbours keep their places beside it.
-        expect(within(screen.getByTestId('office.actions')).getAllByRole('button'), where).toEqual([
-          run,
-          screen.getByTestId('office.follow-button'),
-          screen.getByTestId('office.bookmark-button'),
-        ]);
+        // Its neighbours keep their places beside it, but for an office whose government has ended.
+        const buttons = within(screen.getByTestId('office.actions')).getAllByRole('button');
+        expect(buttons, where).toEqual(
+          name === 'officeEnded'
+            ? [run]
+            : [
+                run,
+                screen.getByTestId('office.follow-button'),
+                screen.getByTestId('office.bookmark-button'),
+              ],
+        );
       }
     }
     setViewport(...COMPACT);
@@ -2097,6 +2103,57 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId(/^office\.notice-/u)).toBeNull();
     draw(fixtures.officeReady);
     expect(screen.queryByTestId(/^office\.notice-/u)).toBeNull();
+  });
+
+  it('a government that ended: the day, the successor and the source, and no run', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeEnded);
+      const notice = screen.getByTestId('office.notice-ended');
+      expect(notice.textContent).toContain(
+        'This government ended on June 30, 2026. No one can run for this office.',
+      );
+      expect(notice.textContent).toContain('Its successor is Fixture Wren town, ZZ.');
+      const successor = screen.getByTestId('office.notice-successor');
+      expect(successor.textContent).toBe('See Select Board Member');
+      expect(successor.getAttribute('href')).toBe('/office/select-board-member-wren-zz');
+      expect(screen.getByTestId('office.source-link-ended').textContent).toContain(
+        'wrentown.example',
+      );
+      // One notice says it all: not that the office is unlisted, nor that no election is scheduled.
+      expect(screen.getAllByTestId(/^office\.notice-(ended|retired|no-election)$/u)).toHaveLength(
+        1,
+      );
+      // The last holder and the results stay; what speaks of running does not.
+      expect(screen.getByText('Who held it last')).toBeTruthy();
+      expect(screen.queryByText('Who holds it')).toBeNull();
+      expect(screen.getByText('Held the seat from 2019 until Jun 30, 2026')).toBeTruthy();
+      expect(screen.getByText('Results')).toBeTruthy();
+      for (const gone of ['The deal', 'Filing', 'What it takes to win', 'How hard, how much']) {
+        expect(screen.queryByText(gone), gone).toBeNull();
+      }
+      // Neither follow nor bookmark is offered, and no report of a mistake.
+      expect(screen.queryByTestId('office.follow-button')).toBeNull();
+      expect(screen.queryByTestId('office.bookmark-button')).toBeNull();
+      expect(screen.queryByTestId('office.report-open')).toBeNull();
+    }
+  });
+
+  it('a government that ended: whoever follows, saved or runs can still undo it', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeEndedFollowed);
+    expect(screen.getByTestId('office.run-button').textContent).toBe('Running');
+    expect(screen.getByTestId('office.follow-button').textContent).toBe('Following');
+    expect(screen.getByTestId('office.bookmark-button')).toBeTruthy();
+  });
+
+  it('a government that ended with no successor on record names none', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeEndedNoSuccessor);
+    const notice = screen.getByTestId('office.notice-ended');
+    expect(notice.textContent).toContain('This government ended on June 30, 2026.');
+    expect(notice.textContent).not.toContain('successor');
+    expect(screen.queryByTestId('office.notice-successor')).toBeNull();
   });
 
   it('a party seat filled at a caucus has no deadline', () => {

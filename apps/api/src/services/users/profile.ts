@@ -88,10 +88,11 @@ async function loadRunning(
     now,
     ctx: civicReadContextOf(deps),
   });
-  // An office that does not resolve is left out.
+  // An office that does not resolve is left out, and so is one whose government ended: nobody runs
+  // for it (D-1111).
   return rows.flatMap((row) => {
     const office = offices.get(row.officeId);
-    return office === undefined
+    return office === undefined || office.endedOn !== null
       ? []
       : [{ declarationId: row.id, office, filed: row.candidacyId !== null }];
   });

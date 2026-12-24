@@ -1,5 +1,5 @@
 import { assertNever, typeRoles } from '@citizenrun/shared';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -19,6 +19,8 @@ export type NoticeProps = {
   /** In place of the kind's own icon. */
   icon?: IconName;
   action?: { label: string; onPress: () => void; testID: string };
+  /** Stands under the sentence, in its column: links and a source, never a second sentence of it. */
+  below?: ReactNode;
   /** Puts the action under the sentence, for a pane that leaves it too narrow a column beside it. */
   stacked?: boolean;
   testID?: string;
@@ -61,6 +63,7 @@ export function Notice({
   text,
   icon,
   action,
+  below,
   stacked: asked = false,
   testID,
 }: NoticeProps): JSX.Element {
@@ -90,6 +93,7 @@ export function Notice({
           <Text role="body" tone={tone}>
             {text}
           </Text>
+          {below}
         </View>
       </View>
       {action === undefined ? null : (

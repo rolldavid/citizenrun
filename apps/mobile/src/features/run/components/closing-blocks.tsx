@@ -14,38 +14,42 @@ import type { BlockProps, WriteState } from './run-plan-parts';
 
 const PART: ViewStyle = { marginTop: space.x6 };
 const STOP: ViewStyle = { marginTop: space.x6, alignItems: 'flex-start' };
+const STOP_ALONE: ViewStyle = { alignItems: 'flex-start' };
 const NEEDS: ViewStyle = { marginTop: space.x2 };
 
 /**
  * Blocks 14 to 16: "I have filed", the way to stop running, asked before it is done, and the
- * caution that closes the page.
+ * caution that closes the page. Once the government has ended only the way to stop is left (D-1111).
  */
 export function ClosingBlocks({ data, t, writable, stale }: BlockProps & WriteState): JSX.Element {
   const [asking, setAsking] = useState(false);
   const filed = t('run:filed.label');
+  const ended = data.declaration.office.endedOn !== null;
   const close = (): void => {
     setAsking(false);
   };
   return (
     <View>
-      <GroupCard>
-        <Checkbox
-          checked={data.plan.filed}
-          onChange={data.onSetFiled}
-          label={filed}
-          labelText={filed}
-          disabled={!writable || data.saving === 'filed'}
-          testID="run.filed"
-        />
-        {stale ? (
-          <View style={NEEDS}>
-            <Text role="caption" tone="secondary">
-              {t('common:states.offlineAction')}
-            </Text>
-          </View>
-        ) : null}
-      </GroupCard>
-      <View style={STOP}>
+      {ended ? null : (
+        <GroupCard>
+          <Checkbox
+            checked={data.plan.filed}
+            onChange={data.onSetFiled}
+            label={filed}
+            labelText={filed}
+            disabled={!writable || data.saving === 'filed'}
+            testID="run.filed"
+          />
+          {stale ? (
+            <View style={NEEDS}>
+              <Text role="caption" tone="secondary">
+                {t('common:states.offlineAction')}
+              </Text>
+            </View>
+          ) : null}
+        </GroupCard>
+      )}
+      <View style={ended ? STOP_ALONE : STOP}>
         <Button
           variant="destructive"
           label={stale ? t('common:states.offlineAction') : t('run:withdraw.action')}
@@ -57,9 +61,11 @@ export function ClosingBlocks({ data, t, writable, stale }: BlockProps & WriteSt
           testID="run.withdraw"
         />
       </View>
-      <View style={PART}>
-        <Text role="label">{t('common:confirmBeforeFiling')}</Text>
-      </View>
+      {ended ? null : (
+        <View style={PART}>
+          <Text role="label">{t('common:confirmBeforeFiling')}</Text>
+        </View>
+      )}
       <Dialog
         open={asking}
         onClose={close}

@@ -2,6 +2,7 @@ export const office = {
   run: {
     unavailable: {
       placeholder: 'No filing details yet',
+      ended: 'Government ended',
       retired: 'No longer listed',
       noElection: 'No election scheduled',
       closed: 'Filing closed',
@@ -98,6 +99,9 @@ export const office = {
     sinceDate: 'In office since {{date}}',
     retentionNext: 'Faces a retention vote on {{date}}.',
     current: 'Current holder',
+    endedUntil: 'Held the seat until {{end}}',
+    endedFrom: 'Held the seat from {{since}} until {{end}}',
+    endedSeat: '{{seat}} · until {{end}}',
     entrenched: 'May be entrenched: nobody has run against the holder in years.',
     cash: 'Campaign cash',
     cashAsOf: '{{amount}} on {{date}}',
@@ -127,6 +131,7 @@ export const office = {
     results: 'Results',
     lean: 'How the district votes',
     holders: 'Who holds it',
+    holdersLast: 'Who held it last',
     board: 'Board control',
     filing: 'Filing',
     effort: 'How hard, how much',
@@ -216,6 +221,10 @@ export const office = {
     },
   },
   notice: {
+    ended: 'This government ended on {{date}}. No one can run for this office.',
+    successor: 'Its successor is {{place}}.',
+    successorOffice: 'See {{office}}',
+    source: 'Source: {{domain}}',
     retired: 'This office is no longer listed.',
     placeholder: 'We know this office exists, but not its details yet.',
     clerk: 'Ask the clerk',
@@ -320,6 +329,8 @@ export const office = {
     holder: 'Holder',
     electoral: 'Electoral votes to win',
     power: 'What it controls',
+    endedOn: 'The day it ended',
+    successor: 'Its successor',
   },
   relevance: {
     decides: 'Decides this',
@@ -717,6 +728,7 @@ export const office = {
     factSignatures: 'Signatures required',
     factWhereToFile: 'Where to file',
     factHolders: 'Who holds it now',
+    factHoldersLast: 'Who held it last',
     factCandidates: 'Filed candidates',
     confidenceHigh: 'High confidence',
     confidenceMedium: 'Medium confidence',

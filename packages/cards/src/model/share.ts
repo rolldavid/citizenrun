@@ -15,6 +15,7 @@ export const SHARE_LINK_MAX_CHARS = CANVAS.budget.link;
 
 export type ShareModel = {
   canvas: RunAgainstModel;
+  /** The caution line; '' for an office whose government has ended, where nobody files (D-1111). */
   caution: string;
   /** The link as printed; null for one too long to print: the address travels with the image as text. */
   link: string | null;
@@ -41,7 +42,7 @@ export function buildShareModel(
   const link = displayLink(options.link.host, options.link.path, options.brand);
   return {
     canvas: { ...canvas, sources: [] },
-    caution: t('cards:caution.shared'),
+    caution: data.office.endedOn === null ? t('cards:caution.shared') : '',
     link: Array.from(link).length <= SHARE_LINK_MAX_CHARS ? link : null,
   };
 }

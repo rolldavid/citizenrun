@@ -1541,6 +1541,18 @@ describe('RunPlanScreenView', () => {
     draw(fixtures.runPlanHidden);
     expect(screen.getByText('This listing was hidden by a moderator.')).toBeTruthy();
 
+    // Once the government has ended nothing is left to plan: the notice, the office, the way to stop.
+    draw(fixtures.runPlanGovernmentEnded);
+    expect(screen.getByTestId('run.notice-government-ended').textContent).toMatch(
+      /^This government ended on .+\. No one can run for this office\.$/u,
+    );
+    expect(screen.queryByTestId('run.notice-no-election')).toBeNull();
+    expect(screen.getByTestId('run.office-link')).toBeTruthy();
+    expect(screen.getByTestId('run.withdraw')).toBeTruthy();
+    expect(screen.queryByTestId('run.filed')).toBeNull();
+    expect(screen.queryByTestId('run.public')).toBeNull();
+    expect(screen.queryByText('Confirm with the election office before you file.')).toBeNull();
+
     draw(fixtures.runPlanConflict);
     const deadline = screen.getByTestId('run.deadline-live');
     expect(within(deadline).getByText(/^Two sources give different dates/u)).toBeTruthy();

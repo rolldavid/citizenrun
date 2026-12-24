@@ -89,7 +89,8 @@ export function calendarIsAside(breakpoint: Layout['breakpoint']): boolean {
  * SCR-office-slug-run: the plan, block after block in the order a run goes: what stands in the
  * way, the office and its deadline, the ballot line, alerts, the rules for running, the steps, the
  * paperwork, the calendar, the petition, the votes to win, the cost, training, going public, and
- * the close. One sources sheet serves the page; the form sheet stands last.
+ * the close. An office whose government has ended has no plan left to follow: the notice, the
+ * office and the close alone (D-1111). One sources sheet serves the page; the form sheet stands last.
  */
 export function RunPlanContent({
   data,
@@ -130,6 +131,24 @@ export function RunPlanContent({
   const openSources = (kind: 'deadline' | 'fee'): void => {
     setSources({ kind, open: true });
   };
+
+  if (declaration.office.endedOn !== null) {
+    return (
+      <View style={inSheet ? END_SHEET : END}>
+        <Section first={true}>
+          <PlanHeaderBlock
+            {...block}
+            onOpenDeadlineSources={() => {
+              openSources('deadline');
+            }}
+          />
+        </Section>
+        <Section>
+          <ClosingBlocks {...block} {...write} />
+        </Section>
+      </View>
+    );
+  }
 
   return (
     <View style={inSheet ? END_SHEET : END}>

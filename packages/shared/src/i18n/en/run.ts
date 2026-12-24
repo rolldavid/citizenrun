@@ -5,6 +5,7 @@ export const run = {
     noElection: 'No election is scheduled for this line yet.',
     hidden: 'This listing was hidden by a moderator.',
     ended: 'This run has ended.',
+    governmentEnded: 'This government ended on {{date}}. No one can run for this office.',
   },
   track: {
     incumbent: 'For the current officeholder',

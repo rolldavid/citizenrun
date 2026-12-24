@@ -34,7 +34,7 @@ export async function createFieldReport(
     sourceUrl = parsed.url;
   }
   return deps.db.transaction(async (tx) => {
-    await liveOffice(tx, officeId);
+    await liveOffice(tx, officeId, now);
     if (isFirstDay(viewer.createdAt, now)) {
       throw new ApiError('account_too_new');
     }

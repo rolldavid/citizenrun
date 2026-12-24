@@ -256,6 +256,7 @@ export const fixtureRunOffice = {
   declaredRunners: [],
   declaredRunnersCount: 0,
   financeReports: [],
+  ended: null,
   winPath: fixtureWinPathNotKnown,
   changedAt: FIXTURE_RUN_CHECKED_AT,
 } satisfies OfficeDetail;

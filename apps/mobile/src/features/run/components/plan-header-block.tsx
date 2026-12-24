@@ -1,3 +1,4 @@
+import { formatDate } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -66,10 +67,21 @@ export function PlanHeaderBlock({
   if (ended) {
     notices.push({ key: 'ended', kind: 'info', text: t('run:notice.ended') });
   }
-  if (plan.phase === 'closed') {
+  // The day the government ended says why there is no deadline and no election (D-1111).
+  const { endedOn } = declaration.office;
+  if (endedOn !== null) {
+    notices.push({
+      key: 'government-ended',
+      kind: 'warning',
+      text: t('run:notice.governmentEnded', {
+        date: formatDate(endedOn, ctx.locale, 'long'),
+      }),
+    });
+  }
+  if (endedOn === null && plan.phase === 'closed') {
     notices.push({ key: 'closed', kind: 'warning', text: t('run:notice.deadlinePassed') });
   }
-  if (plan.election === null) {
+  if (endedOn === null && plan.election === null) {
     notices.push({ key: 'no-election', kind: 'info', text: t('run:notice.noElection') });
   }
   if (declaration.hiddenAt !== null) {

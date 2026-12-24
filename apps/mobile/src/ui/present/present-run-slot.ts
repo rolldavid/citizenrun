@@ -1,5 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
+import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 
 import type { OfficeActions, RunUnavailableReason } from '@/lib/view-models/common.types';
 import type { RunSlot } from '@/ui/components/action-row';
@@ -8,6 +8,8 @@ function unavailableLabel(reason: RunUnavailableReason, t: TFunction): string {
   switch (reason) {
     case 'placeholder':
       return t('office:run.unavailable.placeholder');
+    case 'ended':
+      return t('office:run.unavailable.ended');
     case 'retired':
       return t('office:run.unavailable.retired');
     case 'noElection':
@@ -40,4 +42,28 @@ export function presentRunSlot(
     default:
       return assertNever(actions.runState);
   }
+}
+
+/**
+ * Follow and bookmark of C-ActionRow. An office whose government has ended takes neither from
+ * anyone new: a control that is on stays, so it can be undone, and one that is off is not offered
+ * (D-1111).
+ */
+export function presentOfficeToggles(
+  office: Pick<OfficeSummary, 'endedOn'>,
+  actions: Pick<OfficeActions, 'following' | 'bookmarked' | 'onToggleFollow' | 'onToggleBookmark'>,
+): {
+  following: boolean;
+  bookmarked: boolean;
+  onToggleFollow: (() => void) | null;
+  onToggleBookmark: (() => void) | null;
+} {
+  const { following, bookmarked, onToggleFollow, onToggleBookmark } = actions;
+  const offered = office.endedOn === null;
+  return {
+    following,
+    bookmarked,
+    onToggleFollow: offered || following ? onToggleFollow : null,
+    onToggleBookmark: offered || bookmarked ? onToggleBookmark : null,
+  };
 }

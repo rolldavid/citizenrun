@@ -34,10 +34,11 @@ const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
  * nobody has run against the holder in years, when that is so, and the one that says how many seats
  * have a holder nobody can name (D-1111). Under a holder's row and the lines
  * that belong to it, the control that opens their positions on the viewer's issues, where they
- * have any (D-943).
+ * have any (D-943). Once the government has ended the block says who held it last (D-1111).
  */
 export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
+  const ended = data.office.endedOn !== null;
   const holders = presentHolders(data.office, data.officeholders, t, ctx, page, data.depth);
   // In the order of the rows: a holder's cash, or null for a holder with none on record.
   const cash = data.officeholders.map(({ holder }): Fact | null => {
@@ -62,7 +63,9 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   });
   return (
     <View>
-      <SectionHeader label={t('office:section.holders')} />
+      <SectionHeader
+        label={ended ? t('office:section.holdersLast') : t('office:section.holders')}
+      />
       <View style={ROWS}>
         {holders.map(({ person: row, source, retention }, index) => {
           const reported = cash[index] ?? null;
@@ -95,14 +98,14 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           );
         })}
       </View>
-      {data.office.holdersNotKnown === 0 ? null : (
+      {ended || data.office.holdersNotKnown === 0 ? null : (
         <View style={ENTRENCHED}>
           <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.holdersNotKnown}>
             {t('office:holder.notKnown', { count: data.office.holdersNotKnown })}
           </Text>
         </View>
       )}
-      {data.office.entrenched === true ? (
+      {!ended && data.office.entrenched === true ? (
         <View style={ENTRENCHED}>
           <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.holderEntrenched}>
             {t('office:holder.entrenched')}

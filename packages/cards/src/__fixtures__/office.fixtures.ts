@@ -196,6 +196,7 @@ export const FIXTURE_OFFICE: OfficeSummary = {
     },
   },
   retiredAt: null,
+  endedOn: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },
 };
 
