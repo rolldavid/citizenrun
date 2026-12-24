@@ -2329,7 +2329,7 @@ describe('the run and notification tables', () => {
     const user = await insertUser(db);
     const second = await insertUser(db);
     const election = await insertElection(db);
-    const dedupeKey = `deadline:${election.id}:filing:14`;
+    const dedupeKey = `deadline:${election.id}:filing:2027-03-18:14`;
     const remind = (userId: string): Promise<unknown> =>
       db.execute(
         sql`insert into notifications (id, user_id, type, target, dedupe_key)

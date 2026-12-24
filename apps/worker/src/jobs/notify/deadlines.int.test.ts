@@ -254,7 +254,7 @@ describe('J-notify.deadlines', () => {
         closes_time: '17:00',
       });
       expect(rows[0]?.dedupeKey).toBe(
-        `deadline:${fixture.electionIds[0] ?? ''}:filing:${String(threshold)}`,
+        `deadline:${fixture.electionIds[0] ?? ''}:filing:${CLOSES_ON}:${String(threshold)}`,
       );
     }
   });
@@ -267,7 +267,9 @@ describe('J-notify.deadlines', () => {
 
     const rows = await remindersOf(userId);
     expect(rows).toHaveLength(1);
-    expect(rows[0]?.dedupeKey).toBe(`deadline:${fixture.electionIds[0] ?? ''}:filing:14`);
+    expect(rows[0]?.dedupeKey).toBe(
+      `deadline:${fixture.electionIds[0] ?? ''}:filing:${CLOSES_ON}:14`,
+    );
     const ids = rows.map((row) => row.id);
     expect(await queuedFor('notify.push', ids)).toEqual([
       { kind: 'notification', notificationId: ids[0], sessionIds: null },
@@ -424,6 +426,90 @@ describe('J-notify.deadlines', () => {
     }
   });
 
+  it('two tracks that close on different days each give their own reminder', async () => {
+    // An undecided runner of a partisan office: both tracks are the runner's.
+    const fixture = await fixtureOffice({
+      partisan: true,
+      elections: [
+        {
+          tracks: [
+            { track: 'independent', closesOn: '2027-04-01' },
+            { track: 'write_in', closesOn: '2027-04-02' },
+          ],
+        },
+      ],
+    });
+    const [election] = fixture.electionIds;
+    const { userId } = await declarer(fixture, { ballotLine: null });
+    const first = { election, closesOn: '2027-04-01', days: 13, threshold: 14 };
+    const second = { election, closesOn: '2027-04-02', days: 14, threshold: 14 };
+
+    // One run in which both are due at the same threshold.
+    await run(at(13, '2027-04-01'));
+    const rows = await remindersOf(userId);
+    expect(summary(rows)).toHaveLength(2);
+    expect(summary(rows)).toEqual(expect.arrayContaining([first, second]));
+    const ids = rows.map((row) => row.id);
+    expect(await queuedFor('notify.push', ids)).toHaveLength(2);
+    expect(await queuedFor('notify.email', ids)).toHaveLength(2);
+
+    // The day after, inside the catch-up, neither is sent again.
+    await run(at(12, '2027-04-01'));
+    expect(await remindersOf(userId)).toHaveLength(2);
+  });
+
+  it("two tracks that close on one day give one reminder with the runner's own closing time", async () => {
+    const fixture = await fixtureOffice({
+      partisan: true,
+      elections: [
+        {
+          tracks: [
+            { track: 'incumbent', closesOn: CLOSES_ON, closesTime: '12:00' },
+            { track: 'independent', closesOn: CLOSES_ON, closesTime: '17:00' },
+          ],
+        },
+      ],
+    });
+    const { userId } = await declarer(fixture, { ballotLine: 'independent' });
+    await run(at(14));
+    const rows = await remindersOf(userId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.target.closes_time).toBe('17:00');
+    expect(
+      await queuedFor(
+        'notify.push',
+        rows.map((row) => row.id),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('a deadline that moved is counted down anew', async () => {
+    const fixture = await fixtureOffice();
+    const [election] = fixture.electionIds;
+    const { userId } = await declarer(fixture);
+    const followerId = await follower(fixture);
+    await run(at(14));
+
+    const moved = '2027-04-08';
+    await getTestDb().execute(
+      sql`update filing_tracks set closes_on = ${moved}::date where election_id = ${election}::uuid`,
+    );
+    await getTestDb().execute(
+      sql`update elections set filing_deadline = ${moved}::date where id = ${election}::uuid`,
+    );
+    await getTestDb().execute(
+      sql`update offices set next_filing_deadline = ${moved}::date
+          where id = ${fixture.officeId}::uuid`,
+    );
+    await run(at(14, moved));
+    for (const id of [userId, followerId]) {
+      expect(summary(await remindersOf(id))).toEqual([
+        { election, closesOn: CLOSES_ON, days: 14, threshold: 14 },
+        { election, closesOn: moved, days: 14, threshold: 14 },
+      ]);
+    }
+  });
+
   it('every line but write-in selects the only nonpartisan track of a top-two election', async () => {
     // D-959: a partisan office whose general carries only a nonpartisan track.
     const fixture = await fixtureOffice({
@@ -481,6 +567,36 @@ describe('J-notify.deadlines', () => {
         { election: open, closesOn: CLOSES_ON, days: 14, threshold: 14 },
       ]);
     }
+  });
+
+  it("a follower who declared gets no reminder of another track's headline day", async () => {
+    // The headline is the primary's day; the runner's own track closes a day later, so the two
+    // reminders would not share a key.
+    const fixture = await fixtureOffice({
+      partisan: true,
+      elections: [
+        {
+          tracks: [
+            { track: 'party_primary', closesOn: '2027-04-01' },
+            { track: 'independent', closesOn: '2027-04-02' },
+          ],
+        },
+      ],
+    });
+    const { userId, declarationId } = await declarer(fixture, { ballotLine: 'independent' });
+    await insertFollow(getTestDb(), { followerId: userId, targetId: fixture.officeId });
+    const followerId = await follower(fixture);
+
+    await run(at(14, '2027-04-02'));
+
+    const rows = await remindersOf(userId);
+    expect(summary(rows)).toEqual([
+      { election: fixture.electionIds[0], closesOn: '2027-04-02', days: 14, threshold: 14 },
+    ]);
+    expect(rows[0]?.target.declaration_id).toBe(declarationId);
+    expect(summary(await remindersOf(followerId))).toEqual([
+      { election: fixture.electionIds[0], closesOn: '2027-04-01', days: 13, threshold: 14 },
+    ]);
   });
 
   it('a followed office counts to the headline deadline', async () => {

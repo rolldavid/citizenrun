@@ -200,7 +200,7 @@ describe('push batching', () => {
       userId: followerId,
       type: 'deadline_reminder',
       createdAt: new Date(NOW),
-      dedupeKey: 'deadline:fixture:filing:14',
+      dedupeKey: 'deadline:fixture:filing:2026-03-16:14',
       target: {
         type: 'election',
         id: newId(),

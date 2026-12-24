@@ -129,7 +129,8 @@ async function declaredIds(
 }
 
 // The tracks the declarations' ballot lines select, in the window, ordered per declaration by
-// closing date then track, so the earliest closing track writes a shared key first.
+// closing date, the runner's own before the incumbent track, then track: of the tracks closing on
+// one day, which share a dedupe key, the first gives the row its closing time.
 async function declaredPairs(
   db: Db,
   ids: readonly string[],
@@ -198,6 +199,7 @@ async function declaredPairs(
     (a, b) =>
       compareText(a.declaration_id, b.declaration_id) ||
       compareText(a.closes_on, b.closes_on) ||
+      Number(a.track === 'incumbent') - Number(b.track === 'incumbent') ||
       compareText(a.track, b.track),
   );
   return kept.map((row) => ({
@@ -424,8 +426,9 @@ async function runFollowed(
 /**
  * J-notify.deadlines: the daily filing-deadline reminders at 30, 14, 7, 3 and 1 days, for declared
  * offices (the track the ballot line selects) and followed offices (the headline deadline), with a
- * push for both and the opted-in email for a declared office at 14 and 3 days. The dedupe key
- * makes a late, repeated or caught-up run correct; the log holds counts only.
+ * push for both and the opted-in email for a declared office at 14 and 3 days. The dedupe key, one
+ * per user, election, closing day and threshold, makes a late, repeated or caught-up run correct;
+ * the log holds counts only.
  */
 export const notifyDeadlines: JobDefinition<'notify.deadlines'> = {
   name: 'notify.deadlines',
