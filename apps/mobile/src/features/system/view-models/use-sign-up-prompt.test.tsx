@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
 import {
@@ -56,6 +56,11 @@ const EXPANDED = [1440, 900] as const;
 
 let stub: ApiStub;
 const onPost = vi.fn();
+
+// The host loads the prompt on the first press. Loaded here, no case waits for a slow machine to compile it.
+beforeAll(async () => {
+  await import('@/ui/components/sign-up-prompt');
+}, 60_000);
 
 beforeEach(() => {
   stub = installApiStub([]);
@@ -141,7 +146,10 @@ describe('useSignUpPrompt', () => {
       await waitFor(() => {
         expect(screen.queryByTestId('signup.prompt')).toBeNull();
       });
-      expect(document.activeElement).toBe(button);
+      // The modal gives the focus back in an effect that runs after it has left the page.
+      await waitFor(() => {
+        expect(document.activeElement).toBe(button);
+      });
       expect(signUpRequest()).toBeNull();
       expect(takePendingAction()).toBeNull();
       expect(chosenSignUpMethod()).toBeNull();
