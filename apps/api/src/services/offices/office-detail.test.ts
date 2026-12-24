@@ -409,6 +409,15 @@ describe('buildOfficeDetail', () => {
     });
   });
 
+  it('board control states no number of seats that is not known', () => {
+    const board = (seatsKnown: boolean) =>
+      buildOfficeDetail(
+        input({ summary: summary({ seats: 1, bodySize: 5 }), row: row({ seatsKnown }) }),
+      ).boardControl;
+    expect(board(true)).toMatchObject({ seats: 1, bodySize: 5 });
+    expect(board(false)).toBeNull();
+  });
+
   it('votesBasis follows votesEstimated, and is null with no votes to win', () => {
     const basis = (votesToWin: number | null, votesEstimated: boolean | null) =>
       buildOfficeDetail(input({ summary: summary({ votesToWin, votesEstimated }) })).votesBasis;
