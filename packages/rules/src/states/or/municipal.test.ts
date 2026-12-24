@@ -284,7 +284,9 @@ describe('Oregon municipal family', () => {
   });
 
   it('no canvass date is given', () => {
-    expect(rules.certificationDate({ office: COUNCIL, contest: general('2028-11-07') })).toBeNull();
+    expect(
+      rules.certificationDate({ office: COUNCIL, contest: general('2028-11-07') }),
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

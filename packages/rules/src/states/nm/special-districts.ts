@@ -16,6 +16,7 @@ import {
 } from '../../dates.ts';
 import type { HolidayCalendar } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { nmLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -296,8 +297,6 @@ export const nmSpecialDistrictsPart: StateRulesPart = {
         throw new RangeError(`nm special districts: unknown track set ${office.trackSet}`);
     }
   },
-  // Each county canvassing board declares its results within a window, not on one day, and the
-  // state canvass was not read for this family: no date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => nmLocalCertification(contest),
   runPlan,
 };

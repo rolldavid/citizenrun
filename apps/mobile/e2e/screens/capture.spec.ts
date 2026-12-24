@@ -123,7 +123,13 @@ function tooTall(entry: ScreenEntry): Error {
   );
 }
 
-/** Scrolls the element one screen at a time and writes each screen after the first. */
+/** A scroll position may stand a fraction of a pixel off the one asked for. */
+const SCROLL_SLACK = 1;
+
+/**
+ * Scrolls the element one screen at a time and writes each screen after the first. A screen that
+ * did not scroll where it was asked fails, so no part shows the same rows as another.
+ */
 async function captureScrolled(
   page: Page,
   entry: ScreenEntry,
@@ -148,6 +154,20 @@ async function captureScrolled(
       element.scrollTop = top;
     }, k * clientHeight);
     await twoFrames(page);
+    // The last part stands at the end of the range, less than a screen under the one before. The
+    // page may have grown or shrunk since it was measured, so the range is read with the position.
+    const { top, wanted } = await scroller.evaluate(
+      (element, asked) => ({
+        top: element.scrollTop,
+        wanted: Math.min(asked, element.scrollHeight - element.clientHeight),
+      }),
+      k * clientHeight,
+    );
+    if (Math.abs(top - wanted) > SCROLL_SLACK) {
+      throw new Error(
+        `Entry ${entry.id}, part ${String(part)}: scrolled to ${String(Math.round(top))}, not ${String(Math.round(wanted))}`,
+      );
+    }
     await page.screenshot({ path: `${base}${partSuffix(part)}.png` });
     ({ scrollHeight, clientHeight } = await measure());
   }

@@ -236,7 +236,7 @@ describe('NM special-district rules', () => {
   });
 
   it('certification is not computed', () => {
-    expect(rules.certificationDate({ office: BOARD, contest: local(2027) })).toBeNull();
+    expect(rules.certificationDate({ office: BOARD, contest: local(2027) })).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

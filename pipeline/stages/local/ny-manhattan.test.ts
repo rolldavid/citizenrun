@@ -139,7 +139,15 @@ describe('New York City election district identity', () => {
       { members: [one, { ...one, full: 'Alex Example', code: '62000' }] },
     ])
       expect(ManhattanReadSchema.safeParse({ ...payload, ...change }).success).toBe(false);
-    for (const today of ['2026-12-20', '2026-12-28', '2027-02-02'])
+    expect(
+      manhattanSeats({
+        ...input,
+        today: '2027-04-01',
+        now: new Date('2027-04-01T12:00:00.000Z'),
+        stored: { ...stored, read_on: '2027-04-01', read_at: '2027-04-01T08:00:00.000Z' },
+      }),
+    ).toHaveLength(2);
+    for (const today of ['2026-12-20', '2026-12-28', '2027-09-17'])
       expect(manhattanSeats({ ...input, today, now: new Date(today) })).toEqual([]);
     expect(manhattanSeats({ ...input, stored: { ...stored, state: 'NJ' } })).toEqual([]);
   });

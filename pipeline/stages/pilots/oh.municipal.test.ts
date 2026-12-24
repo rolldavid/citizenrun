@@ -55,8 +55,8 @@ const BLACK_CREEK_TOWNSHIP = 'census:173066';
 const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   'village-mayor': ['pay', 'eligibility', 'powers', 'term_start'],
   'village-council': ['stagger', 'pay', 'eligibility', 'job_restrictions', 'powers'],
-  'township-trustee': ['pay', 'powers', 'term_start'],
-  'township-fiscal-officer': ['pay', 'powers', 'term_start'],
+  'township-trustee': ['pay', 'eligibility', 'powers', 'term_start'],
+  'township-fiscal-officer': ['pay', 'eligibility', 'powers', 'term_start'],
 };
 
 /**

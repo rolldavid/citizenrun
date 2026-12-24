@@ -11,7 +11,7 @@ import type { ApiEnv as RouterEnv } from '../router.ts';
 const PLAIN_TEXT = 'text/plain; charset=utf-8';
 const CACHE_CONTROL = 'public, max-age=3600'; // E-WEB-24, E-WEB-25
 const INDEX_KEY = 'sitemaps/sitemap.xml';
-const PART_NAME = /^(offices|people)-[0-9]{4}\.xml\.gz$/;
+const PART_NAME = /^(offices|people|records)-[0-9]{4}\.xml\.gz$/;
 const HTTP_NOT_FOUND = 404;
 
 /** How long a replica keeps the index it read (E-WEB-24). */

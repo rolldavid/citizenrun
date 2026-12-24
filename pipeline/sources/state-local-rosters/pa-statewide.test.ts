@@ -32,8 +32,8 @@ const counties = Array.from({ length: 67 }, (_, i) => [
   String(i + 1).padStart(2, '0') + '1233',
   'TEST BORO',
   i === 50 ? 'Counties' : 'Boroughs',
-  '03',
-  'Council Member',
+  '30',
+  'Secretary',
   'Casey Fixture',
   '',
   2028,
@@ -240,7 +240,7 @@ it('matches exact county, class, office, district and capacity, and never infers
     const refs = m.refs.map((r) => (r.slug === 'pa-board-0' ? { ...r, ...change } : r));
     expect(placeDirectoryRows({ ...m, refs }).holdings).toHaveLength(2);
   }
-  expect(placeDirectoryRows({ ...m, rows: m.rows.slice(1) }).holdings).toHaveLength(2);
+  expect(placeDirectoryRows({ ...m, rows: m.rows.slice(1) }).holdings).toHaveLength(4);
   expect(
     placeDirectoryRows({ ...m, rows: m.rows.map((r) => ({ ...r, as_of: '2026-04-01' })) }).holdings,
   ).toHaveLength(0);
@@ -250,24 +250,44 @@ it('matches exact county, class, office, district and capacity, and never infers
   ).toHaveLength(0);
 });
 
-it('requires complete distinct three-member groups and rejects wards, vacancies, stale terms and conflicting rows', () => {
+it('preserves valid board rows alongside vacant or odd entries while rejecting over-capacity, duplicate, and invalid rows', () => {
   const extra = entry('05', 'Supervisor', 'Devin Sample', 2030);
+  // Over-capacity, duplicate codes, duplicate names, wrong classes, expired/odd terms, and stale dates stay rejected.
   for (const rows of [
-    board.slice(1),
     [...board, extra],
     [...board, ...board],
-    board.map((r) => r.map((v) => (v === 'Kelly Test' ? 'Vacant' : v))),
     board.map((r) => r.map((v) => (v === 'Kelly Test' ? 'Taylor Example' : v))),
-    board.map((r) => r.map((v) => (v === 2032 ? 2030 : v))),
     [tax, tax],
     [tax.map((v) => (v === 'Tax Collector' ? 'Appointed Tax Collector' : v))],
     [mayor.map((v) => (v === 'Boroughs' ? 'Cities' : v))],
     [tax.map((v) => (v === 2030 ? 2026 : v))],
+    [tax.map((v) => (v === 2030 ? 2027 : v))],
     [tax.map((v) => (v === date + 0.5 ? 46024 : v))],
     [tax.map((v) => (v === date + 0.5 ? 46800 : v))],
   ]) {
     expect(paSheet(report(rows), today)).toBeNull();
   }
+  // Partial boards, boards with a vacant/odd/firm sibling row, and boards with repeated term ends keep all valid rows.
+  expect(paSheet(report(board.slice(1)), today)).toHaveLength(2);
+  expect(
+    paSheet(
+      report(board.map((r) => r.map((v) => (v === 'Kelly Test' ? 'Vacant' : v)))),
+      today,
+    )?.map((r) => r.holder?.full),
+  ).toEqual(['Robin Fixture', 'Taylor Example']);
+  expect(
+    paSheet(report([...board, entry('05', 'Supervisor', 'Vacant', 2030)]), today)?.map(
+      (r) => r.holder?.full,
+    ),
+  ).toEqual(['Robin Fixture', 'Taylor Example', 'Kelly Test']);
+  expect(
+    paSheet(report(board.map((r) => r.map((v) => (v === 2032 ? 2030 : v)))), today),
+  ).toHaveLength(3);
+  expect(
+    paSheet(report(board.map((r) => r.map((v) => (v === 2032 ? 2027 : v)))), today)?.map(
+      (r) => r.holder?.full,
+    ),
+  ).toEqual(['Robin Fixture', 'Taylor Example']);
   expect(paSheet(report([tax]), '2028-01-02')).toBeNull();
   const turnover = Date.parse('2026-01-05') / 86400000 + 25569;
   expect(
@@ -283,15 +303,66 @@ it('requires complete distinct three-member groups and rejects wards, vacancies,
     ),
   ).toBeNull();
   expect(
-    paSheet(report([entry('03', 'Council Member', 'Jordan Fiction', 2030, true)]), today),
-  ).toBeNull();
+    paSheet(report([entry('03', 'Council Member', 'Jordan Fiction', 2030, true)]), today)?.map(
+      (r) => r.holder?.full,
+    ),
+  ).toEqual(['Jordan Fiction']);
   const auditors = [
     entry('23', 'Chair, Auditors', 'Madison Test', 2030),
     entry('24', 'Secretary, Auditors', 'Avery Sample', 2032),
     entry('25', 'Elected Auditor', 'Sam Example', 2028),
   ];
   expect(paSheet(report(auditors), today)).toHaveLength(3);
-  expect(paSheet(report(auditors.slice(1)), today)).toBeNull();
+  // Partial auditor boards, non-distinct end years, vacant sibling slots, non-person firms,
+  // and earlier in-term edits are handled cleanly while retaining valid running-term auditors.
+  expect(paSheet(report(auditors.slice(1)), today)).toHaveLength(2);
+  expect(paSheet(report(auditors.slice(0, 1)), today)).toHaveLength(1);
+  expect(
+    paSheet(
+      report([...auditors.slice(0, 2), entry('25', 'Elected Auditor', 'RKL LLP', 2028)]),
+      today,
+    )?.map((r) => r.holder?.full),
+  ).toEqual(['Madison Test', 'Avery Sample']);
+  expect(
+    paSheet(
+      report([
+        entry('23', 'Chair, Auditors', 'Madison Test', 2030),
+        entry('24', 'Secretary, Auditors', 'Avery Sample', 2030),
+        entry('25', 'Elected Auditor', 'Vacant', 2028),
+      ]),
+      today,
+    ),
+  ).toHaveLength(2);
+  const inTerm2024 = Date.parse('2024-03-15') / 86400000 + 25569;
+  expect(
+    paSheet(
+      report([
+        entry('23', 'Chair, Auditors', 'Madison Test', 2030).map((v) =>
+          v === date + 0.5 ? inTerm2024 : v,
+        ),
+      ]),
+      today,
+    ),
+  ).toHaveLength(1);
+  // Duplicate auditor person or duplicate slot code is still rejected.
+  expect(
+    paSheet(
+      report([
+        entry('23', 'Chair, Auditors', 'Madison Test', 2030),
+        entry('24', 'Secretary, Auditors', 'Madison Test', 2032),
+      ]),
+      today,
+    ),
+  ).toBeNull();
+  expect(
+    paSheet(
+      report([
+        entry('23', 'Chair, Auditors', 'Madison Test', 2030),
+        entry('23', 'Chair, Auditors', 'Avery Sample', 2032),
+      ]),
+      today,
+    ),
+  ).toBeNull();
 });
 
 it('does not reset the evidence clock when a failed refresh has an eligible earlier receipt', () => {
@@ -395,9 +466,17 @@ it('uses the full staggered board as context and only places independently refre
   expect(placement.holdings[0]?.since).toBeNull();
   const mixed = rows.map((row, i) => (i === 0 ? { ...row, read_on: '2026-12-19' } : row));
   expect(placeDirectoryRows({ ...model(), rows: mixed }).holdings).toHaveLength(0);
-  expect(placeDirectoryRows({ ...model(), rows: rows.slice(1) }).holdings).toHaveLength(0);
-  expect(paSheet(report([asOf(first, '2021-12-15'), second, third]), today)).toBeNull();
-  expect(paSheet(report([first, second, asOf(third, '2026-01-04')]), today)).toBeNull();
+  expect(
+    placeDirectoryRows({ ...model(), rows: rows.slice(1) }).holdings.map((h) => h.name),
+  ).toEqual(['Kelly Test']);
+  expect(paSheet(report([asOf(first, '2021-12-15'), second, third]), today)).toHaveLength(2);
+  expect(paSheet(report([first, second, asOf(third, '2026-01-04')]), today)).toHaveLength(2);
+  expect(
+    paSheet(
+      report([asOf(first, '2022-02-02'), asOf(second, '2024-07-01'), asOf(third, '2025-12-22')]),
+      today,
+    ),
+  ).toBeNull();
   expect(paSheet(report([asOf(tax, '2025-12-22')]), today)).toBeNull();
 });
 
@@ -424,19 +503,14 @@ function councilRows(entries: (number | string)[][], day = councilDay) {
   return (paSheet(data, day) ?? []).map(directoryHolderOf).filter((row) => row !== null);
 }
 
-it('requires regular county contests spanning all seven seats and independent in-term updates', () => {
+it('keeps valid borough council members while rejecting ward titles, duplicates, and over-capacity rosters', () => {
   const rows = councilRows(council);
   expect(rows).toHaveLength(7);
   expect(JSON.stringify(rows)).not.toContain('Private');
   expect(rows.filter((row) => paEvidence(row.quote, councilDay))).toHaveLength(6);
+  // Group-level disqualifiers drop the whole council: duplicate person, ward title, over-capacity, duplicate code.
   for (const [i, j, value] of [
-    [0, 9, Date.parse('2023-12-31') / 86400000 + 25569],
-    [5, 9, Date.parse('2025-12-30') / 86400000 + 25569],
-    [3, 8, 2028],
-    [3, 8, 2032],
     [2, 6, 'Ari Fixture'],
-    [2, 6, 'Vacant'],
-    [1, 4, '09'],
     [3, 5, 'Council Member Ward 2'],
   ] as const) {
     const changed = council.map((row, index) =>
@@ -444,18 +518,52 @@ it('requires regular county contests spanning all seven seats and independent in
     );
     expect(councilRows(changed)).toHaveLength(0);
   }
-  for (const [j, value] of [
-    [1, '020073'],
-    [2, 'AVALON BORO'],
-    [3, 'Second Class Townships'],
-  ] as const) {
-    expect(
-      councilRows(council.map((row) => row.map((item, k) => (j === k ? value : item)))),
-    ).toHaveLength(0);
-  }
-  expect(councilRows(council.slice(1))).toHaveLength(0);
   expect(councilRows([...council, ...council.slice(0, 1)])).toHaveLength(0);
-  expect(councilRows(council, '2027-11-02')).toHaveLength(0);
+  expect(
+    councilRows([
+      ...council,
+      [
+        'ALLEGHENY',
+        '020063',
+        'ASPINWALL BORO',
+        'Boroughs',
+        '09',
+        'Council Member',
+        'Hal Fixture',
+        'Democrat',
+        2030,
+        date,
+        'Private',
+        'private@example.org',
+        'Private',
+      ],
+    ]),
+  ).toHaveLength(0);
+  // Row-level defects (stale update, invalid 6-year term, or Vacant) drop only the affected row.
+  for (const [i, j, value] of [
+    [0, 9, Date.parse('2023-12-31') / 86400000 + 25569],
+    [5, 9, Date.parse('2025-12-30') / 86400000 + 25569],
+    [3, 8, 2032],
+    [2, 6, 'Vacant'],
+  ] as const) {
+    const changed = council.map((row, index) =>
+      row.map((item, k) => (index === i && j === k ? value : item)),
+    );
+    expect(councilRows(changed)).toHaveLength(6);
+  }
+  // Partial (6-seat) and 5-seat borough councils without a county receipt are preserved.
+  expect(councilRows(council.slice(1))).toHaveLength(6);
+  expect(councilRows(council.slice(0, 5))).toHaveLength(5);
+  const unreceipted = council
+    .slice(0, 5)
+    .map((row) => row.map((item, k) => (k === 1 ? '020073' : k === 2 ? 'AVALON BORO' : item)));
+  expect(councilRows(unreceipted)).toHaveLength(5);
+  // Wrong municipality class (township code ending in 3) is still rejected.
+  expect(
+    councilRows(
+      council.map((row) => row.map((item, k) => (k === 3 ? 'Second Class Townships' : item))),
+    ),
+  ).toHaveLength(0);
 });
 
 it('binds the reviewed DCED borough ID to its exact Census office and only places current entries', () => {
@@ -533,7 +641,49 @@ it('binds the reviewed DCED borough ID to its exact Census office and only place
     }).holdings,
   ).toHaveLength(0);
   expect(placeDirectoryRows({ ...m, today: '2026-12-29' }).holdings).toHaveLength(0);
-  expect(placeDirectoryRows({ ...m, rows: m.rows.slice(1) }).holdings).toHaveLength(0);
+  expect(placeDirectoryRows({ ...m, rows: m.rows.slice(1) }).holdings).toHaveLength(6);
+  // Borough councils without a hand-entered county receipt also place cleanly onto their borough-council office.
+  const avalon = jurisdiction('census:133999', {
+    kind: 'city',
+    name: 'Avalon borough',
+    state: 'PA',
+    census_active: true,
+  });
+  const avalonOffice = office('pa-avalon-council', {
+    jurisdiction_key: avalon.source_key,
+    district_key: 'tiger:place:4203608',
+    title: 'Avalon borough Council',
+    office_type_id: 'city-council',
+    seats: 7,
+    body_size: 7,
+    partisan: true,
+  });
+  const avalonRef = officeRef(avalonOffice.slug, {
+    jurisdiction_key: avalon.source_key,
+    jurisdiction_kind: 'city',
+    district_key: avalonOffice.district_key,
+    office_type_id: avalonOffice.office_type_id,
+    template_key: 'borough-council',
+    county_geoid: '42003',
+    body_size: 7,
+    seats: 7,
+    term_years: 4,
+  });
+  const avalonEntries = council
+    .slice(1, 6)
+    .map((row) => row.map((item, k) => (k === 1 ? '020073' : k === 2 ? 'AVALON BORO' : item)));
+  const avalonPlaced = placeDirectoryRows({
+    rows: councilRows(avalonEntries),
+    outcomes: { [PA_DCED_OFFICIALS.key]: 'ok' },
+    refs: [countyRef, avalonRef],
+    units: [county, avalon],
+    offices: [bodyOfficeOf(avalonOffice)],
+    records: new Map([[avalonOffice.slug, avalonOffice]]),
+    today: councilDay,
+    checkedAt: councilDay + 'T05:00:00.000Z',
+  });
+  expect(avalonPlaced.holdings).toHaveLength(5);
+  expect(avalonPlaced.holdings.every((h) => h.officeKey === avalonOffice.slug)).toBe(true);
 });
 
 it('retains officers with valid comma roles or ALL-CAPS suffixes and normalizes unit punctuation and South New Castle CDP', () => {

@@ -6,6 +6,7 @@
 // computation of time of 22-2-110 and the run plans. The holidays are those of `holidays.ts`, which
 // the composition passes in.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { wyStateCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -366,8 +367,8 @@ function filingTracks(ctx: FilingContext): readonly TrackOut[] {
 // following the election" and "at the time and place set by the secretary of state" (22-16-118),
 // so no day is fixed: none is given.
 
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
+function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  return wyStateCertification(contest);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -456,6 +457,6 @@ export const wyStatewidePart: StateRulesPart = {
   runPlanOfficeTypes: WY_STATEWIDE_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks({ office, contest, holidays }),
-  certificationDate: () => certificationDate(),
+  certificationDate: ({ contest }) => certificationDate(contest),
   runPlan: (officeTypeId, track, on) => runPlan(officeTypeId, track, on),
 };

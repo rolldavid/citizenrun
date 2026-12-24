@@ -447,6 +447,6 @@ describe('Oklahoma counties family rules', () => {
         office: office(CIMARRON_SHERIFF, 'cert'),
         contest: { date: '2026-11-03', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });

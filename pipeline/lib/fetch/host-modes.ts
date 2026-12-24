@@ -23,6 +23,7 @@ export const HostModeEntrySchema = z.strictObject({
   last_result: z.enum(['ok', 'challenge', 'error']),
   last_checked_at: IsoInstantSchema,
   since: IsoInstantSchema,
+  next_probe_at: IsoInstantSchema.optional(),
   strike_basis: z.literal(STRIKE_BASIS),
 });
 
@@ -41,6 +42,7 @@ function entryOf(stored: z.infer<typeof HostModeEntrySchema>): HostModeEntry {
     last_result: stored.last_result,
     last_checked_at: stored.last_checked_at,
     since: stored.since,
+    ...(stored.next_probe_at === undefined ? {} : { next_probe_at: stored.next_probe_at }),
   };
 }
 
@@ -155,7 +157,14 @@ export async function recordHostResult(
     : null;
   const next = nextHostMode(previous, result, nowIso);
   if (next === null) {
-    return current;
+    if (previous === null) {
+      return current;
+    }
+    const updated: Record<string, HostModeEntry> = Object.fromEntries(
+      Object.entries(current).filter(([key]) => key !== name),
+    );
+    await writeHostModes(bucket, updated);
+    return updated;
   }
   const updated: Record<string, HostModeEntry> = { ...current, [name]: next };
   await writeHostModes(bucket, updated);

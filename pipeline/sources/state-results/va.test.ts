@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { decodeText } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
-import { VA_RESULTS_COLUMNS, parseVaText, vaDownloadUrl, vaEvents, vaResults } from './va.ts';
+import {
+  VA_RESULTS_COLUMNS,
+  VA_RESULTS_COLUMNS_30,
+  parseVaText,
+  vaDownloadUrl,
+  vaEvents,
+  vaResults,
+} from './va.ts';
 
 const DIR = join(import.meta.dirname, '../../__fixtures__/state-results/va');
 const DATE = '2025-11-04';
@@ -87,6 +94,17 @@ describe('va-results parse', () => {
   it('the header is the saved file’s', () => {
     const [header] = decodeText(bytes('download_search-2025-11-04.csv')).split('\n');
     expect(header?.split(',')).toEqual(VA_RESULTS_COLUMNS);
+  });
+
+  it('accepts the 30-column hierarchy_* header format', () => {
+    const lines = decodeText(bytes('download_search-2025-11-04.csv')).trimEnd().split(/\r?\n/u);
+    const expanded = [
+      VA_RESULTS_COLUMNS_30.join(','),
+      ...lines.slice(1).map((line) => `${line},State,Virginia,Locality,Norfolk City`),
+    ].join('\n');
+    const list = parseVaText(expanded, DATE);
+    expect(list).toHaveLength(5);
+    expect(find(list, 'Governor', null).candidates).toHaveLength(2);
   });
 });
 

@@ -35,26 +35,40 @@ const MARKER_KIND: Readonly<Record<(typeof CHALLENGE_MARKERS)[number], Challenge
   'Incapsula incident ID': 'incapsula',
 };
 
-/** Markers that make a challenge at any status: Incapsula answers its interstitial with a 200. */
-const ANY_STATUS_MARKERS: readonly (typeof CHALLENGE_MARKERS)[number][] = [
-  '_Incapsula_Resource',
-  'Incapsula incident ID',
-];
-
 /** How much of a body the marker scan reads. */
 export const CHALLENGE_SCAN_CHARS = 65_536;
 
-/** A body under this many bytes that sets an Incapsula cookie is its interstitial. */
+/** A body under this many bytes that sets an Incapsula cookie or resource tag is its interstitial. */
 export const INCAPSULA_COOKIE_BODY_BYTES = 4096;
+
+/** Minimum visible words required on an HTTP 200 page with `_Incapsula_Resource` to treat it as real content. */
+export const INCAPSULA_MIN_VISIBLE_WORDS = 50;
 
 const CHALLENGE_STATUSES: ReadonlySet<number> = new Set([403, 429, 503]);
 
 const INCAPSULA_COOKIE = /^\s*(visid_incap_|incap_ses_)/;
 
+const NON_VISIBLE_HTML_RE =
+  /<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<noscript\b[^>]*>[\s\S]*?<\/noscript>|<!--[\s\S]*?-->|<[^>]+>/giu;
+
+/** Count visible word tokens after removing scripts, styles, comments and HTML markup. */
+export function countVisibleWords(html: string): number {
+  const visible = html.replace(NON_VISIBLE_HTML_RE, ' ');
+  return visible.match(/[A-Za-z0-9]+/gu)?.length ?? 0;
+}
+
+function isIncapsulaResourceInterstitial(head: string, bodyBytes: number): boolean {
+  return (
+    bodyBytes < INCAPSULA_COOKIE_BODY_BYTES || countVisibleWords(head) < INCAPSULA_MIN_VISIBLE_WORDS
+  );
+}
+
 export type ChallengeInput = {
   readonly status: number;
   /** The body as text; only its first CHALLENGE_SCAN_CHARS characters are read. */
   readonly bodyHead: string;
+  /** Full response byte length when known; defaults to the UTF-8 byte length of `bodyHead`. */
+  readonly bodyBytes?: number;
   /** The answer's `Set-Cookie` values, read for the cookie names only. */
   readonly setCookies?: readonly string[];
   /** Main-frame navigations to the same URL within one page load (the browser path). */
@@ -64,17 +78,23 @@ export type ChallengeInput = {
 };
 
 /**
- * What kind of challenge an answer is, or null when it is none (7.1 rule 5). The Cloudflare and
- * Akamai markers count on a 403, 429 or 503; Incapsula's body markers at any status; an Incapsula
- * cookie on a body under 4,096 bytes at any status; one same-URL reload is a reload loop; and a 403
- * to the first request to a host is `forbidden_first`. A body that only names a vendor is not a
- * challenge.
+ * What kind of challenge an answer is, or null when it is none. The Cloudflare and Akamai markers
+ * count on a 403, 429 or 503; `Incapsula incident ID` counts at any status; `_Incapsula_Resource`
+ * counts at non-200 statuses or on HTTP 200 when the body is under 4,096 bytes or has fewer than
+ * 50 visible words (avoiding false positives on real pages carrying Imperva telemetry beacons); an
+ * Incapsula cookie on a body under 4,096 bytes counts at any status; one same-URL reload is a
+ * reload loop; and a 403 to the first request to a host is `forbidden_first`.
  */
 export function classifyChallenge(input: ChallengeInput): ChallengeMarker | null {
   const head = input.bodyHead.slice(0, CHALLENGE_SCAN_CHARS);
-  const anyStatus = ANY_STATUS_MARKERS.find((marker) => head.includes(marker));
-  if (anyStatus !== undefined) {
-    return MARKER_KIND[anyStatus];
+  const bodyBytes = input.bodyBytes ?? Buffer.byteLength(head, 'utf8');
+  if (head.includes('Incapsula incident ID')) {
+    return 'incapsula';
+  }
+  if (head.includes('_Incapsula_Resource')) {
+    if (input.status !== 200 || isIncapsulaResourceInterstitial(head, bodyBytes)) {
+      return 'incapsula';
+    }
   }
   if (CHALLENGE_STATUSES.has(input.status)) {
     const found = CHALLENGE_MARKERS.find((marker) => head.includes(marker));
@@ -86,7 +106,7 @@ export function classifyChallenge(input: ChallengeInput): ChallengeMarker | null
     }
   }
   if (
-    Buffer.byteLength(head, 'utf8') < INCAPSULA_COOKIE_BODY_BYTES &&
+    bodyBytes < INCAPSULA_COOKIE_BODY_BYTES &&
     (input.setCookies ?? []).some((cookie) => INCAPSULA_COOKIE.test(cookie))
   ) {
     return 'incapsula';
@@ -178,8 +198,16 @@ function looksLikeHtml(trimmedHead: string): boolean {
   return HTML_HEAD_RE.test(trimmedHead);
 }
 
-function detectVendorSoftBlock(head: string, htmlDocument: boolean): DisguisedBlockResult | null {
-  if (head.includes('_Incapsula_Resource') || head.includes('Incapsula incident ID')) {
+function detectVendorSoftBlock(
+  head: string,
+  htmlDocument: boolean,
+  bodyBytes: number,
+): DisguisedBlockResult | null {
+  if (
+    head.includes('Incapsula incident ID') ||
+    (head.includes('_Incapsula_Resource') &&
+      (!htmlDocument || isIncapsulaResourceInterstitial(head, bodyBytes)))
+  ) {
     return { vendor: 'incapsula', reason: 'incapsula_interstitial' };
   }
   if (
@@ -257,7 +285,7 @@ export function detectDisguisedBlockPage(
         return null;
       }
     }
-    const vendor = detectVendorSoftBlock(head, isHtml);
+    const vendor = detectVendorSoftBlock(head, isHtml, bytes.byteLength);
     if (vendor !== null) return vendor;
     if (isHtml) {
       return { vendor: 'html_mismatch', reason: 'html_returned_for_json' };
@@ -266,7 +294,7 @@ export function detectDisguisedBlockPage(
   }
 
   if (expectedKind === 'csv') {
-    const vendor = detectVendorSoftBlock(head, isHtml);
+    const vendor = detectVendorSoftBlock(head, isHtml, bytes.byteLength);
     if (vendor !== null) return vendor;
     if (isHtml) {
       return { vendor: 'html_mismatch', reason: 'html_returned_for_csv' };
@@ -275,7 +303,7 @@ export function detectDisguisedBlockPage(
   }
 
   if (expectedKind === 'pdf') {
-    const vendor = detectVendorSoftBlock(head, isHtml);
+    const vendor = detectVendorSoftBlock(head, isHtml, bytes.byteLength);
     if (vendor !== null) return vendor;
     if (isHtml) {
       return { vendor: 'html_mismatch', reason: 'html_returned_for_pdf' };
@@ -284,7 +312,7 @@ export function detectDisguisedBlockPage(
   }
 
   if (expectedKind === 'zip' || expectedKind === 'xlsx') {
-    const vendor = detectVendorSoftBlock(head, isHtml);
+    const vendor = detectVendorSoftBlock(head, isHtml, bytes.byteLength);
     if (vendor !== null) return vendor;
     if (isHtml) {
       return { vendor: 'html_mismatch', reason: `html_returned_for_${expectedKind}` };
@@ -292,7 +320,7 @@ export function detectDisguisedBlockPage(
     return { vendor: 'magic_mismatch', reason: 'missing_zip_magic' };
   }
 
-  return detectVendorSoftBlock(head, isHtml);
+  return detectVendorSoftBlock(head, isHtml, bytes.byteLength);
 }
 
 /** True when a disguised block result identifies a confirmed anti-bot vendor interstitial. */

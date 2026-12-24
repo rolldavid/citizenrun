@@ -355,6 +355,12 @@ export const SEED_FACT_QUERIES = {
       and o.pay_annual_cents is null and o.pay_amount_cents is null
       and o.pay_kind is distinct from 'none'
     order by o.slug limit 1`,
+  // The newest live post seed account 02 wrote itself: E-USR-02's order, which lists no repost.
+  postOfSeed02: `
+    select p.id
+    from posts p join users u on u.id = p.author_id
+    where u.handle = 'seed_user_02' and p.kind = 'post' and p.status = 'live'
+    order by p.created_at desc, p.id desc limit 1`,
 } as const;
 
 export type SeedFactKey = keyof typeof SEED_FACT_QUERIES;
@@ -365,6 +371,7 @@ const SEED_FACT_NEEDS: Readonly<Record<SeedFactKey, string>> = {
   officeWithDeadline:
     'an office in Durham County whose next fileable election has a filing deadline today or later',
   officeNotKnown: 'an office in Durham County with no pay amount and pay kind other than none',
+  postOfSeed02: 'a live post written by seed_user_02',
 };
 
 /** Runs one fact's statement with its parameters; resolves with its rows as JSON objects. */
@@ -377,6 +384,7 @@ export type DurhamSeedFacts = {
   durhamPoint: { lat: number; lng: number };
   officeWithDeadline: string;
   officeNotKnown: string;
+  postOfSeed02: string;
 };
 
 /** The first row of a fact's rows; a fact with no row stops the stack, naming what it needs. */
@@ -416,9 +424,10 @@ function numberColumn(key: SeedFactKey, row: Record<string, unknown>, column: st
 }
 
 /**
- * Reads the Durham County facts: the district's label point first, then the two offices, each
- * bound to that district. Throws `seed fact <key> not found: <what it needs>` for a fact with no
- * row, so a journey never runs against a missing value. The district id is not a fact.
+ * Reads the Durham County facts, the district's label point first, then the two offices, each
+ * bound to that district, and the post of seed account 02. Throws
+ * `seed fact <key> not found: <what it needs>` for a fact with no row, so a journey never runs
+ * against a missing value. The district id is not a fact.
  */
 export async function readSeedFacts(query: SeedFactQuery): Promise<DurhamSeedFacts> {
   const district = firstRow('durhamPoint', await query('durhamPoint', []));
@@ -432,10 +441,12 @@ export async function readSeedFacts(query: SeedFactQuery): Promise<DurhamSeedFac
     await query('officeWithDeadline', [districtId]),
   );
   const notKnown = firstRow('officeNotKnown', await query('officeNotKnown', [districtId]));
+  const post = firstRow('postOfSeed02', await query('postOfSeed02', []));
   return {
     durhamPoint,
     officeWithDeadline: stringColumn('officeWithDeadline', withDeadline, 'slug'),
     officeNotKnown: stringColumn('officeNotKnown', notKnown, 'slug'),
+    postOfSeed02: stringColumn('postOfSeed02', post, 'id'),
   };
 }
 

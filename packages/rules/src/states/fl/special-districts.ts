@@ -15,6 +15,7 @@
 // No canvass section read gives a computable day for a district office's certification (D-322).
 import { chapter99Plan, writeInOfficer } from './chapter99.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { flCountyCertification } from '../statutory-certification.ts';
 import { daysBefore, novemberElectionDay } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -314,6 +315,6 @@ export const flSpecialDistrictsPart: StateRulesPart = {
   contests: ({ office, year }) => contests(office, year),
   // No day is rolled, so the state's holidays are not read (D-330).
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => flCountyCertification(contest),
   runPlan,
 };

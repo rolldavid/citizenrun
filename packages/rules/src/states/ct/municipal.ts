@@ -12,6 +12,7 @@
 // one party_primary track and the run plan's collect_signatures step quotes § 9-390(a) (08
 // PIPE-rules-api; 03b section 4.14).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { ctMunicipalCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   SUNDAY,
@@ -526,7 +527,6 @@ export const ctMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: CT_MUNI_RUN_PLAN_OFFICE_TYPES,
   contests,
   filingTracks,
-  // No section read gives a computable day for a municipal canvass's certification (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => ctMunicipalCertification(contest),
   runPlan,
 };

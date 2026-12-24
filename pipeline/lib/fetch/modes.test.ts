@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BROWSER_LOCAL_PROBE_MS,
   NO_MODE_RULES,
   compileModeRules,
   effectiveMode,
+  isBrowserLocalProbeDue,
   nextHostMode,
   stricterMode,
   templatePattern,
@@ -135,15 +137,17 @@ describe('effectiveMode', () => {
     );
   });
 
-  it('two strikes give browser-local', () => {
+  it('two strikes give browser-local with a 14-day next_probe_at cooldown that resets on clean ok', () => {
     const first = nextHostMode(null, 'challenge', T0);
     const second = nextHostMode(first, 'challenge', T1);
+    const probeAt = new Date(Date.parse(T1) + BROWSER_LOCAL_PROBE_MS).toISOString();
     expect(second).toEqual({
       mode: 'browser-local',
       consecutive_challenges: 2,
       last_result: 'challenge',
       last_checked_at: T1,
       since: T1,
+      next_probe_at: probeAt,
     });
     const modes: HostModes = { 'www.example.gov': second as HostModeEntry };
     const rules = compileModeRules([HOST_ROW]);
@@ -151,6 +155,32 @@ describe('effectiveMode', () => {
       mode: 'browser-local',
       sourceId: 'zz-host',
       reason: 'challenge_honest_browser',
+    });
+    // Before 14 days elapse, effectiveMode keeps browser-local.
+    const beforeProbe = Date.parse(probeAt) - 1;
+    expect(isBrowserLocalProbeDue(second as HostModeEntry, beforeProbe)).toBe(false);
+    expect(effectiveMode('https://www.example.gov/a', rules, modes, beforeProbe).mode).toBe(
+      'browser-local',
+    );
+    // At 14 days, effectiveMode falls back to the register/http mode for a clean single re-probe.
+    const atProbe = Date.parse(probeAt);
+    expect(isBrowserLocalProbeDue(second as HostModeEntry, atProbe)).toBe(true);
+    expect(effectiveMode('https://www.example.gov/a', rules, modes, atProbe)).toEqual({
+      mode: 'browser',
+      sourceId: 'zz-host',
+      reason: 'script_rendered',
+    });
+    // A clean ok at or after next_probe_at resets the host completely (returns null).
+    expect(nextHostMode(second, 'ok', probeAt)).toBeNull();
+    // A failed re-probe extends next_probe_at by another 14 days.
+    const reprobeFail = nextHostMode(second, 'challenge', probeAt);
+    expect(reprobeFail).toEqual({
+      mode: 'browser-local',
+      consecutive_challenges: 3,
+      last_result: 'challenge',
+      last_checked_at: probeAt,
+      since: T1,
+      next_probe_at: new Date(atProbe + BROWSER_LOCAL_PROBE_MS).toISOString(),
     });
   });
 

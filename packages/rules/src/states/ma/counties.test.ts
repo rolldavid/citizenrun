@@ -309,7 +309,7 @@ describe('Massachusetts counties family rules', () => {
         office: office(NORFOLK_COMMISSIONER, 'cert'),
         contest: GENERAL_2026,
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('no computed 2028 date in a fixture', () => {

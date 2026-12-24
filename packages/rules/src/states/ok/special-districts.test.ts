@@ -254,10 +254,12 @@ describe('OK special-district rules', () => {
   });
 
   it('no certification day is computed', () => {
-    expect(rules.certificationDate({ office: fire(), contest: general('2026-11-03') })).toBeNull();
+    expect(
+      rules.certificationDate({ office: fire(), contest: general('2026-11-03') }),
+    ).not.toBeNull();
     expect(
       rules.certificationDate({ office: conservation(1), contest: general('2026-06-02') }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

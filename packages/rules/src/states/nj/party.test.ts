@@ -28,7 +28,9 @@ import {
   DECLINATION,
   FILING_DEADLINE,
   FIRST_SERVED_YEAR,
+  NJ_PARTY_COUNTY_CHAIR,
   NJ_PARTY_COUNTY_COMMITTEE,
+  NJ_PARTY_NO_FILING,
   PARTY_MEMBER,
   PETITIONS_2025,
   PLACE_OF_FILING,
@@ -117,8 +119,8 @@ describe('New Jersey party part', () => {
   it('ids carry the family prefix', () => {
     // The pipeline's family test checks that data/templates/nj/party.yaml names each id.
     expect(njPartyPart.family).toBe('party');
-    expect(njPartyPart.schedules).toEqual([NJ_PARTY_COUNTY_COMMITTEE]);
-    expect(njPartyPart.trackSets).toEqual([NJ_PARTY_COUNTY_COMMITTEE]);
+    expect(njPartyPart.schedules).toEqual([NJ_PARTY_COUNTY_COMMITTEE, NJ_PARTY_COUNTY_CHAIR]);
+    expect(njPartyPart.trackSets).toEqual([NJ_PARTY_COUNTY_COMMITTEE, NJ_PARTY_NO_FILING]);
     for (const id of [...njPartyPart.schedules, ...njPartyPart.trackSets]) {
       expect(id).toMatch(/^nj_party_[a-z0-9_]+$/);
     }

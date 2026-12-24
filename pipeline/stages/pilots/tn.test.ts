@@ -378,6 +378,7 @@ describe('Tennessee, the merged template', () => {
         .map((o) => [o.title, o.office_type_id, o.seats, o.party_selection])
         .sort(byTitle),
     ).toEqual([
+      ['Davidson County Democratic Party County Chair', 'party-committee', 1, 'primary_ballot'],
       [
         'Davidson County Democratic Party State Executive Committeeman',
         'party-committee',
@@ -821,6 +822,7 @@ describe('Tennessee statute pass, merged', () => {
     expect(r.template.template.party_committee.offices.map((o) => [o.key, o.term_start])).toEqual([
       ['state-executive-committeeman', null],
       ['state-executive-committeewoman', null],
+      ['county-chair', null],
     ]);
   });
 });

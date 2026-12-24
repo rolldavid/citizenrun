@@ -442,7 +442,12 @@ export const DirectoryHolderSchema = z.strictObject({
   council_term: z
     .strictObject({ termEnd: IsoDateSchema, sourceUrl: SafeUrlSchema, quote: Text(400) })
     .optional(),
-  roster_party: z.enum(['democratic', 'republican']).optional(),
+  roster_party: z
+    .preprocess(
+      (value) => (typeof value === 'string' ? value.trim().toLowerCase() : value),
+      z.enum(['democratic', 'republican']),
+    )
+    .optional(),
   directory: Text(100),
   unit_name: Text(300),
   unit_kind: z

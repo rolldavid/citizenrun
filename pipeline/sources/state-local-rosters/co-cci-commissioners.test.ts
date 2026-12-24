@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
+import { directoryHolderOf } from '../../stages/s09-local.ts';
 import {
   CO_CCI_COMMISSIONERS,
   CO_CCI_COMMISSIONERS_URL,
@@ -68,13 +69,17 @@ describe('co-cci-commissioners', () => {
     expect(parsed).not.toBeNull();
     expect(parsed?.droppedContact).toBe(0);
     expect(parsed?.rows.map((r) => [r.unit.name, r.holder?.full, r.asOf])).toEqual([
-      ['Baca County', 'Morgan Ellis', '2026'],
-      ['Baca County', 'Shiloh Rivera', '2026'],
-      ['Gilpin County', 'Casey Reed', '2026'],
-      ['Jefferson County', 'Quinn Morales', '2026'],
-      ['San Miguel County', 'Avery Chen', '2026'],
-      ['San Miguel County', 'Jordan Patel', '2026'],
+      ['Baca County', 'Morgan Ellis', null],
+      ['Baca County', 'Shiloh Rivera', null],
+      ['Gilpin County', 'Casey Reed', null],
+      ['Jefferson County', 'Quinn Morales', null],
+      ['San Miguel County', 'Avery Chen', null],
+      ['San Miguel County', 'Jordan Patel', null],
     ]);
+    // Every emitted row must pass DirectoryHolderSchema without drops.
+    const stored = (parsed?.rows ?? []).map(directoryHolderOf);
+    expect(stored.every((row) => row !== null)).toBe(true);
+    expect(stored.every((row) => row?.as_of === undefined)).toBe(true);
 
     const ctx = mockContext({ [CO_CCI_COMMISSIONERS_URL]: new Uint8Array([37, 80, 68, 70]) });
     const res = await readCoCciCommissioners(ctx, { pdfItems: () => Promise.resolve([page]) });
@@ -84,5 +89,23 @@ describe('co-cci-commissioners', () => {
       expect(res.counts.droppedContact).toBe(0);
       expect(res.rows).toHaveLength(6);
     }
+  });
+
+  it('emits a full ISO date when an explicit calendar date is printed on the map', () => {
+    const datedPage: PdfItem[] = [
+      { str: '2026 COLORADO COUNTY COMMISSIONERS', x: 260, y: 588, width: 180 },
+      { str: 'Updated September 15, 2026', x: 260, y: 572, width: 140 },
+      { str: 'BACA', x: 707, y: 81, width: 20 },
+      { str: 'Morgan Ellis', x: 692, y: 60, width: 42 },
+    ];
+    const parsed = parseCoCciCommissioners([datedPage], {
+      sourceUrl: CO_CCI_COMMISSIONERS_URL,
+      readOn: '2026-12-23',
+    });
+    expect(parsed?.rows).toHaveLength(1);
+    expect(parsed?.rows[0]?.asOf).toBe('2026-09-15');
+    const holder = parsed?.rows[0] ? directoryHolderOf(parsed.rows[0]) : null;
+    expect(holder).not.toBeNull();
+    expect(holder?.as_of).toBe('2026-09-15');
   });
 });

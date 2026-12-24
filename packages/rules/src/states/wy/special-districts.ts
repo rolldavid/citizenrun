@@ -25,6 +25,7 @@ import {
   roll,
 } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
+import { wyLocalCertification } from '../statutory-certification.ts';
 import type {
   Citation,
   Computed,
@@ -287,9 +288,6 @@ export const wySpecialDistrictsPart: StateRulesPart = {
         throw new RangeError(`${STATE} special districts: unknown track set ${office.trackSet}`);
     }
   },
-  // A director election is canvassed "within seven (7) business days of the election"
-  // (22-29-114(e)), a limit and not a day; a senior district's with the county's: no fixed date
-  // (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => wyLocalCertification(contest),
   runPlan,
 };

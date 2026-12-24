@@ -23,6 +23,7 @@ import {
 } from '../../dates.ts';
 import type { HolidayCalendar } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
+import { okLocalCertification } from '../statutory-certification.ts';
 import type {
   Citation,
   Computed,
@@ -460,7 +461,6 @@ export const okSpecialDistrictsPart: StateRulesPart = {
   runPlanOfficeTypes: [FIRE_DISTRICT_BOARD, SOIL_WATER_CONSERVATION_BOARD],
   contests: ({ office, year }, holidays) => contestsOf(office, year, holidays),
   filingTracks: ({ office, contest }, holidays) => tracksOf(office, contest, holidays),
-  // No section read sets the day a county election board or the Commission certifies the result.
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => okLocalCertification(contest),
   runPlan: districtRunPlan,
 };

@@ -325,7 +325,7 @@ describe('Vermont counties family rules', () => {
   it('no certification day is computed', () => {
     expect(
       rules.certificationDate({ office: office(SHERIFF, 'cert'), contest: GENERAL_2026 }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('no computed date in a fixture', () => {

@@ -34,6 +34,15 @@ government_types:
           quote: 'Except as otherwise provided pursuant to law for members elected in 1990, the term of office of an extension council member is four years.'
           citation: 'Iowa Code § 176A.7(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_district_general'
         track_set: 'ia_district_extension'
         partisan:
@@ -115,6 +124,15 @@ government_types:
           quote: 'thereafter their successors shall be elected for regular terms of four years each.'
           citation: 'Iowa Code § 347.9(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_district_general'
         track_set: 'ia_district_hospital'
         partisan:
@@ -302,6 +320,15 @@ special_districts:
           quote: 'The governing body of each district shall consist of five commissioners elected on a nonpartisan basis for staggered four-year terms commencing on the first day of January that is not a Sunday or holiday following their election.'
           citation: 'Iowa Code § 161A.5(2)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
+          citation: 'Iowa Code 39.8'
         schedule: 'ia_district_general'
         track_set: 'ia_district_swcd'
         partisan:

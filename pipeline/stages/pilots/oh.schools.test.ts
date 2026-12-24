@@ -196,7 +196,10 @@ describe('OH school and education boards', () => {
     expect(after.offices[0]?.eligibility.map((e) => [e.kind, e.citation])).toEqual([
       ['residency', 'R.C. 3313.01'],
     ]);
-    expect(after.offices[1]?.eligibility).toEqual([]);
+    expect(after.offices[1]?.eligibility.map((e) => [e.kind, e.citation])).toEqual([
+      ['residency', 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'],
+      ['registered_voter', 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'],
+    ]);
     // No other entry of the single file has an office type of this family.
     const schoolTypes = new Set([
       'school-board',

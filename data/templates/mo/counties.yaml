@@ -579,7 +579,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.040'
+            quote: 'at least twenty-one years of age and a resident of'
+            citation: 'RSMo 54.040'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.040'
+            quote: 'for at least one year'
+            citation: 'RSMo 54.040'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -634,7 +644,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.040'
+            quote: 'at least twenty-one years of age and a resident of'
+            citation: 'RSMo 54.040'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.040'
+            quote: 'for at least one year'
+            citation: 'RSMo 54.040'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -689,7 +709,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.040'
+            quote: 'at least twenty-one years of age and a resident of'
+            citation: 'RSMo 54.040'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.040'
+            quote: 'for at least one year'
+            citation: 'RSMo 54.040'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -744,7 +774,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.040'
+            quote: 'at least twenty-one years of age and a resident of'
+            citation: 'RSMo 54.040'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.040'
+            quote: 'for at least one year'
+            citation: 'RSMo 54.040'
         job_restrictions: []
         district: null
         wikidata_position: null

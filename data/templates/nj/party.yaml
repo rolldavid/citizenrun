@@ -100,3 +100,40 @@ party_committee:
       roster_url: null
       per_precinct: true
       placeholder: true
+    # County committee chair chosen by the county committee at its organization meeting
+    # (N.J.S.A. 19:5-3, 19:6-18). No public ballot election or filing.
+    - key: 'county-chair'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} County Chair'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
+          quote: 'the chairman and vice-chairlady of each county committee and the State committeeman and State committeewoman of each of such two political parties, respectively shall meet and jointly, in writing, nominate an equal number of persons, as specified under R.S.19:6-17, residing in the county of such county committee chairman, duly qualified, for member of the county board in and for such county.'
+          citation: 'N.J.S.A. 19:6-18'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      term_start: null
+      schedule: 'nj_party_county_chair'
+      track_set: 'nj_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
+        quote: 'A political party may nominate candidates for public office at primary elections provided for in this Title, elect committees for the party within the State, county or municipality, as the case may be'
+        citation: 'N.J.S.A. 19:5-1'
+      powers: []
+      pay:
+        local: true
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null

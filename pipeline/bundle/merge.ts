@@ -917,7 +917,7 @@ export function applyPrecinctRamp(
   rollout: readonly string[],
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
-): { assembled: Assembled; ramp: PrecinctRamp } {
+): { assembled: Assembled; ramp: PrecinctRamp; droppedOffices: ReadonlySet<string> } {
   checkCityMap(assembled, previous.nycMap === true);
   checkWashingtonMap(assembled, previous.washingtonMap === true);
   const texasReady = checkTexasMap(assembled, previous.states.has('TX'));
@@ -962,12 +962,14 @@ export function applyPrecinctRamp(
     }
   }
   const geometry = new Map<string, readonly BGeometry[]>(assembled.geometry);
+  const droppedOffices = new Set<string>();
   const states = assembled.states.map((state) => {
     const keep = admitted.has(state.state);
     const drop: 'precinct' | 'county' = keep ? 'county' : 'precinct';
     const offices = new Set(
       state.rows.offices.filter((o) => formOf(o) === drop).map((o) => o.source_key),
     );
+    for (const officeKey of offices) droppedOffices.add(officeKey);
     if (!keep) {
       const rows = geometry.get(state.state);
       if (rows !== undefined) {
@@ -1004,6 +1006,7 @@ export function applyPrecinctRamp(
       admitted: rollout.filter((state) => admitted.has(state)),
       held,
     },
+    droppedOffices,
   };
 }
 
@@ -1063,3 +1066,19 @@ export function mergedValueOf(
     return row[column] ?? null;
   };
 }
+
+export {
+  detectStateHolderDrops,
+  emitBundleDirectoryFunnelLogs,
+  previousStateHolderCounts,
+  reconcileBundleDirectoryFunnel,
+  summarizeBundleDirectoryFunnel,
+} from './directory-funnel.ts';
+export type {
+  BundleDirectoryFunnelRow,
+  BundleDirectoryFunnelSummary,
+  BundleStateFunnelInput,
+  PreviousStateHolderCountsResult,
+  PreviousStateHolderUnavailableReason,
+  StateHolderDrop,
+} from './directory-funnel.ts';

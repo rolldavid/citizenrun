@@ -322,7 +322,8 @@ export function readPacer(
 /**
  * Reads the status at once, then every POLL_INTERVAL_MS or later when `pace` holds a read back,
  * timing from the call (made as the POST /v1/posts response has been read): `live` ends with its
- * time, `failed`, `held` or `removed` at once with no time, and the cap with `timeout`.
+ * time, `failed`, `held` or `removed` at once with no time, and the cap with `timeout`. The caller
+ * takes the first read's turn from `pace` before it makes the post, so that wait is not timed.
  */
 export async function waitUntilLive(
   readStatus: () => Promise<string>,
@@ -333,7 +334,7 @@ export async function waitUntilLive(
   const t0 = clock.now();
   let polls = 0;
   for (;;) {
-    if (pace !== undefined) {
+    if (pace !== undefined && polls > 0) {
       await pace();
     }
     let status: string;
@@ -899,6 +900,8 @@ export async function main(argv: readonly string[], deps?: Partial<MediaDeps>): 
           caption: null,
           media: [{ uploadKey: ticket.key }],
         });
+      // The first read's turn, waited for here and not on the post's time.
+      await pace();
       let created = await makePost();
       if (created.status === 429 && errorCodeOf(created.body) === 'rate_limited') {
         d.stdout(POST_LIMIT_WAIT_LINE);
