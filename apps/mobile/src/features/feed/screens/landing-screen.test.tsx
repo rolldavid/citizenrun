@@ -40,8 +40,7 @@ const {
   landingThin,
 } = everyFixture;
 
-const { LANDING_STRIP: _strip, ...STATES } = everyFixture;
-const FIXTURES: Readonly<Record<string, LandingViewModel>> = STATES;
+const FIXTURES: Readonly<Record<string, LandingViewModel>> = everyFixture;
 
 /** The roles a person presses, types in or picks: each control of one needs a name. */
 const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;

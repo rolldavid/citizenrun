@@ -7,6 +7,7 @@ import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { buildLanding } from './landing.build';
 import type { LandingInput } from './landing.build';
 import { LANDING_OFFICES } from './__fixtures__/landing-offices';
+import { LANDING_STRIP } from './__fixtures__/landing-strip';
 import * as fixtures from './landing.fixtures';
 
 // The navigation helpers load expo-router and expo-constants, which a unit test cannot import.
@@ -84,7 +85,7 @@ function input(overrides: Partial<LandingInput> = {}): LandingInput {
 }
 
 /** The strip of the sample's fixture, as the server sends one. */
-const STRIP = fixtures.LANDING_STRIP;
+const STRIP = LANDING_STRIP;
 
 describe('buildLanding', () => {
   it('the first office is the featured one and the rest are the row', () => {

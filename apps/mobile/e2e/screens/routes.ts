@@ -1562,6 +1562,12 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: waitForGallerySection,
   },
+  {
+    id: 'dev-gallery-section-zip-field',
+    path: '/dev/gallery?only=zip-field',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
   // The gallery at 130% text, one section at a time, as above: the whole of it at that size is
   // taller still.
   {
@@ -2611,6 +2617,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-leave-popover-x130',
     path: '/dev/gallery?only=leave-popover&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-zip-field-x130',
+    path: '/dev/gallery?only=zip-field&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -8054,7 +8066,36 @@ export const SCREENS: ScreenEntry[] = [
   // The landing page a visitor with no session sees on the web.
   { id: 'landing-landing-sample', path: '/dev/screens/landing/landingSample', auth: 'none' },
   { id: 'landing-landing-no-sample', path: '/dev/screens/landing/landingNoSample', auth: 'none' },
-  { id: 'landing-landing-no-stores', path: '/dev/screens/landing/landingNoStores', auth: 'none' },
+  {
+    id: 'landing-landing-loading',
+    path: '/dev/screens/landing/landingLoading',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-thin',
+    path: '/dev/screens/landing/landingThin',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-signed-in',
+    path: '/dev/screens/landing/landingSignedIn',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-zip-invalid',
+    path: '/dev/screens/landing/landingZipInvalid',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-zip-looking',
+    path: '/dev/screens/landing/landingZipLooking',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-zip-failed',
+    path: '/dev/screens/landing/landingZipFailed',
+    auth: 'none',
+  },
   { id: 'landing-landing-next', path: '/dev/screens/landing/landingNext', auth: 'none' },
   {
     id: 'landing-landing-all-unknown',
