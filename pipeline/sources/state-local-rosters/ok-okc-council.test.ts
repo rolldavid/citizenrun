@@ -39,11 +39,12 @@ function mockContext(
 describe('Oklahoma City Mayor and City Council adapter', () => {
   it('maps exact template titles for Mayor and Wards 1-8', () => {
     expect(okOkcTitle('Oklahoma City', 'Mayor', null)).toBe('Oklahoma City Mayor');
+    expect(okOkcTitle('Oklahoma City city', 'Mayor', null)).toBe('Oklahoma City city Mayor');
     expect(okOkcTitle('Oklahoma City', 'City Council', 'Ward 1')).toBe(
       'Oklahoma City Council, Ward 1',
     );
     expect(okOkcTitle('Oklahoma City city', 'City Council', 'Ward 8')).toBe(
-      'Oklahoma City Council, Ward 8',
+      'Oklahoma City city Council, Ward 8',
     );
     expect(okOkcTitle('Oklahoma City', 'City Council', 'Ward 9')).toBeNull();
     expect(okOkcTitle('Tulsa', 'Mayor', null)).toBeNull();

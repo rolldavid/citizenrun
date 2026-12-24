@@ -54,6 +54,8 @@ export const STATES = {
   near: { name: 'near' },
   pin: { name: 'pin' },
   globe: { name: 'globe' },
+  expand: { name: 'expand' },
+  collapse: { name: 'collapse' },
   calendar: { name: 'calendar' },
   clock: { name: 'clock' },
   coins: { name: 'coins' },

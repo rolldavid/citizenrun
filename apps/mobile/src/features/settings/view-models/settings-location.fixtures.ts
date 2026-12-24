@@ -1,6 +1,7 @@
 import { FIXTURE_DISTRICTS, FIXTURE_SUGGESTIONS } from '@/features/onboarding/fixtures';
 import type { StateUnavailableViewModel } from '@/features/system';
 import { fixtureMe, noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 
 import type { SettingsLocationViewModel } from './settings-location.types';
 
@@ -147,6 +148,24 @@ export const settingsLocationNeedsConfirmation = ready({
 export const settingsLocationSaved = ready({
   location: SET,
   result: { kind: 'saved', districts: FIXTURE_DISTRICTS, officeCount: 38 },
+}) satisfies SettingsLocationViewModel;
+
+/** A saved location whose districts have long names, with every count at its longest. */
+export const settingsLocationLongText = ready({
+  location: {
+    ...SET,
+    districtCount: LONG_NUMBERS.count,
+    placeName: LONG_TEXT.placeName,
+    officeCount: LONG_NUMBERS.count,
+  },
+  result: {
+    kind: 'saved',
+    districts: FIXTURE_DISTRICTS.map((item) => ({
+      ...item,
+      district: { ...item.district, name: LONG_TEXT.placeName },
+    })),
+    officeCount: LONG_NUMBERS.count,
+  },
 }) satisfies SettingsLocationViewModel;
 
 export const settingsLocationRemoveSending = ready({

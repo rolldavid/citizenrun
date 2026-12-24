@@ -77,6 +77,35 @@ describe('Oregon ODA SWCD ArcGIS Directors adapter', () => {
     }
   });
 
+  it('normalizes known ODA ArcGIS spelling typos for Clatsop and Fort Rock/Silver Lake', () => {
+    const typoJson = JSON.stringify({
+      features: [
+        {
+          attributes: {
+            SWCD_Name: 'Clastop SWCD',
+            Zone_1: 'Morgan Ellis',
+            Zone1_Term: '2028',
+          },
+        },
+        {
+          attributes: {
+            SWCD_Name: 'Fork Rock/Silver Lake SWCD',
+            Zone_2: 'Riley Park',
+            Zone2_Term: '2026',
+          },
+        },
+      ],
+    });
+    const parsed = parseOrOdaSwcdJson(typoJson, {
+      sourceUrl: OR_ODA_SWCD_QUERY_URL,
+      readOn: '2026-12-23',
+    });
+    expect(parsed?.rows.map((r) => [r.unit.name, r.seat, r.holder?.full])).toEqual([
+      ['Clatsop Soil and Water Conservation District', 'Zone 1', 'Morgan Ellis'],
+      ['Fort Rock/Silver Lake Soil and Water Conservation District', 'Zone 2', 'Riley Park'],
+    ]);
+  });
+
   it('returns format error on invalid JSON', async () => {
     const read = await readOrOdaSwcdDirectors(mockContext('{bad json'));
     expect(read.kind).toBe('format');

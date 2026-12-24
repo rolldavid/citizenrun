@@ -188,7 +188,7 @@ afterEach(() => {
 
 describe('CreateScreenView', () => {
   it('the fixtures cover the three stages in both forms', () => {
-    expect(NAMES).toHaveLength(32);
+    expect(NAMES).toHaveLength(35);
     const stages = new Set(Object.values(FIXTURES).map((vm) => `${vm.presentation} ${vm.stage}`));
     expect([...stages].sort()).toEqual([
       'dialog details',

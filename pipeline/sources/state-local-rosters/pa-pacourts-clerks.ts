@@ -15,6 +15,7 @@
 // Home-rule counties with appointed court-record directors (Allegheny, Delaware, Erie, Lackawanna,
 // Lehigh, Luzerne, Northampton) are excluded. Reads only county and officer name (`<strong>`);
 // addresses, phones, and faxes are discarded at parse.
+import { nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
@@ -203,6 +204,16 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+function sameOfficerName(a: PaRawOfficer, b: PaRawOfficer): boolean {
+  if (a.name.toLowerCase() === b.name.toLowerCase()) return true;
+  const ha = holderName(a.name);
+  const hb = holderName(b.name);
+  if (ha === null || hb === null) return false;
+  const ka = nameKey(ha.first, ha.last);
+  const kb = nameKey(hb.first, hb.last);
+  return ka !== null && ka === kb;
+}
+
 /**
  * Combines the three PA court officer tables into canonical `DirectoryRow` records matching the
  * Pennsylvania statutory county-class templates.
@@ -275,7 +286,7 @@ export function buildPaPacourtsClerkRows(
     const p = protoMap.get(county);
     const c = clerkMap.get(county);
     // In 5th-class counties where one elected official holds both offices, emit the combined title.
-    if (p && c && p.name.toLowerCase() === c.name.toLowerCase()) {
+    if (p && c && sameOfficerName(p, c)) {
       emit(county, 'county', 'Prothonotary and Clerk of Courts', p);
     } else {
       emit(county, 'county', 'Prothonotary', p);
@@ -287,7 +298,7 @@ export function buildPaPacourtsClerkRows(
   for (const county of SIXTH_SEVENTH_CLASS_COUNTIES) {
     const p = protoMap.get(county);
     const c = clerkMap.get(county);
-    if (p && (!c || p.name.toLowerCase() === c.name.toLowerCase())) {
+    if (p && (!c || sameOfficerName(p, c))) {
       emit(county, 'county', 'Prothonotary and Clerk of Courts', p);
     } else {
       emit(county, 'county', 'Prothonotary', p);

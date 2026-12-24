@@ -60,6 +60,11 @@ describe('South Carolina SCCA county coroners adapter', () => {
         <div data-testid="richTextElement"><p>Casey R. Vance</p></div>
       </div>
       <div class="wixui-repeater__item">
+        <div data-testid="richTextElement"><p>Williamburg County</p></div>
+        <div data-testid="richTextElement"><h3>Coroners Office</h3></div>
+        <div data-testid="richTextElement"><p>Morgan L. Ellis</p></div>
+      </div>
+      <div class="wixui-repeater__item">
         <div data-testid="richTextElement"><p>Union County</p></div>
         <div data-testid="richTextElement"><h3>Coroners Office</h3></div>
         <div data-testid="richTextElement"><p>Interim Taylor Brooks</p></div>
@@ -76,6 +81,7 @@ describe('South Carolina SCCA county coroners adapter', () => {
     ).toEqual([
       ['Abbeville County', 'Coroner', 'Jordan K. Mercer', 'https://abbevillecountysc.com/coroner/'],
       ['Pickens County', 'Coroner', 'Casey R. Vance', null],
+      ['Williamsburg County', 'Coroner', 'Morgan L. Ellis', null],
     ]);
     expect(parsed?.unread).toEqual(['Union County | Interim Taylor Brooks']);
   });

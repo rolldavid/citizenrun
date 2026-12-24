@@ -81,6 +81,7 @@ export const links: Links = {
     }
     return 'unsupported';
   },
+  subscribeHistoryStep: () => () => undefined,
 };
 
 export type * from './types';

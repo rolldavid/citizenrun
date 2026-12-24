@@ -21,6 +21,7 @@ describe('the auth fixtures', () => {
         'signInEmailSending',
         'signInEmailError',
         'signInCode',
+        'signInLongText',
         'signInCodeChecking',
         'signInCodeWrong',
         'signInCodeLocked',
@@ -102,9 +103,16 @@ describe('the auth fixtures', () => {
     });
   });
 
-  it('re-authentication fixtures are its five states', () => {
+  it('re-authentication fixtures are its six states', () => {
     expect(Object.keys(reauthFixtures).sort()).toEqual(
-      ['reauthMethods', 'reauthCode', 'reauthCodeWrong', 'reauthMismatch', 'reauthBusy'].sort(),
+      [
+        'reauthMethods',
+        'reauthCode',
+        'reauthLongText',
+        'reauthCodeWrong',
+        'reauthMismatch',
+        'reauthBusy',
+      ].sort(),
     );
     expect(reauthFixtures.reauthMethods).toMatchObject({
       open: true,

@@ -18,6 +18,7 @@ import type * as ToastModule from '@/ui/components/toast';
 
 import { loadExploreMapParts } from '../components/explore-map-loader';
 import { EXPLORE_TEST_IDS } from '../components/explore-test-ids';
+import { resetWideMap } from '../components/wide-map-session';
 import { FIXTURE_EXPLORE_NOW } from '../view-models/__fixtures__/explore-offices';
 import * as fixtures from '../view-models/explore.fixtures';
 import { DEFAULT_EXPLORE_FILTERS } from '../view-models/explore.types';
@@ -349,6 +350,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  resetWideMap();
   resetRouterMock();
   resetNavigationState();
   vi.restoreAllMocks();
@@ -365,7 +367,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(39);
+    expect(Object.keys(FIXTURES)).toHaveLength(40);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -619,14 +621,20 @@ describe('ExploreScreenView', () => {
   });
 
   it('lays the offices of the selected place over the map on a phone', () => {
-    draw(fixtures.exploreMapSelected);
+    draw(fixtures.exploreMapOpenedOnOffice);
     layOut(EXPLORE_TEST_IDS.mapSheet, COMPACT[0], BOX);
     const sheet = screen.getByTestId(EXPLORE_TEST_IDS.mapSheet);
     expect(sheet.textContent).toContain('Fixture County');
     expect(sheet.textContent).toContain('1 of 6 offices');
-    const offices = readyOf(fixtures.exploreMapSelected).data.map.sheet?.offices.items ?? [];
+    const offices = readyOf(fixtures.exploreMapOpenedOnOffice).data.map.sheet?.offices.items ?? [];
     expect(offices).toHaveLength(6);
     const rows = offices.map((entry) => screen.getByTestId(`explore.map-sheet-${entry.office.id}`));
+    // Each row of one district's offices says its level: its mark with the word beside it.
+    for (const entry of offices) {
+      const row = screen.getByTestId(`explore.map-sheet-${entry.office.id}`);
+      const word = entry.office.level.charAt(0).toUpperCase() + entry.office.level.slice(1);
+      expect(within(row).getByText(word)).toBeTruthy();
+    }
     const council = rows.find((row) => row.textContent.includes('Fixture City Council, Ward 3'));
     // The office whose filing closes within a week carries the flag.
     expect(council?.textContent).toMatch(/days to file/iu);
@@ -636,7 +644,7 @@ describe('ExploreScreenView', () => {
 
   it('puts the offices of the selected place in the results column on a desktop', () => {
     const onClose = vi.fn<() => void>();
-    const ready = readyOf(fixtures.exploreMapSelected);
+    const ready = readyOf(fixtures.exploreMapOpenedOnOffice);
     const { sheet } = ready.data.map;
     if (sheet === null) throw new Error('the fixture has no sheet');
     draw(withMap(ready, { sheet: { ...sheet, onClose } }), EXPANDED);
@@ -1285,6 +1293,133 @@ describe('ExploreScreenView', () => {
         screen.getByTestId(EXPLORE_TEST_IDS.mapStatus),
       ),
     ).toBe(true);
+  });
+
+  describe('the wide map', () => {
+    const escape = (): void => {
+      act(() => {
+        linksFake.emitKey({
+          key: 'Escape',
+          altKey: false,
+          ctrlKey: false,
+          metaKey: false,
+          inTextField: false,
+          preventDefault: () => undefined,
+        });
+      });
+    };
+    const wideButton = (): HTMLElement => screen.getByTestId('explore.map-wide');
+
+    it('hides the list, keeps the same map, and comes back by its button', () => {
+      draw(fixtures.exploreMap, EXPANDED);
+      mapAt(EXPANDED[0] / 2);
+      const mounts = mapFake.mountCount();
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.grid)).toBeTruthy();
+      expect(wideButton().getAttribute('aria-label')).toBe('Wider map');
+
+      fireEvent.click(wideButton());
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.grid)).toBeNull();
+      expect(wideButton().getAttribute('aria-label')).toBe('Show the list');
+      // The header, the filters and the map stay; the map is not made again.
+      expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen)).toBeTruthy();
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.map)).toBeTruthy();
+      expect(mapFake.mountCount()).toBe(mounts);
+
+      fireEvent.click(wideButton());
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.grid)).toBeTruthy();
+      expect(wideButton().getAttribute('aria-label')).toBe('Wider map');
+      expect(mapFake.mountCount()).toBe(mounts);
+    });
+
+    it('comes back by Escape', () => {
+      draw(fixtures.exploreMap, EXPANDED);
+      mapAt(EXPANDED[0] / 2);
+      // With the list shown and nothing selected the key is not the map's.
+      escape();
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.grid)).toBeTruthy();
+      fireEvent.click(wideButton());
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.grid)).toBeNull();
+      escape();
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.grid)).toBeTruthy();
+      expect(wideButton().getAttribute('aria-label')).toBe('Wider map');
+    });
+
+    it('lasts for the session: the screen drawn again is still wide', () => {
+      draw(fixtures.exploreMap, EXPANDED);
+      mapAt(EXPANDED[0] / 2);
+      fireEvent.click(wideButton());
+      draw(fixtures.exploreMap, EXPANDED);
+      mapAt(EXPANDED[0]);
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.grid)).toBeNull();
+      expect(wideButton().getAttribute('aria-label')).toBe('Show the list');
+    });
+
+    it('draws the selected place in a panel over the map, and Escape closes it before the wide map', () => {
+      const onClose = vi.fn<() => void>();
+      const ready = readyOf(fixtures.exploreMapSelected);
+      const { sheet } = ready.data.map;
+      if (sheet === null) throw new Error('the fixture has no sheet');
+      const selected = withMap(ready, { sheet: { ...sheet, onClose } });
+      draw(selected, EXPANDED);
+      mapAt(EXPANDED[0] / 2);
+      // Beside the list, the place is in the results column and no panel lies over the map.
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.mapSidePanel)).toBeNull();
+      fireEvent.click(wideButton());
+
+      const panel = screen.getByTestId(EXPLORE_TEST_IDS.mapSidePanel);
+      const place = within(panel).getByTestId(EXPLORE_TEST_IDS.mapSheet);
+      expect(place.textContent).toContain('Fixture County');
+      expect(place.textContent).toContain('19 offices a resident can vote for or run for');
+      expect(place.textContent).toContain('Confirm with your election office.');
+      // Only one copy of the place is drawn, and focus is on its name.
+      expect(screen.getAllByTestId(EXPLORE_TEST_IDS.mapSheet)).toHaveLength(1);
+      expect(document.activeElement).toBe(screen.getByTestId('explore.map-sheet-title'));
+      expect(panel.style.width).toBe('360px');
+      expect(panel.style.boxShadow).not.toBe('');
+
+      escape();
+      expect(onClose).toHaveBeenCalledTimes(1);
+      // The map stays wide: the key closed the place alone.
+      expect(wideButton().getAttribute('aria-label')).toBe('Show the list');
+
+      // With the place closed, the key brings the list back.
+      draw(withMap(ready, { sheet: null }), EXPANDED);
+      mapAt(EXPANDED[0]);
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.mapSidePanel)).toBeNull();
+      escape();
+      expect(wideButton().getAttribute('aria-label')).toBe('Wider map');
+    });
+
+    it('Escape closes a selected place beside the list as well', () => {
+      const onClose = vi.fn<() => void>();
+      const ready = readyOf(fixtures.exploreMapSelected);
+      const { sheet } = ready.data.map;
+      if (sheet === null) throw new Error('the fixture has no sheet');
+      draw(withMap(ready, { sheet: { ...sheet, onClose } }), EXPANDED);
+      escape();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves the key to the filter panel while that is open', () => {
+      const onCloseFilters = vi.fn<() => void>();
+      draw(fixtures.exploreMap, EXPANDED);
+      mapAt(EXPANDED[0] / 2);
+      fireEvent.click(wideButton());
+      draw(withData(fixtures.exploreMap, { filtersOpen: true, onCloseFilters }), EXPANDED);
+      mapAt(EXPANDED[0] / 2);
+      escape();
+      expect(onCloseFilters).toHaveBeenCalledTimes(1);
+      expect(wideButton().getAttribute('aria-label')).toBe('Show the list');
+    });
+
+    it('is offered only where a list stands beside the map', () => {
+      for (const viewport of [COMPACT, MEDIUM]) {
+        draw(fixtures.exploreMap, viewport);
+        mapAt(viewport[0]);
+        expect(screen.queryByTestId('explore.map-wide'), String(viewport[0])).toBeNull();
+      }
+    });
   });
 
   it('three sort chips', () => {

@@ -1,6 +1,7 @@
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
+import { NE_JUDICIAL_JUDGES } from '../../sources/state-local-rosters/ne-judicial-judges.ts';
 import { OR_JUDGES, OR_JUDGES_PAGE_URL } from '../../sources/state-local-rosters/or-judges.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import {
@@ -82,8 +83,10 @@ describe('state-judges-batch2 placer', () => {
   it('recognizes registered batch-2 directory keys and states', () => {
     expect(isStateJudgeBatch2Directory(OR_JUDGES.key)).toBe(true);
     expect(isStateJudgeBatch2Directory(AZ_MARICOPA_JUDGES.key)).toBe(true);
+    expect(isStateJudgeBatch2Directory(NE_JUDICIAL_JUDGES.key)).toBe(true);
     expect(isStateJudgeBatch2Directory('unrelated-dir')).toBe(false);
     expect(hasStateJudgeBatch2('OR')).toBe(true);
+    expect(hasStateJudgeBatch2('NE')).toBe(true);
     expect(hasStateJudgeBatch2('FL')).toBe(true);
     expect(hasStateJudgeBatch2('CA')).toBe(true);
     expect(hasStateJudgeBatch2('RI')).toBe(false);
@@ -218,5 +221,177 @@ describe('state-judges-batch2 placer', () => {
     });
     expect(placed).toHaveLength(1);
     expect(placed[0]?.name).toBe('Avery Bennett');
+  });
+
+  it('places Nebraska Supreme, Appeals (including legacy District titles), District, County, and Juvenile judges', () => {
+    const neOffices: BOffice[] = [
+      makeOffice({
+        slug: 'ne/chief-justice',
+        source_key: 'ne/chief-justice',
+        jurisdiction_key: 'state:NE',
+        office_type_id: 'state-appellate-judge',
+        title: 'Chief Justice of the Nebraska Supreme Court',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'ne/supreme-court-1',
+        source_key: 'ne/supreme-court-1',
+        jurisdiction_key: 'state:NE',
+        office_type_id: 'state-appellate-judge',
+        title: 'Judge of the Nebraska Supreme Court, Supreme Court Judicial District 1',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'ne/appeals-court-2',
+        source_key: 'ne/appeals-court-2',
+        jurisdiction_key: 'state:NE',
+        office_type_id: 'state-appellate-judge',
+        title: 'Judge of the Nebraska Court of Appeals, Supreme Court Judicial District 2',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeOffice({
+        slug: 'ne/district-court-4',
+        source_key: 'ne/district-court-4',
+        jurisdiction_key: 'state:NE',
+        office_type_id: 'trial-judge',
+        title: 'Judge of the District Court, Judicial District No. 4',
+        seats: 18,
+        body_size: 18,
+      }),
+      makeOffice({
+        slug: 'ne/county-court-4',
+        source_key: 'ne/county-court-4',
+        jurisdiction_key: 'state:NE',
+        office_type_id: 'trial-judge',
+        title: 'Judge of the County Court, County Judge District No. 4',
+        seats: 14,
+        body_size: 14,
+      }),
+      makeOffice({
+        slug: 'ne/juvenile-douglas',
+        source_key: 'ne/juvenile-douglas',
+        jurisdiction_key: 'state:NE',
+        office_type_id: 'trial-judge',
+        title: 'Judge of the Separate Juvenile Court of Douglas County',
+        seats: 6,
+        body_size: 6,
+      }),
+    ];
+    const neRefs = neOffices.map((o) =>
+      makeRef({
+        slug: o.slug,
+        jurisdiction_key: 'state:NE',
+        jurisdiction_kind: 'state',
+        office_type_id: o.office_type_id,
+        seats: o.seats,
+        body_size: o.body_size,
+        template_seats: o.seats,
+      }),
+    );
+
+    const neRead: RosterRead<StoredDirectories> = {
+      state: 'NE',
+      source: 'directories',
+      read_on: '2026-12-23',
+      read_at: '2026-12-23T12:00:00.000Z',
+      payload: {
+        outcomes: { [NE_JUDICIAL_JUDGES.key]: 'ok' },
+        rows: [
+          makeRow({
+            directory: NE_JUDICIAL_JUDGES.key,
+            unit_name: 'Nebraska',
+            unit_kind: null,
+            office_title: 'Chief Justice of the Nebraska Supreme Court',
+            name: 'Avery Chief',
+            first: 'Avery',
+            middle: null,
+            last: 'Chief',
+            term_end: null,
+            source_url: 'https://nebraskajudicial.gov/courts/supreme-court/supreme-court-justices',
+          }),
+          makeRow({
+            directory: NE_JUDICIAL_JUDGES.key,
+            unit_name: 'Nebraska',
+            unit_kind: null,
+            office_title: 'Judge of the Nebraska Supreme Court, District 1',
+            name: 'Casey Justice',
+            first: 'Casey',
+            middle: null,
+            last: 'Justice',
+            term_end: null,
+            source_url: 'https://nebraskajudicial.gov/courts/supreme-court/supreme-court-justices',
+          }),
+          makeRow({
+            directory: NE_JUDICIAL_JUDGES.key,
+            unit_name: 'Nebraska',
+            unit_kind: null,
+            office_title:
+              'Judge of the Nebraska Court of Appeals, Supreme Court Judicial District 2',
+            name: 'Jordan Appeals',
+            first: 'Jordan',
+            middle: null,
+            last: 'Appeals',
+            term_end: null,
+            source_url: 'https://nebraskajudicial.gov/courts/court-appeals/court-appeals-judges',
+          }),
+          makeRow({
+            directory: NE_JUDICIAL_JUDGES.key,
+            unit_name: 'Nebraska',
+            unit_kind: null,
+            office_title: 'Judge of the District Court, Judicial District No. 4',
+            name: 'Morgan District',
+            first: 'Morgan',
+            middle: null,
+            last: 'District',
+            term_end: null,
+            source_url: 'https://nebraskajudicial.gov/directories/district-court-judges',
+          }),
+          makeRow({
+            directory: NE_JUDICIAL_JUDGES.key,
+            unit_name: 'Nebraska',
+            unit_kind: null,
+            office_title: 'Judge of the County Court, County Judge District No. 4',
+            name: 'Riley County',
+            first: 'Riley',
+            middle: null,
+            last: 'County',
+            term_end: null,
+            source_url: 'https://nebraskajudicial.gov/directories/county-court-judges',
+          }),
+          makeRow({
+            directory: NE_JUDICIAL_JUDGES.key,
+            unit_name: 'Nebraska',
+            unit_kind: null,
+            office_title: 'Judge of the Separate Juvenile Court of Douglas County',
+            name: 'Taylor Juvenile',
+            first: 'Taylor',
+            middle: null,
+            last: 'Juvenile',
+            term_end: null,
+            source_url: 'https://nebraskajudicial.gov/directories/separate-juvenile-court-judges',
+          }),
+        ],
+      },
+    };
+
+    const placed = stateJudgeSeatsBatch2({
+      read: neRead,
+      now: new Date('2026-12-23T18:00:00.000Z'),
+      refs: neRefs,
+      records: new Map(neOffices.map((o) => [o.slug, o])),
+      units: [],
+      blocked: new Set(),
+    });
+    expect(placed.map((h) => [h.officeKey, h.name])).toEqual([
+      ['ne/chief-justice', 'Avery Chief'],
+      ['ne/supreme-court-1', 'Casey Justice'],
+      ['ne/appeals-court-2', 'Jordan Appeals'],
+      ['ne/district-court-4', 'Morgan District'],
+      ['ne/county-court-4', 'Riley County'],
+      ['ne/juvenile-douglas', 'Taylor Juvenile'],
+    ]);
   });
 });

@@ -1,4 +1,4 @@
-import { EMAIL_STYLES } from '@citizenrun/shared';
+import { BRAND, EMAIL_STYLES, emailLockup } from '@citizenrun/shared';
 import { escapeHtml } from './escape.ts';
 
 /** One footer line: plain text, or a link when `url` is set. */
@@ -47,9 +47,9 @@ function footerHtml(input: LayoutInput): string {
 }
 
 /**
- * The worker's one HTML email layout: every style an inline EMAIL_STYLES value and every text and
- * URL escaped once here. At most one link button and the footer's links; no image, remote content
- * or tracking.
+ * The worker's one HTML email layout, under the lockup: every style an inline EMAIL_STYLES value and
+ * every text and URL escaped once here. At most one link button and the footer's links; no image,
+ * remote content or tracking.
  */
 export function renderLayout(input: LayoutInput): string {
   const paragraphs = input.paragraphs
@@ -63,6 +63,7 @@ export function renderLayout(input: LayoutInput): string {
     `<!doctype html><html lang="${escapeHtml(input.lang ?? 'en')}"><head><meta charset="utf-8">` +
     `<title>${escapeHtml(input.title)}</title></head>` +
     `<body ${style('body')}><div ${style('container')}>` +
+    emailLockup(escapeHtml(BRAND.displayName)) +
     `<h1 ${style('heading')}>${escapeHtml(input.heading)}</h1>` +
     paragraphs +
     button +

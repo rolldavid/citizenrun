@@ -1,0 +1,102 @@
+# TEST-maestro-text-scale: at a raised text size, Home, an office page, its run plan, a thread and
+# settings each show their primary controls whole, and one screenshot of each is kept for the design
+# review. The job raises the device's font scale before this flow, puts it back after, and runs it
+# from the folder the screenshots belong in; the flow sets no scale itself. Targets are found by id;
+# text finds only the system's own prompts.
+appId: ${APP_ID}
+tags:
+  - m10
+  - text-scale
+---
+# Seed user 01 has a location, runs for an office and is in active conversations.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runFlow:
+    file: subflows/sign-in-seed.yaml
+    env:
+      EMAIL: seed_user_01@example.test
+# Home: the first item's whole action row, which a small screen completes after a short scroll.
+- extendedWaitUntil:
+    visible:
+      id: 'feed.list'
+    timeout: 30000
+- assertVisible:
+    id: 'feed.messages-button'
+- scrollUntilVisible:
+    element:
+      id: 'feed.item'
+    direction: DOWN
+    visibilityPercentage: 100
+    timeout: 20000
+- takeScreenshot: text-scale-home
+# The office page: Run, Follow and Bookmark stand together in the action bar.
+- openLink: ${APP_SCHEME}://office/${officeWithDeadline}
+# The iOS simulator asks before it opens a link in the app.
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'office.run-button'
+    timeout: 20000
+- assertVisible:
+    id: 'office.follow-button'
+- assertVisible:
+    id: 'office.bookmark-button'
+- takeScreenshot: text-scale-office
+# Run, or Running when the user is running already: either opens the plan.
+- tapOn:
+    id: 'office.run-button'
+# The system's own dialog, when it asks for notifications. A text match is whole, so "Don't Allow"
+# is never pressed.
+- runFlow:
+    when:
+      visible:
+        text: 'Allow'
+    commands:
+      - tapOn:
+          text: 'Allow'
+- extendedWaitUntil:
+    visible:
+      id: 'run.sheet'
+    timeout: 20000
+# The plan's last button.
+- scrollUntilVisible:
+    element:
+      id: 'run.withdraw'
+    direction: DOWN
+    visibilityPercentage: 100
+    timeout: 30000
+- takeScreenshot: text-scale-run
+# The inbox's first conversation.
+- openLink: ${APP_SCHEME}://messages
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'messages.row'
+    timeout: 20000
+- tapOn:
+    id: 'messages.row'
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: 'messages.composer'
+    timeout: 20000
+- assertVisible:
+    id: 'messages.send'
+- takeScreenshot: text-scale-thread
+# Settings, down to the last action.
+- openLink: ${APP_SCHEME}://settings
+- tapOn:
+    text: 'Open'
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: 'settings.logout'
+    direction: DOWN
+    visibilityPercentage: 100
+    timeout: 20000
+- takeScreenshot: text-scale-settings

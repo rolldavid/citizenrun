@@ -29,6 +29,8 @@ export type TextProps = {
   hidden?: boolean;
   accessibilityLabel?: string;
   testID?: string;
+  /** A heading that takes focus from code, as a level 1 heading always can: a panel that opens moves focus to its heading. */
+  focusTarget?: boolean;
   /** Reaches the text itself, so a caller can move focus to a heading. */
   ref?: Ref<TextInstance>;
   /** Strings, numbers and nested C-Text. */
@@ -95,6 +97,23 @@ function faceStyle(role: TypeRole, children: ReactNode): TextStyle {
     : { ...fallback, textTransform: drawn.textTransform };
 }
 
+/** How tall the bundled faces draw a line, in ems: the ascent and the descent of the font files. */
+const FACE_LINE = 1.26;
+
+/**
+ * The room a text needs under its last line. Where a role's line is shorter than its face draws,
+ * the box of the text ends above the tails of the last line, and a phone cuts them there. The room
+ * is taken back from the space after the text, so nothing around it moves. `grows` is the largest
+ * the text is drawn against its style.
+ */
+function roomUnderLastLine(face: TextStyle, grows: number): number {
+  if (face.fontSize === undefined || face.lineHeight === undefined) {
+    return 0;
+  }
+  const short = face.fontSize * FACE_LINE - face.lineHeight;
+  return short > 0 ? Math.ceil((short / 2) * grows) : 0;
+}
+
 /**
  * A level 1 heading takes focus from code only so a screen reader announces a new screen. It is not
  * a control, so it draws no focus ring. A style of its own replaces the browser's ring, which a
@@ -103,11 +122,13 @@ function faceStyle(role: TypeRole, children: ReactNode): TextStyle {
 const FOCUS_TARGET: TextStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 
 /** A level 1 heading can take focus from code, so a screen reader announces a new screen. */
-function headingProps(heading: 1 | 2 | 3 | undefined): WebHeadingProps {
+function headingProps(heading: 1 | 2 | 3 | undefined, focusTarget: boolean): WebHeadingProps {
   if (heading === undefined) {
     return {};
   }
-  return heading === 1 ? { 'aria-level': heading, tabIndex: -1 } : { 'aria-level': heading };
+  return heading === 1 || focusTarget
+    ? { 'aria-level': heading, tabIndex: -1 }
+    : { 'aria-level': heading };
 }
 
 /**
@@ -123,6 +144,7 @@ export function Text({
   heading,
   selectable = false,
   hidden = false,
+  focusTarget = false,
   accessibilityLabel,
   testID,
   ref,
@@ -139,6 +161,8 @@ export function Text({
   const largest = largestScale(typography[role].maxFontSizeMultiplier, held);
   const scale = largest === undefined ? theme.textScale : Math.min(theme.textScale, largest);
   const face = faceStyle(role, children);
+  // A phone grows the text with its own text size, up to the limit of the role.
+  const room = roomUnderLastLine(face, Math.max(scale, largest ?? 1));
   const style: TextStyle = {
     ...face,
     fontSize: times(face.fontSize, scale),
@@ -147,7 +171,8 @@ export function Text({
     color: toneColor(theme.color, resolved),
     ...(tabular ? tabularNums : {}),
     ...(align === undefined ? {} : { textAlign: TEXT_ALIGN[align] }),
-    ...(heading === 1 ? FOCUS_TARGET : {}),
+    ...(heading === 1 || (heading !== undefined && focusTarget) ? FOCUS_TARGET : {}),
+    ...(room === 0 ? {} : { paddingBottom: room, marginBottom: -room }),
   };
 
   return (
@@ -155,7 +180,7 @@ export function Text({
       <TextRunContext.Provider value={true}>
         <NativeText
           ref={ref}
-          {...headingProps(heading)}
+          {...headingProps(heading, focusTarget)}
           role={heading === undefined ? undefined : 'heading'}
           style={style}
           numberOfLines={numberOfLines}

@@ -2,6 +2,7 @@ import type {
   ConversationView,
   Media,
   MessageView,
+  OfficeSummary,
   PersonSummary,
   SharedItem,
   UserSummary,
@@ -9,6 +10,7 @@ import type {
 
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import {
   fixtureBlockFlow,
   fixturePost,
@@ -47,9 +49,7 @@ const DANA = person(1, 'dana.okafor', 'Dana Okafor');
 const CAROL = person(2, 'carol.wynn', 'Carol Wynn');
 const JO = person(3, 'test_jo', 'Jo Fixture');
 const SAM = person(5, 'test_longname', 'Sam Fixture');
-const LONG_NAME = 'Maximiliana Featherstonehaugh-Montgomery Abernathy Wellingsy'; // 60 characters
-const LONG_HANDLE = 'test_maximiliana_featherstone1'; // 30 characters
-const LONG_PERSON = person(21, LONG_HANDLE, LONG_NAME);
+const LONG_PERSON = person(21, LONG_TEXT.handle, LONG_TEXT.personName);
 const RIVERA = person(9, 'test_rivera', 'Rivera Fixture');
 const AMES = person(10, 'test_ames', 'Ames Fixture');
 
@@ -296,6 +296,50 @@ const ACTIVE = conversation(ACTIVE_ID, DANA, {
   otherLastReadId: LAST_ACTIVE_ID,
 });
 const ACTIVE_DATA = data(ACTIVE, DANA, ACTIVE_MESSAGES);
+
+/** An office's facts when no source gives any of them. */
+const UNKNOWN_FACTS = {
+  completeness: null,
+  partisan: null,
+  payAnnualCents: null,
+  payKind: null,
+  payAmountCents: null,
+  payPeriod: null,
+  paySort: { cents: null, basis: null },
+  hoursPerWeek: null,
+  fitsDayJob: null,
+  fullTime: null,
+  filingFeeCents: null,
+  ease: null,
+  easeConfidence: null,
+  impact: null,
+  opportunity: null,
+  overall: null,
+  nextElection: null,
+  filingDeadline: null,
+  filingStatus: 'dates_not_known',
+  headlineIssueId: null,
+  issues: [],
+  openSeat: null,
+  lastResult: null,
+  fieldMeta: {},
+} satisfies Partial<OfficeSummary>;
+
+// The reference thread with an office nobody has any fact of as its shared card.
+export const threadAllUnknown: ThreadViewModel = ready(
+  data(
+    ACTIVE,
+    DANA,
+    ACTIVE_MESSAGES.map((each) =>
+      each.shared?.type === 'office'
+        ? {
+            ...each,
+            shared: { type: 'office' as const, office: { ...WARD_3, ...UNKNOWN_FACTS } },
+          }
+        : each,
+    ),
+  ),
+);
 
 function withLocal(local: readonly LocalSendState[]): ThreadReady {
   return {
@@ -626,10 +670,28 @@ const LONG_BODY =
     .repeat(30)
     .slice(0, 2_000);
 
+/** The office with its name, its places and its known pay at their longest. */
+function longOffice(office: OfficeSummary): OfficeSummary {
+  return {
+    ...office,
+    title: LONG_TEXT.officeTitle,
+    jurisdiction: { ...office.jurisdiction, name: LONG_TEXT.placeName },
+    district: { ...office.district, name: LONG_TEXT.placeName },
+    payAnnualCents: LONG_NUMBERS.moneyCents,
+    payAmountCents: LONG_NUMBERS.moneyCents,
+  };
+}
+
+// A name and a handle at their limits, the longest message both ways, a long link and an office
+// card with every name and figure at its longest.
 export const threadLongText: ThreadViewModel = ready(
   data(conversation(LONG_ID, LONG_PERSON), LONG_PERSON, [
     texted(LONG_ID, '2026-11-16T20:00:00.000Z', 71, LONG_PERSON, LONG_BODY),
     texted(LONG_ID, '2026-11-16T20:05:00.000Z', 72, JO, LONG_BODY),
+    texted(LONG_ID, '2026-11-16T20:06:00.000Z', 73, LONG_PERSON, LONG_TEXT.url),
+    message(LONG_ID, '2026-11-16T20:07:00.000Z', 74, LONG_PERSON, {
+      shared: { type: 'office', office: longOffice(WARD_3) },
+    }),
   ]),
 );
 

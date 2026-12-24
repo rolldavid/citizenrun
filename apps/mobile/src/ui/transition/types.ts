@@ -18,11 +18,26 @@ export type HeroViewTransitionRequest = {
 };
 export type HeroViewTransitionOutcome = 'transitioned' | 'unsupported' | 'skipped';
 
+/** One step through the browser's history: where the address is now, and the way to let the router hear of it. */
+export type HeroHistoryStep = { pathname: string; proceed: () => void };
+
 export type HeroTransitionProviderProps = {
   /** From the root layout: marks the route to arrive with no native animation, then pushes href. */
   push: (href: string) => void;
   /** From the root layout: drops that mark when a transition ended without its page. */
   release: (href: string) => void;
+  /**
+   * From the root layout: loads the code of the page a kind opens, ahead of the press, where a
+   * route's code arrives on demand. Each source of the kind asks as it is drawn; a call for code
+   * that is here, or on its way, does nothing.
+   */
+  preload?: (kind: HeroKind) => void;
+  /**
+   * From the root layout, on the web (PM-links): `listener` hears each step through the browser's
+   * history before the router does, and answers true to hold it until it calls the step's
+   * `proceed`. The browser's own Back then goes the way home of a transition, as the page's does.
+   */
+  subscribeHistoryStep?: (listener: (step: HeroHistoryStep) => boolean) => () => void;
   /** The router's current pathname, passed by the root layout. */
   pathname: string;
   /** PM-links, passed unchanged (as ShortcutProvider receives subscribeKeyDown). */

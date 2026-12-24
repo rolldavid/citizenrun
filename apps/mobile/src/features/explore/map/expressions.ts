@@ -1,162 +1,47 @@
-// MAP-issue-metric, MAP-clusters, MAP-pins, MAP-pulse: the style expressions of the map's data layers,
-// and their TypeScript mirrors. Pure: tokens, mode and today in, plain JSON out (D-201). Only the
+// MAP-clusters, MAP-pins, MAP-pulse: the style expressions of the map's data layers, and their
+// TypeScript mirrors. Pure: tokens, the chosen level and today in, plain JSON out (D-201). Only the
 // operators both map libraries share appear here; property names come from the tile-keys module.
-import { countKey, issueKey } from '@citizenrun/shared';
-import type { IssueId, LegendThresholds, MapThemeTokens, Ramp } from '@citizenrun/shared';
+import { MATCH_LEVEL_CODES, MATCH_LEVEL_PREFIX, issueKey } from '@citizenrun/shared';
+import type { MapThemeTokens } from '@citizenrun/shared';
 
 import type { StyleExpression } from '@/platform/map';
 
-import { METRIC_KEY } from './layers';
-import type { ColorSlot, MapColorMode, MapLayerDeps, MapMetric } from './layers';
+import { LEVEL_ORDER } from './layer-ids';
+import type { MapLevel } from './layer-ids';
 import {
   BUBBLE_FOUR_DIGITS,
   BUBBLE_THREE_DIGITS,
   COHORTS,
-  FAR,
   MAP_SPRITE_UNIT,
   NO_DAY,
-  PIN_LARGE_FROM_BUCKET,
-  PIN_MEDIUM_FROM_BUCKET,
   PULSE_WITHIN_DAYS,
 } from './map-constants';
+import type { MatchCount } from './match-count';
 
-export type PinSize = 'small' | 'medium' | 'large';
+/** A pin of the chosen level is large; every other pin is medium. */
+export type PinSize = 'medium' | 'large';
 
-/** The bucket of a feature with no value for the slot. */
-const NO_BUCKET = -1;
+/** The office types the pins read: the glyph and the level of each. */
+export type PinOfficeTypes = readonly { id: string; illustration: string; level: MapLevel }[];
+
 /** An id no feature carries: the filter of an empty id set. */
 const NO_ID = -1;
-/** The sprite image of a small pin and of an office type with no glyph (MAP-sprite). */
+/** The sprite image of an office type with no glyph (MAP-sprite). */
 const DOT_IMAGE = 'map-dot';
+/** The tile key of the soonest filing day. */
+const DAY_KEY = 'd';
 
 /**
- * The issues a mode reads: the one chosen issue, the viewer's issues, or none ('all' mode). A `mine`
- * mode with no issue never reaches the map (the component turns it into 'all'); it reads as 'all'.
+ * Features of the kinds named. A tile made before kinds were written carries none: such a feature
+ * passes, so an older tile version draws as it did.
  */
-export function issueIdsOf(mode: MapColorMode): readonly string[] {
-  switch (mode.kind) {
-    case 'issue':
-      return [mode.issueId];
-    case 'mine':
-      return mode.issueIds;
-    case 'all':
-      return [];
-  }
+export function kindFilter(kinds: readonly string[]): StyleExpression {
+  return ['match', ['coalesce', ['get', 'kind'], ''], ['', ...kinds], true, false];
 }
 
-function hasRamp(ramp: MapThemeTokens['ramp'], issueId: string): issueId is IssueId {
-  return Object.hasOwn(ramp, issueId);
-}
-
-/** The five fills of a slot: the issue's ramp in 'issue' mode for an issue this build knows, else the neutral ramp. */
-export function rampFor(mode: MapColorMode, tokens: MapThemeTokens): Ramp {
-  if (mode.kind === 'issue' && hasRamp(tokens.ramp, mode.issueId)) {
-    return tokens.ramp[mode.issueId];
-  }
-  return tokens.neutralRamp;
-}
-
-/** One expression of several: the expression itself for one, else `operator` over all of them. */
-function combine(
-  operator: 'max' | 'min' | 'any',
-  parts: readonly StyleExpression[],
-): StyleExpression {
-  const [first] = parts;
-  return parts.length === 1 && first !== undefined ? first : [operator, ...parts];
-}
-
-/** The bucket of an Opportunity, Ease or pay key: per issue (the largest over several), or the bare key. */
-function metricBucketExpression(
-  metric: Exclude<MapMetric, 'deadline'>,
-  mode: MapColorMode,
-): StyleExpression {
-  const key = METRIC_KEY[metric];
-  const ids = issueIdsOf(mode);
-  if (ids.length === 0) return ['coalesce', ['get', key], NO_BUCKET];
-  return combine(
-    'max',
-    ids.map((id) => ['coalesce', ['get', issueKey(key, id)], NO_BUCKET]),
-  );
-}
-
-/** MAP-issue-metric: the soonest filing day number for the mode, NO_DAY when none. */
-export function dayExpression(mode: MapColorMode): StyleExpression {
-  const key = METRIC_KEY.deadline;
-  const ids = issueIdsOf(mode);
-  if (ids.length === 0) return ['coalesce', ['get', key], NO_DAY];
-  return combine(
-    'min',
-    ids.map((id) => ['coalesce', ['get', issueKey(key, id)], NO_DAY]),
-  );
-}
-
-/** MAP-issue-metric: the bucket 0 to 4 of a feature for a metric and mode, or -1 for none. */
-export function valueExpression(
-  metric: MapMetric,
-  mode: MapColorMode,
-  today: number,
-  t: LegendThresholds,
-): StyleExpression {
-  if (metric !== 'deadline') return metricBucketExpression(metric, mode);
-  return [
-    'step',
-    ['-', dayExpression(mode), today],
-    NO_BUCKET,
-    0,
-    4,
-    t[3] + 1,
-    3,
-    t[2] + 1,
-    2,
-    t[1] + 1,
-    1,
-    t[0] + 1,
-    0,
-    FAR,
-    NO_BUCKET,
-  ];
-}
-
-/** MAP-issue-metric: a step of the slot's ramp, land for "nothing for this issue", or the no-data fill (PC7B-14). */
-export function colorExpression(
-  slot: ColorSlot,
-  deps: MapLayerDeps,
-  today: number,
-): StyleExpression {
-  const T = deps.tokens;
-  const value = valueExpression(slot.metric, slot.mode, today, deps.legend.deadlineDays);
-  const r = rampFor(slot.mode, T);
-  const fallback: string | StyleExpression =
-    issueIdsOf(slot.mode).length === 0
-      ? T.noData
-      : ['case', ['has', METRIC_KEY[slot.metric]], T.land, T.noData];
-  return ['match', value, 0, r[0], 1, r[1], 2, r[2], 3, r[3], 4, r[4], fallback];
-}
-
-/** MAP-issue-metric: the districts drawn as no data, which carry the no-data outline. */
-export function noDataFilter(slot: ColorSlot, today: number, t: LegendThresholds): StyleExpression {
-  const none: StyleExpression = [
-    '==',
-    valueExpression(slot.metric, slot.mode, today, t),
-    NO_BUCKET,
-  ];
-  if (issueIdsOf(slot.mode).length === 0) return none;
-  return ['all', none, ['!', ['has', METRIC_KEY[slot.metric]]]];
-}
-
-/** MAP-clusters: the issue clause of the bubble, pin and ring filters; null in 'all' mode. */
-export function modeClause(mode: MapColorMode): StyleExpression | null {
-  const ids = issueIdsOf(mode);
-  if (ids.length === 0) return null;
-  return combine(
-    'any',
-    ids.map((id) => ['has', countKey(id)]),
-  );
-}
-
-/** MAP-clusters: the number a bubble shows. */
-export function countExpression(mode: MapColorMode): StyleExpression {
-  return mode.kind === 'issue' ? ['get', countKey(mode.issueId)] : ['get', 'count'];
+/** MAP-pulse: the soonest filing day number of a place, for the chosen issue or for every office; NO_DAY when none. */
+export function dayExpression(issueId: string | null): StyleExpression {
+  return ['coalesce', ['get', issueId === null ? DAY_KEY : issueKey(DAY_KEY, issueId)], NO_DAY];
 }
 
 /**
@@ -173,21 +58,21 @@ function cohortClause(cohort: number): StyleExpression {
   return ['==', ['%', ['id'], COHORTS], cohort];
 }
 
-function withMode(clauses: readonly StyleExpression[], mode: MapColorMode): StyleExpression {
-  const clause = modeClause(mode);
-  return clause === null ? ['all', ...clauses] : ['all', ...clauses, clause];
+/** The clause that keeps only what the filters match; nothing with no filter set. */
+function matchClause(match: MatchCount): StyleExpression[] {
+  return match.active ? [['>', match.office, 0]] : [];
 }
 
-/** MAP-clusters: the bubbles of one cohort; a null cohort is the hit layer's filter. */
-export function bubbleFilter(mode: MapColorMode, cohort: number | null): StyleExpression {
+/** MAP-clusters: the bubbles of one cohort with a matching office; a null cohort is the hit layer's filter. */
+export function bubbleFilter(match: MatchCount, cohort: number | null): StyleExpression {
   const clauses: StyleExpression[] = [['==', ['get', 'cluster'], true]];
   if (cohort !== null) clauses.push(cohortClause(cohort));
-  return withMode(clauses, mode);
+  return ['all', ...clauses, ...matchClause(match)];
 }
 
-/** MAP-pins: the pins of one cohort but the selected place; a null cohort is the hit layer's filter (no cohort and no selection clause). */
+/** MAP-pins: the pins of one cohort with a matching office, but the selected place; a null cohort is the hit layer's filter (no cohort and no selection clause). */
 export function pinFilter(
-  mode: MapColorMode,
+  match: MatchCount,
   cohort: number | null,
   selectedPlaceTileId: number | null,
 ): StyleExpression {
@@ -195,59 +80,82 @@ export function pinFilter(
   if (cohort !== null) {
     clauses.push(cohortClause(cohort), ['!=', ['id'], selectedPlaceTileId ?? NO_ID]);
   }
-  return withMode(clauses, mode);
+  return ['all', ...clauses, ...matchClause(match)];
 }
 
-function sizeClause(size: PinSize, vo: StyleExpression): StyleExpression {
-  switch (size) {
-    case 'small':
-      return ['<', vo, PIN_MEDIUM_FROM_BUCKET];
-    case 'medium':
-      return ['all', ['>=', vo, PIN_MEDIUM_FROM_BUCKET], ['<', vo, PIN_LARGE_FROM_BUCKET]];
-    case 'large':
-      return ['>=', vo, PIN_LARGE_FROM_BUCKET];
+/** The ids of the office types of each level, in LEVEL_ORDER; a level with no type is left out. */
+function typesByLevel(officeTypes: PinOfficeTypes): [MapLevel, string[]][] {
+  const seen = new Set<string>();
+  const groups = new Map<MapLevel, string[]>();
+  for (const type of officeTypes) {
+    if (seen.has(type.id)) continue;
+    seen.add(type.id);
+    groups.set(type.level, [...(groups.get(type.level) ?? []), type.id]);
   }
+  return LEVEL_ORDER.flatMap((level) => {
+    const ids = groups.get(level);
+    return ids === undefined ? [] : [[level, [...ids].sort()] as [MapLevel, string[]]];
+  });
 }
 
-/** MAP-pulse: the pins of one size whose soonest filing deadline is 0 to PULSE_WITHIN_DAYS days away. */
-export function ringFilter(
-  size: PinSize,
-  mode: MapColorMode,
-  today: number,
-  selectedPlaceTileId: number | null,
+/**
+ * MAP-pins: one value per level for a pin, by the level of the office type its glyph shows. A type
+ * this build does not know falls back to the first level the place holds an office of.
+ */
+function byPinLevel(
+  officeTypes: PinOfficeTypes,
+  value: (level: MapLevel) => string | number,
 ): StyleExpression {
-  const daysLeft: StyleExpression = ['-', dayExpression(mode), today];
-  return withMode(
-    [
-      ['==', ['get', 'cluster'], false],
-      sizeClause(size, metricBucketExpression('opportunity', mode)),
-      ['>=', daysLeft, 0],
-      ['<=', daysLeft, PULSE_WITHIN_DAYS],
-      ['!=', ['id'], selectedPlaceTileId ?? NO_ID],
-    ],
-    mode,
-  );
-}
-
-/** MAP-pins: the disc's radius by the Opportunity bucket `vo` (PC7B-19). */
-export function pinRadiusExpression(
-  vo: StyleExpression,
-  pin: MapThemeTokens['pin'],
-): StyleExpression {
+  const counted: StyleExpression = [
+    'case',
+    ...LEVEL_ORDER.slice(0, -1).flatMap((level) => [
+      ['has', `${MATCH_LEVEL_PREFIX}${MATCH_LEVEL_CODES[level]}`],
+      value(level),
+    ]),
+    value('special'),
+  ];
+  const groups = typesByLevel(officeTypes);
+  if (groups.length === 0) return counted;
   return [
-    'step',
-    vo,
-    pin.small / 2,
-    PIN_MEDIUM_FROM_BUCKET,
-    pin.medium / 2,
-    PIN_LARGE_FROM_BUCKET,
-    pin.large / 2,
+    'match',
+    ['get', 'top_type'],
+    ...groups.flatMap(([level, ids]) => [ids, value(level)]),
+    counted,
   ];
 }
 
-/** The office glyph of a pin's `top_type`: office types grouped by illustration, only those the sprite holds. */
-function glyphExpression(
-  officeTypes: MapLayerDeps['officeTypes'],
+/** MAP-pins: the disc's color, the color of the pin's level. */
+export function pinColorExpression(
+  officeTypes: PinOfficeTypes,
+  colors: Readonly<Record<MapLevel, string>>,
+): StyleExpression {
+  return byPinLevel(officeTypes, (level) => colors[level]);
+}
+
+/** MAP-pins: the disc's radius: large for a pin of the chosen level, medium for any other. */
+export function pinRadiusExpression(
+  officeTypes: PinOfficeTypes,
+  chosen: MapLevel,
+  pin: MapThemeTokens['pin'],
+): StyleExpression {
+  return byPinLevel(officeTypes, (level) => (level === chosen ? pin.large : pin.medium) / 2);
+}
+
+/** MAP-pins: the glyph's box at the glyph share of the disc (MAP-sprite). */
+export function pinIconSizeExpression(
+  officeTypes: PinOfficeTypes,
+  chosen: MapLevel,
+  pin: MapThemeTokens['pin'],
+): StyleExpression {
+  return byPinLevel(
+    officeTypes,
+    (level) => ((level === chosen ? pin.large : pin.medium) * pin.glyphShare) / MAP_SPRITE_UNIT,
+  );
+}
+
+/** MAP-pins: the sprite image of a pin's `top_type`: office types grouped by illustration, only those the sprite holds, else the dot. */
+export function pinIconExpression(
+  officeTypes: PinOfficeTypes,
   spriteNames: readonly string[],
 ): string | StyleExpression {
   const sprites = new Set(spriteNames);
@@ -268,37 +176,27 @@ function glyphExpression(
   return ['match', ['get', 'top_type'], ...branches, DOT_IMAGE];
 }
 
-/** MAP-pins: the sprite image of a pin: a dot on a small pin, the office glyph on the two larger. */
-export function pinIconExpression(
-  vo: StyleExpression,
-  officeTypes: MapLayerDeps['officeTypes'],
-  spriteNames: readonly string[],
+/** MAP-pulse: the pins of one size whose soonest filing deadline is 0 to PULSE_WITHIN_DAYS days away. */
+export function ringFilter(
+  size: PinSize,
+  officeTypes: PinOfficeTypes,
+  chosen: MapLevel,
+  match: MatchCount,
+  issueId: string | null,
+  today: number,
+  selectedPlaceTileId: number | null,
 ): StyleExpression {
-  return ['step', vo, DOT_IMAGE, PIN_MEDIUM_FROM_BUCKET, glyphExpression(officeTypes, spriteNames)];
-}
-
-/** MAP-pins: the glyph's box at the glyph share of the disc (MAP-sprite). */
-export function pinIconSizeExpression(
-  vo: StyleExpression,
-  pin: MapThemeTokens['pin'],
-): StyleExpression {
+  const daysLeft: StyleExpression = ['-', dayExpression(issueId), today];
+  const ofChosen = byPinLevel(officeTypes, (level) => (level === chosen ? 1 : 0));
   return [
-    'step',
-    vo,
-    (pin.small * pin.glyphShare) / MAP_SPRITE_UNIT,
-    PIN_MEDIUM_FROM_BUCKET,
-    (pin.medium * pin.glyphShare) / MAP_SPRITE_UNIT,
-    PIN_LARGE_FROM_BUCKET,
-    (pin.large * pin.glyphShare) / MAP_SPRITE_UNIT,
+    'all',
+    ['==', ['get', 'cluster'], false],
+    ['==', ofChosen, size === 'large' ? 1 : 0],
+    ['>=', daysLeft, 0],
+    ['<=', daysLeft, PULSE_WITHIN_DAYS],
+    ['!=', ['id'], selectedPlaceTileId ?? NO_ID],
+    ...matchClause(match),
   ];
-}
-
-/** MAP-pins: a small pin's dot in the disc's own color (it only holds its place), the glyph color above. */
-export function pinIconColorExpression(
-  vo: StyleExpression,
-  tokens: MapThemeTokens,
-): StyleExpression {
-  return ['step', vo, tokens.pinBg, PIN_MEDIUM_FROM_BUCKET, tokens.pinGlyph];
 }
 
 /** MAP-clusters: the bubble's radius by the number it shows (PC7B-02). */
@@ -327,56 +225,25 @@ export function bubbleTextExpression(n: StyleExpression, thousandSuffix: string)
   ];
 }
 
-/** A property's value when it is a finite number; anything else counts as absent. */
-function numberAt(properties: Readonly<Record<string, unknown>>, key: string): number | null {
-  const value = properties[key];
-  return typeof value === 'number' && Number.isFinite(value) ? value : null;
-}
-
-function metricBucketOf(
+/** TypeScript mirror of the pin's level, for the selection, the tooltip and the tests. */
+export function pinLevelOf(
   properties: Readonly<Record<string, unknown>>,
-  metric: Exclude<MapMetric, 'deadline'>,
-  mode: MapColorMode,
-): number {
-  const key = METRIC_KEY[metric];
-  const ids = issueIdsOf(mode);
-  if (ids.length === 0) return numberAt(properties, key) ?? NO_BUCKET;
-  return Math.max(...ids.map((id) => numberAt(properties, issueKey(key, id)) ?? NO_BUCKET));
+  officeTypes: PinOfficeTypes,
+): MapLevel {
+  const top = properties['top_type'];
+  const type = officeTypes.find((each) => each.id === top);
+  if (type !== undefined) return type.level;
+  for (const level of LEVEL_ORDER.slice(0, -1)) {
+    if (Object.hasOwn(properties, `${MATCH_LEVEL_PREFIX}${MATCH_LEVEL_CODES[level]}`)) return level;
+  }
+  return 'special';
 }
 
-function dayOf(properties: Readonly<Record<string, unknown>>, mode: MapColorMode): number {
-  const key = METRIC_KEY.deadline;
-  const ids = issueIdsOf(mode);
-  if (ids.length === 0) return numberAt(properties, key) ?? NO_DAY;
-  return Math.min(...ids.map((id) => numberAt(properties, issueKey(key, id)) ?? NO_DAY));
-}
-
-/** TypeScript mirror of valueExpression, for the selection and the tests. */
-export function bucketOf(
-  properties: Readonly<Record<string, unknown>>,
-  metric: MapMetric,
-  mode: MapColorMode,
-  today: number,
-  t: LegendThresholds,
-): number {
-  if (metric !== 'deadline') return metricBucketOf(properties, metric, mode);
-  const daysLeft = dayOf(properties, mode) - today;
-  if (daysLeft < 0) return NO_BUCKET;
-  if (daysLeft < t[3] + 1) return 4;
-  if (daysLeft < t[2] + 1) return 3;
-  if (daysLeft < t[1] + 1) return 2;
-  if (daysLeft < t[0] + 1) return 1;
-  if (daysLeft < FAR) return 0;
-  return NO_BUCKET;
-}
-
-/** TypeScript mirror of the pin's size step, for the selection and the tests. */
+/** TypeScript mirror of the pin's size, for the selection and the tests. */
 export function pinSizeFor(
   properties: Readonly<Record<string, unknown>>,
-  mode: MapColorMode,
+  officeTypes: PinOfficeTypes,
+  chosen: MapLevel,
 ): PinSize {
-  const vo = metricBucketOf(properties, 'opportunity', mode);
-  if (vo >= PIN_LARGE_FROM_BUCKET) return 'large';
-  if (vo >= PIN_MEDIUM_FROM_BUCKET) return 'medium';
-  return 'small';
+  return pinLevelOf(properties, officeTypes) === chosen ? 'large' : 'medium';
 }

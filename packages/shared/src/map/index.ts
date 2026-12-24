@@ -6,3 +6,4 @@ export * from './tile-math.ts';
 export * from './tile-keys.ts';
 export * from './base-style.ts';
 export * from './web-css.ts';
+export * from './match-keys.ts';

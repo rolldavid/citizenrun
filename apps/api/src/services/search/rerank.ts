@@ -57,10 +57,10 @@ export function rulesOfficeOrder(input: {
  */
 export async function viewerDistrictOfficeIds(
   db: Db,
-  viewerId: string,
+  viewerId: string | null,
   officeIds: readonly string[],
 ): Promise<Set<string>> {
-  if (officeIds.length === 0) {
+  if (viewerId === null || officeIds.length === 0) {
     return new Set();
   }
   const rows = await db.execute<{ id: string }>(
@@ -74,7 +74,8 @@ where o.id = any(${sql.param([...officeIds])}::uuid[])
 }
 
 export type RerankInput = {
-  viewerId: string;
+  /** Null for a visitor, who has no districts. */
+  viewerId: string | null;
   normalized: string;
   type: SearchType;
   limit: number;

@@ -142,6 +142,7 @@ describe('the head and the data block', () => {
       kind: 'page',
       head: withoutSummary,
       body: block,
+      heroImage: false,
       noindexHeader: true,
     });
     if (held.kind !== 'page') {
@@ -159,8 +160,10 @@ describe('the head and the data block', () => {
       kind: 'page',
       head: withSummary,
       body: hero + block,
+      heroImage: true,
       noindexHeader: true,
     });
+    expect(publicPageResult({ ...parts, preloadSrc: null })).toMatchObject({ heroImage: false });
     expect(publicPageResult(parts, true)).toEqual(shown);
     expect(withSummary.endsWith(`<style>${PUBLIC_HERO_CSS}</style>`)).toBe(true);
     expect(withSummary).toContain('rel="preload"');

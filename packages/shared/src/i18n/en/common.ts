@@ -450,6 +450,7 @@ export const common = {
     },
     link: { external: '{{label}}, opens in your browser' },
     list: { label: 'Scrolling list' },
+    screen: { scroll: 'Scrolling page' },
     shortcuts: {
       search: 'Go to search',
       list: 'Show keyboard shortcuts',

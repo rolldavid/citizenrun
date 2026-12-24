@@ -13,6 +13,7 @@ export type RouteMeta<P extends string = string> = {
   clientHeader?: 'exempt'; // default: X-OS-Client is required
   originCheck?: 'exempt'; // default: the request-forgery check applies
   bodyLimitBytes?: number; // default: 65,536 (L-body-limit)
+  staleSession?: 'refuse'; // default: on an optional route a cookie that fails means no viewer
   public?: true; // listed in the logged-out allowlist
   errorRedirect?: true; // every refusal becomes a redirect, never a JSON envelope
 };

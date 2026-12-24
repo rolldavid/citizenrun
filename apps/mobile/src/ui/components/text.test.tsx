@@ -258,6 +258,27 @@ describe('Text', () => {
     expect(numeral.style.fontSize).toBe('56px');
   });
 
+  it('does not cut the descenders of its last line', () => {
+    // A line of the display role is shorter than its face draws, so the box ends above the tails
+    // of the last line. Room below it, taken back from the space after it, keeps them drawn.
+    const display = draw(STATES.display);
+    expect(display.style.paddingBottom).toBe('4px');
+    expect(display.style.marginBottom).toBe('-4px');
+    const title = draw(STATES.title);
+    expect(title.style.paddingBottom).toBe('3px');
+    expect(title.style.marginBottom).toBe('-3px');
+    const numeral = draw(STATES.numeralHero);
+    expect(numeral.style.paddingBottom).toBe('10px');
+    expect(numeral.style.marginBottom).toBe('-10px');
+
+    // A role whose line holds its face is left as it is.
+    for (const role of ['heading', 'body', 'label', 'caption', 'eyebrow', 'meta'] as const) {
+      const element = draw(STATES[role]);
+      expect(element.style.paddingBottom, role).toBe('');
+      expect(element.style.marginBottom, role).toBe('');
+    }
+  });
+
   it('no role but the fallback sets a weight', () => {
     for (const role of ROLES) {
       const element = draw(STATES[role]);
@@ -420,6 +441,27 @@ describe('Text', () => {
     const plain = draw(STATES.title);
     expect(plain.getAttribute('aria-level')).toBeNull();
     expect(plain.getAttribute('tabindex')).toBeNull();
+  });
+
+  it('a heading of another level takes focus from code when it is a focus target', () => {
+    const target = draw({
+      role: 'heading',
+      heading: 2,
+      focusTarget: true,
+      children: 'Fixture County',
+    });
+    expect(target.getAttribute('aria-level')).toBe('2');
+    // No Tab stop, and no ring when focused from code.
+    expect(target.getAttribute('tabindex')).toBe('-1');
+    target.focus();
+    expect(document.activeElement).toBe(target);
+    expect(target.style.outlineStyle).toBe('solid');
+    expect(target.style.outlineWidth).toBe('0px');
+
+    // Text that is no heading is never one.
+    const plain = draw({ role: 'title', focusTarget: true, children: 'Fixture County' });
+    expect(plain.getAttribute('tabindex')).toBeNull();
+    expect(plain.style.outlineStyle).toBe('');
   });
 
   it('passes its ref to the heading', () => {

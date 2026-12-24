@@ -69,6 +69,8 @@ export const JOB_NAMES = [
   'records.poll',
   'records.load',
   'record-notices.send',
+  // D-1087
+  'places.overlaps',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -136,6 +138,7 @@ export const JOB_POLICIES = {
   'records.poll': 'singleton',
   'records.load': 'singleton',
   'record-notices.send': 'singleton',
+  'places.overlaps': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -155,6 +158,7 @@ export const OpsAlertKindSchema = z.enum([
   'push_credentials',
   'cost_projection',
   'legal_hold_expiring',
+  'visitor_reading_high',
   'moderation_digest',
   'stuck_items',
   'data_digest',
@@ -483,6 +487,7 @@ export const JOB_PAYLOADS = {
   'score.offices': z
     .object({ scope: z.literal('all'), reason: z.enum(['nightly', 'bundle', 'revert', 'manual']) })
     .strict(),
+  'places.overlaps': Empty,
   'tiles.prewarm': z.object({ reason: z.enum(['score', 'manual']) }).strict(),
   'notify.event': NotifyEventSchema,
   'notify.push': NotifyPushSchema,

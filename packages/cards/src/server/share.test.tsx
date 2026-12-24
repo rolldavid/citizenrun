@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import sharp from 'sharp';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { G, Image, Path, Rect, Svg } from '@citizenrun/cards/primitives';
+import { MARK_SMALL } from '../brand/mark.ts';
 import { WORDMARK } from '../brand/wordmark.ts';
 import { FIXTURE_CTX, RUN_AGAINST_FIXTURES } from '../__fixtures__/office.fixtures.ts';
 import { SHARE_FIXTURES } from '../__fixtures__/share.fixtures.ts';
@@ -26,6 +27,7 @@ import {
   printedShareLink,
   ShareCanvas,
   SHARE_LINK_ROOM,
+  SHARE_LOCKUP_WIDTH,
   SHARE_WORDMARK_WIDTH,
 } from '../templates/share.tsx';
 import { renderCardPng } from './render-png.ts';
@@ -111,10 +113,10 @@ function canvasOf(model: ShareModel, width = SIZE.width): Drawn {
   return root;
 }
 
-/** The wordmark's group: the one the canvas places at the left margin of its foot. */
+/** The wordmark's group: the one the canvas places after the mark at the left of its foot. */
 function wordmarkOf(root: Drawn): Drawn {
   const [group] = elementsOf([root], G).filter((each) =>
-    String(each.props.transform).startsWith('translate(66 1258)'),
+    String(each.props.transform).startsWith('translate(149.6 1258)'),
   );
   if (group === undefined) {
     throw new Error('The shared image has no wordmark.');
@@ -163,11 +165,23 @@ describe('share image checks', () => {
 
     // The wordmark: one outline in the text color, its capitals 44 high over the baseline at 1302.
     const wordmark = wordmarkOf(root);
-    expect(wordmark.props.transform).toBe('translate(66 1258) scale(0.05906)');
+    expect(wordmark.props.transform).toBe('translate(149.6 1258) scale(0.05906)');
     const paths = elementsOf([wordmark], Path);
     expect(paths.map((path) => path.props)).toEqual([{ d: WORDMARK.d, fill: 'c-text' }]);
     expect(Math.abs(WORDMARK.height * 0.05906 - CANVAS.type.share.wordmarkCap)).toBeLessThan(0.01);
     expect(SHARE_WORDMARK_WIDTH).toBe(301.2);
+
+    // The mark: one and a half cap heights at the left margin, centred on the capitals, in the
+    // same color, with 0.4 of a cap height between it and the name.
+    const [mark] = elementsOf([root], G).filter((each) =>
+      String(each.props.transform).startsWith('translate(66 1247)'),
+    );
+    expect(mark?.props.transform).toBe('translate(66 1247) scale(1.03125)');
+    expect(elementsOf(mark === undefined ? [] : [mark], Path).map((path) => path.props)).toEqual([
+      { d: MARK_SMALL.d, fill: 'c-text', fillRule: 'evenodd' },
+    ]);
+    expect(1247 + 66 / 2).toBe(1258 + CANVAS.type.share.wordmarkCap / 2);
+    expect(SHARE_LOCKUP_WIDTH).toBe(384.8);
 
     // The link: SemiBold, in its own casing and the brand's text color, right-aligned on the
     // wordmark's baseline.
@@ -187,11 +201,12 @@ describe('share image checks', () => {
     });
     expect(width).toBeLessThanOrEqual(SHARE_LINK_ROOM);
     expect(SHARE_LINK_ROOM).toBe(
-      CANVAS.measure - SHARE_WORDMARK_WIDTH - CANVAS.type.share.wordmarkCap,
+      CANVAS.measure - SHARE_LOCKUP_WIDTH - CANVAS.type.share.wordmarkCap,
     );
-    // The foot is the last thing drawn: the caution line, the wordmark, the link.
-    expect(root.children.slice(-3).map((node) => node.text ?? node.tag)).toEqual([
+    // The foot is the last thing drawn: the caution line, the mark, the wordmark, the link.
+    expect(root.children.slice(-4).map((node) => node.text ?? node.tag)).toEqual([
       CAUTION,
+      'g',
       'g',
       'x.test/office/abcdefgh',
     ]);

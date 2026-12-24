@@ -11,7 +11,7 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
 import { useShortcut } from '@/ui/shortcuts';
 import type { KeyEventLike } from '@/ui/shortcuts';
-import { color, gutter, radius, size, space, z } from '@/ui/tokens';
+import { color, gutter, radius, rule, size, space, z } from '@/ui/tokens';
 import { HeroSourceView, HeroTransitionProvider, useHeroSource } from '@/ui/transition';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
@@ -189,6 +189,27 @@ describe('Dialog', () => {
     expect(large.style.padding).toBe('');
     expect(large.style.maxWidth).toBe(`${String(size.profileColumn)}px`);
     expect(large.style.maxHeight).toBe('90%');
+  });
+
+  it('a dialog that holds no control draws the focus ring while it holds the focus', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const frame = draw(STATES.large, { theme });
+      expect(
+        frame.querySelector('a[href], button, input, select, textarea, [tabindex]'),
+      ).toBeNull();
+      expect(frame.style.outlineStyle, theme).toBe('');
+      // Tab finds no control in the window, so the frame takes the focus and shows it.
+      fireEvent.keyDown(frame, { key: 'Tab' });
+      expect(document.activeElement, theme).toBe(frame);
+      expect(frame.style.outlineStyle, theme).toBe('solid');
+      expect(frame.style.outlineWidth, theme).toBe(`${String(rule.focus)}px`);
+      expect(frame.style.outlineColor, theme).toBe(written(color[theme].focusRing));
+      expect(frame.style.borderRadius, theme).toBe(`${String(radius.card)}px`);
+      act(() => {
+        frame.blur();
+      });
+      expect(frame.style.outlineStyle, theme).toBe('');
+    }
   });
 
   it('the small frame is at most the dialog width, inside the gutter on a phone', () => {

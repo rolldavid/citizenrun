@@ -1,6 +1,8 @@
 import type { Db, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
+import { homeDistrictIds } from './home-districts.ts';
+import type { HomeDistricts } from './home-districts.ts';
 
 // L-explore-mix's candidate stream for E-EXP-03: per person, the newest candidacy that is still
 // running (not withdrawn, disqualified, won or lost) for an election on or after today in
@@ -16,7 +18,7 @@ export type CandidateStreamPhase = {
   scope: 'mine' | 'state' | 'nation';
   /** The `state` phase's state. */
   state: string | null;
-  /** Whether the `state` phase leaves out the viewer's districts (a phase after `mine`). */
+  /** Whether the `state` phase leaves out the home districts (a phase after `mine`). */
   excludeViewerDistricts: boolean;
   /** The states the `nation` phase leaves out. */
   excludeStates: readonly string[];
@@ -27,24 +29,22 @@ export type CandidateStreamPhase = {
 /** The state code the office list reads with every state, for the President and the Vice President (D-943). */
 const NATION_STATE = 'US';
 
-/** The offices of the viewer's districts. */
-function inViewerDistricts(viewerId: string): SQL {
-  return sql`o.district_id in (select ud.district_id from user_districts ud where ud.user_id = ${viewerId}::uuid)`;
+/** The offices of the home districts. */
+function inHome(home: HomeDistricts): SQL {
+  return sql`o.district_id in (${homeDistrictIds(home)})`;
 }
 
 /** The phase's scope on the office alias `o`, as the office stream (L-office-list) reads it. */
-function scopeOf(viewerId: string, phase: CandidateStreamPhase): SQL {
+function scopeOf(home: HomeDistricts, phase: CandidateStreamPhase): SQL {
   switch (phase.scope) {
     case 'mine':
-      return inViewerDistricts(viewerId);
+      return inHome(home);
     case 'state': {
       if (phase.state === null) {
         return sql`false`;
       }
       const inState = sql`(o.state = ${phase.state} or o.state = ${NATION_STATE})`;
-      return phase.excludeViewerDistricts
-        ? sql`${inState} and not ${inViewerDistricts(viewerId)}`
-        : inState;
+      return phase.excludeViewerDistricts ? sql`${inState} and not ${inHome(home)}` : inState;
     }
     case 'nation': {
       const everyState = sql`o.state in (select sr.state from state_rules sr)`;
@@ -58,7 +58,7 @@ function scopeOf(viewerId: string, phase: CandidateStreamPhase): SQL {
 /** The next candidacies of one phase's stream, at most `take`, with each one's office id. */
 export async function candidateStreamPage(
   db: Db | Tx,
-  viewerId: string,
+  home: HomeDistricts,
   phase: CandidateStreamPhase,
   cursor: CandidateStreamCursor | null,
   take: number,
@@ -83,7 +83,7 @@ export async function candidateStreamPage(
           where c.status not in ('withdrawn', 'disqualified', 'won', 'lost')
             and e.election_date >= ${todayPagoPago}::date
             and o.retired_at is null
-            and ${scopeOf(viewerId, phase)}
+            and ${scopeOf(home, phase)}
             ${issues}
             and p.retired_at is null and p.merged_into is null and not p.roster_only
             and not exists (select 1 from reports r where r.target_type = 'candidacy' and r.target_id = c.id and r.status = 'open')   -- index: reports_target

@@ -62,6 +62,18 @@ export type ListRowProps = {
  */
 export const RowNameContext = createContext<string | null>(null);
 
+/** The words of a node that is a string, or one element around a string; null for anything else. */
+function wordsOfNode(node: ReactNode): string | null {
+  if (typeof node === 'string') {
+    return node;
+  }
+  if (!isValidElement<{ children?: ReactNode }>(node)) {
+    return null;
+  }
+  const inside = node.props.children;
+  return typeof inside === 'string' ? inside : null;
+}
+
 const LEADING: ViewStyle = { marginRight: space.x3 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 // The words, then a tag: beside them where both fit on one line, and under them where they do not,
@@ -244,7 +256,10 @@ function ListRowParts({
         }
       : null;
 
-  const worded = given ?? (typeof subtitle === 'string' ? `${title}. ${subtitle}` : title);
+  // What stands after the title on its line is part of what the row says, where it is plain words.
+  const suffix = wordsOfNode(titleSuffix);
+  const titled = suffix === null ? title : `${title} ${suffix}`;
+  const worded = given ?? (typeof subtitle === 'string' ? `${titled}. ${subtitle}` : titled);
   // A setting or a count printed at the row's end is part of what the row says.
   const printed =
     trailing?.kind === 'value'
@@ -286,6 +301,7 @@ function ListRowParts({
       ) : (
         <View style={titleWraps ? TITLE_LINE_WRAPS : TITLE_LINE}>
           <View style={TITLE}>{titleText}</View>
+          <WordSpace />
           {titleSuffix}
         </View>
       )}

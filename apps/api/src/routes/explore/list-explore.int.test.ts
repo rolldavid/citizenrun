@@ -226,22 +226,28 @@ describe(`GET /v1/explore (seed ${String(RANKED_SEED)})`, () => {
     await expectEnvelope(await explore(auth, { limit: '0' }), 'invalid_request');
     await expectEnvelope(await explore(auth, { cursor: 'x' }), 'invalid_cursor');
     await expectEnvelope(await explore(auth, { cursor: 'x'.repeat(600) }), 'invalid_cursor');
-    await expectEnvelope(await explore(null), 'unauthenticated');
+    await expectEnvelope(await explore(null, { scope: 'mine' }), 'unauthenticated');
     await expectEnvelope(await explore(auth, { state: 'ZX' }), 'invalid_request', {
       state: 'not_allowed',
     });
   });
 
-  it('requires a session', async () => {
-    await expectEnvelope(await explore(null), 'unauthenticated');
+  it('a session that is not valid, and a visitor without districts, are 401', async () => {
+    await expectEnvelope(await explore(null, { scope: 'mine' }), 'unauthenticated');
     await expectEnvelope(
       await explore({ kind: 'bearer', token: 'A'.repeat(43) }),
       'unauthenticated',
     );
   });
 
-  it('logged out is 401', async () => {
-    await expectEnvelope(await explore(null, { scope: 'nation' }), 'unauthenticated');
+  it('a visitor reads the nation and one state (D-1088)', async () => {
+    const nation = await explore(null, { scope: 'nation' });
+    expect(nation.status).toBe(200);
+    expect(nation.headers.get('cache-control')).toBe('no-store');
+    expect((await explore(null, { scope: 'state', state: 'ZX' })).status).toBe(200);
+    await expectEnvelope(await explore(null, { scope: 'state' }), 'invalid_request', {
+      state: 'required',
+    });
   });
 
   it('rate-limited', async () => {
@@ -909,8 +915,12 @@ describe(`GET /v1/explore candidates (seed ${String(RANKED_SEED)})`, () => {
     expect(small).toEqual(order);
   });
 
-  it('logged out gets 401', async () => {
-    await candidacyOn(visibleOffices()[0] ?? '');
-    await expectEnvelope(await explore(null), 'unauthenticated');
+  it('a visitor sees the candidate, followed by no one', async () => {
+    const candidacyId = await candidacyOn(visibleOffices()[0] ?? '');
+    const response = await explore(null);
+    expect(response.status).toBe(200);
+    const page = ExploreItemPageSchema.parse(await response.json());
+    expect(candidacyIdsOf(page)).toEqual([candidacyId]);
+    expect(JSON.stringify(page)).not.toContain('"following":true');
   });
 });

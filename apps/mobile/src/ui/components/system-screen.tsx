@@ -9,8 +9,8 @@ import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
 
 import { Button } from './button';
+import { Lockup } from './lockup';
 import { Text } from './text';
-import { Wordmark } from './wordmark';
 
 export type SystemScreenProps = {
   /** One sentence: the screen's heading. */
@@ -39,7 +39,7 @@ const ACTION: ViewStyle = { marginTop: space.x6 };
 const SECOND_ACTION: ViewStyle = { marginTop: space.x2 };
 
 /**
- * C-SystemScreen: a full-screen state the app owns outright. The wordmark, one sentence, one line
+ * C-SystemScreen: a full-screen state the app owns outright. The lockup, one sentence, one line
  * and a button or two, flush left and a third of the way down, with no navigation, no drawing and
  * no way to dismiss it.
  */
@@ -62,7 +62,7 @@ export function SystemScreen({
     >
       <View style={LEAD} />
       <View style={CONTENT}>
-        <Wordmark variant="wordmark" capHeight={size.wordmarkCap.rail} />
+        <Lockup form="full" capHeight={size.wordmarkCap.rail} />
         <View style={TITLE}>
           <Text ref={titleRef} role="title" heading={1}>
             {title}

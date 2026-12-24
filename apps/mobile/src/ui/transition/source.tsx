@@ -83,10 +83,13 @@ export function useHeroSource(input: {
   useLayoutEffect(() => {
     if (!enabled) return undefined;
     runtime.dispatch({ type: 'sourceRegistered', sourceId, heroKey });
+    // A source on screen can be pressed: the code of the page it opens is asked for ahead, so the
+    // page's target is there within the wait on the first open too.
+    runtime.preload(kind);
     return () => {
       runtime.dispatch({ type: 'sourceGone', sourceId });
     };
-  }, [runtime, enabled, sourceId, heroKey]);
+  }, [runtime, enabled, sourceId, heroKey, kind]);
 
   // Its own flag only: hiding one source draws that one again and no other.
   const isHidden = (): boolean => runtime?.getState().sources[sourceId]?.hidden === true;

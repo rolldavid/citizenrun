@@ -35,6 +35,7 @@ import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { webAssetsFor } from './assets.ts';
 import { escapeHtml } from './escape.ts';
+import { HERO_FIRST_JS } from './hero-first.ts';
 import { LANDING_RETRY_MS } from './public-pages/landing.ts';
 import type * as Summary from './public-pages/summary.ts';
 import {
@@ -556,10 +557,36 @@ describe('the web shell and static files', () => {
 });
 
 describe('logged-out redirects and route classes', () => {
-  it('/explore logged out redirects to /?next=%2Fexplore with no-store', async () => {
+  it('/explore answers the same page to everyone, never indexed and never kept', async () => {
     const testApp = await createTestApp();
-    const response = await send(testApp, 'GET', '/explore');
-    expectRedirect(response, '/?next=%2Fexplore');
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'cookie');
+    const bodies: string[] = [];
+    const requests: [string, Record<string, string>][] = [
+      ['/explore', {}],
+      ['/explore?view=map&office=fixture-office', {}],
+      ['/explore/', {}],
+      ['/explore', cookieHeader(auth.token)],
+      ['/explore', cookieHeader('A'.repeat(43))],
+    ];
+    for (const [path, headers] of requests) {
+      const response = await send(testApp, 'GET', path, headers);
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get('cache-control'), path).toBe('no-cache');
+      expect(response.headers.get('vary'), path).toContain('Cookie');
+      expect(response.headers.get('x-robots-tag'), path).toContain('noindex');
+      bodies.push(await response.text());
+    }
+    expect(new Set(bodies).size).toBe(1);
+    expect(bodies[0]).toContain('<meta name="robots" content="noindex');
+    expect(bodies[0]).not.toContain('id="os-page-data"');
+    await expectNotFoundShell(await send(testApp, 'GET', '/explore/offices'));
+  });
+
+  it('/activity logged out redirects to /?next=%2Factivity with no-store', async () => {
+    const testApp = await createTestApp();
+    const response = await send(testApp, 'GET', '/activity');
+    expectRedirect(response, '/?next=%2Factivity');
     expect(await response.text()).toBe('');
   });
 
@@ -575,19 +602,19 @@ describe('logged-out redirects and route classes', () => {
 
   it('the query string never reaches next', async () => {
     const testApp = await createTestApp();
-    expectRedirect(await send(testApp, 'GET', '/explore?tab=1'), '/?next=%2Fexplore');
-    expectRedirect(await send(testApp, 'HEAD', '/explore?next=//evil'), '/?next=%2Fexplore');
+    expectRedirect(await send(testApp, 'GET', '/activity?tab=1'), '/?next=%2Factivity');
+    expectRedirect(await send(testApp, 'HEAD', '/activity?next=//evil'), '/?next=%2Factivity');
   });
 
-  it('/explore with a valid session cookie answers the shell', async () => {
+  it('/activity with a valid session cookie answers the shell', async () => {
     const testApp = await createTestApp();
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'cookie');
-    await expectShell(await send(testApp, 'GET', '/explore', cookieHeader(auth.token)));
+    await expectShell(await send(testApp, 'GET', '/activity', cookieHeader(auth.token)));
     await expectShell(await send(testApp, 'GET', '/onboarding/handle', cookieHeader(auth.token)));
   });
 
-  it('/explore with an expired session cookie redirects', async () => {
+  it('/activity with an expired session cookie redirects', async () => {
     const testApp = await createTestApp();
     const now = testApp.deps.clock.now();
     const user = await insertUser(testApp.deps.db);
@@ -596,8 +623,8 @@ describe('logged-out redirects and route classes', () => {
       expiresAt: new Date(now.getTime() - MINUTE_MS),
     });
     expectRedirect(
-      await send(testApp, 'GET', '/explore', cookieHeader(auth.token)),
-      '/?next=%2Fexplore',
+      await send(testApp, 'GET', '/activity', cookieHeader(auth.token)),
+      '/?next=%2Factivity',
     );
   });
 
@@ -606,8 +633,8 @@ describe('logged-out redirects and route classes', () => {
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'cookie');
     expectRedirect(
-      await send(testApp, 'GET', '/explore', { Cookie: `os_session=${auth.token}` }),
-      '/?next=%2Fexplore',
+      await send(testApp, 'GET', '/activity', { Cookie: `os_session=${auth.token}` }),
+      '/?next=%2Factivity',
     );
   });
 
@@ -660,8 +687,8 @@ describe('logged-out redirects and route classes', () => {
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'bearer');
     expectRedirect(
-      await send(testApp, 'GET', '/explore', { Authorization: `Bearer ${auth.token}` }),
-      '/?next=%2Fexplore',
+      await send(testApp, 'GET', '/activity', { Authorization: `Bearer ${auth.token}` }),
+      '/?next=%2Factivity',
     );
   });
 
@@ -669,8 +696,8 @@ describe('logged-out redirects and route classes', () => {
     const testApp = await createTestApp();
     for (const value of ['garbage', 'A'.repeat(42), `${'A'.repeat(43)}!`, 'A'.repeat(43)]) {
       expectRedirect(
-        await send(testApp, 'GET', '/explore', cookieHeader(value)),
-        '/?next=%2Fexplore',
+        await send(testApp, 'GET', '/activity', cookieHeader(value)),
+        '/?next=%2Factivity',
       );
     }
     const errors = testApp.logs.filter((line) => line.parsed['level'] === 'error');
@@ -970,7 +997,41 @@ describe('the landing page and the public pages', () => {
       expect(html, path).toContain(`<style>${PUBLIC_HERO_CSS}</style>`);
       expect(html, path).toContain('id="os-page-data"');
     }
-    expectRedirect(await send(testApp, 'GET', '/explore'), '/?next=%2Fexplore');
+    expectRedirect(await send(testApp, 'GET', '/activity'), '/?next=%2Factivity');
+  });
+
+  it('the app starts after the image of a hero, and at once without one', async () => {
+    const testApp = await createTestApp();
+    const { db } = testApp.deps;
+    const office = await scoredOffice(testApp, 'ZZ', '10');
+    const person = await insertPerson(db);
+    const running = `<script src="${CHUNK}" defer></script>`;
+    const held = `<link rel="preload" as="script" href="${CHUNK}" fetchpriority="low" data-os-app>`;
+
+    const withImage = await send(testApp, 'GET', `/office/${office.slug}`);
+    const image = await withImage.text();
+    expect(image).toMatch(/<div id="os-hero"[\s\S]*<img /);
+    expect(image).toContain(held);
+    expect(image).toContain(`<script>${HERO_FIRST_JS}</script>`);
+    expect(image).not.toContain(running);
+    const policy = directives(withImage.headers.get('content-security-policy') ?? '');
+    expect(policy.get('script-src')).toContain(sha256Source(HERO_FIRST_JS));
+
+    // A person with no photo: the hero holds no image to wait for.
+    const text = await (await send(testApp, 'GET', `/c/${person.slug}`)).text();
+    expect(text).toContain('id="os-hero"');
+    expect(text).not.toMatch(/<div id="os-hero"[\s\S]*<img /);
+    for (const html of [text, await (await send(testApp, 'GET', '/')).text()]) {
+      expect(html).toContain(running);
+      expect(html).not.toContain('data-os-app');
+    }
+
+    // With the summary switched off no hero is written, so nothing is waited for.
+    summary.on = false;
+    const off = await (await send(testApp, 'GET', `/office/${office.slug}`)).text();
+    summary.on = null;
+    expect(off).toContain(running);
+    expect(off).not.toContain('data-os-app');
   });
 
   it('the hero stylesheet is allowed by the policy', async () => {

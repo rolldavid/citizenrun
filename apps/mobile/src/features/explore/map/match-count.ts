@@ -1,0 +1,202 @@
+// The map's own filtering (D-1087): how many offices of a district, a pin or a bubble pass the
+// person's filters, as style expressions over the counts every tile already carries. Nothing is
+// asked of the server, so neither the filters nor the view leave the device (D-762). Pure.
+import {
+  MATCH_BANDS,
+  MATCH_COUNT_PREFIX,
+  MATCH_DAY_PREFIX,
+  MATCH_LEVEL_CODES,
+  MATCH_LEVEL_PREFIX,
+  countKey,
+  parseMatchDay,
+  parseMatchProfile,
+} from '@citizenrun/shared';
+import type { Level, MatchProfile, TileFilterKeys } from '@citizenrun/shared';
+
+import type { StyleExpression } from '@/platform/map';
+
+import type { ExploreFilters } from '../view-models/explore.types';
+
+/** What narrows the map. `issueId` is the chosen issue chip; with none ("My issues") every office counts. */
+export type MapFilter = {
+  issueId: string | null;
+  /** Only offices of this level; null for all. */
+  level: Level | null;
+  minPayCents: number | null;
+  fitsDayJob: boolean;
+  maxHours: number | null;
+  minEase: number | null;
+  deadlineWithin: number | null;
+};
+
+/** The filters the map cannot apply, for the screen to say so: a person's Impact is not in a tile, which is the same for everyone. */
+export type UnmappedFilter = 'minImpact' | 'scope';
+
+export type MatchCount = {
+  /** False with no filter set, or with a tile version that carries no filter keys: nothing fades. */
+  active: boolean;
+  /** The offices of a district feature that match. */
+  district: StyleExpression;
+  /** The offices of a pin or bubble feature that match. */
+  office: StyleExpression;
+};
+
+/** The map's filter from the screen's: the chosen issue, the level control and the filters a tile can answer. */
+export function mapFilterOf(
+  filters: ExploreFilters,
+  selectedIssueId: string | null,
+  level: Level | null,
+): MapFilter {
+  return {
+    issueId: selectedIssueId,
+    level,
+    minPayCents: filters.minPayCents,
+    fitsDayJob: filters.fitsDayJob,
+    maxHours: filters.maxHours,
+    minEase: filters.minEase,
+    deadlineWithin: filters.deadlineWithin,
+  };
+}
+
+/** The set filters the map leaves out. The place sheet and its counts apply `minImpact` all the same. */
+export function unmappedFilters(filters: ExploreFilters): readonly UnmappedFilter[] {
+  return [
+    ...(filters.minImpact === null ? [] : (['minImpact'] as const)),
+    ...(filters.scope === null ? [] : (['scope'] as const)),
+  ];
+}
+
+/** How many of a band's thresholds an office must pass: the position of the filter's own, from 1; 0 for no filter. */
+function bandOf(thresholds: readonly number[], value: number | null): number | null {
+  if (value === null) return 0;
+  const at = thresholds.indexOf(value);
+  return at < 0 ? null : at + 1;
+}
+
+type Need = { pay: number; hours: number; ease: number; issue: number | null };
+
+/** What a profile must have; null when a filter names a value no key stands for. */
+function needOf(filter: MapFilter, issues: readonly string[]): Need | null {
+  const pay = bandOf(MATCH_BANDS.payCents, filter.minPayCents);
+  const hours = bandOf(MATCH_BANDS.hours, filter.maxHours);
+  const ease = bandOf(MATCH_BANDS.ease, filter.minEase);
+  const issue = filter.issueId === null ? null : issues.indexOf(filter.issueId);
+  if (pay === null || hours === null || ease === null || issue === -1) return null;
+  return { pay, hours, ease, issue };
+}
+
+/** Whether every office of the profile passes the filter, the deadline aside. */
+function passes(profile: MatchProfile, filter: MapFilter, need: Need): boolean {
+  return (
+    (filter.level === null || profile.level === filter.level) &&
+    profile.pay >= need.pay &&
+    profile.hours >= need.hours &&
+    profile.ease >= need.ease &&
+    (!filter.fitsDayJob || profile.dayJob) &&
+    (need.issue === null || profile.issues.includes(need.issue))
+  );
+}
+
+function sumOf(keys: readonly string[]): StyleExpression {
+  const parts: StyleExpression[] = keys.map((key) => ['coalesce', ['get', key], 0]);
+  return ['+', 0, ...parts];
+}
+
+/** The tile properties whose sum is the filter's count; null when one property alone cannot be summed (no filter). */
+export function matchKeysOf(
+  filter: MapFilter,
+  keys: TileFilterKeys,
+  today: number,
+): readonly string[] | null {
+  const need = needOf(filter, keys.issues);
+  if (need === null) return null;
+  const attributes = need.pay > 0 || need.hours > 0 || need.ease > 0 || filter.fitsDayJob;
+  if (filter.deadlineWithin !== null) {
+    const last = today + filter.deadlineWithin;
+    return keys.days
+      .filter((text) => {
+        const entry = parseMatchDay(text);
+        return (
+          entry !== null &&
+          entry.day >= today &&
+          entry.day <= last &&
+          passes(entry.profile, filter, need)
+        );
+      })
+      .map((text) => `${MATCH_DAY_PREFIX}${text}`);
+  }
+  // One property holds the whole answer for a level alone and for an issue alone.
+  if (!attributes && filter.issueId === null) {
+    return filter.level === null ? [] : [`${MATCH_LEVEL_PREFIX}${MATCH_LEVEL_CODES[filter.level]}`];
+  }
+  if (!attributes && filter.level === null && filter.issueId !== null) {
+    return [countKey(filter.issueId)];
+  }
+  return keys.profiles
+    .filter((text) => {
+      const profile = parseMatchProfile(text);
+      return profile !== null && passes(profile, filter, need);
+    })
+    .map((text) => `${MATCH_COUNT_PREFIX}${text}`);
+}
+
+function isSet(filter: MapFilter): boolean {
+  return (
+    filter.issueId !== null ||
+    filter.level !== null ||
+    filter.minPayCents !== null ||
+    filter.fitsDayJob ||
+    filter.maxHours !== null ||
+    filter.minEase !== null ||
+    filter.deadlineWithin !== null
+  );
+}
+
+/**
+ * The matching count of a feature. `keys` is `MapMeta.filterKeys`, absent for a tile version made
+ * before them; `today` is `mapToday`. With no filter the count is every office of the feature.
+ */
+export function buildMatchCount(
+  filter: MapFilter,
+  keys: TileFilterKeys | undefined,
+  today: number,
+): MatchCount {
+  const every: MatchCount = {
+    active: false,
+    district: ['coalesce', ['get', 'n'], 0],
+    office: ['coalesce', ['get', 'count'], 0],
+  };
+  if (keys === undefined || !isSet(filter)) return every;
+  const read = matchKeysOf(filter, keys, today);
+  if (read === null) return every;
+  const count = sumOf(read);
+  return { active: true, district: count, office: count };
+}
+
+/** `whenMatching` for a feature with a matching office, `whenNot` for any other; `whenMatching` alone with no filter. */
+export function fadeUnmatched(
+  match: MatchCount,
+  of: 'district' | 'office',
+  whenMatching: number,
+  whenNot: number,
+): StyleExpression | number {
+  return match.active ? ['case', ['>', match[of], 0], whenMatching, whenNot] : whenMatching;
+}
+
+/** The matching count of one feature's properties, as the expressions count it: for a tooltip or a press. */
+export function matchCountOf(
+  properties: Readonly<Record<string, unknown>>,
+  filter: MapFilter,
+  keys: TileFilterKeys | undefined,
+  today: number,
+): number | null {
+  const read = keys === undefined || !isSet(filter) ? null : matchKeysOf(filter, keys, today);
+  if (read === null) {
+    const all = properties['n'] ?? properties['count'];
+    return typeof all === 'number' ? all : null;
+  }
+  return read.reduce((sum, key) => {
+    const value = properties[key];
+    return typeof value === 'number' ? sum + value : sum;
+  }, 0);
+}

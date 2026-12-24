@@ -9,6 +9,7 @@ import type {
 } from '@citizenrun/shared';
 
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import {
   FIXTURE_BELL_ID,
   FIXTURE_DIAZ_ID,
@@ -455,26 +456,115 @@ const REMINDER_ITEMS: NotificationView[] = [
   }),
 ];
 
-// A 120-character title and a 30-character handle, for the 130% text capture.
-const LONG_OFFICE: ActivityOfficeRef = {
-  ...TREASURER,
-  id: fixtureId(62),
-  slug: 'fixture-long-office',
-  title:
-    'Fixture Commissioner of the Consolidated Regional Water, Sewer, Drainage and Flood Control District, Seat 4, Fixture Cty',
-};
-const LONG_HANDLE_USER = fixtureUser(4, 'test_extremely_long_handle_abc', 'Dana Fixture');
+/** The user with a name and a handle at their limits; one with no name keeps none. */
+function longUser(user: UserSummary): UserSummary {
+  return {
+    ...user,
+    name: user.name === null ? null : LONG_TEXT.personName,
+    handle: LONG_TEXT.handle,
+  };
+}
 
-const LONG_ITEMS: NotificationView[] = [
-  declared(30, fixtureInstant(0, '10:00'), false, LONG_HANDLE_USER, LONG_OFFICE),
-  reminder(31, fixtureInstant(0, '09:00'), {
-    office: LONG_OFFICE,
-    declarationId: DECLARATION_ID,
+function longOffice(office: ActivityOfficeRef): ActivityOfficeRef {
+  return { ...office, title: LONG_TEXT.officeTitle, jurisdictionName: LONG_TEXT.placeName };
+}
+
+/** The most characters of a comment a row quotes. */
+const EXCERPT_CHARS = 140;
+
+/** The row with every name, handle, quoted comment and count of people it holds at its longest. */
+function longRow(n: NotificationView): NotificationView {
+  const row: NotificationView = {
+    ...n,
+    actors: n.actors.map(longUser),
+    ...(n.actorCount > 1 ? { count: LONG_NUMBERS.count, actorCount: LONG_NUMBERS.count } : {}),
+  };
+  switch (row.type) {
+    case 'comment':
+    case 'reply':
+      return {
+        ...row,
+        comment: { ...row.comment, excerpt: LONG_TEXT.comment.slice(0, EXCERPT_CHARS) },
+      };
+    case 'public_declaration':
+    case 'deadline_reminder':
+    case 'deadline_changed':
+      return { ...row, office: longOffice(row.office) };
+    case 'new_filing':
+    case 'claim_prompt':
+      return {
+        ...row,
+        office: longOffice(row.office),
+        person: { ...row.person, name: LONG_TEXT.personName },
+      };
+    case 'claim_decision':
+      return { ...row, person: { ...row.person, name: LONG_TEXT.personName } };
+    case 'like':
+    case 'repost':
+    case 'follow':
+    case 'tag':
+    case 'help_offer':
+    case 'report_outcome':
+    case 'account_notice':
+    case 'new_registration':
+    case 'new_vote':
+    case 'new_money':
+      return row;
+  }
+}
+
+/** The newest row first, as the API lists them. */
+function newestFirst(items: readonly NotificationView[]): NotificationView[] {
+  return [...items].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+}
+
+// activityMixed's rows, and one row each of the kinds that quote a comment and name a candidate.
+const LONG_ITEMS: NotificationView[] = newestFirst([
+  ...MIXED_ITEMS,
+  ...SOCIAL_ITEMS.filter((n) => n.type === 'comment'),
+  ...CANDIDATE_ITEMS.filter((n) => n.type === 'claim_decision' && n.decision === 'approved'),
+]).map(longRow);
+
+const NAMELESS = { ...AMES, name: null };
+
+// Deadline rows with no closing time, zone, election or plan known, and rows about an account with
+// no name and a post with no picture yet.
+const UNKNOWN_ITEMS: NotificationView[] = [
+  reminder(230, fixtureInstant(0, '09:00'), {
+    office: TREASURER,
+    declarationId: null,
     days: 12,
     closesOn: fixtureDate(12),
-    closesTime: '17:00',
-    timezone: 'America/Chicago',
+    closesTime: null,
+    timezone: null,
   }),
+  declared(231, fixtureInstant(0, '08:30'), true, NAMELESS, SCHOOL_BOARD),
+  {
+    ...social(232, fixtureInstant(0, '08:00'), true, [NAMELESS]),
+    type: 'like',
+    post: { ...PHOTO_POST, thumb: null },
+  },
+  reminder(233, fixtureInstant(-1, '09:00'), {
+    office: SCHOOL_BOARD,
+    declarationId: null,
+    days: 0,
+    closesOn: fixtureDate(-2),
+    closesTime: null,
+    timezone: null,
+    read: true,
+  }),
+];
+
+const UNKNOWN_PINNED: NotificationView[] = [
+  {
+    ...common(234, fixtureInstant(0, '10:15'), false),
+    pinned: true,
+    type: 'deadline_changed',
+    office: TREASURER,
+    electionId: null,
+    declarationId: DECLARATION_ID,
+    changedFields: ['closes_on'],
+  },
 ];
 
 function page(items: NotificationView[], pinned: NotificationView[] = []): NotificationsPage {
@@ -569,7 +659,13 @@ export const activityMoreFailed = ready(page(MIXED_ITEMS), {
   list: 'moreFailed',
 }) satisfies ActivityViewModel;
 
-export const activityLongText = ready(page(LONG_ITEMS)) satisfies ActivityViewModel;
+export const activityAllUnknown = ready(
+  page(UNKNOWN_ITEMS, UNKNOWN_PINNED),
+) satisfies ActivityViewModel;
+
+export const activityLongText = ready(
+  page(LONG_ITEMS, PINNED_ITEMS.map(longRow)),
+) satisfies ActivityViewModel;
 
 export const activitySocial = ready(page(SOCIAL_ITEMS)) satisfies ActivityViewModel;
 

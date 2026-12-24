@@ -56,6 +56,7 @@ import { recordsPoll } from './jobs/records/records-poll.ts';
 import { reportsSla } from './jobs/reports/sla.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
+import { placesOverlapsJob } from './jobs/places/overlaps.ts';
 import { tilesPrewarmJob } from './jobs/tiles/prewarm.ts';
 import { sitemapBuild } from './jobs/web/sitemap-build.ts';
 import { JobFailedError, PermanentJobError, errorClassOf } from './jobs/types.ts';
@@ -94,6 +95,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   fieldReportsExport,
   scoreOffices,
   tilesPrewarmJob,
+  placesOverlapsJob,
   notifyEvent,
   notifyPush,
   notifyPushReceipts,

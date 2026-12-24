@@ -10,6 +10,7 @@ import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import type { PickedPhoto, PickedVideo, PreparedFile } from '@/platform/upload';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
+import { hapticsFake } from '@/test/platform/haptics';
 import { storageFake } from '@/test/platform/storage';
 import { uploadFake } from '@/test/platform/upload';
 
@@ -467,6 +468,27 @@ describe('the post upload', () => {
     postUpload.start(second, client);
     await untilPosted(2);
     expect(postUpload.recentPostIds()).toEqual([second.postId, job.postId]);
+  });
+
+  it('a published post is felt once, with the success haptic', async () => {
+    postUpload.start(photoJob([100, 200]), client);
+    // Nothing is felt while the files are sent.
+    expect(hapticsFake.calls).toEqual([]);
+    await untilPosted();
+    expect(hapticsFake.calls).toEqual([{ method: 'notify', kind: 'success' }]);
+  });
+
+  it('a post that was not created is not felt, and its retry is felt once it is', async () => {
+    routes({
+      posts: (body, index) =>
+        index === 0 ? apiError(500, 'internal') : json(201, postOf(body.id)),
+    });
+    postUpload.start(photoJob([100]), client);
+    const failed = await untilFailed();
+    expect(hapticsFake.calls).toEqual([]);
+    failed.onRetry?.();
+    await untilPosted();
+    expect(hapticsFake.calls).toEqual([{ method: 'notify', kind: 'success' }]);
   });
 
   it('discarding aborts and releases', async () => {

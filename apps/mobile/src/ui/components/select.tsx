@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
@@ -8,6 +8,7 @@ import { radius, rule, size, space } from '@/ui/tokens';
 
 import { FieldFrame } from './field-frame';
 import { FieldShell, useFieldA11y } from './field-shell';
+import { isElement } from './focus-rest';
 import { Icon } from './icon';
 import { KeyGroup } from './key-group';
 import type { KeyGroupKey } from './key-group';
@@ -120,6 +121,22 @@ function Control({
   // The row of the popover list that holds the focus, and alone takes the Tab key.
   const [active, setActive] = useState(0);
 
+  const listId = useId();
+
+  // An open combobox says which list it opened. The web's view takes the attribute on its element;
+  // a phone has no attributes and announces the state it is given.
+  useLayoutEffect(() => {
+    const host: unknown = trigger.current;
+    if (!isElement(host)) {
+      return;
+    }
+    if (open) {
+      host.setAttribute('aria-controls', listId);
+    } else {
+      host.removeAttribute('aria-controls');
+    }
+  }, [open, listId]);
+
   const chosenIndex = options.findIndex((option) => option.value === value);
   const chosen = options[chosenIndex];
   const compact = layout.breakpoint === 'compact';
@@ -227,7 +244,11 @@ function Control({
           detents={options.length > SHORT_LIST ? TALL_SHEET : SHORT_SHEET}
           testID={`${testID}-sheet`}
         >
-          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <ScrollView
+            nativeID={listId}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
             <RadioGroup
               label={label}
               labelHidden={true}
@@ -249,7 +270,7 @@ function Control({
           testID={`${testID}-popover`}
         >
           <KeyGroup role="listbox" accessibilityLabel={label} onKeyDown={onListKey}>
-            <View style={LIST} onLayout={showActiveRow}>
+            <View nativeID={listId} style={LIST} onLayout={showActiveRow}>
               {options.map((option, index) => (
                 <Fragment key={option.value}>
                   <Pressable

@@ -161,7 +161,9 @@ describe('SettingsBlockedScreenView', () => {
       'blockedError',
       'blockedList',
       'blockedLoading',
+      'blockedLongText',
       'blockedOffline',
+      'blockedStale',
       'blockedUnblocking',
     ]);
     for (const viewport of [COMPACT, EXPANDED]) {

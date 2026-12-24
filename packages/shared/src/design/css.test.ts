@@ -53,7 +53,8 @@ const DOCUMENT_PAGE_RULE_LINES = [
   'header,main,footer{max-width:688px;margin:0 auto;padding:0 16px}',
   '@media (min-width:380px){header,main,footer{padding:0 24px}}',
   'header{display:flex;align-items:center;min-height:48px;border-bottom:1px solid var(--rule-soft)}',
-  'header a{font:700 16px/22px var(--font-sans);color:var(--text);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}',
+  'header a{font:700 16px/22px var(--font-sans);color:var(--text);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:8px}',
+  'header svg{flex:none}',
   'header a:hover,header a:focus-visible{text-decoration-line:underline}',
   'main{padding-top:32px;padding-bottom:48px}',
   'h1{font:700 28px/32px var(--font-sans);letter-spacing:-0.025em;margin:0 0 24px}',
@@ -366,7 +367,7 @@ describe('server CSS from tokens', () => {
   });
 
   it('document page rules equal the contract text', () => {
-    expect(DOCUMENT_PAGE_RULE_LINES.length).toBe(40);
+    expect(DOCUMENT_PAGE_RULE_LINES.length).toBe(41);
     expect(DOCUMENT_PAGE_CSS.startsWith(DOCUMENT_PAGE_HEAD)).toBe(true);
     expect(documentPageRules().split('\n')).toEqual(DOCUMENT_PAGE_RULE_LINES);
     expect(documentPageRules()).toBe(DOCUMENT_PAGE_RULE_LINES.join('\n'));
@@ -532,6 +533,14 @@ describe('server CSS from tokens', () => {
         'footer',
         'heading',
         'link',
+        'lockup',
+        'markDisc',
+        'markDot',
+        'markInnerDisc',
+        'markInnerRing',
+        'markRing',
+        'markTile',
+        'name',
         'paragraph',
         'rule',
       ].sort(),

@@ -1,6 +1,8 @@
 import { localDateTimeIn } from '@citizenrun/shared';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
+import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
+
 import { isShownInActivity } from './activity.build';
 import * as activityFixtures from './activity.fixtures';
 import type { ActivityViewModel } from './activity.types';
@@ -20,6 +22,7 @@ const READY = [
   activityFixtures.activityPushBlocked,
   activityFixtures.activityLoadingMore,
   activityFixtures.activityMoreFailed,
+  activityFixtures.activityAllUnknown,
   activityFixtures.activityLongText,
   activityFixtures.activitySocial,
   activityFixtures.activityFollowBack,
@@ -45,6 +48,7 @@ describe('the activity fixtures', () => {
         'activityPushBlocked',
         'activityLoadingMore',
         'activityMoreFailed',
+        'activityAllUnknown',
         'activityLongText',
         'activitySocial',
         'activityFollowBack',
@@ -143,12 +147,18 @@ describe('the activity fixtures', () => {
   });
 
   it('carries the long text', () => {
-    const rows = dataOf(activityFixtures.activityLongText).days.flatMap((day) => day.rows);
-    const titles = rows.map((row) =>
-      'office' in row.notification ? row.notification.office.title.length : 0,
-    );
-    expect(titles).toEqual([120, 120]);
-    expect(rows[0]?.notification.actors[0]?.handle).toHaveLength(30);
+    const { pinned, days } = dataOf(activityFixtures.activityLongText);
+    const rows = [...pinned, ...days.flatMap((day) => day.rows)].map((row) => row.notification);
+    const titles = rows.flatMap((n) => ('office' in n ? [n.office.title] : []));
+    expect(titles).toHaveLength(7);
+    expect(new Set(titles)).toEqual(new Set([LONG_TEXT.officeTitle]));
+    const handles = rows.flatMap((n) => n.actors.map((actor) => actor.handle));
+    expect(new Set(handles)).toEqual(new Set([LONG_TEXT.handle]));
+    const people = rows.flatMap((n) => ('person' in n ? [n.person.name] : []));
+    expect(people).toEqual([LONG_TEXT.personName, LONG_TEXT.personName]);
+    expect(rows.flatMap((n) => (n.type === 'comment' ? [n.comment.excerpt.length] : []))).toEqual([
+      140,
+    ]);
   });
 
   it('draws the social rows of each new state', () => {

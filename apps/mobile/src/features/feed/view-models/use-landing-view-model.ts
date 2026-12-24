@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePublicPageChrome } from '@/features/nudges';
 import type { PublicPageChrome, QrPopoverState } from '@/features/nudges';
 import { getAppEnv } from '@/lib/env';
-import { navigateTo } from '@/lib/navigation';
+import { askForAccount } from '@/lib/pending-action';
 import { takePublicPageData } from '@/lib/public-page-data';
 import { links } from '@/platform/links';
 
@@ -56,7 +56,7 @@ export function useLandingViewModel(next: string | null): LandingViewModel {
         appStoreUrl,
         playStoreUrl,
         publicPage,
-        navigate: navigateTo,
+        askForAccount,
         openStore,
       }),
     [data, next, appStoreUrl, playStoreUrl, publicPage],

@@ -538,10 +538,32 @@ describe('MediaCarousel', () => {
     }
     // Each page of several has its own, and is as large as the box.
     draw(STATES.three);
+    const third = screen.getByTestId('gallery.media-carousel-three-page-2').parentElement;
+    expect(third?.style.backgroundColor).toBe(written('#979695'));
     const second = screen.getByTestId('gallery.media-carousel-three-page-1').parentElement;
-    expect(second?.style.backgroundColor).toBe(written('#ddd9d5'));
     expect(second?.style.width).toBe(`${String(WIDTH)}px`);
     expect(second?.style.height).toBe(`${String(WIDTH * 1.25)}px`);
+    // A square photo's color waits where the photo will stand, not over the whole page.
+    expect(
+      screen.getByTestId('gallery.media-carousel-three-page-1-place').style.backgroundColor,
+    ).toBe(written('#ddd9d5'));
+  });
+
+  it('a square photo stands on the well, with its own color only where it stands', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      draw(STATES.square, { theme });
+      const page = screen.getByTestId('gallery.media-carousel-square-page-0').parentElement;
+      // Above and below the photo the box is the well, in both themes: the photo is never framed
+      // by a color of its own.
+      expect(page?.style.backgroundColor, theme).toBe(written(color[theme].well));
+      const place = screen.getByTestId('gallery.media-carousel-square-page-0-place');
+      expect(place.style.backgroundColor, theme).toBe(written('#ddd9d5'));
+      expect(['1', '1 / 1'], theme).toContain(place.style.aspectRatio);
+      expect(place.style.width, theme).toBe('100%');
+    }
+    // A photo that fills the box has no such place: its color is the page's.
+    draw(STATES.one);
+    expect(screen.queryByTestId('gallery.media-carousel-one-page-0-place')).toBeNull();
   });
 
   it('a page settles', () => {

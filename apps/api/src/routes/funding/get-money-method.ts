@@ -25,7 +25,13 @@ export const getMoneyMethodRoute = defineRoute({
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
   meta: { auth: 'optional', rateLimit: 'funding.read', public: true },
-  errors: ['client_header_required', 'not_found', 'upgrade_required', 'rate_limited'],
+  errors: [
+    'client_header_required',
+    'not_found',
+    'upgrade_required',
+    'rate_limited',
+    'daily_limit_reached',
+  ],
 });
 
 /** The handler of E-FND-04. The router sends it with `Cache-Control: no-store`. */

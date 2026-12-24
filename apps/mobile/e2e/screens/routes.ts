@@ -469,6 +469,45 @@ async function scrollToNewFilingCard(page: Page): Promise<void> {
   throw new Error('no new-filing card in the seeded feed');
 }
 
+/** The post page's address: the seeded post, which a stack without it has no page for. */
+function seededPostPath(): string {
+  const { postOfSeed02 } = readSeedFacts();
+  if (postOfSeed02 === undefined) {
+    throw new Error('The seed facts name no post');
+  }
+  return `/p/${postOfSeed02}`;
+}
+
+/**
+ * A public page as its server wrote it: the app's script is withheld, so the summary it would take
+ * over stays on screen. The entry's own path stands in for the page's real one, which is read from
+ * the seed facts only when the capture runs. A person nobody has claimed yet has no page of theirs:
+ * the capture then shows the not-found page.
+ */
+function heroEntry(
+  id: string,
+  kind: 'office' | 'candidate' | 'user' | 'post',
+  realPath: () => string,
+): ScreenEntry {
+  const stand = `/__hero/${kind}`;
+  return {
+    id,
+    path: stand,
+    auth: 'none',
+    prepare: async (page) => {
+      await page.route('**/_expo/static/js/**', (route) => route.abort());
+      await page.route(`**${stand}`, async (route) => {
+        const url = new URL(realPath(), route.request().url()).toString();
+        const response = await route.fetch({ url });
+        await route.fulfill({ response });
+      });
+      if (page.url().endsWith(stand)) {
+        await page.reload({ waitUntil: 'networkidle' });
+      }
+    },
+  };
+}
+
 export const SCREENS: ScreenEntry[] = [
   // The whole gallery, at either text size, is taller than one capture takes at every viewport, so
   // it has no entry of its own: the design review captures it one section at a time, in the
@@ -2851,6 +2890,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/root-layout/rootSignedInPlace',
     auth: 'none',
   },
+  {
+    id: 'root-layout-root-signed-in-long-text',
+    path: '/dev/screens/root-layout/rootSignedInLongText',
+    auth: 'none',
+  },
   { id: 'root-layout-root-update', path: '/dev/screens/root-layout/rootUpdate', auth: 'none' },
   {
     id: 'root-layout-root-adults-only',
@@ -2962,6 +3006,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/onboarding-handle/handleFree',
     auth: 'none',
     prepare: typeHandle('test_fixture'),
+  },
+  {
+    id: 'onboarding-handle-handle-long-text',
+    path: '/dev/screens/onboarding-handle/handleLongText',
+    auth: 'none',
   },
   {
     id: 'onboarding-handle-handle-taken',
@@ -3146,6 +3195,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'onboarding-location-location-long-text',
+    path: '/dev/screens/onboarding-location/locationLongText',
+    auth: 'none',
+  },
+  {
     id: 'onboarding-location-location-suggestions-none',
     path: '/dev/screens/onboarding-location/locationSuggestionsNone',
     auth: 'none',
@@ -3221,6 +3275,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'onboarding-reveal-reveal-fourteen',
     path: '/dev/screens/onboarding-reveal/revealFourteen',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-reveal-reveal-long-text',
+    path: '/dev/screens/onboarding-reveal/revealLongText',
     auth: 'none',
   },
   {
@@ -3303,6 +3362,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: atFixtureTime,
   },
   {
+    id: 'sign-in-sign-in-long-text',
+    path: '/dev/screens/sign-in/signInLongText',
+    auth: 'none',
+    prepare: atFixtureTime,
+  },
+  {
     id: 'sign-in-sign-in-code-checking',
     path: '/dev/screens/sign-in/signInCodeChecking',
     auth: 'none',
@@ -3376,6 +3441,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'sign-in-reauth-reauth-code',
     path: '/dev/screens/sign-in-reauth/reauthCode',
+    auth: 'none',
+    prepare: reauthCodeAtRest,
+  },
+  {
+    id: 'sign-in-reauth-reauth-long-text',
+    path: '/dev/screens/sign-in-reauth/reauthLongText',
     auth: 'none',
     prepare: reauthCodeAtRest,
   },
@@ -3507,6 +3578,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'home-home-all-unknown',
     path: '/dev/screens/home/homeAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-long-text',
+    path: '/dev/screens/home/homeLongText',
     auth: 'none',
   },
   {
@@ -4093,6 +4169,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug-run/runPlanClaimApproved',
     auth: 'none',
   },
+  {
+    id: 'office-slug-run-run-plan-long-text',
+    path: '/dev/screens/office-slug-run/runPlanLongText',
+    auth: 'none',
+  },
   // The officeholder page, in the app's shell with no item lit.
   { id: 'c-slug-person-loading', path: '/dev/screens/c-slug/personLoading', auth: 'none' },
   { id: 'c-slug-person-error', path: '/dev/screens/c-slug/personError', auth: 'none' },
@@ -4126,6 +4207,11 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'c-slug-person-retired', path: '/dev/screens/c-slug/personRetired', auth: 'none' },
   { id: 'c-slug-person-all-unknown', path: '/dev/screens/c-slug/personAllUnknown', auth: 'none' },
   { id: 'c-slug-person-long-name', path: '/dev/screens/c-slug/personLongName', auth: 'none' },
+  {
+    id: 'c-slug-person-long-text',
+    path: '/dev/screens/c-slug/personLongText',
+    auth: 'none',
+  },
   {
     id: 'c-slug-person-text-scale',
     path: '/dev/screens/c-slug/personTextScale?textScale=1.3',
@@ -4233,6 +4319,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/activity/activityLongText',
     auth: 'none',
   },
+  {
+    id: 'activity-activity-all-unknown',
+    path: '/dev/screens/activity/activityAllUnknown',
+    auth: 'none',
+  },
   // The own profile, a tab root in the app's shell with Profile active.
   {
     id: 'profile-own-profile-loading',
@@ -4294,6 +4385,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/profile/ownProfileLongText',
     auth: 'none',
   },
+  {
+    id: 'profile-own-profile-all-unknown',
+    path: '/dev/screens/profile/ownProfileAllUnknown',
+    auth: 'none',
+  },
   // The settings screens, in the app's shell with Profile active. A sheet or a dialog is captured
   // once it is where it rests; the issues screen's limit lines and its tight layout are drawn as
   // the sign-up step's are.
@@ -4345,6 +4441,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-profile-profile-edit',
     path: '/dev/screens/settings-profile/profileEdit',
+    auth: 'none',
+  },
+  {
+    id: 'settings-profile-profile-edit-long-text',
+    path: '/dev/screens/settings-profile/profileEditLongText',
     auth: 'none',
   },
   {
@@ -4469,6 +4570,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-account-account-with-email',
     path: '/dev/screens/settings-account/accountWithEmail',
+    auth: 'none',
+  },
+  {
+    id: 'settings-account-account-long-text',
+    path: '/dev/screens/settings-account/accountLongText',
     auth: 'none',
   },
   {
@@ -4629,6 +4735,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-delete-account-delete-confirm',
     path: '/dev/screens/settings-delete-account/deleteConfirm',
+    auth: 'none',
+    prepare: deleteDialogAtRest,
+  },
+  {
+    id: 'settings-delete-account-delete-long-text',
+    path: '/dev/screens/settings-delete-account/deleteLongText',
     auth: 'none',
     prepare: deleteDialogAtRest,
   },
@@ -4822,6 +4934,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-location-settings-location-saved',
     path: '/dev/screens/settings-location/settingsLocationSaved',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-long-text',
+    path: '/dev/screens/settings-location/settingsLocationLongText',
     auth: 'none',
   },
   {
@@ -6340,6 +6457,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'explore-explore-long-text',
+    path: '/dev/screens/explore/exploreLongText',
+    auth: 'none',
+  },
+  {
     id: 'explore-explore-error',
     path: '/dev/screens/explore/exploreError',
     auth: 'none',
@@ -6381,15 +6503,45 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'root-layout-root-signed-in-long-text-x130',
+    path: '/dev/screens/root-layout/rootSignedInLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'system-error-system-error-x130',
+    path: '/dev/screens/system-error/systemError?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'system-adults-only-adults-only-x130',
+    path: '/dev/screens/system-adults-only/adultsOnly?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'system-agreements-agreements-terms-x130',
+    path: '/dev/screens/system-agreements/agreementsTerms?textScale=1.3',
+    auth: 'none',
+    prepare: agreementsSheetAtRest,
+  },
+  {
+    id: 'system-suspended-suspended-content-policy-x130',
+    path: '/dev/screens/system-suspended/suspendedContentPolicy?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'system-unavailable-in-state-state-unavailable-named-x130',
+    path: '/dev/screens/system-unavailable-in-state/stateUnavailableNamed?textScale=1.3',
+    auth: 'none',
+  },
+  {
     id: 'onboarding-issues-issues-five-x130',
     path: '/dev/screens/onboarding-issues/issuesFive?textScale=1.3',
     auth: 'none',
   },
   {
-    id: 'onboarding-handle-handle-taken-x130',
-    path: '/dev/screens/onboarding-handle/handleTaken?textScale=1.3',
+    id: 'onboarding-handle-handle-long-text-x130',
+    path: '/dev/screens/onboarding-handle/handleLongText?textScale=1.3',
     auth: 'none',
-    prepare: typeHandle('test_fixture'),
   },
   {
     id: 'onboarding-photo-photo-ready-x130',
@@ -6402,19 +6554,20 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'sign-in-sign-in-methods-email-only-x130',
-    path: '/dev/screens/sign-in/signInMethodsEmailOnly?textScale=1.3',
-    auth: 'none',
-  },
-  {
-    id: 'sign-in-sign-in-code-wrong-x130',
-    path: '/dev/screens/sign-in/signInCodeWrong?textScale=1.3',
+    id: 'sign-in-sign-in-long-text-x130',
+    path: '/dev/screens/sign-in/signInLongText?textScale=1.3',
     auth: 'none',
     prepare: atFixtureTime,
   },
   {
-    id: 'home-home-feed-x130',
-    path: '/dev/screens/home/homeFeed?textScale=1.3',
+    id: 'sign-in-reauth-reauth-long-text-x130',
+    path: '/dev/screens/sign-in-reauth/reauthLongText?textScale=1.3',
+    auth: 'none',
+    prepare: reauthCodeAtRest,
+  },
+  {
+    id: 'home-home-long-text-x130',
+    path: '/dev/screens/home/homeLongText?textScale=1.3',
     auth: 'none',
   },
   {
@@ -6423,23 +6576,54 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'settings-profile-profile-edit-x130',
-    path: '/dev/screens/settings-profile/profileEdit?textScale=1.3',
+    id: 'settings-profile-profile-edit-long-text-x130',
+    path: '/dev/screens/settings-profile/profileEditLongText?textScale=1.3',
     auth: 'none',
   },
   {
-    id: 'settings-delete-account-delete-info-x130',
-    path: '/dev/screens/settings-delete-account/deleteInfo?textScale=1.3',
+    id: 'settings-issues-settings-issues-five-x130',
+    path: '/dev/screens/settings-issues/settingsIssuesFive?textScale=1.3',
     auth: 'none',
   },
   {
-    id: 'onboarding-location-location-idle-x130',
-    path: '/dev/screens/onboarding-location/locationIdle?textScale=1.3',
+    id: 'settings-account-account-long-text-x130',
+    path: '/dev/screens/settings-account/accountLongText?textScale=1.3',
     auth: 'none',
   },
   {
-    id: 'settings-location-settings-location-set-x130',
-    path: '/dev/screens/settings-location/settingsLocationSet?textScale=1.3',
+    id: 'settings-appearance-appearance-system-x130',
+    path: '/dev/screens/settings-appearance/appearanceSystem?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-m1-x130',
+    path: '/dev/screens/settings-privacy/privacyM1?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-export-export-none-x130',
+    path: '/dev/screens/settings-export/exportNone?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-delete-account-delete-long-text-x130',
+    path: '/dev/screens/settings-delete-account/deleteLongText?textScale=1.3',
+    auth: 'none',
+    prepare: deleteDialogAtRest,
+  },
+  {
+    id: 'onboarding-location-location-long-text-x130',
+    path: '/dev/screens/onboarding-location/locationLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-reveal-reveal-long-text-x130',
+    path: '/dev/screens/onboarding-reveal/revealLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-long-text-x130',
+    path: '/dev/screens/settings-location/settingsLocationLongText?textScale=1.3',
     auth: 'none',
   },
   {
@@ -6455,6 +6639,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-notifications-notifications-default-x130',
     path: '/dev/screens/settings-notifications/notificationsDefault?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-calendar-calendar-off-x130',
+    path: '/dev/screens/settings-calendar/calendarOff?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-blocked-blocked-long-text-x130',
+    path: '/dev/screens/settings-blocked/blockedLongText?textScale=1.3',
     auth: 'none',
   },
   {
@@ -6493,6 +6687,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-record-actions-record-actions-ready-x130',
+    path: '/dev/screens/c-slug-record-actions/recordActionsReady?textScale=1.3',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-record-issue-record-issue-directed-x130',
     path: '/dev/screens/c-slug-record-issue/recordIssueDirected?textScale=1.3',
     auth: 'none',
@@ -6503,8 +6702,38 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'c-slug-person-long-name-x130',
-    path: '/dev/screens/c-slug/personLongName?textScale=1.3',
+    id: 'c-slug-person-long-text-x130',
+    path: '/dev/screens/c-slug/personLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-long-text-x130',
+    path: '/dev/screens/landing/landingLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'nudges-nudge-after-run-x130',
+    path: '/dev/screens/nudges/nudgeAfterRun?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-long-text-x130',
+    path: '/dev/screens/explore/exploreLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-long-text-x130',
+    path: '/dev/screens/office-slug-run/runPlanLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'u-handle-user-long-text-x130',
+    path: '/dev/screens/u-handle/userLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'dev-safety-report-choosing-post-x130',
+    path: '/dev/screens/dev-safety/reportChoosingPost?textScale=1.3',
     auth: 'none',
   },
   {
@@ -6515,6 +6744,36 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-about-about-m1-x130',
     path: '/dev/screens/settings-about/aboutM1?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'create-create-long-text-x130',
+    path: '/dev/screens/create/createLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'p-id-post-long-text-x130',
+    path: '/dev/screens/p-id/postLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-long-text-x130',
+    path: '/dev/screens/messages/inboxLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-long-text-x130',
+    path: '/dev/screens/messages-requests/requestsLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-long-text-x130',
+    path: '/dev/screens/messages-id/threadLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'messages-split-inbox-expanded-x130',
+    path: '/dev/screens/messages-split/inboxExpanded?textScale=1.3',
     auth: 'none',
   },
   // The social screens.
@@ -6563,6 +6822,13 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'create-create-tag-limit', path: '/dev/screens/create/createTagLimit', auth: 'none' },
+  { id: 'create-create-all-unknown', path: '/dev/screens/create/createAllUnknown', auth: 'none' },
+  { id: 'create-create-long-text', path: '/dev/screens/create/createLongText', auth: 'none' },
+  {
+    id: 'create-create-details-long-caption',
+    path: '/dev/screens/create/createDetailsLongCaption',
+    auth: 'none',
+  },
   { id: 'create-create-paused', path: '/dev/screens/create/createPaused', auth: 'none' },
   {
     id: 'create-create-web-video-paused',
@@ -6738,6 +7004,7 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'p-id-post-long-caption', path: '/dev/screens/p-id/postLongCaption', auth: 'none' },
+  { id: 'p-id-post-long-text', path: '/dev/screens/p-id/postLongText', auth: 'none' },
   // The report sheet, the block dialog and the share menu, one state of a flow in each.
   { id: 'dev-safety-report-closed', path: '/dev/screens/dev-safety/reportClosed', auth: 'none' },
   {
@@ -6796,6 +7063,11 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'u-handle-user-loading', path: '/dev/screens/u-handle/userLoading', auth: 'none' },
   { id: 'u-handle-user-default', path: '/dev/screens/u-handle/userDefault', auth: 'none' },
   { id: 'u-handle-user-running', path: '/dev/screens/u-handle/userRunning', auth: 'none' },
+  {
+    id: 'u-handle-user-all-unknown',
+    path: '/dev/screens/u-handle/userAllUnknown',
+    auth: 'none',
+  },
   { id: 'u-handle-user-own', path: '/dev/screens/u-handle/userOwn', auth: 'none' },
   { id: 'u-handle-user-blocked', path: '/dev/screens/u-handle/userBlocked', auth: 'none' },
   { id: 'u-handle-user-no-posts', path: '/dev/screens/u-handle/userNoPosts', auth: 'none' },
@@ -6879,6 +7151,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-blocked-blocked-long-text',
+    path: '/dev/screens/settings-blocked/blockedLongText',
+    auth: 'none',
+  },
+  {
     id: 'settings-blocked-blocked-empty',
     path: '/dev/screens/settings-blocked/blockedEmpty',
     auth: 'none',
@@ -6901,6 +7178,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-blocked-blocked-offline',
     path: '/dev/screens/settings-blocked/blockedOffline',
+    auth: 'none',
+  },
+  {
+    id: 'settings-blocked-blocked-stale',
+    path: '/dev/screens/settings-blocked/blockedStale',
     auth: 'none',
   },
   // Who can tag me.
@@ -7400,6 +7682,7 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'messages-inbox-long-names', path: '/dev/screens/messages/inboxLongNames', auth: 'none' },
+  { id: 'messages-inbox-long-text', path: '/dev/screens/messages/inboxLongText', auth: 'none' },
   { id: 'messages-inbox-error', path: '/dev/screens/messages/inboxError', auth: 'none' },
   { id: 'messages-inbox-offline', path: '/dev/screens/messages/inboxOffline', auth: 'none' },
   { id: 'messages-inbox-stale', path: '/dev/screens/messages/inboxStale', auth: 'none' },
@@ -7424,6 +7707,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-requests-requests-long-text',
+    path: '/dev/screens/messages-requests/requestsLongText',
+    auth: 'none',
+  },
+  {
     id: 'messages-requests-requests-error',
     path: '/dev/screens/messages-requests/requestsError',
     auth: 'none',
@@ -7445,6 +7733,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'messages-id-thread-active', path: '/dev/screens/messages-id/threadActive', auth: 'none' },
+  {
+    id: 'messages-id-thread-all-unknown',
+    path: '/dev/screens/messages-id/threadAllUnknown',
+    auth: 'none',
+  },
   { id: 'messages-id-thread-new', path: '/dev/screens/messages-id/threadNew', auth: 'none' },
   {
     id: 'messages-id-thread-new-active',
@@ -7595,11 +7888,38 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'legal-privacy', path: '/privacy', auth: 'none' },
   { id: 'legal-terms', path: '/terms', auth: 'none' },
   { id: 'legal-content-policy', path: '/content-policy', auth: 'none' },
+  // The other pages the server writes, in the order their footer lists them.
+  { id: 'doc-child-safety', path: '/child-safety', auth: 'none' },
+  { id: 'doc-delete-account', path: '/delete-account', auth: 'none' },
+  { id: 'doc-dmca', path: '/dmca', auth: 'none' },
+  { id: 'doc-support', path: '/support', auth: 'none' },
+  { id: 'doc-report-intimate-image', path: '/report-intimate-image', auth: 'none' },
+  { id: 'doc-credits', path: '/credits', auth: 'none' },
+  { id: 'doc-unsubscribe-invalid', path: '/unsubscribe?token=invalid', auth: 'none' },
+  // The public pages' summaries, as a visitor sees them before the app takes over.
+  heroEntry('public-hero-office', 'office', () => `/office/${readSeedFacts().officeWithDeadline}`),
+  heroEntry(
+    'public-hero-candidate',
+    'candidate',
+    () => `/c/${readSeedFacts().claimedPerson ?? 'null'}`,
+  ),
+  heroEntry('public-hero-user', 'user', () => '/u/seed_user_02'),
+  heroEntry('public-hero-post', 'post', seededPostPath),
   // The landing page a visitor with no session sees on the web.
   { id: 'landing-landing-sample', path: '/dev/screens/landing/landingSample', auth: 'none' },
   { id: 'landing-landing-no-sample', path: '/dev/screens/landing/landingNoSample', auth: 'none' },
   { id: 'landing-landing-no-stores', path: '/dev/screens/landing/landingNoStores', auth: 'none' },
   { id: 'landing-landing-next', path: '/dev/screens/landing/landingNext', auth: 'none' },
+  {
+    id: 'landing-landing-all-unknown',
+    path: '/dev/screens/landing/landingAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'landing-landing-long-text',
+    path: '/dev/screens/landing/landingLongText',
+    auth: 'none',
+  },
   {
     id: 'landing-landing-fonts-pending',
     path: '/dev/screens/landing/landingFontsPending',

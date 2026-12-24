@@ -1,0 +1,213 @@
+// Guard against hijacked, expired, parked, gambling/casino, and foreign-spam domains and pages
+// in local-government website discovery and directory ingestion.
+import { load } from 'cheerio';
+
+export type SuspiciousReason = 'gambling_spam' | 'parked_domain' | 'foreign_spam' | 'non_us_tld';
+
+export type SuspiciousVerdict = {
+  readonly suspicious: true;
+  readonly reason: SuspiciousReason;
+  readonly detail: string;
+};
+
+/** Official US public-sector TLDs exempt from heuristic hostname-keyword rejections. */
+const US_PUBLIC_TLD = /\.(?:gov|mil|us|edu)$/iu;
+
+/** Known domain-parking, expired-domain auction, and broker hosts. */
+const PARKED_HOST_SUFFIXES: readonly string[] = [
+  'sedoparking.com',
+  'sedo.com',
+  'bodis.com',
+  'parkingcrew.net',
+  'hugedomains.com',
+  'dan.com',
+  'afternic.com',
+  'buydomains.com',
+  'domainmarket.com',
+  'sav.com',
+  'epik.com',
+  'uniregistry.com',
+  'parklogic.com',
+  'above.com',
+  'domainnameshop.com',
+  'brandbucket.com',
+  'squadhelp.com',
+];
+
+/** Foreign ccTLDs and spam-heavy generic TLDs never used by US local governments. */
+const NON_US_OR_SPAM_TLDS: ReadonlySet<string> = new Set([
+  'bet',
+  'casino',
+  'poker',
+  'lotto',
+  'xyz',
+  'top',
+  'click',
+  'icu',
+  'cyou',
+  'buzz',
+  'vip',
+  'win',
+  'loan',
+  'gq',
+  'tk',
+  'ml',
+  'ga',
+  'cf',
+  'id',
+  'cn',
+  'ru',
+  'tr',
+  'vn',
+  'th',
+  'ph',
+  'br',
+  'pk',
+  'bd',
+  'ng',
+  'ua',
+  'kz',
+  'by',
+]);
+
+/** Gambling, online casino, sportsbook, and numbered betting mirror patterns in hostnames. */
+const GAMBLING_HOST_RE =
+  /(?:^|[.-])(?:casino|poker|sportsbook|sbobet|slot(?:s|gacor\d*|\d+)|gacor\d*|togel\d*|judi\d*|maxwin\d*|jackpot|roulette|baccarat|betting|wager|1xbet|betpipo\d*|bet\d+|bet[a-z]{2,12}\d+|[a-z]{2,12}bet\d+)(?:$|[.-])/iu;
+
+/** Hijacked Indonesian/foreign-agency spam hostname prefixes seen on expired US district domains. */
+const FOREIGN_SPAM_HOST_RE =
+  /(?:^|[.-])(?:disdik[a-z]{3,}|dinkes[a-z]{3,}|pemkab[a-z]{3,}|pemkot[a-z]{3,}|bappeda[a-z]{3,}|kominfo[a-z]{3,}|kemen[a-z]{3,}|linkalternatif|situs(?:slot|judi|togel|gacor)|daftar(?:slot|judi|togel))/iu;
+
+/** Parked/for-sale domain phrases in HTML title, headings, or visible body text. */
+const PARKED_PAGE_RE =
+  /\b(?:this\s+domain\s+(?:name\s+)?is\s+for\s+sale|domain\s+name\s+is\s+for\s+sale|buy\s+this\s+domain|inquire\s+about\s+this\s+domain|make\s+an\s+offer\s+on\s+this\s+domain|this\s+website\s+is\s+for\s+sale|hugedomains\.com|sedo\s+domain\s+parking|parked\s+free,?\s+courtesy\s+of|domain\s+has\s+expired|renew\s+this\s+domain|afternic\.com|dan\.com\s+buyer\s+protection)\b/iu;
+
+/** Online gambling, slot, and sportsbook spam markers in HTML content. */
+const GAMBLING_PAGE_RE =
+  /\b(?:slot\s+gacor|judi\s+online|situs\s+slot|situs\s+judi|togel\s+online|bandar\s+togel|daftar\s+slot|link\s+alternatif|pragmatic\s+play|bonus\s+new\s+member|deposit\s+pulsa|online\s+casino|live\s+casino|sports\s+betting|rtp\s+live\s+slot|betpipo|sbobet|maxwin)\b/iu;
+
+/** Foreign non-English language codes that indicate hijacked spam when civic terms are absent. */
+const FOREIGN_SPAM_LANGS: ReadonlySet<string> = new Set([
+  'id',
+  'tr',
+  'vi',
+  'th',
+  'ru',
+  'zh',
+  'zh-cn',
+  'zh-tw',
+  'ar',
+  'fa',
+  'uk',
+  'kk',
+]);
+
+/** Basic US civic markers that appear on genuine municipal, county, school, or special-district pages. */
+const CIVIC_MARKER_RE =
+  /\b(?:district|county|city|town|village|township|borough|board\s+of\s+(?:directors|trustees|supervisors|commissioners|education)|fire\s+(?:protection|department|rescue)|water\s+(?:and\s+sanitation|district)|hospital\s+district|health\s+service\s+district|public\s+schools|school\s+district|municipality|government|agendas?|minutes|ordinances?)\b/iu;
+
+const NON_LATIN_SCRIPT_RE = /[\u0400-\u04FF\u0600-\u06FF\u0E00-\u0E7F\u4E00-\u9FFF\u3040-\u30FF]/gu;
+
+function extractHostname(hostOrUrl: string): string | null {
+  const trimmed = hostOrUrl.trim().toLowerCase();
+  if (trimmed === '') return null;
+  if (trimmed.includes('://')) {
+    try {
+      return new URL(trimmed).hostname.toLowerCase();
+    } catch {
+      return null;
+    }
+  }
+  const bare = trimmed.split(/[/?#]/u, 1)[0] ?? '';
+  return bare.replace(/:\d+$/u, '') || null;
+}
+
+/**
+ * Classifies a hostname or URL as a hijacked, parked, gambling, or foreign-spam domain.
+ * Returns null for clean civic and standard US domains.
+ */
+export function classifySuspiciousDomain(hostOrUrl: string): SuspiciousVerdict | null {
+  const host = extractHostname(hostOrUrl);
+  if (host === null) return null;
+
+  for (const suffix of PARKED_HOST_SUFFIXES) {
+    if (host === suffix || host.endsWith(`.${suffix}`)) {
+      return { suspicious: true, reason: 'parked_domain', detail: `parked host ${suffix}` };
+    }
+  }
+
+  if (US_PUBLIC_TLD.test(host)) return null;
+
+  const tld = host.split('.').at(-1) ?? '';
+  if (NON_US_OR_SPAM_TLDS.has(tld)) {
+    return { suspicious: true, reason: 'non_us_tld', detail: `disallowed TLD .${tld}` };
+  }
+
+  if (GAMBLING_HOST_RE.test(host)) {
+    return { suspicious: true, reason: 'gambling_spam', detail: `gambling hostname ${host}` };
+  }
+
+  if (FOREIGN_SPAM_HOST_RE.test(host)) {
+    return { suspicious: true, reason: 'foreign_spam', detail: `foreign spam hostname ${host}` };
+  }
+
+  return null;
+}
+
+/** True when `hostOrUrl` matches a hijacked, parked, gambling, or foreign-spam domain. */
+export function isSuspiciousDomain(hostOrUrl: string): boolean {
+  return classifySuspiciousDomain(hostOrUrl) !== null;
+}
+
+/**
+ * Classifies an HTML document as a parked/for-sale, gambling/casino spam, or hijacked
+ * foreign-language page. Returns null for clean civic pages.
+ */
+export function classifySuspiciousPage(html: string): SuspiciousVerdict | null {
+  if (html.trim() === '') return null;
+  const $ = load(html);
+  const lang = ($('html').attr('lang') ?? '').trim().toLowerCase();
+  const title = $('title').first().text().replace(/\s+/gu, ' ').trim();
+  const h1 = $('h1').first().text().replace(/\s+/gu, ' ').trim();
+  const metaDesc = ($('meta[name="description"]').attr('content') ?? '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  const bodySample = $('body').text().replace(/\s+/gu, ' ').trim().slice(0, 6000);
+  const headText = `${title} ${h1} ${metaDesc}`.trim();
+  const combined = `${headText} ${bodySample}`.trim();
+
+  if (PARKED_PAGE_RE.test(combined)) {
+    return { suspicious: true, reason: 'parked_domain', detail: 'parked or for-sale domain page' };
+  }
+
+  if (GAMBLING_PAGE_RE.test(combined)) {
+    return { suspicious: true, reason: 'gambling_spam', detail: 'gambling or slot spam content' };
+  }
+
+  if (headText !== '') {
+    const nonLatinMatches = headText.match(NON_LATIN_SCRIPT_RE);
+    const nonLatinRatio = (nonLatinMatches?.length ?? 0) / Math.max(1, headText.length);
+    if (nonLatinRatio >= 0.25 && !CIVIC_MARKER_RE.test(combined)) {
+      return {
+        suspicious: true,
+        reason: 'foreign_spam',
+        detail: 'non-Latin hijacked page without civic identity',
+      };
+    }
+  }
+
+  if (lang !== '' && FOREIGN_SPAM_LANGS.has(lang) && !CIVIC_MARKER_RE.test(combined)) {
+    return {
+      suspicious: true,
+      reason: 'foreign_spam',
+      detail: `foreign page lang="${lang}" without US civic identity`,
+    };
+  }
+
+  return null;
+}
+
+/** True when `html` matches a parked, gambling, or hijacked foreign-spam page. */
+export function isSuspiciousPage(html: string): boolean {
+  return classifySuspiciousPage(html) !== null;
+}

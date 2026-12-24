@@ -42,7 +42,7 @@ export function cameraPadding(layout: MapLayout): MapPadding {
     top: inset + layout.topRowHeight + inset,
     right: layout.insets.right + inset + zoomColumn,
     bottom: layout.insets.bottom + inset + layout.legendHeight + inset,
-    left: inset,
+    left: layout.insets.left + inset,
   };
 }
 

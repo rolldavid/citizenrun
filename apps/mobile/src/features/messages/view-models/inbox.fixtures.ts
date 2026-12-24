@@ -3,6 +3,7 @@ import type { ConversationLastMessage, ConversationView, UserSummary } from '@ci
 import type { Paged } from '@/lib/view-models/common.types';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 
 import { userEntryFor } from './inbox.build';
@@ -186,6 +187,29 @@ const LONG_ROWS: readonly ConversationEntry[] = [
   ),
 ];
 
+/** The row with its name, handle and preview at their longest; what is null in it stays null. */
+function longRow({ conversation: item, href }: ConversationEntry): ConversationEntry {
+  const { other, lastMessage: last } = item;
+  return {
+    href,
+    conversation: {
+      ...item,
+      other: {
+        ...other,
+        name: other.name === null ? null : LONG_TEXT.personName,
+        handle: LONG_TEXT.handle,
+      },
+      lastMessage:
+        last === null ? null : { ...last, preview: last.preview === null ? null : LONG_PREVIEW },
+    },
+  };
+}
+
+const LONG_COUNTS: InboxReady['counts'] = {
+  messages: LONG_NUMBERS.count,
+  requests: LONG_NUMBERS.count,
+};
+
 function list(items: readonly ConversationEntry[], status: Paged<ConversationEntry>['status']) {
   return { items, status, onEndReached: noop, onRetryMore: noop };
 }
@@ -298,6 +322,13 @@ export const inboxLongNames: InboxViewModel = ready({
   conversations: list(LONG_ROWS, 'end'),
 });
 
+// inboxReady with every name, handle, preview and count at its longest.
+export const inboxLongText: InboxViewModel = ready({
+  ...READY_DATA,
+  conversations: list(INBOX_ROWS.map(longRow), 'end'),
+  counts: LONG_COUNTS,
+});
+
 export const inboxError: InboxViewModel = { status: 'error', code: 'internal', onRetry: noop };
 
 export const inboxOffline: InboxViewModel = { status: 'offline', onRetry: noop };
@@ -312,6 +343,13 @@ export const requestsEmpty: InboxViewModel = ready({
   ...REQUESTS_DATA,
   conversations: list([], 'end'),
   counts: { messages: 1, requests: 0 },
+});
+
+// requestsReady with every name, handle, preview and count at its longest.
+export const requestsLongText: InboxViewModel = ready({
+  ...REQUESTS_DATA,
+  conversations: list(REQUEST_ROWS.map(longRow), 'end'),
+  counts: LONG_COUNTS,
 });
 
 export const requestsError: InboxViewModel = { status: 'error', code: 'internal', onRetry: noop };

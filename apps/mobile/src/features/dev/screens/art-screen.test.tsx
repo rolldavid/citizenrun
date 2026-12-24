@@ -1,6 +1,7 @@
 import { OFFICE_ART_IDS, OFFICE_ART_META } from '@citizenrun/cards';
 import type * as Cards from '@citizenrun/cards';
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { BRAND } from '@citizenrun/shared';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -63,7 +64,8 @@ const ICON_SIZES = [
   ['medium', 20],
   ['standard', 24],
 ] as const;
-const MARKS = ['wordmark-minimum', 'wordmark-app-bar', 'wordmark-rail', 'monogram-rail'] as const;
+const MARKS = ['wordmark-minimum', 'wordmark-app-bar', 'wordmark-rail'] as const;
+const LOCKUPS = ['lockup-app-bar', 'lockup-rail', 'lockup-tile'] as const;
 
 /** The six offices drawn first, with the size of the spot each source declares. */
 const FIRST_SIX = {
@@ -297,11 +299,9 @@ describe('ArtScreen', () => {
     expect(chair.getAttribute('width')).toBe(String(size.drawingEmpty));
     expect(document.querySelectorAll('[data-testid="art.empty-chair"]')).toHaveLength(1);
 
-    // Eight wordmark specimens: the name at three cap heights and the two letters, in both tones.
-    const marks = document.querySelectorAll(
-      '[data-testid^="art.wordmark-"], [data-testid^="art.monogram-"]',
-    );
-    expect(marks).toHaveLength(8);
+    // Six wordmark specimens: the name at three cap heights, in both tones.
+    const marks = document.querySelectorAll('[data-testid^="art.wordmark-"]');
+    expect(marks).toHaveLength(6);
     for (const mark of MARKS) {
       const primary = drawingAt(`art.${mark}-primary`);
       const inverse = drawingAt(`art.${mark}-inverse`);
@@ -323,6 +323,28 @@ describe('ArtScreen', () => {
     );
     expect([...heights].sort((a, b) => a - b)).toEqual(heights);
     expect(new Set(heights).size).toBe(3);
+
+    // The lockup: in the phone's bar, in the rail and its tile alone, each one image named once.
+    for (const lockup of LOCKUPS) {
+      const image = within(at(`art.${lockup}`)).getByRole('img', { name: BRAND.displayName });
+      const [tile, name] = [...image.children] as HTMLElement[];
+      expect(tile?.style.borderRadius, lockup).toBe(`${String(radius.small)}px`);
+      expect(tile?.querySelector('path')?.getAttribute('fill'), lockup).toBe(color.light.onHero);
+      expect(name === undefined, lockup).toBe(lockup === 'lockup-tile');
+    }
+    // On a gradient the two with a name lose the tile: the mark and the name are white.
+    const gradient = at('art.lockup-ground-gradient');
+    for (const lockup of LOCKUPS.slice(0, 2)) {
+      const image = within(at(`art.${lockup}-on-gradient`)).getByRole('img');
+      expect(gradient.contains(image), lockup).toBe(true);
+      expect(image.children, lockup).toHaveLength(2);
+      expect((image.firstElementChild as HTMLElement).style.borderRadius, lockup).toBe('');
+      expect(
+        [...image.querySelectorAll('path')].map((path) => path.getAttribute('fill')),
+        lockup,
+      ).toEqual([color.light.onHero, color.light.onHero]);
+    }
+    expect(document.querySelector('[data-testid="art.lockup-tile-on-gradient"]')).toBeNull();
 
     expect(errors).not.toHaveBeenCalled();
     expect(warnings).not.toHaveBeenCalled();
@@ -372,6 +394,7 @@ describe('ArtScreen', () => {
       'Tiles on a hovered ground',
       'Empty chair',
       'Wordmark',
+      'Lockup',
       'Office illustrations',
       'Placeholders',
       'Office glyphs',

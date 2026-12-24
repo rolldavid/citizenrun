@@ -66,6 +66,31 @@ describe('county row-officer title mappers', () => {
       'Fixture County Register of Deeds, Southern District',
     );
     expect(meMccaOfficerTitle('Fixture County', 'District Attorney', null)).toBeNull();
+    expect(meMccaOfficerTitle('Androscoggin County', 'District Attorney', null)).toBeNull();
+    expect(meMccaOfficerTitle('York County', 'District Attorney', null)).toBe(
+      'District Attorney, Prosecutorial District 1',
+    );
+    expect(meMccaOfficerTitle('Cumberland County', 'District Attorney', null)).toBe(
+      'District Attorney, Prosecutorial District 2',
+    );
+    expect(meMccaOfficerTitle('Oxford County', 'District Attorney', null)).toBe(
+      'District Attorney, Prosecutorial District 3',
+    );
+    expect(meMccaOfficerTitle('Kennebec County', 'District Attorney', null)).toBe(
+      'District Attorney, Prosecutorial District 4',
+    );
+    expect(meMccaOfficerTitle('Penobscot County', 'District Attorney', null)).toBe(
+      'District Attorney, Prosecutorial District 5',
+    );
+    expect(meMccaOfficerTitle('Sagadahoc County', 'District Attorney', null)).toBe(
+      'District Attorney, Prosecutorial District 6',
+    );
+    expect(meMccaOfficerTitle('Hancock County', 'District Attorney', null)).toBe(
+      'District Attorney, Prosecutorial District 7',
+    );
+    expect(meMccaOfficerTitle('Aroostook County', 'District Attorney', null)).toBe(
+      'District Attorney, Prosecutorial District 8',
+    );
     expect(meMccaOfficerTitle('Fixture County', 'County Commissioner', 'District 1')).toBeNull();
     expect(meMccaOfficerTitle('Fixture County', 'Sheriff', 'District 1')).toBeNull();
   });
