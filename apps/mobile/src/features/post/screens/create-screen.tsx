@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next';
 import type { CreateFrameProps } from '@/features/post/components/create-frame';
 import { CreateFrame } from '@/features/post/components/create-frame';
 import { CropStage, CropStrip } from '@/features/post/components/create-crop';
-import { DetailsForm, DetailsPane } from '@/features/post/components/create-details';
+import { useCreateLater } from '@/features/post/components/create-later-loader';
+import { LaterFailed, LaterWaiting } from '@/features/post/components/create-later-states';
 import { CreateNotice, PickButtons, PickDrop } from '@/features/post/components/create-pick';
 import type { CaptureMode } from '@/features/post/components/create-pick';
 import { DiscardDialog } from '@/features/post/components/discard-dialog';
 import { presentPost, selectedMedia } from '@/features/post/components/present-create';
-import { TagSheet } from '@/features/post/components/tag-sheet';
 import { POST_NAMESPACES, usePostT } from '@/features/post/components/use-post-t';
 import type { CreateViewModel } from '@/features/post/view-models/create.types';
 import { useCreateViewModel } from '@/features/post/view-models/use-create-view-model';
@@ -45,6 +45,9 @@ export function CreateScreenView({ vm }: { vm: CreateViewModel }): JSX.Element {
       setCaption(vm.draftCaption);
     }
   }
+
+  // The details and the tag picker arrive on demand, asked for while photos are being chosen.
+  const later = useCreateLater();
 
   // A search that is under way is a picker in use.
   const [tagsOpen, setTagsOpen] = useState(vm.tagPicker.status !== 'idle');
@@ -95,10 +98,14 @@ export function CreateScreenView({ vm }: { vm: CreateViewModel }): JSX.Element {
       case 'details': {
         const post = presentPost(vm, t);
         return {
-          media: inDialog ? <DetailsPane vm={vm} /> : null,
+          media: inDialog && later.parts !== null ? <later.parts.DetailsPane vm={vm} /> : null,
           mediaFit: 'fill',
-          controls: (
-            <DetailsForm
+          controls: later.failed ? (
+            <LaterFailed onRetry={later.retry} />
+          ) : later.parts === null ? (
+            <LaterWaiting withPreview={!inDialog} />
+          ) : (
+            <later.parts.DetailsForm
               vm={vm}
               caption={caption}
               onCaptionChange={(text) => {
@@ -114,7 +121,8 @@ export function CreateScreenView({ vm }: { vm: CreateViewModel }): JSX.Element {
           notice,
           primary: {
             label: post.label,
-            disabled: post.disabled,
+            // Nothing is posted from a stage whose caption cannot be seen yet.
+            disabled: post.disabled || later.parts === null,
             onPress: () => {
               vm.onPost(caption);
             },
@@ -132,13 +140,15 @@ export function CreateScreenView({ vm }: { vm: CreateViewModel }): JSX.Element {
         {...slots}
         overlays={
           <>
-            <TagSheet
-              vm={vm}
-              open={tagsOpen && vm.stage === 'details'}
-              onClose={() => {
-                setTagsOpen(false);
-              }}
-            />
+            {later.parts === null ? null : (
+              <later.parts.TagSheet
+                vm={vm}
+                open={tagsOpen && vm.stage === 'details'}
+                onClose={() => {
+                  setTagsOpen(false);
+                }}
+              />
+            )}
             <DiscardDialog vm={vm} />
           </>
         }

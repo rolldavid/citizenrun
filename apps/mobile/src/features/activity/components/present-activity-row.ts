@@ -46,11 +46,6 @@ const MOST_FACES = 2;
 /** A handle as it is written. */
 const AT = '@';
 
-/** The sentence of an error code; the one code whose sentence holds a date this screen does not have reads the generic sentence. */
-export function errorSentence(code: ErrorCode, t: TFunction): string {
-  return code === 'handle_change_too_soon' ? t('errors:generic') : t(`errors:${code}`);
-}
-
 function plain(value: string): string {
   return value;
 }

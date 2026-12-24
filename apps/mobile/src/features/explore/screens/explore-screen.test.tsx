@@ -33,6 +33,7 @@ import type {
 } from '../view-models/explore.types';
 
 import { ExploreScreenView } from './explore-screen';
+import { loadExploreReady } from '../components/explore-ready-loader';
 
 /** The two methods of the library's list that the screen's lists call. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -327,6 +328,11 @@ async function frame(): Promise<void> {
     });
   });
 }
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadExploreReady();
+}, 60_000);
 
 beforeAll(async () => {
   // The map sheet is a part of a chunk of its own; the screen draws it once that has loaded.

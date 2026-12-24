@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -17,6 +17,7 @@ import type { RecordSectionModel } from '../view-models/record-section.types';
 
 import { PersonRecordScreenView } from './person-record-screen';
 import { RecordSectionScreenView } from './record-section-screen';
+import { loadPersonRecordPage } from '../components/person-record-page-loader';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -103,6 +104,11 @@ function idsIn(root: HTMLElement): string[] {
 function follows(before: Element, after: Element): boolean {
   return (before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadPersonRecordPage();
+}, 60_000);
 
 describe('PersonRecordScreenView', () => {
   it('renders every fixture', () => {

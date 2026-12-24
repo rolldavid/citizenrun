@@ -528,11 +528,6 @@ export function winSourceText(
   return sourceLine(proof, t, ctx);
 }
 
-/** The sentence of an error code; the one code whose sentence needs a date reads the generic one. */
-export function errorSentence(code: ErrorCode, t: TFunction): string {
-  return code === 'handle_change_too_soon' ? t('errors:generic') : t(`errors:${code}`);
-}
-
 /** The proof of a track's closing date: the date's own, else the track's. */
 export function trackClosesProof(track: FilingTrack): SourceProof {
   return (

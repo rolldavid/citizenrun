@@ -2,7 +2,7 @@ import { createI18n } from '@citizenrun/shared';
 import type { FilingTrack, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestNudge } from '@/features/nudges';
 import * as fixtures from '@/features/run/view-models/run-plan.fixtures';
@@ -26,6 +26,7 @@ import { motion } from '@/ui/motion';
 import { size } from '@/ui/tokens';
 
 import { RunPlanScreenView } from './run-plan-screen';
+import { loadRunPlanReady } from '../components/run-plan-ready-loader';
 
 // The close control and the back button navigate through the router.
 vi.mock('expo-router', async () => {
@@ -167,6 +168,11 @@ const CONTROLS = [
 function controls(): HTMLElement[] {
   return CONTROLS.flatMap((role) => screen.queryAllByRole(role, { hidden: true }));
 }
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadRunPlanReady();
+}, 60_000);
 
 beforeEach(() => {
   markNavigationReady();

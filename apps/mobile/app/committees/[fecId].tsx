@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { CommitteeScreen, committeeFocus } from '@/features/funding';
+import { loadCommitteePage } from '@/features/funding/components/committee-page-loader';
 import { RecordCatalogs } from '@/lib/record-catalogs';
 
 export default function CommitteeRoute() {
@@ -11,7 +12,7 @@ export default function CommitteeRoute() {
     topic?: string;
   }>();
   return (
-    <RecordCatalogs>
+    <RecordCatalogs warm={loadCommitteePage}>
       <CommitteeScreen fecId={params.fecId} focus={committeeFocus(params)} />
     </RecordCatalogs>
   );

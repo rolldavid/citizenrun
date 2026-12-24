@@ -25,8 +25,7 @@ import type { ExploreSearch } from '../view-models/explore.types';
 
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import type { ExploreFieldState } from './explore-search-row';
-import { errorSentence } from './present-explore';
-import { useExploreT } from './use-explore-t';
+import { errorSentence, useExploreT } from './use-explore-t';
 
 export type ExploreSearchResultsProps = {
   search: ExploreSearch;

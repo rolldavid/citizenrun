@@ -21,6 +21,7 @@ import * as threadFixtures from '../view-models/thread.fixtures';
 
 import { InboxScreenView, RequestsScreenView } from './inbox-screen';
 import { MessagesSplitPreview } from './thread-screen-preview';
+import { loadInboxReady } from '../components/inbox-ready-loader';
 
 /** The two methods of the library's list that the screen's list calls. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -231,6 +232,11 @@ function expectFixture(name: string, viewport: readonly [number, number]): void 
     expect(rows(), said).toHaveLength(0);
   }
 }
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadInboxReady();
+}, 60_000);
 
 beforeAll(() => {
   markNavigationReady();

@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { RecordIssueScreen, recordIssueParams } from '@/features/record';
+import { loadRecordIssuePage } from '@/features/record/components/record-issue-page-loader';
 import { RecordCatalogs } from '@/lib/record-catalogs';
 
 export default function RecordIssueRoute() {
@@ -16,7 +17,7 @@ export default function RecordIssueRoute() {
   }>();
   const { focus, body, group } = recordIssueParams(params);
   return (
-    <RecordCatalogs>
+    <RecordCatalogs warm={loadRecordIssuePage}>
       <RecordIssueScreen
         slug={params.slug}
         issueId={params.issueId}

@@ -2,7 +2,7 @@ import { act, cleanup, screen, within } from '@testing-library/react';
 import { cloneElement, createElement, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { View } from 'react-native';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import { resetRouterMock, setRoute } from '@/test/router-mock';
@@ -10,6 +10,7 @@ import { resetRouterMock, setRoute } from '@/test/router-mock';
 import type { InboxRouteInput, InboxViewModel } from '../view-models/inbox.types';
 
 import { MessagesLayout } from './messages-layout';
+import { loadInboxReady } from '../components/inbox-ready-loader';
 
 /** The two methods of the library's list that the pane's list calls. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -143,6 +144,11 @@ afterEach(() => {
   cleanup();
   resetRouterMock();
 });
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadInboxReady();
+}, 60_000);
 
 describe('MessagesLayout', () => {
   it('renders the stack only where two panes do not fit', () => {

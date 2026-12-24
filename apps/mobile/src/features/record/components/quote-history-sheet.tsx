@@ -22,7 +22,7 @@ import { size, space } from '@/ui/tokens';
 import type { RecordSectionData } from '../view-models/record-section.types';
 import type { RecordReportFlow } from '../view-models/shared.types';
 
-import { useRecordWords } from './report-sheet-host';
+import { useRecordWords } from './record-words';
 
 /** The quote history sheet, and its items by their place from 0. */
 export const QUOTE_HISTORY_TEST_ID = 'record.quote-history';

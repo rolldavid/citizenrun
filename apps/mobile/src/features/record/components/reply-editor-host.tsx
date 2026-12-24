@@ -7,7 +7,7 @@ import { ReplyEditor } from '@/ui/components/reply-editor';
 import { REPLY_MAX_CHARS, REPLY_MAX_LINE_BREAKS } from '../view-models/constants';
 import type { ReplyEditorState } from '../view-models/record-section.types';
 
-import { errorSentence, useRecordWords } from './report-sheet-host';
+import { errorSentence, useRecordWords } from './record-words';
 
 /** The reply editor, and the dialog that confirms a removal. */
 export const REPLY_EDITOR_TEST_ID = 'record.reply-editor';

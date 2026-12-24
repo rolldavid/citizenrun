@@ -3,7 +3,7 @@ import type { TFunction } from '@citizenrun/shared';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { cloneElement, createElement, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NowOverrideContext } from '@/lib/now';
 import { setViewerPresence } from '@/lib/viewer';
@@ -20,6 +20,7 @@ import * as fixtures from '../view-models/activity.fixtures';
 import type { ActivityRow, ActivityViewModel } from '../view-models/activity.types';
 
 import { ActivityScreenView } from './activity-screen';
+import { loadActivityList } from '../components/activity-list-loader';
 
 /** The two methods of the library's list that the screen's list calls. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -275,6 +276,11 @@ function expectNamedControls(said: string): void {
     ).toHaveLength(screen.queryAllByRole(role).length);
   }
 }
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadActivityList();
+}, 60_000);
 
 describe('ActivityScreenView', () => {
   it.each(Object.keys(FIXTURES))('renders every fixture with named controls: %s', (name) => {
