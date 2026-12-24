@@ -122,11 +122,14 @@ import {
   applyPlausibility,
   applyPrecinctRamp,
   deriveFitsDayJob,
+  emitBundleDirectoryFunnelLogs,
   freshenRows,
   mergeFacts,
   mergedValueOf,
   previousPrecincts,
+  previousStateHolderCounts,
   readFieldReportMerge,
+  summarizeBundleDirectoryFunnel,
 } from './merge.ts';
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
@@ -765,6 +768,21 @@ export async function runBundle(
     powerPhrases: assembled.powerPhrases,
     searchSynonyms: assembled.searchSynonyms,
   });
+  const acceptedLoads = opts.kind === 'full' ? await currentLoads(ctx.bucket, deps.clock) : null;
+  if (opts.kind === 'full') {
+    const previousHolders = await previousStateHolderCounts(ctx, { loads: acceptedLoads });
+    const bundleFunnel = summarizeBundleDirectoryFunnel({
+      states: states.map((state) => ({
+        state: state.state,
+        offices: state.rows.offices,
+        officeholders: state.rows.officeholders,
+        directoryFunnel: stateInputs.get(state.state)?.local?.directory_funnel ?? [],
+      })),
+      rampDroppedOffices: ramped.droppedOffices,
+      previousHolders,
+    });
+    emitBundleDirectoryFunnelLogs(ctx.log, bundleFunnel);
+  }
   const ms = states.find((state) => state.state === 'MS')?.rows;
   const uploadable = distributableForms(
     rows.forms,
@@ -1231,8 +1249,7 @@ export async function runBundle(
     });
     fullManifest = manifest;
     if (!opts.dryRun) {
-      const accepted = await currentLoads(ctx.bucket, deps.clock);
-      adviseOnShrink(ctx, accepted, manifest.files);
+      adviseOnShrink(ctx, acceptedLoads, manifest.files);
     }
     await write(
       bucketKeys.bundleFile(fullVersion, ATTRIBUTION_FILE),
