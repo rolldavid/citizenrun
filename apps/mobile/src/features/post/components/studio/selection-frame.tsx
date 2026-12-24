@@ -113,12 +113,15 @@ type Words = { width: number; height: number; scale: number };
 /** One handle, on its corner or edge of the frame at whatever size the frame has now. */
 function Handle({
   handle,
+  sides,
   id,
   words,
   live,
   testID,
 }: {
   handle: HandlePlace;
+  /** True where a handle stands at each side too. */
+  sides: boolean;
   id: string;
   words: Words;
   live: LiveBox;
@@ -133,11 +136,11 @@ function Handle({
     const grown = live.id.get() === id ? live.scale.get() / scale : 1;
     const wide = width * grown + 2 * size.studioFrameGap;
     const high = height * grown + 2 * size.studioFrameGap;
-    const y = name === 'turn' ? high / 2 + size.studioTurnStem : reachOf(high);
+    const y = name === 'turn' ? high / 2 + size.studioTurnStem : reachOf(high, sides);
     return {
-      transform: [{ translateX: across * reachOf(wide) }, { translateY: down * y }],
+      transform: [{ translateX: across * reachOf(wide, true) }, { translateY: down * y }],
     };
-  }, [live, id, name, across, down, width, height, scale]);
+  }, [live, id, name, across, down, sides, width, height, scale]);
   return (
     <Animated.View style={[TARGET, CURSOR[name], at]} testID={testID}>
       <Knob name={name} />
@@ -205,6 +208,7 @@ export function SelectionFrame({
       </Animated.View>
       {handles.map((handle) => (
         <Handle
+          sides={handles.some(({ name }) => name === 'w')}
           key={handle.name}
           handle={handle}
           id={id}

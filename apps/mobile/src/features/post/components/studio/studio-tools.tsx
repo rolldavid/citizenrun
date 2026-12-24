@@ -390,9 +390,16 @@ export function StudioPane(props: ToolsProps): JSX.Element {
 }
 
 const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
+// On a narrow phone the room at the sides of a control's glyphs is what gives way.
+const GIVES: ViewStyle = { flexShrink: 1 };
 const ADD_TEXT: ViewStyle = { flexShrink: 0 };
 const TIGHT: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x1 };
-const END: ViewStyle = { flex: 1, minWidth: 0, flexDirection: 'row', justifyContent: 'flex-end' };
+const END: ViewStyle = {
+  flexGrow: 1,
+  flexShrink: 0,
+  flexDirection: 'row',
+  justifyContent: 'flex-end',
+};
 
 /** The fonts and the colors of a text: the first two rows of the dock, and all of it while typing. */
 export function DockWords({ vm, box, inset, t }: ToolsProps & { box: StudioBox }): JSX.Element {
@@ -475,24 +482,28 @@ function DockBox(props: ToolsProps & { box: StudioBox; sized: boolean }): JSX.El
     <>
       <DockWords {...props} />
       <View style={TIGHT}>
-        <PlateControl
-          options={studio.plateOptions}
-          value={box.plate}
-          onChange={(plate) => {
-            studio.onBoxChange(box.id, { plate });
-          }}
-          layout="glyphs"
-          t={t}
-          testID="post.plate"
-        />
-        <AlignControl
-          value={box.align}
-          onChange={(align) => {
-            studio.onBoxChange(box.id, { align });
-          }}
-          t={t}
-          testID="post.align"
-        />
+        <View style={GIVES}>
+          <PlateControl
+            options={studio.plateOptions}
+            value={box.plate}
+            onChange={(plate) => {
+              studio.onBoxChange(box.id, { plate });
+            }}
+            layout="glyphs"
+            t={t}
+            testID="post.plate"
+          />
+        </View>
+        <View style={GIVES}>
+          <AlignControl
+            value={box.align}
+            onChange={(align) => {
+              studio.onBoxChange(box.id, { align });
+            }}
+            t={t}
+            testID="post.align"
+          />
+        </View>
         {sized ? <SizeSlider box={box} vm={vm} t={t} /> : null}
         <View style={sized ? TIGHT : END}>
           <IconButton

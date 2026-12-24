@@ -34,12 +34,13 @@ export function turned(x: number, y: number, degrees: number): { x: number; y: n
 }
 
 /**
- * How far from the centre a handle stands across a frame `length` long: on the frame, and outside
- * it where the frame is too short to keep the targets at its two ends apart.
+ * How far from the centre a handle stands along a frame `length` long: on the frame, and outside it
+ * where the frame is too short to keep two targets apart, or three where one stands between them.
+ * Across, what stands between is the box itself, which is still to be moved.
  */
-export function reachOf(length: number): number {
+export function reachOf(length: number, between: boolean): number {
   'worklet';
-  return Math.max(length / 2, size.target);
+  return Math.max(length / 2, between ? size.target : size.target / 2);
 }
 
 /**
@@ -50,8 +51,8 @@ export function handlePlaces(
   frame: { width: number; height: number },
   { sides, under }: { sides: boolean; under: boolean },
 ): HandlePlace[] {
-  const across = reachOf(frame.width);
-  const down = reachOf(frame.height);
+  const across = reachOf(frame.width, true);
+  const down = reachOf(frame.height, sides);
   const stem = frame.height / 2 + size.studioTurnStem;
   return [
     { name: 'nw', x: -across, y: -down },

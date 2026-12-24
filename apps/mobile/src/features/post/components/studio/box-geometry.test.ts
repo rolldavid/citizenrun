@@ -68,6 +68,24 @@ describe('the boxes on a stage', () => {
     }
   });
 
+  it('a wide box of one line keeps its handles on its frame, and one of several lines has room for six', () => {
+    const at = (name: string, sides: boolean): { x: number; y: number } => {
+      const found = handlePlaces({ width: 200, height: 48 }, { sides, under: false }).find(
+        (handle) => handle.name === name,
+      );
+      if (found === undefined) throw new Error(`no handle ${name}`);
+      return found;
+    };
+    expect(at('se', false)).toMatchObject({ x: 100, y: 24 });
+    expect(at('se', true).y - at('e', true).y).toBe(size.target);
+  });
+
+  it('a box as small as they come can still be moved by its middle', () => {
+    const place = box({ width: size.target, height: size.target });
+    const handles = handlePlaces(place, { sides: false, under: false });
+    expect(hitAt(place.x, place.y, [place], { place, handles })).toEqual({ kind: 'box', id: 'a' });
+  });
+
   it('the turn handle goes under a box at the top of the stage', () => {
     expect(turnsUnder(box(), STAGE)).toBe(false);
     expect(turnsUnder(box({ y: 45 }), STAGE)).toBe(true);
