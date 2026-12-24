@@ -8,6 +8,13 @@ type ToastProps = Parameters<typeof showToast>[0];
 
 export const STATES = {
   success: { kind: 'success', text: 'Link copied' },
+  info: { kind: 'info', text: 'Slide 2 has no words yet. Add some or remove it.' },
+  // What was removed can be put back while the toast holds.
+  action: {
+    kind: 'success',
+    text: 'Text removed.',
+    action: { label: 'Undo', onPress: () => undefined, testID: 'gallery.toast-undo' },
+  },
   warning: { kind: 'warning', text: 'Saved on this phone. It will send when you are back online.' },
   error: { kind: 'error', text: "Couldn't follow this office. Try again." },
   // Two lines on a phone: the toast grows and its icon stays beside the text.

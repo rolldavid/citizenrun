@@ -51,7 +51,7 @@ describe('presentPostCard', () => {
     });
     expect(props.context).toBeNull();
     expect(props.caption).toBe(post.caption);
-    expect(props.captionLines).toBe(3);
+    expect(props.captionLines).toBe(2);
     expect(props.commentsLabel).toBe('View all 3 comments');
     expect(props.ageLabel).toBe(relativeAgeOf(post));
     expect(props.href).toBe(`/p/${post.id}`);
@@ -67,6 +67,15 @@ describe('presentPostCard', () => {
       testID: 'feed.item',
       partTestIDs: { like: 'feed.item-like' },
     });
+  });
+
+  it('counts the pages of a carousel, and a video or a post not yet live is one', () => {
+    const media = [fixturePhotoMedia(0), fixturePhotoMedia(1)];
+    expect(card(fixturePost({ media, mediaCount: 2 }), 'feed').pages).toBe(2);
+    expect(card(fixturePost({ media: [fixtureVideoMedia()], mediaCount: 1 }), 'feed').pages).toBe(
+      1,
+    );
+    expect(card(fixturePost({ media, mediaCount: 2, status: 'held' }), 'feed').pages).toBe(1);
   });
 
   it('one comment is not all of them, and none has no line', () => {
@@ -193,6 +202,21 @@ describe('presentPostMedia', () => {
     const handle = presentPostMedia(fixturePost({ author: fixtureUser({ name: null }) }), t);
     if (handle.kind !== 'photos') throw new Error('a photo post draws photos');
     expect(handle.items[0]?.alt).toBe('Photo by @test_ames');
+  });
+
+  it('a slide says the words on it, and one with none names the author', () => {
+    const look = presentPostMedia(
+      fixturePost({
+        media: [
+          { ...fixturePhotoMedia(0), description: 'Vote Tuesday' },
+          { ...fixturePhotoMedia(1), description: null },
+        ],
+        mediaCount: 2,
+      }),
+      t,
+    );
+    if (look.kind !== 'photos') throw new Error('a photo post draws photos');
+    expect(look.items.map((item) => item.alt)).toEqual(['Vote Tuesday', 'Photo by Ames Fixture']);
   });
 
   it('a video uses its poster and source', () => {

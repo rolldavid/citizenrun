@@ -143,6 +143,9 @@ function photoOf(number: number, picture: (typeof PICTURES)[number]): PhotoCell 
   };
 }
 
+/** The marks of a grid's first two photos; the third has none. */
+const MARKS = ['slides', 'video'] as const;
+
 /** `count` photo cells, the pictures in turn. */
 function photoCells(count: number): PhotoCell[] {
   return Array.from({ length: count }, (_, at) => {
@@ -234,6 +237,17 @@ export const STATES = {
     cells: photoCells(9),
     status: 'ready',
     testID: 'gallery.media-grid-photos-three',
+  },
+  // One small mark at most: more slides, or a video.
+  photosMarked: {
+    columns: 3,
+    gap: 'pip',
+    cells: photoCells(3).map((cell, at): PhotoCell => {
+      const mark = MARKS[at];
+      return mark === undefined ? cell : { ...cell, mark };
+    }),
+    status: 'ready',
+    testID: 'gallery.media-grid-photos-marked',
   },
   photosTwo: {
     columns: 2,

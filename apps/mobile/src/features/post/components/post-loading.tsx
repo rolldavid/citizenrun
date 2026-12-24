@@ -11,6 +11,7 @@ import { radius, size, space } from '@/ui/tokens';
 
 import { PostMediaTarget } from './post-media-target';
 import { PanesFrame } from './post-panes-frame';
+import type { PanesFrameProps } from './post-panes-frame';
 import { usePostT } from './use-post-t';
 
 /** How many rows stand in for the comments while the post loads. */
@@ -39,6 +40,9 @@ const CARD_HEADER_ROW: ViewStyle = {
   minHeight: size.target,
 };
 const CARD_HEADER_BARS: ViewStyle = { flex: 1, gap: space.x2 };
+// The media stands inside the card's edges, with corners of its own.
+const CARD_MEDIA: ViewStyle = { paddingHorizontal: space.x2 };
+const CARD_MEDIA_CUT: ViewStyle = { borderRadius: radius.row, overflow: 'hidden' };
 const CARD_UNDER: ViewStyle = { paddingTop: space.x2, paddingHorizontal: space.cardPadding };
 // The room over the two panes of the loaded post's page.
 const PANES_PAGE: ViewStyle = { paddingTop: space.x4 };
@@ -81,11 +85,13 @@ function LoadingCard({ heroKey }: { heroKey: string | null }): JSX.Element {
           </View>
         </View>
       </View>
-      <PostMediaTarget heroKey={heroKey} ready={false}>
-        <View {...QUIET}>
-          <Skeleton shape="canvas" />
-        </View>
-      </PostMediaTarget>
+      <View style={CARD_MEDIA}>
+        <PostMediaTarget heroKey={heroKey} ready={false}>
+          <View {...QUIET} style={CARD_MEDIA_CUT}>
+            <Skeleton shape="canvas" />
+          </View>
+        </PostMediaTarget>
+      </View>
       <View {...QUIET} style={CARD_UNDER}>
         <Skeleton shape="line" lines={UNDER_LINES} />
       </View>
@@ -111,7 +117,7 @@ export function PostLoading({ heroKey, onBack }: PostLoadingProps): JSX.Element 
         testID="post.screen"
       >
         <View style={PANES_PAGE}>
-          <PostPanesLoading heroKey={heroKey} settled={true} />
+          <PostPanesLoading form="page" heroKey={heroKey} settled={true} />
         </View>
       </Screen>
     );
@@ -153,9 +159,11 @@ export function PostLoading({ heroKey, onBack }: PostLoadingProps): JSX.Element 
  * author and the comments.
  */
 export function PostPanesLoading({
+  form,
   heroKey,
   settled,
 }: {
+  form: PanesFrameProps['form'];
   heroKey: string | null;
   /** True once the dialog has come in: the box stands where it will stay. */
   settled: boolean;
@@ -163,6 +171,7 @@ export function PostPanesLoading({
   const layout = useBreakpoint();
   return (
     <PanesFrame
+      form={form}
       media={
         // A box says where it stands when it mounts. The dialog grows as it comes in, so the box
         // is mounted again once the dialog has: the frame it says then is the one it keeps.

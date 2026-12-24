@@ -15,6 +15,7 @@ import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 
 import { assertRouterPath } from '@/lib/router-path';
 import { gesture, radius } from '@/ui/tokens';
+import { useTouchAction } from '@/ui/touch-action';
 
 import { Pressable } from './pressable';
 
@@ -35,6 +36,12 @@ export type MediaBoxContextValue = {
   onOpen: (() => void) | null;
   /** The box's own test id, which the layer takes in place of its own. */
   testID: string | null;
+  /** The corners the media is cut to. Without it they are square. */
+  corner?: number;
+  /** Where a carousel's pager buttons stand: beside the box (default), or on the media at its edges. */
+  pagers?: 'outside' | 'inside';
+  /** Told the page a carousel comes to show, so that dots outside the box can follow it. */
+  onPage?: (index: number) => void;
 };
 
 /** Outside a card shell the box says nothing. */
@@ -133,6 +140,7 @@ function Target({
   onPress: (() => void) | undefined;
 }): JSX.Element {
   const { box, onLayout } = useMeasuredBox();
+  const { corner = radius.none } = useContext(MediaBoxContext);
   return (
     <View style={FILL} onLayout={onLayout}>
       <Pressable
@@ -140,7 +148,7 @@ function Target({
         label={label}
         feedback="none"
         hover="none"
-        radius={radius.none}
+        radius={corner}
         testID={testID}
         {...(href === undefined ? {} : { href })}
         {...(onPress === undefined ? {} : { onPress })}
@@ -193,15 +201,17 @@ const DoubleTapZone = lazy(async () => {
   const { GestureDetector, GestureHandlerRootView, useTapGesture } =
     await import('react-native-gesture-handler');
   function Zone({ onDoubleTap }: ZoneProps): JSX.Element {
-    const tap = useTapGesture({
-      numberOfTaps: 2,
-      maxDelay: gesture.doubleTapMs,
-      // The like is the caller's own function, which runs with the app's state.
-      runOnJS: true,
-      onActivate: () => {
-        onDoubleTap();
-      },
-    });
+    const tap = useTapGesture(
+      useTouchAction('manipulation', {
+        numberOfTaps: 2,
+        maxDelay: gesture.doubleTapMs,
+        // The like is the caller's own function, which runs with the app's state.
+        runOnJS: true,
+        onActivate: () => {
+          onDoubleTap();
+        },
+      }),
+    );
     return (
       <GestureHandlerRootView style={FILL}>
         {/* A page under the zone still scrolls and pinches; the browser's own double-tap zoom is off. */}

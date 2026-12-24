@@ -118,9 +118,9 @@ vi.mock('@/features/method/components/method-page', async () => {
   await fetching.arrive('method');
   return { MethodPage: StandIn };
 });
-vi.mock('@/features/post/components/create-later', async () => {
+vi.mock('@/features/post/components/studio/create-studio', async () => {
   await fetching.arrive('create');
-  return { DetailsPane: Nothing, TagSheet: Nothing, DetailsForm: StandIn };
+  return { CreateStudio: StandIn };
 });
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
@@ -196,7 +196,7 @@ const SCREENS: readonly { name: string; draw: () => ReactElement; retry: string 
   {
     name: 'create',
     draw: () => <CreateScreenView vm={createDetails} />,
-    retry: 'post.details-retry',
+    retry: 'post.studio-retry',
   },
 ];
 

@@ -902,11 +902,12 @@ describe('CardShell', () => {
           const card = draw(STATES[state], { theme }, at);
           const name = `${state} ${theme} ${String(at.width)}`;
           expect(card.getAttribute('role'), name).toBe('group');
-          // The box: 4:5 on the well, with no rule round it and no rounded mask over its media.
+          // The box: 4:5 on the well, with no rule round it, and corners inside the card's own.
           const ground = groundOf(card);
           expect(ground.style.backgroundColor, name).toBe(written(color[theme].well));
           expect(ground.style.borderWidth, name).toBe('');
-          expect(ground.style.borderRadius, name).toBe('');
+          expect(ground.style.borderRadius, name).toBe(`${String(radius.row)}px`);
+          expect(ground.style.marginLeft, name).toBe(`${String(space.x2)}px`);
           expect(card.style.borderRadius, name).toBe(`${String(radius.card)}px`);
           // No canvas, and no link of the box's own.
           expect(screen.queryByTestId(`${STATES[state].testID}-box`), name).toBeNull();
@@ -949,6 +950,8 @@ describe('CardShell', () => {
       onDoubleTap: null,
       onOpen: null,
       testID: `${MEDIA_CARD}-media`,
+      // The media cut themselves to the box, so a pager can stand outside it.
+      corner: radius.row,
     });
   });
 
@@ -965,8 +968,10 @@ describe('CardShell', () => {
       expect(within(ground).getAllByRole('link')).toEqual([
         screen.getByTestId(`${MEDIA_CARD}-media`),
       ]);
-      // As wide as the card, 4:5, on the well, and not cut: a pager stands outside its edges.
-      expect(ground.style.width).toBe(card.style.width);
+      // Inside the card's edges, 4:5, on the well, and not cut: a pager stands outside its edges.
+      expect(Number.parseFloat(ground.style.width)).toBe(
+        Number.parseFloat(card.style.width) - 2 * space.x2,
+      );
       expect(ground.style.backgroundColor).toBe(written(color.light.well));
       expect(ground.style.overflow).toBe('');
       expect(ground.style.borderWidth).toBe('');

@@ -22,6 +22,7 @@ import { radius, rule, size, space, z } from '@/ui/tokens';
 import { Button } from './button';
 import { Icon } from './icon';
 import { IconButton } from './icon-button';
+import { PageDots } from './page-dots';
 import { Pressable } from './pressable';
 import { Text } from './text';
 import { useDoneStamp, WidthLock } from './width-lock';
@@ -89,6 +90,8 @@ export type ActionRowProps =
       onShare: () => void;
       /** The post the row acts on: a like and a repost stamp once for each press on it. */
       itemKey: string;
+      /** The page of the carousel over the row: its dots stand at the row's end. */
+      page?: { count: number; index: number } | null;
       /** The ids a screen names for the row's parts; a part without one is `<testID>-<part>` (D-522). */
       partTestIDs?: Partial<Record<Part, string>>;
       testID: string;
@@ -509,6 +512,8 @@ const POST_CONTROL: ViewStyle = {
 /** The box of a control that draws an icon and no count. */
 const POST_DRAWN = { width: size.icon.standard + 2 * POST_SIDE, height: size.target };
 // The first icon stands at the card's padding, as the caption under it does.
+/** What the end of a phone's row has room for beside the four controls. */
+const MOST_DOTS = 5;
 const POST_CONTROLS: ViewStyle = {
   flex: 1,
   minWidth: 0,
@@ -780,6 +785,7 @@ function PostActions({
   itemKey,
   partTestIDs,
   testID,
+  page,
 }: PostRowProps): JSX.Element {
   const { t } = useTranslation('common');
   const idOf = (part: 'like' | 'comment' | 'repost' | 'share'): string =>
@@ -819,8 +825,13 @@ function PostActions({
           testID={idOf('share')}
         />
       </View>
-      {/* No bookmark on a post (D-513): the slot stays, empty, so the row never changes. */}
-      <View style={SLOT_FIXED} />
+      {/* No bookmark on a post (D-513): the slot stays, so the row never changes, and holds the
+          dots of a carousel. */}
+      {page === undefined || page === null || page.count < 2 ? (
+        <View style={SLOT_FIXED} />
+      ) : (
+        <PageDots {...page} most={MOST_DOTS} testID={`${testID}-dots`} />
+      )}
     </RowFrame>
   );
 }

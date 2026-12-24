@@ -1,3 +1,5 @@
+import { useRecyclingState } from '@shopify/flash-list';
+import { useCallback } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -27,6 +29,8 @@ export type PostCardProps = {
   context: string | null;
   /** A C-MediaCarousel, a C-VideoPlayer or a C-PostStateBlock. */
   media: ReactElement;
+  /** How many photos a carousel in `media` holds; without it no dots are drawn. */
+  pages?: number;
   /** The post page; null on the post page itself. */
   href: string | null;
   /** Called when the box or the author's header link is activated, before either is followed. */
@@ -35,7 +39,7 @@ export type PostCardProps = {
   /** Null while the post is processing: no action row is drawn (D-642). */
   actions: Extract<ActionRowProps, { kind: 'post' }> | null;
   caption: string | null;
-  /** 3 in the feed; without it the whole caption is drawn. */
+  /** 2 in the feed; without it the whole caption is drawn. */
   captionLines?: number;
   taggedOffice: { illustration: string | null; title: string; href: string } | null;
   /** "and 2 more tags" */
@@ -108,6 +112,7 @@ export function PostCard({
   author,
   context,
   media,
+  pages = 1,
   href,
   onOpen,
   onOpenAuthor,
@@ -124,6 +129,15 @@ export function PostCard({
   itemKey,
   testID,
 }: PostCardProps): JSX.Element {
+  // The dots follow the carousel; another post in the cell starts at its first page (D-178).
+  const [index, setIndex] = useRecyclingState(0, [itemKey]);
+  const onPage = useCallback(
+    (next: number): void => {
+      // The dots change nothing a list lays out.
+      setIndex(next, true);
+    },
+    [setIndex],
+  );
   const handle = AT + author.handle;
   const named = author.name !== null;
   // Under a name: the handle, then the context. Under a handle: the context alone.
@@ -165,7 +179,7 @@ export function PostCard({
         subtitle,
         onOpenMenu,
       }}
-      box={{ kind: 'media', media }}
+      box={{ kind: 'media', media, onPage }}
       {...(href === null ? {} : { href })}
       {...(onOpen === undefined ? {} : { onOpen })}
       {...(actions === null
@@ -179,7 +193,7 @@ export function PostCard({
               }
             },
           })}
-      actions={actions === null ? null : <ActionRow {...actions} />}
+      actions={actions === null ? null : <ActionRow {...actions} page={{ count: pages, index }} />}
       meta={
         <>
           {note === undefined || note === null ? null : (

@@ -25,9 +25,11 @@ export type IconButtonProps = {
   /**
    * Default 'plain': no fill and no edge. 'framed': a raised surface disc with a soft edge.
    * 'primary': the brand disc on the brand shadow. 'glass': a heroGlass disc with an onHero icon, on
-   * a gradient surface only.
+   * a gradient surface only. 'media': the disc of a control that stands on a photo.
    */
-  variant?: 'plain' | 'framed' | 'primary' | 'glass';
+  variant?: 'plain' | 'framed' | 'primary' | 'glass' | 'media';
+  /** 'danger': the icon of an action that removes something. */
+  tone?: 'danger';
   /** The full target around a standard icon (default), or the small drawing around a medium icon. */
   size?: 'md' | 'sm';
   /** The accessible name. It carries the count when there is a badge. */
@@ -68,6 +70,7 @@ const TONE: Readonly<Record<NonNullable<IconButtonProps['variant']>, ResolvedTon
   framed: 'primary',
   primary: 'onBrand',
   glass: 'onHero',
+  media: 'onMedia',
 };
 
 /**
@@ -80,6 +83,7 @@ export function IconButton({
   selectedIcon,
   selected = false,
   variant = 'plain',
+  tone: toneName,
   size: sizeName = 'md',
   label,
   badge,
@@ -118,9 +122,9 @@ export function IconButton({
         />
       </View>
     );
-  const tone: ResolvedTone = disabled ? 'disabled' : TONE[variant];
+  const tone: ResolvedTone = disabled ? 'disabled' : (toneName ?? TONE[variant]);
   const lift =
-    disabled || variant === 'plain' || variant === 'glass'
+    disabled || variant === 'plain' || variant === 'glass' || variant === 'media'
       ? null
       : elevationStyle(theme.name, variant === 'primary' ? 'brand' : 'raised');
 
@@ -141,6 +145,8 @@ export function IconButton({
             : theme.color.surface;
       case 'glass':
         return theme.color.heroGlass;
+      case 'media':
+        return theme.color.mediaControlBg;
       case 'plain':
         // Under reduced motion a press on the plain button still shows (PC6A-21).
         return swapsFill ? theme.color.pressedBg : null;

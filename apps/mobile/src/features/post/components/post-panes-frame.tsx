@@ -8,6 +8,7 @@ import { useTheme } from '@/ui/theme';
 import { rule, size } from '@/ui/tokens';
 
 const ROW: ViewStyle = { flexDirection: 'row' };
+const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 const MEDIA_PANE: ViewStyle = {
   flex: 1,
   minWidth: 0,
@@ -21,15 +22,20 @@ const BOX_HEIGHT_SHARE = 0.8;
 
 /**
  * The widest the media's 4:5 box is beside the pane of the words: a canvas of the feed, and
- * narrower in a short window. A post's dialog and page and the dialog that makes a post share it.
+ * narrower in a short window.
  */
-export function panesBoxWidth(layout: Layout): number {
+function panesBoxWidth(layout: Layout): number {
   return canvasWidthWithin(layout, BOX_HEIGHT_SHARE * layout.freeHeight);
 }
 // The pane is as tall as the media beside it: what it holds never makes the row taller.
 const SIDE_FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 
 export type PanesFrameProps = {
+  /**
+   * 'page': the media's box in the middle of its pane, as wide as a canvas of the feed. 'dialog': the
+   * panes fill the dialog, and the picture is the left one from edge to edge.
+   */
+  form: 'page' | 'dialog';
   /** What stands in the 4:5 box of the left pane. */
   media: ReactNode;
   /** What fills the right pane, from its top to its foot. */
@@ -41,19 +47,26 @@ export type PanesFrameProps = {
 /**
  * The two panes of a post at expanded: at the left the media's box on the well, never wider than a
  * canvas of the feed and never taller than four fifths of the screen, so its height stays inside
- * the dialog and the window, then a hairline, then the pane of the words, as tall as the media. The
+ * the dialog and the window, then a hairline, then the pane of the words, as tall as the media. In
+ * the dialog, which is made to the picture's size, the picture fills its side and the two grounds
+ * alone separate it from the words. The
  * loaded post and the blocks that stand for it while it loads are laid out by this one frame, so
  * the box is in the same place in both.
  */
-export function PanesFrame({ media, side, row }: PanesFrameProps): JSX.Element {
+export function PanesFrame({ form, media, side, row }: PanesFrameProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
+  const inDialog = form === 'dialog';
   return (
-    <View ref={row} style={ROW}>
+    <View ref={row} style={[ROW, inDialog ? FILL : null]}>
       <View style={[MEDIA_PANE, { backgroundColor: theme.color.well }]}>
-        <View style={[MEDIA_BOX, { maxWidth: panesBoxWidth(layout) }]}>{media}</View>
+        <View style={[MEDIA_BOX, inDialog ? null : { maxWidth: panesBoxWidth(layout) }]}>
+          {media}
+        </View>
       </View>
-      <View style={{ width: rule.hairline, backgroundColor: theme.color.rule }} />
+      {inDialog ? null : (
+        <View style={{ width: rule.hairline, backgroundColor: theme.color.rule }} />
+      )}
       <View style={SIDE}>
         <View style={SIDE_FILL}>{side}</View>
       </View>

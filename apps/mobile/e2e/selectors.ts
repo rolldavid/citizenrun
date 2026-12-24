@@ -113,21 +113,21 @@ export const SELECTORS = {
     itemHero: 'feed.item-hero',
   },
   post: {
-    // Create: the pick stage.
+    // Create: the first stage, on a phone and in the dialog alike.
     fileInput: 'post.file-input',
+    starter: derived('post.starter', (n) => `post.starter-${n}`),
     capture: 'post.capture',
-    // The drop zone of the dialog is its choose button; the block around it derives its own id.
-    dropZone: 'post.drop-zone',
     createDialog: 'post.create-dialog',
     pausedBanner: 'post.paused-banner',
-    // The crop stage, and its ratio switch's options.
-    cropper: 'post.cropper',
-    cropperRatio: derived(
-      'post.cropper',
-      (ratio: 'square' | 'portrait') => `post.cropper-ratio-${ratio}`,
-    ),
+    // The studio, in each of its stages.
+    studio: 'post.studio',
+    // The stage of the slides: the slide in view, its texts, the field one is typed in, the strip.
+    canvas: 'post.canvas',
+    canvasBox: derived('post.canvas', (n) => `post.canvas-box-${n}`),
+    canvasTyping: derived<'typing'>('post.canvas', () => 'post.canvas-typing'),
+    addText: 'post.add-text',
     cropConfirm: 'post.crop-confirm',
-    mediaStrip: 'post.media-strip',
+    strip: 'post.strip',
     // The details stage.
     captionField: 'post.caption-field',
     tagRow: 'post.tag-row',

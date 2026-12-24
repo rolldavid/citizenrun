@@ -1,5 +1,5 @@
 import { LIMITS } from '@citizenrun/shared';
-import { SLIDE_FONT_IDS, slideColorsFor, slidePlatesFor } from '@citizenrun/shared/slide';
+import { slideColorsFor, slidePlatesFor } from '@citizenrun/shared/slide';
 import type { SlideBackgroundId, SlideFontId } from '@citizenrun/shared/slide';
 import { useCallback, useEffect, useMemo } from 'react';
 import type { RefObject } from 'react';
@@ -14,6 +14,7 @@ import type { CreateMediaItem, PostStudio, StudioSlide } from './create.types';
 import { slideProblem, slideTextLength } from './slide-draft';
 import { slideInView, studioReducer } from './studio.machine';
 import type { StudioEvent, StudioUi } from './studio.machine';
+import { useSlideFaces } from './use-slide-faces';
 
 // SCR-create's studio: the editor's state for the screen, over the create machine's items.
 
@@ -40,6 +41,7 @@ export type PostStudioInput = {
   mayChoose: () => boolean;
   nextId: (kind: 'media' | 'box') => string;
   onAddPhotos: () => void;
+  author: PostStudio['author'];
 };
 
 function slideOf(item: CreateMediaItem): StudioSlide {
@@ -57,7 +59,8 @@ export function usePostStudio(input: PostStudioInput): {
   edit: (event: StudioEvent) => void;
   readyForNext: () => boolean;
 } {
-  const { state, live, ui, liveUi, showUi, send, busy, mayChoose, nextId, onAddPhotos } = input;
+  const { state, live, ui, liveUi, showUi, send, busy, mayChoose, nextId, onAddPhotos, author } =
+    input;
 
   const edit = useCallback(
     (event: StudioEvent) => {
@@ -71,11 +74,8 @@ export function usePostStudio(input: PostStudioInput): {
     [busy, live, liveUi, send, showUi],
   );
 
-  // The faces draw the starters, so they load with the studio. The layout loads with the editor, and
-  // fits what was written before it came.
-  useEffect(() => {
-    void slideImage.loadFonts(SLIDE_FONT_IDS);
-  }, []);
+  useSlideFaces();
+  // The layout loads with the editor, and fits what was written before it came.
   const editing = state.stage === 'crop';
   useEffect(() => {
     if (!editing) return undefined;
@@ -190,6 +190,7 @@ export function usePostStudio(input: PostStudioInput): {
     const count = box === null ? 0 : slideTextLength(box.text);
     return {
       ...actions,
+      author,
       stage: STAGES[stage],
       kind: video === null ? 'slides' : 'video',
       slides: video === null ? media.map(slideOf) : [],
@@ -203,10 +204,10 @@ export function usePostStudio(input: PostStudioInput): {
       canAddBox: viewed !== null && boxes.length < LIMITS.slideBoxes,
       canAddSlide: stage !== 'details' && video === null && media.length < LIMITS.photosPerPost,
       textCount: count < COUNT_FROM ? null : { count, max: LIMITS.slideBoxChars },
-      undo: ui.undo === null ? null : { kind: 'box', onUndo },
+      undo: ui.undo === null ? null : { kind: 'box', id: ui.undo.box.id, onUndo },
       notice: ui.notice ?? (failure === 'too_many_photos' ? 'slideLimit' : null),
     };
-  }, [actions, failure, media, onUndo, stage, ui]);
+  }, [actions, author, failure, media, onUndo, stage, ui]);
 
   return { studio, edit, readyForNext };
 }

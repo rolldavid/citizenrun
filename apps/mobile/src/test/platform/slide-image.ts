@@ -32,6 +32,7 @@ export const slideImage: SlideImageModule = {
   release: () => {
     calls.push({ op: 'release' });
   },
+  lift: () => 0,
   Host: () => null,
 };
 

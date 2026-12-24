@@ -40,6 +40,8 @@ export type ComposerProps = {
   closedText?: string | null;
   /** The ids of the named parts, where a caller's differ from the derived `<testID>-<part>` ids. */
   partTestIDs?: { field?: string; send?: string; image?: string; closed?: string };
+  /** The ground it stands on: the page, or the surface of a dialog. Default 'page'. */
+  ground?: 'page' | 'surface';
   testID: string;
 };
 
@@ -116,6 +118,7 @@ export function Composer({
   replyingTo = null,
   closedText = null,
   partTestIDs,
+  ground = 'page',
   testID,
 }: ComposerProps): JSX.Element {
   const theme = useTheme();
@@ -129,7 +132,7 @@ export function Composer({
   const text = useFieldTextStyle(false);
 
   const bar: ViewStyle = {
-    backgroundColor: theme.color.bg,
+    backgroundColor: ground === 'page' ? theme.color.bg : theme.color.surface,
     borderTopWidth: rule.hairline,
     borderTopColor: theme.color.ruleSoft,
     paddingTop: space.x2,

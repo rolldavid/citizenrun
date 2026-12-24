@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { JSX, Ref } from 'react';
+import type { JSX, ReactNode, Ref } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -23,10 +23,18 @@ export type SegmentedControlProps = {
   label: string;
   value: string;
   /** Two to four views of the same thing. */
-  options: readonly { value: string; label: string; icon?: IconName }[];
+  options: readonly {
+    value: string;
+    label: string;
+    icon?: IconName;
+    /** A drawing in place of the word, in the tone it is given: the label is then the cell's name alone. */
+    glyph?: (tone: TextTone) => ReactNode;
+  }[];
   onChange: (value: string) => void;
   /** The ground the control stands on. The track is the well on either. */
   ground?: 'bg' | 'surface';
+  /** Default false: as wide as its cells. True: the full width of its place, in equal cells. */
+  fill?: boolean;
   testID: string;
 };
 
@@ -50,6 +58,8 @@ const TRACK: ViewStyle = {
 };
 // A cell gives way where the track has less room than its cells ask for.
 const SLOT: ViewStyle = { flexShrink: 1 };
+const TRACK_FILL: ViewStyle = { alignSelf: 'stretch' };
+const SLOT_FILL: ViewStyle = { flex: 1, minWidth: 0 };
 const CELL: ViewStyle = {
   minHeight: size.segmented,
   flexDirection: 'row',
@@ -84,6 +94,7 @@ function stepOf(key: string): 1 | -1 | null {
 
 /** A cell's icon and word in one tone. */
 function Words({ option, tone }: { option: Option; tone: TextTone }): JSX.Element {
+  if (option.glyph !== undefined) return <>{option.glyph(tone)}</>;
   return (
     <>
       {option.icon === undefined ? null : <Icon name={option.icon} size="small" tone={tone} />}
@@ -204,6 +215,7 @@ export function SegmentedControl({
   value,
   options,
   onChange,
+  fill = false,
   testID,
 }: SegmentedControlProps): JSX.Element {
   const theme = useTheme();
@@ -247,12 +259,12 @@ export function SegmentedControl({
 
   return (
     <KeyGroup role="radiogroup" accessibilityLabel={label} testID={testID} onKeyDown={onKeyDown}>
-      <View style={[TRACK, { backgroundColor: theme.color.well }]}>
+      <View style={[TRACK, fill ? TRACK_FILL : null, { backgroundColor: theme.color.well }]}>
         {chosenPlace === undefined ? null : <Thumb place={chosenPlace} />}
         {options.map((option, index) => (
           <View
             key={option.value}
-            style={SLOT}
+            style={fill ? SLOT_FILL : SLOT}
             onLayout={(event) => {
               const { x, y, width, height } = event.nativeEvent.layout;
               setPlaces((before) => {

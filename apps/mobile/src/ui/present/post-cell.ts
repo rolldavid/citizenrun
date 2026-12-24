@@ -25,19 +25,23 @@ function imageOf(post: PostView): PhotoCell['image'] {
 
 /**
  * C-MediaGrid's photo cell for a post: its first photo, or its video's poster, named by who posted
- * it, and a link to the post. Nothing is drawn over the cell.
+ * it or by the words on it, and a link to the post. A post of several slides and a video are marked.
  */
 export function presentPostCell(cell: { post: PostView; href: Href }, t: TFunction): PhotoCell {
   const { post } = cell;
   const name = post.author.name ?? AT + post.author.handle;
+  const first = post.media[0];
+  const mark = first?.kind === 'video' ? 'video' : post.media.length > 1 ? 'slides' : null;
   return {
     kind: 'photo',
     id: post.id,
     image: imageOf(post),
     alt:
-      post.media[0]?.kind === 'video'
+      first?.description ??
+      (first?.kind === 'video'
         ? t('post:media.videoAlt', { name })
-        : t('post:media.alt', { name }),
+        : t('post:media.alt', { name })),
     href: cell.href,
+    ...(mark === null ? {} : { mark }),
   };
 }

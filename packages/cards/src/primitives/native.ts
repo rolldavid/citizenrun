@@ -22,6 +22,7 @@ import type {
   CircleProps,
   ClipPathProps,
   DefsProps,
+  FieldFace,
   FontAttrs,
   NamedFace,
   FontFace,
@@ -77,6 +78,14 @@ export function fontAttrs(face: FontFace): FontAttrs {
 /** A slide's face by its per-file name, as `fontAttrs` names one; the system draws what it lacks. */
 export function faceAttrs({ file, weight }: NamedFace): FontAttrs {
   return { fontFamily: file, fontWeight: String(weight) };
+}
+
+/**
+ * A slide's face for the text field it is written in: its file alone, which is one weight. Android
+ * looks for a bold file beside it when a weight is asked for, and draws its own font without one.
+ */
+export function fieldFace({ file }: NamedFace): FieldFace {
+  return { fontFamily: file };
 }
 
 /** What every root `Svg` spreads: the props that hide a canvas from screen readers (D-277). */

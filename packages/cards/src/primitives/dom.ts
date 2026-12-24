@@ -6,6 +6,7 @@ import type {
   CircleProps,
   ClipPathProps,
   DefsProps,
+  FieldFace,
   FontAttrs,
   NamedFace,
   FontFace,
@@ -98,6 +99,14 @@ export function faceAttrs({ family, weight }: NamedFace): FontAttrs {
   return {
     fontFamily: `'${family}', '${FONT_CSS.extrabold.family}', sans-serif`,
     fontWeight: String(weight),
+  };
+}
+
+/** A slide's face for the text field it is written in: the family and the weight of its web font. */
+export function fieldFace({ family, weight }: NamedFace): FieldFace {
+  return {
+    fontFamily: `'${family}', sans-serif`,
+    fontWeight: weight as NonNullable<FieldFace['fontWeight']>, // a face's weight is a whole hundred
   };
 }
 

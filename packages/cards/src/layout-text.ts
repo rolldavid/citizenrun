@@ -49,7 +49,12 @@ export function setStrictGlyphs(on: boolean): void {
 
 /** The advance widths of a face in font units, keyed by the character. */
 export function faceAdvances(face: FontFace): Readonly<Record<string, number>> {
-  return METRICS[FONT_FILES[canvasFaceFile(face)]].advances;
+  return faceMetrics(face).advances;
+}
+
+/** The measures of one of the interface's own faces. */
+export function faceMetrics(face: FontFace): FaceMetrics {
+  return METRICS[FONT_FILES[canvasFaceFile(face)]];
 }
 
 /** NFC, every run of white space as one space, the ends trimmed. */

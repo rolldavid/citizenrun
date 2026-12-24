@@ -51,6 +51,7 @@ function snapAxis(
   length: number,
   half: number | null,
 ): { at: number; guide: number | null } {
+  'worklet';
   const near = (from: number, to: number): boolean => Math.abs(from - to) < STUDIO_SNAP;
   if (near(at, length / 2)) return { at: length / 2, guide: length / 2 };
   if (half === null) return { at, guide: null };
@@ -60,12 +61,39 @@ function snapAxis(
   return { at, guide: null };
 }
 
+/** A share of the canvas a box's centre may stand at. */
+function keptCentre(share: number): number {
+  'worklet';
+  return Math.min(STUDIO_CENTRE.max, Math.max(STUDIO_CENTRE.min, share));
+}
+
 export type SnappedMove = {
   x: number;
   y: number;
   /** The lines to show, in canvas units from the left and from the top. */
   guides: { x: number | null; y: number | null };
 };
+
+/**
+ * Where a dragged box goes when its size is already known, in units: what `snapMove` answers, for
+ * the thread that draws. The size counts only while the box is upright.
+ */
+export function snapSized(
+  box: { width: number; height: number; rotation: number },
+  x: number,
+  y: number,
+  canvas: { width: number; height: number },
+): SnappedMove {
+  'worklet';
+  const upright = Math.abs(box.rotation) < UPRIGHT;
+  const across = snapAxis(x * canvas.width, canvas.width, upright ? box.width / 2 : null);
+  const down = snapAxis(y * canvas.height, canvas.height, upright ? box.height / 2 : null);
+  return {
+    x: keptCentre(across.at / canvas.width),
+    y: keptCentre(down.at / canvas.height),
+    guides: { x: across.guide, y: down.guide },
+  };
+}
 
 /** Where a dragged box goes: to a centre line or, when upright, with an edge to a margin. */
 export function snapMove(
@@ -74,27 +102,19 @@ export function snapMove(
   y: number,
   ratio: SlideRatio,
 ): SnappedMove {
-  const canvas = slideSize(ratio);
-  const size = Math.abs(box.rotation) < UPRIGHT ? slideBoxSize(box) : null;
-  const across = snapAxis(x * canvas.width, canvas.width, size === null ? null : size.width / 2);
-  const down = snapAxis(y * canvas.height, canvas.height, size === null ? null : size.height / 2);
-  const kept = (share: number): number =>
-    Math.min(STUDIO_CENTRE.max, Math.max(STUDIO_CENTRE.min, share));
-  return {
-    x: kept(across.at / canvas.width),
-    y: kept(down.at / canvas.height),
-    guides: { x: across.guide, y: down.guide },
-  };
+  return snapSized({ ...slideBoxSize(box), rotation: box.rotation }, x, y, slideSize(ratio));
 }
 
 /** Degrees brought into one turn: above -180, up to 180. */
 export function oneTurn(degrees: number): number {
+  'worklet';
   const turned = ((((degrees + HALF_TURN) % FULL_TURN) + FULL_TURN) % FULL_TURN) - HALF_TURN;
   return turned === -HALF_TURN ? HALF_TURN : turned;
 }
 
 /** A turn, taken to the nearest multiple of 45 degrees when it is close to it. */
 export function snapTurn(degrees: number): { rotation: number; snapped: boolean } {
+  'worklet';
   const near = Math.round(degrees / TURN_STEP) * TURN_STEP;
   const snapped = Math.abs(degrees - near) < STUDIO_TURN_SNAP;
   return { rotation: oneTurn(snapped ? near : degrees), snapped };

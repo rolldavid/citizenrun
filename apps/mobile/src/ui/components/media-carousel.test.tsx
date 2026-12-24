@@ -606,6 +606,38 @@ describe('MediaCarousel', () => {
     expect(onIndexChange).toHaveBeenCalledTimes(2);
   });
 
+  it('where the box asks for it the pager stands on the media, and only where there is a page', () => {
+    setViewport(...EXPANDED);
+    const onPage = vi.fn();
+    const inside = (carousel: ReactElement): ReactElement => (
+      <MediaBoxContext.Provider
+        value={{
+          href: null,
+          onDoubleTap: null,
+          onOpen: null,
+          testID: null,
+          pagers: 'inside',
+          onPage,
+        }}
+      >
+        {carousel}
+      </MediaBoxContext.Provider>
+    );
+    draw(STATES.three, {}, inside);
+    const place = (part: 'previous' | 'next'): string =>
+      placeOf(screen.getByTestId(`${STATES.three.testID}-${part}`)).style.opacity;
+    // Shown with no pointer near; nothing before the first page.
+    expect(place('previous')).toBe('0');
+    expect(place('next')).toBe('1');
+    scroll('onMomentumScrollEnd', WIDTH);
+    expect(onPage).toHaveBeenLastCalledWith(1);
+    expect(place('previous')).toBe('1');
+    expect(place('next')).toBe('1');
+    scroll('onMomentumScrollEnd', WIDTH * 2);
+    expect(onPage).toHaveBeenLastCalledWith(2);
+    expect(place('next')).toBe('0');
+  });
+
   it('no pager at compact', () => {
     draw(STATES.three);
     expect(screen.queryByTestId('gallery.media-carousel-three-previous')).toBeNull();

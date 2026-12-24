@@ -75,7 +75,13 @@ export type PressableProps = {
   testID: string;
   /** Reaches the press target itself, so a caller can move focus to it. */
   ref?: Ref<ViewInstance>;
-  children:
+  /**
+   * What the control looks like where that is a picture: it lies under the target and never in it,
+   * it scales with a press, and no screen reader meets it. Words drawn in a picture are then no part
+   * of the control's text, which its name has to hold.
+   */
+  picture?: ReactNode;
+  children?:
     | ReactNode
     | ((s: {
         pressed: boolean;
@@ -208,6 +214,8 @@ function toggledState(
 }
 
 const STRETCH: ViewStyle = { flexGrow: 1 };
+/** The target's place over its picture. */
+const OVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 
 /**
  * C-Pressable: the one press target. Pressed runs MO-press on its content (a scale, never a move),
@@ -241,6 +249,7 @@ export function Pressable({
   state,
   testID,
   ref,
+  picture,
   children,
 }: PressableProps): JSX.Element {
   const theme = useTheme();
@@ -356,7 +365,7 @@ export function Pressable({
   // One plain object: the router's link refuses a child whose style is a list.
   const style: ViewStyle = {
     borderRadius: corner,
-    ...(stretch ? STRETCH : {}),
+    ...(stretch || picture !== undefined ? STRETCH : {}),
     ...(disabled ? {} : { cursor: 'pointer' }),
     ...(moves ? {} : painted),
     ...(focused ? ring : {}),
@@ -427,13 +436,29 @@ export function Pressable({
   );
 
   // A disabled link is not wrapped, and neither is one that waits, so nothing can follow it.
+  const placed = (control: JSX.Element): JSX.Element =>
+    picture === undefined ? (
+      control
+    ) : (
+      <View>
+        <Animated.View
+          style={moves ? motion.style : null}
+          aria-hidden={true}
+          accessibilityElementsHidden={true}
+          importantForAccessibility="no-hide-descendants"
+        >
+          {picture}
+        </Animated.View>
+        <View style={OVER}>{control}</View>
+      </View>
+    );
   if (href === undefined || disabled || busy) {
-    return target;
+    return placed(target);
   }
   assertRouterPath(href); // the router's generated route types cannot name a path that arrives as a prop
-  return (
+  return placed(
     <Link href={href} asChild {...(external ? { target: EXTERNAL_TARGET, rel: EXTERNAL_REL } : {})}>
       {target}
-    </Link>
+    </Link>,
   );
 }

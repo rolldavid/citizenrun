@@ -58,6 +58,7 @@ const NOT_DRAWN: PreparedOutcome = { kind: 'failed', code: 'upload.encode_failed
 async function prepareSlide(
   design: SlideDesign,
   photo: PreparedFile | null,
+  signal: AbortSignal,
 ): Promise<PreparedOutcome> {
   try {
     const drawn = await slideImage.render(design, photo?.previewUri ?? null);
@@ -72,7 +73,7 @@ async function prepareSlide(
       fileSize: null,
     };
     try {
-      const outcome = await upload.preparePhoto(source, { crop: null });
+      const outcome = await upload.preparePhoto(source, { crop: null, signal });
       return outcome.kind === 'ready'
         ? { kind: 'ready', item: { file: outcome.file, slide: design } }
         : outcome;
@@ -89,14 +90,15 @@ async function prepareItem(
   item: CreateMediaItem,
   source: PickedPhoto | null,
   ratio: CreateState['ratio'],
+  signal: AbortSignal,
 ): Promise<PreparedOutcome> {
   const design = item.slide == null ? null : slideForPost(item.slide, ratio);
-  if (source === null) return design === null ? NOT_DRAWN : prepareSlide(design, null);
-  const photo = await upload.preparePhoto(source, { crop: cropRectFor(item, ratio) });
+  if (source === null) return design === null ? NOT_DRAWN : prepareSlide(design, null, signal);
+  const photo = await upload.preparePhoto(source, { crop: cropRectFor(item, ratio), signal });
   if (photo.kind !== 'ready') return photo;
   return design === null
     ? { kind: 'ready', item: { file: photo.file, slide: null } }
-    : prepareSlide(design, photo.file);
+    : prepareSlide(design, photo.file, signal);
 }
 
 /** The crop preparePhoto takes: the item's rectangle inside the image, or the centred crop of the ratio. */
@@ -171,6 +173,8 @@ export function useCreateViewModel(input: {
   const mounted = useRef(true);
   const pickingNow = useRef(false);
   const preparingNow = useRef(false);
+  /** Stops the work on the slides when the screen is left. */
+  const preparation = useRef<AbortController | null>(null);
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingDraft = useRef<string | null>(null);
   const onClose = useRef(input.onClose);
@@ -390,16 +394,20 @@ export function useCreateViewModel(input: {
     if (current.stage !== 'crop' || preparingNow.current) return;
     preparingNow.current = true;
     setPreparing(true);
+    const leaving = new AbortController();
+    preparation.current = leaving;
+    const { signal } = leaving;
     const prepare = async (): Promise<void> => {
       const items: PreparedItem[] = [];
       const releaseItems = (): void => {
         if (items.length > 0) upload.release(items.map((item) => item.file));
       };
       for (const item of current.media) {
+        if (signal.aborted) break;
         const source = pickedById.current.get(item.id);
         const photo = source?.kind === 'photo' ? source : null;
         if (photo === null && !isTextSlide(item)) continue;
-        const outcome = await prepareItem(item, photo, current.ratio);
+        const outcome = await prepareItem(item, photo, current.ratio, signal);
         if (outcome.kind === 'ready') {
           items.push(outcome.item);
           continue;
@@ -419,7 +427,7 @@ export function useCreateViewModel(input: {
         }
         return;
       }
-      if (!mounted.current || handedOver.current) {
+      if (signal.aborted || !mounted.current || handedOver.current) {
         releaseItems();
         return;
       }
@@ -433,6 +441,10 @@ export function useCreateViewModel(input: {
     });
   }, [releasePrepared, send]);
 
+  const author = useMemo(
+    () => (me === null ? null : { name: me.name, handle: me.handle, avatar: me.avatar }),
+    [me],
+  );
   const { studio, edit, readyForNext } = usePostStudio({
     state,
     live,
@@ -444,6 +456,7 @@ export function useCreateViewModel(input: {
     mayChoose,
     nextId,
     onAddPhotos: addMore,
+    author,
   });
   const onNext = useCallback(() => {
     if (live.current.stage === 'crop' && readyForNext()) prepareSlides();
@@ -584,6 +597,7 @@ export function useCreateViewModel(input: {
     const picks = pickedById.current;
     return () => {
       mounted.current = false;
+      preparation.current?.abort();
       // Leaving without posting keeps the draft and releases what was picked and prepared.
       flushDraft();
       if (!handedOver.current) {

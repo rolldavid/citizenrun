@@ -22,10 +22,6 @@ const picker = vi.hoisted(() => ({ launchImageLibraryAsync: vi.fn() }));
 
 vi.mock('@/platform/upload', () => import('@/platform/upload/index.web'));
 vi.mock('expo-image-picker', () => picker);
-vi.mock('expo-image-manipulator', () => ({
-  SaveFormat: { JPEG: 'jpeg' },
-  ImageManipulator: { manipulate: vi.fn() },
-}));
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
 vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));

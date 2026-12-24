@@ -5,6 +5,7 @@ export const common = {
   documentTitle: '{{title}} · {{appName}}',
   date: '{{date, date}}',
   close: 'Close',
+  undo: 'Undo',
   done: 'Done',
   ok: 'OK',
   save: 'Save',
@@ -182,7 +183,6 @@ export const common = {
       prepareFailed: "We couldn't prepare this file. Try another one.",
       preparingVideo: 'Preparing your video…',
       failed: "The upload didn't finish.",
-      dropHere: 'Drop photos or a video to post',
     },
     push: {
       enable: 'Turn on notifications',
@@ -642,7 +642,7 @@ export const common = {
       counter: '{{current}} / {{total}}',
       photoOf: 'Photo {{current}} of {{total}}',
     },
-    video: { mute: 'Mute', unmute: 'Unmute', play: 'Play video' },
+    video: { mute: 'Mute', unmute: 'Unmute', play: 'Play video', pause: 'Pause video' },
     crop: {
       hint: 'Move the photo with the arrow keys. Zoom with plus and minus.',
       ratio: 'Crop shape',

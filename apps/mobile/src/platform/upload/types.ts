@@ -73,8 +73,12 @@ export interface UploadModule {
   // PM-upload
   /** One photo from the library, uncropped: the caller passes the crop to preparePhoto on every platform (D-175, D-547). */
   pickAvatarPhoto(): Promise<PickOutcome>;
-  /** Crops (when given), resizes to at most 1080 pixels wide and re-encodes as JPEG (D-175). */
-  preparePhoto(item: PickedPhoto, opts: { crop: CropRect | null }): Promise<PrepareOutcome>;
+  /** Crops (when given), resizes to at most 1080 pixels wide and re-encodes as JPEG (D-175). An
+   *  aborted `signal` answers `cancelled` on the web; a phone finishes the photo it has begun. */
+  preparePhoto(
+    item: PickedPhoto,
+    opts: { crop: CropRect | null; signal?: AbortSignal },
+  ): Promise<PrepareOutcome>;
   /** Sends a prepared file under a ticket from E-UPL-01, reporting progress. */
   send(
     file: PreparedFile,

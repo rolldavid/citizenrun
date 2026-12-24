@@ -35,7 +35,7 @@ import {
 } from 'react-native-reanimated';
 import type Animated from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
-import { isWorkletFunction, scheduleOnRN } from 'react-native-worklets';
+import { isWorkletFunction, scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { opacity } from './tokens';
 
@@ -447,6 +447,18 @@ export function useSettleValue(initial: number): {
       );
     },
     [value, still],
+  );
+
+  // A settle asked for just before the component goes would start after it has gone, with nothing to
+  // end it: this waits its turn behind that one and stops the value.
+  useEffect(
+    () => () => {
+      scheduleOnUI(() => {
+        'worklet';
+        cancelAnimation(value);
+      });
+    },
+    [value],
   );
 
   return { value, settle };

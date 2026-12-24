@@ -484,9 +484,10 @@ describe('PostScreenView', () => {
   });
 
   it('the loading card stands where the post does', () => {
-    /** The view that places the loading card: the one round the card that holds the 4:5 box. */
+    /** The view that places the loading card: the one round the card whose inset holds the 4:5 box. */
     const placed = (): HTMLElement => {
-      const place = screen.getByTestId('post.media-hero').parentElement?.parentElement;
+      const place =
+        screen.getByTestId('post.media-hero').parentElement?.parentElement?.parentElement;
       if (!(place instanceof HTMLElement)) throw new Error('the loading card stands in no view');
       return place;
     };
@@ -1095,6 +1096,33 @@ describe('PostScreenView', () => {
     for (const row of rows) {
       expect(before(row, composer)).toBe(true);
     }
+  });
+
+  it('the picture fills its side of the dialog, and the page keeps it in the middle of its pane', () => {
+    draw(fixtures.postDialog, EXPANDED);
+    const dialog = screen.getByRole('dialog', { name: 'Post' });
+    // Sized to the picture: four fifths as wide as it is tall, and the pane of the words.
+    const tall = Number.parseFloat(dialog.style.height);
+    expect(Number.parseFloat(dialog.style.width)).toBe(Math.round(tall * 0.8) + size.messagesList);
+    /** The most the media's box may take of its pane; '' where it takes all of it. */
+    const widest = (): string => {
+      let box: HTMLElement | null = screen.getByTestId('post.media');
+      while (box !== null && box.style.maxWidth === '') box = box.parentElement;
+      return box?.style.maxWidth ?? '';
+    };
+    expect(widest()).toBe('');
+    draw(fixtures.postPhoto, EXPANDED);
+    expect(widest()).toMatch(/px$/u);
+  });
+
+  it('the tags of the two panes are chips that link to what they name', () => {
+    draw(fixtures.postDialog, EXPANDED);
+    const tag = screen.getByTestId('post.tag-row-office');
+    expect(tag.getAttribute('role')).toBe('link');
+    expect(tag.getAttribute('href')).toMatch(/^\/office\//u);
+    expect(tag.textContent).not.toBe('');
+    // In the words' own column under the caption, not a row of the list's height.
+    expect(before(screen.getByTestId('post.caption'), tag)).toBe(true);
   });
 
   it('asks the repost question in a dialog at expanded', () => {
@@ -1825,20 +1853,22 @@ describe('the post as the place a grid photo lands', () => {
       const where = String(viewport[0]);
       const target = screen.getByTestId('post.media-hero');
       expect(screen.getByTestId('post.screen').contains(target), where).toBe(true);
-      // The target is as wide as the card it stands in, and as high as the 4:5 block in it.
+      // The target is as wide as the card's inset it stands in, and as high as the 4:5 block in it.
       for (const property of ['width', 'height', 'margin', 'padding'] as const) {
         expect(target.style[property], `${where} ${property}`).toBe('');
       }
       const block = loadingBlockOf(target);
       expect(block.style.width, where).toBe('100%');
       expect(['0.8', '0.8 / 1'], where).toContain(block.style.aspectRatio);
-      const card = target.parentElement;
-      expect(['', '0px'], where).toContain(card?.style.paddingLeft);
-      expect(['', '0px'], where).toContain(card?.style.paddingRight);
+      // The inset is the one the post's own media has.
+      const inset = target.parentElement;
+      if (inset === null) throw new Error('the box stands in the inset of a card');
+      expect(inset.style.paddingLeft, where).toBe(`${String(space.x2)}px`);
+      expect(inset.style.paddingRight, where).toBe(`${String(space.x2)}px`);
       // Over the box the card's header is as high as the header of the post's card, so the box
       // stands where the media will; under it the lines keep the card's padding.
-      const header = target.previousElementSibling;
-      const under = target.nextElementSibling;
+      const header = inset.previousElementSibling;
+      const under = inset.nextElementSibling;
       if (!(header instanceof HTMLElement) || !(under instanceof HTMLElement)) {
         throw new Error('the loading card has a header over its box and lines under it');
       }

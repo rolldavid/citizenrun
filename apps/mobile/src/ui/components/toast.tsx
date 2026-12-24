@@ -21,11 +21,20 @@ import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
 
 import { Icon } from './icon';
+import { Pressable } from './pressable';
 import { Text } from './text';
 
-type ToastKind = 'success' | 'warning' | 'error';
+type ToastKind = 'success' | 'info' | 'warning' | 'error';
 
-type ToastInput = { kind: ToastKind; text: string; testID?: string };
+type ToastInput = {
+  kind: ToastKind;
+  text: string;
+  /** The one thing that takes back what the toast tells of. Pressing it takes the toast away. */
+  action?: { label: string; onPress: () => void; testID: string };
+  /** Called once when the toast goes: its time ran out, another took its place, or it was pressed. */
+  onGone?: () => void;
+  testID?: string;
+};
 
 type ShownToast = ToastInput & {
   /** A new number for each toast, so one that replaces another is drawn afresh. */
@@ -42,7 +51,9 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 const subscribers = new Set<() => void>();
 
 function publish(next: ShownToast | null): void {
+  const before = current;
   current = next;
+  if (before !== null && before.id !== next?.id) before.onGone?.();
   for (const subscriber of [...subscribers]) subscriber();
 }
 
@@ -77,6 +88,13 @@ function stopTimer(): void {
   }
 }
 
+/** Takes the toast away at once, when what it tells of is no longer so. */
+export function hideToast(testID: string): void {
+  if (current?.testID !== testID) return;
+  stopTimer();
+  publish(null);
+}
+
 /**
  * Shows one toast: it rises in, holds and fades out (MO-toast). A toast that is showing is replaced,
  * and its time starts again. An `error` or a `warning` plays the warning haptic. Without a mounted
@@ -87,7 +105,7 @@ export function showToast(input: ToastInput): void {
   stopTimer();
   lastId += 1;
   const shown: ShownToast = { ...input, id: lastId, leaving: false };
-  if (input.kind !== 'success') {
+  if (isUrgent(input.kind)) {
     playHaptic('warning');
   }
   publish(shown);
@@ -100,10 +118,17 @@ export function showToast(input: ToastInput): void {
   }, motion.duration.toastHold);
 }
 
+/** A failure or a warning interrupts and is felt; a confirmation or a fact waits its turn. */
+function isUrgent(kind: ToastKind): boolean {
+  return kind === 'warning' || kind === 'error';
+}
+
 function iconOf(kind: ToastKind): IconName {
   switch (kind) {
     case 'success':
       return 'check';
+    case 'info':
+      return 'info';
     case 'warning':
       return 'warning';
     case 'error':
@@ -125,6 +150,13 @@ const TOAST: ViewStyle = {
   paddingHorizontal: space.x4,
 };
 const WORDS: ViewStyle = { flexShrink: 1 };
+// The action's target reaches into the toast's own room, so the toast is no taller for it.
+const ACTION: ViewStyle = { marginVertical: -space.x3, marginRight: -space.x3 };
+const ACTION_BOX: ViewStyle = {
+  minHeight: size.target,
+  justifyContent: 'center',
+  paddingHorizontal: space.x3,
+};
 
 /**
  * Where the layer stands. `shell`: over the app, centered above the bottom chrome on a phone and in
@@ -192,8 +224,8 @@ function ToastView({ toast }: { toast: ShownToast }): JSX.Element {
       cancelAnimationFrame(frame);
     };
   }, []);
-  // A failure or a warning interrupts; a confirmation waits its turn.
-  const urgent = toast.kind !== 'success';
+  const urgent = isUrgent(toast.kind);
+  const { action } = toast;
   return (
     <Animated.View
       role={urgent ? 'alert' : 'status'}
@@ -212,6 +244,30 @@ function ToastView({ toast }: { toast: ShownToast }): JSX.Element {
           {toast.text}
         </Text>
       </View>
+      {action === undefined ? null : (
+        <View style={ACTION}>
+          <Pressable
+            role="button"
+            label={action.label}
+            feedback="move"
+            radius={radius.control}
+            testID={action.testID}
+            onPress={() => {
+              action.onPress();
+              // What it takes back may have shown a toast of its own.
+              if (current?.id !== toast.id) return;
+              stopTimer();
+              publish(null);
+            }}
+          >
+            <View style={ACTION_BOX}>
+              <Text role="bodyStrong" tone="inverse">
+                {action.label}
+              </Text>
+            </View>
+          </Pressable>
+        </View>
+      )}
     </Animated.View>
   );
 }
@@ -345,8 +401,9 @@ function useOptimisticFailureToast(): void {
 
 /**
  * The home of C-Toast: the root layout renders it once, around the app. It draws its children and,
- * above them, the one toast `showToast` asked for: ink, with one icon that carries the kind, never
- * a color and never a button. While a dialog or a sheet is open the toast is drawn inside it.
+ * above them, the one toast `showToast` asked for: ink, with one icon that carries the kind and
+ * never a color. Its one button takes back what the toast tells of. While a dialog or a sheet is
+ * open the toast is drawn inside it.
  */
 export function ToastHost(props: { children: ReactNode }): JSX.Element {
   const covered = useSyncExternalStore(subscribe, topOutlet, topOutlet) !== null;

@@ -149,6 +149,7 @@ const STATE_NAMES = [
   'empty',
   'allUnknown',
   'photosThree',
+  'photosMarked',
   'photosTwo',
   'photosExpanded',
   'mixedNarrow',
@@ -328,7 +329,7 @@ describe('MediaGrid', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the twenty states', () => {
+  it('the fixtures hold the twenty-one states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.media-grid-${kebab(state)}`);
@@ -840,6 +841,26 @@ describe('MediaGrid', () => {
       }
       expect(grid.textContent).toBe('');
     }
+  });
+
+  it('a photo of several slides and a video carry one mark at the corner', () => {
+    const grid = draw(STATES.photosMarked, 360);
+    const cells = cellsOf(grid, STATES.photosMarked);
+    const drawn = cells.map((cell) => {
+      const mark = photoBoxOf(cell).querySelector<HTMLElement>('[data-testid$="-mark"]');
+      return mark;
+    });
+    expect(drawn.map((mark) => mark?.style.width ?? null)).toEqual([
+      `${String(size.gridBadge)}px`,
+      `${String(size.gridBadge)}px`,
+      null,
+    ]);
+    const [slides, video] = drawn.map((mark) => mark?.querySelector('path')?.getAttribute('d'));
+    expect(slides).not.toBe(video);
+    // The link says the photo: the mark stands with the picture, out of the accessible name.
+    expect(cells.map((cell) => cell.getAttribute('aria-label'))).toEqual(
+      STATES.photosMarked.cells.map((cell) => cell.alt),
+    );
   });
 
   it('photos stay cells beside row cards', () => {

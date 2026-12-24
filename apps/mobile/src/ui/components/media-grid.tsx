@@ -11,6 +11,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 import { HeroSourceView, useHeroSource } from '@/ui/transition';
 
+import { Icon } from './icon';
 import { List } from './list';
 import type { ListProps } from './list';
 import { ListEdgeRoom } from './list-side-room';
@@ -42,6 +43,8 @@ type PhotoCell = {
   image: { key: string; url: string; blurhash: string | null };
   alt: string;
   href: string;
+  /** What a mark at the corner says: more than one slide, or a video. */
+  mark?: 'slides' | 'video';
 };
 
 export type MediaGridProps = {
@@ -98,6 +101,17 @@ const OUTLINE: ViewStyle = {
 };
 // A canvas is 4:5, so a square shows the middle of it.
 const CELL: ViewStyle = { overflow: 'hidden', justifyContent: 'center' };
+const MARK: ViewStyle = {
+  position: 'absolute',
+  top: space.x2,
+  right: space.x2,
+  width: size.gridBadge,
+  height: size.gridBadge,
+  borderRadius: radius.small,
+  alignItems: 'center',
+  justifyContent: 'center',
+  pointerEvents: 'none',
+};
 /** The link's place: over the whole canvas. */
 const OVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 /** How one cell is drawn: its shape, its corners, and the corner its focus ring follows. */
@@ -210,7 +224,7 @@ function CanvasCellView({
  * A cell that holds a photo: a link named by the photo's alt text, with the photo, cropped to the
  * cell, over its own flat color. The photo itself reaches no screen reader. Pressing the cell runs
  * MO-press on its content; under a pointer and with focus the cell is outlined inside its own box,
- * so nothing moves. Nothing else is ever drawn over the photo: no badge, no count. The cell is a
+ * so nothing moves. Over the photo stands one small mark at most: more slides, or a video. The cell is a
  * source of MO-grid-to-post: under the transition's provider a press grows the photo, cropped as
  * the cell crops it, into the post's media box, and the transition takes the press; any other
  * press is the link's own.
@@ -287,6 +301,18 @@ function PhotoCellView({
                 />
               </Suspense>
             </View>
+            {cell.mark === undefined ? null : (
+              <View
+                style={[MARK, { backgroundColor: theme.color.mediaControlBg }]}
+                testID={`${testID}-mark`}
+              >
+                <Icon
+                  name={cell.mark === 'video' ? 'playFilled' : 'slides'}
+                  size="small"
+                  tone="onMedia"
+                />
+              </View>
+            )}
             {hovered || focused ? (
               <View style={[OUTLINE, shape.corners, { borderColor: theme.color.rule }]} />
             ) : null}
@@ -304,7 +330,7 @@ function PhotoCellView({
  * across the whole grid on a line of its own (D-521). The caller always gives an office or a person
  * both forms and never measures. A photo, a slide and every square are cells at every width.
  * Cells sit `gap` apart and the grid's outer edges stay flush. Nothing is ever drawn over a cell
- * but the outline under a pointer and with keyboard focus. A photo cell opens its post by
+ * but a photo's one mark, and the outline under a pointer and with keyboard focus. A photo cell opens its post by
  * MO-grid-to-post; a canvas cell and a row card open theirs as any link does.
  */
 export function MediaGrid({

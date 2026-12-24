@@ -13,11 +13,12 @@ import { Link } from '@/ui/components/link';
 import { ListRow } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
 import { OfficeTile } from '@/ui/components/office-tile';
+import { Pressable } from '@/ui/components/pressable';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { rule, space } from '@/ui/tokens';
+import { radius, rule, size, space } from '@/ui/tokens';
 
 import type { MenuAnchor } from './post-menus';
 import { presentComment } from './present-comment';
@@ -120,6 +121,49 @@ export function TagRows({ tags }: { tags: PostData['tags'] }): JSX.Element | nul
   );
 }
 
+const CHIPS: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  columnGap: space.x2,
+  paddingBottom: space.x2,
+};
+const CHIP_ROOM: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const CHIP: ViewStyle = {
+  borderRadius: radius.full,
+  paddingVertical: space.x1,
+  paddingHorizontal: space.x3,
+};
+
+/** The post's tags as small chips, where a pane has no height for a row each: links to their pages. */
+export function TagChips({ tags }: { tags: PostData['tags'] }): JSX.Element | null {
+  const theme = useTheme();
+  if (tags.length === 0) {
+    return null;
+  }
+  return (
+    <View style={CHIPS}>
+      {tags.map(({ tag, href }) => (
+        <Pressable
+          key={`${tag.targetType}:${tag.id}`}
+          role="link"
+          href={href}
+          label={tag.label}
+          radius={radius.full}
+          testID={`post.tag-row-${tag.targetType}`}
+        >
+          <View style={CHIP_ROOM}>
+            <View style={[CHIP, { backgroundColor: theme.color.tintBlue }]}>
+              <Text role="meta" tone="onTintBlue" numberOfLines={1}>
+                {tag.label}
+              </Text>
+            </View>
+          </View>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 /** The heading of the comments with their count, and one line where there are none yet. */
 export function CommentsHeading({ data }: { data: PostData }): JSX.Element {
   const { t, locale } = usePostT();
@@ -196,7 +240,14 @@ export function SignInLine({
  * that sends it and is dropped when the comment is accepted. A refusal is said above the field.
  * Under a removed post the bar says comments are closed, and a visitor is asked to sign in.
  */
-export function PostComposer({ data }: { data: PostData }): JSX.Element {
+export function PostComposer({
+  data,
+  ground = 'page',
+}: {
+  data: PostData;
+  /** What the post stands on. */
+  ground?: 'page' | 'surface';
+}): JSX.Element {
   const { t } = usePostT();
   const layout = useBreakpoint();
   const { composer } = data;
@@ -246,6 +297,7 @@ export function PostComposer({ data }: { data: PostData }): JSX.Element {
               }
         }
         closedText={closed ? t('post:comments.closed') : null}
+        ground={ground}
         testID="post.comment"
       />
     </View>

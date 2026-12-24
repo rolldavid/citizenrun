@@ -25,9 +25,9 @@ const TAGS = {
 type Takes<C> = C extends JSXElementConstructor<infer P> ? P : C;
 
 describe('primitives', () => {
-  it('dom.ts exports the fourteen primitives and the three helpers, and nothing else', () => {
+  it('dom.ts exports the fourteen primitives and the four helpers, and nothing else', () => {
     expect(Object.keys(dom).sort()).toEqual(
-      [...Object.keys(TAGS), 'faceAttrs', 'fontAttrs', 'svgRootProps'].sort(),
+      [...Object.keys(TAGS), 'faceAttrs', 'fieldFace', 'fontAttrs', 'svgRootProps'].sort(),
     );
     expect(Object.keys(TAGS)).toHaveLength(14);
   });
@@ -53,6 +53,8 @@ describe('primitives', () => {
     expectTypeOf<Takes<typeof native.Text>>().toEqualTypeOf<Takes<typeof dom.Text>>();
     expectTypeOf<Takes<typeof native.TSpan>>().toEqualTypeOf<Takes<typeof dom.TSpan>>();
     expectTypeOf<Takes<typeof native.fontAttrs>>().toEqualTypeOf<Takes<typeof dom.fontAttrs>>();
+    expectTypeOf<Takes<typeof native.faceAttrs>>().toEqualTypeOf<Takes<typeof dom.faceAttrs>>();
+    expectTypeOf<Takes<typeof native.fieldFace>>().toEqualTypeOf<Takes<typeof dom.fieldFace>>();
     expectTypeOf<ReturnType<typeof native.svgRootProps>>().toEqualTypeOf<
       ReturnType<typeof dom.svgRootProps>
     >();
