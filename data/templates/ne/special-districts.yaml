@@ -114,6 +114,17 @@ special_districts:
           quote: 'Except as provided in subsection (2) of this section, members of the board shall hold office for a period of six years from the first Tuesday after the first Monday in January following their election or until their successors are elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-540(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-540'
+          quote: 'until the first Tuesday after the first Monday in January'
+          citation: 'Neb. Rev. Stat. 32-540'
         schedule: 'ne_district_primary_general'
         track_set: 'ne_district_nonpartisan'
         partisan:
@@ -384,6 +395,17 @@ special_districts:
           quote: 'Except for members initially appointed pursuant to section 3-611, members shall serve for terms of six years and shall be nominated and elected in the manner provided by law for election of nonpartisan officers of the county.'
           citation: 'Neb. Rev. Stat. 32-548'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'thu'
+            year_offset: 1
+          source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+          quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+          citation: 'Neb. Const. art. XVII, sec. 5; Neb. Rev. Stat. 32-549'
         schedule: 'ne_district_primary_general'
         track_set: 'ne_district_nonpartisan'
         partisan:

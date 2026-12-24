@@ -385,7 +385,8 @@ describe('Nebraska statute pass, municipal', () => {
     // terms on "the first regular meeting of the city council in December" (16-302.01); the
     // second-class mayor and council and the village board likewise (17-107(1), 17-104, 17-202).
     // A term start is a month with a day or an nth weekday, so none of these is written; Lincoln's
-    // is its charter's, and no section read fixes the township board's.
+    // is its charter's. Township boards follow Neb. Const. art. XVII, sec. 5 (first Thursday in
+    // January for 2027 and 2029).
     for (const key of [
       'omaha-mayor',
       'omaha-city-council',
@@ -396,10 +397,15 @@ describe('Nebraska statute pass, municipal', () => {
       'second-class-mayor',
       'second-class-city-council',
       'village-board-of-trustees',
-      'township-board',
     ]) {
       expect(entry(key).term_start, key).toBeNull();
     }
+    expect(entry('township-board').term_start?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'thu' },
+      year_offset: 1,
+    });
   });
 
   it('no township officer is elected apart from the township board', () => {

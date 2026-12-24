@@ -497,15 +497,25 @@ describe('Iowa statute pass, special-district', () => {
   });
 
   it('terms start as the law says', () => {
-    // 161A.5(2)(a) and 176A.7(1) start the commissioners' and council members' terms on the first
-    // day of January that is not a Sunday or (legal) holiday, and 39.8 does the same for the
-    // hospital trustees: a day moved past Sundays and holidays, which no term-start form states.
-    // 357.13 fixes no day, and 357H.6 starts a zone trustee's term at the election's
-    // certification. So no entry of this family has a term start.
+    // Iowa Code 39.8 starts even-year soil conservation, agricultural extension, and county
+    // hospital trustee terms on January 2 (first day of January not a Sunday or legal holiday;
+    // exact through 2031). Benefited water districts (357.13) and rural improvement zones (357H.6)
+    // carry no fixed start date.
     const entries = familyEntries();
     expect(entries.map((o) => o.key).sort()).toEqual([...FAMILY_KEYS].sort());
+    const jan2 = { month: 1, day: 2, nth_weekday: null, year_offset: 1 };
+    const jan2Keys = new Set([
+      'soil-and-water-conservation-district-commissioners',
+      'county-agricultural-extension-council',
+      'county-public-hospital-trustees',
+    ]);
     for (const entry of entries) {
-      expect(entry.term_start, entry.key).toBeNull();
+      if (jan2Keys.has(entry.key)) {
+        expect(entry.term_start?.value, entry.key).toEqual(jan2);
+        expect(entry.term_start?.citation, entry.key).toBe('Iowa Code 39.8');
+      } else {
+        expect(entry.term_start, entry.key).toBeNull();
+      }
     }
   });
 

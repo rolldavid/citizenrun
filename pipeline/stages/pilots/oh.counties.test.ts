@@ -130,12 +130,12 @@ const COUNTY_KEYS = [...MOVED_KEYS, ...ADDED_KEYS];
  * the qualifications of R.C. 309.02 and 311.01(B).
  */
 const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
-  'county-commissioner': ['pay'],
-  'county-auditor': ['body_size', 'stagger'],
-  'county-treasurer': ['body_size', 'stagger', 'pay'],
+  'county-commissioner': ['pay', 'eligibility'],
+  'county-auditor': ['body_size', 'stagger', 'eligibility'],
+  'county-treasurer': ['body_size', 'stagger', 'pay', 'eligibility'],
   'prosecuting-attorney': ['body_size', 'stagger', 'pay', 'eligibility', 'job_restrictions'],
   sheriff: ['body_size', 'stagger', 'eligibility', 'pay'],
-  'county-recorder': ['body_size', 'stagger', 'pay'],
+  'county-recorder': ['body_size', 'stagger', 'pay', 'eligibility'],
 };
 
 /** The fields the statute pass filled on a moved entry, each empty in the single file (D-942). */
@@ -315,13 +315,31 @@ describe('Ohio counties fragment', () => {
     // The completed qualifications, each from its office's own section.
     const kinds = (key: string) =>
       (after.get(key)?.eligibility ?? []).map((e) => [e.kind, e.citation]);
-    expect(kinds('prosecuting-attorney')).toEqual([['other', 'R.C. 309.02']]);
+    const GUIDE_CIT = 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide';
+    expect(kinds('prosecuting-attorney')).toEqual([
+      ['other', 'R.C. 309.02'],
+      ['residency', GUIDE_CIT],
+      ['registered_voter', GUIDE_CIT],
+    ]);
     expect(kinds('sheriff')).toEqual([
       ['residency', 'R.C. 311.01(B)(2)'],
       ['other', 'R.C. 311.01(B)(4)'],
+      ['registered_voter', GUIDE_CIT],
+      [
+        'other',
+        'County Commissioners Association of Ohio, County Commissioner Handbook (R.C. 311.01(B))',
+      ],
     ]);
-    expect(kinds('county-engineer')).toEqual([['other', 'R.C. 315.02']]);
-    expect(kinds('county-coroner')).toEqual([['other', 'R.C. 313.02(A)(1)']]);
+    expect(kinds('county-engineer')).toEqual([
+      ['other', 'R.C. 315.02'],
+      ['residency', GUIDE_CIT],
+      ['registered_voter', GUIDE_CIT],
+    ]);
+    expect(kinds('county-coroner')).toEqual([
+      ['other', 'R.C. 313.02(A)(1)'],
+      ['residency', GUIDE_CIT],
+      ['registered_voter', GUIDE_CIT],
+    ]);
     expect(after.get('prosecuting-attorney')?.job_restrictions.map((e) => e.kind)).toEqual([
       'outside_employment_ban',
     ]);
