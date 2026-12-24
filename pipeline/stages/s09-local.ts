@@ -1809,6 +1809,15 @@ import {
   readAuroraCouncil,
 } from '../sources/state-local-rosters/co-aurora-council.ts';
 import { CO_SPECIAL_DISTRICT_BOARD_READERS } from '../sources/state-local-rosters/co-special-district-boards.ts';
+import { MN_BATCH23_READERS } from '../sources/state-local-rosters/mn-townships-batch23.ts';
+import { ND_BATCH23_READERS } from '../sources/state-local-rosters/nd-townships-batch23.ts';
+import { NY_BATCH23_READERS } from '../sources/state-local-rosters/ny-officials-batch23.ts';
+import { OH_BATCH23_READERS } from '../sources/state-local-rosters/oh-officials-batch23.ts';
+import {
+  IL_BATCH23_READERS,
+  MI_BATCH23_READERS,
+  WI_BATCH23_READERS,
+} from '../sources/state-local-rosters/wi-mi-il-officials-batch23.ts';
 import {
   MD_MONTGOMERY_COUNCIL,
   readMontgomeryCouncil,
@@ -9235,6 +9244,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       MI_MONROE_PRECINCT_DELEGATES.key,
       (ctx) => readEvPartyBatch19(ctx, 'mi-monroe-precinct-delegates'),
     ],
+    ...MI_BATCH23_READERS,
   ],
   MN: [
     [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
@@ -9251,6 +9261,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MN_MURRAY_TOWNSHIPS.key, readMnMurrayTownships],
     [MN_STPAUL_COUNCIL.key, readStPaulCouncil],
     [MN_MASWCD_SWCD_WEBSITES.key, readMnMaswcdSwcdWebsites],
+    ...MN_BATCH23_READERS,
   ],
   MO: [
     [MO_MANUAL.key, readMissouriManual],
@@ -9317,6 +9328,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       ND_REPUBLICAN_EXECUTIVE_COMMITTEE.key,
       (ctx) => readStatePartyBatch19(ctx, 'nd-republican-executive-committee'),
     ],
+    ...ND_BATCH23_READERS,
   ],
   NC: [
     [NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)],
@@ -9394,6 +9406,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       NY_WESTCHESTER_DEMOCRATIC_COUNTY_COMMITTEE.key,
       (ctx) => readNyWestchesterEvCountyCommittee(ctx),
     ],
+    ...NY_BATCH23_READERS,
   ],
   NJ: [
     [NJ_DCA, readNjMayors],
@@ -9507,6 +9520,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OH_WOOD_DEMOCRATIC_CENTRAL_COMMITTEE.key, (ctx) => readOhWoodDemocraticCentralCommittee(ctx)],
     [OH_WOOD_REPUBLICAN_CENTRAL_COMMITTEE.key, (ctx) => readOhWoodRepublicanCentralCommittee(ctx)],
     [OH_DEMOCRATIC_OFFICERS.key, (ctx) => readOhDemocraticOfficers(ctx)],
+    ...OH_BATCH23_READERS,
   ],
   OR: [
     [OR_PORTLAND_COUNCIL.key, readPortlandCouncil],
@@ -9691,6 +9705,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       (ctx) => readIlMontgomeryRepublicanCommitteepersons(ctx),
     ],
     [IL_SBE_OFFICIALS.key, (ctx) => readIlSbeOfficials(ctx)],
+    ...IL_BATCH23_READERS,
   ],
   RI: [
     [RI_MUNICIPAL_WEBSITES.key, (ctx) => readRhodeIslandMunicipalWebsites(ctx)],
@@ -9876,6 +9891,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       WI_DEMOCRATIC_CONGRESSIONAL_CHAIRS.key,
       (ctx) => readStatePartyBatch19(ctx, 'wi-democratic-congressional-chairs'),
     ],
+    ...WI_BATCH23_READERS,
   ],
   WY: [
     [WY_COUNTY_CLERKS.key, (ctx) => readWyomingCountyClerks(ctx)],

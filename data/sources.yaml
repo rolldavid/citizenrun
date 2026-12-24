@@ -60589,3 +60589,523 @@
   notes: 'Covers 12 Benzie County townships and municipalities with zero contact PII retained.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-meeker-townships
+  kind: crawl_host
+  name: 'Meeker County Township and City Officers'
+  publisher: 'Meeker County Auditor'
+  url: https://www.meekercountymn.gov/DocumentCenter/View/1764/Township--City-Offices-?bidId=
+  terms_url: https://www.meekercountymn.gov/site/copyright
+  terms_read_on: 2026-12-23
+  basis: 'Official Minnesota county auditor directory of sitting township supervisors, clerks, treasurers, and city council/mayor officeholders; standard copyright notice places no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Meeker County Auditor'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MN
+  hosts: [www.meekercountymn.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.meekercountymn.gov/DocumentCenter/View/1764/Township--City-Offices-?bidId=',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Streamed transiently in memory; discards all home address, phone, and email columns at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-beltrami-townships
+  kind: crawl_host
+  name: 'Beltrami County Township and City Officers List'
+  publisher: 'Beltrami County Auditor-Treasurer'
+  url: https://www.beltramicountymn.gov/media/e4vfs1jr/town-officers.pdf
+  terms_url: https://www.beltramicountymn.gov/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Minnesota county directory of sitting township and city officers; privacy policy places no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Beltrami County Auditor-Treasurer'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MN
+  hosts: [www.beltramicountymn.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.beltramicountymn.gov/media/e4vfs1jr/town-officers.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt permits /media/ for User-agent *. Streamed transiently in memory; reads only unit, title, and officer name columns and drops all address, phone, and email columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-mclean-townships
+  kind: crawl_host
+  name: 'McLean County 2026 Township Officers List'
+  publisher: 'McLean County Auditor'
+  url: https://www.mcleancountynd.gov/image/cache/2026_Township_Officers_List-Accessible.pdf
+  terms_url: https://www.mcleancountynd.gov/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official North Dakota county directory of sitting 2026 township chairmen, supervisors, clerks, treasurers, and assessors; privacy policy places no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'McLean County Auditor'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ND
+  hosts: [www.mcleancountynd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.mcleancountynd.gov/image/cache/2026_Township_Officers_List-Accessible.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt permits /image/cache/ for User-agent *. Streamed transiently in memory; extracts only township, office, and officer name and discards all street addresses and phone numbers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-ramsey-townships
+  kind: crawl_host
+  name: 'Ramsey County 2026 Township and City Officers List'
+  publisher: 'Ramsey County Auditor'
+  url: https://www.ramseycountynd.gov/DocumentCenter/View/953/TOWNSHIP-OFFICERS-LIST-for-website
+  terms_url: https://www.ramseycountynd.gov/site/copyright
+  terms_read_on: 2026-12-23
+  basis: 'Official North Dakota county directory of sitting 2026 township and city officers; copyright notice places no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Ramsey County Auditor'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ND
+  hosts: [www.ramseycountynd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ramseycountynd.gov/DocumentCenter/View/953/TOWNSHIP-OFFICERS-LIST-for-website',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Streamed transiently in memory; reads only unit, title, and name columns and skips dissolved cities and contact columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-dickey-townships
+  kind: crawl_host
+  name: 'Dickey County Township Officials Directory'
+  publisher: 'Dickey County Auditor'
+  url: https://dickeynd.com/ufile/f1/QuickLinks/New_Officials_2025.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official North Dakota county directory of sitting township clerks, treasurers, assessors, and supervisors; no restrictive terms page published.'
+  licence_spdx: null
+  attribution: 'Dickey County Auditor'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ND
+  hosts: [dickeynd.com]
+  robots_decisions:
+    - {
+        url: 'https://dickeynd.com/ufile/f1/QuickLinks/New_Officials_2025.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt answered 404 (all paths allowed). Streamed transiently in memory; drops all address, phone, and email lines at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-mountrail-townships
+  kind: crawl_host
+  name: 'Mountrail County 2026 Township Directory'
+  publisher: 'Mountrail County Auditor'
+  url: https://www.co.mountrail.nd.us/Documents/Uploads/2026-PDF-Township-Directory.pdf
+  terms_url: https://www.co.mountrail.nd.us/privacypolicy
+  terms_read_on: 2026-12-23
+  basis: 'Official North Dakota county directory of sitting 2026 township supervisors, clerks, treasurers, and assessors; privacy policy places no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Mountrail County Auditor'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ND
+  hosts: [www.co.mountrail.nd.us]
+  robots_decisions:
+    - {
+        url: 'https://www.co.mountrail.nd.us/Documents/Uploads/2026-PDF-Township-Directory.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt answered 404 (all paths allowed). Streamed transiently in memory; skips vacant seats, county-contracted assessor rows, and all street addresses and phones.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-wood-officials
+  kind: crawl_host
+  name: 'Wood County Board of Elections All-Offices Directory'
+  publisher: 'Wood County Board of Elections'
+  url: https://boe.woodcountyohio.gov/DocumentCenter/View/229/All-Offices-PDF
+  terms_url: https://boe.woodcountyohio.gov/copyright
+  terms_read_on: 2026-12-23
+  basis: 'Official Ohio county Board of Elections directory of sitting local elected officials across county, city, village, township, and school-district offices; copyright notice places no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Wood County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [boe.woodcountyohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://boe.woodcountyohio.gov/DocumentCenter/View/229/All-Offices-PDF',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Streamed transiently in memory; filters to active unexpired local officeholders and drops all address, phone, fax, and email columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-greene-officials
+  kind: crawl_host
+  name: 'Greene County Board of Elections 2026 Elected Officials List'
+  publisher: 'Greene County Board of Elections'
+  url: https://www.boe.ohio.gov/greene/c/upload/EO_ElectedOfficials.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Ohio county Board of Elections 2026 elected officials roster covering county officers, cities, villages, townships, and school boards; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Greene County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [www.boe.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.boe.ohio.gov/greene/c/upload/EO_ElectedOfficials.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.boe.ohio.gov/robots.txt answered 404 (all paths allowed). Streamed transiently in memory; keeps active local officeholders only and excludes appointed staff, vacancies, and all contact columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-seneca-officials
+  kind: crawl_host
+  name: 'Seneca County Directory of Elected Officials'
+  publisher: 'Seneca County Auditor and Regional Planning'
+  url: https://senecacountyauditoroh.gov/api/Media?p=Regional+Planning/2025+Directory+Of+Elected+Officials+UPDATED+10-10-2025.pdf
+  terms_url: https://senecacountyauditoroh.gov/Disclaimer
+  terms_read_on: 2026-12-23
+  basis: 'Official Ohio county directory of local elected officials across county offices, townships, villages, and cities; disclaimer places no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Seneca County Auditor'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [senecacountyauditoroh.gov]
+  robots_decisions:
+    - {
+        url: 'https://senecacountyauditoroh.gov/api/Media?p=Regional+Planning/2025+Directory+Of+Elected+Officials+UPDATED+10-10-2025.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt permits /api/Media for User-agent *. Streamed transiently in memory; filters strictly to unexpired term dates and discards all addresses, phones, and emails.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-columbiana-officials
+  kind: crawl_host
+  name: 'Columbiana County Board of Elections Elected Officials Directory'
+  publisher: 'Columbiana County Board of Elections'
+  url: https://columbiana.boe.ohio.gov/wp-content/uploads/2026/08/Columbiana-County-Elected-Officials-1.21.25-updated-for-2026-8.25.2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Ohio county Board of Elections 2026 elected officials roster covering county officers, cities, villages, townships, and school boards; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Columbiana County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [columbiana.boe.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://columbiana.boe.ohio.gov/wp-content/uploads/2026/08/Columbiana-County-Elected-Officials-1.21.25-updated-for-2026-8.25.2026.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Streamed transiently in memory; skips federal/state rows, resigned members, and all street addresses.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-waupaca-officials
+  kind: crawl_host
+  name: 'Waupaca County 2026 Directory of Public Officials'
+  publisher: 'Waupaca County Clerk'
+  url: https://public4.co.waupaca.wi.us/CountyDirectory
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Wisconsin county clerk 2026 directory of sitting county board supervisors, town, village, city, and school board officials; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Waupaca County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WI
+  hosts: [public4.co.waupaca.wi.us]
+  robots_decisions:
+    - {
+        url: 'https://public4.co.waupaca.wi.us/CountyDirectory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt answered 404 (all paths allowed). Streamed transiently in memory; reads only semantic .card__title and .card__name fields and ignores all .card__rows contact elements.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-marquette-officials
+  kind: crawl_host
+  name: 'Marquette County 2026-2027 Directory of Officials'
+  publisher: 'Marquette County Clerk'
+  url: https://www.marquettecountywi.gov/wp-content/uploads/2026/12/2026-2027-County-Directory-in-Publisher-12.14.2026.pdf
+  terms_url: https://www.marquettecountywi.gov/privacy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Wisconsin county clerk directory of sitting town, village, and city elected officers; privacy policy places no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Marquette County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WI
+  hosts: [www.marquettecountywi.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.marquettecountywi.gov/wp-content/uploads/2026/12/2026-2027-County-Directory-in-Publisher-12.14.2026.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Streamed transiently in memory; emits active municipal officers and drops expired terms and all contact lines.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-manitowoc-officials
+  kind: crawl_host
+  name: 'Manitowoc County 2025-2026 Official Directory'
+  publisher: 'Manitowoc County Clerk'
+  url: https://manitowoccountywi.gov/wp-content/uploads/2025/10/2025-2026-Directory.pdf
+  terms_url: https://manitowoccountywi.gov/wp-content/uploads/2021/01/2016-is-6b-privacy-disclaimer.pdf
+  terms_read_on: 2026-12-23
+  basis: 'Official Wisconsin county clerk directory of sitting county board supervisors and town, village, and city officers; privacy disclaimer places no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Manitowoc County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WI
+  hosts: [manitowoccountywi.gov]
+  robots_decisions:
+    - {
+        url: 'https://manitowoccountywi.gov/wp-content/uploads/2025/10/2025-2026-Directory.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt permits /wp-content/uploads/ (Crawl-delay: 10). Streamed transiently in memory; extracts county supervisors and municipal officers and drops all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-clinton-officials
+  kind: crawl_host
+  name: 'Clinton County 2025-2026 Directory'
+  publisher: 'Clinton County Clerk-Register'
+  url: https://www.clinton-county.org/DocumentCenter/View/1021/County-Directory-PDF?bidId=
+  terms_url: https://www.clinton-county.org/site/copyright
+  terms_read_on: 2026-12-23
+  basis: 'Official Michigan county clerk directory of sitting county commissioners, township boards, city councils, and village officials; copyright and privacy policies place no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Clinton County Clerk-Register'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [www.clinton-county.org]
+  robots_decisions:
+    - {
+        url: 'https://www.clinton-county.org/DocumentCenter/View/1021/County-Directory-PDF?bidId=',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Streamed transiently in memory; filters to active terms and discards all street addresses, phone numbers, and emails.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-ogle-officials
+  kind: crawl_host
+  name: 'Ogle County 2025-2027 Yearbook'
+  publisher: 'Ogle County Clerk and Recorder'
+  url: https://www.oglecountyil.gov/document_center/County%20Clerk/Yearbook/2025-%202027%20Yearbook.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Illinois county clerk 2025-2027 Yearbook listing sitting county board members, 24 township boards, and municipal officials; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Ogle County Clerk and Recorder'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [www.oglecountyil.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.oglecountyil.gov/document_center/County%20Clerk/Yearbook/2025-%202027%20Yearbook.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt answered 404 (all paths allowed). Streamed transiently in memory; filters county board members to active 2028 terms and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-chautauqua-officials
+  kind: crawl_host
+  name: 'Chautauqua County Municipal Directory'
+  publisher: 'Chautauqua County Board of Elections'
+  url: https://chautauquacountyny.gov/sites/default/files/document-files/2026-09/Municipal%20Directory%2009.24.2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official New York county 2026 municipal directory listing sitting county officers, legislators, town boards, city councils, and village boards; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Chautauqua County'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [chautauquacountyny.gov]
+  robots_decisions:
+    - {
+        url: 'https://chautauquacountyny.gov/sites/default/files/document-files/2026-09/Municipal%20Directory%2009.24.2026.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt permits /sites/default/files/ for User-agent *. Streamed transiently in memory; extracts only office, name, and party columns and drops all addresses, phones, and emails.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-livingston-officials
+  kind: crawl_host
+  name: 'Livingston County 2026 Directory'
+  publisher: 'Livingston County Board of Supervisors'
+  url: https://www.livingstoncountyny.gov/DocumentCenter/View/21367/2026-County-Directory?bidId=
+  terms_url: https://www.livingstoncountyny.gov/copyright
+  terms_read_on: 2026-12-23
+  basis: 'Official New York county 2026 directory of sitting town supervisors, town councilpersons, clerks, highway superintendents, and justices; copyright and privacy notices place no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Livingston County'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [www.livingstoncountyny.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.livingstoncountyny.gov/DocumentCenter/View/21367/2026-County-Directory?bidId=',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Streamed transiently in memory; excludes appointed staff, deputies, and all contact columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-montgomery-officials
+  kind: crawl_host
+  name: 'Montgomery County 2026 Directory'
+  publisher: 'Montgomery County'
+  url: https://www.montgomerycountyny.gov/documents/government/MontgomeryCountyDirectory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official New York county 2026 municipal directory of sitting town, village, and city elected officials; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Montgomery County'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [www.montgomerycountyny.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.montgomerycountyny.gov/documents/government/MontgomeryCountyDirectory.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows / for non-query URLs. Streamed transiently in memory; drops appointed staff, vacancies, and all address, phone, and email columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-fulton-officials
+  kind: crawl_host
+  name: 'Fulton County 2026 Directory'
+  publisher: 'Fulton County Board of Supervisors'
+  url: https://www.fultoncountyny.gov/sites/default/files/Fulton%20County%20Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official New York county 2026 directory of sitting town and village elected officials; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Fulton County'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [www.fultoncountyny.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.fultoncountyny.gov/sites/default/files/Fulton%20County%20Directory.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt permits /sites/default/files/ for User-agent *. Streamed transiently in memory; excludes appointed staff, water/sewer boards, and all contact lines.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-wayne-supervisors
+  kind: crawl_host
+  name: 'Wayne County 2026 Board of Supervisors'
+  publisher: 'Wayne County Board of Supervisors'
+  url: https://www.waynecountyny.gov/DocumentCenter/View/19490/2026_Supervisors?bidId=
+  terms_url: https://www.waynecountyny.gov/copyright
+  terms_read_on: 2026-12-23
+  basis: 'Official New York county 2026 roster of all 15 sitting town supervisors; copyright and privacy notices place no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Wayne County Board of Supervisors'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [www.waynecountyny.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.waynecountyny.gov/DocumentCenter/View/19490/2026_Supervisors?bidId=',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Streamed transiently in memory; reads only town and supervisor names and drops all addresses, phones, and emails.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
