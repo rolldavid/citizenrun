@@ -29,6 +29,7 @@ import {
 } from './load-money-stage.ts';
 import { applyMoneyUpsert } from './load-money-upsert.ts';
 import { moneyGate14, runMoneyGates } from './money-gates.ts';
+import { NOTICE_DELAY_SECONDS } from './notice-wait.ts';
 import type { KindBundleReader } from './reader.ts';
 
 // loadMoneyBundle of PIPE-money-loader: the eleven steps of the money loader, in order. Every
@@ -110,8 +111,6 @@ async function finish(
 
 /** At most this many people of one scope are written to stats.new_money_people (D-948). */
 const NEW_MONEY_PEOPLE_MAX = 2000;
-/** Load-triggered notices wait 30 minutes, so a revert can cancel them. */
-const NOTICE_DELAY_SECONDS = 1800;
 
 /**
  * Step 7's new money, read before the upserts inside the load transaction (D-948): for each staged
@@ -285,6 +284,12 @@ export async function loadMoneyBundle(
         gates,
         holds: [...holds],
         pending_filings: pendingFilings,
+        // The notices of an earlier load of this bundle wait through the hold (D-1115).
+        new_money_people: await withKeptNotices(
+          db,
+          { bundleId, now: opts.now, field: 'new_money_people', max: NEW_MONEY_PEOPLE_MAX },
+          {},
+        ),
       });
     }
   }

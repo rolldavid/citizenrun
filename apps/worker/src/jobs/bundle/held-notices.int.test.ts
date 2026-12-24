@@ -1,0 +1,275 @@
+import type { Db } from '@citizenrun/db';
+import { insertLoadingBundle } from '@citizenrun/db/bundle';
+import {
+  fixtureFilingRow,
+  fixtureFilingSource,
+  fixtureVersion,
+  getTestDb,
+  insertDeclaration,
+  insertFollow,
+  insertUser,
+  resetStorage,
+  writeFixtureBundle,
+  zzBundle,
+  zzGeometry,
+} from '@citizenrun/db/testing';
+import type { FixtureRows } from '@citizenrun/db/testing';
+import {
+  censusJurisdictionKey,
+  civicId,
+  electionKey,
+  filingTrackKey,
+  stateJurisdictionKey,
+} from '@citizenrun/shared';
+import type { BFiling, JobPayload } from '@citizenrun/shared';
+import { FakeClock } from '@citizenrun/shared/testing';
+import { sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { peekQueue, runJob } from '../../testing/job.ts';
+import { notifyEvent } from '../notify/event.ts';
+import { filingsMatch } from './filings-match.ts';
+import { bundleLoad } from './load.ts';
+
+// The notices of a full bundle its filings match holds (D-1115), through the real jobs: the load
+// queues the deadline notices, the match queues the filing notices of the states it commits and
+// holds the bundle for the state that crosses its ceiling, and an admin settles it days later.
+
+const TODAY = '2027-01-15';
+const START = Date.parse('2027-01-15T06:00:00Z');
+const HOUR = 60 * 60 * 1000;
+const ZZ_SEAT = 'zz-fixture-seat-001'; // no filing window is open in ZZ, so one new filing holds it
+const ZY_SEAT = 'zy-fixture-seat-001'; // its window is open, so one new filing matches
+
+let db: Db;
+
+function datePlus(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+const GENERAL = datePlus(TODAY, 200);
+const electionOf = (seat: string): string => electionKey(seat, GENERAL, 'general', null);
+
+/** The first row of a file with a key, copied. */
+function copyOf(
+  rows: readonly Record<string, unknown>[] | undefined,
+  field: string,
+  value: string,
+): Record<string, unknown> {
+  const found = rows?.find((row) => row[field] === value);
+  if (found === undefined) {
+    throw new Error(`No row with ${field} ${value}.`);
+  }
+  return structuredClone(found);
+}
+
+/** The ZZ fixture bundle with a second state, ZY: one county seat whose filing window is open. */
+function twoStates(): FixtureRows {
+  const files = zzBundle({ today: TODAY });
+  const state = copyOf(files.jurisdictions, 'kind', 'state');
+  const seat = copyOf(files.offices, 'source_key', ZZ_SEAT);
+  const election = copyOf(files.elections, 'source_key', electionOf(ZZ_SEAT));
+  const track = copyOf(files.filing_tracks, 'election_key', electionOf(ZZ_SEAT));
+  const county = censusJurisdictionKey('980001');
+  files.jurisdictions?.push(
+    { ...state, source_key: stateJurisdictionKey('ZY'), state: 'ZY', name: 'Fixture Other State' },
+    { ...state, source_key: county, kind: 'county', state: 'ZY', name: 'Fixture Other County' },
+  );
+  files.offices?.push({
+    ...seat,
+    source_key: ZY_SEAT,
+    slug: ZY_SEAT,
+    jurisdiction_key: county,
+    title: 'Fixture Other Seat',
+  });
+  files.elections?.push({ ...election, source_key: electionOf(ZY_SEAT), office_key: ZY_SEAT });
+  files.filing_tracks?.push({
+    ...track,
+    source_key: filingTrackKey(electionOf(ZY_SEAT), 'nonpartisan'),
+    election_key: electionOf(ZY_SEAT),
+    opens_on: datePlus(TODAY, -10),
+    closes_on: datePlus(TODAY, 30),
+  });
+  return files;
+}
+
+function filing(state: 'ZZ' | 'ZY', seat: string, last: string): BFiling {
+  return fixtureFilingRow({
+    state,
+    source: `${state.toLowerCase()}-list`,
+    officeHint: seat,
+    raw: {
+      name: `Fixture ${last}`,
+      first_name: 'Fixture',
+      last_name: last,
+      election_date: GENERAL,
+    },
+  });
+}
+
+async function publish(minute: number, files: FixtureRows): Promise<string> {
+  const version = fixtureVersion(`2027-01-15T06:${String(minute).padStart(2, '0')}:00Z`, 'full');
+  await writeFixtureBundle({
+    version,
+    files,
+    geometry: zzGeometry(),
+    filingSources: (files.filings ?? []).map((row) =>
+      fixtureFilingSource(String(row.source), 1, { state: String(row.state) }),
+    ),
+  });
+  const id = await db.transaction((tx) => insertLoadingBundle(tx, { version, kind: 'full' }));
+  if (id === null) {
+    throw new Error('A bundle of this version already exists.');
+  }
+  return id;
+}
+
+async function statusOf(bundleId: string): Promise<string | undefined> {
+  const [row] = await db.execute<{ status: string }>(
+    sql`select status from data_bundles where id = ${bundleId}::uuid`,
+    'objects',
+  );
+  return row?.status;
+}
+
+async function settle(bundleId: string, status: 'loading' | 'rejected'): Promise<void> {
+  await db.execute(sql`update data_bundles set status = ${status} where id = ${bundleId}::uuid`);
+}
+
+/** J-bundle.load and the J-filings.match it queued, at one time. */
+async function loadAndMatch(bundleId: string, mode: 'new' | 'approved', at: number): Promise<void> {
+  const clock = new FakeClock(new Date(at));
+  await db.execute(sql`delete from pgboss.job where name = 'filings.match'`);
+  const loaded = await runJob(bundleLoad, { bundleId, mode }, { clock });
+  expect(loaded.outcome, String(loaded.error)).toBe('completed');
+  const queued = await peekQueue('filings.match');
+  expect(queued).toHaveLength(1);
+  const payload = queued[0]?.data as JobPayload<'filings.match'>;
+  expect(payload).toEqual({ bundleId, approved: mode === 'approved' });
+  const matched = await runJob(filingsMatch, payload, { clock });
+  expect(matched.outcome, String(matched.error)).toBe('completed');
+}
+
+/** Takes every queued notice off the queue and runs it, as the worker does when its time comes. */
+async function runNotices(at: number): Promise<string[]> {
+  const queued = await peekQueue('notify.event');
+  await db.execute(sql`delete from pgboss.job where name = 'notify.event'`);
+  const clock = new FakeClock(new Date(at));
+  for (const job of queued) {
+    const ran = await runJob(notifyEvent, job.data as JobPayload<'notify.event'>, { clock });
+    expect(ran.outcome, String(ran.error)).toBe('completed');
+  }
+  return queued.map((job) => (job.data as { event: string }).event).sort();
+}
+
+/** Every stored row as recipient, type and candidacy. */
+async function told(): Promise<string[]> {
+  const rows = await db.execute<{ line: string }>(
+    sql`select concat_ws(' ', user_id, type, target ->> 'candidacy_id') as line from notifications`,
+    'objects',
+  );
+  return rows.map((row) => row.line).sort();
+}
+
+/** The held bundle: ZZ's closing date moved, one new filing in each state, and who hears of it. */
+async function heldBundle() {
+  await loadBase();
+  const officeId = (seat: string) => civicId('offices', seat);
+  const runner = await insertUser(db);
+  await insertDeclaration(db, {
+    userId: runner.id,
+    officeId: officeId(ZZ_SEAT),
+    electionId: civicId('elections', electionOf(ZZ_SEAT)),
+  });
+  const followerOf = async (seat: string): Promise<string> => {
+    const user = await insertUser(db);
+    await insertFollow(db, {
+      followerId: user.id,
+      targetType: 'office',
+      targetId: officeId(seat),
+    });
+    return user.id;
+  };
+  const zzFollower = await followerOf(ZZ_SEAT);
+  const zyFollower = await followerOf(ZY_SEAT);
+
+  const files = twoStates();
+  const track = files.filing_tracks?.find((row) => row.election_key === electionOf(ZZ_SEAT));
+  if (track === undefined) {
+    throw new Error('No such track.');
+  }
+  track.closes_on = datePlus(String(track.closes_on), 5);
+  const zz = filing('ZZ', ZZ_SEAT, 'Heldstate');
+  const zy = filing('ZY', ZY_SEAT, 'Matchedstate');
+  const bundleId = await publish(1, { ...files, filings: [zz, zy] });
+  await loadAndMatch(bundleId, 'new', START + 24 * HOUR);
+  expect(await statusOf(bundleId)).toBe('held');
+  const candidacyOf = (row: BFiling) => civicId('candidacies', row.filing_key);
+  return {
+    bundleId,
+    runnerId: runner.id,
+    zzFollower,
+    zyFollower,
+    zz: candidacyOf(zz),
+    zy: candidacyOf(zy),
+  };
+}
+
+async function loadBase(): Promise<void> {
+  const bundleId = await publish(0, twoStates());
+  const loaded = await runJob(
+    bundleLoad,
+    { bundleId, mode: 'new' },
+    { clock: new FakeClock(new Date(START)) },
+  );
+  expect(loaded.outcome, String(loaded.error)).toBe('completed');
+  expect(await statusOf(bundleId)).toBe('loaded');
+}
+
+beforeEach(async () => {
+  db = getTestDb();
+  await resetStorage();
+  await db.execute(sql`delete from staging.bundle_rows`);
+});
+
+describe('the notices of a bundle its filings match holds', () => {
+  it('each go out exactly once when an admin approves it more than a day later', async () => {
+    const held = await heldBundle();
+    const heldAt = START + 24 * HOUR;
+    // The changed date of ZZ and the filing of ZY, the state that matched.
+    expect(await runNotices(heldAt + HOUR / 2)).toEqual(['deadline_changed', 'new_candidacy']);
+    expect(await runNotices(heldAt + 30 * HOUR)).toEqual(['deadline_changed', 'new_candidacy']);
+    expect(await told()).toEqual([]);
+
+    // The approval: the row back to loading, the load again, then the match without its hold.
+    const approvedAt = heldAt + 50 * HOUR;
+    await settle(held.bundleId, 'loading');
+    await loadAndMatch(held.bundleId, 'approved', approvedAt);
+    expect(await statusOf(held.bundleId)).toBe('loaded');
+    // The two still waiting and the filing of ZZ; nothing is raised a second time.
+    expect(await runNotices(approvedAt + HOUR / 2)).toEqual([
+      'deadline_changed',
+      'new_candidacy',
+      'new_candidacy',
+    ]);
+    expect(await told()).toEqual(
+      [
+        `${held.runnerId} deadline_changed`,
+        // The runner of the seat is asked whether the new filing is theirs.
+        `${held.runnerId} claim_prompt ${held.zz}`,
+        `${held.zzFollower} new_filing ${held.zz}`,
+        `${held.zyFollower} new_filing ${held.zy}`,
+      ].sort(),
+    );
+    expect(await runNotices(approvedAt + HOUR)).toEqual([]);
+  });
+
+  it('send nothing when the held bundle is rejected', async () => {
+    const held = await heldBundle();
+    const heldAt = START + 24 * HOUR;
+    await runNotices(heldAt + HOUR / 2);
+    await settle(held.bundleId, 'rejected');
+    expect(await runNotices(heldAt + 30 * HOUR)).toEqual(['deadline_changed', 'new_candidacy']);
+    expect(await told()).toEqual([]);
+    expect(await peekQueue('notify.event')).toEqual([]);
+  });
+});

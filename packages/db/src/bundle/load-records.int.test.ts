@@ -1404,34 +1404,63 @@ describe('new roll calls', () => {
   });
 
   /** Loads the same bundle again under its own row, as an admin's reload does. */
-  async function reload(rows: RecordsFixtureRows, version: string, bundleId: string, now: Date) {
+  async function reload(
+    rows: RecordsFixtureRows,
+    version: string,
+    bundleId: string,
+    now: Date,
+    run: { approved: boolean; ends: 'loaded' | 'held' } = { approved: false, ends: 'loaded' },
+  ) {
     await db.execute(sql`update data_bundles set status = 'loading' where id = ${bundleId}::uuid`);
     const path = await writeRecordsFixture(buildRecordsFixture(rows, { version }), dir);
     const result = await loadRecordsBundle(db, diskReader(path), path, {
       bundleId,
-      approved: false,
+      approved: run.approved,
       now,
       enqueue,
     });
-    expect(result.status).toBe('loaded');
+    expect(result.status).toBe(run.ends);
   }
 
-  it('a bundle loaded again within the day keeps its roll calls for the notice still waiting', async () => {
+  it('a bundle loaded again within 7 days keeps its roll calls for the notice still waiting', async () => {
     await loaded(baseRecordsRows(world));
     const version = '20260601T113000Z-records';
     const { bundleId } = await load(withRollCallsOn([TODAY]), { fixture: { version } });
-    const later = new Date(RECORDS_LOAD_NOW.getTime() + 24 * 60 * 60 * 1000);
+    const later = new Date(RECORDS_LOAD_NOW.getTime() + (7 * 24 * 60 + 30) * 60 * 1000);
     await reload(withRollCallsOn([TODAY]), version, bundleId, later);
     expect(await newRollCallsOf(bundleId)).toEqual({ [FIXTURE_HOUSE]: [rollCallId(7)] });
     // The notice of the first load is the only one.
     expect(await noticeJobs()).toHaveLength(1);
   });
 
-  it('a bundle loaded again days later starts with no roll calls', async () => {
+  it('a bundle held when it is loaded again keeps its roll calls until it is approved', async () => {
     await loaded(baseRecordsRows(world));
     const version = '20260601T113000Z-records';
     const { bundleId } = await load(withRollCallsOn([TODAY]), { fixture: { version } });
-    const later = new Date(RECORDS_LOAD_NOW.getTime() + 25 * 60 * 60 * 1000);
+    // Another bundle's roll calls of the body, so this one's fewer are held (records_gate_10).
+    await db.execute(
+      sql`insert into roll_calls
+          select (jsonb_populate_record(r, jsonb_build_object(
+                    'id', gen_random_uuid(), 'source_key', replace(r.source_key, '/0000', '/1000'),
+                    'roll_number', r.roll_number || '9'))).*
+          from roll_calls r join record_bodies b on b.id = r.body_id
+          where b.source_key = ${FIXTURE_HOUSE}`,
+    );
+    const hours = (n: number) => new Date(RECORDS_LOAD_NOW.getTime() + n * 60 * 60 * 1000);
+    const held = { approved: false, ends: 'held' } as const;
+    await reload(withRollCallsOn([TODAY]), version, bundleId, hours(1), held);
+    expect(await newRollCallsOf(bundleId)).toEqual({ [FIXTURE_HOUSE]: [rollCallId(7)] });
+    const approved = { approved: true, ends: 'loaded' } as const;
+    await reload(withRollCallsOn([TODAY]), version, bundleId, hours(30), approved);
+    expect(await newRollCallsOf(bundleId)).toEqual({ [FIXTURE_HOUSE]: [rollCallId(7)] });
+    expect(await noticeJobs()).toHaveLength(1);
+  });
+
+  it('a bundle loaded again later than that starts with no roll calls', async () => {
+    await loaded(baseRecordsRows(world));
+    const version = '20260601T113000Z-records';
+    const { bundleId } = await load(withRollCallsOn([TODAY]), { fixture: { version } });
+    const later = new Date(RECORDS_LOAD_NOW.getTime() + (7 * 24 * 60 + 31) * 60 * 1000);
     await reload(withRollCallsOn([TODAY]), version, bundleId, later);
     expect(Object.values((await newRollCallsOf(bundleId)) ?? {}).flat()).toEqual([]);
     expect(await noticeJobs()).toHaveLength(1);

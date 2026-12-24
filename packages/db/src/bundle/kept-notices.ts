@@ -1,20 +1,19 @@
 import { KindBundleStatsSchema } from '@citizenrun/shared/kinds';
 import type { KindBundleStats } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
-import type { Tx } from '../client.ts';
+import type { Db, Tx } from '../client.ts';
+import { NOTICE_LIFE_MS } from './notice-wait.ts';
 
 // A bundle loaded again finds its rows in place, so nothing is new to that load; the notices of its
 // earlier load may still be waiting, and they read their ids from the bundle's stats (D-1115).
 
-/** A notice is sent at most this long after its load: its 30-minute delay and a 24-hour wait. */
-const NOTICE_LIFE_MS = (24 * 60 + 30) * 60 * 1000; // D-1115
-
 /**
  * The lists a kind bundle's stats carry for its notices: this load's own ids, then those the same
- * bundle's last load stored, while a notice of that load can still be waiting. At most `max` a key.
+ * bundle's last load stored, while a notice of that load can still be waiting (`loaded_at` is that
+ * load's time, also through a hold). At most `max` a key.
  */
 export async function withKeptNotices(
-  tx: Tx,
+  tx: Db | Tx,
   input: {
     bundleId: string;
     now: Date;

@@ -22,7 +22,7 @@ import {
 } from '@citizenrun/db';
 import type { NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
 import { assertNever, newId, resolveNotificationSetting } from '@citizenrun/shared';
-import type { JobPayload } from '@citizenrun/shared';
+import type { DeadlineChange, JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
@@ -34,6 +34,7 @@ import { moneyFollowerBatch, readMoneyOffices } from './money-recipients.ts';
 import { readFilingSubject, readNewCandidacy } from './new-candidacy.ts';
 import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
 import type { Recipient as SocialRecipient } from './social-recipients.ts';
+import { stillChanged } from './still-changed.ts';
 import { planVote, readVoteOffices, voteFollowerBatch } from './vote-recipients.ts';
 
 type NotifyEventPayload = JobPayload<'notify.event'>;
@@ -63,6 +64,8 @@ type DropReason =
   | 'office_mismatch'
   | 'ended'
   | 'recipient_inactive'
+  | 'undone'
+  | 'contest_passed'
   | 'not_mine'
   | 'not_ready'
   | 'not_live'
@@ -306,6 +309,16 @@ async function deadlineChanged(
     drop(ctx, event, 'recipient_inactive');
     return;
   }
+  // A bundle's notice can be days old when it is sent, so it says what still holds (D-1115).
+  let changes: readonly DeadlineChange[] = payload.changes;
+  if (payload.bundleId !== null) {
+    const current = await stillChanged(ctx.db, { ...payload, now });
+    if ('dropped' in current) {
+      drop(ctx, event, current.dropped);
+      return;
+    }
+    changes = current.changes;
+  }
 
   // An admin correction names no election: the declaration's, else the office's next, else the
   // office itself (D-432).
@@ -319,12 +332,12 @@ async function deadlineChanged(
       officeId: subject.office_id,
       declarationId: subject.id,
       bundleId: payload.bundleId,
-      changes: payload.changes,
+      changes,
       utcDate: utcDateOf(now),
     }),
   };
   // One sentence per field in the email, whichever tracks changed it.
-  const fields = [...new Set(payload.changes.map((change) => change.field))];
+  const fields = [...new Set(changes.map((change) => change.field))];
   const settings = subject.notification_settings;
   const inserted = await ctx.db.transaction(async (tx) => {
     const created = await insertNotificationRows(tx, [row]);

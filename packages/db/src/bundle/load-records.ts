@@ -27,6 +27,7 @@ import {
 } from './load-records-stage.ts';
 import { loadRecordsService, recordsServiceParts } from './load-records-service.ts';
 import { applyRecordsUpsert } from './load-records-upsert.ts';
+import { NOTICE_DELAY_SECONDS } from './notice-wait.ts';
 import { recordsGate10, runRecordsGates } from './records-gates.ts';
 import { runRecordsAssertions } from './records-asserts.ts';
 import type { KindBundleReader } from './reader.ts';
@@ -130,8 +131,6 @@ async function finish(
 const NEW_ROLL_CALL_DAYS = 2;
 /** At most this many new roll calls of one body are written to stats.new_roll_calls. */
 const NEW_ROLL_CALLS_MAX = 500;
-/** Load-triggered notices wait 30 minutes, so a revert can cancel them. */
-const NOTICE_DELAY_SECONDS = 1800;
 
 /**
  * Step 7's new roll calls, read before the upsert inside the load transaction: for each body whose
@@ -306,6 +305,12 @@ export async function loadRecordsBundle(
         gates,
         holds: [...holds],
         pending_filings: pending.rows,
+        // The notices of an earlier load of this bundle wait through the hold (D-1115).
+        new_roll_calls: await withKeptNotices(
+          db,
+          { bundleId, now: opts.now, field: 'new_roll_calls', max: NEW_ROLL_CALLS_MAX },
+          {},
+        ),
       });
     }
   }

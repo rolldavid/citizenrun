@@ -1,20 +1,20 @@
 import type { Db, Tx } from '@citizenrun/db';
+import { NOTICE_WAIT_LIMIT_MS } from '@citizenrun/db/bundle';
 import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 
 // The one rule for a notice a bundle raised (J-notify.event step 1, D-1115): it goes out once its
-// bundle is `loaded`, waits while the bundle is `loading`, and is dropped at any other status.
+// bundle is `loaded`, waits while the bundle is `loading` or `held` (a hold can come after the rows
+// are in place, and the approved load raises nothing again), and is dropped at any other status.
 
 type NotifyEventPayload = JobPayload<'notify.event'>;
 
 /** The events a bundle raises; `bundleId` is null when something else raised one. */
 export type BundleEvent = Extract<NotifyEventPayload, { bundleId: string | null }>;
 
-/** Seconds until a notice whose bundle is still loading is looked at again. */
-const LOADING_RETRY_SECONDS = 900; // D-1115
-/** A notice that has waited this long since its first wait is dropped. */
-const LOADING_LIMIT_MS = 24 * 60 * 60 * 1000; // D-1115
+/** Seconds until a notice whose bundle has not settled is looked at again. */
+const WAIT_RETRY_SECONDS = 900; // D-1115
 
 /** What the bundle's status asks of its notices; a notice no bundle raised goes out. */
 export async function bundleVerdict(
@@ -32,7 +32,7 @@ export async function bundleVerdict(
   if (row?.status === 'loaded') {
     return 'go';
   }
-  return row?.status === 'loading' ? 'wait' : 'drop';
+  return row?.status === 'loading' || row?.status === 'held' ? 'wait' : 'drop';
 }
 
 // What the notice is about, next to its bundle: the two name one notice.
@@ -52,12 +52,12 @@ function subjectOf(payload: BundleEvent): string {
 
 // Sends the same event again to start later, carrying the time of its first wait. The throttle
 // makes a retried job send it once; the next look falls in a later window.
-async function waitForLoad(ctx: JobContext, payload: BundleEvent, now: Date): Promise<void> {
+async function waitForBundle(ctx: JobContext, payload: BundleEvent, now: Date): Promise<void> {
   const { event, bundleId } = payload;
   // A job queued before the field existed starts its count here.
   const waitingSinceMs = payload.waitingSinceMs ?? now.getTime();
-  if (now.getTime() - waitingSinceMs >= LOADING_LIMIT_MS) {
-    ctx.log.warn('notify.event.dropped', { notifyEvent: event, reason: 'bundle_still_loading' });
+  if (now.getTime() - waitingSinceMs >= NOTICE_WAIT_LIMIT_MS) {
+    ctx.log.warn('notify.event.dropped', { notifyEvent: event, reason: 'bundle_not_settled' });
     return;
   }
   // A throttled send returns null: the notice is queued already.
@@ -65,9 +65,9 @@ async function waitForLoad(ctx: JobContext, payload: BundleEvent, now: Date): Pr
     'notify.event',
     { ...payload, waitingSinceMs },
     {
-      startAfter: LOADING_RETRY_SECONDS,
+      startAfter: WAIT_RETRY_SECONDS,
       throttle: {
-        seconds: LOADING_RETRY_SECONDS,
+        seconds: WAIT_RETRY_SECONDS,
         key: `${event}:${subjectOf(payload)}:${bundleId ?? ''}`,
       },
     },
@@ -83,7 +83,7 @@ export async function bundleAllows(
 ): Promise<boolean> {
   const verdict = await bundleVerdict(ctx.db, payload.bundleId);
   if (verdict === 'wait') {
-    await waitForLoad(ctx, payload, now);
+    await waitForBundle(ctx, payload, now);
   } else if (verdict === 'drop') {
     ctx.log.info('notify.event.dropped', {
       notifyEvent: payload.event,

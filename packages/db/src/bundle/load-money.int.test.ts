@@ -1063,34 +1063,63 @@ describe('new money', () => {
   });
 
   /** Loads the same bundle again under its own row, as an admin's reload does. */
-  async function reload(rows: MoneyFixtureRows, version: string, bundleId: string, now: Date) {
+  async function reload(
+    rows: MoneyFixtureRows,
+    version: string,
+    bundleId: string,
+    now: Date,
+    run: { approved: boolean; ends: 'loaded' | 'held' } = { approved: false, ends: 'loaded' },
+  ) {
     await db.execute(sql`update data_bundles set status = 'loading' where id = ${bundleId}::uuid`);
     const path = await writeMoneyFixture(buildMoneyFixture(rows, { version }), dir);
     const result = await loadMoneyBundle(db, diskReader(path), path, {
       bundleId,
-      approved: false,
+      approved: run.approved,
       now,
       enqueue,
     });
-    expect(result.status).toBe('loaded');
+    expect(result.status).toBe(run.ends);
   }
 
-  it('a bundle loaded again within the day keeps its people for the notice still waiting', async () => {
+  it('a bundle loaded again within 7 days keeps its people for the notice still waiting', async () => {
     await loaded(baseMoneyRows(world));
     const version = '20260601T113000Z-money';
     const { bundleId } = await load(withTotal(2026, 2_500_000), { fixture: { version } });
-    const later = new Date(MONEY_LOAD_NOW.getTime() + 24 * 60 * 60 * 1000);
+    const later = new Date(MONEY_LOAD_NOW.getTime() + (7 * 24 * 60 + 30) * 60 * 1000);
     await reload(withTotal(2026, 2_500_000), version, bundleId, later);
     expect(await newMoneyPeopleOf(bundleId)).toEqual({ federal: [world.personAId] });
     // The notice of the first load is the only one.
     expect(await noticeJobs()).toHaveLength(1);
   });
 
-  it('a bundle loaded again days later starts with no people', async () => {
+  it('a bundle held when it is loaded again keeps its people until it is approved', async () => {
     await loaded(baseMoneyRows(world));
     const version = '20260601T113000Z-money';
     const { bundleId } = await load(withTotal(2026, 2_500_000), { fixture: { version } });
-    const later = new Date(MONEY_LOAD_NOW.getTime() + 25 * 60 * 60 * 1000);
+    // Another bundle's receipts of a closed cycle, so this one's fewer are held (money_gate_14).
+    await db.execute(
+      sql`insert into money_receipts
+          select (jsonb_populate_record(r, jsonb_build_object(
+                    'id', gen_random_uuid(), 'source_key', r.source_key || ':copy',
+                    'entity_id', (select id from donor_entities where id <> r.entity_id
+                                  order by id limit 1)))).*
+          from money_receipts r where r.scope = 'federal' and r.cycle = 2024`,
+    );
+    const hours = (n: number) => new Date(MONEY_LOAD_NOW.getTime() + n * 60 * 60 * 1000);
+    const held = { approved: false, ends: 'held' } as const;
+    await reload(withTotal(2026, 2_500_000), version, bundleId, hours(1), held);
+    expect(await newMoneyPeopleOf(bundleId)).toEqual({ federal: [world.personAId] });
+    const approved = { approved: true, ends: 'loaded' } as const;
+    await reload(withTotal(2026, 2_500_000), version, bundleId, hours(30), approved);
+    expect(await newMoneyPeopleOf(bundleId)).toEqual({ federal: [world.personAId] });
+    expect(await noticeJobs()).toHaveLength(1);
+  });
+
+  it('a bundle loaded again later than that starts with no people', async () => {
+    await loaded(baseMoneyRows(world));
+    const version = '20260601T113000Z-money';
+    const { bundleId } = await load(withTotal(2026, 2_500_000), { fixture: { version } });
+    const later = new Date(MONEY_LOAD_NOW.getTime() + (7 * 24 * 60 + 31) * 60 * 1000);
     await reload(withTotal(2026, 2_500_000), version, bundleId, later);
     expect(Object.values((await newMoneyPeopleOf(bundleId)) ?? {}).flat()).toEqual([]);
     expect(await noticeJobs()).toHaveLength(1);
