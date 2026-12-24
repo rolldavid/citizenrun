@@ -21,6 +21,7 @@ import {
   discoverBodies,
   discoverUnit,
   findBodyName,
+  findSiteContactPage,
   namesUnit,
   planBodyUnits,
   schoolSites,
@@ -257,6 +258,94 @@ describe('classifyPage', () => {
     expect(role('Pay Online', 'https://x.example.gov/pay')).toBeNull();
     expect(role('Former Town Officials', 'https://x.example.gov/former-officials')).toBeNull();
     expect(role('Staff Directory', 'https://x.example.gov/staff-directory')).toBeNull();
+  });
+
+  it('rejects side pages, news items, dated paths, and school boards on non-school units', () => {
+    expect(
+      role('Council approves road map', 'https://x.example.gov/CivicAlerts.aspx?AID=412'),
+    ).toBeNull();
+    expect(role('Youth Town Council', 'https://x.example.gov/youth-council')).toBeNull();
+    expect(role('Pension Board', 'https://x.example.gov/pension-board')).toBeNull();
+    expect(role('City Council News', 'https://x.example.gov/city-council-news')).toBeNull();
+    expect(role('City Council FAQ', 'https://x.example.gov/city-council/faq')).toBeNull();
+    expect(
+      role('City Council', 'https://x.example.gov/2025/04/city-council-resolution'),
+    ).toBeNull();
+    expect(
+      classifyPage(
+        {
+          anchor: 'School Board',
+          title: 'School Board',
+          url: 'https://x.example.gov/school-board',
+        },
+        'city',
+      ),
+    ).toBeNull();
+    expect(
+      classifyPage(
+        {
+          anchor: 'School Board',
+          title: 'School Board',
+          url: 'https://x.example.gov/school-board',
+        },
+        'school_district',
+      )?.role,
+    ).toBe('home');
+  });
+
+  it('selects a site-wide Contact Us link and writes a row even when no body page exists', async () => {
+    const H = 'https://www.contactonly.example.gov';
+    expect(
+      findSiteContactPage({
+        url: `${H}/`,
+        html: htmlPage('City of Contact Only', [
+          ['/police/contact', 'Contact Police'],
+          ['/cdn-cgi/l/email-protection', 'Contact Us'],
+          ['/directory.aspx', 'Contact Us'],
+          ['/contact-us', 'Contact Us'],
+        ]),
+      }),
+    ).toEqual({ url: `${H}/contact-us`, page_kind: 'site', role: 'contact' });
+
+    expect(
+      findSiteContactPage({
+        url: `${H}/`,
+        html: htmlPage('City of Contact Only', [
+          ['/police-contact', 'Contact Police Department'],
+          ['/health-contact', 'Contact Health Department'],
+          ['/directory.aspx', 'Contact Us'],
+        ]),
+      }),
+    ).toEqual({ url: `${H}/directory.aspx`, page_kind: 'site', role: 'contact' });
+
+    const { ctx } = harness(
+      {
+        [`${H}/`]: html(
+          htmlPage('City of Contact Only', [
+            ['/services', 'Services'],
+            ['/contact-us', 'Contact Us'],
+          ]),
+        ),
+      },
+      NOW,
+    );
+    const unit = only(
+      unitsOf([
+        fixtureUnit({
+          source_key: 'census:000199',
+          state: 'ZZ',
+          kind: 'city',
+          name: 'Contact Only city',
+          website: `${H}/`,
+        }),
+      ]),
+    );
+    const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(result.unit.outcome).toBe('body');
+    expect(result.body?.name).toBe('City Council');
+    expect(result.body?.pages).toEqual([
+      { url: `${H}/contact-us`, page_kind: 'site', role: 'contact' },
+    ]);
   });
 
   it('discovers municipal boards via Boards & Commissions hubs, Town/Village Officials pages, and page headings', async () => {

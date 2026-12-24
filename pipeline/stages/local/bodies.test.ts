@@ -276,6 +276,7 @@ describe('body facts', () => {
     expect(factsOf(out.facts, 'zz-town-mayor')).toEqual({
       pay_amount_cents: 90000,
       pay_period: 'month',
+      contact_url: TOWN_CONTACT,
     });
     expect(factsOf(out.facts, 'zz-county-commission-2')).toEqual({
       meeting_times: ['daytime'],
@@ -331,6 +332,38 @@ describe('body facts', () => {
 
   it('lists the registered pages code did not read, for stage 6 to extract', () => {
     expect(out.unread).toEqual([TOWN_PAY, TOWN_CONTACT]);
+  });
+
+  it('propagates contact_url to non-board elected offices while excluding judges and prosecutors', () => {
+    const unit = 'census:990201';
+    const siteUrl = 'https://www.propcounty.example.gov/';
+    const contactUrl = 'https://www.propcounty.example.gov/contact-us';
+    const unitOffices: readonly BodyOffice[] = [
+      office('zz-prop-commission', unit, 'county-commission', 'Prop County Commission', 3),
+      office('zz-prop-sheriff', unit, 'sheriff', 'Prop County Sheriff'),
+      office('zz-prop-clerk', unit, 'county-clerk', 'Prop County Clerk'),
+      office('zz-prop-judge', unit, 'trial-judge', 'Prop County Circuit Judge'),
+      office('zz-prop-da', unit, 'district-attorney', 'Prop County District Attorney'),
+    ];
+    const row = body(unit, ['county-commission'], 'County Board', siteUrl, [
+      { url: contactUrl, role: 'contact' },
+    ]);
+    const pages = new Map<string, StoredBodyPage>([
+      [
+        siteUrl,
+        {
+          url: siteUrl,
+          html: `<html><body><a href="${contactUrl}">Contact Us</a></body></html>`,
+          checkedAt: CHECKED,
+        },
+      ],
+    ]);
+    const res = bodyFacts({ today: TODAY, bodies: [row], offices: unitOffices, pages });
+    expect(factsOf(res.facts, 'zz-prop-commission')).toEqual({ contact_url: contactUrl });
+    expect(factsOf(res.facts, 'zz-prop-sheriff')).toEqual({ contact_url: contactUrl });
+    expect(factsOf(res.facts, 'zz-prop-clerk')).toEqual({ contact_url: contactUrl });
+    expect(factsOf(res.facts, 'zz-prop-judge')).toEqual({});
+    expect(factsOf(res.facts, 'zz-prop-da')).toEqual({});
   });
 
   it('never writes contact data', () => {

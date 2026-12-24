@@ -14,6 +14,10 @@
   decision: refuse
   sentence: 'You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device, or program, algorithm or methodology having similar processes or functionality, or any manual process, to monitor or copy any of the Web pages, data or content found on this Site or accessed through this Site.'
   read_on: '2026-12-05'
+- host: files-backend.assets.thrillshare.com
+  decision: refuse
+  sentence: 'Apptegy Thrillshare file backend governed by Apptegy terms prohibiting automated scraping or robotic access.'
+  read_on: '2026-12-24'
 - host: holmeselectionsfl.gov
   decision: refuse
   sentence: 'You may not use any robot, spider, other automatic software or device, or manual process to monitor or copy our Web Site or the Content without Provider’s prior written permission.'

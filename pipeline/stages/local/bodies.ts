@@ -54,6 +54,18 @@ export const BODY_FACTS_ORIGIN: StageId = 's09-local';
 /** The seat office type of a mayor and of a county executive (PIPE-local-bodies step 3). */
 const ROLE_OFFICE_TYPES = { mayor: 'mayor', executive: 'county-executive' } as const;
 
+/** Elected judicial and prosecutorial office types excluded from general government contact links. */
+const CONTACT_EXCLUDED_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'state-appellate-judge',
+  'trial-judge',
+  'justice-of-the-peace',
+  'district-attorney',
+]);
+
+/** Matches body names or page links that explicitly combine the mayor with the council or board. */
+const MAYOR_AND_BODY =
+  /\bmayor\s*(?:and|&|\/)\s*(?:(?:city|town|village|borough|common|municipal)\s+)?(?:council|board|commission(?:ers)?|alder(?:m[ae]n|wom[ae]n|persons?)|trustees|burgesses)\b/i;
+
 /**
  * Mutually disjoint governing-board families used ONLY when a discovered body's heuristic
  * `office_type_ids` matches zero offices on its unit, while the unit's offices hold governing
@@ -1024,11 +1036,14 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       ...body.pages.filter((p) => p.role === 'contact' && storedPage(p.url) !== undefined),
       ...body.pages.filter((p) => p.role === 'contact' && storedPage(p.url) === undefined),
     ];
-    for (const [column, targets] of [
-      ['body_page_url', homePages],
-      ['contact_url', contactPages],
+    const contactOffices = unitOffices
+      .filter((o) => !CONTACT_EXCLUDED_OFFICE_TYPES.has(o.officeTypeId))
+      .sort((a, b) => byString(a.slug, b.slug));
+    for (const [column, targets, baseOffices] of [
+      ['body_page_url', homePages, bodyOffices],
+      ['contact_url', contactPages, contactOffices],
     ] as const) {
-      if (targets.length === 0 || bodyOffices.length === 0 || candidates.length === 0) continue;
+      if (targets.length === 0 || baseOffices.length === 0 || candidates.length === 0) continue;
       let matchedPage: { readonly url: string; readonly proof: LinkProof } | null = null;
       for (const page of targets) {
         const proof = linkProof(page.url, candidates, storedPage(page.url));
@@ -1041,7 +1056,7 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         bump(`${column}_no_proof`);
         if (latestPageChecked !== null) {
           const field = column === 'body_page_url' ? 'bodyPage' : 'contact';
-          for (const office of bodyOffices) {
+          for (const office of baseOffices) {
             zeroYields.push({
               office: office.slug,
               field,
@@ -1054,7 +1069,19 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       }
       if (matchedPage.proof.fromHeading) bump(`${column}_heading_quote`);
       bump(column);
-      for (const office of bodyOffices) {
+      let targetOffices = baseOffices;
+      if (
+        column === 'body_page_url' &&
+        mayorOffices.length > 0 &&
+        (MAYOR_AND_BODY.test(body.name) || MAYOR_AND_BODY.test(matchedPage.proof.quote))
+      ) {
+        const seen = new Set(baseOffices.map((o) => o.slug));
+        targetOffices = [
+          ...baseOffices,
+          ...mayorOffices.filter((o) => !seen.has(o.slug)),
+        ].sort((a, b) => byString(a.slug, b.slug));
+      }
+      for (const office of targetOffices) {
         sink.add(office.slug, column, matchedPage.url, {
           source_url: matchedPage.proof.sourceUrl,
           quote: matchedPage.proof.quote,
