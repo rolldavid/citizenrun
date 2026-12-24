@@ -55,11 +55,24 @@ describe('web-css', () => {
     }
   });
 
+  it('rings the button and the links under the keyboard, and only there', () => {
+    const ringed = MAP_WEB_CSS.split('\n').filter((line) => /\boutline\s*:/.test(line));
+    expect(ringed).toHaveLength(1);
+    const [selectors = '', body = ''] = (ringed[0] ?? '').split(' { ');
+    const parts = selectors.split(', ');
+    expect(parts).toHaveLength(2);
+    expect(parts.every((part) => part.endsWith(':focus-visible'))).toBe(true);
+    expect(selectors).toContain(' a:focus-visible');
+    expect(selectors).toContain('.maplibregl-ctrl-attrib-button:focus-visible');
+    expect(body).toContain('outline: medium solid var(--cr-map-attrib-text);');
+  });
+
   it('draws a chip with the row shadow and no edge', () => {
     expect(MAP_WEB_CSS).toContain('border-radius: var(--cr-map-attrib-radius);');
     expect(MAP_WEB_CSS).toContain('box-shadow: var(--cr-map-attrib-shadow);');
     expect(MAP_WEB_CSS).not.toMatch(/\bborder(-(?!radius)[a-z-]+)?\s*:/);
-    expect(MAP_WEB_CSS).not.toMatch(/\boutline(-[a-z-]+)?\s*:/);
+    const atRest = MAP_WEB_CSS.split('\n').filter((line) => !line.includes(':focus-visible {'));
+    expect(atRest.join('\n')).not.toMatch(/\boutline(-[a-z-]+)?\s*:/);
     for (const theme of ['light', 'dark'] as const) {
       const vars = mapWebCssVariables(color[theme], typeRoles.meta, 'Map data');
       expect(Object.keys(vars)).not.toContain('--cr-map-attrib-rule');

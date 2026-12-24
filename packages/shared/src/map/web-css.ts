@@ -16,12 +16,14 @@ const BUTTON = '.maplibregl-ctrl-attrib-button';
  * The attribution stylesheet, one rule per line; PM-map adopts it once per page. The control is a
  * chip with a shadow and no edge. Its credit line and its closed label carry the vertical padding,
  * so the chip is as tall as one padded line in every form, and the info mark sits in its right cap.
+ * Its button and its links show a ring under the keyboard: `medium` is 3px, the width of rule.focus.
  */
 export const MAP_WEB_CSS: string = [
   `${CONTROL} { margin: 0 var(--cr-map-attrib-inset) var(--cr-map-attrib-inset) 0; padding: 0 var(--cr-map-attrib-pad-x); min-height: 0; background-color: var(--cr-map-attrib-bg); border-radius: var(--cr-map-attrib-radius); box-shadow: var(--cr-map-attrib-shadow); font-family: var(--cr-map-attrib-font); font-size: var(--cr-map-attrib-size); line-height: var(--cr-map-attrib-line); color: var(--cr-map-attrib-text); }`,
   `${CONTROL} ${INNER} { padding: var(--cr-map-attrib-pad-y) 0; }`,
   `${CONTROL} a { color: var(--cr-map-attrib-text); text-decoration: none; }`,
   `${CONTROL} a:hover, ${CONTROL} a:focus-visible { color: var(--cr-map-attrib-text); text-decoration: underline; text-decoration-thickness: var(--cr-map-attrib-hairline); }`,
+  `${CONTROL} a:focus-visible, ${CONTROL} ${BUTTON}:focus-visible { outline: medium solid var(--cr-map-attrib-text); box-shadow: none; }`,
   `${COMPACT} { padding: 0 0 0 var(--cr-map-attrib-pad-x); }`,
   `${COMPACT_CLOSED}::before { content: var(--cr-map-attrib-label); display: inline-block; padding: var(--cr-map-attrib-pad-y) 0; vertical-align: top; }`,
   `${COMPACT} ${BUTTON} { display: inline-block; position: static; vertical-align: top; background-color: transparent; filter: var(--cr-map-attrib-icon-filter); }`,

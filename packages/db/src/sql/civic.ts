@@ -32,6 +32,7 @@ import type { people } from '../schema/people.ts';
 import { declarations } from '../schema/social.ts';
 import { opportunitySql, overallSql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
 import { recordsLiveOfficeIds } from './record-surface.ts';
+import { withoutSeqScan } from './search.ts';
 import { visibleUser } from './visibility.ts';
 
 // The query helpers of A4: a list of civic rows leaves retired rows out. Each is built from the
@@ -1373,10 +1374,8 @@ export function officeListFilterSql(
     parts.push(sql`o.ease >= ${minEase}::numeric`);
   }
   if (filters.q !== null) {
-    // index: offices_search, offices_title_trgm
-    parts.push(
-      sql`(o.search @@ websearch_to_tsquery('english', ${filters.q}) or o.title % ${filters.q})`,
-    );
+    // index: offices_search, offices_title_near
+    parts.push(textMatch(sql`o`, filters.q));
   }
   const excludeDistrictsOf = filters.excludeDistrictsOf ?? null;
   if (excludeDistrictsOf !== null) {
@@ -1617,19 +1616,56 @@ function listedSql(input: RankedPageInput): SQL[] {
   ];
 }
 
+/** Whether the office aliased `o` holds the typed words, or has a title near them. */
+function textMatch(o: SQL, q: string): SQL {
+  return sql`(${o}.search @@ websearch_to_tsquery('english', ${q}) or ${o}.title % ${q})`;
+}
+
+/** The offices whose text is tested in the list's own order: enough for a page of a common word. */
+const LIST_TEXT_FIRST = 2_000;
+/** The most offices holding a typed word that a list reads when those hold no full page. */
+const LIST_TEXT_HITS = 30_000;
+
+/**
+ * How a list reads its typed words: `first` tests the first LIST_TEXT_FIRST offices of the list,
+ * `matches` starts from the offices that match, and null is a list with no typed words.
+ */
+type TextRead = 'first' | 'matches' | null;
+
+/** The ids of the states' offices that match the typed words, at most LIST_TEXT_HITS of them by the words. */
+function textHits(q: string, states: readonly string[]): SQL {
+  // index: offices_search, offices_title_near
+  return sql`(select h.id from offices h
+              where h.search @@ websearch_to_tsquery('english', ${q}) and h.retired_at is null
+                and h.state = any(${sql.param(states)}::char(2)[])
+              limit ${LIST_TEXT_HITS})
+             union
+             select h.id from offices h where h.title % ${q} and h.retired_at is null`;
+}
+
 /**
  * The page of a narrowed list: every listed office of the states is read from `offices_list` alone,
  * so a page costs the same whether many offices match or none do. Reading in sort order until enough
  * match costs one office row each, for most of the table when the matches are few or sort last.
  */
-function narrowedPageSql(input: RankedPageInput, key: SortKey, viewer: OfficeListViewer): SQL {
+function narrowedPageSql(
+  input: RankedPageInput,
+  key: SortKey,
+  viewer: OfficeListViewer,
+  text: TextRead,
+): SQL {
   const { filters, todayPagoPago } = input;
   const minImpact = filters.minImpact ?? null;
   const where = sql.join(
     [
       sql`o.state = any(${sql.param(input.states)}::char(2)[])`,
       ...listedSql(input),
-      ...officeListFilterSql({ ...filters, minImpact: null }, todayPagoPago, impactOf(viewer)),
+      ...officeListFilterSql(
+        { ...filters, minImpact: null, q: null },
+        todayPagoPago,
+        impactOf(viewer),
+      ),
+      ...(text === 'matches' ? [sql`o.id in (select hits.id from hits)`] : []),
       // No Impact is above 100 × S × P × T, so an office below that is never scored.
       ...(minImpact === null
         ? []
@@ -1647,19 +1683,29 @@ function narrowedPageSql(input: RankedPageInput, key: SortKey, viewer: OfficeLis
                      ${filterJoins(filters)}
                      where ${where}
                      order by ${key.order === null ? sql`o.id` : sql`${keyOrder(key.order, key.direction)}, o.id`}
-                     ${minImpact === null ? limit : sql``}`;
+                     ${text === 'first' ? sql`limit ${LIST_TEXT_FIRST}` : minImpact === null ? limit : sql``}`;
   const order = key.order === null ? sql`o.id` : sql`${keyOrder(sql`o.sk`, key.direction)}, o.id`;
-  // The Impact is worked out for one office after another in sort order, until the page is full.
+  // The text and the Impact are worked out for one office after another in sort order, until the page
+  // is full.
+  const tests = [
+    ...(text === 'first' && filters.q !== null ? [textMatch(sql`w`, filters.q)] : []),
+    ...(minImpact === null ? [] : [sql`(${impactOf(viewer)}) >= ${minImpact}::numeric`]),
+  ];
   const page =
-    minImpact === null
+    tests.length === 0
       ? listed
       : sql`select o.* from (${listed}) o
+            ${text === 'first' ? sql`join offices w on w.id = o.id` : sql``}
             ${impactJoin(viewer, filters)}
-            where (${impactOf(viewer)}) >= ${minImpact}::numeric
+            where ${sql.join(tests, sql` and `)}
             order by ${order}
             ${limit}`;
+  const hits =
+    text === 'matches' && filters.q !== null
+      ? sql`with hits as materialized (${textHits(filters.q, input.states)}) `
+      : sql``;
   // index: offices_list, office_issues_list, office_issues_pkey, user_issues_pkey, jurisdictions_pkey
-  return sql`select o.id, o.k, false as p, o.next_filing_deadline::text as "nextFilingDeadline",
+  return sql`${hits}select o.id, o.k, false as p, o.next_filing_deadline::text as "nextFilingDeadline",
                     j.timezone, null::int as total
              from (${page}) o
              join jurisdictions j on j.id = o.jurisdiction_id
@@ -1667,8 +1713,8 @@ function narrowedPageSql(input: RankedPageInput, key: SortKey, viewer: OfficeLis
 }
 
 /**
- * The page of a list with no filter, or with a search text: the first rows of every state in index
- * order, merged. With no search text the merge reads one row of each state and then only the page's own.
+ * The page of a list with no filter: the first rows of every state in index order, merged. The merge
+ * reads one row of each state and then only the page's own.
  */
 function orderedPageSql(input: RankedPageInput, key: SortKey, viewer: OfficeListViewer): SQL {
   const limit = sql`limit ${input.limit + 1}`;
@@ -1725,9 +1771,23 @@ export async function officeListRankedPage(
   const key = sortKeyOf(input.sort, input.todayPagoPago, 'ranked', viewer);
   // A page that continues among the offices with no key starts after every office that has one.
   const pastKeys = input.after !== null && input.after.k === null;
+  if (input.filters.q !== null) {
+    // A full page of the first offices is the page. Otherwise the matches are few, or sort late.
+    const first = await db.execute<OfficeListDbRow>(
+      narrowedPageSql(input, key, viewer, 'first'),
+      'objects',
+    );
+    const rows =
+      first.length > input.limit
+        ? first
+        : await withoutSeqScan(db, (tx) =>
+            tx.execute<OfficeListDbRow>(narrowedPageSql(input, key, viewer, 'matches'), 'objects'),
+          );
+    return toOfficeListRows(rows, key);
+  }
   const statement =
-    input.filters.q === null && (narrows(input.filters) || pastKeys)
-      ? narrowedPageSql(input, key, viewer)
+    narrows(input.filters) || pastKeys
+      ? narrowedPageSql(input, key, viewer, null)
       : orderedPageSql(input, key, viewer);
   const rows = await db.execute<OfficeListDbRow>(statement, 'objects');
   return toOfficeListRows(rows, key);

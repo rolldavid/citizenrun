@@ -27,6 +27,7 @@ import {
   scorePowers,
   searchPeopleSql,
   viewerSearchState,
+  withoutSeqScan,
 } from './search.ts';
 
 // L-search-power-sql, L-search-office-sql and L-search-name-sql on factory rows. The powers are
@@ -572,6 +573,103 @@ describe('nameOffices', () => {
     for (let i = 1; i < rows.length; i += 1) {
       expect((rows[i - 1]?.score ?? 0) >= (rows[i]?.score ?? 0)).toBe(true);
     }
+  });
+
+  it('ranks every match when no part is full, and the nearest titles first when one is', async () => {
+    const db = getTestDb();
+    const wheres = [
+      await place(db, 'Harbor County'),
+      await place(db, 'Fixture Lakes Region'),
+      await place(db, 'Port Harbor'),
+    ];
+    const titles = [
+      'Harbor Master',
+      'Harbor Commissioner',
+      'Commissioner of the Harbor and Harbor Works',
+      'Harbour Pilot',
+      'Clerk',
+      'County Clerk',
+    ];
+    const made: string[] = [];
+    for (let i = 0; i < 90; i += 1) {
+      const where = wheres[i % 3];
+      if (where === undefined) {
+        throw new Error('No place.');
+      }
+      const ward = i % 4 === 0 ? '' : `, Ward ${String(i)}`;
+      made.push(
+        await office(db, where, {
+          type: i % 2 === 0 ? 'special-district-other' : 'county-treasurer',
+          title: `${titles[i % 6] ?? ''}${ward}`,
+          placeholder: i % 10 === 0,
+          retired: i % 13 === 5,
+        }),
+      );
+    }
+    await refreshOfficeSearch(db, made);
+    // Every office scored, with no index and no limit on what is read.
+    const ranked = async (q: string): Promise<{ officeId: string; score: number }[]> => {
+      const rows = await db.execute<{ id: string; score: number | string }>(
+        sql`select o.id, greatest(ts_rank_cd(o.search, t.tsq, 32), similarity(o.title, ${q}),
+                                  similarity(j.name, ${q})) as score
+            from offices o
+            join jurisdictions j on j.id = o.jurisdiction_id
+            cross join (select websearch_to_tsquery('english', ${q}) as tsq) t
+            where o.retired_at is null
+              and (o.search @@ t.tsq or similarity(o.title, ${q}) >= 0.3::real
+                   or (similarity(j.name, ${q}) >= 0.3::real and j.retired_at is null))
+            order by score desc, similarity(o.title, ${q}) desc, o.id`,
+        'objects',
+      );
+      return rows.map((row) => ({ officeId: row.id, score: Number(row.score) }));
+    };
+    const queries = [
+      'harbor',
+      'harbor commissioner',
+      'harbr mastr',
+      'clerk',
+      'county',
+      'harbor county',
+      'port harbor pilot',
+      'treasurer',
+      'ward 7',
+      'lighthouse',
+      'the',
+      '"harbor works"',
+    ];
+    for (const q of queries) {
+      expect(await nameOffices(db, q), q).toEqual((await ranked(q)).slice(0, 50));
+    }
+    // Two offices by their words and ten by their title: the ten nearest titles lead.
+    const capped = await nameOffices(db, 'harbor master', { words: 2, titles: 10, places: 10 });
+    const all = await ranked('harbor master');
+    expect(capped.length).toBeGreaterThanOrEqual(10);
+    expect(capped.length).toBeLessThanOrEqual(22);
+    expect(capped.slice(0, 8)).toEqual(all.slice(0, 8));
+    // Nothing of the setting is left behind in a caller's transaction.
+    await db.transaction(async (tx) => {
+      await nameOffices(tx, 'harbor');
+      const [row] = await tx.execute<{ on: string }>(
+        sql`select current_setting('enable_seqscan') as "on"`,
+        'objects',
+      );
+      expect(row?.on).toBe('on');
+    });
+  });
+
+  it('ranks the titles near a text from one index', async () => {
+    const rows = await withoutSeqScan(getTestDb(), async (tx) => {
+      await tx.execute(sql`set local enable_bitmapscan = off`);
+      return tx.execute<{ 'QUERY PLAN': string }>(
+        sql`explain (costs off) select o.id from offices o
+            where o.title % 'harbor' and o.retired_at is null
+            order by similarity(o.title, 'harbor') desc, o.id limit 10`,
+        'objects',
+      );
+    });
+    expect(rows.map((row) => row['QUERY PLAN']).join('\n')).toContain(
+      'Index Only Scan using offices_title_near on offices',
+    );
   });
 
   it('reads no power', async () => {
