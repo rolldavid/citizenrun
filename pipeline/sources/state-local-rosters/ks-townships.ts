@@ -46,8 +46,13 @@ type Source = (typeof ksTownships)[number];
 type Entry = { town: string; title: string; name: string; end: string | null };
 type Page = readonly PdfItem[];
 const roles = ['Clerk', 'Treasurer', 'Trustee'];
-// Review the annual directory and clerk turnover before carrying into 2027.
-export const ksPeriod = (day: string) => day >= '2026-12-20' && day < '2027-01-01';
+// Under K.S.A. 80-104, township clerks were on the 2026 ballot and turn over in
+// January 2027, while trustees and treasurers (elected 2024) serve through January 2029.
+export function ksPeriod(day: string, title?: string): boolean {
+  if (day < '2026-12-20') return false;
+  if (title === 'Clerk') return day < '2027-01-01';
+  return day < '2029-01-01';
+}
 
 function butler(pages: readonly Page[]) {
   const entries: Entry[] = [];
@@ -205,11 +210,42 @@ function douglas(html: string) {
   return entries;
 }
 
+/** The same page carries the county, city and school cards in the same markup: read them with the same card rule. */
+function douglasOthers(s: Source, html: string, day: string): DirectoryRow[] {
+  const $ = load(html);
+  const out: DirectoryRow[] = [];
+  for (const block of $('div.official-details').toArray()) {
+    const pane = $(block).closest('.tab-pane').attr('id');
+    const tab = words($('button').filter((_, b) => $(b).attr('aria-controls') === pane).first().text());
+    const title = words($(block).children('h4.card-title').text());
+    const name = words($(block).children('h3.card-title').text());
+    const holder = holderName(name);
+    const end = /Term Expires:\s*(20\d\d)/.exec(words($(block).text()))?.[1] ?? null;
+    if (end !== null && end < day.slice(0, 4)) continue;
+    const school = /^Public School Board/.test(title);
+    const county = /^County (?:Commission|Officials)$/.test(tab);
+    const city = /^(?:Baldwin City|Eudora|Lawrence|Lecompton)$/.test(tab) && !school;
+    if (!holder?.first || !holder.last || !(county || city || school)) continue;
+    const row = directoryRow({
+      directory: s.key,
+      unit: { kind: county ? 'county' : city ? 'city' : 'school_district', state: 'KS', name: county ? 'Douglas County' : tab, county: s.county },
+      holder,
+      officeTitle: title,
+      termEnd: end,
+      readOn: day,
+      sourceUrl: s.url,
+      quote: [s.heading, tab, name, title, 'Term Expires: ' + String(end)].join(' … '),
+    });
+    if (!rowCarriesContact(row)) out.push(row);
+  }
+  return out;
+}
+
 export function ksOfficer(s: Source, { town, title, name, end }: Entry, day: string) {
   const holder = holderName(name);
   const miamiOffice = miamiOffices.find((o) => o.title === title);
   if (
-    !ksPeriod(day) ||
+    !ksPeriod(day, title) ||
     !roles.includes(title) ||
     !holder?.first ||
     !holder.last ||
@@ -286,6 +322,7 @@ export function parseKsTownships(
     if (names.has(null) || names.size !== officers.length) continue;
     rows.push(...officers);
   }
+  if (s.county === 'Douglas' && typeof data === 'string') rows.push(...douglasOthers(s, data, day));
   if (!rows.length) return bad;
   return {
     kind: 'ok',
