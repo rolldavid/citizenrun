@@ -217,7 +217,7 @@ export function Header({
             <Skeleton shape="line" />
           ) : null
         ) : (
-          <Text role="meta" tone="secondary" tabular={true}>
+          <Text role="caption" tone="secondary" tabular={true}>
             {place.countLabel}
           </Text>
         )}
