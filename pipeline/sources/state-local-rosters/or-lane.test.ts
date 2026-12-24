@@ -6,7 +6,14 @@ import {
   placeDirectoryRows,
   mergeRosterHolders,
 } from '../../stages/s09-local.ts';
-import { LANE_PCP, currentLaneLinks, lanePages, laneReports, laneRows } from './or-lane.ts';
+import {
+  LANE_PCP,
+  currentLaneLinks,
+  lanePages,
+  lanePeriod,
+  laneReports,
+  laneRows,
+} from './or-lane.ts';
 
 const day = '2026-12-21',
   key = LANE_PCP.key;
@@ -153,6 +160,8 @@ describe('Lane County redacted month-end office lists', () => {
     }
     const batch = parsed(pair);
     if (!batch) throw Error('invalid fixture');
+    expect(lanePeriod('2027-04-01')).toBe(true);
+    expect(lanePeriod('2028-06-20')).toBe(false);
     expect(laneRows([batch, batch])).toEqual([]);
   });
   it('keeps group identity across page breaks with a different column layout', () => {
