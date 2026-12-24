@@ -313,7 +313,7 @@ async function shapefileInputs(zipPath: string): Promise<Record<string, Uint8Arr
   return inputs;
 }
 
-function stateFilter(stateFips: string | null, field: string): string {
+function stateFilter(stateFips: string | null, field = 'STATEFP'): string {
   if (stateFips === null) {
     return '';
   }
@@ -336,7 +336,7 @@ export async function readLayer(
 ): Promise<{ features: LayerFeature[]; invalid: string[] }> {
   const inputs = await shapefileInputs(zipPath);
   const json = await runMapshaper(
-    `-i in.shp encoding=utf8 ${INPUT_PRECISION}${stateFilter(opts.stateFips, opts.fields?.state ?? 'STATEFP')} -clean -o out.json format=geojson ${OUTPUT_PRECISION}`,
+    `-i in.shp encoding=utf8 ${INPUT_PRECISION}${stateFilter(opts.stateFips, opts.fields?.state)} -clean -o out.json format=geojson ${OUTPUT_PRECISION}`,
     inputs,
   );
   return featuresFromGeoJson(json, {
