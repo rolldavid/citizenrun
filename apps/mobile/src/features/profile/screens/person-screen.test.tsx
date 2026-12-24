@@ -106,6 +106,18 @@ vi.mock('@/features/profile/view-models/use-person-view-model', () => ({
 
 const FIXTURES: Readonly<Record<string, PersonViewModel>> = fixtures;
 const COMPACT = [390, 844] as const;
+/** The roles of everything a person can press, tick, choose or type in. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on the page has a name a screen reader says. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(
+      screen.queryAllByRole(role, { name: /\S/u }),
+      `${fixture}: a ${role} with no name`,
+    ).toHaveLength(screen.queryAllByRole(role).length);
+  }
+}
 const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 
@@ -204,6 +216,9 @@ describe('PersonScreenView', () => {
           '',
         );
       }
+      if (theme === 'light') {
+        expectNamedControls(name);
+      }
       // One level 1 heading: the app bar's title, or the sentence of a full-screen state.
       expect(screen.queryAllByRole('heading', { level: 1 }), name).toHaveLength(
         vm.status === 'loading' ? 0 : 1,
@@ -224,7 +239,7 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
   }
 
-  it('renders every fixture', () => {
+  it('renders every fixture with named controls', { timeout: 60_000 }, () => {
     expect(Object.keys(FIXTURES)).toHaveLength(52);
     drawsEveryFixture(COMPACT, 'light');
   });
@@ -474,7 +489,9 @@ describe('PersonScreenView', () => {
     const header = screen.getByTestId('person.header');
     const tags = within(header).getByTestId('person.party-tags');
     expect(tags.textContent.trim()).toBe('Democratic Independent');
-    expect(nameOf(tags)).toBe('Party: Democratic and Independent');
+    // The target is called by the words drawn on it, in their order, and by no word between them.
+    expect(nameOf(tags)).toBe('Party: Democratic, Independent');
+    expect(nameOf(tags).replaceAll(/[^\w ]/gu, '')).toContain(tags.textContent.trim());
     const note = within(header).getByTestId('person.party-note');
     expect(note.textContent).toBe('Sources differ on party.');
     // A plain line: no notice says it, and neither tag is the dashed "not known yet".

@@ -154,6 +154,29 @@ afterEach(() => {
   hook.vm = null;
 });
 
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  let drawn = 0;
+  for (const role of CONTROL_ROLES) {
+    const controls = screen.queryAllByRole(role);
+    drawn += controls.length;
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      controls.length,
+    );
+  }
+  // Every state has a control: a bare page would pass for a named one.
+  expect(drawn, fixture).toBeGreaterThan(0);
+}
+
+describe('renders every fixture with named controls', () => {
+  it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+    draw(vm);
+    expectNamedControls(name);
+  });
+});
+
 describe('SettingsBlockedScreenView', () => {
   it('renders every fixture', () => {
     expect(Object.keys(FIXTURES).sort()).toEqual([
@@ -181,6 +204,19 @@ describe('SettingsBlockedScreenView', () => {
           ).toEqual(['Blocked accounts']);
           expect(screen.getByTestId('shell.app-bar-back'), name).toBeTruthy();
         }
+      }
+    }
+  });
+
+  it('gives a whole handle a line of its own beside a long name', () => {
+    for (const vm of [fixtures.blockedLongText, fixtures.blockedStale]) {
+      draw(vm);
+      const rows = screen.getAllByTestId(ROW);
+      for (const [index, { view }] of vm.data.blocked.items.entries()) {
+        const { handle } = view.user;
+        const written = within(rows[index] as HTMLElement).getByText(`@${handle}`);
+        // Nothing cuts it: the account is told apart by it.
+        expect(window.getComputedStyle(written).textOverflow, handle).not.toBe('ellipsis');
       }
     }
   });

@@ -26,7 +26,7 @@ export const messages = {
   },
   empty: {
     title: 'No messages yet.',
-    body: 'Message someone from their profile.',
+    body: "Message someone from their profile, or tap I'll help on a candidate.",
   },
   requests: {
     note: 'Requests are text only. The sender is not told whether you saw them.',

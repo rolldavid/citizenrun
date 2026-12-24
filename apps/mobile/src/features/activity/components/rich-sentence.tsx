@@ -54,6 +54,11 @@ export function splitMarked(sentence: string): SentencePart[] {
 
 /** Ends the sentence's line: what follows starts a line of its own in the same text. */
 const NEW_LINE = '\n';
+/**
+ * Ends the quoted words. A comment is quoted without a full stop at its end, and the age stands
+ * right after it: with this, what is drawn reads as the row's name says it, "a long line 6h".
+ */
+const WORD_END = ' ';
 
 export type RichSentenceProps = {
   parts: readonly SentencePart[];
@@ -76,6 +81,7 @@ export function RichSentence({ parts, under = null }: RichSentenceProps): JSX.El
         <Text role="caption" tone="secondary">
           {under}
         </Text>
+        {WORD_END}
       </>
     );
   }

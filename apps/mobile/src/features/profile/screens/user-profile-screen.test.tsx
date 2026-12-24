@@ -120,6 +120,18 @@ const FIXTURES: Readonly<Record<string, UserProfileViewModel>> = fixtures;
 const NOW = new Date();
 const NARROW = [360, 740] as const;
 const COMPACT = [430, 932] as const;
+/** The roles of everything a person can press, tick, choose or type in. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on the page has a name a screen reader says. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(
+      screen.queryAllByRole(role, { name: /\S/u }),
+      `${fixture}: a ${role} with no name`,
+    ).toHaveLength(screen.queryAllByRole(role).length);
+  }
+}
 const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 const SCREEN = 'profile.user-screen';
@@ -262,37 +274,46 @@ describe('UserProfileScreenView', () => {
     ['light', COMPACT],
     ['dark', COMPACT],
     ['light', EXPANDED],
-  ] as const)('renders every fixture (%s, %j)', (theme, viewport) => {
-    const errors = vi.spyOn(console, 'error');
-    const warnings = vi.spyOn(console, 'warn');
-    for (const [name, vm] of Object.entries(FIXTURES)) {
-      const root = draw(vm, viewport, { theme });
-      if (vm.status === 'ready' && !vm.data.blockedByViewer) {
-        gridAt(viewport[0]);
+  ] as const)(
+    'renders every fixture with named controls (%s, %j)',
+    (theme, viewport) => {
+      const errors = vi.spyOn(console, 'error');
+      const warnings = vi.spyOn(console, 'warn');
+      for (const [name, vm] of Object.entries(FIXTURES)) {
+        const root = draw(vm, viewport, { theme });
+        if (vm.status === 'ready' && !vm.data.blockedByViewer) {
+          gridAt(viewport[0]);
+        }
+        expect(document.body.textContent, name).not.toContain('{{');
+        expect(document.body.textContent, name).not.toMatch(/\b(profile|common|errors|safety):/);
+        // One main heading at most: the name, or the sentence of a full-screen state.
+        expect(screen.queryAllByRole('heading', { level: 1 }).length, name).toBeLessThanOrEqual(1);
+        // Every state keeps the way back.
+        expect(screen.getByTestId('shell.app-bar-back'), name).toBeTruthy();
+        // A name does not change with the theme: the light pass reads them at each width.
+        if (theme === 'light') {
+          expectNamedControls(name);
+        }
+        if (vm.status === 'ready') {
+          const { profile } = vm.data;
+          expect(screen.getAllByTestId('profile.header'), name).toHaveLength(1);
+          expect(screen.getByRole('heading', { level: 1 }).textContent, name).toBe(
+            profile.name ?? `@${profile.handle}`,
+          );
+        }
+        // Everything a person can press carries an id.
+        for (const element of root.querySelectorAll('[role="button"], [role="link"], a')) {
+          expect(element.getAttribute('data-testid') ?? '', name).toMatch(TEST_ID);
+        }
       }
-      expect(document.body.textContent, name).not.toContain('{{');
-      expect(document.body.textContent, name).not.toMatch(/\b(profile|common|errors|safety):/);
-      // One main heading at most: the name, or the sentence of a full-screen state.
-      expect(screen.queryAllByRole('heading', { level: 1 }).length, name).toBeLessThanOrEqual(1);
-      // Every state keeps the way back.
-      expect(screen.getByTestId('shell.app-bar-back'), name).toBeTruthy();
-      if (vm.status === 'ready') {
-        const { profile } = vm.data;
-        expect(screen.getAllByTestId('profile.header'), name).toHaveLength(1);
-        expect(screen.getByRole('heading', { level: 1 }).textContent, name).toBe(
-          profile.name ?? `@${profile.handle}`,
-        );
-      }
-      // Everything a person can press carries an id.
-      for (const element of root.querySelectorAll('[role="button"], [role="link"], a')) {
-        expect(element.getAttribute('data-testid') ?? '', name).toMatch(TEST_ID);
-      }
-    }
-    expect(errors).not.toHaveBeenCalled();
-    expect(warnings).not.toHaveBeenCalled();
-    errors.mockRestore();
-    warnings.mockRestore();
-  });
+      expect(errors).not.toHaveBeenCalled();
+      expect(warnings).not.toHaveBeenCalled();
+      errors.mockRestore();
+      warnings.mockRestore();
+      // Reading every control's name takes longer than drawing it, on a slow machine most of all.
+    },
+    60_000,
+  );
 
   it('the app bar shows the handle and the way back', () => {
     draw(fixtures.userDefault);

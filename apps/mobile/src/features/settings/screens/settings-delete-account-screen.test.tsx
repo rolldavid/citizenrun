@@ -5,6 +5,7 @@ import * as fixtures from '@/features/settings/view-models/settings-delete-accou
 import type { SettingsDeleteViewModel } from '@/features/settings/view-models/settings-delete-account.types';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { ToastHost } from '@/ui/components/toast';
+import { color } from '@/ui/tokens';
 
 import { SettingsDeleteAccountScreenView } from './settings-delete-account-screen';
 
@@ -69,6 +70,29 @@ function withData(base: Ready, data: Partial<Ready['data']>): Ready {
   return { ...base, data: { ...base.data, ...data } };
 }
 
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  let drawn = 0;
+  for (const role of CONTROL_ROLES) {
+    const controls = screen.queryAllByRole(role);
+    drawn += controls.length;
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      controls.length,
+    );
+  }
+  // Every state has a control: a bare page would pass for a named one.
+  expect(drawn, fixture).toBeGreaterThan(0);
+}
+
+describe('renders every fixture with named controls', () => {
+  it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+    draw(vm);
+    expectNamedControls(name);
+  });
+});
+
 describe('SettingsDeleteAccountScreenView', () => {
   it('renders every fixture', () => {
     expect(Object.keys(FIXTURES)).toHaveLength(12);
@@ -80,6 +104,22 @@ describe('SettingsDeleteAccountScreenView', () => {
         headings.map((heading) => heading.textContent),
         name,
       ).toEqual(['Delete account']);
+    }
+  });
+
+  it('draws the soft hairline of every footer over its button', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      cleanup();
+      setViewport(390, 844);
+      renderWithProviders(<SettingsDeleteAccountScreenView vm={fixtures.deleteInfo} />, { theme });
+      // The bar is the nearest box around the button with a line on its top edge.
+      let bar = screen.getByTestId('settings.delete-action').parentElement;
+      while (bar !== null && bar.style.borderTopWidth === '') {
+        bar = bar.parentElement;
+      }
+      const probe = document.createElement('div');
+      probe.style.borderTopColor = color[theme].ruleSoft;
+      expect(bar?.style.borderTopColor, theme).toBe(probe.style.borderTopColor);
     }
   });
 
