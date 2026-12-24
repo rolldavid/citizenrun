@@ -1743,6 +1743,22 @@ import {
   FL_VOTER_FOCUS_KEY,
   readFlVoterFocus,
 } from '../sources/state-local-rosters/fl-voter-focus.ts';
+import {
+  PA_PCCD_CONSTABLES,
+  readPaPccdConstables,
+} from '../sources/state-local-rosters/pa-pccd-constables.ts';
+import {
+  SC_SPD_ELECTED_DIRECTORY,
+  readScSpdElectedDirectory,
+} from '../sources/state-local-rosters/sc-spd-directory.ts';
+import {
+  FL_FAC_COUNTIES,
+  readFlFacCounties,
+} from '../sources/state-local-rosters/fl-fac-counties.ts';
+import {
+  CA_GOV_JUDICIAL_APPOINTMENTS,
+  readCaGovJudicialAppointments,
+} from '../sources/state-local-rosters/ca-gov-judicial-appointments.ts';
 import { validateRosterRead } from '../sources/state-local-rosters/straighten.ts';
 import { readSharedSystemDirectories } from './local/shared-systems.ts';
 import {
@@ -9331,6 +9347,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       CA_SAN_MATEO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
       (ctx) => readCaSanMateoDemocraticCentralCommittee(ctx),
     ],
+    [CA_GOV_JUDICIAL_APPOINTMENTS.key, (ctx) => readCaGovJudicialAppointments(ctx)],
   ],
   CO: [
     [CO_COURTS.key, readCoCourts],
@@ -9429,6 +9446,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [FL_1CIR_JUDGES.key, (ctx) => readFl1CirJudges(ctx)],
     [FL_2CIR_JUDGES.key, (ctx) => readFl2CirJudges(ctx)],
     [FL_VOTER_FOCUS_KEY, (ctx) => readFlVoterFocus(ctx)],
+    [FL_FAC_COUNTIES.key, (ctx) => readFlFacCounties(ctx)],
   ],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
@@ -9985,6 +10003,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [PA_SNYDER_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaSnyderDemocraticCommittee(ctx)],
     [PA_ELK_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaElkDemocraticCommittee(ctx)],
     [PA_SUSQUEHANNA_COUNTY_COMMITTEE.key, (ctx) => readPaSusquehannaCountyCommittee(ctx)],
+    [PA_PCCD_CONSTABLES.key, (ctx) => readPaPccdConstables(ctx)],
   ],
   IL: [
     ...illinoisTownships.map((s): DirectoryReader => [
@@ -10093,6 +10112,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [SC_SEC_WEBSITES.key, readScSecWebsites],
     [SC_CPC_SOLICITORS.key, readScCpcSolicitors],
     [SC_SCATT_OFFICERS.key, readScScattOfficers],
+    [SC_SPD_ELECTED_DIRECTORY.key, (ctx) => readScSpdElectedDirectory(ctx)],
   ],
   SD: [
     [SD_MANUAL.key, readSouthDakotaManual],
