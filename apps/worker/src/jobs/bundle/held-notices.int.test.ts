@@ -26,9 +26,11 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { peekQueue, runJob } from '../../testing/job.ts';
+import { cleanupRetention } from '../cleanup/retention.ts';
 import { notifyEvent } from '../notify/event.ts';
 import { filingsMatch } from './filings-match.ts';
 import { bundleLoad } from './load.ts';
+import { bundleRevert } from './revert.ts';
 
 // The notices of a full bundle its filings match holds (D-1115), through the real jobs: the load
 // queues the deadline notices, the match queues the filing notices of the states it commits and
@@ -197,7 +199,8 @@ async function heldBundle() {
   if (track === undefined) {
     throw new Error('No such track.');
   }
-  track.closes_on = datePlus(String(track.closes_on), 5);
+  const before = String(track.closes_on);
+  track.closes_on = datePlus(before, 5);
   const zz = filing('ZZ', ZZ_SEAT, 'Heldstate');
   const zy = filing('ZY', ZY_SEAT, 'Matchedstate');
   const changed = { ...files, filings: [zz, zy] };
@@ -208,6 +211,7 @@ async function heldBundle() {
   return {
     bundleId,
     changed,
+    before,
     closesOn: track.closes_on,
     runnerId: runner.id,
     zzFollower,
@@ -334,17 +338,93 @@ describe('the notices of a bundle its filings match holds', () => {
     expect(await told()).toEqual(everyone(held));
   });
 
-  it('send nothing when an admin rejects it, though the rows it wrote stay live', async () => {
+  // The changed date and the matched state's filing were committed; the held state's was not.
+  const written = (held: Awaited<ReturnType<typeof heldBundle>>) => ({
+    closes_on: held.closesOn,
+    zz: false,
+    zy: true,
+  });
+
+  it('wait when an admin rejects it, and each go out exactly once when a newer one has loaded', async () => {
     const held = await heldBundle();
     const heldAt = START + 24 * HOUR;
     await runNotices(heldAt + HOUR / 2);
-    // The changed date and the matched state's filing were committed; the held state's was not.
-    const written = { closes_on: held.closesOn, zz: false, zy: true };
-    expect(await live(held)).toEqual(written);
+    expect(await live(held)).toEqual(written(held));
     await settle(held.bundleId, 'rejected');
     expect(await runNotices(heldAt + 30 * HOUR)).toEqual(['deadline_changed', 'new_candidacy']);
     expect(await told()).toEqual([]);
+    expect(await live(held)).toEqual(written(held));
+
+    const newerAt = heldAt + 48 * HOUR;
+    await newerBundle(held.changed, newerAt);
+    await runNotices(newerAt + 2 * HOUR);
+    expect(await told()).toEqual(everyone(held));
+    expect(await runNotices(newerAt + 3 * HOUR)).toEqual([]);
+  });
+
+  it('leave out what the newer one undid when an admin rejected it', async () => {
+    const held = await heldBundle();
+    const heldAt = START + 24 * HOUR;
+    await runNotices(heldAt + HOUR / 2);
+    await settle(held.bundleId, 'rejected');
+
+    const newerAt = heldAt + 48 * HOUR;
+    const files = { ...twoStates(), filings: held.changed.filings };
+    const newerId = await newerBundle(files, newerAt);
+    expect((await live(held))?.closes_on).not.toBe(held.closesOn);
+    await db.execute(
+      sql`delete from pgboss.job
+          where name = 'notify.event' and data ->> 'bundleId' = ${newerId}`,
+    );
+    // The rejected one's own notices: the filing goes out, the date that was put back does not.
+    expect(await runNotices(newerAt + 2 * HOUR)).toEqual(['deadline_changed', 'new_candidacy']);
+    expect(await told()).toEqual([`${held.zyFollower} new_filing ${held.zy}`]);
     expect(await peekQueue('notify.event')).toEqual([]);
-    expect(await live(held)).toEqual(written);
+  });
+
+  it('send nothing when an admin rejects it and no newer one loads within 7 days', async () => {
+    const held = await heldBundle();
+    const heldAt = START + 24 * HOUR;
+    await runNotices(heldAt);
+    await settle(held.bundleId, 'rejected');
+    await runNotices(heldAt + 7 * 24 * HOUR - HOUR);
+    expect(await peekQueue('notify.event')).toHaveLength(2);
+    await runNotices(heldAt + 7 * 24 * HOUR);
+    expect(await peekQueue('notify.event')).toEqual([]);
+    expect(await told()).toEqual([]);
+    expect(await live(held)).toEqual(written(held));
+  });
+});
+
+describe('a bundle its filings match held', () => {
+  async function nightlyCleanup(at: number): Promise<void> {
+    const ran = await runJob(
+      cleanupRetention,
+      { scope: 'nightly' },
+      { clock: new FakeClock(new Date(at)) },
+    );
+    expect(ran.outcome, String(ran.error)).toBe('completed');
+  }
+
+  it('is undone whole by a revert after the cleanup ran on it and an admin approved it', async () => {
+    const held = await heldBundle();
+    const heldAt = START + 24 * HOUR;
+    await nightlyCleanup(heldAt + 12 * HOUR);
+    const approvedAt = heldAt + 24 * HOUR;
+    await settle(held.bundleId, 'loading');
+    await loadAndMatch(held.bundleId, 'approved', approvedAt);
+    expect(await statusOf(held.bundleId)).toBe('loaded');
+    expect(await live(held)).toEqual({ closes_on: held.closesOn, zz: true, zy: true });
+    // Loaded again, it is kept like any of the newest loads.
+    await nightlyCleanup(approvedAt + 12 * HOUR);
+
+    const reverted = await runJob(
+      bundleRevert,
+      { bundleId: held.bundleId, adminId: held.runnerId },
+      { clock: new FakeClock(new Date(approvedAt + 24 * HOUR)) },
+    );
+    expect(reverted.outcome, String(reverted.error)).toBe('completed');
+    expect(await statusOf(held.bundleId)).toBe('reverted');
+    expect(await live(held)).toEqual({ closes_on: held.before, zz: false, zy: false });
   });
 });

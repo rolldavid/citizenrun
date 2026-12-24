@@ -2933,19 +2933,20 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
       expect(dropReasons()).toEqual([]);
     });
 
-    it.each(['reverted', 'rejected'])(
-      'is dropped at once when the bundle is %s',
-      async (status) => {
-        const bundle = await loading(kind);
-        const { payload } = await sceneOf(bundle.id);
-        await run(payload);
-        await settle(bundle.id, status);
-        await run(await takeQueued(), QUARTER_HOUR_LATER);
-        expect(await rows()).toEqual([]);
-        expect(await peekQueue('notify.event')).toEqual([]);
-        expect(dropReasons()).toEqual(['bundle_not_loaded']);
-      },
-    );
+    it.each([
+      ['reverted', 'reverted', true],
+      ['rejected before its rows were written', 'rejected', false],
+    ] as const)('is dropped at once when the bundle is %s', async (_, status, written) => {
+      const bundle = await loading(kind);
+      const { payload } = await sceneOf(bundle.id);
+      await run(payload);
+      await versioned(bundle.id, OLDER, written);
+      await settle(bundle.id, status);
+      await run(await takeQueued(), QUARTER_HOUR_LATER);
+      expect(await rows()).toEqual([]);
+      expect(await peekQueue('notify.event')).toEqual([]);
+      expect(dropReasons()).toEqual(['bundle_not_loaded']);
+    });
 
     // A newer loaded bundle saw this one's rows in place and raised nothing for them.
     it.each(['held', 'rejected'])(
@@ -2983,22 +2984,30 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
       expect(dropReasons()).toEqual(['bundle_not_loaded']);
     });
 
-    it('sends nothing when the held bundle is rejected', async () => {
+    it('waits when the held bundle is rejected with its rows in place, until one replaces it', async () => {
       const bundle = await loading(kind);
-      const { payload } = await sceneOf(bundle.id);
+      const { payload, userId } = await sceneOf(bundle.id);
+      await versioned(bundle.id, OLDER, true);
       await settle(bundle.id, 'held');
       await run(payload);
       await settle(bundle.id, 'rejected');
       await run(await takeQueued(), at(NOW_MS + DAY_MS));
       expect(await rows()).toEqual([]);
+      const resent = await takeQueued();
+      expect(resent).toEqual({ ...payload, waitingSinceMs: NOW_MS });
+      await replacedBy(kind);
+      await run(resent, at(NOW_MS + 2 * DAY_MS));
+      await run(resent, at(NOW_MS + 2 * DAY_MS + 10_000));
+      expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[userId, rowType]]);
       expect(await peekQueue('notify.event')).toEqual([]);
-      expect(dropReasons()).toEqual(['bundle_not_loaded']);
+      expect(dropReasons()).toEqual([]);
     });
 
-    it.each(['loading', 'held'])(
+    it.each(['loading', 'held', 'rejected'])(
       'is dropped with a warning 7 days after its own first wait on a bundle still %s',
       async (status) => {
         const bundle = await loading(kind);
+        await versioned(bundle.id, OLDER, true);
         await settle(bundle.id, status);
         const { payload } = await sceneOf(bundle.id);
         await run(payload);

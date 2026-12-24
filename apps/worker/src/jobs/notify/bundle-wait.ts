@@ -8,8 +8,9 @@ import { fullCoversFilings, newerLoaded } from '../bundle/superseding.ts';
 // The one rule for a notice a bundle raised (J-notify.event step 1, D-1115): it goes out once its
 // bundle is `loaded`, waits while the bundle is `loading` or `held` (a hold can come after the rows
 // are in place, and the approved load raises nothing again), and is dropped at any other status.
-// One exception: the notice of a `held` or `rejected` bundle whose rows are in place goes out when a
-// loaded bundle has taken its place, since that one saw no change and raised nothing.
+// A `rejected` bundle whose rows are in place counts as `held`: the rejection leaves them live. The
+// notice of either goes out when a loaded bundle has taken its place, since that one saw no change
+// and raised nothing.
 
 type NotifyEventPayload = JobPayload<'notify.event'>;
 
@@ -49,7 +50,10 @@ export async function bundleVerdict(
     case 'held':
       return (await replaced(db, row)) ? 'go' : 'wait';
     case 'rejected':
-      return (await replaced(db, row)) ? 'go' : 'drop';
+      if (!row.rows_in_place) {
+        return 'drop';
+      }
+      return (await replaced(db, row)) ? 'go' : 'wait';
     default:
       return 'drop';
   }
