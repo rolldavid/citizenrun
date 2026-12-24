@@ -130,6 +130,6 @@ onFlowComplete:
 - assertNotVisible:
     id: 'nudge.right_rail'
 - assertNotVisible:
-    id: 'landing.sign-up'
+    id: 'landing.log-in'
 - assertNotVisible:
     id: 'public.footer'
