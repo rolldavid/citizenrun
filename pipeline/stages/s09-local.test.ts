@@ -1748,11 +1748,16 @@ describe('s09-local roster sources (B4)', () => {
       ['2026-12-03', { kind: 'fetch_error', directory, url: R_DIRECTORY }],
     ] as const) {
       const held = await refresh(day, read);
-      expect(held).toHaveLength(1);
-      expect(held[0]).toMatchObject({
-        office_key: R_COUNCIL(4),
-        field_meta: { person: { source_url: R_DIRECTORY, checked_at: R_READ_AT } },
-      });
+      // District 1 dropped on termEnd; Districts 3 (asOf 2026-11-19, readOn 2026-11-26) and 4
+      // survive the 7-day grace counted from read_on, preserving their original checked_at.
+      expect(held).toHaveLength(2);
+      expect(held.map((h) => h.office_key)).toEqual([R_COUNCIL(3), R_COUNCIL(4)]);
+      expect(
+        held.every((h) => {
+          const person = h.field_meta['person'];
+          return person?.source_url === R_DIRECTORY && person.checked_at === R_READ_AT;
+        }),
+      ).toBe(true);
       expect(await rows(bucket, ATTEMPTS_FILE, AttemptSchema)).toEqual([]);
       expect(await rows(bucket, 'facts', FactSchema)).toEqual([]);
     }
@@ -2816,6 +2821,77 @@ describe('stage 9 beside stage 9b (B4)', () => {
     expect(placed.listed.map((l) => [l.name, l.reason])).toEqual([
       ['Casey Outbound', 'seat_unknown'],
     ]);
+  });
+
+  it('measures the 7-day failed-read retention grace from read_on rather than printed as_of date', () => {
+    const county = rowJurisdiction('census:530033', {
+      state: 'WA',
+      kind: 'county',
+      name: 'King County',
+    });
+    const prosecutorRec = rowOffice('wa-king-prosecutor', {
+      jurisdiction_key: county.source_key,
+      office_type_id: 'district-attorney',
+      title: 'King County Prosecuting Attorney',
+      seats: 1,
+      placeholder: false,
+    });
+    const records = new Map([[prosecutorRec.slug, prosecutorRec]]);
+    const offices = [bodyOfficeOf(prosecutorRec)];
+    const holder = directoryHolderOf(
+      makeDirectoryRow({
+        directory: WA_PDC_OFFICIALS.key,
+        unit: { state: 'WA', name: 'King', kind: 'county', county: null },
+        officeTitle: 'County Prosecutor',
+        holder: {
+          full: 'Avery Quinn',
+          first: 'Avery',
+          middle: null,
+          last: 'Quinn',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#1',
+        quote: 'F-1 #1 | County Prosecutor | King | Avery Quinn',
+        readOn: '2026-12-24',
+        asOf: '2026-02-24',
+      }),
+    );
+    if (holder === null) throw new Error('expected valid holder');
+
+    const retained = placeDirectoryRows({
+      records,
+      units: [county],
+      offices,
+      rows: [holder],
+      outcomes: { [WA_PDC_OFFICIALS.key]: 'fetch_error' },
+      attemptedAt: { [WA_PDC_OFFICIALS.key]: '2026-12-26T03:17:00.000Z' },
+      retainedChecks: { [WA_PDC_OFFICIALS.key]: '2026-12-24T03:17:00.000Z' },
+      checkedAt: '2026-12-26T03:17:00.000Z',
+      today: '2026-12-26',
+    });
+    expect(retained.holdings).toHaveLength(1);
+    expect(retained.holdings[0]).toMatchObject({
+      officeKey: 'wa-king-prosecutor',
+      name: 'Avery Quinn',
+      carried: true,
+      proof: { checked_at: '2026-12-24T03:17:00.000Z' },
+    });
+
+    // Eight days after read_on, the failed-read grace period expires.
+    const expired = placeDirectoryRows({
+      records,
+      units: [county],
+      offices,
+      rows: [holder],
+      outcomes: { [WA_PDC_OFFICIALS.key]: 'fetch_error' },
+      attemptedAt: { [WA_PDC_OFFICIALS.key]: '2027-01-01T03:17:00.000Z' },
+      retainedChecks: { [WA_PDC_OFFICIALS.key]: '2026-12-24T03:17:00.000Z' },
+      checkedAt: '2027-01-01T03:17:00.000Z',
+      today: '2027-01-01',
+    });
+    expect(expired.holdings).toHaveLength(0);
+    expect(expired.counts['retained_expired']).toBe(1);
   });
 });
 

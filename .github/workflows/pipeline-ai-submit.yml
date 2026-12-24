@@ -27,6 +27,7 @@ permissions:
 concurrency:
   group: pipeline-ai-submit
   cancel-in-progress: false
+  queue: max
 
 # Every job reads the staging Environment's data bucket and AI key, so it runs once staging exists
 # (D-561). Each job also joins the group pipeline-ai, which it shares with pipeline-ai-collect.yml,
@@ -42,6 +43,7 @@ jobs:
     concurrency:
       group: pipeline-ai
       cancel-in-progress: false
+      queue: max
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -84,6 +86,7 @@ jobs:
     concurrency:
       group: pipeline-ai
       cancel-in-progress: false
+      queue: max
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -109,6 +112,7 @@ jobs:
     concurrency:
       group: pipeline-ai
       cancel-in-progress: false
+      queue: max
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -134,6 +138,7 @@ jobs:
     concurrency:
       group: pipeline-ai
       cancel-in-progress: false
+      queue: max
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -166,6 +171,7 @@ jobs:
     concurrency:
       group: pipeline-ai
       cancel-in-progress: false
+      queue: max
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -194,6 +200,7 @@ jobs:
     concurrency:
       group: pipeline-ai
       cancel-in-progress: false
+      queue: max
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}

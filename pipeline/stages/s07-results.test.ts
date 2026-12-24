@@ -2,10 +2,11 @@
 // not counted. The excerpts are real rows of the New Jersey 2022 and 2024 and Mississippi 2022
 // files; the ZZ rows are hand-written.
 import { join } from 'node:path';
-import { BResultSchema } from '@citizenrun/shared';
-import type { BResult } from '@citizenrun/shared';
+import { BElectorContestSchema, BResultSchema } from '@citizenrun/shared';
+import type { BElectorContest, BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
 import { readStageMeta, runStage } from '../lib/runner.ts';
 import type { StageId, StageModule, StageResult } from '../lib/runner.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema, readEditionRecord } from '../sources/dataset.ts';
@@ -22,11 +23,13 @@ import {
   adultsByOffice,
   archivedCertificationOf,
   checkResultsShrink,
+  electorPopularShrinkCheck,
   makeS07Results,
   overAdults,
   resultsShrinkCheck,
   scanPrecincts,
 } from './s07-results.ts';
+import { ELECTOR_RESULTS_FILE, PRESIDENT_SLUG } from './s07-results-president.ts';
 import type { PrecinctVerdict } from './s07-results.ts';
 import { hasHistoryMode } from './s03-contests.ts';
 import { OFFICE_REFS_FILE } from './shared/office-ref.ts';
@@ -645,5 +648,127 @@ describe('results shrink guard and failed-year retention', () => {
     expect(failed.exitCode).toBe(1);
     expect(failed.summaries[0]?.failedChecks).toEqual([RESULTS_SHRINK_CHECK]);
     expect(await readStageMeta(run.bucket, 's07-results', 'ZZ')).toEqual(beforeMeta);
+  });
+
+  it('blocks the national US president run when >5% or >=3 states lose popular vote counts even if row count stays constant', async () => {
+    const electorRow = (
+      state: string,
+      year: number,
+      totalVotes: number | null,
+    ): BElectorContest => {
+      const date = year === 2024 ? '2024-11-05' : '2020-11-03';
+      return BElectorContestSchema.parse({
+        source_key: `${PRESIDENT_SLUG}|${date}|${state}`,
+        office_key: PRESIDENT_SLUG,
+        election_key: null,
+        election_date: date,
+        state,
+        unit: 'state',
+        allocation: 'statewide',
+        electoral_votes: 3,
+        total_votes: totalVotes,
+        winner_votes: totalVotes,
+        margin_votes: totalVotes,
+        certified: true,
+        ballot_tracks: [],
+        source_url: 'https://medsl.example.test/president.csv',
+        checked_at: '2026-12-20T12:00:00.000Z',
+        candidates:
+          totalVotes === null
+            ? null
+            : [
+                {
+                  name: 'Fixture Nominee',
+                  party: 'democratic',
+                  votes: totalVotes,
+                  electoral_votes: 3,
+                  winner: true,
+                },
+              ],
+        field_meta: {},
+      });
+    };
+
+    const states50 = PIPELINE_STATES.slice(0, 50).map((s) => s.code);
+    const prev50 = states50.map((st) => electorRow(st, 2024, 1000));
+    // All 50 state rows stay present, but 2 lose popular votes (4% < 5% and 2 < 3 -> passes).
+    const drop2 = states50.map((st, i) => electorRow(st, 2024, i < 2 ? null : 1000));
+    expect(electorPopularShrinkCheck(drop2, prev50)).toMatchObject({
+      name: RESULTS_SHRINK_CHECK,
+      passed: true,
+    });
+    // All 50 state rows stay present, but 3 lose popular votes (6% > 5% and >=3 -> blocked).
+    const drop3 = states50.map((st, i) => electorRow(st, 2024, i < 3 ? null : 1000));
+    expect(electorPopularShrinkCheck(drop3, prev50)).toMatchObject({
+      name: RESULTS_SHRINK_CHECK,
+      passed: false,
+    });
+    // Per-year drop: 2020 drops from 36 -> 34 (5.56% > 5%) even while 2024 stays at 50 -> blocked.
+    const prevMulti = [...prev50, ...states50.slice(0, 36).map((st) => electorRow(st, 2020, 1000))];
+    const drop2020 = [
+      ...prev50,
+      ...states50.slice(0, 36).map((st, i) => electorRow(st, 2020, i < 2 ? null : 1000)),
+    ];
+    expect(electorPopularShrinkCheck(drop2020, prevMulti)).toMatchObject({
+      name: RESULTS_SHRINK_CHECK,
+      passed: false,
+    });
+
+    // End-to-end US run preserves previous output when popular vote states drop >= 3.
+    const url2024 = 'https://medsl.example.test/2024.csv';
+    const run = scriptedRun(() => undefined, new Date('2026-12-24T12:00:00.000Z'));
+    await run.bucket.putJson(
+      bucketKeys.dataset('medsl-precinct-2024', '2024-05-01', EDITION_RECORD_FILE),
+      {
+        dataset: 'medsl-precinct-2024',
+        edition: '2024-05-01',
+        downloaded_on: '2026-11-01',
+        source_url: url2024,
+        seeded: false,
+        files: [],
+      },
+      EditionRecordSchema,
+    );
+    await runStage(
+      stageWriter('s07-results', { [ELECTOR_RESULTS_FILE]: prev50, coverage: [] }),
+      run.ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    const beforeMeta = await readStageMeta(run.bucket, 's07-results', 'US');
+
+    const presidentCsv = [
+      `${ZZ_HEADER},party_detailed`,
+      '2024,GEN,FALSE,DE,US PRESIDENT,STATEWIDE,Fixture Nominee,DEMOCRAT,FALSE,900,1,2024-11-05,PRESIDENT,TOTAL,10001,10001,P1,DEMOCRAT',
+    ].join('\n');
+    const stage = makeS07Results({
+      withScratchDb: () => Promise.reject(new Error('unused')),
+      resultsHosts: () => Promise.resolve(new Set()),
+      loadUnits: () => Promise.resolve([]),
+      loadMedslYear: async (ctx, year, state) => {
+        if (year !== 2024 || state !== 'DE') {
+          return {
+            status: 'not_found',
+            datasetId: `medsl-precinct-${String(year)}`,
+            detail: 'no_dataset',
+          };
+        }
+        await readEditionRecord(ctx, 'medsl-precinct-2024', '2024-05-01');
+        return {
+          status: 'ok',
+          datasetId: 'medsl-precinct-2024',
+          edition: '2024-05-01',
+          sourceUrl: url2024,
+          lines: async function* () {
+            await Promise.resolve();
+            yield* presidentCsv.split('\n');
+          },
+        };
+      },
+    });
+    const blocked = await runStage(stage, run.ctx, ['US'], { dryRun: false });
+    expect(blocked.exitCode).toBe(1);
+    expect(blocked.summaries[0]?.failedChecks).toEqual([RESULTS_SHRINK_CHECK]);
+    expect(await readStageMeta(run.bucket, 's07-results', 'US')).toEqual(beforeMeta);
   });
 });

@@ -62,6 +62,8 @@ export type PreviousExtractOutputs = {
 
 export type ExtractInput = {
   readonly state: string;
+  /** Run date (`YYYY-MM-DD`); used to expire holders whose term_end has already passed. */
+  readonly today?: string;
   readonly units: readonly UnitRow[];
   /** By url. */
   readonly pageIndex: ReadonlyMap<string, PageIndexRow>;
@@ -303,6 +305,7 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
     readonly row: HolderRow;
     readonly nameKey: string;
     readonly pageKind: UnitRow['page_kind'];
+    readonly carried: boolean;
   }[] = [];
   const candidates: CandidateFindingRow[] = [];
   const extracted = new Set<string>();
@@ -448,9 +451,10 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
             rawDetails.seat_label !== undefined || rawDetails.term_end !== undefined
               ? rawDetails
               : holderDetailColumns(details, refId, cleaned);
+          const termCutoff = input.today ?? checkedAt.slice(0, 10);
           if (
             detailCols.term_end !== undefined &&
-            detailCols.term_end < checkedAt.slice(0, detailCols.term_end.length)
+            detailCols.term_end < termCutoff.slice(0, detailCols.term_end.length)
           ) {
             bump(counts, 'holder_term_expired');
             continue;
@@ -474,6 +478,7 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
             },
             nameKey: key,
             pageKind: unit.page_kind,
+            carried: false,
           });
         }
       }
@@ -548,6 +553,14 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
     for (const row of input.previousOutputs.holders) {
       if (!waitingByUrl.has(row.url) || row.evidence_kind === 'scanned') continue;
       if (extractedShas.has(row.unit_sha256)) continue;
+      if (
+        row.term_end !== undefined &&
+        input.today !== undefined &&
+        row.term_end < input.today.slice(0, row.term_end.length)
+      ) {
+        bump(counts, 'carried_term_expired');
+        continue;
+      }
       const matched = matchUnit(row.url, row.quote);
       if (matched === null) {
         bump(counts, 'carried_dropped');
@@ -575,7 +588,12 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
         ...(keepSeat ? { seat_label: row.seat_label, seat_quote: row.seat_quote } : {}),
         ...(keepTermEnd ? { term_end: row.term_end, term_end_quote: row.term_end_quote } : {}),
       };
-      rawHolders.push({ row: carriedRow, nameKey: key, pageKind: matched.page_kind });
+      rawHolders.push({
+        row: carriedRow,
+        nameKey: key,
+        pageKind: matched.page_kind,
+        carried: true,
+      });
       bump(counts, 'carried_holders');
     }
     const emittedCandidates = new Set(
@@ -601,7 +619,8 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
   const pageKindRank = (kind: UnitRow['page_kind']): number =>
     kind === 'roster' ? 3 : kind === 'site' ? 2 : kind === 'notice' ? 1 : 0;
   const holderRank = (item: (typeof rawHolders)[number]): number =>
-    (item.row.evidence_kind === 'scanned' ? 0 : 100) +
+    (item.row.evidence_kind === 'scanned' ? 0 : 1000) +
+    (item.carried ? 0 : 100) +
     pageKindRank(item.pageKind) * 10 +
     (item.row.seat_label !== undefined ? 2 : 0) +
     (item.row.term_end !== undefined ? 1 : 0);
@@ -626,8 +645,29 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
     byOffice.set(item.row.office_key, list);
   }
   const holders: HolderRow[] = [];
-  for (const [officeKey, items] of byOffice) {
+  for (const [officeKey, rawItems] of byOffice) {
     const seats = input.offices.get(officeKey)?.seats ?? null;
+    const rawNonScanned = rawItems.filter((item) => item.row.evidence_kind !== 'scanned');
+    const freshNonScanned = rawNonScanned.filter((item) => !item.carried);
+    let items = rawItems;
+    if (freshNonScanned.length > 0 && rawNonScanned.some((item) => item.carried)) {
+      let newestFreshCheckedAt = freshNonScanned[0]?.row.checked_at ?? '';
+      for (const item of freshNonScanned) {
+        if (item.row.checked_at > newestFreshCheckedAt) {
+          newestFreshCheckedAt = item.row.checked_at;
+        }
+      }
+      const overCapacityWithFresh =
+        seats !== null && rawNonScanned.length > seats && freshNonScanned.length <= seats;
+      items = rawItems.filter((item) => {
+        if (!item.carried || item.row.evidence_kind === 'scanned') return true;
+        if (item.row.checked_at < newestFreshCheckedAt || overCapacityWithFresh) {
+          bump(counts, 'carried_superseded');
+          return false;
+        }
+        return true;
+      });
+    }
     const nonScanned = items.filter((item) => item.row.evidence_kind !== 'scanned');
     const rosterItems = nonScanned.filter((item) => item.pageKind === 'roster');
     const hasNotice = nonScanned.some((item) => item.pageKind === 'notice');
@@ -852,6 +892,7 @@ export function makeS06Extract(): StageModule {
           : undefined;
       const built = buildExtractOutputs({
         state,
+        today: ctx.today,
         units,
         pageIndex: await readPageIndex(ctx.bucket, state),
         findingsA,

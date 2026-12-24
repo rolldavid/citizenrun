@@ -469,12 +469,29 @@ describe('derived holders', () => {
       derived_elected_unknown_start: 1,
     });
 
-    // Still held back on day 99 (2027-02-10); prior 2022 winner stays seated across the gap.
-    const day99 = deriveHolders(input({ today: '2027-02-10', results: [win2022, win2026] }));
-    expect(day99.people.map((p) => p.name)).toEqual(['Alex Chen']);
-    expect(day99.elects.map((row) => [row.name, row.basis])).toEqual([
+    // Without a cited start rule, a 2022 four-year winner stays seated through 31 December 2026
+    // (not cut off on 8 November) while the 2026 winner stays held for UNKNOWN_START_HOLD_DAYS.
+    const dec31 = deriveHolders(input({ today: '2026-12-31', results: [win2022, win2026] }));
+    expect(dec31.people.map((p) => p.name)).toEqual(['Alex Chen']);
+    expect(dec31.officeholders).toHaveLength(1);
+    expect(dec31.elects.map((row) => [row.name, row.basis])).toEqual([
       ['Dana Fox', 'unknown_start'],
     ]);
+
+    // On 1 January 2027, the prior winner's term has ended; the 2026 winner remains held until day 100.
+    for (const today of ['2027-01-01', '2027-02-10']) {
+      const gap = deriveHolders(input({ today, results: [win2022, win2026] }));
+      expect(gap.officeholders).toEqual([]);
+      expect(gap.people).toEqual([]);
+      expect(gap.elects.map((row) => [row.name, row.basis])).toEqual([
+        ['Dana Fox', 'unknown_start'],
+      ]);
+    }
+    expect(seatClaim(win2022, [win2022], null, 4, '2026-12-31')).toMatchObject({
+      state: 'seated',
+      to: '2027-01-01',
+    });
+    expect(seatClaim(win2022, [win2022], null, 4, '2027-01-01')).toEqual({ state: 'expired' });
 
     // On day 100 (2027-02-11), the 2026 winner is seated.
     expect(UNKNOWN_START_HOLD_DAYS).toBe(100);

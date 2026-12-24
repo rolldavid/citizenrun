@@ -1333,13 +1333,11 @@ export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promis
       ccl: await readBulkRows(ctx, 'fec-ccl', cycle, CclRowSchema),
       cm: await readBulkRows(ctx, 'fec-cm', cycle, CmRowSchema),
     };
-    const allMissing = read.cn === null && read.ccl === null && read.cm === null;
-    if (
-      allMissing &&
-      cycle === currentCycle &&
-      !publishedCycles.has(cycle) &&
-      !previousCycles.has(cycle)
-    ) {
+    const anyMissing = read.cn === null || read.ccl === null || read.cm === null;
+    if (anyMissing && cycle > currentCycle) {
+      continue;
+    }
+    if (anyMissing && cycle === currentCycle && !previousCycles.has(cycle)) {
       ctx.log.info('money.cycle_bulk_unpublished', { cycle });
       loadedCycles.push(cycle);
       continue;

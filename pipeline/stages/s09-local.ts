@@ -356,7 +356,7 @@ import {
 } from '../sources/state-local-rosters/ca-county.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
-import { mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
+import { MTA_TERM_END, mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
 import {
   isMta,
   mtaDays,
@@ -4619,7 +4619,9 @@ export function placeDirectoryRows(input: {
     )
       continue;
     const status = input.outcomes?.[row.directory];
-    const carried = status !== undefined && interrupted.has(status);
+    const carried =
+      status !== undefined &&
+      (interrupted.has(status) || (isMta(row.directory) && status === 'format'));
     const original = input.retainedChecks?.[row.directory];
     const attemptedAt = input.attemptedAt?.[row.directory] ?? input.checkedAt;
     const checkedAt = carried ? (row.saved_at ?? original) : attemptedAt;
@@ -4666,10 +4668,11 @@ export function placeDirectoryRows(input: {
               ohioBatch4Source(row.directory) !== undefined ||
               ohioBatch7Source(row.directory) !== undefined ||
               ohioBatch8Source(row.directory) !== undefined)) ||
-          !(
-            Date.parse(input.today) - Date.parse(row.as_of ?? row.read_on) <=
-            ROSTER_REFRESH_DAYS * 86400000
-          ) ||
+          (!(isMta(row.directory) && input.today < MTA_TERM_END) &&
+            !(
+              Date.parse(input.today) - Date.parse(row.read_on) <=
+              ROSTER_REFRESH_DAYS * 86400000
+            )) ||
           (row.term_start !== null &&
             row.term_start > row.read_on.slice(0, row.term_start.length)) ||
           (row.council_term !== undefined && row.council_term.termEnd < input.today)))
@@ -7424,7 +7427,7 @@ async function runRosters(
             !txCountyPartyConfig(key) &&
             !txPartyBatch3Config(key) &&
             !txBatch4Config(key) &&
-            interrupted.has(read.kind) &&
+            (interrupted.has(read.kind) || (isMta(key) && read.kind === 'format')) &&
             at !== undefined &&
             previous.length > 0;
           if (keep) {
