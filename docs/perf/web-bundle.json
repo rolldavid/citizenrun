@@ -1,5 +1,5 @@
 {
-  "limitBytes": 960000,
+  "limitBytes": 500000,
   "routes": [
     "(tabs)/index",
     "office/[slug]/index",
