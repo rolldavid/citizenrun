@@ -32,9 +32,13 @@ const FIELD: TextStyle = {
   textAlignVertical: 'top',
   overflow: 'hidden',
 };
-// A drawing sets words without kerning, so a line breaks here where it breaks there. React Native's
-// types leave the property out; a phone does not read it.
-const AS_DRAWN = { fontKerning: 'none', resize: 'none' } as TextStyle;
+// A drawing sets words without kerning and each letter at its own width, so a line breaks here where
+// it breaks there. React Native's types leave these properties out; a phone does not read them.
+const AS_DRAWN = {
+  fontKerning: 'none',
+  textRendering: 'geometricPrecision',
+  resize: 'none',
+} as TextStyle;
 
 /**
  * Words typed where they stand: a field with no box, no label drawn and no text style of the app,
@@ -73,7 +77,9 @@ export function BareField({
       aria-label={label}
       autoCorrect={true}
       spellCheck={false}
-      allowFontScaling={false}
+      // What is typed is the drawing itself, at the size it is drawn: the system's text size may
+      // not carry the field away from it.
+      maxFontSizeMultiplier={1}
       disableFullscreenUI={true}
       onKeyPress={(event) => {
         if (onEscape === null || event.nativeEvent.key !== 'Escape') return;
