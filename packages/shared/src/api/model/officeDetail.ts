@@ -157,6 +157,7 @@ export interface OfficeDetail {
   termLimitTerms: number | null;
   /** @nullable */
   electorateCount: number | null;
+  seatsKnown: boolean;
   /** @nullable */
   benefits: Benefit[] | null;
   /** @nullable */

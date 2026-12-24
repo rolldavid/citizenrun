@@ -405,6 +405,8 @@ describe('the civic factories', () => {
       'title',
       'placeholder',
       'seats',
+      // Says that `seats` is a stated number: true for every row that does not say otherwise (D-1111).
+      'seatsKnown',
       'fieldMeta',
       'overrides',
       'changedAt',
@@ -418,6 +420,7 @@ describe('the civic factories', () => {
       state: 'ZZ',
       placeholder: false,
       seats: 1,
+      seatsKnown: true,
       fieldMeta: {},
       overrides: {},
       officeTypeId: 'attorney-general',

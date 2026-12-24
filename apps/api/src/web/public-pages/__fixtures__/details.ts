@@ -221,6 +221,7 @@ export const officeDetailFixture: OfficeDetail = {
   termYears: null,
   termLimitTerms: null,
   electorateCount: null,
+  seatsKnown: true,
   benefits: null,
   meetingTimes: null,
   payChangeNote: null,

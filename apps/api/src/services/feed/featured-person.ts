@@ -14,9 +14,10 @@ type FeaturedHolder = { personId: string; termEndedOn: string | null };
 /**
  * D-485: the officeholder a run-against card features, or null; one statement for the whole set.
  *
- * For a single-seat office, the current officeholder. For a multi-seat body, the current
- * officeholder whose seat is up next. When there are several, a holder still in their term comes
- * before one whose term ended (D-1114), then the earliest start date; ties after that go to
+ * For a single-seat office, the current officeholder. For a multi-seat body, and an office whose
+ * number of seats is not known (D-1111), the current officeholder whose seat is up next. When there
+ * are several, a holder still in their term comes before one whose term ended (D-1114), then the
+ * earliest start date; ties after that go to
  * the smaller person id. "Current" means the holding has no end date on both branches: a holder
  * who has left never stands for the seat, nor does one whose term ended longer ago than the office
  * page names them (D-1111). Only people who are not retired, not merged and not
@@ -49,7 +50,7 @@ async function featuredHolders(
         where oh.office_id = any(${sql.param(ids)}::uuid[])
           and ${activePeople(fp)}
           and oh.until is null and ${shown}
-          and (o.seats = 1 or oh.seat_up_next is true)
+          and ((o.seats_known and o.seats = 1) or oh.seat_up_next is true)
         order by oh.office_id, ${inTerm} desc, oh.since asc nulls last, oh.person_id`,
     'objects',
   );

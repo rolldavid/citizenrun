@@ -540,6 +540,19 @@ describe('what Impact is worked out from', () => {
       unknownLabel: 'Term length',
     });
   });
+
+  it('one person is not said to hold an office whose number of seats is not known', () => {
+    const boardOf = (seatsKnown: boolean) =>
+      presentImpactInputs(
+        { ...OFFICE, seats: 1, bodySize: null, seatsKnown },
+        READY.issues,
+        t,
+        ctx,
+      ).find((input) => input.id === 'board');
+    expect(boardOf(true)?.sentence).toBe('One person holds this office.');
+    // The panel writes "not known yet" after the name of an input nobody knows.
+    expect(boardOf(false)).toMatchObject({ sentence: null, unknownLabel: 'Number of seats' });
+  });
 });
 
 describe('the campaign', () => {

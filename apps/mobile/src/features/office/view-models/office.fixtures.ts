@@ -449,6 +449,7 @@ const OFFICE: OfficeDetail = {
   termYears: 4,
   termLimitTerms: null,
   electorateCount: null,
+  seatsKnown: true,
   benefits: ['health', 'retirement'],
   meetingTimes: ['daytime'],
   payChangeNote: null,
@@ -1000,6 +1001,7 @@ export const officeAllUnknown: OfficeViewModel = ready({
     signaturesRequired: null,
     whereToFile: null,
     electorateCount: null,
+    seatsKnown: true,
     headlineIssueId: null,
     featuredOfficeholder: null,
     featuredHolderSince: null,
@@ -1340,6 +1342,7 @@ export const officeMembersOnly: OfficeViewModel = ready(
     partisan: false,
     electorate: 'members',
     electorateCount: 31000,
+    seatsKnown: true,
     jurisdiction: {
       ...OFFICE.jurisdiction,
       name: 'Fixture Wren Electric Cooperative',

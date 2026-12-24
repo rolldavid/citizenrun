@@ -77,6 +77,18 @@ describe('featuredPersonIds', () => {
     ).toBeNull();
   });
 
+  it('a number of seats not known: only a holder whose seat is up next', async () => {
+    const office = await insertOffice(db, { seats: 1, seatsKnown: false });
+    await insertOfficeholder(db, { officeId: office.id, since: '2010-01-01' });
+    expect((await featuredPersonIds(db, [office.id], testApp.deps.clock.now())).get(office.id)).toBeNull();
+    const up = await insertOfficeholder(db, {
+      officeId: office.id,
+      since: '2020-01-01',
+      seatUpNext: true,
+    });
+    expect((await featuredPersonIds(db, [office.id], testApp.deps.clock.now())).get(office.id)).toBe(up.personId);
+  });
+
   it('people who are retired, merged or roster-only are never featured', async () => {
     const survivor = await insertPerson(db);
     const retired = await insertPerson(db, { retiredAt: new Date('2024-01-01T00:00:00Z') });

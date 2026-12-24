@@ -992,6 +992,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   termYears: 4,
   termLimitTerms: null,
   electorateCount: null,
+  seatsKnown: true,
   benefits: null,
   meetingTimes: null,
   payChangeNote: null,

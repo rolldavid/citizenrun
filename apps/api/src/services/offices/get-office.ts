@@ -77,6 +77,7 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                o.term_years::float8 as "termYears",
                o.term_limit_terms as "termLimitTerms",
                o.electorate,
+               o.seats_known as "seatsKnown",
                o.benefits,
                o.meeting_times as "meetingTimes",
                o.pay_change_note as "payChangeNote",
@@ -378,7 +379,7 @@ async function readCandidates(
 /** The current holders up next in L-holders-up-next order, at most WIN_MONEY_HOLDERS, as the win path builders take them. */
 export function winHoldersUpNext(
   officeholders: readonly OfficeholderInput[],
-  office: Pick<OfficeSummary, 'seats' | 'bodySize'>,
+  office: Pick<OfficeDetail, 'seats' | 'seatsKnown' | 'bodySize'>,
 ): HolderUpNextRef[] {
   const byPerson = new Map(officeholders.map((holder) => [holder.person.id, holder]));
   return holdersUpNext(
@@ -396,6 +397,7 @@ export function winHoldersUpNext(
     })),
     office.seats,
     office.bodySize,
+    office.seatsKnown,
   )
     .slice(0, WIN_MONEY_HOLDERS)
     .flatMap((scoring) => {
@@ -476,9 +478,11 @@ export async function loadOfficeDetail(
     readCandidates(db, { officeId, today, viewerId, now, ctx }),
   ]);
   const viewerIssuesRead = readViewerIssues(db, viewerId);
+  const detailRow = readDetailRow(db, officeId);
   // Parts (c) and (d) of the win path: one call of each builder once the holders and issues are read.
   const winParts = Promise.all([people, viewerIssuesRead]).then(async ([[holderList], issues]) => {
-    const holders = winHoldersUpNext(holderList.officeholders, summary);
+    const seatsKnown = (await detailRow)?.seatsKnown ?? false;
+    const holders = winHoldersUpNext(holderList.officeholders, { ...summary, seatsKnown });
     return Promise.all([
       buildWinPathMoney(deps, {
         officeId,
@@ -529,7 +533,7 @@ export async function loadOfficeDetail(
     [winMoney, winRecord],
     positions,
   ] = await Promise.all([
-    readDetailRow(db, officeId),
+    detailRow,
     readPowers(db, officeId),
     readIssueRelevance(db, officeId),
     readElections(db, { officeId, today, nextId: summary.nextElection?.id ?? null, now, ctx }),

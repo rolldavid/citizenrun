@@ -1632,6 +1632,27 @@ describe('GET /v1/offices/:idOrSlug win path', () => {
     ]);
   });
 
+  it('an office whose number of seats is not known has no holder up next but one whose seat is said to be', async () => {
+    const { db } = testApp.deps;
+    const office = await cityOffice({ seats: 1, bodySize: null, seatsKnown: false });
+    const up = await insertPerson(db, { name: 'Fixture Up' });
+    for (const personId of [(await insertPerson(db)).id, (await insertPerson(db)).id]) {
+      await insertOfficeholder(db, { officeId: office.id, personId });
+    }
+    const upNextOf = async (): Promise<string[] | undefined> => {
+      vi.mocked(buildWinPathMoney).mockClear();
+      await detailOf(office.slug);
+      return vi
+        .mocked(buildWinPathMoney)
+        .mock.calls[0]?.[1].holdersUpNext.map((holder) => holder.personId);
+    };
+    expect((await detailOf(office.slug)).seatsKnown).toBe(false);
+    expect(await upNextOf()).toEqual([]);
+    await insertOfficeholder(db, { officeId: office.id, personId: up.id, seatUpNext: true });
+    expect(await upNextOf()).toEqual([up.id]);
+    expect((await detailOf((await cityOffice()).slug)).seatsKnown).toBe(true);
+  });
+
   it('no-store when a part is known', async () => {
     const office = await cityOffice();
     const logged = await get(office.slug);

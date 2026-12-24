@@ -83,6 +83,16 @@ describe('officeDepthOf', () => {
     expect(officeDepthOf(officeOf(officeDepthReady)).holders[0]?.retentionNext).toBeNull();
   });
 
+  it('a holder of an office whose number of seats is not known is not said to face the retention vote', () => {
+    const office = officeOf(officeRetention);
+    const holders = office.officeholders.map((each) => ({ ...each, seatUpNext: null }));
+    const nextOf = (seatsKnown: boolean) =>
+      officeDepthOf({ ...office, seats: 1, seatsKnown, officeholders: holders }).holders[0]
+        ?.retentionNext;
+    expect(nextOf(true)).toBe('2028-11-07');
+    expect(nextOf(false)).toBeNull();
+  });
+
   it("a party's precinct seat names its party and precinct", () => {
     expect(officeDepthOf(officeOf(officePrecinctSeat)).partySeat).toMatchObject({
       party: 'democratic',

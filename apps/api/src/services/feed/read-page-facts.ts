@@ -58,7 +58,8 @@ const so = alias(offices, 'so');
 /**
  * seatsUp and unfiledSeats of each nationwide story, keyed `<officeTypeId>:<electionYear>`, over
  * the non-retired, non-placeholder offices of the story's type in its states whose next election
- * falls in its year. unfiledSeats is null unless every state of the story has filing data: at
+ * falls in its year. An office whose number of seats up is not known is in neither sum (D-1111).
+ * unfiledSeats is null unless every state of the story has filing data: at
  * least one candidacy_filings row, of any status and gone or not, of a candidacy whose election's
  * office is in that state.
  */
@@ -97,7 +98,7 @@ export async function storyCounts(
         ),
         seat as (
           select s.office_type_id, s.election_year,
-                 coalesce(${so.seatsUpNext}, ${so.seats}) as seats,
+                 coalesce(${so.seatsUpNext}, case when ${so.seatsKnown} then ${so.seats} end) as seats,
                  (select count(*) from candidacies c
                   where c.election_id = ${so.nextElectionId}
                     and c.status = any(${sql.param(FILED_STATUSES)}::text[])) as filed

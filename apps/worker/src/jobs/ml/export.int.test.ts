@@ -614,6 +614,10 @@ describe('J-ml.export', () => {
       certified: true,
     });
 
+    // An office whose number of seats is not known.
+    const unknownSeats = await insertOffice(db, { seats: 1, seatsKnown: false });
+    await insertResult(db, { officeId: unknownSeats.id, electionDate: '2025-11-04' });
+
     // Ease: four elections of one office.
     const easeOffice = await insertOffice(db);
     const election = async (date: string, certified: boolean): Promise<string> => {
@@ -730,6 +734,12 @@ describe('J-ml.export', () => {
         geometry_quality: stored?.geometry_quality,
       },
     ]);
+
+    expect(
+      (read.files['votes.ndjson.gz'] ?? [])
+        .filter((line) => line.office_id === unknownSeats.id)
+        .map((line) => line.seats),
+    ).toEqual([null]);
 
     const ease = read.files['ease.ndjson.gz'] ?? [];
     const easeOf = (electionId: string): Line | undefined =>
