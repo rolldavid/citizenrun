@@ -105,8 +105,8 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     },
     () => {
       logger.info('api.started', { port: env.PORT });
-      // Requests are answered from here on, whatever becomes of this read (D-1102).
-      searchWarmUp = startSearchWarmUp({ db: runtime.db, log: logger });
+      // Requests are answered from here on, whatever becomes of these searches (D-1102).
+      searchWarmUp = startSearchWarmUp(runtime);
     },
   );
   outlastProxy(server);
