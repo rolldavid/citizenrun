@@ -1,12 +1,15 @@
 import type { CardContext } from '@citizenrun/cards';
 import { useMemo, useState } from 'react';
-import type { JSX, RefObject } from 'react';
+import type { JSX, ReactNode, RefObject } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import type { MapPadding } from '@/platform/map';
+import { usePresence } from '@/ui/components/dialog';
 import { useGestureParts } from '@/ui/components/gesture-parts-loader';
 import { elevationStyle } from '@/ui/elevation';
+import { useFade, useReducedMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { mapStyle, radius, size } from '@/ui/tokens';
 
@@ -64,6 +67,22 @@ const SIDE_PANEL: ViewStyle = {
 // What the panel covers of the map: the camera and the key keep to the right of it.
 const SIDE_INSETS: MapPadding = { ...NO_INSETS, left: mapStyle.controlInset + size.mapPanel };
 
+/** The box of the wide map's panel. It fades in with its shadow, and stands at once under reduced motion. */
+function SidePanel({ children }: { children: ReactNode }): JSX.Element {
+  const theme = useTheme();
+  const { shown } = usePresence(true);
+  const reduced = useReducedMotion();
+  const fade = useFade(shown || reduced);
+  return (
+    <Animated.View
+      style={[SIDE_PANEL, elevationStyle(theme.name, 'overlay'), fade]}
+      testID={EXPLORE_TEST_IDS.mapSidePanel}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
 /** The issue the map is narrowed to: the map's own while it is drawn, else the chip's. */
 export function mapIssueOf(map: ExploreMap, selectedIssueId: string | null): string | null {
   return map.props === null ? selectedIssueId : map.props.filter.issueId;
@@ -110,7 +129,6 @@ export function ExploreMapPane({
   sheet,
   wide,
 }: ExploreMapPaneProps): JSX.Element {
-  const theme = useTheme();
   const over = sheet === 'over';
   const side = sheet === 'side' && map.sheet !== null;
   /** What the sheet last said it covers; 0 while there is none. */
@@ -154,17 +172,14 @@ export function ExploreMapPane({
         />
       ) : null}
       {side && map.sheet !== null ? (
-        <View
-          style={[SIDE_PANEL, elevationStyle(theme.name, 'overlay')]}
-          testID={EXPLORE_TEST_IDS.mapSidePanel}
-        >
+        <SidePanel>
           <ExploreSheet
             sheet={map.sheet}
             issueId={mapIssueOf(map, selectedIssueId)}
             ctx={ctx}
             focusHeading={true}
           />
-        </View>
+        </SidePanel>
       ) : null}
     </View>
   );

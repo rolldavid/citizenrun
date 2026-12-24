@@ -1428,6 +1428,20 @@ describe('ExploreScreenView', () => {
       expect(wideButton().getAttribute('aria-label')).toBe('Wider map');
     });
 
+    it.each([false, true])(
+      'the panel fades in, and stands at once under reduced motion: %s',
+      async (reducedMotion) => {
+        draw(readyOf(fixtures.exploreMapSelected), EXPANDED, { reducedMotion });
+        mapAt(EXPANDED[0] / 2);
+        fireEvent.click(wideButton());
+        const panel = screen.getByTestId(EXPLORE_TEST_IDS.mapSidePanel);
+        expect(panel.style.opacity).toBe(reducedMotion ? '1' : '0');
+        await waitFor(() => {
+          expect(panel.style.opacity).toBe('1');
+        });
+      },
+    );
+
     it('Escape closes a selected place beside the list as well', () => {
       const onClose = vi.fn<() => void>();
       const ready = readyOf(fixtures.exploreMapSelected);

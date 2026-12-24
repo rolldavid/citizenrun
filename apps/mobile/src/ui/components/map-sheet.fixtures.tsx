@@ -40,6 +40,12 @@ const WATER: Office = {
   deadline: { flagLabel: null, text: 'filing deadline not known yet' },
   href: '/office/fixture-water-district-board',
 };
+/** A row of a place's group: what it pays and when filing closes, on one line. */
+const inPlace = (office: Office, line: string, text: string | null = null): Office => ({
+  ...office,
+  line,
+  deadline: text === null ? null : { flagLabel: null, text, inline: true },
+});
 // No election is scheduled: the row has no closing line.
 const CLERK: Office = {
   id: 'fixture-office-5',
@@ -322,7 +328,12 @@ export const STATES = {
         heading: 'County · 7 offices',
         open: true,
         onToggle: nothing,
-        offices: [TREASURER, CLERK, DISTRICT_2],
+        offices: [
+          inPlace(TREASURER, 'Pays about $52,900 a year', 'closes Fri, Nov 27'),
+          inPlace(CLERK, 'Pays $61,200 a year'),
+          // The pay is not known: the line holds the date alone.
+          inPlace(DISTRICT_2, '', 'closes Fri, Nov 27'),
+        ],
         loading: false,
         more: { label: 'Show all 7', onPress: nothing },
       },
@@ -331,7 +342,11 @@ export const STATES = {
         heading: 'Local · 2 offices',
         open: true,
         onToggle: nothing,
-        offices: [COUNCIL, SCHOOLS],
+        offices: [
+          { ...COUNCIL, line: 'Fixture Alder, ZZ · Pays $18,400 a year' },
+          // Neither the pay nor a date is known: the title stands alone.
+          inPlace(SCHOOLS, ''),
+        ],
         loading: false,
         more: null,
       },
@@ -341,8 +356,8 @@ export const STATES = {
         open: true,
         onToggle: nothing,
         offices: [
-          { ...WATER, line: `${WATER.line} · Placed approximately` },
-          { ...FIRE, line: `${FIRE.line} · Placed approximately` },
+          inPlace(WATER, 'Unpaid · Placed approximately', 'closes Fri, Jan 8, 2027'),
+          inPlace(FIRE, 'Placed approximately'),
         ],
         loading: false,
         more: null,

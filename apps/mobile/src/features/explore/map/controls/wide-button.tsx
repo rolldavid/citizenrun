@@ -6,13 +6,14 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { Button } from '@/ui/components/button';
+import { Icon } from '@/ui/components/icon';
 import { IconButton } from '@/ui/components/icon-button';
+import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import { Tooltip } from '@/ui/components/tooltip';
 import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
-import { radius, space } from '@/ui/tokens';
+import { radius, size, space } from '@/ui/tokens';
 
 export type WideButtonProps = {
   /** Whether the map is wide now. */
@@ -23,8 +24,14 @@ export type WideButtonProps = {
 };
 
 const TEST_ID = 'explore.map-wide';
-const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
-const RAISED: ViewStyle = { borderRadius: radius.control };
+const BUTTON: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x2,
+  minHeight: size.target,
+  paddingHorizontal: space.x3,
+  borderRadius: radius.control,
+};
 const KEY: ViewStyle = {
   paddingVertical: space.pip,
   paddingHorizontal: space.x1 + space.pip,
@@ -50,34 +57,43 @@ export function WideButton({ on, words, onToggle }: WideButtonProps): JSX.Elemen
     );
   }
   return (
-    <View style={ROW}>
-      {on ? (
+    <Pressable
+      role="button"
+      // The key is a hint for the eye: the button's name is what it does.
+      label={label}
+      hover="none"
+      feedback="fill"
+      radius={radius.control}
+      onPress={onToggle}
+      testID={TEST_ID}
+    >
+      {({ hovered }) => (
         <View
           style={[
-            KEY,
-            { backgroundColor: theme.color.surface },
+            BUTTON,
+            { backgroundColor: hovered ? theme.color.hoverBg : theme.color.surface },
             elevationStyle(theme.name, 'card'),
           ]}
-          testID={`${TEST_ID}-key`}
-          aria-hidden={true}
-          accessibilityElementsHidden={true}
-          importantForAccessibility="no-hide-descendants"
         >
-          <Text role="meta" tone="secondary">
-            {t('explore:map.wideEscHint')}
+          <Icon name={icon} size="medium" />
+          <Text role="label" hidden={true}>
+            {label}
           </Text>
+          {on ? (
+            <View
+              style={[KEY, { backgroundColor: theme.color.well }]}
+              testID={`${TEST_ID}-key`}
+              aria-hidden={true}
+              accessibilityElementsHidden={true}
+              importantForAccessibility="no-hide-descendants"
+            >
+              <Text role="meta" tone="secondary">
+                {t('explore:map.wideEscHint')}
+              </Text>
+            </View>
+          ) : null}
         </View>
-      ) : null}
-      <View style={[RAISED, elevationStyle(theme.name, 'card')]}>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon={icon}
-          label={label}
-          onPress={onToggle}
-          testID={TEST_ID}
-        />
-      </View>
-    </View>
+      )}
+    </Pressable>
   );
 }

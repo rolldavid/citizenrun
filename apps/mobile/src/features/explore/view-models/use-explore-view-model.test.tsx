@@ -1252,7 +1252,8 @@ describe('useExploreViewModel', () => {
     expect(byLevel?.groups.map((group) => [group.level, group.count, group.open])).toEqual([
       ['county', 5, true],
       ['special', 2, true],
-      ['state', 2, true],
+      // The first two levels stand open; each other one shows its name and its count.
+      ['state', 2, false],
     ]);
     // Three rows of the county's five, and the rest one press away.
     const [county, special] = byLevel?.groups ?? [];
@@ -1267,17 +1268,13 @@ describe('useExploreViewModel', () => {
     const asked = requests('GET', '/v1/offices').filter(
       (request) => request.query.place !== undefined,
     );
-    expect(asked.map((request) => request.query.level).sort()).toEqual([
-      'county',
-      'special',
-      'state',
-    ]);
+    expect(asked.map((request) => request.query.level).sort()).toEqual(['county', 'special']);
     expect(asked[0]?.query).toMatchObject({
       place: 'd-fixture-county',
       sort: 'opportunity',
     });
     // The three rows a level shows and one more, and no row that nobody asked to see.
-    expect(asked.map((request) => request.query.limit)).toEqual(['4', '4', '4']);
+    expect(asked.map((request) => request.query.limit)).toEqual(['4', '4']);
     expect(
       requests('GET', '/v1/offices').filter((request) => request.query.district !== undefined),
     ).toEqual([]);
@@ -1295,6 +1292,21 @@ describe('useExploreViewModel', () => {
     expect(further.map(({ query }) => [query.level, query.limit, query.cursor])).toEqual([
       ['county', '20', 'rest'],
     ]);
+
+    // One press opens a closed level, and only then are its rows asked for.
+    act(() => {
+      dataOf(hook).map.sheet?.byLevel?.groups[2]?.onToggle();
+    });
+    expect(dataOf(hook).map.sheet?.byLevel?.groups[2]).toMatchObject({
+      level: 'state',
+      open: true,
+    });
+    await until(() => dataOf(hook).map.sheet?.byLevel?.groups[2]?.loading === false);
+    expect(
+      requests('GET', '/v1/offices')
+        .filter(({ query }) => query.place !== undefined && query.level === 'state')
+        .map(({ query }) => query.limit),
+    ).toEqual(['4']);
 
     // Closing a level keeps its count and hides its rows; a level change keeps the place.
     act(() => {

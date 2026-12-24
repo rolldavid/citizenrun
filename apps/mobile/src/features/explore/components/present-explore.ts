@@ -11,6 +11,7 @@ import type { ChipRowProps } from '@/ui/components/chip-row';
 import type { MapSheetProps } from '@/ui/components/map-sheet';
 import type { MediaGridProps } from '@/ui/components/media-grid';
 import { issueShortName } from '@/ui/present/issue-short-name';
+import { presentMapPlaceOffice } from '@/ui/present/present-map-place-office';
 import { presentMapSheetOffice } from '@/ui/present/present-map-sheet-office';
 import { presentRowCard } from '@/ui/present/present-row-card';
 
@@ -305,17 +306,7 @@ export function presentSheet(
       open: group.open,
       onToggle: group.onToggle,
       // The group's head says the level: a row needs no mark and no issue tile of its own.
-      offices: group.offices.map((entry) => {
-        const row = presentMapSheetOffice(entry.office, t, ctx);
-        const approximate = entry.office.district.geometryQuality !== 'exact';
-        return {
-          ...row,
-          issueId: null,
-          issueName: null,
-          win: null,
-          line: approximate ? `${row.line} · ${t('explore:map.placeApproximate')}` : row.line,
-        };
-      }),
+      offices: group.offices.map((entry) => presentMapPlaceOffice(entry.office, title, t, ctx)),
       loading: group.loading,
       expected: Math.min(group.count, PLACE_PREVIEW_ROWS),
       failed: group.failed
