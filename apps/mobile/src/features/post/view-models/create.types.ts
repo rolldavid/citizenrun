@@ -72,7 +72,7 @@ export type CreateViewModel = {
   picking: boolean;
   media: readonly CreateMediaItem[];
   ratio: 'square' | 'portrait';
-  draftCaption: string; // storage 'draft:post', read once on mount
+  draftCaption: string; // storage 'draft:post', read on mount and when the screen comes back to the front with nothing made
   tags: readonly ChosenTag[];
   tagPicker: {
     status: 'idle' | 'loading' | 'ready' | 'empty';

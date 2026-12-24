@@ -8,7 +8,7 @@ import { usePublicPageChrome } from '@/features/nudges';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
 import { canGoBack, goBack, navigateTo, signInHref, useFeedOriginReporter } from '@/lib/navigation';
-import { askForAccount, takeCommentFocus } from '@/lib/pending-action';
+import { askForAccount, takeCommentFocus, useCommentFocusAsked } from '@/lib/pending-action';
 import { useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
 import { isCacheUnder, POST_CACHE_PREFIXES } from '@/lib/social-cache';
@@ -48,6 +48,7 @@ import {
 import type { LoadedReplies } from './post.build';
 import { buildPostEntry, postShareRequest } from './post-entry';
 import type { PostData, PostViewModel } from './post.types';
+import { postSubject } from './sign-up-subject';
 import { useRepostFlow } from './use-repost-flow';
 
 type DeleteTarget = { kind: 'post' } | { kind: 'comment'; commentId: string };
@@ -108,6 +109,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
   const presence = useSessionPresence();
   const { breakpoint } = useBreakpoint();
   const mute = video.useMuted();
+  const focusAsked = useCommentFocusAsked(id);
   const { muted } = mute;
   const postQuery = usePostQuery(id, page);
   const commentPages = useCommentPages(id);
@@ -257,8 +259,10 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
   const onToggleLike = useCallback(
     (target: PostView) => {
       if (presence !== 'present') {
-        // A signed-out press sends no request: it goes to sign-in, and the like is finished after it.
-        askForAccount({ kind: 'like_post', postId: shownPost(target).id });
+        // A signed-out press sends no request: an account is asked for in place, and the like is
+        // finished after it.
+        const shown = shownPost(target);
+        askForAccount({ kind: 'like_post', postId: shown.id }, { subject: postSubject(shown) });
         return;
       }
       // Reported on the press that likes, with the post as it is at the press; an unlike reports nothing.
@@ -423,8 +427,9 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
         onCancelReply,
         signInHref: signInHref(`/p/${id}`),
         onAskToComment: () => {
-          askForAccount({ kind: 'comment', postId: id });
+          askForAccount({ kind: 'comment', postId: id }, { subject: postSubject(shown) });
         },
+        focusAsked,
         takeFocus: () => takeCommentFocus(id),
       },
       repost,
@@ -461,6 +466,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
     composer,
     deleting,
     feedOrigin,
+    focusAsked,
     id,
     muted,
     notice,

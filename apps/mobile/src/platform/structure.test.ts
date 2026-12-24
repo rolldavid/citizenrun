@@ -79,6 +79,13 @@ describe('the platform folder', () => {
     expect(folders.size).toBe(18);
   });
 
+  it('every module has its name in shared.ts', () => {
+    const shared = String(rootFiles['./shared.ts']);
+    const union = /type PlatformModuleName =([^;]+);/.exec(shared)?.[1] ?? '';
+    const names = [...union.matchAll(/'([a-z_]+)'/g)].map((match) => match[1]);
+    expect(names.sort()).toEqual(MODULES.map((row) => row.folder.replaceAll('-', '_')).sort());
+  });
+
   it('three files each', () => {
     for (const { folder, extension } of MODULES) {
       expect(Object.hasOwn(typesFiles, `./${folder}/types.ts`), folder).toBe(true);

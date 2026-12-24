@@ -254,6 +254,46 @@ async function transition(request: ViewTransitionRequest): Promise<ViewTransitio
   return run.skipped ? 'skipped' : 'transitioned';
 }
 
+type BackHold = { onBack: () => void; pathname: string; index: number | null };
+
+/** The screens that take the browser's Back, the newest last. */
+const backHolds: BackHold[] = [];
+
+/** Where the page stands in the browser's history; null in a browser that does not say. */
+function historyIndex(): number | null {
+  const navigation = (window as { navigation?: Navigation }).navigation;
+  return navigation?.currentEntry?.index ?? null;
+}
+
+/** Undoes a step a screen holds and runs that screen's own way back; false when no screen holds it. */
+function takeHeldStep(event: PopStateEvent): boolean {
+  const hold = backHolds.at(-1);
+  if (hold === undefined) {
+    return false;
+  }
+  event.stopImmediatePropagation();
+  const index = historyIndex();
+  if (window.location.pathname === hold.pathname || (index !== null && index === hold.index)) {
+    return true; // back where the hold began: the undoing of a step
+  }
+  // without an index the step is taken for the common one, a single step back
+  window.history.go(index === null || hold.index === null ? 1 : hold.index - index);
+  hold.onBack();
+  return true;
+}
+
+function holdBack(onBack: () => void): Unsubscribe {
+  window.addEventListener('popstate', onHistoryStep, true);
+  const hold: BackHold = { onBack, pathname: window.location.pathname, index: historyIndex() };
+  backHolds.push(hold);
+  return () => {
+    const at = backHolds.indexOf(hold);
+    if (at !== -1) {
+      backHolds.splice(at, 1);
+    }
+  };
+}
+
 type HistoryStepListener = (step: HistoryStep) => boolean;
 
 const historyStepListeners = new Set<HistoryStepListener>();
@@ -261,6 +301,9 @@ const historyStepListeners = new Set<HistoryStepListener>();
 let handingStepOn = false;
 
 function onHistoryStep(event: PopStateEvent): void {
+  if (!handingStepOn && takeHeldStep(event)) {
+    return;
+  }
   // a step the browser animated itself is left alone: a second movement would play over it
   if (handingStepOn || event.hasUAVisualTransition) {
     return;
@@ -407,6 +450,7 @@ export const links: Links = {
   },
   runViewTransition: transition,
   subscribeHistoryStep,
+  holdBack,
 };
 
 export type * from './types';
