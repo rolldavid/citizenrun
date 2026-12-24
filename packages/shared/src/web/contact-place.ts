@@ -1,3 +1,4 @@
+import { TERRITORY_BOUNDS } from '../constants/geo.ts';
 import { assertNever } from '../errors.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
 import type { JurisdictionKind } from '../schemas/civic.ts';
@@ -32,6 +33,17 @@ const UNIT_WORDS: ReadonlyMap<string, ContactPlace> = new Map<string, ContactPla
   ['borough', 'borough'],
 ]);
 
+/** The codes of a `state` jurisdiction that is no state: the District of Columbia and the territories. */
+const NOT_STATES: ReadonlySet<string> = new Set(['DC', ...Object.keys(TERRITORY_BOUNDS)]);
+
+/** The kind `school_district` holds community colleges too: only a name that says so is one. */
+function schoolPlaceOf(name: string, lastWord: string): ContactPlace {
+  if (/\bcoll(?:ege)?\b/iu.test(name)) {
+    return lastWord === 'district' ? 'district' : 'other';
+  }
+  return lastWord === 'district' || lastWord === 'schools' ? 'school_district' : 'other';
+}
+
 /**
  * What to call a jurisdiction. The kind `city` holds towns, villages and boroughs too, and `township`
  * holds towns, so for a place the word its name ends with decides; a name with no such word is
@@ -40,17 +52,19 @@ const UNIT_WORDS: ReadonlyMap<string, ContactPlace> = new Map<string, ContactPla
 export function contactPlaceOf(jurisdiction: {
   kind: JurisdictionKind;
   name: string;
+  /** Its state-level code. */
+  state: string;
 }): ContactPlace {
   const lastWord = jurisdiction.name.trim().split(/\s+/u).at(-1)?.toLowerCase() ?? '';
   switch (jurisdiction.kind) {
     case 'state':
-      return 'state';
+      return NOT_STATES.has(jurisdiction.state) ? 'other' : 'state';
     case 'county':
     case 'city':
     case 'township':
       return UNIT_WORDS.get(lastWord) ?? 'other';
     case 'school_district':
-      return 'school_district';
+      return schoolPlaceOf(jurisdiction.name, lastWord);
     case 'special_district':
       return lastWord === 'district' ? 'district' : 'other';
     case 'coop':
@@ -66,7 +80,7 @@ export function contactPlaceOf(jurisdiction: {
 
 /** "Contact the town": the words of the link to the contact page of an office's government. */
 export function contactLinkLabel(
-  jurisdiction: { kind: JurisdictionKind; name: string },
+  jurisdiction: { kind: JurisdictionKind; name: string; state: string },
   t: TFunction,
 ): string {
   const place = contactPlaceOf(jurisdiction);
