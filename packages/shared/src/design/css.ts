@@ -436,6 +436,9 @@ function landingHeroRules(): string[] {
   // The words stand beside the card from the window that leaves them as wide as the card.
   const besideFrom = 2 * landing.card.min + space.x8 + 2 * landing.side.medium;
   const action = `border-radius:${px(radius.control)};min-height:${px(size.button)};padding:0 ${px(space.x4)};font:${cssFont('bodyStrong')}`;
+  // Under the sentence the parts stand closer on a phone, where the card is under the words too.
+  const room = (above: number): string =>
+    px(above + space.x2 + landing.fieldHeight + space.x3 + typeRoles.label.lineHeight);
   return [
     `#os-hero{box-sizing:border-box;margin:0;padding-top:${px(size.getAppBar)};min-height:100vh;background:var(--bg);color:var(--on-hero);--ride:${px(landing.ride.compact)};--side:${px(landing.side.compact)};--card:min(100vw - ${px(2 * space.x3)},${px(landing.card.max)})}`,
     '#os-hero *{box-sizing:border-box;margin:0}',
@@ -449,7 +452,7 @@ function landingHeroRules(): string[] {
     `.os-landing__ways{display:flex;align-items:center;gap:${px(space.x1)}}`,
     `.os-landing__ways a{display:inline-flex;align-items:center;min-height:${px(size.buttonSmall)};padding:0 ${px(space.x3)};border-radius:${px(radius.full)};font:${cssFont('label')};color:var(--on-hero);text-decoration:none}`,
     '#os-hero .os-landing__sign-up{display:none}',
-    '#os-hero .os-landing__explore{background:var(--on-hero);color:var(--hero-ink)}',
+    `#os-hero .os-landing__explore{background:var(--on-hero);color:var(--hero-ink);border:${px(rule.control)} solid var(--on-hero)}`,
     `#os-hero a:focus-visible{outline:${px(rule.focus)} solid var(--on-hero);outline-offset:${px(rule.focusGap)}}`,
     `.os-landing__row{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:${px(space.x2)}}`,
     `.os-landing__words{width:100%;max-width:calc(${px(landing.text)} + 2*var(--side));padding:0 var(--side) ${px(space.x6)};align-self:flex-start}`,
@@ -458,9 +461,10 @@ function landingHeroRules(): string[] {
     `.os-landing__lead strong{font-weight:${String(FONT_CSS[typeRoles.leadStrong.face].weight)}}`,
     `.os-landing__source{${cssRole('label')};padding-top:${px(space.x2)};color:var(--on-hero-secondary)}`,
     // The room of the ZIP field and the line under it, which the app draws.
-    `.os-landing__room{height:${px(space.x4 + space.x2 + landing.fieldHeight + space.x3 + typeRoles.label.lineHeight)}}`,
+    `.os-landing__room{height:${room(space.x3)}}`,
     `.os-landing__card{width:var(--card);height:calc(var(--card)*1.25 + ${px(size.cardHeaderMin + size.actionRow)});flex:none;border-radius:var(--radius-card);background:var(--surface);box-shadow:var(--shadow-overlay)}`,
     '.os-landing--alone .os-landing__card{display:none}',
+    `.os-landing--alone .os-landing__words{padding-top:${px(space.x8)};padding-bottom:${px(space.x12)}}`,
     from(
       breakpoints.medium,
       `#os-hero{--side:${px(landing.side.medium)}}` +
@@ -475,7 +479,7 @@ function landingHeroRules(): string[] {
       `#os-hero{--ride:${px(landing.ride.medium)};--card:${px(landing.card.min)};--gap:${px(space.x8)}}` +
         `.os-landing__row{flex-direction:row;justify-content:space-between;gap:var(--gap);padding:${px(space.x3)} var(--side) 0}` +
         `.os-landing__words{flex:0 1 ${px(landing.text)};max-width:${px(landing.text)};align-self:center;padding:${px(space.x6)} 0 calc(var(--ride) + ${px(space.x6)})}` +
-        `.os-landing__title{${cssRole('displayHeroMedium')}}.os-landing__lead{padding-top:${px(space.x4)}}`,
+        `.os-landing__title{${cssRole('displayHeroMedium')}}.os-landing__lead{padding-top:${px(space.x4)}}.os-landing__room{height:${room(space.x4)}}`,
     ),
     from(
       breakpoints.expanded,
@@ -486,7 +490,7 @@ function landingHeroRules(): string[] {
     from(windowFrom.four, `#os-hero{--side:${side(landing.side.expanded, landingMax.wide)}}`),
     from(
       breakpoints.medium,
-      `.os-landing--alone .os-landing__row{justify-content:center}.os-landing--alone .os-landing__words{align-self:center;padding-top:${px(space.x8)};padding-bottom:${px(space.x12)}}`,
+      `.os-landing--alone .os-landing__row{justify-content:center;padding-top:${px(space.x2)}}.os-landing--alone .os-landing__words{align-self:center;padding-top:${px(space.x8)};padding-bottom:${px(space.x12)}}`,
     ),
     ...TAKE_OVER_RULES,
   ];
