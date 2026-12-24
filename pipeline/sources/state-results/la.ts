@@ -310,6 +310,7 @@ export const laResults: StateResultsSource = {
   id: SOURCE_ID,
   state: 'LA',
   status: 'export',
+  resolver: 'inventory',
   // 4: extract closed-primary party from workbook qualifiers so DEM/REP contests do not collide.
   parserVersion: 4,
 

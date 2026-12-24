@@ -359,13 +359,21 @@ async function applyInventory(
   const refBySlug = new Map(output.officeRefs.map((ref) => [ref.slug, ref]));
   const unitOffices = new Map<string, InventoryUnitOffice[]>();
   for (const office of output.offices) {
+    const ref = refBySlug.get(office.slug);
     const list = unitOffices.get(office.jurisdiction_key) ?? [];
     list.push({
       officeTypeId: office.office_type_id,
       placeholder: office.placeholder,
-      fromPlaceholderEntry:
-        office.placeholder && (refBySlug.get(office.slug)?.template_key ?? null) !== null,
+      fromPlaceholderEntry: office.placeholder && (ref?.template_key ?? null) !== null,
       slug: office.slug,
+      templateKey: ref?.template_key ?? null,
+      termYears: office.term_years,
+      termStart: ref?.term_start ?? null,
+      partisan: office.partisan,
+      schedule: ref?.schedule ?? null,
+      trackSet: ref?.track_set ?? null,
+      eligibility: office.eligibility,
+      fieldMeta: office.field_meta,
     });
     unitOffices.set(office.jurisdiction_key, list);
   }

@@ -5,6 +5,7 @@
 // contest and every other fact is null, with no schedule, so no election is generated.
 import { BOfficeSchema, kebab, officeSlugBase } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
+import type { TermStartRule } from '../../templates/schema.ts';
 import type { InventoryRow } from '../contests/inventory.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -19,6 +20,15 @@ export type InventoryUnitOffice = {
   /** True for the office of a template `placeholder: true` entry (step 2). */
   readonly fromPlaceholderEntry: boolean;
   readonly slug: string;
+  /** Template properties inherited when a template `placeholder: true` office is replaced. */
+  readonly templateKey?: string | null;
+  readonly termYears?: number | null;
+  readonly termStart?: TermStartRule | null;
+  readonly partisan?: boolean | null;
+  readonly schedule?: string | null;
+  readonly trackSet?: string | null;
+  readonly eligibility?: BOffice['eligibility'];
+  readonly fieldMeta?: BOffice['field_meta'];
 };
 
 export type InventoryOfficePlan = {
@@ -69,7 +79,11 @@ function byteOrder(a: string, b: string): number {
 
 /** The rows of each unit that step 3a turns into offices, and the placeholders they replace. */
 function chooseRows(input: InventoryOfficesInput): {
-  readonly chosen: readonly { readonly row: InventoryRow; readonly unit: ExpandUnit }[];
+  readonly chosen: readonly {
+    readonly row: InventoryRow;
+    readonly unit: ExpandUnit;
+    readonly replacedEntry: InventoryUnitOffice | null;
+  }[];
   readonly replaced: readonly string[];
   readonly unitMissing: number;
 } {
@@ -81,7 +95,11 @@ function chooseRows(input: InventoryOfficesInput): {
     list.push(row);
     byUnit.set(row.jurisdiction_key, list);
   }
-  const chosen: { row: InventoryRow; unit: ExpandUnit }[] = [];
+  const chosen: {
+    row: InventoryRow;
+    unit: ExpandUnit;
+    replacedEntry: InventoryUnitOffice | null;
+  }[] = [];
   const replaced: string[] = [];
   let unitMissing = 0;
   for (const unitKey of [...byUnit.keys()].sort(byteOrder)) {
@@ -95,23 +113,27 @@ function chooseRows(input: InventoryOfficesInput): {
     const stepThree = existing.filter((o) => o.placeholder && !o.fromPlaceholderEntry);
     if (stepThree.length > 0) {
       // (1) A unit step 3 gives a placeholder: every row, and no placeholder.
-      for (const row of rows) chosen.push({ row, unit });
+      for (const row of rows) chosen.push({ row, unit, replacedEntry: null });
       replaced.push(...stepThree.map((o) => o.slug));
       continue;
     }
     // (2) A `placeholder: true` office of type T is replaced by the unit's rows of type T;
     // (3) a row of a type none of the unit's offices has is added beside them.
-    const entryTypes = new Set(
-      existing.filter((o) => o.fromPlaceholderEntry).map((o) => o.officeTypeId),
-    );
+    const entryByType = new Map<string, InventoryUnitOffice>();
+    for (const o of existing) {
+      if (o.fromPlaceholderEntry && !entryByType.has(o.officeTypeId)) {
+        entryByType.set(o.officeTypeId, o);
+      }
+    }
     const served = new Set(existing.map((o) => o.officeTypeId));
     const replacedTypes = new Set<string>();
     for (const row of rows) {
-      if (entryTypes.has(row.office_type_id)) {
-        chosen.push({ row, unit });
+      const entry = entryByType.get(row.office_type_id);
+      if (entry !== undefined) {
+        chosen.push({ row, unit, replacedEntry: entry });
         replacedTypes.add(row.office_type_id);
       } else if (!served.has(row.office_type_id)) {
-        chosen.push({ row, unit });
+        chosen.push({ row, unit, replacedEntry: null });
       }
     }
     replaced.push(
@@ -137,7 +159,7 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
   const fallbackPlans: FallbackPlan[] = [];
   const planned = new Set<string>();
   const unassigned: string[] = [];
-  for (const { row, unit } of chosen) {
+  for (const { row, unit, replacedEntry } of chosen) {
     const identity = inventoryIdentity(row.key);
     const slug = assigned.get(identity);
     if (slug === undefined) {
@@ -166,6 +188,20 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
     }
     // The contests are newest first: the first is the title's proof.
     const newest = row.contests[0];
+    const inheritedTermYears = replacedEntry?.termYears ?? null;
+    const inheritedPartisan = replacedEntry?.partisan ?? null;
+    const inheritedSchedule = replacedEntry?.schedule ?? null;
+    const inheritedTrackSet = replacedEntry?.trackSet ?? null;
+    const inheritedTemplateKey = replacedEntry?.templateKey ?? null;
+    const inheritedTermStart = replacedEntry?.termStart ?? null;
+    const inheritedEligibility = replacedEntry?.eligibility ?? null;
+    const inheritedMeta: BOffice['field_meta'] = {};
+    if (replacedEntry?.fieldMeta !== undefined) {
+      for (const field of ['term_years', 'partisan', 'eligibility'] as const) {
+        const entryMeta = replacedEntry.fieldMeta[field];
+        if (entryMeta !== undefined) inheritedMeta[field] = entryMeta;
+      }
+    }
     offices.push(
       BOfficeSchema.parse({
         source_key: slug,
@@ -179,9 +215,9 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         body_size: null,
         seats_up_next: null,
         vacant_seats_up_next: null,
-        term_years: null,
+        term_years: inheritedTermYears,
         term_limit_terms: null,
-        partisan: null,
+        partisan: inheritedPartisan,
         party_selection: null,
         electorate: null,
         pay_annual_cents: null,
@@ -197,8 +233,9 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         filing_fee_cents: null,
         signatures_required: null,
         where_to_file: null,
-        eligibility: null,
+        eligibility: inheritedEligibility,
         field_meta: {
+          ...inheritedMeta,
           title: {
             source_url: newest?.source_url ?? null,
             quote: null,
@@ -213,7 +250,7 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         slug,
         identity,
         origin: 's04-expand',
-        template_key: null,
+        template_key: inheritedTemplateKey,
         office_type_id: row.office_type_id,
         jurisdiction_key: unit.key,
         jurisdiction_kind: unit.kind,
@@ -221,18 +258,19 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         county_geoid: unit.countyGeoid,
         party: null,
         party_selection: null,
-        partisan: null,
-        schedule: null,
-        track_set: null,
+        partisan: inheritedPartisan,
+        schedule: inheritedSchedule,
+        track_set: inheritedTrackSet,
         stagger: [],
         stagger_group: null,
         seats: 1,
         body_size: null,
-        term_years: null,
+        term_years: inheritedTermYears,
         pay_annual_cents: null,
         pay_range: null,
         template_seats: null,
         population: unit.population,
+        ...(inheritedTermStart === null ? {} : { term_start: inheritedTermStart }),
       }),
     );
   }

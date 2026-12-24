@@ -163,23 +163,60 @@ describe('inventoryOffices', () => {
     expect(out.unassigned).toEqual([]);
   });
 
-  it('a placeholder entry office is replaced by its type', () => {
+  it('a placeholder entry office is replaced by its type and inherits template metadata', () => {
     const board = row(
       SCHOOL.key,
       'school-board',
       null,
       'Fixture School District Board of Education',
     );
+    const termStart = { month: 1, day: 1, nth_weekday: null, year_offset: 1 } as const;
+    const eligibility = [
+      {
+        kind: 'residency' as const,
+        value: 'Resident of the school district',
+        quote: 'Each member shall reside in the school district.',
+        source_url: 'https://example.test/zz/code/12-3',
+        confidence: 'high' as const,
+      },
+    ];
     const out = plan({
       rows: [board],
       unitOffices: new Map([
-        [SCHOOL.key, [office('zz-fixture-school-district-school-board', 'school-board', 'entry')]],
+        [
+          SCHOOL.key,
+          [
+            {
+              ...office('zz-fixture-school-district-school-board', 'school-board', 'entry'),
+              templateKey: 'school-board',
+              termYears: 4,
+              termStart,
+              partisan: false,
+              schedule: 'zz_school_november',
+              trackSet: 'zz_school_nonpartisan',
+              eligibility,
+            },
+          ],
+        ],
       ]),
     });
     expect(out.replacedPlaceholders).toEqual(['zz-fixture-school-district-school-board']);
     expect(out.offices.map((o) => [o.slug, o.district_key])).toEqual([
       ['zz-fixture-school-district-board-of-education', 'county_approx:census:990010'],
     ]);
+    expect(out.offices[0]).toMatchObject({
+      term_years: 4,
+      partisan: false,
+      eligibility,
+    });
+    expect(out.refs[0]).toMatchObject({
+      template_key: 'school-board',
+      term_years: 4,
+      term_start: termStart,
+      partisan: false,
+      schedule: 'zz_school_november',
+      track_set: 'zz_school_nonpartisan',
+    });
   });
 
   it('a placeholder entry office stays when the inventory has no row of its type', () => {

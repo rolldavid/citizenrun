@@ -259,12 +259,21 @@ describe('placeGroup', () => {
     ).toMatchObject({ reason: 'unit_not_found' });
   });
 
-  it('an unreadable label is refused', () => {
+  it('an unreadable label is refused while mixed-case labels are uppercased and placed', () => {
     expect(placeGroup(group({ districtText: 'NORTH SIDE' }), RULES, UNITS, 'ZZ')).toMatchObject({
       reason: 'label_unreadable',
     });
     expect(placeGroup(group({ districtText: 'Ward 3' }), RULES, UNITS, 'ZZ')).toMatchObject({
-      reason: 'label_unreadable',
+      key: 'ZZ|census:900010|city-council|ward-3',
+      label: 'WARD 3',
+    });
+    expect(placeGroup(group({ districtText: 'District 5' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      key: 'ZZ|census:900010|city-council|district-5',
+      label: 'DISTRICT 5',
+    });
+    expect(placeGroup(group({ districtText: '2nd District' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      key: 'ZZ|census:900010|city-council|district-2',
+      label: 'DISTRICT 2',
     });
     expect(placeGroup(group({ districtText: '1234' }), RULES, UNITS, 'ZZ')).toMatchObject({
       reason: 'label_unreadable',
@@ -276,6 +285,143 @@ describe('placeGroup', () => {
     });
     expect(placeGroup(group({ districtText: 'G, AT-LARGE' }), RULES, UNITS, 'ZZ')).toMatchObject({
       reason: 'label_unreadable',
+    });
+  });
+
+  it('resolves county-prefixed special districts when countyFips is known', () => {
+    const waUnits = unitIndex(
+      [
+        jurisdiction('530001', 'county', 'Skagit County'),
+        jurisdiction('530101', 'special_district', 'Skagit County Fire Protection District 3'),
+        jurisdiction('530102', 'special_district', 'Skagit County Water District 1'),
+      ],
+      new Map([
+        ['530001', { fips_state: '53', fips_county: '057' }],
+        ['530101', { fips_state: '53', fips_county: '057' }],
+        ['530102', { fips_state: '53', fips_county: '057' }],
+      ]),
+    );
+    const fireRule = rule({
+      state: 'WA',
+      source: 'wa-results',
+      office_pattern: '^(?<unit>FIRE DISTRICT \\d+) COMMISSIONER (?<seat>\\d+)$',
+      office_type_id: 'fire-district-board',
+      unit_kind: 'special_district',
+      unit_from: 'unit',
+      strip_words: ['fire protection district'],
+      district_from: 'seat',
+      title: 'Commissioner',
+    });
+    const waterRule = rule({
+      state: 'WA',
+      source: 'wa-results',
+      office_pattern: '^(?<unit>Water District \\d+) Commissioner$',
+      office_type_id: 'water-district-board',
+      unit_kind: 'special_district',
+      unit_from: 'unit',
+      strip_words: [],
+      district_from: 'none',
+      title: 'Commissioner',
+    });
+    expect(
+      placeGroup(
+        group({
+          source: 'wa-results',
+          officeText: 'FIRE DISTRICT 3 COMMISSIONER 1',
+          districtText: null,
+          countyFips: '53057',
+        }),
+        [fireRule, waterRule],
+        waUnits,
+        'WA',
+      ),
+    ).toMatchObject({
+      key: 'WA|census:530101|fire-district-board|1',
+      unitKey: 'census:530101',
+      label: '1',
+    });
+    expect(
+      placeGroup(
+        group({
+          source: 'wa-results',
+          officeText: 'Water District 1 Commissioner',
+          districtText: null,
+          countyFips: '53057',
+        }),
+        [fireRule, waterRule],
+        waUnits,
+        'WA',
+      ),
+    ).toMatchObject({
+      key: 'WA|census:530102|water-district-board|all',
+      unitKey: 'census:530102',
+    });
+  });
+
+  it('falls back between city and township units in New England states such as CT', () => {
+    const ctUnits = unitIndex(
+      [
+        jurisdiction('090010', 'township', 'Greenwich town'),
+        jurisdiction('090020', 'city', 'Hartford city'),
+      ],
+      new Map([
+        ['090010', { fips_state: '09', fips_county: '001' }],
+        ['090020', { fips_state: '09', fips_county: '003' }],
+      ]),
+    );
+    const cityRule = rule({
+      state: 'CT',
+      source: 'ct-sots-results',
+      office_pattern: '^Selectman$',
+      office_type_id: 'township-board',
+      unit_kind: 'city',
+      unit_from: 'jurisdiction_name',
+      strip_words: ['city'],
+      district_from: 'none',
+      title: 'Selectman',
+    });
+    const townshipRule = rule({
+      state: 'CT',
+      source: 'ct-sots-results',
+      office_pattern: '^Mayor$',
+      office_type_id: 'mayor',
+      unit_kind: 'township',
+      unit_from: 'jurisdiction_name',
+      strip_words: ['town'],
+      district_from: 'none',
+      title: 'Mayor',
+    });
+    expect(
+      placeGroup(
+        group({
+          source: 'ct-sots-results',
+          officeText: 'Selectman',
+          jurisdictionText: 'Greenwich',
+          countyFips: '09001',
+        }),
+        [cityRule, townshipRule],
+        ctUnits,
+        'CT',
+      ),
+    ).toMatchObject({
+      key: 'CT|census:090010|township-board|all',
+      unitKey: 'census:090010',
+    });
+    expect(
+      placeGroup(
+        group({
+          source: 'ct-sots-results',
+          officeText: 'Mayor',
+          jurisdictionText: 'Hartford',
+          countyFips: '09003',
+        }),
+        [cityRule, townshipRule],
+        ctUnits,
+        'CT',
+      ),
+    ).toMatchObject({
+      key: 'CT|census:090020|mayor|all',
+      unitKey: 'census:090020',
     });
   });
 
