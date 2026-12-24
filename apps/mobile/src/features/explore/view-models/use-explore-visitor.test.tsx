@@ -496,6 +496,24 @@ describe('Explore for a visitor', () => {
     expect(routerCalls).toEqual([]);
   });
 
+  it('a new order reads one page, and the next only at the end of the grid', async () => {
+    const hook = await loaded();
+    useRoutes({ 'GET /v1/offices': json(200, { ...LIST, nextCursor: 'next' }) });
+    act(() => {
+      dataOf(hook).onSelectSort('ease');
+    });
+    await until(() => dataOf(hook).grid.status === 'ready' && officeIds(hook)[0] === WARD_3.id);
+    await tick(50);
+    expect(requests('GET', '/v1/offices').map((request) => request.query)).toEqual([
+      { sort: 'ease', limit: '20' },
+    ]);
+    act(() => {
+      dataOf(hook).grid.onEndReached();
+    });
+    await until(() => requests('GET', '/v1/offices').length === 2);
+    expect(requests('GET', '/v1/offices').at(-1)?.query.cursor).toBe('next');
+  });
+
   it('a ZIP code typed in the search field closes search once it is answered', async () => {
     const hook = await loaded();
     act(() => {
