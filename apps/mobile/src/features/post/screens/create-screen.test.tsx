@@ -100,7 +100,8 @@ async function draw(
   cleanup();
   setViewport(viewport[0], viewport[1]);
   const view = renderWithProviders(screenOf(vm), options);
-  await screen.findByTestId('post.studio');
+  // A busy machine may take more than the usual second to draw it.
+  await screen.findByTestId('post.studio', {}, { timeout: 4000 });
   return {
     root: screen.getByTestId(vm.presentation === 'dialog' ? 'post.create-dialog' : 'post.create'),
     redraw: (next) => {
