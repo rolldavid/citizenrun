@@ -76,6 +76,7 @@ const MATERIAL_OFFICE_COLUMNS = [
   'where_to_file',
   'eligibility',
   'seats',
+  'seats_known',
   'body_size',
   'seats_up_next',
   'vacant_seats_up_next',
@@ -122,9 +123,31 @@ function recordedDiffers(
   return sql`(${sql.join(left, sql`, `)}) is distinct from (${sql.join(right, sql`, `)})`;
 }
 
+/** Whether an admin has stated the number of seats of the office aliased `alias`. */
+export function seatsOverridden(alias: string): SQL {
+  return sql`(${sql.identifier(alias)}.overrides ? 'seats')`;
+}
+
+/** `seats_known` as the load writes it: absent or null is true, and so is a number an admin stated (D-1111). */
+export function seatsKnownValue(staged: SQL, overridden: SQL): SQL {
+  return sql`(coalesce(${staged}, true) or ${overridden})`;
+}
+
+/**
+ * The day a holder with no end day of their own left a government that has ended by `today`: its
+ * last day (D-1111). Null while it has not ended, and for a holder said to have begun after that
+ * day, whose two dates cannot both be right.
+ */
+export function closingDay(since: SQL, endedOn: SQL, today: SQL): SQL {
+  return sql`case when ${endedOn} <= ${today} and (${since} is null or ${since} <= ${endedOn}) then ${endedOn} end`;
+}
+
 /** A staged office column as the load writes it: null when a suppression names it (PIPE-loader-suppressions). */
 function stagedOfficeValue(name: string): SQL {
   const staged = stagedValue('so', name, columnTypeOf('offices', name));
+  if (name === 'seats_known') {
+    return seatsKnownValue(staged, seatsOverridden('o'));
+  }
   return suppressionFieldOf('offices', name) === null
     ? staged
     : suppressedValue('offices', sql`so.source_key`, name, staged);
@@ -134,11 +157,12 @@ function stagedOfficeValue(name: string): SQL {
  * select office_id, state for every live office in the staged file with a material change
  * (T-offices). A suppression is never a material change: a suppressed column compares as the null
  * the load writes, and a '*'-suppressed staged officeholder is left out (PIPE-loader-suppressions).
- * A holder of a government ended by `today` compares with the `until` the load writes, and one the
- * file lacks is closed, not removed (D-1111).
+ * A holder of a government ended by `today` compares with the `until` the load writes. One the file
+ * lacks is removed when the file names another holder of the office, and otherwise closed (D-1111).
  */
 export function materialChangeQuery(bundleId: string, today: string): SQL {
   const b = sql`${bundleId}::uuid`;
+  const day = sql`${today}::date`;
   const direct = sql.join(
     MATERIAL_OFFICE_COLUMNS.map(
       (name) =>
@@ -153,19 +177,21 @@ export function materialChangeQuery(bundleId: string, today: string): SQL {
     so as (select s.source_key, s.data from staging.bundle_rows s
            where s.bundle_id = ${b} and s.file = 'offices'
              and not ${rowSuppressed('offices', sql`s.source_key`)}),
-    ended_units as (
-      select j.source_key, (j.data ->> 'ended_on')::date as ended_on
+    ended_units as (   -- was: the last day the live row has, on which its holders were closed
+      select j.source_key, (j.data ->> 'ended_on')::date as ended_on,
+             case when lj.ended_on <= ${day} then lj.ended_on end as was
       from staging.bundle_rows j
+      left join jurisdictions lj on lj.source_key = j.source_key
       where j.bundle_id = ${b} and j.file = 'jurisdictions'
-        and (j.data ->> 'ended_on')::date <= ${today}::date
+        and (j.data ->> 'ended_on')::date <= ${day}
       union all
-      select lj.source_key, lj.ended_on
+      select lj.source_key, lj.ended_on, lj.ended_on
       from jurisdictions lj
-      where lj.ended_on <= ${today}::date
+      where lj.ended_on <= ${day}
         and not exists (select 1 from staging.bundle_rows j
                         where j.bundle_id = ${b} and j.file = 'jurisdictions' and j.source_key = lj.source_key)),
     ended_offices as (
-      select so.source_key as office_key, u.ended_on
+      select so.source_key as office_key, u.ended_on, u.was
       from so join ended_units u on u.source_key = so.data ->> 'jurisdiction_key'),
     pchain(person_key, cur_id, depth) as (
       select distinct h.data ->> 'person_key', coalesce(p.id, sp.id), 0
@@ -240,10 +266,20 @@ export function materialChangeQuery(bundleId: string, today: string): SQL {
           'h',
           {
             person_id: sql`pt.person_id`,
-            until: sql`coalesce((h.data ->> 'until')::date, eo.ended_on)`,
+            until: sql`coalesce((h.data ->> 'until')::date, ${closingDay(
+              sql`(h.data ->> 'since')::date`,
+              sql`eo.ended_on`,
+              day,
+            )})`,
           },
           MATERIAL_HOLDER_COLUMNS,
         )})
+      group by 1),
+    named_holders as (
+      select h.data ->> 'office_key' as office_key
+      from staging.bundle_rows h
+      where h.bundle_id = ${b} and h.file = 'officeholders'
+        and not ${rowSuppressed('officeholders', sql`h.source_key`)}
       group by 1),
     removed_holders as (
       select so.source_key as office_key
@@ -251,10 +287,14 @@ export function materialChangeQuery(bundleId: string, today: string): SQL {
       join offices lo on lo.source_key = so.source_key
       join officeholders l on l.office_id = lo.id
       left join ended_offices eo on eo.office_key = so.source_key
+      left join named_holders nh on nh.office_key = so.source_key
       where exists (select 1 from staging.bundle_rows x where x.bundle_id = ${b} and x.file = 'officeholders')
         and ((not exists (select 1 from staging.bundle_rows h
                           where h.bundle_id = ${b} and h.file = 'officeholders' and h.source_key = l.source_key)
-              and (eo.office_key is null or l.until is null))
+              and (eo.office_key is null
+                   or nh.office_key is not null
+                   or ((l.until is null or l.until = eo.was)
+                       and l.until is distinct from ${closingDay(sql`l.since`, sql`eo.ended_on`, day)})))
              or ${rowSuppressed('officeholders', sql`l.source_key`)})
       group by 1),
     new_results as (

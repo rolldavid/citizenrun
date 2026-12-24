@@ -17,7 +17,13 @@ import {
 } from './columns.ts';
 import type { LoaderTable } from './columns.ts';
 import type { PhotoPlacement } from './copy-assets.ts';
-import { HOLD_TODAY_ZONE, materialChangeQuery } from './holds.ts';
+import {
+  HOLD_TODAY_ZONE,
+  closingDay,
+  materialChangeQuery,
+  seatsKnownValue,
+  seatsOverridden,
+} from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
 import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressions.ts';
 import type { FullFile } from './tables.ts';
@@ -309,7 +315,8 @@ async function districtFallbacksStep(tx: Tx, bound: Bound): Promise<void> {
 async function officesStep(tx: Tx, bound: Bound): Promise<void> {
   const { b, now } = bound;
   const columns = ['id', ...loaderColumnNames('offices'), 'updated_at'];
-  // index: bundle_rows_key; jurisdictions_source_key_key; districts_source_key_key
+  // index: bundle_rows_key; jurisdictions_source_key_key; districts_source_key_key;
+  // offices_source_key_key
   // A suppressed column is written null and compared as null (PIPE-loader-suppressions).
   const source = sql`select s.id, ${stagedColumns(
     'offices',
@@ -317,8 +324,10 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
       jurisdiction_id: sql`j.id`,
       district_id: sql`d.id`,
       state: sql`j.state`,
-      // Absent or null reads as true (D-1111).
-      seats_known: sql`coalesce(${stagedValue('s', 'seats_known', 'bool')}, true)`,
+      seats_known: seatsKnownValue(
+        stagedValue('s', 'seats_known', 'bool'),
+        sql`coalesce(${seatsOverridden('lo')}, false)`,
+      ),
       changed_at: now,
     }),
     { updated_at: now },
@@ -326,6 +335,7 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
     from staging.bundle_rows s
     join jurisdictions j on j.source_key = s.data ->> 'jurisdiction_key'
     join districts d on d.source_key = s.data ->> 'district_key'
+    left join offices lo on lo.source_key = s.source_key
     where s.bundle_id = ${b} and s.file = 'offices'
       and not ${rowSuppressed('offices', sql`s.source_key`)}`;
   // index: load_changed_offices_pkey
@@ -367,8 +377,9 @@ function officeParents(
 
 /**
  * The offices whose government has ended by the load's day (D-1111). Their powers, pay years and
- * holders are the last ones on file, so absence from an edition never deletes them. A government
- * that ends on a later day is still a live one.
+ * holders are the last ones on file, so a file that says nothing about such an office deletes none
+ * of them; a file that names it replaces them, as it does for a live office. A government that ends
+ * on a later day is still a live one.
  */
 function endedOffices(bound: Bound): SQL {
   // index: offices_jurisdiction
@@ -400,7 +411,8 @@ async function officePowersStep(tx: Tx, bound: Bound): Promise<void> {
       'p',
       sql`delete from office_powers p using par
           where p.office_id = par.id
-            and not exists (select 1 from ended where ended.id = p.office_id)
+            and (not exists (select 1 from ended where ended.id = p.office_id)
+                 or exists (select 1 from staged where staged.office_id = p.office_id))
             and not exists (select 1 from staged
                             where staged.office_id = p.office_id and staged.power_id = p.power_id)`,
       sql`par as (${officeParents(bound, 'office_powers')}),
@@ -438,7 +450,8 @@ async function officePayYearsStep(tx: Tx, bound: Bound): Promise<void> {
       'p',
       sql`delete from office_pay_years p using par
           where p.office_id = par.id
-            and not exists (select 1 from ended where ended.id = p.office_id)
+            and (not exists (select 1 from ended where ended.id = p.office_id)
+                 or exists (select 1 from staged where staged.office_id = p.office_id))
             and not exists (select 1 from staged
                             where staged.office_id = p.office_id and staged.year = p.year
                               and staged.period = p.period)`,
@@ -752,11 +765,18 @@ async function givenNameAliasesStep(tx: Tx, bound: Bound): Promise<void> {
 async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
   const { b, today } = bound;
   // A holder of an ended government left on its last day when the file gives no `until` (D-1111).
+  // That is the day the holding ended, so no `term_ended_on` stands beside it.
+  const until = sql`coalesce((s.data ->> 'until')::date, ${closingDay(
+    sql`(s.data ->> 'since')::date`,
+    sql`j.ended_on`,
+    today,
+  )})`;
   // index: bundle_rows_key; offices_source_key_key; jurisdictions_pkey; load_person_targets_pkey
   const source = sql`select s.id, ${stagedColumns('officeholders', {
     office_id: sql`o.id`,
     person_id: sql`tg.target_id`,
-    until: sql`coalesce((s.data ->> 'until')::date, case when j.ended_on <= ${today} then j.ended_on end)`,
+    until,
+    term_ended_on: sql`case when ${until} is null then (s.data ->> 'term_ended_on')::date end`,
   })}
     from staging.bundle_rows s
     join offices o on o.source_key = s.data ->> 'office_key'
@@ -773,8 +793,8 @@ async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
     }),
   );
   // A '*'-suppressed holder reads as absent from the file, so a live one is deleted, also when its
-  // ended government is in no edition any more. An ended government's other holders stay, unless the
-  // file names the same person for the office under another key.
+  // ended government is in no edition any more. An ended government's other holders stay while the
+  // file names no holder of the office.
   // index: officeholders_office; bundle_rows_key; suppressions_target_key; officeholders_source_key_key
   await run(
     tx,
@@ -787,35 +807,51 @@ async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
             and ((not exists (select 1 from staging.bundle_rows s
                               where s.bundle_id = ${b} and s.file = 'officeholders' and s.source_key = h.source_key)
                   and (not exists (select 1 from ended where ended.id = h.office_id)
-                       or exists (select 1 from named where named.office_id = h.office_id
-                                                        and named.person_id = h.person_id)))
+                       or exists (select 1 from named where named.office_id = h.office_id)))
                  or ${rowSuppressed('officeholders', sql`h.source_key`)})`,
       sql`par as (${officeParents(bound, 'officeholders')}
             union select x.office_id from suppressions z join officeholders x on x.source_key = z.target_key
                   where z.target_table = 'officeholders' and z.field = '*'),
         ended as materialized (${endedOffices(bound)}),
         named as materialized (
-            select o.id as office_id, tg.target_id as person_id
+            select distinct o.id as office_id
             from staging.bundle_rows s
             join offices o on o.source_key = s.data ->> 'office_key'
             join ended on ended.id = o.id
-            join load_person_targets tg on tg.person_key = s.data ->> 'person_key'
-            where s.bundle_id = ${b} and s.file = 'officeholders'),`,
+            where s.bundle_id = ${b} and s.file = 'officeholders'
+              and not ${rowSuppressed('officeholders', sql`s.source_key`)}),`,
     ),
   );
-  // The holders of an ended government the file no longer names are closed on its last day.
-  // index: offices_jurisdiction; officeholders_office; officeholders_pkey
+  // The holders of an ended government the file does not name are closed on its last day. When this
+  // load moved that day or took it back, those closed on the old one follow it.
+  // index: bundle_changes_bundle; offices_jurisdiction; officeholders_office; bundle_rows_key;
+  // officeholders_pkey
   await run(
     tx,
-    sql`with prior as (
-        select h.* from jurisdictions j
+    sql`with moved as materialized (
+        select (c.row_key ->> 'id')::uuid as id, (c.before ->> 'ended_on')::date as was
+        from bundle_changes c
+        where c.bundle_id = ${b} and c.table_name = 'jurisdictions' and c.op = 'update'
+          and (c.before ->> 'ended_on')::date <= ${today}),
+      aimed as (
+        select h.id, ${closingDay(sql`h.since`, sql`j.ended_on`, today)} as until
+        from jurisdictions j
+        left join moved m on m.id = j.id
         join offices o on o.jurisdiction_id = j.id
         join officeholders h on h.office_id = o.id
-        where j.ended_on <= ${today} and h.until is null),
+        where (j.ended_on <= ${today} or m.id is not null)
+          and (h.until is null or h.until = m.was)
+          and not exists (select 1 from staging.bundle_rows s
+                          where s.bundle_id = ${b} and s.file = 'officeholders' and s.source_key = h.source_key)),
+      prior as (
+        select h.* from officeholders h join aimed on aimed.id = h.id
+        where h.until is distinct from aimed.until),
       up as (
-        update officeholders h set until = j.ended_on
-        from prior, offices o, jurisdictions j
-        where h.id = prior.id and o.id = h.office_id and j.id = o.jurisdiction_id
+        update officeholders h
+        set until = aimed.until,
+            term_ended_on = case when aimed.until is null then h.term_ended_on end
+        from prior join aimed on aimed.id = prior.id
+        where h.id = prior.id
         returning h.id)
       insert into bundle_changes (bundle_id, table_name, row_key, op, before)
       select ${b}, 'officeholders', ${rowKeyObject('officeholders', 'up')}, 'update',

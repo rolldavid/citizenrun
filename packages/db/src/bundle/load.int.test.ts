@@ -2042,6 +2042,194 @@ describe('loadBundle with an ended government', () => {
     expect(await cityOffice()).toMatchObject({ holders: 1, until: LAST_CITY_DAY });
   });
 
+  /** `files` whose office 1 is held by the person of office 2, not by its own holder. */
+  function heldByAnother(files: FixtureRows): FixtureRows {
+    const holder = holderRow(files, 1);
+    holder.person_key = holderRow(files, 2).person_key;
+    holder.source_key = officeholderKey(
+      officeSlug(1),
+      String(holder.person_key),
+      holder.since === null || holder.since === undefined ? null : String(holder.since),
+    );
+    return files;
+  }
+
+  async function cityHolders(): Promise<{ key: string; until: string | null }[]> {
+    return query(
+      sql`select h.source_key as key, h.until::text as until from officeholders h
+          join offices o on o.id = h.office_id where o.slug = ${officeSlug(1)} order by 1`,
+    );
+  }
+
+  it('an edition that names another holder, power or pay year of an ended government replaces the one on file', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, cityBundle()), { now: NOW });
+    const files = heldByAnother(cityEnded(cityBundle()));
+    const power = only(
+      rowsOf(files, 'office_powers').filter((row) => row.office_key === officeSlug(1)),
+    );
+    const [other] = await query<{ id: string }>(
+      sql`select id from powers where id <> ${String(power.power_id)} order by id limit 1`,
+    );
+    power.power_id = other?.id;
+    power.source_key = `${officeSlug(1)}|${String(other?.id)}`;
+    const pay = only(rowsOf(files, 'office_pay_years'));
+    pay.year = 2025;
+    pay.source_key = `${officeSlug(1)}|2025|year`;
+
+    const { result } = await loadFixture(db, input(1, files), { now: LATER });
+    expect(result.status).toBe('loaded');
+    expect(await cityHolders()).toEqual([
+      { key: holderRow(files, 1).source_key, until: LAST_CITY_DAY },
+    ]);
+    expect(
+      await query(
+        sql`select p.power_id, y.year from offices o
+            join office_powers p on p.office_id = o.id join office_pay_years y on y.office_id = o.id
+            where o.slug = ${officeSlug(1)}`,
+      ),
+    ).toEqual([{ power_id: other?.id, year: 2025 }]);
+    expect((await office(officeSlug(1))).changed_at).toBe(LATER.toISOString());
+
+    // The same edition again finds nothing to change.
+    const again = await loadFixture(db, input(2, files), { now: THIRD });
+    expect(await changesOf(again.bundleId)).toEqual([]);
+    expect((await office(officeSlug(1))).changed_at).toBe(LATER.toISOString());
+  });
+
+  it('a holder dropped from beside one the file still names is a material change', async () => {
+    const db = getTestDb();
+    const alone = heldByAnother(cityEnded(cityBundle()));
+    const both = cityEnded(cityBundle());
+    rowsOf(both, 'officeholders').push({ ...holderRow(alone, 1) });
+    await loadFixture(db, input(0, both), { now: NOW });
+    expect(await cityOffice()).toMatchObject({ holders: 2, until: LAST_CITY_DAY });
+    await loadFixture(db, input(1, alone), { now: LATER });
+    expect(await cityHolders()).toEqual([
+      { key: holderRow(alone, 1).source_key, until: LAST_CITY_DAY },
+    ]);
+    expect((await office(officeSlug(1))).changed_at).toBe(LATER.toISOString());
+  });
+
+  it('a suppressed holder row is not a file that names the office', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, cityBundle()), { now: NOW });
+    const [before] = await cityHolders();
+    const files = heldByAnother(cityEnded(cityBundle()));
+    await insertSuppression(db, {
+      targetTable: 'officeholders',
+      targetKey: String(holderRow(files, 1).source_key),
+      field: '*',
+    });
+    await loadFixture(db, input(1, files), { now: LATER });
+    expect(await cityHolders()).toEqual([{ key: before?.key, until: LAST_CITY_DAY }]);
+    const again = await loadFixture(db, input(2, files), { now: THIRD });
+    expect(await changesOf(again.bundleId)).toEqual([]);
+    expect((await office(officeSlug(1))).changed_at).toBe(LATER.toISOString());
+  });
+
+  it('a holder closed on the last day follows that day when it moves or is taken back', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, cityBundle()), { now: NOW });
+    const untilAfter = async (index: number, files: FixtureRows): Promise<string | null> => {
+      const { result } = await loadFixture(db, input(index, files), { now: LATER });
+      expect(result.status).toBe('loaded');
+      return (await cityOffice()).until;
+    };
+    const endedOn = (day: string): FixtureRows => withoutCityOffice(cityEnded(cityBundle(), day));
+    expect(await untilAfter(1, endedOn(LAST_CITY_DAY))).toBe(LAST_CITY_DAY);
+    expect(await untilAfter(2, endedOn('2027-01-05'))).toBe('2027-01-05');
+    // A last day still ahead has closed no one yet.
+    expect(await untilAfter(3, endedOn('2027-06-30'))).toBeNull();
+    expect(await untilAfter(4, endedOn(LAST_CITY_DAY))).toBe(LAST_CITY_DAY);
+    const withdrawn = await loadFixture(db, input(5, withoutCityOffice(cityBundle())), {
+      now: LATER,
+    });
+    expect((await cityOffice()).until).toBeNull();
+    await revertBundle(db, withdrawn.bundleId, THIRD);
+    expect(await cityOffice()).toMatchObject({ holders: 1, until: LAST_CITY_DAY });
+  });
+
+  it('a moved last day is a material change of a listed office whose holder the file does not name', async () => {
+    const db = getTestDb();
+    const silent = (day: string): FixtureRows => {
+      const files = cityEnded(cityBundle(), day);
+      files.officeholders = rowsOf(files, 'officeholders').filter(
+        (row) => row.office_key !== officeSlug(1),
+      );
+      return files;
+    };
+    await loadFixture(db, input(0, cityBundle()), { now: NOW });
+    await loadFixture(db, input(1, silent(LAST_CITY_DAY)), { now: LATER });
+    expect(await cityOffice()).toMatchObject({ holders: 1, until: LAST_CITY_DAY });
+    await loadFixture(db, input(2, silent('2027-01-05')), { now: THIRD });
+    expect(await cityOffice()).toMatchObject({ holders: 1, until: '2027-01-05' });
+    expect((await office(officeSlug(1))).changed_at).toBe(THIRD.toISOString());
+  });
+
+  it('a holder the file says left on another day keeps that day when the last day moves', async () => {
+    const db = getTestDb();
+    const left = (day: string): FixtureRows => {
+      const files = cityEnded(cityBundle(), day);
+      holderRow(files, 1).until = LAST_CITY_DAY;
+      return files;
+    };
+    await loadFixture(db, input(0, left(LAST_CITY_DAY)), { now: NOW });
+    await loadFixture(db, input(1, left('2027-01-05')), { now: LATER });
+    expect(await cityOffice()).toMatchObject({ holders: 1, until: LAST_CITY_DAY });
+  });
+
+  it('a holder closed on the last day has no ended term beside it, named by the file or not', async () => {
+    const db = getTestDb();
+    const marked = (files: FixtureRows): FixtureRows => {
+      const holder = holderRow(files, 1);
+      holder.term_ended_on = '2027-01-04';
+      holder.field_meta = { term_ended_on: TERM_ENDED_PROOF };
+      return files;
+    };
+    const dates = (): Promise<{ until: string | null; term_ended_on: string | null }[]> =>
+      query(
+        sql`select h.until::text as until, h.term_ended_on::text as term_ended_on
+            from officeholders h join offices o on o.id = h.office_id where o.slug = ${officeSlug(1)}`,
+      );
+    await loadFixture(db, input(0, marked(cityBundle())), { now: NOW });
+    expect(await dates()).toEqual([{ until: null, term_ended_on: '2027-01-04' }]);
+    const named = await loadFixture(db, input(1, marked(cityEnded(cityBundle()))), { now: LATER });
+    expect(await dates()).toEqual([{ until: LAST_CITY_DAY, term_ended_on: null }]);
+    const again = await loadFixture(db, input(2, marked(cityEnded(cityBundle()))), { now: LATER });
+    expect(await changesOf(again.bundleId)).toEqual([]);
+    await revertBundle(db, named.bundleId, THIRD);
+    expect(await dates()).toEqual([{ until: null, term_ended_on: '2027-01-04' }]);
+    await loadFixture(db, input(3, withoutCityOffice(cityEnded(cityBundle()))), { now: THIRD });
+    expect(await dates()).toEqual([{ until: LAST_CITY_DAY, term_ended_on: null }]);
+  });
+
+  it('a holder said to have begun after the last day is not closed before they began', async () => {
+    const db = getTestDb();
+    const lateStart = (files: FixtureRows): FixtureRows => {
+      const holder = holderRow(files, 1);
+      holder.since = '2027-01-12';
+      holder.source_key = officeholderKey(officeSlug(1), String(holder.person_key), '2027-01-12');
+      return files;
+    };
+    await loadFixture(db, input(0, lateStart(cityBundle())), { now: NOW });
+    const named = await loadFixture(db, input(1, lateStart(cityEnded(cityBundle()))), {
+      now: LATER,
+    });
+    expect(named.result.status).toBe('loaded');
+    expect(await cityOffice()).toMatchObject({ holders: 1, until: null });
+    const files = cityEnded(cityBundle());
+    files.officeholders = rowsOf(files, 'officeholders').filter(
+      (row) => row.office_key !== officeSlug(1),
+    );
+    const silent = await loadFixture(db, input(2, files), { now: THIRD });
+    expect(await cityOffice()).toMatchObject({ holders: 1, until: null });
+    expect(
+      (await changesOf(silent.bundleId)).filter((change) => change.table_name === 'officeholders'),
+    ).toEqual([]);
+    expect((await office(officeSlug(1))).changed_at).toBe(NOW.toISOString());
+  });
+
   it('a removed holder of an ended government goes, though no edition names the office', async () => {
     const db = getTestDb();
     const files = cityBundle();
@@ -2877,6 +3065,42 @@ describe('loadBundle with an unknown number of seats', () => {
     expect(only(await changesOf(bundleId)).before).toMatchObject({ seats_known: false });
     await revertBundle(db, bundleId, THIRD);
     expect(await unknownSeats()).toHaveLength(1);
+  });
+
+  it('learning or losing the number of seats is a material change', async () => {
+    const db = getTestDb();
+    const files = (known: boolean): FixtureRows => {
+      const rows = unknownSeatsBundle();
+      only(rowsOf(rows, 'offices').filter((row) => row.source_key === officeSlug(1))).seats_known =
+        known;
+      return rows;
+    };
+    await loadFixture(db, input(0, files(true)), { now: NOW });
+    await loadFixture(db, input(1, files(false)), { now: LATER });
+    expect((await office(officeSlug(1))).changed_at).toBe(LATER.toISOString());
+    expect((await office(officeSlug(2))).changed_at).toBe(NOW.toISOString());
+    await loadFixture(db, input(2, files(true)), { now: THIRD });
+    expect((await office(officeSlug(1))).changed_at).toBe(THIRD.toISOString());
+  });
+
+  it('a number of seats an admin stated is known, after the next edition and after its revert', async () => {
+    const db = getTestDb();
+    const first = await loadFixture(db, input(0, unknownSeatsBundle()), { now: NOW });
+    expect(first.result.status).toBe('loaded');
+    await db.execute(
+      sql`update offices set seats = 5, overrides = overrides || '{"seats": {"value": 5}}'::jsonb
+          where slug = ${officeSlug(1)}`,
+    );
+    const second = await loadFixture(db, input(1, unknownSeatsBundle()), { now: LATER });
+    expect(second.result.status).toBe('loaded');
+    expect(await unknownSeats()).toEqual([]);
+    const again = await loadFixture(db, input(2, unknownSeatsBundle()), { now: THIRD });
+    expect(await changesOf(again.bundleId)).toEqual([]);
+    await revertBundle(db, second.bundleId, THIRD);
+    expect(await unknownSeats()).toEqual([]);
+    expect(await query(sql`select seats from offices where slug = ${officeSlug(1)}`)).toEqual([
+      { seats: 5 },
+    ]);
   });
 });
 
