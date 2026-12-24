@@ -43,6 +43,12 @@ describe('holdersUpNext', () => {
     expect(ids(holdersUpNext([holder('a', { seatUpNext: null })], 1, null))).toEqual(['a']);
   });
 
+  it('one seat stated for an unknown number of seats is not a single seat', () => {
+    const members = [holder('a', { seatUpNext: null }), holder('b', { seatUpNext: true })];
+    expect(ids(holdersUpNext(members, 1, null, false))).toEqual(['b']);
+    expect(ids(holdersUpNext(members, 1, null, true))).toEqual(['a', 'b']);
+  });
+
   it('several seats with body_size null read seatUpNext', () => {
     expect(ids(holdersUpNext([holder('a', { seatUpNext: true }), holder('b')], 2, null))).toEqual([
       'a',

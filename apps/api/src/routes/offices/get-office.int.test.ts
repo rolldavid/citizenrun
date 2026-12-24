@@ -818,6 +818,7 @@ describe('GET /v1/offices/:idOrSlug scores', () => {
     partisan: false,
     placeholder: false,
     seats: 1,
+    seatsKnown: true,
     bodySize: 1,
     seatsUpNext: 1,
     termYears: 4,
