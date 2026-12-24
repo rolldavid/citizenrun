@@ -46,6 +46,13 @@ describe('Arkansas ARACD conservation district meetings adapter', () => {
         location: 'District Office',
       },
       {
+        district: 'Misissippi County',
+        city: 'Blytheville',
+        date: 'Third Tuesday',
+        time: '1:00 p.m.',
+        location: 'District Office',
+      },
+      {
         district: 'Ashley County',
         city: 'Hamburg',
         date: 'TBA',
@@ -58,7 +65,7 @@ describe('Arkansas ARACD conservation district meetings adapter', () => {
     if (result.kind !== 'ok') return;
     expect(result.counts.droppedContact).toBe(0);
     expect(result.counts.unread).toBe(1);
-    expect(result.rows).toHaveLength(2);
+    expect(result.rows).toHaveLength(3);
     expect(
       result.rows.map((r) => ({
         name: r.unit.name,
@@ -75,6 +82,11 @@ describe('Arkansas ARACD conservation district meetings adapter', () => {
         name: 'Cossatot Conservation District',
         county: null,
         schedule: 'Second Monday at 5:30 p.m.',
+      },
+      {
+        name: 'Mississippi County Conservation District',
+        county: 'Mississippi',
+        schedule: 'Third Tuesday at 1:00 p.m.',
       },
     ]);
   });

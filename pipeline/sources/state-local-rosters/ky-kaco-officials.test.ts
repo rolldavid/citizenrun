@@ -4,6 +4,7 @@ import {
   KY_KACO_DIRECTORY_URL,
   KY_KACO_OFFICIALS,
   KY_KACO_PAGE_URL,
+  kyCommonwealthAttorneyTitle,
   kyKacoOfficialTitle,
   normalizeKyCountyName,
   parseKyKacoOfficialsHtml,
@@ -51,6 +52,19 @@ describe('Kentucky KACo officials adapter', () => {
       'Adair County Judge/Executive',
     );
     expect(kyKacoOfficialTitle('Adair County', 'Unknown')).toBeNull();
+    expect(kyCommonwealthAttorneyTitle('McCracken County')).toBe(
+      "Commonwealth's Attorney, Second Judicial Circuit",
+    );
+    expect(kyCommonwealthAttorneyTitle('LaRue County')).toBe(
+      "Commonwealth's Attorney, Tenth Judicial Circuit",
+    );
+    expect(kyCommonwealthAttorneyTitle('Bath County')).toBe(
+      "Commonwealth's Attorney, Twenty-first Judicial Circuit",
+    );
+    expect(kyCommonwealthAttorneyTitle('Jefferson County')).toBe(
+      "Commonwealth's Attorney, Thirtieth Judicial Circuit",
+    );
+    expect(kyCommonwealthAttorneyTitle('Unknown County')).toBeNull();
   });
 
   it('parses county official cards, skips vacant/interim entries, and drops contact data', () => {

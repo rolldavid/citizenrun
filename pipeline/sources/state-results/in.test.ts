@@ -1,0 +1,321 @@
+import { describe, expect, it } from 'vitest';
+import { storedZip } from '../../lib/zip.fixtures.ts';
+import {
+  SOURCE,
+  parseInCategoryJson,
+  parseInElectionDate,
+  parseInEnrBundle,
+  parseInExport,
+  validateInSettings,
+} from './in.ts';
+import type { InEnrCategoryDoc, InEnrSettingsDoc } from './in.ts';
+import { ResultsFormatError } from './types.ts';
+import type { StoredExport } from './types.ts';
+
+// Mirrors Indiana ENR `2024General/settings.json` with Certified="T".
+const IN_2024_GENERAL_SETTINGS: InEnrSettingsDoc = {
+  Root: {
+    WriteTime: '2025-04-17T18:32:33.447',
+    CurrentElection: '11/05/2024',
+    ElectionType: 'G',
+    Certified: 'T',
+    PolParties: {
+      PolParty: [
+        { POLITICALPARTYID: '1017', PARTY_NAME: 'Democratic', PARTY_ABBREV: 'D' },
+        { POLITICALPARTYID: '1018', PARTY_NAME: 'Republican', PARTY_ABBREV: 'R' },
+        { POLITICALPARTYID: '1012', PARTY_NAME: 'Libertarian', PARTY_ABBREV: 'L' },
+        { POLITICALPARTYID: '1006', PARTY_NAME: 'Independent', PARTY_ABBREV: 'I' },
+        { POLITICALPARTYID: '1019', PARTY_NAME: 'Non Partisan', PARTY_ABBREV: 'N' },
+      ],
+    },
+  },
+};
+
+// Mirrors `2024General/OffCatC_1006_A.json` (single Race object, named write-in `(W/I)`).
+const IN_2024_SENATE_CAT: InEnrCategoryDoc = {
+  Root: {
+    StatewideSummary: {
+      Race: {
+        OFFICEID: '1409',
+        OFFICE_TITLE: 'United States Senator From Indiana, Class 1',
+        NumofSeats: '1',
+        Candidates: {
+          Candidate: [
+            {
+              NAME_ON_BALLOT: 'Jim Banks',
+              POLITICALPARTYID: '1018',
+              PARTY: 'R',
+              TOTAL: 1659416,
+            },
+            {
+              NAME_ON_BALLOT: 'Valerie McCray',
+              POLITICALPARTYID: '1017',
+              PARTY: 'D',
+              TOTAL: 1097061,
+            },
+            {
+              NAME_ON_BALLOT: 'Andrew Horning',
+              POLITICALPARTYID: '1012',
+              PARTY: 'L',
+              TOTAL: 73233,
+            },
+            {
+              NAME_ON_BALLOT: 'Phillip D. Beachy (Phil) (W/I)',
+              POLITICALPARTYID: '1006',
+              PARTY: 'I',
+              TOTAL: 168,
+            },
+          ],
+        },
+      },
+    },
+    OfficeCategory: {
+      OFFICECATEGORYID: '1006',
+      OFFICE_CATEGORY_NAME: 'US Senator',
+      Regions: {
+        Region: [
+          {
+            MAP_JURISDICTION_TYPE: 'Locality',
+            MAP_JURISDICTION_NAME: 'Adams',
+            Races: { Race: { OFFICEID: '1409' } },
+          },
+          {
+            MAP_JURISDICTION_TYPE: 'Locality',
+            MAP_JURISDICTION_NAME: 'Allen',
+            Races: { Race: { OFFICEID: '1409' } },
+          },
+        ],
+      },
+    },
+  },
+};
+
+// Mirrors `2024General/OffCatC_1020_A.json` (single-county Circuit Court Judge).
+const IN_2024_CIRCUIT_JUDGE_CAT: InEnrCategoryDoc = {
+  Root: {
+    StatewideSummary: {
+      Race: [
+        {
+          OFFICEID: '1501',
+          OFFICE_TITLE: 'Judge Of The Adams Circuit Court, 26th Judicial Circuit',
+          NumofSeats: '1',
+          Candidates: {
+            Candidate: {
+              NAME_ON_BALLOT: 'Chad E. Kukelhan',
+              POLITICALPARTYID: '1018',
+              PARTY: 'R',
+              TOTAL: 10542,
+            },
+          },
+        },
+      ],
+    },
+    OfficeCategory: {
+      OFFICECATEGORYID: '1020',
+      OFFICE_CATEGORY_NAME: 'Judge, Circuit Court',
+      Regions: {
+        Region: [
+          {
+            MAP_JURISDICTION_TYPE: 'Locality',
+            MAP_JURISDICTION_NAME: 'Adams',
+            Races: {
+              Race: {
+                OFFICEID: '1501',
+                Jurisdiction: { JURISDICTION_TYPE: 'Locality', JURISDICTION_NAME: 'Adams' },
+              },
+            },
+          },
+        ],
+      },
+    },
+  },
+};
+
+// Mirrors `2026Primary/settings.json` and `OffCatC_1005_A.json` (both D and R inside one Race).
+const IN_2026_PRIMARY_SETTINGS: InEnrSettingsDoc = {
+  Root: {
+    CurrentElection: '05/05/2026',
+    ElectionType: 'P',
+    Certified: 'T',
+    PolParties: {
+      PolParty: [
+        { POLITICALPARTYID: '1019', PARTY_NAME: 'Democratic', PARTY_ABBREV: 'D' },
+        { POLITICALPARTYID: '1020', PARTY_NAME: 'Republican', PARTY_ABBREV: 'R' },
+      ],
+    },
+  },
+};
+
+const IN_2026_PRIMARY_HOUSE_CAT: InEnrCategoryDoc = {
+  Root: {
+    StatewideSummary: {
+      Race: [
+        {
+          OFFICEID: '9118',
+          OFFICE_TITLE: 'United States Representative, First District',
+          NumofSeats: '1',
+          Candidates: {
+            Candidate: [
+              {
+                NAME_ON_BALLOT: 'Frank J. Mrvan',
+                POLITICALPARTYID: '1019',
+                PARTY: 'D',
+                TOTAL: 42519,
+              },
+              {
+                NAME_ON_BALLOT: 'LaVetta Sparks-Wade',
+                POLITICALPARTYID: '1019',
+                PARTY: 'D',
+                TOTAL: 10467,
+              },
+              {
+                NAME_ON_BALLOT: 'Barb Regnitz',
+                POLITICALPARTYID: '1020',
+                PARTY: 'R',
+                TOTAL: 13007,
+              },
+              {
+                NAME_ON_BALLOT: 'James Kent (Jim) Schenke',
+                POLITICALPARTYID: '1020',
+                PARTY: 'R',
+                TOTAL: 8562,
+              },
+            ],
+          },
+        },
+      ],
+    },
+  },
+};
+
+describe('Indiana ENR strict Certified === T gate', () => {
+  it('accepts Certified === "T" (including BOM-prefixed JSON) and parses election dates', () => {
+    expect(parseInElectionDate('11/05/2024')).toBe('2024-11-05');
+    expect(parseInElectionDate('05/05/2026')).toBe('2026-05-05');
+    expect(parseInElectionDate('invalid')).toBeNull();
+
+    const bomSettings = Buffer.from('\uFEFF' + JSON.stringify(IN_2024_GENERAL_SETTINGS), 'utf8');
+    const validated = validateInSettings(bomSettings, '2024-11-05');
+    expect(validated.electionDate).toBe('2024-11-05');
+    expect(validated.electionType).toBe('G');
+    expect(validated.certified).toBe(true);
+  });
+
+  it('rejects any payload where Certified !== "T" or election date mismatches', () => {
+    for (const badFlag of ['F', '', 'true', 'Yes', 'Unofficial', null, undefined, true, false]) {
+      const badSettings: InEnrSettingsDoc = {
+        Root: {
+          ...IN_2024_GENERAL_SETTINGS.Root,
+          Certified: badFlag,
+        },
+      };
+      expect(() => validateInSettings(badSettings, '2024-11-05')).toThrow(ResultsFormatError);
+      expect(() =>
+        parseInEnrBundle({ settings: badSettings, categories: [IN_2024_SENATE_CAT] }, '2024-11-05'),
+      ).toThrow(ResultsFormatError);
+    }
+
+    // Matching Certified="T" but wrong election date is also rejected.
+    expect(() => validateInSettings(IN_2024_GENERAL_SETTINGS, '2022-11-08')).toThrow(
+      ResultsFormatError,
+    );
+  });
+});
+
+describe('Indiana ENR results parser', () => {
+  it('parses 2024 General statewide, write-in, and single-county judicial races', () => {
+    const { tallies } = parseInEnrBundle(
+      {
+        settings: IN_2024_GENERAL_SETTINGS,
+        categories: [IN_2024_SENATE_CAT, IN_2024_CIRCUIT_JUDGE_CAT],
+      },
+      '2024-11-05',
+    );
+    expect(tallies).toHaveLength(2);
+
+    const senate = tallies.find((t) => t.contestName.includes('United States Senator'));
+    expect(senate).toEqual({
+      contestName: 'United States Senator From Indiana, Class 1',
+      jurisdictionText: null,
+      districtText: null,
+      partyText: null,
+      electionLabel: '2024 General Election',
+      magnitude: 1,
+      candidates: [
+        { name: 'Andrew Horning', partyText: 'Libertarian', votes: 73233, writeIn: false },
+        { name: 'Jim Banks', partyText: 'Republican', votes: 1659416, writeIn: false },
+        { name: 'Phillip D. Beachy (Phil)', partyText: 'Independent', votes: 168, writeIn: true },
+        { name: 'Valerie McCray', partyText: 'Democratic', votes: 1097061, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+
+    const judge = tallies.find((t) => t.contestName.includes('Adams Circuit Court'));
+    expect(judge?.jurisdictionText).toBe('Adams');
+    expect(judge?.candidates).toEqual([
+      { name: 'Chad E. Kukelhan', partyText: 'Republican', votes: 10542, writeIn: false },
+    ]);
+  });
+
+  it('splits 2026 Primary races cleanly into separate per-party contests', () => {
+    const settings = validateInSettings(IN_2026_PRIMARY_SETTINGS, '2026-05-05');
+    const tallies = parseInCategoryJson(IN_2026_PRIMARY_HOUSE_CAT, settings);
+    expect(tallies).toHaveLength(2);
+
+    const dem = tallies.find((t) => t.partyText === 'Democratic');
+    const rep = tallies.find((t) => t.partyText === 'Republican');
+    expect(dem?.candidates).toEqual([
+      { name: 'Frank J. Mrvan', partyText: 'Democratic', votes: 42519, writeIn: false },
+      { name: 'LaVetta Sparks-Wade', partyText: 'Democratic', votes: 10467, writeIn: false },
+    ]);
+    expect(rep?.candidates).toEqual([
+      { name: 'Barb Regnitz', partyText: 'Republican', votes: 13007, writeIn: false },
+      { name: 'James Kent (Jim) Schenke', partyText: 'Republican', votes: 8562, writeIn: false },
+    ]);
+  });
+
+  it('parses a zipped Indiana ENR package and returns false from certifiedStored when uncertified', async () => {
+    const zipBytes = storedZip([
+      {
+        name: '2024General/settings.json',
+        data: Buffer.from('\uFEFF' + JSON.stringify(IN_2024_GENERAL_SETTINGS), 'utf8'),
+      },
+      {
+        name: '2024General/OffCatC_1006_A.json',
+        data: Buffer.from(JSON.stringify(IN_2024_SENATE_CAT), 'utf8'),
+      },
+    ]);
+
+    const parsed = await parseInExport(zipBytes, '2024-11-05');
+    expect(parsed.tallies).toHaveLength(1);
+    expect(parsed.tallies[0]?.contestName).toBe('United States Senator From Indiana, Class 1');
+
+    const stored: StoredExport = {
+      date: '2024-11-05',
+      objectKey: 'datasets/in-results-20241105/2026-12-23/2024General.zip',
+      url: 'https://enr.indianavoters.in.gov/archive/2024General/data/settings.json',
+      sha256: '0'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-23T00:00:00Z',
+    };
+    expect(await SOURCE.certifiedStored?.(stored, zipBytes)).toBe(true);
+
+    const uncertifiedBytes = storedZip([
+      {
+        name: '2024General/settings.json',
+        data: Buffer.from(
+          JSON.stringify({ Root: { ...IN_2024_GENERAL_SETTINGS.Root, Certified: 'F' } }),
+          'utf8',
+        ),
+      },
+      {
+        name: '2024General/OffCatC_1006_A.json',
+        data: Buffer.from(JSON.stringify(IN_2024_SENATE_CAT), 'utf8'),
+      },
+    ]);
+
+    await expect(SOURCE.parse(uncertifiedBytes, '2024-11-05')).rejects.toThrow(ResultsFormatError);
+    expect(await SOURCE.certifiedStored?.(stored, uncertifiedBytes)).toBe(false);
+  });
+});
