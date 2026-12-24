@@ -629,7 +629,10 @@ government_types:
         roster_url: null
       - key: 'county-commission-placeholder'
         office_type: 'county-commission'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Fairfield County$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Council'
         seats:
           arrangement: 'at_large'
@@ -673,6 +676,40 @@ government_types:
             source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
             quote: 'appropriations for general public works, including roads, drainage, street lighting, and other public works;'
             citation: 'S.C. Code § 4-9-30(5)(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'fairfield-county-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Fairfield County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'sc_county_local'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: false
+          source_url: 'https://vrems.scvotes.sc.gov/Candidate/SelectElection'
+          quote: 'Fairfield County Council candidates filed as Nonpartisan in the 2024 and 2026 general elections.'
+          citation: 'South Carolina State Election Commission, Candidate Listing (2024 and 2026 General Elections)'
+        powers: []
         pay:
           local: true
         pay_range: null

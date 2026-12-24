@@ -96,17 +96,13 @@ function officeTitled(key: string, title: string) {
 }
 
 /**
- * The elections in the window (today less 400 days to today plus 1,095 days), worked by hand: the
- * primaries on May 19, 2026 and May 16, 2028 (the Tuesdays after the third Mondays of May, the 18th
- * and the 15th) and the regular elections on November 3, 2026 and November 7, 2028 (the Tuesdays
- * after the first Mondays of November).
+ * The elections in the window (today less 400 days to today plus 1,095 days), worked by hand:
+ * regular elections on November 3, 2026 and November 7, 2028 (the Tuesdays after the first Mondays
+ * of November). Because city partisan status is set per city by ordinance (KRS 83A.050(1)), the
+ * generic city entry carries `partisan: null` and emits general elections without party primaries.
  */
-const PARTISAN: [string, string, string | null][] = [
-  ['2026-05-19', 'primary', 'democratic'],
-  ['2026-05-19', 'primary', 'republican'],
+const GENERAL_ONLY: [string, string, string | null][] = [
   ['2026-11-03', 'general', null],
-  ['2028-05-16', 'primary', 'democratic'],
-  ['2028-05-16', 'primary', 'republican'],
   ['2028-11-07', 'general', null],
 ];
 
@@ -196,7 +192,7 @@ describe('Kentucky municipal family', () => {
       [JEFFERSONTOWN, 'Jeffersontown city City Legislative Body'],
       [KINGSLEY, 'Kingsley city City Legislative Body'],
     ] as const) {
-      expect(datesOf(officeTitled(key, title)?.slug ?? ''), title).toEqual(PARTISAN);
+      expect(datesOf(officeTitled(key, title)?.slug ?? ''), title).toEqual(GENERAL_ONLY);
     }
   });
 
@@ -212,10 +208,10 @@ describe('Kentucky municipal family', () => {
     }
   });
 
-  it('the 2028 papers are due at 4 p.m. on January 7 and June 6', () => {
-    // Wednesday November 3, 2027 follows Monday November 1; Friday January 7, 2028 follows Monday
-    // January 3; Tuesday June 6, 2028 follows Monday June 5. The county clerk's fee is $50.00
-    // (KRS 64.012(1)(v)); the nominating papers need no petition signers.
+  it('the 2028 papers are due at 4 p.m. on June 6', () => {
+    // Wednesday November 3, 2027 follows Monday November 1; Tuesday June 6, 2028 follows Monday
+    // June 5. The county clerk's fee is $50.00 (KRS 64.012(1)(v)); the nominating papers need two
+    // petition signers.
     const body = officeTitled(KINGSLEY, 'Kingsley city City Legislative Body');
     const elections = electionsOf(run, body?.slug ?? '');
     const at = (date: string, kind: string, party: string | null) =>
@@ -230,12 +226,6 @@ describe('Kentucky municipal family', () => {
         t.fee_cents,
         t.signatures,
       ]);
-    expect(shape(at('2028-05-16', 'primary', 'democratic'))).toEqual([
-      ['party_primary', '2027-11-03', '2028-01-07', '16:00', 5000, 2],
-    ]);
-    expect(shape(at('2028-05-16', 'primary', 'republican'))).toEqual([
-      ['party_primary', '2027-11-03', '2028-01-07', '16:00', 5000, 2],
-    ]);
     expect(shape(at('2028-11-07', 'general', null))).toEqual([
       ['independent', '2027-11-03', '2028-06-06', '16:00', 5000, 2],
     ]);

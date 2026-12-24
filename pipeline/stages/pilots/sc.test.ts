@@ -238,7 +238,7 @@ describe('South Carolina, the merged template', () => {
       'sc',
     ]);
     expect(template.government_types.map((g) => [g.key, g.kind, g.offices.length])).toEqual([
-      ['county', 'county', 16],
+      ['county', 'county', 17],
       ['municipality', 'city', 7],
       ['school-district', 'school_district', 3],
     ]);
@@ -273,6 +273,7 @@ describe('South Carolina, the merged template', () => {
     );
     expect(placeholders).toEqual([
       ['county', 'county-commission-placeholder', 'county-commission'],
+      ['county', 'fairfield-county-council', 'county-commission'],
       ['municipality', 'city-council-placeholder', 'city-council'],
     ]);
     // The conservation districts are the only elected special-district block.

@@ -800,7 +800,11 @@ government_types:
         term_limit_terms: null
         schedule: va_june_primary
         track_set: va_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter5/section24.2-509/'
+          quote: 'The duly constituted authorities of the political party for the district, county, city, or town in which any other office is to be filled shall have the right to determine the method by which a party nomination for that office shall be made.'
+          citation: 'Va. Code § 24.2-509(A)'
         powers: []
         pay:
           local: true
@@ -1186,7 +1190,7 @@ government_types:
       - key: city-council
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(Alexandria|Charlottesville|Harrisonburg|Manassas|Roanoke|Winchester) city$).* city$'
           population_min: null
           population_max: null
         title: '{jurisdiction} City Council'
@@ -1201,7 +1205,45 @@ government_types:
         term_limit_terms: null
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Non-partisan city council elections by charter prohibition or local custom (32 Virginia independent cities outside Alexandria, Charlottesville, Harrisonburg, Manassas, Roanoke, and Winchester).'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-council-partisan
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(Alexandria|Charlottesville|Harrisonburg|Manassas|Roanoke|Winchester) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: va_june_primary
+        track_set: va_partisan
+        partisan:
+          value: true
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Partisan city council elections: Alexandria, Charlottesville, Harrisonburg, Manassas, Roanoke, Winchester.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers: []
         pay:
           local: true
@@ -1254,13 +1296,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1337,13 +1379,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1422,7 +1464,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -1491,13 +1537,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1576,13 +1622,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1661,13 +1707,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1746,13 +1792,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1831,13 +1877,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1916,13 +1962,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2001,13 +2047,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2086,13 +2132,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2171,13 +2217,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2256,13 +2302,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2426,13 +2472,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2511,13 +2557,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2596,13 +2642,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf'
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
+          citation: 'Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2701,7 +2747,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -2767,7 +2817,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -2833,7 +2887,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -2899,7 +2957,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -2965,7 +3027,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3031,7 +3097,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3097,7 +3167,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3163,7 +3237,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3229,7 +3307,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3295,7 +3377,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3361,7 +3447,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3427,7 +3517,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3493,7 +3587,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3559,7 +3657,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3625,7 +3727,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3687,7 +3793,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3749,7 +3859,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3811,7 +3925,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3873,7 +3991,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3935,7 +4057,11 @@ government_types:
           citation: 'Va. Code 15.2-1400(E)'
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
         powers:
           - power: school-governance
             relevance: 3
@@ -3966,7 +4092,37 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-
+      - key: school-board
+        office_type: school-board
+        applies_to: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: va_november_general
+        track_set: va_nonpartisan
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title22.1/chapter5/section22.1-57.3/'
+          quote: 'all candidates shall be nominated only by petition as provided by general law pursuant to § 24.2-506'
+          citation: 'Va. Code § 22.1-57.3(E)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
 statewide:
   - key: governor
     office_type: governor
