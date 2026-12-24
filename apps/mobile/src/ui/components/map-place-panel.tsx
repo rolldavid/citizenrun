@@ -14,7 +14,6 @@ import type {
 
 import { elevationStyle } from '@/ui/elevation';
 import { focusRingStyle } from '@/ui/focus';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 import type { LevelId } from '@/ui/tokens';
@@ -627,7 +626,6 @@ export function MapPlacePanel({
   testID,
 }: MapPlaceProps): JSX.Element {
   const theme = useTheme();
-  const { gutter } = useBreakpoint();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const scrollFocused = useScrollAreaFocus(scrollRef);
   const side = focusHeading === true;
@@ -645,7 +643,7 @@ export function MapPlacePanel({
         place={place}
         counting={status === 'loading'}
         testID={testID}
-        gutter={gutter}
+        gutter={space.cardPadding}
         {...(onSwipePlace === undefined ? {} : { onSwipePlace })}
         closeLabel={closeLabel}
         onClose={onClose}
@@ -671,12 +669,12 @@ export function MapPlacePanel({
           caution={null}
           onHoverOffice={onHoverOffice}
           testID={testID}
-          gutter={gutter}
+          gutter={space.cardPadding}
         />
       </ScrollView>
       {/* The foot stays in view while the rows scroll. */}
       <Rule variant="soft" />
-      <Caution text={caution} gutter={gutter} />
+      <Caution text={caution} gutter={space.cardPadding} />
     </View>
   );
 }
