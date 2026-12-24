@@ -255,13 +255,16 @@ describe('presentPersonHeader', () => {
     expect(lineOf(holder, after)).toMatch(/^County Treasurer\u00a0· /u);
     // The row beside the page names the office of the line, with its term or the election's day.
     expect(presentPersonOfficeRow(holder, t, CTX)).toMatchObject({
-      title: 'Mayor',
-      subtitle: 'Election on Nov 2, 2027',
-      href: headerOf(holder).line?.officeHref,
+      row: {
+        title: 'Mayor',
+        subtitle: 'Election on Nov 2, 2027',
+        href: headerOf(holder).line?.officeHref,
+      },
+      note: null,
     });
     expect(presentPersonOfficeRow(holder, t, { ...CTX, now: after })).toMatchObject({
-      title: 'County Treasurer',
-      href: headerOf(holder, after).line?.officeHref,
+      row: { title: 'County Treasurer', href: headerOf(holder, after).line?.officeHref },
+      note: null,
     });
     expect(presentPersonOfficeRow(dataOf(fixtures.personNoCurrentSeat), t, CTX)).toBeNull();
   });
@@ -604,6 +607,11 @@ describe('presentSeat', () => {
     // Neither the header's tag nor a fact says the person is in office.
     const data = reread(OFFICEHOLDER, { candidacies: [], seats: [marked.seat] });
     expect(headerOf(data).tag).toEqual({ label: 'Term ended', variant: 'outline' });
+    // The row beside the tabs says the day too, so the first screen says when the term ended.
+    expect(presentPersonOfficeRow(data, t, CTX)).toMatchObject({
+      row: { subtitle: 'Term ended, successor not confirmed' },
+      note: 'Term ran to Jan 4, 2027',
+    });
     const facts = presentPersonFacts(data, t, CTX, BIND, false);
     const labels = facts.map((fact) => fact.label);
     expect(labels).toEqual(expect.arrayContaining(['Took office', 'Term ran to']));

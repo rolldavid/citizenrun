@@ -1280,7 +1280,7 @@ const TOWN = { ...OFFICE.jurisdiction, name: 'Fixture Wren town', kind: 'city' a
 export const officeTermEnded: OfficeViewModel = (() => {
   const ended: Officeholder = {
     ...CAROL_HOLDER,
-    termEnd: '2026-10-31',
+    termEnd: '2026-11-01',
     termEndedOn: '2026-10-31',
     fieldMeta: { termEndedOn: proof(TOWN_PAGE, 'The term runs through October 31, 2026.') },
   };
@@ -1324,7 +1324,7 @@ export const officeHoldersNotKnown: OfficeViewModel = (() => {
     throw new Error('The board has holders.');
   }
   const holders: Officeholder[] = [
-    { ...first, termEnd: '2026-10-31', termEndedOn: '2026-10-31' },
+    { ...first, termEnd: '2026-11-01', termEndedOn: '2026-10-31' },
     ...others.map((each) => ({ ...each, termEnd: '2026-11-01' })),
   ];
   return ready({

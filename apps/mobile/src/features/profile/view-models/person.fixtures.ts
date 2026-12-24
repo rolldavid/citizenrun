@@ -393,7 +393,7 @@ const DEPTH_ROSTER = 'https://wrencounty.example/officials/roster';
 
 const ENDED_SEAT: Seat = {
   ...TREASURER_SEAT,
-  termEnd: '2026-10-31',
+  termEnd: '2026-11-01',
   termEndedOn: '2026-10-31',
   fieldMeta: {
     termEndedOn: depthProof(

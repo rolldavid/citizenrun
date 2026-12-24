@@ -741,7 +741,10 @@ describe('PersonScreenView', () => {
     draw(fixtures.personTermEnded);
     const row = screen.getByTestId('person.office-row');
     whole(row, 'Term ended, successor not confirmed');
-    expect(nameOf(row)).toBe('County Treasurer. Term ended, successor not confirmed');
+    whole(row, 'Term ran to Oct 31, 2026');
+    expect(nameOf(row)).toBe(
+      'County Treasurer. Term ended, successor not confirmed. Term ran to Oct 31, 2026',
+    );
 
     draw(fixtures.personSeatNotKnown);
     expect(screen.queryByTestId('person.office-row')).toBeNull();

@@ -430,13 +430,14 @@ export function presentSeatSource(
 
 /**
  * The office the header names as one row beside the page: with the day of the election for whoever
- * runs for it, and with its term for whoever holds it. The row opens the office.
+ * runs for it, and with its term for whoever holds it. `note` is the last day of a term that ended
+ * with no successor on file (D-1114), else null. The row opens the office.
  */
 export function presentPersonOfficeRow(
   data: PersonReadyData,
   t: TFunction,
   ctx: PresentCtx,
-): (ListRowProps & { subtitle: string }) | null {
+): { row: ListRowProps & { subtitle: string }; note: string | null } | null {
   const named = presentPersonOffice(data, ctx.now);
   if (named === null) {
     return null;
@@ -446,8 +447,11 @@ export function presentPersonOfficeRow(
   const seat = data.seats[held];
   const [newest] = data.person.candidacies;
   let subtitle: string;
+  let note: string | null = null;
   if (seat !== undefined) {
-    subtitle = presentSeat(seat, data.depth.seats[held] ?? null, t, ctx).row.subtitle;
+    const presented = presentSeat(seat, data.depth.seats[held] ?? null, t, ctx);
+    subtitle = presented.row.subtitle;
+    note = seat.seat.termEndedOn === null ? null : presented.note;
   } else {
     subtitle =
       newest === undefined
@@ -457,12 +461,15 @@ export function presentPersonOfficeRow(
           });
   }
   return {
-    leading: createElement(OfficeTile, { illustration: null, icon: 'pin', size: 'md' }),
-    title: office.title,
-    subtitle,
-    trailing: { kind: 'chevron' },
-    href: `/office/${office.slug}`,
-    testID: PERSON_TEST_IDS.officeRow,
+    row: {
+      leading: createElement(OfficeTile, { illustration: null, icon: 'pin', size: 'md' }),
+      title: office.title,
+      subtitle,
+      trailing: { kind: 'chevron' },
+      href: `/office/${office.slug}`,
+      testID: PERSON_TEST_IDS.officeRow,
+    },
+    note,
   };
 }
 

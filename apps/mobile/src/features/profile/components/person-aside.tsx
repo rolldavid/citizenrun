@@ -66,19 +66,28 @@ export function PersonAside({
       {office === null ? null : (
         // What it says of the term is longer than a line on a phone, so it wraps and is never cut.
         <RowNameContext.Provider
-          value={t('common:ui.factTile.withCaption', {
-            name: office.title,
-            caption: office.subtitle,
-          })}
+          value={[office.row.subtitle, office.note].reduce<string>(
+            (name, caption) =>
+              caption === null ? name : t('common:ui.factTile.withCaption', { name, caption }),
+            office.row.title,
+          )}
         >
           <ListRow
-            {...office}
+            {...office.row}
             subtitle={
               <>
                 <WordSpace />
                 <Text role="caption" tone="secondary">
-                  {office.subtitle}
+                  {office.row.subtitle}
                 </Text>
+                {office.note === null ? null : (
+                  <>
+                    <WordSpace />
+                    <Text role="caption" tone="secondary">
+                      {office.note}
+                    </Text>
+                  </>
+                )}
               </>
             }
             form="floating"
