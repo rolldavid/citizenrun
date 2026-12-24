@@ -11,12 +11,13 @@ import { calendarIsAside, RunPlanContent } from '@/features/run/components/run-p
 import { useRunPresent } from '@/features/run/components/run-plan-parts';
 import type { RunPlanViewModel } from '@/features/run/view-models/run-plan.types';
 import { useRunPlanViewModel } from '@/features/run/view-models/use-run-plan-view-model';
-import { dismissTo, goBack } from '@/lib/navigation';
+import { dismissTo, goBack, useScreenFocused } from '@/lib/navigation';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import type { ScreenProps } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
+import { ToastOutlet } from '@/ui/components/toast';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
@@ -183,9 +184,13 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
 
 /** The run plan in every state of its view-model, all of them one visit. */
 export function RunPlanScreenView({ vm }: { vm: RunPlanViewModel }): JSX.Element {
+  const { breakpoint } = useBreakpoint();
+  const focused = useScreenFocused();
   return (
     <ScreenVisit>
       <RunPlanStates vm={vm} />
+      {/* iOS lays the sheet over the whole app, the toast's own host with it, so the sheet draws it. */}
+      {breakpoint === 'compact' ? <ToastOutlet place="window" active={focused} /> : null}
     </ScreenVisit>
   );
 }
