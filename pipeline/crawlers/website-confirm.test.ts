@@ -128,7 +128,11 @@ describe('postal-address site identity confirmation', () => {
   };
 
   it('accepts Proof A via street or PO Box + ZIP on home or contact page without leaking addresses', () => {
-    const home = page('Home', 'Welcome', 'Municipal building at 100 N. Main St., Fixtureville, OH 43001.');
+    const home = page(
+      'Home',
+      'Welcome',
+      'Municipal building at 100 N. Main St., Fixtureville, OH 43001.',
+    );
     const verdict = confirmSiteIdentity({
       unit: cityUnit,
       finalUrl: 'https://www.fixtureville-muni.example.org/',

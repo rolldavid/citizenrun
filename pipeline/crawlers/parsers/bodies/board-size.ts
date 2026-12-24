@@ -4,11 +4,7 @@
 // and historical past-year statements (never uses past sizes as current board size). Pure.
 
 export type BoardSizeUnitKind =
-  | 'city'
-  | 'county'
-  | 'township'
-  | 'school_district'
-  | 'special_district';
+  'city' | 'county' | 'township' | 'school_district' | 'special_district';
 
 export type BoardSizeHeadMode = 'excl' | 'incl' | 'tot' | 'numbered' | 'num';
 
@@ -93,13 +89,13 @@ const MOD =
   "(?:(?!(?:and|or|of|to|new|other|additional|more|remaining|years?|times|staff|full[- ]?time|part[- ]?time|paid|former|different|non-?voting|student|appointed|vacant|open|committee|advisory|associate|charter)\\b)[a-z][a-z'’-]*,?\\s+){0,5}?";
 
 const BODY_BY_KIND: Readonly<Record<BoardSizeUnitKind, string>> = Object.freeze({
-  city: "(?:(?:city|town|village|borough|municipal|common|metro|legislative)\\s+)?(?:council|commission|board of (?:alder(?:men|persons|people)|trustees|(?:city |town )?commissioners|select(?:men|persons|board)|supervisors)|board of mayor and alder(?:men|persons)|(?:town|village|city|select) ?board|governing (?:body|board)|legislative body|board)",
+  city: '(?:(?:city|town|village|borough|municipal|common|metro|legislative)\\s+)?(?:council|commission|board of (?:alder(?:men|persons|people)|trustees|(?:city |town )?commissioners|select(?:men|persons|board)|supervisors)|board of mayor and alder(?:men|persons)|(?:town|village|city|select) ?board|governing (?:body|board)|legislative body|board)',
   county:
     "(?:county\\s+)?(?:board of (?:county )?(?:commissioners|supervisors|legislators|chosen freeholders)|(?:board of )?commission(?:ers)?(?:['’]? court)?|council|legislature|fiscal court|quorum court|police jury|parish council|county board|assembly|governing (?:body|board)|legislative body|board)",
   township:
-    "(?:(?:town|township)\\s+)?(?:board of (?:trustees|supervisors|commissioners|select(?:men|persons|board))|select ?board|(?:town|township) (?:board|council|committee)|council|governing (?:body|board)|committee|board)",
+    '(?:(?:town|township)\\s+)?(?:board of (?:trustees|supervisors|commissioners|select(?:men|persons|board))|select ?board|(?:town|township) (?:board|council|committee)|council|governing (?:body|board)|committee|board)',
   school_district:
-    "(?:(?:local |district |independent )?school (?:board|committee)(?: of (?:education|trustees|directors))?|board of (?:school )?(?:education|trustees|directors|control)|governing board|board)",
+    '(?:(?:local |district |independent )?school (?:board|committee)(?: of (?:education|trustees|directors))?|board of (?:school )?(?:education|trustees|directors|control)|governing board|board)',
   special_district:
     "(?:board of (?:directors|trustees|(?:fire |water |park |port |utility |library )?commissioners|supervisors|managers|governors)|commission|governing (?:body|board)|(?:fire|library|water|park|district|utility|authority|cemetery|hospital)(?:'s)? board|board)",
 });
@@ -113,17 +109,15 @@ const HEADW =
 const SEAT =
   '(?:council[- ]?(?:members|men|women|persons|people|lors|ors)|councilors|council seats|city commissioners|town commissioners|commissioners|supervisors|alder(?:men|women|persons|people)|trustees|select(?:men|women|persons|people|board members)|magistrates|justices of the peace|squires|legislators|directors|freeholders|board members|members(?: of the (?:city |town |village |borough )?(?:council|board|commission))?)';
 
-const BE = '(?:consists?|composed|comprised?s?|comprising|made[- ]up|consisting|constituted|is formed)';
+const BE =
+  '(?:consists?|composed|comprised?s?|comprising|made[- ]up|consisting|constituted|is formed)';
 const PRE =
   '(?:normally\\s+|currently\\s+|presently\\s+|usually\\s+|the following\\s+|a total of\\s+|exactly\\s+|its\\s+|our\\s+|the\\s+|all\\s+)?';
 
 const OTHER_BASE =
   '\\b(?:planning|zoning|adjustment|appeals|advisory|sub-?committees?|housing|historic|preservation|ethics|personnel|recreation (?:board|commission|committee)|parks? (?:and|&) rec\\w*|tree board|airport|arts?|beautification|review board|civil service|police (?:commission|board|department)|cemetery (?:board|commission)|health (?:board|council|department)|board of (?:health|elections?|equalization|assessors|review|public works|zoning)|economic development|industrial development|development (?:authority|corporation)|downtown|foundation|booster|audit committee|finance committee|pension|retirement|charter (?:commission|review|school)|site council|student council|state (?:board|council|legislature|senate|house)|general assembly|congress|senate|house of representatives|supreme court|cabinet|task force|search committee|department heads|classrooms?|teachers|firefighters|personnel|and)\\b|\\bfoundation\\b|\\bliquor\\b|\\bpolice pension\\b|\\bfire (?:&|and) police\\b|\\bschool board association\\b|\\bstate board\\b';
 
-const OTHER2 = new RegExp(
-  OTHER_BASE.replace('|personnel|and)', '|personnel)'),
-  'i',
-);
+const OTHER2 = new RegExp(OTHER_BASE.replace('|personnel|and)', '|personnel)'), 'i');
 
 const OTHER_BASIS =
   /\b(?:planning|zoning|adjustment|appeals|advisory|sub-?committees?|housing|historic|preservation|ethics|personnel|recreation (?:board|commission|committee)|parks? (?:and|&) rec\w*|tree board|airport|arts?|beautification|review board|civil service|police (?:commission|board|department)|cemetery (?:board|commission)|health (?:board|council|department)|board of (?:health|elections?|equalization|assessors|review|public works|zoning)|economic development|industrial development|development (?:authority|corporation)|downtown|foundation|booster|audit committee|finance committee|pension|retirement|charter (?:commission|review|school)|site council|student council|state (?:board|council|legislature|senate|house)|general assembly|congress|senate|house of representatives|supreme court|cabinet|task force|search committee|staff|employees|department heads|classrooms?|teachers|firefighters|officers? and)\b/i;
@@ -225,7 +219,8 @@ const PERSONAL_PAST =
 const APPOINTED_STAFF_SUBJ =
   /\b(?:committees?|clerk|treasurer|manager|attorney|administrator|superintendent|chief|sheriff|employees?|staff|officers|department|heads|judge is|assessor|engineer|student|liaison|secretary)\b[^.;]{0,60}\bappointed\b/i;
 
-const VACANCY_RE = /\b(?:vacan\w*|unexpired|fill(?:ed|ing)? |interim|remainder of|resign\w*|replace)\b/i;
+const VACANCY_RE =
+  /\b(?:vacan\w*|unexpired|fill(?:ed|ing)? |interim|remainder of|resign\w*|replace)\b/i;
 
 const SEAT_LABELS = [
   'district',
@@ -383,7 +378,10 @@ function compilePatterns(kind: BoardSizeUnitKind): readonly (readonly [string, R
     ],
     [
       'totaling',
-      new RegExp(`\\b${b}\\b[^.;]{0,120}?\\btotal(?:ing|s| of)?\\s+${N_SRC}\\s+${MOD}${MEMB}\\b`, 'gi'),
+      new RegExp(
+        `\\b${b}\\b[^.;]{0,120}?\\btotal(?:ing|s| of)?\\s+${N_SRC}\\s+${MOD}${MEMB}\\b`,
+        'gi',
+      ),
     ],
     [
       'n-serve',
@@ -402,14 +400,15 @@ function compilePatterns(kind: BoardSizeUnitKind): readonly (readonly [string, R
   ];
 }
 
-const PATTERNS_BY_KIND: Readonly<Record<BoardSizeUnitKind, readonly (readonly [string, RegExp])[]>> =
-  Object.freeze({
-    city: compilePatterns('city'),
-    county: compilePatterns('county'),
-    township: compilePatterns('township'),
-    school_district: compilePatterns('school_district'),
-    special_district: compilePatterns('special_district'),
-  });
+const PATTERNS_BY_KIND: Readonly<
+  Record<BoardSizeUnitKind, readonly (readonly [string, RegExp])[]>
+> = Object.freeze({
+  city: compilePatterns('city'),
+  county: compilePatterns('county'),
+  township: compilePatterns('township'),
+  school_district: compilePatterns('school_district'),
+  special_district: compilePatterns('special_district'),
+});
 
 const TAIL_HEAD_AFTER_OFFICIALS = new RegExp(
   `^\\s*(?:-|:|,|\\()\\s*(?:an?|one|two|three|four|five|six|seven|eight|nine|\\d+|the|including)\\s+(?:[a-z-]+\\s+)?${HEADW}`,
@@ -421,7 +420,10 @@ const TAIL_SPLIT_SEAT = new RegExp(
   'i',
 );
 
-const TAIL_ADD_MEMB = new RegExp(`^[^.;]{0,30}?,?\\s*(?:and|plus)\\s+${NN_SRC}\\s+${MOD}${MEMB}\\b`, 'i');
+const TAIL_ADD_MEMB = new RegExp(
+  `^[^.;]{0,30}?,?\\s*(?:and|plus)\\s+${NN_SRC}\\s+${MOD}${MEMB}\\b`,
+  'i',
+);
 
 function shouldCutHit(
   kind: BoardSizeUnitKind,
@@ -579,7 +581,11 @@ export function extractBoardSizeHits(
         const n = extractMatchNumber(match);
         const start = match.index;
         const end = start + match[0].length;
-        if (n === null || n > maxSeats || shouldCutHit(kind, s, start, end, patternName, ownWords)) {
+        if (
+          n === null ||
+          n > maxSeats ||
+          shouldCutHit(kind, s, start, end, patternName, ownWords)
+        ) {
           continue;
         }
         const tail = s.slice(end);
@@ -705,9 +711,9 @@ export function boardSelectionBasis(kind: BoardSizeUnitKind, text: string): Boar
   const elected: string[] = [];
   for (const s of splitSentences(text)) {
     if (
-      (/\bappointed\b|board of managers/i.test(s) &&
-        !VACANCY_RE.test(s) &&
-        !APPOINTED_STAFF_SUBJ.test(s))
+      /\bappointed\b|board of managers/i.test(s) &&
+      !VACANCY_RE.test(s) &&
+      !APPOINTED_STAFF_SUBJ.test(s)
     ) {
       if (OTHER_BASIS.test(s) && kind !== 'special_district') {
         // skip subcommittee/other body
@@ -746,7 +752,11 @@ function combineHits(
   state: string,
   hits: readonly BoardSizeHit[],
   numbered: NumberedSeatMatch | null,
-): { readonly size: number | null; readonly head: BoardSizeHeadMode | null; readonly why: string | null } {
+): {
+  readonly size: number | null;
+  readonly head: BoardSizeHeadMode | null;
+  readonly why: string | null;
+} {
   if (hits.length === 0) return { size: null, head: null, why: null };
   const exclCounts = new Set(hits.filter((h) => h.head === 'excl').map((h) => h.count));
   const totals = hits.filter((h) => h.head !== 'excl');

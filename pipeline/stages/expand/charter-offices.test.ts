@@ -525,12 +525,7 @@ describe('applyBodyPagePlaceholders', () => {
         ),
       ],
       offices: [electedSchool, electedWater, appointedDistrict, unverifiedSpecial],
-      officeRefs: [
-        electedSchoolRef,
-        electedWaterRef,
-        appointedDistrictRef,
-        unverifiedSpecialRef,
-      ],
+      officeRefs: [electedSchoolRef, electedWaterRef, appointedDistrictRef, unverifiedSpecialRef],
     });
 
     expect(out.replaced).toBe(2);

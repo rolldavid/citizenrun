@@ -216,7 +216,12 @@ function douglasOthers(s: Source, html: string, day: string): DirectoryRow[] {
   const out: DirectoryRow[] = [];
   for (const block of $('div.official-details').toArray()) {
     const pane = $(block).closest('.tab-pane').attr('id');
-    const tab = words($('button').filter((_, b) => $(b).attr('aria-controls') === pane).first().text());
+    const tab = words(
+      $('button')
+        .filter((_, b) => $(b).attr('aria-controls') === pane)
+        .first()
+        .text(),
+    );
     const title = words($(block).children('h4.card-title').text());
     const name = words($(block).children('h3.card-title').text());
     const holder = holderName(name);
@@ -228,7 +233,12 @@ function douglasOthers(s: Source, html: string, day: string): DirectoryRow[] {
     if (!holder?.first || !holder.last || !(county || city || school)) continue;
     const row = directoryRow({
       directory: s.key,
-      unit: { kind: county ? 'county' : city ? 'city' : 'school_district', state: 'KS', name: county ? 'Douglas County' : tab, county: s.county },
+      unit: {
+        kind: county ? 'county' : city ? 'city' : 'school_district',
+        state: 'KS',
+        name: county ? 'Douglas County' : tab,
+        county: s.county,
+      },
       holder,
       officeTitle: title,
       termEnd: end,

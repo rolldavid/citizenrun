@@ -68,8 +68,20 @@ describe('Texas Constables TCOLE XLSX reader', () => {
     const xlsx = await buildTcoleXlsx([
       ['Texas Commission on Law Enforcement — Annual Racial Profiling Report'],
       ['Agency Name', 'Chief Administrator', 'Email', 'Phone', 'Street Address'],
-      ['HARRIS CO CONST PCT 1', 'Constable Jordan Mercer', 'private@example.org', '555-0100', '100 Main St'],
-      ['TRAVIS COUNTY CONSTABLE PCT 5', 'Avery Vance', 'private2@example.org', '555-0101', '200 Oak Ave'],
+      [
+        'HARRIS CO CONST PCT 1',
+        'Constable Jordan Mercer',
+        'private@example.org',
+        '555-0100',
+        '100 Main St',
+      ],
+      [
+        'TRAVIS COUNTY CONSTABLE PCT 5',
+        'Avery Vance',
+        'private2@example.org',
+        '555-0101',
+        '200 Oak Ave',
+      ],
       ['EL PASO CO CONST PCT 4', 'Quinn, Casey', 'private3@example.org', '555-0102', '300 Pine St'],
       ['MILLS CO CONST PCT 1', 'Morgan Reyes', 'x@example.org', '555-0103', '400 Elm St'],
       ['REAGAN CO CONST PCT 1', 'Taylor Brooks', 'y@example.org', '555-0104', '500 Ash St'],
@@ -90,7 +102,9 @@ describe('Texas Constables TCOLE XLSX reader', () => {
       ['Harris County', 'Constable', 'Precinct 1', 'Jordan Mercer', 'elected'],
       ['Travis County', 'Constable', 'Precinct 5', 'Avery Vance', 'elected'],
     ]);
-    expect(JSON.stringify(parsed?.rows)).not.toMatch(/example\.org|555-|Main St|Mills|Reagan|Roberts|Devon Patel/);
+    expect(JSON.stringify(parsed?.rows)).not.toMatch(
+      /example\.org|555-|Main St|Mills|Reagan|Roberts|Devon Patel/,
+    );
   });
 
   it('fetches the newest workbook via fetcher and returns ok rows', async () => {

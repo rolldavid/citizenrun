@@ -70,7 +70,9 @@ export function parseFl12CirHtml(
     if (rawName === '' || tierText === '') continue;
     const isCounty = /^County\s+Court\s+Judge$/iu.test(tierText);
     if (!isCounty && !/^Circuit\s+Court\s+Judge$/iu.test(tierText)) continue;
-    const place = /\b(desoto|manatee|sarasota)\b/iu.exec(titleBox.closest('li').attr('class') ?? '')?.[1];
+    const place = /\b(desoto|manatee|sarasota)\b/iu.exec(
+      titleBox.closest('li').attr('class') ?? '',
+    )?.[1];
     if (isCounty && place === undefined) {
       unread.push(`${tierText} | ${rawName}`);
       continue;

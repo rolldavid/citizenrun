@@ -385,11 +385,10 @@ describe('four content checks (without date check)', () => {
     ).toBeNull();
 
     expect(
-      checkElectedNotAppointed(
-        housingUnit,
-        'Board of Directors roster',
-        { outcome: 'not_elected', offices: [] },
-      ),
+      checkElectedNotAppointed(housingUnit, 'Board of Directors roster', {
+        outcome: 'not_elected',
+        offices: [],
+      }),
     ).toBe('law block: board not elected');
   });
 

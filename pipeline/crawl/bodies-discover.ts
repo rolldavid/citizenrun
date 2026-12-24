@@ -1489,9 +1489,7 @@ export async function discoverUnit(
     const pages = selectBodyPages(
       found,
       named,
-      directoryOnly
-        ? undefined
-        : { home, unit: { name: unit.name, kind: unit.kind, state } },
+      directoryOnly ? undefined : { home, unit: { name: unit.name, kind: unit.kind, state } },
     );
     const linkHosts = new Set(walked.linkHosts);
     for (const page of named) linkHosts.add(hostOf(page.url));

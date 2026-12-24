@@ -115,16 +115,10 @@ describe('board size extraction from page text', () => {
       ),
     ).toEqual([]);
     expect(
-      extractBoardSizeHits(
-        'city',
-        'The City Council may consist of between 5 and 9 members.',
-      ),
+      extractBoardSizeHits('city', 'The City Council may consist of between 5 and 9 members.'),
     ).toEqual([]);
     expect(
-      extractBoardSizeHits(
-        'city',
-        'The Planning Commission consists of seven members.',
-      ),
+      extractBoardSizeHits('city', 'The Planning Commission consists of seven members.'),
     ).toEqual([]);
   });
 

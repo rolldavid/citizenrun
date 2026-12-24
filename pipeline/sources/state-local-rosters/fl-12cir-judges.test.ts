@@ -70,13 +70,34 @@ describe('Florida 12th Judicial Circuit judges directory', () => {
     expect(parsed).not.toBeNull();
     expect(parsed?.rows).toHaveLength(5);
     expect(
-      parsed?.rows.map((r) => [r.unit.name, r.unit.kind, r.officeTitle, r.bodyName, r.holder?.full, r.role]),
+      parsed?.rows.map((r) => [
+        r.unit.name,
+        r.unit.kind,
+        r.officeTitle,
+        r.bodyName,
+        r.holder?.full,
+        r.role,
+      ]),
     ).toEqual([
       ['DeSoto', 'county', 'County Court Judge', 'County Court', 'Casey Fixture', null],
-      ['Florida', null, 'Circuit Judge, Judicial Circuit 12', 'Twelfth Judicial Circuit Court of Florida', 'Dana Sample', 'Chief Judge'],
+      [
+        'Florida',
+        null,
+        'Circuit Judge, Judicial Circuit 12',
+        'Twelfth Judicial Circuit Court of Florida',
+        'Dana Sample',
+        'Chief Judge',
+      ],
       ['Sarasota', 'county', 'County Court Judge', 'County Court', 'Jordan Bench', null],
       ['Manatee', 'county', 'County Court Judge', 'County Court', 'Morgan Tester', null],
-      ['Florida', null, 'Circuit Judge, Judicial Circuit 12', 'Twelfth Judicial Circuit Court of Florida', 'Robin Example', null],
+      [
+        'Florida',
+        null,
+        'Circuit Judge, Judicial Circuit 12',
+        'Twelfth Judicial Circuit Court of Florida',
+        'Robin Example',
+        null,
+      ],
     ]);
     expect(parsed?.unread).toEqual(['County Court Judge | Judge Missing County']);
     expect(JSON.stringify(parsed)).not.toMatch(/@|Magistrate|TBD/);
@@ -101,7 +122,10 @@ describe('Florida 12th Judicial Circuit judges directory', () => {
     const emptyCtx = fixtureContext({
       bucket,
       fetcher: fakeFetcher(bucket, {
-        [FL_12CIR_URL]: { body: '<html><body><p>Empty</p></body></html>', contentType: 'text/html' },
+        [FL_12CIR_URL]: {
+          body: '<html><body><p>Empty</p></body></html>',
+          contentType: 'text/html',
+        },
       }),
       now: NOW,
     });

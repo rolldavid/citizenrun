@@ -294,9 +294,7 @@ function isProvenElectedBoard(
     if (basis.elected.length > 0) quoteSaysElected = true;
   }
   const hasPublicSchedule =
-    ref !== undefined &&
-    ref.schedule !== null &&
-    !/no_public_election/i.test(ref.schedule);
+    ref !== undefined && ref.schedule !== null && !/no_public_election/i.test(ref.schedule);
   const hasDerivedCycle = ref?.derived_cycle !== null && ref?.derived_cycle !== undefined;
   return hasPublicSchedule || hasDerivedCycle || quoteSaysElected;
 }

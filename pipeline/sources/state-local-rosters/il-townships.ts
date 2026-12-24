@@ -69,9 +69,15 @@ function jasperOtherBodies(html: string | Buffer, day: string): DirectoryRow[] {
     const near = words($(element).prev('p').text());
     const place = /^(City|Village) of (.+)$/u.exec(near);
     const unit = place
-      ? { kind: place[1] === 'City' ? ('city' as const) : ('village' as const), name: place[2] ?? '' }
+      ? {
+          kind: place[1] === 'City' ? ('city' as const) : ('village' as const),
+          name: place[2] ?? '',
+        }
       : /School Board/u.test(group)
-        ? { kind: 'school_district' as const, name: 'Jasper County Community Unit School District 1' }
+        ? {
+            kind: 'school_district' as const,
+            name: 'Jasper County Community Unit School District 1',
+          }
         : /Library/u.test(group)
           ? { kind: 'special_district' as const, name: group.replace(/ Trustees$/u, '') }
           : null;
@@ -103,7 +109,9 @@ function jasperOtherBodies(html: string | Buffer, day: string): DirectoryRow[] {
                 : null;
         if (office === null || !/^20\d\d$/u.test(end) || end < day.slice(0, 4)) return;
         const ward = /\s-\sWard\s(\d+)/u.exec(c[1] ?? '')?.[1];
-        const holder = holderName((c[1] ?? '').replace(/\s-\sWard.*$/u, '').replace(/\([^)]*\)/gu, ' '));
+        const holder = holderName(
+          (c[1] ?? '').replace(/\s-\sWard.*$/u, '').replace(/\([^)]*\)/gu, ' '),
+        );
         if (holder === null || unsafe.test(holder.full)) return;
         rows.push(
           directoryRow({
