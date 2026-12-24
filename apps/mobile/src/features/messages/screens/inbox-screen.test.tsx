@@ -475,6 +475,12 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(onNewMessage).toHaveBeenCalledTimes(1);
     expect(rows()).toHaveLength(0);
 
+    // On a wide screen the pane beside the list offers it, once.
+    drawView(<InboxScreenView vm={withData('inboxEmpty', { onNewMessage })} />, EXPANDED);
+    expect(screen.queryByTestId('messages.empty-new')).toBeNull();
+    fireEvent.click(screen.getByTestId('messages.pane-new'));
+    expect(onNewMessage).toHaveBeenCalledTimes(2);
+
     draw('requestsEmpty');
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No requests.');
     expect(screen.getByText("Messages from people you don't follow show up here.")).toBeTruthy();

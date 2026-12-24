@@ -173,7 +173,8 @@ function ReadyBox({ data, box, variant, refreshing, stale }: ReadyProps): JSX.El
         art={pane ? 'none' : 'chair'}
         title={t('messages:empty.title')}
         body={t('messages:empty.body')}
-        {...(dmsOpen.enabled
+        // Beside the list, the pane that waits for a conversation holds the button.
+        {...(dmsOpen.enabled && !pane
           ? {
               action: {
                 label: t('messages:new'),
