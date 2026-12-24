@@ -51,6 +51,82 @@ import { officeLabel } from './match.ts';
 /** The stage the facts are written by unless the caller names another. */
 export const BODY_FACTS_ORIGIN: StageId = 's09-local';
 
+/** Multi-member local governing-body types whose unsized placeholders can hold a directory roster. */
+export const PLACEHOLDER_BODY_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'county-commission',
+  'city-council',
+  'school-board',
+  'township-board',
+  'soil-water-conservation-board',
+  'water-district-board',
+  'fire-district-board',
+  'hospital-district-board',
+  'transit-board',
+  'public-power-board',
+  'special-district-other',
+]);
+
+/**
+ * General-purpose and school-board office types whose unsized placeholders may accept a single-page
+ * official web roster. Special districts stay excluded until their district type is proven elected.
+ */
+export const PLACEHOLDER_PAGE_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'county-commission',
+  'city-council',
+  'school-board',
+  'township-board',
+]);
+
+const PAST_OR_FORMER_HEADING =
+  /\b(?:past|former|previous|prior|retired|archived?|historical|emerit(?:us|a))\b/iu;
+
+const NON_GOVERNING_BOARD_HEADING =
+  /\b(?:library|planning|zoning|parks?(?:\s+(?:and|&)\s+recreation)?|recreation|advisory|ethics|appeals?|adjustment|housing|historic(?:al)?\s+preservation|arts?|beautification|board\s+of\s+review|human\s+relations|economic\s+development|redevelopment|airport|cemetery|joint\s+powers|foundation)\s+(?:board|commission|committee|authority|council|trustees)\b/iu;
+
+const GOVERNING_BODY_HEADING_BY_TYPE: Readonly<Record<string, RegExp>> = {
+  'city-council':
+    /\b(?:(?:city|town|village|borough|common|municipal|metro(?:politan)?)\s+(?:council|board|commission|trustees|alder(?:m[ae]n|wom[ae]n|persons?))|board\s+of\s+(?:alder(?:m[ae]n|wom[ae]n|persons?)|trustees|commissioners|select(?:m[ae]n|wom[ae]n|persons?)|representatives|mayor\s+(?:and|&)\s+alder(?:m[ae]n|wom[ae]n|persons?))|select\s?board|governing\s+body|mayor\s*(?:and|&|\/)\s*council|council\s+members?|city\s+commissioners?|elected\s+officials?)\b/iu,
+  'county-commission':
+    /\b(?:(?:county|parish)\s+(?:board|commission|commissioners?|council|legislature|supervisors?)|board\s+of\s+(?:(?:county\s+)?(?:commissioners?|supervisors?)|freeholders|legislators)|commissioners'?\s+court|fiscal\s+court|quorum\s+court|police\s+jury|elected\s+officials?)\b/iu,
+  'township-board':
+    /\b(?:(?:township|town)\s+(?:board|committee|council|trustees|supervisors?)|board\s+of\s+(?:trustees|supervisors|select(?:m[ae]n|wom[ae]n|persons?))|select\s?board|elected\s+officials?)\b/iu,
+  'school-board':
+    /\b(?:school\s+(?:board|committee|directors|trustees)|board\s+of\s+(?:education|school\s+(?:directors|trustees|commissioners)|trustees|directors))\b/iu,
+};
+
+/**
+ * Verifies that an official page's primary headings/title name the target elected governing body
+ * and do not indicate past/former members or a non-governing/appointed board.
+ */
+export function isSafePlaceholderRosterPage(html: string, officeTypeId: string): boolean {
+  const expected = GOVERNING_BODY_HEADING_BY_TYPE[officeTypeId];
+  if (expected === undefined) return false;
+  const $ = load(html);
+  const headings: string[] = [];
+  const titleText = $('title').first().text().replace(/\s+/gu, ' ').trim();
+  if (titleText !== '') headings.push(titleText);
+  $('h1, h2').each((_, el) => {
+    const node = $(el);
+    if (node.closest('nav,header,footer,aside,[role=navigation],[hidden],[aria-hidden="true"]').length > 0) {
+      return;
+    }
+    const hText = node.text().replace(/\s+/gu, ' ').trim();
+    if (hText !== '') headings.push(hText);
+  });
+  if (headings.length === 0) return false;
+  if (headings.some((h) => PAST_OR_FORMER_HEADING.test(h) || NON_GOVERNING_BOARD_HEADING.test(h))) {
+    return false;
+  }
+  return headings.some((h) => expected.test(h));
+}
+
+/** Upper bound on sitting members accepted onto an unsized placeholder governing body. */
+export const PLACEHOLDER_BODY_MAX_SEATS = 45;
+
+/** Recognizable district, ward, division, position, or at-large seat label on a placeholder body. */
+export const PLACEHOLDER_SEAT_LABEL =
+  /^(?:(?:council(?:manic)?|commission(?:er)?|supervisor(?:ial|y)?|election|aldermanic|magisterial|director|trustee|single[-\s]member|residency|school(?:\s+board)?|police\s+jury|parish|county|city|board|metro(?:politan)?)\s+)*(?:(?:1st|2nd|3rd|[4-9]th|1\dth|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+)?(?:district|dist\.?|ward|wd\.?|division|div\.?|position|pos\.?|seat|place|pl\.?|post|zone|area|sub-?dist(?:rict)?\.?|precinct|pct\.?|section|sect?\.?|group|region|beat|at[-\s]large)\b/iu;
+
 /** The seat office type of a mayor and of a county executive (PIPE-local-bodies step 3). */
 const ROLE_OFFICE_TYPES = { mayor: 'mayor', executive: 'county-executive' } as const;
 
@@ -256,6 +332,8 @@ export type BodyFactsInput = {
   /** `YYYY-MM-DD`. */
   readonly today: string;
   readonly origin?: StageId;
+  /** Unsized 1-seat placeholder governing-body slugs eligible for single-page roster seating. */
+  readonly placeholderBodies?: ReadonlySet<string>;
 };
 
 /** A fetched body page that yielded no verified roster or link proof for an office. */
@@ -902,7 +980,7 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         bump('members_not_current');
         continue;
       }
-      const placement =
+      let placement: Placement =
         member.family === 'school_board' && bodyOffices.length === 1 && bodyOffices[0]?.schoolBoard
           ? { slug: bodyOffices[0].slug, seat: null }
           : member.family !== 'school_board' &&
@@ -912,6 +990,22 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
               bodyOffices[0].jurisdictionDistrictLabel === true
             ? ({ listed: 'seat_unknown' } as const)
             : placeMember(member, bodyOffices, unitOffices);
+      if (
+        'listed' in placement &&
+        placement.listed === 'seat_unknown' &&
+        member.role === 'member' &&
+        member.seat !== null &&
+        bodyOffices.length === 1 &&
+        bodyOffices[0] !== undefined &&
+        bodyOffices[0].seats === 1 &&
+        input.placeholderBodies?.has(bodyOffices[0].slug) === true &&
+        PLACEHOLDER_PAGE_OFFICE_TYPES.has(bodyOffices[0].officeTypeId) &&
+        isSafePlaceholderRosterPage(stored.html, bodyOffices[0].officeTypeId) &&
+        effectiveOfficeLabel(bodyOffices[0]) === null &&
+        PLACEHOLDER_SEAT_LABEL.test(member.seat.trim())
+      ) {
+        placement = { slug: bodyOffices[0].slug, seat: member.seat };
+      }
       if ('listed' in placement) {
         listed.push(listedRow(body.unit_key, member, stored, placement.listed));
         continue;
@@ -942,8 +1036,20 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       placed.set(row.office_key, list);
     }
     for (const [slug, rows] of placed) {
-      const seats = unitOffices.find((o) => o.slug === slug)?.seats ?? 1;
-      if (rows.length <= seats) {
+      const office = unitOffices.find((o) => o.slug === slug);
+      const seats = office?.seats ?? 1;
+      const sourceUrls = new Set(rows.map((r) => r.source_url));
+      const onlyUrl = sourceUrls.size === 1 ? [...sourceUrls][0] : undefined;
+      const onlyPage = onlyUrl === undefined ? undefined : input.pages.get(onlyUrl);
+      const singlePagePlaceholder =
+        seats === 1 &&
+        office !== undefined &&
+        onlyPage !== undefined &&
+        input.placeholderBodies?.has(slug) === true &&
+        PLACEHOLDER_PAGE_OFFICE_TYPES.has(office.officeTypeId) &&
+        isSafePlaceholderRosterPage(onlyPage.html, office.officeTypeId) &&
+        rows.length <= PLACEHOLDER_BODY_MAX_SEATS;
+      if (rows.length <= seats || singlePagePlaceholder) {
         members.push(...rows);
         continue;
       }

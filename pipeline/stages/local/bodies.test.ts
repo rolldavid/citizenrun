@@ -1025,4 +1025,212 @@ describe('the loaders', () => {
       listed: 'seat_unknown',
     });
   });
+
+  it('seats a full single-page roster on an unsized placeholder board without mutating seat count, and fails closed otherwise', () => {
+    const placeholderCouncil = office(
+      'zz-placeholder-council',
+      CITY,
+      'city-council',
+      'Fixture City Council',
+      1,
+    );
+    const placeholderMayor = office('zz-placeholder-mayor', CITY, 'mayor', 'Fixture City Mayor', 1);
+    const sevenMembersHtml = `<main><h1>City Council</h1><table><tr><th>Name</th><th>Title</th></tr>${[
+      'Avery Quill',
+      'Blake Marrow',
+      'Casey Birch',
+      'Dana Elm',
+      'Emery Pine',
+      'Finley Oak',
+      'Glenn Cedar',
+    ]
+      .map((name) => `<tr><td>${name}</td><td>Council Member</td></tr>`)
+      .join('')}</table></main>`;
+    const page = stored('https://www.fixturecity.example.gov/council', sevenMembersHtml);
+    const councilBody = body(
+      CITY,
+      ['city-council'],
+      'City Council',
+      'https://www.fixturecity.example.gov/',
+      [{ url: page.url, role: 'members' }],
+    );
+
+    // 7-member official page on a 1-seat unsized placeholder council: all 7 seated, seats stays 1.
+    const seated = bodyFacts({
+      bodies: [councilBody],
+      offices: [placeholderCouncil],
+      pages: new Map([[page.url, page]]),
+      today: TODAY,
+      placeholderBodies: new Set([placeholderCouncil.slug]),
+    });
+    expect(seated.members).toHaveLength(7);
+    expect(seated.listed).toEqual([]);
+    expect(placeholderCouncil.seats).toBe(1);
+
+    // Seat-labeled members on an unsized placeholder board preserve their written seat labels.
+    const labeledPage = stored(
+      'https://www.fixturecity.example.gov/council-wards',
+      '<main><h1>City Council</h1><table><tr><th>Name</th><th>Seat</th></tr><tr><td>Avery Quill</td><td>Ward 1</td></tr><tr><td>Blake Marrow</td><td>Ward 2</td></tr><tr><td>Casey Birch</td><td>At Large</td></tr></table></main>',
+    );
+    const labeledBody = body(
+      CITY,
+      ['city-council'],
+      'City Council',
+      'https://www.fixturecity.example.gov/',
+      [{ url: labeledPage.url, role: 'members' }],
+    );
+    const labeled = bodyFacts({
+      bodies: [labeledBody],
+      offices: [placeholderCouncil],
+      pages: new Map([[labeledPage.url, labeledPage]]),
+      today: TODAY,
+      placeholderBodies: new Set([placeholderCouncil.slug]),
+    });
+    expect(labeled.members.map((m) => [m.name, m.seat_label])).toEqual([
+      ['Avery Quill', 'Ward 1'],
+      ['Blake Marrow', 'Ward 2'],
+      ['Casey Birch', 'At Large'],
+    ]);
+    expect(labeled.listed).toEqual([]);
+
+    // Non-placeholder board with known seats: 3 and 5 names still fails closed as over_seats.
+    const sizedCouncil = office(
+      'zz-sized-council',
+      CITY,
+      'city-council',
+      'Fixture City Council',
+      3,
+    );
+    const fiveHtml = `<main><table><tr><th>Name</th><th>Title</th></tr>${[
+      'Avery Quill',
+      'Blake Marrow',
+      'Casey Birch',
+      'Dana Elm',
+      'Emery Pine',
+    ]
+      .map((name) => `<tr><td>${name}</td><td>Council Member</td></tr>`)
+      .join('')}</table></main>`;
+    const fivePage = stored('https://www.fixturecity.example.gov/five', fiveHtml);
+    const sizedOut = bodyFacts({
+      bodies: [
+        body(CITY, ['city-council'], 'City Council', 'https://www.fixturecity.example.gov/', [
+          { url: fivePage.url, role: 'members' },
+        ]),
+      ],
+      offices: [sizedCouncil],
+      pages: new Map([[fivePage.url, fivePage]]),
+      today: TODAY,
+      placeholderBodies: new Set([sizedCouncil.slug]),
+    });
+    expect(sizedOut.members).toEqual([]);
+    expect(sizedOut.listed).toHaveLength(5);
+    expect(sizedOut.listed.every((r) => r.reason === 'over_seats')).toBe(true);
+
+    // Single-seat executive office (mayor) with 2 names fails closed even if listed in placeholderBodies.
+    const twoMayorsPage = stored(
+      'https://www.fixturecity.example.gov/mayors',
+      '<main><table><tr><th>Name</th><th>Title</th></tr><tr><td>Avery Quill</td><td>Mayor</td></tr><tr><td>Blake Marrow</td><td>Mayor</td></tr></table></main>',
+    );
+    const mayorOut = bodyFacts({
+      bodies: [
+        body(CITY, ['city-council'], 'City Council', 'https://www.fixturecity.example.gov/', [
+          { url: twoMayorsPage.url, role: 'members' },
+        ]),
+      ],
+      offices: [placeholderCouncil, placeholderMayor],
+      pages: new Map([[twoMayorsPage.url, twoMayorsPage]]),
+      today: TODAY,
+      placeholderBodies: new Set([placeholderCouncil.slug, placeholderMayor.slug]),
+    });
+    expect(mayorOut.members).toEqual([]);
+    expect(mayorOut.listed.map((r) => [r.name, r.reason])).toEqual([
+      ['Avery Quill', 'over_seats'],
+      ['Blake Marrow', 'over_seats'],
+    ]);
+
+    // Fragmented members pooled from two distinct official pages still fail closed.
+    const pageA = stored(
+      'https://www.fixturecity.example.gov/council-a',
+      '<main><table><tr><th>Name</th><th>Title</th></tr><tr><td>Avery Quill</td><td>Council Member</td></tr></table></main>',
+    );
+    const pageB = stored(
+      'https://www.fixturecity.example.gov/council-b',
+      '<main><table><tr><th>Name</th><th>Title</th></tr><tr><td>Blake Marrow</td><td>Council Member</td></tr></table></main>',
+    );
+    const splitPagesOut = bodyFacts({
+      bodies: [
+        body(CITY, ['city-council'], 'City Council', 'https://www.fixturecity.example.gov/', [
+          { url: pageA.url, role: 'members' },
+          { url: pageB.url, role: 'home' },
+        ]),
+      ],
+      offices: [placeholderCouncil],
+      pages: new Map([
+        [pageA.url, pageA],
+        [pageB.url, pageB],
+      ]),
+      today: TODAY,
+      placeholderBodies: new Set([placeholderCouncil.slug]),
+    });
+    expect(splitPagesOut.members).toEqual([]);
+    expect(splitPagesOut.listed.map((r) => [r.name, r.reason])).toEqual([
+      ['Avery Quill', 'over_seats'],
+      ['Blake Marrow', 'over_seats'],
+    ]);
+
+    // Special districts stay excluded from single-page unsized placeholder seating.
+    const placeholderWater = office(
+      'zz-placeholder-water',
+      CITY,
+      'water-district-board',
+      'Fixture Water District Board',
+      1,
+    );
+    const waterPage = stored(
+      'https://www.fixturewater.example.gov/board',
+      '<main><h1>Board of Directors</h1><table><tr><th>Name</th><th>Title</th></tr><tr><td>Avery Quill</td><td>Director</td></tr><tr><td>Blake Marrow</td><td>Director</td></tr><tr><td>Casey Birch</td><td>Director</td></tr></table></main>',
+    );
+    const waterOut = bodyFacts({
+      bodies: [
+        body(
+          CITY,
+          ['water-district-board'],
+          'Board of Directors',
+          'https://www.fixturewater.example.gov/',
+          [{ url: waterPage.url, role: 'members' }],
+        ),
+      ],
+      offices: [placeholderWater],
+      pages: new Map([[waterPage.url, waterPage]]),
+      today: TODAY,
+      placeholderBodies: new Set([placeholderWater.slug]),
+    });
+    expect(waterOut.members).toEqual([]);
+    expect(waterOut.listed.every((r) => r.reason === 'over_seats')).toBe(true);
+
+    // Pages headed "Past Board Members" or "Library Board of Trustees" are rejected on placeholders.
+    for (const [slugSuffix, heading] of [
+      ['past', 'Past City Council Members'],
+      ['library', 'Library Board of Trustees'],
+      ['no-heading', ''],
+    ] as const) {
+      const badPage = stored(
+        `https://www.fixturecity.example.gov/${slugSuffix}`,
+        `<main>${heading ? `<h1>${heading}</h1>` : ''}<table><tr><th>Name</th><th>Title</th></tr><tr><td>Avery Quill</td><td>Council Member</td></tr><tr><td>Blake Marrow</td><td>Council Member</td></tr></table></main>`,
+      );
+      const badOut = bodyFacts({
+        bodies: [
+          body(CITY, ['city-council'], 'City Council', 'https://www.fixturecity.example.gov/', [
+            { url: badPage.url, role: 'members' },
+          ]),
+        ],
+        offices: [placeholderCouncil],
+        pages: new Map([[badPage.url, badPage]]),
+        today: TODAY,
+        placeholderBodies: new Set([placeholderCouncil.slug]),
+      });
+      expect(badOut.members, slugSuffix).toEqual([]);
+      expect(badOut.listed.every((r) => r.reason === 'over_seats'), slugSuffix).toBe(true);
+    }
+  });
 });

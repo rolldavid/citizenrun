@@ -10,6 +10,7 @@ import {
   dolaDistricts,
   holderName,
   linkSdHolders,
+  parseSpdpidEntryDate,
   readDolaCounties,
   readDolaGovernments,
   readDolaOfficials,
@@ -475,6 +476,7 @@ describe('the Comptroller files', () => {
       term_start: null,
       term_end: null,
       selection: null,
+      as_of: '2025-02-01',
       source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-related-party.csv',
       quote: 'Fixture County MUD No. 7, 2025, BrdMem, Avery Q Fixture, President',
       read_on: '2026-12-14',
@@ -885,13 +887,296 @@ describe('linking directors to expanded offices', () => {
     expect(sites.find((s) => s.name === 'Fixture Missing District')?.unitKey).toBeNull();
   });
 
-  it('gives a linked holder medium confidence with its roster line', () => {
+  it('gives a linked holder medium confidence with its roster line and preserves an as_of filing date', () => {
     expect(sdHolderProof(holder({}), '2026-12-14T00:00:00.000Z')).toEqual({
       source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-related-party.csv',
       quote: 'Fixture County MUD No. 7, 2026, BrdMem, Avery Fixture, ',
       confidence: 'medium',
       checked_at: '2026-12-14T00:00:00.000Z',
     });
+    expect(sdHolderProof(holder({ as_of: '2026-03-14' }), '2026-12-14T00:00:00.000Z')).toEqual({
+      source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-related-party.csv',
+      quote: 'Fixture County MUD No. 7, 2026, BrdMem, Avery Fixture, ',
+      confidence: 'medium',
+      checked_at: '2026-03-14T00:00:00.000Z',
+    });
+    expect(parseSpdpidEntryDate('2026-03-14 09:22:11')).toBe('2026-03-14');
+    expect(parseSpdpidEntryDate('2026-02-30 09:00:00')).toBeNull();
+    expect(parseSpdpidEntryDate('')).toBeNull();
+  });
+
+  it('links statutorily elected dated Texas special-district placeholder boards while refusing appointed and landowner-only boards', () => {
+    const txUnits: readonly SdUnit[] = [
+      { key: 'census:481001', name: 'FIXTURE HOSPITAL DISTRICT', countyGeoid: '48201' },
+      {
+        key: 'census:481002',
+        name: 'HARRIS COUNTY EMERGENCY SERVICES DISTRICT 6',
+        countyGeoid: '48201',
+      },
+      {
+        key: 'census:481003',
+        name: 'BEXAR COUNTY EMERGENCY SERVICES DISTRICT 2',
+        countyGeoid: '48029',
+      },
+      {
+        key: 'census:481004',
+        name: 'MULTI COUNTY EMERGENCY SERVICES DISTRICT 3',
+        countyGeoid: '48029',
+      },
+      { key: 'census:481005', name: 'FIXTURE SPECIAL UTILITY DISTRICT', countyGeoid: '48423' },
+      { key: 'census:481006', name: 'FIXTURE RIVER AUTHORITY', countyGeoid: '48201' },
+      {
+        key: 'census:481007',
+        name: 'FIXTURE SOIL AND WATER CONSERVATION DISTRICT',
+        countyGeoid: '48423',
+      },
+    ];
+    const txDistricts: readonly SdDistrict[] = [
+      {
+        ...district('920001', 'Fixture Hospital District', ['48201']),
+        kind: 'Hospital District',
+      },
+      {
+        ...district('920002', 'Harris County Emergency Services District 6', ['48201']),
+        kind: 'Emergency Services District',
+      },
+      {
+        ...district('920003', 'Bexar County Emergency Services District 2', ['48029']),
+        kind: 'Emergency Services District',
+      },
+      {
+        ...district('920004', 'Multi County Emergency Services District 3', ['48029', '48091']),
+        kind: 'Emergency Services District',
+      },
+      {
+        ...district('920005', 'Fixture Special Utility District', ['48423']),
+        kind: 'Special Utility District',
+      },
+      {
+        ...district('920006', 'Fixture River Authority', ['48201']),
+        kind: 'River Authority',
+      },
+      {
+        ...district('920007', 'Fixture Soil and Water Conservation District', ['48423']),
+        kind: 'Soil and Water Conservation District',
+      },
+    ];
+    const txOffices: readonly SdOffice[] = [
+      {
+        slug: 'tx-fixture-hospital-board',
+        jurisdictionKey: 'census:481001',
+        officeTypeId: 'hospital-district-board',
+        countyGeoid: '48201',
+        inventory: 'placeholder',
+        label: null,
+      },
+      {
+        // Simulates `officeLabel` extracting `District 6` from the district name itself.
+        slug: 'tx-harris-esd-6-board',
+        jurisdictionKey: 'census:481002',
+        officeTypeId: 'fire-district-board',
+        countyGeoid: '48201',
+        inventory: 'placeholder',
+        label: 'District 6',
+        jurisdictionDistrictLabel: true,
+      },
+      {
+        slug: 'tx-bexar-esd-2-board',
+        jurisdictionKey: 'census:481003',
+        officeTypeId: 'fire-district-board',
+        countyGeoid: '48029',
+        inventory: 'placeholder',
+        label: null,
+      },
+      {
+        slug: 'tx-multi-esd-3-board',
+        jurisdictionKey: 'census:481004',
+        officeTypeId: 'fire-district-board',
+        countyGeoid: '48029',
+        inventory: 'placeholder',
+        label: null,
+      },
+      {
+        slug: 'tx-fixture-sud-board',
+        jurisdictionKey: 'census:481005',
+        officeTypeId: 'water-district-board',
+        countyGeoid: '48423',
+        inventory: 'placeholder',
+        label: null,
+      },
+      {
+        slug: 'tx-fixture-river-board',
+        jurisdictionKey: 'census:481006',
+        officeTypeId: 'water-district-board',
+        countyGeoid: '48201',
+        inventory: 'placeholder',
+        label: null,
+      },
+      {
+        slug: 'tx-fixture-swcd-board',
+        jurisdictionKey: 'census:481007',
+        officeTypeId: 'soil-water-conservation-board',
+        countyGeoid: '48423',
+        inventory: 'placeholder',
+        label: null,
+      },
+    ];
+    const txHolders: readonly SdHolderRow[] = [
+      // Hospital District (may be appointed under Ch. 281): refused fail-closed on placeholder.
+      holder({
+        district_id: '920001',
+        district_name: 'Fixture Hospital District',
+        full_name: 'Avery Birch',
+        first_name: 'Avery',
+        last_name: 'Birch',
+        as_of: '2026-03-14',
+      }),
+      // Elected Harris County ESD (§ 775.0345) even with jurisdictionDistrictLabel: links cleanly.
+      holder({
+        district_id: '920002',
+        district_name: 'Harris County Emergency Services District 6',
+        full_name: 'Blake Cedar',
+        first_name: 'Blake',
+        last_name: 'Cedar',
+        as_of: '2026-04-02',
+      }),
+      // Single-county Bexar ESD (§ 775.034 appointed): refused fail-closed.
+      holder({
+        district_id: '920003',
+        district_name: 'Bexar County Emergency Services District 2',
+        full_name: 'Casey Elm',
+        first_name: 'Casey',
+        last_name: 'Elm',
+        as_of: '2026-03-20',
+      }),
+      // Multi-county ESD (§ 775.035 elected) with 2026 as_of: links cleanly.
+      holder({
+        district_id: '920004',
+        district_name: 'Multi County Emergency Services District 3',
+        full_name: 'Dana Oak',
+        first_name: 'Dana',
+        last_name: 'Oak',
+        as_of: '2026-06-15',
+      }),
+      // Elected Special Utility District (§ 65.101) with 2026 as_of: links cleanly.
+      holder({
+        district_id: '920005',
+        district_name: 'Fixture Special Utility District',
+        full_name: 'Harper Spruce',
+        first_name: 'Harper',
+        last_name: 'Spruce',
+        as_of: '2026-03-14',
+      }),
+      // Missing as_of on elected SUD placeholder: refused fail-closed.
+      holder({
+        district_id: '920005',
+        district_name: 'Fixture Special Utility District',
+        full_name: 'Emery Pine',
+        first_name: 'Emery',
+        last_name: 'Pine',
+      }),
+      // Stale pre-cycle 2025 as_of (> 420 days old on 2026-12-24): refused as stale_report.
+      holder({
+        district_id: '920005',
+        district_name: 'Fixture Special Utility District',
+        full_name: 'Finley Maple',
+        first_name: 'Finley',
+        last_name: 'Maple',
+        report_year: 2025,
+        as_of: '2025-03-10',
+      }),
+      // Explicitly appointed row on elected SUD placeholder: refused fail-closed.
+      holder({
+        district_id: '920005',
+        district_name: 'Fixture Special Utility District',
+        full_name: 'Glenn Ash',
+        first_name: 'Glenn',
+        last_name: 'Ash',
+        selection: 'appointed',
+        as_of: '2026-03-14',
+      }),
+      // Appointed River Authority: refused fail-closed.
+      holder({
+        district_id: '920006',
+        district_name: 'Fixture River Authority',
+        full_name: 'Indigo Alder',
+        first_name: 'Indigo',
+        last_name: 'Alder',
+        as_of: '2026-03-14',
+      }),
+      // Landowner-only Texas SWCD (Tex. Agric. Code § 201.073): refused fail-closed.
+      holder({
+        district_id: '920007',
+        district_name: 'Fixture Soil and Water Conservation District',
+        full_name: 'Jordan Rowan',
+        first_name: 'Jordan',
+        last_name: 'Rowan',
+        as_of: '2026-03-14',
+      }),
+    ];
+
+    const linked = linkSdHolders({
+      districts: txDistricts,
+      holders: txHolders,
+      units: txUnits,
+      offices: txOffices,
+      today: '2026-12-24',
+    });
+    expect(linked.links.map((l) => [l.officeSlug, l.holder.full_name, l.holder.as_of])).toEqual([
+      ['tx-harris-esd-6-board', 'Blake Cedar', '2026-04-02'],
+      ['tx-multi-esd-3-board', 'Dana Oak', '2026-06-15'],
+      ['tx-fixture-sud-board', 'Harper Spruce', '2026-03-14'],
+    ]);
+    expect(linked.counts['holders_linked_placeholder']).toBe(3);
+    expect(
+      linked.unmatched.filter((u) => u.holderName !== null).map((u) => [u.holderName, u.reason]),
+    ).toEqual([
+      ['Avery Birch', 'verify_election_and_seats'],
+      ['Casey Elm', 'verify_election_and_seats'],
+      ['Emery Pine', 'verify_election_and_seats'],
+      ['Finley Maple', 'stale_report'],
+      ['Glenn Ash', 'verify_election_and_seats'],
+      ['Indigo Alder', 'verify_election_and_seats'],
+      ['Jordan Rowan', 'verify_election_and_seats'],
+    ]);
+
+    // Annual spring filing drift (+14 days past 1 year) stays current, then expires past 420 days.
+    const springGrace = linkSdHolders({
+      districts: [txDistricts[4]!],
+      holders: [
+        holder({
+          district_id: '920005',
+          district_name: 'Fixture Special Utility District',
+          full_name: 'Harper Spruce',
+          first_name: 'Harper',
+          last_name: 'Spruce',
+          as_of: '2026-03-14',
+        }),
+      ],
+      units: [txUnits[4]!],
+      offices: [txOffices[4]!],
+      today: '2027-03-28',
+    });
+    expect(springGrace.links).toHaveLength(1);
+
+    const expired = linkSdHolders({
+      districts: [txDistricts[4]!],
+      holders: [
+        holder({
+          district_id: '920005',
+          district_name: 'Fixture Special Utility District',
+          full_name: 'Harper Spruce',
+          first_name: 'Harper',
+          last_name: 'Spruce',
+          as_of: '2026-03-14',
+        }),
+      ],
+      units: [txUnits[4]!],
+      offices: [txOffices[4]!],
+      today: '2027-06-01',
+    });
+    expect(expired.links).toEqual([]);
+    expect(expired.counts['holder_stale_report']).toBe(1);
   });
 
   it('recovers TX/WA abbreviations, dotted/glued acronyms, and county-verified reordered district names without loosening county checks', () => {

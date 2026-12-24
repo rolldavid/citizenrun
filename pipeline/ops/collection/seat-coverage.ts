@@ -61,8 +61,10 @@ export function seatCoverage() {
         if (evidence === 'sourced') sourced++;
       }
     }
-    // A surplus is a conflict, never evidence that the first N names are correct.
-    // An open term with an old expiry remains a review item in the office scan.
+    // A surplus is a conflict on a sized office, never evidence that the first N names are correct.
+    // An unsized stub (`placeholder: true` or `seatCountKnown: false`, `seats: 1`) can legally hold
+    // a full roster from one official source without turning the board disputed; cap its identified
+    // seat credit at `seats` so seat totals are never inflated.
     const conflict = sized && linked > seats;
     const complete = sized && people?.size === seats && sourced === seats;
     for (const counts of [
@@ -80,7 +82,7 @@ export function seatCoverage() {
         counts.disputed++;
         counts.disputedSeats += seats;
       } else {
-        counts.identified += linked;
+        counts.identified += !sized ? Math.min(linked, seats) : linked;
         if (!placeholder) counts.supported += sourced;
       }
     }

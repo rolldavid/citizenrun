@@ -3052,6 +3052,10 @@ import type { LocalPositionHolder } from '../sources/wikidata-local.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TemplateOutput } from '../templates/output.ts';
 import {
+  PLACEHOLDER_BODY_MAX_SEATS,
+  PLACEHOLDER_BODY_OFFICE_TYPES,
+  PLACEHOLDER_PAGE_OFFICE_TYPES,
+  PLACEHOLDER_SEAT_LABEL,
   bodyFacts,
   loadStateBodies,
   metropolitanDistrict,
@@ -4342,33 +4346,11 @@ function exactDirectorySeat(
   return { slug: only.slug, seat: only.label };
 }
 
-/** Multi-member local governing-body types whose unsized placeholders can hold a directory roster. */
-const PLACEHOLDER_BODY_OFFICE_TYPES: ReadonlySet<string> = new Set([
-  'county-commission',
-  'city-council',
-  'school-board',
-  'township-board',
-  'soil-water-conservation-board',
-  'water-district-board',
-  'fire-district-board',
-  'hospital-district-board',
-  'transit-board',
-  'public-power-board',
-  'special-district-other',
-]);
-
 /** Party committee office types whose unsized placeholders (`seats: 1` stub) hold multi-member rosters. */
 const PLACEHOLDER_PARTY_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'party-precinct-committee',
   'party-committee',
 ]);
-
-/** Upper bound on sitting members accepted onto an unsized placeholder governing body. */
-const PLACEHOLDER_BODY_MAX_SEATS = 45;
-
-/** Recognizable district, ward, division, position, or at-large seat label on a placeholder body. */
-const PLACEHOLDER_SEAT_LABEL =
-  /^(?:(?:council(?:manic)?|commission(?:er)?|supervisor(?:ial|y)?|election|aldermanic|magisterial|director|trustee|single[-\s]member|residency|school(?:\s+board)?|police\s+jury|parish|county|city|board|metro(?:politan)?)\s+)*(?:(?:1st|2nd|3rd|[4-9]th|1\dth|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+)?(?:district|dist\.?|ward|wd\.?|division|div\.?|position|pos\.?|seat|place|pl\.?|post|zone|area|sub-?dist(?:rict)?\.?|precinct|pct\.?|section|sect?\.?|group|region|beat|at[-\s]large)\b/iu;
 
 // A blocked request says nothing about a vacancy. A changed document, a terms refusal,
 // or even a partial successful response supersedes the earlier read entirely.
@@ -5738,6 +5720,7 @@ export function districtHoldings(links: readonly SdLink[], checkedAt: string): R
     const termEnd = fullDate(holder.term_end);
     return {
       kind: 'special_district',
+      directory: holder.source,
       officeKey: link.officeSlug,
       name: holder.full_name,
       first: holder.first_name,
@@ -5763,6 +5746,7 @@ export function districtHoldings(links: readonly SdLink[], checkedAt: string): R
 export function rosterPageHoldings(
   rows: readonly HolderRow[],
   refs: ReadonlyMap<string, OfficeRefRow>,
+  placeholderBodies?: ReadonlySet<string>,
 ): {
   readonly holdings: readonly RosterHolding[];
   readonly capacity: readonly CapacityCheck[];
@@ -5772,6 +5756,7 @@ export function rosterPageHoldings(
   const capacity: CapacityCheck[] = [];
   const counts: Record<string, number> = { roster_page_ambiguous: 0, roster_page_skipped: 0 };
   const byOffice = new Map<string, Map<string, HolderRow>>();
+  const rowsByPage = new Map<string, Map<string, Map<string, HolderRow>>>();
   const attemptedByOffice = new Map<string, { checked: string; urls: Set<string> }>();
   for (const row of [...rows].sort(
     (a, b) =>
@@ -5801,19 +5786,60 @@ export function rosterPageHoldings(
     const names = byOffice.get(row.office_key) ?? new Map<string, HolderRow>();
     if (!names.has(key)) names.set(key, row);
     byOffice.set(row.office_key, names);
+    const officePages =
+      rowsByPage.get(row.office_key) ?? new Map<string, Map<string, HolderRow>>();
+    const pageRows = officePages.get(row.url) ?? new Map<string, HolderRow>();
+    if (!pageRows.has(key)) pageRows.set(key, row);
+    officePages.set(row.url, pageRows);
+    rowsByPage.set(row.office_key, officePages);
   }
   const holdings: RosterHolding[] = [];
   const placedOffices = new Set<string>();
   for (const [officeKey, names] of byOffice) {
     const ref = refs.get(officeKey);
     if (!ref) continue;
+    let chosenRows: ReadonlyMap<string, HolderRow> = names;
     if (names.size > ref.seats) {
       capacity.push(capacityCheck(ref, names));
-      counts['roster_page_ambiguous'] = (counts['roster_page_ambiguous'] ?? 0) + names.size;
-      continue;
+      const officePages = rowsByPage.get(officeKey);
+      const placeholderEligible =
+        placeholderBodies?.has(officeKey) === true &&
+        ref.seats === 1 &&
+        (ref.body_size ?? null) === null &&
+        PLACEHOLDER_PAGE_OFFICE_TYPES.has(ref.office_type_id);
+      let selected: ReadonlyMap<string, HolderRow> | null = null;
+      if (placeholderEligible && officePages !== undefined && officePages.size > 0) {
+        if (
+          names.size <= PLACEHOLDER_BODY_MAX_SEATS &&
+          (officePages.size === 1 ||
+            [...officePages.values()].every((pageMap) => pageMap.size === names.size))
+        ) {
+          selected = names;
+        } else if (officePages.size > 1) {
+          // When one primary roster page holds a full board and a secondary notice page mentions a
+          // stray name, seat the unique richest roster page rather than dropping the whole board.
+          const ranked = [...officePages.values()].sort((a, b) => b.size - a.size);
+          const best = ranked[0];
+          const second = ranked[1];
+          if (
+            best !== undefined &&
+            second !== undefined &&
+            best.size >= 2 &&
+            best.size <= PLACEHOLDER_BODY_MAX_SEATS &&
+            best.size > second.size
+          ) {
+            selected = best;
+          }
+        }
+      }
+      if (selected === null) {
+        counts['roster_page_ambiguous'] = (counts['roster_page_ambiguous'] ?? 0) + names.size;
+        continue;
+      }
+      chosenRows = selected;
     }
     placedOffices.add(officeKey);
-    for (const row of names.values()) {
+    for (const row of chosenRows.values()) {
       const parts = parseName(row.name.trim().replace(/\s+/g, ' '), 'auto');
       const termEnd = row.term_end === undefined ? null : termEndDate(row.term_end);
       holdings.push({
@@ -5868,10 +5894,18 @@ export type RosterMergeInput = {
   readonly seats: ReadonlyMap<string, number>;
   /**
    * Unsized placeholder governing bodies (`placeholder: true`, `seats === 1`, `body_size === null`,
-   * multi-member governing-body type). Only a single official directory source may place multiple
-   * sitting members onto such a placeholder (up to `PLACEHOLDER_BODY_MAX_SEATS`).
+   * multi-member governing-body type). One single official source (a directory, special-district
+   * register, official body page, or grounded roster page) may place multiple sitting members onto
+   * such a placeholder (up to `PLACEHOLDER_BODY_MAX_SEATS`). When both a directory/register and a
+   * page report on the same unsized placeholder, the directory wins.
    */
   readonly placeholderBodies?: ReadonlySet<string>;
+  /**
+   * Subset of `placeholderBodies` eligible for web-page (`body_page` / `roster_page`) multi-member
+   * seating (general-purpose and school boards only; never special districts). Defaults to
+   * `placeholderBodies` when omitted.
+   */
+  readonly placeholderPageBodies?: ReadonlySet<string>;
   readonly derived: readonly DerivedHolder[];
   readonly vacancies?: readonly VacancyRow[];
 };
@@ -5990,7 +6024,14 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   };
   const added = new Map<
     string,
-    Map<string, { readonly kind: RosterKind; readonly directory?: string }>
+    Map<
+      string,
+      {
+        readonly kind: RosterKind;
+        readonly directory?: string;
+        readonly sourceUrl?: string;
+      }
+    >
   >();
   const listed: ListedHolderRow[] = [];
 
@@ -6121,11 +6162,35 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
 
   // An interrupted directory must not crowd out current evidence, fill a reported vacancy,
   // upgrade a newer source or win a new collection credit.
-  const occupied = new Set(
+  const priorOccupied = new Set(
     input.officeholders.filter((r) => r.until === null).map((r) => r.office_key),
   );
+  const occupied = new Set(priorOccupied);
   for (const row of input.holdings) if (!row.carried) occupied.add(row.officeKey);
   for (const row of input.vacancies ?? []) occupied.add(row.office_key);
+  // When both a directory (or special-district register) and an official/extracted page report on
+  // an unsized placeholder board, the directory wins so page mismatches never empty the board.
+  const directoryCoveredPlaceholders = new Set<string>();
+  if (input.placeholderBodies !== undefined && input.placeholderBodies.size > 0) {
+    for (const found of input.holdings) {
+      if (found.kind !== 'directory' && found.kind !== 'special_district') continue;
+      if (
+        !input.placeholderBodies.has(found.officeKey) ||
+        (input.seats.get(found.officeKey) ?? 1) !== 1 ||
+        priorOccupied.has(found.officeKey)
+      ) {
+        continue;
+      }
+      if (found.carried && occupied.has(found.officeKey)) continue;
+      const clean = withoutContactData(found);
+      if (clean === null) continue;
+      if (holderNameKey(clean.first, clean.last, clean.name) !== null) {
+        directoryCoveredPlaceholders.add(found.officeKey);
+      }
+    }
+  }
+  const pageSourcesByOffice = new Map<string, Map<string, Set<string>>>();
+  const deferredPageHoldings: { readonly holding: RosterHolding; readonly key: string }[] = [];
   const retained = new Set<string>();
   for (const found of input.holdings) {
     if (found.carried && occupied.has(found.officeKey)) {
@@ -6142,6 +6207,25 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     if (key === null) continue;
     const listKey = listKeyOfHolding(holding);
     const listAuthority = authorityOfKind(holding.kind);
+    if (
+      (holding.kind === 'body_page' || holding.kind === 'roster_page') &&
+      directoryCoveredPlaceholders.has(holding.officeKey)
+    ) {
+      deferredPageHoldings.push({ holding, key });
+      continue;
+    }
+    if (
+      (holding.kind === 'body_page' || holding.kind === 'roster_page') &&
+      holding.proof.source_url !== null
+    ) {
+      const sourceBucket = `${holding.kind}:${holding.proof.source_url}`;
+      const bySource =
+        pageSourcesByOffice.get(holding.officeKey) ?? new Map<string, Set<string>>();
+      const set = bySource.get(sourceBucket) ?? new Set<string>();
+      set.add(key);
+      bySource.set(sourceBucket, set);
+      pageSourcesByOffice.set(holding.officeKey, bySource);
+    }
     const same = currentOn(holding.officeKey).filter((row) => keyOf(row.person_key) === key);
     if (same.length > 0) {
       for (const row of same) {
@@ -6212,10 +6296,18 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     if (holding.carried) retained.add(sourceKey);
     const kinds =
       added.get(holding.officeKey) ??
-      new Map<string, { readonly kind: RosterKind; readonly directory?: string }>();
+      new Map<
+        string,
+        {
+          readonly kind: RosterKind;
+          readonly directory?: string;
+          readonly sourceUrl?: string;
+        }
+      >();
     kinds.set(sourceKey, {
       kind: holding.kind,
       ...(holding.directory === undefined ? {} : { directory: holding.directory }),
+      ...(holding.proof.source_url === null ? {} : { sourceUrl: holding.proof.source_url }),
     });
     added.set(holding.officeKey, kinds);
     bump('roster_new');
@@ -6223,6 +6315,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
 
   // Only new candidates enter this map. Confirmations never get separate credit.
   // Record the capacity decision before removing any overfull office's rejected holders.
+  const pagePlaceholderSet = input.placeholderPageBodies ?? input.placeholderBodies;
   const attempts: Attempt[] = [];
   const resolvedClashOffices = new Set<string>();
   const compareLists = (a: OfficeList, b: OfficeList): number =>
@@ -6235,24 +6328,72 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     const totalCurrent = currentRows.length;
     const isPlaceholderBody = input.placeholderBodies?.has(office) === true && seats === 1;
     let rejected = totalCurrent > seats;
+    let keepOnlyNameKeys: Set<string> | null = null;
     if (rejected && isPlaceholderBody && totalCurrent <= PLACEHOLDER_BODY_MAX_SEATS) {
       // Unsized placeholder governing bodies have `seats: 1` solely as a schema stub. Accept a
-      // multi-member roster when a single official directory provides all new sitting members
-      // with no prior holder on the office and within the plausible governing-body ceiling.
-      // A second agreeing directory confirms existing rows without adding new entries; a second
-      // conflicting directory adds a distinct directory key and triggers over_seats rejection.
+      // multi-member roster when one official directory/register provides all new sitting members
+      // with no prior holder on the office, or (for general-purpose/school boards) when one
+      // official page or agreeing code+model page readers provide the roster without clashing.
       const priorCurrent = totalCurrent - keys.size;
-      const newDirectories = new Set<string>();
-      let allDirectory = true;
+      const kindsSeen = new Set<RosterKind>();
+      const sourceKeys = new Set<string>();
+      let allIdentified = true;
       for (const entry of keys.values()) {
-        if (entry.kind !== 'directory' || entry.directory === undefined) {
-          allDirectory = false;
+        kindsSeen.add(entry.kind);
+        const sourceId =
+          entry.kind === 'directory' || entry.kind === 'special_district'
+            ? entry.directory
+            : entry.sourceUrl;
+        if (sourceId === undefined) {
+          allIdentified = false;
           break;
         }
-        newDirectories.add(entry.directory);
+        sourceKeys.add(sourceId);
       }
-      if (priorCurrent === 0 && allDirectory && newDirectories.size === 1) {
+      const hasPageKind = kindsSeen.has('body_page') || kindsSeen.has('roster_page');
+      const pageAllowed = !hasPageKind || pagePlaceholderSet?.has(office) === true;
+      if (
+        priorCurrent === 0 &&
+        allIdentified &&
+        pageAllowed &&
+        kindsSeen.size === 1 &&
+        sourceKeys.size === 1
+      ) {
         rejected = false;
+      } else if (
+        priorCurrent === 0 &&
+        allIdentified &&
+        pageAllowed &&
+        [...kindsSeen].every((k) => k === 'body_page' || k === 'roster_page')
+      ) {
+        const pageSources = pageSourcesByOffice.get(office);
+        if (sourceKeys.size === 1) {
+          // Both the code parser and model parser read the same official URL.
+          rejected = false;
+        } else if (pageSources !== undefined && pageSources.size > 1) {
+          const allNames = new Set<string>();
+          const nameCounts = new Map<string, number>();
+          for (const set of pageSources.values()) {
+            for (const nk of set) {
+              allNames.add(nk);
+              nameCounts.set(nk, (nameCounts.get(nk) ?? 0) + 1);
+            }
+          }
+          const hasSuperset = [...pageSources.values()].some((set) => set.size === allNames.size);
+          if (hasSuperset) {
+            // One fuller official page contains every name from the partial reader (no clash).
+            rejected = false;
+          } else {
+            const corroborated = new Set(
+              [...nameCounts.entries()].filter(([, n]) => n >= 2).map(([nk]) => nk),
+            );
+            if (corroborated.size > 0) {
+              // Partial clash: retain only the corroborated intersection so we never drop to 0.
+              rejected = false;
+              keepOnlyNameKeys = corroborated;
+            }
+          }
+        }
       }
     }
     if (rejected && !isPlaceholderBody && seats >= 2) {
@@ -6427,6 +6568,10 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     for (const [key, { kind }] of keys) {
       const row = rows.get(key);
       if (row === undefined) continue;
+      const rowNameKey = keyOf(row.person_key);
+      const rowRejected =
+        rejected ||
+        (keepOnlyNameKeys !== null && (rowNameKey === null || !keepOnlyNameKeys.has(rowNameKey)));
       const proof = row.field_meta['person'];
       if (!retained.has(key) && proof?.source_url?.startsWith('https://') && proof.checked_at) {
         attempts.push({
@@ -6434,10 +6579,10 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           method: ATTEMPT_METHOD[kind],
           checked: proof.checked_at,
           digest: evidenceDigest(office, row.person_key, proof.source_url, proof.checked_at),
-          rejected,
+          rejected: rowRejected,
         });
       }
-      if (!rejected) continue;
+      if (!rowRejected) continue;
       rows.delete(key);
       current.get(office)?.delete(key);
       bump('roster_over_seats');
@@ -6454,6 +6599,18 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           source_url: url,
         });
       }
+    }
+  }
+
+  // Official/extracted pages on a directory-covered unsized placeholder confirm matching seated
+  // holders but never displace or empty the directory's roster.
+  for (const { holding, key } of deferredPageHoldings) {
+    const same = currentOn(holding.officeKey).filter((row) => keyOf(row.person_key) === key);
+    if (same.length > 0) {
+      for (const row of same) confirm(row.source_key, holding.proof.source_url ?? '', holding);
+      bump('roster_confirmed');
+    } else {
+      bump('roster_placeholder_directory_superseded');
     }
   }
 
@@ -6882,6 +7039,7 @@ async function runRosters(
   });
   const seats = new Map(bodyOffices.map((office) => [office.slug, office.seats]));
   const placeholderBodies = new Set<string>();
+  const placeholderPageBodies = new Set<string>();
   for (const office of bodyOffices) {
     const row = titles.get(office.slug);
     const ref = refBySlug.get(office.slug);
@@ -6897,6 +7055,9 @@ async function runRosters(
           !row.district_key.startsWith('tiger:vtd:')))
     ) {
       placeholderBodies.add(office.slug);
+      if (PLACEHOLDER_PAGE_OFFICE_TYPES.has(office.officeTypeId)) {
+        placeholderPageBodies.add(office.slug);
+      }
     }
   }
   const holdings: RosterHolding[] = [];
@@ -7910,6 +8071,7 @@ async function runRosters(
       offices: bodyOffices,
       pages: bodies.pages,
       today: ctx.today,
+      placeholderBodies: placeholderPageBodies,
     });
     add('body_', read.counts);
     appendAll(facts, read.facts);
@@ -7943,6 +8105,7 @@ async function runRosters(
   const pages = rosterPageHoldings(
     await rowsOf(ctx, 's06-extract', state, S06_EXTRACT_FILES.holders, HolderRowSchema),
     refBySlug,
+    placeholderPageBodies,
   );
   add('', pages.counts);
   appendAll(holdings, pages.holdings);
@@ -8390,6 +8553,7 @@ async function runRosters(
             : holdings,
     seats,
     placeholderBodies,
+    placeholderPageBodies,
     derived,
     vacancies: input.vacancies,
   });

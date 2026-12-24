@@ -256,6 +256,12 @@ describe('classifyPage', () => {
     expect(role('Contact Us', 'https://x.example.gov/Directory.aspx')).toBeNull();
     expect(role('Pay Online', 'https://x.example.gov/pay')).toBeNull();
     expect(role('Former Town Officials', 'https://x.example.gov/former-officials')).toBeNull();
+    expect(role('Past Board Members', 'https://x.example.gov/past-board-members')).not.toBe(
+      'members',
+    );
+    expect(
+      role('Former City Council Members', 'https://x.example.gov/former-council-members'),
+    ).not.toBe('members');
     expect(role('Staff Directory', 'https://x.example.gov/staff-directory')).toBeNull();
   });
 

@@ -441,8 +441,9 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
             bump(counts, 'holder_name_invalid');
             continue;
           }
-          const seats = input.offices.get(ref.key)?.seats ?? null;
-          if (isDisqualifiedHolderQuote(item.quote, cleaned, seats)) {
+          const office = input.offices.get(ref.key);
+          const seats = office?.seats ?? null;
+          if (isDisqualifiedHolderQuote(item.quote, cleaned, seats, office?.office_type_id)) {
             bump(counts, 'holder_quote_disqualified');
             continue;
           }

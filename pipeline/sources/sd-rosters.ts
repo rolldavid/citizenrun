@@ -108,6 +108,8 @@ export const SdHolderRowSchema = z.strictObject({
   term_end: SdTermDateSchema.nullable(),
   selection: z.enum(['elected', 'appointed']).nullable(),
   report_year: z.int().min(1990).max(2200).nullable(),
+  /** Filing or entry date (`YYYY-MM-DD`) when the register records one (e.g. Comptroller `etry_ts`). */
+  as_of: IsoDateSchema.optional(),
   source_url: SafeUrlSchema,
   quote: text(1000).refine(notPersonal, 'personal data in a quote'),
   read_on: IsoDateSchema,
@@ -657,6 +659,17 @@ function codeOf(raw: string): number | null {
   return /^\d{1,3}$/.test(raw) ? Number(raw) : null;
 }
 
+/** Parses the leading `YYYY-MM-DD` calendar date from a Comptroller `etry_ts` timestamp. */
+export function parseSpdpidEntryDate(raw: string): string | null {
+  const match = /^(\d{4}-\d{2}-\d{2})(?:$|[T\s])/u.exec(raw.trim());
+  const date = match?.[1];
+  if (date === undefined) return null;
+  const parsed = new Date(`${date}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date
+    ? date
+    : null;
+}
+
 /**
  * The five-digit county GEOID of a Comptroller county code. The code is the county's place in the
  * alphabetical list of Texas's 254 counties, and Texas county FIPS codes are the odd numbers given
@@ -873,6 +886,8 @@ export function spdpidRoster(input: {
         continue;
       }
       const lineReport = reportById.get(line.reportId);
+      const rawAsOf = parseSpdpidEntryDate(lineReport?.enteredAt ?? '');
+      const asOf = rawAsOf !== null && rawAsOf <= input.readOn ? rawAsOf : null;
       const holder = SdHolderRowSchema.safeParse({
         source: 'tx-spdpid',
         state: 'TX',
@@ -885,6 +900,7 @@ export function spdpidRoster(input: {
         term_end: null,
         selection: null,
         report_year: lineReport?.year ?? line.year,
+        ...(asOf === null ? {} : { as_of: asOf }),
         source_url: relatedUrl,
         quote,
         read_on: input.readOn,
@@ -1308,6 +1324,8 @@ export type SdOffice = {
   readonly inventory: 'modeled' | 'placeholder' | 'conflict';
   /** The office's seat label; null for none. */
   readonly label: string | null;
+  /** True when `label` came only from a numbered district name (`Emergency Services District 6`). */
+  readonly jurisdictionDistrictLabel?: boolean;
 };
 
 export type SdUnmatchedReason =
@@ -1356,6 +1374,62 @@ export type SdLinkResult = {
 
 /** A report older than the year before today's no longer names a current board. */
 export const SD_REPORT_MAX_AGE_YEARS = 1;
+
+/** Maximum age (in days) of a dated Texas Comptroller filing on an unsized placeholder board. */
+const TX_PLACEHOLDER_FILING_MAX_DAYS = 420;
+
+/** Special-district governing-board office types eligible for unsized placeholder seating. */
+const PLACEHOLDER_SD_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'water-district-board',
+  'fire-district-board',
+  'special-district-other',
+]);
+
+/**
+ * Single-county Texas Emergency Services Districts whose boards are elected under
+ * Tex. Health & Safety Code § 775.0345 (Harris, Orange, and Smith counties). All other
+ * single-county ESDs have boards appointed by the county commissioners court (§ 775.034),
+ * whereas multi-county ESDs elect their boards (§ 775.035).
+ */
+const ELECTED_TX_SINGLE_COUNTY_ESD_GEOIDS: ReadonlySet<string> = new Set([
+  '48201', // Harris County
+  '48361', // Orange County
+  '48423', // Smith County
+]);
+
+/**
+ * Texas Comptroller district kinds whose boards are elected by general voters under general law
+ * (never appointed boards such as Chapter 281 county hospital districts, river authorities,
+ * management districts, transit/tollway/mobility/housing authorities, or landowner-only districts).
+ */
+const ELECTED_TX_GENERAL_LAW_KINDS: readonly RegExp[] = [
+  /^\s*municipal\s+utility\s+district\s*$/iu, // Tex. Water Code § 54.102
+  /^\s*water\s+control\s+(?:and|&)\s+improvement\s+district\s*$/iu, // Tex. Water Code § 51.071
+  /^\s*fresh\s+water\s+supply\s+district\s*$/iu, // Tex. Water Code § 53.062
+  /^\s*special\s+utility\s+district\s*$/iu, // Tex. Water Code § 65.101
+  /^\s*library\s+district\s*$/iu, // Tex. Local Gov't Code § 326.043
+];
+
+function isStatutorilyElectedTxDistrict(district: SdDistrict | undefined): boolean {
+  if (district?.source !== 'tx-spdpid' || district.kind === null) return false;
+  const kind = district.kind.trim();
+  if (ELECTED_TX_GENERAL_LAW_KINDS.some((pattern) => pattern.test(kind))) {
+    return true;
+  }
+  if (/^\s*emergency\s+services?\s+district\s*$/iu.test(kind)) {
+    const counties = district.county_geoids;
+    if (counties === null || counties.length === 0) return false;
+    if (counties.length > 1) return true;
+    return ELECTED_TX_SINGLE_COUNTY_ESD_GEOIDS.has(counties[0] ?? '');
+  }
+  return false;
+}
+
+function isTxPlaceholderFilingFresh(asOf: string, today: string): boolean {
+  if (asOf > today) return false;
+  const ageMs = Date.parse(`${today}T00:00:00.000Z`) - Date.parse(`${asOf}T00:00:00.000Z`);
+  return ageMs >= 0 && ageMs <= TX_PLACEHOLDER_FILING_MAX_DAYS * 86_400_000;
+}
 
 export function districtRef(source: SdSource, districtId: string): string {
   return `${source}:${districtId}`;
@@ -1605,7 +1679,23 @@ export function linkSdHolders(input: {
     } else if (conflicts.has(ref)) {
       miss('verify_geography', match.slug);
     } else if (match.inventory === 'placeholder') {
-      miss('verify_election_and_seats', match.slug);
+      const asOf = holder.as_of;
+      const canSeatTxPlaceholder =
+        holder.source === 'tx-spdpid' &&
+        holder.selection !== 'appointed' &&
+        offices.length === 1 &&
+        (match.label === null || match.jurisdictionDistrictLabel === true) &&
+        PLACEHOLDER_SD_OFFICE_TYPES.has(match.officeTypeId) &&
+        isStatutorilyElectedTxDistrict(districtOf.get(ref));
+      if (!canSeatTxPlaceholder || asOf === undefined) {
+        miss('verify_election_and_seats', match.slug);
+      } else if (!isTxPlaceholderFilingFresh(asOf, input.today)) {
+        miss('stale_report', match.slug);
+      } else {
+        links.push({ holder, unitKey, officeSlug: match.slug, seatLabel: holder.seat });
+        bump(counts, 'holders_linked');
+        bump(counts, 'holders_linked_placeholder');
+      }
     } else {
       links.push({ holder, unitKey, officeSlug: match.slug, seatLabel: holder.seat });
       bump(counts, 'holders_linked');
@@ -1647,13 +1737,21 @@ export function sdSiteCandidates(
   return out;
 }
 
-/** The proof of a linked holder: its roster line, medium until a second source agrees (PIPE-confidence). */
+/**
+ * The proof of a linked holder: its roster line, medium until a second source agrees.
+ * When the row carries an explicit `as_of` filing date not after `checkedAt`, preserve that
+ * date in `checked_at` so downstream freshness reflects the filing rather than the fetch day.
+ */
 export function sdHolderProof(holder: SdHolderRow, checkedAt: string): FieldMetaRow {
+  const filedAt =
+    holder.as_of !== undefined && `${holder.as_of}T00:00:00.000Z` <= checkedAt
+      ? `${holder.as_of}T00:00:00.000Z`
+      : checkedAt;
   return {
     source_url: holder.source_url,
     quote: holder.quote,
     confidence: 'medium',
-    checked_at: checkedAt,
+    checked_at: filedAt,
   };
 }
 

@@ -771,9 +771,8 @@ export function classifyPage(page: {
     return { role: 'meetings', score };
   }
   if (
-    (member && body) ||
-    (TITLE_PLURALS.test(stripped) && !other) ||
-    (!other && officials && !NOT_CURRENT_OFFICIALS.test(text))
+    !NOT_CURRENT_OFFICIALS.test(text) &&
+    ((member && body) || (TITLE_PLURALS.test(stripped) && !other) || (!other && officials))
   ) {
     return { role: 'members', score };
   }

@@ -24,6 +24,8 @@ import {
 import { outcomes, reconcile } from '../ops/collection/feedback.ts';
 import { learn } from '../ops/collection/learning.ts';
 import { LISTING_DATASET } from '../sources/census-gus.ts';
+import { SdHolderRowSchema, linkSdHolders } from '../sources/sd-rosters.ts';
+import type { SdDistrict, SdOffice, SdUnit } from '../sources/sd-rosters.ts';
 import { SOURCE_IDS as CO_SPECIAL_DISTRICT_IDS } from '../sources/state-local-rosters/co-special-district-boards.ts';
 import { localPastHoldersUrl, parseLocalHolders } from '../sources/wikidata-local.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -72,6 +74,7 @@ import {
   directoryRole,
   directoryUnit,
   discoveryCandidates,
+  districtHoldings,
   LOCAL_REQUEST_BUDGET,
   listingEdition,
   localConflictsReportKey,
@@ -79,6 +82,7 @@ import {
   makeS09Local,
   placeDirectoryRows,
   refreshLocalCharters,
+  rosterPageHoldings,
   mergeRosterHolders,
   withRequestBudget,
   withoutContactData,
@@ -5166,5 +5170,487 @@ describe('live cloud drop and matching leak fixes', () => {
         ['la-acadia-police-jury', 'Sam Cypress', null, 'Election Sect. 2'],
       ]),
     );
+  });
+});
+
+describe('unsized placeholder seating for official pages, model rosters, and Texas special districts', () => {
+  const councilSlug = 'or-fixture-city-council';
+  const mayorSlug = 'or-fixture-city-mayor';
+  const sizedSlug = 'or-sized-city-council';
+  const okBoardSlug = 'ok-fixture-school-board';
+  const txPlaceholderSlug = 'tx-fixture-hospital-board';
+  const txModeledSlug = 'tx-fixture-mud-board';
+
+  const mkPageHolding = (
+    officeKey: string,
+    kind: 'body_page' | 'roster_page',
+    name: string,
+    url: string,
+  ): RosterHolding => {
+    const [first = name, last = 'Member'] = name.split(' ');
+    return {
+      kind,
+      officeKey,
+      name,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      proof: {
+        source_url: url,
+        quote: `${name} Member`,
+        confidence: 'medium',
+        checked_at: '2026-12-23T12:00:00.000Z',
+      },
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+    };
+  };
+
+  const mkDirHolding = (
+    officeKey: string,
+    directory: string,
+    name: string,
+    url: string,
+  ): RosterHolding => {
+    const [first = name, last = 'Member'] = name.split(' ');
+    return {
+      kind: 'directory',
+      directory,
+      officeKey,
+      name,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      proof: {
+        source_url: url,
+        quote: `${name} Member`,
+        confidence: 'medium',
+        checked_at: '2026-12-23T12:00:00.000Z',
+      },
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+    };
+  };
+
+  it('seats a 7-member official body page on a 1-seat unsized placeholder council without sizing the office', () => {
+    const names = [
+      'Avery Quill',
+      'Blake Marrow',
+      'Casey Birch',
+      'Dana Elm',
+      'Emery Pine',
+      'Finley Oak',
+      'Glenn Cedar',
+    ];
+    const seats = new Map([[councilSlug, 1]]);
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: names.map((n) =>
+        mkPageHolding(councilSlug, 'body_page', n, 'https://www.fixturecity.gov/council'),
+      ),
+      seats,
+      placeholderBodies: new Set([councilSlug]),
+      derived: [],
+    });
+    expect(merged.officeholders).toHaveLength(7);
+    expect(merged.counts['roster_over_seats']).toBe(0);
+    expect(seats.get(councilSlug)).toBe(1);
+  });
+
+  it('seats a 5-member single-page model roster on an unsized placeholder while keeping capacity receipts and failing closed on conflicts', () => {
+    const ref = officeRef(councilSlug, {
+      jurisdiction_kind: 'city',
+      jurisdiction_key: 'census:410001',
+      district_key: 'tiger:place:4100001',
+      office_type_id: 'city-council',
+      seats: 1,
+      body_size: null,
+    });
+    const mayorRef = officeRef(mayorSlug, {
+      jurisdiction_kind: 'city',
+      jurisdiction_key: 'census:410001',
+      district_key: 'tiger:place:4100001',
+      office_type_id: 'mayor',
+      seats: 1,
+      body_size: null,
+    });
+    const sizedRef = officeRef(sizedSlug, {
+      jurisdiction_kind: 'city',
+      jurisdiction_key: 'census:410002',
+      district_key: 'tiger:place:4100002',
+      office_type_id: 'city-council',
+      seats: 3,
+      body_size: 3,
+    });
+    const refs = new Map([
+      [councilSlug, ref],
+      [mayorSlug, mayorRef],
+      [sizedSlug, sizedRef],
+    ]);
+    const mkRow = (officeKey: string, name: string, url: string): HolderRow => ({
+      name,
+      office_key: officeKey,
+      checked_at: '2026-12-23T10:00:00.000Z',
+      unit_sha256: 'a'.repeat(64),
+      quote: `${name} Councilor`,
+      url,
+      evidence_kind: 'page',
+    });
+
+    const fiveRows = ['Avery Quill', 'Blake Marrow', 'Casey Birch', 'Dana Elm', 'Emery Pine'].map(
+      (n) => mkRow(councilSlug, n, 'https://www.fixturecity.gov/council'),
+    );
+    const twoMayors = ['Finley Oak', 'Glenn Cedar'].map((n) =>
+      mkRow(mayorSlug, n, 'https://www.fixturecity.gov/mayor'),
+    );
+    const fiveOnThree = [
+      'Harper Maple',
+      'Indigo Alder',
+      'Jordan Ash',
+      'Kai Rowan',
+      'Morgan Spruce',
+    ].map((n) => mkRow(sizedSlug, n, 'https://www.sizedcity.gov/council'));
+
+    const placeholderBodies = new Set([councilSlug, mayorSlug]);
+    const extracted = rosterPageHoldings(
+      [...fiveRows, ...twoMayors, ...fiveOnThree],
+      refs,
+      placeholderBodies,
+    );
+    // 5 councilors seated on the unsized placeholder; mayor (executive) and sized board (3 seats) stay dropped.
+    expect(extracted.holdings).toHaveLength(5);
+    expect(extracted.holdings.every((h) => h.officeKey === councilSlug)).toBe(true);
+    expect(extracted.counts['roster_page_ambiguous']).toBe(7);
+    expect(extracted.capacity.find((c) => c.office === councilSlug)).toMatchObject({
+      seats: 1,
+      listed: 5,
+      pages: 1,
+    });
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: extracted.holdings,
+      seats: new Map([
+        [councilSlug, 1],
+        [mayorSlug, 1],
+        [sizedSlug, 3],
+      ]),
+      placeholderBodies: new Set([councilSlug]),
+      derived: [],
+    });
+    expect(merged.officeholders).toHaveLength(5);
+    expect(merged.counts['roster_over_seats']).toBe(0);
+
+    // Two disagreeing model roster pages on the same unsized placeholder still fail closed.
+    const conflictingPages = rosterPageHoldings(
+      [
+        mkRow(councilSlug, 'Avery Quill', 'https://www.fixturecity.gov/council-a'),
+        mkRow(councilSlug, 'Blake Marrow', 'https://www.fixturecity.gov/council-b'),
+      ],
+      refs,
+      new Set([councilSlug]),
+    );
+    expect(conflictingPages.holdings).toEqual([]);
+    expect(conflictingPages.counts['roster_page_ambiguous']).toBe(2);
+  });
+
+  it('gives directory priority over conflicting body or model pages on an unsized placeholder board', () => {
+    const dirNames = ['Avery Quill', 'Blake Marrow', 'Casey Birch', 'Dana Elm', 'Emery Pine'];
+    const pageNames = [
+      'Avery Quill',
+      'Blake Marrow',
+      'Casey Birch',
+      'Dana Elm',
+      'Finley Oak',
+      'Glenn Cedar',
+    ];
+    const dirHoldings = dirNames.map((n) =>
+      mkDirHolding(okBoardSlug, 'ok-osde-school-boards', n, 'https://sde.ok.gov/boards'),
+    );
+    const bodyHoldings = pageNames.map((n) =>
+      mkPageHolding(okBoardSlug, 'body_page', n, 'https://www.fixture-isd.k12.ok.us/board'),
+    );
+    const modelHoldings = pageNames.map((n) =>
+      mkPageHolding(okBoardSlug, 'roster_page', n, 'https://www.fixture-isd.k12.ok.us/members'),
+    );
+
+    // Works identically regardless of holding order (directory-first or page-first) and for both body_page and roster_page.
+    for (const pair of [
+      [...dirHoldings, ...bodyHoldings],
+      [...bodyHoldings, ...dirHoldings],
+      [...dirHoldings, ...modelHoldings],
+      [...modelHoldings, ...dirHoldings],
+    ]) {
+      const merged = mergeRosterHolders({
+        people: [],
+        officeholders: [],
+        holdings: pair,
+        seats: new Map([[okBoardSlug, 1]]),
+        placeholderBodies: new Set([okBoardSlug]),
+        derived: [],
+      });
+      const peopleByKey = new Map(merged.people.map((p) => [p.source_key, p]));
+      const seatedNames = merged.officeholders
+        .map((h) => peopleByKey.get(h.person_key)?.name ?? '')
+        .sort();
+      expect(seatedNames).toEqual([...dirNames].sort());
+      expect(merged.counts['roster_over_seats']).toBe(0);
+      expect(merged.counts['roster_placeholder_directory_superseded']).toBe(2);
+      // Matching members are confirmed to high confidence by the distinct official page.
+      const highCount = merged.officeholders.filter(
+        (h) => h.field_meta['person']?.confidence === 'high',
+      ).length;
+      expect(highCount).toBe(4);
+    }
+  });
+
+  it('still drops non-placeholder over-seat boards and multi-name single-seat executive offices fail-closed', () => {
+    const fiveNames = ['Avery Quill', 'Blake Marrow', 'Casey Birch', 'Dana Elm', 'Emery Pine'];
+    const mergedSized = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: fiveNames.map((n) =>
+        mkPageHolding(sizedSlug, 'body_page', n, 'https://www.sizedcity.gov/council'),
+      ),
+      seats: new Map([[sizedSlug, 3]]),
+      placeholderBodies: new Set(),
+      derived: [],
+    });
+    expect(mergedSized.officeholders).toEqual([]);
+    expect(mergedSized.counts['roster_over_seats']).toBe(5);
+
+    const mergedMayor = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: ['Avery Quill', 'Blake Marrow'].map((n) =>
+        mkPageHolding(mayorSlug, 'body_page', n, 'https://www.fixturecity.gov/mayor'),
+      ),
+      seats: new Map([[mayorSlug, 1]]),
+      placeholderBodies: new Set(),
+      derived: [],
+    });
+    expect(mergedMayor.officeholders).toEqual([]);
+    expect(mergedMayor.counts['roster_over_seats']).toBe(2);
+  });
+
+  it('seats statutorily elected dated Texas special-district placeholder boards with their asOf date and rejects over-seat modeled boards', () => {
+    const sdUnits: readonly SdUnit[] = [
+      { key: 'census:489001', name: 'FIXTURE SPECIAL UTILITY DISTRICT', countyGeoid: '48201' },
+      {
+        key: 'census:489002',
+        name: 'FIXTURE COUNTY MUNICIPAL UTILITY DISTRICT 9',
+        countyGeoid: '48201',
+      },
+    ];
+    const sdDistricts: readonly SdDistrict[] = [
+      {
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: '930001',
+        name: 'Fixture Special Utility District',
+        kind: 'Special Utility District',
+        county_geoids: ['48201'],
+        website: null,
+        website_quote: null,
+        report_year: 2026,
+        source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+      },
+      {
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: '930002',
+        name: 'Fixture County MUD No. 9',
+        kind: 'Municipal Utility District',
+        county_geoids: ['48201'],
+        website: null,
+        website_quote: null,
+        report_year: 2026,
+        source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+      },
+    ];
+    const sdOffices: readonly SdOffice[] = [
+      {
+        slug: txPlaceholderSlug,
+        jurisdictionKey: 'census:489001',
+        officeTypeId: 'water-district-board',
+        countyGeoid: '48201',
+        inventory: 'placeholder',
+        label: null,
+      },
+      {
+        slug: txModeledSlug,
+        jurisdictionKey: 'census:489002',
+        officeTypeId: 'water-district-board',
+        countyGeoid: '48201',
+        inventory: 'modeled',
+        label: null,
+      },
+    ];
+    const mkSdHolder = (districtId: string, districtName: string, fullName: string) => {
+      const [first = fullName, last = 'Director'] = fullName.split(' ');
+      return SdHolderRowSchema.parse({
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: districtId,
+        district_name: districtName,
+        full_name: fullName,
+        first_name: first,
+        middle_name: null,
+        last_name: last,
+        suffix: null,
+        title: 'Director',
+        seat: null,
+        term_start: null,
+        term_end: null,
+        selection: null,
+        report_year: 2026,
+        as_of: '2026-03-14',
+        source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-related-party.csv',
+        quote: `${districtName}, 2026, BrdMem, ${fullName}, Director`,
+        read_on: '2026-12-23',
+      });
+    };
+
+    const linked = linkSdHolders({
+      districts: sdDistricts,
+      holders: [
+        // 5 directors on the unsized placeholder elected SUD board.
+        ...['Avery Quill', 'Blake Marrow', 'Casey Birch', 'Dana Elm', 'Emery Pine'].map((n) =>
+          mkSdHolder('930001', 'Fixture Special Utility District', n),
+        ),
+        // 6 directors on a modeled 5-seat MUD board (must fail closed in merge).
+        ...[
+          'Finley Oak',
+          'Glenn Cedar',
+          'Harper Maple',
+          'Indigo Alder',
+          'Jordan Ash',
+          'Kai Rowan',
+        ].map((n) => mkSdHolder('930002', 'Fixture County MUD No. 9', n)),
+      ],
+      units: sdUnits,
+      offices: sdOffices,
+      today: '2026-12-23',
+    });
+    expect(linked.links).toHaveLength(11);
+
+    const sdHoldings = districtHoldings(linked.links, '2026-12-23T12:00:00.000Z');
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: sdHoldings,
+      seats: new Map([
+        [txPlaceholderSlug, 1],
+        [txModeledSlug, 5],
+      ]),
+      placeholderBodies: new Set([txPlaceholderSlug]),
+      derived: [],
+    });
+    expect(merged.officeholders).toHaveLength(5);
+    expect(merged.officeholders.every((h) => h.office_key === txPlaceholderSlug)).toBe(true);
+    expect(
+      merged.officeholders.every(
+        (h) => h.field_meta['person']?.checked_at === '2026-03-14T00:00:00.000Z',
+      ),
+    ).toBe(true);
+    expect(merged.counts['roster_over_seats']).toBe(6);
+  });
+
+  it('never drops a board to zero when code and model readers overlap, selects the richest single roster page, and excludes special-district web pages', () => {
+    const names = ['Avery Quill', 'Blake Marrow', 'Casey Birch', 'Dana Elm', 'Emery Pine'];
+    // Code reader found 1 name, model reader found all 5 (superset) -> all 5 seated, Avery confirmed.
+    const mergedSuperset = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        mkPageHolding(councilSlug, 'body_page', 'Avery Quill', 'https://www.fixturecity.gov/council'),
+        ...names.map((n) =>
+          mkPageHolding(councilSlug, 'roster_page', n, 'https://www.fixturecity.gov/members'),
+        ),
+      ],
+      seats: new Map([[councilSlug, 1]]),
+      placeholderBodies: new Set([councilSlug]),
+      placeholderPageBodies: new Set([councilSlug]),
+      derived: [],
+    });
+    expect(mergedSuperset.officeholders).toHaveLength(5);
+    expect(mergedSuperset.counts['roster_over_seats']).toBe(0);
+    expect(mergedSuperset.counts['roster_confirmed']).toBe(1);
+
+    // Partial clash between two page readers keeps the corroborated intersection (never 0).
+    const mergedClash = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        mkPageHolding(councilSlug, 'body_page', 'Avery Quill', 'https://www.fixturecity.gov/a'),
+        mkPageHolding(councilSlug, 'body_page', 'Blake Marrow', 'https://www.fixturecity.gov/a'),
+        mkPageHolding(councilSlug, 'roster_page', 'Avery Quill', 'https://www.fixturecity.gov/b'),
+        mkPageHolding(councilSlug, 'roster_page', 'Casey Birch', 'https://www.fixturecity.gov/b'),
+      ],
+      seats: new Map([[councilSlug, 1]]),
+      placeholderBodies: new Set([councilSlug]),
+      placeholderPageBodies: new Set([councilSlug]),
+      derived: [],
+    });
+    expect(mergedClash.officeholders).toHaveLength(1);
+    expect(mergedClash.counts['roster_over_seats']).toBe(2);
+
+    // Model finds 5 names on /council plus 1 stray mention on /notice -> seats the 5 from /council.
+    const ref = officeRef(councilSlug, {
+      jurisdiction_kind: 'city',
+      jurisdiction_key: 'census:410001',
+      district_key: 'tiger:place:4100001',
+      office_type_id: 'city-council',
+      seats: 1,
+      body_size: null,
+    });
+    const waterRef = officeRef(txPlaceholderSlug, {
+      jurisdiction_kind: 'special_district',
+      jurisdiction_key: 'census:489001',
+      district_key: 'census:489001',
+      office_type_id: 'water-district-board',
+      seats: 1,
+      body_size: null,
+    });
+    const mkRow = (officeKey: string, name: string, url: string): HolderRow => ({
+      name,
+      office_key: officeKey,
+      checked_at: '2026-12-23T10:00:00.000Z',
+      unit_sha256: 'a'.repeat(64),
+      quote: `${name} Member`,
+      url,
+      evidence_kind: 'page',
+    });
+    const primaryPlusStray = rosterPageHoldings(
+      [
+        ...names.map((n) => mkRow(councilSlug, n, 'https://www.fixturecity.gov/council')),
+        mkRow(councilSlug, 'Finley Oak', 'https://www.fixturecity.gov/notice'),
+      ],
+      new Map([[councilSlug, ref]]),
+      new Set([councilSlug]),
+    );
+    expect(primaryPlusStray.holdings).toHaveLength(5);
+    expect(primaryPlusStray.holdings.every((h) => h.proof.source_url === 'https://www.fixturecity.gov/council')).toBe(true);
+
+    // Special-district web page stays rejected on unsized placeholders.
+    const waterModel = rosterPageHoldings(
+      names.map((n) => mkRow(txPlaceholderSlug, n, 'https://www.fixturewater.gov/board')),
+      new Map([[txPlaceholderSlug, waterRef]]),
+      new Set([txPlaceholderSlug]),
+    );
+    expect(waterModel.holdings).toEqual([]);
+    expect(waterModel.counts['roster_page_ambiguous']).toBe(5);
   });
 });
