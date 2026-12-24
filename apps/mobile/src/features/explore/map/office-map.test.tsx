@@ -817,7 +817,7 @@ describe('OfficeMap', () => {
     expect(callsOf('flyTo')).toHaveLength(1);
   });
 
-  it('a level change keeps the selected place', () => {
+  it('draws the selected place it is given, whatever its level, and changes no selection itself', () => {
     const onSelectionChange = vi.fn();
     const drawn = draw({ onSelectionChange, selection: DISTRICT });
     ready();

@@ -559,6 +559,10 @@ describe('sheetPlaceOf', () => {
       position: 1,
       of: 3,
     });
+    // Once the list has answered under the filter, its total is the count of its rows.
+    expect(sheetPlaceOf(PLACE, 4, 4, null, true)?.of).toBe(4);
+    expect(sheetPlaceOf(PLACE, null, 0, null, true)?.of).toBe(3);
+    expect(sheetPlaceOf({ ...DISTRICT, officeCount: 12 }, 9, 4, null, true)?.of).toBe(9);
     // With no filter the place's own count stands.
     expect(sheetPlaceOf({ ...PLACE, matchCount: null }, 40, 20, null)?.of).toBe(7);
     expect(sheetPlaceOf(DISTRICT, 9, 4, null)).toEqual({

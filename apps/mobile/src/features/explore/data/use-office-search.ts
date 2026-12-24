@@ -12,6 +12,8 @@ import { attempt } from '@/lib/view-models/query';
 export function useOfficeSearch(q: string | null): {
   status: 'idle' | 'loading' | 'ready' | 'error';
   result: SearchResult | null;
+  /** Asks the same question again after a failure. */
+  retry: () => void;
 } {
   const query = useSearch<SearchResult, Error>(
     { q: q ?? '', type: 'all' },
@@ -19,21 +21,26 @@ export function useOfficeSearch(q: string | null): {
       query: {
         enabled: q !== null,
         gcTime: 0,
-        retry: false,
         placeholderData: keepPreviousData,
       },
     },
   );
+  const { refetch } = query;
+  const retry = useCallback(() => {
+    void refetch();
+  }, [refetch]);
   if (q === null) {
-    return { status: 'idle', result: null };
+    return { status: 'idle', result: null, retry };
   }
-  if (query.isPending) {
-    return { status: 'loading', result: null };
+  // The last answer stands in for the next one only where it has rows: "nothing found" would be said
+  // of a question that is still being asked.
+  if (query.isPending || (query.isPlaceholderData && query.data.items.length === 0)) {
+    return { status: 'loading', result: null, retry };
   }
   if (query.isError) {
-    return { status: 'error', result: null };
+    return { status: 'error', result: null, retry };
   }
-  return { status: 'ready', result: query.data };
+  return { status: 'ready', result: query.data, retry };
 }
 
 /** E-EXP-05 (D-406): sent without waiting; the outcome is ignored and nothing is logged. */

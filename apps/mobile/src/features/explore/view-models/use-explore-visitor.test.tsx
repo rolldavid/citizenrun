@@ -590,6 +590,23 @@ describe('Explore for a visitor', () => {
     });
   });
 
+  it('typing the ZIP code already in use closes search too, and asks nothing again', async () => {
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).search.onQueryChange(ZIP);
+    });
+    await until(() => visitorOf(hook).zip.status === 'ready');
+    await until(() => !dataOf(hook).search.active);
+    act(() => {
+      dataOf(hook).search.onFocusChange(true);
+      dataOf(hook).search.onQueryChange(ZIP);
+    });
+    expect(dataOf(hook).search.active).toBe(true);
+    await until(() => !dataOf(hook).search.active);
+    expect(visitorOf(hook).zip).toMatchObject({ status: 'ready', code: ZIP });
+    expect(requests('POST', '/v1/geo/zip')).toHaveLength(1);
+  });
+
   it.each(['rate_limited', 'daily_limit_reached'] as const)(
     'keeps what was read after %s, and says which limit it was',
     async (code) => {
