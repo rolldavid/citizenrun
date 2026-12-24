@@ -7,6 +7,10 @@ export type Capitol = {
   building: string;
   lat: number;
   lng: number;
+  /**
+   * A street address the Census Geocoder matches: the capitol's own, or for WA, OH and MN, whose
+   * capitols it does not match, that of a state office building beside it.
+   */
   address: string;
 };
 
@@ -24,7 +28,7 @@ export const CAPITOLS: readonly Capitol[] = [
     building: 'Legislative Building, Olympia',
     lat: 47.0359,
     lng: -122.905,
-    address: '416 Sid Snyder Ave SW, Olympia, WA 98504',
+    address: '1111 Washington St SE, Olympia, WA 98501',
   },
   {
     state: 'TX',
@@ -66,7 +70,7 @@ export const CAPITOLS: readonly Capitol[] = [
     building: 'Statehouse, Columbus',
     lat: 39.9613,
     lng: -82.999,
-    address: '1 Capitol Sq, Columbus, OH 43215',
+    address: '30 E Broad St, Columbus, OH 43215',
   },
   {
     state: 'NE',
@@ -80,7 +84,7 @@ export const CAPITOLS: readonly Capitol[] = [
     building: 'State Capitol, Saint Paul',
     lat: 44.9551,
     lng: -93.1022,
-    address: '75 Rev Dr Martin Luther King Jr Blvd, Saint Paul, MN 55155',
+    address: '658 Cedar St, Saint Paul, MN 55155',
   },
 ];
 
