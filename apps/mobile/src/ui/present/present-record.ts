@@ -33,6 +33,7 @@ import type { VoteRowDetailProps } from '@/ui/components/vote-row-detail';
 
 import type { PresentCtx, ReportControl } from './present-funding';
 import { presentLine, presentLines } from './present-line';
+import { RECORD_SECTION_TEST_IDS } from './record-section-ids';
 
 /** The translate function these presenters read the record catalog with; the app's own `t` is one. */
 export type RecordT = TFunction<readonly ['common', 'record']>;
@@ -540,21 +541,6 @@ export function presentRecordPointer(
 
 /** The translate function the section's presenters read the record and funding catalogs with. */
 export type RecordSectionT = TFunction<readonly ['common', 'record', 'funding']>;
-
-/** The ids of the Record section and of the parts the section names for it. */
-export const RECORD_SECTION_TEST_IDS = {
-  section: 'record.section',
-  method: 'record.method-link',
-  coverage: 'record.coverage',
-  coverageLink: 'record.coverage-link',
-  asOf: 'record.as-of',
-  summary: 'record.summary',
-  composition: 'record.composition',
-  footers: 'record.footers',
-  otherTopic: 'record.section-other-topic',
-  /** A topic adds its place in the list, and each of its parts its own name after that. */
-  topic: 'record.topic',
-} as const;
 
 const SUMMARY_LEAD = 'record.summary_lead';
 const SUMMARY_TOPIC = 'record.summary_topic';

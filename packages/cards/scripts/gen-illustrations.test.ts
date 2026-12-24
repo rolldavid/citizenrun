@@ -141,10 +141,12 @@ describe('generateIllustrations', () => {
     const root = await tempPackage();
     await cp(join(PACKAGE_ROOT, 'art'), join(root, 'art'), { recursive: true });
     const first = await generateIllustrations(root, WITH_DATA);
-    expect(first.written).toHaveLength(SOURCE_COUNT + 3);
+    expect(first.written).toHaveLength(SOURCE_COUNT + 7);
     expect(first.written).toContain('src/generated/issues/rent-housing.tsx');
     expect(first.written).toContain('src/generated/types.ts');
-    expect(first.written).toContain('src/generated/index.ts');
+    for (const name of ['index', 'office-ids', 'office-art', 'pin-glyphs', 'issue-icons']) {
+      expect(first.written).toContain(`src/generated/${name}.ts`);
+    }
     expect(first.written).toContain('src/generated/office-type-illustrations.ts');
     for (const file of first.written) {
       const fresh = await readFile(join(root, file), 'utf8');
@@ -215,8 +217,8 @@ describe('generateIllustrations', () => {
     expect(text).not.toContain('\r');
   });
 
-  it('the index is keyed by ISSUE_IDS', () => {
-    const text = readFileSync(join(GENERATED_FOLDER, 'index.ts'), 'utf8');
+  it('the issue icons are keyed by ISSUE_IDS', () => {
+    const text = readFileSync(join(GENERATED_FOLDER, 'issue-icons.ts'), 'utf8');
     const block = /export const ISSUE_ICONS = \{([^}]*)\}/.exec(text)?.[1] ?? '';
     const keys = [...block.matchAll(/^\s*'?([a-z0-9-]+)'?:/gm)].map((match) => match[1]);
     expect(keys).toEqual([...ISSUE_IDS]);
@@ -224,14 +226,13 @@ describe('generateIllustrations', () => {
       expect(block).toContain(`${componentNameOf(id)},`);
     }
     expect(text).not.toMatch(/\bISSUE_IDS\b/);
-    if (svgFiles('offices').length === 0) {
-      expect(text).not.toMatch(/OFFICE_ART|PIN_GLYPHS/);
-    }
+    // The icons alone: a screen that shows one loads no office drawing.
+    expect(text).not.toMatch(/OFFICE_ART|PIN_GLYPHS|\.\/(?:offices|pins)\//);
   });
 
   it('every generated file carries the header', async () => {
     const files = await listAll(GENERATED_FOLDER);
-    expect(files).toHaveLength(SOURCE_COUNT + 3);
+    expect(files).toHaveLength(SOURCE_COUNT + 7);
     for (const file of files) {
       expect(readFileSync(file, 'utf8').startsWith(`${HEADER}\n`), file).toBe(true);
     }
@@ -276,27 +277,42 @@ describe('generateIllustrations', () => {
       'utf8',
     );
     expect(glyph).toContain('export function CountyTreasurer(props: GlyphProps)');
-    const index = await readFile(join(root, 'src', 'generated', 'index.ts'), 'utf8');
-    expect(index).toContain(
+    const generated = (name: string): Promise<string> =>
+      readFile(join(root, 'src', 'generated', name), 'utf8');
+    const drawings = await generated('office-art.ts');
+    expect(drawings).toContain(
       "import { CountyTreasurer as OfficesCountyTreasurer } from './offices/county-treasurer.tsx';",
     );
-    expect(index).toContain(
-      "import { CountyTreasurer as PinsCountyTreasurer } from './pins/county-treasurer.tsx';",
-    );
-    expect(index).toContain("import type { GlyphProps, OfficeArtRoles } from './types.ts';");
-    expect(index).toContain("export const OFFICE_ART_IDS = ['county-treasurer'] as const;");
-    expect(index).toContain('export type OfficeArtId = (typeof OFFICE_ART_IDS)[number];');
-    expect(index).toContain(
+    expect(drawings).toContain("import type { OfficeArtId } from './office-ids.ts';");
+    expect(drawings).toContain("import type { OfficeArtRoles } from './types.ts';");
+    expect(drawings).toContain("import type { ComponentType } from 'react';");
+    expect(drawings).toContain(
       "export const OFFICE_ART = {\n  'county-treasurer': OfficesCountyTreasurer,\n} as const satisfies Readonly<Record<OfficeArtId, ComponentType<OfficeArtRoles>>>;",
     );
-    expect(index).toContain(
+    expect(drawings).not.toContain('./pins/');
+    const glyphs = await generated('pin-glyphs.ts');
+    expect(glyphs).toContain(
+      "import { CountyTreasurer as PinsCountyTreasurer } from './pins/county-treasurer.tsx';",
+    );
+    expect(glyphs).toContain("import type { GlyphProps } from './types.ts';");
+    expect(glyphs).toContain(
       "export const PIN_GLYPHS = {\n  'county-treasurer': PinsCountyTreasurer,\n} as const satisfies Readonly<Record<OfficeArtId, ComponentType<GlyphProps>>>;",
     );
-    expect(index).toContain('export const OFFICE_ART_META = {');
-    expect(index).toContain("'county-treasurer': { spot: [8, 24], placeholderOf: null },");
-    expect(index).toContain("import type { ComponentType } from 'react';");
+    expect(glyphs).not.toContain('./offices/');
+    const ids = await generated('office-ids.ts');
+    expect(ids).toContain("export const OFFICE_ART_IDS = ['county-treasurer'] as const;");
+    expect(ids).toContain('export type OfficeArtId = (typeof OFFICE_ART_IDS)[number];');
+    expect(ids).toContain('export const OFFICE_ART_META = {');
+    expect(ids).toContain("'county-treasurer': { spot: [8, 24], placeholderOf: null },");
+    expect(ids).not.toContain('.tsx');
+    const index = await generated('index.ts');
+    expect(index).toContain("export { OFFICE_ART } from './office-art.ts';");
+    expect(index).toContain("export { PIN_GLYPHS } from './pin-glyphs.ts';");
+    expect(index).toContain("export { OFFICE_ART_IDS, OFFICE_ART_META } from './office-ids.ts';");
+    expect(index).toContain("export type { OfficeArtId } from './office-ids.ts';");
     expect(index).not.toContain('ISSUE_ICONS');
-    expect(index).not.toContain('IssueId');
+    expect(index).not.toContain('issue-icons');
+    expect(result.written).not.toContain('src/generated/issue-icons.ts');
   });
 
   it("a placeholder's meta names its relative", async () => {
@@ -321,11 +337,11 @@ describe('generateIllustrations', () => {
       ]),
     );
     expect(result.violations).toEqual([]);
-    const index = await readFile(join(root, 'src', 'generated', 'index.ts'), 'utf8');
-    expect(index).toContain(
+    const ids = await readFile(join(root, 'src', 'generated', 'office-ids.ts'), 'utf8');
+    expect(ids).toContain(
       "'state-treasurer': { spot: [8, 24], placeholderOf: 'county-treasurer' },",
     );
-    expect(index).toContain(
+    expect(ids).toContain(
       "export const OFFICE_ART_IDS = ['county-treasurer', 'state-treasurer'] as const;",
     );
   });

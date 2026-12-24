@@ -11,7 +11,9 @@ export function useInboxT(): { t: TFunction; locale: string } {
 }
 
 /** The sentence of an error code, as a failed load and a refusal's toast say it. */
-export function errorSentence(code: ErrorCode, t: TFunction): string {
+export function errorSentence(code: ErrorCode | null, t: TFunction): string {
   // This code's own sentence names a date, which nothing here holds.
-  return code === 'handle_change_too_soon' ? t('errors:generic') : t(`errors:${code}`);
+  return code === null || code === 'handle_change_too_soon'
+    ? t('errors:generic')
+    : t(`errors:${code}`);
 }

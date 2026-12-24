@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { MediaGrid } from '@/ui/components/media-grid';
+import { MediaGridLoading } from '@/ui/components/media-grid-loading';
 import { Screen } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -65,15 +65,7 @@ function ResultsLine(): JSX.Element {
 
 /** Cell skeletons in the grid's own layout. */
 function Tiles({ columns, gap }: { columns: 2 | 3 | 4; gap: 'pip' | 'x2' }): JSX.Element {
-  return (
-    <MediaGrid
-      columns={columns}
-      gap={gap}
-      cells={[]}
-      status="loading"
-      testID={EXPLORE_TEST_IDS.grid}
-    />
-  );
+  return <MediaGridLoading columns={columns} gap={gap} testID={EXPLORE_TEST_IDS.grid} />;
 }
 
 /** The results line, then its tiles. */

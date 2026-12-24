@@ -42,18 +42,30 @@ function apiFileDefining(apiFolder, name) {
   return files.length === 1 ? files[0] : null;
 }
 
-// A value imported by name from the shared package's entry arrives as
-// `@citizenrun/shared/root/<name>` and resolves to the module that exports it, found by following
-// the entry's re-exports, so a screen's first load carries the modules it reads and not the whole
-// entry (D-448). A name found nowhere, or in more than one module, resolves to the entry.
-const ROOT_ENTRY = '@citizenrun/shared';
-const ROOT_NAME_REQUEST = /^@citizenrun\/shared\/root\/([A-Za-z_$][\w$]*)$/;
+// A value imported by name from an entry babel.config.cjs splits (a package's, a feature's index,
+// the presenters') arrives as `<entry>/root/<name>` and resolves to the module that
+// exports it, found by following the entry's re-exports, so a screen's first load carries the
+// modules it reads and not the whole entry (D-448). A name found nowhere, or in more than one
+// module, resolves to the entry.
+const ROOT_NAME_REQUEST =
+  /^(@[a-z]+\/[a-z-]+(?:\/[a-z]+)?|@\/[a-z]+\/[a-z-]+)\/root\/([A-Za-z_$][\w$]*)$/;
+// A function of uuid arrives as `uuid/root/<name>`: the file of that name beside the entry, whose
+// default export it is. A name with no file is an error, as an import of it would be.
+const UUID_NAME_REQUEST = /^uuid\/root\/([A-Za-z\d]+)$/;
 const DECLARED =
   /^export (?:async function\*?|function\*?|const|let|class|enum) ([A-Za-z_$][\w$]*)/gm;
-const NAMED = /^export \{([^}]*)\}(?: from '([^']+)')?/gm;
-const STAR = /^export \* from '([^']+)'/gm;
+const NAMED = /^export \{([^}]*)\}(?: from ['"]([^'"]+)['"])?/gm;
+const IMPORTED = /^import \{([^}]*)\} from ['"]([^'"]+)['"]/gm;
+const STAR = /^export \* from ['"]([^'"]+)['"]/gm;
 
 const exportsByFile = new Map();
+
+/** The file a relative request names: our packages write the extension, the app and others do not. */
+function moduleFile(folder, request) {
+  const filePath = path.resolve(folder, request);
+  const written = ['', '.ts', '.tsx', '.js'].map((extension) => `${filePath}${extension}`);
+  return written.find((candidate) => fs.statSync(candidate, { throwIfNoEntry: false })?.isFile());
+}
 
 /** What one module exports: the names it defines, those it passes on, and the modules it opens. */
 function exportsOf(filePath) {
@@ -63,10 +75,20 @@ function exportsOf(filePath) {
     return known;
   }
   const source = fs.readFileSync(filePath, 'utf8');
-  const isLocal = (request) => request !== undefined && request.startsWith('.');
-  const from = (request) => path.resolve(path.dirname(filePath), request);
+  const from = (request) =>
+    request?.startsWith('.') ? moduleFile(path.dirname(filePath), request) : undefined;
   const own = new Set([...source.matchAll(DECLARED)].map((match) => match[1]));
   const passed = new Map();
+  // A name the module imports and exports again is defined where it was imported from.
+  const imported = new Map();
+  for (const [, clause, request] of source.matchAll(IMPORTED)) {
+    for (const part of clause.replace(/\/\/.*$/gm, '').split(',')) {
+      const name = part.trim();
+      if (name !== '' && !/\s/.test(name)) {
+        imported.set(name, request);
+      }
+    }
+  }
   for (const [, clause, request] of source.matchAll(NAMED)) {
     for (const part of clause.replace(/\/\/.*$/gm, '').split(',')) {
       const [name, alias] = part.trim().split(/\s+as\s+/);
@@ -74,17 +96,17 @@ function exportsOf(filePath) {
         continue;
       }
       // A renamed export, or one of another package, exists under that name in this module alone.
-      if (alias !== undefined || !isLocal(request)) {
+      const next = from(request ?? imported.get(name));
+      if (alias !== undefined || next === undefined) {
         own.add(alias ?? name);
       } else {
-        passed.set(name, from(request));
+        passed.set(name, next);
       }
     }
   }
   const stars = [...source.matchAll(STAR)]
-    .map((match) => match[1])
-    .filter(isLocal)
-    .map(from);
+    .map((match) => from(match[1]))
+    .filter((next) => next !== undefined);
   const found = { mtimeMs, own, passed, stars };
   exportsByFile.set(filePath, found);
   return found;
@@ -129,9 +151,21 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   }
   const rootName = ROOT_NAME_REQUEST.exec(moduleName);
   if (rootName) {
-    const entry = resolveUpstream(context, ROOT_ENTRY, platform);
-    const files = entry.type === 'sourceFile' ? modulesDefining(entry.filePath, rootName[1]) : [];
+    const [, rootEntry, name] = rootName;
+    const entry = resolveUpstream(context, rootEntry, platform);
+    const files = entry.type === 'sourceFile' ? modulesDefining(entry.filePath, name) : [];
     return files.length === 1 ? { type: 'sourceFile', filePath: files[0] } : entry;
+  }
+  const uuidName = UUID_NAME_REQUEST.exec(moduleName);
+  if (uuidName) {
+    const entry = resolveUpstream(context, 'uuid', platform);
+    const filePath =
+      entry.type === 'sourceFile'
+        ? moduleFile(path.dirname(entry.filePath), `./${uuidName[1]}.js`)
+        : undefined;
+    return filePath
+      ? { type: 'sourceFile', filePath }
+      : resolveUpstream(context, moduleName, platform);
   }
   return resolveUpstream(context, moduleName, platform);
 };

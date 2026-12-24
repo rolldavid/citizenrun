@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -13,6 +13,7 @@ import {
   bundleTable,
   entryChunkNames,
   groupChunks,
+  lazyPatternsFor,
   measureBundle,
   normaliseSource,
   parseChunk,
@@ -23,6 +24,7 @@ import {
   sourcesOf,
   writeBaseline,
 } from './check-bundle.ts';
+import { repoRoot } from './lib/repo-root.ts';
 
 const CHUNK_DIR = '_expo/static/js/web';
 const LAZY = [
@@ -406,6 +408,46 @@ describe('check-bundle', () => {
     expect(bundleProblems(measures, CONFIG.limitBytes)).toEqual([
       `route index: the lazy module ${MAPLIBRE_MODULE} is in the route's entry, common or route chunk (D-164)`,
     ]);
+  });
+
+  it('an exception lifts a lazy module for its own routes and for no other', () => {
+    const lazy = ['a/', { module: 'b/', except: ['map', 'explore'] }];
+    expect(lazyPatternsFor('map', lazy)).toEqual(['a/']);
+    expect(lazyPatternsFor('index', lazy)).toEqual(['a/', 'b/']);
+
+    writeFixtureExport({ smallShared: ['/packages/shared/src/small.ts', `/${MAPLIBRE_MODULE}`] });
+    const config = (except: string[]): BundleConfig =>
+      BundleConfigSchema.parse({
+        ...CONFIG,
+        lazy: [{ module: 'node_modules/maplibre-gl/', except }],
+      });
+    expect(measureBundle(distDir, root, config(['index']))[0]?.lazyModules).toEqual([]);
+    expect(measureBundle(distDir, root, config(['other']))[0]?.lazyModules).toEqual([
+      MAPLIBRE_MODULE,
+    ]);
+    expect(
+      BundleConfigSchema.safeParse({ ...CONFIG, lazy: [{ module: 'b/', except: [] }] }).success,
+    ).toBe(false);
+  });
+
+  it('an exception for a route the check does not measure fails', () => {
+    expect(
+      bundleProblems([measure(400000)], 500000, {}, [{ module: 'b/', except: ['index', 'gone'] }]),
+    ).toEqual(['lazy module b/: its exception gone is not measured, remove it']);
+  });
+
+  it('the configuration lists every route of the app but the development ones', () => {
+    const app = join(repoRoot(), 'apps/mobile/app');
+    const routes = readdirSync(app, { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.tsx'))
+      .map((file) => file.slice(0, -'.tsx'.length))
+      .filter((file) => !/(?:^|\/)(?:_layout|\+native-intent)$/.test(file))
+      .filter((file) => !file.startsWith('dev/'));
+    const config = BundleConfigSchema.parse(
+      JSON.parse(readFileSync(join(repoRoot(), 'docs/perf/web-bundle.json'), 'utf8')),
+    );
+    expect([...config.routes].sort()).toEqual(routes.sort());
+    expect(Object.keys(config.baseline).sort()).toEqual([...config.routes].sort());
   });
 
   it('finds a nested bracketed route and counts only the layouts on its path', () => {

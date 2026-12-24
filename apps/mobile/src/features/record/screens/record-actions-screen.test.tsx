@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -13,6 +13,7 @@ import type {
 } from '../view-models/record-actions.types';
 
 import { RecordActionsScreenView } from './record-actions-screen';
+import { loadRecordActionsPage } from '../components/record-actions-page-loader';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -75,6 +76,11 @@ afterEach(() => {
   cleanup();
   setViewport(...COMPACT);
 });
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadRecordActionsPage();
+}, 60_000);
 
 describe('RecordActionsScreenView', () => {
   it('renders every fixture', () => {

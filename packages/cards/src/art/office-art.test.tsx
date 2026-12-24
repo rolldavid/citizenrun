@@ -5,7 +5,8 @@ import type { OfficeArtId } from '../generated/index.ts';
 import { OFFICE_TYPE_ILLUSTRATION } from '../generated/office-type-illustrations.ts';
 import { draw, elementsOf, walk } from '../regions/testing/tree.ts';
 import type { Drawn } from '../regions/testing/tree.ts';
-import { hasOfficeType, illustrationFor, OfficeArt, OfficeArtSvg } from './office-art.tsx';
+import { hasOfficeType, illustrationFor } from './illustration.ts';
+import { OfficeArt, OfficeArtSvg } from './office-art.tsx';
 
 const FLAT = { ink: 'I', paper: 'P', tone: 'T', spot: 'S' };
 const ROLES = { ...FLAT, body: ['B1', 'B2'] as const };

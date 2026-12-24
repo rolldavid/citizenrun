@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { G, Svg, svgRootProps } from '@citizenrun/cards/primitives';
-import { PIN_GLYPHS } from '../generated/index.ts';
-import type { OfficeArtId } from '../generated/index.ts';
+import type { OfficeArtId } from '../generated/office-ids.ts';
+import { PIN_GLYPHS } from '../generated/pin-glyphs.ts';
 
 // CARD-office-glyphs: the wrappers for the one-color office glyphs. The view box and the divisor 24
 // are the glyphs' source grid, not visual sizes.

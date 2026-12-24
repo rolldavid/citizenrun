@@ -16,7 +16,8 @@ import type { ClosingInput } from '@/ui/components/deadline-line';
 import type { OfficeCardProps } from '@/ui/components/office-card';
 
 import { issueShortName } from './issue-short-name';
-import { officePayMaximum, officeWinLine, WIN_LINE_BUDGET } from './office-row-parts';
+import { officePayMaximum } from './office-row-parts';
+import { officeWinLine, WIN_LINE_BUDGET } from './office-win-line';
 import { deadlineDate } from './present-deadline-block';
 import { presentRunSlot } from './present-run-slot';
 

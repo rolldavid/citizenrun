@@ -29,11 +29,21 @@ const SettledSchema = z.strictObject({
 });
 export type SettledMiss = z.infer<typeof SettledSchema>;
 
+/**
+ * Code no listed route may hold on its first load. A plain pattern holds for every listed route.
+ * One with `except` leaves out the routes named there, whose own page that code is.
+ */
+const LazySchema = z.union([
+  z.string().min(1),
+  z.strictObject({ module: z.string().min(1), except: z.array(z.string().min(1)).min(1) }),
+]);
+export type LazyEntry = z.infer<typeof LazySchema>;
+
 /** The shape of `docs/perf/web-bundle.json` (D-164, D-448, D-822, D-711). */
 export const BundleConfigSchema = z.strictObject({
   limitBytes: z.number().int().positive(),
   routes: z.array(z.string().min(1)).min(1),
-  lazy: z.array(z.string().min(1)),
+  lazy: z.array(LazySchema),
   settled: z.record(z.string(), SettledSchema).optional(),
   baseline: z.record(z.string(), SizesSchema),
 });
@@ -101,6 +111,13 @@ function layoutFileCandidates(route: string): string[] {
 /** True when `module` matches a `lazy` pattern: the pattern starts the path or follows a `/`. */
 export function matchesLazy(module: string, pattern: string): boolean {
   return module.startsWith(pattern) || module.includes(`/${pattern}`);
+}
+
+/** The `lazy` patterns that hold for `route`. */
+export function lazyPatternsFor(route: string, lazy: readonly LazyEntry[]): string[] {
+  return lazy.flatMap((entry) =>
+    typeof entry === 'string' ? [entry] : entry.except.includes(route) ? [] : [entry.module],
+  );
 }
 
 /** The file names of the chunks `index.html` loads with a script tag. */
@@ -200,14 +217,21 @@ export function sizeGroups(groups: RouteGroups, sizeOf: (name: string) => number
 /**
  * One line per failure: a route with no chunk, a route at or over the limit (or, for a route whose
  * miss settled, over its settled figure), a route or layout whose chunk list was not found, a chunk
- * the export lacks, a lazy module loaded, a settled entry for a route the check does not measure.
+ * the export lacks, a lazy module loaded, a settled entry or a lazy exception for a route the check
+ * does not measure.
  */
 export function bundleProblems(
   measures: readonly RouteMeasure[],
   limitBytes: number,
   settled: Readonly<Record<string, SettledMiss>> = {},
+  lazy: readonly LazyEntry[] = [],
 ): string[] {
   const problems: string[] = [];
+  for (const { module, except } of lazy.filter((entry) => typeof entry !== 'string')) {
+    for (const route of except.filter((name) => !measures.some(({ route }) => route === name))) {
+      problems.push(`lazy module ${module}: its exception ${route} is not measured, remove it`);
+    }
+  }
   for (const route of Object.keys(settled).sort()) {
     if (!measures.some((measure) => measure.route === route)) {
       problems.push(`settled miss for ${route}: the route is not measured, remove the entry`);
@@ -391,7 +415,7 @@ export function measureBundle(distDir: string, root: string, config: BundleConfi
   const entryNames = entryChunkNames(html);
   const chunks = readChunks(distDir, root);
   return config.routes.map((route) => {
-    const groups = groupChunks(route, chunks, entryNames, config.lazy);
+    const groups = groupChunks(route, chunks, entryNames, lazyPatternsFor(route, config.lazy));
     return {
       route,
       routeFile: groups.routeFile,
@@ -481,7 +505,7 @@ export async function main(args: readonly string[]): Promise<number> {
   for (const note of settledNotes(measures, config)) {
     console.log(note);
   }
-  const problems = bundleProblems(measures, config.limitBytes, config.settled);
+  const problems = bundleProblems(measures, config.limitBytes, config.settled, config.lazy);
   for (const problem of problems) {
     console.error(problem);
   }

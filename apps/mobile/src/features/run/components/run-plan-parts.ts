@@ -1,4 +1,4 @@
-import type { TFunction } from '@citizenrun/shared';
+import type { ErrorCode, TFunction } from '@citizenrun/shared';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FocusEvent, ViewStyle } from 'react-native';
@@ -42,6 +42,13 @@ export function useRunPresent(): { t: TFunction; ctx: PresentCtx } {
   const ctx = useMemo<PresentCtx>(() => ({ locale, now }), [locale, now]);
   // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
   return { t: t as unknown as TFunction, ctx };
+}
+
+/** The sentence of an error code; the one code whose sentence needs a date reads the generic one. */
+export function errorSentence(code: ErrorCode | null, t: TFunction): string {
+  return code === null || code === 'handle_change_too_soon'
+    ? t('errors:generic')
+    : t(`errors:${code}`);
 }
 
 // The room a focus ring takes outside its control. A scroll area cuts off what leaves it, so the

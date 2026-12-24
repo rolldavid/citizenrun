@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Circle, Path, Rect } from '@citizenrun/cards/primitives';
-import { OFFICE_ART_META } from '../generated/index.ts';
-import type * as Generated from '../generated/index.ts';
+import { OFFICE_ART_META } from '../generated/office-ids.ts';
+import type * as Generated from '../generated/office-ids.ts';
 import { draw, walk } from '../regions/testing/tree.ts';
 import { OfficeArt } from './office-art.tsx';
 
 // No source is a copy once the set is final, so a copy is made here: the state treasurer becomes a
 // placeholder of the county treasurer, and the wrapper must still draw it like any drawing.
-vi.mock('../generated/index.ts', async (importOriginal) => {
+vi.mock('../generated/office-ids.ts', async (importOriginal) => {
   const generated = await importOriginal<typeof Generated>();
   return {
     ...generated,

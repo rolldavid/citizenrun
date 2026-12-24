@@ -2,7 +2,7 @@ import { itemUrl } from '@citizenrun/shared/record';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { NowOverrideContext } from '@/lib/now';
 import {
@@ -44,6 +44,7 @@ import { useRecordIssueViewModel } from '../view-models/use-record-issue-view-mo
 import { voteRow } from '../view-models/vote-fixture-builders';
 
 import { RecordIssueScreenView, useRecordIssueScreenModel } from './record-issue-screen';
+import { loadRecordIssuePage } from '../components/record-issue-page-loader';
 
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
@@ -184,6 +185,11 @@ afterEach(() => {
   vi.useRealTimers();
   setViewport(...COMPACT);
 });
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadRecordIssuePage();
+}, 60_000);
 
 describe('RecordIssueScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {

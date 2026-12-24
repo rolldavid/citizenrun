@@ -38,8 +38,10 @@ export function useFundingWords(): FundingWords {
 
 /**
  * The sentence of an error code. The one code whose sentence holds a date these screens do not have
- * reads the generic sentence.
+ * reads the generic sentence, as a failure without a code does.
  */
-export function errorSentence(code: string, t: TFunction): string {
-  return code === 'handle_change_too_soon' ? t('errors:generic') : t(`errors:${code}`);
+export function errorSentence(code: string | null, t: TFunction): string {
+  return code === null || code === 'handle_change_too_soon'
+    ? t('errors:generic')
+    : t(`errors:${code}`);
 }

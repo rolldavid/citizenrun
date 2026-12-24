@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/post/view-models/create.fixtures';
 import type { CreateViewModel } from '@/features/post/view-models/create.types';
@@ -17,6 +17,7 @@ import { gutter, size, space } from '@/ui/tokens';
 import { boxWidthFor } from '../components/create-frame';
 
 import { CreateScreenView } from './create-screen';
+import { loadCreateLater } from '../components/create-later-loader';
 
 /** What the screen hands the cropper. */
 type CropperProps = Parameters<typeof LazyCropper>[0];
@@ -175,6 +176,11 @@ function cropBox(): HTMLElement {
 const RATIO_ROW = space.x4 + size.segmented;
 /** The box is four wide by five high. */
 const BOX = 4 / 5;
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadCreateLater();
+}, 60_000);
 
 beforeEach(() => {
   markNavigationReady();

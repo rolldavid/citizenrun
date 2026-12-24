@@ -3,7 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { act, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
@@ -23,6 +23,7 @@ import { ExploreScreen } from '../screens/explore-screen';
 
 import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
 import { clearFirstOpenSession } from './first-open-session';
+import { loadExploreReady } from '../components/explore-ready-loader';
 
 /** What a list hands the list library, as far as the stand-in reads it. */
 type Handed = {
@@ -118,6 +119,11 @@ async function gridDrawn(): Promise<void> {
     }
   }
 }
+
+// What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
+beforeAll(async () => {
+  await loadExploreReady();
+}, 60_000);
 
 beforeEach(() => {
   stub = installApiStub([]);

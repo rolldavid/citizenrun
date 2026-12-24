@@ -1,7 +1,7 @@
 import { FEED_CONSTANTS, assertNever, formatDate } from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
 import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citizenrun/shared';
-import { illustrationFor } from '../art/office-art.tsx';
+import { illustrationFor } from '../art/illustration.ts';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext, FeedCanvasOptions } from '../feed.ts';
 import { measureText } from '../layout-text.ts';
@@ -333,3 +333,6 @@ export function altTextSentences(data: RunAgainstData, t: TFunction, ctx: CardCo
 export function altText(data: RunAgainstData, t: TFunction, ctx: CardContext): string {
   return altTextSentences(data, t, ctx).join(' ');
 }
+
+// The package's entry exports it under this name, which an app build looks up in this module.
+export { altText as runAgainstAltText };

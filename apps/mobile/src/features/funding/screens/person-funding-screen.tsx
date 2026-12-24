@@ -5,23 +5,20 @@ import type { ViewStyle } from 'react-native';
 
 import type { ItemFocus } from '@/features/record';
 import { goBack } from '@/lib/navigation';
+import { drawnState } from '@/lib/on-demand';
 import { head } from '@/platform/head';
-import { PersonRow } from '@/ui/components/person-row';
 import { Rule } from '@/ui/components/rule';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
 import { space } from '@/ui/tokens';
 
 import { FUNDING_TEST_IDS } from '../components/funding-ids';
+import { FundingLoading } from '../components/funding-section-loading';
 import { useFundingWords } from '../components/funding-words';
-import { usePublicPageReady } from '../components/public-page';
+import { usePersonFundingPage } from '../components/person-funding-page-loader';
 import { PageFailed, PageNotFound, PageOffline } from '../components/screen-states';
 import type { PersonFundingViewModel } from '../view-models/person-funding.types';
 import { usePersonFundingViewModel } from '../view-models/use-person-funding-view-model';
-
-import { FundingSectionBlock } from './funding-section-screen';
-
-type ReadyFunding = Extract<PersonFundingViewModel, { status: 'ready' }>;
 
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
 const RULE: ViewStyle = { paddingVertical: space.x4 };
@@ -72,44 +69,16 @@ function PersonFundingLoading(): JSX.Element {
         <View {...QUIET} style={RULE}>
           <Rule variant="strong" />
         </View>
-        <FundingSectionBlock model={{ status: 'loading' }} />
-      </View>
-    </Frame>
-  );
-}
-
-/**
- * The screen itself: the person, a rule, and the Funding section as the person's page draws it.
- * Nothing here asks the reader to do anything for the person: the only ways on are back, the
- * person's page, the rows' own taps and "Report a problem".
- */
-function PersonFundingPage({ vm }: { vm: ReadyFunding }): JSX.Element {
-  const { person, section, publicPage } = vm.data;
-  usePublicPageReady(publicPage);
-  return (
-    <Frame back={person.href} offline={vm.stale}>
-      <View style={PAGE}>
-        <PersonRow
-          image={person.photo === null ? null : { key: person.photo.key, url: person.photo.url }}
-          name={person.name}
-          handle={null}
-          line={person.line}
-          tag={null}
-          action={null}
-          href={person.href}
-          testID={FUNDING_TEST_IDS.person}
-        />
-        <View style={RULE}>
-          <Rule variant="strong" />
-        </View>
-        <FundingSectionBlock model={section} />
+        <FundingLoading />
       </View>
     </Frame>
   );
 }
 
 function PersonFundingStates({ vm }: { vm: PersonFundingViewModel }): JSX.Element {
-  switch (vm.status) {
+  // What draws the person arrives on demand: the loading blocks keep its place until then.
+  const shown = drawnState(vm, usePersonFundingPage());
+  switch (shown.status) {
     case 'loading':
       return <PersonFundingLoading />;
     case 'notFound':
@@ -125,8 +94,8 @@ function PersonFundingStates({ vm }: { vm: PersonFundingViewModel }): JSX.Elemen
       return (
         <Frame back="/">
           <PageFailed
-            code={vm.code}
-            onRetry={vm.onRetry}
+            code={shown.code}
+            onRetry={shown.onRetry}
             retryTestID={FUNDING_TEST_IDS.screenRetry}
           />
         </Frame>
@@ -134,13 +103,17 @@ function PersonFundingStates({ vm }: { vm: PersonFundingViewModel }): JSX.Elemen
     case 'offline':
       return (
         <Frame back="/">
-          <PageOffline onRetry={vm.onRetry} retryTestID={FUNDING_TEST_IDS.screenRetry} />
+          <PageOffline onRetry={shown.onRetry} retryTestID={FUNDING_TEST_IDS.screenRetry} />
         </Frame>
       );
     case 'ready':
-      return <PersonFundingPage vm={vm} />;
+      return (
+        <Frame back={shown.vm.data.person.href} offline={shown.vm.stale}>
+          <shown.parts.PersonFundingPage vm={shown.vm} />
+        </Frame>
+      );
     default:
-      return assertNever(vm);
+      return assertNever(shown);
   }
 }
 

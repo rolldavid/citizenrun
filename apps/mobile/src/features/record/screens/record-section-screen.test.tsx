@@ -7,7 +7,7 @@ import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Text } from '@/ui/components/text';
-import { RECORD_SECTION_TEST_IDS } from '@/ui/present/present-record';
+import { RECORD_SECTION_TEST_IDS } from '@/ui/present/record-section-ids';
 import { color } from '@/ui/tokens';
 
 import { FOOTERS, TOPIC_A, TOPIC_B, family, line } from '../view-models/record-fixture-builders';

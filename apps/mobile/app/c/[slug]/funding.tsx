@@ -6,6 +6,7 @@ import {
   cycleParam,
   personFundingFocus,
 } from '@/features/funding';
+import { loadPersonFundingPage } from '@/features/funding/components/person-funding-page-loader';
 import { RecordCatalogs } from '@/lib/record-catalogs';
 
 export default function PersonFundingRoute() {
@@ -18,7 +19,7 @@ export default function PersonFundingRoute() {
     committees?: string;
   }>();
   return (
-    <RecordCatalogs>
+    <RecordCatalogs warm={loadPersonFundingPage}>
       <PersonFundingScreen
         slug={params.slug}
         focus={personFundingFocus(params)}

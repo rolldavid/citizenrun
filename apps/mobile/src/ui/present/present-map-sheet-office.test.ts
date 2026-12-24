@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { winLineOf } from '@/lib/view-models/win';
 
-import { WIN_LINE_BUDGET } from './office-row-parts';
+import { WIN_LINE_BUDGET } from './office-win-line';
 import {
   FIXTURE_NOW,
   LAST_RESULT_FIXTURES,

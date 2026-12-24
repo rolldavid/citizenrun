@@ -32,7 +32,6 @@ import type { VoteRowDetailProps } from '@/ui/components/vote-row-detail';
 
 import type { ReportControl } from './present-funding';
 import {
-  RECORD_SECTION_TEST_IDS,
   presentAttendance,
   presentCommitteeList,
   presentDocumentRow,
@@ -51,6 +50,7 @@ import {
   presentVoteRow,
   presentVoteRowDetail,
 } from './present-record';
+import { RECORD_SECTION_TEST_IDS } from './record-section-ids';
 import type { RecordTopicBind } from './present-record';
 
 const { t } = createI18n();

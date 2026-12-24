@@ -29,7 +29,8 @@ import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
 
 import { MeasureRollCall } from '../components/measure-roll-call';
-import { ReportSheetHost, errorSentence, useRecordWords } from '../components/report-sheet-host';
+import { errorSentence, useRecordWords } from '../components/record-words';
+import { ReportSheetHost } from '../components/report-sheet-host';
 import type { MeasureViewModel } from '../view-models/measure.types';
 import type { PublicPageChrome } from '../view-models/public-page.types';
 import type { ItemFocus } from '../view-models/shared.types';

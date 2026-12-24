@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 import type { IssueId } from '@citizenrun/shared';
 import { G, Svg, svgRootProps } from '@citizenrun/cards/primitives';
 import { round1 } from '../canvas.ts';
-import { ISSUE_ICONS } from '../generated/index.ts';
+import { ISSUE_ICONS } from '../generated/issue-icons.ts';
 
 // CARD-art-gen wrappers for the issue icons. The view box and the divisor 24 are the icons' source
 // grid, not visual sizes.
