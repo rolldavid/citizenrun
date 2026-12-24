@@ -5,6 +5,7 @@ import * as fixtures from '@/features/settings/view-models/settings-privacy.fixt
 import type { SettingsPrivacyViewModel } from '@/features/settings/view-models/settings-privacy.types';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { ToastHost } from '@/ui/components/toast';
+import { opacity, space } from '@/ui/tokens';
 
 import { SettingsPrivacyScreenView } from './settings-privacy-screen';
 
@@ -65,6 +66,29 @@ function draw(vm: SettingsPrivacyViewModel): HTMLElement {
   return screen.getByTestId('settings.privacy');
 }
 
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  let drawn = 0;
+  for (const role of CONTROL_ROLES) {
+    const controls = screen.queryAllByRole(role);
+    drawn += controls.length;
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      controls.length,
+    );
+  }
+  // Every state has a control: a bare page would pass for a named one.
+  expect(drawn, fixture).toBeGreaterThan(0);
+}
+
+describe('renders every fixture with named controls', () => {
+  it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+    draw(vm);
+    expectNamedControls(name);
+  });
+});
+
 describe('SettingsPrivacyScreenView', () => {
   it('renders every fixture', () => {
     expect(Object.keys(FIXTURES)).toHaveLength(16);
@@ -76,6 +100,33 @@ describe('SettingsPrivacyScreenView', () => {
         headings.map((heading) => heading.textContent),
         name,
       ).toEqual(['Privacy']);
+    }
+  });
+
+  it('sets the sentence about the profile apart from the first switch', () => {
+    draw(fixtures.privacyAll);
+    const box = screen.getByTestId('settings.privacy-personalize').parentElement as HTMLElement;
+    expect(window.getComputedStyle(box).marginTop).toBe(`${String(space.x6)}px`);
+  });
+
+  it('shows that a choice is being saved', () => {
+    for (const [vm, group, other] of [
+      [fixtures.privacyDmSaving, 'settings.dm-policy', 'settings.privacy-tags'],
+      [fixtures.privacyTagsSaving, 'settings.privacy-tags', 'settings.dm-policy'],
+    ] as const) {
+      cleanup();
+      setViewport(390, 844);
+      renderWithProviders(
+        <ToastHost>
+          <SettingsPrivacyScreenView vm={vm} />
+        </ToastHost>,
+        { reducedMotion: true },
+      );
+      // The low point of the pulse, held while the group waits.
+      expect(screen.getByTestId(group).parentElement?.style.opacity).toBe(
+        String(opacity.skeletonLow),
+      );
+      expect(screen.getByTestId(other).parentElement?.style.opacity).toBe('1');
     }
   });
 

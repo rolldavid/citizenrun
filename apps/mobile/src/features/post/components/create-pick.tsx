@@ -147,7 +147,7 @@ export function PickButtons({
 }
 
 /**
- * The pick stage of the dialog: the drop zone, filling the media pane. While a file is held over
+ * The pick stage of the dialog: the drop zone, in the media pane. While a file is held over
  * the page the zone is named by what dropping it does.
  */
 export function PickDrop({ vm }: { vm: CreateViewModel }): JSX.Element {

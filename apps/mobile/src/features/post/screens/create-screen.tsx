@@ -58,7 +58,7 @@ export function CreateScreenView({ vm }: { vm: CreateViewModel }): JSX.Element {
         return inDialog
           ? {
               media: <PickDrop vm={vm} />,
-              mediaFit: 'fill',
+              mediaFit: 'inset',
               // The pane at the right holds what went wrong, and nothing else.
               controls: notice,
               notice: null,
