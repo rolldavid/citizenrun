@@ -1,6 +1,6 @@
 import { NONCE_TTL_MS } from '@citizenrun/shared';
 import type { NonceResult } from '@citizenrun/shared';
-import { act, render, waitFor } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { useEffect } from 'react';
 import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -122,25 +122,46 @@ function busy(): boolean {
   return current?.busy ?? false;
 }
 
-async function mounted(intent: SignInIntent = 'sign_in'): Promise<ReturnType<typeof render>> {
-  const view = render(<Harness intent={intent} />);
-  // Each button is bound on its own render, so a test that presses Google waits for Google too.
-  await waitFor(() => {
-    expect(lastAppleProps().disabled).toBe(false);
-    expect(lastGoogleProps().disabled).toBe(false);
+/** One turn of the event loop, with the updates it brings. */
+async function turn(): Promise<void> {
+  await act(async () => {
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
+    });
   });
-  return view;
 }
 
 /** Lets the stubbed requests answer while setTimeout is faked. */
 async function settle(): Promise<void> {
   for (let round = 0; round < 10; round += 1) {
-    await act(async () => {
-      await new Promise<void>((resolve) => {
-        setImmediate(resolve);
-      });
-    });
+    await turn();
   }
+}
+
+// A press answers after a count of turns, not after a time, so a busy machine cannot fail a case.
+const MAX_TURNS = 200;
+
+/** Runs `check` after each turn of the event loop until it passes; its last failure is thrown. */
+async function until(check: () => void): Promise<void> {
+  for (let round = 1; round < MAX_TURNS; round += 1) {
+    try {
+      check();
+      return;
+    } catch {
+      await turn();
+    }
+  }
+  check();
+}
+
+async function mounted(intent: SignInIntent = 'sign_in'): Promise<ReturnType<typeof render>> {
+  const view = render(<Harness intent={intent} />);
+  // Each button is bound on its own render, so a test that presses Google waits for Google too.
+  await until(() => {
+    expect(lastAppleProps().disabled).toBe(false);
+    expect(lastGoogleProps().disabled).toBe(false);
+  });
+  return view;
 }
 
 beforeEach(() => {
@@ -165,7 +186,7 @@ describe('useProviders', () => {
   it('draws no button the build cannot offer', async () => {
     authFake.scriptAvailability({ apple: false, google: true });
     render(<Harness intent="sign_in" />);
-    await waitFor(() => {
+    await until(() => {
       expect(current?.googleButton).not.toBeNull();
     });
     expect(current?.appleButton).toBeNull();
@@ -176,10 +197,10 @@ describe('useProviders', () => {
       .spyOn(auth, 'prepare')
       .mockRejectedValue(new PlatformNotReadyError('auth', 'prepare'));
     render(<Harness intent="sign_in" />);
-    await waitFor(() => {
+    await until(() => {
       expect(nonceRequests()).toHaveLength(1);
     });
-    await waitFor(() => {
+    await until(() => {
       expect(prepare).toHaveBeenCalledTimes(1);
     });
     await settle();
@@ -288,7 +309,7 @@ describe('useProviders', () => {
     act(() => {
       authFake.emitApple({ kind: 'token', idToken: 'fixture-id-token', code: null, name: null });
     });
-    await waitFor(() => {
+    await until(() => {
       expect(onAttempt).toHaveBeenCalledTimes(1);
     });
 
@@ -315,7 +336,7 @@ describe('useProviders', () => {
         name: { givenName: 'Fixture', familyName: null },
       });
     });
-    await waitFor(() => {
+    await until(() => {
       expect(onAttempt).toHaveBeenCalledTimes(1);
     });
     expect(onAttempt).toHaveBeenCalledWith({
@@ -338,7 +359,7 @@ describe('useProviders', () => {
     act(() => {
       authFake.emitApple({ kind: 'handoff', code });
     });
-    await waitFor(() => {
+    await until(() => {
       expect(onAttempt).toHaveBeenCalledTimes(1);
     });
     const post = stub.requests.find((request) => request.path === '/v1/auth/apple/handoff');
@@ -355,7 +376,7 @@ describe('useProviders', () => {
       code: 'identity_token_invalid',
       retryAfterSeconds: null,
     });
-    await waitFor(() => {
+    await until(() => {
       expect(lastAppleProps()).toMatchObject({ nonceHash: 'hash-2', disabled: false });
     });
     act(() => {
@@ -366,7 +387,7 @@ describe('useProviders', () => {
       code: 'signup_limit_reached',
       retryAfterSeconds: null,
     });
-    await waitFor(() => {
+    await until(() => {
       expect(lastAppleProps()).toMatchObject({ nonceHash: 'hash-3', disabled: false });
     });
     act(() => {
@@ -390,7 +411,7 @@ describe('useProviders', () => {
       code: 'provider_unavailable',
       retryAfterSeconds: null,
     });
-    await waitFor(() => {
+    await until(() => {
       expect(lastGoogleProps()).toMatchObject({ nonceHash: 'hash-2', disabled: false });
     });
     act(() => {
@@ -409,7 +430,7 @@ describe('useProviders', () => {
     act(() => {
       authFake.emitGoogle({ kind: 'token', idToken: 'fixture-id-token' });
     });
-    await waitFor(() => {
+    await until(() => {
       expect(onAttempt).toHaveBeenCalledWith({
         kind: 'refused',
         code: 'rate_limited',
@@ -496,10 +517,10 @@ describe('useProviders', () => {
       authFake.emitGoogle({ kind: 'cancelled' });
     });
     expect(lastGoogleProps().disabled).toBe(true);
-    await waitFor(() => {
+    await until(() => {
       expect(nonceRequests()).toHaveLength(2);
     });
-    await waitFor(() => {
+    await until(() => {
       expect(lastGoogleProps()).toMatchObject({ nonceHash: 'hash-2', disabled: false });
     });
   });
@@ -509,7 +530,7 @@ describe('useProviders', () => {
     act(() => {
       authFake.emitGoogle({ kind: 'token', idToken: 'fixture-id-token' });
     });
-    await waitFor(() => {
+    await until(() => {
       expect(onAttempt).toHaveBeenCalledTimes(1);
     });
     const post = stub.requests.find((request) => request.path === '/v1/auth/google');
