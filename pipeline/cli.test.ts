@@ -4309,14 +4309,18 @@ describe('daily-plan and adapter-health commands', () => {
     // Explicit --period 2026-12-31 snapshots across all 51 states and reports states without a copy.
     printed.length = 0;
     expect(await main(['snapshot-rosters', '--period', '2026-12-31'], deps)).toBe(0);
-    expect(printed.join('\n')).toContain('snapshot-rosters period=2026-12-31 states=51 copied=2 skipped=0');
+    expect(printed.join('\n')).toContain(
+      'snapshot-rosters period=2026-12-31 states=51 copied=2 skipped=0',
+    );
     expect(printed.join('\n')).toContain('states_without_copy=');
     expect(await preset.head(rosterSnapshotKey('2026-12-31', 'PA', 'judges'))).not.toBeNull();
     expect(await preset.head(rosterSnapshotKey('2026-12-31', 'OH', 'judges'))).not.toBeNull();
 
     // Second run for the same explicit period skips already-copied snapshots.
     printed.length = 0;
-    expect(await main(['snapshot-rosters', '--period', '2026-12-31', '--state', 'PA,OH'], deps)).toBe(0);
+    expect(
+      await main(['snapshot-rosters', '--period', '2026-12-31', '--state', 'PA,OH'], deps),
+    ).toBe(0);
     expect(printed.join('\n')).toContain(
       'snapshot-rosters period=2026-12-31 states=2 copied=0 skipped=2',
     );

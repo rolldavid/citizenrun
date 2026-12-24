@@ -28,9 +28,6 @@ export function resolveVaGeneral(
   if (
     source.id !== 'va-results' ||
     source.severalPerDate === true ||
-    (source.resolver !== undefined &&
-      source.resolver !== 'filing_map' &&
-      source.resolver !== 'inventory') ||
     parse.state !== 'VA' ||
     !parse.today ||
     date > parse.today ||

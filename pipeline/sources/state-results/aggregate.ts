@@ -82,8 +82,7 @@ export function tallyToResult(input: {
   readonly sourceUrl: string;
   readonly checkedAt: string;
 }): BResult | { readonly skipped: 'too_many_candidates' | 'tie' } {
-  const magnitude =
-    input.magnitude !== null && input.magnitude >= 1 ? input.magnitude : null;
+  const magnitude = input.magnitude !== null && input.magnitude >= 1 ? input.magnitude : null;
   const order = input.tally.candidates
     .map((candidate) => ({
       name: candidate.name,

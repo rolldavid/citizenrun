@@ -377,8 +377,7 @@ const RECAP_CITY_CONTEST =
   /\b(?:mayor|city\s+council|city\s+commission(?:er)?s?|city\s+alderman|board\s+of\s+commissioners?\s+(?:of\s+)?(?:the\s+)?city|council\s+member\s+(?:of\s+)?(?:the\s+)?city)\b/iu;
 const RECAP_SKIP_LINE =
   /^(?:precinct\b|registered\s+voters\b|ballots\s+cast\b|voter\s+turnout\b|page\s+\d+|official\s+(?:results|recap|general)|precinct\s+results\s+report|summary\s+results\s+report|election\s+summary|total\s+votes\s+cast|cast\s+votes|overvotes?|undervotes?|times\s+counted|precincts\s+reporting|statistics|turnout|absentee|election\s+day|early\s+voting|mail-?in|provisional|total\s+ballots|candidate\s+party|choice\s+party|commonwealth\s+of\s+kentucky|county\s+board\s+of\s+elections|general\s+election\s+held\s+on|primary\s+election\s+held\s+on|november\s+\d{1,2},\s+\d{4}|certified\s+by|state\s+board\s+of\s+elections)/iu;
-const RECAP_COUNTY_HEADER =
-  /\b([A-Z][A-Za-z.' -]{1,35}?)\s+COUNTY(?:,\s*(?:KENTUCKY|KY))?\b/u;
+const RECAP_COUNTY_HEADER = /\b([A-Z][A-Za-z.' -]{1,35}?)\s+COUNTY(?:,\s*(?:KENTUCKY|KY))?\b/u;
 const RECAP_PARTY_TOKEN =
   /^(REP|DEM|IND|LIB|GRN|CON|NP|NON|R|D|I|L|Republican|Democratic|Independent|Libertarian)$/iu;
 const RECAP_LEADING_PARTY =
@@ -456,13 +455,12 @@ function parseRecapCandidateLine(lineText: string): RecapCandidateRow | null {
     }
     if (firstStatIdx === tokens.length || firstStatIdx === 0) return null;
     const stats = tokens.slice(firstStatIdx);
-    const nums = stats
-      .filter((t) => VOTE_NUMBER.test(t))
-      .map((t) => Number(t.replaceAll(',', '')));
+    const nums = stats.filter((t) => VOTE_NUMBER.test(t)).map((t) => Number(t.replaceAll(',', '')));
     if (nums.length === 0) return null;
     // If percentages appear right after the first number (e.g. `<total> 52.3% <ed> <abs>`),
     // total comes first; otherwise total is the last whole number on the line.
-    const totalFirst = stats.length >= 2 && VOTE_NUMBER.test(stats[0] ?? '') && RECAP_PCT.test(stats[1] ?? '');
+    const totalFirst =
+      stats.length >= 2 && VOTE_NUMBER.test(stats[0] ?? '') && RECAP_PCT.test(stats[1] ?? '');
     votes = totalFirst ? (nums[0] ?? null) : (nums.at(-1) ?? null);
     nameTokens = tokens.slice(0, firstStatIdx);
   }
@@ -561,36 +559,41 @@ export async function parseKyRecapPdf(
 
   const skipCities = isNov2024Date(options.date, fullText);
   const yearMatch = /\bGENERAL\s+ELECTION\s+HELD\s+ON\b[^\n]*\b(20\d{2})\b/iu.exec(fullText);
-  const electionLabel = yearMatch !== null ? `${yearMatch[1]} General Election` : 'General Election';
+  const electionLabel =
+    yearMatch?.[1] !== undefined ? `${yearMatch[1]} General Election` : 'General Election';
   const countyFromText = RECAP_COUNTY_HEADER.exec(fullText)?.[1]?.trim() ?? null;
   const county =
     options.county !== undefined && options.county !== null && options.county.trim() !== ''
       ? options.county.trim()
       : countyFromText !== null
-        ? countyFromText
-            .toLowerCase()
-            .replace(/\b[a-z]/gu, (c) => c.toUpperCase())
+        ? countyFromText.toLowerCase().replace(/\b[a-z]/gu, (c) => c.toUpperCase())
         : null;
 
   const accumulators = new Map<string, ContestAccumulator>();
-  let currentContest: string | null = null;
-  let currentMagnitude: number | null = null;
-  let pendingHeading: string | null = null;
+  const state: {
+    currentContest: string | null;
+    currentMagnitude: number | null;
+    pendingHeading: string | null;
+  } = {
+    currentContest: null,
+    currentMagnitude: null,
+    pendingHeading: null,
+  };
 
   const ensureContest = (rawTitle: string, magnitude: number | null): void => {
     const cleaned = cleanRecapContestTitle(rawTitle);
     if (cleaned === '' || BALLOT_MEASURE_OFFICE.test(cleaned)) {
-      currentContest = null;
-      currentMagnitude = null;
+      state.currentContest = null;
+      state.currentMagnitude = null;
       return;
     }
     if (skipCities && RECAP_CITY_CONTEST.test(cleaned)) {
-      currentContest = null;
-      currentMagnitude = null;
+      state.currentContest = null;
+      state.currentMagnitude = null;
       return;
     }
-    currentContest = cleaned;
-    currentMagnitude = magnitude;
+    state.currentContest = cleaned;
+    state.currentMagnitude = magnitude;
     if (!accumulators.has(cleaned)) {
       accumulators.set(
         cleaned,
@@ -606,18 +609,18 @@ export async function parseKyRecapPdf(
   for (const lines of pageLines) {
     for (const line of lines) {
       if (line === '' || RECAP_SKIP_LINE.test(line)) {
-        pendingHeading = null;
+        state.pendingHeading = null;
         continue;
       }
 
       // Electionware two-line header: previous non-candidate line was title, this line is `Vote For N`.
       if (RECAP_VOTE_FOR_LINE.test(line)) {
         const mag = parseVoteForInstruction(line) ?? parseSeatCountFromTitle(line);
-        if (pendingHeading !== null) {
-          ensureContest(pendingHeading, mag);
-          pendingHeading = null;
-        } else if (currentContest !== null && mag !== null) {
-          currentMagnitude = mag;
+        if (state.pendingHeading !== null) {
+          ensureContest(state.pendingHeading, mag);
+          state.pendingHeading = null;
+        } else if (state.currentContest !== null && mag !== null) {
+          state.currentMagnitude = mag;
         }
         continue;
       }
@@ -627,28 +630,27 @@ export async function parseKyRecapPdf(
       const hasVoteForClause = /\b(?:vote\s+for|elect)\b/iu.test(line);
       if (inlineMag !== null && hasVoteForClause && parseRecapCandidateLine(line) === null) {
         ensureContest(line, inlineMag);
-        pendingHeading = null;
+        state.pendingHeading = null;
         continue;
       }
 
       // Candidate vote row under an active contest.
-      if (currentContest !== null) {
+      if (state.currentContest !== null) {
         const candidate = parseRecapCandidateLine(line);
         if (candidate !== null) {
-          const acc = accumulators.get(currentContest);
+          const acc = accumulators.get(state.currentContest);
           if (acc !== undefined) {
-            const isAggregateWriteIn =
-              candidate.writeIn && /^write-?ins?$/iu.test(candidate.name);
+            const isAggregateWriteIn = candidate.writeIn && /^write-?ins?$/iu.test(candidate.name);
             acc.add({
               choice: isAggregateWriteIn ? 'Write-In' : candidate.name,
               namedWriteIn: candidate.writeIn && !isAggregateWriteIn ? candidate.name : null,
               partyText: candidate.party,
               votes: candidate.votes,
               place: county,
-              magnitude: currentMagnitude,
+              magnitude: state.currentMagnitude,
             });
           }
-          pendingHeading = null;
+          state.pendingHeading = null;
           continue;
         }
       }
@@ -659,9 +661,9 @@ export async function parseKyRecapPdf(
         !/^(?:total|county\s+total|grand\s+total|totals)\b/iu.test(line) &&
         !/^\d/.test(line)
       ) {
-        pendingHeading = line;
+        state.pendingHeading = line;
       } else {
-        pendingHeading = null;
+        state.pendingHeading = null;
       }
     }
   }

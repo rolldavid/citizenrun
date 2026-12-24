@@ -227,12 +227,8 @@ function filingTracks(input: {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Certification (D-322): the county election board certifies a municipal election "at the time
-// prescribed by law" (26 O.S. § 13-106), which gives no date to compute.
-
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
-}
+// Certification: the county election board certifies a municipal election "at the time
+// prescribed by law" (26 O.S. § 13-106), handled by the statutory certification schedule.
 
 // ---------------------------------------------------------------------------------------------
 // Run plan (PIPE-runplan-format, D-479): the generic steps, with where the declaration is filed.

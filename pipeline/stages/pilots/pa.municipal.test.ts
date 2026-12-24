@@ -350,9 +350,9 @@ describe('Pennsylvania municipal family', () => {
     // seat at each municipal election. Borough councils: elected in part at each municipal election
     // under 8 Pa.C.S. § 811.
     expect(dates(officeTitled(KILBUCK, 'Kilbuck township Board of Supervisors').slug)).toEqual(all);
-    expect(dates(officeTitled(SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Council').slug)).toEqual(
-      all,
-    );
+    expect(
+      dates(officeTitled(SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Council').slug),
+    ).toEqual(all);
     // Most boroughs appoint an independent auditor under 8 Pa.C.S. § 1005(7), so borough-auditors
     // leaves stagger empty rather than inventing a 2027 race.
     expect(
@@ -450,10 +450,9 @@ describe('Pennsylvania municipal family', () => {
         'outside_employment_ban',
         'outside_employment_ban',
       ]);
-      expect(
-        items.find((e) => e.kind === 'residency')?.value,
-        title,
-      ).toContain('53 Pa.C.S. § 1142');
+      expect(items.find((e) => e.kind === 'residency')?.value, title).toContain(
+        '53 Pa.C.S. § 1142',
+      );
       expect(
         items.every((e) => e.quote && e.quote.length > 0),
         title,
@@ -481,7 +480,9 @@ describe('Pennsylvania municipal family', () => {
         title,
       ).toHaveLength(2);
       expect(
-        items.filter((e) => e.kind === 'residency').every((e) => e.value.includes('53 Pa.C.S. § 1142')),
+        items
+          .filter((e) => e.kind === 'residency')
+          .every((e) => e.value.includes('53 Pa.C.S. § 1142')),
         title,
       ).toBe(true);
     }
@@ -494,7 +495,10 @@ describe('Pennsylvania municipal family', () => {
       const taxItems = (officeTitled(unitKey, title).eligibility ?? []).filter(
         (e) => e.source_url === ACT_394,
       );
-      expect(taxItems.map((e) => e.kind), title).toEqual(['other', 'other']);
+      expect(
+        taxItems.map((e) => e.kind),
+        title,
+      ).toEqual(['other', 'other']);
       expect(taxItems[0]?.value, title).toContain('State Police criminal history');
       expect(taxItems[1]?.value, title).toContain('qualification examination');
     }

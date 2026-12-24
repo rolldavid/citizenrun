@@ -399,7 +399,7 @@ describe('a refused host', () => {
     expect(multiRow?.winner_votes).toBeNull();
     expect(multiRow?.margin_votes).toBeNull();
     expect(multiRow?.contested).toBeNull();
-    expect(multiRow?.candidates?.every((c) => c.winner === false)).toBe(true);
+    expect(multiRow?.candidates?.every((c) => !c.winner)).toBe(true);
 
     // Single-seat office with unknown contest seat count -> falls back to 1 and names top candidate.
     const { ctx: singleCtx } = runAt('2026-12-15T18:00:00Z');

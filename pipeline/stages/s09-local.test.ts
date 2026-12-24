@@ -1640,7 +1640,14 @@ describe('s09-local roster sources (B4)', () => {
             reads.push(
               c.today === '2026-11-26'
                 ? { kind: 'fetch_error', directory: unavailable, url: R_DIRECTORY }
-                : { ...DIRECTORY, directory: unavailable, rows: [] },
+                : {
+                    ...DIRECTORY,
+                    directory: unavailable,
+                    rows: DIRECTORY.rows.slice(0, 1).map((row) => ({
+                      ...row,
+                      directory: unavailable,
+                    })),
+                  },
             );
           if (wanted.includes(skipped))
             reads.push({ kind: 'terms_refused', directory: skipped, sentence: 'Fixture policy' });
@@ -1874,8 +1881,17 @@ describe('s09-local roster sources (B4)', () => {
               {
                 kind: 'ok',
                 directory: 'co-courts',
-                rows: [],
-                counts: emptyCounts,
+                rows: [
+                  directoryRow({
+                    directory: 'co-courts',
+                    unit: { state: 'CO', name: 'Fixture', kind: 'city', county: null },
+                    unitSite: cityUrl,
+                    sourceUrl: 'https://www.coloradojudicial.gov/courts',
+                    quote: 'Fixture court ' + cityUrl,
+                    readOn: DAY_1.slice(0, 10),
+                  }),
+                ],
+                counts: { documents: 1, rows: 1, holders: 0, droppedContact: 0, unread: 0 },
                 refused: [],
                 failed: [],
                 unreadLines: [],

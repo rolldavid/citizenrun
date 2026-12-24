@@ -160,8 +160,9 @@ export async function recordHostResult(
     if (previous === null) {
       return current;
     }
-    const updated: Record<string, HostModeEntry> = { ...current };
-    delete updated[name];
+    const updated: Record<string, HostModeEntry> = Object.fromEntries(
+      Object.entries(current).filter(([key]) => key !== name),
+    );
     await writeHostModes(bucket, updated);
     return updated;
   }

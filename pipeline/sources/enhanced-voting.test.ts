@@ -337,7 +337,9 @@ describe('the Enhanced Voting reader', () => {
     expect(parseEnhancedVotingSeatCount([], 'City Council - 4 Seats')).toBe(4);
     expect(parseEnhancedVotingSeatCount(texts('2 Year Term'), 'Council (Vote for Two)')).toBe(2);
     // Term lengths and district/ward numbers are never treated as seat counts
-    expect(parseEnhancedVotingSeatCount(texts('2 Year Term'), 'County Commissioner District 2')).toBeNull();
+    expect(
+      parseEnhancedVotingSeatCount(texts('2 Year Term'), 'County Commissioner District 2'),
+    ).toBeNull();
     expect(parseEnhancedVotingSeatCount([], 'Board Of Supervisors District 5')).toBeNull();
     expect(parseEnhancedVotingSeatCount([], 'Alderman Ward (3)')).toBeNull();
     // Sacramento fixture extracts (3) from Center Jt Unif Sch Dist title

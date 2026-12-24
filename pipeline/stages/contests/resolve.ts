@@ -447,13 +447,14 @@ function findCountyPrefixedSpecialDistrict(
     (u) => u.active && u.kind === 'county' && u.countyGeoids.includes(countyFips),
   );
   if (counties.length !== 1) return 'unit_not_found';
-  const county = counties[0]!;
+  const county = counties[0];
+  if (county === undefined) return 'unit_not_found';
   const countyBase = foldUnitName(county.name, ['county']);
   const prefixedFolded = foldUnitName(`${county.name} ${name}`, rule.strip_words);
   const byExact = (unitsNamed(units, rule).get(prefixedFolded) ?? []).filter((u) =>
     u.countyGeoids.includes(countyFips),
   );
-  if (byExact.length === 1) return byExact[0]!;
+  if (byExact.length === 1 && byExact[0] !== undefined) return byExact[0];
   if (byExact.length > 1) return 'unit_ambiguous';
 
   // Match special districts in this county after stripping the county prefix and normalizing
@@ -489,7 +490,7 @@ function findCountyPrefixedSpecialDistrict(
       hits.push(unit);
     }
   }
-  if (hits.length === 1) return hits[0]!;
+  if (hits.length === 1 && hits[0] !== undefined) return hits[0];
   return hits.length > 1 ? 'unit_ambiguous' : 'unit_not_found';
 }
 

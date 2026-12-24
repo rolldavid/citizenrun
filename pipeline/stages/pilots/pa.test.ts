@@ -453,8 +453,11 @@ describe('Pennsylvania statute pass, merged', () => {
     // Borough and township offices carry grounded eligibility rules, bars, and 8 Pa.C.S. § 811 council dates.
     expect(entry('municipal', 'borough-council').elected_in_part?.citation).toBe('8 Pa.C.S. § 811');
     expect(
-      officeByTitle(family('municipal'), SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Council')
-        .eligibility?.map((e) => e.kind),
+      officeByTitle(
+        family('municipal'),
+        SEWICKLEY_HEIGHTS,
+        'Sewickley Heights borough Council',
+      ).eligibility?.map((e) => e.kind),
     ).toEqual([
       'residency',
       'registered_voter',
@@ -463,8 +466,11 @@ describe('Pennsylvania statute pass, merged', () => {
       'outside_employment_ban',
     ]);
     expect(
-      officeByTitle(family('municipal'), KILBUCK_TOWNSHIP, 'Kilbuck township Tax Collector')
-        .eligibility?.map((e) => e.kind),
+      officeByTitle(
+        family('municipal'),
+        KILBUCK_TOWNSHIP,
+        'Kilbuck township Tax Collector',
+      ).eligibility?.map((e) => e.kind),
     ).toEqual([
       'residency',
       'residency',

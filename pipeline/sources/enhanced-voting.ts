@@ -217,7 +217,10 @@ export type EnhancedVotingExport = EnhancedVotingElection & {
  * Seat count for an Enhanced Voting contest: digits in `voteFor`, then number words in `voteFor`,
  * then an explicit seat count in the contest title; null when none states a count.
  */
-export function parseEnhancedVotingSeatCount(texts: Texts, contestName?: string | null): number | null {
+export function parseEnhancedVotingSeatCount(
+  texts: Texts,
+  contestName?: string | null,
+): number | null {
   return parseVoteForInstruction(english(texts)) ?? parseSeatCountFromTitle(contestName);
 }
 

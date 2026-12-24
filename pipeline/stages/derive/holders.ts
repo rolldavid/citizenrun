@@ -588,20 +588,21 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     const general = newestCohort.result;
     const checkedAt = general.checked_at ?? input.resultsCheckedAt;
 
+    const newestClaim = newestCohort.claim;
     const replacingSourced =
       sourced.length > 0 &&
       !precinct &&
       rule !== null &&
-      newestCohort.claim !== null &&
+      newestClaim !== null &&
       sourced.every((holder) =>
         canReplaceSourcedHolder({
           holder,
           officeSeats: office.seats,
-          claimFrom: newestCohort.claim!.from,
+          claimFrom: newestClaim.from,
           electionDate: general.election_date,
           winnerCount: stackedWinners.length,
           today: input.today,
-          hasCitedTermStart: rule !== null,
+          hasCitedTermStart: true,
         }),
       );
 

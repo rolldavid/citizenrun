@@ -217,12 +217,10 @@ const NUMBER_WORDS: Readonly<Record<string, number>> = Object.freeze({
 
 const NUMBER_WORD_ALT = Object.keys(NUMBER_WORDS).join('|');
 const SEAT_VERB = '(?:vote\\s+for|elect|choose|select|pick)';
-const SEAT_MODIFIER = '(?:up\\s+to\\s+|not\\s+more\\s+than\\s+|no\\s+more\\s+than\\s+|at\\s+most\\s+)?';
+const SEAT_MODIFIER =
+  '(?:up\\s+to\\s+|not\\s+more\\s+than\\s+|no\\s+more\\s+than\\s+|at\\s+most\\s+)?';
 const VERB_DIGITS = new RegExp(`\\b${SEAT_VERB}\\s+${SEAT_MODIFIER}(\\d{1,3})\\b`, 'iu');
-const VERB_WORD = new RegExp(
-  `\\b${SEAT_VERB}\\s+${SEAT_MODIFIER}(${NUMBER_WORD_ALT})\\b`,
-  'iu',
-);
+const VERB_WORD = new RegExp(`\\b${SEAT_VERB}\\s+${SEAT_MODIFIER}(${NUMBER_WORD_ALT})\\b`, 'iu');
 const TITLE_SEATS_DIGITS = /\b(\d{1,2})\s+(?:seats?|to\s+be\s+elected)\b/iu;
 const TITLE_SEATS_WORD = new RegExp(
   `\\b(${NUMBER_WORD_ALT})\\s+(?:seats?|to\\s+be\\s+elected)\\b`,

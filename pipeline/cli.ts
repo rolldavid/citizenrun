@@ -3735,8 +3735,7 @@ const snapshotRostersCommand: Command = {
   beforeEnv(args) {
     const unknownFlags = [...args.flags.keys()].filter((k) => k !== 'period');
     const period = args.flags.get('period');
-    const badState =
-      args.states !== null && args.states !== 'all' && args.states.includes('US');
+    const badState = args.states !== null && args.states !== 'all' && args.states.includes('US');
     if (
       unknownFlags.length > 0 ||
       badState ||

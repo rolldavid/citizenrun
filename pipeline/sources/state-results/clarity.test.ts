@@ -1084,7 +1084,9 @@ describe('a results source that serves several states', () => {
       ),
     ).toBe('El Paso');
     expect(
-      clarityCountyFromUrl('https://electionresults.iowa.gov/IA/124196/366738/json/en/summary.json'),
+      clarityCountyFromUrl(
+        'https://electionresults.iowa.gov/IA/124196/366738/json/en/summary.json',
+      ),
     ).toBeNull();
 
     // End-to-end summary.json fallback for county sites preserves county jurisdiction (Arapahoe CO, Monmouth NJ).
@@ -1107,9 +1109,7 @@ describe('a results source that serves several states', () => {
       found_on_read: '2026-12-23',
     };
     const summaryPayload = Buffer.from(
-      JSON.stringify([
-        { C: 'County Clerk', VF: 1, CH: ['Ada County'], P: ['DEM'], V: [1200] },
-      ]),
+      JSON.stringify([{ C: 'County Clerk', VF: 1, CH: ['Ada County'], P: ['DEM'], V: [1200] }]),
       'utf8',
     );
     const bucket = createMemoryBucket();
@@ -1125,8 +1125,18 @@ describe('a results source that serves several states', () => {
     const njCounty = claritySource('NJ', 'county', () => Promise.resolve([monmouthEntry]));
     await coCounty.fetchDate(ctx, NOV_2024, null);
     await njCounty.fetchDate(ctx, NOV_2024, null);
-    const coRead = await readDateTallies(ctx, coCounty, NOV_2024, await listStoredExports(ctx, coCounty));
-    const njRead = await readDateTallies(ctx, njCounty, NOV_2024, await listStoredExports(ctx, njCounty));
+    const coRead = await readDateTallies(
+      ctx,
+      coCounty,
+      NOV_2024,
+      await listStoredExports(ctx, coCounty),
+    );
+    const njRead = await readDateTallies(
+      ctx,
+      njCounty,
+      NOV_2024,
+      await listStoredExports(ctx, njCounty),
+    );
     expect(coRead.read[0]?.tallies[0]?.jurisdictionText).toBe('Arapahoe');
     expect(njRead.read[0]?.tallies[0]?.jurisdictionText).toBe('Monmouth');
   });

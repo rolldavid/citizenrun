@@ -129,8 +129,9 @@ export function clarityCountyFromUrl(url: string): string | null {
     return null;
   }
   if (!isClarityHost(parsed.hostname)) return null;
-  const match =
-    /^\/[A-Z]{2}\/([A-Za-z][A-Za-z0-9_.-]{0,60})\/\d{1,9}(?:\/|$)/u.exec(parsed.pathname);
+  const match = /^\/[A-Z]{2}\/([A-Za-z][A-Za-z0-9_.-]{0,60})\/\d{1,9}(?:\/|$)/u.exec(
+    parsed.pathname,
+  );
   if (match === null) return null;
   const county = (match[1] ?? '').replaceAll('_', ' ').trim();
   return county === '' ? null : county;
