@@ -627,11 +627,16 @@ export async function runMoneyStateDraft(
   const { profile } = entry;
   const rule = scopeEntry.window_rule;
 
+  const linkedPersonKeys = new Set(
+    funding.links
+      .filter((link) => link.scope === state && link.decision === 'link')
+      .map((link) => link.person),
+  );
   const {
     persons,
     missing,
     jurisdictions = [],
-  } = await loadScopePersons(ctx, state, scopeEntry, repoRoot);
+  } = await loadScopePersons(ctx, state, scopeEntry, repoRoot, { linkedPersonKeys });
   if (missing.includes('s02-known')) {
     return fail('input:s02-known');
   }
