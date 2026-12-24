@@ -27,7 +27,7 @@ import { elevationStyle } from '@/ui/elevation';
 import { playHaptic } from '@/ui/haptic';
 import { motion, useReducedMotion, useSettleValue } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space, z } from '@/ui/tokens';
+import { radius, size, space, z } from '@/ui/tokens';
 
 import { outlineOf } from './choices';
 import { SlidePicture } from './slide-picture';
@@ -40,8 +40,8 @@ const GAP = space.x2;
 /** How far the pointer goes, and how long a finger rests, before a thumbnail is picked up. */
 const DRAG_FROM = 6;
 const HOLD_MS = 250;
-/** A row that scrolls keeps room for the outline of the slide in view. */
-const OUTLINE_ROOM = rule.focus + rule.focusGap;
+/** A row that scrolls keeps room for the outline of the slide in view, and for one that is lifted. */
+const ROW_ROOM = space.x2;
 
 type Cell = { width: number; height: number };
 
@@ -246,7 +246,7 @@ export function SlideStrip({
 
   const lifting = cellAt(carriedStill?.index ?? 0, perRow, cell);
   const carriedX = useSharedValue(lifting.x + (carriedStill?.x ?? 0));
-  const carriedY = useSharedValue(lifting.y + (carriedStill?.y ?? 0));
+  const carriedY = useSharedValue(lifting.y + (wide ? (carriedStill?.y ?? 0) : 0));
   const stillId = carriedStill === undefined ? undefined : slides[carriedStill.index]?.id;
   const [carried, setCarried] = useState<{ id: string; to: number } | null>(
     stillId === undefined || carriedStill === undefined
@@ -308,7 +308,8 @@ export function SlideStrip({
   const onUpdate = (event: PanGestureActiveEvent): void => {
     'worklet';
     carriedX.set(carriedX.get() + event.changeX);
-    carriedY.set(carriedY.get() + event.changeY);
+    // A row of the dock scrolls, and cuts off what leaves its line.
+    if (wide) carriedY.set(carriedY.get() + event.changeY);
     scheduleOnRN(carry, event.x, event.y);
   };
   const onFinalize = (): void => {
@@ -435,8 +436,8 @@ export function SlideStrip({
           horizontal={true}
           showsHorizontalScrollIndicator={false}
           scrollEnabled={carried === null}
-          style={{ marginHorizontal: -inset, marginVertical: -OUTLINE_ROOM }}
-          contentContainerStyle={{ paddingHorizontal: inset, paddingVertical: OUTLINE_ROOM }}
+          style={{ marginHorizontal: -inset, marginVertical: -ROW_ROOM }}
+          contentContainerStyle={{ paddingHorizontal: inset, paddingVertical: ROW_ROOM }}
         >
           {strip}
         </ScrollView>
