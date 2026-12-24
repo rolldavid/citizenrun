@@ -87,6 +87,17 @@ describe('RootErrorBoundary', () => {
     expect(reportClientError).toHaveBeenCalledTimes(1);
   });
 
+  it('a code file that a new release took away reloads the page once', () => {
+    const file = 'https://app.example.test/_expo/static/js/web/_layout-0123456789abcdef.js';
+    linksFake.scriptReloadOnce('chunk_error', [true]);
+    fixture.toThrow = new Error(`Loading module ${file} failed.\n(error: ${file})`);
+    fixture.toThrow.name = 'AsyncRequireError';
+    renderBoundary();
+
+    expect(reloadCalls()).toEqual([{ op: 'reloadOnce', reason: 'chunk_error' }]);
+    expect(screen.queryByTestId('fixture.fallback')).toBeNull();
+  });
+
   it('a chunk error that cannot reload shows the fallback', () => {
     linksFake.scriptReloadOnce('chunk_error', [false]);
     fixture.toThrow = new ChunkLoadError('Loading chunk 3 failed.');
