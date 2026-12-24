@@ -35,6 +35,8 @@ export type PartyEvidence = {
   /** The row's id, column and value: never a person's name. */
   readonly quote: string;
   readonly checkedAt: string;
+  /** ISO date the source speaks for (e.g. election date or filing date), when known. */
+  readonly effectiveDate?: string;
   /** PARTY_LABEL_RANK of the source: filings, results, datasets. */
   readonly rank: number;
 };
@@ -66,6 +68,7 @@ function evidence(
     sourceUrl: string | null;
     quote: string;
     checkedAt: string;
+    effectiveDate?: string;
     rank: number;
   },
 ): PartyEvidence | null {
@@ -80,6 +83,7 @@ function evidence(
     sourceUrl: opts.sourceUrl,
     quote: opts.quote,
     checkedAt: opts.checkedAt,
+    ...(opts.effectiveDate !== undefined ? { effectiveDate: opts.effectiveDate } : {}),
     rank: opts.rank,
   };
 }
@@ -271,6 +275,12 @@ function daysBefore(date: string, days: number): string {
     .slice(0, 10);
 }
 
+const ELECTING_RESULT_KINDS: ReadonlySet<BResult['kind']> = new Set([
+  'general',
+  'general_runoff',
+  'special',
+]);
+
 function resultEvidence(
   personKey: string | null,
   holdings: readonly Holding[],
@@ -282,52 +292,59 @@ function resultEvidence(
     const rows = results.filter(
       (row) =>
         row.office_key === holding.officeKey &&
-        row.kind === 'general' &&
+        ELECTING_RESULT_KINDS.has(row.kind) &&
         row.certified &&
         row.candidates !== null,
     );
     if (rows.length === 0) {
       continue;
     }
-    const newest = rows.reduce(
-      (max, row) => (row.election_date > max ? row.election_date : max),
-      '',
-    );
     if (holding.since === null) {
       counts.result_since_unknown += 1;
       continue;
     }
-    if (newest < daysBefore(holding.since, RESULT_SINCE_WINDOW_DAYS)) {
+    const cutoff = daysBefore(holding.since, RESULT_SINCE_WINDOW_DAYS);
+    const eligible = rows.filter((row) => row.election_date >= cutoff);
+    if (eligible.length === 0) {
       counts.result_too_old += 1;
       continue;
     }
+    const dates = [...new Set(eligible.map((row) => row.election_date))].sort((a, b) =>
+      a > b ? -1 : a < b ? 1 : 0,
+    );
     let winners = 0;
     let matched = 0;
-    for (const row of rows.filter((r) => r.election_date === newest)) {
-      for (const candidate of row.candidates ?? []) {
-        if (!candidate.winner) {
-          continue;
-        }
-        winners += 1;
-        // Only an exact nameKey counts: a near match is counted and dropped, never guessed.
-        if (personKey === null || !candidateKeys(candidate.name).includes(personKey)) {
-          continue;
-        }
-        matched += 1;
-        if (row.source_url === null || row.checked_at === null) {
-          continue;
-        }
-        const item = evidence(resultFamily(row.source_url), candidate.party, {
-          label: null,
-          sourceUrl: row.source_url,
-          quote: `${row.source_key}, party ${candidate.party ?? ''}`,
-          checkedAt: row.checked_at,
-          rank: PARTY_LABEL_RANK.results,
-        });
-        if (item !== null) {
-          out.push(item);
+    // Walk elections newest first (including runoffs and specials) and stop at the newest
+    // election where this holder won, so staggered-board members match their own cohort.
+    for (const date of dates) {
+      for (const row of eligible.filter((r) => r.election_date === date)) {
+        for (const candidate of row.candidates ?? []) {
+          if (!candidate.winner) {
+            continue;
+          }
+          winners += 1;
+          // Only an exact nameKey counts: a near match is counted and dropped, never guessed.
+          if (personKey === null || !candidateKeys(candidate.name).includes(personKey)) {
+            continue;
+          }
+          matched += 1;
+          if (row.source_url === null || row.checked_at === null) {
+            continue;
+          }
+          const item = evidence(resultFamily(row.source_url), candidate.party, {
+            label: null,
+            sourceUrl: row.source_url,
+            quote: `${row.source_key}, party ${candidate.party ?? ''}`,
+            checkedAt: row.checked_at,
+            effectiveDate: row.election_date,
+            rank: PARTY_LABEL_RANK.results,
+          });
+          if (item !== null) {
+            out.push(item);
+          }
         }
       }
+      if (matched > 0) break;
     }
     if (winners > 0 && matched === 0) {
       counts.result_name_unmatched += 1;
@@ -387,6 +404,7 @@ function filingEvidence(
       sourceUrl: row.raw.source_url,
       quote: `${row.source}, party ${label ?? party}`,
       checkedAt,
+      ...(row.raw.filed_on !== null ? { effectiveDate: row.raw.filed_on } : {}),
       rank: PARTY_LABEL_RANK.filings,
     });
     if (item !== null) {
@@ -419,8 +437,15 @@ export function partyEvidence(input: PartyEvidenceInput): {
   return { evidence: out, counts };
 }
 
-/** Newest check first, then the more official source, then the URL: one item per family and value. */
+/** Newest effective date (when both state one) then newest check, then rank, then URL. */
 function preferred(a: PartyEvidence, b: PartyEvidence): number {
+  if (
+    a.effectiveDate !== undefined &&
+    b.effectiveDate !== undefined &&
+    a.effectiveDate !== b.effectiveDate
+  ) {
+    return a.effectiveDate > b.effectiveDate ? -1 : 1;
+  }
   return (
     Date.parse(b.checkedAt) - Date.parse(a.checkedAt) ||
     a.rank - b.rank ||
@@ -457,7 +482,73 @@ export function resolveParty(
   evidence: readonly PartyEvidence[],
   now: Date,
 ): { party: string | null; meta: FieldMetaRow | null; conflict: ConflictRow | null } {
-  const items: Evidence[] = onePerFamily(evidence).map((item) => ({
+  const deduped = onePerFamily(evidence);
+  if (deduped.length === 0) {
+    return { party: null, meta: null, conflict: null };
+  }
+  // When every item carries an explicit effective date (e.g. election date or filing date) and
+  // one party speaks for a strictly newer date than all competing parties, prefer the newer
+  // effective date even if an older result was re-fetched more recently.
+  const allDated = deduped.every((item) => item.effectiveDate !== undefined);
+  const byParty = new Map<string, PartyEvidence[]>();
+  for (const item of deduped) {
+    const list = byParty.get(item.partyKey) ?? [];
+    list.push(item);
+    byParty.set(item.partyKey, list);
+  }
+  if (allDated && byParty.size > 1) {
+    let bestParty: string | null = null;
+    let bestDate = '';
+    let tied = false;
+    for (const [partyKey, group] of byParty) {
+      const maxDate = group.reduce(
+        (max, item) => ((item.effectiveDate ?? '') > max ? (item.effectiveDate ?? '') : max),
+        '',
+      );
+      if (maxDate > bestDate) {
+        bestDate = maxDate;
+        bestParty = partyKey;
+        tied = false;
+      } else if (maxDate === bestDate) {
+        tied = true;
+      }
+    }
+    if (!tied && bestParty !== null) {
+      const winners = (byParty.get(bestParty) ?? []).sort(preferred);
+      const primary = winners[0];
+      const others = deduped
+        .filter((item) => item.partyKey !== bestParty)
+        .map((item) => ({
+          value: item.partyKey,
+          source_url: item.sourceUrl,
+          quote: item.quote,
+          checked_at: item.checkedAt,
+        }));
+      if (primary !== undefined) {
+        const second = winners.find((item) => item.sourceUrl !== primary.sourceUrl);
+        const meta: FieldMetaRow = {
+          source_url: primary.sourceUrl,
+          quote: primary.quote,
+          confidence: second !== undefined ? 'high' : 'medium',
+          checked_at: primary.checkedAt,
+          ...(second !== undefined ? { second_source_url: second.sourceUrl } : {}),
+          ...(others.length > 0 ? { conflict: others } : {}),
+        };
+        const conflict: ConflictRow | null =
+          others.length === 0
+            ? null
+            : {
+                table: 'people',
+                row_key: personKey,
+                field: 'party',
+                chosen: { value: bestParty, source_url: meta.source_url, checked_at: meta.checked_at },
+                others,
+              };
+        return { party: bestParty, meta, conflict };
+      }
+    }
+  }
+  const items: Evidence[] = deduped.map((item) => ({
     kind: 'dataset',
     value: item.partyKey,
     source_url: item.sourceUrl,
@@ -465,9 +556,6 @@ export function resolveParty(
     rule_citation: null,
     checked_at: item.checkedAt,
   }));
-  if (items.length === 0) {
-    return { party: null, meta: null, conflict: null };
-  }
   const resolved = resolve('party', items, now, { keepSources: true });
   const party = typeof resolved.value === 'string' ? resolved.value : null;
   const meta = resolved.meta;
