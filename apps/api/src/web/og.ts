@@ -36,10 +36,7 @@ import { errorClassOf } from '../lib/process-errors.ts';
 import { OUTBOUND_TIMEOUT_MS } from '../lib/outbound-fetch.ts';
 import { checkRateLimitPolicy, limit } from '../middleware/rate-limit.ts';
 import type { ApiEnv as RouterEnv } from '../router.ts';
-import {
-  civicReadContextOf,
-  loadOfficeSummaries,
-} from '../services/civic/loaders.ts';
+import { civicReadContextOf, loadOfficeSummaries } from '../services/civic/loaders.ts';
 import type { CivicReadContext } from '../services/civic/loaders.ts';
 import { loadFeaturedOffices } from '../services/feed/featured-person.ts';
 import { loadPersonDetail } from '../services/people/get-person.ts';
