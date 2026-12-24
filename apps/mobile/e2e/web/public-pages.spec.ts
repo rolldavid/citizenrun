@@ -660,7 +660,7 @@ test.describe('the public pages are taken over from the server', () => {
       await expect(page.locator('#os-hero')).toHaveCount(0);
       await page.getByTestId(action).filter({ visible: true }).click();
       if (inPlace) {
-        const prompt = page.getByRole('dialog');
+        const prompt = page.getByTestId('sign-up-prompt');
         await expect(prompt).toBeVisible();
         await expect(page).toHaveURL((url) => url.pathname === path);
         await expectNoA11yViolations(page);
