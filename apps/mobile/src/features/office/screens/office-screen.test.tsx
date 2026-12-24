@@ -963,6 +963,13 @@ describe('OfficeScreenView', () => {
     );
     expect(screen.queryByTestId('office.official-link-contact')).toBeNull();
 
+    // With nobody listed the block still stands, and says so; nobody is there to be entrenched.
+    draw(fixtures.officeNobodyKnown);
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
+      'Who holds 1 seat is not known yet.',
+    );
+    expect(screen.queryByTestId('office.holder-entrenched')).toBeNull();
+
     // An office with neither link has no block for them.
     draw(fixtures.officeReady);
     expect(screen.queryByTestId('office.official-link-bodyPage')).toBeNull();

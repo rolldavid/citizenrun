@@ -32,6 +32,7 @@ const READY_DATA: PersonFundingReadyData = {
     slug: FIXTURE_PERSON.slug,
     photo: null,
     line: 'U.S. Representative',
+    termEnded: false,
     href: `/c/${FIXTURE_PERSON.slug}`,
   },
   section: SECTION,
@@ -49,6 +50,12 @@ const FIRST_ROW_KEY = SECTION.data.money.periods[0]?.groups[0]?.rows[0]?.key ?? 
 if (FIRST_ROW_KEY === null) {
   throw new RangeError('section.fundingReady has a campaign row');
 }
+
+/** The person's term ended with no successor on file: the mark stands under the office. */
+export const personFundingTermEnded: PersonFundingViewModel = ready({
+  ...READY_DATA,
+  person: { ...READY_DATA.person, termEnded: true },
+});
 
 export const personFundingLoading: PersonFundingViewModel = { status: 'loading' };
 
@@ -94,7 +101,13 @@ function forMember(
 ) {
   return ready({
     ...READY_DATA,
-    person: { ...person, href: `/c/${person.slug}`, line: 'Fixture House member', photo: null },
+    person: {
+      ...person,
+      href: `/c/${person.slug}`,
+      line: 'Fixture House member',
+      termEnded: false,
+      photo: null,
+    },
     section: model,
   });
 }

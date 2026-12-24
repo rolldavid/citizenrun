@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -26,6 +27,7 @@ const RULE: ViewStyle = { paddingVertical: space.x4 };
  * person's page, the rows' own taps and "Report a problem".
  */
 export function PersonRecordPage({ vm }: { vm: ReadyRecord }): JSX.Element {
+  const { t } = useTranslation('common');
   const { person, section, publicPage } = vm.data;
   usePublicPageReady(publicPage);
   return (
@@ -35,6 +37,7 @@ export function PersonRecordPage({ vm }: { vm: ReadyRecord }): JSX.Element {
         name={person.name}
         handle={null}
         line={person.line}
+        note={person.termEnded ? t('termEnded') : null}
         tag={null}
         action={null}
         href={person.href}

@@ -352,7 +352,7 @@ export function OfficePage({
                 <OfficeRunning {...block} stale={stale} />
               </Block>
             ) : null}
-            {data.officeholders.length === 0 ? null : (
+            {data.officeholders.length === 0 && office.holdersNotKnown === 0 ? null : (
               <Block id="holders" style={SECTION} onPlace={place}>
                 <OfficeHolders {...block} />
               </Block>

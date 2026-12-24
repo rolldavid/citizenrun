@@ -1305,6 +1305,18 @@ export const officeTermEnded: OfficeViewModel = (() => {
   });
 })();
 
+/** One seat, past the days its last holder is named: nobody is listed, and who holds it is not known. */
+export const officeNobodyKnown: OfficeViewModel = ready({
+  ...withOffice({
+    officeholders: [],
+    featuredOfficeholder: null,
+    featuredHolderSince: null,
+    holdersNotKnown: 1,
+    entrenched: null,
+  }),
+  officeholders: [],
+});
+
 /** A board with one seat past its term, one whose term simply ran out, and two nobody is known to hold. */
 export const officeHoldersNotKnown: OfficeViewModel = (() => {
   const [first, ...others] = BOARD_HOLDERS;
