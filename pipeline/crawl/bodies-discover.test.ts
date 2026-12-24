@@ -241,6 +241,11 @@ describe('classifyPage', () => {
     expect(role('Board of Representatives', 'https://x.example.gov/reps')).toBe('home');
     expect(role('Board of School Trustees', 'https://x.example.gov/trustees')).toBe('members');
     expect(role('Borough Council', 'https://x.example.gov/borough-council')).toBe('home');
+    expect(role('Governing Body', 'https://x.example.gov/governing-body')).toBe('home');
+    expect(role('City Council Directory', 'https://x.example.gov/city_council_directory.php')).toBe(
+      'members',
+    );
+    expect(role('Board Bios', 'https://x.example.gov/board-of-education/bios')).toBe('members');
     expect(role('Meeting Packets', 'https://x.example.gov/packets')).toBe('meetings');
   });
 

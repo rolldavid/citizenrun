@@ -149,6 +149,31 @@ describe('selection', () => {
     expect(isRosterPage({ url: 'https://f.test/x', anchor: '', title: 'Elected Officials' })).toBe(
       true,
     );
+    // Hyphenated / underscored roster paths and governing-body board URLs are recognized as rosters,
+    // while agenda, policy, news, and staff pages are excluded.
+    for (const url of [
+      'https://f.test/elected-officials',
+      'https://f.test/council-members',
+      'https://f.test/board-members',
+      'https://f.test/board-of-education',
+      'https://f.test/school-board',
+      'https://f.test/board-of-trustees',
+      'https://f.test/township-board',
+      'https://f.test/board-of-supervisors',
+      'https://f.test/board-of-selectmen',
+      'https://f.test/governing-body',
+    ]) {
+      expect(isRosterPage({ url, anchor: '', title: null }), url).toBe(true);
+      expect(pageScore({ url, anchor: '', title: null }), url).toBeGreaterThanOrEqual(1);
+    }
+    for (const nonRoster of [
+      { url: 'https://f.test/board-of-education/agendas', anchor: 'Agendas', title: null },
+      { url: 'https://f.test/school-board/policies', anchor: 'Policies', title: null },
+      { url: 'https://f.test/news/township-board', anchor: 'News', title: null },
+      { url: 'https://f.test/staff-directory', anchor: 'Staff Directory', title: null },
+    ]) {
+      expect(isRosterPage(nonRoster), nonRoster.url).toBe(false);
+    }
   });
 
   it('limits are unchanged', () => {

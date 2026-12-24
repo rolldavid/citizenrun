@@ -455,3 +455,355 @@ describe('tabular multi-column official directories and inline seat/role extract
     expect(read(parksAdvisoryHtml).members).toEqual([]);
   });
 });
+
+describe('expanded generic CMS roster patterns and zero-yield eliminators', () => {
+  it('reads CivicPlus fr-view multi-column heading cards and Select Board Members lists while rejecting staff', () => {
+    const frViewHtml = `<main>
+      <h1>City Council</h1>
+      <div class="fr-view"><h2>Council Overview</h2><h2 class="subhead1">Members</h2></div>
+      <div class="fr-view">
+        <h3>Mayor Avery Quill</h3>
+        <h3>District 5</h3>
+        <p><a href="/council/avery-quill">Contact &amp; Biography</a></p>
+      </div>
+      <div class="fr-view">
+        <h3>Vice Mayor Blake Marrow</h3>
+        <h3>District 2</h3>
+        <p><a href="/council/blake-marrow">Contact &amp; Biography</a></p>
+      </div>
+      <div class="fr-view">
+        <h3 aria-hidden="true">Councilmember</h3>
+        <h3>Dana Okafor-Reyes</h3>
+        <h3>District 1</h3>
+        <p><a href="/council/dana-okafor-reyes">Contact &amp; Biography</a></p>
+      </div>
+      <div class="fr-view">
+        <h3>Councilmember</h3>
+        <h3>Emery Vance</h3>
+        <h3>District 3</h3>
+        <p><a href="/council/emery-vance">Contact &amp; Biography</a></p>
+      </div>
+      <div class="fr-view">
+        <h3>Councilmember Harper Lune</h3>
+        <h3>District 4</h3>
+        <p><a href="/council/harper-lune">Contact &amp; Biography</a></p>
+      </div>
+    </main>`;
+    const frPage = read(frViewHtml);
+    expect(frPage.cmsFamily).toBe('CivicPlus');
+    expect(frPage.members.map((m) => [m.name.full, m.role, m.seat, m.memberPage])).toEqual([
+      [
+        'Avery Quill',
+        'mayor',
+        'District 5',
+        'https://www.fixturecity.example.gov/council/avery-quill',
+      ],
+      [
+        'Blake Marrow',
+        'member',
+        'District 2',
+        'https://www.fixturecity.example.gov/council/blake-marrow',
+      ],
+      [
+        'Dana Okafor-Reyes',
+        'member',
+        'District 1',
+        'https://www.fixturecity.example.gov/council/dana-okafor-reyes',
+      ],
+      [
+        'Emery Vance',
+        'member',
+        'District 3',
+        'https://www.fixturecity.example.gov/council/emery-vance',
+      ],
+      [
+        'Harper Lune',
+        'member',
+        'District 4',
+        'https://www.fixturecity.example.gov/council/harper-lune',
+      ],
+    ]);
+    expectCleanAndGrounded(frPage, frViewHtml);
+
+    const selectBoardHtml = `<main>
+      <h1>Select Board</h1>
+      <h2>Meetings</h2><ul><li>7 pm</li></ul>
+      <h2>Members</h2>
+      <ul>
+        <li>Kendall Ashby, Chairman<br>Term Expires: 3/2029</li>
+        <li>Logan Reese, Vice Chairman<br>Term Expires: 3/2028</li>
+        <li>Morgan Ellery, Member<br>Term Expires: 3/2028</li>
+        <li>Quinn Harrow, Member<br>Term Expires: 3/2027</li>
+      </ul>
+      <h2>Staff</h2>
+      <ul>
+        <li>Rowan Pell, Town Administrator</li>
+        <li>Casey Thornbury, Executive Secretary</li>
+      </ul>
+    </main>`;
+    const sbPage = read(selectBoardHtml);
+    expect(sbPage.members.map((m) => [m.name.full, m.title, m.termEnd])).toEqual([
+      ['Kendall Ashby', 'Chairman', '2029-03'],
+      ['Logan Reese', 'Vice Chairman', '2028-03'],
+      ['Morgan Ellery', 'Member', '2028-03'],
+      ['Quinn Harrow', 'Member', '2027-03'],
+    ]);
+    expectCleanAndGrounded(sbPage, selectBoardHtml);
+  });
+
+  it('reads CivicPlus non-table EID links wrapping both name and title without grabbing liaison lines', () => {
+    const eidHtml = `<main>
+      <h1>Township Committee</h1>
+      <h2>Members</h2>
+      <ul>
+        <li><a href="/Directory.aspx?EID=10">Avery Quill,</a> Mayor<br>Liaison: Economic Development Committee</li>
+        <li><a href="/Directory.aspx?EID=11">Blake Marrow, Committeeman</a><br>Liaison: Planning Board</li>
+        <li><a href="/Directory.aspx?EID=12">Dana Okafor-Reyes, Committeewoman</a></li>
+      </ul>
+    </main>`;
+    const eidPage = read(eidHtml);
+    expect(eidPage.family).toBe('civicplus_directory');
+    expect(eidPage.members.map((m) => [m.name.full, m.role, m.title])).toEqual([
+      ['Avery Quill', 'mayor', 'Mayor'],
+      ['Blake Marrow', 'member', 'Committeeman'],
+      ['Dana Okafor-Reyes', 'member', 'Committeewoman'],
+    ]);
+    expectCleanAndGrounded(eidPage, eidHtml);
+  });
+
+  it('reads Revize Business Directory cards, Revize Quick-Link photo cards, layout-table cards, and freeform break rosters', () => {
+    const revizeBizHtml = `<html><body><main>
+      <h1>City Council</h1>
+      <div class="row">
+        <div class="col-md-5">
+          <h2>Mayor Avery Quill</h2>
+          <span class="rz-business-desc"><strong>Re-elected:</strong> November 2024<br><strong>Term Expires:</strong> November 2028<br><strong>Represent:</strong> District 1</span>
+          <a href="/business_detail_1.php" class="rz-bus-readmore">Read More</a>
+        </div>
+        <div class="col-md-4"><a href="mailto:aquill@fixturecity.example.gov">aquill@fixturecity.example.gov</a></div>
+      </div>
+      <div class="row">
+        <div class="col-md-5">
+          <h2>Mayor Pro Tem Blake Marrow</h2>
+          <span class="rz-business-desc"><strong>Elected:</strong> November 2026<br><strong>Term Expires:</strong> November 2030<br><strong>Represent:</strong> District 2</span>
+          <a href="/business_detail_2.php" class="rz-bus-readmore">Read More</a>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-5">
+          <h2>Council Member Dana Okafor-Reyes</h2>
+          <span class="rz-business-desc"><strong>Term Expires:</strong> November 2028<br><strong>Represent:</strong> District 3</span>
+          <a href="/business_detail_3.php" class="rz-bus-readmore">Read More</a>
+        </div>
+      </div>
+    </main><footer>Website by Revize</footer></body></html>`;
+    const revizeBiz = read(revizeBizHtml);
+    expect(revizeBiz.cmsFamily).toBe('Revize');
+    expect(
+      revizeBiz.members.map((m) => [m.name.full, m.role, m.seat, m.termEnd, m.memberPage]),
+    ).toEqual([
+      [
+        'Avery Quill',
+        'mayor',
+        'District 1',
+        '2028-11',
+        'https://www.fixturecity.example.gov/business_detail_1.php',
+      ],
+      [
+        'Blake Marrow',
+        'member',
+        'District 2',
+        '2030-11',
+        'https://www.fixturecity.example.gov/business_detail_2.php',
+      ],
+      [
+        'Dana Okafor-Reyes',
+        'member',
+        'District 3',
+        '2028-11',
+        'https://www.fixturecity.example.gov/business_detail_3.php',
+      ],
+    ]);
+    expectCleanAndGrounded(revizeBiz, revizeBizHtml);
+
+    const revizeQlinkHtml = `<main>
+      <h1>City Council</h1>
+      <div class="qlink-in">
+        <a href="/council/mayor.php" class="qlink"><div class="qlink-title">Mayor Emery Vance</div><p></p></a>
+        <a href="/council/d1.php" class="qlink"><div class="qlink-title">Councilmember Harper Lune</div><p>District 1</p></a>
+        <a href="/council/d2.php" class="qlink"><div class="qlink-title">Mayor Pro Tem Kendall Ashby</div><p>District 2</p></a>
+      </div>
+    </main>`;
+    const revizeQlink = read(revizeQlinkHtml);
+    expect(revizeQlink.members.map((m) => [m.name.full, m.role, m.seat])).toEqual([
+      ['Emery Vance', 'mayor', null],
+      ['Harper Lune', 'member', 'District 1'],
+      ['Kendall Ashby', 'member', 'District 2'],
+    ]);
+    expectCleanAndGrounded(revizeQlink, revizeQlinkHtml);
+
+    const layoutTdHtml = `<main>
+      <h1>Township Committee</h1>
+      <table><tbody><tr>
+        <td><a href="mailto:lreese@fixturecity.example.gov">Deputy Mayor Logan Reese</a><br>Recreation Committee Liaison</td>
+        <td><a href="mailto:mellery@fixturecity.example.gov">Committeewoman Morgan Ellery</a><br>Finance Committee Liaison</td>
+      </tr></tbody></table>
+    </main>`;
+    const layoutTd = read(layoutTdHtml);
+    expect(layoutTd.members.map((m) => [m.name.full, m.title, m.memberPage])).toEqual([
+      ['Logan Reese', 'Deputy Mayor', null],
+      ['Morgan Ellery', 'Committeewoman', null],
+    ]);
+    expectCleanAndGrounded(layoutTd, layoutTdHtml);
+
+    const freeformBrHtml = `<main>
+      <h2>- Board of Trustees</h2>
+      <div id="post">
+        <p>2026 Meetings<br>Jan 19, Feb 16</p>
+        <span class="subheader">Township Board Members</span><br>
+        <strong>Supervisor: </strong>Quinn Harrow (Appointed)- Term Expires 12/1/28<br>
+        <a href="mailto:qharrow@fixturecity.example.gov">qharrow@fixturecity.example.gov</a><br><br>
+        <strong>Clerk: </strong>Rowan Pell - Term Expires 12/1/28<br>
+        <a href="mailto:rpell@fixturecity.example.gov">rpell@fixturecity.example.gov</a><br><br>
+        <strong>Trustee: </strong>Riley Mercer - Term Expires 11/2028<br>
+        <a href="mailto:rmercer@fixturecity.example.gov">rmercer@fixturecity.example.gov</a><br><br>
+        <strong>Trustee: </strong>Jordan Pike - Term Expires 11/2028<br>
+      </div>
+    </main>`;
+    const freeformBr = read(freeformBrHtml);
+    expect(freeformBr.members.map((m) => [m.name.full, m.title, m.termEnd])).toEqual([
+      ['Quinn Harrow', 'Supervisor', '2028-12-01'],
+      ['Riley Mercer', 'Trustee', '2028-11'],
+      ['Jordan Pike', 'Trustee', '2028-11'],
+    ]);
+    expectCleanAndGrounded(freeformBr, freeformBrHtml);
+  });
+
+  it('reads WordPress Avada headings with credentials and Bricks cards while rejecting Board of Review, Planning Commission, and ZBA', () => {
+    const avadaHtml = `<html><head><title>Elected Officials | City of Fixture</title></head><body><main>
+      <div class="fusion-builder-row">
+        <h3 class="fusion-title-heading">Avery Quill – Mayor</h3>
+        <h4>Contact Information</h4><p>555-019-1111</p>
+        <h4>Biography</h4><p>Long biography text.</p>
+        <h3 class="fusion-title-heading">Blake Marrow – Mayor Pro Tem</h3>
+        <h4>Contact Information</h4><p>555-019-2222</p>
+        <h3 class="fusion-title-heading">Dana Okafor-Reyes Ed. D – Councilmember</h3>
+        <h4>Contact Information</h4><p>555-019-3333</p>
+        <h3 class="fusion-title-heading">Rowan Pell – City Clerk</h3>
+      </div>
+    </main></body></html>`;
+    const avada = read(avadaHtml);
+    expect(avada.cmsFamily).toBe('WordPress');
+    expect(avada.members.map((m) => [m.name.full, m.role, m.title])).toEqual([
+      ['Avery Quill', 'mayor', 'Mayor'],
+      ['Blake Marrow', 'member', 'Mayor Pro Tem'],
+      ['Dana Okafor-Reyes', 'member', 'Councilmember'],
+    ]);
+    expectCleanAndGrounded(avada, avadaHtml);
+
+    const bricksHtml = `<html><body><main>
+      <h1>Elected Officials</h1>
+      <div class="brxe-container">
+        <h3>Board of Review</h3>
+        <ul>
+          <li class="fr-profile-card-delta"><div class="staff-card__header"><h3 class="staff-card__name">Casey Thornbury</h3><p class="staff-card__position">BOR Member | 11-20-2024 to 11-2028</p></div></li>
+        </ul>
+      </div>
+      <div class="brxe-container">
+        <h3>Planning Commission</h3>
+        <ul>
+          <li class="fr-profile-card-delta"><div class="staff-card__header"><h3 class="staff-card__name">Jordan Pike</h3><p class="staff-card__position">PC Board Chair | 11-20-2024 to 11-2028</p></div></li>
+        </ul>
+      </div>
+      <div class="brxe-container">
+        <h3>Township Board</h3>
+        <ul>
+          <li class="fr-profile-card-delta"><div class="staff-card__header"><h3 class="staff-card__name">Emery Vance</h3><p class="staff-card__position">Supervisor | 11-20-2024 to 11-2028</p></div></li>
+          <li class="fr-profile-card-delta"><div class="staff-card__header"><h3 class="staff-card__name">Harper Lune</h3><p class="staff-card__position">Trustee | 11-20-2024 to 11-2028</p></div></li>
+          <li class="fr-profile-card-delta"><div class="staff-card__header"><h3 class="staff-card__name">Rowan Pell</h3><p class="staff-card__position">ZBA Member | 11-20-2024 to 11-2028</p></div></li>
+        </ul>
+      </div>
+    </main></body></html>`;
+    const bricks = read(bricksHtml);
+    expect(bricks.cmsFamily).toBe('WordPress');
+    expect(bricks.members.map((m) => [m.name.full, m.title, m.termStart, m.termEnd])).toEqual([
+      ['Emery Vance', 'Supervisor', '2024-11-20', '2028-11'],
+      ['Harper Lune', 'Trustee', '2024-11-20', '2028-11'],
+    ]);
+    expectCleanAndGrounded(bricks, bricksHtml);
+  });
+
+  it('reads inline numbered councilor lists with parenthetical terms and combined Name & Email table headers', () => {
+    const inlineNumberedHtml = `<main>
+      <h1>City Council</h1>
+      <h2>Council Members</h2>
+      <ul>
+        <li><strong>Mayor:</strong> Avery Quill (Term Exp. 2026)</li>
+        <li><strong>Councilor #1:</strong> Blake Marrow (Term Exp. 2028)</li>
+        <li><strong>Councilor #2:</strong> Dana Okafor-Reyes (Appointed - Term Exp. 2026)</li>
+        <li><strong>Councilor #3:</strong> VACANT (Term Exp. 2026)</li>
+        <li><strong>Councilor #4:</strong> Emery Vance (Term Exp. 2028) (Council President)</li>
+      </ul>
+    </main>`;
+    const inlineNumbered = read(inlineNumberedHtml);
+    expect(inlineNumbered.members.map((m) => [m.name.full, m.role, m.seat, m.termEnd])).toEqual([
+      ['Avery Quill', 'mayor', null, '2026'],
+      ['Blake Marrow', 'member', 'Position 1', '2028'],
+      ['Dana Okafor-Reyes', 'member', 'Position 2', '2026'],
+      ['Emery Vance', 'member', 'Position 4', '2028'],
+    ]);
+    expectCleanAndGrounded(inlineNumbered, inlineNumberedHtml);
+
+    const nameEmailTableHtml = `<main>
+      <h1>City Council</h1>
+      <table>
+        <tbody>
+          <tr><th>Name &amp; Email</th><th>Position</th><th>Phone</th></tr>
+          <tr><td><a href="mailto:mayor@fixturecity.example.gov">Harper Lune</a></td><td>Mayor</td><td>(555) 010-1000</td></tr>
+          <tr><td><a href="javascript:openEmail(1)">Kendall Ashby</a></td><td>Alderwoman Position #1</td><td>(555) 010-1001</td></tr>
+          <tr><td><a href="javascript:openEmail(2)">Logan Reese</a></td><td>Alderman Position #2</td><td></td></tr>
+        </tbody>
+      </table>
+    </main>`;
+    const nameEmailTable = read(nameEmailTableHtml);
+    expect(nameEmailTable.family).toBe('table');
+    expect(nameEmailTable.members.map((m) => [m.name.full, m.role, m.seat, m.memberPage])).toEqual([
+      ['Harper Lune', 'mayor', null, null],
+      ['Kendall Ashby', 'member', 'Position 1', null],
+      ['Logan Reese', 'member', 'Position 2', null],
+    ]);
+    expectCleanAndGrounded(nameEmailTable, nameEmailTableHtml);
+  });
+
+  it('rejects news posts, meeting agenda pages, Board of Review pages, and contact blocks containing PII', () => {
+    const agendaHtml = `<main>
+      <h1>City Council Meeting Agenda</h1>
+      <p>Call to order by Mayor Avery Quill. Motion by Councilmember Blake Marrow.</p>
+    </main>`;
+    expect(read(agendaHtml).members).toEqual([]);
+
+    const newsHtml = `<main>
+      <h1>City News and Announcements</h1>
+      <div class="fr-view"><h3>Mayor Avery Quill</h3><h3>District 1</h3></div>
+      <div class="fr-view"><h3>Councilmember Blake Marrow</h3><h3>District 2</h3></div>
+    </main>`;
+    expect(read(newsHtml).members).toEqual([]);
+
+    const borHtml = `<main>
+      <h1>Board of Review</h1>
+      <div class="rz-card"><h4>Avery Quill</h4><p>Chair</p></div>
+      <div class="rz-card"><h4>Blake Marrow</h4><p>Member</p></div>
+    </main>`;
+    expect(read(borHtml).members).toEqual([]);
+
+    const inlinePiiHtml = `<main>
+      <h1>City Council</h1>
+      <h2>Members</h2>
+      <ul>
+        <li>Mayor: Avery Quill aquill@fixturecity.example.gov</li>
+        <li>Councilmember: Blake Marrow bmarrow@fixturecity.example.gov</li>
+      </ul>
+    </main>`;
+    expect(read(inlinePiiHtml).members).toEqual([]);
+  });
+});

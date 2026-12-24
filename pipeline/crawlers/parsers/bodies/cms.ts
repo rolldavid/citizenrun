@@ -48,7 +48,7 @@ const CIVICPLUS_HTML =
   /civicplus|civicengage|\/directory\.aspx\?(?:[^"'\s]*&)?eid=|cp-component|modulecontentnew|class=["'][^"']*\b(?:widgetBody|widgetStaffDirectory|fr-view)\b/i;
 const REVIZE_URL = /(?:^|\.)revize\.com$|\/revize\//i;
 const REVIZE_HTML =
-  /website\s+by\s+revize|powered\s+by\s+revize|revize\.com|\/revize\/|\brz[-_](?:card|btn|nav|widget|container|header)\b/i;
+  /website\s+by\s+revize|powered\s+by\s+revize|revize\.com|\/revize\/|\brz[-_](?:card|btn|nav|widget|container|header|block-edit|business-desc|bus-readmore)\b|RZ\.module\b/i;
 const GRANICUS_URL = /(?:^|\.)(?:granicus|legistar|iqm2|swagit)\.com$/i;
 const GRANICUS_HTML =
   /granicus\.com|legistar\.com|govaccess|visioninternet|visionlive|opencities|class=["'][^"']*\b(?:granicus|oc-list|oc-card)\b/i;
@@ -62,7 +62,7 @@ const FINALSITE_URL = /(?:^|\.)finalsite\.com$/i;
 const FINALSITE_HTML = /fsconstituent|fspagelayout|finalsite\.com/i;
 const WORDPRESS_URL = /\/wp-(?:content|includes|json)\//i;
 const WORDPRESS_HTML =
-  /\/wp-(?:content|includes)\/|<meta[^>]+name=["']generator["'][^>]+wordpress|\bwp-block-|\belementor-widget|\bet_pb_/i;
+  /\/wp-(?:content|includes)\/|<meta[^>]+name=["']generator["'][^>]+wordpress|\bwp-block-|\belementor-widget|\bet_pb_|\bfusion-builder|\bbrxe-/i;
 
 function safeUrlParts(url: string | undefined): { host: string; path: string } {
   if (!url) return { host: '', path: '' };
