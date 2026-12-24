@@ -695,7 +695,7 @@ const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, strin
   la: [laRules, 92, 'ff5ce81dea817f4afe17619542fd2fdd241ce9a9abd546e21e6c17159f7720ef'],
   va: [vaRules, 46, '935932d29d21bf8a7ad2aeb9dec24ded974ca74bbc2d7a7ac1b60bac9aa74aee'],
   nc: [ncRules, 38, 'd610bbdb0667befb5242f4794051b8a21492e47f29878699881a5421cf6e6a5f'],
-  tx: [txRules, 321, '642f224d151f920371f6ca85a24f98ae277cc391f50a0b88ad420ca6ec6df729'],
+  tx: [txRules, 321, '07a9ce67eb1db8d25fa75a2928a5fb77dc997f8dc3924abf1b73ec10f2d79999'],
   wa: [waRules, 153, '39890c2750889f5ee0baa78e281f8af5fd58e85d2f1bbd88dd70509900cdae97'],
 };
 

@@ -274,7 +274,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       # Small city school districts: five, seven or nine members (§ 2502(2)); Mount Vernon's
       # district is listed without "City" in its name.
       - key: 'city-board-of-education'
@@ -330,7 +330,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       # Common school districts: a sole trustee or three trustees, as the district resolves (§ 1602).
       - key: 'common-school-trustees'
         office_type: 'school-board'
@@ -385,7 +385,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       # The city school districts of the cities of 125,000 or more (Article 52). New York City's
       # and Yonkers's boards are appointed (§§ 2590-b, 2553(3)) and have no entry.
       - key: 'buffalo-board-at-large'

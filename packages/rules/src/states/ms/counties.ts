@@ -9,6 +9,7 @@
 // independent petitions 23-15-359's, and the results are final when the county executive committee
 // or the county election commission certifies them, within ten days of the election (D-322).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -771,7 +772,7 @@ function commissionTracks(contest: ContestRef): readonly TrackOut[] {
     track(
       {
         track: 'nonpartisan',
-        opensOn: null,
+        opensOn: openingNotSet(rule.deadline, '2026-12-24', [rule.deadline.citation]),
         closesOn: computed(deadline, rule.deadline),
         petitionDue: computed(deadline, rule.deadline),
         signatures: computed({ kind: 'fixed', count: 50 }, rule.signers),

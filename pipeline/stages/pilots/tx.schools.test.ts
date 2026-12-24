@@ -140,13 +140,26 @@ describe('TX school and education boards', () => {
     // § 11.051(b)) and its terms and date are its own (§§ 11.059, 11.0581): the type has no entry,
     // so the unit gets its placeholder (PIPE-expand step 3), with no election.
     expect(
-      officesOf(run, AUSTIN_ISD).map((o) => [o.office_type_id, o.title, o.seats, o.placeholder]),
-    ).toEqual([['school-board', 'Austin Independent School District', 1, true]]);
-    // A junior college district: the milestone 2 placeholder entry's office (D-321).
+      officesOf(run, AUSTIN_ISD).map((o) => [
+        o.office_type_id,
+        o.title,
+        o.seats,
+        o.placeholder,
+        o.seat_count_known,
+      ]),
+    ).toEqual([
+      ['school-board', 'Austin Independent School District Board of Trustees', 1, false, false],
+    ]);
     expect(
-      officesOf(run, AUSTIN_CC).map((o) => [o.office_type_id, o.title, o.seats, o.placeholder]),
-    ).toEqual([['community-college-board', 'Austin Community College Trustee', 1, true]]);
-    expect(elections('Austin Independent School District')).toEqual([]);
+      officesOf(run, AUSTIN_CC).map((o) => [
+        o.office_type_id,
+        o.title,
+        o.seats,
+        o.placeholder,
+        o.seat_count_known,
+      ]),
+    ).toEqual([['community-college-board', 'Austin Community College Trustee', 1, false, false]]);
+    expect(elections('Austin Independent School District Board of Trustees')).toEqual([]);
     expect(elections('Austin Community College Trustee')).toEqual([]);
   });
 

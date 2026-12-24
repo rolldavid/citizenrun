@@ -364,7 +364,7 @@ describe('Wisconsin, the merged template', () => {
     ]);
     const westAllis = 'tiger:place:5585300';
     expect(rows(capture('municipal'), WEST_ALLIS)).toEqual([
-      ['West Allis city Common Council', 'city-council', 1, true, westAllis],
+      ['West Allis city Common Council', 'city-council', 1, false, westAllis],
       ['West Allis city Mayor', 'mayor', 1, false, westAllis],
     ]);
 
@@ -372,7 +372,7 @@ describe('Wisconsin, the merged template', () => {
     // school directors, one at large and eight by district (119.08(1)(a)); a technical college
     // district's appointed board, no office.
     expect(rows(capture('schools'), STONE_BANK)).toEqual([
-      ['Stone Bank School District School Board', 'school-board', 1, true, 'tiger:elsd:5509390'],
+      ['Stone Bank School District School Board', 'school-board', 1, false, 'tiger:elsd:5509390'],
     ]);
     expect(rows(capture('schools'), MILWAUKEE_SCHOOLS)).toEqual(
       (
@@ -723,8 +723,10 @@ describe('Wisconsin statute pass, merged', () => {
         `${STATUTES}60/v/34`,
       ],
     ]);
-    // The common council is a placeholder entry, which expands no power row.
-    expect(powersOf('municipal', WEST_ALLIS, 'West Allis city Common Council')).toEqual([]);
+    // The common council (seat_count_known: false) expands its statutory zoning power.
+    expect(
+      powersOf('municipal', WEST_ALLIS, 'West Allis city Common Council').map((r) => [r[0], r[1]]),
+    ).toEqual([['zoning-land-use', 3]]);
   });
 
   it("schools: Milwaukee's board manages its schools and the State Superintendent supervises", () => {
@@ -752,8 +754,18 @@ describe('Wisconsin statute pass, merged', () => {
         'Milwaukee School District Board of School Directors, At Large',
       ),
     ).toEqual(board);
-    // A common school district's board is a placeholder entry, which expands no power row.
-    expect(powersOf('schools', STONE_BANK, 'Stone Bank School District School Board')).toEqual([]);
+    // A common school district's board (seat_count_known: false) expands its statutory powers.
+    expect(
+      powersOf('schools', STONE_BANK, 'Stone Bank School District School Board').map((r) => [
+        r[0],
+        r[1],
+      ]),
+    ).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 1],
+    ]);
     // Wis. Const. art. X, sec. 1, 2 (the statewide capture holds the state unit).
     expect(powersOf('statewide', STATE, 'State Superintendent of Public Instruction')).toEqual([
       [

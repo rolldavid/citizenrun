@@ -881,7 +881,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
   - key: 'township'
     kind: 'township'
     unit_type_codes:
@@ -1120,6 +1120,10 @@ government_types:
             citation: 'N.D.C.C. 57-09-04 and 57-09-06. Assessor values are subject to equalization. Only applies where the office is elected.'
         pay:
           local: true
+          set_by: township_board
+          source_url: 'https://ndlegis.gov/cencode/t58c09.pdf'
+          quote: 'is entitled to compensation for services in the sum determined by the board of township supervisors'
+          citation: 'N.D.C.C. § 58-09-02'
         pay_range: null
         benefits: null
         eligibility:

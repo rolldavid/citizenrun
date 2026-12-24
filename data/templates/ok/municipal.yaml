@@ -557,7 +557,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: ok-muni-town-trustees
         office_type: city-council
         applies_to:
@@ -635,7 +635,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: ok-muni-town-clerk
         office_type: city-officer
         applies_to:
@@ -815,7 +815,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: ok-muni-meeting-clerk
         office_type: city-officer
         applies_to:

@@ -198,7 +198,9 @@ describe('North Dakota municipal fragment', () => {
     const offices = municipalOffices();
     const patterns = (type: string) =>
       offices
-        .filter((o) => o.office_type === type && o.placeholder !== true)
+        .filter(
+          (o) => o.office_type === type && o.placeholder !== true && o.seat_count_known !== false,
+        )
         .map((o) => o.applies_to?.name_pattern ?? null);
     expect(patterns('mayor')).toEqual([
       '^Fargo city$',
@@ -208,7 +210,7 @@ describe('North Dakota municipal fragment', () => {
     // The placeholder entry is for every city; the named councils apply only to their cities, so
     // PIPE-expand step 2 gives the placeholder's office to every other city.
     expect(patterns('city-council')).toEqual(['^Fargo city$', '^Bismarck city$', '^Minot city$']);
-    const placeholder = offices.filter((o) => o.placeholder === true);
+    const placeholder = offices.filter((o) => o.seat_count_known === false);
     expect(placeholder.map((o) => [o.key, o.office_type, o.applies_to])).toEqual([
       ['city-governing-body', 'city-council', null],
     ]);
@@ -241,7 +243,7 @@ describe('North Dakota municipal fragment', () => {
       ['Minot city Mayor', 'mayor', 1, false],
     ]);
     expect(unitOffices(MAPLETON)).toEqual([
-      ['Mapleton city Governing Body', 'city-council', 1, true],
+      ['Mapleton city Governing Body', 'city-council', 1, false],
       ['Mapleton city Mayor', 'mayor', 1, false],
     ]);
     expect(unitOffices(MENOKEN_TOWNSHIP)).toEqual([
@@ -254,13 +256,16 @@ describe('North Dakota municipal fragment', () => {
 
   it("a unit with no sourced count gets the placeholder entry's office", () => {
     const body = officeByTitle(MAPLETON, 'Mapleton city Governing Body');
-    expect(body.placeholder).toBe(true);
+    expect(body.placeholder).toBe(false);
+    expect(body.seat_count_known).toBe(false);
     expect(body.office_type_id).toBe('city-council');
     expect(body.seats).toBe(1);
     expect(body.seats_up_next).toBeNull();
     expect(body.partisan).toBe(false);
     expect(body.pay_annual_cents).toBeNull();
-    expect(run.expand.officePowers.filter((p) => p.office_key === body.slug)).toEqual([]);
+    expect(
+      run.expand.officePowers.filter((p) => p.office_key === body.slug).length,
+    ).toBeGreaterThan(0);
     // Its elections come from the schedule: half of every governing body is elected at each
     // biennial city election (40-08-06, 40-09-04, 40-04.1-01).
     expect(electionDates(MAPLETON, 'Mapleton city Governing Body')).toEqual([CITY_2026, CITY_2028]);
@@ -569,7 +574,9 @@ describe('North Dakota statute pass, municipal', () => {
     expect(
       byPower(entry('city-governing-body').powers.map((p): PowerRow => [p.power, p.relevance])),
     ).toEqual(byPower([...COMMISSION]));
-    expect(powerRows(MAPLETON, 'Mapleton city Governing Body')).toEqual([]);
+    expect(powerRows(MAPLETON, 'Mapleton city Governing Body')).toEqual(
+      entryRows('city-governing-body'),
+    );
   });
 
   it('terms start as the law says', () => {
@@ -631,14 +638,15 @@ describe('North Dakota statute pass, municipal', () => {
     ]);
     // 58-06-02, 58-07-01, 58-08-01 and assessor pay: compensation is set locally, so no amount
     // is stored.
-    for (const key of [
-      'township-supervisors',
-      'township-clerk',
-      'township-treasurer',
-      'township-assessor',
-    ]) {
+    for (const key of ['township-supervisors', 'township-clerk', 'township-treasurer']) {
       expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
     }
+    expect(entry('township-assessor').pay).toMatchObject({
+      local: true,
+      set_by: 'township_board',
+      citation: 'N.D.C.C. § 58-09-02',
+    });
+    expect(entry('township-assessor').pay_range).toBeNull();
     for (const title of ['Clerk', 'Treasurer', 'Assessor', 'Board of Supervisors']) {
       const o = mergedOffice(MENOKEN_TOWNSHIP, `Menoken township ${title}`);
       expect([o.pay_kind, o.pay_amount_cents, o.pay_max_cents], title).toEqual([null, null, null]);

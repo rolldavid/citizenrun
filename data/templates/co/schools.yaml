@@ -217,7 +217,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
   - key: 'local-college-district'
     kind: 'school_district'
     unit_type_codes: null
@@ -274,7 +274,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
 statewide:
   - key: 'cu-regent-district-1'
     office_type: 'university-regent'

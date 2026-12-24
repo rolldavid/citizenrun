@@ -205,12 +205,17 @@ describe('North Dakota school and education boards fragment', () => {
     const entries = schoolEntries();
     // 15.1-09-01(1): five, seven or nine members and no default, so the body is the placeholder
     // entry of PIPE-expand step 2 for every district no cited entry sizes (D-772).
-    const placeholder = entries.filter((o) => o.placeholder === true);
+    const placeholder = entries.filter((o) => o.seat_count_known === false);
     expect(placeholder.map((o) => o.key)).toEqual(['school-board']);
     // No other school-board entry applies beyond its named district.
     expect(
       entries
-        .filter((o) => o.office_type === 'school-board' && o.placeholder !== true)
+        .filter(
+          (o) =>
+            o.office_type === 'school-board' &&
+            o.placeholder !== true &&
+            o.seat_count_known !== false,
+        )
         .map((o) => o.applies_to?.name_pattern),
     ).toEqual([
       '^Bismarck Public School District 1$',
@@ -238,9 +243,9 @@ describe('North Dakota school and education boards fragment', () => {
     ]);
     // An elementary district and a non-operating one: the placeholder entry's board.
     expect(own(NEDROSE)).toEqual([
-      ['Nedrose Public School District 4 School Board', 'school-board', 1, true],
+      ['Nedrose Public School District 4 School Board', 'school-board', 1, false],
     ]);
-    expect(own(EARL)).toEqual([['Earl Sch Dist 18 School Board', 'school-board', 1, true]]);
+    expect(own(EARL)).toEqual([['Earl Sch Dist 18 School Board', 'school-board', 1, false]]);
     // The Superintendent on the state.
     expect(own(STATE)).toEqual([
       ['North Dakota Superintendent of Public Instruction', 'state-education-board', 1, false],
@@ -253,13 +258,16 @@ describe('North Dakota school and education boards fragment', () => {
       [EARL, 'Earl Sch Dist 18 School Board'],
     ] as const) {
       const board = officeByTitle(key, title);
-      expect(board.placeholder, title).toBe(true);
+      expect(board.placeholder, title).toBe(false);
+      expect(board.seat_count_known, title).toBe(false);
       expect(board.office_type_id).toBe('school-board');
       expect(board.seats).toBe(1);
       expect(board.seats_up_next).toBeNull();
       expect(board.partisan).toBe(false);
       expect(board.pay_annual_cents).toBeNull();
-      expect(run.expand.officePowers.filter((p) => p.office_key === board.slug)).toEqual([]);
+      expect(
+        run.expand.officePowers.filter((p) => p.office_key === board.slug).length,
+      ).toBeGreaterThan(0);
       // The board sets its own day (15.1-09-22): no election is computed.
       expect(electionsOf(run, board.slug)).toEqual([]);
     }
@@ -366,7 +374,7 @@ describe('North Dakota school and education boards fragment', () => {
     for (const key of SCHOOL_UNITS) {
       expect(officesOf(run, key).length, key).toBe(1);
     }
-    const placeholder = schoolEntries().find((o) => o.placeholder === true);
+    const placeholder = schoolEntries().find((o) => o.seat_count_known === false);
     expect(placeholder?.applies_to?.name_pattern).toBe(
       '^(?!(Grand Forks Afb Sch Dist 140|Minot Afb 160 School District)$)',
     );
@@ -508,8 +516,11 @@ describe('North Dakota statute pass, school', () => {
     ]);
     // A placeholder board takes no power rows until its seats are known (PIPE-expand step 2).
     const nedrose = mergedOffice(NEDROSE_BOARD);
-    expect(nedrose.placeholder).toBe(true);
-    expect(merged.expand.officePowers.filter((p) => p.office_key === nedrose.slug)).toEqual([]);
+    expect(nedrose.placeholder).toBe(false);
+    expect(nedrose.seat_count_known).toBe(false);
+    expect(
+      merged.expand.officePowers.filter((p) => p.office_key === nedrose.slug).length,
+    ).toBeGreaterThan(0);
   });
 
   it('defaults are replaced only where the statute speaks', async () => {

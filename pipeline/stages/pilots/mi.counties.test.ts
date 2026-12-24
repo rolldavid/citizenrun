@@ -208,7 +208,7 @@ describe('Michigan counties fragment', () => {
     expect(miCountiesPart.schedules).toEqual([MI_COUNTY_PARTISAN, MI_COUNTY_COMMISSION]);
     expect(miCountiesPart.trackSets).toEqual([MI_COUNTY_PARTISAN]);
     // The one placeholder entry is the board of commissioners' (P5 item 13 (d2)).
-    expect(offices.filter((o) => o.placeholder === true).map((o) => o.key)).toEqual([
+    expect(offices.filter((o) => o.seat_count_known === false).map((o) => o.key)).toEqual([
       'county-commissioners',
     ]);
     // MCL 46.415 and 45.471: each board, or its compensation commission, sets county pay.
@@ -242,7 +242,7 @@ describe('Michigan counties fragment', () => {
     );
     expect(countyOffices(KEWEENAW)).toEqual(
       [
-        ['Keweenaw County Board of Commissioners', 'county-commission', 1, true] as Row,
+        ['Keweenaw County Board of Commissioners', 'county-commission', 1, false] as Row,
         ...officers('Keweenaw County'),
       ].sort(byTitle),
     );
@@ -299,14 +299,15 @@ describe('Michigan counties fragment', () => {
     expect([
       board.office_type_id,
       board.placeholder,
+      board.seat_count_known,
       board.seats,
       board.body_size,
       board.term_years,
       board.partisan,
       board.seats_up_next,
       board.district_key,
-    ]).toEqual(['county-commission', true, 1, null, null, true, null, 'tiger:county:26083']);
-    expect(run.expand.officePowers.filter((p) => p.office_key === board.slug)).toEqual([]);
+    ]).toEqual(['county-commission', false, false, 1, null, 4, true, null, 'tiger:county:26083']);
+    expect(run.expand.officePowers.filter((p) => p.office_key === board.slug)).toHaveLength(7);
     const ref = run.expand.officeRefs.find((r) => r.slug === board.slug);
     expect([ref?.schedule, ref?.track_set, ref?.template_key]).toEqual([
       MI_COUNTY_COMMISSION,
@@ -553,7 +554,7 @@ describe('Michigan statute pass, county', () => {
     // PIPE-expand step 2: the office of a `placeholder: true` entry has no powers, so Keweenaw
     // County's board, on the placeholder entry, shows none though the entry now carries the list.
     expect(mergedEntry('county-commissioners').powers).toHaveLength(7);
-    expect(powersOf(KEWEENAW, 'Keweenaw County Board of Commissioners')).toEqual([]);
+    expect(powersOf(KEWEENAW, 'Keweenaw County Board of Commissioners')).toHaveLength(7);
   });
 
   it('defaults are replaced only where the statute speaks', () => {

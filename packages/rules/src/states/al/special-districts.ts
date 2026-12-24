@@ -7,6 +7,7 @@
 // no schedule.
 import { TUESDAY, nthWeekdayOfMonth } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -90,7 +91,7 @@ function tracks(contestRef: ContestRef): readonly TrackOut[] {
   return [
     {
       track: 'nonpartisan',
-      opensOn: null,
+      opensOn: openingNotSet(NOTICE_OF_CANDIDACY, '2026-12-24', [NOTICE_OF_CANDIDACY.citation]),
       closesOn: closes,
       closesTime: null,
       petitionOpens: null,

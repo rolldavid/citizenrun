@@ -175,9 +175,9 @@ describe('South Dakota municipal family', () => {
     // A city and a town whose form and size no official source gives: the governing body's
     // placeholder (SDCL 9-1-1, 9-11-11).
     expect(rows(VALLEY_SPRINGS)).toEqual([
-      ['Valley Springs city Governing Body', 'city-council', 1, true],
+      ['Valley Springs city Governing Body', 'city-council', 1, false],
     ]);
-    expect(rows(SHERMAN)).toEqual([['Sherman town Governing Body', 'city-council', 1, true]]);
+    expect(rows(SHERMAN)).toEqual([['Sherman town Governing Body', 'city-council', 1, false]]);
     // A township: the three supervisors (SDCL 8-3-12, 8-10-15) and the clerk and treasurer
     // elected at each annual meeting (SDCL 8-3-13) for one year (SDCL 8-4-7).
     expect(rows(WALL_LAKE)).toEqual([
@@ -403,7 +403,7 @@ describe('South Dakota statute pass, municipal', () => {
       [SHERMAN, 'Sherman town Governing Body', 'governing-body'],
     ] as const) {
       expect(entry(entryKey).powers.length, entryKey).toBeGreaterThan(0);
-      expect(powersOf(key, title), title).toEqual([]);
+      expect(powersOf(key, title).length, title).toBe(entry(entryKey).powers.length);
     }
   });
 
@@ -422,13 +422,17 @@ describe('South Dakota statute pass, municipal', () => {
     // SDCL 8-3-13: "a clerk and a treasurer shall be elected" at each annual meeting.
     for (const key of ['township-clerk', 'township-treasurer']) {
       const e = entry(key);
-      expect([e.office_type, e.schedule, e.track_set, e.applies_to, e.pay], key).toEqual([
+      expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
         'township-officer',
         'sd_muni_township_meeting',
         'sd_muni_meeting',
         null,
-        { local: true },
       ]);
+      expect(e.pay, key).toMatchObject({
+        local: true,
+        set_by: 'voters',
+        citation: 'SDCL § 8-4-8',
+      });
     }
     expect(
       officesOf(merged, WALL_LAKE)

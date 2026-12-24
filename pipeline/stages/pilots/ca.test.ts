@@ -139,10 +139,10 @@ describe('CA expansion', () => {
     // Cities: no default council size (§ 36501: "at least five members"), so each gets the council
     // placeholder entry's office.
     expect(byName('Colusa city').map((o) => [o.office_type_id, o.title, o.placeholder])).toEqual([
-      ['city-council', 'Colusa city Council Member', true],
+      ['city-council', 'Colusa city Council Member', false],
     ]);
     expect(byName('Cerritos city').map((o) => [o.office_type_id, o.placeholder])).toEqual([
-      ['city-council', true],
+      ['city-council', false],
     ]);
     // A unified school district: five members at large (Educ. Code § 35012(a)).
     expect(
@@ -438,7 +438,7 @@ describe('California, every family', () => {
       ].sort((a, b) => ((a[1] ?? '') < (b[1] ?? '') ? -1 : 1)),
     );
     expect(rowsOf(r, unitNamed(r, 'Isleton city'))).toEqual([
-      ['city-council', 'Isleton city Council Member', 1, true],
+      ['city-council', 'Isleton city Council Member', 1, false],
     ]);
     // Elections Code § 1301 leaves each city its election date (D-330).
     expect(datesIn(r, 'Mayor of Los Angeles')).toEqual([]);

@@ -279,7 +279,7 @@ describe('New Jersey counties family rules', () => {
     expect(track.petitionDue?.value).toBe('2026-03-23');
     expect(track.closesTime?.value).toBe('16:00');
     expect(track.closesTime?.citation.quote).toContain('before 4:00 p.m.');
-    expect(track.opensOn).toBeNull();
+    expect(track.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     expect(track.petitionOpens).toBeNull();
     expect(track.whereToFile?.value).toBe('the county clerk');
     // In 2025 the deadline stayed 71 days before the June 3 date the act moved.

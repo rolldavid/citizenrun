@@ -391,7 +391,7 @@ describe('Wyoming, the merged template', () => {
         'Laramie County School District 1 Board of Trustees',
         'school-board',
         1,
-        true,
+        false,
         'tiger:unsd:5601980',
       ],
     ]);
@@ -713,8 +713,8 @@ describe('Wyoming, the full-state check', () => {
       // 80 towns and 19 cities, each with at least its mayor or its ward councils on an entry
       // (16 first class cities' councils on the placeholder entry beside their mayors).
       city: { entry: 99 },
-      // 48 K-12 districts on the trustees' placeholder entry; 8 colleges of seven trustees.
-      school_district: { entry: 8, 'placeholder entry': 48 },
+      // 48 K-12 districts (seat_count_known: false) and 8 colleges of seven trustees.
+      school_district: { entry: 56 },
       // 203 boards with a count; 222 appointed or landowner-chosen; 228 of fire and improvement
       // and service blocks with no count and 22 unclassified, on step 3's placeholder.
       special_district: { entry: 203, 'not elected': 222, 'step 3 placeholder': 250 },
@@ -877,10 +877,18 @@ describe('Wyoming statute pass, merged', () => {
       ['state-education-policy', 3, TITLE('21')],
       ['state-land-leasing', 2, TITLE('97')],
     ]);
-    // The trustees' entry carries three rows, but its office is a placeholder: no power row.
+    // The trustees' entry (seat_count_known: false) expands its three statutory powers.
     expect(
-      powersOf('schools', LARAMIE_SCHOOLS, 'Laramie County School District 1 Board of Trustees'),
-    ).toEqual([]);
+      powersOf(
+        'schools',
+        LARAMIE_SCHOOLS,
+        'Laramie County School District 1 Board of Trustees',
+      ).map((r) => [r[0], r[1]]),
+    ).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 3],
+      ['school-governance', 3],
+    ]);
     const trustees = template.government_types
       .find((t) => t.kind === 'school_district')
       ?.offices.find((o) => o.key === 'school-board');

@@ -286,7 +286,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: first-class-mayor
         office_type: mayor
         applies_to:
@@ -436,7 +436,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: second-class-mayor
         office_type: mayor
         applies_to:
@@ -591,7 +591,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: village-board-of-trustees
         office_type: city-council
         applies_to:
@@ -670,7 +670,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
   - key: township
     kind: township
     unit_type_codes: null
@@ -732,6 +732,10 @@ government_types:
             citation: Neb. Rev. Stat. 39-1523
         pay:
           local: true
+          set_by: town_board
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-260'
+          quote: 'The members of the town board shall be entitled to a per diem as fixed by the town board at its annual meeting'
+          citation: 'Neb. Rev. Stat. § 23-260'
         pay_range: null
         benefits: null
         eligibility:

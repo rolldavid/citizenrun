@@ -190,28 +190,10 @@ describe('Oklahoma, the merged template', () => {
       ]),
     ).toEqual([
       ['county', 'county', true, 21, []],
-      [
-        'municipality',
-        'city',
-        true,
-        15,
-        ['ok-muni-city-council', 'ok-muni-town-trustees', 'ok-muni-meeting-trustees'],
-      ],
-      [
-        'independent-school-district',
-        'school_district',
-        true,
-        1,
-        ['independent-board-of-education'],
-      ],
+      ['municipality', 'city', true, 15, []],
+      ['independent-school-district', 'school_district', true, 1, []],
       ['elementary-school-district', 'school_district', true, 1, []],
-      [
-        'technology-center-school-district',
-        'school_district',
-        true,
-        1,
-        ['technology-center-board-of-education'],
-      ],
+      ['technology-center-school-district', 'school_district', true, 1, []],
     ]);
     expect(template.legislature.map((c) => c.office_type)).toEqual(['state-senate', 'state-house']);
     // 7 executive officers, the Corporation Commission, 2 pension seat groups (statewide family);
@@ -403,20 +385,20 @@ describe('Oklahoma, the merged template', () => {
       ['Oklahoma City city Mayor', 'mayor', 1, false, 'tiger:place:4055000'],
     ]);
     expect(rows(capture('municipal'), MIDWEST_CITY)).toEqual([
-      ['Midwest City city City Council', 'city-council', 1, true, 'tiger:place:4048350'],
+      ['Midwest City city City Council', 'city-council', 1, false, 'tiger:place:4048350'],
     ]);
     const jones = 'tiger:place:4038350';
     expect(rows(capture('municipal'), JONES)).toEqual([
-      ['Jones town Board of Trustees', 'city-council', 1, true, jones],
+      ['Jones town Board of Trustees', 'city-council', 1, false, jones],
       ['Jones town Town Clerk', 'city-officer', 1, false, jones],
       ['Jones town Town Treasurer', 'city-officer', 1, false, jones],
     ]);
 
-    // Schools: an independent district's board and a technology center's on their placeholder
-    // entries; an elementary district's board of three.
+    // Schools: independent and technology center boards (seat_count_known: false) and an
+    // elementary district's board of three.
     const schools = capture('schools');
     expect(rows(schools, NORMAN_SCHOOLS)).toEqual([
-      ['Norman Public Schools Board of Education', 'school-board', 1, true, 'tiger:unsd:4021720'],
+      ['Norman Public Schools Board of Education', 'school-board', 1, false, 'tiger:unsd:4021720'],
     ]);
     expect(rows(schools, ROBIN_HILL)).toEqual([
       [
@@ -432,7 +414,7 @@ describe('Oklahoma, the merged template', () => {
         'Moore Norman Technology Center Dist 17 Board of Education',
         'school-board',
         1,
-        true,
+        false,
         `county_approx:${MOORE_NORMAN_TECH}`,
       ],
     ]);
@@ -769,9 +751,30 @@ describe('Oklahoma statute pass, merged', () => {
       ['public-employee-bargaining', 2],
       ['zoning-land-use', 3],
     ]);
-    // A council on the placeholder entry and a town's board of trustees expand no power row.
-    expect(powersOf('municipal', MIDWEST_CITY, 'Midwest City city City Council')).toEqual([]);
-    expect(powersOf('municipal', JONES, 'Jones town Board of Trustees')).toEqual([]);
+    // Councils and town boards with seat_count_known: false expand their statutory powers.
+    expect(
+      powersOf('municipal', MIDWEST_CITY, 'Midwest City city City Council').map((r) => [
+        r[0],
+        r[1],
+      ]),
+    ).toEqual([
+      ['building-energy-codes', 2],
+      ['local-transport-funding', 2],
+      ['public-employee-bargaining', 2],
+      ['public-health-programs', 2],
+      ['water-supply-rates', 2],
+      ['zoning-land-use', 2],
+    ]);
+    expect(
+      powersOf('municipal', JONES, 'Jones town Board of Trustees').map((r) => [r[0], r[1]]),
+    ).toEqual([
+      ['building-energy-codes', 2],
+      ['local-transport-funding', 2],
+      ['public-employee-bargaining', 2],
+      ['public-health-programs', 2],
+      ['water-supply-rates', 3],
+      ['zoning-land-use', 3],
+    ]);
   });
 
   it('schools: an elementary board governs its district and the State Superintendent sits on the Land Office', () => {
@@ -786,10 +789,18 @@ describe('Oklahoma statute pass, merged', () => {
     expect(board[0]?.[2]).toBe(
       'Upon certification of a need therefor by the board of education of any school district an additional tax of not to exceed fifteen (15) mills on the dollar valuation of all taxable property in the district shall be levied for the benefit of the schools of such district.',
     );
-    // An independent district's board is on a placeholder entry, which expands no power row.
-    expect(powersOf('schools', NORMAN_SCHOOLS, 'Norman Public Schools Board of Education')).toEqual(
-      [],
-    );
+    // An independent district's board (seat_count_known: false) expands its statutory powers.
+    expect(
+      powersOf('schools', NORMAN_SCHOOLS, 'Norman Public Schools Board of Education').map((r) => [
+        r[0],
+        r[1],
+      ]),
+    ).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 1],
+    ]);
     // 70 O.S. §§ 1-105(C), 17-106(2)(a); 64 O.S. §§ 1001(A), 1013(A); 2 each.
     const superintendent = powersOf(
       'statewide',

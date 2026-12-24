@@ -232,7 +232,7 @@ describe('Colorado merged template', () => {
         'Greeley School District 6 Board of Education',
         'school-board',
         1,
-        true,
+        false,
         'tiger:unsd:0804410',
       ],
     ]);

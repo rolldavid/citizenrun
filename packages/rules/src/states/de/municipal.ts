@@ -7,6 +7,7 @@
 // election date, offices and terms are its charter's (§ 7550(h)) and so give no computed contest
 // (D-330). The run plans of the family's office types.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   FRIDAY,
   MONDAY,
@@ -207,7 +208,7 @@ function emptyTrack(
 ): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
-    opensOn: null,
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
     closesOn,
     closesTime: null,
     petitionOpens: null,

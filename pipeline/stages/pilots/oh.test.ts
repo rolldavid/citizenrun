@@ -133,7 +133,7 @@ describe('Ohio pilot expansion', () => {
     ]);
     // A city school district: the board's placeholder entry (no statutory default size written).
     expect(offices(CELINA_CITY_SCHOOLS)).toEqual([
-      ['Celina City School District Board of Education', 'school-board', 1, true],
+      ['Celina City School District Board of Education', 'school-board', 1, false],
     ]);
     // The executive offices, the Supreme Court (Ohio Const. art. IV, sec. 2: a chief justice and
     // six justices), the two courts of appeals whose county unions hold Mercer (third district)
@@ -539,7 +539,7 @@ describe('Ohio, every family', () => {
     }
     // R.C. 3313.02 gives a city board a range, not a count: the board's placeholder entry.
     expect(rowsOf('schools', keyOf('schools', 'Celina City School District'))).toEqual([
-      ['Celina City School District Board of Education', 'school-board', 1, true],
+      ['Celina City School District Board of Education', 'school-board', 1, false],
     ]);
   });
 

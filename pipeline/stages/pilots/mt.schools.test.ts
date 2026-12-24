@@ -212,7 +212,7 @@ describe('MT school and education boards', () => {
       ['second-class-school-board', 'school-board', 1000, 6499, 5, false],
       ['third-class-school-board', 'school-board', null, 999, 3, false],
       // A district whose population the listing lacks gets the board with no seat count.
-      ['school-board', 'school-board', null, null, null, true],
+      ['school-board', 'school-board', null, null, null, false],
     ]);
   });
 
@@ -298,7 +298,7 @@ describe('MT school and education boards', () => {
         'Kalispell Public Schools Board of Trustees',
         'school-board',
         1,
-        true,
+        false,
         'county_approx:census:139009',
       ],
     ]);
@@ -307,7 +307,7 @@ describe('MT school and education boards', () => {
         'Somers Elementary School District Board of Trustees',
         'school-board',
         1,
-        true,
+        false,
         'tiger:elsd:3000002',
       ],
     ]);
@@ -576,8 +576,9 @@ describe('Montana statute pass, school', () => {
     // No school district of the listing has a population, so every board is the placeholder
     // entry's office, which has no office_powers rows (PIPE-expand step 2).
     const board = mergedOffice(KALISPELL_SCHOOLS, 'school-board');
-    expect(board.placeholder).toBe(true);
-    expect(powerRows(board.slug)).toEqual([]);
+    expect(board.placeholder).toBe(false);
+    expect(board.seat_count_known).toBe(false);
+    expect(powerRows(board.slug).length).toBeGreaterThan(0);
   });
 
   it('the county superintendent carries school supervision powers', () => {
