@@ -22,7 +22,7 @@ import type { RunContext, StageId, StageMeta } from '../lib/runner.ts';
 import { EcParsedRowSchema } from '../sources/fec/ec.ts';
 import { LobbyistBundleRowSchema } from '../sources/fec/lobbyist-bundle.ts';
 import type { LobbyistBundleRow } from '../sources/fec/lobbyist-bundle.ts';
-import { bulkFileName, bulkMetaCycles } from './bulk.ts';
+import { bulkFileName } from './bulk.ts';
 import {
   ConduitsStateSchema,
   FiveFlagRowSchema,
@@ -233,11 +233,10 @@ async function previouslyPopulatedCycles(ctx: RunContext): Promise<Set<number>> 
 /**
  * The build's periods: every period of `federal.cycles` up to `currentCycle`, leaving out closed
  * periods (`< currentCycle`) whose newest `s07-money-bulk` output lacks a core parse. Future
- * configured periods (`> currentCycle`) with no published bulk files yet are omitted until they
- * become current or published. A brand-new current cycle (`=== currentCycle`) with no published
- * bulk files yet and no prior populated funding output is recorded in `emptyCycles` so it builds
- * cleanly as an empty period; a partially published or previously populated cycle still fails
- * `input:s07-money-bulk` on its missing parses.
+ * configured periods (`> currentCycle`) are omitted until every core bulk file is published. A
+ * brand-new current cycle (`=== currentCycle`) with missing core bulk files and no prior populated
+ * funding output is recorded in `emptyCycles` so a partly published new cycle builds cleanly as an
+ * empty period; a previously populated cycle still fails `input:s07-money-bulk` on missing parses.
  */
 export async function loadedPeriods(
   ctx: RunContext,
@@ -246,28 +245,27 @@ export async function loadedPeriods(
 ): Promise<LoadedPeriods> {
   const meta = await requiredMeta(ctx, BULK_STAGE);
   const names = new Set(meta.files.map((file) => file.name));
-  const published = bulkMetaCycles(meta);
   const priorPopulated = await previouslyPopulatedCycles(ctx);
   const cycles: number[] = [];
   const leftOut: { cycle: number; missing: string[] }[] = [];
   const emptyCycles = new Set<number>();
   for (const cycle of [...new Set(scopeCycles)].sort((a, b) => a - b)) {
+    const missing = CORE_BULK_DATASETS.filter(
+      (dataset) => !names.has(bulkFileName(dataset, cycle)),
+    );
     if (cycle > currentCycle) {
-      if (published.has(cycle)) {
+      if (missing.length === 0) {
         cycles.push(cycle);
       }
       continue;
     }
     if (cycle === currentCycle) {
       cycles.push(cycle);
-      if (!published.has(cycle) && !priorPopulated.has(cycle)) {
+      if (missing.length > 0 && !priorPopulated.has(cycle)) {
         emptyCycles.add(cycle);
       }
       continue;
     }
-    const missing = CORE_BULK_DATASETS.filter(
-      (dataset) => !names.has(bulkFileName(dataset, cycle)),
-    );
     if (missing.length === 0) {
       cycles.push(cycle);
     } else {

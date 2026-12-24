@@ -195,7 +195,13 @@ export function seatClaim(
   if (termYears === null) {
     return { state: 'term_unknown' };
   }
-  const safeEnd = addDays(addYears(result.election_date, termYears), UNKNOWN_START_HOLD_DAYS);
+  // With no cited start rule on file, end the prior winner on 31 December of the year the term
+  // runs out (exclusive end 1 January of the following year), rather than holding them into
+  // February or cutting them off on election day.
+  const endYear = Number.isInteger(termYears)
+    ? cycleYearOf(result, generals) + termYears
+    : Number(addYears(result.election_date, termYears).slice(0, 4));
+  const safeEnd = `${String(endYear + 1)}-01-01`;
   if (today >= safeEnd) {
     return { state: 'expired' };
   }

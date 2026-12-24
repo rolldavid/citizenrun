@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import {
   BDistrictSchema,
   BElectionSchema,
+  BElectorContestSchema,
   BGeometrySchema,
   BOfficeSchema,
   RefIdSchema,
@@ -134,6 +135,7 @@ import type { UnitIndexEntry } from './contests/resolve.ts';
 import {
   ELECTOR_RESULTS_FILE,
   PRESIDENT_DATAVERSE,
+  PRESIDENT_SLUG,
   aggregatePresident,
   electorContests,
   electorYearSummary,
@@ -939,6 +941,74 @@ export function resultsShrinkCheck(state: string, current: number, previous: num
   };
 }
 
+/** Minimum states losing popular-vote counts in a US president run to block on shrink. */
+const ELECTOR_SHRINK_MIN_STATES = 3;
+
+function popularCountsByYear(
+  rows: readonly Pick<BElectorContest, 'office_key' | 'unit' | 'election_date' | 'total_votes'>[],
+): Map<string, number> {
+  const byYear = new Map<string, number>();
+  for (const row of rows) {
+    if (row.office_key !== PRESIDENT_SLUG || row.unit !== 'state' || row.total_votes === null) {
+      continue;
+    }
+    const year = row.election_date.slice(0, 4);
+    byYear.set(year, (byYear.get(year) ?? 0) + 1);
+  }
+  return byYear;
+}
+
+/**
+ * The blocking `results_shrink` check for the national `US` president run: compares how many
+ * states carry a popular vote against the previous `US` output (both per presidential year and in
+ * total), because state rows stay present even when popular votes go empty.
+ */
+export function electorPopularShrinkCheck(
+  currentRows: readonly Pick<
+    BElectorContest,
+    'office_key' | 'unit' | 'election_date' | 'total_votes'
+  >[],
+  previousRows:
+    | readonly Pick<BElectorContest, 'office_key' | 'unit' | 'election_date' | 'total_votes'>[]
+    | null,
+): Check {
+  const currentByYear = popularCountsByYear(currentRows);
+  const currentTotal = [...currentByYear.values()].reduce((sum, n) => sum + n, 0);
+  if (previousRows === null) {
+    return {
+      name: RESULTS_SHRINK_CHECK,
+      passed: true,
+      detail: `state=US popular_states=${String(currentTotal)} previous=none`,
+    };
+  }
+  const previousByYear = popularCountsByYear(previousRows);
+  const previousTotal = [...previousByYear.values()].reduce((sum, n) => sum + n, 0);
+  const exceeds = (previous: number, current: number): boolean => {
+    if (previous <= 0) return false;
+    const drop = previous - current;
+    return (
+      drop > 0 &&
+      (drop >= ELECTOR_SHRINK_MIN_STATES || drop * 100 > RESULTS_SHRINK_MAX_PCT * previous)
+    );
+  };
+  const failedYears: string[] = [];
+  for (const [year, prev] of [...previousByYear.entries()].sort(([a], [b]) => byteOrder(a, b))) {
+    const curr = currentByYear.get(year) ?? 0;
+    if (exceeds(prev, curr)) {
+      failedYears.push(`${year}:${String(prev)}->${String(curr)}`);
+    }
+  }
+  const totalShrunk = exceeds(previousTotal, currentTotal);
+  const passed = failedYears.length === 0 && !totalShrunk;
+  const totalDrop = Math.max(0, previousTotal - currentTotal);
+  const suffix = failedYears.length === 0 ? '' : ` years=${failedYears.join(',')}`;
+  return {
+    name: RESULTS_SHRINK_CHECK,
+    passed,
+    detail: `state=US popular_states=${String(currentTotal)} previous=${String(previousTotal)} drop=${String(totalDrop)}${suffix}`,
+  };
+}
+
 /** Stage 7's results step with the scratch database `deps.withScratchDb` gives. */
 export function makeS07Results(deps: S07ResultsDeps): HistoryStageModule {
   return {
@@ -1475,7 +1545,7 @@ async function runPart(
 ): Promise<StageResult> {
   const part = opts.part ?? 'all';
   if (state === 'US') {
-    return part === 'state' ? keepElectorOutput(ctx, opts) : electorPart(ctx, opts);
+    return part === 'state' ? keepElectorOutput(ctx, opts) : electorPart(ctx, opts, deps);
   }
   const hosts = await (deps.resultsHosts ?? defaultResultsHosts)();
   let crosswalk: readonly DistrictHistory[] = [];
@@ -2261,7 +2331,12 @@ async function readArchives(
  * source key, with `coverage` and, outside a dry run, the conflicts report. A year with no State's
  * file read is skipped and reported; with none read, the last good output is kept.
  */
-async function electorPart(ctx: RunContext, opts: StageOptions): Promise<StageResult> {
+async function electorPart(
+  ctx: RunContext,
+  opts: StageOptions,
+  deps: S07ResultsDeps,
+): Promise<StageResult> {
+  const loadYear = deps.loadMedslYear ?? loadMedslYear;
   const register = await loadElectoralVotes();
   const parties = await loadParties();
   const electionKeys: ReadonlySet<string> = new Set(
@@ -2287,7 +2362,7 @@ async function electorPart(ctx: RunContext, opts: StageOptions): Promise<StageRe
     const statuses = new Map<string, number>();
     const yearCounts = new Map<string, number>();
     for (const { code } of PIPELINE_STATES) {
-      const source = await loadMedslYear(ctx, year, code);
+      const source = await loadYear(ctx, year, code);
       if (source.status !== 'ok') {
         bump(statuses, source.status);
         continue;
@@ -2370,6 +2445,18 @@ async function electorPart(ctx: RunContext, opts: StageOptions): Promise<StageRe
   });
   if (yearsRead.length === 0) {
     // The national run keeps its last good output.
+    return { files: [], checks, datasets };
+  }
+  const previousElectorRows = await loadStageRows(
+    ctx,
+    's07-results',
+    'US',
+    ELECTOR_RESULTS_FILE,
+    BElectorContestSchema,
+  );
+  const shrink = electorPopularShrinkCheck(rows, previousElectorRows);
+  checks.push(shrink);
+  if (!shrink.passed) {
     return { files: [], checks, datasets };
   }
   // A conflicts row the report's schema refuses stays in the contest's field_meta only.
