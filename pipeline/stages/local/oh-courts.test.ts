@@ -274,9 +274,9 @@ describe('Ohio Judicial Conference directory', () => {
     const wordOf = (n: number) => {
       const letters = 'abcdefghijklmnopqrstuvwxyz';
       return (
-        letters[Math.floor(n / 676) % 26]!.toUpperCase() +
-        letters[Math.floor(n / 26) % 26]! +
-        letters[n % 26]!
+        (letters[Math.floor(n / 676) % 26] ?? 'a').toUpperCase() +
+        (letters[Math.floor(n / 26) % 26] ?? 'a') +
+        (letters[n % 26] ?? 'a')
       );
     };
     for (let c = 3; c < 88; c++) {
@@ -292,7 +292,7 @@ describe('Ohio Judicial Conference directory', () => {
       bigFacts
         .map(
           ([name, place, county, code]) =>
-            `<tr><td>${name}</td><td>${place}</td><td>100 Court Sq</td><td>555-0100</td><td>${county}</td><td>${code}</td></tr>`,
+            `<tr><td>${name ?? ''}</td><td>${place ?? ''}</td><td>100 Court Sq</td><td>555-0100</td><td>${county ?? ''}</td><td>${code ?? ''}</td></tr>`,
         )
         .join('') +
       '</table>';

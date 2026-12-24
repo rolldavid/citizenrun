@@ -597,8 +597,8 @@ export async function readCaliforniaRoster(
   const year = Number(ctx.today.slice(0, 4));
   const directFor = (edition: number) => ({
     year: edition,
-    counties: `https://admin.cdn.sos.ca.gov/ca-roster/${edition}/counties.pdf`,
-    cities: `https://admin.cdn.sos.ca.gov/ca-roster/${edition}/cities-towns.pdf`,
+    counties: `https://admin.cdn.sos.ca.gov/ca-roster/${String(edition)}/counties.pdf`,
+    cities: `https://admin.cdn.sos.ca.gov/ca-roster/${String(edition)}/cities-towns.pdf`,
   });
   const candidates =
     page.kind === 'ok'
@@ -661,16 +661,25 @@ export async function readCaliforniaRoster(
     return { files, rows, unread, refused, failed, fetchFailed, documents } as const;
   };
 
-  let attempt = await readEdition(candidates[0]!);
+  const primary = candidates[0];
+  if (primary === undefined) {
+    return {
+      kind: 'not_found',
+      directory: CA_ROSTER.key,
+      url: page.kind === 'ok' ? page.finalUrl : CA_ROSTER_PAGE,
+    };
+  }
+  let attempt = await readEdition(primary);
   if ('deferred' in attempt) return attempt.deferred;
   // If the current year's CDN folder is not published yet (e.g. 2027 in early January),
   // fall back to the prior year's folder.
+  const secondary = candidates[1];
   if (
-    candidates.length > 1 &&
+    secondary !== undefined &&
     (attempt.rows.length === 0 || attempt.fetchFailed.length > 0) &&
     attempt.refused.length === 0
   ) {
-    const fallback = await readEdition(candidates[1]!);
+    const fallback = await readEdition(secondary);
     if ('deferred' in fallback) return fallback.deferred;
     if (fallback.rows.length > 0) attempt = fallback;
   }

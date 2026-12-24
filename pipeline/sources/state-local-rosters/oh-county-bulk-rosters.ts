@@ -206,8 +206,8 @@ export function parseOhStarkOfficialsPdf(
             directory,
             unit: {
               state: 'OH',
-              name: words(placeMatch?.[2] ?? ''),
-              kind: /^city/iu.test(placeMatch?.[1] ?? '') ? 'city' : 'village',
+              name: words(placeMatch[2] ?? ''),
+              kind: /^city/iu.test(placeMatch[1] ?? '') ? 'city' : 'village',
               county: 'Stark',
             },
             officeTitle: /^Member of Council/iu.test(officeText) ? 'Member of Council' : officeText,
@@ -477,7 +477,7 @@ export function parseOhTrumbullTownshipsPdf(
     [/^Fiscal Officer$/iu, 'Fiscal Officer', 't'],
   ];
   const known = new Set(
-    rows.map((r) => `${r.unit.kind}|${r.unit.name}|${r.holder?.full ?? ''}`.toLowerCase()),
+    rows.map((r) => `${r.unit.kind ?? ''}|${r.unit.name}|${r.holder?.full ?? ''}`.toLowerCase()),
   );
   let place: { kind: 'city' | 'village' | 'township'; name: string } | null = null;
   for (const page of pages) {
@@ -507,11 +507,21 @@ export function parseOhTrumbullTownshipsPdf(
         .filter((l) => Math.abs(l.y - y(i)) <= 9)
         .sort((a, b) => Math.abs(a.y - y(i)) - Math.abs(b.y - y(i)))[0];
       const label = (near ?? labels.filter((l) => l.y > y(i)).at(-1))?.text ?? '';
-      const office = OFFICES.find(([re, , k]) => re.test(label) && k.includes(place?.kind[0] ?? ''));
+      const office = OFFICES.find(
+        ([re, , k]) => re.test(label) && k.includes(place?.kind[0] ?? ''),
+      );
       if (office === undefined) continue;
       if (near === undefined && !/Council Member|Trustee/u.test(office[1])) continue;
       const holder = parseRosterPerson(
-        words(raw.replace(/^Ward\s+/u, '').replace(/[”“"]\S*?[”“"]/gu, ' ').replace(/^(?:Honorable|Hon\.|Atty\.)\s+|,\s*(?:Vice[- ]*)?(?:Chair\w*|President)$/giu, '')),
+        words(
+          raw
+            .replace(/^Ward\s+/u, '')
+            .replace(/[”“"]\S*?[”“"]/gu, ' ')
+            .replace(
+              /^(?:Honorable|Hon\.|Atty\.)\s+|,\s*(?:Vice[- ]*)?(?:Chair\w*|President)$/giu,
+              '',
+            ),
+        ),
       );
       if (holder === null) continue;
       const key = `${place.kind}|${place.name}|${holder.full}`.toLowerCase();

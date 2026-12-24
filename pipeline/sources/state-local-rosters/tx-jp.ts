@@ -75,8 +75,8 @@ export function txJpSeatLabel(rawCourt: string): string | null {
     if (nums.length >= 2) {
       const joined =
         nums.length === 2
-          ? `${nums[0]} & ${nums[1]}`
-          : `${nums.slice(0, -1).join(', ')} & ${nums[nums.length - 1]}`;
+          ? `${nums[0]} & ${nums[1] ?? ''}`
+          : `${nums.slice(0, -1).join(', ')} & ${nums[nums.length - 1] ?? ''}`;
       const place = jointMatch[2];
       return place !== undefined ? `Precincts ${joined}, Place ${place}` : `Precincts ${joined}`;
     }

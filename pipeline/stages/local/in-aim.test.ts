@@ -370,7 +370,9 @@ describe('Indiana municipal directory', () => {
     expect(aimSeats({ ...input, refs: fourYearRefs, records: mismatchedRecords })).toHaveLength(2);
 
     // Duplicating only one officer row skips that row without wiping the remaining valid officers.
-    const dupOne = [input.read.payload.rows[0]!, ...input.read.payload.rows];
+    const firstRow = input.read.payload.rows[0];
+    if (firstRow === undefined) throw new Error('Expected row');
+    const dupOne = [firstRow, ...input.read.payload.rows];
     const partial = aimSeats({
       ...input,
       refs: fourYearRefs,
@@ -393,8 +395,22 @@ describe('Indiana municipal directory', () => {
         town,
         city,
         { ...town, Name: 'Huntertown', ClerkTreas: 'Taylor Ballot' },
-        { ...city, Name: 'Attica', Mayor: 'Chris Fountain', CityClerk: 'null', Class: '3rd', ClerkTreas: 'Pat Fountain' },
-        { ...city, Name: 'Covington', Mayor: 'Drew Fountain', CityClerk: 'null', Class: '3rd', ClerkTreas: 'Sam Fountain' },
+        {
+          ...city,
+          Name: 'Attica',
+          Mayor: 'Chris Fountain',
+          CityClerk: 'null',
+          Class: '3rd',
+          ClerkTreas: 'Pat Fountain',
+        },
+        {
+          ...city,
+          Name: 'Covington',
+          Mayor: 'Drew Fountain',
+          CityClerk: 'null',
+          Class: '3rd',
+          ClerkTreas: 'Sam Fountain',
+        },
         { ...town, Name: 'Nonmember', MemberExpiration: '6/30/2013', ClerkTreas: 'Old Official' },
       ]),
       stamp2027,
@@ -580,8 +596,11 @@ describe('Indiana municipal directory', () => {
     if (readRes.kind !== 'ok') throw new Error('Expected ok read');
 
     // Stage placement onto placeholder town-council and city-common-council offices.
+    const townUnit = units[1];
+    const cityUnit = units[2];
+    if (townUnit === undefined || cityUnit === undefined) throw new Error('Expected units');
     const townCouncilOffice = office('in-test-town-council', {
-      jurisdiction_key: units[1]!.source_key,
+      jurisdiction_key: townUnit.source_key,
       district_key: 'tiger:place:1800001',
       office_type_id: 'city-council',
       partisan: true,
@@ -593,7 +612,7 @@ describe('Indiana municipal directory', () => {
     const townCouncilRef = officeRef(townCouncilOffice.slug, {
       template_key: 'town-council',
       office_type_id: 'city-council',
-      jurisdiction_key: units[1]!.source_key,
+      jurisdiction_key: townUnit.source_key,
       jurisdiction_kind: 'city',
       county_geoid: '18001',
       district_key: townCouncilOffice.district_key,
@@ -605,7 +624,7 @@ describe('Indiana municipal directory', () => {
       term_years: 4,
     });
     const cityCouncilOffice = office('in-test-city-common-council', {
-      jurisdiction_key: units[2]!.source_key,
+      jurisdiction_key: cityUnit.source_key,
       district_key: 'tiger:place:1800002',
       office_type_id: 'city-council',
       partisan: true,
@@ -617,7 +636,7 @@ describe('Indiana municipal directory', () => {
     const cityCouncilRef = officeRef(cityCouncilOffice.slug, {
       template_key: 'city-common-council',
       office_type_id: 'city-council',
-      jurisdiction_key: units[2]!.source_key,
+      jurisdiction_key: cityUnit.source_key,
       jurisdiction_kind: 'city',
       county_geoid: '18001',
       district_key: cityCouncilOffice.district_key,
@@ -650,14 +669,12 @@ describe('Indiana municipal directory', () => {
       blocked: new Set(),
     });
     expect(holdings).toHaveLength(7);
-    expect(holdings.filter((h) => h.officeKey === townCouncilOffice.slug).map((h) => h.name)).toEqual([
-      'Robin Carter',
-      'Dana Miller',
-    ]);
-    expect(holdings.filter((h) => h.officeKey === cityCouncilOffice.slug).map((h) => h.name)).toEqual([
-      'Morgan Reid, Jr.',
-      'Casey Stone',
-    ]);
+    expect(
+      holdings.filter((h) => h.officeKey === townCouncilOffice.slug).map((h) => h.name),
+    ).toEqual(['Robin Carter', 'Dana Miller']);
+    expect(
+      holdings.filter((h) => h.officeKey === cityCouncilOffice.slug).map((h) => h.name),
+    ).toEqual(['Morgan Reid, Jr.', 'Casey Stone']);
 
     const merged = mergeRosterHolders({
       people: [],

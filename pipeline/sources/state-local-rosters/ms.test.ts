@@ -223,9 +223,19 @@ it('checks FIPS, county, template, single seat and district identity together ev
       checkedAt: '2028-01-03T10:00:00.000Z',
     }).holdings,
   ).toEqual([]);
+  // Within 7 days of read_on, a failed fetch retains prior rows; past 7 days from read_on it expires.
   expect(
     placeDirectoryRows({
       ...m,
+      outcomes: { [MS_DIRECTORY.key]: 'failed' },
+      retainedChecks: { [MS_DIRECTORY.key]: checkedAt },
+    }).holdings,
+  ).toHaveLength(6);
+  expect(
+    placeDirectoryRows({
+      ...m,
+      today: '2026-12-28',
+      checkedAt: '2026-12-28T10:00:00.000Z',
       outcomes: { [MS_DIRECTORY.key]: 'failed' },
       retainedChecks: { [MS_DIRECTORY.key]: checkedAt },
     }).holdings,

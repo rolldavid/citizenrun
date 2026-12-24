@@ -346,7 +346,7 @@ export function splitCouncilmembers(raw: string): string[] {
   const out: string[] = [];
   for (const part of parts) {
     if (/^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(part) && out.length > 0) {
-      out[out.length - 1] = out[out.length - 1] + ', ' + part;
+      out[out.length - 1] = `${out[out.length - 1] ?? ''}, ${part}`;
     } else {
       out.push(part);
     }
@@ -451,9 +451,7 @@ export function parseLtapResponse(
     const countyRaw = cleanCountyName(r.countyName ?? r.county ?? '');
     const county = countyRaw || null;
     const fullRaw = words(
-      r.fullName ??
-        r.name ??
-        [r.firstName ?? '', r.lastName ?? ''].filter(Boolean).join(' '),
+      r.fullName ?? r.name ?? [r.firstName ?? '', r.lastName ?? ''].filter(Boolean).join(' '),
     );
     const holder = holderName(fullRaw);
     const last = holder?.last ?? (r.lastName ? words(r.lastName) : null);
