@@ -1264,6 +1264,7 @@
     "PersonDetail.help~.offered boolean person.social",
     "PersonDetail.id string person.keys",
     "PersonDetail.name string person.name",
+    "PersonDetail.nameAsFiled~ string person.name-as-filed",
     "PersonDetail.origin~ enum person.origin",
     "PersonDetail.party~ string person.party",
     "PersonDetail.partyLabel.asOf~ string person.party-label",
