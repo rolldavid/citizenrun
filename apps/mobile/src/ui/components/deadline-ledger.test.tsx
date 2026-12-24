@@ -33,7 +33,7 @@ vi.mock('expo-router', async () => {
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['threeRows', 'fiveRows', 'sixGiven', 'oneDay', 'longNames'] as const;
+const STATE_NAMES = ['threeRows', 'fiveRows', 'sixGiven', 'oneDay', 'today', 'longNames'] as const;
 
 const ALL: Readonly<Record<StateName, DeadlineLedgerProps>> = STATES;
 
@@ -72,15 +72,21 @@ function drawnOf(props: DeadlineLedgerProps): DeadlineLedgerProps['items'] {
   return props.items.slice(0, DEADLINE_LEDGER_MAX_ROWS);
 }
 
-/** The day count of a row: the one text in it set in the numeral role. */
-function countOf(row: HTMLElement): HTMLElement {
-  const count = [...row.querySelectorAll<HTMLElement>('[dir="auto"]')].find(
-    (text) => text.style.fontFamily === typography.numeralTitle.style.fontFamily,
-  );
-  if (count === undefined) {
-    throw new Error('the row draws no day count');
+/** The parts of a row's day tile: the count, null on the last day, and the word with it. */
+function tileOf(row: HTMLElement): { count: HTMLElement | null; unit: HTMLElement } {
+  // The tile is hidden from screen readers; so are the spaces between a row's parts.
+  const texts = [...row.querySelectorAll<HTMLElement>('[dir="auto"][aria-hidden="true"]')];
+  const inFace = (role: 'numeralHeading' | 'meta'): HTMLElement | undefined =>
+    texts.find(
+      (text) =>
+        text.style.fontFamily === typography[role].style.fontFamily &&
+        text.textContent.trim() !== '',
+    );
+  const unit = inFace('meta');
+  if (unit === undefined) {
+    throw new Error('the row draws no day word');
   }
-  return count;
+  return { count: inFace('numeralHeading') ?? null, unit };
 }
 
 afterEach(() => {
@@ -102,11 +108,18 @@ describe('DeadlineLedger', () => {
           for (const [place, item] of drawnOf(props).entries()) {
             const row = rows[place] as HTMLElement;
             // The count: a tabular numeral in the text color, in a column of 48 points on a tint.
-            const count = countOf(row);
-            expect(count.textContent, name).toBe(String(item.daysLeft));
-            expect(count.style.color, name).toBe(written(color[theme].text));
-            expect(count.style.fontVariant, name).toBe('tabular-nums');
-            const column = count.parentElement as HTMLElement;
+            const { count, unit } = tileOf(row);
+            if (item.daysLeft === 0) {
+              // The last day is a word, with no number.
+              expect(count, name).toBeNull();
+            } else {
+              expect(count?.textContent, name).toBe(String(item.daysLeft));
+              expect(count?.style.color, name).toBe(written(color[theme].text));
+              expect(count?.style.fontVariant, name).toBe('tabular-nums');
+            }
+            expect(unit.textContent, name).toBe(item.unit);
+            const column = unit.parentElement as HTMLElement;
+            expect(count === null || column.contains(count), name).toBe(true);
             expect(column.style.minWidth, name).toBe(`${String(size.dayColumn)}px`);
             expect(column.style.minHeight, name).toBe(`${String(size.dayColumn)}px`);
             expect(column.style.backgroundColor, name).toBe(written(color[theme].tintBlue));
@@ -141,7 +154,7 @@ describe('DeadlineLedger', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the five states', () => {
+  it('the fixtures hold the six states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.deadline-ledger-${kebab(state)}`);
@@ -153,6 +166,7 @@ describe('DeadlineLedger', () => {
     expect(STATES.fiveRows.items).toHaveLength(5);
     expect(STATES.sixGiven.items).toHaveLength(6);
     expect(STATES.oneDay.items.map((item) => item.daysLeft)).toEqual([1]);
+    expect(STATES.today.items.map((item) => item.daysLeft)).toEqual([0]);
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -168,7 +182,9 @@ describe('DeadlineLedger', () => {
       const links = within(root).getAllByRole('link');
       expect(links, state).toHaveLength(drawnOf(props).length);
       for (const link of links) {
-        expect(link.getAttribute('aria-label'), state).toMatch(/\. \d+ days? left to file\.$/);
+        expect(link.getAttribute('aria-label'), state).toMatch(
+          /\. (\d+ days? left to file|Today)\.$/,
+        );
       }
       expect(within(root).queryByRole('button'), state).toBeNull();
     }
@@ -236,6 +252,12 @@ describe('DeadlineLedger', () => {
         .getByTestId(`${STATES.oneDay.testID}-fixture-city-council-ward-3`)
         .getAttribute('aria-label'),
     ).toBe('City Council Ward 3, Alder · closes Mon, Nov 16. 1 day left to file.');
+    draw(STATES.today);
+    expect(
+      screen
+        .getByTestId(`${STATES.today.testID}-fixture-city-council-ward-3`)
+        .getAttribute('aria-label'),
+    ).toBe('City Council Ward 3, Alder · closes Sun, Nov 15. Today.');
   });
 
   it("holds a row's text, in the order it is written, in the row's name", () => {
@@ -253,7 +275,11 @@ describe('DeadlineLedger', () => {
         const item = drawnOf(props)[place];
         const shown = words(row.textContent);
         expect(shown, state).toBe(
-          words(`${String(item?.office)} ${String(item?.line)} ${String(item?.daysLeft)}`),
+          words(
+            [item?.office, item?.line, item?.daysLeft === 0 ? '' : item?.daysLeft, item?.unit]
+              .map(String)
+              .join(' '),
+          ),
         );
         expect(words(String(row.getAttribute('aria-label'))), state).toContain(shown);
       }
@@ -262,7 +288,7 @@ describe('DeadlineLedger', () => {
     draw(STATES.threeRows);
     const card = rowsOf(STATES.threeRows)[0]?.querySelector<HTMLElement>('[style*="min-height"]');
     expect(card?.style.flexDirection).toBe('row-reverse');
-    expect(card?.lastElementChild?.textContent).toBe('5');
+    expect(card?.lastElementChild?.textContent).toMatch(/^5\s*days$/);
   });
 
   it('each row links to its href', () => {
@@ -305,11 +331,13 @@ describe('DeadlineLedger', () => {
       const props = ALL[state];
       draw(props);
       for (const [place, row] of rowsOf(props).entries()) {
-        const count = countOf(row);
-        expect(count.getAttribute('aria-hidden'), state).toBe('true');
+        const { count, unit } = tileOf(row);
+        expect(count?.getAttribute('aria-hidden') ?? 'true', state).toBe('true');
+        expect(unit.getAttribute('aria-hidden'), state).toBe('true');
         // The row's name says it, with what it counts.
+        const days = drawnOf(props)[place]?.daysLeft;
         expect(row.getAttribute('aria-label'), state).toContain(
-          `${String(drawnOf(props)[place]?.daysLeft)} day`,
+          days === 0 ? 'Today' : `${String(days)} day`,
         );
       }
     }

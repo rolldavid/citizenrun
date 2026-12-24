@@ -6,6 +6,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
 import { Avatar } from './avatar';
+import { useLargerText } from './crowded-beside';
 import { WordSpace } from './fact-row';
 import { FollowButton } from './follow-button';
 import { ListRow, RowNameContext } from './list-row';
@@ -55,7 +56,8 @@ const IN_FEED: ViewStyle = { paddingVertical: space.x3 };
  * account and a square tile for an office, the name over the public reason, and a small Follow
  * button beside the row's link. An item nobody can follow yet has no button and stays a link. It
  * draws the first items it is given, up to three in the feed and five in the right column, and
- * nothing at all without items. The reason is printed as given: the component never builds one.
+ * nothing at all without items. In the right column the reason keeps to one line and the button
+ * stays beside the name. The reason is printed as given: the component never builds one.
  */
 export function SuggestedFollows({
   title,
@@ -65,6 +67,7 @@ export function SuggestedFollows({
   testID,
 }: SuggestedFollowsProps): JSX.Element | null {
   const layout = useBreakpoint();
+  const larger = useLargerText();
   const drawn = items.slice(0, SUGGESTED_FOLLOWS_MAX[placement]);
   if (drawn.length === 0) {
     return null;
@@ -108,11 +111,16 @@ export function SuggestedFollows({
                   )
                 }
                 title={shown}
-                // A string would be cut at one line: the reason is given as text that wraps.
+                // In the feed the reason wraps. The narrow right column holds it to one line, and
+                // with larger text no line is cut.
                 subtitle={
                   <>
                     <WordSpace />
-                    <Text role="caption" tone="secondary">
+                    <Text
+                      role="caption"
+                      tone="secondary"
+                      {...(placement === 'aside' && !larger ? { numberOfLines: 1 } : {})}
+                    >
                       {item.line}
                     </Text>
                   </>
@@ -122,6 +130,8 @@ export function SuggestedFollows({
                   : {
                       trailing: {
                         kind: 'action',
+                        // In the right column the button never goes under the name.
+                        beside: placement === 'aside',
                         node: (
                           <FollowButton
                             size="sm"

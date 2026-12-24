@@ -60,6 +60,10 @@ export function HomeAside({
               {
                 id: office.id,
                 daysLeft: filing.daysLeft,
+                unit:
+                  filing.daysLeft === 0
+                    ? t('feed:aside.today')
+                    : t('feed:aside.days', { count: filing.daysLeft }),
                 office: office.title,
                 line: t('feed:aside.deadlineLine', {
                   place: office.jurisdiction.name,

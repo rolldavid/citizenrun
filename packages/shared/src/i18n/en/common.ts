@@ -631,6 +631,7 @@ export const common = {
     ledger: {
       row_one: '{{office}}, {{line}}. {{count}} day left to file.',
       row_other: '{{office}}, {{line}}. {{count}} days left to file.',
+      today: '{{office}}, {{line}}. Today.',
     },
     carousel: {
       previous: 'Previous',
