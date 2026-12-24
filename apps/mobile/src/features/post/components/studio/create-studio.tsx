@@ -487,7 +487,7 @@ function DetailsStage({
         <PausedBanner vm={vm} />
         <ScrollView
           style={FILL}
-          contentContainerStyle={{ paddingBottom: space.x6 }}
+          contentContainerStyle={{ paddingTop: space.x2, paddingBottom: space.x6 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
