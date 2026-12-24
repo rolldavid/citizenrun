@@ -1254,13 +1254,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/virginia-beach/'
+          quote: 'Candidates for council shall be nominated only by petition in the manner prescribed by general law.'
+          citation: 'Virginia Beach City Charter § 3.01'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1337,13 +1337,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/norfolk/'
+          quote: 'No ballot used in any municipal election shall contain the name of any candidate nominated for councilman by any primary election conducted or held under the auspices or authority of any political party'
+          citation: 'Norfolk City Charter §§ 19, 21'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1491,13 +1491,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/virginia-beach/'
+          quote: 'Candidates for council shall be nominated only by petition in the manner prescribed by general law.'
+          citation: 'Virginia Beach City Charter § 3.01'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1576,13 +1576,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/virginia-beach/'
+          quote: 'Candidates for council shall be nominated only by petition in the manner prescribed by general law.'
+          citation: 'Virginia Beach City Charter § 3.01'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1661,13 +1661,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/virginia-beach/'
+          quote: 'Candidates for council shall be nominated only by petition in the manner prescribed by general law.'
+          citation: 'Virginia Beach City Charter § 3.01'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1746,13 +1746,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/virginia-beach/'
+          quote: 'Candidates for council shall be nominated only by petition in the manner prescribed by general law.'
+          citation: 'Virginia Beach City Charter § 3.01'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1831,13 +1831,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/virginia-beach/'
+          quote: 'Candidates for council shall be nominated only by petition in the manner prescribed by general law.'
+          citation: 'Virginia Beach City Charter § 3.01'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1916,13 +1916,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/virginia-beach/'
+          quote: 'Candidates for council shall be nominated only by petition in the manner prescribed by general law.'
+          citation: 'Virginia Beach City Charter § 3.01'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2001,13 +2001,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/virginia-beach/'
+          quote: 'Candidates for council shall be nominated only by petition in the manner prescribed by general law.'
+          citation: 'Virginia Beach City Charter § 3.01'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2086,13 +2086,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/virginia-beach/'
+          quote: 'Candidates for council shall be nominated only by petition in the manner prescribed by general law.'
+          citation: 'Virginia Beach City Charter § 3.01'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2171,13 +2171,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/virginia-beach/'
+          quote: 'Candidates for council shall be nominated only by petition in the manner prescribed by general law.'
+          citation: 'Virginia Beach City Charter § 3.01'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2256,13 +2256,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/virginia-beach/'
+          quote: 'Candidates for council shall be nominated only by petition in the manner prescribed by general law.'
+          citation: 'Virginia Beach City Charter § 3.01'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2426,13 +2426,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/norfolk/'
+          quote: 'No ballot used in any municipal election shall contain the name of any candidate nominated for councilman by any primary election conducted or held under the auspices or authority of any political party'
+          citation: 'Norfolk City Charter §§ 19, 21'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2511,13 +2511,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/norfolk/'
+          quote: 'No ballot used in any municipal election shall contain the name of any candidate nominated for councilman by any primary election conducted or held under the auspices or authority of any political party'
+          citation: 'Norfolk City Charter §§ 19, 21'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2596,13 +2596,13 @@ government_types:
           source_url: 'https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/'
           quote: 'shall be held at the time of the November general election for terms to commence January 1'
           citation: 'Va. Code 15.2-1400(E)'
-        schedule: va_june_primary
-        track_set: va_partisan
+        schedule: va_november_general
+        track_set: va_nonpartisan
         partisan:
-          value: true
-          source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
-          quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
-          citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
+          value: false
+          source_url: 'https://law.lis.virginia.gov/charters/norfolk/'
+          quote: 'No ballot used in any municipal election shall contain the name of any candidate nominated for councilman by any primary election conducted or held under the auspices or authority of any political party'
+          citation: 'Norfolk City Charter §§ 19, 21'
         powers:
           - power: zoning-land-use
             relevance: 3

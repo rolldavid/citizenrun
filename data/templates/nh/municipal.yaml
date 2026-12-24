@@ -625,7 +625,7 @@ government_types:
       - key: town-selectmen-floor
         office_type: township-board
         applies_to:
-          name_pattern: '^(?!(Salem|Goffstown|Wilton) town$).* town$'
+          name_pattern: '^(?!(Salem|Alton|Antrim|Canaan|Candia|Danbury|Derry|Exeter|Goffstown|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield|Wilton) town$).* town$'
           population_min: null
           population_max: null
         title: 'Selectman, {jurisdiction}'
@@ -679,7 +679,7 @@ government_types:
       - key: town-moderator-floor
         office_type: township-officer
         applies_to:
-          name_pattern: '^(?!(Salem|Goffstown|Wilton) town$).* town$'
+          name_pattern: '^(?!(Salem|Alton|Antrim|Canaan|Candia|Danbury|Derry|Exeter|Goffstown|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield|Wilton) town$).* town$'
           population_min: null
           population_max: null
         title: 'Town moderator, {jurisdiction}'
@@ -731,7 +731,7 @@ government_types:
       - key: town-supervisors-floor
         office_type: township-officer
         applies_to:
-          name_pattern: '^(?!(Salem|Goffstown|Wilton) town$).* town$'
+          name_pattern: '^(?!(Salem|Alton|Antrim|Canaan|Candia|Danbury|Derry|Exeter|Goffstown|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield|Wilton) town$).* town$'
           population_min: null
           population_max: null
         title: 'Supervisor of the checklist, {jurisdiction}'
@@ -785,7 +785,7 @@ government_types:
       - key: town-clerk-floor
         office_type: township-officer
         applies_to:
-          name_pattern: '^(?!(Salem|Goffstown|Wilton) town$).* town$'
+          name_pattern: '^(?!(Salem|Alton|Antrim|Canaan|Candia|Danbury|Derry|Exeter|Goffstown|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield|Wilton) town$).* town$'
           population_min: null
           population_max: null
         title: 'Town clerk, {jurisdiction}'
@@ -832,7 +832,7 @@ government_types:
       - key: town-treasurer-floor
         office_type: township-officer
         applies_to:
-          name_pattern: '^(?!(Salem|Goffstown|Wilton) town$).* town$'
+          name_pattern: '^(?!(Salem|Alton|Antrim|Canaan|Candia|Danbury|Derry|Exeter|Goffstown|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield|Wilton) town$).* town$'
           population_min: null
           population_max: null
         title: 'Town treasurer, {jurisdiction}'
@@ -879,7 +879,7 @@ government_types:
       - key: town-trust-trustees-floor
         office_type: township-officer
         applies_to:
-          name_pattern: '^(?!(Salem|Goffstown|Wilton) town$).* town$'
+          name_pattern: '^(?!(Salem|Alton|Antrim|Canaan|Candia|Danbury|Derry|Exeter|Goffstown|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield|Wilton) town$).* town$'
           population_min: null
           population_max: null
         title: 'Trustee of trust funds, {jurisdiction}'
@@ -933,7 +933,7 @@ government_types:
       - key: town-moderator-ballot
         office_type: township-officer
         applies_to:
-          name_pattern: '^(Goffstown|Wilton) town$'
+          name_pattern: '^(Alton|Antrim|Canaan|Candia|Danbury|Derry|Exeter|Goffstown|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield|Wilton) town$'
           population_min: null
           population_max: null
         title: 'Town moderator, {jurisdiction}'
@@ -985,7 +985,7 @@ government_types:
       - key: town-supervisors-ballot
         office_type: township-officer
         applies_to:
-          name_pattern: '^(Goffstown|Wilton) town$'
+          name_pattern: '^(Alton|Antrim|Canaan|Candia|Danbury|Derry|Exeter|Goffstown|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield|Wilton) town$'
           population_min: null
           population_max: null
         title: 'Supervisor of the checklist, {jurisdiction}'
@@ -1039,7 +1039,7 @@ government_types:
       - key: town-clerk-ballot
         office_type: township-officer
         applies_to:
-          name_pattern: '^(Goffstown|Wilton) town$'
+          name_pattern: '^(Alton|Antrim|Canaan|Candia|Danbury|Derry|Exeter|Goffstown|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield|Wilton) town$'
           population_min: null
           population_max: null
         title: 'Town clerk, {jurisdiction}'
@@ -1086,7 +1086,7 @@ government_types:
       - key: town-treasurer-ballot
         office_type: township-officer
         applies_to:
-          name_pattern: '^(Goffstown|Wilton) town$'
+          name_pattern: '^(Alton|Antrim|Canaan|Candia|Danbury|Derry|Exeter|Goffstown|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield|Wilton) town$'
           population_min: null
           population_max: null
         title: 'Town treasurer, {jurisdiction}'
@@ -1133,7 +1133,7 @@ government_types:
       - key: town-trust-trustees-ballot
         office_type: township-officer
         applies_to:
-          name_pattern: '^(Goffstown|Wilton) town$'
+          name_pattern: '^(Alton|Antrim|Canaan|Candia|Danbury|Derry|Exeter|Goffstown|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield|Wilton) town$'
           population_min: null
           population_max: null
         title: 'Trustee of trust funds, {jurisdiction}'
@@ -1187,7 +1187,7 @@ government_types:
       - key: town-selectmen-ballot
         office_type: township-board
         applies_to:
-          name_pattern: '^Wilton town$'
+          name_pattern: '^(Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield|Wilton) town$'
           population_min: null
           population_max: null
         title: 'Selectman, {jurisdiction}'

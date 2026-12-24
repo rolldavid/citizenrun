@@ -328,6 +328,11 @@ function note(c: Citation): Note {
   return { quote: c.quote, sourceUrl: c.sourceUrl, ruleCitation: c.citation };
 }
 
+const TOWN_CLERK_CHECK = cite(
+  'RSA 669:11, 669:19, 669:54',
+  RSA_669_19,
+  'Ask the town clerk by the seventh Wednesday before the March town election (20 January 2027) whether the town uses the nonpartisan official ballot (RSA 669:19) or floor nominations at town meeting (RSA 669:54).',
+);
 const TOWN_NOTES: Readonly<Partial<Record<RunPlanTemplateStep['id'], Note>>> = {
   check_eligibility: note(
     cite(
@@ -336,13 +341,7 @@ const TOWN_NOTES: Readonly<Partial<Record<RunPlanTemplateStep['id'], Note>>> = {
       'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.',
     ),
   ),
-  choose_ballot_line: note(
-    cite(
-      'RSA 669:11',
-      RSA_669_11,
-      'If a town has not voted at a previous town meeting to adopt an official ballot system as provided in RSA 669:12 or 669:13, such town shall elect its officers by means of the unofficial ballot system as provided in RSA 669:54-669:60.',
-    ),
-  ),
+  choose_ballot_line: note(TOWN_CLERK_CHECK),
   prepare_declaration: note(DECLARATION),
   file_paperwork: note(FILING_PERIOD),
   confirm_on_ballot: note(
