@@ -26,7 +26,7 @@ export const MO_MANUAL: DirectorySource = {
     sentence: null,
     readOn: '2026-12-17',
   },
-  fields: ['officeTitle', 'holder'],
+  fields: ['officeTitle', 'holder', 'party'],
   notes:
     'County submissions for the manual. Appointed entries and unnumbered commissioner seats are excluded. Recheck the publication before extending the edition.',
 };
@@ -168,7 +168,9 @@ export function readManualPages(
   for (let n = 1; n <= 71; n++) {
     const left = n % 2 === 1 ? 36 : 48;
     for (const x of [left, left + 180]) {
-      for (const line of column(pages[n] ?? [], x)) {
+      const lines = column(pages[n] ?? [], x);
+      for (let i = 0; i < lines.length; i += 1) {
+        const line = lines[i] ?? '';
         if (/^[A-Z][A-Za-z. ’'-]{2,30} County$/u.test(line)) {
           if (counties.has(line)) return invalid;
           county = line;
@@ -198,6 +200,15 @@ export function readManualPages(
           unread++;
           continue;
         }
+        const afterName = rest.slice(name.length);
+        const sameLineParty = /^,\s*\(([DRIL])\)/iu.exec(afterName)?.[1] ?? null;
+        const nextLine = lines[i + 1] ?? '';
+        const wrappedParty =
+          sameLineParty === null
+            ? (/^\(([DRIL])\)(?:,|\s|$)/iu.exec(nextLine)?.[1] ?? null)
+            : null;
+        const partyCode = (sameLineParty ?? wrappedParty)?.toUpperCase() ?? null;
+        const baseQuote = line.slice(0, officeTitle.length + 2 + name.length);
         all.set(
           id,
           directoryRow({
@@ -205,8 +216,9 @@ export function readManualPages(
             unit: { state: 'MO', kind: 'county', name: county, county: null },
             officeTitle,
             holder,
+            party: partyCode,
             sourceUrl: url + '#page=' + String(n + 1),
-            quote: line.slice(0, officeTitle.length + 2 + name.length),
+            quote: partyCode ? `${baseQuote}, (${partyCode})` : baseQuote,
             readOn: today,
             ...(savedAt === undefined ? {} : { savedAt }),
           }),

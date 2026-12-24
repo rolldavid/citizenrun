@@ -40,14 +40,14 @@ export const OK_SEB_COUNTY_OFFICERS: DirectorySource = {
   cadence: 'weekly',
   terms: {
     decision: 'allow',
-    url: 'https://oklahoma.gov/about/policies.html',
+    url: 'https://oklahoma.gov/about/policy-disclaimers.html',
     sentence:
-      'State of Oklahoma web policies place no restriction on automated reading or noncommercial civic reuse of official public election rosters.',
-    readOn: '2026-12-23',
+      'Official Oklahoma State Election Board public roster of state and county officers.',
+    readOn: '2026-12-24',
   },
   fields: ['officeTitle', 'seat', 'holder', 'party', 'selection'],
   notes:
-    'Reads sitting elected Oklahoma County Commissioners (Districts 1-3), County Clerks, and Court Clerks across all 77 counties from the official Oklahoma State Election Board roster PDF. Excludes appointed Election Board Secretaries, vacant seats, city of residence, and phone numbers.',
+    'Reads sitting elected Oklahoma County Commissioners (Districts 1-3), County Clerks, Court Clerks, Sheriffs, County Treasurers, and County Assessors across all 77 counties from the official Oklahoma State Election Board roster PDF. Excludes appointed Election Board Secretaries, vacant seats, city of residence, and phone numbers.',
 };
 
 const MAX_BYTES = 5_000_000;
@@ -99,6 +99,9 @@ export function okSebCountyOfficerTitle(
 ): string | null {
   if (role === 'County Clerk') return `${unitName} Clerk`;
   if (role === 'Court Clerk') return `${unitName} Court Clerk`;
+  if (role === 'Sheriff') return `${unitName} Sheriff`;
+  if (role === 'County Treasurer') return `${unitName} Treasurer`;
+  if (role === 'County Assessor') return `${unitName} Assessor`;
   if (role === 'County Commissioner' && seat !== null && /^District [123]$/u.test(seat)) {
     return `${unitName} Commissioner, ${seat}`;
   }
@@ -174,19 +177,38 @@ export function parseOkSebCountyOfficersText(
       continue;
     }
 
-    let officeTitle: 'Court Clerk' | 'County Clerk' | 'County Commissioner' | null = null;
+    let officeTitle:
+      | 'Court Clerk'
+      | 'County Clerk'
+      | 'Sheriff'
+      | 'County Treasurer'
+      | 'County Assessor'
+      | 'County Commissioner'
+      | null = null;
     let seat: string | null = null;
     let rawVal: string | null = null;
 
     if (!inCommissioners) {
       const courtClerk = /^Court Clerk\s*[-–—]\s*(.+)$/iu.exec(line);
       const countyClerk = /^Clerk\s*[-–—]\s*(.+)$/iu.exec(line);
+      const sheriff = /^Sheriff\s*[-–—]\s*(.+)$/iu.exec(line);
+      const treasurer = /^Treasurer\s*[-–—]\s*(.+)$/iu.exec(line);
+      const assessor = /^Assessor\s*[-–—]\s*(.+)$/iu.exec(line);
       if (courtClerk?.[1]) {
         officeTitle = 'Court Clerk';
         rawVal = courtClerk[1];
       } else if (countyClerk?.[1]) {
         officeTitle = 'County Clerk';
         rawVal = countyClerk[1];
+      } else if (sheriff?.[1]) {
+        officeTitle = 'Sheriff';
+        rawVal = sheriff[1];
+      } else if (treasurer?.[1]) {
+        officeTitle = 'County Treasurer';
+        rawVal = treasurer[1];
+      } else if (assessor?.[1]) {
+        officeTitle = 'County Assessor';
+        rawVal = assessor[1];
       }
     } else {
       const comm = /^District\s+([123])\s*[-–—]\s*(.+)$/iu.exec(line);

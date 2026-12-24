@@ -93,13 +93,19 @@ export function okOfficer(value: string) {
   const person = holderName(value);
   return person?.first && person.last && person.full === value ? person : null;
 }
-export function okQuote(county: string, title: string, name: string) {
-  return [county, name, title].join(' … ');
+export function okQuote(
+  county: string,
+  title: string,
+  name: string,
+  party?: string | null,
+) {
+  return [county, name, title, ...(party ? [`(${party})`] : [])].join(' … ');
 }
 const norm = (s: string) => words(s).replaceAll('’', "'").toLowerCase();
-type Book = ReadonlyMap<string, string | null>;
+type BookEntry = { readonly name: string; readonly party: string | null };
+type Book = ReadonlyMap<string, BookEntry | string | null>;
 export function okPrinted(pages: readonly (readonly PdfItem[])[]) {
-  const index = new Map<string, string | null>();
+  const index = new Map<string, BookEntry | null>();
   const counties = new Set<string>();
   for (const page of pages) {
     let county: string | null = null;
@@ -129,6 +135,7 @@ export function okPrinted(pages: readonly (readonly PdfItem[])[]) {
         .sort((a, b) => a.x - b.x);
       const label = cells[0]?.str;
       const key = county + '|' + role;
+      const partyCode = /^,\s*([RDIL])(?:,|\s|$)/u.exec(cells[1]?.str ?? '')?.[1] ?? null;
       index.set(
         key,
         !index.has(key) &&
@@ -136,7 +143,7 @@ export function okPrinted(pages: readonly (readonly PdfItem[])[]) {
           cells[1]?.str.startsWith(', ') &&
           label &&
           okOfficer(label)
-          ? label
+          ? { name: label, party: partyCode }
           : null,
       );
     }
@@ -178,7 +185,9 @@ export function okCards(html: string, site: OkCounty, book: Book, today: string)
     const path = '/offices/' + title.toLowerCase().replaceAll(' ', '-');
     if (target !== path && target !== url.slice(0, -1) + path) continue;
     const label = $(el).children('.personnel__name');
-    const stated = book.get(county + '|' + canonical);
+    const entry = book.get(county + '|' + canonical);
+    const stated = typeof entry === 'string' ? entry : (entry?.name ?? null);
+    const statedParty = typeof entry === 'string' ? null : (entry?.party ?? null);
     if (label.length !== 1 || !stated) continue;
     const holder = okOfficer(words(label.text()));
     if (!holder || norm(holder.full) !== norm(stated)) continue;
@@ -189,9 +198,10 @@ export function okCards(html: string, site: OkCounty, book: Book, today: string)
         officeTitle: title,
         seat: title.startsWith('Commissioner ') ? title.slice('Commissioner '.length) : null,
         holder,
+        party: statedParty,
         sourceUrl: url,
         readOn: today,
-        quote: okQuote(county, title, holder.full),
+        quote: okQuote(county, title, holder.full, statedParty),
       }),
     );
   }

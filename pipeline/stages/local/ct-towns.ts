@@ -127,7 +127,22 @@ export function ctHoldings(input: {
       if (names.has(null) || names.size !== size) continue;
       const group: RosterHolding[] = [];
       for (const r of rows) {
-        const proof = ctOfficer(book, town, r.name ?? '', r.quote.split(' ').at(-1) ?? '', day);
+        const partyCode =
+          r.roster_party === 'democratic'
+            ? 'D'
+            : r.roster_party === 'republican'
+              ? 'R'
+              : r.roster_party === 'independent'
+                ? 'U'
+                : null;
+        const proof = ctOfficer(
+          book,
+          town,
+          r.name ?? '',
+          r.quote.split(' ').at(-1) ?? '',
+          day,
+          partyCode,
+        );
         const p = proof?.holder;
         if (
           !proof ||
