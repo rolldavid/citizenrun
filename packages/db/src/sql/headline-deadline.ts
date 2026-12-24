@@ -3,8 +3,9 @@ import type { Db, Tx } from '../client.ts';
 
 /**
  * Recomputes filing_opens, filing_deadline, filing_deadline_time, petition_due and deadline_basis
- * of each given election from its filing tracks. Returns the rows updated. An empty list sends no
- * statement. L-headline-deadline (D-330); nothing else writes these five columns.
+ * of each given election from its filing tracks. An election whose five values already hold is not
+ * written. Returns the rows updated. An empty list sends no statement. L-headline-deadline
+ * (D-330); nothing else writes these five columns.
  *
  * - The deadline is the earliest `closes_on` of the election's tracks.
  * - Its time is the earliest known `closes_time` among the tracks that close that day (`min`
@@ -49,6 +50,8 @@ export async function recomputeHeadlineDeadlines(
           where e2.id = any(${sql.param(electionIds)}::uuid[])
         ) h
         where e.id = h.id
+          and (e.filing_opens, e.filing_deadline, e.filing_deadline_time, e.petition_due, e.deadline_basis)
+              is distinct from (h.opens, h.deadline, h.deadline_time, h.petition_due, h.basis)
         returning e.id`,
     'objects',
   );

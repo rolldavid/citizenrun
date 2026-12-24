@@ -18,7 +18,7 @@ import {
 import { FEED_CONSTANTS, officeItemKey } from '@citizenrun/shared';
 import type { FeedCandidate } from '@citizenrun/shared';
 import { asc, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../../../testing/app.ts';
 import type { TestApp } from '../../../testing/app.ts';
 import { featuredPersonIds } from '../featured-person.ts';
@@ -635,6 +635,32 @@ describe('officeCards', () => {
     expect(cardOf(cards, held.id).personId).toBe(featured.get(held.id));
     expect(cardOf(cards, empty.id).personId).toBeNull();
     expect(featured.get(empty.id)).toBeNull();
+  });
+
+  it('a scan ends one round after it holds enough offices', async () => {
+    const [issueId = ''] = await firstIssues(1);
+    const officeTypeId = await firstOfficeType();
+    const viewer = await viewerIn('ZZ', [issueId]);
+    const zz = await rankedOffices(await placeIn('ZZ'), 0, 150, issueId, officeTypeId, new Set());
+    const ctx = await contextOf(viewer.id);
+    const { top, rounds } = await db.transaction(async (tx) => {
+      const statements = vi.spyOn(tx, 'execute');
+      const ids = await topOfficesByOpportunity(tx, ctx, {
+        states: ['ZZ'],
+        excludeIds: new Set(),
+        limit: 10,
+        batchPerState: 12,
+        capPerState: 10_000,
+      });
+      return { top: ids, rounds: statements.mock.calls.length };
+    });
+    expect(top).toEqual(
+      [...zz]
+        .sort(byOpportunity)
+        .slice(0, 10)
+        .map((row) => row.id),
+    );
+    expect(rounds).toBe(2);
   });
 
   it('a capped scan logs its scope only', async () => {

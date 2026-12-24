@@ -22,6 +22,7 @@ import {
   SPACING_MS,
   TARGET_MS,
   buildRecord,
+  clientAddressFor,
   environmentOf,
   fundingSchedule,
   locationSchedule,
@@ -67,7 +68,9 @@ import { PERF_ACCOUNT_PATTERN as SHARED_PATTERN } from './perf-account.ts';
 import { CAPITOLS, PERF_POINTS } from './points.ts';
 
 const BASE = 'http://localhost:8080';
-const OUT = '/p/m03-{budget}.json';
+const OUT = '/p/m03-address.json';
+// A coordinate run's arguments: one file per budget, so never --out.
+const RUN = ['--base-url', BASE, '--out-dir', '/p', '--prefix', 'm03-'];
 const DIR_ARGS = ['--base-url', BASE, '--out-dir', '/tmp/x', '--prefix', 'm06-'];
 
 function argsError(argv: readonly string[]): PerfArgsError {
@@ -100,7 +103,6 @@ describe('parsePerfApiArgs', () => {
       expect(message).toMatch(/--out\b(?!-)/);
       expect(message).not.toContain('/tmp');
     }
-    expect(parsePerfApiArgs(['--base-url', BASE, '--out', OUT]).outDir).toBeNull();
     expect(
       parsePerfApiArgs(['--base-url', BASE, '--out', '/tmp/a.json', '--address']),
     ).toMatchObject({
@@ -129,21 +131,49 @@ describe('parsePerfApiArgs', () => {
     );
   });
 
+  it('refuses both or neither output', () => {
+    expect(() => parsePerfApiArgs([...RUN, '--out', OUT])).toThrow(PerfArgsError);
+    expect(() => parsePerfApiArgs([...RUN, '--address', '--out', OUT])).toThrow(PerfArgsError);
+    expect(() => parsePerfApiArgs(['--base-url', BASE])).toThrow(PerfArgsError);
+    expect(() => parsePerfApiArgs(['--base-url', BASE, '--address'])).toThrow(PerfArgsError);
+  });
+
+  it('--out needs --address', () => {
+    for (const extra of [[], ['--budgets', 'BUD-api-office']]) {
+      const error = argsError(['--base-url', BASE, '--out', '/tmp/a.json', ...extra]);
+      expect(error.message).toContain('--out is allowed only with --address');
+      expect(error.message).not.toContain('/tmp');
+    }
+  });
+
+  it('one file per budget', () => {
+    const args = parsePerfApiArgs(['--base-url', BASE, '--out-dir', '/tmp/x', '--prefix', 'm10-']);
+    expect(
+      (['BUD-api-feed', 'BUD-api-office', 'BUD-api-explore', 'BUD-api-lookup'] as const).map((id) =>
+        recordPathFor(args, id),
+      ),
+    ).toEqual([
+      '/tmp/x/m10-BUD-api-feed.json',
+      '/tmp/x/m10-BUD-api-office.json',
+      '/tmp/x/m10-BUD-api-explore.json',
+      '/tmp/x/m10-BUD-api-lookup.json',
+    ]);
+  });
+
   it('arguments', () => {
     expect(argsError(['--out', OUT]).message).toContain('--base-url');
     expect(argsError(['--base-url', BASE]).message).toContain('--out');
-    expect(argsError(['--base-url', BASE, '--out', '/p/m03-{budget}.txt']).message).toContain(
-      '--out',
+    expect(argsError(['--base-url', BASE, '--address', '--out', '/p/m03.txt']).message).toContain(
+      '--out must end in .json',
     );
-    expect(argsError(['--base-url', BASE, '--out', '/p/m03.json']).message).toContain('--out');
     expect(
       argsError(['--base-url', BASE, '--out', 'a.json', '--address', '--budgets', 'BUD-api-office'])
         .message,
     ).toContain('--budgets');
-    expect(
-      argsError(['--base-url', BASE, '--out', OUT, '--budgets', 'BUD-api-feed']).message,
-    ).toContain('--budgets');
-    const unknown = argsError(['--base-url', BASE, '--out', OUT, '--fast']);
+    expect(argsError([...RUN, '--budgets', 'BUD-api-address-lookup']).message).toContain(
+      '--budgets',
+    );
+    const unknown = argsError([...RUN, '--fast']);
     expect(unknown.message).toContain('--fast');
 
     const address = parsePerfApiArgs(['--base-url', BASE, '--address', '--out', 'a.json']);
@@ -151,14 +181,19 @@ describe('parsePerfApiArgs', () => {
     expect(address.budgets).toEqual(['BUD-api-address-lookup']);
     expect(address.out).toBe('a.json');
 
-    const defaults = parsePerfApiArgs(['--base-url', BASE, '--out', OUT]);
+    const defaults = parsePerfApiArgs(RUN);
     expect(defaults.budgets).toEqual(COORDINATE_BUDGETS);
-    expect(defaults.budgets).toEqual(['BUD-api-lookup', 'BUD-api-office', 'BUD-api-explore']);
+    expect(defaults.budgets).toEqual([
+      'BUD-api-feed',
+      'BUD-api-lookup',
+      'BUD-api-office',
+      'BUD-api-explore',
+    ]);
   });
 
   it('never repeats a value in its message', () => {
     const secret = 'x'.repeat(201);
-    const error = argsError(['--base-url', BASE, '--out', OUT, '--note', secret]);
+    const error = argsError([...RUN, '--note', secret]);
     expect(error.message).toContain('--note');
     expect(error.message).not.toContain(secret);
     const url = argsError(['--base-url', 'http://example.test', '--out', OUT]);
@@ -168,10 +203,7 @@ describe('parsePerfApiArgs', () => {
 
   it('orders a budget subset and takes notes', () => {
     const args = parsePerfApiArgs([
-      '--base-url',
-      BASE,
-      '--out',
-      OUT,
+      ...RUN,
       '--budgets',
       'BUD-api-explore,BUD-api-office',
       '--note',
@@ -181,23 +213,35 @@ describe('parsePerfApiArgs', () => {
     ]);
     expect(args.budgets).toEqual(['BUD-api-office', 'BUD-api-explore']);
     expect(args.notes).toEqual(['one', 'two']);
-    expect(
-      parsePerfApiArgs(['--base-url', BASE, '--out', 'a.json', '--budgets', 'BUD-api-office'])
-        .budgets,
-    ).toEqual(['BUD-api-office']);
-    expect(argsError(['--base-url', BASE, '--out', OUT, '--budgets', '']).message).toContain(
-      '--budgets',
-    );
+    expect(parsePerfApiArgs([...RUN, '--budgets', 'BUD-api-office']).budgets).toEqual([
+      'BUD-api-office',
+    ]);
+    expect(argsError([...RUN, '--budgets', '']).message).toContain('--budgets');
     expect(argsError(['--base-url', BASE, '--out']).message).toContain('--out');
     expect(argsError(['--base-url', 'ftp://localhost', '--out', OUT]).message).toContain(
       '--base-url',
     );
   });
 
+  it('the visitor run', () => {
+    const run = ['--base-url', 'http://localhost:8080', '--out-dir', '/p', '--visitor'];
+    expect(parsePerfApiArgs(run)).toMatchObject({
+      visitor: true,
+      budgets: ['BUD-api-office', 'BUD-api-explore'],
+    });
+    expect(parsePerfApiArgs([...run, '--budgets', 'BUD-api-office']).budgets).toEqual([
+      'BUD-api-office',
+    ]);
+    expect(() => parsePerfApiArgs([...run, '--budgets', 'BUD-api-feed'])).toThrow(/--budgets/);
+    expect(() => parsePerfApiArgs([...run, '--email', 'load_01@example.test'])).toThrow(/--email/);
+    expect(() => parsePerfApiArgs([...run, '--address'])).toThrow(/--address/);
+    expect(() => parsePerfApiArgs([...run, '--visitor'])).toThrow(/twice/);
+  });
+
   it('the email option', () => {
-    expect(
-      parsePerfApiArgs(['--base-url', BASE, '--out', OUT, '--email', 'load_01@example.test']).email,
-    ).toBe('load_01@example.test');
+    expect(parsePerfApiArgs([...RUN, '--email', 'load_01@example.test']).email).toBe(
+      'load_01@example.test',
+    );
     expect(
       parsePerfApiArgs([
         '--base-url',
@@ -209,7 +253,7 @@ describe('parsePerfApiArgs', () => {
         'load_50@example.test',
       ]).email,
     ).toBe('load_50@example.test');
-    expect(parsePerfApiArgs(['--base-url', BASE, '--out', OUT]).email).toBe('perf_01@example.test');
+    expect(parsePerfApiArgs(RUN).email).toBe('perf_01@example.test');
     expect(PERF_EMAIL).toBe('perf_01@example.test');
     for (const bad of [
       'someone@example.test',
@@ -217,23 +261,37 @@ describe('parsePerfApiArgs', () => {
       'perf_01@example.com',
       'PERF_01@example.test',
     ]) {
-      const error = argsError(['--base-url', BASE, '--out', OUT, '--email', bad]);
+      const error = argsError([...RUN, '--email', bad]);
       expect(error.message).toContain('--email');
       expect(error.message).not.toContain(bad);
     }
-    expect(argsError(['--base-url', BASE, '--out', OUT, '--email']).message).toContain('--email');
+    expect(argsError([...RUN, '--email']).message).toContain('--email');
     expect(
-      argsError([
-        '--base-url',
-        BASE,
-        '--out',
-        OUT,
-        '--email',
-        'load_01@example.test',
-        '--email',
-        'load_02@example.test',
-      ]).message,
+      argsError([...RUN, '--email', 'load_01@example.test', '--email', 'load_02@example.test'])
+        .message,
     ).toContain('--email');
+  });
+
+  it('email defaults to the perf account', () => {
+    expect(parsePerfApiArgs(['--base-url', BASE, '--out-dir', '/tmp/x'])).toMatchObject({
+      email: 'perf_01@example.test',
+      address: false,
+      prefix: '',
+    });
+  });
+
+  it('accepts the load accounts', () => {
+    for (const email of ['load_01@example.test', 'load_50@example.test']) {
+      expect(parsePerfApiArgs([...RUN, '--email', email]).email).toBe(email);
+    }
+  });
+
+  it('refuses another address', () => {
+    for (const email of ['someone@example.com', 'load_51@example.test', 'PERF_01@example.test']) {
+      const error = argsError([...RUN, '--email', email]);
+      expect(error.message).toContain('--email');
+      expect(error.message).not.toContain(email);
+    }
   });
 
   it('the pattern is re-exported', () => {
@@ -241,8 +299,27 @@ describe('parsePerfApiArgs', () => {
   });
 
   it('record paths', () => {
-    const args = parsePerfApiArgs(['--base-url', BASE, '--out', OUT]);
-    expect(recordPathFor(args, 'BUD-api-office')).toBe('/p/m03-BUD-api-office.json');
+    expect(recordPathFor(parsePerfApiArgs(RUN), 'BUD-api-office')).toBe(
+      '/p/m03-BUD-api-office.json',
+    );
+    const address = parsePerfApiArgs(['--base-url', BASE, '--address', '--out', OUT]);
+    expect(recordPathFor(address, 'BUD-api-address-lookup')).toBe(OUT);
+  });
+});
+
+describe('clientAddressFor', () => {
+  it('one address per account', () => {
+    expect(clientAddressFor('perf_01@example.test')).toBe('192.0.2.101');
+    expect(clientAddressFor('load_07@example.test')).toBe('192.0.2.7');
+    expect(clientAddressFor('load_50@example.test')).toBe('192.0.2.50');
+    let error: unknown = null;
+    try {
+      clientAddressFor('someone@example.com');
+    } catch (caught) {
+      error = caught;
+    }
+    expect(error).toBeInstanceOf(PerfArgsError);
+    expect((error as PerfArgsError).message).not.toContain('someone');
   });
 });
 
@@ -305,6 +382,28 @@ describe('locationSchedule', () => {
   });
 });
 
+describe('location updates', () => {
+  it('location updates are spaced', () => {
+    const calls = locationSchedule(20);
+    const updates = calls.filter((call) => call.kind === 'location');
+    expect(updates).toHaveLength(20);
+    for (const update of updates.slice(0, 10)) {
+      const builds = calls.filter(
+        (call) => call.kind === 'feed' && call.pointIndex === update.pointIndex,
+      );
+      expect(builds).toHaveLength(6);
+      expect(builds[0]?.atMs).toBeGreaterThan(update.atMs);
+      for (let i = 1; i < builds.length; i += 1) {
+        expect((builds[i]?.atMs ?? 0) - (builds[i - 1]?.atMs ?? 0)).toBe(31_000);
+      }
+    }
+    for (let i = 1; i < updates.length; i += 1) {
+      const gap = (updates[i]?.atMs ?? 0) - (updates[i - 1]?.atMs ?? 0);
+      expect(gap).toBeGreaterThanOrEqual(i > 10 ? 6_500 : 6_000);
+    }
+  });
+});
+
 describe('environmentOf', () => {
   it('environment', () => {
     expect(environmentOf('http://localhost:8080')).toBe('local');
@@ -341,6 +440,20 @@ describe('buildRecord', () => {
     });
     expect(JSON.stringify(record)).not.toMatch(/@|123456|"lat"|"lng"|tokenFixture/);
     expect(buildRecord('BUD-api-feed', Array<number>(60).fill(300), META).pass).toBe(false);
+  });
+
+  it('a record holds no account', () => {
+    const run = { ...META, email: 'load_02@example.test', code: '123456' };
+    const text = JSON.stringify(
+      buildRecord(
+        'BUD-api-lookup',
+        Array.from({ length: 20 }, (_, i) => i + 1),
+        run,
+      ),
+    );
+    expect(text).not.toContain('@');
+    expect(text).not.toContain('load_02');
+    expect(text).not.toContain('123456');
   });
 
   it('the record', () => {
@@ -431,7 +544,8 @@ type Kind =
 type Overrides = {
   feed?: (index: number) => { status: number; snapshotId: string | null; timing: number | null };
   mineDelay?: number;
-  needsOnboarding?: boolean;
+  /** The account's onboarding step when it signs in; `done` when absent. */
+  onboardingStep?: 'photo' | 'location';
   mineState?: (pointIndex: number) => string;
   officeDur?: (index: number) => number;
   locationTiming?: boolean;
@@ -441,6 +555,8 @@ type Overrides = {
   /** How many districts GET /v1/me/districts lists. */
   districts?: number;
   me?: { id: string; personalize: boolean };
+  /** Answers with no account, in pages of 24 (D-1088). */
+  visitors?: boolean;
 };
 
 /** An account id outside the permanent holdout, and one inside it (L-feed-arm). */
@@ -463,9 +579,11 @@ function harness(
   const counts = new Map<Kind, number>();
   const headersSeen: Headers[] = [];
   const bodies: string[] = [];
+  const requests: string[] = [];
+  let signedInAs = '';
   let verifyCalls = 0;
   let currentPoint = -1;
-  let needsLocation = overrides.needsOnboarding ?? false;
+  let step: string = overrides.onboardingStep ?? 'done';
   const feedPoints: number[] = [];
   let locationCalls = 0;
   let officeCalls = 0;
@@ -497,12 +615,14 @@ function harness(
     headersSeen.push(headers);
     const raw = typeof init?.body === 'string' ? init.body : '';
     bodies.push(raw);
+    requests.push(`${method} ${url.pathname}`);
     const body: unknown = raw === '' ? null : JSON.parse(raw);
     clock += 3;
     const path = url.pathname;
     const respond = (): Response => {
       if (method === 'POST' && path === '/v1/auth/email/start') {
         note('start');
+        signedInAs = (body as { email: string }).email;
         return json(200, {
           pendingToken: PENDING,
           expiresAt: '2026-01-01T00:10:00.000Z',
@@ -521,26 +641,32 @@ function harness(
         }
         return json(200, { token: TOKEN, created: true, expiresAt: '2026-04-01T00:00:00.000Z' });
       }
-      if (headers.get('Authorization') !== `Bearer ${TOKEN}`) {
+      if (overrides.visitors !== true && headers.get('Authorization') !== `Bearer ${TOKEN}`) {
         return error(401, 'unauthenticated');
       }
       if (method === 'GET' && path === '/v1/me') {
         return json(200, {
           id: overrides.me?.id ?? SERVED_ID,
           personalize: overrides.me?.personalize ?? true,
-          onboardingStep: needsLocation ? 'location' : 'done',
+          email: signedInAs,
+          onboardingStep: step,
         });
       }
-      if (method === 'POST' && path === '/v1/me/onboarding/skip' && raw === '{"step":"location"}') {
-        needsLocation = false;
-        return json(200, { onboardingStep: 'done' });
+      if (method === 'POST' && path === '/v1/me/onboarding/skip') {
+        if (raw !== JSON.stringify({ step })) return error(409, 'step_mismatch');
+        step = step === 'photo' ? 'handle' : 'done';
+        return json(200, { onboardingStep: step });
+      }
+      if (method === 'PUT' && path === '/v1/me/handle') {
+        if (step === 'handle') step = 'issues';
+        return json(200, { id: 'fixture' });
       }
       if (method === 'GET' && path === '/v1/me/districts') {
         const districts = Array.from({ length: overrides.districts ?? 1 }, () => ({ exact: true }));
         return json(200, { districts });
       }
       if (method === 'GET' && path === '/v1/feed' && url.search === '?refresh=1') {
-        if (needsLocation) return error(403, 'onboarding_incomplete');
+        if (step !== 'done') return error(403, 'onboarding_incomplete');
         const index = feedPoints.length;
         feedPoints.push(currentPoint);
         note('feed');
@@ -560,6 +686,7 @@ function harness(
       }
       if (method === 'PUT' && path === '/v1/me/issues') {
         note('setIssues');
+        if (step === 'issues') step = 'location';
         return json(200, { id: 'fixture' });
       }
       if (method === 'PUT' && path === '/v1/me/location') {
@@ -596,9 +723,10 @@ function harness(
           });
         }
         if (q.get('scope') === 'nation' && q.get('limit') === '50') {
-          const page = q.get('cursor') === null ? 0 : 1;
-          const items = Array.from({ length: 50 }, (_, i) => ({
-            slug: slugOf(page * 50 + i),
+          const size = overrides.visitors === true ? 24 : 50;
+          const page = Number(/[0-9]+$/.exec(q.get('cursor') ?? '')?.[0] ?? -1) + 1;
+          const items = Array.from({ length: size }, (_, i) => ({
+            slug: slugOf(page * size + i),
             state: 'ZZ',
           }));
           return json(200, { items, nextCursor: `fixtureCursor${String(page)}`, total: null });
@@ -660,13 +788,21 @@ function harness(
     counts,
     headersSeen,
     bodies,
+    requests,
     sleeps,
     verifyCalls: () => verifyCalls,
     locationCalls: () => locationCalls,
   };
 }
 
-const RUN_ARGS = ['--base-url', BASE, '--out', OUT, '--note', 'fixture run'];
+// The three budgets without the feed: no 31-second builds.
+const RUN_ARGS = [
+  ...RUN,
+  '--budgets',
+  'BUD-api-lookup,BUD-api-office,BUD-api-explore',
+  '--note',
+  'fixture run',
+];
 
 function recordAt(written: Map<string, string>, budget: string): Record<string, unknown> {
   const text = written.get(`/p/m03-${budget}.json`);
@@ -694,7 +830,7 @@ function expectNoSecretPrinted(printed: readonly string[]): void {
 
 describe('main', () => {
   it('checks each location and samples 60 fresh builds before measuring office and explore', async () => {
-    const h = harness({ needsOnboarding: true, mineDelay: 1800 });
+    const h = harness({ onboardingStep: 'location', mineDelay: 1800 });
     expect(await main(DIR_ARGS, h.deps)).toBe(0);
     expect(h.written.size).toBe(4);
     expect(h.feedPoints).toEqual(Array.from({ length: 60 }, (_, i) => Math.floor(i / 6)));
@@ -719,6 +855,55 @@ describe('main', () => {
     });
     expect(JSON.stringify(feed)).not.toMatch(/@|fixture-snapshot|"lat"|"lng"|tokenFixture/);
     expectNoSecretPrinted(h.printed);
+  });
+
+  it('a new account is onboarded without a location', async () => {
+    const h = harness({ onboardingStep: 'photo' });
+    expect(await main(RUN_ARGS, h.deps)).toBe(0);
+    const first = h.requests.indexOf('PUT /v1/me/location');
+    expect(h.requests.slice(0, first)).toEqual([
+      'POST /v1/auth/email/start',
+      'POST /v1/auth/email/verify',
+      'POST /v1/auth/email/verify',
+      'GET /v1/me',
+      'POST /v1/me/onboarding/skip',
+      'GET /v1/me',
+      'PUT /v1/me/handle',
+      'GET /v1/me',
+      'GET /v1/issues',
+      'PUT /v1/me/issues',
+      'GET /v1/me',
+      'POST /v1/me/onboarding/skip',
+      'GET /v1/me',
+    ]);
+    const skips = h.bodies.filter((_, i) => h.requests[i] === 'POST /v1/me/onboarding/skip');
+    expect(skips).toEqual(['{"step":"photo"}', '{"step":"location"}']);
+    expect(h.locationCalls()).toBe(20);
+    for (const headers of h.headersSeen) {
+      expect(headers.get('x-real-ip')).toBe('192.0.2.101');
+    }
+  });
+
+  it('names no client address to a deployed host', async () => {
+    const h = harness();
+    const staging = RUN_ARGS.map((arg) => (arg === BASE ? 'https://staging.example.test' : arg));
+    expect(await main(staging, h.deps)).toBe(0);
+    expect(h.headersSeen.length).toBeGreaterThan(0);
+    for (const headers of h.headersSeen) {
+      expect(headers.get('x-real-ip')).toBeNull();
+    }
+  });
+
+  it('prints an argument error on standard error', async () => {
+    const h = harness();
+    const errors: string[] = [];
+    const deps: PerfDeps = { ...h.deps, printError: (line) => errors.push(line) };
+    expect(await main([...RUN, '--email', 'someone@example.com'], deps)).toBe(2);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('--email');
+    expect(errors[0]).not.toContain('someone');
+    expect(h.printed).toEqual([]);
+    expect(h.headersSeen).toHaveLength(0);
   });
 
   it('records a feed-only miss without spending location updates on the other points', async () => {
@@ -857,6 +1042,32 @@ describe('main', () => {
     expect(records).not.toContain('fixture-office');
   });
 
+  it('a visitor run signs in no account and measures the office page and Explore', async () => {
+    const h = harness({ visitors: true }, {});
+    const args = ['--base-url', 'http://localhost:8080', '--visitor', '--out-dir', '/p'];
+    expect(await main(args, h.deps)).toBe(0);
+    expect([...h.written.keys()].sort()).toEqual([
+      '/p/BUD-api-explore-visitor.json',
+      '/p/BUD-api-office-visitor.json',
+    ]);
+    expect(Object.fromEntries(h.counts)).toEqual({ list: 5 + 200, office: 200, search: 200 });
+    const times = h.starts.get('office') ?? [];
+    for (let i = 1; i < times.length; i += 1) {
+      expect((times[i] ?? 0) - (times[i - 1] ?? 0)).toBeGreaterThanOrEqual(500);
+    }
+    for (const headers of h.headersSeen) {
+      expect(headers.get('Authorization')).toBeNull();
+      expect(headers.get('Cookie')).toBeNull();
+      expect(headers.get('x-real-ip')).toBe('192.0.2.201');
+    }
+    for (const text of h.written.values()) {
+      const record = JSON.parse(text) as { viewer?: string; method: string };
+      expect(record.viewer).toBe('visitor');
+      expect(record.method).toContain('with no account');
+      expect(record.method).not.toContain('five issues');
+    }
+  });
+
   it('sign-in goes through the shared helper', async () => {
     // Each run's requests as method, path and query, with the bodies.
     const record = (deps: PerfDeps): { deps: PerfDeps; requests: string[]; bodies: string[] } => {
@@ -899,6 +1110,7 @@ describe('main', () => {
     expect(verify.signup).toBeDefined();
     for (const headers of h.headersSeen) {
       expect(headers.get('X-OS-Client')).toBe(PERF_CLIENT);
+      expect(headers.get('x-real-ip')).toBe('192.0.2.2');
     }
 
     const printed = h.printed.join('\n');
@@ -1058,7 +1270,7 @@ describe('the funding run (PC12C-39)', () => {
     expect(args.peopleFile).toBe(PEOPLE);
     expect(args.budgets).toEqual(['PC12C-39']);
     expect(recordPathFor(args, 'PC12C-39')).toBe(FUNDING_OUT);
-    const plain = parsePerfApiArgs(['--base-url', BASE, '--out', OUT]);
+    const plain = parsePerfApiArgs(RUN);
     expect(plain.funding).toBe(false);
     expect(plain.peopleFile).toBeNull();
   });
@@ -1296,7 +1508,7 @@ describe('the records run (PC12C-39, E-REC-01)', () => {
     expect(args.peopleFile).toBe(PEOPLE);
     expect(args.budgets).toEqual(['PC12C-39']);
     expect(recordPathFor(args, 'PC12C-39')).toBe(RECORDS_OUT);
-    expect(parsePerfApiArgs(['--base-url', BASE, '--out', OUT]).records).toBe(false);
+    expect(parsePerfApiArgs(RUN).records).toBe(false);
   });
 
   it('recordsSchedule requests each id twice, 400 ms apart', () => {

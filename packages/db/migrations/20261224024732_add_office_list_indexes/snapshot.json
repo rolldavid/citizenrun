@@ -1,0 +1,245 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "4e5914b7-4ab7-4672-9565-1ad808c0c56c",
+  "prevIds": [
+    "51f7c966-b70b-4f9d-9af5-07b0d83c8c2a"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "office_issues",
+        "office_issues_list"
+      ],
+      "writes": [
+        "s|idx|public.office_issues_list",
+        "n|idx|public.office_issues_list",
+        "e|idx|public.office_issues_list",
+        "n|rel|public.office_issues_list"
+      ],
+      "reads": [
+        "n|tbl|public.office_issues",
+        "n|sch|public",
+        "n|col|public.office_issues.issue_id",
+        "n|col|public.office_issues.office_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "offices",
+        "offices_list"
+      ],
+      "writes": [
+        "s|idx|public.offices_list",
+        "n|idx|public.offices_list",
+        "e|idx|public.offices_list",
+        "n|rel|public.offices_list"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.state",
+        "n|col|public.offices.id",
+        "n|col|public.offices.office_type_id",
+        "n|col|public.offices.jurisdiction_id",
+        "n|col|public.offices.district_id",
+        "n|col|public.offices.rank_base",
+        "n|col|public.offices.overall_base",
+        "n|col|public.offices.scale",
+        "n|col|public.offices.pivot",
+        "n|col|public.offices.term_factor",
+        "n|col|public.offices.ease",
+        "n|col|public.offices.pay_sort_cents",
+        "n|col|public.offices.term_pay_cents",
+        "n|col|public.offices.effective_hourly_cents",
+        "n|col|public.offices.next_filing_deadline",
+        "n|col|public.offices.pay_annual_cents",
+        "n|col|public.offices.fits_day_job",
+        "n|col|public.offices.hours_per_week"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_issues",
+        "name": "office_issues_list",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "issue_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_list",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "state",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "office_type_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "jurisdiction_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "district_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "rank_base",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "overall_base",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "scale",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "pivot",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "term_factor",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "ease",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "pay_sort_cents",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "term_pay_cents",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "effective_hourly_cents",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "next_filing_deadline",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "pay_annual_cents",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "fits_day_job",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "hours_per_week",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"retired_at\" is null and not \"placeholder\"",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

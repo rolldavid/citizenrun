@@ -548,6 +548,27 @@ describe('matchFilings', () => {
       expect(approved.result.match.created).toBe(2);
     });
 
+    it('each state is held by its own counts', async () => {
+      await zzElection(db, {
+        today: TODAY,
+        state: 'ZY',
+        jurisdictionName: 'Fixture Parish',
+        officeTitle: 'Fixture Board',
+        window: 'none',
+      });
+      const elsewhere = {
+        state: 'ZY',
+        raw: { jurisdiction_text: 'Fixture Parish', office_text: 'Fixture Board' },
+      };
+      // ZZ has one open window, so its one new candidacy passes; ZY has none, so its one is held.
+      const { result } = await run(
+        [named('Fixture Ashdown'), named('Fixture Birchall', elsewhere)],
+        { approved: false },
+      );
+      expect(result.holds).toEqual(['new_candidacies:ZY']);
+      expect(result.match.created).toBe(1);
+    });
+
     it('the threshold is three times the daily average of the last 7 days', async () => {
       const closed = await zzElection(db, {
         today: TODAY,
@@ -887,6 +908,28 @@ describe('matchFilings', () => {
     const values = strings.flatMap((s) => collect(JSON.parse(s)));
     expect(values.length).toBeGreaterThan(10);
     expect(values.filter((v) => looksPersonal(v))).toEqual([]);
+  });
+
+  it('the written tables are analyzed', async () => {
+    const [start] = await db.execute<{ at: string }>(
+      sql`select clock_timestamp()::text as at`,
+      'objects',
+    );
+    await run([named('Fixture Ashdown')]);
+    const rows = await db.execute<{ relname: string }>(
+      sql`select relname from pg_stat_user_tables
+          where relname in ('candidacies', 'candidacy_filings', 'unmatched_filings', 'people', 'person_aliases')
+            and last_analyze >= ${start?.at ?? 'infinity'}::timestamptz
+          order by relname`,
+      'objects',
+    );
+    expect(rows.map((row) => row.relname)).toEqual([
+      'candidacies',
+      'candidacy_filings',
+      'people',
+      'person_aliases',
+      'unmatched_filings',
+    ]);
   });
 
   it('no score.offices is enqueued', async () => {
