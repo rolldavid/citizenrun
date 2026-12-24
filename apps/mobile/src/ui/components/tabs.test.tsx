@@ -383,6 +383,8 @@ describe('Tabs', () => {
     );
     expect(spaces).toHaveLength(1);
     expect(spaces[0]?.parentElement?.style.position).toBe('absolute');
+    // It stands in the count's own box: a row scrolled part-way shows both or neither.
+    expect(spaces[0]?.parentElement?.parentElement).toBe(count.parentElement);
     // A tab with no count is named by its word alone.
     expect(tab('withCount', 'inbox').getAttribute('aria-label')).toBe('Inbox');
     expect(tab('withCount', 'inbox').textContent).toBe('Inbox');
