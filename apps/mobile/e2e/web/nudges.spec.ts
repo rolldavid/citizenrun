@@ -28,6 +28,7 @@ import {
   withdrawInPlace,
   withdrawRun,
 } from './helpers/nudges.ts';
+import { postOfSeed02 } from './helpers/posts.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
 import { seedUser, signedInState } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
@@ -40,8 +41,6 @@ import { shot } from './helpers/shot.ts';
 const { activity, appbar, auth, feed, landing, messages, office, post, run, shell } = SELECTORS;
 
 const CASE_TIMEOUT_MS = 180_000;
-/** A person whose page a visitor opens: it keeps the footer that offers the app. */
-const POSTER = 'seed_user_02';
 /** The member who follows, runs and posts here; no other journey reads what it does. */
 const ACTOR = seedUser('seed_user_06');
 /** The member whose inbox holds conversations. */
@@ -465,7 +464,8 @@ test.describe('a member who reads', () => {
     const visitor = await visitorPage(browser);
     const beacons = await watchBeacons(visitor);
     const events = watchAppEvents(visitor);
-    await visitor.goto(`/u/${POSTER}`);
+    // The footer that offers the app stands under a post.
+    await visitor.goto(`/p/${await postOfSeed02(visitor.request)}`);
     await expect(visitor.getByTestId(SELECTORS.public.footer)).toBeVisible();
     await visitor.getByTestId(SELECTORS.public.openInApp).click();
     await expect(visitor.getByTestId(SELECTORS.public.qr)).toBeVisible();
@@ -476,7 +476,7 @@ test.describe('a member who reads', () => {
     await visitor.waitForLoadState('networkidle');
     expect(events.events).toEqual([]);
     await expectNoA11yViolations(visitor);
-    await expectNoCspViolations(visitor, 'the user page');
+    await expectNoCspViolations(visitor, 'the post page');
     await visitor.context().close();
   });
 });

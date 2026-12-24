@@ -20,7 +20,8 @@ import { linksFake } from '@/test/platform/links';
 import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, setRoute, setScreenFocused } from '@/test/router-mock';
+import { ToastHost } from '@/ui/components/toast';
 import type * as ToastModule from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
 import { size } from '@/ui/tokens';
@@ -66,8 +67,9 @@ vi.mock('@/ui/components/toast', async (importOriginal) => {
   const actual = await importOriginal<typeof ToastModule>();
   return {
     ...actual,
-    showToast: (input: { kind: string; text: string; testID?: string }): void => {
+    showToast: (input: Parameters<typeof actual.showToast>[0]): void => {
       toasts.shown.push(input);
+      actual.showToast(input);
     },
   };
 });
@@ -183,6 +185,42 @@ afterEach(() => {
 });
 
 describe('RunPlanScreenView', () => {
+  it('draws its toast itself while it is the sheet in front, and leaves it to the app otherwise', () => {
+    const toastIsInTheRoute = (): boolean => {
+      const drawn = screen.getAllByTestId('run.calendar-added');
+      expect(drawn).toHaveLength(1);
+      return screen.getByTestId('route').contains(drawn[0] ?? null);
+    };
+    const app = (vm: RunPlanViewModel): JSX.Element => (
+      <ToastHost>
+        <NowOverrideContext.Provider value={NOW}>
+          <div data-testid="route">
+            <RunPlanScreenView vm={vm} />
+          </div>
+        </NowOverrideContext.Provider>
+      </ToastHost>
+    );
+    const open = (): void => {
+      cleanup();
+      const view = renderWithProviders(app(fixtures.runPlanOpen));
+      view.rerender(app(fixtures.runPlanCalendarAdded));
+    };
+    open();
+    expect(toastIsInTheRoute()).toBe(true);
+    act(() => {
+      setScreenFocused(false);
+    });
+    expect(toastIsInTheRoute()).toBe(false);
+    act(() => {
+      setScreenFocused(true);
+    });
+    expect(toastIsInTheRoute()).toBe(true);
+
+    setViewport(820, 1180);
+    open();
+    expect(toastIsInTheRoute()).toBe(false);
+  });
+
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
     expect(Object.keys(FIXTURES).length).toBeGreaterThan(25);
     for (const [name, vm] of Object.entries(FIXTURES)) {

@@ -388,7 +388,9 @@ it('keeps the credit outside the target and only shows it with a live map', () =
   draw({ ...props, mapReady: false });
   expect(screen.queryByText('Source links')).toBeNull();
   const button = draw({ ...props, mapReady: true });
-  expect(button.getAttribute('aria-label')).toMatch(/^Map with Fixture Wren County highlighted/);
+  expect(button.getAttribute('aria-label')).toBe(
+    'Fixture Wren County. County. Show Fixture Wren County on the map. Map with Fixture Wren County highlighted',
+  );
   expect(screen.getByText('Source links').closest('[role=button]')).toBeNull();
 });
 

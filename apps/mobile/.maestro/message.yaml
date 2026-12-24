@@ -6,8 +6,13 @@
 appId: ${APP_ID}
 tags:
   - m07
+  - m09
   - message
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
+- runScript: scripts/clear-sign-in-limits.js
 - runScript: scripts/message-setup.js
 - launchApp:
     clearState: true
@@ -26,6 +31,13 @@ tags:
     visible:
       id: 'messages.inbox'
     timeout: 20000
+# The inbox in the app has no prompt to get it.
+- assertVisible:
+    id: 'messages.inbox'
+- assertNotVisible:
+    id: 'nudge.messages_inbox'
+- assertNotVisible:
+    id: 'appbar.close'
 - openLink: ${APP_SCHEME}://messages/${output.msg.conversationId}
 # The iOS simulator asks before it opens a link in the app.
 - tapOn:
@@ -68,11 +80,12 @@ tags:
     when:
       platform: iOS
     commands:
+      # One photo of this year, as the picker names it: the tab and the grid begin with the word too.
       - tapOn:
-          text: 'Photo.*'
+          text: 'Photo, [^,]+, \d+:\d+.[AP]M'
           index: 0
       - tapOn:
-          text: 'Add'
+          text: 'Add|Done'
           optional: true
 - tapOn:
     id: 'messages.send'

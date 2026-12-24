@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { SectionHeader } from '@/ui/components/section-header';
 import { SourceLink } from '@/ui/components/source-link';
 
-import { SOURCES, WashFigure, WashValue, saidWith } from './office-facts';
+import { SOURCES, WashFigure, WashValue, washName } from './office-facts';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
@@ -32,7 +32,7 @@ export function OfficeBudget({ data, t, ctx }: OfficeBlockProps): JSX.Element | 
           budget.onPress === undefined
             ? null
             : {
-                label: saidWith(budget.number.accessibilityLabel, caption),
+                label: washName(budget.number.label, budget.number.value, caption, t),
                 hint: t('common:proof.hint'),
                 onPress: budget.onPress,
                 testID: `${OFFICE_TEST_IDS.proofOpen}-budget`,

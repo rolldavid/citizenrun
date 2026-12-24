@@ -1504,6 +1504,19 @@
       "text-size": 12,
       "text-max-width": 8,
       "text-padding": 4,
+      "text-variable-anchor": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
       "symbol-sort-key": [
         "get",
         "rank"
@@ -1511,6 +1524,293 @@
     },
     "paint": {
       "text-color": "#A9AFD0",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-place",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "place"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Regular"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "text-padding": 4,
+      "text-variable-anchor": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
+    "paint": {
+      "text-color": "#A9AFD0",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-township",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "township"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Regular"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "text-padding": 4,
+      "text-variable-anchor": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
+    "paint": {
+      "text-color": "#CB6D9C",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-county",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "county"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "text-padding": 4,
+      "text-variable-anchor": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
+    "paint": {
+      "text-color": "#4F9B54",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-city",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "city"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Regular"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "text-padding": 4,
+      "text-variable-anchor": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
+    "paint": {
+      "text-color": "#CB6D9C",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-state",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "state"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 13,
+      "text-max-width": 8,
+      "text-padding": 4,
+      "text-variable-anchor": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ],
+      "text-transform": "uppercase",
+      "text-letter-spacing": 0.08
+    },
+    "paint": {
+      "text-color": "#60A7D6",
       "text-halo-color": "#0C0F24",
       "text-halo-width": 2
     },
@@ -1565,6 +1865,19 @@
       "text-size": 12,
       "text-max-width": 8,
       "text-padding": 4,
+      "text-variable-anchor": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
       "symbol-sort-key": [
         "get",
         "rank"
@@ -1610,6 +1923,19 @@
       "text-size": 12,
       "text-max-width": 8,
       "text-padding": 4,
+      "text-variable-anchor": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
       "symbol-sort-key": [
         "get",
         "rank"
@@ -1623,51 +1949,7 @@
     "webOnly": false
   },
   {
-    "id": "cr-label-place",
-    "type": "symbol",
-    "source": "cr-labels",
-    "sourceLayer": "labels",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "match",
-      [
-        "get",
-        "kind"
-      ],
-      [
-        "place"
-      ],
-      true,
-      false
-    ],
-    "layout": {
-      "visibility": "visible",
-      "text-field": [
-        "get",
-        "name"
-      ],
-      "text-font": [
-        "Noto Sans Regular"
-      ],
-      "text-size": 12,
-      "text-max-width": 8,
-      "text-padding": 4,
-      "symbol-sort-key": [
-        "get",
-        "rank"
-      ]
-    },
-    "paint": {
-      "text-color": "#A9AFD0",
-      "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-label-township",
+    "id": "cr-label-chosen-township",
     "type": "symbol",
     "source": "cr-labels",
     "sourceLayer": "labels",
@@ -1687,7 +1969,7 @@
       false
     ],
     "layout": {
-      "visibility": "visible",
+      "visibility": "none",
       "text-field": [
         "get",
         "name"
@@ -1698,6 +1980,19 @@
       "text-size": 12,
       "text-max-width": 8,
       "text-padding": 4,
+      "text-variable-anchor": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
       "symbol-sort-key": [
         "get",
         "rank"
@@ -1705,6 +2000,120 @@
     },
     "paint": {
       "text-color": "#CB6D9C",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-chosen-city",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "city"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "none",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Regular"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "text-padding": 4,
+      "text-variable-anchor": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
+    "paint": {
+      "text-color": "#CB6D9C",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-chosen-county",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "county"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "none",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "text-padding": 4,
+      "text-variable-anchor": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
+    "paint": {
+      "text-color": "#4F9B54",
       "text-halo-color": "#0C0F24",
       "text-halo-width": 2
     },
@@ -1744,6 +2153,19 @@
       "text-size": 12,
       "text-max-width": 8,
       "text-padding": 4,
+      "text-variable-anchor": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
       "symbol-sort-key": [
         "get",
         "rank"
@@ -1757,7 +2179,7 @@
     "webOnly": false
   },
   {
-    "id": "cr-label-county",
+    "id": "cr-label-chosen-state",
     "type": "symbol",
     "source": "cr-labels",
     "sourceLayer": "labels",
@@ -1771,13 +2193,13 @@
         "kind"
       ],
       [
-        "county"
+        "state"
       ],
       true,
       false
     ],
     "layout": {
-      "visibility": "visible",
+      "visibility": "none",
       "text-field": [
         "get",
         "name"
@@ -1785,22 +2207,31 @@
       "text-font": [
         "Noto Sans Bold"
       ],
-      "text-size": 12,
+      "text-size": 13,
       "text-max-width": 8,
       "text-padding": 4,
       "text-variable-anchor": [
         "center",
         "top",
-        "bottom"
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
       ],
-      "text-radial-offset": 1,
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
       "symbol-sort-key": [
         "get",
         "rank"
-      ]
+      ],
+      "text-transform": "uppercase",
+      "text-letter-spacing": 0.08
     },
     "paint": {
-      "text-color": "#4F9B54",
+      "text-color": "#60A7D6",
       "text-halo-color": "#0C0F24",
       "text-halo-width": 2
     },
@@ -1838,6 +2269,19 @@
       "text-size": 12,
       "text-max-width": 8,
       "text-padding": 4,
+      "text-variable-anchor": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "text-radial-offset": 2.4,
+      "text-justify": "auto",
       "symbol-sort-key": [
         "get",
         "rank"
@@ -1845,96 +2289,6 @@
     },
     "paint": {
       "text-color": "#996FDA",
-      "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-label-city",
-    "type": "symbol",
-    "source": "cr-labels",
-    "sourceLayer": "labels",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "match",
-      [
-        "get",
-        "kind"
-      ],
-      [
-        "city"
-      ],
-      true,
-      false
-    ],
-    "layout": {
-      "visibility": "visible",
-      "text-field": [
-        "get",
-        "name"
-      ],
-      "text-font": [
-        "Noto Sans Regular"
-      ],
-      "text-size": 12,
-      "text-max-width": 8,
-      "text-padding": 4,
-      "symbol-sort-key": [
-        "get",
-        "rank"
-      ]
-    },
-    "paint": {
-      "text-color": "#CB6D9C",
-      "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-label-state",
-    "type": "symbol",
-    "source": "cr-labels",
-    "sourceLayer": "labels",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "match",
-      [
-        "get",
-        "kind"
-      ],
-      [
-        "state"
-      ],
-      true,
-      false
-    ],
-    "layout": {
-      "visibility": "visible",
-      "text-field": [
-        "get",
-        "name"
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 13,
-      "text-max-width": 8,
-      "text-padding": 4,
-      "symbol-sort-key": [
-        "get",
-        "rank"
-      ],
-      "text-transform": "uppercase",
-      "text-letter-spacing": 0.08
-    },
-    "paint": {
-      "text-color": "#60A7D6",
       "text-halo-color": "#0C0F24",
       "text-halo-width": 2
     },

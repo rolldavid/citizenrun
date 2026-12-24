@@ -7,7 +7,11 @@ appId: ${APP_ID}
 tags:
   - m07
   - repost
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
+- runScript: scripts/clear-sign-in-limits.js
 - runScript: scripts/repost-reset.js
 - launchApp:
     clearState: true
@@ -36,6 +40,12 @@ tags:
 - tapOn:
     id: 'post.repost-note'
 - inputText: A line from the phone.
+# The dialog does not move for the keyboard, which covers its buttons on a small Android screen.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     id: 'post.repost-confirm'
 # The dialog closes once the repost is stored.
@@ -47,12 +57,29 @@ tags:
     file: scripts/repost-assert.js
     env:
       EXPECT: reposted
-- assertVisible:
-    id: 'post.repost-count'
-    text: ${output.repost.count}
+# An iPhone reads the count as part of the button's name ("Repost, 1 repost").
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: 'post.repost-count'
+          text: ${output.repost.count}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: 'post.repost-button'
+          text: '.*, ${output.repost.count} reposts?'
 - launchApp:
     stopApp: true
     clearState: false
+# A link opened before the app has started is lost, so Home shows first.
+- extendedWaitUntil:
+    visible:
+      id: 'shell.tab-home'
+    timeout: 30000
 - openLink: ${APP_SCHEME}://p/${output.repost.postId}
 - tapOn:
     text: 'Open'
@@ -65,9 +92,21 @@ tags:
     file: scripts/repost-assert.js
     env:
       EXPECT: reposted
-- assertVisible:
-    id: 'post.repost-count'
-    text: ${output.repost.count}
+# An iPhone reads the count as part of the button's name ("Repost, 1 repost").
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: 'post.repost-count'
+          text: ${output.repost.count}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: 'post.repost-button'
+          text: '.*, ${output.repost.count} reposts?'
 # A reposted post's control takes the repost back with one press and no dialog.
 - tapOn:
     id: 'post.repost-button'

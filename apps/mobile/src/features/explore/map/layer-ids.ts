@@ -32,23 +32,27 @@ export const COHORT_LIST: readonly number[] = Array.from(
 /** The two pin sizes a deadline ring is drawn for, small to large. */
 export const RING_SIZES = ['medium', 'large'] as const;
 /**
- * The name layers of `cr-labels`, bottom to top; the map library places the topmost first, so a
- * state's name wins a place over a city's, and a city's over a county's. The names of congressional
- * districts and chambers are drawn only with their level chosen, so they stand over the names of
- * smaller places. `place` is a place with no government of its own: its name gives way to a
- * township's.
+ * The name layers of `cr-labels`, bottom to top; the map library places the topmost first. First the
+ * names that are context: a state's wins a place over a city's, a city's over a county's, and
+ * `place`, a place with no government of its own, gives way to a township's. Over them stand the
+ * names of the chosen level. A phone never moves a layer, so a kind that is drawn both ways has a
+ * layer for each.
  */
 export const LABEL_LAYERS = [
   'precinct',
-  'special',
-  'local',
   'place',
   'township',
-  'chamber',
   'county',
-  'congress',
   'city',
   'state',
+  'special',
+  'local',
+  'chosen-township',
+  'chosen-city',
+  'chosen-county',
+  'chamber',
+  'chosen-state',
+  'congress',
 ] as const;
 export type LabelLayer = (typeof LABEL_LAYERS)[number];
 
