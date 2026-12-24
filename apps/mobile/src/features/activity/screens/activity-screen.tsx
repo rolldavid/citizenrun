@@ -93,7 +93,7 @@ function Row({
   const { followBack, claim, ...rest } = props;
   const action =
     followBack !== null ? (
-      <FollowButton size="sm" {...followBack} testID="activity.follow-back" />
+      <FollowButton size="sm" emphasis="lead" {...followBack} testID="activity.follow-back" />
     ) : claim !== null ? (
       <ClaimActionButton {...claim} />
     ) : null;

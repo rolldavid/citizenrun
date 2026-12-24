@@ -8,6 +8,7 @@ import type { ViewStyle } from 'react-native';
 import { SettingsCard, SettingsFrame } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
 import type { SettingsT } from '@/features/settings/components/settings-translation';
+import { useSettingsPanes } from '@/features/settings/components/use-settings-panes';
 import type { SettingsAboutViewModel } from '@/features/settings/view-models/settings-about.types';
 import { useSettingsAboutViewModel } from '@/features/settings/view-models/use-settings-about-view-model';
 import { useRecordCatalogs } from '@/lib/record-catalogs';
@@ -100,11 +101,13 @@ function linkRow(link: AboutLink, t: SettingsT, method: { t: MethodT } | null): 
 export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
   const method = useTranslation(METHOD_NAMESPACES);
+  // Beside the list the pane's title is the page's, so the page draws none of its own.
+  const inPane = useSettingsPanes() !== null;
   const methodLoaded = useRecordCatalogs(vm.links.some((link) => METHOD_LINKS.has(link.id)));
   return (
     <SettingsFrame
       state={{ status: 'ready', data: vm, refreshing: false, stale: false }}
-      title={null}
+      title={inPane ? t('settings:row.about') : null}
       parentHref="/settings"
       width="longForm"
       firstGroup={null}
@@ -145,7 +148,7 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
           <>
             <Prose
               blocks={[
-                { kind: 'title', text: BRAND.displayName },
+                ...(inPane ? [] : [{ kind: 'title' as const, text: BRAND.displayName }]),
                 { kind: 'paragraph', text: t('settings:about.what') },
                 { kind: 'paragraph', text: t('settings:about.notGovernment') },
                 ...sources,

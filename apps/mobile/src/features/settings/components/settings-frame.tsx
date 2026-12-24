@@ -1,8 +1,9 @@
 import { assertNever } from '@citizenrun/shared';
+import { useRef } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { TextInstance, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { ViewState } from '@/lib/view-state';
@@ -14,14 +15,18 @@ import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
 import { StickyFooter } from '@/ui/components/sticky-footer';
+import { Text } from '@/ui/components/text';
 import { elevationStyle } from '@/ui/elevation';
+import { useFocusOnMount } from '@/ui/focus';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
 import { errorText } from './error-text';
+import { usePaneReport } from './pane-link';
 import { SETTINGS_NAMESPACES } from './settings-translation';
 import { useSettingsBack } from './use-settings-back';
+import { useSettingsPanes } from './use-settings-panes';
 
 export type SettingsFrameProps<T> = {
   /** The screen's view-model; a plain one is passed as a ready state. */
@@ -36,6 +41,8 @@ export type SettingsFrameProps<T> = {
   firstGroup: string | null;
   /** The ready content is one list that scrolls itself and fills the screen. Default false. */
   list?: boolean;
+  /** The page holds a change that is not saved: the list beside it asks before it opens another. */
+  unsaved?: boolean;
   testID: string;
   footer?: (data: T, stale: boolean) => ReactNode;
   children: (data: T, stale: boolean) => ReactNode;
@@ -56,10 +63,75 @@ const QUIET = {
   importantForAccessibility: 'no-hide-descendants',
 } as const;
 
+// The page beside the settings list: a card as tall as what it holds, clear of the pane's ends.
+const PANE: ViewStyle = { paddingTop: space.x6, paddingBottom: space.x8 };
+const PANE_CARD: ViewStyle = { padding: space.x6, borderRadius: radius.card };
+// A list scrolls inside its card, so the card is as tall as the pane.
+const PANE_FILLED: ViewStyle = { ...PANE, flex: 1, minHeight: 0 };
+const PANE_CARD_FILLED: ViewStyle = { ...PANE_CARD, flex: 1, minHeight: 0 };
+const PANE_CONTENT: ViewStyle = { marginTop: space.x4 };
+const PANE_CONTENT_FILLED: ViewStyle = { ...PANE_CONTENT, flex: 1, minHeight: 0 };
+const PANE_FOOT: ViewStyle = { marginTop: space.x6 };
+
+export type SettingsPaneProps = {
+  /** The page's name: the pane's heading, which takes the focus when the page opens. */
+  title: string | null;
+  offline: boolean;
+  /** The content is one list that scrolls itself. Default false. */
+  fills?: boolean;
+  unsaved?: boolean;
+  footer: ReactNode;
+  testID: string;
+  children: ReactNode;
+};
+
 /**
- * The frame every settings screen shares: one column under an app bar with a back control, and
- * the loading, error and offline states drawn the same way on each. While the content is shown
- * from the cache without a connection, the offline line stands under the app bar.
+ * A settings page beside the list: one card with the page's title, its content and, at its end,
+ * the button that saves it. The list is the way to every other page, so it has no way back.
+ */
+export function SettingsPane({
+  title,
+  offline,
+  fills = false,
+  unsaved = false,
+  footer,
+  testID,
+  children,
+}: SettingsPaneProps): JSX.Element {
+  const theme = useTheme();
+  const heading = useRef<TextInstance>(null);
+  useFocusOnMount(heading);
+  usePaneReport(heading, unsaved);
+  return (
+    <Screen width="full" appBar={null} offline={offline} scroll={!fills} testID={testID}>
+      <View style={fills ? PANE_FILLED : PANE}>
+        <View
+          style={[
+            fills ? PANE_CARD_FILLED : PANE_CARD,
+            elevationStyle(theme.name, 'card'),
+            { backgroundColor: theme.color.surface },
+          ]}
+        >
+          {title === null ? null : (
+            <Text ref={heading} role="heading" heading={2} focusTarget>
+              {title}
+            </Text>
+          )}
+          <View style={title === null ? null : fills ? PANE_CONTENT_FILLED : PANE_CONTENT}>
+            {children}
+          </View>
+          {footer === null ? null : <View style={PANE_FOOT}>{footer}</View>}
+        </View>
+      </View>
+    </Screen>
+  );
+}
+
+/**
+ * The frame every settings screen shares: one column under an app bar with a back control, or the
+ * card beside the settings list on a wider screen, and the loading, error and offline states drawn
+ * the same way on each. While the content is shown from the cache without a connection, the offline
+ * line stands above it.
  */
 export function SettingsFrame<T>({
   state,
@@ -68,12 +140,16 @@ export function SettingsFrame<T>({
   width = 'column',
   firstGroup,
   list = false,
+  unsaved = false,
   testID,
   footer,
   children,
 }: SettingsFrameProps<T>): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
   const onBack = useSettingsBack(parentHref);
+  const panes = useSettingsPanes();
+  // Beside the list a state draws no chair.
+  const art = panes === null ? 'chair' : 'none';
   // Under an app bar with no title, a full-screen state's sentence is the screen's heading.
   const headingLevel = title === null ? 1 : 2;
 
@@ -94,7 +170,7 @@ export function SettingsFrame<T>({
         return (
           <EmptyState
             kind="error"
-            art="chair"
+            art={art}
             headingLevel={headingLevel}
             title={t('common:states.errorTitle')}
             body={errorText(state.code, t)}
@@ -108,7 +184,7 @@ export function SettingsFrame<T>({
       case 'offline':
         return (
           <EmptyState
-            art="chair"
+            art={art}
             headingLevel={headingLevel}
             title={t('common:states.offlineTitle')}
             body={t('common:states.offlineBody')}
@@ -128,14 +204,29 @@ export function SettingsFrame<T>({
 
   // Only the ready list scrolls itself: every other state is a page like any settings screen's.
   const fills = list && state.status === 'ready';
+  const offline = state.status === 'ready' && state.stale;
+  const foot =
+    state.status === 'ready' && footer !== undefined ? footer(state.data, state.stale) : null;
+  if (panes !== null) {
+    return (
+      <SettingsPane
+        title={title}
+        offline={offline}
+        fills={fills}
+        unsaved={unsaved}
+        footer={foot}
+        testID={testID}
+      >
+        {bodyOf()}
+      </SettingsPane>
+    );
+  }
   return (
     <Screen
       width={width}
       appBar={{ variant: 'screen', title, onBack }}
-      offline={state.status === 'ready' && state.stale}
-      footer={
-        state.status === 'ready' && footer !== undefined ? footer(state.data, state.stale) : null
-      }
+      offline={offline}
+      footer={foot}
       scroll={!fills}
       testID={testID}
     >
@@ -160,9 +251,15 @@ const GROUP_CARD: ViewStyle = {
 
 const UNDER_HEAD: ViewStyle = { marginTop: space.x2 };
 
-/** The card a settings screen's rows stand on. */
+/**
+ * The card a settings screen's rows stand on. Beside the settings list the page is a card already,
+ * so the rows stand on that one.
+ */
 export function SettingsCard({ children }: { children: ReactNode }): JSX.Element {
   const theme = useTheme();
+  if (useSettingsPanes() !== null) {
+    return <View>{children}</View>;
+  }
   return (
     <View
       style={[
@@ -202,7 +299,54 @@ const FOOT_NOTICE: ViewStyle = { paddingBottom: space.x3 };
 // The bar of C-StickyFooter, around a button that C-StickyFooter does not draw.
 const BAR: ViewStyle = { zIndex: z.sticky, borderTopWidth: rule.hairline, paddingTop: space.x3 };
 
-/** The foot of a settings screen that saves by a button: what was refused, then the bar. */
+// In the card beside the list the button stands at the end of the line, at its own width.
+const PANE_LINE: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  gap: space.x4,
+};
+const PANE_WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+
+/** The foot of the card beside the list: what was refused, then a line and the button at its end. */
+export function SettingsPaneFooter({
+  line = null,
+  error,
+  variant = 'primary',
+  button,
+}: {
+  /** What the button will save, said beside it. */
+  line?: string | null;
+  error: string | null;
+  variant?: 'primary' | 'destructive';
+  button: SettingsFooterProps['button'] | undefined;
+}): JSX.Element {
+  return (
+    <>
+      {error === null ? null : (
+        <View style={FOOT_NOTICE}>
+          <Notice kind="error" text={error} />
+        </View>
+      )}
+      <View style={PANE_LINE}>
+        {line === null ? null : (
+          // What is picked changes as the person picks: a screen reader hears each new count.
+          <View style={PANE_WORDS} accessibilityLiveRegion="polite" aria-live="polite">
+            <Text role="caption" tone="secondary">
+              {line}
+            </Text>
+          </View>
+        )}
+        {button === undefined ? null : <Button {...button} variant={variant} />}
+      </View>
+    </>
+  );
+}
+
+/**
+ * The foot of a settings screen that saves by a button: what was refused, then the bar, or in the
+ * card beside the list the button alone.
+ */
 export function SettingsFooter({
   error,
   variant = 'primary',
@@ -211,6 +355,9 @@ export function SettingsFooter({
   const theme = useTheme();
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
+  if (useSettingsPanes() !== null) {
+    return <SettingsPaneFooter error={error} variant={variant} button={button} />;
+  }
   return (
     <View style={FOOT_COLUMN}>
       {error === null ? null : (

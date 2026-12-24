@@ -1,9 +1,8 @@
 import type { JSX } from 'react';
 
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-
 import { InboxListPane } from '../components/inbox-list-pane';
 import { MessagesSplitView } from '../components/messages-split';
+import { useMessagePanes } from '../components/use-message-panes';
 import type { InboxViewModel } from '../view-models/inbox.types';
 import type { ThreadViewModel } from '../view-models/thread.types';
 
@@ -11,7 +10,7 @@ import { InboxScreenView } from './inbox-screen';
 import { ThreadScreenView } from './thread-screen';
 
 /**
- * A thread as the screen registry draws it: by itself on a phone and a tablet, and on a wide
+ * A thread as the screen registry draws it: by itself on a phone, and on a wider
  * screen as the right pane beside the list of conversations, as the layout of Messages frames it.
  * No route uses this.
  */
@@ -22,8 +21,8 @@ export function ThreadScreenPreview({
   vm: ThreadViewModel;
   list: InboxViewModel;
 }): JSX.Element {
-  const layout = useBreakpoint();
-  if (layout.breakpoint !== 'expanded') {
+  const panes = useMessagePanes();
+  if (panes === null) {
     return <ThreadScreenView vm={vm} />;
   }
   return (
@@ -44,8 +43,8 @@ export function MessagesSplitPreview({
   vm: InboxViewModel;
   thread: ThreadViewModel;
 }): JSX.Element {
-  const layout = useBreakpoint();
-  if (layout.breakpoint !== 'expanded') {
+  const panes = useMessagePanes();
+  if (panes === null) {
     return <InboxScreenView vm={vm} />;
   }
   return (

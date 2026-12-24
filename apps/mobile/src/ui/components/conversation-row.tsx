@@ -81,10 +81,10 @@ const UNSEEN = {
  * the name with the handle after it and the age at the end of that line, then one line of the last
  * message, at full contrast while unread, with a round brand dot at its end. A muted conversation
  * adds the mute icon after the age. The preview is always plain text: a link in it is never a link
- * here. The open thread's row is the brand color with its words in the color that reads on it, and
- * takes no hover or pressed fill. The row is one link whose name says the words it shows, in the
- * order it draws them: who, when and what, and that it is unread or muted. An avatar's initials
- * are drawn over the row's target and never in it.
+ * here. The open thread's row lies flat on the blue tint, its name in the tint's own color and its
+ * message in the text color, and takes no hover or pressed fill. The row is one link whose name
+ * says the words it shows, in the order it draws them: who, when and what, and that it is unread or
+ * muted. An avatar's initials are drawn over the row's target and never in it.
  */
 export function ConversationRow({
   person,
@@ -109,9 +109,6 @@ export function ConversationRow({
   const parts = { name: who, preview: drawnPreview, time: ageLabel };
   const said = muted ? t('ui.conversation.labelMuted', parts) : t('ui.conversation.label', parts);
   const name = unread ? t('ui.row.unread', { label: said }) : said;
-  // On the selected ground every word, the icon and the dot take the color that reads there.
-  const quiet = selected ? 'onBrand' : 'secondary';
-  const strong = selected ? 'onBrand' : 'primary';
   const lettered = person.image === null && avatarInitials(person.name, person.handle) !== '';
   const avatar = (
     // The name is printed beside it.
@@ -139,7 +136,7 @@ export function ConversationRow({
     >
       {({ hovered, pressed }) => {
         const ground = selected
-          ? theme.color.selectedBg
+          ? theme.color.tintBlue
           : pressed
             ? theme.color.pressedBg
             : hovered
@@ -148,19 +145,29 @@ export function ConversationRow({
         return (
           <>
             {lettered ? <TouchTold hovered={hovered} pressed={pressed} tell={tell} /> : null}
-            <View style={[CARD, elevationStyle(theme.name, 'raised'), { backgroundColor: ground }]}>
+            <View
+              style={[
+                CARD,
+                selected ? null : elevationStyle(theme.name, 'raised'),
+                { backgroundColor: ground },
+              ]}
+            >
               <View style={LEADING}>{lettered ? <View style={AVATAR_ROOM} /> : avatar}</View>
               <View style={WORDS}>
                 <View style={LINE}>
                   <View style={TITLE}>
                     <View style={NAME}>
-                      <Text role="label" tone={strong} numberOfLines={1}>
+                      <Text
+                        role="label"
+                        tone={selected ? 'onTintBlue' : 'primary'}
+                        numberOfLines={1}
+                      >
                         {person.name ?? handle}
                       </Text>
                     </View>
                     {person.name === null ? null : (
                       <View style={HANDLE}>
-                        <Text role="meta" tone={quiet} numberOfLines={1}>
+                        <Text role="meta" tone="secondary" numberOfLines={1}>
                           {handle}
                         </Text>
                       </View>
@@ -170,10 +177,10 @@ export function ConversationRow({
                       running into the next part's first, so the row's text reads as its name. */}
                   <WordSpace />
                   <View style={AGE}>
-                    <Text role="caption" tone={quiet}>
+                    <Text role="caption" tone="secondary">
                       {ageLabel}
                     </Text>
-                    {muted ? <Icon name="mute" size="small" tone={quiet} /> : null}
+                    {muted ? <Icon name="mute" size="small" tone="secondary" /> : null}
                   </View>
                   <WordSpace />
                 </View>
@@ -181,7 +188,7 @@ export function ConversationRow({
                   <View style={PREVIEW}>
                     <Text
                       role="caption"
-                      tone={unread ? strong : quiet}
+                      tone={unread || selected ? 'primary' : 'secondary'}
                       numberOfLines={1}
                       testID={`${testID}-preview`}
                     >
@@ -190,12 +197,7 @@ export function ConversationRow({
                   </View>
                   {unread ? (
                     <View
-                      style={[
-                        DOT,
-                        {
-                          backgroundColor: selected ? theme.color.selectedText : theme.color.brand,
-                        },
-                      ]}
+                      style={[DOT, { backgroundColor: theme.color.brand }]}
                       testID={`${testID}-dot`}
                       {...UNSEEN}
                     />

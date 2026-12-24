@@ -124,6 +124,7 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
   ),
   'C-NotificationRow': keysAre<NotificationRowProps>()(
     'leading',
+    'thumb',
     'text',
     'accessibleText',
     'ageLabel',

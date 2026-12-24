@@ -11,6 +11,7 @@ import { IssuesControl } from '@/features/onboarding/components/issues-control';
 import { IssuesSkeleton } from '@/features/onboarding/components/issues-skeleton';
 import { StepFooter } from '@/features/onboarding/components/step-footer';
 import { issueLimitText } from '@/features/onboarding/components/issue-limit-text';
+import type { StepFooterProps } from '@/features/onboarding/components/step-footer';
 import { STEP_NAMESPACES } from '@/features/onboarding/components/step-translation';
 import { useTight } from '@/features/onboarding/components/use-tight';
 import type { OnboardingIssuesData } from '@/features/onboarding/view-models/issues.types';
@@ -43,6 +44,15 @@ export type IssuesStepViewProps = {
   /** Whether the footer says the picks can be changed later. */
   showChangeLater: boolean;
   testIDs: { screen: string; primary: string; grid: string };
+  /**
+   * Draws the step in a frame of the caller's in place of its own screen: what it shows, the foot
+   * that hands the picks over, and whether they differ from the saved ones.
+   */
+  frame?: (parts: {
+    content: JSX.Element;
+    foot: StepFooterProps | null;
+    changed: boolean;
+  }) => JSX.Element;
 };
 
 type IssuesStepData = Extract<IssuesStepVm, { status: 'ready' }>['data'];
@@ -65,6 +75,7 @@ export function IssuesStepView({
   primaryLabel,
   showChangeLater,
   testIDs,
+  frame,
 }: IssuesStepViewProps): JSX.Element {
   const { t } = useTranslation(STEP_NAMESPACES);
   const tight = useTight();
@@ -103,30 +114,26 @@ export function IssuesStepView({
     };
   };
 
-  const footerOf = (): JSX.Element | null => {
+  const footerOf = (): StepFooterProps | null => {
     switch (vm.status) {
       case 'loading':
-        return (
-          <StepFooter
-            notice={null}
-            footer={{
-              info: info(countLine),
-              primary: { label: t('common:ui.loading'), disabled: true, testID: testIDs.primary },
-            }}
-          />
-        );
+        return {
+          notice: null,
+          footer: {
+            info: info(countLine),
+            primary: { label: t('common:ui.loading'), disabled: true, testID: testIDs.primary },
+          },
+        };
       case 'ready': {
         const { errorCode } = vm.data.submit;
         const primary = readyPrimary(vm.data, vm.stale);
-        return (
-          <StepFooter
-            notice={errorCode === null ? null : { text: errorText(errorCode, t) }}
-            footer={{
-              info: info(limitHit === null ? countLine : issueLimitText(limitHit, t)),
-              ...(primary === undefined ? {} : { primary }),
-            }}
-          />
-        );
+        return {
+          notice: errorCode === null ? null : { text: errorText(errorCode, t) },
+          footer: {
+            info: info(limitHit === null ? countLine : issueLimitText(limitHit, t)),
+            ...(primary === undefined ? {} : { primary }),
+          },
+        };
       }
       case 'error':
       case 'offline':
@@ -192,34 +199,51 @@ export function IssuesStepView({
   };
 
   const failed = vm.status === 'error' || vm.status === 'offline';
+  const foot = footerOf();
+
+  const content = (
+    <>
+      {heading === null ? null : (
+        <Text ref={headingRef} role={tight ? 'title' : 'display'} heading={1}>
+          {heading}
+        </Text>
+      )}
+      {/* Under another screen's title a load that failed stands alone, as that screen's other
+          states do: the line that says how many to pick is left out. The step keeps its heading
+          and its line. */}
+      {failed && heading === null ? null : (
+        <View style={heading === null ? null : HELPER}>
+          <Text role="body" tone="secondary">
+            {helper}
+          </Text>
+        </View>
+      )}
+      {/* An empty state brings its own room above it. */}
+      <View style={failed ? null : CONTROL}>{controlOf()}</View>
+    </>
+  );
+  if (frame !== undefined) {
+    const saved = vm.status === 'ready' ? vm.data.initial : [];
+    const changed =
+      vm.status === 'ready' &&
+      (saved.length !== selection.picked.length ||
+        saved.some(
+          (pick) =>
+            !selection.picked.includes(pick.issueId) ||
+            selection.starred.includes(pick.issueId) !== pick.starred,
+        ));
+    return frame({ content, foot, changed });
+  }
 
   return (
     <Screen
       width="column"
       appBar={appBar}
       offline={vm.status === 'ready' && vm.stale}
-      footer={footerOf()}
+      footer={foot === null ? null : <StepFooter {...foot} />}
       testID={testIDs.screen}
     >
-      <View style={CONTENT}>
-        {heading === null ? null : (
-          <Text ref={headingRef} role={tight ? 'title' : 'display'} heading={1}>
-            {heading}
-          </Text>
-        )}
-        {/* Under another screen's title a load that failed stands alone, as that screen's other
-          states do: the line that says how many to pick is left out. The step keeps its heading
-          and its line. */}
-        {failed && heading === null ? null : (
-          <View style={heading === null ? null : HELPER}>
-            <Text role="body" tone="secondary">
-              {helper}
-            </Text>
-          </View>
-        )}
-        {/* An empty state brings its own room above it. */}
-        <View style={failed ? null : CONTROL}>{controlOf()}</View>
-      </View>
+      <View style={CONTENT}>{content}</View>
     </Screen>
   );
 }

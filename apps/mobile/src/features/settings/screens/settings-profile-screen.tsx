@@ -177,12 +177,23 @@ export function SettingsProfileScreenView({ vm }: { vm: SettingsProfileViewModel
     };
   };
 
+  /** What is typed differs from the profile, and no save has it. */
+  const unsaved = (data: ProfileData): boolean => {
+    if (data.save.status === 'sending') {
+      return false;
+    }
+    const handle = lockedHandle(data.me)?.handle ?? values.handle;
+    const changes = profileChanges(data.me, { ...values, handle });
+    return changes.body !== null || changes.handle !== null;
+  };
+
   return (
     <SettingsFrame
       state={vm}
       title={t('settings:row.profile')}
       parentHref="/settings"
       firstGroup={null}
+      unsaved={vm.status === 'ready' && unsaved(vm.data)}
       testID="settings.profile"
       footer={(data, stale) => (
         <SettingsFooter

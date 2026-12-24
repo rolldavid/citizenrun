@@ -31,13 +31,14 @@ export const STATES = {
     caution: FIXTURE_CAUTION,
     testID: 'gallery.deadline-ledger-six-given',
   },
-  // The last day to file.
+  // Filing closes tomorrow.
   oneDay: {
     title: TITLE,
     items: [
       {
         id: 'fixture-city-council-ward-3',
         daysLeft: 1,
+        unit: 'day',
         office: 'City Council Ward 3',
         line: 'Alder · closes Mon, Nov 16',
         href: '/office/fixture-city-council-ward-3',
@@ -46,6 +47,22 @@ export const STATES = {
     caution: FIXTURE_CAUTION,
     testID: 'gallery.deadline-ledger-one-day',
   },
+  // Filing closes today: the word alone, with no number.
+  today: {
+    title: TITLE,
+    items: [
+      {
+        id: 'fixture-city-council-ward-3',
+        daysLeft: 0,
+        unit: 'Today',
+        office: 'City Council Ward 3',
+        line: 'Alder · closes Sun, Nov 15',
+        href: '/office/fixture-city-council-ward-3',
+      },
+    ],
+    caution: FIXTURE_CAUTION,
+    testID: 'gallery.deadline-ledger-today',
+  },
   // A long office and a long place: both wrap beside the count, and neither is cut.
   longNames: {
     title: TITLE,
@@ -53,6 +70,7 @@ export const STATES = {
       {
         id: 'fixture-irrigation-district-seat-4',
         daysLeft: 124,
+        unit: 'days',
         office: 'Riverbend Irrigation and Flood Control District Board of Directors Seat 4',
         line: 'Riverbend Irrigation and Flood Control District · closes Fri, Mar 19, 2027',
         href: '/office/fixture-irrigation-district-seat-4',

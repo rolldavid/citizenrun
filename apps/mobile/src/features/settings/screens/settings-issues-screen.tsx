@@ -3,20 +3,24 @@ import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { IssuesStepView } from '@/features/onboarding';
+import { SettingsPane, SettingsPaneFooter } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
 import { useSettingsBack } from '@/features/settings/components/use-settings-back';
+import { useSettingsPanes } from '@/features/settings/components/use-settings-panes';
 import { useToastOn } from '@/features/settings/components/use-toast-on';
 import type { SettingsIssuesViewModel } from '@/features/settings/view-models/settings-issues.types';
 import { useSettingsIssuesViewModel } from '@/features/settings/view-models/use-settings-issues-view-model';
 import { head } from '@/platform/head';
 
 /**
- * SCR-settings-issues: the issues step of sign-up under the settings app bar. A save that went
- * through says so and goes back to the list of settings.
+ * SCR-settings-issues: the issues step of sign-up under the settings app bar, or in the card beside
+ * the settings list. A save that went through says so and goes back to the list of settings; beside
+ * the list it only says so.
  */
 export function SettingsIssuesScreenView({ vm }: { vm: SettingsIssuesViewModel }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
   const onBack = useSettingsBack('/settings');
+  const inPane = useSettingsPanes() !== null;
   const saved = vm.status === 'ready' && vm.data.submit.status === 'saved';
 
   useToastOn(saved, { kind: 'success', text: t('settings:issues.saved') });
@@ -29,11 +33,12 @@ export function SettingsIssuesScreenView({ vm }: { vm: SettingsIssuesViewModel }
   // After the toast: back once for each save that went through.
   const left = useRef(false);
   useEffect(() => {
-    if (saved && !left.current) {
+    // Beside the list there is nowhere to go back to: the page stays.
+    if (saved && !left.current && !inPane) {
       leave.current?.();
     }
     left.current = saved;
-  }, [saved]);
+  }, [saved, inPane]);
 
   return (
     <IssuesStepView
@@ -49,6 +54,29 @@ export function SettingsIssuesScreenView({ vm }: { vm: SettingsIssuesViewModel }
         primary: 'settings.issues-save',
         grid: 'onboarding.issue',
       }}
+      {...(inPane
+        ? {
+            frame: ({ content, foot, changed }) => (
+              <SettingsPane
+                title={t('settings:issues.title')}
+                offline={vm.status === 'ready' && vm.stale}
+                unsaved={changed && vm.status === 'ready' && vm.data.submit.status !== 'sending'}
+                footer={
+                  foot === null ? null : (
+                    <SettingsPaneFooter
+                      line={foot.footer.info?.line ?? null}
+                      error={foot.notice?.text ?? null}
+                      button={foot.footer.primary}
+                    />
+                  )
+                }
+                testID="settings.issues"
+              >
+                {content}
+              </SettingsPane>
+            ),
+          }
+        : {})}
     />
   );
 }

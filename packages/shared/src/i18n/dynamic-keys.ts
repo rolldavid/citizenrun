@@ -86,14 +86,10 @@ const AWAITING_READER: readonly string[] = [
   'explore:visitor.listEnd',
   'explore:visitor.listEndBody',
   'explore:rateLimited',
-  'feed:aside.days_one',
-  'feed:aside.days_other',
-  'feed:aside.today',
   'funding:ui.lead.ofTotal',
   'funding:ui.lead.donors_one',
   'funding:ui.lead.donors_other',
   'funding:ui.lead.largestFirst',
-  'messages:pane.body',
 ];
 
 export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [

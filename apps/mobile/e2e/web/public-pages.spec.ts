@@ -941,10 +941,7 @@ test.describe('the public pages are taken over from the server', () => {
     const context = await signedInContext(browser, testInfo);
     const page = await context.newPage();
     try {
-      const steps = [
-        { from: '/settings/about', row: settings.aboutSupport },
-        { from: '/settings', row: settings.rowSupport },
-      ];
+      const steps = [{ from: '/settings/about', row: settings.aboutSupport }];
       for (const step of steps) {
         await page.goto(step.from);
         await page.getByTestId(step.row).click();

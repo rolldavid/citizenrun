@@ -475,6 +475,12 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(onNewMessage).toHaveBeenCalledTimes(1);
     expect(rows()).toHaveLength(0);
 
+    // On a wide screen the pane beside the list offers it, once.
+    drawView(<InboxScreenView vm={withData('inboxEmpty', { onNewMessage })} />, EXPANDED);
+    expect(screen.queryByTestId('messages.empty-new')).toBeNull();
+    fireEvent.click(screen.getByTestId('messages.pane-new'));
+    expect(onNewMessage).toHaveBeenCalledTimes(2);
+
     draw('requestsEmpty');
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No requests.');
     expect(screen.getByText("Messages from people you don't follow show up here.")).toBeTruthy();
@@ -620,7 +626,8 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(within(pane).getByTestId('messages.new')).toBeTruthy();
     // The right pane says what to do, and is the page's one screen and one main landmark.
     const empty = screen.getByTestId('messages.pane-empty');
-    expect(empty.textContent).toBe('Pick a conversation');
+    expect(within(empty).getByRole('heading').textContent).toBe('Pick a conversation');
+    expect(within(empty).getByTestId('messages.pane-new').textContent).toBe('New message');
     expect(pane.contains(empty)).toBe(false);
     expect(screen.queryByTestId('messages.inbox-screen')).toBeNull();
     expect(screen.getAllByRole('main')).toHaveLength(1);
@@ -653,10 +660,17 @@ describe('InboxScreenView and RequestsScreenView', () => {
     const pane = screen.getByTestId('messages.list-pane');
     expect(pane.contains(list)).toBe(true);
     expect(pane.contains(thread)).toBe(false);
-    // A tablet draws one column: the list alone, and no thread beside it.
+    // A tablet has the two panes too.
     drawView(
       <MessagesSplitPreview vm={fixture('inboxExpanded')} thread={threadFixtures.threadActive} />,
       MEDIUM,
+    );
+    expect(screen.getByTestId('messages.list-pane')).toBeTruthy();
+    expect(screen.getByTestId('messages.thread')).toBeTruthy();
+    // A phone draws one column: the list alone, and no thread beside it.
+    drawView(
+      <MessagesSplitPreview vm={fixture('inboxExpanded')} thread={threadFixtures.threadActive} />,
+      COMPACT,
     );
     expect(screen.getByTestId('messages.inbox')).toBeTruthy();
     expect(screen.queryByTestId('messages.list-pane')).toBeNull();
@@ -700,7 +714,9 @@ describe('InboxScreenView and RequestsScreenView', () => {
       onRetry.mockClear();
       drawView(<InboxScreenView vm={{ status: 'error', code: 'internal', onRetry }} />, viewport);
       // The heading says what happened, and the code's sentence stands under it.
-      expect(screen.getByRole('heading', { level: 2 }).textContent).toBe("This didn't load.");
+      expect(screen.getAllByRole('heading', { level: 2 })[0]?.textContent).toBe(
+        "This didn't load.",
+      );
       expect(screen.getByText('Something went wrong on our side. Try again.')).toBeTruthy();
       const retry = screen.getByTestId('messages.retry');
       expect(retry.textContent).toBe('Try again');
@@ -708,7 +724,7 @@ describe('InboxScreenView and RequestsScreenView', () => {
       expect(onRetry).toHaveBeenCalledTimes(1);
 
       drawView(<RequestsScreenView vm={{ status: 'offline', onRetry }} />, viewport);
-      expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No connection.');
+      expect(screen.getAllByRole('heading', { level: 2 })[0]?.textContent).toBe('No connection.');
       expect(screen.getByText('This screen needs a connection the first time.')).toBeTruthy();
       fireEvent.click(screen.getByTestId('messages.retry'));
       expect(onRetry).toHaveBeenCalledTimes(2);

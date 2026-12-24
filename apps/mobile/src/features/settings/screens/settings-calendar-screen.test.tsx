@@ -115,7 +115,7 @@ describe('SettingsCalendarScreenView', () => {
       expect(
         headings.map((heading) => heading.textContent),
         name,
-      ).toEqual(['Calendar feed']);
+      ).toEqual(['Calendar feeds']);
       expect(screen.queryByTestId(DIALOG), name).toBeNull();
     }
   });

@@ -108,6 +108,16 @@ export const STATES = {
     href: '/u/danaokafor',
     testID: 'gallery.notification-row-with-action',
   },
+  // About a post: its picture stands at the row's end.
+  withThumb: {
+    ...READ,
+    text: named(' liked your post.'),
+    accessibleText: '@danaokafor liked your post.',
+    unread: true,
+    thumb: AVATAR_PHOTO_FIXTURE,
+    href: '/post/fixture-post',
+    testID: 'gallery.notification-row-with-thumb',
+  },
   noLink: { ...READ, href: null, testID: 'gallery.notification-row-no-link' },
   // A press is reported before the address is followed; here it does nothing.
   withPress: { ...READ, onPress: () => undefined, testID: 'gallery.notification-row-with-press' },

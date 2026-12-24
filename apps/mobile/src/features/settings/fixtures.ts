@@ -14,3 +14,5 @@ export * as settingsLocationFixtures from './view-models/settings-location.fixtu
 export * as settingsNotificationsFixtures from './view-models/settings-notifications.fixtures';
 export * as settingsCalendarFixtures from './view-models/settings-calendar.fixtures';
 export * as settingsBlockedFixtures from './view-models/settings-blocked.fixtures';
+// The pages as a wide screen frames them, beside the list.
+export { SettingsHomePreview, SettingsPagePreview } from './screens/settings-preview';
