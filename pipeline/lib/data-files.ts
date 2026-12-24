@@ -656,6 +656,16 @@ export const PhotoTermsEntrySchema = z.strictObject({
 });
 export type PhotoTermsEntry = z.infer<typeof PhotoTermsEntrySchema>;
 
+export const StatewideWikidataEntrySchema = z.strictObject({
+  person_id: z.string().regex(/^ocd-person\/[0-9a-f-]{36}$/u, 'not an Open States person id'),
+  wikidata_qid: z.string().regex(/^Q\d+$/u, 'not a Wikidata Q-id'),
+});
+export const StatewideWikidataFileSchema = z.strictObject({
+  schema_version: z.literal(1),
+  entries: z.array(StatewideWikidataEntrySchema).max(2000),
+});
+export type StatewideWikidataFile = z.infer<typeof StatewideWikidataFileSchema>;
+
 export const BoundarySourceSchema = z
   .strictObject({
     key: RegisterIdSchema,
@@ -1277,6 +1287,7 @@ export type TrainingLinkRow = z.infer<typeof TrainingLinkSchema>;
 export const REGISTER_FILES = Object.freeze({
   sources: { file: 'sources.yaml', schema: SourcesFileSchema },
   photoTerms: { file: 'photo_terms.yaml', schema: z.array(PhotoTermsEntrySchema).max(5000) },
+  statewideWikidata: { file: 'statewide-wikidata.yaml', schema: StatewideWikidataFileSchema },
   boundarySources: {
     file: 'boundary_sources.yaml',
     schema: z.array(BoundarySourceSchema).max(5000),
@@ -1386,6 +1397,14 @@ export async function loadSources(dir: string = dataDir()): Promise<readonly Sou
 
 export function loadPhotoTerms(dir: string = dataDir()): Promise<readonly PhotoTermsEntry[]> {
   return load(dir, REGISTER_FILES.photoTerms.file, REGISTER_FILES.photoTerms.schema);
+}
+
+export function loadStatewideWikidata(dir: string = dataDir()): Promise<StatewideWikidataFile> {
+  return load(
+    dir,
+    REGISTER_FILES.statewideWikidata.file,
+    REGISTER_FILES.statewideWikidata.schema,
+  );
 }
 
 export function loadBoundarySources(dir: string = dataDir()): Promise<readonly BoundarySource[]> {
@@ -2171,6 +2190,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
   Object.freeze({
     sources: loadSources,
     photoTerms: loadPhotoTerms,
+    statewideWikidata: loadStatewideWikidata,
     boundarySources: loadBoundarySources,
     registries: loadRegistries,
     coopEinOverrides: loadCoopEinOverrides,

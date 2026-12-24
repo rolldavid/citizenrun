@@ -34,6 +34,7 @@ type Expected = {
     readonly period: string;
     readonly annual_cap_cents: number | null;
   } | null;
+  readonly full_time?: boolean;
   readonly citation: string;
 };
 
@@ -110,8 +111,16 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       office_types: ['county-row-other'],
       pay: { kind: 'salary', amount_cents: 15444700, period: 'year' },
       pay_max: null,
+      full_time: true,
       citation:
         'N.C. S.L. 2026-41 § 41.7, G.S. 7A-101(a), clerk of superior court annual base from July 1, 2026. Excludes longevity pay.',
+    },
+    'nc-district-attorneys-full-time': {
+      office_types: ['district-attorney'],
+      pay: null,
+      pay_max: null,
+      full_time: true,
+      citation: 'N.C.G.S. § 7A-61',
     },
     'district-court-judge': {
       office_types: ['trial-judge'],
@@ -205,6 +214,20 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       pay_max: null,
       citation: 'Code of Virginia sec. 10.1-531',
     },
+    'va-county-commonwealths-attorney-full-time': {
+      office_types: ['district-attorney'],
+      pay: null,
+      pay_max: null,
+      full_time: true,
+      citation: 'Va. Code § 15.2-1628(A)',
+    },
+    'va-city-commonwealths-attorney-full-time': {
+      office_types: ['district-attorney'],
+      pay: null,
+      pay_max: null,
+      full_time: true,
+      citation: 'Va. Code § 15.2-1630',
+    },
   },
   // The Indiana Code's pages show no text without a browser (OI-local-fetches): no entry yet.
   IN: {},
@@ -277,10 +300,12 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
               },
           entry.key,
         ).toEqual(want.pay_max);
-        expect((entry.pay ?? entry.pay_max)?.citation, entry.key).toBe(want.citation);
-        // These entries cover rates and caps only.
+        expect((entry.pay ?? entry.pay_max ?? entry.full_time)?.citation, entry.key).toBe(
+          want.citation,
+        );
+        // These entries cover rates, caps, and statutory full-time service only.
         expect(entry.benefits, entry.key).toBeNull();
-        expect(entry.full_time, entry.key).toBeNull();
+        expect(entry.full_time?.value ?? null, entry.key).toBe(want.full_time ?? null);
         expect(entry.hours_per_week, entry.key).toBeNull();
       }
     }

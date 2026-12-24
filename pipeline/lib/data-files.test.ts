@@ -43,6 +43,7 @@ import {
   loadRegistries,
   loadSnapshotSources,
   loadSources,
+  loadStatewideWikidata,
   loadTimezones,
   loadTraining,
   loadSearchSynonyms,
@@ -162,9 +163,12 @@ describe('the register files', () => {
       loadParties(),
       loadWaveDates(),
       loadTraining(),
+      loadStatewideWikidata(),
     ]);
     expect(loaded).toHaveLength(Object.keys(REGISTER_FILES).length);
-    const [sources, , , , , , , nicknames, snapshots, timezones, parties] = loaded;
+    const [sources, , , , , , , nicknames, snapshots, timezones, parties, , , statewideWikidata] =
+      loaded;
+    expect(statewideWikidata.entries.length).toBeGreaterThanOrEqual(150);
     expect(sources.length).toBeGreaterThan(30);
     expect(Object.isFrozen(sources)).toBe(true);
     expect(Object.isFrozen(sources[0])).toBe(true);

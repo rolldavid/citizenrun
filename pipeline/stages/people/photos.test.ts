@@ -354,4 +354,20 @@ describe('resolvePhotos', () => {
     }
     expect(photosDetail(outcomes)).toBe('step1=0 step2=1 step3=1 reused=0 none=0 missing=1');
   });
+
+  it('uses a Wikidata P18 Commons file when a candidate has no Wikipedia titles', async () => {
+    const { ctx, fetcher } = run();
+    const candidate: PhotoCandidate = {
+      personKey: 'openstates:ocd-person/00000000-0000-4000-8000-000000000099',
+      bioguide: null,
+      wikipediaTitles: [],
+      commonsFiles: ['Fixture_Senator_official_portrait.jpg'],
+    };
+    const [outcome] = await resolvePhotos(ctx, [candidate], new Map(), null);
+    expect(outcome?.step).toBe('step3');
+    expect(outcome?.photo?.source_url).toBe(COMMONS_PAGE);
+    expect(
+      fetcher.requests.some((r) => new URL(r.req.url).hostname === 'en.wikipedia.org'),
+    ).toBe(false);
+  });
 });

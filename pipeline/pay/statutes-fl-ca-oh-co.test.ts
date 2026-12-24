@@ -203,7 +203,7 @@ const COLORADO: readonly [string, number, number, readonly string[]][] = [
 
 describe('the statute pay files of FL, CA, OH and CO', () => {
   it('each file parses with its state and the entry count the record lists', () => {
-    expect(file('FL').entries).toHaveLength(9);
+    expect(file('FL').entries).toHaveLength(12);
     expect(file('OH').entries).toHaveLength(15);
     expect(file('CO').entries).toHaveLength(38);
     // Only the five Superior Court scopes documented in the Legislative Analyst's schedule.
@@ -702,7 +702,9 @@ describe('the statute pay files of FL, CA, OH and CO', () => {
         for (const part of parts) {
           if (part === null) continue;
           expect(part.source_url.startsWith('https://'), e.key).toBe(true);
-          expect(part.citation, e.key).toMatch(/^(Ch\. 2026-232,|Fla\. Stat\.|R\.C\.|C\.R\.S\.) /);
+          expect(part.citation, e.key).toMatch(
+            /^(Ch\. 2026-232,|Fla\. (?:Stat\.|Const\.)|R\.C\.|C\.R\.S\.) /,
+          );
         }
       }
     }

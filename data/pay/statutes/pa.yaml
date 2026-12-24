@@ -279,3 +279,23 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Hourly rate and annual audit cap for elected second-class township auditors.'
+
+  - key: 'pa-judges-full-time'
+    office_types: ['state-appellate-judge', 'trial-judge']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^(?:supreme-court|superior-court|commonwealth-court|common-pleas-court-\d+|philadelphia-municipal-court)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.005..HTM'
+      quote: 'Justices and judges shall devote full time to their judicial duties, and shall not engage in the practice of law'
+      citation: 'Pa. Const. art. V, § 17(a)'
+    hours_per_week: null
+    note: 'Applies to justices and judges of the Supreme, Superior, Commonwealth, Common Pleas, and Philadelphia Municipal Courts; excludes magisterial district judges.'
