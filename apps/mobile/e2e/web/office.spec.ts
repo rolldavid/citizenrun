@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
-import { cards, common } from './helpers/catalog.ts';
+import { cards, common, t } from './helpers/catalog.ts';
 import { freezeClock } from './helpers/clock.ts';
 import { readCode } from './helpers/mailbox.ts';
 import { shot } from './helpers/shot.ts';
@@ -402,12 +402,14 @@ test('step 3: Follow and Bookmark change at once and persist', async ({ page }) 
 test('step 4: an office whose pay is not known names it once', async ({ page }) => {
   const { officeNotKnown } = seedFacts();
   await page.goto(`/office/${officeNotKnown}`);
-  const deal = page.getByTestId(office.dealLine);
-  await expect(deal).toBeVisible();
-  // No tile and no sentence stands for the pay: the section's line, or the last card, names it.
+  // No tile and no sentence stands for the pay, and a deal with nothing known in it is not drawn: the
+  // last card names the pay among what is not known yet, once on the page.
+  const card = page.getByTestId(office.stillCollecting);
+  await expect(card).toContainText(t('office:missing.section.pay'));
+  await expect(page.getByTestId(office.missing.id('pay'))).toHaveCount(0);
   await expect(page.getByTestId(office.field.id('payAmountCents'))).toHaveCount(0);
-  await expect(deal).not.toContainText(cards.deal.payUnknown);
-  await unknownOrSourced(page, 'payAmountCents');
+  await expect(page.getByTestId(office.dealLine)).toHaveCount(0);
+  await expect(page.getByTestId(office.screen)).not.toContainText(cards.deal.payUnknown);
   await expectNoA11yViolations(page);
   await shot(page, 'office-not-known');
 });

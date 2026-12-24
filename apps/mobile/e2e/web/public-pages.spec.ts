@@ -623,10 +623,14 @@ test.describe('the public pages are taken over from the server', () => {
     const base = baseUrlOf(testInfo);
     const context = await visitorContext(browser);
     const page = await context.newPage();
+    // The prompt and sign-in each ask for the nonce their providers' buttons need, which is no write of
+    // the visitor's. Any other write fails the case: a follow, a bookmark, a run.
+    const nonce = operationPath('createAuthNonce');
     const writes: string[] = [];
     page.on('request', (request) => {
-      if (request.method() === 'POST' && new URL(request.url()).pathname.startsWith('/v1/')) {
-        writes.push(new URL(request.url()).pathname);
+      const { pathname } = new URL(request.url());
+      if (request.method() !== 'GET' && pathname.startsWith('/v1/') && pathname !== nonce) {
+        writes.push(`${request.method()} ${pathname}`);
       }
     });
     try {
