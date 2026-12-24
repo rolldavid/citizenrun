@@ -1196,6 +1196,10 @@ describe('OfficeMap', () => {
     expect(screen.getByTestId('explore.map-status').textContent).toBe('ready 0');
     ready(2);
     expect(screen.getByTestId('explore.map-status').textContent).toBe('ready 2');
+    // No page draws it: it stands in the page for the tests alone.
+    const box = screen.getByTestId('explore.map-status').parentElement;
+    if (box === null) throw new Error('the status line stands in no box');
+    expect(getComputedStyle(box).display).toBe('none');
   });
 
   it('has labels and roles', () => {

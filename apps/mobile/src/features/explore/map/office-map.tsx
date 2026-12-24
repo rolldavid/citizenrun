@@ -174,6 +174,9 @@ const STATUS_LINE: ViewStyle = {
   borderRadius: radius.small,
 };
 
+// The status line is for the tests. A web page keeps it out of sight: a deployed page may be built with no variant named.
+const STATUS_UNSEEN: ViewStyle = { display: 'none' };
+
 function districtTarget(level: MapLevel, id: number): FeatureTarget {
   return { sourceId: `cr-districts-${level}`, sourceLayer: DISTRICTS_SOURCE_LAYER, id };
 }
@@ -995,7 +998,13 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             />
           </View>
           {appVariant() === 'development' ? (
-            <View style={[STATUS_LINE, { backgroundColor: theme.color.surface }]}>
+            <View
+              style={
+                map.keyboardSupported
+                  ? STATUS_UNSEEN
+                  : [STATUS_LINE, { backgroundColor: theme.color.surface }]
+              }
+            >
               <Text role="caption" testID="explore.map-status">
                 {statusLine}
               </Text>
