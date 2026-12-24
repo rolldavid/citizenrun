@@ -12,23 +12,23 @@ type Words = { t: AuthT; common: TFunction };
 type Kind = PendingAction['kind'];
 
 /** What a press that was finished after sign-up says; null where the page it opened is the answer. */
-export function finishedText(kind: Kind, name: string | null, { common }: Words): string | null {
+export function finishedText(kind: Kind, name: string | null, { t }: Pick<Words, 't'>): string | null {
   switch (kind) {
     case 'run':
       return name === null
-        ? common('ui.finished.runPlain')
-        : common('ui.finished.run', { office: name });
+        ? t('common:ui.finished.runPlain')
+        : t('common:ui.finished.run', { office: name });
     case 'follow_office':
       return name === null
-        ? common('ui.finished.followOfficePlain')
-        : common('ui.finished.follow', { name });
+        ? t('common:ui.finished.followOfficePlain')
+        : t('common:ui.finished.follow', { name });
     case 'follow_person':
     case 'follow_user':
       return name === null
-        ? common('ui.finished.followPersonPlain')
-        : common('ui.finished.follow', { name });
+        ? t('common:ui.finished.followPersonPlain')
+        : t('common:ui.finished.follow', { name });
     case 'bookmark_office':
-      return common('ui.finished.save');
+      return t('common:ui.finished.save');
     case 'like_post':
     case 'comment':
     case 'message':
@@ -47,11 +47,11 @@ export function unfinishedText(
 ): string {
   if (kind === 'message') {
     return code === 'forbidden'
-      ? common('ui.finished.messageRefused')
-      : common('ui.finished.messageFailed');
+      ? t('common:ui.finished.messageRefused')
+      : t('common:ui.finished.messageFailed');
   }
   if (code === 'not_found') {
-    return common('ui.finished.gone');
+    return t('common:ui.finished.gone');
   }
   return t('auth:waiting.failed', {
     action: pendingWords(common, kind, name),
