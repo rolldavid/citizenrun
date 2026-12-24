@@ -16,7 +16,8 @@ const PICKS = ['rent-housing', 'climate', 'schools'] as const;
 
 /** The step on screen shows the kept press, by the name of what it is about. */
 async function waits(page: Page, title: string): Promise<void> {
-  const row = page.getByTestId(auth.waiting);
+  // The step before stays mounted, out of sight.
+  const row = page.getByTestId(auth.waiting).filter({ visible: true });
   await expect(row).toHaveCount(1);
   await expect(row).toContainText(t('common:ui.pending.next'));
   await expect(row).toContainText(t('common:ui.pending.run', { office: title }));
@@ -29,15 +30,18 @@ test('Run, pressed by a visitor, is done when they have signed up', async ({ pag
   const { officeWithDeadline: slug } = readSeedFacts();
   await page.setExtraHTTPHeaders({ 'x-real-ip': clientAddress(runId) });
 
-  // The press asks for an account in place, and email goes straight to the email field.
+  // The press asks for an account: in place where its page opens the prompt, whose email choice leads
+  // straight to the email field, and at sign-in elsewhere.
   await page.goto(`/office/${slug}`);
   const title = await page.getByRole('heading', { level: 1 }).innerText();
   await page.getByTestId(office.runButton).click();
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: t('auth:methods.email') })
-    .click();
-  await expect(page.getByTestId(auth.emailField)).toBeFocused();
+  const inPlace = page.getByRole('dialog').getByRole('button', { name: t('auth:methods.email') });
+  const field = page.getByTestId(auth.emailField);
+  await expect(inPlace.or(field)).toBeVisible();
+  if (await inPlace.isVisible()) {
+    await inPlace.click();
+    await expect(field).toBeFocused();
+  }
   await waits(page, title);
   await expectNoA11yViolations(page);
   await page.getByTestId(auth.emailField).fill(email);
