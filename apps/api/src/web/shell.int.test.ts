@@ -1104,6 +1104,40 @@ describe('the landing page and the public pages', () => {
     expect(off).not.toContain('data-os-app');
   });
 
+  it('the app starts after the image of a hero, and at once without one', async () => {
+    const testApp = await createTestApp();
+    const { db } = testApp.deps;
+    const office = await scoredOffice(testApp, 'ZZ', '10');
+    const person = await insertPerson(db);
+    const running = `<script src="${CHUNK}" defer></script>`;
+    const held = `<link rel="preload" as="script" href="${CHUNK}" fetchpriority="low" data-os-app>`;
+
+    const withImage = await send(testApp, 'GET', `/office/${office.slug}`);
+    const image = await withImage.text();
+    expect(image).toMatch(/<div id="os-hero"[\s\S]*<img /);
+    expect(image).toContain(held);
+    expect(image).toContain(`<script>${HERO_FIRST_JS}</script>`);
+    expect(image).not.toContain(running);
+    const policy = directives(withImage.headers.get('content-security-policy') ?? '');
+    expect(policy.get('script-src')).toContain(sha256Source(HERO_FIRST_JS));
+
+    // A person with no photo: the hero holds no image to wait for.
+    const text = await (await send(testApp, 'GET', `/c/${person.slug}`)).text();
+    expect(text).toContain('id="os-hero"');
+    expect(text).not.toMatch(/<div id="os-hero"[\s\S]*<img /);
+    for (const html of [text, await (await send(testApp, 'GET', '/')).text()]) {
+      expect(html).toContain(running);
+      expect(html).not.toContain('data-os-app');
+    }
+
+    // With the summary switched off no hero is written, so nothing is waited for.
+    summary.on = false;
+    const off = await (await send(testApp, 'GET', `/office/${office.slug}`)).text();
+    summary.on = null;
+    expect(off).toContain(running);
+    expect(off).not.toContain('data-os-app');
+  });
+
   it('the hero stylesheet is allowed by the policy', async () => {
     const testApp = await createTestApp();
     const response = await send(testApp, 'GET', '/welcome');
