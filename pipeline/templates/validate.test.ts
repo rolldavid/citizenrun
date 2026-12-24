@@ -56,7 +56,7 @@ function brokenZz(change: (t: Mutable) => void): string {
 }
 
 /** A cited fixture value. */
-function fixtureCited(value: number): Mutable {
+function fixtureCited(value: number | readonly number[]): Mutable {
   return {
     value,
     source_url: 'https://example.test/zz/code',
@@ -261,7 +261,7 @@ describe('validateTemplateText', () => {
     ]);
   });
 
-  it('a body elected in part is an at-large entry with no stagger group (D-993)', () => {
+  it('a body elected in part is admitted on at-large, by-district, and placeholder entries with no stagger group', () => {
     const inPart = {
       value: true,
       source_url: 'https://example.test/zz/code',
@@ -283,16 +283,24 @@ describe('validateTemplateText', () => {
         message: 'a body elected in part with stagger groups states its split',
       },
     ]);
-    // A by-district council is not one at-large body.
+    // A by-district council without stagger groups is accepted.
     const council = brokenZz((t) => {
       at(t, 'government_types', 1, 'offices', 0).elected_in_part = inPart;
     });
-    expect(errorsOf(council, zzContext())).toEqual([
-      {
-        path: 'government_types.1.offices.0.elected_in_part',
-        message: 'a body elected in part is an at-large entry that is not a placeholder',
-      },
-    ]);
+    expect(errorsOf(council, zzContext())).toEqual([]);
+    // A placeholder entry without stagger groups is accepted.
+    const blank = brokenZz((t) => {
+      const entry = at(t, 'government_types', 1, 'offices', 0);
+      entry.placeholder = true;
+      entry.elected_in_part = inPart;
+      at(entry, 'seats').arrangement = 'at_large';
+      at(entry, 'seats').count = null;
+      at(entry, 'seats').district_count = null;
+      at(entry, 'seats').label_pattern = null;
+      entry.body_size = null;
+      entry.stagger = [];
+    });
+    expect(errorsOf(blank, zzContext())).toEqual([]);
   });
 
   it('per_precinct sits only on a precinct committee entry of a committee elected by precinct', () => {
@@ -679,6 +687,28 @@ describe('validateTemplateText', () => {
       block['placeholder'] = true;
     });
     expect(errorsOf(special, zzContext())).toEqual([]);
+  });
+
+  it('validates applies_to unit_keys/exclude_unit_keys and legal_sizes', () => {
+    const ok = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council['applies_to'] = {
+        name_pattern: null,
+        population_min: null,
+        population_max: null,
+        unit_keys: ['census:123456'],
+        exclude_unit_keys: ['census:654321'],
+      };
+      council['legal_sizes'] = fixtureCited([4, 6]);
+    });
+    expect(errorsOf(ok, zzContext())).toEqual([]);
+
+    const unsorted = brokenZz((t) => {
+      at(t, 'government_types', 1, 'offices', 0)['legal_sizes'] = fixtureCited([6, 4]);
+    });
+    expect(paths(unsorted, zzContext())).toEqual([
+      'government_types.1.offices.0.legal_sizes.value',
+    ]);
   });
 
   it('rule 11: the fixture carries term starts on the governor and both chambers, and a retention rule', () => {

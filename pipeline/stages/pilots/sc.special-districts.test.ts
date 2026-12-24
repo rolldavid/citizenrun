@@ -189,6 +189,9 @@ describe('South Carolina special districts', () => {
       ['housing-authority', false, 0],
       ['regional-transportation-authority', false, 0],
       ['joint-municipal-electric-agency', false, 0],
+      ['special-purpose-district', false, 0],
+      ['special-purpose-district-2', true, 1],
+      ['special-purpose-district-part-elected', true, 1],
     ]);
   });
 
@@ -214,20 +217,19 @@ describe('South Carolina special districts', () => {
     }
   });
 
-  it('a special purpose district gets a placeholder', () => {
-    // Fire and hospital districts: each district's own act or creation decides whether its board
-    // is elected (6-11-70(A), 6-11-101), so no block classifies them.
-    expect(offices(IRMO_FIRE)).toEqual(placeholder(IRMO_FIRE, 'Irmo Fire District'));
+  it('a special purpose district follows its verified block or gets a placeholder', () => {
+    // Irmo Fire District is classified under the appointed special-purpose-district block;
+    // Spartanburg Regional Health Services District remains unclassified and gets a placeholder.
+    expect(offices(IRMO_FIRE)).toEqual([]);
     expect(offices(SPARTANBURG_REGIONAL_HEALTH)).toEqual(
       placeholder(SPARTANBURG_REGIONAL_HEALTH, 'Spartanburg Regional Health Services District'),
     );
     expect(elections(IRMO_FIRE)).toEqual([]);
+    expect(elections(SPARTANBURG_REGIONAL_HEALTH)).toEqual([]);
   });
 
-  it('an unclassified special district gets a placeholder', () => {
-    expect(offices(GREENVILLE_ARENA)).toEqual(
-      placeholder(GREENVILLE_ARENA, 'Greenville Arena District'),
-    );
+  it('an appointed special purpose district gets no office', () => {
+    expect(offices(GREENVILLE_ARENA)).toEqual([]);
     expect(elections(GREENVILLE_ARENA)).toEqual([]);
   });
 
@@ -337,8 +339,10 @@ describe('South Carolina statute pass, special-district', () => {
       expect(powersOf(key), key).toEqual([COMMISSIONER_POWERS]);
     }
     // A placeholder of special-district-other, a type with no default, gets no power row.
-    for (const key of [IRMO_FIRE, SPARTANBURG_REGIONAL_HEALTH, GREENVILLE_ARENA]) {
-      expect(powersOf(key), key).toEqual([[]]);
+    expect(powersOf(SPARTANBURG_REGIONAL_HEALTH), SPARTANBURG_REGIONAL_HEALTH).toEqual([[]]);
+    // Appointed special purpose districts get no office.
+    for (const key of [IRMO_FIRE, GREENVILLE_ARENA]) {
+      expect(powersOf(key), key).toEqual([]);
     }
   });
 
@@ -378,11 +382,15 @@ describe('South Carolina statute pass, special-district', () => {
       }
     }
     // A placeholder's pay is not known yet.
-    const [fire] = officesOf(mergedRunOf(IRMO_FIRE), IRMO_FIRE);
-    expect([fire?.pay_kind, fire?.pay_amount_cents, fire?.pay_max_cents]).toEqual([
+    const [health] = officesOf(
+      mergedRunOf(SPARTANBURG_REGIONAL_HEALTH),
+      SPARTANBURG_REGIONAL_HEALTH,
+    );
+    expect([health?.pay_kind, health?.pay_amount_cents, health?.pay_max_cents]).toEqual([
       null,
       null,
       null,
     ]);
+    expect(officesOf(mergedRunOf(IRMO_FIRE), IRMO_FIRE)).toEqual([]);
   });
 });

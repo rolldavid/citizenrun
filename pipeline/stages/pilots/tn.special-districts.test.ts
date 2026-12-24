@@ -134,6 +134,8 @@ describe('Tennessee special districts', () => {
       ['soil-and-water-conservation-district', false],
       ['soil-and-water-conservation-district-other-function', false],
       ['railroad-authority', false],
+      ['utility-district', false],
+      ['airport-authority', false],
     ]);
   });
 
@@ -155,15 +157,10 @@ describe('Tennessee special districts', () => {
   });
 
   it('a utility district follows its selection rule', () => {
-    // 7-82-307 leaves each excepted district its own method of filling its board (appointment by
-    // the county mayor, or another method the district keeps), so no block is written for the
-    // kind and each utility district is a placeholder (P5 item 5, the charter rule).
-    expect(offices(TUCKALEECHEE_UTILITY)).toEqual(
-      placeholder(TUCKALEECHEE_UTILITY, 'Tuckaleechee Utility District'),
-    );
-    expect(offices(NORTH_STEWART_UTILITY)).toEqual(
-      placeholder(NORTH_STEWART_UTILITY, 'North Stewart Utility District'),
-    );
+    // T.C.A. 7-82-307: utility districts are classified under the appointed utility-district block
+    // (`elected: false`), so neither unit gets an office or a placeholder.
+    expect(offices(TUCKALEECHEE_UTILITY)).toEqual([]);
+    expect(offices(NORTH_STEWART_UTILITY)).toEqual([]);
   });
 
   it('an unclassified special district gets a placeholder', () => {
@@ -230,17 +227,14 @@ describe('Tennessee statute pass, special-district', () => {
       ['soil-and-water-conservation-district', false, 0],
       ['soil-and-water-conservation-district-other-function', false, 0],
       ['railroad-authority', false, 0],
+      ['utility-district', false, 0],
+      ['airport-authority', false, 0],
     ]);
-    // The four unclassified units are placeholders of special-district-other, a type with no
+    // The two unclassified units are placeholders of special-district-other, a type with no
     // national default: no power row, and every pay and maximum column not known yet.
-    const placeholders = [
-      BLOUNT_FIRE,
-      TUCKALEECHEE_UTILITY,
-      NORTH_STEWART_UTILITY,
-      MARYVILLE_HOUSING,
-    ].flatMap((key) => officesOf(merged, key));
+    const placeholders = [BLOUNT_FIRE, MARYVILLE_HOUSING].flatMap((key) => officesOf(merged, key));
     expect(placeholders.map((o) => [o.office_type_id, o.placeholder])).toEqual(
-      Array.from({ length: 4 }, () => ['special-district-other', true]),
+      Array.from({ length: 2 }, () => ['special-district-other', true]),
     );
     const slugs = new Set(placeholders.map((o) => o.slug));
     expect(merged.expand.officePowers.filter((p) => slugs.has(p.office_key))).toEqual([]);
@@ -257,7 +251,14 @@ describe('Tennessee statute pass, special-district', () => {
       ).toEqual([null, null, null, null, null]);
     }
     // The appointed and landowner-elected districts expand to no office at all.
-    for (const key of [INDIAN_CREEK_WATERSHED, BLOUNT_SOIL, STEWART_SOIL, CHEATHAM_RAILROAD]) {
+    for (const key of [
+      INDIAN_CREEK_WATERSHED,
+      BLOUNT_SOIL,
+      STEWART_SOIL,
+      CHEATHAM_RAILROAD,
+      TUCKALEECHEE_UTILITY,
+      NORTH_STEWART_UTILITY,
+    ]) {
       expect(officesOf(merged, key), key).toEqual([]);
     }
   });

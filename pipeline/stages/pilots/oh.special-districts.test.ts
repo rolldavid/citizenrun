@@ -227,9 +227,12 @@ describe('OH special-districts fragment', () => {
       'Lorain County Transportation Improvement District',
       'Lorain County Port Authority',
       'Summit-akron Solid Waste Management Authority',
-      // Members are other bodies (R.C. 343.01, 167.01).
+      // Members are other bodies (R.C. 343.01, 167.01) or joint fire/ambulance boards (R.C. 505.371).
       'Geauga Trumbull Solid Waste Management District',
       'Lake Erie Reg Council of Government',
+      'Wellington Community Fire District',
+      'Westfield Fire and Rescue District',
+      'Ohio School Plan',
     ]) {
       expect(officesNamed(name), name).toEqual([]);
     }
@@ -241,11 +244,6 @@ describe('OH special-districts fragment', () => {
       // appoint their trustees as each petition provides (R.C. 6119.04), so no block is written.
       'Rural Lorain County Water Authority',
       'Lorco Rural Wastewater District',
-      // Fire districts whose names do not say which of R.C. 505.37, 505.371 or 505.375 made them.
-      'Wellington Community Fire District',
-      'Westfield Fire and Rescue District',
-      // A pool no block names.
-      'Ohio School Plan',
     ]) {
       expect(
         officesNamed(name).map((o) => [o.office_type_id, o.title, o.seats, o.placeholder]),
@@ -270,8 +268,8 @@ describe('OH special-districts fragment', () => {
         }
       }
     }
-    // Two supervisor boards and five placeholders.
-    expect(offices).toEqual(7);
+    // Two supervisor boards and two placeholders.
+    expect(offices).toEqual(4);
   });
 });
 

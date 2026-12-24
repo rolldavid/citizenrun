@@ -1005,3 +1005,36 @@ special_districts:
       function_names: ['94 - PUBLIC MASS TRANSIT UTILITY']
       name_patterns: ['\btransit\b']
     offices: []
+  - key: irrigation-flood-or-watershed-district
+    enabling_statute:
+      value: Idaho Code 43-201; 42-3115 (irrigation, flood or watershed district)
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title43/T43CH1/SECT43-111/
+      quote: (2) After approval by a majority of the electors voting upon the issue in a district election conducted using the
+        elector criteria of subsection (1) of this section, in subsequent district elections, a person having the qualifications
+        described in subsection (1) of this section shall have the right to cast one (1) vote for each acre of land on the district
+        assessment book and a proportionate vote for each fraction of an acre of land on the district assessment book owned
+        by him within the district.
+      citation: Idaho Code 43-201; 42-3115
+    elected:
+      value: false
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title43/T43CH1/SECT43-111/
+      quote: (2) After approval by a majority of the electors voting upon the issue in a district election conducted using the
+        elector criteria of subsection (1) of this section, in subsequent district elections, a person having the qualifications
+        described in subsection (1) of this section shall have the right to cast one (1) vote for each acre of land on the district
+        assessment book and a proportionate vote for each fraction of an acre of land on the district assessment book owned
+        by him within the district.
+      citation: Idaho Code 43-201; 42-3115
+    classifier:
+      function_names:
+      - 59 - OTHER NATURAL RESOURCES
+      - 63 - FLOOD CONTROL
+      - 64 - IRRIGATION
+      name_patterns: []
+      unit_keys:
+      - census:102485
+      - census:137861
+      - census:145093
+      - census:145256
+      - census:145381
+      - census:216103
+    offices: []

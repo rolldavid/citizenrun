@@ -7791,6 +7791,61 @@ special_districts:
         wikidata_position: null
         roster_url: null
 
+  - key: crime-prevention-or-neighborhood-improvement-district
+    enabling_statute:
+      value: La. R.S. 33:9091.1 and after (one act each; 9091.5 read) (crime prevention or neighborhood improvement district)
+      source_url: https://legis.la.gov/legis/Law.aspx?d=91724
+      quote: 'The district shall be governed by a board of commissioners, referred to in this Section as the "board", consisting
+        of seven members as follows: (a) The board of directors of the Lake Vista Property Owners Association shall appoint
+        two members'
+      citation: La. R.S. 33:9091.1 and after (one act each; 9091.5 read)
+    elected:
+      value: false
+      source_url: https://legis.la.gov/legis/Law.aspx?d=91724
+      quote: 'The district shall be governed by a board of commissioners, referred to in this Section as the "board", consisting
+        of seven members as follows: (a) The board of directors of the Lake Vista Property Owners Association shall appoint
+        two members'
+      citation: La. R.S. 33:9091.1 and after (one act each; 9091.5 read)
+    classifier:
+      function_names:
+      - 62 - POLICE PROTECTION
+      - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:219930
+      - census:222458
+      - census:251365
+      - census:251366
+      - census:251367
+      - census:251368
+      - census:251369
+      - census:251370
+      - census:251371
+      - census:251372
+      - census:251408
+      - census:251409
+      - census:251505
+      - census:251511
+      - census:252829
+    offices: []
+  - key: recreation-district
+    enabling_statute:
+      value: La. R.S. 33:4564 (recreation district)
+      source_url: https://legis.la.gov/legis/Law.aspx?d=90954
+      quote: The members of the board shall be appointed by the police jury of the parish or parishes involved
+      citation: La. R.S. 33:4564
+    elected:
+      value: false
+      source_url: https://legis.la.gov/legis/Law.aspx?d=90954
+      quote: The members of the board shall be appointed by the police jury of the parish or parishes involved
+      citation: La. R.S. 33:4564
+    classifier:
+      function_names:
+      - 61 - PARKS AND RECREATION
+      name_patterns: []
+      unit_keys:
+      - census:214816
+    offices: []
 party_committee:
   selection:
     value: primary_ballot

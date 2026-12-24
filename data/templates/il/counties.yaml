@@ -579,6 +579,11 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+        elected_in_part:
+          value: true
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: shall be elected at the general election in each even-numbered year to succeed members whose terms expire prior to the next general election
+          citation: 10 ILCS 5/2A-23
       - key: clerk-of-circuit-court
         office_type: county-row-other
         applies_to: null
@@ -1084,8 +1089,16 @@ government_types:
             citation: 60 ILCS 1/50-5(d)
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
+        body_size:
+          value: 1
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm
+          quote: (d) At the time of the regular township election provided in the general election law, there shall be elected by ballot one township or multi-township assessor, as the case may be, in the manner provided in the general election law.
+          citation: 60 ILCS 1/50-5(d)
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 1993
         term_years:
           value: 4
           source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm

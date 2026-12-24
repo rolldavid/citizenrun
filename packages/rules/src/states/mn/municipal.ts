@@ -6,6 +6,7 @@
 // Write-in requests for city and town offices exist only where the governing body adopts a
 // resolution (204B.09, subd. 3), so no write-in track is given.
 import { LOCAL_FEE_PETITION } from './fee-petition.ts';
+import { MN_NOVEMBER_TOWNS } from './november-towns.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   TUESDAY,
@@ -87,6 +88,12 @@ const TOWN_GENERAL = cite(
   'The general election in a town must be held on the second Tuesday in March, except as provided in subdivision 2 or when moved for bad weather as provided in section 365.51, subdivision 1.',
   IN_FORCE_2019,
 );
+const TOWN_NOVEMBER_GENERAL = cite(
+  'Minn. Stat. 205.075, subd. 2',
+  `${STATUTES}205.075`,
+  'A town may, by resolution or ordinance, designate the first Tuesday after the first Monday in November of either the even-numbered or the odd-numbered year as the date of the town general election.',
+  IN_FORCE_2019,
+);
 
 function isEvenYear(year: number): boolean {
   return Number.isInteger(year) && year % 2 === 0;
@@ -136,6 +143,22 @@ function contests(input: {
     case MN_MUNI_CITY_CHARTER:
       return [];
     case MN_MUNI_TOWN_MARCH:
+      if (
+        input.office.jurisdictionKey != null &&
+        MN_NOVEMBER_TOWNS.has(input.office.jurisdictionKey)
+      ) {
+        return isEvenYear(year)
+          ? [
+              {
+                date: novemberElectionDay(year),
+                kind: 'general',
+                party: null,
+                dateCitation: TOWN_NOVEMBER_GENERAL,
+                electsOutright: false,
+              },
+            ]
+          : [];
+      }
       return [
         {
           date: townElectionDate(year),
@@ -287,17 +310,20 @@ function filingTracks(
       return contest.kind === 'primary'
         ? [affidavitTrack(contest.date, PRIMARY_WINDOW, null, holidays)]
         : [];
-    case MN_MUNI_TOWN:
-      return contest.kind === 'general'
-        ? [
-            affidavitTrack(
-              contest.date,
-              marchWindow(contest.date),
-              computed({ kind: 'fixed', cents: TOWN_FEE_CENTS }, TOWN_FEE),
-              holidays,
-            ),
-          ]
-        : [];
+    case MN_MUNI_TOWN: {
+      if (contest.kind !== 'general') {
+        return [];
+      }
+      const isNovember = contest.date.slice(5, 7) === '11';
+      return [
+        affidavitTrack(
+          contest.date,
+          isNovember ? selectVersion(NOVEMBER_WINDOWS, contest.date) : marchWindow(contest.date),
+          computed({ kind: 'fixed', cents: TOWN_FEE_CENTS }, TOWN_FEE),
+          holidays,
+        ),
+      ];
+    }
     default:
       throw new RangeError(`mn municipal: unknown track set ${input.office.trackSet}`);
   }

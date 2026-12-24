@@ -975,6 +975,8 @@ government_types:
           name_pattern: ^(?!(Salem|Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$).* town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:108963
         title: Town treasurer, {jurisdiction}
         seats:
           arrangement: at_large
@@ -1307,6 +1309,8 @@ government_types:
           name_pattern: ^(Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:108963
         title: Town treasurer, {jurisdiction}
         seats:
           arrangement: at_large

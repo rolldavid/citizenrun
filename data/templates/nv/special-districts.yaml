@@ -231,6 +231,33 @@ special_districts:
         - '89 - OTHER SINGLE FUNCTION DISTRICTS'
         - '99 - OTHER MULTI-FUNCTION DISTRICTS'
       name_patterns: ['\bgeneral improvement district\b']
+      extra_unit_keys:
+      - census:108920
+      - census:108921
+      - census:108924
+      - census:108933
+      - census:130696
+      - census:130697
+      - census:130700
+      - census:130701
+      - census:130705
+      - census:130713
+      - census:130722
+      - census:130723
+      - census:139232
+      - census:139238
+      - census:152100
+      - census:152113
+      - census:152114
+      - census:152123
+      - census:152127
+      - census:152134
+      - census:152136
+      - census:152137
+      - census:152142
+      - census:152166
+      - census:204914
+      - census:206825
     offices:
       - key: 'general-improvement-district-trustees'
         office_type: 'special-district-other'

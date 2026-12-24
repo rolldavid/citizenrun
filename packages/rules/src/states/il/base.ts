@@ -23,6 +23,7 @@ import {
 } from '../../dates.ts';
 import type { Holiday, HolidayCalendar, Versioned } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
+import { IL_MUNI_FIRST_YEAR } from './cycle-data.ts';
 import type {
   Citation,
   Computed,
@@ -282,6 +283,39 @@ function needsTreasurerReview(office: OfficeRef, year: number): boolean {
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
   if (needsTreasurerReview(office, year)) return [];
+  // Statutory staggered odd-year ward alderpersons (10 ILCS 5/2A-28): pair A on 2025/2029, pair B on 2027/2031.
+  if (office.schedule === CONSOLIDATED || office.schedule === CONSOLIDATED_PRIMARY) {
+    if (office.templateKey.startsWith('city-alderpersons-') && office.templateKey.endsWith('-a')) {
+      if (isEven(year) || (year - 2025) % 4 !== 0) return [];
+      return office.schedule === CONSOLIDATED_PRIMARY
+        ? [
+            ...primaries(consolidatedPrimaryDate(year), ODD_YEAR_DATES),
+            general(consolidatedDate(year), ODD_YEAR_DATES),
+          ]
+        : [general(consolidatedDate(year), ODD_YEAR_DATES)];
+    }
+    if (office.templateKey.startsWith('city-alderpersons-') && office.templateKey.endsWith('-b')) {
+      if (isEven(year) || (year - 2027) % 4 !== 0) return [];
+      return office.schedule === CONSOLIDATED_PRIMARY
+        ? [
+            ...primaries(consolidatedPrimaryDate(year), ODD_YEAR_DATES),
+            general(consolidatedDate(year), ODD_YEAR_DATES),
+          ]
+        : [general(consolidatedDate(year), ODD_YEAR_DATES)];
+    }
+    if (office.jurisdictionKey != null) {
+      const first = IL_MUNI_FIRST_YEAR.get(`${office.jurisdictionKey}|${office.templateKey}`);
+      if (first !== undefined) {
+        if (isEven(year) || (year - first) % 4 !== 0) return [];
+        return office.schedule === CONSOLIDATED_PRIMARY
+          ? [
+              ...primaries(consolidatedPrimaryDate(year), ODD_YEAR_DATES),
+              general(consolidatedDate(year), ODD_YEAR_DATES),
+            ]
+          : [general(consolidatedDate(year), ODD_YEAR_DATES)];
+      }
+    }
+  }
   switch (office.schedule) {
     case GENERAL:
       return isEven(year) && electedOnCycle(office, year) ? evenYearContests(year, true) : [];

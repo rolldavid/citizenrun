@@ -4812,6 +4812,39 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: soil-water-conservation-district-board
+        office_type: soil-water-conservation-board
+        applies_to:
+          name_pattern: ^(?!(Northern Virginia|Prince William|Loudoun|Henricopolis) Soil and Water Conservation District$)
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Board"
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-515/
+          quote: the board of district directors shall consist of five members, three to be elected by the registered voters of the district and two appointed by the Board
+          citation: Va. Code 10.1-515
+        term_limit_terms: null
+        schedule: va_november_general
+        track_set: va_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
   - key: water-and-waste-authority
     enabling_statute:
       value: Water and waste authorities established by ordinance or resolution
@@ -4898,6 +4931,107 @@ special_districts:
         - 45 - TOLL HIGHWAYS
       name_patterns:
         - ^Richmond Metropolitan Transportation Authority$
+    offices: []
+  - key: regional-library-authority-or-commission
+    enabling_statute:
+      value: Va. Code 15.2-5113; 42.1-39; 33.2-1904 (regional library, authority or commission)
+      source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter51/section15.2-5113/
+      quote: The board members of an authority shall be selected in the manner and for the terms provided by the agreement or ordinance or resolution
+      citation: Va. Code 15.2-5113; 42.1-39; 33.2-1904
+    elected:
+      value: false
+      source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter51/section15.2-5113/
+      quote: The board members of an authority shall be selected in the manner and for the terms provided by the agreement or ordinance or resolution
+      citation: Va. Code 15.2-5113; 42.1-39; 33.2-1904
+    classifier:
+      function_names:
+        - 03 - MISCELLANEOUS COMMERCIAL ACTIVITIES
+        - 04 - CORRECTIONAL INSTITUTIONS
+        - 32 - HEALTH
+        - 41 - INDUSTRIAL DEVELOPMENT
+        - 44 - HIGHWAYS
+        - 45 - TOLL HIGHWAYS
+        - 50 - HOUSING AND COMMUNITY DEVELOPMENT
+        - 52 - LIBRARIES
+        - 61 - PARKS AND RECREATION
+        - 77 - PUBLIC WELFARE INSTITUTIONS
+        - 79 - OTHER PUBLIC WELFARE
+        - 80 - SEWERAGE
+        - 81 - SOLID WASTE MANAGEMENT
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:114582
+        - census:114583
+        - census:114584
+        - census:114586
+        - census:114594
+        - census:114597
+        - census:136073
+        - census:136075
+        - census:136083
+        - census:136086
+        - census:136089
+        - census:140667
+        - census:140668
+        - census:140685
+        - census:158695
+        - census:158696
+        - census:158698
+        - census:158701
+        - census:158704
+        - census:158716
+        - census:158722
+        - census:158728
+        - census:158734
+        - census:158741
+        - census:158744
+        - census:158745
+        - census:158749
+        - census:158757
+        - census:183687
+        - census:191758
+        - census:195488
+        - census:195685
+        - census:195888
+        - census:196113
+        - census:197044
+        - census:197045
+        - census:198496
+        - census:198497
+        - census:198532
+        - census:198554
+        - census:205579
+        - census:205582
+        - census:205583
+        - census:207312
+        - census:220772
+        - census:223357
+        - census:223358
+        - census:223360
+        - census:239830
+        - census:239831
+        - census:239833
+        - census:239834
+        - census:239835
+        - census:239837
+        - census:239838
+        - census:239839
+        - census:239841
+        - census:239845
+        - census:239846
+        - census:241369
+        - census:245190
+        - census:245191
+        - census:248508
+        - census:248949
+        - census:249124
+        - census:249141
+        - census:249213
+        - census:251060
+        - census:251599
     offices: []
 party_committee:
   selection:

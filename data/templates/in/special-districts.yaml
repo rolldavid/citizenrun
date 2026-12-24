@@ -223,3 +223,77 @@ special_districts:
       function_names: ['92 - ELECTRIC POWER UTILITY']
       name_patterns: ['municipal power agency$']
     offices: []
+  - key: county-drain-maintenance-area
+    enabling_statute:
+      value: IC 36-9-27-5 (county drain maintenance area)
+      source_url: https://iga.in.gov/ic/2026/2026-Indiana-Code-html.zip
+      quote: 'the drainage board consists of either: (1) the county executive; or (2) three (3) or five (5) persons, at least
+        one (1) of whom must be a member of the executive, appointed by the executive'
+      citation: IC 36-9-27-5
+    elected:
+      value: false
+      source_url: https://iga.in.gov/ic/2026/2026-Indiana-Code-html.zip
+      quote: 'the drainage board consists of either: (1) the county executive; or (2) three (3) or five (5) persons, at least
+        one (1) of whom must be a member of the executive, appointed by the executive'
+      citation: IC 36-9-27-5
+    classifier:
+      function_names:
+      - 51 - DRAINAGE
+      name_patterns: []
+      unit_keys:
+      - census:104056
+      - census:126308
+      - census:126459
+      - census:146987
+      - census:146988
+      - census:146989
+      - census:146990
+      - census:146991
+      - census:146996
+      - census:146997
+      - census:146998
+      - census:147728
+      - census:190150
+      - census:190181
+      - census:206481
+    offices: []
+  - key: conservancy-district-or-levee-association
+    enabling_statute:
+      value: IC 14-33-5-2 (conservancy district or levee association)
+      source_url: https://iga.in.gov/laws/2026/ic/titles/14
+      quote: 'Except as provided in subsection (c), to be elected an individual must receive a plurality of the votes of the
+        freeholders of the district who are:'
+      citation: IC 14-33-5-2
+    elected:
+      value: false
+      source_url: https://iga.in.gov/laws/2026/ic/titles/14
+      quote: 'Except as provided in subsection (c), to be elected an individual must receive a plurality of the votes of the
+        freeholders of the district who are:'
+      citation: IC 14-33-5-2
+    classifier:
+      function_names:
+      - 63 - FLOOD CONTROL
+      name_patterns: []
+      unit_keys:
+      - census:213493
+    offices: []
+  - key: drainage-or-conservancy-district
+    enabling_statute:
+      value: IC 14-33; 36-9-27 (drainage or conservancy district)
+      source_url: https://iga.in.gov/laws/2026/ic/titles/14
+      quote: 'Except as provided in subsection (c), to be elected an individual must receive a plurality of the votes of the
+        freeholders of the district who are:'
+      citation: IC 14-33; 36-9-27
+    elected:
+      value: false
+      source_url: https://iga.in.gov/laws/2026/ic/titles/14
+      quote: 'Except as provided in subsection (c), to be elected an individual must receive a plurality of the votes of the
+        freeholders of the district who are:'
+      citation: IC 14-33; 36-9-27
+    classifier:
+      function_names:
+      - 63 - FLOOD CONTROL
+      name_patterns: []
+      unit_keys:
+      - census:252873
+    offices: []

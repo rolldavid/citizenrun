@@ -209,18 +209,19 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
           'per_precinct belongs to a precinct committee entry of a party committee elected by precinct',
       });
     }
-    if (entry.elected_in_part !== undefined) {
-      // D-993 item 1: a body elected in part with no stated split is at large, with no group.
-      if (entry.placeholder === true || entry.seats.arrangement !== 'at_large') {
+    if (entry.elected_in_part !== undefined && entry.stagger.length > 0) {
+      errors.push({
+        path: `${path}.elected_in_part`,
+        message: 'a body elected in part with stagger groups states its split',
+      });
+    }
+    if (entry.legal_sizes !== undefined) {
+      const sizes = entry.legal_sizes.value;
+      const uniqueSorted = [...new Set(sizes)].sort((a, b) => a - b);
+      if (uniqueSorted.length !== sizes.length || sizes.some((n, idx) => n !== uniqueSorted[idx])) {
         errors.push({
-          path: `${path}.elected_in_part`,
-          message: 'a body elected in part is an at-large entry that is not a placeholder',
-        });
-      }
-      if (entry.stagger.length > 0) {
-        errors.push({
-          path: `${path}.elected_in_part`,
-          message: 'a body elected in part with stagger groups states its split',
+          path: `${path}.legal_sizes.value`,
+          message: 'legal_sizes must be strictly ascending unique integers',
         });
       }
     }
@@ -523,7 +524,7 @@ function placeholderEntryErrors(
   if (entry.stagger.length > 0) {
     errors.push({ path: at, message: 'a placeholder entry has no stagger' });
   }
-  // Party committees and special districts whose seat count is set per unit may hold a placeholder.
+  // A party committee or special district whose member count is not fixed by law may hold a placeholder.
   if (scope !== 'government_type' && scope !== 'party_committee' && scope !== 'special_district') {
     errors.push({ path: at, message: 'a placeholder entry sits in a government type' });
   }

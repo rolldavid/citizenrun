@@ -201,6 +201,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [5, 7, 9]
+          source_url: 'https://sdlegislature.gov/api/Statutes/13-8-2.html'
+          quote: 'A school board consists of five, seven, or nine members'
+          citation: 'SDCL 13-8-2'
         stagger: []
         term_years: null
         term_limit_terms: null

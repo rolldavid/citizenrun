@@ -197,6 +197,7 @@ describe('Oklahoma special districts', () => {
       ['public-library-system', false],
       ['rural-road-improvement-district', false],
       ['port-authority', false],
+      ['rural-water-or-similar-district', false],
     ]);
     for (const block of fragment.template.special_districts) {
       expect(block.elected.source_url, block.key).toMatch(
@@ -239,23 +240,10 @@ describe('Oklahoma special districts', () => {
     }
   });
 
-  it('an unclassified special district gets a placeholder', () => {
-    expect(offices(TULSA_WATER_IMPROVEMENT)).toEqual([
-      [
-        'Tulsa County Water Improvement District 3',
-        'special-district-other',
-        1,
-        true,
-        `county_approx:${TULSA_WATER_IMPROVEMENT}`,
-      ],
-    ]);
-    const placeholder = officesOf(others, TULSA_WATER_IMPROVEMENT)[0];
-    expect([placeholder?.term_years, placeholder?.partisan, placeholder?.seats_up_next]).toEqual([
-      null,
-      null,
-      null,
-    ]);
-    expect(electionsOf(others, placeholder?.slug ?? '')).toEqual([]);
+  it('a rural water or similar district gets no office', () => {
+    // Tulsa County Water Improvement District 3 is classified under rural-water-or-similar-district
+    // (82 O.S. 1324.15, member-elected board), so it gets no public office or election.
+    expect(offices(TULSA_WATER_IMPROVEMENT)).toEqual([]);
   });
 
   it('elections follow the schedules', () => {
@@ -436,9 +424,8 @@ describe('Oklahoma statute pass, special-district', () => {
       ['public-employee-bargaining', 3],
       ['soil-water-conservation', 2],
     ]);
-    // A placeholder is a `special-district-other` office with no template entry and no default:
-    // no power rows. A member-elected or appointed district has no office at all.
-    expect(powerRows(mergedOthers, 'Tulsa County Water Improvement District 3')).toEqual([]);
+    // A member-elected or appointed district has no office at all.
+    expect(officesOf(mergedOthers, TULSA_WATER_IMPROVEMENT)).toEqual([]);
     for (const key of Object.values(NO_PUBLIC_BOARD)) {
       const run = IN_OTHERS.has(key) ? mergedOthers : mergedMain;
       expect(officesOf(run, key), key).toEqual([]);

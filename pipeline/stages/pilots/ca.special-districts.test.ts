@@ -105,10 +105,19 @@ const rules: StateRules = composeStateRules({
 
 type Capture = { readonly units: PilotUnits; readonly run: PilotRun };
 
-/** A block without the fields the statute pass adds to its offices (D-942). */
-function withoutStatutePass<B extends { readonly offices: readonly object[] }>(block: B) {
+/** A block without the fields the statute pass adds to its offices or classifier extra unit keys. */
+function withoutStatutePass<
+  B extends { readonly classifier?: Record<string, unknown>; readonly offices: readonly object[] },
+>(block: B) {
+  const classifier =
+    block.classifier === undefined
+      ? undefined
+      : Object.fromEntries(
+          Object.entries(block.classifier).filter(([key]) => key !== 'extra_unit_keys'),
+        );
   return {
     ...block,
+    ...(classifier === undefined ? {} : { classifier }),
     offices: block.offices.map((office) =>
       Object.fromEntries(
         Object.entries(office).filter(([key]) => key !== 'powers' && key !== 'term_start'),
@@ -328,28 +337,32 @@ describe('CA special-districts fragment', () => {
       'Livermore Housing Authority',
       'Big Valley Pest Abatement Dist',
       'Kern Co Citrus Pest Control Dist',
-      // Members are officers of other bodies (Health and Safety Code § 4730).
+      // Members are officers of other bodies (Health and Safety Code § 4730) or appointed via
+      // joint powers agreement or transit district enabling acts.
       'Sanitation Districts of Los Angeles County',
+      'Livermore-amador Valley Transit Authority',
+      'Golden Empire Transit Dist',
     ]) {
       expect(officesNamed(name), name).toEqual([]);
     }
   });
 
-  it('a district no entry sizes gets a placeholder', () => {
+  it('a district no entry sizes gets a placeholder, and newly classified kinds get their boards', () => {
+    // County water district matched via explicit unit key (Water Code § 30500).
+    expect(atLargeBoard('Firebaugh Canal Water District')).toEqual(
+      atLarge('Firebaugh Canal Water District', 'water-district-board', 'Director', 5),
+    );
+    // Library district with unknown seat count (Education Code § 19402: three or five trustees).
+    expect(board('Blanchard-santa Paula Public Library District')).toEqual([
+      ['special-district-other', 'Blanchard-santa Paula Public Library District Board', 1, false],
+    ]);
     for (const name of [
       // No block: a board of three to eleven (Health and Safety Code § 13842), elected or
-      // appointed (Public Resources Code §§ 9314(b), 5783.1), three or five by petition (Education
-      // Code § 19402), landowner voting not separable by name (Water Code § 35003), or a joint powers
-      // or other special act the listing does not name.
+      // appointed (Public Resources Code §§ 9314(b), 5783.1), or a municipal utility district
+      // raised to seven directors by § 11850(a) whose default entry leaves it out.
       'Fairview Fire Protection District',
       'Alameda County Resource Conservation District',
       'Hayward Area Recreation and Park District',
-      'Blanchard-santa Paula Public Library District',
-      'Firebaugh Canal Water District',
-      'Livermore-amador Valley Transit Authority',
-      'Golden Empire Transit Dist',
-      // A municipal utility district raised to seven directors by § 11850(a), which names no
-      // district: its block's default entry leaves it out.
       'East Bay Municipal Utility District',
     ]) {
       expect(board(name), name).toEqual([['special-district-other', name, 1, true]]);
@@ -369,8 +382,8 @@ describe('CA special-districts fragment', () => {
         }
       }
     }
-    // 5 + 5 + 5 + 5 + 7 + 9 + 7 offices by area, 11 at-large boards and 8 placeholders.
-    expect(boards).toEqual(62);
+    // 5 + 5 + 5 + 5 + 7 + 9 + 7 offices by area, 13 at-large boards and 4 placeholders.
+    expect(boards).toEqual(60);
   });
 });
 
@@ -480,6 +493,10 @@ const TERM_STARTS: Record<string, readonly [unknown, string] | null> = {
   'airport-district-director': [FIRST_FRIDAY_OF_DECEMBER, section('ELEC', '10554')],
   'bay-area-rapid-transit-district-director': [FIRST_FRIDAY_OF_DECEMBER, section('ELEC', '10554')],
   'alameda-contra-costa-transit-district-director': null,
+  'harbor-or-port-district-board': null,
+  'levee-district-board': null,
+  'library-district-board': null,
+  'water-conservation-district-board': null,
 };
 
 describe('California statute pass, special-district', () => {

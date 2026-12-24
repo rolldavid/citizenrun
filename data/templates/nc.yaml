@@ -13950,6 +13950,239 @@ special_districts:
     offices: []
 
 # Party officers are chosen at the parties' meetings and conventions, not on the primary ballot.
+  - key: airport-transit-hospital-or-other-authority
+    enabling_statute:
+      value: N.C.G.S. 63-56; 160A-577; 159B (airport, transit, hospital or other authority)
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_63.html
+      quote: The governing body or bodies of a city, town and/or county to which this Article is applicable, having power to
+        appropriate, individually or jointly, money therein, are hereby authorized to annually appropriate and cause to be raised
+        by taxation in such city, town and/or county or to use from the net proceeds derived from the operation, by such city,
+        town or county, of any public utility a sum sufficient to carry out the provisions of this Article in such proportion
+        and upon such pro-rata basis as may be determined upon by a joint board to be appointed by and from the governing body
+        or bodies
+      citation: N.C.G.S. 63-56; 160A-577; 159B
+    elected:
+      value: false
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_63.html
+      quote: The governing body or bodies of a city, town and/or county to which this Article is applicable, having power to
+        appropriate, individually or jointly, money therein, are hereby authorized to annually appropriate and cause to be raised
+        by taxation in such city, town and/or county or to use from the net proceeds derived from the operation, by such city,
+        town or county, of any public utility a sum sufficient to carry out the provisions of this Article in such proportion
+        and upon such pro-rata basis as may be determined upon by a joint board to be appointed by and from the governing body
+        or bodies
+      citation: N.C.G.S. 63-56; 160A-577; 159B
+    classifier:
+      function_names:
+      - 01 - AIR TRANSPORTATION
+      - 40 - HOSPITALS
+      - 51 - DRAINAGE
+      - 61 - PARKS AND RECREATION
+      - 63 - FLOOD CONTROL
+      - 81 - SOLID WASTE MANAGEMENT
+      - 92 - ELECTRIC POWER UTILITY
+      - 94 - PUBLIC MASS TRANSIT UTILITY
+      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:110135
+      - census:110142
+      - census:110145
+      - census:110181
+      - census:131801
+      - census:131845
+      - census:131846
+      - census:139461
+      - census:139480
+      - census:153397
+      - census:153412
+      - census:153450
+      - census:153474
+      - census:153476
+      - census:153506
+      - census:153510
+      - census:153512
+      - census:153534
+      - census:153537
+      - census:153546
+      - census:153574
+      - census:153576
+      - census:192183
+      - census:192810
+      - census:197129
+      - census:197132
+      - census:197135
+      - census:206944
+      - census:206955
+      - census:206956
+      - census:213402
+      - census:213403
+      - census:213405
+      - census:213630
+      - census:221145
+      - census:224307
+      - census:236814
+      - census:236815
+      - census:251649
+    offices: []
+  - key: drainage-district
+    enabling_statute:
+      value: N.C.G.S. 156-81 (drainage district)
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_156.html
+      quote: the clerk of superior court for such county shall appoint such commissioners
+      citation: N.C.G.S. 156-81
+    elected:
+      value: false
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_156.html
+      quote: the clerk of superior court for such county shall appoint such commissioners
+      citation: N.C.G.S. 156-81
+    classifier:
+      function_names:
+      - 51 - DRAINAGE
+      - 63 - FLOOD CONTROL
+      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:110127
+      - census:110128
+      - census:110139
+      - census:110144
+      - census:110155
+      - census:110160
+      - census:110166
+      - census:110170
+      - census:131796
+      - census:131803
+      - census:131811
+      - census:131821
+      - census:131832
+      - census:153405
+      - census:153406
+      - census:153407
+      - census:153408
+      - census:153439
+      - census:153444
+      - census:153459
+      - census:153468
+      - census:153491
+      - census:153492
+      - census:153505
+      - census:153517
+      - census:153539
+      - census:153540
+      - census:153544
+      - census:153552
+      - census:153555
+      - census:153578
+      - census:186808
+      - census:186811
+      - census:197130
+      - census:202313
+      - census:205087
+      - census:206953
+    offices: []
+  - key: sanitary-district
+    enabling_statute:
+      value: N.C.G.S. 130A-50, 130A-54 (sanitary district)
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_130A.html
+      quote: (b) The sanitary district board shall be composed of either three or five members as the county commissioners in
+        their discretion shall determine.
+      citation: N.C.G.S. 130A-50, 130A-54
+    elected:
+      value: true
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_130A.html
+      quote: (b) The sanitary district board shall be composed of either three or five members as the county commissioners in
+        their discretion shall determine.
+      citation: N.C.G.S. 130A-50, 130A-54
+    classifier:
+      function_names:
+      - 80 - SEWERAGE
+      - 91 - WATER SUPPLY UTILITY
+      - 98 - SEWERAGE AND WATER SUPPLY
+      name_patterns: []
+      unit_keys:
+      - census:110137
+      - census:110140
+      - census:110154
+      - census:110156
+      - census:110179
+      - census:131807
+      - census:131809
+      - census:131849
+      - census:131852
+      - census:153430
+      - census:153443
+      - census:153447
+      - census:153479
+      - census:153501
+      - census:153561
+      - census:153568
+      - census:153581
+      - census:153582
+      - census:153583
+      - census:192809
+      - census:197133
+      - census:198232
+      - census:205088
+      - census:211410
+    offices:
+    - key: sanitary-district-board
+      office_type: water-district-board
+      applies_to: null
+      title: '{jurisdiction} Board'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: nc_soil_water
+      track_set: nc_soil_water
+      partisan: null
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      seat_count_known: false
+      legal_sizes:
+        value:
+        - 3
+        - 5
+        source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_130A.html
+        quote: (b) The sanitary district board shall be composed of either three or five members as the county commissioners
+          in their discretion shall determine.
+        citation: N.C.G.S. 130A-50, 130A-54
+  - key: metropolitan-sewerage-or-water-district
+    enabling_statute:
+      value: N.C.G.S. 162A-67 (metropolitan sewerage or water district)
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_162A/GS_162A-67.html
+      quote: the board of commissioners of that county shall appoint to the district board three members who are qualified voters
+        residing within the district
+      citation: N.C.G.S. 162A-67
+    elected:
+      value: false
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_162A/GS_162A-67.html
+      quote: the board of commissioners of that county shall appoint to the district board three members who are qualified voters
+        residing within the district
+      citation: N.C.G.S. 162A-67
+    classifier:
+      function_names:
+      - 80 - SEWERAGE
+      - 98 - SEWERAGE AND WATER SUPPLY
+      name_patterns: []
+      unit_keys:
+      - census:153548
+      - census:191065
+      - census:194602
+      - census:206951
+    offices: []
 party_committee:
   selection:
     value: party_meeting

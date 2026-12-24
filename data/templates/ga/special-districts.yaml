@@ -10544,4 +10544,480 @@ special_districts:
       name_patterns:
         - 'conservation district$'
         - '^upper ocmulgee river soil and water district$'
+    offices:
+      - key: soil-and-water-conservation-district-one-or-two-county-board
+        office_type: soil-water-conservation-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ga_district_swcd
+        track_set: ga_district_swcd_petition
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+  - key: housing-authority
+    enabling_statute:
+      value: O.C.G.A. 8-3-50 (housing authority)
+      source_url: https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.08.html
+      quote: the mayor shall appoint five persons as commissioners of the authority created for such city
+      citation: O.C.G.A. 8-3-50
+    elected:
+      value: false
+      source_url: https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.08.html
+      quote: the mayor shall appoint five persons as commissioners of the authority created for such city
+      citation: O.C.G.A. 8-3-50
+    classifier:
+      function_names:
+      - 50 - HOUSING AND COMMUNITY DEVELOPMENT
+      name_patterns: []
+      unit_keys:
+      - census:102263
+      - census:102274
+      - census:102275
+      - census:102279
+      - census:102280
+      - census:102282
+      - census:102284
+      - census:102285
+      - census:102287
+      - census:102288
+      - census:102289
+      - census:102291
+      - census:102295
+      - census:102297
+      - census:102298
+      - census:102299
+      - census:102300
+      - census:102303
+      - census:102307
+      - census:102308
+      - census:102311
+      - census:102312
+      - census:102313
+      - census:102316
+      - census:102320
+      - census:102321
+      - census:102322
+      - census:102323
+      - census:102328
+      - census:124533
+      - census:124539
+      - census:124541
+      - census:124542
+      - census:124547
+      - census:124548
+      - census:124551
+      - census:124555
+      - census:124556
+      - census:124557
+      - census:124558
+      - census:124560
+      - census:124565
+      - census:124567
+      - census:124568
+      - census:124569
+      - census:124570
+      - census:124573
+      - census:124575
+      - census:124576
+      - census:124577
+      - census:124580
+      - census:124581
+      - census:124583
+      - census:124584
+      - census:124585
+      - census:124586
+      - census:124590
+      - census:124591
+      - census:124594
+      - census:124600
+      - census:124602
+      - census:124603
+      - census:124608
+      - census:124609
+      - census:124611
+      - census:124612
+      - census:124613
+      - census:124614
+      - census:124615
+      - census:124616
+      - census:124620
+      - census:137798
+      - census:137802
+      - census:144716
+      - census:144717
+      - census:144719
+      - census:144728
+      - census:144729
+      - census:144731
+      - census:144732
+      - census:144733
+      - census:144735
+      - census:144737
+      - census:144742
+      - census:144743
+      - census:144746
+      - census:144756
+      - census:144758
+      - census:144764
+      - census:144769
+      - census:144775
+      - census:144777
+      - census:144782
+      - census:144786
+      - census:144791
+      - census:144799
+      - census:144801
+      - census:144803
+      - census:144807
+      - census:144808
+      - census:144810
+      - census:144815
+      - census:144817
+      - census:144819
+      - census:144820
+      - census:144821
+      - census:144825
+      - census:144839
+      - census:144842
+      - census:144846
+      - census:144848
+      - census:144851
+      - census:144854
+      - census:144856
+      - census:144863
+      - census:144864
+      - census:144867
+      - census:144869
+      - census:144870
+      - census:144872
+      - census:144874
+      - census:144878
+      - census:144879
+      - census:144880
+      - census:144881
+      - census:144883
+      - census:144884
+      - census:144886
+      - census:144889
+      - census:144891
+      - census:144898
+      - census:144902
+      - census:144904
+      - census:144905
+      - census:144907
+      - census:144912
+      - census:144919
+      - census:144921
+      - census:144923
+      - census:144925
+      - census:144927
+      - census:144931
+      - census:144935
+      - census:144937
+      - census:144945
+      - census:144949
+      - census:144952
+      - census:144955
+      - census:144957
+      - census:144959
+      - census:144964
+      - census:144965
+      - census:144967
+      - census:184837
+      - census:184840
+      - census:184843
+      - census:184844
+      - census:184849
+      - census:189864
+      - census:189865
+      - census:189866
+      - census:189867
+      - census:189871
+      - census:189872
+      - census:189873
+      - census:189874
+      - census:189875
+      - census:192465
+      - census:192468
+      - census:196431
+      - census:196434
+      - census:196435
+      - census:201574
+      - census:201575
+      - census:201577
+      - census:201578
+      - census:204232
+      - census:204233
+      - census:204234
+      - census:204236
+      - census:204239
+      - census:204240
+      - census:206250
+      - census:206252
+      - census:206254
+      - census:206257
+      - census:219545
+      - census:220937
+      - census:240246
+      - census:240249
+      - census:251335
     offices: []
+  - key: hospital-authority
+    enabling_statute:
+      value: O.C.G.A. 31-7-72 (hospital authority)
+      source_url: https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.31.html
+      quote: shall consist of a board of not less than five nor more than nine members to be appointed by the governing body
+        of the county or municipal corporation
+      citation: O.C.G.A. 31-7-72
+    elected:
+      value: false
+      source_url: https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.31.html
+      quote: shall consist of a board of not less than five nor more than nine members to be appointed by the governing body
+        of the county or municipal corporation
+      citation: O.C.G.A. 31-7-72
+    classifier:
+      function_names:
+      - 32 - HEALTH
+      - 40 - HOSPITALS
+      - 77 - PUBLIC WELFARE INSTITUTIONS
+      name_patterns: []
+      unit_keys:
+      - census:102265
+      - census:102268
+      - census:102273
+      - census:102276
+      - census:102281
+      - census:102283
+      - census:102286
+      - census:102296
+      - census:102302
+      - census:102309
+      - census:102310
+      - census:102317
+      - census:102330
+      - census:124530
+      - census:124534
+      - census:124536
+      - census:124543
+      - census:124544
+      - census:124559
+      - census:124579
+      - census:124589
+      - census:124593
+      - census:124595
+      - census:124599
+      - census:124617
+      - census:124618
+      - census:124621
+      - census:137807
+      - census:137813
+      - census:137816
+      - census:137825
+      - census:137827
+      - census:137835
+      - census:144747
+      - census:144755
+      - census:144757
+      - census:144762
+      - census:144763
+      - census:144770
+      - census:144771
+      - census:144773
+      - census:144783
+      - census:144785
+      - census:144792
+      - census:144794
+      - census:144795
+      - census:144797
+      - census:144798
+      - census:144800
+      - census:144802
+      - census:144822
+      - census:144823
+      - census:144826
+      - census:144833
+      - census:144835
+      - census:144847
+      - census:144855
+      - census:144871
+      - census:144873
+      - census:144882
+      - census:144887
+      - census:144890
+      - census:144911
+      - census:144913
+      - census:144916
+      - census:144920
+      - census:144928
+      - census:144934
+      - census:144939
+      - census:144941
+      - census:144948
+      - census:144953
+      - census:144956
+      - census:184846
+      - census:189861
+      - census:189870
+      - census:192004
+      - census:192467
+      - census:195407
+      - census:196438
+      - census:196439
+      - census:196440
+      - census:201579
+      - census:204229
+      - census:204231
+      - census:204235
+      - census:206251
+      - census:206253
+      - census:206256
+      - census:206260
+      - census:214173
+      - census:214177
+      - census:214306
+      - census:224221
+      - census:236104
+      - census:252771
+      - census:252772
+    offices: []
+  - key: development-authority
+    enabling_statute:
+      value: O.C.G.A. 36-62-4 (development authority)
+      source_url: https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html
+      quote: which shall consist of a board of not less than seven and not more than nine directors to be appointed by resolution
+        of the governing body of the county or municipal corporation
+      citation: O.C.G.A. 36-62-4
+    elected:
+      value: false
+      source_url: https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html
+      quote: which shall consist of a board of not less than seven and not more than nine directors to be appointed by resolution
+        of the governing body of the county or municipal corporation
+      citation: O.C.G.A. 36-62-4
+    classifier:
+      function_names:
+      - 41 - INDUSTRIAL DEVELOPMENT
+      - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+      - census:102272
+      - census:198331
+      - census:198332
+      - census:198333
+      - census:198334
+      - census:198335
+      - census:198336
+      - census:198339
+      - census:198346
+      - census:198347
+      - census:198348
+      - census:198349
+      - census:198350
+      - census:198351
+      - census:198352
+      - census:198353
+      - census:198354
+      - census:198355
+      - census:198358
+      - census:198359
+      - census:198360
+      - census:198364
+      - census:198367
+      - census:198369
+      - census:198370
+      - census:198377
+      - census:198379
+      - census:198388
+      - census:198393
+      - census:198394
+      - census:198395
+      - census:198396
+      - census:198398
+      - census:198400
+      - census:198402
+      - census:198403
+      - census:198406
+      - census:198867
+      - census:198870
+      - census:198871
+      - census:198872
+      - census:198873
+      - census:198875
+      - census:198876
+      - census:214174
+      - census:214180
+      - census:214311
+      - census:214924
+      - census:219900
+      - census:220388
+      - census:220701
+      - census:240239
+      - census:240241
+      - census:249092
+      - census:249104
+      - census:252697
+      - census:252698
+    offices: []
+  - key: soil-and-water-conservation-district-one-or-two-county-2
+    enabling_statute:
+      value: Ga. Comp. R. & Regs. 600-9-1-.04(2)(e)(ii) (soil-and-water-conservation-district-one-or-two-county)
+      source_url: https://gaswcc.georgia.gov/document/document/procedures-and-requirements-election-soil-and-water-conservation-district/download
+      quote: The ballots for each county shall contain only the nominees from that county and the electors of each county shall
+        be eligible to vote only for the nominees in their particular county.
+      citation: Ga. Comp. R. & Regs. 600-9-1-.04(2)(e)(ii)
+    elected:
+      value: true
+      source_url: https://gaswcc.georgia.gov/document/document/procedures-and-requirements-election-soil-and-water-conservation-district/download
+      quote: The ballots for each county shall contain only the nominees from that county and the electors of each county shall
+        be eligible to vote only for the nominees in their particular county.
+      citation: Ga. Comp. R. & Regs. 600-9-1-.04(2)(e)(ii)
+    classifier:
+      function_names:
+      - 97 - NATURAL RESOURCES AND WATER SUPPLY
+      name_patterns: []
+      unit_keys:
+      - census:144774
+    offices:
+    - key: soil-and-water-conservation-district-one-or-two-county-2-boa
+      office_type: soil-water-conservation-board
+      applies_to: null
+      title: '{jurisdiction} Board'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: ga_district_swcd
+      track_set: ga_district_swcd_petition
+      partisan: null
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      seat_count_known: false

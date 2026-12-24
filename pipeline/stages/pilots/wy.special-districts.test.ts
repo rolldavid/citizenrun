@@ -203,11 +203,11 @@ describe('WY special-districts fragment', () => {
         ]),
       ]),
     ).toEqual([
-      ['fire-protection-district', true, [['special-district-other', null, null]]],
+      ['fire-protection-district', true, [['fire-district-board', null, 4]]],
       ['water-sewer-district', true, [['water-district-board', 5, 4]]],
       ['hospital-district', true, [['hospital-district-board', 5, 4]]],
       ['conservation-district', true, [['soil-water-conservation-board', 5, 4]]],
-      ['improvement-service-district', true, [['special-district-other', null, null]]],
+      ['improvement-service-district', true, [['special-district-other', null, 4]]],
       ['joint-powers-board', false, []],
       ['irrigation-district', false, []],
       ['cemetery-district', true, [['special-district-other', 6, null]]],
@@ -220,6 +220,9 @@ describe('WY special-districts fragment', () => {
       ['rural-health-care-district', true, [['special-district-other', 5, 4]]],
       ['water-conservancy-district', false, []],
       ['resort-district', true, [['special-district-other', 3, null]]],
+      ['recreation-district', false, []],
+      ['joint-powers-or-tourism-board', false, []],
+      ['other-body', false, []],
     ]);
   });
 
@@ -293,16 +296,16 @@ describe('WY special-districts fragment', () => {
     );
   });
 
-  it('a board whose size each district sets gets a placeholder', () => {
+  it('a board whose size each district sets gets an unsized statutory board', () => {
     // Fire protection districts elect three or five directors as the county commissioners
     // designate (35-9-202(a)); improvement and service districts three or five as formation and
-    // later votes set (18-12-113): PIPE-expand step 3's placeholder for each unit.
-    for (const [key, name] of [
-      [FIRE_4, 'Big Horn County Fire Protection District 4'],
-      [FIRE_1, 'Big Horn County Fire Protection District 1'],
-      [IMPROVEMENT, 'Polo Ranches Special Improvement District'],
+    // later votes set (18-12-113): each expands to an unsized statutory board office.
+    for (const [key, title, type] of [
+      [FIRE_4, 'Big Horn County Fire Protection District 4 Board', 'fire-district-board'],
+      [FIRE_1, 'Big Horn County Fire Protection District 1 Board', 'fire-district-board'],
+      [IMPROVEMENT, 'Polo Ranches Special Improvement District Board', 'special-district-other'],
     ] as const) {
-      expect(offices(key), name).toEqual(placeholder(key, name));
+      expect(offices(key), title).toEqual(board(key, title, type, 1));
     }
   });
 
@@ -324,7 +327,7 @@ describe('WY special-districts fragment', () => {
     // elections: the general elections of 2026 and 2028 in the window, each electing part of the
     // board (D-993 item 1).
     const family = run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'));
-    // Nine boards and four placeholders.
+    // Twelve boards and one placeholder.
     expect(family).toHaveLength(13);
     const withElections = family.filter((o) => electionsOf(run, o.slug).length > 0);
     expect(withElections.map((o) => o.jurisdiction_key)).toEqual([SENIOR]);
@@ -376,8 +379,8 @@ describe('WY special-districts fragment', () => {
     expect(Object.fromEntries(counts)).toEqual({
       'fire-protection-district': 65,
       'water-sewer-district': 74,
-      'hospital-district': 17,
-      'conservation-district': 31,
+      'hospital-district': 19,
+      'conservation-district': 34,
       'improvement-service-district': 163,
       'joint-powers-board': 113,
       'irrigation-district': 55,
@@ -391,13 +394,16 @@ describe('WY special-districts fragment', () => {
       'rural-health-care-district': 6,
       'water-conservancy-district': 1,
       'resort-district': 2,
+      'recreation-district': 3,
+      'joint-powers-or-tourism-board': 2,
+      'other-body': 2,
     });
-    // 653 classified (97 per cent by unit count): 203 with a board, 222 not elected, 228 on a
-    // placeholder (65 fire, 163 improvement and service) and 22 unclassified on a placeholder.
-    expect(unclassified).toBe(22);
-    expect(withBoard).toBe(203);
-    expect(notElected).toBe(222);
-    expect(onPlaceholder).toBe(250);
+    // 665 classified (99 per cent by unit count): 436 with a board, 229 not elected, and 10
+    // unclassified on a placeholder.
+    expect(unclassified).toBe(10);
+    expect(withBoard).toBe(436);
+    expect(notElected).toBe(229);
+    expect(onPlaceholder).toBe(10);
     expect(withBoard + notElected + onPlaceholder).toBe(675);
   });
 
@@ -450,6 +456,7 @@ function byPower<T extends readonly [string, ...unknown[]]>(rows: T[]): T[] {
 // Each board entry's powers as the pass wrote them. The cemetery and museum trustees hold no power
 // an id names (35-8-303; 18-10-203), and their type has no national default: no row.
 const CITED: Record<string, Cited[]> = {
+  'fire-protection-district-board': [],
   // 41-10-113(a)(xxi) the board fixes water and sewer rates; 41-10-114 it levies the district tax
   // up to eight mills; 41-10-113(a)(xviii) it fixes its employees' pay at prevailing rates.
   'water-sewer-district-directors': [
@@ -471,6 +478,7 @@ const CITED: Record<string, Cited[]> = {
     ['public-employee-bargaining', 3, '11', 'W.S. 11-16-122(b)(i)'],
     ['property-tax-levy', 1, '11', 'W.S. 11-16-134(b)'],
   ],
+  'improvement-service-district-board': [],
   // 35-8-314(b): county commissioners levy the cemetery district tax.
   'cemetery-district-trustees': [['property-tax-levy', 2, '35', 'W.S. 35-8-314(b)']],
   // 18-15-110(b) the county commissioners levy what the district board determines, up to two mills.

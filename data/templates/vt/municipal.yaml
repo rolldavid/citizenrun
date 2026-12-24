@@ -955,7 +955,7 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: &a1
+        powers:
           - power: local-transport-funding
             relevance: 2
             source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
@@ -1038,7 +1038,17 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a1
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
+            quote: Prepare a transportation plan and capital budget for transportation for voter approval.
+            citation: 19 V.S.A. § 304(a)(19), selectboard duties
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.
+            citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
         pay_range: null
@@ -1111,7 +1121,17 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a1
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
+            quote: Prepare a transportation plan and capital budget for transportation for voter approval.
+            citation: 19 V.S.A. § 304(a)(19), selectboard duties
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.
+            citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
         pay_range: null
@@ -1184,7 +1204,17 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a1
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
+            quote: Prepare a transportation plan and capital budget for transportation for voter approval.
+            citation: 19 V.S.A. § 304(a)(19), selectboard duties
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.
+            citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
         pay_range: null
@@ -1257,7 +1287,17 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a1
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
+            quote: Prepare a transportation plan and capital budget for transportation for voter approval.
+            citation: 19 V.S.A. § 304(a)(19), selectboard duties
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.
+            citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
         pay_range: null
@@ -1330,7 +1370,17 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a1
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
+            quote: Prepare a transportation plan and capital budget for transportation for voter approval.
+            citation: 19 V.S.A. § 304(a)(19), selectboard duties
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.
+            citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
         pay_range: null
@@ -1403,7 +1453,17 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a1
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
+            quote: Prepare a transportation plan and capital budget for transportation for voter approval.
+            citation: 19 V.S.A. § 304(a)(19), selectboard duties
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.
+            citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
         pay_range: null
@@ -1476,7 +1536,17 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a1
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
+            quote: Prepare a transportation plan and capital budget for transportation for voter approval.
+            citation: 19 V.S.A. § 304(a)(19), selectboard duties
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.
+            citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
         pay_range: null
@@ -1549,7 +1619,17 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a1
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
+            quote: Prepare a transportation plan and capital budget for transportation for voter approval.
+            citation: 19 V.S.A. § 304(a)(19), selectboard duties
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.
+            citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
         pay_range: null
@@ -1622,7 +1702,17 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a1
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
+            quote: Prepare a transportation plan and capital budget for transportation for voter approval.
+            citation: 19 V.S.A. § 304(a)(19), selectboard duties
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.
+            citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
         pay_range: null
@@ -1695,7 +1785,17 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a1
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
+            quote: Prepare a transportation plan and capital budget for transportation for voter approval.
+            citation: 19 V.S.A. § 304(a)(19), selectboard duties
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.
+            citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
         pay_range: null
@@ -1768,7 +1868,17 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a1
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
+            quote: Prepare a transportation plan and capital budget for transportation for voter approval.
+            citation: 19 V.S.A. § 304(a)(19), selectboard duties
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.
+            citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
         pay_range: null
@@ -2259,7 +2369,7 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: &a2
+        powers:
           - power: election-administration
             relevance: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02658
@@ -2321,7 +2431,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a2
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/17/055/02658
+            quote: The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.
+            citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
         pay_range: null
@@ -2378,7 +2493,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a2
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/17/055/02658
+            quote: The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.
+            citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
         pay_range: null
@@ -2435,7 +2555,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a2
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/17/055/02658
+            quote: The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.
+            citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
         pay_range: null
@@ -2492,7 +2617,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a2
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/17/055/02658
+            quote: The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.
+            citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
         pay_range: null
@@ -2549,7 +2679,7 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: &a3
+        powers:
           - power: election-administration
             relevance: 2
             source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
@@ -2611,7 +2741,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a3
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.
+            citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
         pay_range: null
@@ -2668,7 +2803,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a3
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.
+            citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
         pay_range: null
@@ -2725,7 +2865,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a3
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.
+            citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
         pay_range: null
@@ -2782,7 +2927,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a3
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.
+            citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
         pay_range: null
@@ -2839,7 +2989,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a3
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.
+            citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
         pay_range: null
@@ -2896,7 +3051,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a3
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.
+            citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
         pay_range: null
@@ -2953,7 +3113,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a3
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.
+            citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
         pay_range: null
@@ -3010,7 +3175,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a3
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.
+            citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
         pay_range: null
@@ -3067,7 +3237,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a3
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.
+            citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
         pay_range: null
@@ -3124,7 +3299,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a3
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.
+            citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
         pay_range: null
@@ -3181,7 +3361,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a3
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.
+            citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
         pay_range: null
@@ -3238,7 +3423,7 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: &a4
+        powers:
           - power: public-fund-investment
             relevance: 2
             source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
@@ -3300,7 +3485,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a4
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
+            quote: Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.
+            citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
         pay_range: null
@@ -3357,7 +3547,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a4
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
+            quote: Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.
+            citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
         pay_range: null
@@ -3414,7 +3609,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a4
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
+            quote: Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.
+            citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
         pay_range: null
@@ -3471,7 +3671,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a4
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
+            quote: Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.
+            citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
         pay_range: null
@@ -3528,7 +3733,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a4
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
+            quote: Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.
+            citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
         pay_range: null
@@ -3585,7 +3795,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a4
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
+            quote: Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.
+            citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
         pay_range: null
@@ -3642,7 +3857,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a4
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
+            quote: Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.
+            citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
         pay_range: null
@@ -3699,7 +3919,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a4
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
+            quote: Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.
+            citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
         pay_range: null
@@ -3756,7 +3981,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a4
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
+            quote: Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.
+            citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
         pay_range: null
@@ -3813,7 +4043,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a4
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
+            quote: Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.
+            citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
         pay_range: null
@@ -3870,7 +4105,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a4
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
+            quote: Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.
+            citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
         pay_range: null
@@ -3891,6 +4131,8 @@ government_types:
           name_pattern: ^(Addison|Alburgh|Arlington|Bakersfield|Benson|Berkshire|Berlin|Bethel|Bolton|Brandon|Brattleboro|Bridport|Brighton|Brookfield|Burke|Cabot|Calais|Canaan|Castleton|Cavendish|Charlotte|Chelsea) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176572
         title: Lister, {jurisdiction}
         seats:
           arrangement: at_large
@@ -3943,7 +4185,7 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: &a5
+        powers:
           - power: property-assessment
             relevance: 3
             source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
@@ -3969,6 +4211,8 @@ government_types:
           name_pattern: ^(Chester|Chittenden|Clarendon|Colchester|Concord|Corinth|Cornwall|Craftsbury|Derby|Dorset|Dover|Dummerston|Duxbury|East Haven|Essex|Fair Haven|Ferrisburgh|Fletcher|Goshen|Grafton|Grand Isle) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176572
         title: Lister, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4021,7 +4265,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a5
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
+            quote: On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.
+            citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
         pay_range: null
@@ -4042,6 +4291,8 @@ government_types:
           name_pattern: ^(Greensboro|Guildhall|Guilford|Halifax|Hardwick|Hartford|Hartland|Highgate|Hinesburg|Hubbardton|Huntington|Ira|Isle La Motte|Jericho|Johnson|Leicester|Lincoln|Lunenburg|Lyndon|Maidstone) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176572
         title: Lister, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4094,7 +4345,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a5
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
+            quote: On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.
+            citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
         pay_range: null
@@ -4115,6 +4371,8 @@ government_types:
           name_pattern: ^(Manchester|Marlboro|Mendon|Middlebury|Middlesex|Middletown Springs|Milton|Moretown|Morgan|Morristown|Mount Holly|Mount Tabor|Newbury|North Hero|Northfield|Norwich|Orwell|Panton|Pittsford) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176572
         title: Lister, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4167,7 +4425,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a5
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
+            quote: On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.
+            citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
         pay_range: null
@@ -4188,6 +4451,8 @@ government_types:
           name_pattern: ^(Plainfield|Pomfret|Poultney|Proctor|Richford|Ripton|Rockingham|Royalton|Rupert|Rutland|Salisbury|Sandgate|Searsburg|Sharon|Shelburne|Shoreham|Shrewsbury|South Hero|Springfield|St\. Albans) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176572
         title: Lister, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4240,7 +4505,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a5
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
+            quote: On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.
+            citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
         pay_range: null
@@ -4261,6 +4531,8 @@ government_types:
           name_pattern: ^(St\. Johnsbury|Stamford|Starksboro|Stowe|Strafford|Swanton|Thetford|Tinmouth|Underhill|Vernon|Vershire|Waitsfield|Walden|Wallingford|Washington|Waterbury|Wells|West Fairlee|West Haven) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176572
         title: Lister, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4313,7 +4585,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a5
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
+            quote: On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.
+            citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
         pay_range: null
@@ -4334,6 +4611,8 @@ government_types:
           name_pattern: ^(West Rutland|Westminster|Whitingham|Williamstown|Williston|Wilmington|Windham|Winhall|Wolcott|Woodford|Worcester) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176572
         title: Lister, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4386,7 +4665,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide a listing, or, in the absence of previous consideration of the question by the town, the legislative body decides to permit listing.
           citation: 17 V.S.A. § 2681a(c)
-        powers: *a5
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
+            quote: On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.
+            citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
         pay_range: null
@@ -4407,6 +4691,8 @@ government_types:
           name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barre|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176572
         title: Lister, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4459,7 +4745,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a5
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
+            quote: On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.
+            citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
         pay_range: null
@@ -4480,6 +4771,8 @@ government_types:
           name_pattern: ^(Coventry|Danby|Danville|East Montpelier|Eden|Elmore|Enosburgh|Fairfax|Fairfield|Fairlee|Fayston|Franklin|Georgia|Glover|Granby|Granville|Groton|Hancock|Holland|Hyde Park|Irasburg|Jamaica|Jay) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176572
         title: Lister, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4532,7 +4825,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a5
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
+            quote: On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.
+            citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
         pay_range: null
@@ -4553,6 +4851,8 @@ government_types:
           name_pattern: ^(Killington|Kirby|Landgrove|Lemington|Londonderry|Lowell|Ludlow|Marshfield|Monkton|Montgomery|New Haven|Newark|Newfane|Newport|Norton|Orange|Pawlet|Peacham|Peru|Pittsfield|Plymouth|Pownal) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176572
         title: Lister, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4605,7 +4905,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a5
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
+            quote: On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.
+            citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
         pay_range: null
@@ -4626,6 +4931,8 @@ government_types:
           name_pattern: ^(Putney|Randolph|Reading|Readsboro|Richmond|Rochester|Roxbury|Ryegate|Shaftsbury|Sheffield|Sheldon|St\. George|Stannard|Stockbridge|Stratton|Sudbury|Sunderland|Sutton|Topsham|Townshend|Troy) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176572
         title: Lister, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4678,7 +4985,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a5
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
+            quote: On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.
+            citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
         pay_range: null
@@ -4699,6 +5011,8 @@ government_types:
           name_pattern: ^(Tunbridge|Victory|Waltham|Wardsboro|Warren|Waterford|Waterville|Weathersfield|West Windsor|Westfield|Westford|Westmore|Weston|Weybridge|Wheelock|Whiting|Windsor|Woodbury|Woodstock) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176572
         title: Lister, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4751,7 +5065,12 @@ government_types:
           source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
           quote: Town officers are nominated and elected from the floor at town meeting without political party designation.
           citation: 17 V.S.A. §§ 2646, 2660
-        powers: *a5
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
+            quote: On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.
+            citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
         pay_range: null
@@ -4772,6 +5091,8 @@ government_types:
           name_pattern: ^(Addison|Alburgh|Arlington|Bakersfield|Benson|Berkshire|Berlin|Bethel|Bolton|Brandon|Brattleboro|Bridport|Brighton|Brookfield|Burke|Cabot|Calais|Canaan|Castleton|Cavendish|Charlotte|Chelsea) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176630
         title: Auditor, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4845,6 +5166,8 @@ government_types:
           name_pattern: ^(Chester|Chittenden|Clarendon|Colchester|Concord|Corinth|Cornwall|Craftsbury|Derby|Dorset|Dover|Dummerston|Duxbury|East Haven|Essex|Fair Haven|Ferrisburgh|Fletcher|Goshen|Grafton|Grand Isle) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176630
         title: Auditor, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4918,6 +5241,8 @@ government_types:
           name_pattern: ^(Greensboro|Guildhall|Guilford|Halifax|Hardwick|Hartford|Hartland|Highgate|Hinesburg|Hubbardton|Huntington|Ira|Isle La Motte|Jericho|Johnson|Leicester|Lincoln|Lunenburg|Lyndon|Maidstone) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176630
         title: Auditor, {jurisdiction}
         seats:
           arrangement: at_large
@@ -4991,6 +5316,8 @@ government_types:
           name_pattern: ^(Manchester|Marlboro|Mendon|Middlebury|Middlesex|Middletown Springs|Milton|Moretown|Morgan|Morristown|Mount Holly|Mount Tabor|Newbury|North Hero|Northfield|Norwich|Orwell|Panton|Pittsford) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176630
         title: Auditor, {jurisdiction}
         seats:
           arrangement: at_large
@@ -5064,6 +5391,8 @@ government_types:
           name_pattern: ^(Plainfield|Pomfret|Poultney|Proctor|Richford|Ripton|Rockingham|Royalton|Rupert|Rutland|Salisbury|Sandgate|Searsburg|Sharon|Shelburne|Shoreham|Shrewsbury|South Hero|Springfield|St\. Albans) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176630
         title: Auditor, {jurisdiction}
         seats:
           arrangement: at_large
@@ -5137,6 +5466,8 @@ government_types:
           name_pattern: ^(St\. Johnsbury|Stamford|Starksboro|Stowe|Strafford|Swanton|Thetford|Tinmouth|Underhill|Vernon|Vershire|Waitsfield|Walden|Wallingford|Washington|Waterbury|Wells|West Fairlee|West Haven) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176630
         title: Auditor, {jurisdiction}
         seats:
           arrangement: at_large
@@ -5210,6 +5541,8 @@ government_types:
           name_pattern: ^(West Rutland|Westminster|Whitingham|Williamstown|Williston|Wilmington|Windham|Winhall|Wolcott|Woodford|Worcester) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176630
         title: Auditor, {jurisdiction}
         seats:
           arrangement: at_large
@@ -5283,6 +5616,8 @@ government_types:
           name_pattern: ^(Albany|Andover|Athens|Baltimore|Barnard|Barnet|Barre|Barton|Belvidere|Bennington|Bloomfield|Bradford|Braintree|Bridgewater|Bristol|Brookline|Brownington|Brunswick|Cambridge|Charleston) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176630
         title: Auditor, {jurisdiction}
         seats:
           arrangement: at_large
@@ -5356,6 +5691,8 @@ government_types:
           name_pattern: ^(Coventry|Danby|Danville|East Montpelier|Eden|Elmore|Enosburgh|Fairfax|Fairfield|Fairlee|Fayston|Franklin|Georgia|Glover|Granby|Granville|Groton|Hancock|Holland|Hyde Park|Irasburg|Jamaica|Jay) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176630
         title: Auditor, {jurisdiction}
         seats:
           arrangement: at_large
@@ -5429,6 +5766,8 @@ government_types:
           name_pattern: ^(Killington|Kirby|Landgrove|Lemington|Londonderry|Lowell|Ludlow|Marshfield|Monkton|Montgomery|New Haven|Newark|Newfane|Newport|Norton|Orange|Pawlet|Peacham|Peru|Pittsfield|Plymouth|Pownal) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176630
         title: Auditor, {jurisdiction}
         seats:
           arrangement: at_large
@@ -5502,6 +5841,8 @@ government_types:
           name_pattern: ^(Putney|Randolph|Reading|Readsboro|Richmond|Rochester|Roxbury|Ryegate|Shaftsbury|Sheffield|Sheldon|St\. George|Stannard|Stockbridge|Stratton|Sudbury|Sunderland|Sutton|Topsham|Townshend|Troy) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176630
         title: Auditor, {jurisdiction}
         seats:
           arrangement: at_large
@@ -5575,6 +5916,8 @@ government_types:
           name_pattern: ^(Tunbridge|Victory|Waltham|Wardsboro|Warren|Waterford|Waterville|Weathersfield|West Windsor|Westfield|Westford|Westmore|Weston|Weybridge|Wheelock|Whiting|Windsor|Woodbury|Woodstock) town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:176630
         title: Auditor, {jurisdiction}
         seats:
           arrangement: at_large

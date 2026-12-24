@@ -151,16 +151,39 @@ const EMPTY_COLUMNS = {
   eligibility: null,
 } as const;
 
-/** True when the entry's `applies_to` holds for a unit of this name and population. */
+/** True when the entry's `applies_to` holds for a unit of this name, population, and place key. */
 export function appliesTo(
   entry: OfficeEntry,
   path: string,
   name: string,
   population: number | null,
+  unitKey?: string | null,
+  geoids?: readonly (string | null | undefined)[],
 ): boolean {
   const narrow = entry.applies_to;
   if (narrow === null) {
     return true;
+  }
+  const unitIds = new Set<string>();
+  if (unitKey !== undefined && unitKey !== null && unitKey !== '') {
+    unitIds.add(unitKey);
+  }
+  if (geoids !== undefined) {
+    for (const id of geoids) {
+      if (id !== undefined && id !== null && id !== '') {
+        unitIds.add(id);
+      }
+    }
+  }
+  if (narrow.unit_keys !== undefined) {
+    if (unitIds.size === 0 || !narrow.unit_keys.some((key) => unitIds.has(key))) {
+      return false;
+    }
+  }
+  if (narrow.exclude_unit_keys !== undefined) {
+    if (narrow.exclude_unit_keys.some((key) => unitIds.has(key))) {
+      return false;
+    }
   }
   if (
     narrow.name_pattern !== null &&
@@ -522,6 +545,7 @@ export function entryOffices(
       ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
       ...(entry.term_start === null ? {} : { term_start: entry.term_start.value }),
       ...(unsizedOffice ? { seat_count_known: false } : {}),
+      ...(entry.legal_sizes === undefined ? {} : { legal_sizes: entry.legal_sizes.value }),
     };
     const joined = officePay({
       office: {
@@ -774,7 +798,9 @@ export function placeholderEntryOffice(
       pay_range: null,
       template_seats: null,
       population: unit.population,
+      ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
       ...(entry.term_start === null ? {} : { term_start: entry.term_start.value }),
+      ...(entry.legal_sizes === undefined ? {} : { legal_sizes: entry.legal_sizes.value }),
     },
     seatsUpNext: 'none',
     statewide: false,
@@ -856,7 +882,12 @@ export function unitOffices(
   let staggerUnmapped = 0;
   const candidates = owner.offices
     .map((entry, j) => ({ entry, path: `${prefix}.${String(j)}` }))
-    .filter(({ entry, path }) => appliesTo(entry, path, unit.name, unit.population));
+    .filter(({ entry, path }) =>
+      appliesTo(entry, path, unit.name, unit.population, unit.key, [
+        unit.placeGeoid,
+        unit.countyGeoid,
+      ]),
+    );
   const applying =
     ctx.state === 'OH' && unit.kind === 'city' ? ohioCouncilChoices(unit, candidates) : candidates;
   for (const { entry, path } of applying) {

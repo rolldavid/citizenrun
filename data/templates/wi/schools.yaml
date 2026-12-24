@@ -212,6 +212,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [3, 5, 7, 9]
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/120/i/01'
+          quote: 'may have 3, 5, 7 or 9 school board members'
+          citation: 'Wis. Stat. 120.01(2)'
         stagger: []
         term_years:
           value: 3
