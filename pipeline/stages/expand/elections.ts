@@ -11,7 +11,7 @@ import { novemberElectionDay } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import { resolve } from '../../lib/confidence.ts';
 import { federalOfficeOf, nextFederalGeneral } from '../federal.ts';
-import { electionWindow, officeContests } from '../shared/contests.ts';
+import { electionWindow, nextScheduledContest, officeContests } from '../shared/contests.ts';
 import type { OfficeContests, WindowContest } from '../shared/contests.ts';
 import { computedEvidence } from '../shared/evidence.ts';
 import type { DerivedCycleRow, OfficeRefRow } from '../shared/office-ref.ts';
@@ -21,17 +21,36 @@ import type { DatedContest } from './turnout.ts';
 
 export type ElectionRef = { readonly ref: OfficeRefRow; readonly statewide: boolean };
 
-/** The rules' contests of a stage 2 congressional office with no general after `today` gain its next. */
-function withNextFederal(
+/**
+ * When a scheduled office has no upcoming electing contest after `today` inside the window, append
+ * its first upcoming electing contest beyond the window from the state's rules (falling back to the
+ * federal schedule for stage 2 congressional offices when the rules omit later years).
+ */
+function withNextScheduled(
   ref: OfficeRefRow,
-  contests: readonly WindowContest[],
+  state: string,
+  rules: StateRules,
+  office: OfficeContests,
   today: string,
 ): readonly WindowContest[] {
-  const federal = ref.origin === 's02-known' ? federalOfficeOf(ref) : null;
-  if (federal === null || contests.some((c) => c.kind === 'general' && c.date > today)) {
-    return contests;
+  if (
+    office.yearsUnknown ||
+    ref.schedule === null ||
+    office.contests.some(
+      (c) => c.date > today && (c.kind === 'general' || c.kind === 'retention' || c.electsOutright),
+    )
+  ) {
+    return office.contests;
   }
-  return [...contests, nextFederalGeneral(federal, today)];
+  const next = nextScheduledContest(ref, state, rules, today);
+  if (next !== null) {
+    return [...office.contests, next];
+  }
+  const federal = ref.origin === 's02-known' ? federalOfficeOf(ref) : null;
+  if (federal === null) {
+    return office.contests;
+  }
+  return [...office.contests, nextFederalGeneral(federal, today)];
 }
 
 /** The cycle a contest was produced through, and the date's rule citation (none for step 8b). */
@@ -47,20 +66,28 @@ function scheduledContests(
   state: string,
   rules: StateRules,
   today: string,
-): { readonly office: OfficeContests; readonly derived: ReadonlySet<WindowContest> } {
+): {
+  readonly contests: readonly WindowContest[];
+  readonly yearsUnknown: boolean;
+  readonly derived: ReadonlySet<WindowContest>;
+} {
   const office = officeContests(ref, state, rules, today);
+  const contests = withNextScheduled(ref, state, rules, office, today);
   const cycle = ref.derived_cycle ?? null;
   if (cycle === null || ref.schedule === null) {
-    return { office, derived: new Set() };
+    return { contests, yearsUnknown: office.yearsUnknown, derived: new Set() };
   }
+  const withoutCycle = { ...ref, derived_cycle: null };
+  const withoutCycleOffice = officeContests(withoutCycle, state, rules, today);
   const cited = new Set(
-    officeContests({ ...ref, derived_cycle: null }, state, rules, today).contests.map((c) =>
+    withNextScheduled(withoutCycle, state, rules, withoutCycleOffice, today).map((c) =>
       JSON.stringify(c),
     ),
   );
   return {
-    office,
-    derived: new Set(office.contests.filter((c) => !cited.has(JSON.stringify(c)))),
+    contests,
+    yearsUnknown: office.yearsUnknown,
+    derived: new Set(contests.filter((c) => !cited.has(JSON.stringify(c)))),
   };
 }
 
@@ -228,17 +255,19 @@ export function buildElections(input: {
         derivedCycleDateUnknown += 1;
       }
     } else {
-      const { office, derived } = scheduledContests(ref, input.state, rules, input.today);
-      if (office.yearsUnknown) {
+      const scheduled = scheduledContests(ref, input.state, rules, input.today);
+      if (scheduled.yearsUnknown) {
         yearsUnknown += 1;
         if (cycle !== null) {
           derivedCycleDateUnknown += 1;
         }
       }
-      contests = withNextFederal(ref, office.contests, input.today);
+      contests = scheduled.contests;
       if (cycle !== null) {
         viaOf = (contest) =>
-          derived.has(contest) ? { cycle, ruleCitation: contest.dateCitation.citation } : null;
+          scheduled.derived.has(contest)
+            ? { cycle, ruleCitation: contest.dateCitation.citation }
+            : null;
       }
     }
     contestsBySlug.set(ref.slug, contests);
