@@ -158,6 +158,8 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
   const tab: PersonTab =
     asked.of === person.id && personTabsOf(data).includes(asked.tab) ? asked.tab : 'posts';
   const besideMoney = tab === 'record' || tab === 'funding';
+  const failed = data.posts === null && data.onRetryPosts !== null;
+  const posts = data.posts ?? (failed ? POSTS_FAILED : POSTS_WAITING);
 
   // The footing on show: the one sheet of the page, for every fact.
   const [proof, setProof] = useState<FieldProofProps | null>(null);
@@ -195,6 +197,8 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       support={support}
       besideMoney={besideMoney}
       besideFilings={tab === 'filings'}
+      // Under the posts it moves from the loading page to the grid's end.
+      settling={!expanded && tab === 'posts' && posts.status === 'loading'}
       stale={stale}
       t={t}
       ctx={ctx}
@@ -271,7 +275,6 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
           />,
         );
       case 'posts': {
-        const failed = data.posts === null && data.onRetryPosts !== null;
         return (
           // What people posted is theirs: search engines are told not to quote it (INV-19). The
           // grid scrolls the page, so the one view that holds the posts holds the page over them,
@@ -284,7 +287,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
             {...(data.posts === null ? {} : noSnippet())}
           >
             <PostGrid
-              posts={data.posts ?? (failed ? POSTS_FAILED : POSTS_WAITING)}
+              posts={posts}
               top={top}
               empty={
                 failed ? (

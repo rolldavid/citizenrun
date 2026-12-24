@@ -22,10 +22,12 @@ type MapStatus = 'loading' | 'ready' | 'unsupported' | 'error';
 /** The card with the live map over its shape, once the map has loaded and while the page is seen. */
 function WhereCard({
   where,
+  still,
   styleUrl,
   t,
 }: {
   where: Ready;
+  still: boolean;
   /** The map's own style for the theme; null where there is no map to draw. */
   styleUrl: string | null;
   t: TFunction;
@@ -47,6 +49,7 @@ function WhereCard({
   };
   const failed = status === 'error' || status === 'unsupported';
   if (
+    still ||
     !focused ||
     parts === null ||
     style === null ||
@@ -82,10 +85,13 @@ function WhereCard({
  */
 export function PersonWhere({
   where,
+  still,
   t,
 }: {
-  t: TFunction;
   where: PersonReadyData['where'];
+  /** The page is about to be laid out again: the shape stands alone, so a live map starts once. */
+  still: boolean;
+  t: TFunction;
 }): JSX.Element | null {
   const theme = useTheme();
   if (where === null) return null;
@@ -100,6 +106,7 @@ export function PersonWhere({
     <WhereCard
       key={`${styleUrl ?? ''}:${district.name}:${outline?.svg ?? ''}`}
       where={where}
+      still={still}
       styleUrl={styleUrl}
       t={t}
     />

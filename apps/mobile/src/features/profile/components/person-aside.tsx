@@ -27,6 +27,8 @@ export type PersonAsideProps = {
   besideMoney: boolean;
   /** Filings is on the screen: it names the office itself, with its dates. */
   besideFilings: boolean;
+  /** The posts over it are still on their way, and the page is laid out again when they come. */
+  settling: boolean;
   /** Shown from the cache with no connection: a claim cannot be made. */
   stale: boolean;
   t: TFunction;
@@ -44,6 +46,7 @@ export function PersonAside({
   support,
   besideMoney,
   besideFilings,
+  settling,
   stale,
   t,
   ctx,
@@ -58,7 +61,7 @@ export function PersonAside({
     claim !== null && claim.status === 'none' && person.retiredAt === null && !besideMoney;
   return (
     <View style={expanded ? STACK : UNDER_TABS} testID={PERSON_TEST_IDS.aside}>
-      <PersonWhere t={t} where={data.where} />
+      <PersonWhere where={data.where} still={settling} t={t} />
       {office === null ? null : <ListRow {...office} form="floating" />}
       {support === null ? null : <PersonSupportLinks support={support} />}
       {origin === null ? null : (

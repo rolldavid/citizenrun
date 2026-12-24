@@ -1,7 +1,7 @@
 import { personPageMeta } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { createElement, useImperativeHandle, useState } from 'react';
+import { createElement, useEffect, useImperativeHandle, useState } from 'react';
 import type { JSX, ReactElement, ReactNode, Ref } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -93,6 +93,26 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('a drawing of the app loads no asset');
   },
 }));
+
+// The live map loads apart from the page. A case that hands the parts over counts how often a map starts.
+const live = vi.hoisted(() => ({ on: false, started: 0 }));
+vi.mock('@/features/explore/map-entry', async (importOriginal) => {
+  const actual = await importOriginal<{ useExploreMapParts: (wanted: boolean) => unknown }>();
+  function DistrictMap({ testID }: { testID: string }): ReactElement {
+    useEffect(() => {
+      live.started += 1;
+    }, []);
+    return createElement('div', { 'data-testid': testID });
+  }
+  const parts = { DistrictMap, DistrictMapCredit: (): null => null };
+  return {
+    ...actual,
+    useExploreMapParts: (wanted: boolean): unknown => {
+      const loaded = actual.useExploreMapParts(wanted && !live.on);
+      return live.on ? parts : loaded;
+    },
+  };
+});
 
 // The route's screen asks its hook for the person: the hook answers what a case hands it.
 const hook = vi.hoisted(() => {
@@ -814,18 +834,16 @@ describe('PersonScreenView', () => {
       openTab('filings');
       const aside = screen.getByTestId('person.aside');
       const card = within(aside).getByTestId('person.mini-map');
-      const row = within(aside).queryByTestId('person.office-row');
-      if (viewport === EXPANDED) {
-        expect(row?.getAttribute('href')).toBe('/office/county-treasurer-wren');
-      } else {
+      if (viewport !== EXPANDED) {
         // The filings right above it hold the same row, so it is not drawn twice in a row.
-        expect(row).toBeNull();
+        expect(within(aside).queryByTestId('person.office-row')).toBeNull();
         openTab('posts');
-        expect(screen.getByTestId('person.office-row').getAttribute('href')).toBe(
-          '/office/county-treasurer-wren',
-        );
-        openTab('filings');
       }
+      const row = screen.getByTestId('person.office-row');
+      const map = screen.getByTestId('person.mini-map');
+      expect(row.getAttribute('href')).toBe('/office/county-treasurer-wren');
+      expect(map.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      openTab('filings');
       // Under the tabs below expanded; the header says there where the page came from.
       const header = screen.getByTestId('person.header');
       const origin = screen.getByTestId('person.unclaimed-note');
@@ -840,6 +858,47 @@ describe('PersonScreenView', () => {
       }
     }
     setViewport(...COMPACT);
+  });
+
+  it('the live map starts once, when the posts over it have come', () => {
+    const waiting = fixtures.personSeatMap;
+    const come = {
+      ...waiting,
+      data: { ...dataOf(waiting), posts: dataOf(fixtures.personPosts).posts },
+    } as PersonViewModel;
+    live.on = true;
+    try {
+      for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+        cleanup();
+        live.started = 0;
+        setViewport(viewport[0], viewport[1]);
+        const Page = (): JSX.Element => {
+          const [vm, setVm] = useState(waiting);
+          return (
+            <>
+              <PersonScreenView vm={vm} />
+              <button
+                type="button"
+                data-testid="posts-come"
+                onClick={() => {
+                  setVm(come);
+                }}
+              />
+            </>
+          );
+        };
+        renderWithProviders(<Page />);
+        // Beside the page it stands still, so it starts at once; under the posts the shape waits.
+        expect(live.started, String(viewport[0])).toBe(viewport === EXPANDED ? 1 : 0);
+        expect(screen.getByTestId('person.mini-map-frame')).toBeTruthy();
+        fireEvent.click(screen.getByTestId('posts-come'));
+        gridAt(viewport[0]);
+        expect(screen.getByTestId('person.mini-map-map')).toBeTruthy();
+        expect(live.started, String(viewport[0])).toBe(1);
+      }
+    } finally {
+      live.on = false;
+    }
   });
 
   it('the name as its source prints it stands with the filings, where the page writes it another way', () => {
