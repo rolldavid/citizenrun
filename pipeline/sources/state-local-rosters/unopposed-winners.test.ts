@@ -1,0 +1,604 @@
+import { describe, expect, it } from 'vitest';
+import {
+  containsPii,
+  deriveUnopposedBySetSubtraction,
+  isPiiColumnHeader,
+  parseCaCfmr009Report,
+  parseCancellationNotice,
+  parseExplicitUnopposedReport,
+  parseFlUnopposedCsv,
+  parseLaUnopposedCsv,
+  parseSanDiegoUnopposedCsv,
+  scrubPiiText,
+  stripPiiRecord,
+} from './unopposed-winners.ts';
+import type { SetSubtractionInput, SoleCandidatePolicy } from './unopposed-winners.ts';
+
+function assertZeroPiiOutput(result: unknown, forbiddenSnippets: readonly string[]): void {
+  const serialized = JSON.stringify(result);
+  for (const snippet of forbiddenSnippets) {
+    expect(serialized).not.toContain(snippet);
+  }
+  expect(containsPii(serialized)).toBe(false);
+}
+
+describe('PII stripping helpers', () => {
+  it('identifies and strips home address, phone, email, and voter ID columns in memory', () => {
+    const raw = {
+      Office: 'City Council, District 2',
+      Candidate: 'Maria Elena Garcia',
+      Status: 'Unopposed',
+      Residence_Address: '742 Evergreen Terrace',
+      MailingAddress: 'PO Box 412',
+      Phone: '(555) 234-5678',
+      Email: 'maria.garcia@example.org',
+      Voter_ID: 'VUID-9948271',
+      DOB: '1978-04-12',
+    };
+
+    expect(isPiiColumnHeader('Residence_Address')).toBe(true);
+    expect(isPiiColumnHeader('Voter_ID')).toBe(true);
+    expect(isPiiColumnHeader('Office')).toBe(false);
+
+    const { clean, strippedCount } = stripPiiRecord(raw);
+    expect(strippedCount).toBe(6);
+    expect(clean).toEqual({
+      Office: 'City Council, District 2',
+      Candidate: 'Maria Elena Garcia',
+      Status: 'Unopposed',
+    });
+  });
+
+  it('scrubs inline and labeled PII from free text before parsing', () => {
+    const raw = [
+      'Office: Mayor - Vote For: 1',
+      'Candidate: Samuel Adams',
+      'Residence Address: 123 Oak Street, Apt 4B',
+      'Phone: 916-555-0199',
+      'Email: sam@example.net',
+      'Voter ID: CA8849201',
+      'Status: Qualified | On Ballot: No',
+    ].join('\n');
+
+    const { text, strippedCount } = scrubPiiText(raw);
+    expect(strippedCount).toBeGreaterThanOrEqual(4);
+    expect(text).not.toContain('123 Oak Street');
+    expect(text).not.toContain('916-555-0199');
+    expect(text).not.toContain('sam@example.net');
+    expect(text).not.toContain('CA8849201');
+    expect(text).toContain('Samuel Adams');
+  });
+});
+
+describe('Path A — Explicit Source Status Flag', () => {
+  it('parses CA CFMR009 block-text report, skips On Ballot: Yes, emits vacancies, and strips PII', () => {
+    const fixture = [
+      'COUNTY OF SACRAMENTO - CANDIDATE LISTING (CFMR009)',
+      '--------------------------------------------------',
+      'Sacramento Municipal Utility District, Ward 3 - Vote For: 1',
+      'Candidate: Elena Ramirez',
+      'Residence Address: 4510 Maple Ave, Sacramento CA 95814',
+      'Phone: (916) 555-0142',
+      'Email: elena.ramirez@example.test',
+      'Voter ID: 10948273',
+      'Party: Nonpartisan',
+      'Status: Qualified',
+      'On Ballot: No',
+      '',
+      'Elk Grove Water District Board - Vote For: 3',
+      'Candidate: Marcus Vance | Party: Nonpartisan | Status: Qualified | On Ballot: No',
+      'Residence Address: 881 Pine Rd',
+      'Candidate: Hannah Lin | Party: Nonpartisan | Status: Qualified | On Ballot: No',
+      'Candidate: Robert Dole | Party: Nonpartisan | Status: Withdrawn | On Ballot: No',
+      '',
+      'City of Folsom Mayor - Vote For: 1',
+      'Candidate: Alice Wong | Status: Qualified | On Ballot: Yes',
+      'Candidate: David Kim | Status: Qualified | On Ballot: Yes',
+    ].join('\n');
+
+    const result = parseCaCfmr009Report(fixture, {
+      jurisdiction: 'Sacramento County',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://elections.saccounty.gov/cfmr009.txt',
+    });
+
+    expect(result.strippedPiiCount).toBeGreaterThanOrEqual(5);
+    expect(result.winners).toHaveLength(3);
+    expect(result.winners.map((w) => [w.officeTitle, w.candidateName, w.magnitude])).toEqual([
+      ['Sacramento Municipal Utility District, Ward 3', 'Elena Ramirez', 1],
+      ['Elk Grove Water District Board', 'Marcus Vance', 3],
+      ['Elk Grove Water District Board', 'Hannah Lin', 3],
+    ]);
+    expect(result.winners[0]).toMatchObject({
+      path: 'explicit_status_flag',
+      state: 'CA',
+      seat: 'Ward 3',
+      statusFlag: 'On Ballot: No',
+      sourceFormat: 'ca-cfmr009',
+    });
+
+    // Elk Grove Water District had 2 qualified of 3 seats -> 1 unfilled seat vacancy
+    expect(result.vacancies).toEqual([
+      {
+        state: 'CA',
+        jurisdiction: 'Sacramento County',
+        officeTitle: 'Elk Grove Water District Board',
+        seat: null,
+        electionDate: '2026-11-03',
+        magnitude: 3,
+        qualifiedCount: 2,
+        unfilledSeats: 1,
+        reason: 'underfilled_unopposed',
+        sourceFormat: 'ca-cfmr009',
+        sourceUrl: 'https://elections.saccounty.gov/cfmr009.txt',
+      },
+    ]);
+
+    assertZeroPiiOutput(result, [
+      '4510 Maple Ave',
+      '881 Pine Rd',
+      '(916) 555-0142',
+      'elena.ramirez@example.test',
+      '10948273',
+    ]);
+  });
+
+  it('parses CA CFMR009 CSV export while stripping PII columns', () => {
+    const csv = [
+      'Contest,Vote For,Candidate Name,Party,On Ballot,Status,Home Address,Phone,Email,VoterID',
+      '"Mesa Water District, Division 2",1,Clara Oswald,Nonpartisan,No,Qualified,"999 Cedar Blvd",714-555-0188,clara@example.org,V998877',
+      '"City Council, District 1",1,John Smith,Nonpartisan,Yes,Qualified,"100 Oak St",714-555-0100,john@example.org,V112233',
+    ].join('\n');
+
+    const result = parseExplicitUnopposedReport('ca-cfmr009', csv, {
+      jurisdiction: 'Orange County',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://ocvote.gov/cfmr009.csv',
+    });
+
+    expect(result.strippedPiiCount).toBe(8);
+    expect(result.winners).toHaveLength(1);
+    expect(result.winners[0]?.candidateName).toBe('Clara Oswald');
+    expect(result.winners[0]?.seat).toBe('Division 2');
+    assertZeroPiiOutput(result, ['999 Cedar Blvd', '714-555-0188', 'clara@example.org', 'V998877']);
+  });
+
+  it('parses San Diego Election=NO + Winner=YES CSV with PII stripping and vacancy detection', () => {
+    const csv = [
+      'Office,Vote For,Candidate,Election,Winner,Status,Mailing Address,Telephone,Email,Voter_ID',
+      '"Alpine Union School District Board",2,Patricia Gomez,NO,YES,Qualified,"44 Hill Rd",619-555-0111,pgomez@example.com,SD-44112',
+      '"Alpine Union School District Board",2,Thomas Blake,NO,NO,Withdrawn,"45 Hill Rd",619-555-0112,tblake@example.com,SD-44113',
+      '"San Diego City Council, District 4",1,Jordan Ellis,YES,NO,Qualified,"88 Bay Dr",619-555-0113,jellis@example.com,SD-44114',
+    ].join('\n');
+
+    const result = parseSanDiegoUnopposedCsv(csv, {
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://sdvote.com/candidates.csv',
+    });
+
+    expect(result.strippedPiiCount).toBe(12);
+    expect(result.winners).toHaveLength(1);
+    expect(result.winners[0]).toMatchObject({
+      state: 'CA',
+      jurisdiction: 'San Diego County',
+      officeTitle: 'Alpine Union School District Board',
+      candidateName: 'Patricia Gomez',
+      statusFlag: 'Election=NO, Winner=YES',
+      sourceFormat: 'ca-san-diego',
+    });
+    expect(result.vacancies).toHaveLength(1);
+    expect(result.vacancies[0]?.unfilledSeats).toBe(1);
+    assertZeroPiiOutput(result, ['44 Hill Rd', '619-555-0111', 'pgomez@example.com', 'SD-44112']);
+  });
+
+  it('parses FL Unopposed / Elected candidate list and excludes active/withdrawn/disqualified rows', () => {
+    const csv = [
+      'County,OfficeTitle,FirstName,LastName,Party,Status,VoteFor,Addr1,Phone,Email,VoterID',
+      'Pinellas,"Clerk of the Circuit Court",Ken,Burke,REP,Unopposed,1,"123 Palm Ave",727-555-0190,kburke@example.org,FL-102938',
+      'Pinellas,"School Board, District 1",Laura,Hine,NPA,Elected,1,"456 Gulf Blvd",727-555-0191,lhine@example.org,FL-102939',
+      'Pinellas,"County Commissioner, District 3",Chris,Latvala,REP,Active,1,"789 Bay St",727-555-0192,clat@example.org,FL-102940',
+      'Pinellas,"Tax Collector",Charles,Thomas,REP,Withdrawn,1,"321 Oak Ln",727-555-0193,cthom@example.org,FL-102941',
+    ].join('\n');
+
+    const result = parseFlUnopposedCsv(csv, {
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://dos.elections.myflorida.com/candidates.csv',
+    });
+
+    expect(result.strippedPiiCount).toBe(16);
+    expect(result.winners).toHaveLength(2);
+    expect(result.winners.map((w) => [w.candidateName, w.statusFlag, w.party])).toEqual([
+      ['Ken Burke', 'Unopposed', 'REP'],
+      ['Laura Hine', 'Elected', 'NPA'],
+    ]);
+    assertZeroPiiOutput(result, [
+      '123 Palm Ave',
+      '727-555-0190',
+      'kburke@example.org',
+      'FL-102938',
+    ]);
+  });
+
+  it('parses LA Unopposed qualifying export and strips PII columns', () => {
+    const csv = [
+      'Parish,Office,CandidateName,Party,QualifyingStatus,Seats,StreetAddress,Phone,Email,VUID',
+      'Orleans,"Assessor",Erroll Williams,DEM,Unopposed,1,"500 Canal St",504-555-0122,ewill@example.org,LA-55001',
+      'Orleans,"Sheriff",Susan Hutson,DEM,Qualified,1,"600 Poydras St",504-555-0123,shutson@example.org,LA-55002',
+      'Caddo,"Coroner",Todd Thoma,REP,Disqualified,1,"700 Texas Ave",318-555-0124,tthoma@example.org,LA-55003',
+    ].join('\n');
+
+    const result = parseLaUnopposedCsv(csv, {
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://voterportal.sos.la.gov/qualifying.csv',
+    });
+
+    expect(result.strippedPiiCount).toBe(12);
+    expect(result.winners).toHaveLength(1);
+    expect(result.winners[0]).toMatchObject({
+      state: 'LA',
+      jurisdiction: 'Orleans',
+      officeTitle: 'Assessor',
+      candidateName: 'Erroll Williams',
+      party: 'DEM',
+      statusFlag: 'Unopposed',
+      sourceFormat: 'la-unopposed',
+    });
+    assertZeroPiiOutput(result, ['500 Canal St', '504-555-0122', 'ewill@example.org', 'LA-55001']);
+  });
+});
+
+describe('Path B — Exact Set Subtraction (all 5 safety invariants)', () => {
+  function baseInput(overrides: Partial<SetSubtractionInput> = {}): SetSubtractionInput {
+    return {
+      state: 'CA',
+      policy: 'off_ballot_declared',
+      snapshotDate: '2026-08-20',
+      finalDeadlineDate: '2026-08-14',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://county.example.gov/qualified-filers.csv',
+      filers: [
+        {
+          contestKey: 'water-board-div-1',
+          officeTitle: 'Valley Water District, Division 1',
+          jurisdiction: 'Fresno County',
+          magnitude: 1,
+          candidateName: 'Angela Morales',
+          party: null,
+          status: 'Qualified',
+        },
+      ],
+      contestedBallotKeys: new Set(['city-mayor']),
+      ...overrides,
+    };
+  }
+
+  it('Invariant 1: hard-blocks writein_can_beat and on_ballot policies', () => {
+    const blockedPolicies: readonly [SoleCandidatePolicy, string][] = [
+      ['writein_can_beat', 'policy_blocked_writein_can_beat'],
+      ['on_ballot', 'policy_blocked_on_ballot'],
+    ];
+
+    for (const [policy, expectedReason] of blockedPolicies) {
+      const result = deriveUnopposedBySetSubtraction(baseInput({ policy }));
+      expect(result.winners).toEqual([]);
+      expect(result.vacancies).toEqual([]);
+      expect(result.rejected).toHaveLength(1);
+      expect(result.rejected[0]?.reason).toBe(expectedReason);
+    }
+  });
+
+  it('Invariant 1: requires explicit post-deadline cancellationOrderProof for off_ballot_if_local_vote', () => {
+    const withoutProof = deriveUnopposedBySetSubtraction(
+      baseInput({ policy: 'off_ballot_if_local_vote', cancellationOrderProof: null }),
+    );
+    expect(withoutProof.winners).toEqual([]);
+    expect(withoutProof.rejected[0]?.reason).toBe('missing_cancellation_order');
+
+    const preDeadlineProof = deriveUnopposedBySetSubtraction(
+      baseInput({
+        policy: 'off_ballot_if_local_vote',
+        cancellationOrderProof: {
+          documentRef: 'Res. 2026-41',
+          orderDate: '2026-08-14', // same day as finalDeadlineDate -> rejected
+          sourceUrl: 'https://county.example.gov/res-2026-41.pdf',
+        },
+      }),
+    );
+    expect(preDeadlineProof.winners).toEqual([]);
+    expect(preDeadlineProof.rejected[0]?.reason).toBe('missing_cancellation_order');
+
+    const withValidProof = deriveUnopposedBySetSubtraction(
+      baseInput({
+        policy: 'off_ballot_if_local_vote',
+        cancellationOrderProof: {
+          documentRef: 'Res. 2026-42',
+          orderDate: '2026-08-18',
+          sourceUrl: 'https://county.example.gov/res-2026-42.pdf',
+        },
+      }),
+    );
+    expect(withValidProof.winners).toHaveLength(1);
+    expect(withValidProof.winners[0]?.statutoryBasis).toContain('Res. 2026-42');
+  });
+
+  it('Invariant 2: rejects pre-deadline and same-day snapshots (snapshotDate > finalDeadlineDate)', () => {
+    const before = deriveUnopposedBySetSubtraction(
+      baseInput({ snapshotDate: '2026-08-10', finalDeadlineDate: '2026-08-14' }),
+    );
+    expect(before.winners).toEqual([]);
+    expect(before.rejected[0]?.reason).toBe('pre_deadline_snapshot');
+
+    const sameDay = deriveUnopposedBySetSubtraction(
+      baseInput({ snapshotDate: '2026-08-14', finalDeadlineDate: '2026-08-14' }),
+    );
+    expect(sameDay.winners).toEqual([]);
+    expect(sameDay.rejected[0]?.reason).toBe('pre_deadline_snapshot');
+  });
+
+  it('Invariant 3: excludes Withdrawn, Disqualified, and Did Not Qualify filers', () => {
+    const result = deriveUnopposedBySetSubtraction(
+      baseInput({
+        filers: [
+          {
+            contestKey: 'fire-board-seat-a',
+            officeTitle: 'Central Fire District Board, Seat A',
+            jurisdiction: 'Fresno County',
+            magnitude: 1,
+            candidateName: 'Daniel Ortiz',
+            status: 'Qualified',
+          },
+          {
+            contestKey: 'fire-board-seat-a',
+            officeTitle: 'Central Fire District Board, Seat A',
+            jurisdiction: 'Fresno County',
+            magnitude: 1,
+            candidateName: 'Brenda Cole',
+            status: 'Withdrawn',
+          },
+          {
+            contestKey: 'fire-board-seat-a',
+            officeTitle: 'Central Fire District Board, Seat A',
+            jurisdiction: 'Fresno County',
+            magnitude: 1,
+            candidateName: 'Victor Ruiz',
+            status: 'Disqualified',
+          },
+          {
+            contestKey: 'fire-board-seat-a',
+            officeTitle: 'Central Fire District Board, Seat A',
+            jurisdiction: 'Fresno County',
+            magnitude: 1,
+            candidateName: 'Nora Hayes',
+            status: 'Did Not Qualify',
+          },
+        ],
+      }),
+    );
+
+    expect(result.winners).toHaveLength(1);
+    expect(result.winners[0]?.candidateName).toBe('Daniel Ortiz');
+    expect(result.vacancies).toEqual([]);
+  });
+
+  it('Invariant 4: rejects contests present in contested ballot set or exceeding magnitude', () => {
+    const result = deriveUnopposedBySetSubtraction(
+      baseInput({
+        contestedBallotKeys: ['Water Board Div 1'],
+        filers: [
+          {
+            contestKey: 'water-board-div-1',
+            officeTitle: 'Valley Water District, Division 1',
+            magnitude: 1,
+            candidateName: 'Angela Morales',
+            status: 'Qualified',
+          },
+          {
+            contestKey: 'school-board-at-large',
+            officeTitle: 'Unified School Board, At-Large',
+            magnitude: 2,
+            candidateName: 'Grace Park',
+            status: 'Qualified',
+          },
+          {
+            contestKey: 'school-board-at-large',
+            officeTitle: 'Unified School Board, At-Large',
+            magnitude: 2,
+            candidateName: 'Henry Chen',
+            status: 'Qualified',
+          },
+          {
+            contestKey: 'school-board-at-large',
+            officeTitle: 'Unified School Board, At-Large',
+            magnitude: 2,
+            candidateName: 'Isabel Soto',
+            status: 'Qualified',
+          },
+        ],
+      }),
+    );
+
+    expect(result.winners).toEqual([]);
+    expect(result.rejected.map((r) => [r.contestKey, r.reason])).toEqual([
+      ['water-board-div-1', 'present_in_contested_ballot'],
+      ['school-board-at-large', 'contested_exceeds_magnitude'],
+    ]);
+  });
+
+  it('Invariant 5: emits explicit unfilledSeats vacancy signals when qualified < magnitude (partial and zero)', () => {
+    const result = deriveUnopposedBySetSubtraction(
+      baseInput({
+        filers: [
+          {
+            contestKey: 'hospital-board',
+            officeTitle: 'Sierra Hospital District Board',
+            jurisdiction: 'Fresno County',
+            magnitude: 3,
+            candidateName: 'Rachel Novak',
+            status: 'Qualified',
+          },
+          {
+            contestKey: 'cemetery-board',
+            officeTitle: 'Kings Cemetery District Board',
+            jurisdiction: 'Fresno County',
+            magnitude: 2,
+            candidateName: 'Gary Fisher',
+            status: 'Withdrawn',
+          },
+        ],
+      }),
+    );
+
+    expect(result.winners).toHaveLength(1);
+    expect(result.winners[0]?.candidateName).toBe('Rachel Novak');
+    expect(result.vacancies).toEqual([
+      {
+        state: 'CA',
+        jurisdiction: 'Fresno County',
+        officeTitle: 'Sierra Hospital District Board',
+        seat: null,
+        electionDate: '2026-11-03',
+        magnitude: 3,
+        qualifiedCount: 1,
+        unfilledSeats: 2,
+        reason: 'underfilled_unopposed',
+        sourceFormat: 'set-subtraction',
+        sourceUrl: 'https://county.example.gov/qualified-filers.csv',
+      },
+      {
+        state: 'CA',
+        jurisdiction: 'Fresno County',
+        officeTitle: 'Kings Cemetery District Board',
+        seat: null,
+        electionDate: '2026-11-03',
+        magnitude: 2,
+        qualifiedCount: 0,
+        unfilledSeats: 2,
+        reason: 'no_qualified_candidates',
+        sourceFormat: 'set-subtraction',
+        sourceUrl: 'https://county.example.gov/qualified-filers.csv',
+      },
+    ]);
+  });
+});
+
+describe('Path C — Cancellation Notices (UT PMN, DE, AZ 16-410/16-822, TX Forms 13-1/13-2)', () => {
+  it('parses UT Public Notice Website (PMN) cancellation notice under UT Code 20A-1-206', () => {
+    const notice = [
+      'PUBLIC NOTICE OF CANCELLATION OF MUNICIPAL ELECTION',
+      'Pursuant to Utah Code 20A-1-206, the City of Midway hereby cancels the municipal election.',
+      'Office | Candidate',
+      'Mayor (Seats: 1) | Celeste Johnson',
+      'City Council, At-Large (Seats: 2) | Craig Simons',
+      'Phone: (435) 555-0190',
+      'Address: 75 N 100 W Main Street',
+    ].join('\n');
+
+    const result = parseCancellationNotice('ut-pmn', notice, {
+      jurisdiction: 'Midway',
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://www.utah.gov/pmn/files/12345.html',
+    });
+
+    expect(result.winners).toHaveLength(2);
+    expect(result.winners[0]).toMatchObject({
+      path: 'cancellation_notice',
+      state: 'UT',
+      officeTitle: 'Mayor',
+      candidateName: 'Celeste Johnson',
+      sourceFormat: 'ut-pmn',
+    });
+    expect(result.winners[0]?.statutoryBasis).toContain('20A-1-206');
+    expect(result.vacancies).toHaveLength(1);
+    expect(result.vacancies[0]?.unfilledSeats).toBe(1);
+    assertZeroPiiOutput(result, ['(435) 555-0190', 'Main Street']);
+  });
+
+  it('parses DE election-canceled notice with declared winners and unfilled seat vacancy', () => {
+    const notice = [
+      'NOTICE OF CANCELLATION OF ELECTION',
+      'Town of Bethany Beach — Election Canceled because no contest exceeds seats open.',
+      'Town Council, Seat 1: Rosemary Hardiman - Declared Elected',
+      'Town Council, Seat 2: Patrick Sheplee - Declared Elected',
+      'Town Council, Seat 3 (Seats: 1): No qualified candidates filed',
+    ].join('\n');
+
+    const result = parseCancellationNotice('de-canceled', notice, {
+      jurisdiction: 'Bethany Beach',
+      electionDate: '2026-09-12',
+      sourceUrl: 'https://elections.delaware.gov/municipal/bethany-canceled.html',
+    });
+
+    expect(result.winners).toHaveLength(2);
+    expect(result.winners.map((w) => w.candidateName)).toEqual([
+      'Rosemary Hardiman',
+      'Patrick Sheplee',
+    ]);
+    expect(result.vacancies).toHaveLength(1);
+    expect(result.vacancies[0]).toMatchObject({
+      state: 'DE',
+      officeTitle: 'Town Council, Seat 3',
+      unfilledSeats: 1,
+      reason: 'no_qualified_candidates',
+    });
+  });
+
+  it('parses AZ A.R.S. 16-410 / 16-822 cancellation resolution including prose declarations', () => {
+    const notice = [
+      'BOARD OF SUPERVISORS RESOLUTION CANCELING SCHOOL BOARD ELECTION',
+      'Pursuant to A.R.S. 16-410, the Maricopa County Board of Supervisors cancels the election.',
+      'Elena Vance is hereby appointed in lieu of election to the office of Mesa Unified School District Governing Board.',
+      'Precinct Committeeman, Precinct 14: Robert Alvarez (REP)',
+      'Email: clerk@example.test',
+    ].join('\n');
+
+    const result = parseCancellationNotice('az-cancellation', notice, {
+      jurisdiction: 'Maricopa County',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://maricopa.gov/bos/resolutions/2026-16-410.pdf',
+    });
+
+    expect(result.winners).toHaveLength(2);
+    expect(result.winners.map((w) => [w.officeTitle, w.candidateName, w.party])).toEqual([
+      ['Mesa Unified School District Governing Board', 'Elena Vance', null],
+      ['Precinct Committeeman, Precinct 14', 'Robert Alvarez', 'REP'],
+    ]);
+    expect(result.winners[0]?.statutoryBasis).toContain('16-410');
+    assertZeroPiiOutput(result, ['clerk@example.test']);
+  });
+
+  it('parses TX SOS Forms 13-1 / 13-2 Order of Cancellation and Certification of Unopposed Candidates', () => {
+    const notice = [
+      'Form 13-2 — ORDER OF CANCELLATION (Texas Election Code Sec. 2.053)',
+      'Certification of Unopposed Candidates (Form 13-1) having been received:',
+      'Mayor | Javier Mendez - Declared Elected',
+      'City Council, Place 2 | Susan Thornton - Declared Elected',
+      'City Council, Place 4 | Kevin Brooks - Declared Elected',
+      'Residence Address: 201 Congress Ave, Austin TX 78701',
+      'Voter ID: VUID-88271625',
+    ].join('\n');
+
+    const result = parseCancellationNotice('tx-form-13', notice, {
+      jurisdiction: 'City of Round Rock',
+      electionDate: '2026-05-02',
+      sourceUrl: 'https://roundrocktexas.gov/elections/form-13-2.pdf',
+    });
+
+    expect(result.winners).toHaveLength(3);
+    expect(result.winners.map((w) => [w.officeTitle, w.seat, w.candidateName])).toEqual([
+      ['Mayor', null, 'Javier Mendez'],
+      ['City Council, Place 2', 'Place 2', 'Susan Thornton'],
+      ['City Council, Place 4', 'Place 4', 'Kevin Brooks'],
+    ]);
+    expect(result.winners[0]?.statutoryBasis).toContain('Form 13-1 / Form 13-2');
+    assertZeroPiiOutput(result, ['201 Congress Ave', 'VUID-88271625']);
+  });
+
+  it('returns empty results cleanly when a document is not a cancellation notice', () => {
+    const unrelated = 'Notice of Public Hearing on Annual Municipal Budget\nMayor: Jane Doe';
+    const result = parseCancellationNotice('ut-pmn', unrelated, {
+      sourceUrl: 'https://www.utah.gov/pmn/budget.html',
+    });
+    expect(result.winners).toEqual([]);
+    expect(result.vacancies).toEqual([]);
+  });
+});

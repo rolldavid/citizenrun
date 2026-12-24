@@ -1,0 +1,1490 @@
+// Cross-state unopposed and cancelled-election winner derivation engine.
+//
+// Supports three evidence paths under strict statutory safety modes:
+//   - Path A (explicit status flag): CA CFMR009 reports, San Diego style Election=NO / Winner=YES
+//     exports, FL Unopposed/Elected reports, and LA Unopposed qualifying exports.
+//   - Path B (exact set subtraction: Qualified_Filers - Contested_Ballot): derives unopposed
+//     winners only when all five statutory, deadline, qualification, ballot-absence, and vacancy
+//     invariants hold.
+//   - Path C (cancellation notices): UT Public Notice Website (PMN), DE election-canceled notices,
+//     AZ A.R.S. 16-410 / 16-822 resolutions, and TX SOS Forms 13-1 / 13-2.
+//
+// All personal contact and voter-registration columns (home/mailing addresses, phone/fax numbers,
+// emails, voter IDs, DOB, SSN) are stripped immediately in memory and never echoed into output
+// fields or provenance quotes.
+import { looksPersonal } from '@citizenrun/shared';
+import { parse as parseCsv } from 'csv-parse/sync';
+import { holderName, words } from './types.ts';
+import type { HolderName } from './types.ts';
+
+/**
+ * Statutory rule governing a race where qualified filers do not exceed open seats:
+ * - `on_ballot`: sole candidate still appears on the ballot and must win votes; never declare off-ballot.
+ * - `off_ballot_declared`: statute automatically cancels the race and declares sole filer(s) elected.
+ * - `off_ballot_if_local_vote`: local governing body must affirmatively vote/order cancellation.
+ * - `writein_can_beat`: write-in votes can still defeat a sole filer; hard-blocked from off-ballot derivation.
+ */
+export type SoleCandidatePolicy =
+  'on_ballot' | 'off_ballot_declared' | 'off_ballot_if_local_vote' | 'writein_can_beat';
+
+export type UnopposedWinnerPath =
+  'explicit_status_flag' | 'set_subtraction' | 'cancellation_notice';
+
+export type ExplicitUnopposedFormat =
+  'ca-cfmr009' | 'ca-san-diego' | 'fl-unopposed' | 'la-unopposed';
+
+export type CancellationNoticeFormat = 'ut-pmn' | 'de-canceled' | 'az-cancellation' | 'tx-form-13';
+
+export type UnopposedSourceFormat =
+  ExplicitUnopposedFormat | 'set-subtraction' | CancellationNoticeFormat;
+
+export type RejectionReason =
+  | 'policy_blocked_writein_can_beat'
+  | 'policy_blocked_on_ballot'
+  | 'missing_cancellation_order'
+  | 'pre_deadline_snapshot'
+  | 'present_in_contested_ballot'
+  | 'contested_exceeds_magnitude'
+  | 'no_qualified_filers'
+  | 'invalid_magnitude'
+  | 'pii_detected';
+
+export type UnopposedWinnerRecord = {
+  readonly path: UnopposedWinnerPath;
+  readonly state: string;
+  readonly jurisdiction: string | null;
+  readonly officeTitle: string;
+  readonly seat: string | null;
+  readonly electionDate: string | null;
+  readonly candidateName: string;
+  readonly holder: HolderName | null;
+  readonly party: string | null;
+  readonly magnitude: number;
+  readonly statusFlag: string;
+  readonly sourceFormat: UnopposedSourceFormat;
+  readonly statutoryBasis: string | null;
+  readonly sourceUrl: string;
+  /** Strictly PII-free provenance quote summarizing the public ballot record. */
+  readonly quote: string;
+};
+
+export type VacancySignal = {
+  readonly state: string;
+  readonly jurisdiction: string | null;
+  readonly officeTitle: string;
+  readonly seat: string | null;
+  readonly electionDate: string | null;
+  readonly magnitude: number;
+  readonly qualifiedCount: number;
+  /** Always strictly positive (`magnitude - qualifiedCount`). */
+  readonly unfilledSeats: number;
+  readonly reason: 'underfilled_unopposed' | 'no_qualified_candidates';
+  readonly sourceFormat: UnopposedSourceFormat;
+  readonly sourceUrl: string;
+};
+
+export type RejectedContest = {
+  readonly contestKey: string;
+  readonly officeTitle: string;
+  readonly reason: RejectionReason;
+  readonly detail: string;
+};
+
+export type UnopposedEngineResult = {
+  readonly winners: readonly UnopposedWinnerRecord[];
+  readonly vacancies: readonly VacancySignal[];
+  readonly rejected: readonly RejectedContest[];
+  /** Count of PII columns or lines stripped in memory before extraction. */
+  readonly strippedPiiCount: number;
+};
+
+// --- PII stripping & validation -----------------------------------------------------------------
+
+const PII_HEADER_PATTERN =
+  /(?:^|[\s_-])(?:address|addr\d*|street|residence|residential|mailing|home|po[\s_-]*box|apt|suite|zip|postal|city[\s_-]*state[\s_-]*zip|phone|telephone|tel|mobile|cell|fax|email|e[\s_-]*mail|voter[\s_-]*id|voterid|vuid|voter[\s_-]*reg(?:istration)?|reg(?:istration)?[\s_-]*(?:id|no|num|number)|ssn|social[\s_-]*security|dob|birth[\s_-]*date|date[\s_-]*of[\s_-]*birth|driver[\s_-]*license)(?:$|[\s_-])/iu;
+
+const PII_INLINE_PATTERNS: readonly RegExp[] = [
+  /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/gu,
+  /(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/gu,
+  /\b(?:voter\s*id|vuid|reg(?:istration)?\s*(?:id|#|no\.?)|ssn)\s*[:=#-]?\s*[A-Za-z0-9-]{4,}\b/giu,
+  /\bP\.?\s*O\.?\s*Box\s+\d+\b/giu,
+  /\b\d{1,6}\s+[A-Z0-9][A-Za-z0-9.'-]*(?:\s+[A-Z0-9][A-Za-z0-9.'-]*){0,4}\s+(?:St(?:reet)?|Ave(?:nue)?|Rd|Road|Blvd|Boulevard|Dr(?:ive)?|Ln|Lane|Ct|Court|Pl(?:ace)?|Way|Cir(?:cle)?|Pkwy|Parkway|Hwy|Highway|Trl|Trail)\b\.?(?:\s+(?:Apt|Suite|Ste|Unit|#)\s*[A-Za-z0-9-]+)?/giu,
+];
+
+const PII_LABEL_LINE =
+  /^\s*(?:residence|residential|mailing|home|business|street)?\s*(?:address|addr|phone|telephone|mobile|cell|fax|email|e-mail|voter\s*id|vuid|registration\s*(?:id|number|#)|dob|date\s*of\s*birth|ssn)\s*:/iu;
+
+/** True when a tabular header names a personal contact or voter-registration column. */
+export function isPiiColumnHeader(header: string): boolean {
+  const normalized = header
+    .replace(/^\uFEFF/u, '')
+    .replace(/([a-z])([A-Z])/gu, '$1 $2')
+    .trim();
+  if (normalized === '') return false;
+  return PII_HEADER_PATTERN.test(normalized);
+}
+
+/**
+ * Strips all PII columns from a parsed tabular record in memory, returning a clean object
+ * containing only non-PII columns and the count of stripped columns.
+ */
+export function stripPiiRecord(record: Readonly<Record<string, string>>): {
+  readonly clean: Readonly<Record<string, string>>;
+  readonly strippedCount: number;
+} {
+  const clean: Record<string, string> = {};
+  let strippedCount = 0;
+  for (const [key, value] of Object.entries(record)) {
+    if (isPiiColumnHeader(key)) {
+      strippedCount += 1;
+      continue;
+    }
+    clean[key] = value;
+  }
+  return { clean, strippedCount };
+}
+
+/** True when a string carries any personal contact info, street address, or voter ID. */
+export function containsPii(value: string): boolean {
+  if (value === '') return false;
+  if (looksPersonal(value)) return true;
+  return PII_INLINE_PATTERNS.some((pattern) => {
+    pattern.lastIndex = 0;
+    return pattern.test(value);
+  });
+}
+
+/** Scrubs inline PII fragments from free text in memory before parsing. */
+export function scrubPiiText(text: string): {
+  readonly text: string;
+  readonly strippedCount: number;
+} {
+  let strippedCount = 0;
+  const keptLines: string[] = [];
+  for (const rawLine of text.replace(/^\uFEFF/u, '').split(/\r?\n/u)) {
+    if (PII_LABEL_LINE.test(rawLine)) {
+      strippedCount += 1;
+      continue;
+    }
+    let line = rawLine;
+    for (const pattern of PII_INLINE_PATTERNS) {
+      pattern.lastIndex = 0;
+      const replaced = line.replace(pattern, () => {
+        strippedCount += 1;
+        return '';
+      });
+      line = replaced;
+    }
+    keptLines.push(line);
+  }
+  return { text: keptLines.join('\n'), strippedCount };
+}
+
+// --- Shared normalization & qualification helpers -----------------------------------------------
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
+
+const EXCLUDED_STATUS =
+  /\b(?:withdrawn|withdrew|disqualified|did\s+not\s+qualify|failed\s+to\s+qualify|not\s+qualified|unqualified|removed|ineligible|rejected|deceased|not\s+certified|inactive)\b/iu;
+
+const PLACEHOLDER_CANDIDATE =
+  /^(?:vacant|vacancy|none|no\s+candidate|no\s+filings?|tbd|pending|n\/a|write[\s-]*in)$/iu;
+
+const SEAT_PATTERN =
+  /(?:,|\s-\s|\s)\s*((?:district|dist\.?|ward|seat|division|div\.?|area|trustee\s+area|place|position|pos\.?|precinct|zone|group|circuit)\s+(?:no\.?\s*)?(?:#?\d+[A-Za-z]?|[A-Z]|[IVX]{1,4})|at[\s-]*large)$/iu;
+
+/** True when a filer status disqualifies or withdraws the candidate from winning. */
+export function isExcludedFilerStatus(status: string | null | undefined): boolean {
+  if (status === null || status === undefined) return false;
+  return EXCLUDED_STATUS.test(words(status));
+}
+
+/** Canonical comparison key for matching contests between qualified filers and contested ballots. */
+export function normalizeContestKey(value: string): string {
+  return words(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+function isValidIsoDate(date: string): boolean {
+  if (!ISO_DATE.test(date)) return false;
+  const parsed = new Date(`${date}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(date);
+}
+
+function splitOfficeAndSeat(rawOffice: string): {
+  readonly officeTitle: string;
+  readonly seat: string | null;
+} {
+  const cleaned = words(rawOffice);
+  const match = SEAT_PATTERN.exec(cleaned);
+  if (match === null || match[1] === undefined) {
+    return { officeTitle: cleaned, seat: null };
+  }
+  return { officeTitle: cleaned, seat: words(match[1]) };
+}
+
+function cleanCandidateName(raw: string): string | null {
+  const cleaned = words(raw).replace(/^[,;.\s-]+|[,;\s-]+$/gu, '');
+  if (cleaned === '' || PLACEHOLDER_CANDIDATE.test(cleaned)) return null;
+  if (containsPii(cleaned)) return null;
+  return cleaned;
+}
+
+function cleanParty(raw: string | null | undefined): string | null {
+  if (raw === null || raw === undefined) return null;
+  const cleaned = words(raw);
+  if (cleaned === '' || /^[-/]+$/u.test(cleaned) || /^none$/iu.test(cleaned)) return null;
+  return containsPii(cleaned) ? null : cleaned;
+}
+
+function parsePositiveInt(raw: string | number | null | undefined): number | null {
+  if (typeof raw === 'number') {
+    return Number.isInteger(raw) && raw >= 1 ? raw : null;
+  }
+  if (raw === null || raw === undefined) return null;
+  const trimmed = words(raw);
+  if (!/^\d{1,3}$/u.test(trimmed)) return null;
+  const num = Number(trimmed);
+  return num >= 1 ? num : null;
+}
+
+function buildPublicQuote(fields: {
+  readonly officeTitle: string;
+  readonly candidateName: string;
+  readonly party: string | null;
+  readonly magnitude: number;
+  readonly statusFlag: string;
+}): string {
+  const parts = [
+    fields.officeTitle,
+    `Vote For: ${String(fields.magnitude)}`,
+    fields.candidateName,
+    ...(fields.party === null ? [] : [`(${fields.party})`]),
+    fields.statusFlag,
+  ];
+  return parts.join(' | ');
+}
+
+function parseTabularRecords(raw: string): {
+  readonly rows: readonly Readonly<Record<string, string>>[];
+  readonly strippedPiiCount: number;
+} {
+  const text = raw.replace(/^\uFEFF/u, '').trim();
+  if (text === '') return { rows: [], strippedPiiCount: 0 };
+  const firstLine = text.split(/\r?\n/u)[0] ?? '';
+  const delimiter =
+    firstLine.includes('\t') && firstLine.split('\t').length > firstLine.split(',').length
+      ? '\t'
+      : ',';
+  const rawRecords = parseCsv<Record<string, string>>(text, {
+    columns: true,
+    delimiter,
+    skip_empty_lines: true,
+    trim: true,
+    relax_column_count: true,
+  });
+
+  let strippedPiiCount = 0;
+  const rows: Readonly<Record<string, string>>[] = [];
+  for (const record of rawRecords) {
+    const { clean, strippedCount } = stripPiiRecord(record);
+    strippedPiiCount += strippedCount;
+    rows.push(clean);
+  }
+  return { rows, strippedPiiCount };
+}
+
+function lookupColumn(
+  row: Readonly<Record<string, string>>,
+  candidates: readonly string[],
+): string | null {
+  const lowered = new Map<string, string>();
+  for (const [key, value] of Object.entries(row)) {
+    lowered.set(
+      key
+        .replace(/^\uFEFF/u, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gu, ''),
+      value,
+    );
+  }
+  for (const candidate of candidates) {
+    const norm = candidate.toLowerCase().replace(/[^a-z0-9]+/gu, '');
+    const value = lowered.get(norm);
+    if (value !== undefined) return words(value);
+  }
+  return null;
+}
+
+function buildWinnerRecord(input: {
+  readonly path: UnopposedWinnerPath;
+  readonly state: string;
+  readonly jurisdiction: string | null;
+  readonly officeTitle: string;
+  readonly seat: string | null;
+  readonly electionDate: string | null;
+  readonly candidateName: string;
+  readonly party: string | null;
+  readonly magnitude: number;
+  readonly statusFlag: string;
+  readonly sourceFormat: UnopposedSourceFormat;
+  readonly statutoryBasis: string | null;
+  readonly sourceUrl: string;
+}): UnopposedWinnerRecord | null {
+  const safeOffice = words(input.officeTitle);
+  const safeJurisdiction = input.jurisdiction === null ? null : words(input.jurisdiction);
+  const safeSeat = input.seat === null ? null : words(input.seat);
+  const safeName = cleanCandidateName(input.candidateName);
+  if (safeOffice === '' || safeName === null) return null;
+  if (
+    containsPii(safeOffice) ||
+    (safeJurisdiction !== null && containsPii(safeJurisdiction)) ||
+    (safeSeat !== null && containsPii(safeSeat))
+  ) {
+    return null;
+  }
+  const quote = buildPublicQuote({
+    officeTitle: safeOffice,
+    candidateName: safeName,
+    party: input.party,
+    magnitude: input.magnitude,
+    statusFlag: input.statusFlag,
+  });
+  if (containsPii(quote)) return null;
+  return {
+    path: input.path,
+    state: input.state.toUpperCase(),
+    jurisdiction: safeJurisdiction,
+    officeTitle: safeOffice,
+    seat: safeSeat,
+    electionDate: input.electionDate,
+    candidateName: safeName,
+    holder: holderName(safeName),
+    party: input.party,
+    magnitude: input.magnitude,
+    statusFlag: input.statusFlag,
+    sourceFormat: input.sourceFormat,
+    statutoryBasis: input.statutoryBasis,
+    sourceUrl: input.sourceUrl,
+    quote,
+  };
+}
+
+// --- Path A: Explicit Source Status Flag --------------------------------------------------------
+
+export type ExplicitReportOptions = {
+  readonly state?: string;
+  readonly jurisdiction?: string | null;
+  readonly electionDate?: string | null;
+  readonly sourceUrl: string;
+};
+
+type ExplicitGroup = {
+  readonly officeTitle: string;
+  readonly seat: string | null;
+  readonly jurisdiction: string | null;
+  readonly magnitude: number;
+  readonly candidates: {
+    readonly name: string;
+    readonly party: string | null;
+    readonly statusFlag: string;
+  }[];
+  hasContested: boolean;
+};
+
+function emitExplicitGroups(
+  groups: ReadonlyMap<string, ExplicitGroup>,
+  meta: {
+    readonly state: string;
+    readonly electionDate: string | null;
+    readonly sourceFormat: ExplicitUnopposedFormat;
+    readonly statutoryBasis: string | null;
+    readonly sourceUrl: string;
+  },
+  strippedPiiCount: number,
+): UnopposedEngineResult {
+  const winners: UnopposedWinnerRecord[] = [];
+  const vacancies: VacancySignal[] = [];
+  const rejected: RejectedContest[] = [];
+
+  for (const [key, group] of groups) {
+    if (group.hasContested || group.candidates.length > group.magnitude) {
+      rejected.push({
+        contestKey: key,
+        officeTitle: group.officeTitle,
+        reason: 'contested_exceeds_magnitude',
+        detail: `Contest is contested or has ${String(group.candidates.length)} candidates for ${String(group.magnitude)} seat(s).`,
+      });
+      continue;
+    }
+    if (group.candidates.length === 0) {
+      vacancies.push({
+        state: meta.state,
+        jurisdiction: group.jurisdiction,
+        officeTitle: group.officeTitle,
+        seat: group.seat,
+        electionDate: meta.electionDate,
+        magnitude: group.magnitude,
+        qualifiedCount: 0,
+        unfilledSeats: group.magnitude,
+        reason: 'no_qualified_candidates',
+        sourceFormat: meta.sourceFormat,
+        sourceUrl: meta.sourceUrl,
+      });
+      continue;
+    }
+    let emitted = 0;
+    for (const candidate of group.candidates) {
+      const record = buildWinnerRecord({
+        path: 'explicit_status_flag',
+        state: meta.state,
+        jurisdiction: group.jurisdiction,
+        officeTitle: group.officeTitle,
+        seat: group.seat,
+        electionDate: meta.electionDate,
+        candidateName: candidate.name,
+        party: candidate.party,
+        magnitude: group.magnitude,
+        statusFlag: candidate.statusFlag,
+        sourceFormat: meta.sourceFormat,
+        statutoryBasis: meta.statutoryBasis,
+        sourceUrl: meta.sourceUrl,
+      });
+      if (record === null) {
+        rejected.push({
+          contestKey: key,
+          officeTitle: group.officeTitle,
+          reason: 'pii_detected',
+          detail: 'Candidate row rejected due to invalid name or embedded personal data.',
+        });
+        continue;
+      }
+      winners.push(record);
+      emitted += 1;
+    }
+    if (emitted < group.magnitude) {
+      vacancies.push({
+        state: meta.state,
+        jurisdiction: group.jurisdiction,
+        officeTitle: group.officeTitle,
+        seat: group.seat,
+        electionDate: meta.electionDate,
+        magnitude: group.magnitude,
+        qualifiedCount: emitted,
+        unfilledSeats: group.magnitude - emitted,
+        reason: emitted === 0 ? 'no_qualified_candidates' : 'underfilled_unopposed',
+        sourceFormat: meta.sourceFormat,
+        sourceUrl: meta.sourceUrl,
+      });
+    }
+  }
+
+  return { winners, vacancies, rejected, strippedPiiCount };
+}
+
+/**
+ * Path A1: Parses California DFM/DIMS `CFMR009` county candidate reports (both standard
+ * block-text format with `Vote For: N` + `On Ballot: No` and tabular CSV exports).
+ */
+export function parseCaCfmr009Report(
+  raw: string,
+  opts: ExplicitReportOptions,
+): UnopposedEngineResult {
+  const state = (opts.state ?? 'CA').toUpperCase();
+  const electionDate = opts.electionDate ?? null;
+  const defaultJurisdiction = opts.jurisdiction ?? null;
+  const statutoryBasis = 'CA Elec. Code 10515 / 10229 (CFMR009)';
+
+  const trimmed = raw.replace(/^\uFEFF/u, '').trim();
+  const firstLine = trimmed.split(/\r?\n/u)[0] ?? '';
+  const looksTabular =
+    (firstLine.includes(',') || firstLine.includes('\t')) &&
+    /(?:on[\s_-]*ballot|vote[\s_-]*for)/iu.test(firstLine);
+
+  if (looksTabular) {
+    const { rows, strippedPiiCount } = parseTabularRecords(trimmed);
+    const groups = new Map<string, ExplicitGroup>();
+    for (const row of rows) {
+      const officeRaw = lookupColumn(row, [
+        'contest',
+        'office',
+        'officetitle',
+        'contesttitle',
+        'race',
+      ]);
+      const candidateRaw = lookupColumn(row, ['candidate', 'candidatename', 'name', 'ballotname']);
+      const voteForRaw = lookupColumn(row, ['votefor', 'numtoelect', 'seats', 'magnitude']);
+      const onBallotRaw = lookupColumn(row, ['onballot', 'ballotstatus', 'onballotflag']);
+      const statusRaw = lookupColumn(row, ['status', 'candidatestatus', 'filingstatus']);
+      const partyRaw = lookupColumn(row, ['party', 'partypreference', 'partyname']);
+      const jurisdiction =
+        lookupColumn(row, ['jurisdiction', 'county', 'district']) ?? defaultJurisdiction;
+
+      if (officeRaw === null || officeRaw === '') continue;
+      const magnitude = parsePositiveInt(voteForRaw) ?? 1;
+      const { officeTitle, seat } = splitOfficeAndSeat(officeRaw);
+      const key = `${normalizeContestKey(jurisdiction ?? '')}::${normalizeContestKey(officeTitle)}`;
+      const onBallotNorm = (onBallotRaw ?? '').toLowerCase();
+      const isOffBallot =
+        onBallotNorm === 'no' ||
+        onBallotNorm === 'n' ||
+        onBallotNorm === 'false' ||
+        /\b(?:appointed|elected)\s+in\s+lieu\b/iu.test(statusRaw ?? '');
+      const isOnBallot = onBallotNorm === 'yes' || onBallotNorm === 'y' || onBallotNorm === 'true';
+
+      if (isOnBallot) {
+        const existing = groups.get(key);
+        if (existing !== undefined) existing.hasContested = true;
+        continue;
+      }
+      if (!isOffBallot) continue;
+
+      const group = groups.get(key) ?? {
+        officeTitle,
+        seat,
+        jurisdiction,
+        magnitude,
+        candidates: [],
+        hasContested: false,
+      };
+      groups.set(key, group);
+
+      if (isExcludedFilerStatus(statusRaw)) continue;
+      const name = candidateRaw === null ? null : cleanCandidateName(candidateRaw);
+      if (name === null) continue;
+      group.candidates.push({
+        name,
+        party: cleanParty(partyRaw),
+        statusFlag: 'On Ballot: No',
+      });
+    }
+    return emitExplicitGroups(
+      groups,
+      {
+        state,
+        electionDate,
+        sourceFormat: 'ca-cfmr009',
+        statutoryBasis,
+        sourceUrl: opts.sourceUrl,
+      },
+      strippedPiiCount,
+    );
+  }
+
+  // Standard block-text CFMR009 report format: scrub PII lines/tokens immediately in memory.
+  const { text: scrubbed, strippedCount } = scrubPiiText(trimmed);
+  const groups = new Map<string, ExplicitGroup>();
+
+  let currentOffice: {
+    readonly key: string;
+    readonly officeTitle: string;
+    readonly seat: string | null;
+    readonly magnitude: number;
+  } | null = null;
+  let pendingCandidate: {
+    name: string;
+    party: string | null;
+    status: string | null;
+    onBallot: 'yes' | 'no' | null;
+  } | null = null;
+
+  const flushCandidate = (): void => {
+    if (currentOffice === null || pendingCandidate === null) {
+      pendingCandidate = null;
+      return;
+    }
+    const group = groups.get(currentOffice.key) ?? {
+      officeTitle: currentOffice.officeTitle,
+      seat: currentOffice.seat,
+      jurisdiction: defaultJurisdiction,
+      magnitude: currentOffice.magnitude,
+      candidates: [],
+      hasContested: false,
+    };
+    if (pendingCandidate.onBallot === 'yes') {
+      group.hasContested = true;
+      groups.set(currentOffice.key, group);
+      pendingCandidate = null;
+      return;
+    }
+    const offBallot =
+      pendingCandidate.onBallot === 'no' ||
+      /\b(?:appointed|elected)\s+in\s+lieu\b/iu.test(pendingCandidate.status ?? '');
+    if (offBallot) {
+      groups.set(currentOffice.key, group);
+      if (!isExcludedFilerStatus(pendingCandidate.status)) {
+        const name = cleanCandidateName(pendingCandidate.name);
+        if (name !== null) {
+          group.candidates.push({
+            name,
+            party: cleanParty(pendingCandidate.party),
+            statusFlag: 'On Ballot: No',
+          });
+        }
+      }
+    }
+    pendingCandidate = null;
+  };
+
+  for (const rawLine of scrubbed.split('\n')) {
+    const line = words(rawLine);
+    if (line === '' || /^[-=_*]{4,}$/u.test(line)) continue;
+
+    // Office header line with `Vote For: N`
+    const officeMatch =
+      /^(?:(?:Contest|Office)\s*:\s*)?(?<office>.+?)\s+(?:[-|]\s*)?(?:Vote\s+For|Number\s+to\s+be\s+Elected)\s*:?\s*(?<mag>\d+)\b/iu.exec(
+        line,
+      );
+    if (officeMatch?.groups?.['office'] !== undefined && officeMatch.groups['mag'] !== undefined) {
+      flushCandidate();
+      const mag = parsePositiveInt(officeMatch.groups['mag']) ?? 1;
+      const { officeTitle, seat } = splitOfficeAndSeat(officeMatch.groups['office']);
+      const key = `${normalizeContestKey(defaultJurisdiction ?? '')}::${normalizeContestKey(officeTitle)}`;
+      currentOffice = { key, officeTitle, seat, magnitude: mag };
+      continue;
+    }
+
+    if (currentOffice === null) continue;
+
+    // Single-line candidate entry: `Candidate: Jane Doe | Party: Nonpartisan | Status: Qualified | On Ballot: No`
+    const candMatch = /^(?:Candidate(?:\s+Name)?|Name)\s*:\s*(?<rest>.+)$/iu.exec(line);
+    if (candMatch?.groups?.['rest'] !== undefined) {
+      flushCandidate();
+      const rest = candMatch.groups['rest'];
+      const onBallotInline = /\bOn\s+Ballot\s*:\s*(Yes|No|Y|N)\b/iu.exec(rest);
+      const statusInline = /\bStatus\s*:\s*([^|;]+)/iu.exec(rest);
+      const partyInline = /\bParty(?:\s+Preference)?\s*:\s*([^|;]+)/iu.exec(rest);
+      const namePart = rest
+        .replace(/\|.*$/u, '')
+        .replace(/\b(?:Party(?:\s+Preference)?|Status|On\s+Ballot)\s*:.*$/iu, '')
+        .trim();
+      const onBallotVal = onBallotInline?.[1]?.toLowerCase();
+      pendingCandidate = {
+        name: namePart,
+        party: partyInline?.[1]?.trim() ?? null,
+        status: statusInline?.[1]?.trim() ?? null,
+        onBallot:
+          onBallotVal === 'no' || onBallotVal === 'n'
+            ? 'no'
+            : onBallotVal === 'yes' || onBallotVal === 'y'
+              ? 'yes'
+              : null,
+      };
+      continue;
+    }
+
+    // Continuation attribute lines for the current candidate
+    const onBallotLine = /\bOn\s+Ballot\s*:\s*(Yes|No|Y|N)\b/iu.exec(line);
+    if (onBallotLine?.[1] !== undefined && pendingCandidate !== null) {
+      const val = onBallotLine[1].toLowerCase();
+      pendingCandidate.onBallot = val === 'no' || val === 'n' ? 'no' : 'yes';
+    }
+    const statusLine = /\b(?:Filing\s+)?Status\s*:\s*([^|;]+)/iu.exec(line);
+    if (statusLine?.[1] !== undefined && pendingCandidate !== null) {
+      pendingCandidate.status = words(statusLine[1]);
+    }
+    const partyLine = /\bParty(?:\s+Preference)?\s*:\s*([^|;]+)/iu.exec(line);
+    if (partyLine?.[1] !== undefined && pendingCandidate !== null) {
+      pendingCandidate.party = words(partyLine[1]);
+    }
+  }
+  flushCandidate();
+
+  return emitExplicitGroups(
+    groups,
+    {
+      state,
+      electionDate,
+      sourceFormat: 'ca-cfmr009',
+      statutoryBasis,
+      sourceUrl: opts.sourceUrl,
+    },
+    strippedCount,
+  );
+}
+
+/**
+ * Path A2: Parses San Diego-style candidate filing exports with explicit `Election = NO` and
+ * `Winner = YES` columns (immediately stripping any PII columns).
+ */
+export function parseSanDiegoUnopposedCsv(
+  raw: string,
+  opts: ExplicitReportOptions,
+): UnopposedEngineResult {
+  const state = (opts.state ?? 'CA').toUpperCase();
+  const electionDate = opts.electionDate ?? null;
+  const defaultJurisdiction = opts.jurisdiction ?? 'San Diego County';
+  const { rows, strippedPiiCount } = parseTabularRecords(raw);
+  const groups = new Map<string, ExplicitGroup>();
+
+  for (const row of rows) {
+    const officeRaw = lookupColumn(row, ['office', 'contest', 'officetitle', 'contesttitle']);
+    const candidateRaw = lookupColumn(row, ['candidate', 'candidatename', 'name', 'ballotname']);
+    const electionFlag = (
+      lookupColumn(row, ['election', 'onballot', 'electionheld']) ?? ''
+    ).toUpperCase();
+    const winnerFlag = (
+      lookupColumn(row, ['winner', 'elected', 'appointedinlieu']) ?? ''
+    ).toUpperCase();
+    const statusRaw = lookupColumn(row, ['status', 'candidatestatus', 'filingstatus']);
+    const partyRaw = lookupColumn(row, ['party', 'partypreference']);
+    const voteForRaw = lookupColumn(row, ['votefor', 'seats', 'numtoelect', 'magnitude']);
+    const jurisdiction =
+      lookupColumn(row, ['jurisdiction', 'district', 'county']) ?? defaultJurisdiction;
+
+    if (officeRaw === null || officeRaw === '') continue;
+    const magnitude = parsePositiveInt(voteForRaw) ?? 1;
+    const { officeTitle, seat } = splitOfficeAndSeat(officeRaw);
+    const key = `${normalizeContestKey(jurisdiction)}::${normalizeContestKey(officeTitle)}`;
+
+    if (electionFlag === 'YES' || electionFlag === 'Y') {
+      const existing = groups.get(key);
+      if (existing !== undefined) existing.hasContested = true;
+      continue;
+    }
+    if (electionFlag !== 'NO' && electionFlag !== 'N') continue;
+
+    const group = groups.get(key) ?? {
+      officeTitle,
+      seat,
+      jurisdiction,
+      magnitude,
+      candidates: [],
+      hasContested: false,
+    };
+    groups.set(key, group);
+
+    if (winnerFlag !== 'YES' && winnerFlag !== 'Y') continue;
+    if (isExcludedFilerStatus(statusRaw)) continue;
+    const name = candidateRaw === null ? null : cleanCandidateName(candidateRaw);
+    if (name === null) continue;
+    group.candidates.push({
+      name,
+      party: cleanParty(partyRaw),
+      statusFlag: 'Election=NO, Winner=YES',
+    });
+  }
+
+  return emitExplicitGroups(
+    groups,
+    {
+      state,
+      electionDate,
+      sourceFormat: 'ca-san-diego',
+      statutoryBasis: 'CA Elec. Code 10515 (Election=NO, Winner=YES)',
+      sourceUrl: opts.sourceUrl,
+    },
+    strippedPiiCount,
+  );
+}
+
+/**
+ * Path A3: Parses Florida Division of Elections / County Supervisor of Elections exports
+ * carrying explicit `Unopposed` or `Elected` status flags (stripping all PII columns).
+ */
+export function parseFlUnopposedCsv(
+  raw: string,
+  opts: ExplicitReportOptions,
+): UnopposedEngineResult {
+  const state = (opts.state ?? 'FL').toUpperCase();
+  const electionDate = opts.electionDate ?? null;
+  const defaultJurisdiction = opts.jurisdiction ?? null;
+  const { rows, strippedPiiCount } = parseTabularRecords(raw);
+  const groups = new Map<string, ExplicitGroup>();
+
+  for (const row of rows) {
+    const officeRaw = lookupColumn(row, [
+      'office',
+      'officetitle',
+      'contest',
+      'contestname',
+      'race',
+    ]);
+    const directName = lookupColumn(row, ['candidate', 'candidatename', 'name', 'fullname']);
+    const first = lookupColumn(row, ['firstname', 'first', 'canfirstname']);
+    const last = lookupColumn(row, ['lastname', 'last', 'canlastname']);
+    const candidateRaw =
+      directName !== null && directName !== ''
+        ? directName
+        : first !== null && last !== null && first !== '' && last !== ''
+          ? `${first} ${last}`
+          : null;
+    const statusRaw = lookupColumn(row, [
+      'status',
+      'candidatestatus',
+      'qualifyingstatus',
+      'result',
+    ]);
+    const partyRaw = lookupColumn(row, ['party', 'partyname', 'partycode']);
+    const voteForRaw = lookupColumn(row, ['votefor', 'seats', 'magnitude', 'numtoelect']);
+    const jurisdiction =
+      lookupColumn(row, ['county', 'jurisdiction', 'municipality']) ?? defaultJurisdiction;
+
+    if (officeRaw === null || officeRaw === '' || statusRaw === null) continue;
+    if (isExcludedFilerStatus(statusRaw)) continue;
+
+    const statusNorm = words(statusRaw);
+    const isUnopposedOrElected = /\b(?:unopposed|elected)\b/iu.test(statusNorm);
+    if (!isUnopposedOrElected) continue;
+
+    const magnitude = parsePositiveInt(voteForRaw) ?? 1;
+    const { officeTitle, seat } = splitOfficeAndSeat(officeRaw);
+    const key = `${normalizeContestKey(jurisdiction ?? '')}::${normalizeContestKey(officeTitle)}`;
+    const group = groups.get(key) ?? {
+      officeTitle,
+      seat,
+      jurisdiction,
+      magnitude,
+      candidates: [],
+      hasContested: false,
+    };
+    groups.set(key, group);
+
+    const name = candidateRaw === null ? null : cleanCandidateName(candidateRaw);
+    if (name === null) continue;
+    group.candidates.push({
+      name,
+      party: cleanParty(partyRaw),
+      statusFlag: statusNorm,
+    });
+  }
+
+  return emitExplicitGroups(
+    groups,
+    {
+      state,
+      electionDate,
+      sourceFormat: 'fl-unopposed',
+      statutoryBasis: 'FL Stat. 101.151(7) / 101.252 (Unopposed/Elected)',
+      sourceUrl: opts.sourceUrl,
+    },
+    strippedPiiCount,
+  );
+}
+
+/**
+ * Path A4: Parses Louisiana Secretary of State candidate qualifying exports carrying explicit
+ * `Unopposed` status flags (stripping all PII columns).
+ */
+export function parseLaUnopposedCsv(
+  raw: string,
+  opts: ExplicitReportOptions,
+): UnopposedEngineResult {
+  const state = (opts.state ?? 'LA').toUpperCase();
+  const electionDate = opts.electionDate ?? null;
+  const defaultJurisdiction = opts.jurisdiction ?? null;
+  const { rows, strippedPiiCount } = parseTabularRecords(raw);
+  const groups = new Map<string, ExplicitGroup>();
+
+  for (const row of rows) {
+    const officeRaw = lookupColumn(row, ['office', 'officetitle', 'officename', 'contest']);
+    const candidateRaw = lookupColumn(row, ['candidate', 'candidatename', 'name', 'ballotname']);
+    const statusRaw = lookupColumn(row, ['status', 'qualifyingstatus', 'candidatestatus']);
+    const partyRaw = lookupColumn(row, ['party', 'partyaffiliation', 'partycode']);
+    const voteForRaw = lookupColumn(row, ['seats', 'votefor', 'numtoelect', 'magnitude']);
+    const jurisdiction =
+      lookupColumn(row, ['parish', 'jurisdiction', 'municipality']) ?? defaultJurisdiction;
+
+    if (officeRaw === null || officeRaw === '' || statusRaw === null) continue;
+    if (isExcludedFilerStatus(statusRaw)) continue;
+
+    const statusNorm = words(statusRaw);
+    if (!/\bunopposed\b/iu.test(statusNorm)) continue;
+
+    const magnitude = parsePositiveInt(voteForRaw) ?? 1;
+    const { officeTitle, seat } = splitOfficeAndSeat(officeRaw);
+    const key = `${normalizeContestKey(jurisdiction ?? '')}::${normalizeContestKey(officeTitle)}`;
+    const group = groups.get(key) ?? {
+      officeTitle,
+      seat,
+      jurisdiction,
+      magnitude,
+      candidates: [],
+      hasContested: false,
+    };
+    groups.set(key, group);
+
+    const name = candidateRaw === null ? null : cleanCandidateName(candidateRaw);
+    if (name === null) continue;
+    group.candidates.push({
+      name,
+      party: cleanParty(partyRaw),
+      statusFlag: statusNorm,
+    });
+  }
+
+  return emitExplicitGroups(
+    groups,
+    {
+      state,
+      electionDate,
+      sourceFormat: 'la-unopposed',
+      statutoryBasis: 'LA R.S. 18:511(B) (Unopposed)',
+      sourceUrl: opts.sourceUrl,
+    },
+    strippedPiiCount,
+  );
+}
+
+/** Dispatches Path A explicit-status-flag parsing by format. */
+export function parseExplicitUnopposedReport(
+  format: ExplicitUnopposedFormat,
+  raw: string,
+  opts: ExplicitReportOptions,
+): UnopposedEngineResult {
+  switch (format) {
+    case 'ca-cfmr009':
+      return parseCaCfmr009Report(raw, opts);
+    case 'ca-san-diego':
+      return parseSanDiegoUnopposedCsv(raw, opts);
+    case 'fl-unopposed':
+      return parseFlUnopposedCsv(raw, opts);
+    case 'la-unopposed':
+      return parseLaUnopposedCsv(raw, opts);
+  }
+}
+
+// --- Path B: Exact Set Subtraction (Qualified_Filers - Contested_Ballot) ------------------------
+
+export type CancellationOrderProof = {
+  readonly documentRef: string;
+  readonly orderDate: string;
+  readonly sourceUrl: string;
+};
+
+export type QualifiedFilerInput = {
+  readonly contestKey: string;
+  readonly officeTitle: string;
+  readonly jurisdiction?: string | null;
+  readonly seat?: string | null;
+  readonly magnitude: number;
+  readonly candidateName: string;
+  readonly party?: string | null;
+  readonly status: string;
+};
+
+export type SetSubtractionInput = {
+  readonly state: string;
+  readonly policy: SoleCandidatePolicy;
+  readonly cancellationOrderProof?: CancellationOrderProof | null;
+  /** ISO date (`YYYY-MM-DD`) when the qualified-filers snapshot was published. */
+  readonly snapshotDate: string;
+  /** ISO date (`YYYY-MM-DD`) of the final filing/withdrawal/write-in qualification deadline. */
+  readonly finalDeadlineDate: string;
+  readonly electionDate?: string | null;
+  readonly sourceUrl: string;
+  readonly statutoryBasis?: string | null;
+  readonly filers: readonly QualifiedFilerInput[];
+  /** Contest keys present on the official contested ballot (excluded from unopposed derivation). */
+  readonly contestedBallotKeys: ReadonlySet<string> | readonly string[];
+};
+
+function hasValidCancellationProof(
+  proof: CancellationOrderProof | null | undefined,
+  finalDeadlineDate: string,
+): boolean {
+  if (proof === null || proof === undefined) return false;
+  if (words(proof.documentRef) === '' || words(proof.sourceUrl) === '') return false;
+  if (!isValidIsoDate(proof.orderDate)) return false;
+  return proof.orderDate > finalDeadlineDate;
+}
+
+/**
+ * Path B: Exact set subtraction (`Qualified_Filers - Contested_Ballot`).
+ *
+ * Enforces all five statutory safety invariants:
+ *   1. Policy gate: `off_ballot_declared` allowed; `off_ballot_if_local_vote` requires valid
+ *      post-deadline `cancellationOrderProof`; `writein_can_beat` and `on_ballot` hard-blocked.
+ *   2. Snapshot deadline gate: `snapshotDate > finalDeadlineDate` strictly required.
+ *   3. Qualification filter: excludes `Withdrawn`, `Disqualified`, `Did Not Qualify`, etc.
+ *   4. Cardinality & ballot exclusion: `0 < qualified.length <= magnitude` AND contest not in
+ *      `contestedBallotKeys`.
+ *   5. Explicit vacancy emission: emits `unfilledSeats: magnitude - qualified.length` whenever
+ *      `qualified.length < magnitude` on an uncontested off-ballot contest.
+ */
+export function deriveUnopposedBySetSubtraction(input: SetSubtractionInput): UnopposedEngineResult {
+  const state = input.state.toUpperCase();
+  const electionDate = input.electionDate ?? null;
+  const rejected: RejectedContest[] = [];
+  const winners: UnopposedWinnerRecord[] = [];
+  const vacancies: VacancySignal[] = [];
+
+  // Group all distinct contests upfront so policy/deadline rejections report every affected contest.
+  type ContestBucket = {
+    readonly rawContestKey: string;
+    readonly normalizedKey: string;
+    readonly officeTitle: string;
+    readonly jurisdiction: string | null;
+    readonly seat: string | null;
+    readonly magnitude: number;
+    readonly filers: QualifiedFilerInput[];
+  };
+  const contests = new Map<string, ContestBucket>();
+  for (const filer of input.filers) {
+    const normalizedKey = normalizeContestKey(filer.contestKey);
+    const existing = contests.get(normalizedKey);
+    if (existing !== undefined) {
+      existing.filers.push(filer);
+    } else {
+      const split = splitOfficeAndSeat(filer.officeTitle);
+      contests.set(normalizedKey, {
+        rawContestKey: filer.contestKey,
+        normalizedKey,
+        officeTitle: split.officeTitle,
+        jurisdiction: filer.jurisdiction ?? null,
+        seat: filer.seat ?? split.seat,
+        magnitude: filer.magnitude,
+        filers: [filer],
+      });
+    }
+  }
+
+  const rejectAll = (reason: RejectionReason, detail: string): UnopposedEngineResult => {
+    for (const contest of contests.values()) {
+      rejected.push({
+        contestKey: contest.rawContestKey,
+        officeTitle: contest.officeTitle,
+        reason,
+        detail,
+      });
+    }
+    return { winners: [], vacancies: [], rejected, strippedPiiCount: 0 };
+  };
+
+  // Invariant 1: Statutory policy safety gate
+  switch (input.policy) {
+    case 'writein_can_beat':
+      return rejectAll(
+        'policy_blocked_writein_can_beat',
+        'Hard-blocked: write-in candidates can defeat sole filers under state statute.',
+      );
+    case 'on_ballot':
+      return rejectAll(
+        'policy_blocked_on_ballot',
+        'Hard-blocked: sole candidates remain on the ballot and must win votes.',
+      );
+    case 'off_ballot_if_local_vote':
+      if (!hasValidCancellationProof(input.cancellationOrderProof, input.finalDeadlineDate)) {
+        return rejectAll(
+          'missing_cancellation_order',
+          'Policy off_ballot_if_local_vote requires explicit post-deadline cancellation order proof.',
+        );
+      }
+      break;
+    case 'off_ballot_declared':
+      break;
+  }
+
+  // Invariant 2: Strict post-deadline snapshot gate (`snapshotDate > finalDeadlineDate`)
+  if (
+    !isValidIsoDate(input.snapshotDate) ||
+    !isValidIsoDate(input.finalDeadlineDate) ||
+    !(input.snapshotDate > input.finalDeadlineDate)
+  ) {
+    return rejectAll(
+      'pre_deadline_snapshot',
+      `Snapshot date (${input.snapshotDate}) must be strictly after final deadline date (${input.finalDeadlineDate}).`,
+    );
+  }
+
+  // Normalize contested ballot contest keys
+  const contestedNormalized = new Set<string>();
+  for (const key of input.contestedBallotKeys) {
+    contestedNormalized.add(normalizeContestKey(key));
+  }
+
+  const statutoryBasis =
+    input.statutoryBasis ??
+    (input.policy === 'off_ballot_if_local_vote' && input.cancellationOrderProof
+      ? `Cancellation Order ${words(input.cancellationOrderProof.documentRef)} (${input.cancellationOrderProof.orderDate})`
+      : 'Statutory off-ballot unopposed declaration');
+
+  for (const contest of contests.values()) {
+    if (!Number.isInteger(contest.magnitude) || contest.magnitude < 1) {
+      rejected.push({
+        contestKey: contest.rawContestKey,
+        officeTitle: contest.officeTitle,
+        reason: 'invalid_magnitude',
+        detail: `Invalid seat magnitude: ${String(contest.magnitude)}.`,
+      });
+      continue;
+    }
+
+    // Invariant 4a: Contest must NOT appear in contested ballot set
+    if (contestedNormalized.has(contest.normalizedKey)) {
+      rejected.push({
+        contestKey: contest.rawContestKey,
+        officeTitle: contest.officeTitle,
+        reason: 'present_in_contested_ballot',
+        detail: 'Contest appears on the contested ballot and cannot be derived off-ballot.',
+      });
+      continue;
+    }
+
+    // Invariant 3: Exclude Withdrawn | Disqualified | Did Not Qualify and deduplicate qualified names
+    const seenNames = new Set<string>();
+    const qualified: { readonly name: string; readonly party: string | null }[] = [];
+    for (const filer of contest.filers) {
+      if (isExcludedFilerStatus(filer.status)) continue;
+      const cleanedName = cleanCandidateName(filer.candidateName);
+      if (cleanedName === null) {
+        if (containsPii(filer.candidateName)) {
+          rejected.push({
+            contestKey: contest.rawContestKey,
+            officeTitle: contest.officeTitle,
+            reason: 'pii_detected',
+            detail: 'Candidate entry contained personal contact or voter-ID data.',
+          });
+        }
+        continue;
+      }
+      const dedupeKey = cleanedName.toLowerCase();
+      if (seenNames.has(dedupeKey)) continue;
+      seenNames.add(dedupeKey);
+      qualified.push({ name: cleanedName, party: cleanParty(filer.party) });
+    }
+
+    // Invariant 4b: Check `0 < qualified.length <= magnitude`
+    if (qualified.length > contest.magnitude) {
+      rejected.push({
+        contestKey: contest.rawContestKey,
+        officeTitle: contest.officeTitle,
+        reason: 'contested_exceeds_magnitude',
+        detail: `${String(qualified.length)} qualified filers exceed magnitude ${String(contest.magnitude)}.`,
+      });
+      continue;
+    }
+
+    if (qualified.length === 0) {
+      // Invariant 5: All seats unfilled -> emit explicit vacancy signal and reject winner derivation
+      vacancies.push({
+        state,
+        jurisdiction: contest.jurisdiction,
+        officeTitle: contest.officeTitle,
+        seat: contest.seat,
+        electionDate,
+        magnitude: contest.magnitude,
+        qualifiedCount: 0,
+        unfilledSeats: contest.magnitude,
+        reason: 'no_qualified_candidates',
+        sourceFormat: 'set-subtraction',
+        sourceUrl: input.sourceUrl,
+      });
+      rejected.push({
+        contestKey: contest.rawContestKey,
+        officeTitle: contest.officeTitle,
+        reason: 'no_qualified_filers',
+        detail: `0 qualified filers remain after excluding withdrawn/disqualified filings; ${String(contest.magnitude)} seat(s) unfilled.`,
+      });
+      continue;
+    }
+
+    // Emit unopposed winners
+    let emitted = 0;
+    for (const candidate of qualified) {
+      const record = buildWinnerRecord({
+        path: 'set_subtraction',
+        state,
+        jurisdiction: contest.jurisdiction,
+        officeTitle: contest.officeTitle,
+        seat: contest.seat,
+        electionDate,
+        candidateName: candidate.name,
+        party: candidate.party,
+        magnitude: contest.magnitude,
+        statusFlag: 'Set Subtraction (Off-Ballot Unopposed)',
+        sourceFormat: 'set-subtraction',
+        statutoryBasis,
+        sourceUrl: input.sourceUrl,
+      });
+      if (record === null) {
+        rejected.push({
+          contestKey: contest.rawContestKey,
+          officeTitle: contest.officeTitle,
+          reason: 'pii_detected',
+          detail: 'Contest metadata or candidate entry failed PII check.',
+        });
+        continue;
+      }
+      winners.push(record);
+      emitted += 1;
+    }
+
+    // Invariant 5: Emit explicit vacancy signal when qualified < magnitude
+    if (emitted < contest.magnitude) {
+      vacancies.push({
+        state,
+        jurisdiction: contest.jurisdiction,
+        officeTitle: contest.officeTitle,
+        seat: contest.seat,
+        electionDate,
+        magnitude: contest.magnitude,
+        qualifiedCount: emitted,
+        unfilledSeats: contest.magnitude - emitted,
+        reason: emitted === 0 ? 'no_qualified_candidates' : 'underfilled_unopposed',
+        sourceFormat: 'set-subtraction',
+        sourceUrl: input.sourceUrl,
+      });
+    }
+  }
+
+  return { winners, vacancies, rejected, strippedPiiCount: 0 };
+}
+
+// --- Path C: Cancellation Notices (UT PMN, DE, AZ 16-410/16-822, TX Forms 13-1/13-2) ------------
+
+export type CancellationNoticeOptions = {
+  readonly jurisdiction?: string | null;
+  readonly electionDate?: string | null;
+  readonly sourceUrl: string;
+};
+
+type NoticeSpec = {
+  readonly state: string;
+  readonly format: CancellationNoticeFormat;
+  readonly statutoryBasis: string;
+  readonly triggerPattern: RegExp;
+};
+
+const NOTICE_SPECS: Readonly<Record<CancellationNoticeFormat, NoticeSpec>> = {
+  'ut-pmn': {
+    state: 'UT',
+    format: 'ut-pmn',
+    statutoryBasis: 'UT Code 20A-1-206 (Public Notice of Election Cancellation)',
+    triggerPattern:
+      /\b(?:20A-1-206|cancel(?:ed|led|lation)\s+of\s+(?:the\s+)?(?:municipal|local|district|general|primary)?\s*election|election\s+(?:has\s+been\s+|is\s+)?cancel(?:ed|led))\b/iu,
+  },
+  'de-canceled': {
+    state: 'DE',
+    format: 'de-canceled',
+    statutoryBasis: 'DE Title 15 (Election Canceled - Unopposed)',
+    triggerPattern:
+      /\b(?:election\s+(?:has\s+been\s+|is\s+)?cancel(?:ed|led)|notice\s+of\s+cancel(?:ed|lation)\s+of\s+election|no\s+election\s+(?:will\s+be|shall\s+be)\s+held)\b/iu,
+  },
+  'az-cancellation': {
+    state: 'AZ',
+    format: 'az-cancellation',
+    statutoryBasis: 'AZ A.R.S. 16-410 / 16-822 (Election Cancellation & Appointment)',
+    triggerPattern:
+      /\b(?:16-410|16-822|15-424|cancel(?:ing|ling|ed|led|lation)\s+(?:the\s+)?(?:[\w\s]{0,30})?election)\b/iu,
+  },
+  'tx-form-13': {
+    state: 'TX',
+    format: 'tx-form-13',
+    statutoryBasis: 'TX Elec. Code 2.052-2.053 (Form 13-1 / Form 13-2)',
+    triggerPattern:
+      /\b(?:form\s*13-[12]|order\s+of\s+cancel(?:ed|lation)|certification\s+of\s+unopposed\s+candidates|2\.05[123])\b/iu,
+  },
+};
+
+const NOTICE_HEADER_SKIP =
+  /^(?:office|contest|position|title)\s*[\t|:]\s*(?:candidate|name|unopposed)/iu;
+
+const NOTICE_OFFICE_CANDIDATE_LINE =
+  /^(?:[-*•]\s*)?(?:(?:Office|Position|Contest)\s*:\s*)?(?<office>[A-Za-z0-9][^|:—–\n]{2,110}?)(?:\s*\((?:Vote\s+For|Seats?)\s*:?\s*(?<mag1>\d+)\))?\s*(?:\||—|–|:|\s-\s)\s*(?:(?:Candidate|Winner|Appointed|Declared\s+Elected|Unopposed\s+Candidate)\s*:\s*)?(?<cand>[A-Za-z][A-Za-z.'’ -]{2,90}?)(?:\s*\((?<party>Democrat(?:ic)?|Republican|Libertarian|Independent|Nonpartisan|DEM|REP|LIB|IND|NP|D|R)\))?(?:\s*\((?:Vote\s+For|Seats?)\s*:?\s*(?<mag2>\d+)\))?(?:\s*[-–—]\s*(?:declared\s+elected|elected|appointed|unopposed))?\.?$/iu;
+
+const NOTICE_PROSE_DECLARED =
+  /\b(?<cand>[A-Z][A-Za-z.'’-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z.'’-]+){1,3})\s+(?:is\s+hereby\s+|has\s+been\s+|is\s+)?(?:declared\s+elected|appointed(?:\s+in\s+lieu\s+of\s+election)?|deemed\s+elected)\s+(?:to\s+(?:the\s+office\s+of\s+)?|as\s+)(?<office>[A-Za-z0-9][A-Za-z0-9 ,.'#/-]{2,90}?)(?:\.|;|$)/gu;
+
+const NOTICE_VACANCY_LINE =
+  /^(?:[-*•]\s*)?(?:(?:Office|Position|Contest)\s*:\s*)?(?<office>[A-Za-z0-9][^|:—–\n]{2,110}?)(?:\s*\((?:Vote\s+For|Seats?)\s*:?\s*(?<mag>\d+)\))?\s*(?:\||—|–|:|\s-\s)\s*(?:no\s+(?:qualified\s+)?candidates?\s+filed|vacant|unfilled(?:\s+seats?\s*:\s*(?<unfilled>\d+))?)\b/iu;
+
+function refineAzStatutoryBasis(text: string, fallback: string): string {
+  const has410 = /\b16-410\b/u.test(text);
+  const has822 = /\b16-822\b/u.test(text);
+  if (has410 && !has822) return 'AZ A.R.S. 16-410 (Election Cancellation & Appointment)';
+  if (has822 && !has410) return 'AZ A.R.S. 16-822 (Precinct Committeeman Cancellation)';
+  return fallback;
+}
+
+function refineTxStatutoryBasis(text: string, fallback: string): string {
+  const has131 = /\b13-1\b/u.test(text);
+  const has132 = /\b13-2\b/u.test(text);
+  if (has131 && !has132) return 'TX Elec. Code 2.052 (Form 13-1 Certification of Unopposed)';
+  if (has132 && !has131) return 'TX Elec. Code 2.053 (Form 13-2 Order of Cancellation)';
+  return fallback;
+}
+
+/**
+ * Path C: Parses official election cancellation notices and resolutions across UT PMN, DE,
+ * AZ (A.R.S. 16-410 / 16-822), and TX (Forms 13-1 / 13-2).
+ */
+export function parseCancellationNotice(
+  format: CancellationNoticeFormat,
+  rawText: string,
+  opts: CancellationNoticeOptions,
+): UnopposedEngineResult {
+  const spec = NOTICE_SPECS[format];
+  const { text: scrubbed, strippedCount } = scrubPiiText(rawText);
+  const winners: UnopposedWinnerRecord[] = [];
+  const vacancies: VacancySignal[] = [];
+  const rejected: RejectedContest[] = [];
+
+  if (!spec.triggerPattern.test(scrubbed)) {
+    return { winners, vacancies, rejected, strippedPiiCount: strippedCount };
+  }
+
+  const statutoryBasis =
+    format === 'az-cancellation'
+      ? refineAzStatutoryBasis(scrubbed, spec.statutoryBasis)
+      : format === 'tx-form-13'
+        ? refineTxStatutoryBasis(scrubbed, spec.statutoryBasis)
+        : spec.statutoryBasis;
+
+  const jurisdiction = opts.jurisdiction ?? null;
+  const electionDate = opts.electionDate ?? null;
+
+  type NoticeContest = {
+    readonly officeTitle: string;
+    readonly seat: string | null;
+    magnitude: number;
+    readonly candidates: { readonly name: string; readonly party: string | null }[];
+    explicitUnfilled: number | null;
+  };
+  const contests = new Map<string, NoticeContest>();
+
+  const addCandidate = (
+    rawOffice: string,
+    rawCandidate: string,
+    rawParty: string | null,
+    mag: number | null,
+  ): void => {
+    const cleanedCandidate = cleanCandidateName(rawCandidate);
+    if (cleanedCandidate === null || holderName(cleanedCandidate) === null) return;
+    const { officeTitle, seat } = splitOfficeAndSeat(rawOffice);
+    if (officeTitle === '' || containsPii(officeTitle)) return;
+    const key = normalizeContestKey(officeTitle);
+    const entry = contests.get(key) ?? {
+      officeTitle,
+      seat,
+      magnitude: mag ?? 1,
+      candidates: [],
+      explicitUnfilled: null,
+    };
+    if (mag !== null && mag > entry.magnitude) entry.magnitude = mag;
+    if (!entry.candidates.some((c) => c.name.toLowerCase() === cleanedCandidate.toLowerCase())) {
+      entry.candidates.push({ name: cleanedCandidate, party: cleanParty(rawParty) });
+    }
+    contests.set(key, entry);
+  };
+
+  for (const rawLine of scrubbed.split('\n')) {
+    const line = words(rawLine);
+    if (line === '' || NOTICE_HEADER_SKIP.test(line)) continue;
+    if (isExcludedFilerStatus(line)) continue;
+
+    // Check explicit vacancy line first (e.g. `Board Trustee Seat 3 (Seats: 1) | No candidates filed`)
+    const vacMatch = NOTICE_VACANCY_LINE.exec(line);
+    if (vacMatch?.groups?.['office'] !== undefined) {
+      const { officeTitle, seat } = splitOfficeAndSeat(vacMatch.groups['office']);
+      if (officeTitle !== '' && !containsPii(officeTitle)) {
+        const key = normalizeContestKey(officeTitle);
+        const mag = parsePositiveInt(vacMatch.groups['mag']) ?? 1;
+        const explicitUnfilled = parsePositiveInt(vacMatch.groups['unfilled']);
+        const entry = contests.get(key) ?? {
+          officeTitle,
+          seat,
+          magnitude: mag,
+          candidates: [],
+          explicitUnfilled,
+        };
+        if (mag > entry.magnitude) entry.magnitude = mag;
+        if (explicitUnfilled !== null) entry.explicitUnfilled = explicitUnfilled;
+        contests.set(key, entry);
+      }
+      continue;
+    }
+
+    // Check structured `Office | Candidate` or `Office: Candidate` line
+    const lineMatch = NOTICE_OFFICE_CANDIDATE_LINE.exec(line);
+    if (lineMatch?.groups?.['office'] !== undefined && lineMatch.groups['cand'] !== undefined) {
+      const officeStr = words(lineMatch.groups['office']);
+      // Skip metadata lines like `Date: ...`, `Resolution: ...`, `Statutory Authority: ...`
+      if (
+        /^(?:date|resolution|order|notice|subject|to|from|county|city|district|jurisdiction|municipality|entity|authority|statute|election\s+date|certification|signed|attested|form)$/iu.test(
+          officeStr,
+        )
+      ) {
+        continue;
+      }
+      const mag =
+        parsePositiveInt(lineMatch.groups['mag1']) ??
+        parsePositiveInt(lineMatch.groups['mag2']) ??
+        null;
+      const rawCandidates = lineMatch.groups['cand'].split(/\s*;\s*|\s+and\s+/iu);
+      for (const rawCand of rawCandidates) {
+        addCandidate(officeStr, rawCand, lineMatch.groups['party'] ?? null, mag);
+      }
+      continue;
+    }
+
+    // Check prose sentence (`Jane Doe is hereby declared elected to the office of Mayor.`)
+    NOTICE_PROSE_DECLARED.lastIndex = 0;
+    let proseMatch = NOTICE_PROSE_DECLARED.exec(line);
+    while (proseMatch !== null) {
+      const cand = proseMatch.groups?.['cand'];
+      const office = proseMatch.groups?.['office'];
+      if (cand !== undefined && office !== undefined) {
+        addCandidate(office, cand, null, null);
+      }
+      proseMatch = NOTICE_PROSE_DECLARED.exec(line);
+    }
+  }
+
+  for (const [key, contest] of contests) {
+    const effectiveMagnitude = Math.max(contest.magnitude, contest.candidates.length);
+    let emitted = 0;
+    for (const candidate of contest.candidates) {
+      const record = buildWinnerRecord({
+        path: 'cancellation_notice',
+        state: spec.state,
+        jurisdiction,
+        officeTitle: contest.officeTitle,
+        seat: contest.seat,
+        electionDate,
+        candidateName: candidate.name,
+        party: candidate.party,
+        magnitude: effectiveMagnitude,
+        statusFlag: 'Election Cancelled - Declared Elected',
+        sourceFormat: format,
+        statutoryBasis,
+        sourceUrl: opts.sourceUrl,
+      });
+      if (record === null) {
+        rejected.push({
+          contestKey: key,
+          officeTitle: contest.officeTitle,
+          reason: 'pii_detected',
+          detail: 'Notice entry rejected due to invalid name or embedded personal data.',
+        });
+        continue;
+      }
+      winners.push(record);
+      emitted += 1;
+    }
+
+    const unfilled =
+      contest.explicitUnfilled !== null
+        ? contest.explicitUnfilled
+        : Math.max(0, contest.magnitude - emitted);
+    if (unfilled > 0) {
+      vacancies.push({
+        state: spec.state,
+        jurisdiction,
+        officeTitle: contest.officeTitle,
+        seat: contest.seat,
+        electionDate,
+        magnitude: Math.max(contest.magnitude, emitted + unfilled),
+        qualifiedCount: emitted,
+        unfilledSeats: unfilled,
+        reason: emitted === 0 ? 'no_qualified_candidates' : 'underfilled_unopposed',
+        sourceFormat: format,
+        sourceUrl: opts.sourceUrl,
+      });
+    }
+  }
+
+  return { winners, vacancies, rejected, strippedPiiCount: strippedCount };
+}
