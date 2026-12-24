@@ -72,7 +72,7 @@ export function conservationSeats(input: {
       ) ||
       r.schedule !== 'ky_district_swcd' ||
       r.track_set !== 'ky_district_swcd' ||
-      r.partisan !== null ||
+      (r.partisan !== null && r.partisan !== false) ||
       r.party !== null
     )
       continue;
@@ -100,7 +100,7 @@ export function conservationSeats(input: {
       o.seats !== 7 ||
       o.body_size !== 7 ||
       o.term_years !== 4 ||
-      o.partisan !== null ||
+      o.partisan !== r.partisan ||
       o.district_key !== r.district_key
     )
       continue;
