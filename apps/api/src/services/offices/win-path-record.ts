@@ -144,13 +144,14 @@ async function holderViews(
     .filter((scope) => recordShownForScope(ctx, scope))
     .sort();
   const sections = await recordSectionsOf(db, ctx, ids);
-  const missing = ids.filter((id) => !sections.has(id));
+  const missing = ids.filter((id) => sections.get(id)?.currentWithheld !== false);
   const scopes: ReadonlyMap<string, unknown> =
     missing.length === 0 ? new Map<string, unknown>() : await recordScopesOf(db, missing);
   for (const id of ids) {
     const section = sections.get(id);
-    if (section === undefined) {
-      // A record scope that does not show is withheld; with none, nothing is withheld.
+    if (section === undefined || section.currentWithheld) {
+      // A record scope that does not show is withheld, whatever the holder's earlier offices show;
+      // with none, nothing is withheld.
       views.set(
         id,
         scopes.has(id)

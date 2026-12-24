@@ -14341,6 +14341,7 @@
           "no_vote_data",
           "documents_only",
           "no_recorded_votes",
+          "prior_office_only",
           "no_covered_office"
         ]
       },
@@ -16419,7 +16420,8 @@
               "record.exec_287g_warrant_service_officer",
               "record.exec_action",
               "record.from_minutes",
-              "record.from_legistar"
+              "record.from_legistar",
+              "record.prior_office_only"
             ]
           },
           "values": {

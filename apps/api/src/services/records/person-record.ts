@@ -326,6 +326,8 @@ function coverageLineOf(section: RecordSection): RenderedLine | null {
       return line('record.no_vote_data', {
         reason: section.fixedBodies[0]?.coverageReason ?? null,
       });
+    case 'prior_office_only':
+      return line('record.prior_office_only', {});
     case 'no_covered_office':
       return line('record.no_covered_office', {});
     case 'documents_only':
@@ -378,7 +380,7 @@ export type PersonRecordInput = { id: string; viewerId: string | null; now: Date
 
 /**
  * E-REC-01: the person's Record section, or `not_found` when it does not show for the person
- * (unknown, roster-only, `records_on` off, the scope's lists rule off, or no record scope).
+ * (unknown, roster-only, `records_on` off, or no seat, candidacy or earlier office that shows).
  */
 export async function buildPersonRecord(
   tx: Db | Tx,

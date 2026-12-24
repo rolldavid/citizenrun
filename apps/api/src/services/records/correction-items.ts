@@ -16,6 +16,7 @@ import {
   parseMemberVoteKey,
   parsePersonQuoteKey,
   parseTopicLineKey,
+  recordShownForScope,
 } from '@citizenrun/shared/record';
 import type { LabelChangeRefs, RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
@@ -206,17 +207,19 @@ async function measuresOf(
   );
 }
 
-/** The issue of each roll call's measure, its first label's by issues.sort. */
-async function rollCallIssues(
+type RollCallPlace = { bodyId: string; issueId: string | null };
+
+/** Each roll call's body and the issue of its measure, the first label's by issues.sort. */
+async function rollCallPlaces(
   tx: Db | Tx,
   rollCallKeys: readonly string[],
-): Promise<Map<string, string>> {
+): Promise<Map<string, RollCallPlace>> {
   if (rollCallKeys.length === 0) {
     return new Map();
   }
   // index: roll_calls_source_key_key, measure_labels_measure
-  const rows = await tx.execute<{ source_key: string; issue_id: string | null }>(
-    sql`select rc.source_key,
+  const rows = await tx.execute<{ source_key: string; body_id: string; issue_id: string | null }>(
+    sql`select rc.source_key, rc.body_id,
                (select l.issue_id from measure_labels l join issues i on i.id = l.issue_id
                 where l.measure_id = rc.measure_id
                 order by i.sort, l.source_key limit 1) as issue_id
@@ -224,13 +227,9 @@ async function rollCallIssues(
         where rc.source_key = any(${sql.param([...rollCallKeys])}::text[])`,
     'objects',
   );
-  const issues = new Map<string, string>();
-  for (const row of rows) {
-    if (row.issue_id !== null) {
-      issues.set(row.source_key, row.issue_id);
-    }
-  }
-  return issues;
+  return new Map(
+    rows.map((row) => [row.source_key, { bodyId: row.body_id, issueId: row.issue_id }]),
+  );
 }
 
 /** The rubric's names the label-change lines read, from one families read. */
@@ -308,12 +307,12 @@ function utcDate(at: Date): string {
 /** The issue a person-record target's page sits under, read from its key. */
 function recordIssueOf(
   row: ActiveOverrideRow,
-  voteIssues: ReadonlyMap<string, string>,
+  votePlaces: ReadonlyMap<string, RollCallPlace>,
 ): string | null {
   switch (row.targetType) {
     case 'member_vote': {
       const parts = memberVoteParts(row.targetKey);
-      return parts === null ? null : (voteIssues.get(parts.rollCallKey) ?? null);
+      return parts === null ? null : (votePlaces.get(parts.rollCallKey)?.issueId ?? null);
     }
     case 'claim': {
       const parts = parseClaimKey(row.targetKey);
@@ -328,6 +327,33 @@ function recordIssueOf(
   }
 }
 
+/**
+ * Whether the person's Record section shows the part a correction is on. Only a section that
+ * withholds the current office needs the question: its votes and claims show in the earlier bodies
+ * alone, and the rest follows the person's own scope.
+ */
+function shownInSection(
+  ctx: RecordContext,
+  section: RecordSection,
+  row: ActiveOverrideRow,
+  votePlaces: ReadonlyMap<string, RollCallPlace>,
+): boolean {
+  if (!section.currentWithheld) {
+    return true;
+  }
+  const earlier = section.priorBodies.map(({ body }) => body);
+  if (row.targetType === 'member_vote') {
+    const parts = memberVoteParts(row.targetKey);
+    const bodyId = parts === null ? undefined : votePlaces.get(parts.rollCallKey)?.bodyId;
+    return earlier.some((body) => body.id === bodyId);
+  }
+  if (row.targetType === 'claim') {
+    const bodyKey = parseClaimKey(row.targetKey)?.bodyKey;
+    return earlier.some((body) => body.sourceKey === bodyKey);
+  }
+  return recordShownForScope(ctx, section.scope.scope);
+}
+
 type Found = {
   rowSubjects: ReadonlyMap<string, MoneyRowSubject>;
   people: ReadonlyMap<string, PersonRow>;
@@ -337,7 +363,7 @@ type Found = {
   measuresById: ReadonlyMap<string, MeasureRow>;
   measuresByKey: ReadonlyMap<string, MeasureRow>;
   sections: ReadonlyMap<string, RecordSection>;
-  voteIssues: ReadonlyMap<string, string>;
+  votePlaces: ReadonlyMap<string, RollCallPlace>;
 };
 
 /**
@@ -427,7 +453,7 @@ export async function correctionItems(
   const people = await peopleOf(tx, [...personIds]);
   const measures = await measuresOf(tx, [...measureIds], [...measureKeys]);
   const sections = await recordSectionsOf(tx, ctx, [...recordPersonIds]);
-  const voteIssues = await rollCallIssues(tx, [...voteRollCallKeys]);
+  const votePlaces = await rollCallPlaces(tx, [...voteRollCallKeys]);
   const refs = needRefs ? await labelRefs(tx) : undefined;
   const found: Found = {
     rowSubjects,
@@ -440,7 +466,7 @@ export async function correctionItems(
     measuresById: new Map(measures.map((measure) => [measure.id, measure])),
     measuresByKey: new Map(measures.map((measure) => [measure.source_key, measure])),
     sections,
-    voteIssues,
+    votePlaces,
   };
 
   const items: CorrectionItem[] = [];
@@ -506,14 +532,14 @@ function correctionSubject(
   }
   if (kind === 'person_record') {
     const section = row.personId === null ? undefined : found.sections.get(row.personId);
-    if (section === undefined) {
+    if (section === undefined || !shownInSection(ctx, section, row, found.votePlaces)) {
       return null;
     }
     const href = safeItemUrl({
       ...target,
       personSlug: section.person.slug,
       committeeFecId: null,
-      issueId: recordIssueOf(row, found.voteIssues),
+      issueId: recordIssueOf(row, found.votePlaces),
     });
     return href === null
       ? null

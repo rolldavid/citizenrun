@@ -16,8 +16,10 @@ import { resetRecordContextCache, resolveRecordContext } from './context.ts';
 import { memberCoverageOf, recordSectionsOf, resolveRecordSection } from './section-gate.ts';
 import type { RecordSection } from './section-gate.ts';
 import {
+  insertFormerSenator,
   insertM16RecordFixture,
   insertRecordFixture,
+  runFor,
   turnRecordSwitches,
 } from './testing/record-fixture.ts';
 import type { M16RecordFixture, RecordFixture } from './testing/record-fixture.ts';
@@ -179,6 +181,14 @@ describe('recordSectionsOf: earlier offices and the fixed states', () => {
     return section;
   }
 
+  async function personKeyOf(id: string): Promise<string> {
+    const [row] = await db.execute<{ source_key: string }>(
+      sql`select source_key from people where id = ${id}::uuid`,
+      'objects',
+    );
+    return row?.source_key ?? '';
+  }
+
   it('an earlier office shown listed or directed is kept', async () => {
     const ctx = await zzOn();
     const section = await sectionOf(ctx, m.member.id);
@@ -246,7 +256,9 @@ describe('recordSectionsOf: earlier offices and the fixed states', () => {
   it('a candidate who served before keeps that body', async () => {
     const section = await sectionOf(await zzOn(), m.formerMemberCandidate.id);
     expect(section.scope.via).toBe('candidacy');
-    expect(section.coverage).toBe('no_covered_office');
+    // The person has votes in an office the app covers, so the line names the earlier office.
+    expect(section.coverage).toBe('prior_office_only');
+    expect(section.currentWithheld).toBe(false);
     expect(section.bodies).toEqual([]);
     expect(section.priorBodies.map(({ body }) => body.sourceKey)).toEqual(['us-house']);
   });
@@ -326,5 +338,140 @@ describe('recordSectionsOf: earlier offices and the fixed states', () => {
     expect(fifty.result.get(m.governor.id)?.priorBodies.map(({ body }) => body.sourceKey)).toEqual([
       'zz-senate',
     ]);
+  });
+
+  it('a former senator running for an office with no body has a section', async () => {
+    const former = await insertFormerSenator(db, m, 'Former Senator');
+    await runFor(db, former.id, 'mayor');
+    const section = await sectionOf(await zzOn(), former.id);
+    expect(section.priorBodies.map(({ body }) => body.sourceKey)).toEqual(['zz-senate']);
+    expect(section.bodies).toEqual([]);
+    expect(section.fixedBodies).toEqual([]);
+    expect(section.scope).toEqual({
+      scope: 'ZZ',
+      via: 'prior_office',
+      bodyIds: [],
+      fixedOffices: [],
+    });
+    expect(section.coverage).toBe('prior_office_only');
+    expect(section.minutesUrl).toBeNull();
+    expect(section.currentWithheld).toBe(false);
+  });
+
+  it('a former senator with no race, a withdrawn one or an uncovered seat has a section', async () => {
+    const idle = await insertFormerSenator(db, m, 'Former Idle');
+    const withdrawn = await insertFormerSenator(db, m, 'Former Withdrawn');
+    await runFor(db, withdrawn.id, 'state-senate', { status: 'withdrawn' });
+    const mayor = await insertFormerSenator(db, m, 'Former Now Mayor');
+    const { officeId } = await runFor(db, idle.id, 'mayor', { status: 'withdrawn' });
+    await insertOfficeholder(db, { personId: mayor.id, officeId });
+    const sections = await recordSectionsOf(db, await zzOn(), [idle.id, withdrawn.id, mayor.id]);
+    expect(sections.size).toBe(3);
+    for (const section of sections.values()) {
+      expect(section.coverage).toBe('prior_office_only');
+      expect(section.scope.via).toBe('prior_office');
+      expect(section.bodies).toEqual([]);
+      expect(section.priorBodies.map(({ body }) => body.sourceKey)).toEqual(['zz-senate']);
+    }
+  });
+
+  it('an earlier office alone shows only by its own scope and stage', async () => {
+    const former = await insertFormerSenator(db, m, 'Former Senator');
+    const on = await zzOn();
+    const recordsOff: RecordContext = { ...on, switches: { ...on.switches, recordsOn: false } };
+    expect((await recordSectionsOf(db, recordsOff, [former.id])).size).toBe(0);
+    const listsOff: RecordContext = {
+      ...on,
+      scopeRules: new Map([
+        ['US', { lists: 'on', directions: 'on' }],
+        ['ZZ', { lists: 'off', directions: 'on' }],
+      ]),
+    };
+    expect(await resolveRecordSection(db, listsOff, former.id)).toBe('not_found');
+    await db.execute(sql`update record_bodies set stage = 'off' where source_key = 'zz-senate'`);
+    expect(await resolveRecordSection(db, on, former.id)).toBe('not_found');
+  });
+
+  it('an ended membership in a body that publishes no votes gives no section', async () => {
+    const person = await insertPerson(db);
+    const [house] = await db.execute<{ id: string }>(
+      sql`select id from record_bodies where source_key = 'zz-house'`,
+      'objects',
+    );
+    await insertRecordBodyMember(db, {
+      body: { id: house?.id ?? '', sourceKey: 'zz-house' },
+      person: { id: person.id, sourceKey: person.sourceKey },
+      firstDay: '2019-01-14',
+      lastDay: '2020-12-31',
+      isCurrent: false,
+    });
+    expect(await resolveRecordSection(db, await zzOn(), person.id)).toBe('not_found');
+  });
+
+  it("a sitting member whose own scope's lists are off keeps the earlier office alone", async () => {
+    const on = await zzOn();
+    const ctx: RecordContext = {
+      ...on,
+      scopeRules: new Map([
+        ['US', { lists: 'off', directions: 'on' }],
+        ['ZZ', { lists: 'on', directions: 'on' }],
+      ]),
+    };
+    const section = await sectionOf(ctx, m.member.id);
+    expect(section.coverage).toBe('prior_office_only');
+    expect(section.currentWithheld).toBe(true);
+    // The person's own scope still decides own words, replies and topic lines.
+    expect(section.scope).toMatchObject({ scope: 'US', via: 'seat' });
+    expect(section.bodies).toEqual([]);
+    expect(section.members.size).toBe(0);
+    expect(section.priorBodies.map(({ body }) => body.sourceKey)).toEqual(['zz-senate']);
+  });
+
+  it('a sitting member whose only body is off keeps the earlier office alone', async () => {
+    const ctx = await zzOn();
+    await db.execute(sql`update record_bodies set stage = 'off' where id = ${m.bodyId}::uuid`);
+    const section = await sectionOf(ctx, m.member.id);
+    expect(section.coverage).toBe('prior_office_only');
+    expect(section.currentWithheld).toBe(true);
+    expect(section.bodies).toEqual([]);
+  });
+
+  it("a fixed state is not told where its scope's lists are off", async () => {
+    const on = await zzOn();
+    await insertRecordBodyMember(db, {
+      body: { id: m.bodyId, sourceKey: m.bodyKey },
+      person: { id: m.sheriff.id, sourceKey: await personKeyOf(m.sheriff.id) },
+      firstDay: '2019-01-03',
+      lastDay: '2021-01-03',
+      isCurrent: false,
+    });
+    const ctx: RecordContext = {
+      ...on,
+      scopeRules: new Map([['US', { lists: 'on', directions: 'on' }]]),
+    };
+    const section = await sectionOf(ctx, m.sheriff.id);
+    expect(section.coverage).toBe('prior_office_only');
+    expect(section.fixedOffices).toEqual([]);
+    expect(section.currentWithheld).toBe(true);
+    // With both scopes shown the seat's fixed state is the coverage, as before.
+    const both = await sectionOf(on, m.sheriff.id);
+    expect(both.coverage).toBe('no_recorded_votes');
+    expect(both.currentWithheld).toBe(false);
+  });
+
+  it('people with an earlier office alone cost the statements of one', async () => {
+    const ctx = await zzOn();
+    const ids = [(await insertFormerSenator(db, m, 'Former One')).id];
+    const one = await captureStatements(() => recordSectionsOf(db, ctx, ids));
+    for (let i = 0; i < 9; i += 1) {
+      ids.push((await insertFormerSenator(db, m, `Former ${String(i)}`)).id);
+    }
+    const ten = await captureStatements(() => recordSectionsOf(db, ctx, ids));
+    expect(ten.result.size).toBe(10);
+    expect(ten.statements.length).toBe(one.statements.length);
+    // A list with no Record at all costs the scope reads and the one look for earlier offices.
+    const none = await captureStatements(() => recordSectionsOf(db, ctx, [m.mayor.id]));
+    expect(none.result.size).toBe(0);
+    expect(none.statements.length).toBeLessThanOrEqual(5);
   });
 });

@@ -775,6 +775,21 @@ describe('resolveRecordTarget', () => {
     expect(await record('person_quote', f.quoteKey)).toMatchObject({ exists: true, shows: false });
   });
 
+  it('a vote and a quote of a person whose Record is an earlier office alone show', async () => {
+    const key = `${measure(0).rollCallKey}|${f.member.key}`;
+    await db.execute(
+      sql`update officeholders set until = '2026-01-03' where person_id = ${f.member.id}::uuid`,
+    );
+    expect(await record('member_vote', key)).toMatchObject({ exists: true, shows: false });
+    expect(await record('person_quote', f.quoteKey)).toMatchObject({ exists: true, shows: false });
+    await db.execute(
+      sql`update record_body_members set is_current = false, last_day = '2026-01-03'
+          where person_id = ${f.member.id}::uuid`,
+    );
+    expect(await record('member_vote', key)).toMatchObject({ exists: true, shows: true });
+    expect(await record('person_quote', f.quoteKey)).toMatchObject({ exists: true, shows: true });
+  });
+
   it('a placement while the lists are not published does not show', async () => {
     const committee = await insertDonorEntity(db, MAJOR);
     await insertEntityTopicLink(db, { entity: committee, issueId: f.issueId });

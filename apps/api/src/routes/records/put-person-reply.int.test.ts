@@ -1,4 +1,11 @@
-import { insertPerson, insertRateCounter, insertUser } from '@citizenrun/db/testing';
+import {
+  insertPerson,
+  insertRateCounter,
+  insertRecordBody,
+  insertRecordBodyMember,
+  insertUser,
+  setRecordScopeRule,
+} from '@citizenrun/db/testing';
 import { ISSUE_IDS, PersonRecordSchema, PersonReplySchema, newId } from '@citizenrun/shared';
 import type { PersonReply } from '@citizenrun/shared';
 import { findForbiddenKeys } from '@citizenrun/shared/record';
@@ -365,5 +372,28 @@ describe('PUT /v1/people/:id/replies/:issueId', () => {
     await claim(f.member.id, null);
     await claim(outsider.id, owner.userId);
     await expectEnvelope(await put({ auth: owner.auth }, outsider.id), 'not_found');
+  });
+
+  it("an earlier office opens no reply while the seat's own scope is off", async () => {
+    const db = testApp.deps.db;
+    const senate = await insertRecordBody(db, { stage: 'listed', listedOn: '2026-06-01' });
+    await insertRecordBodyMember(db, {
+      body: { id: senate.id, sourceKey: senate.sourceKey },
+      person: { id: f.member.id, sourceKey: f.member.key },
+      firstDay: '2019-01-14',
+      lastDay: '2020-12-31',
+      isCurrent: false,
+    });
+    await db.execute(
+      sql`insert into record_scope_rules (scope, lists, directions)
+          values (${senate.scope}, 'on', 'off') on conflict (scope) do nothing`,
+    );
+    await setRecordScopeRule(db, 'US', { lists: 'off', directions: 'off' });
+    await turnRecordSwitches(db, testApp.deps.clock, { records: true });
+    resetRecordContextCache();
+    // The section itself shows, by the earlier office.
+    expect((await testApp.request.get(`/v1/people/${f.member.id}/record`)).status).toBe(200);
+    await expectEnvelope(await put({ auth: owner.auth }), 'not_found');
+    expect(await storedReplies()).toEqual([]);
   });
 });

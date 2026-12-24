@@ -25,7 +25,7 @@ import {
   measureCorrectionItems,
 } from './correction-items.ts';
 import type { CorrectionSource, LabelChangeSource } from './correction-items.ts';
-import { insertRecordFixture } from './testing/record-fixture.ts';
+import { insertM16RecordFixture, insertRecordFixture } from './testing/record-fixture.ts';
 import type { RecordFixture } from './testing/record-fixture.ts';
 
 const ON: RecordContext = {
@@ -612,5 +612,53 @@ describe('record change-log items', () => {
       switches: { fundingOn: true, recordsOn: false, topicLinesOn: true },
     };
     expect(await measureCorrectionItems(db, recordsOff, m.id)).toEqual([]);
+  });
+});
+
+describe('the corrections of a person with an earlier office', () => {
+  it('with the current office withheld only the earlier office keeps its corrections', async () => {
+    const m = await insertM16RecordFixture(db);
+    const keys = [m.measures[0], m.earlierMeasures[0]].map(
+      (found) => `${found?.rollCallKey ?? ''}|${m.member.key}`,
+    );
+    for (const [index, key] of keys.entries()) {
+      const found = index === 0 ? m.measures[0] : m.earlierMeasures[0];
+      await insertRecordOverride(db, {
+        targetType: 'member_vote',
+        targetKey: key,
+        targetId: found?.id ?? '',
+        personId: m.member.id,
+        measureId: found?.id ?? '',
+        action: 'set',
+        value: { target_type: 'member_vote', action: 'set', option: 'no' },
+      });
+    }
+    await insertRecordOverride(db, {
+      targetType: 'person_quote',
+      targetKey: m.quoteKey,
+      personId: m.member.id,
+      value: { target_type: 'person_quote', action: 'withdraw' },
+    });
+    const sources = [
+      ...(await Promise.all(keys.map((key) => correction('member_vote', key)))),
+      await correction('person_quote', m.quoteKey),
+    ];
+    const both: RecordContext = {
+      ...RECORD_ON,
+      scopeRules: new Map([
+        ['US', { lists: 'on', directions: 'on' }],
+        ['ZZ', { lists: 'on', directions: 'on' }],
+      ]),
+    };
+    expect(await correctionItems(db, both, sources)).toHaveLength(3);
+    const houseOff: RecordContext = {
+      ...both,
+      scopeRules: new Map([
+        ['US', { lists: 'off', directions: 'on' }],
+        ['ZZ', { lists: 'on', directions: 'on' }],
+      ]),
+    };
+    const items = await correctionItems(db, houseOff, sources);
+    expect(items.map((item) => item.id)).toEqual([sources[1]?.row.id]);
   });
 });

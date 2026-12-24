@@ -169,7 +169,10 @@ export async function buildPersonIssueLens(
   );
 
   const topics = new Map(record.topics.map((topic) => [topic.issueId, topic]));
-  const anyDirected = record.bodies.some((body) => body.stage === 'directed');
+  // An earlier office's votes are never in the count, so its body gives none to send.
+  const anyDirected = record.bodies.some(
+    (body) => body.relation === 'current' && body.stage === 'directed',
+  );
   const lines: IssueLensLine[] = order.map((issueId) => {
     const topic = topics.get(issueId);
     const listed = topic?.listedCount ?? 0;

@@ -17,7 +17,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { resetRecordContextCache } from '../records/context.ts';
-import { insertRecordFixture, turnRecordSwitches } from '../records/testing/record-fixture.ts';
+import {
+  insertFormerSenator,
+  insertM16RecordFixture,
+  insertRecordFixture,
+  turnRecordSwitches,
+} from '../records/testing/record-fixture.ts';
 import type { RecordFixture } from '../records/testing/record-fixture.ts';
 import { winIssueIds } from './get-office.ts';
 import type { HolderUpNextRef } from './win-path-money.ts';
@@ -120,6 +125,31 @@ describe('buildWinPathRecord', () => {
     const f = await fixture('listed');
     await turnRecordSwitches(db, testApp.deps.clock, { records: true, lists: { US: 'off' } });
     expect((await partFor(f, [f.issueId])).status).toBe('not_shown');
+  });
+
+  it("a holder's earlier office neither shows here nor lifts the withheld current one", async () => {
+    const m = await insertM16RecordFixture(db);
+    await turnRecordSwitches(db, testApp.deps.clock, {
+      records: true,
+      lists: { US: 'off', ZZ: 'on' },
+    });
+    // The person's own Record section still shows the senate; the office's part stays withheld.
+    expect((await partFor(m, [m.issueId])).status).toBe('not_shown');
+    // A mayor who was a senator: the senate's votes are not the mayor's record on this office.
+    const mayor = await insertFormerSenator(db, m, 'Former Now Mayor');
+    const [seat] = await db.execute<{ office_id: string }>(
+      sql`select office_id from officeholders where person_id = ${m.mayor.id}::uuid`,
+      'objects',
+    );
+    const part = await buildWinPathRecord(testApp.deps, {
+      officeId: seat?.office_id ?? '',
+      holdersUpNext: [holderOf(mayor, 'Fixture Former Now Mayor')],
+      viewerIssueIds: [m.issueId],
+      publicPage: false,
+      now: now(),
+    });
+    expect(part.status).toBe('not_known');
+    expect(part.topics.every((topic) => topic.listedCount === 0)).toBe(true);
   });
 
   it('a listed body gives counts []', async () => {

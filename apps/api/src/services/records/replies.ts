@@ -1,7 +1,7 @@
 import type { FlagsAhead, Tx } from '@citizenrun/db';
 import { newId } from '@citizenrun/shared';
 import type { PersonReply } from '@citizenrun/shared';
-import { replyShown } from '@citizenrun/shared/record';
+import { recordShownForScope, replyShown } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { flagsOf } from '../../deps.ts';
@@ -72,7 +72,12 @@ export async function putPersonReply(
 ): Promise<ReplyResult> {
   // L-person-resolve inside: unknown and roster-only are not found, a merged id is its survivor.
   const section = await resolveRecordSection(tx, ctx, input.personId);
-  if (section === 'not_found' || !(await issueExists(tx, input.issueId))) {
+  // Where only earlier offices show, the seat's or candidacy's own scope still decides the reply.
+  if (
+    section === 'not_found' ||
+    !recordShownForScope(ctx, section.scope.scope) ||
+    !(await issueExists(tx, input.issueId))
+  ) {
     return NOT_FOUND;
   }
   if (section.person.claimedBy !== input.viewerId) {

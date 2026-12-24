@@ -46,8 +46,7 @@ import { resolvePerson } from '../people/resolve-person.ts';
 import { spendingPeopleOfEntity } from './clock-elections.ts';
 import { topicListsPublished } from './context.ts';
 import { seatSourceUrl } from './person-service.ts';
-import { recordScopeOf } from './record-scope.ts';
-import { recordSectionsOf } from './section-gate.ts';
+import { recordSectionsOf, sectionScopeOf } from './section-gate.ts';
 import { topicLineMoneyScope } from './topic-lines.ts';
 
 // The one resolver of a dispute target, shared by the report route, the /support form, the admin
@@ -906,7 +905,7 @@ async function resolvePersonQuote(
     return recordMissing('person_quote', targetKey);
   }
   const target = { targetType: 'person_quote' as const, targetKey };
-  const scope = await recordScopeOf(tx, row.person_id);
+  const scope = await sectionScopeOf(tx, ctx, row.person_id);
   const shows =
     ownWordsShown(ctx, scope?.scope ?? null) &&
     !withdrawn(await activeOverridesFor(tx, [target]), target);

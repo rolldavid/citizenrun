@@ -18,9 +18,18 @@ import {
   insertRecordHold,
   insertRollCall,
   insertUser,
+  setRecordScopeRule,
   setUserIssues,
 } from '@citizenrun/db/testing';
-import { ISSUE_IDS, PersonDetailSchema, PersonRecordSchema } from '@citizenrun/shared';
+import {
+  ISSUE_IDS,
+  PersonDetailSchema,
+  PersonIssueLensSchema,
+  PersonQuotePageSchema,
+  PersonRecordSchema,
+  PersonServiceSchema,
+  RecordVoteRowPageSchema,
+} from '@citizenrun/shared';
 import type { PersonRecord, RenderedLine } from '@citizenrun/shared';
 import { personClaimsKey } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
@@ -36,8 +45,10 @@ import {
 import { resetRecordContextCache, resolveRecordContext } from '../../services/records/context.ts';
 import { buildPersonRecord } from '../../services/records/person-record.ts';
 import {
+  insertFormerSenator,
   insertM16RecordFixture,
   insertRecordFixture,
+  runFor,
   turnRecordSwitches,
 } from '../../services/records/testing/record-fixture.ts';
 import type {
@@ -793,8 +804,9 @@ describe('GET /v1/people/:id/record: earlier offices, local lists and the fixed 
   it('a candidate who served before shows that record under the body name', async () => {
     await m16();
     const body = await record(m.formerMemberCandidate.id);
-    expect(body.coverage).toBe('no_covered_office');
-    expect(body.coverageLine).toEqual({ template: 'record.no_covered_office', values: {} });
+    // Not "no votes in an office we cover": the House votes are listed below the line.
+    expect(body.coverage).toBe('prior_office_only');
+    expect(body.coverageLine).toEqual({ template: 'record.prior_office_only', values: {} });
     expect(bodiesOf(body)).toEqual([['us-house', 'prior_office', 'directed']]);
     expect(body.bodies[0]?.summary).toBeNull();
     expect(templates(body.footers)).toEqual([
@@ -850,6 +862,107 @@ describe('GET /v1/people/:id/record: earlier offices, local lists and the fixed 
     expect(body.coverageLine).toEqual({ template: 'record.documents_only', values: {} });
     expect(body.minutesUrl).toBe('https://fixture.example.test/minutes');
     expect(body.bodies).toEqual([]);
+  });
+
+  it('a former senator running for mayor shows the senate votes, on every read of the record', async () => {
+    await m16();
+    const former = await insertFormerSenator(db, m, 'Former Senator');
+    await runFor(db, former.id, 'mayor');
+    await insertPersonQuote(db, {
+      person: { id: former.id, sourceKey: former.key },
+      issueId: f.issueId,
+      pageDate: '2026-02-01',
+    });
+    const body = await record(former.id);
+    expect(body.coverage).toBe('prior_office_only');
+    expect(body.coverageLine).toEqual({ template: 'record.prior_office_only', values: {} });
+    expect(bodiesOf(body)).toEqual([['zz-senate', 'prior_office', 'directed']]);
+    expect(body.bodies[0]).toMatchObject({
+      name: 'Fixture State Senate',
+      summary: null,
+      memberCoverage: 'covered',
+      years: { from: 2021, to: 2021 },
+    });
+    expect(topicOf(body).listedCount).toBe(2);
+    expect(topicOf(body).ownWords).not.toBeNull();
+    expect(templates(body.footers)).toEqual([
+      'record.footer_recorded_only',
+      'record.footer_one_part',
+    ]);
+    const base = `/v1/people/${former.id}`;
+    const votes = RecordVoteRowPageSchema.parse(
+      await okBody(await testApp.request.get(`${base}/record/${f.issueId}/votes`)),
+    );
+    expect(votes.items.map((row) => row.bodyKey)).toEqual(['zz-senate', 'zz-senate']);
+    const quotes = PersonQuotePageSchema.parse(
+      await okBody(await testApp.request.get(`${base}/quotes`)),
+    );
+    expect(quotes.items).toHaveLength(1);
+    // No current seat: no committees and no attendance, and not an unknown person either.
+    expect(
+      PersonServiceSchema.parse(await okBody(await testApp.request.get(`${base}/service`))),
+    ).toEqual({
+      personId: former.id,
+      committees: [],
+      attendance: [],
+    });
+    const lens = PersonIssueLensSchema.parse(
+      await okBody(await testApp.request.get(`${base}/issues`)),
+    );
+    expect(lens.issues.find((row) => row.issueId === f.issueId)?.votes).toMatchObject({
+      listed: 2,
+      counted: null,
+    });
+    const detail = PersonDetailSchema.parse(await okBody(await testApp.request.get(base)));
+    expect(detail.record).toEqual({
+      coverage: 'prior_office_only',
+      countedVotes: null,
+      topicsWithCounts: null,
+    });
+  });
+
+  it('a member who left with no new office keeps the family lines of the earlier office', async () => {
+    await m16();
+    await db.execute(
+      sql`update officeholders set until = '2026-01-03' where person_id = ${m.member.id}::uuid`,
+    );
+    await db.execute(
+      sql`delete from record_body_members
+          where person_id = ${m.member.id}::uuid and body_id = ${m.bodyId}::uuid`,
+    );
+    const body = await record(m.member.id);
+    expect(body.coverage).toBe('prior_office_only');
+    expect(bodiesOf(body)).toEqual([['zz-senate', 'prior_office', 'directed']]);
+    expect(body.bodies[0]?.summary).toBeNull();
+    const families = topicOf(body).families;
+    expect(families.map((family) => [family.kind, family.mCounted])).toEqual([
+      ['prior_office_votes', 7],
+    ]);
+    expect(families[0]?.lines[0]?.template).toBe('record.prior_office');
+    // A hold on an earlier vote's measure leaves the count at once.
+    const held = m.earlierMeasures[0];
+    await insertRecordHold(db, {
+      targetType: 'measure_label',
+      targetKey: held?.key ?? '',
+      targetId: held?.id ?? '',
+      measureId: held?.id ?? '',
+    });
+    expect(topicOf(await record(m.member.id)).families[0]?.mCounted).toBe(6);
+  });
+
+  it("a member whose scope's lists are off shows the earlier office and no own words", async () => {
+    await m16();
+    expect(topicOf(await record(m.member.id)).ownWords).not.toBeNull();
+    await setRecordScopeRule(db, 'US', { lists: 'off', directions: 'off' });
+    await on();
+    const body = await record(m.member.id);
+    expect(body.coverageLine).toEqual({ template: 'record.prior_office_only', values: {} });
+    expect(bodiesOf(body)).toEqual([['zz-senate', 'prior_office', 'directed']]);
+    expect(topicOf(body).listedCount).toBe(7);
+    expect(topicOf(body).ownWords).toBeNull();
+    await setRecordScopeRule(db, 'ZZ', { lists: 'off', directions: 'off' });
+    await on();
+    await expectEnvelope(await get(m.member.id), 'not_found');
   });
 
   it('a mayor with no body has no Record section', async () => {
