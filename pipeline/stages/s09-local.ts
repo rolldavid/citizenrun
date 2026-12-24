@@ -997,6 +997,66 @@ import {
   wyPartyBatch21Period,
 } from '../sources/state-local-rosters/county-primary-party-batch21.ts';
 import {
+  WV_DEMOCRATIC_COUNTY_EXECUTIVE_COMMITTEES,
+  WV_DEMOCRATIC_DISTRICT_EXECUTIVE_COMMITTEES,
+  WV_DEMOCRATIC_STATE_EXECUTIVE_COMMITTEE,
+  WV_REPUBLICAN_COUNTY_EXECUTIVE_COMMITTEES,
+  WV_REPUBLICAN_DISTRICT_EXECUTIVE_COMMITTEES,
+  WV_REPUBLICAN_STATE_EXECUTIVE_COMMITTEE,
+  WV_SOS_PARTY_BATCH23_SOURCES,
+  readWvDemocraticCountyExecutiveCommittees,
+  readWvDemocraticDistrictExecutiveCommittees,
+  readWvDemocraticStateExecutiveCommittee,
+  readWvRepublicanCountyExecutiveCommittees,
+  readWvRepublicanDistrictExecutiveCommittees,
+  readWvRepublicanStateExecutiveCommittee,
+  wvSosPartyBatch23Period,
+} from '../sources/state-local-rosters/wv-sos-party-batch23.ts';
+import {
+  COUNTY_PRIMARY_PARTY_BATCH23_SOURCES,
+  MI_CALHOUN_PRECINCT_DELEGATES,
+  OR_CLATSOP_PCP,
+  PA_ELK_DEMOCRATIC_COMMITTEE,
+  PA_SNYDER_DEMOCRATIC_COMMITTEE,
+  PA_SUSQUEHANNA_COUNTY_COMMITTEE,
+  WY_SWEETWATER_PRECINCT_COMMITTEE,
+  countyPrimaryBatch23Period,
+  readMiCalhounPrecinctDelegates,
+  readOrClatsopPcp,
+  readPaElkDemocraticCommittee,
+  readPaSnyderDemocraticCommittee,
+  readPaSusquehannaCountyCommittee,
+  readWySweetwaterPrecinctCommittee,
+} from '../sources/state-local-rosters/county-primary-party-batch23.ts';
+import {
+  EV_PARTY_BATCH23_SOURCES,
+  NY_CATTARAUGUS_REPUBLICAN_COMMITTEE,
+  NY_ONEIDA_REPUBLICAN_COMMITTEE,
+  NY_PUTNAM_COUNTY_COMMITTEE,
+  evPartyBatch23Period,
+  readEvPartyBatch23,
+} from '../sources/state-local-rosters/ev-party-batch23.ts';
+import {
+  CO_DEMOCRATIC_COUNTY_CHAIRS,
+  CO_DEMOCRATIC_OFFICERS,
+  LA_DEMOCRATIC_STATE_CENTRAL_COMMITTEE,
+  NC_DEMOCRATIC_OFFICERS,
+  NC_REPUBLICAN_OFFICERS,
+  NH_DEMOCRATIC_OFFICERS,
+  NM_DEMOCRATIC_COUNTY_OFFICERS,
+  STATE_PARTY_BATCH23_SOURCES,
+  TX_DEMOCRATIC_STATE_EXECUTIVE_COMMITTEE,
+  readCoDemocraticCountyChairs,
+  readCoDemocraticOfficers,
+  readLaDemocraticStateCentralCommittee,
+  readNcDemocraticOfficers,
+  readNcRepublicanOfficers,
+  readNhDemocraticOfficers,
+  readNmDemocraticCountyOfficers,
+  readTxDemocraticStateExecutiveCommittee,
+  statePartyBatch23Period,
+} from '../sources/state-local-rosters/state-party-batch23.ts';
+import {
   NJ_OCEAN_DEMOCRATIC_COMMITTEE,
   NJ_OCEAN_REPUBLICAN_COMMITTEE,
   NJ_PARTY_BATCH17_SOURCES,
@@ -5502,6 +5562,10 @@ export function placeDirectoryRows(input: {
       PA_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
       OH_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
       COUNTY_PRIMARY_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
+      WV_SOS_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
+      COUNTY_PRIMARY_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
+      EV_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
+      STATE_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
       NJ_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
       MI_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
       IL_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
@@ -5669,6 +5733,10 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     PA_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
     OH_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
     COUNTY_PRIMARY_PARTY_BATCH21_SOURCES.some((s) => s.key === row.directory) ||
+    WV_SOS_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
+    COUNTY_PRIMARY_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
+    EV_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
+    STATE_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
     NJ_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
     MI_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
     IL_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
@@ -7736,6 +7804,26 @@ async function runRosters(
           COUNTY_PRIMARY_PARTY_BATCH21_SOURCES.some(
             (s) => s.state === 'IL' && stored?.payload.outcomes[s.key] === undefined,
           )) ||
+        (deps.directories === LOCAL_ROSTERS.directories &&
+          state === 'WV' &&
+          wvSosPartyBatch23Period(ctx.today) &&
+          WV_SOS_PARTY_BATCH23_SOURCES.some(
+            (s) => stored?.payload.outcomes[s.key] === undefined,
+          )) ||
+        (deps.directories === LOCAL_ROSTERS.directories &&
+          countyPrimaryBatch23Period(state, ctx.today) &&
+          COUNTY_PRIMARY_PARTY_BATCH23_SOURCES.some(
+            (s) => s.state === state && stored?.payload.outcomes[s.key] === undefined,
+          )) ||
+        (deps.directories === LOCAL_ROSTERS.directories &&
+          state === 'NY' &&
+          evPartyBatch23Period(ctx.today) &&
+          EV_PARTY_BATCH23_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (deps.directories === LOCAL_ROSTERS.directories &&
+          statePartyBatch23Period(ctx.today) &&
+          STATE_PARTY_BATCH23_SOURCES.some(
+            (s) => s.state === state && stored?.payload.outcomes[s.key] === undefined,
+          )) ||
         (state === 'NJ' &&
           njPartyBatch17Period(ctx.today) &&
           NJ_PARTY_BATCH17_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -8874,6 +8962,10 @@ const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
   ...PA_PARTY_BATCH21_SOURCES.map((s) => s.key),
   ...OH_PARTY_BATCH21_SOURCES.map((s) => s.key),
   ...COUNTY_PRIMARY_PARTY_BATCH21_SOURCES.map((s) => s.key),
+  ...WV_SOS_PARTY_BATCH23_SOURCES.map((s) => s.key),
+  ...COUNTY_PRIMARY_PARTY_BATCH23_SOURCES.map((s) => s.key),
+  ...EV_PARTY_BATCH23_SOURCES.map((s) => s.key),
+  ...STATE_PARTY_BATCH23_SOURCES.map((s) => s.key),
   ...NJ_PARTY_BATCH17_SOURCES.map((s) => s.key),
   ...MI_PARTY_BATCH17_SOURCES.map((s) => s.key),
   ...IL_PARTY_BATCH17_SOURCES.map((s) => s.key),
@@ -9011,6 +9103,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CO_CCCA_CLERKS.key, (ctx) => readCoCccaClerks(ctx)],
     [CO_CCI_COMMISSIONERS.key, (ctx) => readCoCciCommissioners(ctx)],
     ...CO_SPECIAL_DISTRICT_BOARD_READERS,
+    [CO_DEMOCRATIC_COUNTY_CHAIRS.key, (ctx) => readCoDemocraticCountyChairs(ctx)],
+    [CO_DEMOCRATIC_OFFICERS.key, (ctx) => readCoDemocraticOfficers(ctx)],
   ],
   CT: [
     ...ctBooks.map((s): DirectoryReader => [s.key, (ctx) => readCtTown(ctx, s)]),
@@ -9147,6 +9241,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [LA_LSA_SHERIFFS.key, readLaLsaSheriffs],
     [LA_LDAA_ATTORNEYS.key, readLaLdaaAttorneys],
     [LA_LAA_ASSESSORS.key, readLaLaaAssessors],
+    [
+      LA_DEMOCRATIC_STATE_CENTRAL_COMMITTEE.key,
+      (ctx) => readLaDemocraticStateCentralCommittee(ctx),
+    ],
   ],
   MA: [
     [MA_BOSTON_COUNCIL.key, readBostonCouncil],
@@ -9245,6 +9343,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       (ctx) => readEvPartyBatch19(ctx, 'mi-monroe-precinct-delegates'),
     ],
     ...MI_BATCH23_READERS,
+    [MI_CALHOUN_PRECINCT_DELEGATES.key, (ctx) => readMiCalhounPrecinctDelegates(ctx)],
   ],
   MN: [
     [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
@@ -9341,6 +9440,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NC_BUNCOMBE_DEMOCRATIC_COMMITTEE.key, readBuncombeDemocraticCommittee],
     [NC_NCARD_REGISTERS.key, readNcNcardRegisters],
     [NC_NCCDA_ATTORNEYS.key, readNcNccdaAttorneys],
+    [NC_DEMOCRATIC_OFFICERS.key, (ctx) => readNcDemocraticOfficers(ctx)],
+    [NC_REPUBLICAN_OFFICERS.key, (ctx) => readNcRepublicanOfficers(ctx)],
   ],
   NE: [
     [NE_DOR_ASSESSORS.key, readNeDorAssessors],
@@ -9359,6 +9460,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NH_NHSA_SHERIFFS.key, readNhNhsaSheriffs],
     [NH_NHDEEDS_REGISTERS.key, readNhNhdeedsRegisters],
     [NH_CONCORD_COUNCIL.key, readNhConcordCouncil],
+    [NH_DEMOCRATIC_OFFICERS.key, (ctx) => readNhDemocraticOfficers(ctx)],
   ],
   NM: [
     [NM_COUNTY_CLERKS.key, (ctx) => readNewMexicoCountyClerks(ctx)],
@@ -9369,6 +9471,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NM_ALBUQUERQUE_COUNCIL.key, readNmAlbuquerqueCouncil],
     [NM_DISTRICT_JUDGES.key, (ctx) => readNmDistrictJudges(ctx)],
     [NM_METRO_JUDGES.key, (ctx) => readNmMetroJudges(ctx)],
+    [NM_DEMOCRATIC_COUNTY_OFFICERS.key, (ctx) => readNmDemocraticCountyOfficers(ctx)],
   ],
   NV: [
     [NV_CLARK_COMMISSION.key, readClarkCommission],
@@ -9407,6 +9510,18 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       (ctx) => readNyWestchesterEvCountyCommittee(ctx),
     ],
     ...NY_BATCH23_READERS,
+    [
+      NY_ONEIDA_REPUBLICAN_COMMITTEE.key,
+      (ctx) => readEvPartyBatch23(ctx, 'ny-oneida-republican-committee'),
+    ],
+    [
+      NY_CATTARAUGUS_REPUBLICAN_COMMITTEE.key,
+      (ctx) => readEvPartyBatch23(ctx, 'ny-cattaraugus-republican-committee'),
+    ],
+    [
+      NY_PUTNAM_COUNTY_COMMITTEE.key,
+      (ctx) => readEvPartyBatch23(ctx, 'ny-putnam-county-committee'),
+    ],
   ],
   NJ: [
     [NJ_DCA, readNjMayors],
@@ -9552,6 +9667,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OR_UMATILLA_REPUBLICAN_PCP.key, (ctx) => readOrUmatillaRepublicanPcp(ctx)],
     [OR_TILLAMOOK_DEMOCRATIC_PCP.key, (ctx) => readOrTillamookDemocraticPcp(ctx)],
     [OR_TILLAMOOK_REPUBLICAN_PCP.key, (ctx) => readOrTillamookRepublicanPcp(ctx)],
+    [OR_CLATSOP_PCP.key, (ctx) => readOrClatsopPcp(ctx)],
   ],
   PA: [
     [PA_PLEAS.key, readPaPleas],
@@ -9615,6 +9731,9 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [PA_BLAIR_COUNTY_COMMITTEE.key, (ctx) => readPaBlairCountyCommittee(ctx)],
     [PA_LEBANON_COUNTY_COMMITTEE.key, (ctx) => readPaLebanonCountyCommittee(ctx)],
     [PA_MONROE_COUNTY_COMMITTEE.key, (ctx) => readPaMonroeCountyCommittee(ctx)],
+    [PA_SNYDER_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaSnyderDemocraticCommittee(ctx)],
+    [PA_ELK_DEMOCRATIC_COMMITTEE.key, (ctx) => readPaElkDemocraticCommittee(ctx)],
+    [PA_SUSQUEHANNA_COUNTY_COMMITTEE.key, (ctx) => readPaSusquehannaCountyCommittee(ctx)],
   ],
   IL: [
     ...illinoisTownships.map((s): DirectoryReader => [
@@ -9800,6 +9919,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_SAT_SHERIFFS.key, readTxSatSheriffs],
     [TX_ASKTED_SCHOOL_WEBSITES.key, readTxSchoolWebsites],
     [TX_CTAT_TREASURERS.key, readTxCtatTreasurers],
+    [
+      TX_DEMOCRATIC_STATE_EXECUTIVE_COMMITTEE.key,
+      (ctx) => readTxDemocraticStateExecutiveCommittee(ctx),
+    ],
   ],
   UT: [
     [UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)],
@@ -9868,6 +9991,30 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WV_WVML_MUNICIPAL_WEBSITES.key, readWvWvmlMunicipalWebsites],
     [WV_BERKELEY_COMMISSION.key, readBerkeleyCommission],
     [WV_CONSERVATION_SUPERVISORS.key, readWvConservationSupervisors],
+    [
+      WV_DEMOCRATIC_COUNTY_EXECUTIVE_COMMITTEES.key,
+      (ctx) => readWvDemocraticCountyExecutiveCommittees(ctx),
+    ],
+    [
+      WV_REPUBLICAN_COUNTY_EXECUTIVE_COMMITTEES.key,
+      (ctx) => readWvRepublicanCountyExecutiveCommittees(ctx),
+    ],
+    [
+      WV_DEMOCRATIC_STATE_EXECUTIVE_COMMITTEE.key,
+      (ctx) => readWvDemocraticStateExecutiveCommittee(ctx),
+    ],
+    [
+      WV_REPUBLICAN_STATE_EXECUTIVE_COMMITTEE.key,
+      (ctx) => readWvRepublicanStateExecutiveCommittee(ctx),
+    ],
+    [
+      WV_DEMOCRATIC_DISTRICT_EXECUTIVE_COMMITTEES.key,
+      (ctx) => readWvDemocraticDistrictExecutiveCommittees(ctx),
+    ],
+    [
+      WV_REPUBLICAN_DISTRICT_EXECUTIVE_COMMITTEES.key,
+      (ctx) => readWvRepublicanDistrictExecutiveCommittees(ctx),
+    ],
   ],
   WI: [
     [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
@@ -9917,6 +10064,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       WY_TETON_REPUBLICAN_PRECINCT_COMMITTEE.key,
       (ctx) => readWyTetonRepublicanPrecinctCommittee(ctx),
     ],
+    [WY_SWEETWATER_PRECINCT_COMMITTEE.key, (ctx) => readWySweetwaterPrecinctCommittee(ctx)],
   ],
 };
 

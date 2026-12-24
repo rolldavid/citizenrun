@@ -61109,3 +61109,601 @@
   notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Streamed transiently in memory; reads only town and supervisor names and drops all addresses, phones, and emails.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-democratic-county-executive-committees
+  kind: crawl_host
+  name: 'West Virginia Democratic County Executive Committees (2026-2030)'
+  publisher: 'West Virginia Secretary of State'
+  url: https://sos.wv.gov/media/517/download?inline
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official West Virginia Secretary of State statutory County Executive Committee membership PDF under W. Va. Code § 3-1-9 covering all 55 counties; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WV
+  hosts: [sos.wv.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.wv.gov/media/517/download?inline',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /media/ paths. Official statutory PDF lists sitting Democratic County Executive Committee members across all 55 WV counties with Elected/Appointed dates; omits VACANT seats and carries zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-republican-county-executive-committees
+  kind: crawl_host
+  name: 'West Virginia Republican County Executive Committees (2026-2030)'
+  publisher: 'West Virginia Secretary of State'
+  url: https://sos.wv.gov/media/512/download?inline
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official West Virginia Secretary of State statutory County Executive Committee membership PDF under W. Va. Code § 3-1-9 covering all 55 counties; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WV
+  hosts: [sos.wv.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.wv.gov/media/512/download?inline',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /media/ paths. Official statutory PDF lists sitting Republican County Executive Committee members across all 55 WV counties with Elected/Appointed dates; omits VACANT seats and carries zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-democratic-state-executive-committee
+  kind: crawl_host
+  name: 'West Virginia Democratic State Executive Committee (2026-2030)'
+  publisher: 'West Virginia Secretary of State'
+  url: https://sos.wv.gov/media/511/download?inline
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official West Virginia Secretary of State statutory State Executive Committee membership PDF under W. Va. Code § 3-1-9 across all 17 senatorial districts; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WV
+  hosts: [sos.wv.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.wv.gov/media/511/download?inline',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /media/ paths. Official statutory PDF lists sitting Democratic State Executive Committee members; omits VACANT seats and carries zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-republican-state-executive-committee
+  kind: crawl_host
+  name: 'West Virginia Republican State Executive Committee (2026-2030)'
+  publisher: 'West Virginia Secretary of State'
+  url: https://sos.wv.gov/media/516/download?inline
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official West Virginia Secretary of State statutory State Executive Committee membership PDF under W. Va. Code § 3-1-9 across all 17 senatorial districts; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WV
+  hosts: [sos.wv.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.wv.gov/media/516/download?inline',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /media/ paths. Official statutory PDF lists sitting Republican State Executive Committee members; omits VACANT seats and carries zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-democratic-district-executive-committees
+  kind: crawl_host
+  name: 'West Virginia Democratic Congressional, Senatorial, and Delegate Executive Committees (2026-2030)'
+  publisher: 'West Virginia Secretary of State'
+  url: https://sos.wv.gov/media/515/download?inline
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official West Virginia Secretary of State statutory Congressional, Senatorial, and Delegate Executive Committee membership PDFs under W. Va. Code § 3-1-9; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WV
+  hosts: [sos.wv.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.wv.gov/media/515/download?inline',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /media/ paths. Reads Democratic Congressional, Senatorial, and Delegate district executive committee PDFs; omits VACANT seats and carries zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-republican-district-executive-committees
+  kind: crawl_host
+  name: 'West Virginia Republican Congressional, Senatorial, and Delegate Executive Committees (2026-2030)'
+  publisher: 'West Virginia Secretary of State'
+  url: https://sos.wv.gov/media/510/download?inline
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official West Virginia Secretary of State statutory Congressional, Senatorial, and Delegate Executive Committee membership PDFs under W. Va. Code § 3-1-9; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WV
+  hosts: [sos.wv.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.wv.gov/media/510/download?inline',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /media/ paths. Reads Republican Congressional, Senatorial, and Delegate district executive committee PDFs; omits VACANT seats and carries zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-calhoun-precinct-delegates
+  kind: crawl_host
+  name: 'Calhoun County Democratic and Republican Precinct Delegates Elected August 4, 2026'
+  publisher: 'Calhoun County Clerk'
+  url: https://elections.calhouncountymi.gov/August2026/docs/SOV_Offical.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Calhoun County Clerk August 4, 2026 Primary Statement of Votes Cast PDF (OFFICIAL RESULTS, certified August 13, 2026, MCL 168.623a); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Calhoun County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [elections.calhouncountymi.gov]
+  robots_decisions:
+    - {
+        url: 'https://elections.calhouncountymi.gov/August2026/docs/SOV_Offical.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt returns 404 (no restrictions). Emits deterministic Democratic and Republican Precinct Delegate winners strictly outvoting cutoff ties and unresolved write-in totals; zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-clatsop-pcp
+  kind: crawl_host
+  name: 'Clatsop County Democratic and Republican Precinct Committeepersons Elected May 19, 2026'
+  publisher: 'Clatsop County Clerk & Elections'
+  url: https://www.clatsopcounty.gov/DocumentCenter/View/4394/May-19-2026-Primary-Election---Precinct-Committeeperson-Result-Summary
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Clatsop County Clerk May 19, 2026 Primary Precinct Committee Person Summary PDF (OFFICIAL RESULTS, ORS 248.015); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Clatsop County Clerk & Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OR
+  hosts: [www.clatsopcounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.clatsopcounty.gov/DocumentCenter/View/4394/May-19-2026-Primary-Election---Precinct-Committeeperson-Result-Summary',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /DocumentCenter/View/ paths. Emits deterministic Democratic and Republican PCP winners strictly outvoting cutoff ties and write-in totals; zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-sweetwater-precinct-committee
+  kind: crawl_host
+  name: 'Sweetwater County Democratic and Republican Precinct Committeemen and Committeewomen Elected August 18, 2026'
+  publisher: 'Sweetwater County Clerk'
+  url: https://cms7files.revize.com/sweetwaterwy24/2026%20Primary%20Official%20Election%20Summary.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Sweetwater County Clerk August 18, 2026 Primary Election Summary PDF (OFFICIAL RESULTS, W.S. 22-4-101); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Sweetwater County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WY
+  hosts: [cms7files.revize.com]
+  robots_decisions:
+    - {
+        url: 'https://cms7files.revize.com/sweetwaterwy24/2026%20Primary%20Official%20Election%20Summary.pdf',
+        decision: allowed,
+        rule: 'Allow: /*.pdf$',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows /*.pdf$ for User-agent *. Emits deterministic Democratic and Republican Precinct Committeeman and Committeewoman winners; zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-snyder-democratic-committee
+  kind: crawl_host
+  name: 'Snyder County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Snyder County Bureau of Elections'
+  url: https://www.snydercounty.org/wp-content/uploads/2026/06/Snyder-County-Official-Precinct-Summary-6.2.2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Snyder County May 19, 2026 General Primary Official Precinct Summary PDF (OFFICIAL RESULTS, 25 P.S. § 2837); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Snyder County Bureau of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [www.snydercounty.org]
+  robots_decisions:
+    - {
+        url: 'https://www.snydercounty.org/wp-content/uploads/2026/06/Snyder-County-Official-Precinct-Summary-6.2.2026.pdf',
+        decision: allowed,
+        rule: 'Allow: /wp-content/uploads/',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows /wp-content/uploads/. Emits deterministic Democratic County Committee winners strictly outvoting cutoff ties and write-in totals; zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-elk-democratic-committee
+  kind: crawl_host
+  name: 'Elk County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Elk County Elections & Voter Registration'
+  url: https://countyofelkpa.gov/wp-content/uploads/2026_PPrecinct.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Elk County May 19, 2026 General Primary Official Precinct Summary PDF (OFFICIAL RESULTS, 25 P.S. § 2837); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Elk County Elections & Voter Registration'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [countyofelkpa.gov]
+  robots_decisions:
+    - {
+        url: 'https://countyofelkpa.gov/wp-content/uploads/2026_PPrecinct.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Emits deterministic Democratic County Committee winners strictly outvoting cutoff ties and write-in totals; zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-susquehanna-county-committee
+  kind: crawl_host
+  name: 'Susquehanna County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Susquehanna County Board of Elections'
+  url: https://www.susqco.com/getmedia/5227690b-109d-4533-b0d8-61a6bf243605/2026-Primary-Official-Canvass-Report.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Susquehanna County May 19, 2026 Primary Official Canvass Report PDF (CERTIFICATION OF COMPUTATION, OFFICIAL, 25 P.S. § 2837); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Susquehanna County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [www.susqco.com]
+  robots_decisions:
+    - {
+        url: 'https://www.susqco.com/getmedia/5227690b-109d-4533-b0d8-61a6bf243605/2026-Primary-Official-Canvass-Report.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt imposes no restrictions. Emits deterministic ballot-listed Democratic and Republican County Committee winners strictly outvoting write-in totals; zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-oneida-republican-committee
+  kind: crawl_host
+  name: 'Oneida County Republican County Committee Elected June 23, 2026'
+  publisher: 'Oneida County Board of Elections'
+  url: https://app.enhancedvoting.com/results/public/oneida-county-ny/elections/2026JunePrimaryElection
+  terms_url: https://www.enhancedvoting.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Oneida County Board of Elections June 23, 2026 Primary Enhanced Voting certified JSON (isOfficialResults === true, N.Y. Elec. Law § 2-104); Enhanced Voting privacy policy imposes no restriction on reading public election results.'
+  licence_spdx: null
+  attribution: 'Oneida County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/oneida-county-ny/2026JunePrimaryElection/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt returns 404 (no restrictions). Emits deterministic Republican County Committee winners strictly outvoting cutoff ties and write-ins; zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-cattaraugus-republican-committee
+  kind: crawl_host
+  name: 'Cattaraugus County Republican County Committee Elected June 23, 2026'
+  publisher: 'Cattaraugus County Board of Elections'
+  url: https://app.enhancedvoting.com/results/public/cattaraugus-county-ny/elections/PE26
+  terms_url: https://www.enhancedvoting.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Cattaraugus County Board of Elections June 23, 2026 Primary Enhanced Voting certified JSON (isOfficialResults === true, N.Y. Elec. Law § 2-104); Enhanced Voting privacy policy imposes no restriction on reading public election results.'
+  licence_spdx: null
+  attribution: 'Cattaraugus County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/cattaraugus-county-ny/PE26/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt returns 404 (no restrictions). Emits deterministic ballot-listed Republican County Committee winners strictly outvoting cutoff ties and write-ins; zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-putnam-county-committee
+  kind: crawl_host
+  name: 'Putnam County Democratic and Republican County Committee Elected June 23, 2026'
+  publisher: 'Putnam County Board of Elections'
+  url: https://app.enhancedvoting.com/results/public/putnam-county-ny/elections/PE26
+  terms_url: https://www.enhancedvoting.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Putnam County Board of Elections June 23, 2026 Primary Enhanced Voting certified JSON (isOfficialResults === true, N.Y. Elec. Law § 2-104); Enhanced Voting privacy policy imposes no restriction on reading public election results.'
+  licence_spdx: null
+  attribution: 'Putnam County Board of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [app.enhancedvoting.com]
+  robots_decisions:
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/putnam-county-ny/PE26/data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt returns 404 (no restrictions). Emits deterministic Democratic and Republican County Committee winners strictly outvoting cutoff ties and write-ins; zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-democratic-state-central-committee
+  kind: crawl_host
+  name: 'Louisiana Democratic Party — Democratic State Central Committee (DSCC)'
+  publisher: 'Louisiana Democratic Party'
+  url: https://louisianadems.org/dscc/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Louisiana Democratic Party statutory Democratic State Central Committee membership PDF (La. R.S. 18:443); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Louisiana Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: LA
+  hosts: [louisianadems.org]
+  robots_decisions:
+    - {
+        url: 'https://louisianadems.org/dscc/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /dscc/ and /wp-content/uploads/ PDFs. Streams transiently and strips EMAIL column by x-coordinate before assembling text; zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-democratic-state-executive-committee
+  kind: crawl_host
+  name: 'Texas Democratic Party — State Democratic Executive Committee (SDEC) and DNC Members'
+  publisher: 'Texas Democratic Party'
+  url: https://www.texasdemocrats.org/governing-board
+  terms_url: https://www.texasdemocrats.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Texas Democratic Party Governing Board directory listing sitting State Democratic Executive Committee members across 38 congressional districts, caucus reps, and Texas DNC members. Its privacy policy covers SMS alerts and imposes no restriction on reading public rosters.'
+  licence_spdx: null
+  attribution: 'Texas Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TX
+  hosts: [www.texasdemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://www.texasdemocrats.org/governing-board',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly sets Allow: / for User-agent *. Reads only member names and SDEC/DNC seats; zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-democratic-officers
+  kind: crawl_host
+  name: 'North Carolina Democratic Party — State Officers and DNC Members'
+  publisher: 'North Carolina Democratic Party'
+  url: https://www.ncdp.org/leaders/ncdp/
+  terms_url: https://www.ncdp.org/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official North Carolina Democratic Party elected State Officers and DNC Members directories. Its privacy policy imposes no restriction on reading public rosters.'
+  licence_spdx: null
+  attribution: 'North Carolina Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NC
+  hosts: [www.ncdp.org]
+  robots_decisions:
+    - {
+        url: 'https://www.ncdp.org/leaders/ncdp/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Reads elected state officers and DNC members; excludes staff and drops mailto links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-republican-officers
+  kind: crawl_host
+  name: 'North Carolina Republican Party — State Party Officers and RNC Members'
+  publisher: 'North Carolina Republican Party'
+  url: https://www.nc.gop/party_officers
+  terms_url: https://www.nc.gop/privacy
+  terms_read_on: 2026-12-23
+  basis: 'Official North Carolina Republican Party State Party Officers and RNC Members directory. Its privacy policy imposes no restriction on reading public rosters.'
+  licence_spdx: null
+  attribution: 'North Carolina Republican Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NC
+  hosts: [www.nc.gop]
+  robots_decisions:
+    - {
+        url: 'https://www.nc.gop/party_officers',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /party_officers for User-Agent *. Reads only officer titles and member names; zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-democratic-county-chairs
+  kind: crawl_host
+  name: 'Colorado Democratic Party — County Party Chairs'
+  publisher: 'Colorado Democratic Party'
+  url: https://www.coloradodems.org/ourcounties
+  terms_url: https://www.coloradodems.org/rules-and-policies
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Democratic Party county directory listing sitting county chairs and co-chairs. Its rules and policies page imposes no restriction on reading public rosters.'
+  licence_spdx: null
+  attribution: 'Colorado Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.coloradodems.org]
+  robots_decisions:
+    - {
+        url: 'https://www.coloradodems.org/ourcounties',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /ourcounties for User-agent *. Omits vacant placeholder entries and carries zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-democratic-officers
+  kind: crawl_host
+  name: 'Colorado Democratic Party — State Officers, Appointed Officers, and DNC Members'
+  publisher: 'Colorado Democratic Party'
+  url: https://www.coloradodems.org/ourpeople
+  terms_url: https://www.coloradodems.org/rules-and-policies
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Democratic Party leadership directory listing elected state officers, appointed party officers, and DNC members. Its rules and policies page imposes no restriction on reading public rosters.'
+  licence_spdx: null
+  attribution: 'Colorado Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.coloradodems.org]
+  robots_decisions:
+    - {
+        url: 'https://www.coloradodems.org/ourpeople',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /ourpeople for User-agent *. Excludes paid CDP Staff entries and carries zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nm-democratic-county-officers
+  kind: crawl_host
+  name: 'Democratic Party of New Mexico — County Party Chairs and Vice Chairs'
+  publisher: 'Democratic Party of New Mexico'
+  url: https://www.nmdemocrats.org/about
+  terms_url: https://www.nmdemocrats.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Democratic Party of New Mexico county party directory listing sitting county chairs and vice chairs across 33 counties. Its privacy policy imposes no restriction on reading public rosters.'
+  licence_spdx: null
+  attribution: 'Democratic Party of New Mexico'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NM
+  hosts: [www.nmdemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://www.nmdemocrats.org/about',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Streams transiently and strips all email links, obfuscated email tokens, and phone numbers at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nh-democratic-officers
+  kind: crawl_host
+  name: 'New Hampshire Democratic Party — State Party Officers and DNC Members'
+  publisher: 'New Hampshire Democratic Party'
+  url: https://nhdp.org/officers-staff/
+  terms_url: https://nhdp.org/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official New Hampshire Democratic Party State Officers and DNC Members directory. Its privacy policy imposes no restriction on reading public rosters.'
+  licence_spdx: null
+  attribution: 'New Hampshire Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NH
+  hosts: [nhdp.org]
+  robots_decisions:
+    - {
+        url: 'https://nhdp.org/officers-staff/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /officers-staff/ (Crawl-delay: 10). Reads only OUR OFFICERS section and excludes paid NHDP staff; zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
