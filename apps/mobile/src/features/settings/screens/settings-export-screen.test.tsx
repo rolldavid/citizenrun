@@ -92,7 +92,7 @@ describe('SettingsExportScreenView', () => {
       expect(
         headings.map((heading) => heading.textContent),
         name,
-      ).toEqual(['Export your data']);
+      ).toEqual(['Export my data']);
     }
   });
 

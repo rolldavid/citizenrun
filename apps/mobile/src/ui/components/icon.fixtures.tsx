@@ -49,6 +49,8 @@ export const STATES = {
   edit: { name: 'edit' },
   trash: { name: 'trash' },
   lock: { name: 'lock' },
+  key: { name: 'key' },
+  doc: { name: 'doc' },
   link: { name: 'link' },
   tag: { name: 'tag' },
   camera: { name: 'camera' },

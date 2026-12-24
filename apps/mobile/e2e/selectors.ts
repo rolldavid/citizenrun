@@ -435,6 +435,8 @@ export const SELECTORS = {
     unreadBadge: 'messages.unread-badge',
     // The list pane beside the thread on a wide window.
     listPane: 'messages.list-pane',
+    // The button of the pane beside the list while no conversation is open.
+    paneNew: 'messages.pane-new',
   },
   profile: {
     screen: 'profile.screen',
@@ -539,10 +541,10 @@ export const SELECTORS = {
     rowExport: 'settings.row-export',
     rowDeleteAccount: 'settings.row-delete-account',
     rowAbout: 'settings.row-about',
-    rowTerms: 'settings.row-terms',
-    rowPrivacyPolicy: 'settings.row-privacy-policy',
-    rowContentPolicy: 'settings.row-content-policy',
-    rowSupport: 'settings.row-support',
+    // The settings list beside a page on a wide window, and the question about an unsaved change.
+    listPane: 'settings.list-pane',
+    unsavedKeep: 'settings.unsaved-keep',
+    unsavedDiscard: 'settings.unsaved-discard',
     logout: 'settings.logout',
     profile: 'settings.profile',
     profilePart: derived('settings.profile', (part: 'retry') => `settings.profile-${part}`),

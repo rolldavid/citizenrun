@@ -105,7 +105,7 @@ describe('SettingsProfileScreenView', () => {
       expect(
         headings.map((heading) => heading.textContent),
         name,
-      ).toEqual(['Edit profile']);
+      ).toEqual(['Profile']);
     }
   });
 

@@ -195,14 +195,14 @@ describe('SettingsBlockedScreenView', () => {
           const root = draw(vm, viewport, { theme });
           expect(root.textContent, name).not.toContain('{{');
           expect(root.textContent, name).not.toMatch(/\b(settings|profile|errors|common):/);
-          // The bar's title is the screen's one heading.
+          // The bar's title is the screen's one heading; beside the settings list, whose title is
+          // the page's first, the card's title stands one level down and there is no way back.
+          const alone = viewport === COMPACT;
           expect(
-            within(root)
-              .getAllByRole('heading', { level: 1 })
-              .map((heading) => heading.textContent),
+            within(root).getAllByRole('heading', { level: alone ? 1 : 2 })[0]?.textContent,
             name,
-          ).toEqual(['Blocked accounts']);
-          expect(screen.getByTestId('shell.app-bar-back'), name).toBeTruthy();
+          ).toBe('Blocked accounts');
+          expect(screen.queryAllByTestId('shell.app-bar-back'), name).toHaveLength(alone ? 1 : 0);
         }
       }
     }

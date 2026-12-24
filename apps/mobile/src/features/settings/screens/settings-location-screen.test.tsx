@@ -178,10 +178,22 @@ describe('SettingsLocationScreenView', () => {
       renderWithProviders(<SettingsLocationScreenView vm={vm} />);
       const root = rootOf(vm);
       expect(root.textContent, name).not.toContain('{{');
-      const headings = screen.getAllByRole('heading', { level: 1 });
-      expect(headings, name).toHaveLength(1);
-      if (name !== 'locationStateUnavailable') {
-        expect(headings[0]?.textContent, name).toBe('Location');
+      if (width < 600) {
+        const headings = screen.getAllByRole('heading', { level: 1 });
+        expect(headings, name).toHaveLength(1);
+        if (name !== 'locationStateUnavailable') {
+          expect(headings[0]?.textContent, name).toBe('Location');
+        }
+      } else {
+        // Beside the settings list, whose title is the page's first, it is one level down. The
+        // answer for a state not covered yet is a screen of its own and keeps its title.
+        const covered = name !== 'locationStateUnavailable';
+        const firsts = screen.queryAllByRole('heading', { level: 1 });
+        expect(firsts, name).toHaveLength(covered ? 0 : 1);
+        if (covered) {
+          const headings = screen.getAllByRole('heading', { level: 2 });
+          expect(headings[0]?.textContent, name).toBe('Location');
+        }
       }
     }
     setViewport(390, 844);

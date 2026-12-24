@@ -29,24 +29,20 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 const FIXTURES: Readonly<Record<string, SettingsViewModel>> = fixtures;
 type SettingsData = Extract<SettingsViewModel, { status: 'ready' }>['data'];
 
-const GROUPS = ['Your account', 'Alerts', 'Privacy and safety', 'Look', 'Your data', 'About'];
+const GROUPS = ['Account', 'App', 'Privacy', 'About'];
 const ROWS = [
   'settings.row-profile',
   'settings.row-issues',
   'settings.row-location',
   'settings.row-account',
+  'settings.row-appearance',
   'settings.row-notifications',
   'settings.row-calendar',
   'settings.row-privacy',
   'settings.row-blocked',
-  'settings.row-appearance',
   'settings.row-export',
-  'settings.row-delete-account',
   'settings.row-about',
-  'settings.row-terms',
-  'settings.row-privacy-policy',
-  'settings.row-content-policy',
-  'settings.row-support',
+  'settings.row-delete-account',
 ];
 
 /** Renders the screen in a window of one size, in place of whatever was drawn before. */
@@ -123,10 +119,10 @@ describe('SettingsScreenView', () => {
     expect(rowIds(root)).toEqual(ROWS);
 
     // Each navigation row is a link to its screen.
-    expect(screen.getByRole('link', { name: 'Edit profile' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Profile' }).getAttribute('href')).toBe(
       '/settings/profile',
     );
-    expect(screen.getByRole('link', { name: 'Your issues' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Issues' }).getAttribute('href')).toBe(
       '/settings/issues',
     );
     expect(screen.getByRole('link', { name: 'Delete account' }).getAttribute('href')).toBe(
@@ -171,35 +167,9 @@ describe('SettingsScreenView', () => {
     expect(root.textContent).not.toContain('Soon');
 
     const calendar = screen.getByTestId('settings.row-calendar');
-    expect(screen.getByRole('link', { name: 'Calendar feed' })).toBe(calendar);
-    expect(calendar.textContent).toBe('Calendar feed');
+    expect(screen.getByRole('link', { name: 'Calendar feeds' })).toBe(calendar);
+    expect(calendar.textContent).toBe('Calendar feeds');
     expect(calendar.getAttribute('href')).toBe('/settings/calendar');
-  });
-
-  it('the three legal rows use the same opener', () => {
-    const onOpenLegal = vi.fn();
-    draw(withData({ onOpenLegal }));
-    const { legal } = fixtures.settingsDefault.data;
-
-    fireEvent.click(screen.getByTestId('settings.row-terms'));
-    expect(onOpenLegal).toHaveBeenLastCalledWith(legal.terms);
-    fireEvent.click(screen.getByTestId('settings.row-privacy-policy'));
-    expect(onOpenLegal).toHaveBeenLastCalledWith(legal.privacyPolicy);
-    fireEvent.click(screen.getByTestId('settings.row-content-policy'));
-    expect(onOpenLegal).toHaveBeenLastCalledWith(legal.contentPolicy);
-    expect(onOpenLegal).toHaveBeenCalledTimes(3);
-    // The pages are the server's and no route of the app: a row is never a link to one.
-    for (const id of [
-      'settings.row-terms',
-      'settings.row-privacy-policy',
-      'settings.row-content-policy',
-      'settings.row-support',
-    ]) {
-      const row = screen.getByTestId(id);
-      expect(row.getAttribute('href'), id).toBeNull();
-      expect(row.querySelector('a'), id).toBeNull();
-      expect(row.closest('a'), id).toBeNull();
-    }
   });
 
   it('log out', () => {
@@ -223,75 +193,27 @@ describe('SettingsScreenView', () => {
     expect(waiting).not.toHaveBeenCalled();
   });
 
-  it('keeps the log-out button at every width', () => {
-    for (const [width, height] of [
-      [390, 844],
-      [820, 1180],
-      [1440, 900],
-    ] as const) {
-      const root = drawAt(fixtures.settingsDefault, width, height);
-      const button = within(root).getByTestId('settings.logout');
-      expect(button.textContent, String(width)).toBe('Log out');
-      // The way out stands after every row, at every width.
-      const rows = rowIds(root);
-      expect(rows, String(width)).toEqual(ROWS);
-      const last = within(root).getByTestId(ROWS[ROWS.length - 1] ?? '');
-      expect(
-        last.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
-        String(width),
-      ).not.toBe(0);
+  it('each row is an icon and a name, and leads to its page', () => {
+    draw(fixtures.settingsDefault);
+    for (const id of ROWS) {
+      const row = screen.getByTestId(id);
+      expect(row.getAttribute('href'), id).toBe(id.replace('settings.row-', '/settings/'));
+      // A chevron stands after the name, but not where the account ends.
+      expect(row.querySelectorAll('svg'), id).toHaveLength(
+        id === 'settings.row-delete-account' ? 1 : 2,
+      );
     }
   });
 
-  it('Contact support opens /support', () => {
-    expect(fixtures.settingsDefault.data.legal.support).toBe('/support');
-    // The row is drawn whether or not a support address is set, and never writes a mail.
-    const onContactSupport = vi.fn();
-    for (const data of [
-      { supportEmail: null, onContactSupport: null },
-      { supportEmail: fixtures.settingsSupport.data.supportEmail, onContactSupport },
-    ]) {
-      const onOpenLegal = vi.fn();
-      const root = draw(withData({ ...data, onOpenLegal }));
-      expect(rowIds(root)).toEqual(ROWS);
-      const row = screen.getByTestId('settings.row-support');
-      expect(row.textContent).toBe('Contact support');
-      // The last row of its group, with the chevron of a row that leads somewhere.
-      expect(row.querySelector('svg')).not.toBeNull();
-      fireEvent.click(row);
-      expect(onOpenLegal).toHaveBeenCalledTimes(1);
-      expect(onOpenLegal).toHaveBeenLastCalledWith('/support');
-    }
-    expect(onContactSupport).not.toHaveBeenCalled();
-  });
-
-  it('appearance shows the choice', () => {
-    draw(fixtures.settingsDefault);
-    expect(screen.getByTestId('settings.row-appearance').textContent).toBe(
-      'Appearance Match my device',
-    );
-    draw(withData({ themeChoice: 'dark' }));
-    expect(screen.getByTestId('settings.row-appearance').textContent).toBe('Appearance Dark');
-    draw(withData({ themeChoice: 'light' }));
-    expect(screen.getByTestId('settings.row-appearance').textContent).toBe('Appearance Light');
-  });
-
-  it('shows the location value', () => {
-    draw(fixtures.settingsDefault);
-    expect(screen.getByTestId('settings.row-location').textContent).toBe('Location Not set');
-    draw(fixtures.settingsRowLocationSet);
-    expect(screen.getByTestId('settings.row-location').textContent).toBe('Location Set');
-    draw(fixtures.settingsRowLocationApprox);
-    expect(screen.getByTestId('settings.row-location').textContent).toBe('Location From your ZIP');
-    // Drawn as the Appearance row draws its value, in the account group after the issues.
-    const root = draw(fixtures.settingsRowLocationSet);
-    const ids = rowIds(root);
-    expect(ids.indexOf('settings.row-location')).toBe(ids.indexOf('settings.row-issues') + 1);
-    const valueOf = (id: string): HTMLElement | undefined =>
-      within(screen.getByTestId(id)).getAllByText(/./)[1];
-    expect(valueOf('settings.row-location')?.style.cssText).toBe(
-      valueOf('settings.row-appearance')?.style.cssText,
-    );
+  it('the way out and the end of the account close the list, on a card of their own', () => {
+    const root = draw(fixtures.settingsDefault);
+    const logout = within(root).getByTestId('settings.logout');
+    const about = within(root).getByTestId('settings.row-about');
+    const end = within(root).getByTestId('settings.row-delete-account');
+    expect(about.compareDocumentPosition(logout) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(logout.compareDocumentPosition(end) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(logout.parentElement?.contains(end)).toBe(true);
+    expect(logout.parentElement?.contains(about)).toBe(false);
   });
 
   it('shows no admin row', () => {
@@ -309,7 +231,7 @@ describe('SettingsScreenView', () => {
       within(loading)
         .getAllByRole('heading', { level: 2 })
         .map((group) => group.textContent),
-    ).toEqual(['Your account']);
+    ).toEqual(['Account']);
     expect(loading.querySelectorAll('[role="progressbar"]')).toHaveLength(3);
     expect(within(loading).getAllByRole('progressbar')).toHaveLength(1);
     expect(rowIds(loading)).toEqual([]);

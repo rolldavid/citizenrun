@@ -85,6 +85,8 @@ const SET = [
   'edit',
   'trash',
   'lock',
+  'key',
+  'doc',
   'link',
   'tag',
   'camera',
@@ -182,7 +184,7 @@ describe('Icon', () => {
   });
 
   it("the set is exactly C-Icon's 68 names", () => {
-    expect(SET).toHaveLength(68);
+    expect(SET).toHaveLength(70);
     expect(Object.keys(ICONS)).toEqual([...SET]);
     expect(ICON_NAMES).toEqual([...SET]);
   });

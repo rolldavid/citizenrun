@@ -15,6 +15,7 @@ import { CloseIcon } from './close';
 import { CoinsIcon } from './coins';
 import { CollapseIcon } from './collapse';
 import { CommentIcon } from './comment';
+import { DocIcon } from './doc';
 import type { IconComponent } from './draw';
 import { EditIcon } from './edit';
 import { ErrorIcon } from './error';
@@ -30,6 +31,7 @@ import { HomeIcon } from './home';
 import { HomeFilledIcon } from './home-filled';
 import { ImageIcon } from './image';
 import { InfoIcon } from './info';
+import { KeyIcon } from './key';
 import { LayersIcon } from './layers';
 import { LinkIcon } from './link';
 import { LockIcon } from './lock';
@@ -115,6 +117,8 @@ export const ICONS = {
   edit: EditIcon,
   trash: TrashIcon,
   lock: LockIcon,
+  key: KeyIcon,
+  doc: DocIcon,
   link: LinkIcon,
   tag: TagIcon,
   camera: CameraIcon,
