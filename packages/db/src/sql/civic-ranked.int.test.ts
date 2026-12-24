@@ -235,7 +235,21 @@ describe('rankedScanRound', () => {
     // reading the rows too, and any index of the table would do.
     await db.execute(sql`insert into office_issues (office_id, issue_id, relevance)
                          select o.id, i.id, 2 from offices o cross join issues i on conflict do nothing`);
-    await db.execute(sql`vacuum analyze office_issues`);
+    // A snapshot open elsewhere, autovacuum's own among them, leaves the pages unmarked: vacuum until all are.
+    await expect
+      .poll(
+        async () => {
+          await db.execute(sql`vacuum analyze office_issues`);
+          const [table] = await db.execute<{ marked: boolean }>(
+            sql`select relpages > 0 and relallvisible = relpages as marked
+                from pg_class where oid = 'office_issues'::regclass`,
+            'objects',
+          );
+          return table?.marked;
+        },
+        { timeout: 20_000, interval: 100 },
+      )
+      .toBe(true);
     const plans = await db.transaction(async (tx) => {
       await tx.execute(sql`set local enable_seqscan = off`);
       await tx.execute(sql`set local enable_bitmapscan = off`);
