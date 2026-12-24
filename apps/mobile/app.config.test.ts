@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { buildConfig, googleIosUrlScheme } from './app.config.ts';
 import type { BrandJson, BuildInput } from './app.config.ts';
+import { addNewestLink } from './newest-link.config.ts';
 
 const MOBILE_DIR = import.meta.dirname;
 const ROOT_DIR = resolve(MOBILE_DIR, '../..');
@@ -121,6 +122,7 @@ const PLUGIN_ORDER = [
   'expo-apple-authentication',
   '@maplibre/maplibre-react-native',
   'react-native-compressor',
+  './newest-link.config.ts',
 ];
 
 // The Google sign-in library's pods that need module maps, while its own plugin entry is omitted.
@@ -672,6 +674,18 @@ describe('buildConfig', () => {
       },
     ]);
     expect(config.plugins?.map(pluginName)).toEqual(PLUGIN_ORDER);
+  });
+
+  it('the Android activity keeps the newest link it was opened with', () => {
+    const activity = 'class MainActivity : ReactActivity() {\n  fun a() {\n  }\n}\n';
+    const changed = addNewestLink(activity);
+    expect(changed).toMatch(
+      /^class MainActivity : ReactActivity\(\) \{\n {2}fun a\(\) \{\n {2}\}\n[^]*override fun onNewIntent\(intent: android\.content\.Intent\) \{\n {4}setIntent\(intent\)\n {4}super\.onNewIntent\(intent\)\n {2}\}\n\}\n$/,
+    );
+    expect(addNewestLink(changed)).toBe(changed);
+    expect(() => addNewestLink(activity.replace('fun a()', 'fun onNewIntent()'))).toThrow(
+      'newest-link',
+    );
   });
 
   it('a missing native text stops the build, naming the key', () => {

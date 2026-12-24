@@ -451,6 +451,7 @@ export const links: Links = {
   runViewTransition: transition,
   subscribeHistoryStep,
   holdBack,
+  newestLink: () => null,
 };
 
 export type * from './types';

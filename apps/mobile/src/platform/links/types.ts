@@ -126,4 +126,7 @@ export interface Links {
    *  called, `onBack` runs in place of the navigation. Android: the back button and gesture. Web: a step through
    *  the browser's history, which is undone, a swipe between pages included. iOS has no such Back. */
   readonly holdBack: (onBack: () => void) => Unsubscribe;
+  /** Phones: the newest link the system opened the app with since its process began, one that came before any of
+   *  the app's code ran included; null without one. Web: null, the page's address is its link. */
+  readonly newestLink: () => string | null;
 }
