@@ -141,6 +141,13 @@ describe('buildLanding', () => {
     expect(moved.sample).toBe('ready');
     expect(buildLanding(input({ data: null, highlightsPending: true })).sample).toBe('loading');
     expect(buildLanding(input({ data: null })).sample).toBe('none');
+    // The one with the most of its sentence known stands first, as the server puts it.
+    const known = { ...CLERK, hoursPerWeek: 12 };
+    const unknown = { ...COUNCIL, hoursPerWeek: null };
+    const both = buildLanding(
+      input({ data: null, highlights: { offices: [unknown, known], strip: [] } }),
+    );
+    expect(both.featured?.office).toBe(known);
     // The server looked and found none: nothing takes the card's place later.
     const none = buildLanding(input({ data: { offices: [] }, highlights }));
     expect(none.sample).toBe('none');

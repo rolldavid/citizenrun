@@ -160,7 +160,9 @@ async function stillRunning(db: Db, ids: readonly string[]): Promise<Set<string>
   return new Set(rows.map((row) => row.id));
 }
 
-type Kept<T> = { get(now: Date): Promise<T> };
+/** What was read, and the instant (epoch ms) from which it is read again. */
+type KeptValue<T> = { value: T; staleAt: number };
+type Kept<T> = { get(now: Date): Promise<KeptValue<T>> };
 
 /**
  * Keeps one read for `keepMs`; two requests that miss together share it. A read that fails answers
@@ -174,28 +176,26 @@ function kept<T>(
   read: (now: Date) => Promise<T>,
 ): Kept<T> {
   let last = empty;
-  let entry: { staleAt: number; value: Promise<T> } | null = null;
+  let entry: { staleAt: number; answer: Promise<KeptValue<T>> } | null = null;
+  const readAt = async (now: Date): Promise<KeptValue<T>> => {
+    try {
+      last = await read(now);
+      return { value: last, staleAt: now.getTime() + keepMs };
+    } catch (error) {
+      deps.logger.warn('explore.landing_failed', { part, errorClass: errorClassOf(error) });
+      return { value: last, staleAt: now.getTime() + LANDING_IDS_RETRY_MS };
+    }
+  };
   return {
     get(now) {
       if (entry === null || now.getTime() >= entry.staleAt) {
-        const made: { staleAt: number; value: Promise<T> } = {
-          staleAt: now.getTime() + keepMs,
-          value: read(now),
-        };
-        made.value = made.value.then(
-          (value) => {
-            last = value;
-            return value;
-          },
-          (error: unknown) => {
-            deps.logger.warn('explore.landing_failed', { part, errorClass: errorClassOf(error) });
-            made.staleAt = now.getTime() + LANDING_IDS_RETRY_MS;
-            return last;
-          },
-        );
+        const made = { staleAt: now.getTime() + keepMs, answer: readAt(now) };
+        void made.answer.then(({ staleAt }) => {
+          made.staleAt = staleAt;
+        });
         entry = made;
       }
-      return entry.value;
+      return entry.answer;
     },
   };
 }
@@ -221,11 +221,18 @@ function sourceOf(deps: Deps): Source {
   return source;
 }
 
+/**
+ * The ids of the landing page's offices, the soonest deadline first, and the instant from which they are
+ * chosen again. `GET /v1/landing` and the page the server writes both show these.
+ */
+export function landingOfficeIds(deps: Deps, now: Date): Promise<KeptValue<string[]>> {
+  return sourceOf(deps).offices.get(now);
+}
+
 /** E-EXP-07: the same for every caller, signed in or not; nothing in it depends on who asks. */
 export async function landingHighlights(deps: Deps, now: Date): Promise<LandingHighlights> {
-  const source = sourceOf(deps);
-  const officeIds = await source.offices.get(now);
-  const strip = await source.strip.get(now);
+  const { value: officeIds } = await landingOfficeIds(deps, now);
+  const { value: strip } = await sourceOf(deps).strip.get(now);
   const ctx = civicReadContextOf(deps);
   const viewerId = null;
   const publicPosts = await stillPublicPosts(deps.db, strip.posts);

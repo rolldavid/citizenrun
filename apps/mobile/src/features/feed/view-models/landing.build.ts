@@ -1,3 +1,4 @@
+import { featuredFirst } from '@citizenrun/shared';
 import type { LandingHighlights, LandingStripItem, OfficeSummary } from '@citizenrun/shared';
 
 import type { PublicPageChrome } from '@/features/nudges';
@@ -118,8 +119,8 @@ export function buildLanding(input: LandingInput): LandingViewModel {
   const { data, highlights, next, askForAccount, subjectOf } = input;
   // Rule N2.
   const signUpHref = next === null ? '/sign-in' : signInHref(safeInternalPath(next));
-  // The page's own offices, or the ones asked for where the page was reached inside the app.
-  const offices = data === null ? (highlights?.offices ?? []) : data.offices;
+  // The page's own offices, or the same ones asked for where the page was reached inside the app.
+  const offices = data === null ? featuredFirst(highlights?.offices ?? []) : data.offices;
   const [featured, ...rest] = offices.map((office) =>
     visitorOfficeEntry(office, askForAccount, subjectOf.office),
   );
