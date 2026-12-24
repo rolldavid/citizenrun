@@ -45,6 +45,7 @@ type SkipReason =
   | 'no_postal_address'
   | 'not_declared'
   | 'deadline_passed'
+  | 'deadline_unknown'
   | 'declaration_ended'
   | 'cap'
   | 'no_support_email'
@@ -200,8 +201,12 @@ function checkDeadlineEmail(
       : { skip: 'declaration_ended' };
   }
   // Email is for declared offices only.
-  if (facts.declaration?.isOpen !== true || facts.reminder === null) {
+  if (facts.declaration?.isOpen !== true) {
     return { skip: 'not_declared' };
+  }
+  // No current row states the deadline any more.
+  if (facts.reminder === null) {
+    return { skip: 'deadline_unknown' };
   }
   const days = daysUntil(facts.reminder.closesOn, facts.office.timezone, now);
   return days < 0 ? { skip: 'deadline_passed' } : { skip: null, to: user.email, days };

@@ -3,7 +3,6 @@ import {
   DeadlineReminderTargetSchema,
   targetSchemaFor,
   declarations,
-  filingTracks,
   jurisdictions,
   notifications,
   offices,
@@ -13,7 +12,8 @@ import type { Db } from '@citizenrun/db';
 import { SuspendedReasonSchema } from '@citizenrun/shared';
 import type { AccountNoticeKind, SuspendedReason } from '@citizenrun/shared';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
-import { isTrackKind, trackSelected } from './ballot-track.ts';
+import { currentDeadline, loadReminderElections } from './reminder-deadline.ts';
+import type { Confidence } from './reminder-deadline.ts';
 
 /** What a deadline email reads from current rows when it is sent */
 export type DeadlineEmailFacts = {
@@ -28,15 +28,11 @@ export type DeadlineEmailFacts = {
   office: { title: string; slug: string; timezone: string | null };
   /** The recipient's declaration on the office: the target's for a change, the open one for a reminder. */
   declaration: { isOpen: boolean; isPublic: boolean; nameInAlerts: boolean } | null;
-  /** `deadline_reminder` only, from the stored target. */
+  /** `deadline_reminder` only: the deadline as current rows state it; null when none does. */
   reminder: { electionId: string; closesOn: string; closesTime: string | null } | null;
   /** The selected track, `deadline_reminder` only. */
-  track: { confidence: 'high' | 'medium' | 'low'; sourceUrl: string | null } | null;
+  track: { confidence: Confidence; sourceUrl: string | null } | null;
 };
-
-function isConfidence(value: string): value is 'high' | 'medium' | 'low' {
-  return value === 'high' || value === 'medium' || value === 'low';
-}
 
 const DECLARATION_COLUMNS = {
   endedAt: declarations.endedAt,
@@ -44,39 +40,6 @@ const DECLARATION_COLUMNS = {
   nameInAlerts: declarations.nameInAlerts,
   ballotLine: declarations.ballotLine,
 };
-
-// The track of the reminder's election closing on its stored date that the ballot line selects,
-// the declarer's own before the incumbent track (which every line keeps beside its own), else the
-// first such track, else null: the stored date and time already hold the headline values.
-async function selectedTrack(
-  db: Db,
-  reminder: { electionId: string; closesOn: string },
-  ballotLine: string | null,
-  partisan: boolean | null,
-): Promise<DeadlineEmailFacts['track']> {
-  // Every track of the election: which one the line selects depends on all of them (D-959).
-  // index: filing_tracks_track_key
-  const tracks = await db
-    .select({
-      track: filingTracks.track,
-      closesOn: filingTracks.closesOn,
-      confidence: filingTracks.confidence,
-      sourceUrl: filingTracks.sourceUrl,
-    })
-    .from(filingTracks)
-    .where(eq(filingTracks.electionId, reminder.electionId))
-    .orderBy(asc(filingTracks.track));
-  const kinds = tracks.map((row) => row.track);
-  const rows = tracks.filter((row) => row.closesOn === reminder.closesOn);
-  const selected = rows.filter(
-    (row) => isTrackKind(row.track) && trackSelected(ballotLine, partisan, row.track, kinds),
-  );
-  const chosen = selected.find((row) => row.track !== 'incumbent') ?? selected[0] ?? rows[0];
-  if (chosen === undefined || !isConfidence(chosen.confidence)) {
-    return null;
-  }
-  return { confidence: chosen.confidence, sourceUrl: chosen.sourceUrl };
-}
 
 /**
  * The facts of one deadline email, read when it is sent. Null when the notification is gone or is
@@ -119,7 +82,6 @@ export async function loadDeadlineEmailFacts(
     .select({
       title: offices.title,
       slug: offices.slug,
-      partisan: offices.partisan,
       timezone: jurisdictions.timezone,
     })
     .from(offices)
@@ -148,18 +110,23 @@ export async function loadDeadlineEmailFacts(
     .orderBy(asc(declarations.id))
     .limit(1);
 
-  const reminder: DeadlineEmailFacts['reminder'] =
+  // The deadline as it stands now: the stored one may have moved since the row was written.
+  const deadline =
     reminderTarget === null
+      ? null
+      : currentDeadline(
+          (await loadReminderElections(db, [reminderTarget.id])).get(reminderTarget.id),
+          { closesOn: reminderTarget.closes_on, closesTime: reminderTarget.closes_time },
+          declaration === undefined ? null : { ballotLine: declaration.ballotLine },
+        );
+  const reminder: DeadlineEmailFacts['reminder'] =
+    reminderTarget === null || deadline === null
       ? null
       : {
           electionId: reminderTarget.id,
-          closesOn: reminderTarget.closes_on,
-          closesTime: reminderTarget.closes_time,
+          closesOn: deadline.closesOn,
+          closesTime: deadline.closesTime,
         };
-  const track =
-    reminder === null
-      ? null
-      : await selectedTrack(db, reminder, declaration?.ballotLine ?? null, office.partisan);
 
   return {
     userId: row.userId,
@@ -180,7 +147,7 @@ export async function loadDeadlineEmailFacts(
             nameInAlerts: declaration.nameInAlerts,
           },
     reminder,
-    track,
+    track: deadline?.track ?? null,
   };
 }
 

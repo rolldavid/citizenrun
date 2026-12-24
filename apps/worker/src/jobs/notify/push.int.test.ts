@@ -22,6 +22,7 @@ import {
   insertBlock,
   insertConversation,
   insertDeclaration,
+  insertElection,
   insertHelpOffer,
   insertJurisdiction,
   insertMessage,
@@ -475,6 +476,44 @@ describe('J-notify.push', () => {
     await run(single(reminder.id), DAY, push);
     expect(push.messages[0]?.body).toBe(`Filing for ${target.title} closes in 14 days.`);
     expect(push.messages[0]?.data.url).toBe(`/office/${target.slug}`);
+  });
+
+  it('a reminder counts to the deadline as it stands when it is sent', async () => {
+    const target = await office();
+    const user = await recipient();
+    await token(user.id, 'America/Los_Angeles');
+    // The deadline moved a week later after the reminder was written.
+    const election = await insertElection(getTestDb(), {
+      officeId: target.id,
+      filingDeadline: '2027-03-23',
+    });
+    const reminder = await row(
+      user.id,
+      'deadline_reminder',
+      { ...reminderTarget(target.id), id: election.id },
+      DAY,
+    );
+    const push = new FakePush();
+    await run(single(reminder.id), DAY, push);
+    expect(push.messages[0]?.body).toBe(`Filing for ${target.title} closes in 21 days.`);
+  });
+
+  it('a reminder is not pushed when no row states its deadline any more', async () => {
+    const target = await office();
+    const user = await recipient();
+    await token(user.id, 'America/Los_Angeles');
+    const election = await insertElection(getTestDb(), { officeId: target.id });
+    const reminder = await row(
+      user.id,
+      'deadline_reminder',
+      { ...reminderTarget(target.id), id: election.id },
+      DAY,
+    );
+    const push = new FakePush();
+    const result = await run(single(reminder.id), DAY, push);
+    expect(result.outcome).toBe('completed');
+    expect(push.messages).toEqual([]);
+    expect(await pushedAt(reminder.id)).toBeNull();
   });
 
   it('data holds ids only', async () => {

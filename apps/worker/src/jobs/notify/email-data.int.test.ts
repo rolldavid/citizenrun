@@ -1,4 +1,4 @@
-import { deadlineChangedRow, deadlineReminderRow } from '@citizenrun/db';
+import { deadlineChangedRow, deadlineReminderRow, filingTracks } from '@citizenrun/db';
 import {
   getTestDb,
   insertDeclaration,
@@ -10,6 +10,7 @@ import {
   insertUser,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
+import { and, eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { loadDeadlineEmailFacts } from './email-data.ts';
 
@@ -21,7 +22,12 @@ async function partisanOffice() {
   const db = getTestDb();
   const jurisdiction = await insertJurisdiction(db, { timezone: 'America/New_York' });
   const office = await insertOffice(db, { jurisdictionId: jurisdiction.id, partisan: true });
-  const election = await insertElection(db, { officeId: office.id, electionDate: '2027-11-02' });
+  const election = await insertElection(db, {
+    officeId: office.id,
+    electionDate: '2027-11-02',
+    filingDeadline: CLOSES_ON,
+    filingDeadlineTime: '17:00',
+  });
   await insertFilingTrack(db, {
     electionId: election.id,
     track: 'party_primary',
@@ -141,7 +147,7 @@ describe('loadDeadlineEmailFacts', () => {
     });
   });
 
-  it('falls back to no track', async () => {
+  it("names the track's date and time as they stand when the email is sent", async () => {
     const db = getTestDb();
     const { office, election } = await partisanOffice();
     const user = await insertUser(db);
@@ -150,15 +156,42 @@ describe('loadDeadlineEmailFacts', () => {
       officeId: office.id,
       ballotLine: 'independent',
     });
-    const id = await reminderFor(user.id, office.id, election.id, declared.id, '2027-04-02');
+    // Written when the independent track still closed on another day.
+    const id = await reminderFor(user.id, office.id, election.id, declared.id, '2027-03-29');
+    await db
+      .update(filingTracks)
+      .set({ closesTime: '12:00' })
+      .where(and(eq(filingTracks.electionId, election.id), eq(filingTracks.track, 'independent')));
 
     const facts = await loadDeadlineEmailFacts(db, id, 'deadline_reminder');
 
     expect(facts?.reminder).toEqual({
       electionId: election.id,
-      closesOn: '2027-04-02',
-      closesTime: '17:00',
+      closesOn: CLOSES_ON,
+      closesTime: '12:00',
     });
+    expect(facts?.track).toEqual({ confidence: 'low', sourceUrl: null });
+  });
+
+  it('holds no reminder when no row states the deadline any more', async () => {
+    const db = getTestDb();
+    const { office, election } = await partisanOffice();
+    const user = await insertUser(db);
+    const declared = await insertDeclaration(db, {
+      userId: user.id,
+      officeId: office.id,
+      ballotLine: 'independent',
+    });
+    const id = await reminderFor(user.id, office.id, election.id, declared.id);
+    await db
+      .update(filingTracks)
+      .set({ closesOn: null, closesTime: null })
+      .where(and(eq(filingTracks.electionId, election.id), eq(filingTracks.track, 'independent')));
+
+    const facts = await loadDeadlineEmailFacts(db, id, 'deadline_reminder');
+
+    expect(facts?.declaration?.isOpen).toBe(true);
+    expect(facts?.reminder).toBeNull();
     expect(facts?.track).toBeNull();
   });
 
