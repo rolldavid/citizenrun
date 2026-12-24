@@ -227,6 +227,29 @@ export const offices = pgTable(
     index('offices_state_overall')
       .on(table.state, table.overallBase.desc().nullsLast(), table.id)
       .where(sql`${table.retiredAt} is null and not ${table.placeholder}`),
+    // Every column a filtered office list sorts and filters by, so the list reads this index alone.
+    index('offices_list')
+      .on(
+        table.state,
+        table.id,
+        table.officeTypeId,
+        table.jurisdictionId,
+        table.districtId,
+        table.rankBase,
+        table.overallBase,
+        table.scale,
+        table.pivot,
+        table.termFactor,
+        table.ease,
+        table.paySortCents,
+        table.termPayCents,
+        table.effectiveHourlyCents,
+        table.nextFilingDeadline,
+        table.payAnnualCents,
+        table.fitsDayJob,
+        table.hoursPerWeek,
+      )
+      .where(sql`${table.retiredAt} is null and not ${table.placeholder}`),
   ],
 );
 
@@ -333,6 +356,7 @@ export const officeIssues = pgTable(
     }),
     check('office_issues_relevance_check', sql`${table.relevance} between 1 and 3`),
     index('office_issues_issue').on(table.issueId, table.relevance.desc().nullsFirst()),
+    index('office_issues_list').on(table.issueId, table.officeId, table.relevance),
   ],
 );
 
