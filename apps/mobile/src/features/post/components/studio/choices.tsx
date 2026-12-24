@@ -19,6 +19,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { letterDrop } from '@/features/post/view-models/slide-letters';
 import { FaceText } from '@/ui/components/face-text';
 import { Icon } from '@/ui/components/icon';
 import { SegmentedControl } from '@/ui/components/segmented-control';
@@ -68,16 +69,15 @@ export function SlideFaceText({
   children: string;
 }): JSX.Element {
   const fontSize = points * SLIDE_FONTS[font].sizeFactor;
-  return (
-    <FaceText
-      face={slideFieldFace(font)}
-      points={fontSize}
-      line={Math.ceil(fontSize * SLIDE_FONTS[font].lineStep)}
-      color={color}
-    >
+  const line = Math.ceil(fontSize * SLIDE_FONTS[font].lineStep);
+  const drop = letterDrop(font, fontSize, line);
+  const letters = (
+    <FaceText face={slideFieldFace(font)} points={fontSize} line={line} color={color}>
       {children}
     </FaceText>
   );
+  if (drop === 0) return letters;
+  return <View style={{ transform: [{ translateY: drop }] }}>{letters}</View>;
 }
 
 /** C-FontPicker: the six faces, each drawn in itself. With no value a press adds a text in that face. */

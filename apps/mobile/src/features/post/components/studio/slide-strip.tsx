@@ -323,7 +323,8 @@ export function SlideStrip({
     }),
   );
 
-  // The slide in view is in the row's view too.
+  // The slide in view is in the row's view too; a phone's row scrolls only once it is measured.
+  const [content, setContent] = useState(0);
   const carriedId = carried?.id;
   const viewed = cellAt(Math.max(at, 0), perRow, cell).x;
   useEffect(() => {
@@ -334,7 +335,7 @@ export function SlideStrip({
       y: 0,
       animated: true,
     });
-  }, [viewed, wide, width, carriedId, scroller]);
+  }, [viewed, wide, width, carriedId, scroller, content]);
 
   const cells = total + (canAdd ? 1 : 0);
   const rows = Math.ceil(cells / perRow);
@@ -439,6 +440,7 @@ export function SlideStrip({
           onLayout={({ nativeEvent }) => {
             shown.set(nativeEvent.layout.width);
           }}
+          onContentSizeChange={setContent}
           style={{ marginHorizontal: -inset, marginVertical: -ROW_ROOM }}
           contentContainerStyle={{ paddingHorizontal: inset, paddingVertical: ROW_ROOM }}
         >

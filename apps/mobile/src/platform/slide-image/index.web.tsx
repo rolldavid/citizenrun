@@ -80,6 +80,7 @@ export const slideImage: SlideImageModule = {
   release: (image: SlideImage) => {
     withdrawCanvas(image.uri);
   },
+  lift: () => 0,
   Host: () => null,
 };
 

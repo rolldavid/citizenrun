@@ -14,7 +14,7 @@ export type { SlideDrawingProps } from './drawing.tsx';
 export { SceneDrawing } from './scenes.tsx';
 export type { SlideScene } from './scenes.tsx';
 export { SLIDE } from '../canvas.ts';
-export { slideFieldDrop } from './measure.ts';
+export { slideFaceHeight, slideFieldDrop } from './measure.ts';
 export { gradientLine } from '../primitives/gradients.tsx';
 export {
   fitBox,

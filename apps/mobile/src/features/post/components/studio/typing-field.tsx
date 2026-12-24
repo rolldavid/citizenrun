@@ -15,6 +15,7 @@ import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import type { StudioBox } from '@/features/post/view-models/slide-draft';
+import { letterDrop } from '@/features/post/view-models/slide-letters';
 import { BareField } from '@/ui/components/bare-field';
 import { motion, useRise } from '@/ui/motion';
 import { fixed, rule, size } from '@/ui/tokens';
@@ -163,7 +164,10 @@ export function TypingField({
             ...FIELD,
             ...slideFieldFace(box.font),
             left,
-            top: SLIDE.padding.y * points + slideFieldDrop(box.font) * type,
+            top:
+              SLIDE.padding.y * points +
+              slideFieldDrop(box.font) * type +
+              letterDrop(box.font, type, line),
             width: room,
             height: height - 2 * SLIDE.padding.y * points,
             fontSize: type,

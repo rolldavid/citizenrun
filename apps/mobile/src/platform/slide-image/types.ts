@@ -17,6 +17,10 @@ export interface SlideImageModule {
   render(design: SlideDesign, photoUri: string | null): Promise<SlideImageOutcome>;
   /** Frees a drawn slide. Safe to call twice. */
   release(image: SlideImage): void;
+  /** How far above their place a system sets words whose line is shorter than their face, in the unit
+   *  of the two heights. Only iOS does: it puts all that is missing over the words, where the others
+   *  put half of it under them. */
+  lift(face: number, line: number): number;
   /** Phones: draws the slides `render` is asked for, so it must be mounted, behind an opaque ground,
    *  on the screen that calls it; without one, `render` fails. Web: nothing. */
   Host: ComponentType;

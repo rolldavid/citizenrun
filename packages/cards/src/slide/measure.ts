@@ -112,6 +112,12 @@ export function slideCapHeight(font: SlideFontId): number {
   return own === undefined ? CAP_HEIGHT : own.capHeight / own.unitsPerEm;
 }
 
+/** The height a system gives a line of a face when it is asked for none, in em. */
+export function slideFaceHeight(font: SlideFontId): number {
+  const { ascent, descent, unitsPerEm } = METRICS[SLIDE_FONTS[font].file] ?? faceMetrics('bold');
+  return (ascent - descent) / unitsPerEm;
+}
+
 /**
  * How far below its place in a text field a line of the drawing stands, in em. A field stands a line
  * by the face's ascent and descent; the drawing stands its capitals in the middle of the step.
