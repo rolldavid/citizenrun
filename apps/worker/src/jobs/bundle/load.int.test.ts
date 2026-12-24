@@ -130,6 +130,15 @@ async function statusOf(bundleId: string): Promise<string> {
   return (await row(bundleId)).status;
 }
 
+/** True when the bundle's rows were written: `loaded_at` is set in their transaction. */
+async function rowsInPlace(bundleId: string): Promise<boolean> {
+  const [found] = await getTestDb().execute<{ written: boolean }>(
+    sql`select loaded_at is not null as written from data_bundles where id = ${bundleId}::uuid`,
+    'objects',
+  );
+  return found?.written ?? false;
+}
+
 async function setStatus(bundleId: string, status: string): Promise<void> {
   await getTestDb().execute(
     sql`update data_bundles set status = ${status} where id = ${bundleId}::uuid`,
@@ -207,6 +216,7 @@ async function expectGateRejects(fault: GateFault): Promise<void> {
   const stored = await row(bundleId);
   expect(stored.status).toBe('rejected');
   expect(stored.stats === null ? null : firstFailedGate(stored.stats)?.name).toBe(fault.gate);
+  expect(await rowsInPlace(bundleId)).toBe(false);
   const rejected = await alerts('bundle_rejected');
   expect(rejected).toEqual([
     { kind: 'bundle_rejected', values: { bundleId, version: base.version, gate: fault.gate } },
@@ -234,6 +244,7 @@ async function holdCase(label: string): Promise<void> {
   }
   expect(stored.status).toBe('held');
   expect(stored.stats?.holds).toEqual([fault.hold]);
+  expect(await rowsInPlace(bundleId)).toBe(false);
   expect(await alerts('bundle_held')).toEqual([
     { kind: 'bundle_held', values: { bundleId, version: version(1) } },
   ]);
@@ -434,6 +445,21 @@ describe('J-bundle.load', () => {
       .lines.map((line) => line.raw)
       .join('\n');
     expect(raw).not.toContain('fixture failure');
+  });
+
+  it('a load that fails after its rows were written is rejected and says they are in place', async () => {
+    const { bundleId } = await changingBundle(1);
+    // The record step sends this after the rows and their notices have committed.
+    const enqueue = await refusingEnqueue('score.offices');
+    const last = await runJob(
+      bundleLoad,
+      { bundleId, mode: 'new' },
+      { clock: new FakeClock(LATER), retryCount: 2, enqueue },
+    );
+    expect(last.outcome).toBe('failed');
+    expect(await statusOf(bundleId)).toBe('rejected');
+    expect(await noticeJobs()).toHaveLength(1);
+    expect(await rowsInPlace(bundleId)).toBe(true);
   });
 
   it('a last attempt that fails outside the core ends rejected with load_failed', async () => {

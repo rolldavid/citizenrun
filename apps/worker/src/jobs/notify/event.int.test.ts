@@ -2814,6 +2814,28 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
     });
   }
 
+  const OLDER = '20270301T060000Z';
+
+  /** Gives the bundle a version, and says whether its rows were written. */
+  async function versioned(bundleId: string, time: string, written: boolean): Promise<void> {
+    await getTestDb().execute(
+      sql`update data_bundles set version = ${time} || '-' || kind,
+                 loaded_at = case when ${written} then ${NOW}::timestamptz end
+          where id = ${bundleId}::uuid`,
+    );
+  }
+
+  /** A loaded bundle of the kind, newer than OLDER unless `time` says otherwise. */
+  async function replacedBy(kind: string, time = '20270302T060000Z'): Promise<string> {
+    const { id } = await insertDataBundle(getTestDb(), {
+      kind,
+      version: `${time}-${kind}`,
+      status: 'loaded',
+      loadedAt: new Date(NOW),
+    });
+    return id;
+  }
+
   /** Takes the waiting copy off the queue, as the worker does when its time comes. */
   async function takeQueued(): Promise<BundleEvent> {
     const queued = await peekQueue('notify.event');
@@ -2925,6 +2947,42 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
       },
     );
 
+    // A newer loaded bundle saw this one's rows in place and raised nothing for them.
+    it.each(['held', 'rejected'])(
+      'goes out once when a %s bundle whose rows are in place has been replaced',
+      async (status) => {
+        const bundle = await loading(kind);
+        const { payload, userId } = await sceneOf(bundle.id);
+        await settle(bundle.id, 'held');
+        await run(payload);
+        await versioned(bundle.id, OLDER, true);
+        await replacedBy(kind);
+        await settle(bundle.id, status);
+        const resent = await takeQueued();
+        await run(resent, at(NOW_MS + DAY_MS));
+        await run(resent, at(NOW_MS + DAY_MS + 10_000));
+        expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[userId, rowType]]);
+        expect(await peekQueue('notify.event')).toEqual([]);
+        expect(dropReasons()).toEqual([]);
+      },
+    );
+
+    it.each([
+      ['rejected before its rows were written', 'rejected', false],
+      ['reverted', 'reverted', true],
+    ] as const)('is dropped when a bundle %s has been replaced', async (_, status, written) => {
+      const bundle = await loading(kind);
+      const { payload } = await sceneOf(bundle.id);
+      await run(payload);
+      await versioned(bundle.id, OLDER, written);
+      await replacedBy(kind);
+      await settle(bundle.id, status);
+      await run(await takeQueued(), QUARTER_HOUR_LATER);
+      expect(await rows()).toEqual([]);
+      expect(await peekQueue('notify.event')).toEqual([]);
+      expect(dropReasons()).toEqual(['bundle_not_loaded']);
+    });
+
     it('sends nothing when the held bundle is rejected', async () => {
       const bundle = await loading(kind);
       const { payload } = await sceneOf(bundle.id);
@@ -2961,6 +3019,66 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
         ]);
       },
     );
+  });
+
+  describe('the looks at a waiting notice', () => {
+    const MINUTE_MS = 60_000;
+
+    async function delayAfter(payload: NotifyEvent, waitedMs: number): Promise<number> {
+      await run({ ...payload, waitingSinceMs: NOW_MS } as NotifyEvent, at(NOW_MS + waitedMs));
+      const [queued] = await peekQueue('notify.event');
+      const delay = Math.round(((queued?.startAfter.getTime() ?? 0) - Date.now()) / 1000);
+      await takeQueued();
+      return delay;
+    }
+
+    it('are four of 15 minutes, then one an hour, the last at the limit', async () => {
+      const bundle = await insertDataBundle(getTestDb(), { status: 'held' });
+      const { payload } = await deadlineScene(bundle.id);
+      const delays: number[] = [];
+      const LOOKS = [
+        [0, 900],
+        [15 * MINUTE_MS, 900],
+        [30 * MINUTE_MS, 900],
+        [45 * MINUTE_MS, 900],
+        [60 * MINUTE_MS, 3600],
+        [3 * DAY_MS, 3600],
+        [LIMIT_MS - 10 * MINUTE_MS, 600],
+      ] as const;
+      for (const [waited, expected] of LOOKS) {
+        const delay = await delayAfter(payload, waited);
+        expect(Math.abs(delay - expected)).toBeLessThanOrEqual(5);
+        delays.push(delay);
+      }
+      expect(delays).toHaveLength(LOOKS.length);
+    });
+
+    it('the first hourly look is not lost to the quarter-hour one before it', async () => {
+      const db = getTestDb();
+      const bundle = await insertDataBundle(db, { status: 'held' });
+      const { payload } = await deadlineScene(bundle.id);
+      await run({ ...payload, waitingSinceMs: NOW_MS }, at(NOW_MS + 45 * MINUTE_MS));
+      // The look has run; its window starts with the hour, as every fourth one's does.
+      await db.execute(
+        sql`update pgboss.job set state = 'completed', completed_on = now(),
+                   singleton_on = date_trunc('hour', now() at time zone 'UTC')
+            where name = 'notify.event'`,
+      );
+      await run({ ...payload, waitingSinceMs: NOW_MS }, at(NOW_MS + 60 * MINUTE_MS));
+      expect(await peekQueue('notify.event')).toHaveLength(1);
+    });
+  });
+
+  it('a filings bundle is replaced by a full bundle that is not older', async () => {
+    const bundle = await insertDataBundle(getTestDb(), { kind: 'filings', status: 'held' });
+    const { payload, userId } = await candidacyScene('new_candidacy', bundle.id);
+    await versioned(bundle.id, OLDER, true);
+    await replacedBy('full', '20270301T050000Z');
+    await run(payload);
+    expect(await rows()).toEqual([]);
+    await replacedBy('full');
+    await run(await takeQueued(), QUARTER_HOUR_LATER);
+    expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[userId, 'new_filing']]);
   });
 
   // What is true when the notice goes out, not when it was raised.

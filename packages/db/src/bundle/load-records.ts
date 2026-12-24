@@ -115,10 +115,20 @@ function baseStats(manifest: KindManifest | null): KindBundleStats {
 async function finish(
   db: Db,
   bundleId: string,
+  now: Date,
   status: 'rejected' | 'held',
   stats: KindBundleStats,
 ): Promise<RecordsLoadResult> {
-  const checked = KindBundleStatsSchema.parse(stats);
+  // The notices of an earlier load of this bundle can still be waiting, and read their ids here
+  // (D-1115).
+  const kept = await withKeptNotices(
+    db,
+    { bundleId, now, field: 'new_roll_calls', max: NEW_ROLL_CALLS_MAX },
+    {},
+  );
+  const checked = KindBundleStatsSchema.parse(
+    Object.keys(kept).length === 0 ? stats : { ...stats, new_roll_calls: kept },
+  );
   await db.execute(
     sql`update data_bundles set status = ${status}, stats = ${JSON.stringify(checked)}::jsonb
         where id = ${bundleId}::uuid`,
@@ -231,7 +241,7 @@ export async function loadRecordsBundle(
     if (!isInvalidManifest(error)) {
       throw error;
     }
-    return finish(db, bundleId, 'rejected', {
+    return finish(db, bundleId, opts.now, 'rejected', {
       ...baseStats(null),
       gates: [failed('schema_valid', 'manifest')],
     });
@@ -239,7 +249,11 @@ export async function loadRecordsBundle(
   const stats = baseStats(manifest);
   const gates: GateEntry[] = [];
   const reject = (entries: readonly GateEntry[], extra: Partial<KindBundleStats> = {}) =>
-    finish(db, bundleId, 'rejected', { ...stats, ...extra, gates: [...gates, ...entries] });
+    finish(db, bundleId, opts.now, 'rejected', {
+      ...stats,
+      ...extra,
+      gates: [...gates, ...entries],
+    });
 
   const rejection = checkRecordsManifest(manifest);
   if (rejection?.gate === 'schema_valid' && rejection.detail === 'manifest kind') {
@@ -300,17 +314,11 @@ export async function loadRecordsBundle(
     const { holds } = await recordsGate10(context);
     if (holds.length > 0) {
       // Nothing is notified here: J-records.load sends the one bundle_held alert.
-      return finish(db, bundleId, 'held', {
+      return finish(db, bundleId, opts.now, 'held', {
         ...stats,
         gates,
         holds: [...holds],
         pending_filings: pending.rows,
-        // The notices of an earlier load of this bundle wait through the hold (D-1115).
-        new_roll_calls: await withKeptNotices(
-          db,
-          { bundleId, now: opts.now, field: 'new_roll_calls', max: NEW_ROLL_CALLS_MAX },
-          {},
-        ),
       });
     }
   }
@@ -437,7 +445,7 @@ export async function loadRecordsBundle(
     }
     // The transaction rolled back: the live tables are as they were. The gate's earlier staged
     // entry is replaced by its live failure, so the first failing gate is the one named.
-    return finish(db, bundleId, 'rejected', {
+    return finish(db, bundleId, opts.now, 'rejected', {
       ...stats,
       pending_filings: pending.rows,
       gates: gates.map((gate) =>

@@ -200,18 +200,44 @@ async function heldBundle() {
   track.closes_on = datePlus(String(track.closes_on), 5);
   const zz = filing('ZZ', ZZ_SEAT, 'Heldstate');
   const zy = filing('ZY', ZY_SEAT, 'Matchedstate');
-  const bundleId = await publish(1, { ...files, filings: [zz, zy] });
+  const changed = { ...files, filings: [zz, zy] };
+  const bundleId = await publish(1, changed);
   await loadAndMatch(bundleId, 'new', START + 24 * HOUR);
   expect(await statusOf(bundleId)).toBe('held');
   const candidacyOf = (row: BFiling) => civicId('candidacies', row.filing_key);
   return {
     bundleId,
+    changed,
+    closesOn: track.closes_on,
     runnerId: runner.id,
     zzFollower,
     zyFollower,
     zz: candidacyOf(zz),
     zy: candidacyOf(zy),
   };
+}
+
+/** The next night's bundle with the same rows, held for ZZ like the first and approved at once. */
+async function newerBundle(files: FixtureRows, at: number): Promise<string> {
+  const bundleId = await publish(2, files);
+  await loadAndMatch(bundleId, 'new', at);
+  expect(await statusOf(bundleId)).toBe('held');
+  await settle(bundleId, 'loading');
+  await loadAndMatch(bundleId, 'approved', at + HOUR);
+  expect(await statusOf(bundleId)).toBe('loaded');
+  return bundleId;
+}
+
+/** What is live of the bundle: ZZ's closing date, and which of the two filings are candidacies. */
+async function live(held: { zz: string; zy: string }) {
+  const [row] = await db.execute<{ closes_on: string; zz: boolean; zy: boolean }>(
+    sql`select (select closes_on::text from filing_tracks
+                where election_id = ${civicId('elections', electionOf(ZZ_SEAT))}::uuid) as closes_on,
+               exists (select 1 from candidacies where id = ${held.zz}::uuid) as zz,
+               exists (select 1 from candidacies where id = ${held.zy}::uuid) as zy`,
+    'objects',
+  );
+  return row;
 }
 
 async function loadBase(): Promise<void> {
@@ -230,6 +256,17 @@ beforeEach(async () => {
   await resetStorage();
   await db.execute(sql`delete from staging.bundle_rows`);
 });
+
+/** Every row the held bundle and the match of ZZ owe, each once. */
+function everyone(held: Awaited<ReturnType<typeof heldBundle>>): string[] {
+  return [
+    `${held.runnerId} deadline_changed`,
+    // The runner of the seat is asked whether the new filing is theirs.
+    `${held.runnerId} claim_prompt ${held.zz}`,
+    `${held.zzFollower} new_filing ${held.zz}`,
+    `${held.zyFollower} new_filing ${held.zy}`,
+  ].sort();
+}
 
 describe('the notices of a bundle its filings match holds', () => {
   it('each go out exactly once when an admin approves it more than a day later', async () => {
@@ -251,25 +288,63 @@ describe('the notices of a bundle its filings match holds', () => {
       'new_candidacy',
       'new_candidacy',
     ]);
-    expect(await told()).toEqual(
-      [
-        `${held.runnerId} deadline_changed`,
-        // The runner of the seat is asked whether the new filing is theirs.
-        `${held.runnerId} claim_prompt ${held.zz}`,
-        `${held.zzFollower} new_filing ${held.zz}`,
-        `${held.zyFollower} new_filing ${held.zy}`,
-      ].sort(),
-    );
+    expect(await told()).toEqual(everyone(held));
     expect(await runNotices(approvedAt + HOUR)).toEqual([]);
   });
 
-  it('send nothing when the held bundle is rejected', async () => {
+  // The newer bundle carries the same rows, so it sees no change and raises only the filing of ZZ.
+  it.each(['approved after a newer one has loaded', 'never approved, and a newer one has loaded'])(
+    'each go out exactly once when it is %s',
+    async (how) => {
+      const held = await heldBundle();
+      const heldAt = START + 24 * HOUR;
+      await runNotices(heldAt + HOUR / 2);
+      const newerAt = heldAt + 24 * HOUR;
+      await newerBundle(held.changed, newerAt);
+      if (how.startsWith('approved')) {
+        // Superseded: the approved load is rejected before it does anything.
+        await settle(held.bundleId, 'loading');
+        const ran = await runJob(
+          bundleLoad,
+          { bundleId: held.bundleId, mode: 'approved' },
+          { clock: new FakeClock(new Date(newerAt + 2 * HOUR)) },
+        );
+        expect(ran.outcome, String(ran.error)).toBe('completed');
+        expect(await statusOf(held.bundleId)).toBe('rejected');
+      } else {
+        expect(await statusOf(held.bundleId)).toBe('held');
+      }
+      expect(await runNotices(newerAt + 3 * HOUR)).toEqual([
+        'deadline_changed',
+        'new_candidacy',
+        'new_candidacy',
+      ]);
+      expect(await told()).toEqual(everyone(held));
+      expect(await runNotices(newerAt + 4 * HOUR)).toEqual([]);
+    },
+  );
+
+  it('each go out exactly once when an admin rejects it after a newer one has loaded', async () => {
     const held = await heldBundle();
     const heldAt = START + 24 * HOUR;
     await runNotices(heldAt + HOUR / 2);
+    await newerBundle(held.changed, heldAt + 24 * HOUR);
+    await settle(held.bundleId, 'rejected');
+    await runNotices(heldAt + 26 * HOUR);
+    expect(await told()).toEqual(everyone(held));
+  });
+
+  it('send nothing when an admin rejects it, though the rows it wrote stay live', async () => {
+    const held = await heldBundle();
+    const heldAt = START + 24 * HOUR;
+    await runNotices(heldAt + HOUR / 2);
+    // The changed date and the matched state's filing were committed; the held state's was not.
+    const written = { closes_on: held.closesOn, zz: false, zy: true };
+    expect(await live(held)).toEqual(written);
     await settle(held.bundleId, 'rejected');
     expect(await runNotices(heldAt + 30 * HOUR)).toEqual(['deadline_changed', 'new_candidacy']);
     expect(await told()).toEqual([]);
     expect(await peekQueue('notify.event')).toEqual([]);
+    expect(await live(held)).toEqual(written);
   });
 });

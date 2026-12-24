@@ -97,10 +97,20 @@ function filesOf(manifest: KindManifest): Record<string, string> {
 async function finish(
   db: Db,
   bundleId: string,
+  now: Date,
   status: 'rejected' | 'held',
   stats: KindBundleStats,
 ): Promise<MoneyLoadResult> {
-  const checked = KindBundleStatsSchema.parse(stats);
+  // The notices of an earlier load of this bundle can still be waiting, and read their ids here
+  // (D-1115).
+  const kept = await withKeptNotices(
+    db,
+    { bundleId, now, field: 'new_money_people', max: NEW_MONEY_PEOPLE_MAX },
+    {},
+  );
+  const checked = KindBundleStatsSchema.parse(
+    Object.keys(kept).length === 0 ? stats : { ...stats, new_money_people: kept },
+  );
   await db.execute(
     sql`update data_bundles set status = ${status}, stats = ${JSON.stringify(checked)}::jsonb
         where id = ${bundleId}::uuid`,
@@ -216,7 +226,7 @@ export async function loadMoneyBundle(
     if (!isInvalidManifest(error)) {
       throw error;
     }
-    return finish(db, bundleId, 'rejected', {
+    return finish(db, bundleId, opts.now, 'rejected', {
       ...baseStats(null),
       gates: [failed('schema_valid', 'manifest')],
     });
@@ -224,7 +234,11 @@ export async function loadMoneyBundle(
   const stats = baseStats(manifest);
   const gates: GateEntry[] = [];
   const reject = (entries: readonly GateEntry[], extra: Partial<KindBundleStats> = {}) =>
-    finish(db, bundleId, 'rejected', { ...stats, ...extra, gates: [...gates, ...entries] });
+    finish(db, bundleId, opts.now, 'rejected', {
+      ...stats,
+      ...extra,
+      gates: [...gates, ...entries],
+    });
 
   const rejection = checkMoneyManifest(manifest);
   if (rejection?.gate === 'schema_valid' && rejection.detail === 'manifest kind') {
@@ -279,17 +293,11 @@ export async function loadMoneyBundle(
     const { holds } = await moneyGate14(context);
     if (holds.length > 0) {
       // Nothing is notified here: J-money.load sends the one bundle_held alert.
-      return finish(db, bundleId, 'held', {
+      return finish(db, bundleId, opts.now, 'held', {
         ...stats,
         gates,
         holds: [...holds],
         pending_filings: pendingFilings,
-        // The notices of an earlier load of this bundle wait through the hold (D-1115).
-        new_money_people: await withKeptNotices(
-          db,
-          { bundleId, now: opts.now, field: 'new_money_people', max: NEW_MONEY_PEOPLE_MAX },
-          {},
-        ),
       });
     }
   }
@@ -358,7 +366,7 @@ export async function loadMoneyBundle(
     // The transaction rolled back: the live tables are as they were. The gate's earlier staged
     // entry is replaced by its live failure, so the first failing gate is the one named.
     const detail = `${String(error.rows)} rows`;
-    return finish(db, bundleId, 'rejected', {
+    return finish(db, bundleId, opts.now, 'rejected', {
       ...stats,
       pending_filings: pendingFilings,
       gates: gates.map((gate) => (gate.name === error.gate ? failed(gate.name, detail) : gate)),
