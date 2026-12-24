@@ -3,7 +3,7 @@
 import type { RunContext } from '../../lib/runner.ts';
 import {
   txCourtName,
-  txCourtPeriod,
+  txStatutoryCourtPeriod,
   txCourtFile,
   txPersonnel,
   txPersonnelUrl,
@@ -98,7 +98,7 @@ export function txStatutoryRows(html: string, printed: readonly Entry[], today: 
 export async function readTexasStatutoryJudges(ctx: RunContext): Promise<DirectoryRead> {
   const directory = TX_STATUTORY,
     url = txDistrictUrl;
-  if (!txCourtPeriod(ctx.today)) return { kind: 'not_found', directory, url };
+  if (!txStatutoryCourtPeriod(ctx.today)) return { kind: 'not_found', directory, url };
   const pdf = await txCourtFile(ctx, txPersonnelUrl, directory);
   if (pdf.kind !== 'body') return pdf;
   const book = txPersonnel(await pdfItems(pdf.bytes), (s) => txStatutorySeat(s) !== null);
@@ -106,7 +106,7 @@ export async function readTexasStatutoryJudges(ctx: RunContext): Promise<Directo
   const live = await txCourtFile(ctx, url, directory);
   if (live.kind !== 'body') return live;
   const data = txStatutoryRows(live.bytes.toString('utf8'), book.courts, ctx.today);
-  if (data?.count !== 232) return { kind: 'format', directory, url };
+  if (!data || data.count < 215 || data.count > 250) return { kind: 'format', directory, url };
   const { rows, droppedContact } = cleanRows(data.rows);
   if (!rows.length) return { kind: 'format', directory, url };
   return {

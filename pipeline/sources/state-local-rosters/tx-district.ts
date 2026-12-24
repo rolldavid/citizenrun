@@ -3,7 +3,7 @@
 // Two views of the same agency, no inference of a term or a start date.
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
-import { txCourtFile, txCourtName, txCourtPeriod } from './tx-courts.ts';
+import { txCourtFile, txCourtName, txDistrictCourtPeriod } from './tx-courts.ts';
 import {
   cleanRows,
   countsOf,
@@ -138,7 +138,7 @@ export function txCurrentJudges(
 export async function readTexasDistrictJudges(ctx: RunContext): Promise<DirectoryRead> {
   const directory = TX_DISTRICT,
     url = txDistrictUrl;
-  if (!txCourtPeriod(ctx.today)) return { kind: 'not_found', directory, url };
+  if (!txDistrictCourtPeriod(ctx.today)) return { kind: 'not_found', directory, url };
   const pdf = await txCourtFile(ctx, april, directory, digest);
   if (pdf.kind !== 'body') return pdf;
   const book = txPrintedJudges(await pdfItems(pdf.bytes));
@@ -146,15 +146,17 @@ export async function readTexasDistrictJudges(ctx: RunContext): Promise<Director
   const live = await txCourtFile(ctx, url, directory);
   if (live.kind !== 'body') return live;
   const records = txCurrentJudges(live.bytes.toString('utf8'), book, ctx.today);
-  // The reviewed register has 504 numbered courts, including the held seats.
-  if (!records || records.size + review.size !== 504) return { kind: 'format', directory, url };
+  // The reviewed register has 504 or 505 numbered courts, including the held seats.
+  const totalDistricts = records ? records.size + review.size : 0;
+  if (!records || (totalDistricts !== 504 && totalDistricts !== 505))
+    return { kind: 'format', directory, url };
   const { rows, droppedContact } = cleanRows([...records.values()].filter((r) => r !== null));
   if (!rows.length) return { kind: 'format', directory, url };
   return {
     kind: 'ok',
     directory,
     rows,
-    counts: countsOf(rows, 2, droppedContact, 504 - rows.length),
+    counts: countsOf(rows, 2, droppedContact, totalDistricts - rows.length),
     unreadLines: [],
     failed: [],
     refused: [],

@@ -1,13 +1,13 @@
-// Texas sitting elected County Sheriffs, County Treasurers, and official county websites from
-// the Texas Secretary of State's Election Officials, Voter Registrars, and Office Holders
-// directory (`www.sos.texas.gov/elections/election-officials-and-officeholders`).
+// Texas sitting elected County Sheriffs, County Treasurers, County Judges, County Clerks, and
+// official county websites from the Texas Secretary of State's Election Officials, Voter
+// Registrars, and Office Holders directory (`www.sos.texas.gov/elections/election-officials-and-officeholders`).
 //
 // Scope:
-// - Reads ONLY `Sheriff` (Tex. Const. art. V, § 23 — elected 4-year term across all 254 counties)
-//   and `County treasurer` (Tex. Const. art. XVI, § 44 — elected 4-year term across the counties
-//   that maintain the office), plus each county's official county website link.
-// - Intentionally omits County Judge, County Clerk, Tax Assessor-Collector (already covered by
-//   other readers), and Voter registration official / Early voting clerk (often appointed).
+// - Reads `Sheriff` (Tex. Const. art. V, § 23), `County treasurer` (Tex. Const. art. XVI, § 44),
+//   `County judge` (Tex. Const. art. V, § 15), and `County clerk` (Tex. Const. art. V, § 20,
+//   including combined `District & County Clerk` counties), plus each county's official website.
+// - Intentionally omits Tax Assessor-Collector (covered by dedicated reader) and Voter
+//   registration official / Early voting clerk (often appointed).
 // - Street addresses, PO boxes, phones, faxes, and emails are never parsed or retained.
 import { load } from 'cheerio';
 import { z } from 'zod';
@@ -47,10 +47,10 @@ export const TX_SOS_COUNTY_OFFICERS: DirectorySource = {
   },
   fields: ['officeTitle', 'holder', 'selection', 'unitSite'],
   notes:
-    'Reads sitting elected Texas County Sheriffs, County Treasurers, and official county website links from the Secretary of State directory. Appointed election roles and all street, phone, fax and email contact fields are never retained.',
+    'Reads sitting elected Texas County Sheriffs, County Treasurers, County Judges, County Clerks (including District & County Clerks), and official county website links from the Secretary of State directory. Appointed election roles and all street, phone, fax and email contact fields are never retained.',
 };
 
-export type TxSosOfficerRole = 'Sheriff' | 'County Treasurer';
+export type TxSosOfficerRole = 'Sheriff' | 'County Treasurer' | 'County Judge' | 'County Clerk';
 
 const ROLE_SPECS = [
   {
@@ -65,12 +65,26 @@ const ROLE_SPECS = [
     badge: 'County treasurer',
     acceptedTitles: ['County Treasurer'] as readonly string[],
   },
+  {
+    role: 'County Judge' as const,
+    badge: 'County judge',
+    acceptedTitles: ['County Judge'] as readonly string[],
+  },
+  {
+    role: 'County Clerk' as const,
+    badge: 'County clerk',
+    // Under Texas Constitution art. V, § 20, counties under 8,000 population elect a single
+    // combined District & County Clerk.
+    acceptedTitles: ['County Clerk', 'District & County Clerk'] as readonly string[],
+  },
 ] as const;
 
 const ACCEPTED_TITLES_BY_ROLE: Readonly<Record<TxSosOfficerRole, readonly string[]>> =
   Object.freeze({
     Sheriff: ['sheriff', 'sheriff/tax assessor-collector'],
     'County Treasurer': ['county treasurer'],
+    'County Judge': ['county judge'],
+    'County Clerk': ['county clerk', 'district & county clerk'],
   });
 
 const PAGE_SIZE = 50;
@@ -150,11 +164,13 @@ export function officialTxCountyUrl(
   return null;
 }
 
-/** Maps a Texas SOS County Officer row to its canonical template title (`<County> Sheriff` / `<County> Treasurer`). */
+/** Maps a Texas SOS County Officer row to its canonical template title. */
 export function txSosCountyOfficerTitle(unitName: string, role: string): string | null {
   if (!/^[A-Za-z][A-Za-z .'-]{1,40} County$/u.test(unitName)) return null;
   if (role === 'Sheriff') return `${unitName} Sheriff`;
   if (role === 'County Treasurer') return `${unitName} Treasurer`;
+  if (role === 'County Judge') return `${unitName} Judge`;
+  if (role === 'County Clerk') return `${unitName} Clerk`;
   return null;
 }
 
