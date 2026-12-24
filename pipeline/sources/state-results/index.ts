@@ -35,7 +35,7 @@ import { SOURCE as akDoeResults } from './ak.ts';
 import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
-import { resultSourceKey, tallyToResult } from './aggregate.ts';
+import { resolveContestMagnitude, resultSourceKey, tallyToResult } from './aggregate.ts';
 import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-ceda.ts';
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
@@ -606,8 +606,11 @@ function rowsOfDate(input: {
       continue;
     }
     const office = input.offices.get(contest.officeSlug);
-    const magnitude =
-      tally.magnitude ?? input.facts.seatsUpNext.get(contest.officeSlug) ?? office?.seats ?? null;
+    const magnitude = resolveContestMagnitude({
+      tally,
+      seatsUpNext: input.facts.seatsUpNext.get(contest.officeSlug),
+      officeSeats: office?.seats,
+    });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.facts.turnout.get(contest.electionKey) ?? null);
     if (turnoutClass === null) {
@@ -623,9 +626,8 @@ function rowsOfDate(input: {
         if (!(error instanceof RangeError)) throw error;
       }
     }
-    if (magnitude === null || magnitude < 1 || turnoutClass === null) {
-      if (magnitude === null || magnitude < 1) counts.unplaced.magnitude++;
-      else counts.unplaced.turnout++;
+    if (turnoutClass === null) {
+      counts.unplaced.turnout++;
       counts.unmapped += 1;
       continue;
     }

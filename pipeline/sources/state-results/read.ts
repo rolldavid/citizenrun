@@ -192,6 +192,101 @@ export function countCell(source: string, value: string | undefined): number | n
   return Number(text);
 }
 
+const NUMBER_WORDS: Readonly<Record<string, number>> = Object.freeze({
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+  twenty: 20,
+});
+
+const NUMBER_WORD_ALT = Object.keys(NUMBER_WORDS).join('|');
+const SEAT_VERB = '(?:vote\\s+for|elect|choose|select|pick)';
+const SEAT_MODIFIER = '(?:up\\s+to\\s+|not\\s+more\\s+than\\s+|no\\s+more\\s+than\\s+|at\\s+most\\s+)?';
+const VERB_DIGITS = new RegExp(`\\b${SEAT_VERB}\\s+${SEAT_MODIFIER}(\\d{1,3})\\b`, 'iu');
+const VERB_WORD = new RegExp(
+  `\\b${SEAT_VERB}\\s+${SEAT_MODIFIER}(${NUMBER_WORD_ALT})\\b`,
+  'iu',
+);
+const TITLE_SEATS_DIGITS = /\b(\d{1,2})\s+(?:seats?|to\s+be\s+elected)\b/iu;
+const TITLE_SEATS_WORD = new RegExp(
+  `\\b(${NUMBER_WORD_ALT})\\s+(?:seats?|to\\s+be\\s+elected)\\b`,
+  'iu',
+);
+const TRAILING_PAREN_COUNT = /\(\s*(\d{1,2})\s*\)\s*$/u;
+const NON_SEAT_PAREN_PREFIX =
+  /\b(?:district|dist\.?|ward|precinct|pct\.?|seat|position|pos\.?|division|div\.?|zone|group|place|circuit|area|subdistrict|region|class|tier|no\.?|num\.?|number)\s*$/iu;
+
+function positiveInt(raw: string | undefined): number | null {
+  if (raw === undefined) return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 ? n : null;
+}
+
+/**
+ * Extracts a positive seat count from a vote-for instruction field: digits first, then English
+ * number words (`Vote for 3`, `Vote for Two`, `Elect up to three`, or a bare `2`/`two`).
+ * Rejects term-length text such as `2 Year Term`.
+ */
+export function parseVoteForInstruction(text: string | null | undefined): number | null {
+  const cleaned = cleanCell(text ?? undefined).replace(/\s+/gu, ' ');
+  if (cleaned === '') return null;
+  const digitVerb = VERB_DIGITS.exec(cleaned);
+  if (digitVerb !== null) return positiveInt(digitVerb[1]);
+  if (/^\d{1,3}$/u.test(cleaned)) return positiveInt(cleaned);
+  const wordVerb = VERB_WORD.exec(cleaned);
+  if (wordVerb !== null) return NUMBER_WORDS[(wordVerb[1] ?? '').toLowerCase()] ?? null;
+  const bareWord = NUMBER_WORDS[cleaned.toLowerCase()];
+  if (bareWord !== undefined) return bareWord;
+  return null;
+}
+
+/**
+ * Extracts a positive seat count embedded in a contest title: explicit vote-for/elect clauses
+ * (digits then number words), `<N> seats` / `<N> to be elected`, or a trailing parenthesized count
+ * such as `Center Jt Unif Sch Dist Gov Bd Mbr (3)`. Never mistakes a district/ward number or year
+ * for a seat count.
+ */
+export function parseSeatCountFromTitle(title: string | null | undefined): number | null {
+  const cleaned = cleanCell(title ?? undefined).replace(/\s+/gu, ' ');
+  if (cleaned === '') return null;
+  const digitVerb = VERB_DIGITS.exec(cleaned);
+  if (digitVerb !== null) return positiveInt(digitVerb[1]);
+  const wordVerb = VERB_WORD.exec(cleaned);
+  if (wordVerb !== null) return NUMBER_WORDS[(wordVerb[1] ?? '').toLowerCase()] ?? null;
+  const seatsDigits = TITLE_SEATS_DIGITS.exec(cleaned);
+  if (seatsDigits !== null) {
+    const n = positiveInt(seatsDigits[1]);
+    if (n !== null && n <= 50) return n;
+  }
+  const seatsWord = TITLE_SEATS_WORD.exec(cleaned);
+  if (seatsWord !== null) return NUMBER_WORDS[(seatsWord[1] ?? '').toLowerCase()] ?? null;
+  const paren = TRAILING_PAREN_COUNT.exec(cleaned);
+  if (paren !== null) {
+    const prefix = cleaned.slice(0, paren.index).trim();
+    const n = positiveInt(paren[1]);
+    if (n !== null && n <= 20 && !NON_SEAT_PAREN_PREFIX.test(prefix)) {
+      return n;
+    }
+  }
+  return null;
+}
+
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }

@@ -373,6 +373,52 @@ describe('a refused host', () => {
     }
   });
 
+  it('withholds winners on a multi-seat office when seat count is unknown, while single-seat offices still name a winner', async () => {
+    const makeSource = (): HistorySource => ({
+      ...waResults,
+      async parse(raw, date) {
+        const tallies = await waResults.parse(raw, date);
+        return tallies.map((t) => ({ ...t, magnitude: null }));
+      },
+    });
+
+    // Multi-seat office with unknown contest seat count and no seats_up_next -> NO winners named.
+    const { ctx: multiCtx } = runAt('2026-12-15T18:00:00Z');
+    const multiParse: ParseContext = {
+      ...context(),
+      offices: waResultsParseContext.offices.map((o) =>
+        o.slug === SHERIFF ? { ...o, seats: 5 } : o,
+      ),
+    };
+    const multiOutcome = await runHistory(multiCtx, makeSource(), DATE, multiParse, new Map(), {
+      zone: 'America/Los_Angeles',
+    });
+    const multiRow = multiOutcome.rows.find((r) => r.office_key === SHERIFF);
+    expect(multiRow).toBeDefined();
+    expect(multiRow?.total_votes).toBe(1454 + 259 + 4);
+    expect(multiRow?.winner_votes).toBeNull();
+    expect(multiRow?.margin_votes).toBeNull();
+    expect(multiRow?.contested).toBeNull();
+    expect(multiRow?.candidates?.every((c) => c.winner === false)).toBe(true);
+
+    // Single-seat office with unknown contest seat count -> falls back to 1 and names top candidate.
+    const { ctx: singleCtx } = runAt('2026-12-15T18:00:00Z');
+    const singleParse: ParseContext = {
+      ...context(),
+      offices: waResultsParseContext.offices.map((o) =>
+        o.slug === SHERIFF ? { ...o, seats: 1 } : o,
+      ),
+    };
+    const singleOutcome = await runHistory(singleCtx, makeSource(), DATE, singleParse, new Map(), {
+      zone: 'America/Los_Angeles',
+    });
+    const singleRow = singleOutcome.rows.find((r) => r.office_key === SHERIFF);
+    expect(singleRow).toBeDefined();
+    expect(singleRow?.winner_votes).toBe(1454);
+    expect(singleRow?.margin_votes).toBe(1454 - 259);
+    expect(singleRow?.candidates?.filter((c) => c.winner).length).toBe(1);
+  });
+
   it('a past election on a refused host is no failure and makes no row', async () => {
     const { ctx } = scriptedRun(refuseAll, new Date('2026-12-15T15:00:00.000Z'));
     const outcome = await runHistory(ctx, ndResults, DATE, context(), new Map(), {
