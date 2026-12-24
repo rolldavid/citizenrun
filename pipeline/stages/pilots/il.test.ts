@@ -294,18 +294,26 @@ describe('Illinois pilot expansion', () => {
 
   it('elections follow the schedules', () => {
     const governor = only(officesOf(run, STATE).filter((o) => o.office_type_id === 'governor'));
-    expect(datesOf(run, governor.slug)).toEqual(GENERAL_2026);
+    expect(datesOf(run, governor.slug)).toEqual([...GENERAL_2026, ['2030-11-05', 'general', null]]);
     const attorney = only(
       officesOf(run, DEKALB_COUNTY).filter((o) => o.office_type_id === 'district-attorney'),
     );
     // Ill. Const. art. VI, sec. 19: elected in 1972 and every fourth year: 2028 in the window.
     expect(datesOf(run, attorney.slug)).toEqual(GENERAL_2028);
-    // A congressional office with no general after today also gets its next regular general past
-    // the window (D-940): the class 2 Senate seat, elected on 2026-11-03, is next up in 2032.
+    // Offices whose next regular general falls past the window also get that next general:
+    // the class 2 Senate seat in 2032 and 2026-cycle four-year offices in 2030.
     const beyond = run.expand.elections.filter((e) => e.election_date > '2029-11-15');
-    expect(beyond.map((e) => [e.office_key, e.election_date, e.kind, e.party])).toEqual([
-      ['il-illinois-u-s-senator-class-2', '2032-11-02', 'general', null],
+    expect(beyond.map((e) => [e.office_key, e.election_date, e.kind, e.party])).toContainEqual([
+      'il-illinois-u-s-senator-class-2',
+      '2032-11-02',
+      'general',
+      null,
     ]);
+    for (const election of beyond) {
+      expect(['2030-11-05', '2032-11-02']).toContain(election.election_date);
+      expect(election.kind).toBe('general');
+      expect(election.party).toBeNull();
+    }
     for (const election of run.expand.elections) {
       expect(election.election_date >= '2025-10-12').toBe(true);
       if (beyond.includes(election)) continue;
@@ -358,7 +366,10 @@ describe('Illinois, every family', () => {
     ]);
     // Ill. Const. art. V, sec. 1: elected in 1978 and every four years.
     for (const office of officesOf(r, STATE).filter((o) => o.office_type_id !== 'pension-board')) {
-      expect(datesOf(r, office.slug), office.title).toEqual(GENERAL_2026);
+      expect(datesOf(r, office.slug), office.title).toEqual([
+        ...GENERAL_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     // 40 ILCS 5/16-163, 15-159, 14-134, 7-174, 2-127, 22B-115, 22C-115.
     const trustees = officesOf(r, STATE).filter((o) => o.office_type_id === 'pension-board');
@@ -426,12 +437,24 @@ describe('Illinois, every family', () => {
     );
     const years = (title: string) => datesOf(r, officeByTitle(r, COOK_COUNTY, title).slug);
     // 10 ILCS 5/2A-22: the board and its President in 1978 and every 4 years.
-    expect(years('President of the Cook County Board of Commissioners')).toEqual(GENERAL_2026);
-    expect(years('Cook County Board of Commissioners, District 9')).toEqual(GENERAL_2026);
+    expect(years('President of the Cook County Board of Commissioners')).toEqual([
+      ...GENERAL_2026,
+      ['2030-11-05', 'general', null],
+    ]);
+    expect(years('Cook County Board of Commissioners, District 9')).toEqual([
+      ...GENERAL_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // 35 ILCS 200/3-50: the assessor in 1994 and every fourth year.
-    expect(years('Cook County Assessor')).toEqual(GENERAL_2026);
+    expect(years('Cook County Assessor')).toEqual([
+      ...GENERAL_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // 35 ILCS 200/5-5(c): terms of 4-4-2, 4-2-4 and 2-4-4 after the years ending in 2.
-    expect(years('Cook County Board of Review, District 1')).toEqual(GENERAL_2026);
+    expect(years('Cook County Board of Review, District 1')).toEqual([
+      ...GENERAL_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(years('Cook County Board of Review, District 2')).toEqual([
       ...GENERAL_2026,
       ...GENERAL_2028,

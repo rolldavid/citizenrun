@@ -231,14 +231,18 @@ describe('Utah counties fragment', () => {
     // 17-66-202(2)(b): the treasurer, recorder, surveyor and assessor took a six-year term in 2014,
     // so are elected in 2020 and every four years after; the other officers in 2014 and every four.
     for (const office of ['Clerk', 'Auditor', 'Sheriff', 'Attorney']) {
-      expect(electionDates(PIUTE_COUNTY, `Piute County ${office}`), office).toEqual(ELECTED_2026);
+      expect(electionDates(PIUTE_COUNTY, `Piute County ${office}`), office).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     for (const office of ['Treasurer', 'Recorder', 'Surveyor', 'Assessor']) {
       expect(electionDates(PIUTE_COUNTY, `Piute County ${office}`), office).toEqual(ELECTED_2028);
     }
-    expect(electionDates(SALT_LAKE_COUNTY, 'Salt Lake County District Attorney')).toEqual(
-      ELECTED_2026,
-    );
+    expect(electionDates(SALT_LAKE_COUNTY, 'Salt Lake County District Attorney')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
   });
 
   it('bodies whose years no source gives have no elections', () => {
@@ -279,7 +283,7 @@ describe('Utah counties fragment', () => {
       for (const office of officesOf(run, key)) {
         for (const election of electionsOf(run, office.slug)) {
           expect(election.election_date >= '2025-10-12', office.title).toBe(true);
-          expect(election.election_date <= '2029-11-15', office.title).toBe(true);
+          expect(election.election_date <= '2030-11-15', office.title).toBe(true);
           expect(['primary', 'general']).toContain(election.kind);
         }
       }

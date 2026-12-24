@@ -298,7 +298,7 @@ describe('WA pilot expansion', () => {
       for (const office of officesOf(run, key).filter(
         (o) => o.office_type_id !== 'county-commission',
       )) {
-        expect(generals(office.slug), office.title).toEqual(['2026-11-03']);
+        expect(generals(office.slug), office.title).toEqual(['2026-11-03', '2030-11-05']);
       }
     }
     for (const office of officesOf(run, 'state:WA')) {
@@ -797,6 +797,7 @@ describe('WA statute powers and trial courts', () => {
       ).toEqual([
         ['2026-08-04', 'primary'],
         ['2026-11-03', 'general'],
+        ['2030-11-05', 'general'],
       ]);
       const general = elections.find((e) => e.kind === 'general');
       expect(

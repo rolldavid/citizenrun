@@ -430,17 +430,9 @@ describe('Ohio courts family', () => {
         'tiger:county:39107',
       ],
     ]);
-    // Harrison's county court (R.C. 1907.11(A)): its one judge's next general is 2030, past the window.
+    // Harrison's county court (R.C. 1907.11(A)): its one judge's next general is 2030.
     expect(view(HARRISON)).toEqual([
-      [
-        'Harrison County County Court Judge',
-        'trial-judge',
-        1,
-        null,
-        6,
-        false,
-        'tiger:county:39067',
-      ],
+      ['Harrison County County Court Judge', 'trial-judge', 1, 1, 6, false, 'tiger:county:39067'],
       [
         'Harrison County Court of Common Pleas Judge',
         'trial-judge',

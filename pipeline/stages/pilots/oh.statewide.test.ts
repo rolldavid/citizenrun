@@ -488,8 +488,8 @@ describe('OH statewide family', () => {
       '2026-05-05 primary republican',
       '2026-11-03 general',
     ];
-    expect(dates('Governor of Ohio')).toEqual(exec2026);
-    expect(dates('Ohio Auditor of State')).toEqual(exec2026);
+    expect(dates('Governor of Ohio')).toEqual([...exec2026, '2030-11-05 general']);
+    expect(dates('Ohio Auditor of State')).toEqual([...exec2026, '2030-11-05 general']);
     // The retirement boards conduct their own elections: no public election (D-330).
     for (const [, title] of PENSION_SEATS) {
       expect(dates(title), title).toEqual([]);

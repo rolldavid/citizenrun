@@ -206,7 +206,10 @@ describe('Maine, the merged template', () => {
     expect(rows(r, STATE)).toEqual([
       ['Governor of Maine', 'governor', 1, false, STATE_DISTRICT],
     ] as Row[]);
-    expect(datesOf(r, STATE, 'Governor of Maine')).toEqual(ELECTED_2026);
+    expect(datesOf(r, STATE, 'Governor of Maine')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // 2026: 15 March is a Sunday, so the primary petition is filed by Monday 16 March; the 70th
     // day before 9 June is Tuesday 31 March (21-A M.R.S. 335(8), 722-A(1), 6).
     const governor = officeByTitle(r, STATE, 'Governor of Maine');
@@ -374,22 +377,24 @@ describe('Maine, the merged template', () => {
     // 30-A M.R.S. 67(3): Cumberland's districts 3 to 5 in 2026, 1 and 2 in 2028.
     expect(
       datesOf(counties, CUMBERLAND_COUNTY, 'Cumberland County Commissioner, District 3'),
-    ).toEqual(ELECTED_2026);
+    ).toEqual([...ELECTED_2026, ['2030-11-05', 'general', null]]);
     expect(
       datesOf(counties, CUMBERLAND_COUNTY, 'Cumberland County Commissioner, District 1'),
     ).toEqual(ELECTED_2028);
     // Somerset's non-partisan districts: the general only (67(13): 3 to 5 in 2026).
     expect(datesOf(counties, SOMERSET_COUNTY, 'Somerset County Commissioner, District 4')).toEqual([
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     // No section read gives a sheriff's year: not known yet.
     expect(datesOf(counties, CUMBERLAND_COUNTY, 'Cumberland County Sheriff')).toEqual([]);
     // The judges of probate on the Secretary of State's cycle list: Cumberland 2026, York 2028,
     // Somerset 2028 on the general only.
     const courts = family('courts');
-    expect(datesOf(courts, CUMBERLAND_COUNTY, 'Cumberland County Judge of Probate')).toEqual(
-      ELECTED_2026,
-    );
+    expect(datesOf(courts, CUMBERLAND_COUNTY, 'Cumberland County Judge of Probate')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(datesOf(courts, YORK_COUNTY, 'York County Judge of Probate')).toEqual(ELECTED_2028);
     expect(datesOf(courts, SOMERSET_COUNTY, 'Somerset County Judge of Probate')).toEqual([
       ['2028-11-07', 'general', null],

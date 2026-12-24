@@ -255,7 +255,10 @@ describe('KY school and education boards', () => {
     // Five first for two years, so again in 2028.
     for (const n of [1, 2, 3]) {
       const title = `Jefferson County School District Board of Education Member, Division ${String(n)}`;
-      expect(electionDates(title), title).toEqual([['2026-11-03', 'general', null]]);
+      expect(electionDates(title), title).toEqual([
+        ['2026-11-03', 'general', null],
+        ['2030-11-05', 'general', null],
+      ]);
     }
     for (const n of [4, 5]) {
       const title = `Jefferson County School District Board of Education Member, Division ${String(n)}`;

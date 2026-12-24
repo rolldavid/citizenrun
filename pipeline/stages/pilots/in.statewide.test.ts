@@ -199,7 +199,7 @@ describe('IN statewide family', () => {
       'Indiana State Comptroller',
       'Indiana Treasurer of State',
     ]) {
-      expect(dates(title), title).toEqual(['2026-11-03 general']);
+      expect(dates(title), title).toEqual(['2026-11-03 general', '2030-11-05 general']);
     }
   });
 

@@ -378,6 +378,7 @@ describe('Oregon counties fragment', () => {
       expect(electionDates(key, title), title).toEqual([
         ['2026-05-19', 'primary', null],
         ['2026-11-03', 'general', null],
+        ['2030-05-21', 'primary', null],
       ]);
     }
     for (const [key, title] of [

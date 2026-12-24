@@ -189,15 +189,24 @@ describe('Nebraska, the merged template', () => {
     ]);
     // 32-506 and 32-507: elected in 1994 and every four years; the Lieutenant Governor runs
     // jointly at the general only (32-619.01).
-    expect(datesOf(r, STATE, 'Governor of Nebraska')).toEqual(PARTISAN_2026);
+    expect(datesOf(r, STATE, 'Governor of Nebraska')).toEqual([
+      ...PARTISAN_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(datesOf(r, STATE, 'Lieutenant Governor of Nebraska')).toEqual([
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     // 32-509(2): district two in 1996 and every six years, four and five in 1992 (next in 2028),
     // one and three in 1994 (next in 2030, after the window).
-    expect(datesOf(r, STATE, 'Public Service Commissioner, District 2')).toEqual(PARTISAN_2026);
+    expect(datesOf(r, STATE, 'Public Service Commissioner, District 2')).toEqual([
+      ...PARTISAN_2026,
+      ['2032-11-02', 'general', null],
+    ]);
     expect(datesOf(r, STATE, 'Public Service Commissioner, District 4')).toEqual(PARTISAN_2028);
-    expect(datesOf(r, STATE, 'Public Service Commissioner, District 1')).toEqual([]);
+    expect(datesOf(r, STATE, 'Public Service Commissioner, District 1')).toEqual([
+      ['2030-11-05', 'general', null],
+    ]);
     expect(officeByTitle(r, STATE, 'Public Service Commissioner, District 3').district_key).toBe(
       'parent_fallback:state:NE:public-service-commission-district-3',
     );
@@ -276,9 +285,12 @@ describe('Nebraska, the merged template', () => {
     // County officers at the statewide elections of 2026 (32-517, 32-521); Douglas County's odd
     // commissioner districts in 2026 and its even ones in 2028 (32-528(1)); its clerk on the
     // cycle 32-517 sets for a county of more than 400,000 (2028).
-    expect(datesOf(r, BUTLER_COUNTY, 'Butler County Clerk')).toEqual(PARTISAN_2026);
+    expect(datesOf(r, BUTLER_COUNTY, 'Butler County Clerk')).toEqual([
+      ...PARTISAN_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(datesOf(r, DOUGLAS_COUNTY, 'Douglas County Board of Commissioners, District 1')).toEqual(
-      PARTISAN_2026,
+      [...PARTISAN_2026, ['2030-11-05', 'general', null]],
     );
     expect(datesOf(r, DOUGLAS_COUNTY, 'Douglas County Board of Commissioners, District 2')).toEqual(
       PARTISAN_2028,
@@ -296,6 +308,7 @@ describe('Nebraska, the merged template', () => {
     ]);
     expect(datesOf(r, ADAMS_TOWNSHIP, 'Adams township Township Board')).toEqual([
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     // A second-class city: its mayor, and a council whose size each city's ordinance sets (the
     // council's placeholder office), nominated at the statewide primary (32-557).
@@ -344,7 +357,7 @@ describe('Nebraska, the merged template', () => {
     // 79-311 and 32-511: one State Board member per district; districts 5 to 8 in 2026.
     expect(
       datesOf(r, STATE, 'Member of the State Board of Education, District 5').map((e) => e[0]),
-    ).toEqual(['2026-05-12', '2026-11-03']);
+    ).toEqual(['2026-05-12', '2026-11-03', '2030-11-05']);
     expect(
       datesOf(r, STATE, 'Member of the State Board of Education, District 1').map((e) => e[0]),
     ).toEqual(['2028-05-09', '2028-11-07']);

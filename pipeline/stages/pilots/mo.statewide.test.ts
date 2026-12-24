@@ -307,6 +307,7 @@ describe('MO statewide family', () => {
         '2026-08-04 primary democratic',
         '2026-08-04 primary libertarian',
         '2026-11-03 general',
+        '2030-11-05 general',
       ].sort(),
     );
     // Each board runs its trustees' election: no public contest.

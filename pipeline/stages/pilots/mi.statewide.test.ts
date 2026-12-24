@@ -265,15 +265,21 @@ describe('MI statewide family', () => {
     // Const. 1963, art. V, § 21: nominated by party conventions, elected at the 2026 general; 2030
     // is past the window.
     for (const [, title] of CONVENTION_OFFICES) {
-      expect(dates(stateOffice(title)), title).toEqual(['2026-11-03 general']);
+      expect(dates(stateOffice(title)), title).toEqual([
+        '2026-11-03 general',
+        '2030-11-05 general',
+      ]);
     }
   });
 
   it('elections follow the schedules', () => {
     // The Governor: four-year terms from 2022 (art. V, § 21), so 2026 only in the window.
-    expect(dates(stateOffice(GOVERNOR))).toEqual(Y2026);
+    expect(dates(stateOffice(GOVERNOR))).toEqual([...Y2026, '2030-11-05 general']);
     // The Senate: every seat with the Governor (art. IV, § 2).
-    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:26038').slug)).toEqual(Y2026);
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:26038').slug)).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
     // The House and the seats in Congress: every even year.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldl:26001').slug)).toEqual([
       ...Y2026,

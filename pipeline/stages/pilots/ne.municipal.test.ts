@@ -219,7 +219,10 @@ describe('Nebraska municipal family', () => {
 
   it('a township board is elected every fourth year from 1994', () => {
     const board = officeTitled(ADAMS_TOWNSHIP, 'Adams township Township Board');
-    expect(datesOf(board?.slug ?? '')).toEqual([['2026-11-03', 'general', null]]);
+    expect(datesOf(board?.slug ?? '')).toEqual([
+      ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
+    ]);
   });
 
   it("Lincoln's elections are its charter's", () => {

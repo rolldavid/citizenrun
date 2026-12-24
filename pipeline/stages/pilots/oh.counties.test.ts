@@ -416,7 +416,10 @@ describe('Ohio counties fragment', () => {
 
   it('county officers are elected in their dated years', () => {
     // The auditor: Franklin County's 2026 schedule ("County Auditor (F.T.C. 3-8-2027)").
-    expect(electionDates(MERCER_COUNTY, 'Mercer County Auditor')).toEqual(ELECTED_2026);
+    expect(electionDates(MERCER_COUNTY, 'Mercer County Auditor')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // The commissioners: R.C. 305.01's two groups, one seat in 2026 and two in 2028.
     expect(electionDates(MERCER_COUNTY, 'Mercer County Board of Commissioners')).toEqual([
       ...ELECTED_2026,
@@ -449,7 +452,10 @@ describe('Ohio counties fragment', () => {
     ]) {
       expect(electionDates(SUMMIT_COUNTY, title), title).toEqual(ELECTED_2028);
     }
-    expect(electionDates(SUMMIT_COUNTY, 'Summit County Council, At Large')).toEqual(ELECTED_2026);
+    expect(electionDates(SUMMIT_COUNTY, 'Summit County Council, At Large')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // Cuyahoga: the executive from 2010 and the odd districts in 2026, the even districts and the
     // prosecuting attorney in 2028.
     for (const title of [
@@ -457,7 +463,10 @@ describe('Ohio counties fragment', () => {
       'Cuyahoga County Council, District 1',
       'Cuyahoga County Council, District 11',
     ]) {
-      expect(electionDates(CUYAHOGA_COUNTY, title), title).toEqual(ELECTED_2026);
+      expect(electionDates(CUYAHOGA_COUNTY, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     for (const title of [
       'Cuyahoga County Council, District 2',

@@ -305,11 +305,17 @@ describe('Arkansas counties fragment', () => {
     // after the window; the justices of the peace serve two (art. 7, secs. 38 and 47).
     for (const office of ['Judge', 'Sheriff', 'Circuit Clerk', 'Assessor', 'Surveyor']) {
       const title = `Calhoun County ${office}`;
-      expect(electionDates(CALHOUN_COUNTY, title), title).toEqual(CYCLE_2026);
+      expect(electionDates(CALHOUN_COUNTY, title), title).toEqual([
+        ...CYCLE_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     // The county clerk's placeholder seat has no stagger group: its schedule keeps it to the same
     // four-year cycle (Amendment 95, sec. 8(c)).
-    expect(electionDates(CALHOUN_COUNTY, 'Calhoun County Clerk')).toEqual(CYCLE_2026);
+    expect(electionDates(CALHOUN_COUNTY, 'Calhoun County Clerk')).toEqual([
+      ...CYCLE_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(
       electionDates(CRAIGHEAD_COUNTY, 'Craighead County Justice of the Peace, District 4'),
     ).toEqual([...CYCLE_2026, ...CYCLE_2028]);
@@ -318,7 +324,7 @@ describe('Arkansas counties fragment', () => {
   it('justices of the peace elect with the county partisan cycle', () => {
     expect(
       electionDates(PULASKI_COUNTY, 'Pulaski County Justice of the Peace, District 1').slice(0, 6),
-    ).toEqual(electionDates(PULASKI_COUNTY, 'Pulaski County Sheriff'));
+    ).toEqual(electionDates(PULASKI_COUNTY, 'Pulaski County Sheriff').slice(0, 6));
   });
 
   it('the party filing period and the independent petition', () => {
@@ -426,6 +432,7 @@ describe('Arkansas counties fragment', () => {
     expect(electionDates(STATE, 'Prosecuting Attorney, Sixth Judicial District')).toEqual([
       ['2026-03-03', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2030-03-05', 'primary', null],
     ]);
     const attorney = officeByTitle(run, STATE, 'Prosecuting Attorney, Sixth Judicial District');
     const primary = electionsOf(run, attorney.slug).find((e) => e.kind === 'primary');

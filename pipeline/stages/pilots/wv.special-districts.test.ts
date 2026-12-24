@@ -391,8 +391,20 @@ describe('West Virginia special districts', () => {
         null,
       ],
       [
+        'Greater Huntington Park and Recreation District Commissioners, 2024 class',
+        '2030-05-14',
+        'general',
+        null,
+      ],
+      [
         'Greater Huntington Park and Recreation District Commissioners, 2026 class',
         '2026-05-12',
+        'general',
+        null,
+      ],
+      [
+        'Greater Huntington Park and Recreation District Commissioners, 2026 class',
+        '2032-05-11',
         'general',
         null,
       ],

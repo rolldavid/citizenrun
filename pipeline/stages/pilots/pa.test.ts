@@ -292,6 +292,7 @@ describe('the merged Pennsylvania template', () => {
       '2026-05-19 primary democratic',
       '2026-05-19 primary republican',
       '2026-11-03 general',
+      '2030-11-05 general',
     ]);
     // The commissioners on the 1955 cycle: 2027 only.
     const commissioners = officeByTitle(
@@ -334,6 +335,7 @@ describe('the merged Pennsylvania template', () => {
     const [, stateCommittee] = officesOf(family('party'), 'party:PA:42007:republican');
     expect(dates(family('party'), stateCommittee?.slug ?? '')).toEqual([
       '2026-05-19 primary republican',
+      '2030-05-21 primary republican',
     ]);
     // An unclassified special district's placeholder has no election.
     const [port] = officesOf(family('special-districts'), PORT_AUTHORITY);

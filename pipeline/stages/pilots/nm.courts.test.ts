@@ -526,9 +526,15 @@ describe('New Mexico courts family', () => {
       'Los Alamos County Municipal Judge',
       'Los Alamos County Probate Judge',
     ]) {
-      expect(dates(officeTitled(LOS_ALAMOS, title).slug), title).toEqual(county);
+      expect(dates(officeTitled(LOS_ALAMOS, title).slug), title).toEqual([
+        ...county,
+        '2030-11-05 general',
+      ]);
     }
-    expect(dates(officeTitled(LEA, 'Lea County Probate Judge').slug)).toEqual(county);
+    expect(dates(officeTitled(LEA, 'Lea County Probate Judge').slug)).toEqual([
+      ...county,
+      '2030-11-05 general',
+    ]);
     // The district courts' 2028 seats follow § 1-26-5(B): divisions 2, 5, 8 … (the Fifth: 2, 5, 8,
     // 11; the First: 2, 5, 8, 11; the Second: 2, 5 … 29); the Metropolitan Court's, § 1-26-6(B): the
     // odd divisions 1 to 19. The appellate courts state no split (§§ 1-26-3(B), 1-26-4(B)).
@@ -550,7 +556,10 @@ describe('New Mexico courts family', () => {
       '2029-11-06 general',
     ]);
     expect(muni(CORRALES, 'Corrales village')).toEqual(['2027-11-02 general']);
-    expect(muni(RIO_RANCHO, 'Rio Rancho city')).toEqual(['2026-03-03 general']);
+    expect(muni(RIO_RANCHO, 'Rio Rancho city')).toEqual([
+      '2026-03-03 general',
+      '2030-03-05 general',
+    ]);
     expect(muni(BERNALILLO_TOWN, 'Bernalillo town')).toEqual([]);
     expect(muni(CUBA, 'Cuba village')).toEqual([]);
     // The 2026 primary of Los Alamos's magistrate: the declaration and petition on the second

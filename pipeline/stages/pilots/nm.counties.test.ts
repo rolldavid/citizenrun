@@ -376,17 +376,20 @@ describe('New Mexico counties fragment', () => {
       ['2028-06-06', 'primary', 'republican'],
       ['2028-11-07', 'general', null],
     ];
-    expect(electionRows(officeOf(BERNALILLO, 'Bernalillo County Sheriff').slug)).toEqual(
-      elected2026,
-    );
-    expect(electionRows(officeOf(BERNALILLO, 'Bernalillo County Assessor').slug)).toEqual(
-      elected2026,
-    );
+    expect(electionRows(officeOf(BERNALILLO, 'Bernalillo County Sheriff').slug)).toEqual([
+      ...elected2026,
+      ['2030-11-05', 'general', null],
+    ]);
+    expect(electionRows(officeOf(BERNALILLO, 'Bernalillo County Assessor').slug)).toEqual([
+      ...elected2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(electionRows(officeOf(BERNALILLO, 'Bernalillo County Clerk').slug)).toEqual(elected2028);
     expect(electionRows(officeOf(HARDING, 'Harding County Treasurer').slug)).toEqual(elected2028);
-    expect(electionRows(officeOf(LOS_ALAMOS, 'Los Alamos County Sheriff').slug)).toEqual(
-      elected2026,
-    );
+    expect(electionRows(officeOf(LOS_ALAMOS, 'Los Alamos County Sheriff').slug)).toEqual([
+      ...elected2026,
+      ['2030-11-05', 'general', null],
+    ]);
   });
 
   it('the Los Alamos County Council elects four and three members in turn', () => {
@@ -420,7 +423,7 @@ describe('New Mexico counties fragment', () => {
       for (const office of officesOf(run, key)) {
         for (const election of electionsOf(run, office.slug)) {
           expect(
-            election.election_date >= '2025-11-02' && election.election_date <= '2029-12-06',
+            election.election_date >= '2025-11-02' && election.election_date <= '2030-12-06',
             office.title,
           ).toBe(true);
         }

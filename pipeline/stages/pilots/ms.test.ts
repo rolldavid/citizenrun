@@ -428,6 +428,7 @@ describe('Mississippi, the merged template', () => {
     ).toEqual([
       ['2026-11-03', 'general', null, [['nonpartisan', '2026-01-02', '2026-02-02']]],
       ['2026-12-01', 'general_runoff', null, []],
+      ['2030-11-05', 'general', null, [['nonpartisan', '2030-01-02', '2030-02-01']]],
     ]);
     // Municipal: the regular 2029 cycle (23-15-171(1), 23-15-173(1)); sixty days before the first
     // primary is Friday, February 2, 2029 (23-15-309(1)).

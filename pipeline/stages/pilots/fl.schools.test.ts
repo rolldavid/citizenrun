@@ -389,6 +389,7 @@ describe('Florida school and education boards fragment', () => {
     expect(electionRows(area2.slug)).toEqual([
       ['2026-08-18', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2030-08-20', 'primary', null],
     ]);
     // The 2026 primary: qualifying from noon Monday 8 June to noon Friday 12 June, petitions due
     // Monday 11 May (ss. 105.031(1), 105.035(4)(b)); the general takes the write-in candidates.
