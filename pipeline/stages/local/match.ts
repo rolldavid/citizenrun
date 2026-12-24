@@ -45,6 +45,8 @@ const SEAT_KIND_ALIASES: Readonly<Record<string, string>> = {
   pct: 'Precinct',
   pl: 'Place',
   pos: 'Position',
+  sec: 'Section',
+  sect: 'Section',
   'sub-district': 'Subdistrict',
   'sub-dist': 'Subdistrict',
   subdist: 'Subdistrict',
@@ -95,9 +97,9 @@ const ORDINAL_NUMBERS: Readonly<Record<string, string>> = {
 
 /** The label a record's title or member type names. */
 const LABEL =
-  /(?:^|\b)(District|Dist\.?|Ward|Wd\.?|Position|Pos\.?|Seat|Place|Pl\.?|Precinct|Pct\.?|Zone|Area|Division|Div\.?|Sub-?dist(?:rict)?\.?|Post|Region|Group)\s*(?:No\.?|Number|#|[:–—-])?\s*([0-9A-Z]{1,5})\b/i;
+  /(?:^|\b)(District|Dist\.?|Ward|Wd\.?|Position|Pos\.?|Seat|Place|Pl\.?|Precinct|Pct\.?|Section|Sect\.?|Sec\.?|Zone|Area|Division|Div\.?|Sub-?dist(?:rict)?\.?|Post|Region|Group)\s*(?:No\.?|Number|#|[:–—-])?\s*([0-9A-Z]{1,5})\b/i;
 const ORDINAL_LABEL =
-  /(?:^|\b)(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|13th|14th|15th|16th|17th|18th|19th|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth)\s+(District|Dist\.?|Ward|Wd\.?|Position|Pos\.?|Seat|Place|Pl\.?|Precinct|Pct\.?|Zone|Area|Division|Div\.?|Sub-?dist(?:rict)?\.?|Post|Region|Group)\b/i;
+  /(?:^|\b)(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|13th|14th|15th|16th|17th|18th|19th|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth)\s+(District|Dist\.?|Ward|Wd\.?|Position|Pos\.?|Seat|Place|Pl\.?|Precinct|Pct\.?|Section|Sect\.?|Sec\.?|Zone|Area|Division|Div\.?|Sub-?dist(?:rict)?\.?|Post|Region|Group)\b/i;
 
 /** A member type that names no member of the body (clerks, staff, non-voting seats). */
 const NON_MEMBER = /\b(?:clerk|staff|non-voting)\b/i;

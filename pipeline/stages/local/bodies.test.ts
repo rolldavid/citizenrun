@@ -1233,4 +1233,85 @@ describe('the loaders', () => {
       expect(badOut.listed.every((r) => r.reason === 'over_seats'), slugSuffix).toBe(true);
     }
   });
+
+  it('matches named district/residency seats, election sections, and ignores hyphenated jurisdiction numbers', () => {
+    const braddock = office(
+      'zz-sb-braddock',
+      CITY,
+      'school-board',
+      'Fixture County Public Schools Board, Braddock District',
+      1,
+    );
+    const mtVernon = office(
+      'zz-sb-mtvernon',
+      CITY,
+      'school-board',
+      'Fixture County Public Schools Board, Mount Vernon District',
+      1,
+    );
+    const mauiSeat = office(
+      'zz-maui-makawao',
+      CITY,
+      'county-commission',
+      'Fixture County Council Member, Makawao-Haiku-Paia Residency Seat',
+      1,
+    );
+    const atLarge = office(
+      'zz-sb-atlarge',
+      CITY,
+      'school-board',
+      'Fixture County Public Schools Board, At Large',
+      3,
+    );
+    const namedBody = [braddock, mtVernon, mauiSeat, atLarge];
+
+    expect(
+      placeMember({ role: 'member', seat: 'Braddock District' }, namedBody, namedBody),
+    ).toEqual({ slug: 'zz-sb-braddock', seat: 'Braddock District' });
+    expect(
+      placeMember(
+        { role: 'member', seat: 'Mount Vernon Magisterial District' },
+        namedBody,
+        namedBody,
+      ),
+    ).toEqual({ slug: 'zz-sb-mtvernon', seat: 'Mount Vernon Magisterial District' });
+    expect(
+      placeMember(
+        { role: 'member', seat: 'Makawao-Haiku-Paia Residency Seat' },
+        namedBody,
+        namedBody,
+      ),
+    ).toEqual({ slug: 'zz-maui-makawao', seat: 'Makawao-Haiku-Paia Residency Seat' });
+    expect(placeMember({ role: 'member', seat: 'Unknown District' }, namedBody, namedBody)).toEqual(
+      { listed: 'seat_unknown' },
+    );
+
+    const deeds = office(
+      'zz-deeds-north',
+      CITY,
+      'county-row-other',
+      'Fixture County Register of Deeds, Northern District',
+      1,
+    );
+    expect(deeds.label).toBeNull();
+
+    const sec2 = office('zz-sec2', CITY, 'city-council', 'Fixture Council, Section 2', 1);
+    expect(placeMember({ role: 'member', seat: 'Election Sect. 2' }, [sec2], [sec2])).toEqual({
+      slug: 'zz-sec2',
+      seat: 'Election Sect. 2',
+    });
+
+    const hosp = office(
+      'zz-hosp',
+      CITY,
+      'hospital-district-board',
+      'Fixture County Public Hospital District 1-A Board of Commissioners',
+      5,
+    );
+    expect(hosp.jurisdictionDistrictLabel).toBe(true);
+    expect(placeMember({ role: 'member', seat: 'Position 2' }, [hosp], [hosp])).toEqual({
+      slug: 'zz-hosp',
+      seat: 'Position 2',
+    });
+  });
 });

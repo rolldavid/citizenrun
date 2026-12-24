@@ -3059,6 +3059,7 @@ import {
   bodyFacts,
   loadStateBodies,
   metropolitanDistrict,
+  namedSeatLabel,
   officeSeatLabel,
   placeMember,
   readBodyPages,
@@ -3864,7 +3865,9 @@ export function rosterPersonKey(officeKey: string, key: string): string {
 
 /** The one unit of the state with the row's name and a kind it can be; null when none or several. */
 export function directoryUnit(
-  row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'>,
+  row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'> & {
+    readonly unit_county?: string | null | undefined;
+  },
   units: readonly DirectoryUnitRef[],
 ): string | null {
   return matchDirectoryUnit(row, units);
@@ -4128,8 +4131,6 @@ const exactTitles = new Map<
   [SC_SCSA_SHERIFFS.key, scScsaSheriffTitle],
   [AZ_ASA_SHERIFFS.key, azAsaSheriffTitle],
   [MO_MAPA_PROSECUTORS.key, moMapaProsecutorTitle],
-  [MN_MINNEAPOLIS_COUNCIL.key, mnMinneapolisTitle],
-  [OK_OKC_COUNCIL.key, okOkcTitle],
   [CA_BOE_OFFICERS.key, caBoeOfficerTitle],
   [TX_HARRIS_OFFICIALS.key, txHarrisOfficialTitle],
   [OH_OCCA_CLERKS.key, ohOccaClerkTitle],
@@ -4301,6 +4302,8 @@ const fallbackExactTitles = new Map<
   [ME_MCCA_COUNTY_OFFICIALS.key, meMccaOfficerTitle],
   [KY_KACO_OFFICIALS.key, (unitName, role) => kyKacoOfficialTitle(unitName, role)],
   [MO_MCTA_TREASURERS.key, (unitName, role) => moMctaTreasurerTitle(unitName, role)],
+  [MN_MINNEAPOLIS_COUNCIL.key, mnMinneapolisTitle],
+  [OK_OKC_COUNCIL.key, okOkcTitle],
 ]);
 
 /** Statewide judicial-circuit / prosecutorial-district directories whose offices live on `state:XX`. */
@@ -4351,6 +4354,12 @@ const PLACEHOLDER_PARTY_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'party-precinct-committee',
   'party-committee',
 ]);
+
+const GRADUATED_SUBDIVISION_SEAT =
+  /^(?:(?:council(?:manic)?|commission(?:er)?|supervisor(?:ial|y)?|election|aldermanic|magisterial|director|trustee|single[-\s]member|residency|school(?:\s+board)?|police\s+jury|parish|county|city|board|metro(?:politan)?|super)\s+)*(?:District|Dist\.?|Ward|Wd\.?|Zone|Area|Division|Div\.?|Sub-?dist(?:rict)?\.?|Precinct|Pct\.?|Section|Sect\.?|Sec\.?|Beat|Region)\s+(?:No\.?\s*|Number\s*|#\s*)?([1-9]\d{0,2}|[A-Z])(?:\s*,\s*(?:Position|Pos\.?|Seat|Place|Pl\.?|Post)\s+([1-9]\d{0,1}))?$/iu;
+
+const GRADUATED_NAMED_SEAT =
+  /^[A-Za-z][A-Za-z.'-]*(?:[\s-]+[A-Za-z][A-Za-z.'-]*){0,4}\s+(?:(?:magisterial|election|supervisory|supervisor(?:ial)?|council(?:manic)?|school|board)\s+)?(?:district|residency\s+(?:seat|area)|sub-?district)$/iu;
 
 // A blocked request says nothing about a vacancy. A changed document, a terms refusal,
 // or even a partial successful response supersedes the earlier read entirely.
@@ -4578,6 +4587,13 @@ export function placeDirectoryRows(input: {
     : null;
   const stateUnits = input.units.filter((u) => u.kind === 'state');
   const uniqueStateUnitKey = stateUnits.length === 1 ? (stateUnits[0]?.source_key ?? null) : null;
+  const stateUnitKeyFor = (directory: string): string | null => {
+    if (uniqueStateUnitKey !== null) return uniqueStateUnitKey;
+    const prefix = /^([a-z]{2})-/u.exec(directory)?.[1]?.toUpperCase();
+    if (prefix === undefined) return null;
+    const matches = stateUnits.filter((u) => u.state === prefix);
+    return matches.length === 1 ? (matches[0]?.source_key ?? null) : null;
+  };
   const affiliationRows = new Map<string, number>();
   const districtCounts = new Map<string, number>();
   for (const row of input.rows) {
@@ -4806,44 +4822,60 @@ export function placeDirectoryRows(input: {
       row.directory === ME_MPA_DISTRICT_ATTORNEYS.key
         ? meMpaAnchorCounty(row.seat ?? row.office_title)
         : null;
+    const laJudicialDistrict =
+      row.directory === LA_LDAA_ATTORNEYS.key && row.unit_name !== 'Orleans Parish';
+    const vaSwcd = row.directory === VA_ELECT_SCHEDULES.key && row.unit_kind === 'special_district';
     const unitKey = countySeat
       ? countySeat.unit
       : dcSboeUnit !== undefined
         ? dcSboeUnit
         : dcCouncilUnit !== undefined
           ? dcCouncilUnit
-          : STATEWIDE_PROSECUTOR_DIRECTORIES.has(row.directory) || kyCommonwealthTarget !== null
-            ? uniqueStateUnitKey
-            : meMpaAnchor !== null
-              ? directoryUnit({ unit_name: meMpaAnchor, unit_kind: 'county' }, input.units)
-              : numbered
-                ? numbered.unit(row, input.units, input.today)
-                : txBatch5
-                  ? txBatch5Unit(row, input.units, input.today)
-                  : txBatch6
-                    ? txBatch6Unit(row, input.units, input.today)
-                    : sangamon
-                      ? sangamonUnit(row, input.units, input.today)
-                      : mchenry
-                        ? mchenryUnit(row, input.units, input.today)
-                        : waLd38
-                          ? waBatch3Unit(row, input.units, input.today)
-                          : waIsland
-                            ? waBatch5Unit(row, input.units, input.today)
-                            : committee
-                              ? ohioCommitteeUnit(committee, row, input.units, input.today)
-                              : partyChair
-                                ? (texas ? texasChairUnit : southCarolinaChairUnit)(
-                                    row,
-                                    input.units,
-                                    input.today,
-                                  )
-                                : vaSchool
-                                  ? vaSchoolUnit(row, input.units)
-                                  : mdSchool
-                                    ? (mdSchoolUnit(row, input.units) ??
-                                      directoryUnit(row, input.units))
-                                    : directoryUnit(row, input.units);
+          : STATEWIDE_PROSECUTOR_DIRECTORIES.has(row.directory) ||
+              kyCommonwealthTarget !== null ||
+              laJudicialDistrict
+            ? stateUnitKeyFor(row.directory)
+            : row.directory === MA_MSA_SHERIFFS.key
+              ? (directoryUnit(row, input.units) ?? stateUnitKeyFor(row.directory))
+              : meMpaAnchor !== null
+                ? directoryUnit({ unit_name: meMpaAnchor, unit_kind: 'county' }, input.units)
+                : numbered
+                  ? numbered.unit(row, input.units, input.today)
+                  : txBatch5
+                    ? txBatch5Unit(row, input.units, input.today)
+                    : txBatch6
+                      ? txBatch6Unit(row, input.units, input.today)
+                      : sangamon
+                        ? sangamonUnit(row, input.units, input.today)
+                        : mchenry
+                          ? mchenryUnit(row, input.units, input.today)
+                          : waLd38
+                            ? waBatch3Unit(row, input.units, input.today)
+                            : waIsland
+                              ? waBatch5Unit(row, input.units, input.today)
+                              : committee
+                                ? ohioCommitteeUnit(committee, row, input.units, input.today)
+                                : partyChair
+                                  ? (texas ? texasChairUnit : southCarolinaChairUnit)(
+                                      row,
+                                      input.units,
+                                      input.today,
+                                    )
+                                  : vaSchool
+                                    ? vaSchoolUnit(row, input.units)
+                                    : vaSwcd
+                                      ? (directoryUnit(row, input.units) ??
+                                        directoryUnit(
+                                          {
+                                            unit_name: `${row.unit_name} Soil and Water Conservation District`,
+                                            unit_kind: 'special_district',
+                                          },
+                                          input.units,
+                                        ))
+                                      : mdSchool
+                                        ? (mdSchoolUnit(row, input.units) ??
+                                          directoryUnit(row, input.units))
+                                        : directoryUnit(row, input.units);
     if (unitKey === null) {
       if (texasPrecinct) {
         noteDrop(row, 'directory_out_of_scope');
@@ -5301,38 +5333,49 @@ export function placeDirectoryRows(input: {
         placement = { slug: execMayors[0].slug, seat: null };
       }
     }
-    // School boards and conservation/special-district boards elected district-wide from numbered
-    // zones/subdistricts (`District 1`..`N`, `Zone 1`..`N`, `Area 1`..`N`, `Subdistrict 1`..`N`)
-    // share one multi-seat board office; accept only when the seat number lies within capacity.
+    // Multi-seat governing bodies modeled on a single unlabeled office (including charter- or
+    // body-page-graduated councils, county legislatures, school boards, and special-district boards)
+    // accept official directory rows with recognizable subdivision seats (`District 1..N`,
+    // `Ward 1..N`, `Zone 1..N`, `Super District 8, Position 1`, `Braddock District`) strictly
+    // within the office's seat capacity; `mergeRosterHolders` enforces total capacity.
     if (
       'listed' in placement &&
       placement.listed === 'seat_unknown' &&
       role === 'member' &&
-      (kind === 'school_district' ||
-        (kind === 'special_district' &&
-          (bodyOffices[0]?.officeTypeId === 'soil-water-conservation-board' ||
-            bodyOffices[0]?.officeTypeId === 'special-district-other'))) &&
       row.seat !== null &&
       bodyOffices.length === 1 &&
       bodyOffices[0] !== undefined &&
       bodyOffices[0].seats > 1 &&
+      PLACEHOLDER_BODY_OFFICE_TYPES.has(bodyOffices[0].officeTypeId) &&
       (bodyOffices[0].label === null ||
         bodyOffices[0].jurisdictionDistrictLabel === true ||
         seatKey(bodyOffices[0].label) === 'at-large') &&
       input.records?.get(bodyOffices[0].slug)?.placeholder === false
     ) {
-      const seatOrdMatch =
-        kind === 'school_district'
-          ? /^(?:District|Zone|Area|Sub-?district)\s+([1-9]\d{0,2}|[A-Z])$/iu.exec(row.seat.trim())
-          : /^Zone\s+([1-9]\d{0,2})$/iu.exec(row.seat.trim());
-      const token = seatOrdMatch?.[1];
-      const seatOrd =
-        token === undefined
-          ? null
-          : /^[A-Z]$/iu.test(token)
-            ? token.toUpperCase().charCodeAt(0) - 64
-            : Number(token);
-      if (seatOrd !== null && seatOrd >= 1 && seatOrd <= bodyOffices[0].seats) {
+      const trimmedSeat = row.seat.trim();
+      const seatOrdMatch = GRADUATED_SUBDIVISION_SEAT.exec(trimmedSeat);
+      if (seatOrdMatch !== null) {
+        const token = seatOrdMatch[1];
+        const subPos = seatOrdMatch[2];
+        const seatOrd =
+          token === undefined
+            ? null
+            : /^[A-Z]$/iu.test(token)
+              ? token.toUpperCase().charCodeAt(0) - 64
+              : Number(token);
+        const subOrd = subPos === undefined ? null : Number(subPos);
+        if (
+          seatOrd !== null &&
+          seatOrd >= 1 &&
+          seatOrd <= bodyOffices[0].seats &&
+          (subOrd === null || (subOrd >= 1 && subOrd <= bodyOffices[0].seats))
+        ) {
+          placement = { slug: bodyOffices[0].slug, seat: row.seat };
+        }
+      } else if (
+        GRADUATED_NAMED_SEAT.test(trimmedSeat) &&
+        !/\b(?:county|parish|borough)\b/iu.test(trimmedSeat)
+      ) {
         placement = { slug: bodyOffices[0].slug, seat: row.seat };
       }
     }
@@ -5655,6 +5698,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     ...(party !== null ? { roster_party: party } : {}),
     directory: row.directory,
     unit_name: row.unit.name,
+    ...(row.unit.county ? { unit_county: row.unit.county } : {}),
     unit_kind: row.unit.kind,
     office_title: row.officeTitle,
     body_name: row.bodyName,
@@ -7031,7 +7075,7 @@ async function runRosters(
       jurisdictionKey: ref.jurisdiction_key,
       officeTypeId: ref.office_type_id,
       seats: ref.seats,
-      label: seatLabel ?? rawLabel,
+      label: seatLabel ?? rawLabel ?? namedSeatLabel(title, ref.office_type_id),
       ...(rawLabel !== null && seatLabel === null
         ? { jurisdictionDistrictLabel: true as const }
         : {}),
