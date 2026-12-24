@@ -112,6 +112,11 @@ export interface OfficeSummary {
    */
   featuredHolderTermEnd: string | null;
   featuredHolderParty: OfficeSummaryFeaturedHolderParty;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  featuredHolderTermEndedOn: string | null;
   /** @nullable */
   openSeat: OfficeSummaryOpenSeat;
   lastResult: OfficeLastResult | null;

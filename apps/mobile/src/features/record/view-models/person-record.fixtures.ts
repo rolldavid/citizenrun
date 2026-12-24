@@ -38,6 +38,7 @@ const READY_DATA: PersonRecordReadyData = {
     slug: DANA.slug,
     photo: null,
     line: SENATE_SEAT.office.title,
+    termEnded: false,
     href: `/c/${DANA.slug}`,
   },
   section: SECTION,
@@ -50,6 +51,12 @@ const READY_DATA: PersonRecordReadyData = {
 function ready(data: PersonRecordReadyData, stale = false): PersonRecordViewModel {
   return { status: 'ready', data, refreshing: false, stale };
 }
+
+/** The person's term ended with no successor on file: the mark stands under the office. */
+export const personRecordTermEnded: PersonRecordViewModel = ready({
+  ...READY_DATA,
+  person: { ...READY_DATA.person, termEnded: true },
+});
 
 export const personRecordLoading: PersonRecordViewModel = { status: 'loading' };
 
@@ -85,6 +92,7 @@ const LEE_ROW: PersonRecordReadyData['person'] = {
   href: `/c/${LEE.slug}`,
   photo: null,
   line: null,
+  termEnded: false,
 };
 
 export const recordDocumentsOnly = ready({
@@ -108,6 +116,7 @@ function rowOf(person: FixturePerson, office: { title: string }): PersonRecordRe
     href: `/c/${person.slug}`,
     photo: null,
     line: office.title,
+    termEnded: false,
   };
 }
 

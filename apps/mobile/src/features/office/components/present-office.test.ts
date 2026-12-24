@@ -12,6 +12,7 @@ import type {
   OfficeSections,
   OfficeViewModel,
 } from '@/features/office/view-models/office.types';
+import { officeDepthOf } from '@/lib/view-models/depth';
 import type { BallotStepView, RunDepth } from '@/lib/view-models/win.types';
 import { presentPartyFacts, presentPersonRow } from '@/ui/present';
 
@@ -35,6 +36,7 @@ import {
   presentStillCollecting,
   presentIssueChips,
   presentNotices,
+  presentOfficialLinks,
   presentPageSources,
   presentPay,
   roundEstimate,
@@ -659,7 +661,11 @@ describe('the board and filing', () => {
 describe('labels and sources', () => {
   it('field labels cover the report list', () => {
     const labels = FIELD_REPORT_FIELDS.map((field) => reportFieldLabel(field, t));
-    expect(labels).toHaveLength(24);
+    expect(labels).toHaveLength(26);
+    expect(labels.slice(0, 2)).toEqual([
+      'The wrong person is named as the holder',
+      'The holder is no longer in office',
+    ]);
     for (const label of labels) {
       expect(label).not.toBe('');
       expect(label).not.toContain('office:');
@@ -1327,6 +1333,131 @@ describe('the office in depth', () => {
         tags: [{ text: 'Democratic', variant: 'neutral' }],
       },
     });
+  });
+
+  it('the official pages have the words of their government, the site and the day of the check', () => {
+    const proof = OFFICE.fieldMeta.termYears;
+    if (proof === undefined) {
+      throw new Error('The fixture has a proof.');
+    }
+    const meta = {
+      ...proof,
+      sourceUrl: 'https://www.wren.example.test/',
+      checkedAt: '2026-11-09T00:00:00.000Z',
+    };
+    const town = officeWith({
+      jurisdiction: { ...OFFICE.jurisdiction, kind: 'city', name: 'Wren town' },
+      bodyPageUrl: 'https://www.wren.example.test/council',
+      contactUrl: 'https://www.wren.example.test/contact',
+      fieldMeta: { ...OFFICE.fieldMeta, bodyPageUrl: meta, contactUrl: meta },
+    });
+    const links = presentOfficialLinks(town, t, ctx);
+    expect(links.map(({ label, href, source }) => ({ label, href, source }))).toEqual([
+      {
+        label: 'Official page',
+        href: 'https://www.wren.example.test/council',
+        source: 'wren.example.test. Checked Nov 9.',
+      },
+      {
+        label: 'Contact the town',
+        href: 'https://www.wren.example.test/contact',
+        source: 'wren.example.test. Checked Nov 9.',
+      },
+    ]);
+    expect(presentOfficialLinks({ ...town, contactUrl: null }, t, ctx)).toHaveLength(1);
+    expect(
+      presentOfficialLinks(officeWith({ bodyPageUrl: null, contactUrl: null }), t, ctx),
+    ).toEqual([]);
+  });
+
+  it('a holder whose term ended has the mark on the row, in the footing and in the hero', () => {
+    const [first] = DEPTH.office.officeholders;
+    const termProof = OFFICE.fieldMeta.termYears;
+    if (first === undefined || termProof === undefined) {
+      throw new Error('The depth fixture has a holder.');
+    }
+    const meta = {
+      ...termProof,
+      sourceUrl: 'https://law.example.test/terms',
+    };
+    const holder = {
+      ...first,
+      termEndedOn: '2027-01-04',
+      fieldMeta: { ...first.fieldMeta, termEndedOn: meta },
+    };
+    const office = {
+      ...DEPTH.office,
+      officeholders: [holder],
+      featuredHolderTermEndedOn: '2027-01-04',
+    };
+    const [item] = DEPTH.officeholders;
+    const officeholders = item === undefined ? [] : [{ ...item, holder }];
+    const depth = officeDepthOf(office);
+    // The API counts the days: a clock that runs behind it changes nothing.
+    const [row] = presentHolders(office, officeholders, t, ctx, pageActions(), depth);
+    expect(row?.person.line).toBe('Took office 2019 · term ran to Jan 4, 2027');
+    expect(row?.person.note).toContain('Term ended, successor not confirmed');
+    expect(row?.proof?.sources.map((source) => source.value)).toContain('Term ran to Jan 4, 2027');
+    const parts = { ...DEPTH, office, officeholders, depth };
+    const hero = presentHero(parts, t, ctx, pageActions());
+    expect(hero.holder).toMatchObject({
+      kind: 'person',
+      row: { note: expect.stringContaining('Term ended, successor not confirmed') as string },
+    });
+    // The hero says it too where the holder is not among those listed.
+    const alone = presentHero({ ...parts, officeholders: [] }, t, ctx, pageActions());
+    expect(alone.holder).toMatchObject({
+      kind: 'words',
+      line: 'Term ended, successor not confirmed',
+    });
+  });
+
+  it('a term end that is past is never said as ahead, by the calendar of the office', () => {
+    const { office } = DEPTH;
+    const zoned = {
+      ...office,
+      jurisdiction: { ...office.jurisdiction, timezone: 'America/New_York' },
+    };
+    const rowOn = (now: string, on = zoned, seatLabel: string | null = null) => {
+      const officeholders = DEPTH.officeholders.map((item) => ({
+        ...item,
+        holder: { ...item.holder, seatLabel },
+      }));
+      return presentHolders(
+        on,
+        officeholders,
+        t,
+        { ...ctx, now: new Date(now) },
+        pageActions(),
+        DEPTH.depth,
+      )[0];
+    };
+    const ahead = 'Holder since 2019 · term ends Jan 4, 2027';
+    const past = 'Holder since 2019 · term ran to Jan 4, 2027';
+    expect(rowOn('2027-01-03T17:00:00Z')?.person.line).toBe(ahead);
+    expect(rowOn('2027-01-04T17:00:00Z')?.person.line).toBe(ahead);
+    // 02:00 UTC on January 5 is still January 4 in New York; 06:00 UTC is not.
+    expect(rowOn('2027-01-05T02:00:00Z')?.person.line).toBe(ahead);
+    const over = rowOn('2027-01-05T06:00:00Z');
+    expect(over?.person.line).toBe(past);
+    const honolulu = {
+      ...office,
+      jurisdiction: { ...office.jurisdiction, timezone: 'Pacific/Honolulu' },
+    };
+    expect(rowOn('2027-01-05T06:00:00Z', honolulu)?.person.line).toBe(ahead);
+    expect(rowOn('2027-01-05T17:00:00Z', zoned, 'Seat 2')?.person.line).toBe(
+      'Seat 2 · Holder since 2019 · term ran to Jan 4, 2027',
+    );
+    // The footing words the date as the row does.
+    expect(over?.proof?.sources.map((source) => source.value)).toContain('Term ran to Jan 4, 2027');
+    // The hero's holder card says the same line.
+    const hero = presentHero(
+      { ...DEPTH, office: zoned },
+      t,
+      { ...ctx, now: new Date('2027-01-05T17:00:00Z') },
+      pageActions(),
+    );
+    expect(hero.holder).toMatchObject({ row: { line: past } });
   });
 
   it('a term end stays attached to its seat and to a source', () => {

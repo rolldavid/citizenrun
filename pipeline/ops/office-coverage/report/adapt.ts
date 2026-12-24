@@ -307,6 +307,7 @@ export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofConte
     [
       ['since', 'since', row.since],
       ['termEnd', 'term_end', row.term_end],
+      ['termEndedOn', 'term_ended_on', row.term_ended_on],
     ] as const,
     { table: 'officeholders', now: proof.now, windowOpen: proof.windowOpen },
   );
@@ -328,6 +329,7 @@ export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofConte
     seatLabel: null,
     since: row.since,
     termEnd: row.term_end,
+    termEndedOn: row.term_ended_on ?? null,
     fieldMeta: entries,
     seatUpNext: null,
     termLimited: null,

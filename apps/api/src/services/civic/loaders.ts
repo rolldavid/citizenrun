@@ -624,6 +624,7 @@ function toOfficeSummary(
     featuredOfficeholder: featured ?? null,
     featuredHolderSince,
     featuredHolderTermEnd,
+    featuredHolderTermEndedOn: row.featuredHolderTermEndedOn,
     featuredHolderParty,
     openSeat: openSeatOf(row),
     lastResult: lastResultOf(row),
@@ -705,6 +706,7 @@ export async function loadOfficeSummaryEntries(
     viewerId: input.viewerId,
     singleIssueId,
     todayPagoPago: localDateTimeIn(PREFILTER_ZONE, input.now).date,
+    now: input.now,
   });
   // The featured holders, and the win line's holders a live body's card keeps (step 8).
   const personIds = rows.flatMap((row) => [

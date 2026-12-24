@@ -3970,6 +3970,21 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug/officeRetired',
     auth: 'none',
   },
+  {
+    id: 'office-slug-office-term-ended',
+    path: '/dev/screens/office-slug/officeTermEnded',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-nobody-known',
+    path: '/dev/screens/office-slug/officeNobodyKnown',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-holders-not-known',
+    path: '/dev/screens/office-slug/officeHoldersNotKnown',
+    auth: 'none',
+  },
   { id: 'office-slug-office-board', path: '/dev/screens/office-slug/officeBoard', auth: 'none' },
   {
     id: 'office-slug-office-approximate',
@@ -4323,6 +4338,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-person-no-current-seat',
     path: '/dev/screens/c-slug/personNoCurrentSeat',
+    auth: 'none',
+  },
+  { id: 'c-slug-person-term-ended', path: '/dev/screens/c-slug/personTermEnded', auth: 'none' },
+  {
+    id: 'c-slug-person-seat-not-known',
+    path: '/dev/screens/c-slug/personSeatNotKnown',
     auth: 'none',
   },
   {
@@ -5402,6 +5423,11 @@ export const SCREENS: ScreenEntry[] = [
   // The person's Funding page, the committee page and the Funding section alone, each in the app's
   // shell with no item lit.
   {
+    id: 'c-slug-funding-person-funding-term-ended',
+    path: '/dev/screens/c-slug-funding/personFundingTermEnded',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-funding-person-funding-loading',
     path: '/dev/screens/c-slug-funding/personFundingLoading',
     auth: 'none',
@@ -5827,6 +5853,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   // The person's Record and the Record section alone.
+  {
+    id: 'c-slug-record-person-record-term-ended',
+    path: '/dev/screens/c-slug-record/personRecordTermEnded',
+    auth: 'none',
+  },
   {
     id: 'c-slug-record-person-record-loading',
     path: '/dev/screens/c-slug-record/personRecordLoading',

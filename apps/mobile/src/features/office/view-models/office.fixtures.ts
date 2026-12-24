@@ -167,6 +167,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     seatLabel: null,
     since,
     termEnd: null,
+    termEndedOn: null,
     fieldMeta: {},
     seatUpNext: true,
     termLimited: null,
@@ -436,6 +437,7 @@ const OFFICE: OfficeDetail = {
   featuredOfficeholder: CAROL_WYNN,
   featuredHolderSince: '2019-01-01',
   featuredHolderTermEnd: null,
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: CAROL_WYNN.partyLabel,
   openSeat: null,
   lastResult: null,
@@ -453,6 +455,8 @@ const OFFICE: OfficeDetail = {
   payChangeNote: null,
   termPayCents: 21160000,
   effectiveHourlyCents: 5087,
+  bodyPageUrl: null,
+  contactUrl: null,
   whereToFile: 'File in person at the county clerk.',
   partySelection: null,
   eligibility: null,
@@ -559,6 +563,7 @@ const OFFICE: OfficeDetail = {
   results: pastResults(true),
   electorContests: [],
   officeholders: [CAROL_HOLDER],
+  holdersNotKnown: 0,
   boardControl: null,
   candidates: [],
   candidatesCount: 0,
@@ -937,6 +942,7 @@ const BOARD_HOLDERS = [
     ...holder(CAROL_WYNN, '2019-01-01'),
     seatLabel: 'Seat 1',
     termEnd: '2027-01-04',
+    termEndedOn: null,
     fieldMeta: {
       termEnd: proof(
         'https://wrencounty.example/board/roster',
@@ -1000,6 +1006,7 @@ export const officeAllUnknown: OfficeViewModel = ready({
     featuredOfficeholder: null,
     featuredHolderSince: null,
     featuredHolderTermEnd: null,
+    featuredHolderTermEndedOn: null,
     featuredHolderParty: null,
     budget: { cents: null, year: null, meta: null },
     powers: [],
@@ -1059,6 +1066,7 @@ export const officeGaps: OfficeViewModel = ready({
     seats: 1,
     bodySize: 3,
     seatsUpNext: null,
+    holdersNotKnown: 0,
     boardControl: { seats: 1, bodySize: null, seatsUpNext: null, majority: null, partySplit: null },
     budget: { cents: null, year: null, meta: null },
     powers: [],
@@ -1245,6 +1253,7 @@ export const officeBoard: OfficeViewModel = ready({
     seats: 1,
     bodySize: 7,
     seatsUpNext: 3,
+    holdersNotKnown: 0,
     boardControl: {
       seats: 1,
       bodySize: 7,
@@ -1262,6 +1271,76 @@ export const officeBoard: OfficeViewModel = ready({
     entry: { person: each.person, href: `/c/${each.person.slug}`, onToggleFollow: null },
   })),
 });
+
+const TOWN_PAGE = 'https://www.wrentown.example/select-board';
+const TOWN_CONTACT = 'https://www.wrentown.example/contact';
+const TOWN = { ...OFFICE.jurisdiction, name: 'Fixture Wren town', kind: 'city' as const };
+
+/** A holder whose term is over with no successor on file, on a town's office with its two pages. */
+export const officeTermEnded: OfficeViewModel = (() => {
+  const ended: Officeholder = {
+    ...CAROL_HOLDER,
+    termEnd: '2026-11-01',
+    termEndedOn: '2026-10-31',
+    fieldMeta: { termEndedOn: proof(TOWN_PAGE, 'The term runs through October 31, 2026.') },
+  };
+  return ready({
+    ...withOffice({
+      jurisdiction: TOWN,
+      officeholders: [ended],
+      bodyPageUrl: TOWN_PAGE,
+      contactUrl: TOWN_CONTACT,
+      fieldMeta: {
+        ...OFFICE.fieldMeta,
+        bodyPageUrl: proof(TOWN_PAGE, 'Select Board'),
+        contactUrl: proof(TOWN_CONTACT, 'Contact us'),
+      },
+    }),
+    officeholders: [
+      {
+        holder: ended,
+        entry: { person: CAROL_WYNN, href: '/c/carol-wynn', onToggleFollow: null },
+      },
+    ],
+  });
+})();
+
+/** One seat, past the days its last holder is named: nobody is listed, and who holds it is not known. */
+export const officeNobodyKnown: OfficeViewModel = ready({
+  ...withOffice({
+    officeholders: [],
+    featuredOfficeholder: null,
+    featuredHolderSince: null,
+    holdersNotKnown: 1,
+    entrenched: null,
+  }),
+  officeholders: [],
+});
+
+/** A board with one seat past its term, one whose term simply ran out, and two nobody is known to hold. */
+export const officeHoldersNotKnown: OfficeViewModel = (() => {
+  const [first, ...others] = BOARD_HOLDERS;
+  if (first === undefined) {
+    throw new Error('The board has holders.');
+  }
+  const holders: Officeholder[] = [
+    { ...first, termEnd: '2026-11-01', termEndedOn: '2026-10-31' },
+    ...others.map((each) => ({ ...each, termEnd: '2026-11-01' })),
+  ];
+  return ready({
+    ...withOffice({
+      seats: 5,
+      bodySize: 5,
+      holdersNotKnown: 2,
+      officeholders: holders,
+      bodyPageUrl: TOWN_PAGE,
+    }),
+    officeholders: holders.map((each) => ({
+      holder: each,
+      entry: { person: each.person, href: `/c/${each.person.slug}`, onToggleFollow: null },
+    })),
+  });
+})();
 
 export const officeApproximate: OfficeViewModel = ready(
   withOffice({ district: { ...OFFICE.district, geometryQuality: 'county_approx' } }),
@@ -1693,6 +1772,7 @@ export const officeEntrenched: OfficeViewModel = ready({
     results: pastResults(false),
     featuredHolderSince: LONG_HOLDER_SINCE,
     featuredHolderTermEnd: null,
+    featuredHolderTermEndedOn: null,
     officeholders: [holderWithCash(LONG_HOLDER_SINCE)],
   }),
   officeholders: [
@@ -1870,6 +1950,7 @@ const DEPTH_HOLDER: Officeholder = {
   ...CAROL_HOLDER,
   partyLabel: DEMOCRATIC_ROSTER,
   termEnd: '2027-01-04',
+  termEndedOn: null,
   fieldMeta: {
     since: proof(ROSTER_SOURCE, 'Carol Wynn, County Treasurer, took office January 1, 2019.'),
     termEnd: proof(ROSTER_SOURCE, 'The present term ends January 4, 2027.'),
@@ -1901,6 +1982,7 @@ const LAST_RESULT_REGISTERED: OfficeLastResult = {
 const DEPTH_OFFICE: OfficeDetail = {
   ...OFFICE,
   featuredHolderTermEnd: '2027-01-04',
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: DEMOCRATIC_ROSTER,
   payMaxCents: 6000000,
   payMaxPeriod: 'year',
@@ -2008,11 +2090,13 @@ export const officeDerivedFacts: OfficeViewModel = ready(
     ...withDepthHolder({
       since: '2025-01-06',
       termEnd: '2029-01-01',
+      termEndedOn: null,
       notRunning: true,
       fieldMeta: { since: derivedProof('result_winner'), termEnd: derivedProof('result_cycle') },
     }),
     featuredHolderSince: '2025-01-06',
     featuredHolderTermEnd: '2029-01-01',
+    featuredHolderTermEndedOn: null,
     openSeat: 'not_running',
   }),
 );
@@ -2111,6 +2195,7 @@ const RETENTION_OFFICE: OfficeDetail = {
       ...holder(JUDGE_ELENA, '2014-01-06'),
       partyLabel: rosterLabel({ kind: 'nonpartisan' }),
       termEnd: '2029-01-01',
+      termEndedOn: null,
       fieldMeta: {
         since: proof(ROSTER_SOURCE, 'Judge Vasquez Fixture took office January 6, 2014.'),
         termEnd: proof(ROSTER_SOURCE, 'The present term ends January 1, 2029.'),
@@ -2120,6 +2205,7 @@ const RETENTION_OFFICE: OfficeDetail = {
   featuredOfficeholder: JUDGE_ELENA,
   featuredHolderSince: '2014-01-06',
   featuredHolderTermEnd: '2029-01-01',
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: rosterLabel({ kind: 'nonpartisan' }),
   fieldMeta: {
     ...without(DEPTH_OFFICE.fieldMeta, ['payMaxCents', 'payMaxPeriod', 'hoursPerWeek']),
@@ -2157,6 +2243,7 @@ export const officeJudgePartisan: OfficeViewModel = ready(
         ...holder(JUDGE_MARCUS, '2021-01-04'),
         partyLabel: rosterLabel({ key: 'republican', name: 'Republican' }),
         termEnd: '2027-01-04',
+        termEndedOn: null,
         fieldMeta: {
           since: proof(ROSTER_SOURCE, 'Judge Oyelaran Fixture took office January 4, 2021.'),
           termEnd: proof(ROSTER_SOURCE, 'The present term ends January 4, 2027.'),
@@ -2166,6 +2253,7 @@ export const officeJudgePartisan: OfficeViewModel = ready(
     featuredOfficeholder: JUDGE_MARCUS,
     featuredHolderSince: '2021-01-04',
     featuredHolderTermEnd: '2027-01-04',
+    featuredHolderTermEndedOn: null,
     featuredHolderParty: rosterLabel({ key: 'republican', name: 'Republican' }),
     fieldMeta: without(DEPTH_OFFICE.fieldMeta, ['payMaxCents', 'payMaxPeriod', 'hoursPerWeek']),
   }),
@@ -2275,6 +2363,7 @@ const PRESIDENT_OFFICE: OfficeDetail = {
   featuredOfficeholder: null,
   featuredHolderSince: null,
   featuredHolderTermEnd: null,
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: null,
   candidates: [],
   candidatesCount: 0,
@@ -2343,6 +2432,7 @@ export const officePrecinctSeat: OfficeViewModel = ready(
     featuredOfficeholder: null,
     featuredHolderSince: null,
     featuredHolderTermEnd: null,
+    featuredHolderTermEndedOn: null,
     featuredHolderParty: null,
     fieldMeta: {
       ...without(OFFICE.fieldMeta, ['payAmountCents', 'payPeriod']),

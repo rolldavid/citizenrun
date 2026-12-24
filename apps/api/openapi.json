@@ -4804,6 +4804,8 @@
           "null"
         ],
         "enum": [
+          "wrong_person",
+          "no_longer_in_office",
           "title",
           "seats",
           "body_size",
@@ -10617,6 +10619,13 @@
               }
             ]
           },
+          "featuredHolderTermEndedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "openSeat": {
             "type": [
               "string",
@@ -10684,6 +10693,12 @@
                 "$ref": "#/components/schemas/FieldMeta"
               },
               "whereToFile": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "bodyPageUrl": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "contactUrl": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
               "seats": {
@@ -10810,6 +10825,18 @@
             ]
           },
           "whereToFile": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bodyPageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contactUrl": {
             "type": [
               "string",
               "null"
@@ -11415,8 +11442,18 @@
                     },
                     "termEnd": {
                       "$ref": "#/components/schemas/FieldMeta"
+                    },
+                    "termEndedOn": {
+                      "$ref": "#/components/schemas/FieldMeta"
                     }
                   }
+                },
+                "termEndedOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                 },
                 "seatUpNext": {
                   "type": [
@@ -11512,6 +11549,7 @@
                 "since",
                 "termEnd",
                 "fieldMeta",
+                "termEndedOn",
                 "seatUpNext",
                 "termLimited",
                 "notRunning",
@@ -11523,6 +11561,10 @@
                 "positions"
               ]
             }
+          },
+          "holdersNotKnown": {
+            "type": "integer",
+            "minimum": 0
           },
           "boardControl": {
             "type": [
@@ -11670,6 +11712,7 @@
           "featuredHolderSince",
           "featuredHolderTermEnd",
           "featuredHolderParty",
+          "featuredHolderTermEndedOn",
           "openSeat",
           "lastResult",
           "electoral",
@@ -11688,6 +11731,8 @@
           "termPayCents",
           "effectiveHourlyCents",
           "whereToFile",
+          "bodyPageUrl",
+          "contactUrl",
           "partySelection",
           "eligibility",
           "budget",
@@ -11707,6 +11752,7 @@
           "results",
           "electorContests",
           "officeholders",
+          "holdersNotKnown",
           "boardControl",
           "candidates",
           "candidatesCount",
@@ -12347,6 +12393,13 @@
               }
             ]
           },
+          "featuredHolderTermEndedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "openSeat": {
             "type": [
               "string",
@@ -12483,6 +12536,7 @@
           "featuredHolderSince",
           "featuredHolderTermEnd",
           "featuredHolderParty",
+          "featuredHolderTermEndedOn",
           "openSeat",
           "lastResult",
           "electoral",
@@ -13411,6 +13465,33 @@
                   ],
                   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                 },
+                "timezone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "termEndedOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "fieldMeta": {
+                  "type": "object",
+                  "properties": {
+                    "since": {
+                      "$ref": "#/components/schemas/FieldMeta"
+                    },
+                    "termEnd": {
+                      "$ref": "#/components/schemas/FieldMeta"
+                    },
+                    "termEndedOn": {
+                      "$ref": "#/components/schemas/FieldMeta"
+                    }
+                  }
+                },
                 "current": {
                   "type": "boolean"
                 },
@@ -13424,6 +13505,9 @@
                 "since",
                 "until",
                 "termEnd",
+                "timezone",
+                "termEndedOn",
+                "fieldMeta",
                 "current",
                 "partyLabel"
               ]

@@ -1,3 +1,4 @@
+import { endedTermSql, officeTodaySql } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   FieldMetaRowSchema,
@@ -81,6 +82,8 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                o.meeting_times as "meetingTimes",
                o.pay_change_note as "payChangeNote",
                o.where_to_file as "whereToFile",
+               o.body_page_url as "bodyPageUrl",
+               o.contact_url as "contactUrl",
                o.party_selection as "partySelection",
                o.eligibility,
                o.entrenched,
@@ -244,6 +247,9 @@ type HolderRow = {
   seatLabel: string | null;
   since: string | null;
   termEnd: string | null;
+  termEndedOn: string | null;
+  /** False once a term that ended has no successor on file for longer than its holder is shown. */
+  shown: boolean;
   fieldMeta: unknown;
   seatUpNext: boolean | null;
   termLimited: boolean | null;
@@ -254,17 +260,28 @@ type HolderRow = {
   party: string | null;
 };
 
-/** Current officeholders, roster directors included (D-316), and the party of each holder. */
+/**
+ * Current officeholders, roster directors included (D-316) and those still in their term first
+ * (D-1114), the party of each holder, and how many seats have a last holder whose term ended too
+ * long ago to name them (D-1111).
+ */
 async function readOfficeholders(
   db: Db,
   input: { officeId: string; viewerId: string | null; now: Date; ctx: CivicReadContext },
-): Promise<{ officeholders: OfficeholderInput[]; parties: Array<string | null> }> {
-  // index: officeholders_office, people_pkey
-  const rows = await db.execute<HolderRow>(
+): Promise<{
+  officeholders: OfficeholderInput[];
+  parties: Array<string | null>;
+  notKnown: number;
+}> {
+  const ended = endedTermSql('oh', officeTodaySql(sql`j.timezone`, input.now));
+  // index: officeholders_office, people_pkey, offices_pkey, jurisdictions_pkey
+  const read = await db.execute<HolderRow>(
     sql`select oh.person_id as "personId",
                oh.seat_label as "seatLabel",
                oh.since::text as since,
                oh.term_end::text as "termEnd",
+               (${ended.endedOn})::text as "termEndedOn",
+               ${ended.shown} as shown,
                oh.field_meta as "fieldMeta",
                oh.seat_up_next as "seatUpNext",
                oh.term_limited as "termLimited",
@@ -275,11 +292,15 @@ async function readOfficeholders(
                p.party
         from officeholders oh
         join people p on p.id = oh.person_id
+        join offices o on o.id = oh.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
         where oh.office_id = ${input.officeId}::uuid
           and oh.until is null
-        order by oh.seat_up_next desc nulls last, oh.since asc nulls last, p.name`,
+        order by ${ended.inTerm} desc, oh.seat_up_next desc nulls last, oh.since asc nulls last,
+                 p.name`,
     'objects',
   );
+  const rows = read.filter((row) => row.shown);
   const persons = await personSummaryRows(db, {
     ids: rows.map((row) => row.personId),
     viewerId: input.viewerId,
@@ -302,6 +323,7 @@ async function readOfficeholders(
         seatLabel: row.seatLabel,
         since: row.since,
         termEnd: row.termEnd,
+        termEndedOn: row.termEndedOn,
         fieldMeta: proof.entries,
         seatUpNext: row.seatUpNext,
         termLimited: row.termLimited,
@@ -312,7 +334,11 @@ async function readOfficeholders(
       },
     ];
   });
-  return { officeholders, parties: rows.map((row) => row.party) };
+  return {
+    officeholders,
+    parties: rows.map((row) => row.party),
+    notKnown: read.length - rows.length,
+  };
 }
 
 /** The first candidacies of the upcoming elections in E-OFF-02's order, and how many there are. */
@@ -579,6 +605,7 @@ export async function loadOfficeDetail(
       electorContests: electorContests.get(officeId) ?? [],
       officeholders: holders.officeholders,
       holderParties: holders.parties,
+      holdersNotKnown: holders.notKnown,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
       recordPointers,

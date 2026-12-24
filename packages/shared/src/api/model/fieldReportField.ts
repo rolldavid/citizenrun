@@ -8,6 +8,8 @@
 export type FieldReportField = (typeof FieldReportField)[keyof typeof FieldReportField] | null;
 
 export const FieldReportField = {
+  wrong_person: 'wrong_person',
+  no_longer_in_office: 'no_longer_in_office',
   title: 'title',
   seats: 'seats',
   body_size: 'body_size',

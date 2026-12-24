@@ -37,6 +37,8 @@ import type { CivicReadContext } from '../civic/loaders.ts';
 import { loadPostViews } from '../posts/post-view.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import type { FeedDeps, FeedSnapshotRow } from './build-snapshot.ts';
+import { loadFeaturedOffices } from './featured-person.ts';
+import type { FeaturedOffice } from './featured-person.ts';
 import { filedCounts, storyCountKey, storyCounts } from './read-page-facts.ts';
 import type { StoryCounts, StoryRef } from './read-page-facts.ts';
 import { newestStageResults } from './sources/stage-result.ts';
@@ -59,6 +61,8 @@ type Hydrated = {
   hidden: ReadonlySet<string>;
   posts: ReadonlyMap<string, PostView>;
   offices: ReadonlyMap<string, OfficeSummary>;
+  /** The run-against offices of the window, each with the holder its card names. */
+  featured: ReadonlyMap<string, FeaturedOffice>;
   people: ReadonlyMap<string, PersonSummary>;
   elections: ReadonlyMap<string, ElectionView>;
   results: ReadonlyMap<string, ResultView>;
@@ -369,6 +373,14 @@ async function hydrate(
     ids.officeIds.size === 0
       ? new Map<string, OfficeSummary>()
       : await loadOfficeSummaries(tx, { ids: [...ids.officeIds], viewerId, now, ctx: civic });
+  // The holder is read again with the office, never taken from the stored item: a snapshot outlives
+  // the day a holder's term ends, and the day the seat stops naming them (D-1111).
+  const featured = await loadFeaturedOffices(tx, {
+    offices: [...ids.runAgainstOfficeIds].flatMap((id) => officeViews.get(id) ?? []),
+    viewerId,
+    now,
+    ctx: civic,
+  });
   const people =
     ids.personIds.size === 0
       ? new Map<string, PersonSummary>()
@@ -420,6 +432,7 @@ async function hydrate(
     hidden,
     posts: postViews,
     offices: officeViews,
+    featured,
     people,
     elections,
     results,
@@ -532,17 +545,19 @@ function toFeedItem(item: FeedSnapshotItem, common: Common, facts: Hydrated): Fe
       if (office === null) {
         return null;
       }
-      let featuredPerson: PersonSummary | null = null;
       if (item.ref.person_id !== null) {
         const person = facts.people.get(item.ref.person_id);
         if (person === undefined || person.retiredAt !== null) {
           return null;
         }
-        featuredPerson = person;
       }
       const resultId = facts.lastResultIds.get(item.ref.office_id);
       const lastResult = resultId === undefined ? null : (facts.results.get(resultId) ?? null);
-      return { ...common, type: 'run_against', office, featuredPerson, lastResult };
+      const shown = facts.featured.get(office.id) ?? {
+        office,
+        featuredPerson: office.featuredOfficeholder,
+      };
+      return { ...common, type: 'run_against', ...shown, lastResult };
     }
     case 'sleeper_win': {
       const office = liveOffice(facts, item.ref.office_id);
