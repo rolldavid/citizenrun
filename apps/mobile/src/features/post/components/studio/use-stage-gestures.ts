@@ -110,6 +110,15 @@ function within(value: number, least: number, most: number): number {
   return Math.min(Math.max(value, least), most);
 }
 
+/**
+ * Where the boxes stand. It is written out here because the compiler lifts a callback that needs
+ * nothing of its component out of the worklet that calls it, and a phone ends the app over that.
+ */
+function placesOf(boxes: readonly StageBox[]): BoxPlace[] {
+  'worklet';
+  return boxes.map((box) => box.place);
+}
+
 export function useStageGestures(input: StageGestureInput): {
   gesture: ComposedGesture;
   shown: StageShown;
@@ -204,7 +213,7 @@ export function useStageGestures(input: StageGestureInput): {
     const hit = hitAt(
       x,
       y,
-      boxes.map((box) => box.place),
+      placesOf(boxes),
       selected === null ? null : { place: selected.place, handles },
     );
     const view = photo === null ? { zoom: 1, offsetX: 0, offsetY: 0 } : photo.view;
