@@ -646,9 +646,6 @@ async function buildState(
         window.cycle,
         addCents(individualCents.get(window.cycle) ?? NO_CENTS, added),
       );
-      if (adapter.spending !== undefined) {
-        spendingRows.push(...(await collect(adapter.spending(ctx, window))));
-      }
     }
     if (adapter.summaries !== undefined) {
       for (const window of windows) {
@@ -665,6 +662,25 @@ async function buildState(
     }
   } catch (error) {
     return adapterFailed(error);
+  }
+  // Independent-expenditure reads fail on their own: a failed spending read keeps the receipts,
+  // writes no state_ie row for the state and fails the non-blocking `ie_error` check.
+  if (adapter.spending !== undefined) {
+    const ieRows: StateSpendingRow[] = [];
+    try {
+      for (const window of windows) {
+        ieRows.push(...(await collect(adapter.spending(ctx, window))));
+      }
+      spendingRows.push(...ieRows);
+    } catch (error) {
+      ctx.log.warn('money_state.spending_failed', { state, errorClass: errorClass(error) });
+      checks.push(
+        failed(
+          'ie_error',
+          `${errorClass(error)}; no state_ie row written; datasets ${profile.datasets.join(',')}`,
+        ),
+      );
+    }
   }
   // Step 4b's reads fail on their own: a failed expenditure read keeps the receipts, writes no
   // spending line for the state and fails the non-blocking `expenditure_error` check.
