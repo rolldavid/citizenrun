@@ -6,6 +6,7 @@
 import { BOfficeSchema, kebab, officeSlugBase } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import type { TermStartRule } from '../../templates/schema.ts';
+import { pickBoardSizeFromInventory } from '../contests/inventory.ts';
 import type { InventoryRow } from '../contests/inventory.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -27,6 +28,8 @@ export type InventoryUnitOffice = {
   readonly partisan?: boolean | null;
   readonly schedule?: string | null;
   readonly trackSet?: string | null;
+  readonly legalSizes?: readonly number[];
+  readonly seatCountKnown?: boolean;
   readonly eligibility?: BOffice['eligibility'];
   readonly fieldMeta?: BOffice['field_meta'];
 };
@@ -117,11 +120,11 @@ function chooseRows(input: InventoryOfficesInput): {
       replaced.push(...stepThree.map((o) => o.slug));
       continue;
     }
-    // (2) A `placeholder: true` office of type T is replaced by the unit's rows of type T;
+    // (2) A `placeholder: true` or `seat_count_known: false` office of type T is replaced by the unit's rows of type T;
     // (3) a row of a type none of the unit's offices has is added beside them.
     const entryByType = new Map<string, InventoryUnitOffice>();
     for (const o of existing) {
-      if (o.fromPlaceholderEntry && !entryByType.has(o.officeTypeId)) {
+      if ((o.fromPlaceholderEntry || o.seatCountKnown === false) && !entryByType.has(o.officeTypeId)) {
         entryByType.set(o.officeTypeId, o);
       }
     }
@@ -138,7 +141,11 @@ function chooseRows(input: InventoryOfficesInput): {
     }
     replaced.push(
       ...existing
-        .filter((o) => o.fromPlaceholderEntry && replacedTypes.has(o.officeTypeId))
+        .filter(
+          (o) =>
+            (o.fromPlaceholderEntry || o.seatCountKnown === false) &&
+            replacedTypes.has(o.officeTypeId),
+        )
         .map((o) => o.slug),
     );
   }
@@ -154,6 +161,13 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
       base: officeSlugBase(input.state, unit.name, row.title),
     })),
   );
+  const rowsByUnitType = new Map<string, InventoryRow[]>();
+  for (const { row } of chosen) {
+    const key = `${row.jurisdiction_key}|${row.office_type_id}`;
+    const list = rowsByUnitType.get(key) ?? [];
+    list.push(row);
+    rowsByUnitType.set(key, list);
+  }
   const offices: BOffice[] = [];
   const refs: OfficeRefRow[] = [];
   const fallbackPlans: FallbackPlan[] = [];
@@ -195,11 +209,33 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
     const inheritedTemplateKey = replacedEntry?.templateKey ?? null;
     const inheritedTermStart = replacedEntry?.termStart ?? null;
     const inheritedEligibility = replacedEntry?.eligibility ?? null;
+    const legalPick =
+      replacedEntry?.legalSizes !== undefined
+        ? pickBoardSizeFromInventory(
+            rowsByUnitType.get(`${row.jurisdiction_key}|${row.office_type_id}`) ?? [row],
+            replacedEntry.legalSizes,
+            { cycleElections: inheritedTermYears === 3 ? 3 : 2 },
+          )
+        : null;
+    const resolvedSeats = row.label === null && legalPick !== null ? legalPick.size : 1;
+    const resolvedBodySize = legalPick !== null ? legalPick.size : null;
     const inheritedMeta: BOffice['field_meta'] = {};
     if (replacedEntry?.fieldMeta !== undefined) {
       for (const field of ['term_years', 'partisan', 'eligibility'] as const) {
         const entryMeta = replacedEntry.fieldMeta[field];
         if (entryMeta !== undefined) inheritedMeta[field] = entryMeta;
+      }
+    }
+    if (legalPick !== null) {
+      const sizeProof = {
+        source_url: legalPick.sourceUrl,
+        quote: null,
+        confidence: 'low' as const,
+        checked_at: input.checkedAt,
+      };
+      inheritedMeta['body_size'] = sizeProof;
+      if (row.label === null) {
+        inheritedMeta['seats'] = sizeProof;
       }
     }
     offices.push(
@@ -211,8 +247,8 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         office_type_id: row.office_type_id,
         title: row.title,
         placeholder: false,
-        seats: 1,
-        body_size: null,
+        seats: resolvedSeats,
+        body_size: resolvedBodySize,
         seats_up_next: null,
         vacant_seats_up_next: null,
         term_years: inheritedTermYears,
@@ -263,8 +299,8 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         track_set: inheritedTrackSet,
         stagger: [],
         stagger_group: null,
-        seats: 1,
-        body_size: null,
+        seats: resolvedSeats,
+        body_size: resolvedBodySize,
         term_years: inheritedTermYears,
         pay_annual_cents: null,
         pay_range: null,

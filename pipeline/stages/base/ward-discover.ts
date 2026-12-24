@@ -295,7 +295,7 @@ function seatLabelSets(
   type.offices.forEach((entry, i) => {
     if (entry.office_type !== SEAT_OFFICE_TYPE[kind] || entry.placeholder === true) return;
     const path = `government_types.${String(typeIndex)}.offices.${String(i)}`;
-    if (!appliesTo(entry, path, unit.name, unit.population)) return;
+    if (!appliesTo(entry, path, unit.name, unit.population, unit.key, [unit.placeGeoid])) return;
     const labels = entryLabels(entry);
     if (labels !== null && labels.length > 0) perEntry.push(labels);
   });

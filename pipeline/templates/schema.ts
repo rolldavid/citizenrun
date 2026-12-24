@@ -214,6 +214,9 @@ export const OfficeEntrySchema = z.strictObject({
       name_pattern: z.string().max(200).nullable(), // a regular expression on the jurisdiction name
       population_min: z.int().min(0).nullable(),
       population_max: z.int().min(0).nullable(),
+      // optional explicit place-key/GEOID allowlist and denylist (e.g., census:123456 or FIPS GEOID)
+      unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
+      exclude_unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
     })
     .nullable(),
   title: text(200), // pattern: {jurisdiction}, {label}
@@ -267,10 +270,12 @@ export const OfficeEntrySchema = z.strictObject({
   // False when office existence is established by statute (carrying statutory powers, pay,
   // eligibility, and filing tracks) while multi-seat board size varies locally.
   seat_count_known: z.literal(false).optional(),
+  // Statutory list of lawful board sizes (e.g., [4, 6] or [3, 5]); a certified ballot contest
+  // or full-cycle contest sum picks the exact board size from this list.
+  legal_sizes: cited(z.array(z.int().min(1).max(50)).min(2).max(10)).optional(),
   // D-993 item 1: the law elects part of the body at each regular election its schedule gives and
   // states no split, so each of those elections is the body's, with its seats up null ("not known
-  // yet"); cited to the text that elects it in parts. Only on an at-large entry with no stagger
-  // group. Absent: D-923's term check applies.
+  // yet"); cited to the text that elects it in parts. Absent: D-923's term check applies.
   elected_in_part: cited(z.literal(true)).optional(),
   // PIPE-precincts (D-318): the entry's seats are elected precinct by precinct, so in a rollout
   // state it makes one office per voting district (PIPE-expand step 6). Only on a party

@@ -373,6 +373,8 @@ async function applyInventory(
       partisan: office.partisan,
       schedule: ref?.schedule ?? null,
       trackSet: ref?.track_set ?? null,
+      ...(ref?.legal_sizes === undefined ? {} : { legalSizes: ref.legal_sizes }),
+      ...(office.seat_count_known === false ? { seatCountKnown: false } : {}),
       eligibility: office.eligibility,
       fieldMeta: office.field_meta,
     });

@@ -25,6 +25,8 @@ export const InventoryContestSchema = z.strictObject({
   office_text: z.string().max(300),
   district_text: z.string().max(200).nullable(),
   source_url: SafeUrlSchema,
+  magnitude: z.int().min(1).max(50).nullable().optional(),
+  special: z.boolean().optional(),
 });
 export type InventoryContest = z.infer<typeof InventoryContestSchema>;
 
@@ -153,6 +155,8 @@ export function buildInventory(
         office_text: group.officeText,
         district_text: group.districtText,
         source_url: group.sourceUrl,
+        ...(group.magnitude === null ? {} : { magnitude: group.magnitude }),
+        ...(group.special ? { special: true } : {}),
       };
       // One contest written in several places (a county's rows each) is one contest.
       contests.set(JSON.stringify(contest), contest);
@@ -190,4 +194,155 @@ export function buildInventory(
   }
   rows.sort((a, b) => byteOrder(a.key, b.key));
   return { rows, unplaced };
+}
+
+const UNEXPIRED_OR_SHORT_TERM =
+  /\b(?:unexpired|short\s+term|ute|fill\s+vacancy|vacancy|2[- ]?year\s+term|two[- ]?year\s+term|partial\s+term)\b/i;
+
+export type BoardSizePick = {
+  readonly size: number;
+  readonly basis: 'single_ballot' | 'cycle_sum' | 'district_labels';
+  readonly sourceUrl: string;
+};
+
+/**
+ * Picks one board size from a statutory `legalSizes` list using certified ballot inventory rows
+ * for a single unit and office type:
+ * - Drops special and unexpired/short-term contests.
+ * - For numbered-seat or districted rows (`label !== null`), counts unique regular seat labels
+ *   plus any regular at-large seats, accepting the total only when it is in `legalSizes`.
+ * - For at-large bodies (`label === null`) with dated regular magnitudes:
+ *   1. For half-board staggered elections (`cycleElections === 2`), checks whether one ballot's
+ *      "vote for N" uniquely identifies a single size `S` in `legalSizes` (`floor(S/2) === N` or
+ *      `ceil(S/2) === N`).
+ *   2. Otherwise sums regular magnitudes across `cycleElections` consecutive regular election
+ *      dates and accepts the sum only when every window agrees on one size in `legalSizes`.
+ * Returns null whenever the evidence is ambiguous or falls outside `legalSizes`.
+ */
+export function pickBoardSizeFromInventory(
+  rows: readonly InventoryRow[],
+  legalSizes: readonly number[],
+  opts: { readonly cycleElections?: number } = {},
+): BoardSizePick | null {
+  const allowed = new Set(legalSizes.filter((n) => Number.isInteger(n) && n >= 1));
+  if (allowed.size < 2) {
+    return null;
+  }
+  const regularRows = rows.filter((row) => !row.special_only);
+  if (regularRows.length === 0) {
+    return null;
+  }
+  const cycleElections = opts.cycleElections ?? 2;
+
+  const isRegularContest = (contest: InventoryContest): boolean =>
+    contest.special !== true &&
+    contest.kind === 'general' &&
+    !UNEXPIRED_OR_SHORT_TERM.test(contest.office_text) &&
+    (contest.district_text === null || !UNEXPIRED_OR_SHORT_TERM.test(contest.district_text));
+
+  const districtRows = regularRows.filter((row) => row.label !== null);
+  const atLargeRows = regularRows.filter((row) => row.label === null);
+
+  if (districtRows.length > 0) {
+    const validDistrictRows = districtRows.filter((row) => row.contests.some(isRegularContest));
+    const uniqueLabels = new Set(
+      validDistrictRows.map((row) => (row.label ?? '').trim().toLowerCase()).filter(Boolean),
+    );
+    if (uniqueLabels.size === 0) {
+      return null;
+    }
+    let atLargeSeats = 0;
+    if (atLargeRows.length > 0) {
+      const atLargeByDate = new Map<string, number>();
+      for (const row of atLargeRows) {
+        for (const contest of row.contests) {
+          if (!isRegularContest(contest) || contest.magnitude == null) continue;
+          const prev = atLargeByDate.get(contest.election_date) ?? 0;
+          atLargeByDate.set(contest.election_date, Math.max(prev, contest.magnitude));
+        }
+      }
+      const dates = [...atLargeByDate.keys()].sort(byteOrder);
+      if (dates.length >= cycleElections) {
+        const recent = dates.slice(-cycleElections);
+        atLargeSeats = recent.reduce((sum, date) => sum + (atLargeByDate.get(date) ?? 0), 0);
+      } else if (dates.length === 1) {
+        atLargeSeats = atLargeByDate.get(dates[0] ?? '') ?? 0;
+      }
+    }
+    const total = uniqueLabels.size + atLargeSeats;
+    if (!allowed.has(total)) {
+      return null;
+    }
+    const sourceUrl =
+      validDistrictRows[0]?.contests.find(isRegularContest)?.source_url ??
+      validDistrictRows[0]?.contests[0]?.source_url;
+    return sourceUrl === undefined ? null : { size: total, basis: 'district_labels', sourceUrl };
+  }
+
+  // At-large body: collect regular dated magnitudes, deduplicated per election date.
+  const byDate = new Map<string, { magnitude: number; sourceUrl: string }>();
+  for (const row of atLargeRows) {
+    for (const contest of row.contests) {
+      if (!isRegularContest(contest) || contest.magnitude == null) continue;
+      const existing = byDate.get(contest.election_date);
+      if (existing === undefined) {
+        byDate.set(contest.election_date, {
+          magnitude: contest.magnitude,
+          sourceUrl: contest.source_url,
+        });
+      } else if (existing.magnitude !== contest.magnitude) {
+        // Disagreement on the same election date: hold rather than guess.
+        return null;
+      }
+    }
+  }
+  const dated = [...byDate.entries()].sort((a, b) => byteOrder(a[0], b[0]));
+  if (dated.length === 0) {
+    return null;
+  }
+
+  // Try full-cycle sum when enough regular elections are available.
+  // If a full cycle's sum is not in the legal list (missing contest or unmodeled term), hold rather
+  // than falling back to single-ballot deduction.
+  if (dated.length >= cycleElections) {
+    const sums = new Set<number>();
+    let latestUrl = dated[dated.length - 1]?.[1].sourceUrl ?? '';
+    for (let i = 0; i <= dated.length - cycleElections; i += 1) {
+      const window = dated.slice(i, i + cycleElections);
+      const sum = window.reduce((acc, [, entry]) => acc + entry.magnitude, 0);
+      sums.add(sum);
+      const last = window[window.length - 1];
+      if (last !== undefined) latestUrl = last[1].sourceUrl;
+    }
+    if (sums.size === 1) {
+      const [only] = sums;
+      if (only !== undefined && allowed.has(only) && latestUrl !== '') {
+        return { size: only, basis: 'cycle_sum', sourceUrl: latestUrl };
+      }
+    }
+    return null;
+  }
+
+  // Single-ballot deduction for biennial half-board elections when only one ballot is available.
+  if (cycleElections === 2) {
+    const deduced = new Set<number>();
+    let sourceUrl = '';
+    for (const [, entry] of dated) {
+      const matching = [...allowed].filter(
+        (size) => Math.floor(size / 2) === entry.magnitude || Math.ceil(size / 2) === entry.magnitude,
+      );
+      if (matching.length === 1 && matching[0] !== undefined) {
+        deduced.add(matching[0]);
+        sourceUrl = entry.sourceUrl;
+      }
+    }
+    if (deduced.size === 1) {
+      const [only] = deduced;
+      if (only !== undefined && sourceUrl !== '') {
+        return { size: only, basis: 'single_ballot', sourceUrl };
+      }
+    }
+  }
+
+  return null;
 }
