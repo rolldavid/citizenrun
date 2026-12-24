@@ -141,7 +141,10 @@ describe('useSignUpPrompt', () => {
       await waitFor(() => {
         expect(screen.queryByTestId('signup.prompt')).toBeNull();
       });
-      expect(document.activeElement).toBe(button);
+      // The dialog gives the focus back in a task of its own, after it has left the page.
+      await waitFor(() => {
+        expect(document.activeElement).toBe(button);
+      });
       expect(signUpRequest()).toBeNull();
       expect(takePendingAction()).toBeNull();
       expect(chosenSignUpMethod()).toBeNull();

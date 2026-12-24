@@ -4,6 +4,7 @@ import { QueueMissingError } from '@citizenrun/db';
 import { ApiError, ERROR_CODES } from '@citizenrun/shared';
 import type { ErrorCode, ErrorEnvelope, FieldCode } from '@citizenrun/shared';
 import type { Deps } from '../deps.ts';
+import { isDatabaseBusy } from '../lib/sql-state.ts';
 import { JSON_CONTENT_TYPE } from '../respond.ts';
 import type { ApiEnv as RouterEnv } from '../router.ts';
 import { appleReturnLocation } from '../services/auth/apple-callback.ts';
@@ -76,7 +77,8 @@ function mapError(deps: Deps, error: Error, c: Context<RouterEnv>): Mapped {
   }
   // The logger runs redact(): the class, a static message and the stack, never the error's text.
   deps.logger.error('request.error', { requestId, errorClass: errorClassOf(error), error });
-  return { code: 'internal', fields: {} };
+  // The same request can succeed a moment later, and the app tries `unavailable` again by itself.
+  return { code: isDatabaseBusy(error) ? 'unavailable' : 'internal', fields: {} };
 }
 
 // The wait of a 429: the error's own, else the one the chain put on the context.
