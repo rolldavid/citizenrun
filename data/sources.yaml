@@ -60398,3 +60398,79 @@
   notes: 'URL pattern: statewide public notice portals across UT, SD, MO, KS, NE, IL, MN, OH, WI, ID, NY, and PA. Strips all personal contact data in memory.'
   cadence: weekly
   schedule: { none: 'Read by the statutory public-notice official extractor.' }
+
+- id: pa-pccd-constables
+  kind: crawl_host
+  name: 'Pennsylvania Commission on Crime and Delinquency Certified Constables Finder'
+  publisher: 'Pennsylvania Commission on Crime and Delinquency'
+  url: https://www.pccdcis.pa.gov/Public/ConstableFinder.aspx
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Public statewide directory of certified Pennsylvania constables published by PCCD under 44 Pa.C.S. § 7142. Streams strictly in memory (transientStream), filters out deputy constables and inactive records, strips all contact fields, and enforces municipality/ward seat guards.'
+  licence_spdx: null
+  attribution: 'Pennsylvania Commission on Crime and Delinquency'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: PA
+  hosts: [www.pccdcis.pa.gov]
+  fetch_class: adapter
+  notes: 'Streams PCCD Constable Finder search form and statewide results table in memory (transientStream), keeping only active elected certified constables and excluding Philadelphia and all deputy constable records.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-spd-directory
+  kind: crawl_host
+  name: 'South Carolina Special Purpose Districts Directory (Elected Boards Only)'
+  publisher: 'South Carolina Secretary of State'
+  url: https://www.sos.sc.gov/services-and-filings/municipalities/special-purpose-districts
+  terms_url: https://sos.sc.gov/privacy-policy
+  terms_read_on: 2026-12-24
+  basis: 'Official South Carolina Secretary of State Special Purpose Districts Biennial Directory PDF. Streams strictly in memory (transientStream), retaining only explicitly voter-elected districts and unexpired commissioners while skipping all contact blocks.'
+  licence_spdx: null
+  attribution: 'South Carolina Secretary of State'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: SC
+  hosts: [sos.sc.gov, www.sos.sc.gov]
+  fetch_class: adapter
+  notes: 'Streams the SC Secretary of State SPD Directory PDF in memory (transientStream), filtering strictly to explicitly elected boards and unexpired commissioner terms with zero contact fields retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-fac-counties
+  kind: crawl_host
+  name: 'Florida Association of Counties Elected County Officials & Election Roster'
+  publisher: 'Florida Association of Counties'
+  url: https://www.fl-counties.com/wp-json/wp/v2/pages/11862
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Public Florida Association of Counties county election and sitting-official roster covering all 67 counties (commissioners, mayors/chairs, sheriffs, clerks, property appraisers, tax collectors, and supervisors of elections). Streams in memory (transientStream) with all contact details stripped.'
+  licence_spdx: null
+  attribution: 'Florida Association of Counties'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: FL
+  hosts: [www.fl-counties.com]
+  fetch_class: adapter
+  notes: 'Streams the FAC WordPress page JSON (window.FAC26) in memory (transientStream), keeping elected and seatNotUp county officials across all 67 counties with transition-date and per-county seat guards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-gov-judicial-appointments
+  kind: crawl_host
+  name: 'Office of the Governor of California Judicial Appointments Releases'
+  publisher: 'Office of the Governor of California'
+  url: https://www.gov.ca.gov/wp-json/wp/v2/posts?search=judicial%20appointments&per_page=100&page=1&_fields=id,date,link,title,content
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Public official judicial appointment press releases published by the Office of the Governor of California via the WordPress REST API. Streams in memory (transientStream), removes departed/replaced judges, strips personal details, and enforces per-court bench caps.'
+  licence_spdx: null
+  attribution: 'Office of the Governor of California'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: CA
+  hosts: [www.gov.ca.gov]
+  fetch_class: adapter
+  notes: 'Streams paginated California Governor judicial appointment notices in memory (transientStream), resolving replacements chronologically, dropping superseded judges, and trimming over-subscribed courts without dropping whole courts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
