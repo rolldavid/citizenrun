@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { SELECTORS } from '../selectors.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
+import { picture } from './helpers/picture.ts';
 import { signedInState } from './helpers/session.ts';
 import type { SeedUser } from './helpers/session.ts';
 
@@ -75,6 +76,7 @@ test('a video chosen in a browser goes live', async ({ page }, testInfo) => {
   await chooser.setFiles(VIDEO_FILE);
 
   await page.getByTestId(post.captionField).fill('Fixture caption from the video journey.');
+  await picture(page, '1-details');
   const [created] = await Promise.all([
     page.waitForResponse(createsPost),
     page.getByTestId(post.submit).click(),
@@ -98,4 +100,5 @@ test('a video chosen in a browser goes live', async ({ page }, testInfo) => {
   });
   expect(PostSchema.parse(await read.json()).media.map((item) => item.kind)).toEqual(['video']);
   await expect(page.getByTestId(post.media)).toBeVisible();
+  await picture(page, '2-live');
 });

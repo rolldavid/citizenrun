@@ -119,6 +119,8 @@ export const SELECTORS = {
     capture: 'post.capture',
     createDialog: 'post.create-dialog',
     pausedBanner: 'post.paused-banner',
+    // The studio, in each of its stages.
+    studio: 'post.studio',
     // The stage of the slides: the slide in view, its texts, the field one is typed in, the strip.
     canvas: 'post.canvas',
     canvasBox: derived('post.canvas', (n) => `post.canvas-box-${n}`),

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
+import { picture } from './helpers/picture.ts';
 import { signedInState } from './helpers/session.ts';
 import type { SeedUser } from './helpers/session.ts';
 
@@ -70,12 +71,15 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
         : shell.createOpenPhone.id('post'),
     )
     .click();
+  await expect(page.getByTestId(post.starter.id('1'))).toBeVisible();
+  await picture(page, '1-start');
   await page.getByTestId(post.starter.id('1')).click();
 
   // The starter opens a slide with a text that is typed in at once.
   const field = page.getByTestId(post.canvasTyping.id('typing'));
   await expect(field).toBeFocused();
   await field.fill(WORDS);
+  await picture(page, '2-typing');
   const canvas = page.getByTestId(post.canvas);
   const stage = await canvas.boundingBox();
   if (stage === null) throw new Error('the slide is drawn');
@@ -102,8 +106,11 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
   await page.keyboard.press('ArrowUp');
   await expect.poll(async () => (await box.boundingBox())?.y ?? dragged).toBeLessThan(dragged);
 
+  await picture(page, '3-moved');
+
   await page.getByTestId(post.cropConfirm).click();
   await expect(page.getByTestId(post.captionField)).toBeVisible();
+  await picture(page, '4-details');
   await expectNoA11yViolations(page);
   const [created] = await Promise.all([
     page.waitForResponse(createsPost),
@@ -131,4 +138,5 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
   expect(media[0]?.description).toContain(WORDS);
   await expect(page.getByTestId(post.media)).toBeVisible();
   await expect(page.getByRole('img', { name: WORDS }).first()).toBeAttached();
+  await picture(page, '5-live');
 });
