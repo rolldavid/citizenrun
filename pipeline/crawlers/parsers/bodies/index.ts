@@ -27,6 +27,50 @@ export {
 } from './members.ts';
 export type { FindingTarget, SentenceField } from './sentences.ts';
 export { termFromText, writtenDate } from './terms.ts';
+export {
+  boardSelectionBasis,
+  extractBoardSizeHits,
+  extractNumberedSeats,
+  readBoardSizeFromPages,
+} from './board-size.ts';
+export type {
+  BoardSelectionBasis,
+  BoardSizeHeadMode,
+  BoardSizeHit,
+  BoardSizePageInput,
+  BoardSizeResult,
+  BoardSizeUnitKind,
+  NumberedSeatMatch,
+} from './board-size.ts';
+export {
+  checkElectedNotAppointed,
+  checkMemberNotStaff,
+  checkRightBoard,
+  checkRightGovernment,
+  extractBodyLines,
+  extractHtmlTitle,
+  extractPageHeadings,
+  extractPageSignals,
+  extractRosterRows,
+  extractStructuredLines,
+  hasStreetOrHomeAddress,
+  isRosterCandidate,
+  isTemplateFillerPage,
+  routeAndCheckPages,
+  routeContentPages,
+  scoreRosterCandidate,
+  stripAddressLines,
+} from './page-router.ts';
+export type {
+  CheckedRosterRow,
+  DownloadedPage,
+  PageSignals,
+  ParsedRosterRow,
+  RouteAndCheckResult,
+  RouterLaw,
+  RouterUnit,
+  RouterUnitKind,
+} from './page-router.ts';
 export { fingerprintDirectory, rankDirectoryCandidates } from './directory-fingerprint.ts';
 export type {
   DirectoryFingerprintInput,
@@ -187,19 +231,19 @@ export function readBodyPage(page: {
 }
 
 /**
- * True when code read what the page is registered for: a member list on a members page, the
- * meeting times on a meetings page, stated pay on a compensation page, anything on the body's home
- * or contact page. Such a page is not sent to a model.
+ * True when code read what the page is registered for: a member list on a members or home page,
+ * the meeting times on a meetings page, stated pay on a compensation page, or anything on the
+ * body's contact page. A home page that yielded no members is never closed by findings alone.
  */
 export function readByCode(read: BodyPageRead): boolean {
   switch (read.role) {
     case 'members':
+    case 'home':
       return read.members.length > 0;
     case 'meetings':
       return read.findings.some((f) => f.field === 'meeting_times');
     case 'compensation':
       return read.findings.some((f) => f.field === 'pay_amount');
-    case 'home':
     case 'contact':
       return read.members.length > 0 || read.findings.length > 0;
   }

@@ -1,0 +1,1496 @@
+// Content-based page router and four row-level content checks for governing-body discovery.
+// Scores downloaded pages of a confirmed site by on-page roster signals, selects up to two best
+// candidate pages, refuses template filler pages, strips street/home address lines before reader
+// handoff, and filters candidate rows on four checks (right government, right board, member not
+// staff, elected not appointed). Pure, in-memory only.
+import { load } from 'cheerio';
+import { holderName } from '../../../sources/state-local-rosters/types.ts';
+
+export type RouterUnitKind =
+  | 'city'
+  | 'township'
+  | 'county'
+  | 'school_district'
+  | 'special_district';
+
+export type RouterUnit = {
+  readonly name: string;
+  readonly kind: RouterUnitKind;
+  readonly state: string;
+  readonly county?: string | null;
+  readonly functionName?: string | null;
+};
+
+export type RouterLawOffice = {
+  readonly slug: string;
+  readonly officeType: string;
+  readonly electedBoard: boolean;
+};
+
+export type RouterLaw = {
+  readonly outcome: 'offices' | 'not_elected';
+  readonly offices: readonly RouterLawOffice[];
+};
+
+export type DownloadedPage = {
+  readonly url: string;
+  readonly html: string;
+};
+
+export type PageSignals = {
+  readonly ruleA: number;
+  readonly personRoleCount: number;
+  readonly personCount: number;
+  readonly ownBody: boolean;
+  readonly otherBody: boolean;
+  readonly agenda: boolean;
+  readonly isHome: boolean;
+  readonly chars: number;
+  readonly people: readonly string[];
+  readonly isFiller: boolean;
+  readonly subjectOther?: boolean;
+};
+
+export type ParsedRosterRow = {
+  readonly person: readonly [string, string];
+  readonly lineIndex: number;
+  readonly line: string;
+  readonly role: string;
+  readonly roleType: 'staff' | 'seat' | 'soft' | 'listed';
+  readonly heading: string;
+  readonly realHeading: boolean;
+};
+
+export type CheckedRosterRow = {
+  readonly url: string;
+  readonly person: readonly [string, string];
+  readonly role: string;
+  readonly heading: string;
+  readonly government: string | null;
+  readonly body: string | null;
+  readonly staff: string | null;
+  readonly appointed: string | null;
+};
+
+export type RouteAndCheckResult = {
+  readonly send: readonly string[];
+  readonly rows: readonly CheckedRosterRow[];
+  readonly kept: readonly CheckedRosterRow[];
+};
+
+const STATE_NAMES: Readonly<Record<string, string>> = Object.freeze({
+  AL: 'Alabama',
+  AK: 'Alaska',
+  AZ: 'Arizona',
+  AR: 'Arkansas',
+  CA: 'California',
+  CO: 'Colorado',
+  CT: 'Connecticut',
+  DE: 'Delaware',
+  FL: 'Florida',
+  GA: 'Georgia',
+  HI: 'Hawaii',
+  ID: 'Idaho',
+  IL: 'Illinois',
+  IN: 'Indiana',
+  IA: 'Iowa',
+  KS: 'Kansas',
+  KY: 'Kentucky',
+  LA: 'Louisiana',
+  ME: 'Maine',
+  MD: 'Maryland',
+  MA: 'Massachusetts',
+  MI: 'Michigan',
+  MN: 'Minnesota',
+  MS: 'Mississippi',
+  MO: 'Missouri',
+  MT: 'Montana',
+  NE: 'Nebraska',
+  NV: 'Nevada',
+  NH: 'New Hampshire',
+  NJ: 'New Jersey',
+  NM: 'New Mexico',
+  NY: 'New York',
+  NC: 'North Carolina',
+  ND: 'North Dakota',
+  OH: 'Ohio',
+  OK: 'Oklahoma',
+  OR: 'Oregon',
+  PA: 'Pennsylvania',
+  RI: 'Rhode Island',
+  SC: 'South Carolina',
+  SD: 'South Dakota',
+  TN: 'Tennessee',
+  TX: 'Texas',
+  UT: 'Utah',
+  VT: 'Vermont',
+  VA: 'Virginia',
+  WA: 'Washington',
+  WV: 'West Virginia',
+  WI: 'Wisconsin',
+  WY: 'Wyoming',
+  DC: 'District of Columbia',
+});
+
+const TEMPLATE_FILLER_PATTERNS: readonly RegExp[] = [
+  /\blorem\s+ipsum\b/i,
+  /\bdolor\s+sit\s+amet\b/i,
+  /\bconsectetur\s+adipiscing\b/i,
+  /\bsed\s+do\s+eiusmod\b/i,
+  /\but\s+labore\s+et\s+dolore\b/i,
+  /\bquis\s+nostrud\s+exercitation\b/i,
+  /\bduis\s+aute\s+irure\b/i,
+  /\bexcepteur\s+sint\s+occaecat\b/i,
+  /\bvestibulum\s+ante\s+ipsum\b/i,
+  /\bpellentesque\s+habitant\b/i,
+];
+
+/** True when page text contains placeholder Latin template filler. */
+export function isTemplateFillerPage(text: string): boolean {
+  let matches = 0;
+  for (const pattern of TEMPLATE_FILLER_PATTERNS) {
+    if (pattern.test(text)) matches += 1;
+    if (matches >= 2 || /\blorem\s+ipsum\b/i.test(text)) return true;
+  }
+  return false;
+}
+
+const STREET_ADDRESS_LINE =
+  /\b\d{1,6}\s+(?:(?:N|S|E|W|NE|NW|SE|SW|North|South|East|West)\.?\s+)?[A-Za-z0-9.'-]{2,}(?:\s+[A-Za-z0-9.'-]{2,}){0,3}\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Boulevard|Ct|Court|Pl|Place|Cir|Circle|Way|Hwy|Highway|Pkwy|Parkway|Trl|Trail|Ter|Terrace|Sq|Square|Loop|Pike|Turnpike|Tpke|Alley|Pass|Crossing|Xing|Run)\b\.?(?:\s*(?:,|#|Apt\.?|Suite|Ste\.?|Unit|Bldg\.?|\d{5}))?/i;
+
+const PO_BOX_ZIP_LINE =
+  /\b(?:P\.?\s*O\.?|Post\s+Office)\s+(?:Box|Drawer)\s+[A-Za-z0-9-]+(?:\s*,?\s*[A-Za-z .'-]+,?\s+[A-Z]{2}\s+\d{5})?/i;
+
+const STREET_WITH_UNIT_AND_ZIP =
+  /\b\d{1,6}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){1,5},?\s+[A-Za-z .'-]+,?\s+[A-Z]{2}\s+\d{5}(?:-\d{4})?\b/;
+
+/** True when a single line contains a street or home postal address. */
+export function hasStreetOrHomeAddress(line: string): boolean {
+  return (
+    STREET_ADDRESS_LINE.test(line) ||
+    PO_BOX_ZIP_LINE.test(line) ||
+    STREET_WITH_UNIT_AND_ZIP.test(line)
+  );
+}
+
+/** Drops any line containing a street or home postal address before reader handoff. */
+export function stripAddressLines(lines: readonly string[]): string[] {
+  return lines.filter((line) => !hasStreetOrHomeAddress(line));
+}
+
+const STRONG_HEADING =
+  /\b(?:board of (?:\w+ )?(?:supervisors|commissioners|education|directors|trustees|alder\w+|select\w+|freeholders|regents|governors|legislators|representatives|burgesses|managers|control)|(?:city|town|village|borough|township|county|common|municipal|metro\w*|parish|consolidated) (?:council|board|commission(?:ers)?|legislature|trustees|supervisors|assembly)|township committee|school (?:board|committee)|select ?board|fiscal court|commissioners'? court|quorum court|police jury|governing (?:board|body)|mayor (?:and|&|\/)|mayor$|^(?:the |our |your )?(?:board|council|commission|commissioners|trustees|supervisors|directors|mayor|members)$|(?:board|council) ?members|elected (?:officials|officers)|(?:town|city|village|county|township|borough|public|local) (?:officials|officers)|city council|meet (?:the|your|our) (?:board|council|trustees|commission\w*))\b/i;
+
+const OTHER_BODY =
+  /\b(?:planning|zoning|library|parks?|recreation|appeals|adjustments?|historic\w*|preservation|advisory|housing|foundation|chamber|forestry|tree|cemetery|ethics|arts?|airport|personnel|civil service|human (?:rights|relations)|youth|senior|beautification|design|tourism|economic|redevelopment|health|equalization|elections?|staff|police|fire|public works|utilit\w*|employment|jobs?|history|candidates?|former|past|scholarship|booster|alumni|pta|pto)\b/i;
+
+const AGENDA_HEADING =
+  /\b(?:agendas?|minutes|agenda ?center|packets?|news|events?|calendar|press|notices?|archive\w*|bids?|ordinances?|resolutions?|polic(?:y|ies)|privacy|terms)\b/i;
+
+const ROLE_A =
+  /\b(?:mayor|council ?(?:member|man|woman|person)|alder\w+|trustee|supervisor|commissioner|select(?:man|men|person)|chair\w*|president|director|member|treasurer|secretary|ward|district|seat|position \d|term)\b/i;
+
+const NAME_A =
+  /\b[A-Z][a-z]+(?: [A-Z]\.?| “?[A-Z][a-z]+”?)? [A-Z][a-zA-Z'’-]{2,}\b/;
+
+const ROLE_B =
+  /\b(?:mayor(?: pro[- ]?tem\w*)?|(?:vice|deputy) mayor|council(?:l?or| ?member| ?man| ?woman| ?person)s?|alder(?:man|men|woman|person)s?|trustees?|supervisors?|commissioners?|select ?(?:man|men|woman|person|board)|freeholder|burgess|juror|chair(?:man|woman|person)?|president|director|board member|member|treasurer|secretary|clerk|reeve|legislator|representative|ward (?:\d+|[ivx]+|one|two|three|four|five|six)|district (?:\d+|[a-g]|one|two|three|four|five|six|seven)|seat (?:\d+|[a-z])\b|position (?:\d+|#)|place \d+|zone \d+|division \d+|subdistrict|area \d+|at[- ]large|term (?:exp|end|of|:)\w*|expires?|elected)\b/i;
+
+const STAFF_TITLE =
+  /\b(?:manager|administrator|administrative|superintendent|assistant|asst\.? (?:city|town|to)|coordinator|inspector|foreman|operator|specialist|engineer|attorney|solicitor|counsel|lawyer|auditor(?! general)|accountant|bookkeeper|chief|officer(?! of the board)|director of|executive director|general manager|principal|teacher|librarian|custodian|technician|supervisor of|deputy clerk|receptionist|planner|building official|public works|recording secretary|staff|consultant|dispatcher|marshal|constable|finance director|(?:streets?|water|sewer|electric|utility|utilities|parks?|recreation|maintenance|cemetery|office|library|it|hr|human resources) (?:supervisor|director|commissioner|department))\b/i;
+
+const SOFT_TITLE =
+  /\b(?:clerk|treasurer|secretary|assessor|collector|recorder|fiscal officer|judge|comptroller|controller|registrar|moderator)\b/i;
+
+const SEAT_TITLE =
+  /\b(?:mayor|council(?:l?or| ?member| ?man| ?woman| ?person)?s?|alder\w+|trustees?|supervisors?|commissioners?|select ?(?:man|men|woman|person|board)\w*|freeholder|burgess|juror|chair(?:man|woman|person)?|president|director|board member|member|regent|legislator|representative)\b/i;
+
+const SEAT_ROLE_STRICT =
+  /\b(?:mayor|vice mayor|council ?(?:member|man|woman|person)s?|council(?:l)?or|alder\w+|trustee|supervisor(?! of)|commissioner|select(?:man|woman|person|board member)|president|chair(?:man|woman|person)?|vice chair\w*|board member|director)\b/i;
+
+const OFFICER_ROLE =
+  /\b(?:assistant|asst\.?|ass['’]?t\.?) (?:secretary|treasurer)|secretary ?\/ ?treasurer|\bsecretary\b|\btreasurer\b/i;
+
+const FORMER_V1 =
+  /\b(?:former|past|previous|retired|emeritus|in memory|deceased|served (?:as|from)|candidates?|sponsor|contact:)\b/i;
+
+const FORMER_V2 =
+  /\b(?:former|past|previous|retired|emeritus|in memory|deceased|candidates?)\b/i;
+
+const APPOINTED_PATTERN =
+  /(?:appointed by|appoint(?:s|ed)? (?:the |all |its |one |two |three |four |five |board )?(?:members|commissioners|directors|trustees)|are appointed|is appointed|appointing authorit|appointed board|members? appointed)/i;
+
+const USUALLY_APPOINTED_KIND =
+  /\b(?:housing|parking|redevelopment|port authority|airport|transit|joint|regional|council of governments|library|authority|development|planning|solid waste|convention|visitors|stadium|convocation|agency|association)\b/i;
+
+const BODY_WORD =
+  /\b(?:commission|committee|board|authority|association|foundation|department|division)\b/i;
+
+const BARE_BODY_HEADING =
+  /^(?:the |our |your )?(?:members|board|council|commission|commissioners|trustees|supervisors|directors|board members|council members)$/i;
+
+const CIVIC_STOP_WORDS: ReadonlySet<string> = new Set([
+  'city', 'town', 'village', 'borough', 'township', 'county', 'parish', 'district', 'districts',
+  'state', 'states', 'united', 'school', 'schools', 'board', 'council', 'commission', 'committee',
+  'commissioners', 'trustees', 'directors', 'supervisors', 'department', 'office', 'officer',
+  'officers', 'street', 'st', 'road', 'rd', 'avenue', 'ave', 'drive', 'dr', 'lane', 'ln', 'way',
+  'blvd', 'boulevard', 'highway', 'hwy', 'route', 'circle', 'court', 'ct', 'place', 'square',
+  'plaza', 'park', 'parks', 'center', 'centre', 'hall', 'building', 'room', 'suite', 'floor',
+  'box', 'po', 'north', 'south', 'east', 'west', 'northern', 'southern', 'eastern', 'western',
+  'new', 'old', 'upper', 'lower', 'lake', 'river', 'creek', 'valley', 'hills', 'hill', 'mountain',
+  'springs', 'beach', 'island', 'port', 'bay', 'harbor', 'falls', 'grove', 'high', 'middle',
+  'elementary', 'junior', 'senior', 'primary', 'academy', 'college', 'university', 'library',
+  'fire', 'water', 'sewer', 'sanitary', 'utility', 'utilities', 'police', 'sheriff', 'public',
+  'works', 'planning', 'zoning', 'appeals', 'finance', 'budget', 'audit', 'tax', 'taxes',
+  'assessor', 'clerk', 'treasurer', 'secretary', 'president', 'chair', 'chairman', 'chairwoman',
+  'chairperson', 'vice', 'mayor', 'manager', 'administrator', 'director', 'superintendent',
+  'principal', 'attorney', 'judge', 'member', 'members', 'trustee', 'supervisor', 'commissioner',
+  'councilman', 'councilwoman', 'councilmember', 'alderman', 'alderwoman', 'alderperson',
+  'selectman', 'selectmen', 'meeting', 'meetings', 'agenda', 'agendas', 'minutes', 'calendar',
+  'events', 'news', 'notice', 'notices', 'contact', 'us', 'about', 'home', 'page', 'search',
+  'menu', 'login', 'sign', 'quick', 'links', 'site', 'map', 'privacy', 'policy', 'accessibility',
+  'statement', 'copyright', 'rights', 'reserved', 'powered', 'by', 'website', 'web', 'design',
+  'read', 'more', 'learn', 'view', 'click', 'here', 'download', 'print', 'email', 'phone', 'fax',
+  'address', 'hours', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday',
+  'sunday', 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september',
+  'october', 'november', 'december', 'jan', 'feb', 'mar', 'apr', 'jun', 'jul', 'aug', 'sep',
+  'sept', 'oct', 'nov', 'dec', 'spring', 'winter', 'fall', 'summer', 'annual', 'report',
+  'reports', 'documents', 'forms', 'permits', 'licenses', 'services', 'service', 'resources',
+  'information', 'government', 'community', 'development', 'economic', 'emergency', 'management',
+  'human', 'health', 'safety', 'recreation', 'youth', 'special', 'regular', 'session', 'general',
+  'election', 'elections', 'voter', 'registration', 'ordinance', 'ordinances', 'code', 'codes',
+  'resolution', 'resolutions', 'request', 'requests', 'records', 'foia', 'freedom', 'act', 'law',
+  'laws', 'rules', 'regulations', 'bylaws', 'handbook', 'staff', 'directory', 'employment',
+  'opportunities', 'jobs', 'careers', 'bids', 'rfp', 'proposals', 'project', 'projects',
+  'program', 'programs', 'student', 'students', 'parent', 'parents', 'family', 'families',
+  'teacher', 'teachers', 'education', 'technology', 'transportation', 'food', 'lunch',
+  'athletics', 'facebook', 'twitter', 'instagram', 'youtube', 'linkedin', 'google', 'microsoft',
+  'adobe', 'acrobat', 'reader', 'pdf', 'wordpress', 'all', 'the', 'and', 'of', 'for', 'to', 'in',
+  'on', 'at', 'a', 'an', 'our', 'your', 'my', 'this', 'that', 'with', 'from', 'is', 'are', 'no',
+  'not', 'skip', 'main', 'content', 'toggle', 'navigation', 'close', 'open', 'next', 'previous',
+  'back', 'top', 'welcome', 'first', 'second', 'third', 'fourth', 'national', 'american',
+  'america', 'federal', 'regional', 'central', 'area', 'authority', 'association', 'foundation',
+  'chamber', 'commerce', 'historical', 'society', 'museum', 'cemetery', 'memorial', 'church',
+  'bank', 'credit', 'union', 'insurance', 'company', 'inc', 'llc', 'corp', 'corporation', 'group',
+  'partners', 'consulting', 'engineering', 'construction', 'environmental', 'conservation', 'soil',
+  'land', 'natural', 'resource', 'energy', 'electric', 'gas', 'power', 'solar', 'trash',
+  'recycling', 'waste', 'garbage', 'animal', 'control', 'inspection', 'inspector', 'enforcement',
+  'streets', 'maintenance', 'billing', 'pay', 'payment', 'payments', 'online', 'bill', 'bills',
+  'customer', 'support', 'help', 'faq', 'faqs', 'frequently', 'asked', 'questions', 'subscribe',
+  'newsletter', 'alerts', 'alert', 'sitemap', 'translate', 'language', 'english', 'spanish',
+  'term', 'expires', 'position', 'seat', 'ward', 'precinct', 'zone', 'division', 'subdistrict',
+  'at-large', 'large', 'elected', 'appointed', 'former', 'past', 'current', 'vacant', 'vacancy',
+  'pro', 'tem', 'tempore', 'municipal', 'metro', 'metropolitan', 'consolidated', 'independent',
+  'unified', 'charter', 'civic', 'local', 'official', 'officials', 'minutes', 'packet', 'packets',
+  'schedule', 'agenda', 'meeting', 'meetings', 'board', 'trustee', 'selectboard', 'aldermen',
+]);
+
+const PLACE_OR_WORD_AMBIGUOUS: ReadonlySet<string> = new Set([
+  'will', 'grant', 'summer', 'hope', 'faith', 'grace', 'park', 'may', 'dallas', 'austin',
+  'jackson', 'clay', 'van', 'guy', 'art', 'joy', 'rose', 'pat', 'dale', 'glen', 'glenn',
+  'forest', 'forrest', 'marshall', 'warren', 'wayne', 'madison', 'lincoln', 'washington',
+  'franklin', 'clinton', 'douglas', 'clark', 'lee', 'nelson', 'monroe', 'jordan', 'logan',
+  'mason', 'carroll', 'russell', 'harrison',
+]);
+
+const NON_NAME_WORDS: ReadonlySet<string> = new Set([
+  'lorem', 'ipsum', 'dolor', 'amet', 'consectetur', 'adipiscing', 'elit', 'eiusmod', 'tempor',
+  'incididunt', 'labore', 'dolore', 'magna', 'aliqua', 'about', 'access', 'account', 'action',
+  'active', 'admin', 'adult', 'advisory', 'affairs', 'agency', 'agenda', 'aging', 'airport',
+  'alert', 'alerts', 'animal', 'annual', 'appeal', 'appeals', 'apply', 'archive', 'archives',
+  'arena', 'art', 'arts', 'assessing', 'assessment', 'assessor', 'athletic', 'athletics', 'audit',
+  'auditor', 'auto', 'award', 'awards', 'ballot', 'band', 'bank', 'banking', 'banner', 'basic',
+  'benefit', 'benefits', 'bid', 'bidding', 'bids', 'bill', 'billing', 'bills', 'blog', 'blue',
+  'board', 'boards', 'bond', 'bonds', 'book', 'books', 'bridge', 'broadband', 'budget', 'budgets',
+  'build', 'building', 'buildings', 'bulletin', 'bus', 'business', 'businesses', 'button', 'bylaw',
+  'bylaws', 'cable', 'calendar', 'call', 'camp', 'campaign', 'campus', 'canal', 'capital', 'card',
+  'care', 'career', 'careers', 'case', 'cases', 'cash', 'catalog', 'cemetery', 'census', 'center',
+  'central', 'chamber', 'change', 'channel', 'chapter', 'charge', 'charter', 'check', 'child',
+  'children', 'choice', 'church', 'citizen', 'citizens', 'civic', 'civil', 'claim', 'claims',
+  'class', 'clean', 'clean-up', 'cleanup', 'clear', 'clerk', 'click', 'climate', 'clinic', 'close',
+  'club', 'coach', 'code', 'codes', 'collect', 'collection', 'collector', 'college', 'color',
+  'commerce', 'commercial', 'committee', 'committees', 'common', 'community', 'compact', 'company',
+  'complaint', 'complete', 'compliance', 'comprehensive', 'computer', 'concert', 'conduct',
+  'conference', 'connect', 'consent', 'conservation', 'constable', 'construction', 'consumer',
+  'contact', 'contacts', 'content', 'contract', 'contracts', 'control', 'convention', 'coroner',
+  'corporate', 'corrections', 'cost', 'council', 'councils', 'counsel', 'county', 'course',
+  'court', 'courts', 'covid', 'create', 'credit', 'crime', 'crisis', 'cross', 'cultural',
+  'culture', 'current', 'curriculum', 'customer', 'daily', 'data', 'database', 'date', 'dates',
+  'day', 'days', 'debt', 'decision', 'deed', 'deeds', 'default', 'defense', 'delta', 'democrat',
+  'democratic', 'demo', 'department', 'departments', 'deputy', 'design', 'detail', 'details',
+  'detention', 'development', 'digital', 'dining', 'direct', 'direction', 'directions', 'director',
+  'directory', 'disability', 'disaster', 'disclosure', 'dispatch', 'display', 'disposal',
+  'district', 'districts', 'division', 'document', 'documents', 'dog', 'domestic', 'donate',
+  'donation', 'download', 'downloads', 'downtown', 'drain', 'drainage', 'drive', 'driver', 'drop',
+  'drug', 'dump', 'duty', 'early', 'earth', 'east', 'eastern', 'economic', 'economy', 'edit',
+  'edition', 'education', 'educational', 'elder', 'elect', 'elected', 'election', 'elections',
+  'electric', 'electrical', 'elementary', 'email', 'emergency', 'employee', 'employees',
+  'employment', 'energy', 'enforce', 'enforcement', 'engineer', 'engineering', 'enroll',
+  'enrollment', 'enter', 'enterprise', 'entry', 'environment', 'environmental', 'equal', 'equity',
+  'error', 'estate', 'ethics', 'event', 'events', 'exam', 'exchange', 'excise', 'executive',
+  'exempt', 'exemption', 'exhibits', 'expand', 'expense', 'explore', 'export', 'express',
+  'extension', 'external', 'facility', 'facilities', 'fact', 'facts', 'faculty', 'fair', 'family',
+  'farm', 'farmer', 'farmers', 'fax', 'federal', 'fee', 'feedback', 'fees', 'festival', 'fiber',
+  'field', 'file', 'files', 'filing', 'filter', 'final', 'finance', 'financial', 'find', 'fine',
+  'fines', 'fire', 'first', 'fiscal', 'fish', 'fitness', 'fleet', 'flood', 'floor', 'flow', 'food',
+  'football', 'forest', 'forestry', 'form', 'format', 'forms', 'forum', 'forward', 'foster',
+  'found', 'foundation', 'free', 'freedom', 'freight', 'front', 'fuel', 'full', 'fund', 'funding',
+  'funds', 'funeral', 'future', 'gallery', 'game', 'garage', 'garbage', 'garden', 'gas', 'gate',
+  'gateway', 'general', 'geographic', 'gift', 'gis', 'global', 'goal', 'goals', 'gold', 'golf',
+  'good', 'goods', 'gov', 'govern', 'governance', 'governing', 'government', 'governor', 'grade',
+  'grand', 'grant', 'grants', 'graphic', 'grass', 'green', 'grid', 'ground', 'group', 'groups',
+  'growth', 'guard', 'guide', 'guidelines', 'guides', 'gun', 'gym', 'hall', 'hand', 'handbook',
+  'harbor', 'hazard', 'head', 'health', 'hearing', 'hearings', 'heat', 'help', 'heritage', 'high',
+  'highway', 'highways', 'hill', 'hills', 'hire', 'hiring', 'historic', 'historical', 'history',
+  'holiday', 'holidays', 'home', 'homeland', 'homeless', 'homes', 'honor', 'hospital', 'host',
+  'hotline', 'hour', 'hours', 'house', 'household', 'housing', 'human', 'humane', 'hunting',
+  'hybrid', 'hydrant', 'icon', 'id', 'idea', 'ideas', 'image', 'images', 'impact', 'import',
+  'improve', 'improvement', 'incident', 'include', 'income', 'index', 'indoor', 'industrial',
+  'industry', 'info', 'information', 'infrastructure', 'initiative', 'inmate', 'input', 'inquire',
+  'inquiry', 'inspect', 'inspection', 'inspections', 'inspector', 'install', 'institute',
+  'instruction', 'insurance', 'intake', 'integrity', 'interactive', 'interest', 'interim',
+  'internal', 'internet', 'intern', 'internship', 'invest', 'investigation', 'investment',
+  'invoice', 'irrigation', 'island', 'issue', 'issues', 'item', 'items', 'jail', 'job', 'jobs',
+  'join', 'joint', 'journal', 'judge', 'judges', 'judicial', 'junior', 'jury', 'justice',
+  'juvenile', 'keep', 'key', 'kids', 'kind', 'kitchen', 'know', 'lab', 'label', 'labor', 'lake',
+  'land', 'landfill', 'landscape', 'lane', 'language', 'large', 'last', 'late', 'latest', 'launch',
+  'law', 'laws', 'lawyer', 'lead', 'leader', 'leaders', 'leadership', 'league', 'learn', 'learning',
+  'lease', 'leave', 'legal', 'legislation', 'legislative', 'legislature', 'leisure', 'letter',
+  'levee', 'level', 'levy', 'liability', 'liaison', 'liberty', 'library', 'libraries', 'license',
+  'licenses', 'licensing', 'life', 'light', 'lighting', 'limit', 'line', 'link', 'links', 'liquor',
+  'list', 'listing', 'listings', 'literacy', 'litter', 'live', 'living', 'load', 'loan', 'loans',
+  'lobby', 'local', 'locate', 'location', 'locations', 'lock', 'log', 'login', 'logo', 'long',
+  'look', 'lookup', 'loop', 'lost', 'lot', 'lottery', 'low', 'lower', 'lunch', 'mail', 'mailing',
+  'main', 'maintain', 'maintenance', 'major', 'make', 'manage', 'management', 'manager', 'manual',
+  'map', 'mapping', 'maps', 'marathon', 'marina', 'marine', 'market', 'marketing', 'marriage',
+  'marshal', 'mass', 'master', 'match', 'material', 'materials', 'math', 'matter', 'mayor', 'meal',
+  'meals', 'measure', 'media', 'mediation', 'medical', 'meeting', 'meetings', 'member', 'members',
+  'membership', 'memo', 'memorial', 'mental', 'menu', 'menus', 'merge', 'merit', 'message',
+  'meter', 'method', 'metro', 'metropolitan', 'middle', 'military', 'mill', 'mine', 'mineral',
+  'minimum', 'minor', 'minute', 'minutes', 'mission', 'mobile', 'mode', 'model', 'modern', 'money',
+  'monitor', 'month', 'monthly', 'monument', 'more', 'morning', 'mortgage', 'mosquito', 'motion',
+  'motor', 'mount', 'mountain', 'move', 'moving', 'multi', 'municipal', 'municipality', 'museum',
+  'music', 'mutual', 'name', 'names', 'nation', 'national', 'native', 'natural', 'nature', 'nav',
+  'navigate', 'navigation', 'near', 'need', 'needs', 'neighbor', 'neighborhood', 'network', 'new',
+  'news', 'newsletter', 'newsletters', 'next', 'night', 'noise', 'non', 'nonprofit', 'north',
+  'northern', 'notary', 'note', 'notes', 'notice', 'notices', 'notify', 'number', 'nurse',
+  'nursing', 'nutrition', 'oath', 'object', 'obtain', 'occupancy', 'occupational', 'office',
+  'officer', 'officers', 'offices', 'official', 'officials', 'oil', 'old', 'older', 'ombudsman',
+  'online', 'open', 'opening', 'openings', 'operate', 'operating', 'operation', 'operations',
+  'operator', 'opinion', 'opportunity', 'option', 'options', 'order', 'orders', 'ordinance',
+  'ordinances', 'org', 'organization', 'other', 'out', 'outage', 'outdoor', 'outreach', 'outside',
+  'overview', 'owner', 'owners', 'ownership', 'package', 'packet', 'packets', 'page', 'pages',
+  'paid', 'panel', 'paper', 'parade', 'parcel', 'parcels', 'parent', 'parents', 'parish', 'park',
+  'parking', 'parks', 'part', 'partner', 'partners', 'partnership', 'party', 'pass', 'passport',
+  'past', 'path', 'patrol', 'paved', 'paving', 'pay', 'payment', 'payments', 'payroll', 'peace',
+  'pedestrian', 'penalty', 'pending', 'pension', 'people', 'percent', 'perform', 'performance',
+  'period', 'permit', 'permits', 'permitting', 'person', 'personal', 'personnel', 'pest', 'pet',
+  'petition', 'pets', 'phase', 'phone', 'photo', 'photos', 'physical', 'pick', 'pickup', 'picture',
+  'pilot', 'pipe', 'place', 'plan', 'planner', 'planning', 'plans', 'plant', 'plat', 'play',
+  'playground', 'plaza', 'pledge', 'plus', 'point', 'police', 'policy', 'policies', 'political',
+  'poll', 'polling', 'polls', 'pollution', 'pond', 'pool', 'popular', 'population', 'port',
+  'portal', 'position', 'positions', 'post', 'postal', 'posting', 'posts', 'potable', 'power',
+  'practice', 'precinct', 'precincts', 'premier', 'prep', 'preparedness', 'preschool', 'present',
+  'presentation', 'preservation', 'preserve', 'president', 'press', 'prev', 'prevent', 'prevention',
+  'previous', 'price', 'primary', 'prime', 'principal', 'print', 'prior', 'priority', 'prison',
+  'privacy', 'private', 'probate', 'probation', 'problem', 'procedure', 'procedures', 'process',
+  'procurement', 'produce', 'product', 'professional', 'profile', 'profiles', 'program',
+  'programs', 'progress', 'project', 'projects', 'promise', 'promote', 'promotion', 'proof',
+  'property', 'proposal', 'proposals', 'proposed', 'prosecutor', 'protect', 'protection', 'protest',
+  'provide', 'provider', 'public', 'publication', 'publications', 'publish', 'pump', 'purchase',
+  'purchasing', 'purpose', 'push', 'quality', 'quarter', 'quarterly', 'query', 'question',
+  'questions', 'quick', 'quiet', 'quit', 'quiz', 'quorum', 'race', 'races', 'radio', 'rail',
+  'railroad', 'rain', 'range', 'rank', 'rapid', 'rate', 'rates', 'rating', 'ratio', 'read',
+  'reader', 'reading', 'ready', 'real', 'realty', 'recall', 'receipt', 'receive', 'recent',
+  'reception', 'record', 'recorder', 'recording', 'records', 'recovery', 'recreation', 'recruit',
+  'recruiting', 'recycle', 'recycling', 'red', 'redevelopment', 'redistricting', 'reduce',
+  'reduction', 'refer', 'reference', 'referendum', 'reform', 'refuse', 'regent', 'region',
+  'regional', 'register', 'registrar', 'registration', 'registry', 'regular', 'regulation',
+  'regulations', 'rehab', 'reimbursement', 'related', 'relations', 'release', 'relief', 'remit',
+  'remote', 'removal', 'remove', 'renew', 'renewal', 'rent', 'rental', 'repair', 'repairs',
+  'repeal', 'replace', 'reply', 'report', 'reporting', 'reports', 'represent', 'representative',
+  'republican', 'request', 'requests', 'require', 'required', 'requirement', 'requirements',
+  'rescue', 'research', 'reserve', 'reserved', 'reserves', 'resident', 'residential', 'residents',
+  'resign', 'resolution', 'resolutions', 'resolve', 'resort', 'resource', 'resources', 'response',
+  'restoration', 'restore', 'restrict', 'result', 'results', 'retail', 'retain', 'retention',
+  'retire', 'retired', 'retirement', 'return', 'revenue', 'revenues', 'review', 'reviews',
+  'revised', 'revision', 'revitalization', 'reward', 'rfp', 'rfq', 'ride', 'right', 'rights',
+  'risk', 'river', 'road', 'roads', 'roadway', 'role', 'roles', 'roll', 'room', 'rooms', 'roster',
+  'round', 'route', 'routes', 'row', 'rule', 'rules', 'run', 'runoff', 'rural', 'safe', 'safety',
+  'salary', 'salaries', 'sale', 'sales', 'sample', 'sanitary', 'sanitation', 'save', 'savings',
+  'scale', 'scan', 'schedule', 'schedules', 'scholarship', 'scholarships', 'school', 'schools',
+  'science', 'scope', 'score', 'screen', 'script', 'seal', 'search', 'season', 'seasonal', 'seat',
+  'seats', 'second', 'secondary', 'secretary', 'section', 'sector', 'secure', 'security', 'see',
+  'seed', 'seek', 'select', 'selectboard', 'selection', 'selectman', 'selectmen', 'self', 'sell',
+  'senate', 'senator', 'send', 'senior', 'seniors', 'septic', 'series', 'serve', 'server',
+  'service', 'services', 'session', 'sessions', 'set', 'setting', 'settle', 'sewage', 'sewer',
+  'share', 'shared', 'sheet', 'shelter', 'sheriff', 'shift', 'ship', 'shipping', 'shop', 'shore',
+  'short', 'show', 'shuttle', 'side', 'sidewalk', 'sign', 'signal', 'signature', 'signs', 'simple',
+  'single', 'site', 'sitemap', 'sites', 'size', 'skill', 'skip', 'slide', 'small', 'smart',
+  'smoke', 'snow', 'social', 'society', 'software', 'soil', 'solar', 'solicitation', 'solicitor',
+  'solid', 'solution', 'solutions', 'sort', 'sound', 'source', 'sources', 'south', 'southern',
+  'space', 'spanish', 'speaker', 'special', 'specialist', 'specific', 'speech', 'speed', 'spend',
+  'spending', 'sponsor', 'sport', 'sports', 'spot', 'spring', 'springs', 'square', 'stadium',
+  'staff', 'stage', 'standard', 'standards', 'standing', 'star', 'start', 'state', 'statement',
+  'statements', 'states', 'statewide', 'station', 'stations', 'statistics', 'stats', 'status',
+  'statute', 'statutes', 'stay', 'step', 'steps', 'stewardship', 'stipend', 'stop', 'storage',
+  'store', 'storm', 'stormwater', 'story', 'strategic', 'strategy', 'stream', 'street', 'streets',
+  'strike', 'strong', 'structure', 'student', 'students', 'study', 'style', 'sub', 'subcommittee',
+  'subdistrict', 'subdivision', 'subject', 'submit', 'subscribe', 'subscription', 'subsidy',
+  'substance', 'suburban', 'success', 'suggest', 'suite', 'summary', 'summer', 'summit', 'sun',
+  'sunshine', 'super', 'superintendent', 'superior', 'supervision', 'supervisor', 'supervisors',
+  'supplement', 'supply', 'support', 'supreme', 'surface', 'surplus', 'survey', 'surveyor',
+  'surveys', 'sustainability', 'sustainable', 'swap', 'swim', 'swimming', 'switch', 'system',
+  'systems', 'table', 'tag', 'take', 'talent', 'talk', 'target', 'tariff', 'task', 'tax',
+  'taxation', 'taxes', 'taxpayer', 'teach', 'teacher', 'teachers', 'team', 'tech', 'technical',
+  'technology', 'teen', 'telecom', 'telephone', 'television', 'temp', 'template', 'temporary',
+  'tenant', 'tender', 'tennis', 'term', 'terms', 'terrace', 'test', 'testing', 'text', 'thank',
+  'theater', 'theatre', 'theme', 'third', 'through', 'ticket', 'tickets', 'time', 'timeline',
+  'times', 'tip', 'tips', 'title', 'titles', 'today', 'toggle', 'toll', 'tomorrow', 'tool',
+  'toolbar', 'toolkit', 'tools', 'top', 'topic', 'topics', 'total', 'tour', 'tourism', 'tourist',
+  'tours', 'town', 'towns', 'township', 'townships', 'track', 'tracking', 'trade', 'traffic',
+  'trail', 'trails', 'train', 'training', 'trans', 'transcript', 'transfer', 'transit',
+  'transition', 'translate', 'translation', 'transparency', 'transport', 'transportation', 'trash',
+  'travel', 'treasurer', 'treasury', 'treatment', 'tree', 'trees', 'trend', 'trial', 'tribal',
+  'tribe', 'trip', 'truck', 'trust', 'trustee', 'trustees', 'truth', 'try', 'tuition', 'tunnel',
+  'turn', 'turnout', 'turnpike', 'tutorial', 'tv', 'type', 'types', 'unclaimed', 'under',
+  'unemployment', 'unified', 'uniform', 'union', 'unit', 'united', 'units', 'universal',
+  'university', 'unknown', 'upcoming', 'update', 'updated', 'updates', 'upgrade', 'upload', 'upper',
+  'urban', 'urgent', 'use', 'used', 'user', 'users', 'uses', 'utility', 'utilities', 'vacancies',
+  'vacancy', 'vacant', 'vacation', 'vaccine', 'valid', 'valley', 'valuation', 'value', 'values',
+  'variance', 'variety', 'vector', 'vehicle', 'vehicles', 'vendor', 'vendors', 'venue', 'verify',
+  'version', 'veteran', 'veterans', 'veto', 'via', 'vice', 'victim', 'victims', 'video', 'videos',
+  'view', 'views', 'village', 'villages', 'violation', 'violations', 'virtual', 'vision', 'visit',
+  'visiting', 'visitor', 'visitors', 'vital', 'voice', 'volunteer', 'volunteers', 'vote', 'voter',
+  'voters', 'votes', 'voting', 'voucher', 'wage', 'wages', 'waiver', 'walk', 'walking', 'want',
+  'ward', 'wards', 'warehouse', 'warning', 'warrant', 'warrants', 'waste', 'wastewater', 'watch',
+  'water', 'waters', 'watershed', 'waterway', 'way', 'ways', 'weather', 'web', 'webcast', 'webinar',
+  'webmail', 'webpage', 'website', 'websites', 'weed', 'week', 'weekday', 'weekend', 'weekly',
+  'weight', 'welcome', 'welfare', 'well', 'wellness', 'west', 'western', 'wetland', 'wetlands',
+  'what', 'when', 'where', 'which', 'white', 'who', 'whole', 'why', 'wide', 'width', 'wifi',
+  'wild', 'wildfire', 'wildlife', 'wind', 'window', 'winter', 'wire', 'wireless', 'with', 'women',
+  'wood', 'word', 'work', 'worker', 'workers', 'workforce', 'working', 'works', 'workshop',
+  'workshops', 'world', 'write', 'written', 'yard', 'year', 'yearly', 'years', 'yellow', 'yes',
+  'yield', 'you', 'young', 'your', 'youth', 'zero', 'zip', 'zone', 'zones', 'zoning', 'zoo',
+]);
+
+const TITLE_CASE_RUN =
+  /\b[A-Z]{2,}(?:[-'’][A-Z]+)?(?:[ ,.]+(?:[A-Z]\.?|[A-Z]{2,}(?:[-'’][A-Z]+)?))+\b\.?/g;
+
+const LAST_FIRST_NAME =
+  /^(?:\W*)([A-Z][a-zA-ZÀ-ÿ'’-]+), ([A-Z][a-zà-ÿ]+)(?: [A-Z]\.?)?(?=$|[^a-z])/;
+
+const CANDIDATE_NAME =
+  /(?<![A-Za-z.&'’-])((?:[A-Z]\. ?)?[A-Z][a-zà-ÿ]+(?:-[A-Z][a-zà-ÿ]+)?|[A-Z]\.? ?[A-Z]\.)((?: [A-Z]\.?| ["“(‘'][A-Za-z .]+["”)’']| [A-Z][a-zà-ÿ]+)?) ((?:Mc|Mac|De|Di|Du|La|Le|Van|Von|Vander|St\.|O['’]|D['’])? ?[A-Z][a-zà-ÿ]+(?:[A-Z][a-zà-ÿ]+)?(?:[-'’][A-Z]?[a-zà-ÿ]+)*)(?=$|[^A-Za-z])/g;
+
+const HONORIFIC_PREFIX =
+  /\b(?:mr|mrs|ms|miss|dr|hon|rev|the honorable|honorable|sgt|capt|lt|col)\b\.? /gi;
+
+const LAW_OFFICER_RULES: readonly (readonly [string, RegExp])[] = [
+  ['clerk', /clerk/i],
+  ['treasurer', /treasurer/i],
+  ['fiscal', /fiscal officer|finance officer/i],
+  ['assessor', /assessor/i],
+  ['collector', /collector/i],
+  ['recorder', /recorder|register of deeds/i],
+  ['auditor', /auditor/i],
+  ['attorney', /attorney|solicitor|prosecutor/i],
+  ['constable', /constable/i],
+  ['marshal', /marshal/i],
+  ['judge', /judge|justice/i],
+  ['moderator', /moderator/i],
+  ['comptroller', /comptroller|controller/i],
+  ['sheriff', /sheriff/i],
+  ['coroner', /coroner|medical examiner/i],
+  ['surveyor', /surveyor/i],
+  ['superintendent', /superintendent of schools/i],
+];
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function unescapeHtmlText(raw: string): string {
+  return load(`<div>${raw}</div>`)('div').text();
+}
+
+/** Extracts normalized structural lines from HTML, preserving heading depth markers and table cells. */
+export function extractStructuredLines(html: string): string[] {
+  let s = html;
+  s = s.replace(/<!--[\s\S]*?-->/g, ' ');
+  s = s.replace(/<(script|style|noscript|svg|select|template)\b[\s\S]*?<\/\1>/gi, ' ');
+  s = s.replace(/<img\b[^>]*?alt\s*=\s*"([^"]{3,80})"[^>]*>/gi, ' [img $1] ');
+  s = s.replace(/<h([1-6])\b[^>]*>/gi, (_, level: string) => `\n${'#'.repeat(Number(level))} `);
+  s = s.replace(/<\/t[dh]>/gi, ' | ');
+  s = s.replace(
+    /<(?:br|\/?p|\/?div|\/?li|\/?tr|\/?h[1-6]|\/?ul|\/?ol|\/?table|\/?section|\/?article|\/?header|\/?footer|\/?nav|\/?dt|\/?dd|\/?figure|\/?figcaption|\/?option|\/?button)\b[^>]*>/gi,
+    '\n',
+  );
+  s = s.replace(/<[^>]+>/g, '');
+  s = unescapeHtmlText(s).replace(/\u00a0/g, ' ').replace(/\u200b/g, '').normalize('NFKC');
+  const out: string[] = [];
+  for (const rawLine of s.split('\n')) {
+    const cleaned = rawLine.replace(/\s+/g, ' ').trim();
+    if (cleaned !== '' && !/^[|#\s*•·-]*$/.test(cleaned)) {
+      out.push(cleaned);
+    }
+  }
+  return out;
+}
+
+/** Extracts the trimmed `<title>` text from HTML, capped at 160 characters. */
+export function extractHtmlTitle(html: string): string {
+  const match = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+  if (match?.[1] === undefined) return '';
+  return unescapeHtmlText(match[1]).replace(/\s+/g, ' ').trim().slice(0, 160);
+}
+
+/** Extracts page lines with home-page chrome removed and street/home address lines dropped. */
+export function extractBodyLines(
+  pageHtml: string,
+  homeLines: ReadonlySet<string> | null,
+  isHome: boolean,
+): string[] {
+  const lines = extractStructuredLines(pageHtml);
+  const withoutChrome =
+    isHome || homeLines === null
+      ? lines
+      : lines.filter((line) => !homeLines.has(line) || line.length < 4);
+  return stripAddressLines(withoutChrome);
+}
+
+function ownWordsOf(text: string): ReadonlySet<string> {
+  const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
+  return new Set(words.filter((w) => w.length > 2));
+}
+
+function normalizeAllCapsRuns(line: string): string {
+  return line.replace(TITLE_CASE_RUN, (run) =>
+    run.replace(/[A-Z]{2,}/g, (word) => word[0] + word.slice(1).toLowerCase()),
+  );
+}
+
+function looksLikePersonPair(
+  firstRaw: string,
+  midRaw: string,
+  lastRaw: string,
+  lineLength: number,
+  ownWords: ReadonlySet<string>,
+): readonly [string, string] | null {
+  const firstLower = firstRaw.toLowerCase().replace(/^[a-z]\. ?/, '');
+  const lastLower = lastRaw.toLowerCase().replace(/’/g, "'");
+  const lastParts = lastLower.split(' ');
+  const lastWord = lastParts[lastParts.length - 1] ?? lastLower;
+
+  if (CIVIC_STOP_WORDS.has(lastWord) || CIVIC_STOP_WORDS.has(firstLower)) {
+    // Handle inline "Mary Smith President" where the trailing word is a role/stop word.
+    const midClean = midRaw.toLowerCase().replace(/[."]/g, '');
+    if (
+      !CIVIC_STOP_WORDS.has(firstLower) &&
+      midRaw !== '' &&
+      CIVIC_STOP_WORDS.has(lastWord) &&
+      !CIVIC_STOP_WORDS.has(midClean) &&
+      midClean.length > 2 &&
+      !NON_NAME_WORDS.has(midClean) &&
+      !ownWords.has(midClean)
+    ) {
+      const candidate = holderName(`${firstRaw} ${midRaw}`);
+      if (candidate !== null && !NON_NAME_WORDS.has(firstLower)) {
+        return [firstLower, midClean];
+      }
+    }
+    return null;
+  }
+
+  const midLower = midRaw.toLowerCase().replace(/\./g, '');
+  if (midRaw !== '' && CIVIC_STOP_WORDS.has(midLower) && midRaw.length > 2) {
+    return null;
+  }
+
+  const hasInitial =
+    /^[A-Z]\.?$/.test(midRaw) ||
+    /^[A-Z]\.? ?[A-Z]\.$/.test(firstRaw) ||
+    /^[A-Z]\. ?/.test(firstRaw);
+
+  if (ownWords.has(firstLower) && ownWords.has(lastWord)) return null;
+  if (NON_NAME_WORDS.has(firstLower) && NON_NAME_WORDS.has(lastWord)) return null;
+
+  const firstBase = firstLower.split('-')[0] ?? firstLower;
+  const fullCandidate = [firstRaw, midRaw, lastRaw].filter(Boolean).join(' ');
+  const parsed = holderName(fullCandidate);
+  if (parsed === null) return null;
+
+  if (PLACE_OR_WORD_AMBIGUOUS.has(firstBase)) {
+    if (!hasInitial && NON_NAME_WORDS.has(lastWord)) return null;
+    if (ownWords.has(firstBase) && !hasInitial) return null;
+  } else if (NON_NAME_WORDS.has(firstBase)) {
+    if (!hasInitial) return null;
+    if (NON_NAME_WORDS.has(lastWord)) return null;
+  } else if (NON_NAME_WORDS.has(lastWord) && !hasInitial && lineLength > 90) {
+    return null;
+  }
+
+  return [firstLower, lastWord];
+}
+
+function extractPersons(
+  line: string,
+  ownWords: ReadonlySet<string>,
+): readonly (readonly [string, string])[] {
+  const out: (readonly [string, string])[] = [];
+  const cleaned = normalizeAllCapsRuns(line.replace(/\[img ([^\]]*)\]/g, '$1')).replace(
+    HONORIFIC_PREFIX,
+    '',
+  );
+
+  const lf = LAST_FIRST_NAME.exec(cleaned);
+  if (lf?.[1] !== undefined && lf[2] !== undefined) {
+    const last = lf[1].toLowerCase();
+    const first = lf[2].toLowerCase();
+    if (!CIVIC_STOP_WORDS.has(first) && !CIVIC_STOP_WORDS.has(last) && !NON_NAME_WORDS.has(first)) {
+      if (holderName(`${lf[2]} ${lf[1]}`) !== null) {
+        out.push([first, last]);
+      }
+    }
+  }
+
+  CANDIDATE_NAME.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = CANDIDATE_NAME.exec(cleaned)) !== null) {
+    const first = match[1] ?? '';
+    const mid = (match[2] ?? '').trim();
+    const last = (match[3] ?? '').trim();
+    const pair = looksLikePersonPair(first, mid, last, cleaned.length, ownWords);
+    if (pair !== null) out.push(pair);
+  }
+  return out;
+}
+
+function ruleACount(lines: readonly string[]): number {
+  let count = 0;
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? '';
+    if (line.length < 140 && NAME_A.test(line)) {
+      const window = lines
+        .slice(Math.max(0, i - 1), i + 3)
+        .filter((x) => x.length < 160)
+        .join(' ');
+      if (ROLE_A.test(window)) count += 1;
+    }
+  }
+  return count;
+}
+
+function rulePCounts(
+  lines: readonly string[],
+  ownWords: ReadonlySet<string>,
+): { readonly withRole: Map<string, number>; readonly allPeople: Map<string, number> } {
+  const withRole = new Map<string, number>();
+  const allPeople = new Map<string, number>();
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? '';
+    if (line.length > 400) continue;
+    const people = extractPersons(line, ownWords);
+    if (people.length === 0) continue;
+    const window = lines
+      .slice(Math.max(0, i - 1), i + 3)
+      .map((x) => x.slice(0, 300))
+      .join(' ');
+    const hasRole = ROLE_B.test(window);
+    for (const pair of people) {
+      const key = `${pair[0]}|${pair[1]}`;
+      if (!allPeople.has(key)) allPeople.set(key, i);
+      if (hasRole && !withRole.has(key)) withRole.set(key, i);
+    }
+  }
+  return { withRole, allPeople };
+}
+
+/** Extracts title parts, top headings, and final URL path segment words for a page. */
+export function extractPageHeadings(
+  url: string,
+  lines: readonly string[],
+  html: string,
+): string[] {
+  const titleText = extractHtmlTitle(html);
+  const titleParts = titleText
+    .split(/\s+[|•·–—:»⋆-]\s+|\s*\|\s*/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const topHeadings = lines
+    .filter((line) => /^#{1,2} /.test(line))
+    .map((line) => line.replace(/^#+ ?/, '').trim())
+    .slice(0, 3);
+
+  let pathWord = '';
+  try {
+    const rawPath = decodeURIComponent(new URL(url).pathname);
+    const segments = rawPath
+      .split(/[/|]|%7C/i)
+      .filter((seg) => seg !== '' && !/^(?:\d+|index\.\w+|default\.\w+)$/i.test(seg));
+    const lastSeg = segments[segments.length - 1] ?? '';
+    pathWord = lastSeg
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/\.(?:aspx?|php|html?|cfm|jsp)$/i, '')
+      .replace(/[^A-Za-z0-9]+/g, ' ')
+      .trim();
+  } catch {
+    pathWord = '';
+  }
+
+  return [...(titleParts[0] ? [titleParts[0]] : []), ...topHeadings, pathWord]
+    .map((x) => x.trim())
+    .filter((x) => x !== '' && x.length < 120);
+}
+
+/** Computes content-routing signals for one downloaded page of a confirmed site. */
+export function extractPageSignals(
+  page: DownloadedPage,
+  isHome: boolean,
+  unit: RouterUnit,
+  homeLines: ReadonlySet<string>,
+): PageSignals {
+  const lines = extractBodyLines(page.html, homeLines, isHome);
+  const joinedText = lines.join('\n');
+  const isFiller = isTemplateFillerPage(joinedText);
+  const ownWords = ownWordsOf(`${unit.name} ${unit.county ?? ''}`);
+  const { withRole, allPeople } = rulePCounts(lines, ownWords);
+
+  // "Name, Council": the body word sits on the person's own short line.
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? '';
+    if (line.length <= 90 && /\b(?:council|board)\b/i.test(line)) {
+      for (const pair of extractPersons(line, ownWords)) {
+        const key = `${pair[0]}|${pair[1]}`;
+        if (!withRole.has(key)) withRole.set(key, i);
+      }
+    }
+  }
+
+  const headings = isHome ? [] : extractPageHeadings(page.url, lines, page.html);
+  const unitNameLower = unit.name.toLowerCase();
+  const ownBody = headings.some((h) => STRONG_HEADING.test(h));
+  const otherBody = headings.some((h) => {
+    const matches = [...h.matchAll(new RegExp(OTHER_BODY.source, 'gi'))];
+    if (matches.length === 0) return false;
+    return !matches.some((m) => unitNameLower.includes((m[0] ?? '').toLowerCase()));
+  });
+  const agendaHeadings = [
+    ...(headings.length > 0 ? [headings[0] as string] : []),
+    ...(headings.length > 0 ? [headings[headings.length - 1] as string] : []),
+  ];
+  const agenda =
+    agendaHeadings.some((h) => AGENDA_HEADING.test(h)) &&
+    !agendaHeadings.some((h) => STRONG_HEADING.test(h) && !AGENDA_HEADING.test(h));
+
+  return {
+    ruleA: ruleACount(lines),
+    personRoleCount: withRole.size,
+    personCount: allPeople.size,
+    ownBody,
+    otherBody,
+    agenda,
+    isHome,
+    chars: lines.reduce((sum, l) => sum + l.length, 0),
+    people: [...withRole.keys()].sort(),
+    isFiller,
+  };
+}
+
+/** True when a page carries enough on-page roster signals to be a candidate board page. */
+export function isRosterCandidate(signals: PageSignals): boolean {
+  if (signals.isFiller) return false;
+  return (
+    signals.personRoleCount >= 3 ||
+    signals.ruleA >= 4 ||
+    (signals.ownBody && (signals.personCount >= 3 || signals.ruleA >= 2)) ||
+    (signals.personCount >= 5 && signals.chars < 2500 && !signals.agenda)
+  );
+}
+
+/** Scores a candidate page so own-body roster pages rank ahead of home, agenda, and long pages. */
+export function scoreRosterCandidate(signals: PageSignals): number {
+  let score =
+    (signals.ownBody ? 4 : 0) +
+    0.5 * Math.min(signals.personRoleCount, 8) +
+    0.25 * Math.min(signals.ruleA, 12);
+  if (signals.otherBody) score -= signals.ownBody ? 1.5 : 3;
+  if (signals.agenda) score -= 4;
+  if (signals.isHome) score -= 1.5;
+  if (signals.chars > 6000) score -= 1.5;
+  return score;
+}
+
+/**
+ * Selects up to `cap` (default 2) best candidate pages for a site by content signals.
+ * A second page is sent only when it passes the score threshold and brings at least 3 new people
+ * (or has an own-body heading with no pre-counted people). Filler pages are never selected.
+ */
+export function routeContentPages(
+  pages: readonly DownloadedPage[],
+  unit: RouterUnit,
+  opts: { readonly cap?: number; readonly floor?: number; readonly homeIndex?: number } = {},
+): {
+  readonly selectedIndices: readonly number[];
+  readonly signalsByIndex: ReadonlyMap<number, PageSignals>;
+} {
+  const cap = opts.cap ?? 2;
+  const floor = opts.floor ?? 1.0;
+  const homeIndex = opts.homeIndex ?? 0;
+  if (pages.length === 0) {
+    return { selectedIndices: [], signalsByIndex: new Map() };
+  }
+  const homePage = pages[homeIndex] ?? pages[0];
+  const homeLines = new Set(homePage ? extractStructuredLines(homePage.html) : []);
+  const signalsByIndex = new Map<number, PageSignals>();
+
+  for (let i = 0; i < pages.length; i += 1) {
+    const page = pages[i];
+    if (page === undefined) continue;
+    signalsByIndex.set(i, extractPageSignals(page, i === homeIndex, unit, homeLines));
+  }
+
+  const ranked = [...signalsByIndex.entries()]
+    .filter(([, sig]) => isRosterCandidate(sig))
+    .sort((a, b) => scoreRosterCandidate(b[1]) - scoreRosterCandidate(a[1]));
+
+  const selected: number[] = [];
+  const seenPeople = new Set<string>();
+  for (const [index, sig] of ranked) {
+    if (selected.length >= cap) break;
+    const score = scoreRosterCandidate(sig);
+    if (score < floor && selected.length > 0) break;
+    const newPeopleCount = sig.people.filter((p) => !seenPeople.has(p)).length;
+    if (
+      selected.length > 0 &&
+      ((newPeopleCount < 3 && !(sig.ownBody && sig.people.length === 0)) || score < 2.5)
+    ) {
+      continue;
+    }
+    selected.push(index);
+    for (const p of sig.people) seenPeople.add(p);
+  }
+
+  return { selectedIndices: selected, signalsByIndex };
+}
+
+function roleNearLine(
+  lines: readonly string[],
+  index: number,
+  ownWords: ReadonlySet<string>,
+): { readonly role: string; readonly type: 'staff' | 'seat' | 'soft' | null } {
+  const candidates = [
+    lines[index] ?? '',
+    index + 1 < lines.length && extractPersons(lines[index + 1] ?? '', ownWords).length === 0
+      ? (lines[index + 1] ?? '')
+      : '',
+    index > 0 && extractPersons(lines[index - 1] ?? '', ownWords).length === 0
+      ? (lines[index - 1] ?? '')
+      : '',
+    index + 2 < lines.length &&
+    extractPersons(lines[index + 2] ?? '', ownWords).length === 0 &&
+    extractPersons(lines[index + 1] ?? '', ownWords).length === 0
+      ? (lines[index + 2] ?? '')
+      : '',
+  ];
+
+  for (const cand of candidates) {
+    if (cand === '' || cand.length > 160) continue;
+    const isStaffMatch = STAFF_TITLE.test(cand);
+    const isSeatMatch = SEAT_TITLE.test(cand);
+    const isSoftMatch = SOFT_TITLE.test(cand);
+    if (isStaffMatch || isSeatMatch || isSoftMatch) {
+      const staffSpecific =
+        /(?:to the (?:mayor|board|council|supervisor)|supervisor.?s? secretary|mayor.?s? secretary|recording secretary)/i.test(
+          cand,
+        ) ||
+        (isStaffMatch && !/\b(?:mayor|council ?(?:member|man|woman)|trustee|president|chair)\b/i.test(cand));
+      return {
+        role: cand,
+        type: staffSpecific ? 'staff' : isSeatMatch ? 'seat' : 'soft',
+      };
+    }
+  }
+  return { role: '', type: null };
+}
+
+/**
+ * Extracts candidate person rows with nearby roles and nearest section heading above them.
+ * When a heading itself is only a member's name (with no body/section term), preserves the
+ * enclosing section heading above the list so members of another board are not misclassified.
+ */
+export function extractRosterRows(
+  lines: readonly string[],
+  ownWords: ReadonlySet<string>,
+): ParsedRosterRow[] {
+  const byPerson = new Map<string, ParsedRosterRow>();
+  let heading = '';
+  let realHeading = false;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? '';
+    const isMarkdownHeading = /^#{1,6} /.test(line);
+    const strippedHeading = line.replace(/^#+ ?/, '');
+    const headingHasPeople = extractPersons(strippedHeading, ownWords).length > 0;
+    const headingHasBodyOrOther =
+      STRONG_HEADING.test(strippedHeading) || OTHER_BODY.test(strippedHeading);
+
+    if (isMarkdownHeading) {
+      // Preserve enclosing section heading when each person's name is styled as its own heading.
+      if (!headingHasPeople || headingHasBodyOrOther) {
+        heading = strippedHeading;
+        realHeading = true;
+      }
+    } else if (line.length <= 60 && headingHasBodyOrOther && !headingHasPeople) {
+      heading = strippedHeading;
+      realHeading = false;
+    }
+
+    if (line.length > 400) continue;
+    for (const pair of extractPersons(line, ownWords)) {
+      const { role, type } = roleNearLine(lines, i, ownWords);
+      const resolvedType = type ?? (STRONG_HEADING.test(heading) ? 'listed' : null);
+      if (resolvedType === null) continue;
+      const key = `${pair[0]}|${pair[1]}`;
+      const existing = byPerson.get(key);
+      if (existing === undefined || (existing.roleType === 'listed' && resolvedType !== 'listed')) {
+        byPerson.set(key, {
+          person: pair,
+          lineIndex: i,
+          line: line.slice(0, 140),
+          role: role.slice(0, 120),
+          roleType: resolvedType,
+          heading: heading.slice(0, 80),
+          realHeading,
+        });
+      }
+    }
+  }
+
+  return [...byPerson.values()];
+}
+
+function subjectOther(headings: readonly string[], unit: RouterUnit): boolean {
+  const inspect = [
+    ...headings.slice(0, 2),
+    ...(headings.length > 0 ? [headings[headings.length - 1] as string] : []),
+  ];
+  const unitLower = unit.name.toLowerCase();
+  const genericBodyWords = new Set([
+    'board',
+    'commission',
+    'committee',
+    'authority',
+    'council',
+    'department',
+    'office',
+    'district',
+  ]);
+  for (const h of inspect) {
+    const bare = h.replace(/[^A-Za-z ]+/g, ' ').trim();
+    if (BARE_BODY_HEADING.test(bare) || (STRONG_HEADING.test(h) && !OTHER_BODY.test(h))) {
+      return false;
+    }
+    if (BODY_WORD.test(h) && h.length < 90 && !/boards? (?:&|and) comm|agenda|minutes/i.test(h)) {
+      const words = h.toLowerCase().match(/[a-z]{5,}/g) ?? [];
+      if (words.some((w) => !genericBodyWords.has(w) && unitLower.includes(w))) {
+        return false;
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+function checkGovernmentBase(
+  unit: RouterUnit,
+  homeText: string,
+  homeTitle: string,
+  homeUrl: string,
+): string | null {
+  const st = unit.state.toUpperCase();
+  const stateName = STATE_NAMES[st] ?? st;
+  const hits = new Map<string, number>();
+  let bestCount = 0;
+  for (const [code, full] of Object.entries(STATE_NAMES)) {
+    const rx = new RegExp(`\\b${escapeRegExp(full)}\\b|,\\s*${code}\\b(?:\\s+\\d{5})?`, 'g');
+    const count = (homeText.match(rx) ?? []).length;
+    hits.set(code, count);
+    if (count > bestCount) bestCount = count;
+  }
+  const mine = hits.get(st) ?? 0;
+  const urlMatchesState = new RegExp(
+    `[.-]${st.toLowerCase()}\\.(?:us|gov)|${st.toLowerCase()}\\.gov|${escapeRegExp(stateName.replace(/\s+/g, '').toLowerCase())}`,
+    'i',
+  ).test(homeUrl);
+  const okState = (mine > 0 && mine >= bestCount * 0.5) || urlMatchesState;
+
+  const rawWords = unit.name.toLowerCase().match(/[a-z]+/g) ?? [];
+  const coreFiltered = rawWords.filter((w) => !CIVIC_STOP_WORDS.has(w) && w.length > 2);
+  const core = coreFiltered.length > 0 ? coreFiltered : rawWords;
+  const titleLower = homeTitle.toLowerCase();
+  let reason: string | null = null;
+  if (!okState) {
+    reason = bestCount > 0 ? 'state not stated or another state leads' : 'no state on page';
+  }
+
+  if (
+    (unit.kind === 'city' || unit.kind === 'township' || unit.kind === 'county') &&
+    core.length > 0
+  ) {
+    const corePhrase = core.join(' ');
+    const escapedCore = escapeRegExp(corePhrase);
+    const kindHits = new Set<string>();
+    const preRx = new RegExp(
+      `(city|town|village|borough|township|charter township|county|parish) of ${escapedCore}`,
+      'g',
+    );
+    const postRx = new RegExp(
+      `${escapedCore} (city|town|village|borough|township|county|parish)\\b`,
+      'g',
+    );
+    for (const m of titleLower.matchAll(preRx)) if (m[1]) kindHits.add(m[1]);
+    for (const m of titleLower.matchAll(postRx)) if (m[1]) kindHits.add(m[1]);
+
+    const wanted: ReadonlySet<string> =
+      unit.kind === 'county'
+        ? new Set(['county', 'parish', 'borough'])
+        : unit.kind === 'township'
+          ? new Set(['township', 'town', 'charter township'])
+          : new Set(['city', 'town', 'village', 'borough']);
+    if (kindHits.size > 0 && ![...kindHits].some((k) => wanted.has(k))) {
+      reason = `site names another kind: ${[...kindHits].sort().join('/')}`;
+    }
+
+    const unitLower = unit.name.toLowerCase();
+    const pairs: readonly (readonly [string, string])[] = [
+      ['village of', 'town of'],
+      ['town of', 'village of'],
+      ['city of', 'town of'],
+      ['town of', 'city of'],
+    ];
+    for (const [a, b] of pairs) {
+      if (
+        unitLower.startsWith(a) &&
+        titleLower.includes(`${b} ${corePhrase}`) &&
+        !titleLower.includes(`${a} ${corePhrase}`)
+      ) {
+        reason = `site is the ${b} same name`;
+      }
+    }
+  }
+  return reason;
+}
+
+/** Check 1: right government — rejects wrong state postal addresses, chamber/spam sites, and wrong government kinds. */
+export function checkRightGovernment(
+  unit: RouterUnit,
+  homeText: string,
+  homeTitle: string,
+  homeUrl: string,
+  sameNameElsewhere = false,
+): string | null {
+  const st = unit.state.toUpperCase();
+  const stateName = STATE_NAMES[st] ?? st;
+  let bestStateCount = 0;
+  let ownStateCount = 0;
+  for (const [code, full] of Object.entries(STATE_NAMES)) {
+    const rx = new RegExp(`(?:\\b${escapeRegExp(full)}|,\\s*${code})\\.?,?\\s+\\d{5}\\b`, 'g');
+    const count = (homeText.match(rx) ?? []).length;
+    if (code === st) ownStateCount = count;
+    if (count > bestStateCount) bestStateCount = count;
+  }
+  const urlMatchesState = new RegExp(
+    `[.-]${st.toLowerCase()}\\.(?:us|gov)|${st.toLowerCase()}\\.gov|${escapeRegExp(stateName.replace(/\s+/g, '').toLowerCase())}`,
+    'i',
+  ).test(homeUrl);
+  if (bestStateCount >= 1 && ownStateCount === 0 && !urlMatchesState) {
+    return 'every postal address on the home page is in another state';
+  }
+  if (
+    /\b(?:chamber of commerce|tourism|visitors? bureau|casino|domain (?:is )?for sale)\b/i.test(
+      homeTitle,
+    ) &&
+    !/chamber|tourism|visitors/i.test(unit.name)
+  ) {
+    return 'site of another body';
+  }
+  const base = checkGovernmentBase(unit, homeText, homeTitle, homeUrl);
+  if (base !== null && base.startsWith('site is the') && !sameNameElsewhere) return null;
+  if (
+    base !== null &&
+    base.startsWith('site names another kind') &&
+    (sameNameElsewhere || base.includes('county'))
+  ) {
+    return base;
+  }
+  if (base !== null && base.startsWith('site is the')) return base;
+  return null;
+}
+
+function checkRightBoardBase(
+  unit: RouterUnit,
+  row: ParsedRosterRow,
+  signals: PageSignals,
+): string | null {
+  const unitLower = unit.name.toLowerCase();
+  const otherHeading = row.realHeading || !signals.ownBody ? OTHER_BODY.exec(row.heading) : null;
+  if (
+    (row.realHeading || !signals.ownBody) &&
+    /\b(?:department heads?|departments?|administration|management|personnel|office staff|employees)\b/i.test(
+      row.heading,
+    ) &&
+    !/\b(?:mayor|council|trustee|commissioner|supervisor|alder|chair|president|board)\b/i.test(
+      row.role,
+    )
+  ) {
+    return 'under a staff heading';
+  }
+  if (
+    otherHeading?.[0] !== undefined &&
+    !unitLower.includes(otherHeading[0].toLowerCase()) &&
+    !STRONG_HEADING.test(row.heading.replace(otherHeading[0], ''))
+  ) {
+    return 'under heading of another body';
+  }
+  const otherRole = OTHER_BODY.exec(row.role);
+  if (
+    otherRole?.[0] !== undefined &&
+    !unitLower.includes(otherRole[0].toLowerCase()) &&
+    /(?:commission|committee|board|authority|foundation)/i.test(row.role) &&
+    !/\b(?:mayor|council ?(?:member|man|woman)|trustee|president|chair)\b/i.test(row.role)
+  ) {
+    return 'role names another body';
+  }
+  if (signals.otherBody && !signals.ownBody) return 'page is another body';
+  if (
+    (unit.kind === 'city' || unit.kind === 'township' || unit.kind === 'county') &&
+    /\b(?:school board|board of education|chamber|foundation|senator|state representative|congress\w*|governor|assembly ?(?:man|woman|member))\b/i.test(
+      `${row.heading} ${row.role}`,
+    )
+  ) {
+    return 'another government';
+  }
+  return null;
+}
+
+/** Check 2: right board — verifies the row belongs to the unit's governing body, not a subcommittee or other body. */
+export function checkRightBoard(
+  unit: RouterUnit,
+  row: ParsedRosterRow,
+  signals: PageSignals,
+): string | null {
+  const ownHeading = STRONG_HEADING.test(row.heading);
+  if (
+    signals.subjectOther &&
+    !/\b(?:mayor|council ?(?:member|man|woman)|alder\w+)\b/i.test(row.role)
+  ) {
+    return 'the page is about another body';
+  }
+  const base = checkRightBoardBase(unit, row, signals);
+  if (base === null) {
+    const specificRole =
+      /\b(?:mayor|council ?(?:member|man|woman|person)s?|council(?:l)?or|council|alder\w+|select(?:man|woman|men|board)|supervisor|commissioner)\b/i.test(
+        row.role,
+      );
+    if (
+      (unit.kind === 'city' || unit.kind === 'township' || unit.kind === 'county') &&
+      !signals.ownBody &&
+      !ownHeading &&
+      !specificRole
+    ) {
+      return 'nothing on the page says this is the governing body';
+    }
+    return null;
+  }
+  if (base === 'another government') return base;
+  const specificSeat =
+    /\b(?:mayor|council ?(?:member|man|woman|person)|council(?:l)?or|alder\w+|selectman|selectwoman|township trustee|city trustee)\b/i.test(
+      row.role,
+    );
+  if (base === 'page is another body' && (ownHeading || specificSeat)) return null;
+  if (base === 'under heading of another body') {
+    const match = OTHER_BODY.exec(row.heading);
+    const word = match?.[0]?.toLowerCase() ?? '';
+    const allowedHeadingWords = new Set([
+      'staff',
+      'elections',
+      'election',
+      'history',
+      'employment',
+      'jobs',
+      'job',
+      'police',
+      'fire',
+      'public works',
+    ]);
+    if (specificSeat || (allowedHeadingWords.has(word) && SEAT_ROLE_STRICT.test(row.role))) {
+      return null;
+    }
+  }
+  return base;
+}
+
+function isLawOfficer(role: string, law: RouterLaw | null | undefined): boolean {
+  if (!law) return false;
+  const keys = law.offices.map((o) => o.officeType).join(' ');
+  return LAW_OFFICER_RULES.some(([word, rx]) => rx.test(role) && keys.includes(word));
+}
+
+function checkStaffBase(
+  row: ParsedRosterRow,
+  unit: RouterUnit,
+  signals: PageSignals,
+  law: RouterLaw | null | undefined,
+): string | null {
+  let reason: string | null = null;
+  if (FORMER_V1.test(row.role) || FORMER_V1.test(row.heading)) {
+    reason = 'former or candidate';
+  } else if (row.roleType === 'staff') {
+    reason = 'staff title';
+  } else if (
+    row.roleType === 'soft' &&
+    !(
+      (unit.kind === 'special_district' || unit.kind === 'school_district') &&
+      signals.ownBody &&
+      /secretary|treasurer/i.test(row.role)
+    )
+  ) {
+    reason = 'clerk, treasurer or like: needs the state list';
+  }
+
+  if (
+    (reason === 'staff title' || reason === 'clerk, treasurer or like: needs the state list') &&
+    isLawOfficer(row.role, law) &&
+    !/\b(?:deputy|assistant|asst|office of|city manager|administrator)\b/i.test(row.role)
+  ) {
+    return null;
+  }
+  if (reason !== null && reason.startsWith('clerk')) {
+    return 'clerk, treasurer or like, not on the state list';
+  }
+  return reason;
+}
+
+/** Check 3: member not staff — filters out staff, former officials, candidates, and unverified officers. */
+export function checkMemberNotStaff(
+  row: ParsedRosterRow,
+  unit: RouterUnit,
+  signals: PageSignals,
+  law?: RouterLaw | null,
+): string | null {
+  if (FORMER_V2.test(row.role) || FORMER_V2.test(row.heading)) {
+    return 'former or candidate';
+  }
+  let base = checkStaffBase(row, unit, signals, law);
+  if (base === null) return null;
+  if (base === 'former or candidate') {
+    const cleanedRole = row.role.replace(/contact:|sponsor|served (?:as|from)/gi, '');
+    base = checkStaffBase({ ...row, role: cleanedRole }, unit, signals, law);
+    if (base === null) return null;
+  }
+
+  const ownHeading = STRONG_HEADING.test(row.heading) || signals.ownBody;
+  const lineLower = row.line.toLowerCase();
+  if (
+    unit.kind === 'special_district' &&
+    /\b(?:assistant|asst\.?) (?:secretary|treasurer)\b|^\W*(?:secretary|treasurer)\W*$/i.test(
+      row.role,
+    )
+  ) {
+    return null;
+  }
+  const rolePrefix = row.role.replace(/^[# ]+|[# ]+$/g, '').slice(0, 25);
+  if (
+    STRONG_HEADING.test(row.heading) &&
+    !signals.otherBody &&
+    !STAFF_TITLE.test(row.line) &&
+    row.role !== '' &&
+    !row.line.includes(rolePrefix)
+  ) {
+    return null;
+  }
+  if (
+    (unit.kind === 'special_district' || unit.kind === 'school_district') &&
+    ownHeading &&
+    OFFICER_ROLE.test(row.role) &&
+    !/\b(?:board secretary|recording|administrative|clerk|staff|manager|office)\b/i.test(row.role)
+  ) {
+    return null;
+  }
+  if (row.role.includes('|') && SEAT_ROLE_STRICT.test(row.line)) {
+    return null;
+  }
+  if (
+    !STAFF_TITLE.test(row.line) &&
+    ownHeading &&
+    !lineLower.includes(row.role.slice(0, 20).toLowerCase()) &&
+    SEAT_ROLE_STRICT.test(row.line)
+  ) {
+    return null;
+  }
+  return base;
+}
+
+function checkAppointedBase(unit: RouterUnit, siteText: string): string | null {
+  const mentionsAppointed = APPOINTED_PATTERN.test(siteText);
+  const usuallyAppointed =
+    unit.kind === 'special_district' &&
+    USUALLY_APPOINTED_KIND.test(`${unit.name} ${unit.functionName ?? ''}`);
+
+  if (unit.kind === 'special_district') {
+    const mentionsElected =
+      /(?:elected (?:by|at|to|from|board|members|directors|commissioners|trustees)|publicly elected|locally elected|general election|board (?:member )?election|are elected|is elected)/i.test(
+        siteText,
+      );
+    if (mentionsAppointed && !mentionsElected) return 'page says appointed';
+    if (usuallyAppointed && !mentionsElected) return 'kind usually appointed, no word of election';
+  } else if (
+    mentionsAppointed &&
+    unit.kind === 'school_district' &&
+    /(?:appointed by the (?:mayor|city council|county|governor|town)|board of managers)/i.test(
+      siteText,
+    )
+  ) {
+    return 'page says appointed';
+  }
+  return null;
+}
+
+/** Check 4: elected not appointed — rejects boards proven appointed by law or site statements. */
+export function checkElectedNotAppointed(
+  unit: RouterUnit,
+  siteText: string,
+  law?: RouterLaw | null,
+): string | null {
+  if (law?.outcome === 'not_elected') {
+    if (
+      /(?:pre-?filing notice|board members are elected|trustees are elected|elected board of|consolidated election)/i.test(
+        siteText,
+      )
+    ) {
+      return null;
+    }
+    return 'law block: board not elected';
+  }
+
+  if (
+    /community development district|metropolitan district|municipal utility|water|sanit|irrigation|fire/i.test(
+      unit.name,
+    ) &&
+    !/authority|agency|joint|regional/i.test(unit.name)
+  ) {
+    const explicitlyAppointed =
+      /(?:board|commissioners|directors|trustees)[^.\n]{0,60}\b(?:are|is) appointed by/i.test(
+        siteText,
+      ) && !/\belected\b/i.test(siteText);
+    return explicitlyAppointed ? 'page says appointed' : null;
+  }
+
+  let base: string | null;
+  if (
+    unit.kind === 'special_district' &&
+    law?.outcome === 'offices' &&
+    !(law.offices[0]?.electedBoard ?? false)
+  ) {
+    base = checkAppointedBase(unit, siteText) === 'page says appointed' ? 'page says appointed' : null;
+  } else {
+    base = checkAppointedBase(unit, siteText);
+  }
+
+  if (
+    base === 'page says appointed' &&
+    /(?:governed by an elected|\belected\b[^.\n]{0,40}(?:board|commissioners|directors|trustees))/i.test(
+      siteText,
+    )
+  ) {
+    return null;
+  }
+  return base;
+}
+
+/**
+ * End-to-end content router and four-check filter over one confirmed site's downloaded pages
+ * (home page first). Returns routed URLs, all extracted rows with check reasons, and rows
+ * passing all four checks.
+ */
+export function routeAndCheckPages(
+  unit: RouterUnit,
+  pages: readonly DownloadedPage[],
+  opts: {
+    readonly law?: RouterLaw | null;
+    readonly sameNameElsewhere?: boolean;
+    readonly cap?: number;
+    readonly floor?: number;
+  } = {},
+): RouteAndCheckResult {
+  if (pages.length === 0) return { send: [], rows: [], kept: [] };
+  const home = pages[0] as DownloadedPage;
+  const homeStructured = extractStructuredLines(home.html);
+  const homeLines = new Set(homeStructured);
+  const { selectedIndices, signalsByIndex } = routeContentPages(pages, unit, {
+    ...(opts.cap !== undefined ? { cap: opts.cap } : {}),
+    ...(opts.floor !== undefined ? { floor: opts.floor } : {}),
+    homeIndex: 0,
+  });
+
+  const ownWords = ownWordsOf(`${unit.name} ${unit.county ?? ''}`);
+  // Keep raw homeText strictly in memory for check 1 state/ZIP comparison; never return or log it.
+  const homeText = homeStructured.join('\n');
+  const siteIndices = [0, ...selectedIndices.filter((i) => i !== 0)];
+  const siteText = siteIndices
+    .map((i) => {
+      const p = pages[i];
+      return p ? extractStructuredLines(p.html).join('\n') : '';
+    })
+    .join('\n');
+
+  const government = checkRightGovernment(
+    unit,
+    homeText,
+    extractHtmlTitle(home.html),
+    home.url,
+    opts.sameNameElsewhere ?? false,
+  );
+  const appointed = checkElectedNotAppointed(unit, siteText, opts.law);
+
+  const rows: CheckedRosterRow[] = [];
+  const seenPeople = new Set<string>();
+  for (const idx of selectedIndices) {
+    const page = pages[idx];
+    const sig = signalsByIndex.get(idx);
+    if (!page || !sig) continue;
+    const bodyLines = extractBodyLines(page.html, homeLines, idx === 0);
+    const headings = idx === 0 ? [] : extractPageHeadings(page.url, bodyLines, page.html);
+    const enrichedSignals: PageSignals = {
+      ...sig,
+      subjectOther: headings.length > 0 && subjectOther(headings, unit),
+    };
+    for (const row of extractRosterRows(bodyLines, ownWords)) {
+      const key = `${row.person[0]}|${row.person[1]}`;
+      if (seenPeople.has(key)) continue;
+      seenPeople.add(key);
+      rows.push({
+        url: page.url,
+        person: row.person,
+        role: row.role,
+        heading: row.heading,
+        government,
+        body: checkRightBoard(unit, row, enrichedSignals),
+        staff: checkMemberNotStaff(row, unit, enrichedSignals, opts.law),
+        appointed,
+      });
+    }
+  }
+
+  const kept = rows.filter(
+    (r) => r.government === null && r.body === null && r.staff === null && r.appointed === null,
+  );
+  return {
+    send: selectedIndices
+      .map((i) => pages[i]?.url)
+      .filter((u): u is string => u !== undefined),
+    rows,
+    kept,
+  };
+}
