@@ -1004,6 +1004,17 @@ async function runState(
     officeRefs,
     local: await localHeld(ctx, state),
   });
+  const committeeAlarm = built.committeeUnknownMemberAlarm;
+  if (committeeAlarm !== null) {
+    ctx.log.warn('people.committee_members_unknown_alarm', {
+      state: committeeAlarm.state,
+      total: committeeAlarm.total,
+      skipped: committeeAlarm.skipped,
+      skippedPercent: committeeAlarm.skippedPercent,
+      thresholdPercent: committeeAlarm.thresholdPercent,
+      missingPersonCount: committeeAlarm.missingPersonKeys.length,
+    });
+  }
   const party = await resolvePeopleParty(ctx, state, built, parties, knownHolders, results);
   Object.assign(datasets, party.datasets);
   const outcomes = await resolvePhotos(
@@ -1051,6 +1062,19 @@ async function runState(
         passed: true,
         detail: `roster_in_local=${count('roster_in_local')} roster_detailed=${count('roster_detailed')}`,
       },
+      ...((built.counts.committee_members_total ?? 0) > 0
+        ? [
+            {
+              name: 'committee_members_linked',
+              passed: committeeAlarm === null,
+              detail:
+                `total=${count('committee_members_total')} skipped=${count('committee_members_skipped')}` +
+                (committeeAlarm === null
+                  ? ''
+                  : ` skipped_percent=${String(committeeAlarm.skippedPercent)} threshold_percent=${String(committeeAlarm.thresholdPercent)}`),
+            },
+          ]
+        : []),
       ...(history
         ? [
             {

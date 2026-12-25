@@ -45,11 +45,16 @@ import {
   ownSiteParser,
 } from './daily/parsers/index.ts';
 import type {
+  AliasEntry,
   OwnSiteContext,
   OwnSiteParser,
+  OwnSiteReport,
   OwnSiteResult,
   OwnSiteRows,
+  RosterMember,
 } from './daily/parsers/index.ts';
+import { loadPresidingOfficers, presidingAliasesForState } from './daily/presiding.ts';
+import type { PresidingOfficerEntry } from './daily/presiding.ts';
 import { parseVoteHistory, rollCallsFrom, voteHistoryUrl } from './daily/parsers/nc-votes.ts';
 import type { NcChamber, NcListedRollCall } from './daily/parsers/nc-votes.ts';
 import {
@@ -1824,6 +1829,8 @@ export const DailyAdditionsMetaSchema = z.strictObject({
   run_id: z.string().min(1).max(80),
   finished_at: IsoInstantSchema,
   source: DailySourceSchema,
+  /** Every source that contributed rows in this run (for example, API and an own-site reader together). */
+  sources: z.array(DailySourceSchema).optional(),
   files: z
     .array(
       z.strictObject({
@@ -1983,15 +1990,93 @@ export async function writeDailyAdditions(
 
 // --- Merging the daily rows with the monthly output ---
 
+type RollCallIdentity = Pick<
+  RollCallRow,
+  | 'body_key'
+  | 'vote_date'
+  | 'measure_key'
+  | 'yes_count'
+  | 'no_count'
+  | 'roll_number'
+  | 'motion_text'
+>;
+
+const EXPLICIT_NUMERIC_ROLL = /^\d{1,12}$/u;
+
+function explicitRollNumber(rollNumber: string): string | null {
+  const trimmed = rollNumber.trim();
+  return EXPLICIT_NUMERIC_ROLL.test(trimmed) ? String(Number(trimmed)) : null;
+}
+
 /**
- * What tells one roll call read from two sources whose ids differ (an own-site row and the dump's
- * row for the same vote): its body, day, source link and motion as written.
+ * Canonical deduplication key shared by an own-site roll call and its Open States dump counterpart:
+ * chamber (`body_key`), vote date, bill (`measure_key`), and vote counts (`yes_count`, `no_count`).
+ * Motions without a bill include normalized motion text so unrelated non-bill votes stay distinct.
  */
-function sameRollCall(
-  row: Pick<RollCallRow, 'body_key' | 'vote_date' | 'source_url' | 'motion_text'>,
-): string {
+export function sameRollCall(row: RollCallIdentity): string {
+  if (row.measure_key !== null) {
+    return [
+      row.body_key,
+      row.vote_date,
+      row.measure_key,
+      String(row.yes_count),
+      String(row.no_count),
+    ].join('\u0000');
+  }
   const motion = row.motion_text.normalize('NFC').replace(/\s+/gu, ' ').trim().toLowerCase();
-  return [row.body_key, row.vote_date, row.source_url, motion].join('\u0000');
+  return [
+    row.body_key,
+    row.vote_date,
+    'no-bill',
+    String(row.yes_count),
+    String(row.no_count),
+    motion,
+  ].join('\u0000');
+}
+
+/**
+ * Tracks unmatched existing roll calls grouped by `sameRollCall` so each incoming roll call matches
+ * at most one existing row in order, while preserving two real same-day votes on one bill whenever
+ * both carry distinct explicit numeric roll numbers.
+ */
+class RollCallMatcher {
+  readonly #slots = new Map<string, { rollNumber: string | null }[]>();
+
+  constructor(existing: readonly RollCallIdentity[]) {
+    for (const row of existing) {
+      this.add(row);
+    }
+  }
+
+  add(row: RollCallIdentity): void {
+    const key = sameRollCall(row);
+    const list = this.#slots.get(key) ?? [];
+    list.push({ rollNumber: explicitRollNumber(row.roll_number) });
+    this.#slots.set(key, list);
+  }
+
+  /** Consumes a matching slot when `row` duplicates an existing roll call; returns true if matched. */
+  consume(row: RollCallIdentity): boolean {
+    const key = sameRollCall(row);
+    const list = this.#slots.get(key);
+    if (list === undefined || list.length === 0) return false;
+    const incomingNum = explicitRollNumber(row.roll_number);
+    // Prefer an exact explicit numeric roll-number match first.
+    if (incomingNum !== null) {
+      const exactIdx = list.findIndex((slot) => slot.rollNumber === incomingNum);
+      if (exactIdx >= 0) {
+        list.splice(exactIdx, 1);
+        return true;
+      }
+    }
+    // Otherwise match the first remaining slot that does not have a conflicting explicit number.
+    const compatIdx = list.findIndex(
+      (slot) => incomingNum === null || slot.rollNumber === null || slot.rollNumber === incomingNum,
+    );
+    if (compatIdx < 0) return false;
+    list.splice(compatIdx, 1);
+    return true;
+  }
 }
 
 /** The rows of `first`, then each row of `then` whose key `first` does not hold. */
@@ -2027,18 +2112,16 @@ export type DailyMerge = {
 export function mergeDailyAdditions(monthly: IngestOutput | null, daily: DailyRows): DailyMerge {
   const base: IngestOutput = monthly ?? { ...EMPTY_DAILY, datasets: {} };
   const keys = new Set(base.rollCalls.map(sourceKeyOf));
-  const same = new Set(base.rollCalls.map(sameRollCall));
+  const matcher = new RollCallMatcher(base.rollCalls);
   const added: RollCallRow[] = [];
   let duplicates = 0;
   for (const row of daily.rollCalls) {
     if (keys.has(row.source_key)) continue;
-    const id = sameRollCall(row);
-    if (same.has(id)) {
+    if (matcher.consume(row)) {
       duplicates += 1;
       continue;
     }
     keys.add(row.source_key);
-    same.add(id);
     added.push(row);
   }
   const votes = reconcileMemberVotes(
@@ -2094,9 +2177,9 @@ export function combineDaily(previous: DailyRows | null, next: DailyRows): Daily
  */
 export function pruneDaily(monthly: IngestOutput | null, rows: DailyRows): DailyRows {
   const keys = new Set((monthly?.rollCalls ?? []).map(sourceKeyOf));
-  const same = new Set((monthly?.rollCalls ?? []).map(sameRollCall));
+  const matcher = new RollCallMatcher(monthly?.rollCalls ?? []);
   const rollCalls = rows.rollCalls
-    .filter((row) => !keys.has(row.source_key) && !same.has(sameRollCall(row)))
+    .filter((row) => !keys.has(row.source_key) && !matcher.consume(row))
     .sort(byKey((row) => `${row.vote_date}|${row.source_key}`));
   const bodyOf = new Map(rollCalls.map((row) => [row.source_key, row.body_key]));
   const memberVotes = rows.memberVotes
@@ -2281,7 +2364,11 @@ export async function extractOwnSiteContext(
     opencivicdata_person: {
       keep: (row) => people.has(row['id'] ?? ''),
       onRow: (row) => {
-        push('opencivicdata_person', { id: row['id'] ?? null });
+        const entry: Record<string, string | null> = { id: row['id'] ?? null };
+        if (nonEmpty(row['name'])) entry['name'] = row['name'];
+        if (nonEmpty(row['given_name'])) entry['given_name'] = row['given_name'];
+        if (nonEmpty(row['family_name'])) entry['family_name'] = row['family_name'];
+        push('opencivicdata_person', entry);
       },
     },
     opencivicdata_bill: {
@@ -2444,8 +2531,15 @@ function ownSiteTables(context: OwnSiteContextFile, own: OwnSiteRows): DumpTable
   return memoryTables(rows);
 }
 
-/** What a parser is handed besides the URL: the context's chambers, sessions, bills and names. */
-function ownSiteBase(context: OwnSiteContextFile, from: string): Omit<OwnSiteContext, 'url'> {
+/** What a parser is handed besides the URL: chambers, sessions, bills, roster, and scoped aliases. */
+export function ownSiteBase(
+  context: OwnSiteContextFile,
+  from: string,
+  opts: {
+    readonly aliases?: readonly AliasEntry[];
+    readonly presiding?: readonly PresidingOfficerEntry[];
+  } = {},
+): Omit<OwnSiteContext, 'url'> {
   const memberships = new Map<string, RawMembership[]>();
   for (const row of context.tables['opencivicdata_membership'] ?? []) {
     const person = row['person_id'];
@@ -2467,11 +2561,32 @@ function ownSiteBase(context: OwnSiteContextFile, from: string): Omit<OwnSiteCon
       bills.set(billKey(session, identifier), id);
     }
   }
+  const roster: RosterMember[] = [];
+  for (const row of context.tables['opencivicdata_person'] ?? []) {
+    const personId = row['id'];
+    const name = row['name'];
+    if (!nonEmpty(personId) || !nonEmpty(name)) continue;
+    roster.push({
+      personId,
+      name,
+      givenName: row['given_name'] ?? null,
+      familyName: row['family_name'] ?? null,
+    });
+  }
+  const combinedAliases: AliasEntry[] = [
+    ...(opts.aliases ?? []),
+    ...presidingAliasesForState(opts.presiding ?? [], context.state, context.chambers),
+  ];
   return {
     chambers: context.chambers,
     sessions: context.sessions,
     bills,
-    names: new NameIndex({ dumpLinks: context.names, aliases: [], memberships }),
+    names: new NameIndex({
+      dumpLinks: context.names,
+      aliases: combinedAliases,
+      memberships,
+      roster,
+    }),
     from,
   };
 }
@@ -2487,6 +2602,9 @@ class OwnSiteRead {
     opencivicdata_votesource: [],
   };
   readonly counts: Counts = {};
+  /** Vote-event ids flagged with a tally mismatch; stored held back rather than dropped silently. */
+  readonly heldBackIds = new Set<string>();
+  readonly reports: OwnSiteReport[] = [];
   /** True when the host refused (a challenge, 403 or a blocked host): the run stops there. */
   refused = false;
   /** True when every listed page was read: the cursor moves to the run's day. */
@@ -2556,6 +2674,10 @@ class OwnSiteRead {
     appendAll(this.rows.opencivicdata_votesource, result.rows.opencivicdata_votesource);
     for (const [name, value] of Object.entries(result.counts)) bump(this.counts, name, value);
     bump(this.counts, 'own_site_reports', result.reports.length);
+    for (const report of result.reports) {
+      this.reports.push(report);
+      this.heldBackIds.add(report.voteEventId);
+    }
   }
 }
 
@@ -2659,9 +2781,13 @@ export type OpenstatesDailySkip =
 export type OpenstatesDailyOutcome = {
   readonly state: string;
   readonly source: DailySource | null;
+  /** Every source that ran and contributed rows (e.g. both 'api' and an own-site parser). */
+  readonly sources?: readonly DailySource[];
   readonly skipped: OpenstatesDailySkip | null;
   /** Roll calls this run read. */
   readonly rollCalls: number;
+  /** Roll calls stored with a held-back flag (such as tally mismatch). */
+  readonly heldBack?: number;
   /** Roll calls the daily store holds beyond the monthly output after this run. */
   readonly added: number;
   readonly conflicts: number;
@@ -2674,6 +2800,10 @@ export type OpenstatesDailyDeps = {
   readonly bodies?: readonly RecordsBodyEntry[];
   /** The own-site context; loadOwnSiteContext when absent. */
   readonly ownSiteContext?: typeof loadOwnSiteContext;
+  /** Reviewed state aliases; `data/records/aliases/` when absent. */
+  readonly aliases?: ReadonlyMap<string, RecordsAliasesFile>;
+  /** Presiding-officer table; `data/records/presiding.yaml` when absent. */
+  readonly presiding?: readonly PresidingOfficerEntry[];
 };
 
 /** The rows a day's tables give, built by steps 3 to 10 exactly as the monthly run builds them. */
@@ -2709,11 +2839,11 @@ function skippedOutcome(state: string, skipped: OpenstatesDailySkip): Openstates
 }
 
 /**
- * `records-openstates --daily --state <ST>` (PIPE-records-openstates step 0): with the key, the state's bills updated since
- * its cursor from the API; without it, the state's own-site source when its parser exists, and
- * nothing otherwise. The rows are built as the monthly run builds the dump's, merged with the
- * state's earlier daily rows, cut to those the monthly output does not hold, and written as the
- * state's daily additions, the report last; then the API cursor or the own-site cursor.
+ * `records-openstates --daily --state <ST>`: reads updated bills from the Open States API when a
+ * key is set AND runs any registered own-site legislative vote reader alongside it so chambers or
+ * sessions missing from Open States are still covered. Roll calls from both sources are
+ * deduplicated via `sameRollCall`, mismatched own-site roll calls are stored with `held_back: true`
+ * rather than dropped silently, and cursors commit only after the additions are written.
  */
 export async function runOpenstatesDaily(
   ctx: RunContext,
@@ -2727,9 +2857,13 @@ export async function runOpenstatesDaily(
   if (bodies.length === 0) return skippedOutcome(state, 'no_openstates_body');
 
   const counts: Counts = {};
-  let tables: DumpTables | null = null;
-  let source: DailySource | null = null;
-  let commit: () => Promise<void> = () => Promise.resolve();
+  const runs: {
+    readonly source: DailySource;
+    readonly tables: DumpTables;
+    readonly heldBackIds: ReadonlySet<string>;
+    readonly commit: () => Promise<void>;
+  }[] = [];
+
   if (openstatesApiKey(ctx.env) !== null) {
     const read = await readDailyBills(ctx, {
       state,
@@ -2737,84 +2871,134 @@ export async function runOpenstatesDaily(
       sessions: daily.openstates.sessions,
     });
     if (read.skipped === null) {
-      tables = read.tables;
-      source = 'api';
       for (const [name, value] of Object.entries(read.counts)) bump(counts, name, value);
-      commit = () => writeApiCursor(ctx, state, read.nextCursor);
+      runs.push({
+        source: 'api',
+        tables: read.tables,
+        heldBackIds: new Set(),
+        commit: () => writeApiCursor(ctx, state, read.nextCursor),
+      });
     }
-  }
-  if (tables === null) {
-    const parserId = daily.own_source.parser;
-    if (parserId === null) return skippedOutcome(state, 'no_key_no_parser');
-    const parser = ownSiteParser(parserId);
-    if (parser === null) return skippedOutcome(state, 'no_key_no_parser');
-    const context = await (deps.ownSiteContext ?? loadOwnSiteContext)(ctx, state, daily, bodies);
-    if (context === null) return skippedOutcome(state, 'no_context');
-    const cursor = await readOwnSiteCursor(ctx);
-    const from = cursor.states[state]?.through ?? dayBefore(ctx.today, OWN_SITE_FIRST_DAYS);
-    const read = new OwnSiteRead(ctx, parser.parseRollCalls, OWN_SITE_REQUEST_BUDGET);
-    await OWN_SITE_READERS[parserId]({
-      read,
-      base: ownSiteBase(context, from),
-      daily,
-      from,
-      today: ctx.today,
-    });
-    for (const [name, value] of Object.entries(read.counts)) bump(counts, name, value);
-    if (read.refused && read.rows.opencivicdata_voteevent.length === 0) {
-      ctx.log.warn('records.openstates_daily_refused', { state, parser: parserId });
-      return skippedOutcome(state, 'refused');
-    }
-    tables = ownSiteTables(context, read.rows);
-    source = parserId;
-    const through = read.complete ? ctx.today : from;
-    commit = async () => {
-      const current = await readOwnSiteCursor(ctx);
-      await ctx.bucket.putJson(
-        OWN_SITE_CURSOR_KEY,
-        {
-          states: {
-            ...current.states,
-            [state]: { through, finished_at: ctx.now.toISOString() },
-          },
-        },
-        OwnSiteCursorSchema,
-      );
-    };
   }
 
-  const built = await buildDailyRows(ctx, method, state, bodies, tables);
-  for (const [name, value] of Object.entries(built.counts)) bump(counts, `daily_${name}`, value);
-  const monthly = await readIngestOutput(ctx, state);
-  const previous = await readDailyAdditions(ctx, state);
-  const rows = pruneDaily(
-    monthly,
-    combineDaily(previous, {
-      rollCalls: built.rollCalls,
+  // Run the state's own-site reader whenever a registered parser exists, even alongside the API key.
+  const parserId = daily.own_source.parser;
+  const parser = parserId === null ? null : ownSiteParser(parserId);
+  if (parserId !== null && parser !== null) {
+    const context = await (deps.ownSiteContext ?? loadOwnSiteContext)(ctx, state, daily, bodies);
+    if (context === null) {
+      if (runs.length === 0) return skippedOutcome(state, 'no_context');
+      ctx.log.warn('records.openstates_own_site_no_context', { state, parser: parserId });
+    } else {
+      const stateAliases = (deps.aliases ?? loadRecordsFiles(repoRoot()).aliases).get(state) ?? [];
+      const presiding = deps.presiding ?? loadPresidingOfficers(repoRoot());
+      const cursor = await readOwnSiteCursor(ctx);
+      const from = cursor.states[state]?.through ?? dayBefore(ctx.today, OWN_SITE_FIRST_DAYS);
+      const read = new OwnSiteRead(ctx, parser.parseRollCalls, OWN_SITE_REQUEST_BUDGET);
+      await OWN_SITE_READERS[parserId]({
+        read,
+        base: ownSiteBase(context, from, { aliases: stateAliases, presiding }),
+        daily,
+        from,
+        today: ctx.today,
+      });
+      for (const [name, value] of Object.entries(read.counts)) bump(counts, name, value);
+      if (read.refused && read.rows.opencivicdata_voteevent.length === 0) {
+        ctx.log.warn('records.openstates_daily_refused', { state, parser: parserId });
+        if (runs.length === 0) return skippedOutcome(state, 'refused');
+      } else {
+        if (read.heldBackIds.size > 0) {
+          ctx.log.warn('records.own_site_tally_mismatch', {
+            state,
+            parser: parserId,
+            heldBack: read.heldBackIds.size,
+          });
+        }
+        const through = read.complete ? ctx.today : from;
+        runs.push({
+          source: parserId,
+          tables: ownSiteTables(context, read.rows),
+          heldBackIds: read.heldBackIds,
+          commit: async () => {
+            const current = await readOwnSiteCursor(ctx);
+            await ctx.bucket.putJson(
+              OWN_SITE_CURSOR_KEY,
+              {
+                states: {
+                  ...current.states,
+                  [state]: { through, finished_at: ctx.now.toISOString() },
+                },
+              },
+              OwnSiteCursorSchema,
+            );
+          },
+        });
+      }
+    }
+  }
+
+  if (runs.length === 0) return skippedOutcome(state, 'no_key_no_parser');
+
+  // Build rows from each active source and merge them (API first, then own-site via sameRollCall).
+  let combined: DailyRows = EMPTY_DAILY;
+  const cacheTexts = new Map<string, string>();
+  let totalBuiltRollCalls = 0;
+  let heldBackCount = 0;
+  for (const run of runs) {
+    const built = await buildDailyRows(ctx, method, state, bodies, run.tables);
+    for (const [name, value] of Object.entries(built.counts)) bump(counts, `daily_${name}`, value);
+    for (const [key, text] of built.cacheTexts) cacheTexts.set(key, text);
+    const taggedRollCalls: RollCallRow[] = built.rollCalls.map((row) => {
+      const eventId = row.source_key.startsWith('openstates:')
+        ? row.source_key.slice('openstates:'.length)
+        : '';
+      if (!run.heldBackIds.has(eventId)) return row;
+      heldBackCount += 1;
+      return { ...row, held_back: true, held_back_reason: 'tally_mismatch' as const };
+    });
+    totalBuiltRollCalls += taggedRollCalls.length;
+    const part: DailyRows = {
+      rollCalls: taggedRollCalls,
       memberVotes: built.memberVotes,
       members: built.members,
       measures: built.measures,
       versions: built.versions,
       sponsors: built.sponsors,
-    }),
-  );
+    };
+    combined =
+      combined === EMPTY_DAILY
+        ? part
+        : mergeDailyAdditions({ ...combined, datasets: {} }, part).output;
+  }
+  if (heldBackCount > 0) bump(counts, 'daily_roll_calls_held_back', heldBackCount);
+
+  const sources = runs.map((run) => run.source);
+  const source: DailySource = sources[0] ?? 'api';
+  const monthly = await readIngestOutput(ctx, state);
+  const previous = await readDailyAdditions(ctx, state);
+  const rows = pruneDaily(monthly, combineDaily(previous, combined));
   const merge = mergeDailyAdditions(monthly, rows);
   counts['added'] = merge.added;
   counts['duplicates'] = merge.duplicates;
   counts['conflicts'] = merge.conflicts.length;
-  for (const text of built.cacheTexts.values()) {
+  for (const text of cacheTexts.values()) {
     await storeText(ctx.bucket, text);
   }
   await writeDailyAdditions(ctx, state, rows, {
-    source: source ?? 'api',
+    source,
+    ...(sources.length > 1 ? { sources } : {}),
     counts,
     conflicts: merge.conflicts.slice(0, 1000),
   });
-  await commit();
+  for (const run of runs) {
+    await run.commit();
+  }
   ctx.log.info('records.openstates_daily', {
     state,
     source,
-    rollCalls: built.rollCalls.length,
+    sources,
+    rollCalls: totalBuiltRollCalls,
+    heldBack: heldBackCount,
     kept: rows.rollCalls.length,
     added: merge.added,
     duplicates: merge.duplicates,
@@ -2823,8 +3007,10 @@ export async function runOpenstatesDaily(
   return {
     state,
     source,
+    sources,
     skipped: null,
-    rollCalls: built.rollCalls.length,
+    rollCalls: totalBuiltRollCalls,
+    heldBack: heldBackCount,
     added: merge.added,
     conflicts: merge.conflicts.length,
   };

@@ -13,6 +13,8 @@ import {
   SUMMARY_2022,
   SummaryLayoutError,
   UNIT_FILES,
+  isImputedFlag,
+  isUnitImputed,
   localDirectThousands,
   mergeUnitFunctionSpending,
   readGovFinance,
@@ -162,6 +164,64 @@ describe('gov-finance: the unit file', () => {
       intergovernmentalThousands: 2369,
     });
     expect(localDirectThousands(units)).toBe(91_020 + 145_388 + 2);
+    // Character 32 distinguishes reported ('R') from Census-imputed ('I') units while keeping all
+    // units in the state local direct total.
+    expect(kent).toBeDefined();
+    expect(caesar).toBeDefined();
+    if (kent !== undefined && caesar !== undefined) {
+      expect(kent.imputedThousands).toBe(91_020);
+      expect(kent.imputedItems).toBe(17);
+      expect(isUnitImputed(kent)).toBe(true);
+      expect(caesar.imputedThousands).toBe(0);
+      expect(caesar.imputedItems).toBe(0);
+      expect(isUnitImputed(caesar)).toBe(false);
+    }
+  });
+
+  it('reads character 32 reported vs imputed flags and handles two-character flags', async () => {
+    const lines = [
+      record('101001111111', 'E89', 500, 2024, 'R'),
+      record('101001111111', 'F89', 100, 2024, 'RR'),
+      record('101001222222', 'E89', 700, 2024, 'I'),
+      record('101001222222', 'F89', 300, 2024, 'IM'),
+      record('101001333333', 'E89', 600, 2024, 'I'),
+      record('101001333333', 'F89', 400, 2024, 'R'),
+      record('101001444444', 'E89', 400, 2024, 'I'),
+      record('101001444444', 'F89', 600, 2024, 'R'),
+      record('101001555555', 'E89', 250, 2024, 'A'),
+    ];
+    const parsed = [];
+    for await (const line of readItemLines(body(lines.join('\r\n')))) parsed.push(line);
+    expect(parsed.map((line) => line.flag)).toEqual([
+      'R',
+      'RR',
+      'I',
+      'IM',
+      'I',
+      'R',
+      'I',
+      'R',
+      'A',
+    ]);
+    expect(isImputedFlag('R')).toBe(false);
+    expect(isImputedFlag('A')).toBe(false);
+    expect(isImputedFlag('I')).toBe(true);
+    expect(isImputedFlag('IM')).toBe(true);
+
+    const sums = await sumUnitFile(readItemLines(body(lines.join('\n'))), null);
+    const de = sums.units.get('10');
+    const reported = de?.get('111111');
+    const allImputed = de?.get('222222');
+    const mostlyImputed = de?.get('333333');
+    const mostlyReported = de?.get('444444');
+    const analyst = de?.get('555555');
+    expect(reported !== undefined && isUnitImputed(reported)).toBe(false);
+    expect(allImputed !== undefined && isUnitImputed(allImputed)).toBe(true);
+    expect(mostlyImputed !== undefined && isUnitImputed(mostlyImputed)).toBe(true);
+    expect(mostlyReported !== undefined && isUnitImputed(mostlyReported)).toBe(false);
+    expect(analyst !== undefined && isUnitImputed(analyst)).toBe(false);
+    // State local direct sum still includes all units for the aggregate check.
+    expect(localDirectThousands(de)).toBe(600 + 1000 + 1000 + 1000 + 250);
   });
 
   it('amounts are signed thousands of dollars, and a blank line is passed over', async () => {

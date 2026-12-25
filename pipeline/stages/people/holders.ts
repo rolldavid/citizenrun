@@ -133,12 +133,25 @@ export type HolderHistory = {
   readonly active?: readonly BOfficeholder[];
 };
 
+export type CommitteeUnknownMemberAlarm = {
+  readonly state: string;
+  readonly total: number;
+  readonly skipped: number;
+  readonly skippedPercent: number;
+  readonly thresholdPercent: number;
+  readonly missingPersonKeys: readonly string[];
+};
+
+/** Maximum share of a state's committee members that may be unknown before an alarm is raised. */
+export const COMMITTEE_UNKNOWN_MEMBER_ALARM_PERCENT = 2;
+
 export type HoldersOutput = {
   readonly people: readonly BPerson[];
   readonly aliases: readonly BPersonAlias[];
   readonly officeholders: readonly BOfficeholder[];
   readonly committees: readonly BLegislativeCommittee[];
   readonly committeeMemberships: readonly BCommitteeMembership[];
+  readonly committeeUnknownMemberAlarm: CommitteeUnknownMemberAlarm | null;
   readonly candidates: readonly PhotoCandidate[];
   readonly counts: Record<string, number>;
   /** The statewide term ends whose two sources disagree (`reports/conflicts/s09-people/<ST>`). */
@@ -1406,6 +1419,9 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
   const committeeIds = new Set(rawCommittees.map((c) => c.id));
   const committees: BLegislativeCommittee[] = [];
   const committeeMemberships: BCommitteeMembership[] = [];
+  let committeeMembersTotal = 0;
+  let committeeMembersSkipped = 0;
+  const missingCommitteePeople = new Set<string>();
   for (const committee of rawCommittees) {
     const committeeKey = `openstates:${committee.id}`;
     const parentKey =
@@ -1424,8 +1440,11 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
       }),
     );
     for (const member of committee.members) {
+      committeeMembersTotal += 1;
       const personKey = `openstates:${member.personId}`;
       if (!people.has(personKey)) {
+        committeeMembersSkipped += 1;
+        missingCommitteePeople.add(personKey);
         continue;
       }
       committeeMemberships.push(
@@ -1440,6 +1459,21 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
   }
   counts.committees = committees.length;
   counts.committee_memberships = committeeMemberships.length;
+  counts.committee_members_total = committeeMembersTotal;
+  counts.committee_members_skipped = committeeMembersSkipped;
+  const committeeUnknownMemberAlarm: CommitteeUnknownMemberAlarm | null =
+    committeeMembersTotal > 0 &&
+    committeeMembersSkipped * 100 > committeeMembersTotal * COMMITTEE_UNKNOWN_MEMBER_ALARM_PERCENT
+      ? {
+          state: input.state,
+          total: committeeMembersTotal,
+          skipped: committeeMembersSkipped,
+          skippedPercent:
+            Math.round((committeeMembersSkipped * 10_000) / committeeMembersTotal) / 100,
+          thresholdPercent: COMMITTEE_UNKNOWN_MEMBER_ALARM_PERCENT,
+          missingPersonKeys: [...missingCommitteePeople].sort(byteOrder),
+        }
+      : null;
 
   const sortBy = <T extends { source_key: string }>(rows: Iterable<T>): T[] =>
     [...rows].sort((a, b) => byteOrder(a.source_key, b.source_key));
@@ -1449,6 +1483,7 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     officeholders: sortBy(officeholders.values()),
     committees: sortBy(committees),
     committeeMemberships: sortBy(committeeMemberships),
+    committeeUnknownMemberAlarm,
     candidates: [...candidates]
       .sort(([a], [b]) => byteOrder(a, b))
       .map(([personKey, { bioguide, titles, commonsFiles }]) => ({

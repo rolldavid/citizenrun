@@ -1,15 +1,18 @@
 import { rm } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import {
+  BDistrictSchema,
   BElectionSchema,
+  BJurisdictionSchema,
   BOfficeSchema,
   BResultSchema,
   BUNDLE_LOAD_STATUS_KEY,
   BundleLoadStatusSchema,
   BundleManifestSchema,
 } from '@citizenrun/shared';
-import type { BResult } from '@citizenrun/shared';
+import type { BOffice, BResult } from '@citizenrun/shared';
 import { afterAll, describe, expect, it } from 'vitest';
+import { box, exactGeometry } from '../__fixtures__/s04/zz-units.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { runStage } from '../lib/runner.ts';
@@ -19,6 +22,7 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { WithholdableFile } from './load-status.ts';
 import {
   fixtureStage,
+  rewriteStageOutput,
   writeZzStageOutputs,
   zzBundleDeps,
   zzContext,
@@ -262,5 +266,318 @@ describe('bundle writer file withholds and load-status clock', () => {
       ).rejects.toThrow(/Cannot withhold bundle file/);
     }
     expect(await bucket.head(bucketKeys.pointer('full'))).toBeNull();
+  }, 60_000);
+});
+
+async function readNdjsonRows<T>(bucket: DataBucket, key: string): Promise<T[]> {
+  const bytes = await bucket.getBytes(key);
+  expect(bytes).not.toBeNull();
+  return gunzipSync(bytes ?? new Uint8Array())
+    .toString('utf8')
+    .split('\n')
+    .filter((line) => line !== '')
+    .map((line) => JSON.parse(line) as T);
+}
+
+async function writeMinimalState(
+  bucket: DataBucket,
+  state: string,
+  fips: string,
+  title: string,
+  at: string,
+): Promise<void> {
+  const tag = at.replace(/[^A-Za-z0-9]/gu, '');
+  const ctx = await zzContext(bucket, new Date(at), `setup-${state}-${tag}`);
+  const jurKey = `state:${state}`;
+  const distKey = `tiger:state:${fips}`;
+  const geom = exactGeometry(distKey, box(-90, 30, -89, 31));
+  const passed = (name: string) => ({ name, passed: true, detail: 'passed' });
+  const jur = BJurisdictionSchema.parse({
+    source_key: jurKey,
+    kind: 'state',
+    name: `Fixture ${state}`,
+    state,
+    census_id: null,
+    parent_key: null,
+    population: 1000,
+    website: null,
+    timezone: null,
+    budget_cents: null,
+    budget_year: null,
+    census_active: null,
+    label_lng: geom.label_point?.[0] ?? null,
+    label_lat: geom.label_point?.[1] ?? null,
+    field_meta: {},
+  });
+  const dist = BDistrictSchema.parse({
+    source_key: distKey,
+    jurisdiction_key: jurKey,
+    name: `Fixture ${state} Statewide`,
+    level: 'state',
+    geometry_quality: 'exact',
+    geom_hash: geom.geom_hash,
+    population: 1000,
+    population_18: 800,
+    lean: null,
+    lean_basis: null,
+    field_meta: {},
+  });
+  const office = BOfficeSchema.parse({
+    source_key: `${state.toLowerCase()}-governor`,
+    slug: `${state.toLowerCase()}-governor`,
+    office_type_id: 'governor',
+    jurisdiction_key: jurKey,
+    district_key: distKey,
+    title,
+    placeholder: false,
+    seats: 1,
+    body_size: null,
+    seats_up_next: null,
+    vacant_seats_up_next: null,
+    term_years: 4,
+    term_limit_terms: null,
+    partisan: true,
+    party_selection: null,
+    electorate: null,
+    pay_annual_cents: null,
+    pay_kind: null,
+    pay_amount_cents: null,
+    pay_period: null,
+    pay_change_note: null,
+    benefits: null,
+    hours_per_week: null,
+    full_time: null,
+    meeting_times: null,
+    fits_day_job: null,
+    filing_fee_cents: null,
+    signatures_required: null,
+    where_to_file: null,
+    eligibility: null,
+    field_meta: {},
+  });
+  await runStage(
+    fixtureStage(
+      's01-base',
+      state,
+      {
+        jurisdictions: [jur],
+        districts: [dist],
+        district_fallbacks: [],
+        geometry: [geom],
+        coverage: [],
+      },
+      {
+        checks: [
+          passed('listing_header'),
+          passed('unit_counts'),
+          passed('join_rate'),
+          passed(`geometry_valid:${state}`),
+        ],
+      },
+    ),
+    ctx,
+    [state],
+    { dryRun: false },
+  );
+  await runStage(
+    fixtureStage('s02-known', state, {
+      offices: [office],
+      office_powers: [],
+      people: [],
+      officeholders: [],
+      office_refs: [],
+      elections: [],
+    }),
+    ctx,
+    [state],
+    { dryRun: false },
+  );
+  await runStage(
+    fixtureStage('s04-expand', state, {
+      offices: [],
+      office_powers: [],
+      elections: [],
+      jurisdictions: [],
+      districts: [],
+      district_fallbacks: [],
+      geometry: [],
+      office_refs: [],
+    }),
+    ctx,
+    [state],
+    { dryRun: false },
+  );
+  await runStage(
+    fixtureStage('s05-deadlines', state, { filing_tracks: [], facts: [] }),
+    ctx,
+    [state],
+    { dryRun: false },
+  );
+}
+
+describe('bundle writer per-state resilience', () => {
+  it('recovers a stale state calendar in-process by rerunning stages 4, 5, and 10', async () => {
+    const { bucket, templatesDir } = await setupRevision1Bucket();
+    const rerunStages: string[] = [];
+    const baseCtx = await zzContext(bucket, new Date(PROCESS_START), 'zz-calendar-recovery');
+    await rewriteStageOutput(baseCtx, 's02-known', 'ZZ', { office_refs: (rows) => rows.reverse() });
+
+    const { log, lines } = captureLogger();
+    const baseDeps = zzBundleDeps(templatesDir, { writerRevision: 1 });
+    const s10Mock = fixtureStage('s10-derive', 'ZZ', {
+      people: [],
+      person_aliases: [],
+      officeholders: [],
+      facts: [],
+    });
+    const deps = {
+      ...baseDeps,
+      stages: { ...baseDeps.stages, s10: s10Mock },
+      async runStage(
+        c: Parameters<typeof baseDeps.runStage>[0],
+        stage: Parameters<typeof baseDeps.runStage>[1],
+        state: string,
+        dryRun: boolean,
+      ) {
+        rerunStages.push(`${stage.id}:${state}`);
+        return baseDeps.runStage(c, stage, state, dryRun);
+      },
+    };
+
+    const outcome = await runBundle(
+      { ...baseCtx, log },
+      { kind: 'full', dryRun: false, states: [] },
+      deps,
+    );
+    expect(outcome).toMatchObject({ status: 'published', fullVersion: EXPECTED_VERSION });
+    expect(rerunStages).toEqual(['s04-expand:ZZ', 's05-deadlines:ZZ', 's10-derive:ZZ']);
+    expect(lines.some((line) => line.parsed.event === 'bundle.state_calendar_recovered')).toBe(
+      true,
+    );
+  }, 60_000);
+
+  it('falls back to the last accepted edition for 1 bad state while another state publishes fresh rows', async () => {
+    const { bucket, templatesDir } = await setupRevision1Bucket();
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor v1', '2026-12-21T17:00:00.000Z');
+
+    // 1. Publish accepted edition v1 containing both YY and ZZ.
+    const v1Time = '2026-12-21T18:00:00.000Z';
+    const v1Version = '20261221T180000Z-full';
+    const deps = zzBundleDeps(templatesDir, {
+      writerRevision: 1,
+      clock: () => new Date('2026-12-22T18:05:00.000Z'),
+    });
+    const first = await runBundle(
+      await zzContext(bucket, new Date(v1Time), 'v1-run'),
+      { kind: 'full', dryRun: false, states: [] },
+      deps,
+    );
+    expect(first).toMatchObject({ status: 'published', fullVersion: v1Version });
+
+    // Mark v1 as the app's accepted full edition.
+    await bucket.putJson(
+      BUNDLE_LOAD_STATUS_KEY,
+      {
+        checked_at: '2026-12-22T18:04:00.000Z',
+        loads: [
+          {
+            kind: 'full',
+            latest: v1Version,
+            status: 'loaded',
+            failed_gate: null,
+            active: {
+              version: v1Version,
+              loaded_at: '2026-12-21T18:10:00.000Z',
+              rows: {},
+            },
+          },
+        ],
+      },
+      BundleLoadStatusSchema,
+    );
+
+    // 2. Update YY with fresh data, while breaking ZZ's calendar and failing its in-job recovery.
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor v2 fresh', '2026-12-22T17:00:00.000Z');
+    const v2Time = '2026-12-22T18:00:00.000Z';
+    const v2Version = '20261222T180000Z-full';
+    const v2Ctx = await zzContext(bucket, new Date(v2Time), 'v2-run');
+    await rewriteStageOutput(v2Ctx, 's02-known', 'ZZ', { office_refs: (rows) => rows.reverse() });
+
+    const { log, lines } = captureLogger();
+    const failingRecoveryDeps = {
+      ...deps,
+      runStage: () => Promise.resolve({ failedChecks: ['stage_error'] }),
+    };
+    const second = await runBundle(
+      { ...v2Ctx, log },
+      { kind: 'full', dryRun: false, states: [] },
+      failingRecoveryDeps,
+    );
+    expect(second).toMatchObject({ status: 'published', fullVersion: v2Version });
+
+    // YY published its fresh v2 row while ZZ fell back cleanly to its accepted v1 rows.
+    const offices = await readNdjsonRows<BOffice>(
+      bucket,
+      bucketKeys.bundleFile(v2Version, 'offices.ndjson.gz'),
+    );
+    expect(offices.find((o) => o.source_key === 'yy-governor')?.title).toBe('YY Governor v2 fresh');
+    expect(offices.some((o) => o.jurisdiction_key === 'state:ZZ')).toBe(true);
+
+    // Structured warning and manifest check name the fallen-back state.
+    expect(
+      lines.find((line) => line.parsed.event === 'bundle.state_fallback_used')?.parsed,
+    ).toMatchObject({
+      state: 'ZZ',
+      acceptedVersion: v1Version,
+      consecutiveDays: 1,
+    });
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(v2Version, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(manifest?.checks.some((c) => c.name === 'state_fallback:ZZ' && c.passed)).toBe(true);
+  }, 60_000);
+
+  it('refuses the full edition when more than 10 states fail', async () => {
+    const { bucket, templatesDir } = await setupRevision1Bucket();
+    const extraStates = [
+      ['AA', '81'],
+      ['BB', '82'],
+      ['CC', '83'],
+      ['DD', '84'],
+      ['EE', '85'],
+      ['FF', '86'],
+      ['GG', '87'],
+      ['HH', '88'],
+      ['II', '89'],
+      ['JJ', '90'],
+      ['KK', '91'],
+    ] as const;
+    for (const [st, fips] of extraStates) {
+      await writeMinimalState(bucket, st, fips, `${st} Governor`, '2026-12-21T17:00:00.000Z');
+      // Rewrite s02-known later so every one of the 11 states has a stale calendar.
+      const later = await zzContext(bucket, new Date('2026-12-21T18:00:00.000Z'), `stale-${st}`);
+      await rewriteStageOutput(later, 's02-known', st, { offices: (rows) => rows });
+    }
+
+    const { log, lines } = captureLogger();
+    const deps = zzBundleDeps(templatesDir, {
+      writerRevision: 1,
+      runStage: () => Promise.resolve({ failedChecks: ['stage_error'] }),
+    });
+    const outcome = await runBundle(
+      { ...(await zzContext(bucket, new Date(PROCESS_START), 'eleven-bad')), log },
+      { kind: 'full', dryRun: false, states: [] },
+      deps,
+    );
+    expect(outcome.status).toBe('stopped');
+    if (outcome.status === 'stopped') {
+      expect(outcome.reason).toBe('checks_failed');
+    }
+    expect(
+      lines.find((line) => line.parsed.event === 'bundle.state_fallback_refused')?.parsed,
+    ).toMatchObject({
+      tooManyStates: true,
+    });
   }, 60_000);
 });
