@@ -1,11 +1,13 @@
 import { dayPeriod, emailCodes, rateLimits, usageCounters } from '@citizenrun/db';
-import { insertUsageCounter, insertUser } from '@citizenrun/db/testing';
+import { insertRateCounter, insertUsageCounter, insertUser } from '@citizenrun/db/testing';
 import { LEGAL_VERSIONS } from '@citizenrun/shared';
+import type { EmailMessage } from '@citizenrun/shared';
 import { emailCodeHash, newEmailCode, sha256Hex } from '@citizenrun/shared/crypto';
 import { marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { addressHashOf } from '../../middleware/rate-limit.ts';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { addressHashOf, networkHashOf } from '../../middleware/rate-limit.ts';
+import { codeEmailsSettled, startEmailSignIn } from '../../services/auth/email-codes.ts';
 import { createTestApp } from '../../testing/app.ts';
 import { withWritesHeld } from '../../testing/held-writes.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -441,6 +443,129 @@ describe('POST /v1/auth/email/start', () => {
     await startOk('after@example.test');
     expect(await counter('email.signin.day')).toBe(1001);
     expect(await queuedJobs(testApp.deps.db, 'ops.alert')).toHaveLength(1);
+  });
+
+  it('part of the ceiling is kept for addresses with an account, and no answer shows it', async () => {
+    const period = dayPeriod(testApp.deps.clock.now());
+    const known = await insertUser(testApp.deps.db, { email: 'member@example.test' });
+    const knownEmail = known.email ?? '';
+    await insertUsageCounter(testApp.deps.db, { name: 'email.signin.day', period, count: 1499 });
+
+    // The last code a new address may have.
+    await startOk('last@example.test');
+    expect(testApp.fakes.mailer.codeFor('last@example.test')).toMatch(/^[0-9]{6}$/);
+    expect(await counter('email.signin.day')).toBe(1500);
+
+    // From here a new address gets the answer and no email, and counts nothing.
+    const stranger = await start('stranger@example.test');
+    const statements = testApp.statementCount();
+    const member = await start(knownEmail);
+    expect(testApp.statementCount()).toBe(statements);
+    expect([stranger.status, member.status]).toEqual([200, 200]);
+    const [strangerBody, memberBody] = [
+      await stranger.json<StartResult>(),
+      await member.json<StartResult>(),
+    ];
+    expect({ ...strangerBody, pendingToken: '' }).toEqual({ ...memberBody, pendingToken: '' });
+    expect(strangerBody.pendingToken).toHaveLength(memberBody.pendingToken.length);
+    expect(testApp.fakes.mailer.last('stranger@example.test')).toBeNull();
+    expect(await counter('email.signin.day')).toBe(1501);
+
+    // A wrong code answers both alike, a resend does too, and the account's own code works.
+    const code = codeOf(knownEmail);
+    await expectError(
+      await verify(strangerBody.pendingToken, otherThan(code)),
+      422,
+      'code_invalid',
+    );
+    await expectError(await verify(memberBody.pendingToken, otherThan(code)), 422, 'code_invalid');
+    testApp.deps.clock.advance(31 * SECOND_MS);
+    for (const [email, pendingToken] of [
+      ['stranger@example.test', strangerBody.pendingToken],
+      [knownEmail, memberBody.pendingToken],
+    ] as const) {
+      expect((await startOk(email, { pendingToken })).pendingToken).toBe(pendingToken);
+    }
+    expect((await verify(memberBody.pendingToken, codeOf(knownEmail))).status).toBe(200);
+  });
+
+  it('a flood of new addresses leaves room for accounts, whose own ceiling still holds', async () => {
+    const period = dayPeriod(testApp.deps.clock.now());
+    const known = await insertUser(testApp.deps.db, { email: 'member@example.test' });
+    await insertUsageCounter(testApp.deps.db, { name: 'email.signin.day', period, count: 1500 });
+    for (let n = 0; n < 20; n += 1) {
+      await startOk(`made-up-${String(n)}@example.test`);
+    }
+    expect(testApp.fakes.mailer.sent).toHaveLength(0);
+    expect(await counter('email.signin.day')).toBe(1500);
+    await startOk(known.email ?? '');
+    expect(codeOf(known.email ?? '')).toMatch(/^[0-9]{6}$/);
+
+    await testApp.deps.db
+      .update(usageCounters)
+      .set({ count: 2000 })
+      .where(eq(usageCounters.name, 'email.signin.day'));
+    await expectError(await start(known.email ?? ''), 503, 'email_signin_paused');
+    await expectError(await start('new@example.test'), 503, 'email_signin_paused');
+    expect(await counter('email.signin.day')).toBe(2000);
+  });
+
+  it('past the open part an account is answered before its email is sent', async () => {
+    const period = dayPeriod(testApp.deps.clock.now());
+    const known = await insertUser(testApp.deps.db, { email: 'member@example.test' });
+    await insertUsageCounter(testApp.deps.db, { name: 'email.signin.day', period, count: 1500 });
+    let refuse: (reason: Error) => void = () => undefined;
+    const asked: string[] = [];
+    const deps = {
+      ...testApp.deps,
+      mailer: {
+        sendEmail: (message: EmailMessage): Promise<void> => {
+          asked.push(...[message.to].flat());
+          return new Promise((_resolve, reject) => {
+            refuse = reject;
+          });
+        },
+      },
+    };
+    const email = known.email ?? '';
+    // The provider never answers, and the caller has its answer all the same.
+    const result = await startEmailSignIn(deps, deps.env, {
+      email,
+      pendingToken: null,
+      now: deps.clock.now(),
+    });
+    expect(asked).toEqual([]);
+    await vi.waitFor(() => {
+      expect(asked).toEqual([email]);
+    });
+    refuse(new Error('fixture refusal'));
+    await codeEmailsSettled(deps);
+    const failed = testApp.logs.filter((line) => line.parsed['event'] === 'auth.code_send_failed');
+    expect(failed).toHaveLength(1);
+    expect(Object.keys(failed[0]?.parsed ?? {}).sort()).toEqual(STANDARD_LOG_KEYS);
+    // The challenge stays, as a new address's does, so a resend can still bring a code.
+    expect((await challengeRows())[0]?.pendingTokenHash).toBe(sha256Hex(result.pendingToken));
+  });
+
+  it('one IPv6 network asks for at most fifty codes an hour, whatever its addresses', async () => {
+    const now = testApp.deps.clock.now();
+    const network = networkHashOf(testApp.deps.keyRing, '2001:db8:5:1::1', now) ?? '';
+    await insertRateCounter(testApp.deps.db, {
+      key: `ip:${network}:network_auth_code:1h`,
+      windowStart: new Date(Math.floor(now.getTime() / HOUR_MS) * HOUR_MS),
+      count: 49,
+    });
+    await startOk('fiftieth@example.test', { ip: '2001:db8:5:1::1' });
+    const refused = await start('next@example.test', { ip: '2001:db8:5:2::1' });
+    await expectError(refused, 429, 'rate_limited');
+    expect(refused.headers.get('retry-after')).toBe(String(55 * 60));
+    // Another network and an IPv4 address go on.
+    await startOk('elsewhere@example.test', { ip: '2001:db8:6:1::1' });
+    await startOk('fourth@example.test');
+    // The refused address was not counted, so it keeps its own ten.
+    const own = addressHashOf(testApp.deps.keyRing, '2001:db8:5:2::1', now);
+    const keys = await testApp.deps.db.select({ key: rateLimits.key }).from(rateLimits);
+    expect(keys.map((row) => row.key)).not.toContain(`ip:${own}:auth_code:1h`);
   });
 
   it('a mailer failure leaves no new challenge', async () => {

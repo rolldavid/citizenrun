@@ -1,4 +1,4 @@
-import { addUsage, authIdentities, dayPeriod, emailCodes, users } from '@citizenrun/db';
+import { authIdentities, dayPeriod, emailCodes, takeUsage, users } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   ApiError,
@@ -8,6 +8,7 @@ import {
   EMAIL_CODE_TTL_MS,
   SIGNIN_EMAIL_ALERT_AT,
   SIGNIN_EMAIL_DAILY_CEILING,
+  SIGNIN_EMAIL_OPEN_CEILING,
   brandVariant,
   newId,
   variantForAppEnv,
@@ -56,10 +57,35 @@ function addMs(at: Date, ms: number): Date {
   return new Date(at.getTime() + ms);
 }
 
+// The code emails sent after their answer, until each has settled.
+const laterEmails = new WeakMap<Deps, Set<Promise<void>>>();
+
+/** Resolves when every code email that is sent after its answer has settled. */
+export async function codeEmailsSettled(deps: Deps): Promise<void> {
+  await Promise.all([...(laterEmails.get(deps) ?? [])]);
+}
+
+function sendAfterAnswer(deps: Deps, send: () => Promise<void>): void {
+  const sending = laterEmails.get(deps) ?? new Set<Promise<void>>();
+  laterEmails.set(deps, sending);
+  const sent = new Promise((resolve) => {
+    setImmediate(resolve); // the answer goes first
+  })
+    .then(send)
+    .catch(() => {
+      deps.logger.warn('auth.code_send_failed');
+    })
+    .finally(() => sending.delete(sent));
+  sending.add(sent);
+}
+
 /**
  * E-AUTH-01 (L-email-code): starts a challenge for `email`, or resends the code of the live
  * challenge `pendingToken` names, and sends the code email after the write commits. The answer
- * has the same shape for every address (D-243). Never logs the email, the code or the token.
+ * has the same shape for every address (D-243). Once the day's codes reach
+ * SIGNIN_EMAIL_OPEN_CEILING, only an address with an account is sent one: every address still gets
+ * the same answer, and gets it before any email is sent, so neither the answer nor its time says
+ * which has an account. Never logs the email, the code or the token.
  */
 export async function startEmailSignIn(
   deps: Deps,
@@ -118,12 +144,22 @@ export async function startEmailSignIn(
     ? env.REVIEW_SIGNIN_CODE
     : null;
   const isReview = reviewCode !== null;
+  let sending: 'none' | 'now' | 'after_answer' = 'none';
   if (!isReview) {
-    const today = await addUsage(db, 'email.signin.day', dayPeriod(now), 1);
-    if (today > SIGNIN_EMAIL_DAILY_CEILING) {
+    // Only codes that are sent count, so new addresses cannot use up what is kept for accounts.
+    const today = await takeUsage(
+      db,
+      'email.signin.day',
+      dayPeriod(now),
+      user === undefined ? SIGNIN_EMAIL_OPEN_CEILING : SIGNIN_EMAIL_DAILY_CEILING,
+    );
+    if (!today.taken && today.count >= SIGNIN_EMAIL_DAILY_CEILING) {
       throw new ApiError('email_signin_paused');
     }
-    if (today === SIGNIN_EMAIL_ALERT_AT) {
+    if (today.taken) {
+      sending = today.count > SIGNIN_EMAIL_OPEN_CEILING ? 'after_answer' : 'now';
+    }
+    if (today.taken && today.count === SIGNIN_EMAIL_ALERT_AT) {
       await enqueueOf(deps)(
         'ops.alert',
         {
@@ -204,16 +240,21 @@ export async function startEmailSignIn(
     sendCount = updated.sendCount;
   }
 
-  if (!isReview) {
+  const send = (): Promise<void> =>
+    sendCodeEmail(deps.mailer, {
+      to: email,
+      code,
+      locale: user?.locale ?? DEFAULT_LOCALE,
+      appName: brandVariant(variantForAppEnv(env.APP_ENV)).displayName,
+      challengeId,
+      sendCount,
+    });
+  if (sending === 'after_answer') {
+    sendAfterAnswer(deps, send);
+  }
+  if (sending === 'now') {
     try {
-      await sendCodeEmail(deps.mailer, {
-        to: email,
-        code,
-        locale: user?.locale ?? DEFAULT_LOCALE,
-        appName: brandVariant(variantForAppEnv(env.APP_ENV)).displayName,
-        challengeId,
-        sendCount,
-      });
+      await send();
     } catch {
       if (resend === null) {
         await db.delete(emailCodes).where(eq(emailCodes.id, challengeId));
