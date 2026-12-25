@@ -16,6 +16,8 @@ import { I18nextProvider, useTranslation } from 'react-i18next';
 import { FinishedActionSlot } from '@/features/auth/root';
 import { GetAppBarSlot } from '@/features/nudges/root';
 import { CreateDialogHost } from '@/features/post/root';
+// Opening the app only needs the presentation of an office's route, not the plan.
+import { officeUnderPlanOptions } from '@/features/run/data/run-plan-presentation';
 import {
   AdultsOnlyScreen,
   AgreementsScreen,
@@ -232,7 +234,10 @@ function RootStack() {
       <Stack screenOptions={{ headerShown: false, animation: 'default' }}>
         <Stack.Screen
           name="office/[slug]"
-          options={({ route }) => (arrivesByHero(route) ? { animation: 'none' } : {})}
+          options={({ route }) => ({
+            ...officeUnderPlanOptions(breakpoint, rootState, route.key),
+            ...(arrivesByHero(route) ? { animation: 'none' as const } : {}),
+          })}
         />
         <Stack.Screen
           name="p/[id]"

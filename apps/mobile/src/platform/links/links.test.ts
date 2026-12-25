@@ -423,6 +423,16 @@ describe('links', () => {
     expect(fakeLinks.keysSupported).toBe(true);
   });
 
+  it('a route that is a sheet is the system sheet on a phone, and leaves the page in place on the web', () => {
+    expect(phone.routeSheet).toEqual({ presentation: 'formSheet' });
+    expect(web.routeSheet).toEqual({ presentation: 'transparentModal' });
+    expect(fakeLinks.routeSheet).toEqual({ presentation: 'formSheet' });
+    linksFake.setRouteSheet('transparentModal');
+    expect(fakeLinks.routeSheet).toEqual({ presentation: 'transparentModal' });
+    linksFake.reset();
+    expect(fakeLinks.routeSheet).toEqual({ presentation: 'formSheet' });
+  });
+
   it('the settings flag', () => {
     expect(phone.appSettingsSupported).toBe(true);
     expect(web.appSettingsSupported).toBe(false);

@@ -69,6 +69,7 @@ export const links: Links = {
     }
   },
   appSettingsSupported: true,
+  routeSheet: { presentation: 'formSheet' },
   get storeListingSupported() {
     return storeUrl() !== null;
   },

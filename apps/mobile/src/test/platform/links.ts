@@ -11,6 +11,7 @@ import type {
   PageFontFace,
   PageKeyEvent,
   ReloadReason,
+  RouteSheetPresentation,
   ScreenRestart,
 } from '@/platform/links/types';
 
@@ -50,6 +51,7 @@ const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
   keysSupported: boolean;
   appSettingsSupported: boolean;
+  routeSheet: RouteSheetPresentation;
   storeListingSupported: boolean;
   appPromotionSupported: boolean;
   open: OpenOutcome;
@@ -63,6 +65,7 @@ const state: {
 } = {
   keysSupported: true,
   appSettingsSupported: true,
+  routeSheet: 'formSheet',
   storeListingSupported: false,
   appPromotionSupported: false,
   open: 'opened',
@@ -98,6 +101,9 @@ export const links: Links = {
   openAppSettings: () => {
     calls.push({ op: 'openAppSettings' });
     return Promise.resolve(true);
+  },
+  get routeSheet() {
+    return { presentation: state.routeSheet };
   },
   get appSettingsSupported() {
     return state.appSettingsSupported;
@@ -226,6 +232,10 @@ export const linksFake = {
   setAppSettingsSupported: (value: boolean): void => {
     state.appSettingsSupported = value;
   },
+  /** 'formSheet' by default (the phone apps); a test of the web's sheet sets 'transparentModal'. */
+  setRouteSheet: (presentation: RouteSheetPresentation): void => {
+    state.routeSheet = presentation;
+  },
   setStoreListingSupported: (value: boolean): void => {
     state.storeListingSupported = value;
   },
@@ -285,6 +295,7 @@ export const linksFake = {
     reloaded.clear();
     scriptedReloads.clear();
     state.appSettingsSupported = true;
+    state.routeSheet = 'formSheet';
     state.storeListingSupported = false;
     state.keysSupported = true;
     state.appPromotionSupported = false;

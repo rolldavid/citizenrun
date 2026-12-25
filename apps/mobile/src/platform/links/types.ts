@@ -59,6 +59,9 @@ export type HistoryStep = {
   proceed: () => void;
 };
 
+/** How a route that is a sheet at compact is presented to the navigator. */
+export type RouteSheetPresentation = 'formSheet' | 'transparentModal';
+
 export interface Links {
   // PM-links
   /** Opens an https URL outside the app: the system browser on phones, a new tab on the web.
@@ -140,6 +143,11 @@ export interface Links {
   /** Phones: the newest link the system opened the app with since its process began, one that came before any of
    *  the app's code ran included; null without one. Web: null, the page's address is its link. */
   readonly newestLink: () => string | null;
+
+  // ---- PM-links: the sheet of a route (D-972) ----
+  /** Phones: 'formSheet', the system's own sheet. Web: 'transparentModal', which leaves the page under the route
+   *  in place; the navigator draws no sheet there, so the route draws its own (06a RouteSheet). */
+  readonly routeSheet: { readonly presentation: RouteSheetPresentation };
 
   // ---- PM-links: the screen that starts again ----
   /** Android: keeps the page the app shows, in memory only, for a screen the system's view layer has given up

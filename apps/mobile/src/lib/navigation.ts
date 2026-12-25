@@ -278,10 +278,35 @@ type RouterOp = 'push' | 'replace' | 'dismissTo';
 let navigationReady = false;
 let heldNavigation: { op: RouterOp; path: string } | null = null;
 
+/**
+ * True where the app draws the sheet of a route itself, over the page the route was opened from: the
+ * web. A phone's navigator draws it.
+ */
+export function drawsRouteSheet(): boolean {
+  return links.routeSheet.presentation === 'transparentModal';
+}
+
+const RUN_PLAN_PATH = /^(\/office\/[^/?#]+)\/run$/;
+
+/**
+ * The office of the plan at `path`, where the plan's sheet is the app's own and has to stand over a
+ * page. A plan that comes in the place of another route, as after sign-in, has none under it: its
+ * office takes that place, and the plan opens over it, as a plan opened by its address does.
+ */
+function officeUnder(path: string): string | null {
+  return drawsRouteSheet() ? (RUN_PLAN_PATH.exec(path)?.[1] ?? null) : null;
+}
+
 function perform(op: RouterOp, path: string): void {
   const target = safeInternalPath(path);
   assertRouterPath(target); // checked by safeInternalPath; typed routes do not list every path
   noteOpener();
+  const office = op === 'push' ? null : officeUnder(target);
+  if (office !== null) {
+    perform(op, office);
+    router.push(target);
+    return;
+  }
   switch (op) {
     case 'push':
       router.push(target);

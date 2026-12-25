@@ -394,6 +394,7 @@ export const links: Links = {
   },
   openAppSettings: () => Promise.resolve(false),
   appSettingsSupported: false,
+  routeSheet: { presentation: 'transparentModal' },
   storeListingSupported: false,
   // The website reloads instead.
   openStoreListing: () => Promise.resolve(false),
