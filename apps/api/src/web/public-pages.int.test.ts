@@ -628,7 +628,7 @@ describe('the candidate page', () => {
       {
         party: 'working_families',
         partisan: true,
-        subtitle: 'County Clerk, Fixture County, ZZ, working families',
+        subtitle: 'County Clerk, Fixture County, ZZ, Working families',
       },
     ] as const;
     const pages: { slug: string; subtitle: string }[] = [];
@@ -653,7 +653,7 @@ describe('the candidate page', () => {
       const subtitle = /<p class="os-hero__subtitle">([^<]*)<\/p>/.exec(heroOf(html))?.[1];
       expect(subtitle, each.slug).toBe(escapeHtml(each.subtitle));
       const description = metaContent(html, 'name', 'description') ?? '';
-      for (const word of ['Democratic', 'working families']) {
+      for (const word of ['Democratic', 'Working families']) {
         expect(description, each.slug).not.toContain(word);
       }
     }
