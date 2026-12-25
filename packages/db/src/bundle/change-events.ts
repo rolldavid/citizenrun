@@ -571,7 +571,7 @@ export async function detectDeadlineChanges(
 }
 
 /**
- * PIPE-loader-change-events rule 10: the open runs of every government that has no last day in the
+ * PIPE-loader-change-events rule 4: the open runs of every government that has no last day in the
  * live rows and gets one, with its source, from the bundle. An edition may leave out the office of
  * a government that ended, so the staged offices are not read. Before any civic write; full
  * bundles only. The day is not carried: the notice reads it when it is sent.
