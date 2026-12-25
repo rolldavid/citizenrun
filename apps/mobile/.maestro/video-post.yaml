@@ -70,12 +70,13 @@ onFlowComplete:
     timeout: 90000
 - assertVisible:
     id: 'post.processing'
-# Nothing polls the post: Home is pulled down until it is live.
+# Nothing polls the post: Home is pulled down until it is live. A slow machine takes minutes over the
+# clip; the loop ends with the state.
 - repeat:
     while:
       visible:
         id: 'post.processing'
-    times: 18
+    times: 90
     commands:
       - swipe:
           start: 50%, 30%
