@@ -59,6 +59,7 @@ import {
   earlierOfficeQueue,
   formerMemberships,
   serviceWindows,
+  verifiedPriorOfficeWindows,
 } from './build-prior-office.ts';
 import { BuildReads, bodyLabelWork } from './build-labels.ts';
 import { buildAttendance, copyCommittees, termFacts } from './build-service.ts';
@@ -657,13 +658,26 @@ async function buildScope(
       (n, row) => (n === null || row.vote_date < n ? row.vote_date : n),
       null,
     );
+    const priorOffice = verifiedPriorOfficeWindows({
+      known: people.known,
+      current,
+      votes: keptVotes,
+      rollCallDates,
+      service: applied.service,
+      pastTerms: people.pastOffices?.({
+        officeTypeIds: entry.office_type_ids,
+        state: entry.state,
+        jurisdiction: entry.jurisdiction,
+      }),
+      reviewed: applied.windows,
+    });
     const members = buildBodyMembers({
       body: { key: entry.key, windowFrom: windowFrom ?? earliest ?? ctx.today },
       chamberRollCalls,
       votes: asMembersVotes(keptVotes),
       service: applied.service,
       current,
-      priorOffice: applied.windows,
+      priorOffice,
     });
     // State service rows in the ingest are linked-voters only. Count a missing current holder
     // against completeness only when the full bundle confirms service by a floor roll.

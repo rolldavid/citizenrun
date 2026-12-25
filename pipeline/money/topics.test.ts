@@ -747,6 +747,22 @@ describe('topicLabelChanges', () => {
         changed_on: TODAY,
       },
     ]);
+
+    // A second change to the same topic link on the same day increments past carried rows.
+    const secondRun = topicLabelChanges(
+      next,
+      [
+        link(PRO_ISRAEL, { status: 'listed', reviewed_on: TODAY }),
+        link(AIPAC_PAC),
+        link(COALITION_PAC),
+      ],
+      [],
+      TODAY,
+      rows,
+    );
+    expect(secondRun.map((row) => row.source_key)).toEqual([
+      `entity_topic_link|fec:${PRO_ISRAEL}|${ISSUE}|${TODAY}|2`,
+    ]);
   });
 });
 

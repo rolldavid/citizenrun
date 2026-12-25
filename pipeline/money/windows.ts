@@ -696,7 +696,7 @@ export function buildWindows(inputs: WindowInputs): WindowBuild {
       const unregistered = inputs.unregistered.has(`${row.person_key}|${String(row.cycle)}`);
       return (
         !(unregistered || hasCandidateLink(row.person_key, row.cycle)) ||
-        (row.coverage !== 'covered' && row.coverage !== 'no_registration')
+        !isRaceSettledCoverage(row.coverage)
       );
     });
     if (pending) {
@@ -711,4 +711,9 @@ export function buildWindows(inputs: WindowInputs): WindowBuild {
     personCycles: rows.sort((a, b) => byteOrder(a.source_key, b.source_key)),
     racePending: racePending.sort(byteOrder),
   };
+}
+
+/** Coverage values that satisfy the race rule without lowering other candidates to race_pending. */
+export function isRaceSettledCoverage(coverage: string): boolean {
+  return coverage === 'covered' || coverage === 'no_registration' || coverage === 'no_report';
 }

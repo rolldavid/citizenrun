@@ -721,6 +721,7 @@ async function prepare(
       rows.entity_topic_links,
       topicOverrides,
       ctx.today,
+      previous?.rows.label_changes ?? [],
     ),
   ];
   rows.override_resolutions = loop.overrideResolutions;
