@@ -10,6 +10,10 @@ openstates:
       name: '104th Regular Session'
       start: 2025-01-08
       end: 2027-01-12
+    - id: '105th'
+      name: '105th Regular Session'
+      start: 2027-01-13
+      end: 2029-01-09
 own_source:
   host: ilga.gov
   listing_url: 'https://ilga.gov/Legislation'

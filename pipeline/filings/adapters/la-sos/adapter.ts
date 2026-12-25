@@ -40,6 +40,12 @@ import { LA_SOS_PRESENCE_STATUS, LA_SOS_STATUS, laParty } from './status-map.ts'
 export { LA_SOS_COLUMNS, LA_SOS_CONTACT_COLUMNS } from './export.ts';
 
 /**
+ * Date when an empty Louisiana candidate list stops being treated as a normal pre-qualifying
+ * response and becomes a fault (after January 2027 qualifying closes on 2027-01-07).
+ */
+export const LA_EMPTY_LIST_UNTIL = '2027-01-08';
+
+/**
  * The export gives the ballot name in parts (`BallotFirstName`, `BallotLastName`, `BallotSuffix`), so
  * the name is joined as `<last>, <first> <suffix>` and read last name first (08 section 8.1).
  */
@@ -236,6 +242,7 @@ function parseLaLists(raw: Uint8Array, parse: ParseContext): ParseResult {
     errors,
     partyLabels: [...partyLabels].sort(order),
     statusLabels: [...statusLabels].sort(order),
+    ...(data.length === 0 && parse.today < LA_EMPTY_LIST_UNTIL ? { listedEmpty: true } : {}),
   };
 }
 

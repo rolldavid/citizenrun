@@ -11,6 +11,10 @@ openstates:
       name: '2025-2026 Regular Session'
       start: 2025-01-08
       end: 2026-05-29
+    - id: '2027-2028'
+      name: '2027-2028 Regular Session'
+      start: 2027-01-06
+      end: 2028-05-31
 own_source:
   host: legislature.vermont.gov
   listing_url: 'https://legislature.vermont.gov/bill/introduced/2026'

@@ -820,59 +820,106 @@ export async function runMoneyBundle(
   // 4 to 7: the dispute loop, the overrides, the label changes, the cited filings and the checks,
   // over the federal rows (the federal scope with its category split) with each carried state's
   // rows after them.
-  const built = withStateRows(withCategorySplit(funding.rows, categories?.split ?? null), states);
+  const federalWithSplit = withCategorySplit(funding.rows, categories?.split ?? null);
   const recovered = await recoverFilingForms(
     ctx,
     funding.facts,
-    citedFileNumbers({ receipts: built.money_receipts, filers: built.money_filers }),
+    citedFileNumbers({
+      receipts: federalWithSplit.money_receipts,
+      filers: federalWithSplit.money_filers,
+    }),
     opts.backfillForms ? MANUAL_FORM_LIMIT : undefined,
   );
   if (!recovered.complete)
     return refused(ctx, 'unresolved_filing_forms', JSON.stringify(recovered.counts));
-  const prepared = await prepare(
-    ctx,
-    { rows: built, facts: recovered.rows },
-    topics,
-    previous,
-    raw.lines,
-    files,
-    topicFiles,
-    opts.exportsDir,
-    holders,
-    stateDonorDecisions(states),
-    lobbyingRows,
-  );
 
-  // The winners' benchmark, over the person cycles the overrides left, and money_gate_17.
-  const benchmarks = benchmarksOf(funding.winBenchmarks, prepared.rows.money_person_cycles);
-  // A campaign's own spending: the federal lines with each carried state's, and
-  // money_gate_18 when the bundle lists them.
-  // A filer whose own link a finance_link withdraw left out loses its lines, as its receipts.
-  const listed = spendingFiles(
-    { lines: funding.spendingLines, payees: funding.spendingPayees },
-    states,
-    previous?.manifest.files.some((file) => file.name === 'money_spending_lines') ?? false,
-  );
-  const spending =
-    listed === null
-      ? null
-      : withoutWithdrawnFilers(
-          listed,
-          built.finance_filer_links,
-          prepared.rows.finance_filer_links,
-        );
-  const benchmarkChecks =
-    benchmarks === null ? [] : [gate17(benchmarks, prepared.rows.money_person_cycles)];
-  const spendingChecks = spending === null ? [] : [gate18(spending, prepared.rows)];
+  type ScopeEvaluation = {
+    readonly built: MoneyRows;
+    readonly prepared: Prepared;
+    readonly benchmarks: unknown[] | null;
+    readonly spending: SpendingFiles | null;
+    readonly category: { rows: CategoryRows | null; checks: GateResult[] };
+    readonly checks: GateResult[];
+    readonly failed: GateResult[];
+  };
 
-  // 8. The reports and the topic queues, before the gates decide, so a refused bundle still
-  // leaves them.
+  const evaluateScopes = async (
+    candidateStates: readonly StateInput[],
+  ): Promise<ScopeEvaluation> => {
+    const built = withStateRows(federalWithSplit, candidateStates);
+    const prepared = await prepare(
+      ctx,
+      { rows: built, facts: recovered.rows },
+      topics,
+      previous,
+      raw.lines,
+      files,
+      topicFiles,
+      opts.exportsDir,
+      holders,
+      stateDonorDecisions(candidateStates),
+      lobbyingRows,
+    );
+    const benchmarks = benchmarksOf(funding.winBenchmarks, prepared.rows.money_person_cycles);
+    const listed = spendingFiles(
+      { lines: funding.spendingLines, payees: funding.spendingPayees },
+      candidateStates,
+      previous?.manifest.files.some((file) => file.name === 'money_spending_lines') ?? false,
+    );
+    const spending =
+      listed === null
+        ? null
+        : withoutWithdrawnFilers(
+            listed,
+            built.finance_filer_links,
+            prepared.rows.finance_filer_links,
+          );
+    const benchmarkChecks =
+      benchmarks === null ? [] : [gate17(benchmarks, prepared.rows.money_person_cycles)];
+    const spendingChecks = spending === null ? [] : [gate18(spending, prepared.rows)];
+    const cheapChecks = [...prepared.checks, ...benchmarkChecks, ...spendingChecks];
+    const cheapFailed = cheapChecks.filter(blocking);
+    if (cheapFailed.length > 0) {
+      return {
+        built,
+        prepared,
+        benchmarks,
+        spending,
+        category: { rows: null, checks: [] },
+        checks: cheapChecks,
+        failed: cheapFailed,
+      };
+    }
+    const category = await categoryChecks(ctx, opts, {
+      output: categories,
+      states: candidateStates,
+      previous,
+      built,
+      rows: prepared.rows,
+    });
+    const checks = [...prepared.checks, ...category.checks, ...benchmarkChecks, ...spendingChecks];
+    return {
+      built,
+      prepared,
+      benchmarks,
+      spending,
+      category,
+      checks,
+      failed: checks.filter(blocking),
+    };
+  };
+
+  let activeStates: readonly StateInput[] = states;
+  let evaluation = await evaluateScopes(activeStates);
+
+  // 8. The reports and the topic queues, before the gates decide, so a refused bundle or a
+  // held-back state scope still leaves them for inspection.
   const reports = await copyReports(
     ctx,
     version,
     funding.reports,
     topics.queues,
-    prepared.disputeCounts,
+    evaluation.prepared.disputeCounts,
     lobbying,
   );
   const stateReports = await copyStateReports(ctx, version, states);
@@ -882,29 +929,38 @@ export async function runMoneyBundle(
     files: reports + stateReports + categoryReports,
   });
 
-  // Stop on cheap gate failures before scanning donor category partials in categoryChecks.
-  const cheapChecks = [...prepared.checks, ...benchmarkChecks, ...spendingChecks];
-  const cheapFailed = cheapChecks.filter(blocking);
-  if (cheapFailed.length > 0) {
-    ctx.log.warn('money.bundle_refused', {
-      reason: 'gates',
-      gates: cheapFailed.map((check) => check.name),
-    });
-    return outcome(cheapChecks, null);
+  // Per-scope holdback: if one or more state scopes fail a gate while the federal scope passes,
+  // hold back only the failing state scopes and publish federal with the remaining clean scopes.
+  if (evaluation.failed.length > 0 && states.length > 0) {
+    const federalOnly = await evaluateScopes([]);
+    if (federalOnly.failed.length === 0) {
+      const keptStates: StateInput[] = [];
+      const heldBack: { state: string; gates: string[] }[] = [];
+      for (const state of states) {
+        const single = await evaluateScopes([state]);
+        if (single.failed.length === 0) {
+          keptStates.push(state);
+        } else {
+          heldBack.push({ state: state.state, gates: single.failed.map((check) => check.name) });
+        }
+      }
+      if (heldBack.length > 0) {
+        const narrowed = keptStates.length === 0 ? federalOnly : await evaluateScopes(keptStates);
+        if (narrowed.failed.length === 0) {
+          for (const item of heldBack) {
+            ctx.log.warn('money.state_scope_held_back', {
+              state: item.state,
+              gates: item.gates,
+            });
+          }
+          activeStates = keptStates;
+          evaluation = narrowed;
+        }
+      }
+    }
   }
 
-  // The donor categories: the scheme, the federal and state breakdowns, money_gate_16
-  // and the five rule from the partials.
-  const category = await categoryChecks(ctx, opts, {
-    output: categories,
-    states,
-    previous,
-    built,
-    rows: prepared.rows,
-  });
-  const checks = [...prepared.checks, ...category.checks, ...benchmarkChecks, ...spendingChecks];
-
-  const failed = checks.filter(blocking);
+  const { prepared, benchmarks, spending, category, checks, failed } = evaluation;
   if (failed.length > 0) {
     ctx.log.warn('money.bundle_refused', {
       reason: 'gates',
@@ -928,8 +984,8 @@ export async function runMoneyBundle(
     const datasets = {
       ...(await moneyDatasets(ctx, fundingMeta, raw.meta, funding.facts, prepared.rows, lobbying)),
     };
-    // Every state dataset used, with its edition and download date (CTL-81).
-    for (const state of states) {
+    // Every carried state dataset used, with its edition and download date.
+    for (const state of activeStates) {
       Object.assign(datasets, state.meta.datasets);
     }
     manifest = KindManifestSchema.parse({
@@ -940,7 +996,7 @@ export async function runMoneyBundle(
       schema_revision: BUNDLE_SCHEMA_REVISION,
       created_at: ctx.now.toISOString(),
       git_sha: gitSha,
-      scopes: ['federal', ...states.map((state) => state.state)],
+      scopes: ['federal', ...activeStates.map((state) => state.state)],
       bodies: [],
       rule_version: null,
       rubric_version:

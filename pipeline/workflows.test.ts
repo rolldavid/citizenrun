@@ -4528,11 +4528,22 @@ describe('the money workflow', () => {
       }
     }
     expect(after.some((step) => step.run?.includes('money-bundle') === true)).toBe(true);
-    // The Monday job runs the state lobbying run before its bundle, unconditionally.
-    const weekly = runs(money as unknown as Workflow, 'weekly');
-    const run = weekly.indexOf('pnpm run pipeline money-lobbying --state all');
-    expect(run).toBeGreaterThan(weekly.indexOf('pnpm run pipeline money-build'));
-    expect(run).toBeLessThan(weekly.findIndex((line) => line.includes('money-bundle')));
+    // The Monday job dispatches the resumable chain starting from conduits via hand-off, and the
+    // chain's build phase runs money-build, money-categories --build, money-lobbying, then money-bundle.
+    const weekly = runs(money as unknown as Workflow, 'weekly').join('\n');
+    expect(weekly).toContain('next=conduits');
+    const handOff = money.jobs['hand-off'];
+    expect(handOff?.needs).toEqual(['dispatch', 'weekly']);
+    const dispatchScript = runs(money as unknown as Workflow, 'dispatch').join('\n');
+    const buildLine = dispatchScript.split('\n').find((line) => /^\s*build\)/.test(line)) ?? '';
+    const buildIdx = buildLine.indexOf('p money-build');
+    const categoriesIdx = buildLine.indexOf('p money-categories --build');
+    const lobbyingIdx = buildLine.indexOf('p money-lobbying --state all');
+    const bundleIdx = buildLine.indexOf('p money-bundle');
+    expect(buildIdx).toBeGreaterThan(-1);
+    expect(categoriesIdx).toBeGreaterThan(buildIdx);
+    expect(lobbyingIdx).toBeGreaterThan(categoriesIdx);
+    expect(bundleIdx).toBeGreaterThan(lobbyingIdx);
   });
 
   it('every state lobbying dataset is scheduled on the daily lobbying job', async () => {
@@ -4813,11 +4824,18 @@ describe('the jobs that run the GitHub CLI', () => {
 describe('pipeline-local.yml', () => {
   const local = workflow('pipeline-local.yml');
 
-  it('runs daily at 03:17 and on a dispatch of its states, with no push trigger', () => {
+  it('runs daily at 03:17, snapshots rosters on Dec 31 at 23:17, and supports dispatch inputs', () => {
     expect(local.name).toBe('pipeline-local');
     expect(Object.keys(local.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
-    expect(local.on.schedule.map((entry) => entry.cron)).toEqual(['17 3 * * *']);
+    expect(local.on.schedule.map((entry) => entry.cron)).toEqual(['17 3 * * *', '17 23 31 12 *']);
     expect(local.on.workflow_dispatch.inputs).toEqual({
+      command: {
+        description: expect.any(String),
+        type: 'choice',
+        options: ['local-bodies', 'snapshot-rosters'],
+        default: 'local-bodies',
+      },
+      period: { description: expect.any(String), type: 'string', default: '' },
       reuse_charters: {
         description: expect.any(String),
         type: 'choice',
@@ -4835,8 +4853,13 @@ describe('pipeline-local.yml', () => {
     expect(text('pipeline-local.yml')).not.toMatch(/upload-artifact|pull_request_target/);
   });
 
-  it('has a plan job and a per-state matrix, each on staging with its time limit', () => {
-    expect(Object.keys(local.jobs)).toEqual(['plan', 'charters', 'local-bodies']);
+  it('has a plan job, a per-state matrix, and a year-end snapshot-rosters job on staging', () => {
+    expect(Object.keys(local.jobs)).toEqual([
+      'plan',
+      'charters',
+      'local-bodies',
+      'snapshot-rosters',
+    ]);
     for (const [id, entry] of Object.entries(local.jobs)) {
       expect(entry['runs-on'], id).toBe('ubuntu-24.04');
       expect(entry.environment, id).toBe('staging');
@@ -4850,7 +4873,24 @@ describe('pipeline-local.yml', () => {
     }
     expect(job(local, 'plan')['timeout-minutes']).toBe(15);
     expect(job(local, 'local-bodies')['timeout-minutes']).toBe(240);
-    expect(job(local, 'plan').if).toBe(READY);
+    expect(job(local, 'snapshot-rosters')['timeout-minutes']).toBe(30);
+    expect(job(local, 'plan').if).toBe(
+      `${READY} && (github.event.schedule == '17 3 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command != 'snapshot-rosters'))`,
+    );
+    expect(job(local, 'snapshot-rosters').if).toBe(
+      `${READY} && (github.event.schedule == '17 23 31 12 *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'snapshot-rosters'))`,
+    );
+    expect(admits(job(local, 'plan').if, '17 3 * * *')).toBe(true);
+    expect(admits(job(local, 'plan').if, '17 23 31 12 *')).toBe(false);
+    expect(admits(job(local, 'snapshot-rosters').if, '17 23 31 12 *')).toBe(true);
+    expect(admits(job(local, 'snapshot-rosters').if, '17 3 * * *')).toBe(false);
+    expect(job(local, 'snapshot-rosters').steps[2]?.env).toEqual({
+      STATES: "${{ inputs.states || 'all' }}",
+      PERIOD: "${{ inputs.period || '' }}",
+    });
+    expect(job(local, 'snapshot-rosters').steps[2]?.run).toContain(
+      'pnpm run pipeline snapshot-rosters --period "$period" --state "$STATES"',
+    );
     expect(job(local, 'local-bodies').if).toBe(
       `${READY} && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.states != '[]'`,
     );

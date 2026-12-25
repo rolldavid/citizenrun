@@ -15,6 +15,10 @@ openstates:
       name: '2026 Regular Session'
       start: 2026-01-02
       end: 2026-06-30
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-01-05
+      end: 2027-06-30
 own_source:
   host: votes.rilegislature.gov
   listing_url: 'https://votes.rilegislature.gov/Votes/House'

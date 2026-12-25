@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib';
 import {
   BUNDLE_LOAD_STATUS_KEY,
   BundleLoadStatusSchema,
@@ -19,7 +20,7 @@ import {
   fixtureScopeRows,
 } from './__fixtures__/bundle/zz-world.ts';
 import { lastBundleKey, recordsPointerKey } from './bundle-inputs.ts';
-import { activeReferenceFailure } from './bundle-references.ts';
+import { activeReferenceFailure, resolveActiveReferences } from './bundle-references.ts';
 import {
   failedNames,
   recordsBundleKeys,
@@ -231,4 +232,55 @@ it('uses the current wall clock rather than process start when checking the work
     clock: () => new Date(readAt),
   });
   expect(failedNames(outcome)).toEqual(['active_full_references']);
+});
+
+it('holds back only missing-person rows when they are at most 1% of bundle rows and refuses above 1%', async () => {
+  const bucket = createMemoryBucket();
+  await writeHome(bucket);
+  await oldEdition(bucket, [FM1, FM2, FM3]);
+
+  const goodVotes = Array.from({ length: 199 }, (_, i) => ({
+    source_key: `rc-${String(i)}|${FM1}`,
+    person_key: FM1,
+  }));
+  const oneMissing = [{ source_key: `rc-missing|${FM4}`, person_key: FM4 }];
+  const underThresholdBytes = encodeNdjsonGz([...goodVotes, ...oneMissing]);
+  const held = await resolveActiveReferences(bucket, receipt(older), FULL_VERSION, [
+    {
+      name: 'member_votes',
+      part: 'US',
+      rows: 200,
+      sha256: sha256Hex(underThresholdBytes),
+      bytes: underThresholdBytes,
+    },
+  ]);
+  expect(held.kind).toBe('held_back');
+  if (held.kind !== 'held_back') throw new Error('expected held_back');
+  expect(held.missingPeople).toBe(1);
+  expect(held.heldBackRows).toBe(1);
+  expect(held.totalRows).toBe(200);
+  expect(held.byFile).toEqual({ member_votes: 1 });
+  const keptFile = held.files[0];
+  expect(keptFile?.rows).toBe(199);
+  if (keptFile === undefined) throw new Error('expected kept file');
+  const keptText = gunzipSync(keptFile.bytes).toString('utf8');
+  expect(keptText).not.toContain(FM4);
+
+  const threeMissing = Array.from({ length: 3 }, (_, i) => ({
+    source_key: `rc-missing-${String(i)}|${FM4}`,
+    person_key: FM4,
+  }));
+  const overThresholdBytes = encodeNdjsonGz([...goodVotes.slice(0, 197), ...threeMissing]);
+  const refused = await resolveActiveReferences(bucket, receipt(older), FULL_VERSION, [
+    {
+      name: 'member_votes',
+      part: 'US',
+      rows: 200,
+      sha256: sha256Hex(overThresholdBytes),
+      bytes: overThresholdBytes,
+    },
+  ]);
+  expect(refused.kind).toBe('refused');
+  if (refused.kind !== 'refused') throw new Error('expected refused');
+  expect(refused.exit).toBe('over_threshold');
 });

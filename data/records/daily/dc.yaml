@@ -1,0 +1,20 @@
+# Daily records configuration (District of Columbia). Sessions cover Council Periods 26 and 27.
+state: DC
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/district:dc/government'
+  sessions:
+    - id: '26'
+      name: 'Council Period 26'
+      start: 2025-01-02
+      end: 2026-12-31
+    - id: '27'
+      name: 'Council Period 27'
+      start: 2027-01-02
+      end: 2028-12-31
+own_source:
+  host: lims.dccouncil.gov
+  listing_url: 'https://lims.dccouncil.gov/'
+  format: json
+  parser: null
+  reason: 'needs a key: the DC Council LIMS API requires a free API key; Open States covers DC Council daily'
+chambers: [dc-legislature]

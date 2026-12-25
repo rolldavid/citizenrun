@@ -19,12 +19,38 @@ import type { RecallPoolRow } from './audit-draws.ts';
 import type { SelectionRow, VersionRow } from './types.ts';
 import { appendAll } from '../lib/arrays.ts';
 
+/** Default maximum number of concurrent bucket reads during label assembly. */
+export const BUILD_READ_CONCURRENCY = 16;
+
+async function mapConcurrent<T, R>(
+  items: readonly T[],
+  concurrency: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
+  if (items.length === 0) return [];
+  const limit = Math.max(1, Math.min(Math.floor(concurrency), items.length));
+  const results = new Array<R>(items.length);
+  let next = 0;
+  async function worker(): Promise<void> {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await fn(items[index] as T);
+    }
+  }
+  await Promise.all(Array.from({ length: limit }, worker));
+  return results;
+}
+
 /** The bucket reads of one build, each object read once: cached texts and label findings. */
 export class BuildReads {
   readonly #bucket: DataBucket;
   readonly #cached = new Map<string, boolean>();
+  readonly #cachedPending = new Map<string, Promise<boolean>>();
   readonly #texts = new Map<string, string | null>();
+  readonly #textsPending = new Map<string, Promise<string | null>>();
   readonly #findings = new Map<string, LabelFindingsFile | null>();
+  readonly #findingsPending = new Map<string, Promise<LabelFindingsFile | null>>();
   /** Findings files that failed their schema, read as absent. */
   invalidFindings = 0;
 
@@ -36,38 +62,68 @@ export class BuildReads {
   async cached(sha: string): Promise<boolean> {
     const known = this.#cached.get(sha);
     if (known !== undefined) return known;
-    const found = (await this.#bucket.head(bucketKeys.textCache(sha))) !== null;
-    this.#cached.set(sha, found);
-    return found;
+    const inflight = this.#cachedPending.get(sha);
+    if (inflight !== undefined) return inflight;
+    const promise = (async () => {
+      try {
+        const found = (await this.#bucket.head(bucketKeys.textCache(sha))) !== null;
+        this.#cached.set(sha, found);
+        return found;
+      } finally {
+        this.#cachedPending.delete(sha);
+      }
+    })();
+    this.#cachedPending.set(sha, promise);
+    return promise;
   }
 
   /** The cached text, or null when it is not cached. */
   async text(sha: string): Promise<string | null> {
     if (this.#texts.has(sha)) return this.#texts.get(sha) ?? null;
-    const bytes = await this.#bucket.getBytes(bucketKeys.textCache(sha));
-    const text = bytes === null ? null : gunzipSync(bytes).toString('utf8');
-    this.#texts.set(sha, text);
-    this.#cached.set(sha, text !== null);
-    return text;
+    const inflight = this.#textsPending.get(sha);
+    if (inflight !== undefined) return inflight;
+    const promise = (async () => {
+      try {
+        const bytes = await this.#bucket.getBytes(bucketKeys.textCache(sha));
+        const text = bytes === null ? null : gunzipSync(bytes).toString('utf8');
+        this.#texts.set(sha, text);
+        this.#cached.set(sha, text !== null);
+        return text;
+      } finally {
+        this.#textsPending.delete(sha);
+      }
+    })();
+    this.#textsPending.set(sha, promise);
+    return promise;
   }
 
   /** `labels/findings/<sha>/<pass>.json`, or null when it is absent or fails its schema. */
   async findings(sha: string, pass: 'LA' | 'LB' | 'S'): Promise<LabelFindingsFile | null> {
     const key = `${sha}|${pass}`;
     if (this.#findings.has(key)) return this.#findings.get(key) ?? null;
-    let found: LabelFindingsFile | null;
-    try {
-      found = await this.#bucket.getJson(
-        bucketKeys.labelFindings(sha, pass),
-        LabelFindingsFileSchema,
-      );
-    } catch (error) {
-      if (!(error instanceof BucketJsonError)) throw error;
-      this.invalidFindings += 1;
-      found = null;
-    }
-    this.#findings.set(key, found);
-    return found;
+    const inflight = this.#findingsPending.get(key);
+    if (inflight !== undefined) return inflight;
+    const promise = (async () => {
+      try {
+        let found: LabelFindingsFile | null;
+        try {
+          found = await this.#bucket.getJson(
+            bucketKeys.labelFindings(sha, pass),
+            LabelFindingsFileSchema,
+          );
+        } catch (error) {
+          if (!(error instanceof BucketJsonError)) throw error;
+          this.invalidFindings += 1;
+          found = null;
+        }
+        this.#findings.set(key, found);
+        return found;
+      } finally {
+        this.#findingsPending.delete(key);
+      }
+    })();
+    this.#findingsPending.set(key, promise);
+    return promise;
   }
 }
 
@@ -137,16 +193,23 @@ function votedVersions(
       last.set(rollCall.version_key, rollCall.vote_date);
     }
   }
+  const byMeasure = new Map<string, MeasureVersions['versions']>();
+  for (const [key, lastVoteOn] of last) {
+    const version = versionsByKey.get(key);
+    if (version === undefined) continue;
+    let list = byMeasure.get(version.measure_key);
+    if (list === undefined) {
+      list = [];
+      byMeasure.set(version.measure_key, list);
+    }
+    list.push({ version, lastVoteOn });
+  }
+  for (const list of byMeasure.values()) {
+    list.sort((a, b) => byteOrder(a.version.source_key, b.version.source_key));
+  }
   return measureKeys.map((measureKey) => ({
     measureKey,
-    versions: [...last.keys()]
-      .filter((key) => versionsByKey.get(key)?.measure_key === measureKey)
-      .sort(byteOrder)
-      .flatMap((key) => {
-        const version = versionsByKey.get(key);
-        const lastVoteOn = last.get(key);
-        return version === undefined || lastVoteOn === undefined ? [] : [{ version, lastVoteOn }];
-      }),
+    versions: byMeasure.get(measureKey) ?? [],
   }));
 }
 
@@ -176,6 +239,7 @@ async function runScreen(
   reads: BuildReads,
   measures: readonly ScreenMeasure[],
   keywords: ScreenKeywordsFile | null,
+  concurrency: number,
 ): Promise<{
   toLabel: Set<string>;
   screenedOut: Set<string>;
@@ -185,11 +249,14 @@ async function runScreen(
   const { flagged, toModel } = keywordScreen(measures, keywords ?? []);
   const toModelSet = new Set(toModel);
   const blocks = screenBlocks(measures.filter((m) => toModelSet.has(m.measureKey)));
+  const blockFindings = await mapConcurrent(blocks, concurrency, (block) =>
+    reads.findings(block.sha256, 'S'),
+  );
   const model = new Map<string, readonly string[]>();
   const answered = new Set<string>(flagged.keys());
   const unanswered: typeof blocks = [];
-  for (const block of blocks) {
-    const found = await reads.findings(block.sha256, 'S');
+  for (const [idx, block] of blocks.entries()) {
+    const found = blockFindings[idx] ?? null;
     if (found === null) {
       unanswered.push(block);
       continue;
@@ -240,8 +307,11 @@ export async function bodyLabelWork(i: {
   readonly labelBlockChars: number;
   readonly screenBlockChars: number;
   readonly now: Date;
+  /** Maximum concurrent bucket reads; defaults to BUILD_READ_CONCURRENCY (16). */
+  readonly concurrency?: number;
 }): Promise<BodyLabelWork> {
   const { reads, entry } = i;
+  const concurrency = Math.max(1, Math.floor(i.concurrency ?? BUILD_READ_CONCURRENCY));
   // A measure with no https source is never sent out, so it is neither labelled nor drawn.
   const selected = i.selection.filter(
     (row) => row.selected && (i.measuresByKey.get(row.measure_key)?.source_url ?? null) !== null,
@@ -268,52 +338,57 @@ export async function bodyLabelWork(i: {
   let screenQueued: LabelQueueEntry[] = [];
   let screenPending = 0;
   if (screenApplies(entry)) {
-    const measures: ScreenMeasure[] = [];
-    for (const key of selectedKeys) {
-      const measure = i.measuresByKey.get(key);
-      if (measure === undefined) continue;
-      const versions = votedByMeasure.get(key) ?? [];
-      const abstract =
-        measure.summary_source === 'abstract' && measure.summary_sha256 !== null
-          ? await reads.text(measure.summary_sha256)
-          : null;
-      const newest = newestVersion(versions);
-      const firstUnit = newest === null ? null : (versionUnits(newest)?.[0] ?? null);
-      const text = abstract === null && firstUnit !== null ? await reads.text(firstUnit) : null;
-      measures.push({
-        measureKey: key,
-        body: entry.key,
-        identifier: measure.identifier,
-        title: measure.title,
-        subjects: measure.subjects,
-        abstract,
-        text,
-        lastVoteOn: versions.reduce<string | null>(
-          (n, v) => (v.lastVoteOn !== null && (n === null || v.lastVoteOn > n) ? v.lastVoteOn : n),
-          null,
-        ),
-      });
-    }
-    const screen = await runScreen(reads, measures, i.screenKeywords);
+    const builtMeasures = await mapConcurrent(
+      selectedKeys,
+      concurrency,
+      async (key): Promise<ScreenMeasure | null> => {
+        const measure = i.measuresByKey.get(key);
+        if (measure === undefined) return null;
+        const versions = votedByMeasure.get(key) ?? [];
+        const abstract =
+          measure.summary_source === 'abstract' && measure.summary_sha256 !== null
+            ? await reads.text(measure.summary_sha256)
+            : null;
+        const newest = newestVersion(versions);
+        const firstUnit = newest === null ? null : (versionUnits(newest)?.[0] ?? null);
+        const text = abstract === null && firstUnit !== null ? await reads.text(firstUnit) : null;
+        return {
+          measureKey: key,
+          body: entry.key,
+          identifier: measure.identifier,
+          title: measure.title,
+          subjects: measure.subjects,
+          abstract,
+          text,
+          lastVoteOn: versions.reduce<string | null>(
+            (n, v) =>
+              v.lastVoteOn !== null && (n === null || v.lastVoteOn > n) ? v.lastVoteOn : n,
+            null,
+          ),
+        };
+      },
+    );
+    const measures = builtMeasures.filter((m): m is ScreenMeasure => m !== null);
+    const screen = await runScreen(reads, measures, i.screenKeywords, concurrency);
     toLabel = screen.toLabel;
     screenedOut = screen.screenedOut;
     screenPending = screen.pending;
     screenQueued = screenEntries(screen.blocks, i.screenBlockChars, i.now);
   }
 
-  const jobs: LabelAJob[] = [];
-  const labelled: LabelledText[] = [];
-  const labels: BMeasureLabel[] = [];
-  const noLabel = new Map<string, VersionRow>();
-  let textMissing = 0;
-  for (const measureKey of [...toLabel].sort(byteOrder)) {
+  const sortedToLabel = [...toLabel].sort(byteOrder);
+  const measureWork = await mapConcurrent(sortedToLabel, concurrency, async (measureKey) => {
     const versions = votedByMeasure.get(measureKey) ?? [];
+    const localJobs: LabelAJob[] = [];
+    const localLabelled: LabelledText[] = [];
+    const localLabels: BMeasureLabel[] = [];
+    let localTextMissing = 0;
     let measureLabels = 0;
     let unlabelled: VersionRow | null = null;
     for (const { version, lastVoteOn } of versions) {
       const units = versionUnits(version);
       if (units === null) {
-        textMissing += 1;
+        localTextMissing += 1;
         continue;
       }
       if (units.length === 0) continue; // a title basis: no unit to label
@@ -322,7 +397,7 @@ export async function bodyLabelWork(i: {
         if (!(await reads.cached(sha))) allCached = false;
       }
       if (!allCached) {
-        textMissing += 1;
+        localTextMissing += 1;
         continue;
       }
       for (const sha of units) {
@@ -330,7 +405,7 @@ export async function bodyLabelWork(i: {
           units.length === 1 && version.text_chars !== null
             ? version.text_chars
             : codePoints((await reads.text(sha)) ?? '');
-        jobs.push({
+        localJobs.push({
           body: entry.key,
           versionKey: version.source_key,
           textSha256: sha,
@@ -343,7 +418,7 @@ export async function bodyLabelWork(i: {
         const la = await reads.findings(sha, 'LA');
         if (la === null) continue;
         passA.push(la);
-        labelled.push({
+        localLabelled.push({
           textSha256: sha,
           issueIds: [...new Set(la.labels.map((label) => label.issue))].sort(byteOrder),
           familyVersions: la.rubric_versions,
@@ -370,7 +445,7 @@ export async function bodyLabelWork(i: {
         model: first.model,
         checkedAt: first.collected_at,
       });
-      appendAll(labels, rows);
+      appendAll(localLabels, rows);
       measureLabels += rows.length;
       // A pass A that answered (a label or none) and left nothing grounded.
       if (
@@ -380,7 +455,27 @@ export async function bodyLabelWork(i: {
         unlabelled = version;
       }
     }
-    if (measureLabels === 0 && unlabelled !== null) noLabel.set(measureKey, unlabelled);
+    return {
+      measureKey,
+      jobs: localJobs,
+      labelled: localLabelled,
+      labels: localLabels,
+      textMissing: localTextMissing,
+      noLabelVersion: measureLabels === 0 ? unlabelled : null,
+    };
+  });
+
+  const jobs: LabelAJob[] = [];
+  const labelled: LabelledText[] = [];
+  const labels: BMeasureLabel[] = [];
+  const noLabel = new Map<string, VersionRow>();
+  let textMissing = 0;
+  for (const item of measureWork) {
+    appendAll(jobs, item.jobs);
+    appendAll(labelled, item.labelled);
+    appendAll(labels, item.labels);
+    textMissing += item.textMissing;
+    if (item.noLabelVersion !== null) noLabel.set(item.measureKey, item.noLabelVersion);
   }
 
   const recallPool: RecallPoolRow[] = [];

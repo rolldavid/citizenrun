@@ -17,6 +17,10 @@ openstates:
       name: '2026 Regular Session'
       start: 2026-03-09
       end: 2026-06-01
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-04-12
+      end: 2027-06-10
 own_source:
   host: legis.la.gov
   listing_url: 'https://legis.la.gov/legis/BillSearch.aspx?sid=current'

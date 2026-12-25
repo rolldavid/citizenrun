@@ -13,6 +13,10 @@ openstates:
       name: '2026 Special Session'
       start: 2026-06-17
       end: 2026-12-13
+    - id: '2027_28'
+      name: '2027-2028 Regular Session'
+      start: 2027-01-11
+      end: 2028-04-02
 own_source:
   host: www.legis.ga.gov
   listing_url: 'https://www.legis.ga.gov/'
