@@ -237,7 +237,7 @@ export function presentContact(
       rows.push({ kind, row: { ...row, id: `${kind.replaceAll('_', '-')}-${String(place)}` } });
     };
     for (const entry of entries) {
-      const title = capitalised(entry.label);
+      const title = t('office:contact.what', { what: capitalised(entry.label) });
       add({
         key: entry.key,
         title,

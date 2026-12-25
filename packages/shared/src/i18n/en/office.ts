@@ -477,6 +477,8 @@ export const office = {
   // The official contact points: each says whose it is, so a general line is never read as the holder's own.
   contact: {
     title: 'Contact this office',
+    // The source's own words for what a contact is, with a capital at the start: "Main office".
+    what: '{{what}}',
     notKnown: 'How to reach this office is not known yet.',
     call: 'Call',
     callName: 'Call the {{desk}}, {{number}}',
