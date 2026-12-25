@@ -23,6 +23,7 @@ const SOURCES: ViewStyle = {
   minHeight: size.target,
 };
 const SOURCE: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const SOURCE_LINE = { role: 'meta', tone: 'secondary' } as const;
 // The small button keeps its own width, under the sentence.
 const CONTROL: ViewStyle = { alignItems: 'flex-start' };
 
@@ -63,18 +64,16 @@ export function CommitteeList({ title, seats, testID }: CommitteeListProps): JSX
               {seat.sources.length === 0 ? null : (
                 <View style={SOURCES}>
                   {seat.sources.map((source, at) => (
-                    <View key={source.url} style={SOURCE}>
-                      <Text role="meta" tone="secondary">
-                        <Link
-                          external={true}
-                          variant="inline"
-                          href={source.url}
-                          testID={`${id}-source-${String(at)}`}
-                        >
-                          {source.host}
-                        </Link>
-                      </Text>
-                    </View>
+                    <Link
+                      key={source.url}
+                      external={true}
+                      href={source.url}
+                      row={SOURCE}
+                      line={SOURCE_LINE}
+                      testID={`${id}-source-${String(at)}`}
+                    >
+                      {source.host}
+                    </Link>
                   ))}
                 </View>
               )}
