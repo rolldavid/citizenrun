@@ -279,7 +279,7 @@ describe('stage 6 crawl', () => {
       ZZ_JURISDICTIONS.map((j) => (j.source_key === CITY_KEY ? { ...j, population: 900_000 } : j)),
     );
     const fetcher = fakeFetcher(bucket, siteAnswers());
-    await crawl(bucket, fetcher);
+    await crawl(bucket, fetcher, { deps: { ...OPEN_DEPS, hostsInFlight: 1 } });
     expect(fetcher.requests[0]?.url).toBe(COUNTY_SITE);
     const firstCity = fetcher.requests.findIndex((req) => req.url.startsWith(CITY_SITE));
     const lastCounty = fetcher.requests
@@ -302,7 +302,7 @@ describe('stage 6 crawl', () => {
     };
     const { detail } = await crawl(bucket, fetcher, {
       now: new Date('2026-06-02T06:11:00.000Z'),
-      deps: { budgetMs: 5_000, clock, dryRun: false },
+      deps: { budgetMs: 5_000, hostsInFlight: 1, clock, dryRun: false },
     });
     expect(detailValue(detail, 'over_budget')).toBe(1);
     expect(detailValue(detail, 'crawled')).toBe(1);
@@ -377,7 +377,10 @@ describe('stage 6 crawl', () => {
         return { status: 200, headers: { 'content-type': answer.contentType }, body: answer.body };
       },
     });
-    const { detail } = await crawl(bucket, fetcher, { now: new Date(clock.now()) });
+    const { detail } = await crawl(bucket, fetcher, {
+      now: new Date(clock.now()),
+      deps: { ...OPEN_DEPS, hostsInFlight: 1 },
+    });
     // On that day only the city has a filing window ahead (2027-06-15), so its site comes first.
     expect(transport.requests[0]?.host).toBe('www.fixturecity.test');
     expect(transport.requests[1]?.url).toBe(CITY_SITE);

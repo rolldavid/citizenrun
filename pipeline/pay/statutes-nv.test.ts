@@ -123,7 +123,7 @@ describe('Nevada district and appellate bases', () => {
     const byKey = new Map(template.statewide.map((o) => [o.key, o]));
     for (const key of ['supreme-court-seat-b', 'supreme-court-seat-d']) {
       const pay = byKey.get(key)?.pay;
-      if (!pay || !('source_url' in pay)) throw new Error(`Missing pay for ${key}`);
+      if (!pay || !('amount_cents' in pay)) throw new Error(`Missing pay for ${key}`);
       expect(cachedPayInForce(pay, '2027-01-03', pay.amount_cents, 'state-appellate-judge')).toBe(
         true,
       );
@@ -141,7 +141,7 @@ describe('Nevada district and appellate bases', () => {
     }
     for (const key of ['supreme-court-seat-a', 'supreme-court-seat-e']) {
       const pay = byKey.get(key)?.pay;
-      if (!pay || !('source_url' in pay)) throw new Error(`Missing pay for ${key}`);
+      if (!pay || !('amount_cents' in pay)) throw new Error(`Missing pay for ${key}`);
       expect(cachedPayInForce(pay, '2027-01-04', pay.amount_cents, 'state-appellate-judge')).toBe(
         true,
       );

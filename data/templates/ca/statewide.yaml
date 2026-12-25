@@ -1056,4 +1056,14 @@ federal:
       citation: Cal. Const. art. II, § 5(b)
     schedule: ca_statewide_primary
     track_set: ca_voter_nominated
-eligibility_common: []
+eligibility_common:
+  - kind: registered_voter
+    value: registered voter qualified to vote for the office
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=201.
+    quote: Unless otherwise specifically provided, no person is eligible to be elected or appointed to an elective office unless that person is a registered voter and otherwise qualified to vote for that office at the time that nomination papers are issued to the person or at the time of the person's appointment.
+    citation: Cal. Elec. Code § 201
+  - kind: min_age
+    value: '18'
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=1020.
+    quote: (a) A person is eligible to hold an elective civil office if, at the time of election, the person is 18 years of age and a citizen of the state.
+    citation: Cal. Gov. Code § 1020(a)

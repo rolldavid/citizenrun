@@ -1,0 +1,1512 @@
+# Verified 2027 special elections cited from official state and local election pages,
+# writs of election, and candidate tracking feeds. Entries are added only when an official
+# source states the seat, election date, and filing window or statutory filing deadline.
+
+# --- Louisiana (7 verified legislative special elections) ---
+
+- id: la-2027-senate-22
+  state: LA
+  election_date: 2027-03-13
+  primary_date: 2027-02-06
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-senate
+    district_key: 'tiger:sldu:22022'
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-05
+      closes_on: 2027-01-07
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Louisiana Secretary of State'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.sos.la.gov/elections-voting/election-dates
+  quote: 'Senate District 22 special election: qualifying January 5-7, 2027; primary February 6, 2027; general March 13, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Three-day qualifying window on official Louisiana Secretary of State election dates page.'
+
+- id: la-2027-house-22
+  state: LA
+  election_date: 2027-03-13
+  primary_date: 2027-02-06
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-house
+    district_key: 'tiger:sldl:22022'
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-05
+      closes_on: 2027-01-07
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Louisiana Secretary of State'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.sos.la.gov/elections-voting/election-dates
+  quote: 'House District 22 special election: qualifying January 5-7, 2027; primary February 6, 2027; general March 13, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Three-day qualifying window on official Louisiana Secretary of State election dates page.'
+
+- id: la-2027-house-61
+  state: LA
+  election_date: 2027-03-13
+  primary_date: 2027-02-06
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-house
+    district_key: 'tiger:sldl:22061'
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-05
+      closes_on: 2027-01-07
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Louisiana Secretary of State'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.sos.la.gov/elections-voting/election-dates
+  quote: 'House District 61 special election: qualifying January 5-7, 2027; primary February 6, 2027; general March 13, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Three-day qualifying window on official Louisiana Secretary of State election dates page.'
+
+- id: la-2027-house-77
+  state: LA
+  election_date: 2027-03-13
+  primary_date: 2027-02-06
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-house
+    district_key: 'tiger:sldl:22077'
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-05
+      closes_on: 2027-01-07
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Louisiana Secretary of State'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.sos.la.gov/elections-voting/election-dates
+  quote: 'House District 77 special election: qualifying January 5-7, 2027; primary February 6, 2027; general March 13, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Three-day qualifying window on official Louisiana Secretary of State election dates page.'
+
+- id: la-2027-house-94
+  state: LA
+  election_date: 2027-03-13
+  primary_date: 2027-02-06
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-house
+    district_key: 'tiger:sldl:22094'
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-05
+      closes_on: 2027-01-07
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Louisiana Secretary of State'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.sos.la.gov/elections-voting/election-dates
+  quote: 'House District 94 special election: qualifying January 5-7, 2027; primary February 6, 2027; general March 13, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Three-day qualifying window on official Louisiana Secretary of State election dates page.'
+
+- id: la-2027-house-99
+  state: LA
+  election_date: 2027-03-13
+  primary_date: 2027-02-06
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-house
+    district_key: 'tiger:sldl:22099'
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-05
+      closes_on: 2027-01-07
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Louisiana Secretary of State'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.sos.la.gov/elections-voting/election-dates
+  quote: 'House District 99 special election: qualifying January 5-7, 2027; primary February 6, 2027; general March 13, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Three-day qualifying window on official Louisiana Secretary of State election dates page.'
+
+- id: la-2027-house-103
+  state: LA
+  election_date: 2027-03-13
+  primary_date: 2027-02-06
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-house
+    district_key: 'tiger:sldl:22103'
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-05
+      closes_on: 2027-01-07
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Louisiana Secretary of State'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.sos.la.gov/elections-voting/election-dates
+  quote: 'House District 103 special election: qualifying January 5-7, 2027; primary February 6, 2027; general March 13, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Three-day qualifying window on official Louisiana Secretary of State election dates page.'
+
+# --- District of Columbia (2 verified Council special elections) ---
+
+- id: dc-2027-council-ward-4
+  state: DC
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-senate
+    district_key: 'tiger:sldu:11004'
+    seat_label: 'Ward 4'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-04
+      closes_on: 2027-01-06
+      closes_time: '17:00'
+      petition_opens: 2026-12-04
+      petition_due: 2027-01-06
+      fee_cents: null
+      signatures: 500
+      where_to_file: 'District of Columbia Board of Elections'
+      basis: scraped
+      rule_citation: 'D.C. Code § 1-1001.10'
+  source_url: https://www.dcboe.org/elections/at-large_member_of_the_council_special_election
+  quote: 'Ward 4 Member of the Council special election on April 6, 2027; nominating petitions available December 4, 2026 and due January 6, 2027 at 5:00 p.m. (500 signatures).'
+  rule_citation: 'D.C. Code § 1-1001.10'
+  verified_on: 2026-12-24
+  notes: 'Verified from District of Columbia Board of Elections special election calendar (revised December 1, 2026).'
+
+- id: dc-2027-council-at-large
+  state: DC
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-senate
+    template_key: council-at-large
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-11-16
+      closes_on: 2027-01-06
+      closes_time: '17:00'
+      petition_opens: 2026-11-16
+      petition_due: 2027-01-06
+      fee_cents: null
+      signatures: null
+      where_to_file: 'District of Columbia Board of Elections'
+      basis: scraped
+      rule_citation: 'D.C. Code § 1-1001.10'
+  source_url: https://www.dcboe.org/elections/at-large_member_of_the_council_special_election
+  quote: 'At-Large Member of the Council special election on April 6, 2027; nominating petitions available November 16, 2026 and due January 6, 2027 at 5:00 p.m. (3,000 signatures or 1.5% of registered voters, whichever is less).'
+  rule_citation: 'D.C. Code § 1-1001.10'
+  verified_on: 2026-12-24
+  notes: 'Signature threshold is the lesser of 3,000 or 1.5% of registered voters; left null pending voter denominator.'
+
+# --- South Carolina (19 verified special elections from SC VREMS + S.C. Code § 7-13-190) ---
+
+- id: sc-2027-elgin-town-council
+  state: SC
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Elgin'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-11-20
+      closes_on: 2026-11-27
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22782: Elgin Town Council special election on 2027-01-26; filing opens 2026-11-20 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22782.'
+
+- id: sc-2027-hilltop-fire-district
+  state: SC
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: fire-district-board
+    jurisdiction_name: 'Hilltop Fire District'
+    jurisdiction_kind: special_district
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-11-27
+      closes_on: 2026-12-04
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22783: Hilltop Fire Dist Commission special election on 2027-01-26; filing opens 2026-11-27 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22783.'
+
+- id: sc-2027-patrick-town-council
+  state: SC
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Patrick'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-04
+      closes_on: 2026-12-11
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22795: Patrick Town Council special election on 2027-01-26; filing opens 2026-12-04 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22795.'
+
+- id: sc-2027-rowesville-town-council
+  state: SC
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Rowesville'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-11-20
+      closes_on: 2026-11-27
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22784: Rowesville Town Council special election on 2027-01-26; filing opens 2026-11-20 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22784.'
+
+- id: sc-2027-school-board-district-3
+  state: SC
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: school-board
+    jurisdiction_name: 'School Board District 3'
+    jurisdiction_kind: school_district
+    seat_label: 'District 3'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-04
+      closes_on: 2026-12-11
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22786: School Board District 3 special election on 2027-01-26; filing opens 2026-12-04 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22786.'
+
+- id: sc-2027-olanta-town-council
+  state: SC
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Olanta'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-11-20
+      closes_on: 2026-11-27
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22785: Town of Olanta special election on 2027-01-26; filing opens 2026-11-20 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22785.'
+
+- id: sc-2027-blackville-town-council
+  state: SC
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Blackville'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-10-02
+      closes_on: 2026-10-09
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22775: Town of Blackville special election on 2027-01-26; filing opens 2026-10-02 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22775.'
+
+- id: sc-2027-hickory-grove-town-council
+  state: SC
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Hickory Grove'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-10-09
+      closes_on: 2026-10-16
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22776: Town of Hickory Grove special election on 2027-01-26; filing opens 2026-10-09 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22776.'
+
+- id: sc-2027-van-wyck-town-council
+  state: SC
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Van Wyck'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-04
+      closes_on: 2026-12-11
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22818: Town of Van Wyck special election on 2027-01-26; filing opens 2026-12-04 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22818.'
+
+- id: sc-2027-westminster-city-council
+  state: SC
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Westminster'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-10-23
+      closes_on: 2026-10-30
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22779: Westminster City Council special election on 2027-01-26; filing opens 2026-10-23 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22779.'
+
+- id: sc-2027-berkeley-county-council-d2
+  state: SC
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: county-commission
+    jurisdiction_name: 'Berkeley County'
+    jurisdiction_kind: county
+    seat_label: 'District 2'
+  filing:
+    - track: party_primary
+      opens_on: 2026-11-30
+      closes_on: 2026-12-07
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22788: Berkeley Co Council District 2 special election on 2027-04-06; filing opens 2026-11-30 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22788.'
+
+- id: sc-2027-liberty-city-council
+  state: SC
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Liberty'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-11
+      closes_on: 2026-12-18
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22798: City of Liberty special election on 2027-04-06; filing opens 2026-12-11 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22798.'
+
+- id: sc-2027-pageland-town-council-d5
+  state: SC
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Pageland'
+    jurisdiction_kind: city
+    seat_label: 'District 5'
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-18
+      closes_on: 2026-12-28
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22861: Pageland Town Council Dist 5 special election on 2027-04-06; filing opens 2026-12-18 at noon and closes 2026-12-28 at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22861; December 28 is kept as the safe closing date.'
+
+- id: sc-2027-saluda-county-council-d2
+  state: SC
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: county-commission
+    jurisdiction_name: 'Saluda County'
+    jurisdiction_kind: county
+    seat_label: 'District 2'
+  filing:
+    - track: party_primary
+      opens_on: 2026-10-30
+      closes_on: 2026-11-06
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22780: Saluda County Council Dist 2 special election on 2027-04-06; filing opens 2026-10-30 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22780.'
+
+- id: sc-2027-silverstreet-town-council
+  state: SC
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Silverstreet'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-28
+      closes_on: 2027-01-04
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22883: Silverstreet Town Council special election on 2027-04-06; filing opens 2026-12-28 at noon and closes 2027-01-04 at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22883.'
+
+- id: sc-2027-state-senate-10
+  state: SC
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-senate
+    district_key: 'tiger:sldu:45010'
+  filing:
+    - track: party_primary
+      opens_on: 2026-12-11
+      closes_on: 2026-12-18
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'South Carolina State Election Commission'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22807: State Senate Dist 10 special election on 2027-04-06; filing opens 2026-12-11 at noon and closes 2026-12-18 at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22807.'
+
+- id: sc-2027-state-senate-31
+  state: SC
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-senate
+    district_key: 'tiger:sldu:45031'
+  filing:
+    - track: party_primary
+      opens_on: 2026-12-04
+      closes_on: 2026-12-11
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'South Carolina State Election Commission'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22790: State Senate Dist 31 special election on 2027-04-06; filing opens 2026-12-04 at noon and closes 2026-12-11 at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22790.'
+
+- id: sc-2027-blenheim-town-council
+  state: SC
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Blenheim'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-18
+      closes_on: 2027-01-22
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22862: Town of Blenheim special election on 2027-04-06; state feed lists opening on 2027-01-18 with safe statutory close 2027-01-22 at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22862; January 18 is a holiday, so January 22 (7 days after the third Friday, January 15) is used as the safe closing date.'
+
+- id: sc-2027-cross-hill-town-council
+  state: SC
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: null
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Cross Hill'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-28
+      closes_on: 2027-01-04
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22869: Town of Cross Hill special election on 2027-04-06; filing opens 2026-12-28 at noon and closes 2027-01-04 at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-24
+  notes: 'SC VREMS election id 22869.'
+
+# --- Virginia (17 verified special elections: 2 spring writs + 15 November specials) ---
+
+- id: va-2027-purcellville-council-mar
+  state: VA
+  election_date: 2027-03-09
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2028-12-31
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Purcellville'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-01-08
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'General Registrar'
+      basis: both
+      rule_citation: 'Va. Code § 24.2-507(5)'
+  source_url: https://www.elections.virginia.gov/media/castyourballot/Writ-for-Special-Election-Purcellville.pdf
+  quote: 'Writ of special election for Purcellville Town Council on March 9, 2027 (unexpired term ending December 31, 2028); filing closes 60 days prior (January 8, 2027) under Va. Code § 24.2-507(5).'
+  rule_citation: 'Va. Code § 24.2-507(5)'
+  verified_on: 2026-12-24
+  notes: 'Writ issued August 21, 2026; statutory 60-day filing deadline applied.'
+
+- id: va-2027-spotsylvania-supervisor-chancellor
+  state: VA
+  election_date: 2027-03-16
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2027-12-31
+  seats: 1
+  target:
+    office_type_id: county-commission
+    jurisdiction_name: 'Spotsylvania County'
+    jurisdiction_kind: county
+    seat_label: 'Chancellor'
+  filing:
+    - track: independent
+      opens_on: null
+      closes_on: 2027-01-15
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Spotsylvania County General Registrar'
+      basis: both
+      rule_citation: 'Va. Code § 24.2-507(5)'
+  source_url: https://www.elections.virginia.gov/media/castyourballot/Writ-of-Specil-Election---Spotsyvlvania-Board-of-Supervisors.pdf
+  quote: 'Writ of special election for Spotsylvania County Board of Supervisors, Chancellor District on March 16, 2027 (unexpired term ending December 31, 2027); filing closes 60 days prior (January 15, 2027) under Va. Code § 24.2-507(5).'
+  rule_citation: 'Va. Code § 24.2-507(5)'
+  verified_on: 2026-12-24
+  notes: 'Writ issued August 19, 2026; URL preserves exact filename published by Virginia Department of Elections.'
+
+- id: va-2027-dickenson-clerk-of-court
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2031-12-31
+  seats: 1
+  target:
+    office_type_id: county-row-other
+    template_key: county-clerk-of-circuit-court
+    jurisdiction_name: 'Dickenson County'
+    jurisdiction_kind: county
+  filing:
+    - track: independent
+      opens_on: null
+      closes_on: 2027-08-13
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Dickenson County General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'Dickenson County Clerk of Court special election on November 2, 2027 (term ending December 31, 2031); filing deadline August 13, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list (updated December 23, 2026).'
+
+- id: va-2027-franklin-supervisor-boone
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2029-12-31
+  seats: 1
+  target:
+    office_type_id: county-commission
+    jurisdiction_name: 'Franklin County'
+    jurisdiction_kind: county
+    seat_label: 'Boone'
+  filing:
+    - track: independent
+      opens_on: null
+      closes_on: 2027-06-15
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Franklin County General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'Franklin County Board of Supervisors, Boone District special election on November 2, 2027 (term ending December 31, 2029); filing deadline June 15, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list.'
+
+- id: va-2027-franklin-school-board-rocky-mount
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2029-12-31
+  seats: 1
+  target:
+    office_type_id: school-board
+    jurisdiction_name: 'Franklin County'
+    seat_label: 'Rocky Mount'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-06-15
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Franklin County General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'Franklin County School Board, Rocky Mount District special election on November 2, 2027 (term ending December 31, 2029); filing deadline June 15, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list.'
+
+- id: va-2027-pearisburg-town-council
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2029-12-31
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Pearisburg'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-08-13
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'Pearisburg Town Council special election on November 2, 2027 (term ending December 31, 2029); filing deadline August 13, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list.'
+
+- id: va-2027-windsor-town-council
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2028-12-31
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Windsor'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-06-15
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'Windsor Town Council special election on November 2, 2027 (term ending December 31, 2028); filing deadline June 15, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list.'
+
+- id: va-2027-purcellville-council-nov
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2028-12-31
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Purcellville'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-08-13
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'Purcellville Town Council special election on November 2, 2027 (term ending December 31, 2028); filing deadline August 13, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list (distinct from March 9 special election).'
+
+- id: va-2027-round-hill-town-council
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2029-12-31
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Round Hill'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-06-15
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'Round Hill Town Council special election on November 2, 2027 (term ending December 31, 2029); filing deadline June 15, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list.'
+
+- id: va-2027-madison-town-mayor
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2028-12-31
+  seats: 1
+  target:
+    office_type_id: mayor
+    jurisdiction_name: 'Madison'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-06-15
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'Town of Madison Mayor special election on November 2, 2027 (term ending December 31, 2028); filing deadline June 15, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list.'
+
+- id: va-2027-manassas-mayor
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2028-12-31
+  seats: 1
+  target:
+    office_type_id: mayor
+    jurisdiction_name: 'Manassas'
+    jurisdiction_kind: city
+  filing:
+    - track: independent
+      opens_on: null
+      closes_on: 2027-06-15
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Manassas City General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'City of Manassas Mayor special election on November 2, 2027 (term ending December 31, 2028); filing deadline June 15, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list.'
+
+- id: va-2027-pulaski-town-council
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2028-12-31
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Pulaski'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-06-15
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'Town of Pulaski Town Council special election on November 2, 2027 (term ending December 31, 2028); filing deadline June 15, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list.'
+
+- id: va-2027-grottoes-mayor
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2028-12-31
+  seats: 1
+  target:
+    office_type_id: mayor
+    jurisdiction_name: 'Grottoes'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-08-13
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'Town of Grottoes Mayor special election on November 2, 2027 (term ending December 31, 2028); filing deadline August 13, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list.'
+
+- id: va-2027-grottoes-town-council
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2028-12-31
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Grottoes'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-06-15
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'Town of Grottoes Town Council special election on November 2, 2027 (term ending December 31, 2028); filing deadline June 15, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list.'
+
+- id: va-2027-salem-city-council
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2028-12-31
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Salem'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-06-15
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Salem City General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'City of Salem City Council special election on November 2, 2027 (term ending December 31, 2028); filing deadline June 15, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list.'
+
+- id: va-2027-stafford-clerk-of-court
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2031-12-31
+  seats: 1
+  target:
+    office_type_id: county-row-other
+    template_key: county-clerk-of-circuit-court
+    jurisdiction_name: 'Stafford County'
+    jurisdiction_kind: county
+  filing:
+    - track: independent
+      opens_on: null
+      closes_on: 2027-06-15
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Stafford County General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'Stafford County Clerk of Court special election on November 2, 2027 (term ending December 31, 2031); filing deadline June 15, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list.'
+
+- id: va-2027-saltville-town-council
+  state: VA
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: 2028-12-31
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Saltville'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-06-15
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'General Registrar'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.elections.virginia.gov/media/castyourballot/2027-November-Special-Elections.pdf
+  quote: 'Town of Saltville Town Council special election on November 2, 2027 (term ending December 31, 2028); filing deadline June 15, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Virginia Department of Elections November 2027 Special Elections list.'
+
+# --- California (1 verified municipal special election) ---
+
+- id: ca-2027-san-diego-council-d5
+  state: CA
+  election_date: 2027-03-30
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    template_key: san-diego-city-council-member
+    jurisdiction_name: 'San Diego'
+    jurisdiction_kind: city
+    seat_label: 'District 5'
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-11
+      closes_on: 2027-01-19
+      closes_time: null
+      petition_opens: 2027-01-05
+      petition_due: 2027-01-19
+      fee_cents: null
+      signatures: null
+      where_to_file: 'San Diego City Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://sandiego.gov/2027elections
+  quote: 'San Diego City Council District 5 special election on March 30, 2027; nomination papers available January 5, 2027, filing opens January 11, 2027, and closes January 19, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Verified directly from City of San Diego 2027 elections page.'
+
+# --- Florida (4 verified special elections from Miami-Dade 2027 calendar & executive orders) ---
+
+- id: fl-2027-senate-39
+  state: FL
+  election_date: 2027-04-06
+  primary_date: 2027-01-26
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-senate
+    district_key: 'tiger:sldu:12039'
+  filing:
+    - track: party_primary
+      opens_on: null
+      closes_on: 2026-12-05
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Florida Division of Elections'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.miamidade.gov/elections/library/calendar-2027.pdf
+  quote: 'Florida State Senate District 39 special election: qualifying closed December 5, 2026; special primary January 26, 2027; special general April 6, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Ordered by executive order November 23, 2026; qualifying dates verified on Miami-Dade 2027 election calendar.'
+
+- id: fl-2027-house-111
+  state: FL
+  election_date: 2027-04-06
+  primary_date: 2027-01-26
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-house
+    district_key: 'tiger:sldl:12111'
+  filing:
+    - track: party_primary
+      opens_on: null
+      closes_on: 2026-12-05
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Florida Division of Elections'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.miamidade.gov/elections/library/calendar-2027.pdf
+  quote: 'Florida House District 111 special election: qualifying closed December 5, 2026; special primary January 26, 2027; special general April 6, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Ordered by executive order November 23, 2026; qualifying dates verified on Miami-Dade 2027 election calendar.'
+
+- id: fl-2027-house-112
+  state: FL
+  election_date: 2027-04-06
+  primary_date: 2027-01-26
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-house
+    district_key: 'tiger:sldl:12112'
+  filing:
+    - track: party_primary
+      opens_on: null
+      closes_on: 2026-12-05
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Florida Division of Elections'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.miamidade.gov/elections/library/calendar-2027.pdf
+  quote: 'Florida House District 112 special election: qualifying closed December 5, 2026; special primary January 26, 2027; special general April 6, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Ordered by executive order November 23, 2026; qualifying dates verified on Miami-Dade 2027 election calendar.'
+
+- id: fl-2027-cutler-bay-council
+  state: FL
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Cutler Bay'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-11-05
+      closes_on: 2026-11-19
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Town of Cutler Bay Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.miamidade.gov/elections/library/calendar-2027.pdf
+  quote: 'Cutler Bay Town Council special election on January 26, 2027; qualifying November 5 to November 19, 2026.'
+  rule_citation: null
+  verified_on: 2026-12-24
+  notes: 'Verified on Miami-Dade County 2027 election calendar.'

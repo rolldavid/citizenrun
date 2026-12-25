@@ -109,6 +109,8 @@ export const OfficeRefRowSchema = z.strictObject({
   ramp: z.enum(['precinct', 'county']).optional(),
   // Cited statutory or constitutional term-start rule; absent or null when not cited.
   term_start: TermStartRuleSchema.nullable().optional(),
+  // False when office existence is established by statute but multi-seat count varies locally.
+  seat_count_known: z.boolean().optional(),
 });
 export type OfficeRefRow = z.infer<typeof OfficeRefRowSchema>;
 

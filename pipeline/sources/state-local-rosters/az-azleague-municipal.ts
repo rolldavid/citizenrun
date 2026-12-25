@@ -115,7 +115,7 @@ export function parseAzLeaguePageHtml(
       continue;
     }
 
-    const municipality = words(rawMuni);
+    const municipality = words(rawMuni).replace(/^Builhead\s+City$/iu, 'Bullhead City');
     const strippedName = normalizeGenerationalSuffix(words(rawNameLine.replace(HONORIFIC_RE, '')));
     const checkBase = strippedName.replace(CREDENTIAL_RE, '').trim();
     if (checkBase === '' || BLOCKED_NAME_RE.test(checkBase)) {

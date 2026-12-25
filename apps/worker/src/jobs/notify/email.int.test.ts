@@ -576,6 +576,38 @@ describe('J-notify.email deadline emails', () => {
     ]);
   });
 
+  it('a retried email counts once in the daily cap', async () => {
+    brand.contacts = { ...FIXTURE_CONTACTS };
+    const db = getTestDb();
+    const scenario = await reminderScenario();
+    // Four of the day's five are used: the fifth fails twice at the provider, then goes out.
+    await insertRateCounter(db, {
+      key: `u:${scenario.userId}:email:1d`,
+      windowStart: DEADLINE_DAY,
+      count: 4,
+    });
+    const mailer = new CaptureMailer();
+    const jobId = newId();
+    const outcomes: string[] = [];
+    for (const [retryCount, failure] of (['5xx', '429', null] as const).entries()) {
+      if (failure !== null) {
+        mailer.failNext(failure);
+      }
+      const result = await runJob(notifyEmail, reminderPayload(scenario), {
+        ...deadlineRun(mailer, DEADLINE_NOW, jobId),
+        job: { id: jobId, retryCount },
+      });
+      outcomes.push(result.outcome);
+    }
+
+    expect(outcomes).toEqual(['failed', 'failed', 'completed']);
+    expect(mailer.sent).toHaveLength(1);
+    expect(skipsOf('deadline_reminder')).toEqual([]);
+    expect(await capRows()).toEqual([
+      { key: `u:${scenario.userId}:email:1d`, windowStart: DEADLINE_DAY.toISOString(), count: 5 },
+    ]);
+  });
+
   it('the sixth email of the day is capped', async () => {
     brand.contacts = { ...FIXTURE_CONTACTS };
     const db = getTestDb();

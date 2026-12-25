@@ -1,0 +1,64 @@
+{
+  "kind": "derived",
+  "sha256": "66f495b957bbf91178da6799e185d7ab920e9664966eb227bc6e9dd7efccf96e",
+  "contentType": "application/json",
+  "description": "Local contest title samples across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, and NM) paired with stage 1 units exercising data/local-contests.yaml placement rules.",
+  "inputs": [
+    {
+      "dataset": "nc-enrs",
+      "edition": "2025-2026"
+    },
+    {
+      "dataset": "wa-results",
+      "edition": "2025"
+    },
+    {
+      "dataset": "clarity-enr",
+      "edition": "2023-2025"
+    },
+    {
+      "dataset": "ga-sos-results",
+      "edition": "2025"
+    },
+    {
+      "dataset": "ut-ltgov-results",
+      "edition": "2025"
+    },
+    {
+      "dataset": "enhanced-voting",
+      "edition": "2025"
+    },
+    {
+      "dataset": "la-results",
+      "edition": "2026"
+    },
+    {
+      "dataset": "va-results",
+      "edition": "2023-2025"
+    },
+    {
+      "dataset": "ct-sots-results",
+      "edition": "2025"
+    },
+    {
+      "dataset": "al-sos-results",
+      "edition": "2026"
+    },
+    {
+      "dataset": "nm-sos-results",
+      "edition": "2025"
+    },
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "5543cece59b5f7be20ccf7f8eb0d336cf08bad10",
+    "paths": [
+      "pipeline/stages/contests/resolve.ts",
+      "pipeline/stages/contests/rules.ts",
+      "data/local-contests.yaml"
+    ]
+  }
+}

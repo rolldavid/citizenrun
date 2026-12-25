@@ -42,6 +42,8 @@ describe('Minnesota MASWCD SWCD websites adapter', () => {
         <a href="http://www.aitkincountyswcd.org/">Aitkin</a>
         <a href="http://www.aitkincountyswcd.org/">Aitkin</a>
         <a href="https://www.beltramiswcd.org/">Beltrami</a>
+        <a href="https://www.fillmoreswcd.org/">Filmore</a>
+        <a href="https://www.lesueurswcd.org/">LeSueur</a>
         <a href="https://www.nacdnet.org/state/minnesota/">CLICK HERE</a>
       </div>
     `;
@@ -54,6 +56,8 @@ describe('Minnesota MASWCD SWCD websites adapter', () => {
     expect(parsed?.rows.map((r) => [r.unit.name, r.unitSite])).toEqual([
       ['Aitkin Soil and Water Conservation District', 'https://www.aitkincountyswcd.org/'],
       ['Beltrami Soil and Water Conservation District', 'https://www.beltramiswcd.org/'],
+      ['Fillmore Soil and Water Conservation District', 'https://www.fillmoreswcd.org/'],
+      ['Le Sueur Soil and Water Conservation District', 'https://www.lesueurswcd.org/'],
     ]);
   });
 

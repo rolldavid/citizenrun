@@ -316,7 +316,9 @@ function declarationTrack(office: OfficeRef, date: IsoDate, holidays: StateHolid
     fee: computed({ kind: 'none' }, window.citation),
     signatures: computed({ kind: 'none' }, window.citation),
     alternatives: [],
-    whereToFile: whereToFile(office),
+    whereToFile:
+      whereToFile(office) ??
+      computed('the school district conducting the election', window.citation),
     withdrawalDeadline: computed(addDays(date, -WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL),
   };
 }

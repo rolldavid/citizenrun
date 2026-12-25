@@ -1,7 +1,7 @@
 // The filing tracks of one election (PIPE-deadlines steps 1 and 2): each track the rules module
 // returns, with its fee and signatures evaluated, its proof from the closing date's citation and a
 // `field_meta` entry for every other column whose citation differs.
-import { evaluateFee, evaluateSignatures } from '@citizenrun/rules';
+import { evaluateFee, evaluateSignatures, isOpeningDate, isOpeningNotSet } from '@citizenrun/rules';
 import type { Citation, StateRules, TrackOut } from '@citizenrun/rules';
 import { BFilingTrackSchema } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, FieldMetaRow } from '@citizenrun/shared';
@@ -215,8 +215,13 @@ export function tracksFor(input: TrackInput): TrackResult {
     const out = review === null ? proposed : reviewedMunicipalTrack(review, proposed);
     if (out === null) continue;
     const sourceKey = `${election.source_key}|${out.track}`;
+    const openingNotSet = isOpeningNotSet(out.opensOn);
+    if (openingNotSet && out.opensOn.sectionsRead.length === 0) {
+      throw new RangeError(`track ${sourceKey} marks opening not_set_by_law without sectionsRead`);
+    }
+    const opensOnDate = isOpeningDate(out.opensOn) ? out.opensOn.value : null;
     const dates = {
-      opens_on: out.opensOn?.value ?? null,
+      opens_on: opensOnDate,
       closes_on: out.closesOn.value,
       petition_opens: out.petitionOpens?.value ?? null,
       petition_due: out.petitionDue?.value ?? null,
@@ -269,7 +274,11 @@ export function tracksFor(input: TrackInput): TrackResult {
       readonly value: string | number | null;
       readonly citation: Citation | null;
     }[] = [
-      { field: 'opens_on', value: dates.opens_on, citation: out.opensOn?.citation ?? null },
+      {
+        field: 'opens_on',
+        value: openingNotSet ? 'not_set_by_law' : dates.opens_on,
+        citation: out.opensOn?.citation ?? null,
+      },
       {
         field: 'closes_time',
         value: out.closesTime?.value ?? null,
@@ -295,9 +304,11 @@ export function tracksFor(input: TrackInput): TrackResult {
     ];
     const fieldMeta: Record<string, FieldMetaRow> = {};
     for (const column of columns) {
+      if (column.value === null || column.citation === null) {
+        continue;
+      }
       if (
-        column.value === null ||
-        column.citation === null ||
+        !(column.field === 'opens_on' && openingNotSet) &&
         sameCitation(column.citation, closing)
       ) {
         continue;
@@ -310,6 +321,7 @@ export function tracksFor(input: TrackInput): TrackResult {
         election_key: election.source_key,
         track: out.track,
         opens_on: dates.opens_on,
+        ...(openingNotSet ? { opening_basis: 'not_set_by_law' as const } : {}),
         closes_on: dates.closes_on,
         // Only when the module's citation states the hour (LR-2); never assumed.
         closes_time: out.closesTime?.value ?? null,

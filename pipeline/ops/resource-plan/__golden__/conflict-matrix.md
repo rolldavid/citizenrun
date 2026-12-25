@@ -16,7 +16,7 @@ Schedule overlaps are counted over the 52 weeks from
 | ai-ledger | budget_ledger | global | the AI budget ledger and queue | pipeline-ai-collect.yml#ai-collect<br>pipeline-ai-submit.yml#ai-calibrate<br>pipeline-ai-submit.yml#ai-submit<br>pipeline-ai-submit.yml#ai-submit-urgent<br>pipeline-ai-submit.yml#phrases-draft<br>pipeline-ai-submit.yml#spike-labels<br>pipeline-ai-submit.yml#summary-measure |
 | corpus-law-ledger | budget_ledger | global | the month's Corpus Law call ledger, read then written with no condition | pipeline-crawl.yml#collect<br>pipeline-local.yml#charters |
 | fec-api-key | provider_budget | global | the FEC key's 1,000 requests an hour, paced in each process alone | pipeline-base.yml#finance-links<br>pipeline-base.yml#people<br>pipeline-filings.yml#national<br>pipeline-money.yml#daily<br>pipeline-money.yml#dispatch<br>pipeline-money.yml#weekly<br>pipeline-results.yml#money<br>pipeline-results.yml#spike-fec-selftest |
-| pipeline-crawl-state | state_store | state | a state's crawl pages and body discovery output | pipeline-crawl.yml#bodies<br>pipeline-crawl.yml#crawl |
+| pipeline-crawl-state | state_store | state | a state's crawl pages and body discovery output | pipeline-crawl-registered.yml#crawl<br>pipeline-crawl.yml#bodies<br>pipeline-crawl.yml#crawl |
 | pipeline-results-state | state_store | state | a state's stored results exports, contests and results output | pipeline-ops.yml#results-rekey<br>pipeline-results.yml#browser-exports<br>pipeline-results.yml#history<br>pipeline-results.yml#results |
 | publish-filings | publish_pointer | global | filings' pointer | pipeline-filings.yml#publish |
 | publish-full | publish_pointer | global | the full bundle's pointer | pipeline-bundle.yml#bundle |
@@ -94,6 +94,9 @@ Schedule overlaps are counted over the 52 weeks from
 | fec-api-key | pipeline-results.yml#money | (itself) | run_group | serialized |  |  |
 | fec-api-key | pipeline-results.yml#money | pipeline-results.yml#spike-fec-selftest | run_group | serialized |  |  |
 | fec-api-key | pipeline-results.yml#spike-fec-selftest | (itself) | run_group | serialized |  |  |
+| pipeline-crawl-state | pipeline-crawl-registered.yml#crawl | (itself) | job_group | serialized |  |  |
+| pipeline-crawl-state | pipeline-crawl-registered.yml#crawl | pipeline-crawl.yml#bodies | job_group | serialized |  |  |
+| pipeline-crawl-state | pipeline-crawl-registered.yml#crawl | pipeline-crawl.yml#crawl | job_group | serialized |  |  |
 | pipeline-crawl-state | pipeline-crawl.yml#bodies | (itself) | job_group | serialized |  |  |
 | pipeline-crawl-state | pipeline-crawl.yml#bodies | pipeline-crawl.yml#crawl | job_group | serialized |  |  |
 | pipeline-crawl-state | pipeline-crawl.yml#crawl | (itself) | job_group | serialized |  |  |

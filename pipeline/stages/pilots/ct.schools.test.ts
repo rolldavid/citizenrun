@@ -196,14 +196,15 @@ describe('CT school and education boards', () => {
     expect([office.body_size, office.term_years, office.partisan]).toEqual([10, 4, true]);
   });
 
-  it("a town's board gets its placeholder office", () => {
-    // §§ 9-203, 9-205, 9-206 and 9-206a let each town fix its board's size: the placeholder entry.
+  it("a town's board gets its unsized statutory office", () => {
+    // §§ 9-203, 9-205, 9-206 and 9-206a let each town fix its board's size: seat_count_known is
+    // false while statutory powers, unpaid pay, and eligibility still attach.
     expect(offices(WEST_HARTFORD)).toEqual([
       [
         'school-board',
         'Board of Education, West Hartford School District',
         1,
-        true,
+        false,
         'tiger:unsd:0904920',
       ],
     ]);
@@ -212,17 +213,18 @@ describe('CT school and education boards', () => {
         'school-board',
         'Board of Education, Andover School District',
         1,
-        true,
+        false,
         'tiger:elsd:0900030',
       ],
     ]);
     expect(keysOf(ANDOVER)).toEqual(['town-board-of-education']);
     const office = onlyOffice(WEST_HARTFORD);
-    expect([office.body_size, office.term_years, office.pay_annual_cents]).toEqual([
-      null,
-      null,
-      null,
-    ]);
+    expect([
+      office.seat_count_known,
+      office.body_size,
+      office.term_years,
+      office.pay_annual_cents,
+    ]).toEqual([false, null, null, 0]);
   });
 
   it('a regional school district gets a placeholder', () => {
@@ -305,11 +307,14 @@ describe('CT school and education boards', () => {
       const applying = type.offices.filter((entry: OfficeEntry, j: number) =>
         appliesTo(entry, `offices.${String(j)}`, unit.name, null),
       );
-      const ordinary = applying.filter((entry) => entry.placeholder !== true);
+      const ordinary = applying.filter(
+        (entry) => entry.placeholder !== true && entry.seat_count_known !== false,
+      );
       expect(ordinary.length, unit.name).toBeLessThanOrEqual(1);
       const key =
         ordinary[0]?.key ??
-        applying.find((entry) => entry.placeholder === true)?.key ??
+        applying.find((entry) => entry.placeholder === true || entry.seat_count_known === false)
+          ?.key ??
         'step-3-placeholder';
       counts.set(key, (counts.get(key) ?? 0) + 1);
       if (key === 'step-3-placeholder' && !/^Regional School District \d+$/.test(unit.name)) {
@@ -426,16 +431,17 @@ describe('Connecticut statute pass, school', () => {
         ['school-governance', 3],
       ]);
     }
-    // A town's board and a regional board are placeholder offices, which take no power rows until
-    // their seats are known (PIPE-expand step 2).
-    for (const unit of [WEST_HARTFORD, ANDOVER, REGION_8]) {
+    // Town boards have unknown seat counts (`seat_count_known: false`) and still carry their
+    // statutory power rows; regional boards remain placeholders with no power rows.
+    for (const unit of [WEST_HARTFORD, ANDOVER]) {
       const office = mergedOffice(unit);
-      expect(office.placeholder, unit).toBe(true);
-      expect(
-        merged.expand.officePowers.filter((p) => p.office_key === office.slug),
-        unit,
-      ).toEqual([]);
+      expect(office.placeholder, unit).toBe(false);
+      expect(office.seat_count_known, unit).toBe(false);
+      expect(rowsOf(unit), unit).toEqual(quotedRows('town-board-of-education'));
     }
+    const regional = mergedOffice(REGION_8);
+    expect(regional.placeholder).toBe(true);
+    expect(merged.expand.officePowers.filter((p) => p.office_key === regional.slug)).toEqual([]);
   });
 
   it('defaults are replaced only where the statute speaks', async () => {
@@ -507,10 +513,11 @@ describe('Connecticut statute pass, school', () => {
     };
     expect(columns(HARTFORD)).toEqual(['none', 0, 'year', 0, null, null]);
     expect(columns(WATERBURY)).toEqual(['none', 0, 'year', 0, null, null]);
-    // A placeholder office carries no pay column at all (PIPE-expand step 2).
-    for (const unit of [WEST_HARTFORD, ANDOVER, REGION_8]) {
-      expect(columns(unit), unit).toEqual([null, null, null, null, null, null]);
+    for (const unit of [WEST_HARTFORD, ANDOVER]) {
+      expect(columns(unit), unit).toEqual(['none', 0, 'year', 0, null, null]);
     }
+    // A placeholder regional board carries no pay column at all.
+    expect(columns(REGION_8)).toEqual([null, null, null, null, null, null]);
   });
 
   it('elected superintendents, regents and township officers', () => {

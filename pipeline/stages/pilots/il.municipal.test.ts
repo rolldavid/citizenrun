@@ -541,7 +541,7 @@ describe('Illinois statute pass, municipal', () => {
       );
     }
     // 65 ILCS 5/3.1-10-15 starts every other municipal term at the first meeting after the results,
-    // a day no rule fixes; highway commissioners wait on a direct statutory citation.
+    // a day no rule fixes.
     for (const key of [
       'mayor',
       'village-president',
@@ -551,11 +551,20 @@ describe('Illinois statute pass, municipal', () => {
       'town-clerk',
       'city-clerk',
       'city-treasurer',
-      'highway-commissioner',
       ...ALDERPERSON_KEYS,
     ]) {
       expect(entry(key).term_start, key).toBeNull();
     }
+    const highwayStart = entry('highway-commissioner').term_start;
+    expect(highwayStart?.value).toEqual({
+      month: 5,
+      day: null,
+      nth_weekday: { n: 3, weekday: 'mon' },
+      year_offset: 0,
+    });
+    expect(highwayStart === null ? null : termStartDate(highwayStart.value, 2025)).toBe(
+      '2025-05-19',
+    );
   });
 
   it('uses the 1981 cycle for the three elected township offices of 10 ILCS 5/2A-33', () => {

@@ -5,6 +5,7 @@ import {
   IsoInstantSchema,
   RefIdSchema,
   StateCodeSchema,
+  effectiveOpeningDate,
 } from '@citizenrun/shared';
 import type { BResult, FreshnessFamily } from '@citizenrun/shared';
 import { BRecordBodySchema } from '@citizenrun/shared/kinds';
@@ -91,6 +92,7 @@ const ByOfficeTypeSchema = z.strictObject({
   confidence: z.strictObject({ high: n, medium: n, low: n }),
   // D-942: written by every bundle from the data lane; absent in a report written before it.
   pay_max_known: n.optional(),
+  pay_min_known: n.optional(),
   benefits_known: n.optional(),
   full_time_known: n.optional(),
   /** Offices whose pay proof is High. */
@@ -431,13 +433,15 @@ function freshnessCounts(
   const counts = Object.fromEntries(
     FRESHNESS_FAMILIES.map((family) => [family, { fields: 0, past_target: 0 }]),
   ) as Record<FreshnessFamily, { fields: number; past_target: number }>;
-  const windowOpen = rows.filing_tracks.some(
-    (track) =>
-      track.opens_on !== null &&
+  const windowOpen = rows.filing_tracks.some((track) => {
+    const opensOn = effectiveOpeningDate(track);
+    return (
+      opensOn !== null &&
       track.closes_on !== null &&
-      track.opens_on <= ctx.today &&
-      ctx.today <= track.closes_on,
-  );
+      opensOn <= ctx.today &&
+      ctx.today <= track.closes_on
+    );
+  });
   const fields: FreshnessRow[] = [];
   for (const table of FRESHNESS_TABLES) {
     for (const row of rows[table]) fields.push(freshnessRow(table, state, row));
@@ -513,6 +517,8 @@ export async function bundleWindows(
                 electionDate: election.election_date,
                 opensOn: track.opens_on,
                 closesOn: track.closes_on,
+                petitionOpens: track.petition_opens,
+                ...(track.opening_basis !== undefined ? { openingBasis: track.opening_basis } : {}),
               },
             ]
           : [];
@@ -988,6 +994,9 @@ function stateStats(
     entry.offices += 1;
     if (office.pay_annual_cents !== null || office.pay_amount_cents !== null) entry.pay_known += 1;
     if (office.pay_max_cents !== null) entry.pay_max_known = (entry.pay_max_known ?? 0) + 1;
+    if ((office.pay_min_cents ?? null) !== null) {
+      entry.pay_min_known = (entry.pay_min_known ?? 0) + 1;
+    }
     if (office.benefits !== null) entry.benefits_known = (entry.benefits_known ?? 0) + 1;
     if (office.full_time !== null) entry.full_time_known = (entry.full_time_known ?? 0) + 1;
     if (office.field_meta['pay_amount_cents']?.confidence === 'high') {

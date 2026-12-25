@@ -1,4 +1,11 @@
-import { FRIDAY, daysBefore, federalHolidays, rulesFor, weekdayOf } from '@citizenrun/rules';
+import {
+  FRIDAY,
+  daysBefore,
+  federalHolidays,
+  openingNotSet,
+  rulesFor,
+  weekdayOf,
+} from '@citizenrun/rules';
 import type { BElection } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
@@ -331,5 +338,35 @@ describe('tracksFor', () => {
         'independent',
       )?.signatures,
     ).toBeNull();
+  });
+
+  it('emits opening_basis not_set_by_law with opens_on null and field_meta.opens_on proof', () => {
+    const election = electionOf(`${COUNCIL_1}|2027-11-02|general|`);
+    const rulesWithNotSet = {
+      ...ZZ_RULES,
+      filingTracks: (input: Parameters<typeof ZZ_RULES.filingTracks>[0]) =>
+        ZZ_RULES.filingTracks(input).map((track) => ({
+          ...track,
+          opensOn: openingNotSet(track.closesOn.citation, '2026-12-23', [
+            track.closesOn.citation.citation,
+          ]),
+        })),
+    };
+    const result = tracksFor({
+      election,
+      ref: COUNCIL_1_REF,
+      state: 'ZZ',
+      rules: rulesWithNotSet,
+      now: ZZ_NOW,
+      newestRetrievedOn: null,
+    });
+    expect(result.kept).toHaveLength(1);
+    const [track] = result.kept;
+    expect(track?.opens_on).toBeNull();
+    expect(track?.opening_basis).toBe('not_set_by_law');
+    expect(track?.field_meta['opens_on']).toMatchObject({
+      source_url: CODE_URL,
+      confidence: 'medium',
+    });
   });
 });

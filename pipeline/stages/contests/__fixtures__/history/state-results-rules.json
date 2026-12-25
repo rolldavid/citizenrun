@@ -1,0 +1,138 @@
+{
+  "note": "Local contests across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, and NM) exercising the state-results local contest title rules.",
+  "groups": [
+    {"state":"NC","source":"nc-enrs","year":2025,"office_text":"CITY OF ASHEVILLE MAYOR","district_text":null,"jurisdiction_text":"Buncombe","county_fips":"37021","key":"NC|census:940001|mayor|all"},
+    {"state":"NC","source":"nc-enrs","year":2025,"office_text":"TOWN OF APEX TOWN COUNCIL AT-LARGE","district_text":"AT-LARGE","jurisdiction_text":"Wake","county_fips":"37183","key":"NC|census:940002|city-council|all"},
+    {"state":"NC","source":"nc-enrs","year":2026,"office_text":"WAKE COUNTY BOARD OF EDUCATION DISTRICT 3","district_text":"DISTRICT 3","jurisdiction_text":"Wake","county_fips":"37183","key":"NC|census:940003|school-board|district-3"},
+    {"state":"NC","source":"nc-enrs","year":2026,"office_text":"WAKE COUNTY BOARD OF COMMISSIONERS DISTRICT 1","district_text":"DISTRICT 1","jurisdiction_text":"Wake","county_fips":"37183","key":"NC|census:940004|county-commission|district-1"},
+    {"state":"NC","source":"nc-enrs","year":2026,"office_text":"WAKE SOIL AND WATER CONSERVATION DISTRICT SUPERVISOR","district_text":null,"jurisdiction_text":"Wake","county_fips":"37183","key":"NC|census:940005|soil-water-conservation-board|all"},
+    {"state":"NC","source":"nc-enrs","year":2025,"office_text":"SEDGEFIELD SANITARY DISTRICT BOARD MEMBERS","district_text":null,"jurisdiction_text":"Guilford","county_fips":"37081","key":"NC|census:940006|special-district-other|all"},
+
+    {"state":"WA","source":"wa-results","year":2025,"office_text":"City of Olympia Mayor","district_text":null,"jurisdiction_text":"Thurston","county_fips":"53067","key":"WA|census:940010|mayor|all"},
+    {"state":"WA","source":"wa-results","year":2025,"office_text":"City of Olympia Council Member Position No. 4","district_text":null,"jurisdiction_text":"Thurston","county_fips":"53067","key":"WA|census:940010|city-council|4"},
+    {"state":"WA","source":"wa-results","year":2025,"office_text":"Olympia School District No. 111 School Director District No. 2","district_text":null,"jurisdiction_text":"Thurston","county_fips":"53067","key":"WA|census:940011|school-board|2"},
+
+    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Dover Township Tax Collector 4 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940020|township-officer|all"},
+    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Dover Township Auditor 6 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940020|township-officer|all"},
+    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Dover Township Supervisor 6 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940020|township-board|all"},
+    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Red Lion Borough Mayor 4 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940021|mayor|all"},
+    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Red Lion Borough Council 4 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940021|city-council|all"},
+    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Red Lion Borough Tax Collector 4 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940021|city-officer|all"},
+    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Township Supervisor (6 Year) - Bullskin Twp","district_text":null,"jurisdiction_text":"Fayette","county_fips":"42051","key":"PA|census:940022|township-board|all"},
+    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Township Auditor (6 Year) - Bullskin Twp","district_text":null,"jurisdiction_text":"Fayette","county_fips":"42051","key":"PA|census:940022|township-officer|all"},
+    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Township Tax Collector (4 Year) - Bullskin Twp","district_text":null,"jurisdiction_text":"Fayette","county_fips":"42051","key":"PA|census:940022|township-officer|all"},
+    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Borough Mayor (4 Year) - Masontown Boro","district_text":null,"jurisdiction_text":"Fayette","county_fips":"42051","key":"PA|census:940023|mayor|all"},
+    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Borough Council (4 Year) - Masontown Boro","district_text":null,"jurisdiction_text":"Fayette","county_fips":"42051","key":"PA|census:940023|city-council|all"},
+    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"Borough Tax Collector (4 Year) - Masontown Boro","district_text":null,"jurisdiction_text":"Fayette","county_fips":"42051","key":"PA|census:940023|city-officer|all"},
+    {"state":"PA","source":"clarity-enr","year":2025,"office_text":"School Director - Red Lion Area School District (Region 1) 4 Year Term","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940024|school-board|all"},
+    {"state":"PA","source":"clarity-enr","year":2023,"office_text":"Township Supervisor 6yr for Dover Township","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940020|township-board|all"},
+    {"state":"PA","source":"clarity-enr","year":2023,"office_text":"Township Auditor 6yr for Dover Township","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940020|township-officer|all"},
+    {"state":"PA","source":"clarity-enr","year":2023,"office_text":"Borough Council 4yr for Red Lion Borough","district_text":null,"jurisdiction_text":"York","county_fips":"42133","key":"PA|census:940021|city-council|all"},
+
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Naperville Township Supervisor","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940030|township-board|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Naperville Township Clerk","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940030|township-officer|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Naperville Township Highway Commissioner","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940030|township-officer|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Naperville Township Trustees","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940030|township-board|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Naperville Township Assessor","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940030|county-assessor|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Supervisor for Algonquin Township","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940031|township-board|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Clerk for Algonquin Township","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940031|township-officer|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Highway Commissioner for Algonquin Township","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940031|township-officer|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Trustees for Algonquin Township","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940031|township-board|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Assessor for Algonquin Township","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940031|county-assessor|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Village of Addison Trustees","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940032|city-council|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Addison Village Trustees","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940032|city-council|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Trustee for the Village of Algonquin","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940033|city-council|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Village of Addison Village President","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940032|mayor|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For President for the Village of Algonquin","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940033|mayor|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Village of Addison Village Clerk","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940032|city-officer|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Clerk for the Village of Algonquin","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940033|city-officer|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Addison Park District Commissioners","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940034|special-district-other|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"Addison Public Library District Trustees","district_text":null,"jurisdiction_text":"DuPage","county_fips":"17043","key":"IL|census:940035|special-district-other|all"},
+    {"state":"IL","source":"clarity-enr","year":2025,"office_text":"For Trustees for Algonquin Public Library District","district_text":null,"jurisdiction_text":"McHenry","county_fips":"17111","key":"IL|census:940036|special-district-other|all"},
+
+    {"state":"GA","source":"ga-sos-results","year":2025,"office_text":"Mayor - City of Marietta","district_text":null,"jurisdiction_text":"Cobb","county_fips":"13067","key":"GA|census:940040|mayor|all"},
+    {"state":"GA","source":"ga-sos-results","year":2025,"office_text":"City of Marietta Mayor","district_text":null,"jurisdiction_text":"Cobb","county_fips":"13067","key":"GA|census:940040|mayor|all"},
+    {"state":"GA","source":"ga-sos-results","year":2025,"office_text":"City Council Post 2 - City of Marietta","district_text":null,"jurisdiction_text":"Cobb","county_fips":"13067","key":"GA|census:940040|city-council|2"},
+    {"state":"GA","source":"ga-sos-results","year":2025,"office_text":"Marietta City Council Ward 3","district_text":null,"jurisdiction_text":"Cobb","county_fips":"13067","key":"GA|census:940040|city-council|3"},
+    {"state":"GA","source":"ga-sos-results","year":2025,"office_text":"Marietta City Board of Education Ward 1","district_text":null,"jurisdiction_text":"Cobb","county_fips":"13067","key":"GA|census:940041|school-board|1"},
+
+    {"state":"UT","source":"ut-ltgov-results","year":2025,"office_text":"City of Orem City Council (4 year term) District 2","district_text":null,"jurisdiction_text":"Utah","county_fips":"49049","key":"UT|census:940050|city-council|2"},
+
+    {"state":"ID","source":"enhanced-voting","year":2025,"office_text":"Meridian City Council Seat 3","district_text":null,"jurisdiction_text":"Ada County","county_fips":"16001","key":"ID|census:940060|city-council|3"},
+
+    {"state":"LA","source":"la-results","year":2026,"office_text":"Member of School Board","district_text":"DISTRICT 4","jurisdiction_text":"Acadia Parish","county_fips":"22001","key":"LA|census:940070|school-board|district-4"},
+    {"state":"LA","source":"la-results","year":2026,"office_text":"Mayor","district_text":null,"jurisdiction_text":"City of Crowley","county_fips":"22001","key":"LA|census:940071|mayor|all"},
+    {"state":"LA","source":"la-results","year":2026,"office_text":"Aldermen","district_text":"WARD 2","jurisdiction_text":"City of Crowley","county_fips":"22001","key":"LA|census:940071|city-council|ward-2"},
+    {"state":"LA","source":"la-results","year":2026,"office_text":"Chief of Police","district_text":null,"jurisdiction_text":"City of Crowley","county_fips":"22001","key":"LA|census:940071|city-officer|all"},
+    {"state":"LA","source":"la-results","year":2026,"office_text":"Justice of the Peace","district_text":"DISTRICT 2","jurisdiction_text":"Acadia Parish","county_fips":"22001","key":"LA|census:940072|justice-of-the-peace|district-2"},
+    {"state":"LA","source":"la-results","year":2026,"office_text":"Constable","district_text":"WARD 3","jurisdiction_text":"Acadia Parish","county_fips":"22001","key":"LA|census:940072|county-row-other|ward-3"},
+
+    {"state":"VA","source":"va-results","year":2025,"office_text":"School Board","district_text":null,"jurisdiction_text":"Fairfax County","county_fips":"51059","key":"VA|census:940080|school-board|all"},
+    {"state":"VA","source":"va-results","year":2023,"office_text":"Board of Supervisors","district_text":null,"jurisdiction_text":"Fairfax County","county_fips":"51059","key":"VA|census:940081|county-commission|all"},
+    {"state":"VA","source":"va-results","year":2025,"office_text":"Town Council","district_text":"Herndon Town","jurisdiction_text":"Fairfax County","county_fips":"51059","key":"VA|census:940082|city-council|all"},
+    {"state":"VA","source":"va-results","year":2025,"office_text":"City Council","district_text":"Fairfax City","jurisdiction_text":"Fairfax City","county_fips":"51600","key":"VA|census:940083|city-council|all"},
+    {"state":"VA","source":"va-results","year":2025,"office_text":"Mayor","district_text":"Herndon Town","jurisdiction_text":"Fairfax County","county_fips":"51059","key":"VA|census:940082|mayor|all"},
+
+    {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Representative Town Meeting","district_text":"DISTRICT 1","jurisdiction_text":"Greenwich","county_fips":"09001","key":"CT|census:940090|township-board|district-1"},
+    {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Board of Finance Full Term","district_text":null,"jurisdiction_text":"Greenwich","county_fips":"09001","key":"CT|census:940090|township-officer|all"},
+    {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Board of Education Full Term","district_text":null,"jurisdiction_text":"Greenwich","county_fips":"09001","key":"CT|census:940091|school-board|all"},
+
+    {"state":"AL","source":"al-sos-results","year":2026,"office_text":"MEMBER, BALDWIN COUNTY BOARD OF EDUCATION, PL. NO. 2","district_text":null,"jurisdiction_text":"Baldwin","county_fips":"01003","key":"AL|census:940100|school-board|2"},
+
+    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"City Councilor Position 2","district_text":"Las Cruces City","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940110|city-council|all"},
+    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"City Mayor","district_text":"Las Cruces City","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940110|mayor|all"},
+    {"state":"NM","source":"nm-sos-results","year":2025,"office_text":"School Board Member Position 3","district_text":"Las Cruces Public Schools","jurisdiction_text":"Dona Ana","county_fips":"35013","key":"NM|census:940111|school-board|all"}
+  ],
+  "unplaced": [
+    {"state":"CT","source":"ct-sots-results","year":2025,"office_text":"Board of Finance To Fill Vacancy","district_text":null,"jurisdiction_text":"Greenwich"}
+  ],
+  "units": [
+    {"key":"census:940001","kind":"city","name":"Asheville city","county_geoids":["37021"],"active":true},
+    {"key":"census:940002","kind":"city","name":"Apex town","county_geoids":["37183"],"active":true},
+    {"key":"census:940003","kind":"school_district","name":"Wake County Schools","county_geoids":["37183"],"active":true},
+    {"key":"census:940004","kind":"county","name":"Wake County","county_geoids":["37183"],"active":true},
+    {"key":"census:940005","kind":"special_district","name":"Wake Soil and Water Conservation District","county_geoids":["37183"],"active":true},
+    {"key":"census:940006","kind":"special_district","name":"Sedgefield Sanitary District","county_geoids":["37081"],"active":true},
+
+    {"key":"census:940010","kind":"city","name":"Olympia city","county_geoids":["53067"],"active":true},
+    {"key":"census:940011","kind":"school_district","name":"Olympia School District","county_geoids":["53067"],"active":true},
+
+    {"key":"census:940020","kind":"township","name":"Dover township","county_geoids":["42133"],"active":true},
+    {"key":"census:940021","kind":"city","name":"Red Lion borough","county_geoids":["42133"],"active":true},
+    {"key":"census:940022","kind":"township","name":"Bullskin township","county_geoids":["42051"],"active":true},
+    {"key":"census:940023","kind":"city","name":"Masontown borough","county_geoids":["42051"],"active":true},
+    {"key":"census:940024","kind":"school_district","name":"Red Lion Area School District","county_geoids":["42133"],"active":true},
+
+    {"key":"census:940030","kind":"township","name":"Naperville township","county_geoids":["17043"],"active":true},
+    {"key":"census:940031","kind":"township","name":"Algonquin township","county_geoids":["17111"],"active":true},
+    {"key":"census:940032","kind":"city","name":"Addison village","county_geoids":["17043"],"active":true},
+    {"key":"census:940033","kind":"city","name":"Algonquin village","county_geoids":["17111"],"active":true},
+    {"key":"census:940034","kind":"special_district","name":"Addison Park District","county_geoids":["17043"],"active":true},
+    {"key":"census:940035","kind":"special_district","name":"Addison Public Library District","county_geoids":["17043"],"active":true},
+    {"key":"census:940036","kind":"special_district","name":"Algonquin Public Library District","county_geoids":["17111"],"active":true},
+
+    {"key":"census:940040","kind":"city","name":"Marietta city","county_geoids":["13067"],"active":true},
+    {"key":"census:940041","kind":"school_district","name":"Marietta City Schools","county_geoids":["13067"],"active":true},
+
+    {"key":"census:940050","kind":"city","name":"Orem city","county_geoids":["49049"],"active":true},
+
+    {"key":"census:940060","kind":"city","name":"Meridian city","county_geoids":["16001"],"active":true},
+
+    {"key":"census:940070","kind":"school_district","name":"Acadia Parish School District","county_geoids":["22001"],"active":true},
+    {"key":"census:940071","kind":"city","name":"Crowley city","county_geoids":["22001"],"active":true},
+    {"key":"census:940072","kind":"county","name":"Acadia Parish","county_geoids":["22001"],"active":true},
+
+    {"key":"census:940080","kind":"school_district","name":"Fairfax County Public Schools","county_geoids":["51059"],"active":true},
+    {"key":"census:940081","kind":"county","name":"Fairfax County","county_geoids":["51059"],"active":true},
+    {"key":"census:940082","kind":"city","name":"Herndon town","county_geoids":["51059"],"active":true},
+    {"key":"census:940083","kind":"city","name":"Fairfax city","county_geoids":["51600"],"active":true},
+
+    {"key":"census:940090","kind":"township","name":"Greenwich town","county_geoids":["09001"],"active":true},
+    {"key":"census:940091","kind":"school_district","name":"Greenwich Town Schools","county_geoids":["09001"],"active":true},
+
+    {"key":"census:940100","kind":"school_district","name":"Baldwin County School District","county_geoids":["01003"],"active":true},
+
+    {"key":"census:940110","kind":"city","name":"Las Cruces city","county_geoids":["35013"],"active":true},
+    {"key":"census:940111","kind":"school_district","name":"Las Cruces Public Schools","county_geoids":["35013"],"active":true}
+  ]
+}

@@ -219,7 +219,7 @@ describe('Citywide mayor service corroboration', () => {
     const start = out.template.government_types
       .find((t) => t.key === 'city')
       ?.offices.find((o) => o.key === 'nyc-mayor')?.term_start;
-    if (!start) throw Error('no term start');
+    if (!start || 'kind' in start.value) throw Error('no term start');
     start.value.day = 2;
     expect(reviewedTerm(out, now)).toBeNull();
   });

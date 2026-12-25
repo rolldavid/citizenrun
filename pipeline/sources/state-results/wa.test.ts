@@ -5,12 +5,17 @@ import { decodeText } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
 import {
+  WA_JURISDICTION_URL,
   WA_RESULTS_COLUMNS,
   allCountiesCsvUrl,
+  parseWaEnhancedData,
+  parseWaJurisdiction,
   parseWaText,
+  waElectionDataUrl,
   waExportPageUrl,
   waResults,
 } from './wa.ts';
+import { tableContext } from '../__fixtures__/state-results-1/zz-fetcher.fixtures.ts';
 
 const DIR = join(import.meta.dirname, '../../__fixtures__/state-results/wa');
 
@@ -96,5 +101,89 @@ describe('wa-results export page', () => {
         waExportPageUrl('2026-11-03'),
       ),
     ).toBeNull();
+  });
+});
+
+describe('wa-results Enhanced Voting (2026+)', () => {
+  const jurisdictionJson = JSON.stringify({
+    elections: [
+      {
+        publicElectionId: '20261103',
+        electionDate: '2026-11-03T00:00:00Z',
+        name: [{ languageId: 'en', text: '2026 General' }],
+      },
+      {
+        publicElectionId: '20260804',
+        electionDate: '2026-08-04T00:00:00Z',
+        name: [{ languageId: 'en', text: '2026 Primary' }],
+      },
+    ],
+  });
+
+  const dataJson = (official: boolean) =>
+    JSON.stringify({
+      jurisdiction: { name: [{ languageId: 'en', text: 'Washington' }] },
+      election: {
+        name: [{ languageId: 'en', text: '2026 General' }],
+        electionDate: '2026-11-03T00:00:00Z',
+        isOfficialResults: official,
+        isPrimary: false,
+      },
+      ballotItems: [
+        {
+          name: [{ languageId: 'en', text: 'Congressional District 1 - U.S. Representative' }],
+          voteFor: [{ languageId: 'en', text: 'Vote For 1' }],
+          contestType: 'Candidate',
+          summaryResults: {
+            ballotOptions: [
+              {
+                name: [{ languageId: 'en', text: 'Fixture Candidate A' }],
+                voteCount: 1500,
+                party: { abbreviation: 'DEM' },
+                isWriteIn: false,
+                isQualifiedWriteIn: false,
+              },
+              {
+                name: [{ languageId: 'en', text: 'Fixture Candidate B' }],
+                voteCount: 1200,
+                party: { abbreviation: 'REP' },
+                isWriteIn: false,
+                isQualifiedWriteIn: false,
+              },
+            ],
+          },
+        },
+      ],
+    });
+
+  it('lists 2026+ dates, downloads Enhanced Voting JSON, parses tallies, and verifies official flag', async () => {
+    const enc = new TextEncoder();
+    const { ctx, fetcher } = tableContext({
+      [WA_JURISDICTION_URL]: enc.encode(jurisdictionJson),
+      [waElectionDataUrl('20261103')]: enc.encode(dataJson(true)),
+    });
+    expect(parseWaJurisdiction(enc.encode(jurisdictionJson))).toHaveLength(2);
+    expect(await waResults.listDates(ctx)).toEqual(['2026-08-04', '2026-11-03']);
+    const stored = await waResults.fetchDate(ctx, '2026-11-03', null);
+    expect(stored?.url).toBe(waElectionDataUrl('20261103'));
+    expect(fetcher.calls.map((c) => c.url)).toEqual([
+      WA_JURISDICTION_URL,
+      waElectionDataUrl('20261103'),
+    ]);
+    const raw = await ctx.bucket.getBytes(stored?.objectKey ?? '');
+    expect(raw).not.toBeNull();
+    const tallies = parseWaEnhancedData(raw ?? new Uint8Array());
+    expect(tallies).toHaveLength(1);
+    expect(tallies[0]).toMatchObject({
+      contestName: 'Congressional District 1 - U.S. Representative',
+      electionLabel: '2026 General',
+      magnitude: 1,
+    });
+    if (stored === null || raw === null) throw new Error('expected stored export');
+    expect(await waResults.certifiedStored?.(stored, raw)).toBe(true);
+    expect(await waResults.certifiedStored?.(stored, enc.encode(dataJson(false)))).toBe(false);
+    expect(await waResults.certifiedStored?.(stored, bytes('20250805_AllCounties.csv'))).toBe(
+      false,
+    );
   });
 });

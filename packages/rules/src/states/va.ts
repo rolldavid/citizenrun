@@ -658,9 +658,10 @@ function filingProof(office: OfficeRef, contest: ContestRef, track: TrackOut): T
       'For a candidate for director of a soil and water conservation district created pursuant to Article 3 (§ 10.1-506 et seq.) of Chapter 5 of Title 10.1, 25 signatures',
     );
   if (
-    governing &&
-    type === 'school-board' &&
-    office.templateKey === 'virginia-beach-school-board-at-large'
+    mayor ||
+    (governing &&
+      type === 'school-board' &&
+      office.templateKey === 'virginia-beach-school-board-at-large')
   )
     signatures = fixed(
       125,

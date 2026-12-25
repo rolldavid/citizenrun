@@ -204,12 +204,14 @@ function resolveScMunicipal(row: AllowedFilingRow, parse: ParseContext): string 
   );
 }
 
+const PRIMARY_PARTY_TAIL = /\s+-\s+(?:DEM|REP|LIB|GRN|CON|WF|ALL|UCP)$/iu;
+
 /**
  * The candidate list's row of a contest: the office without the county it names, and that county
  * (`Greenville County`) as the row's county, else the county that holds every vote of the contest.
  */
 export function scListRow(row: AllowedFilingRow): AllowedFilingRow {
-  const text = row.office_text.replace(/\s+/gu, ' ').trim();
+  const text = row.office_text.replace(/\s+/gu, ' ').trim().replace(PRIMARY_PARTY_TAIL, '').trim();
   const named = COUNTY_BEFORE.exec(text) ?? COUNTY_AFTER.exec(text);
   const office = named?.groups?.['office'];
   const county = named?.groups?.['county'];

@@ -1111,18 +1111,20 @@ function nonpartisanTrack(office: OfficeRef, contest: ContestRef): TrackOut | nu
   if (office.jurisdictionKind === 'city') {
     // R.C. 3513.251 reaches a municipal corporation of fewer than two thousand people.
     const due = lastDay(unrolled, VILLAGE_DEADLINE, election);
-    const village =
-      regular2027 &&
+    const statutoryVillage =
+      office.state === STATE &&
+      contest.party === null &&
       office.partisan === false &&
       office.schedule === 'oh_municipal_general' &&
       VILLAGE_OFFICES.get(office.templateKey) === office.officeTypeId &&
       office.population !== null &&
       office.population >= 0 &&
       office.population < 2000;
+    const village = regular2027 && statutoryVillage;
     return {
       ...emptyTrack('nonpartisan', due),
       fee: village ? filingFee2027(14) : null,
-      whereToFile: village
+      whereToFile: statutoryVillage
         ? {
             value: 'the board of elections',
             citation: cite(
