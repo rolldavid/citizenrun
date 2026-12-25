@@ -203,28 +203,50 @@ describe('pipeline-money workflow', () => {
     );
   });
 
-  it('the daily job published and upload steps keep their bundle and production conditions', () => {
+  it('the daily job outputs its published version without uploading a workflow artifact, and promote packs from home', () => {
     const dailySteps = steps(job('daily'));
     const published = dailySteps.find((step) => step.id === 'published') ?? {};
-    const upload = dailySteps.find((step) => usesAction(step, 'actions/upload-artifact')) ?? {};
     expect(condition(published)).toBe('${{ !cancelled() }}');
-    expect(condition(upload)).toBe(
-      `\${{ ${PRODUCTION_READY} && steps.published.outputs.version != '' }}`,
-    );
+    expect(dailySteps.some((step) => usesAction(step, 'actions/upload-artifact'))).toBe(false);
+    expect(dailySteps.some((step) => usesAction(step, 'actions/download-artifact'))).toBe(false);
     const ready = {
       failedBefore: false,
       outcomes: {},
       vars: { RAILWAY_PRODUCTION_READY: 'true' },
     };
-    const version = { 'published.version': '20261204T120000Z-money' };
     expect(runs(condition(published), ready)).toBe(true);
-    expect(runs(condition(upload), ready, version)).toBe(true);
-    expect(runs(condition(upload), ready, {})).toBe(false);
-    expect(
-      runs(condition(upload), { ...ready, vars: { RAILWAY_PRODUCTION_READY: 'false' } }, version),
-    ).toBe(false);
     expect(asMap(job('weekly').outputs, 'outputs').version).toBe(
       '${{ steps.chain.outputs.version }}',
+    );
+    const pullSteps = steps(job('reports-pull'));
+    expect(pullSteps.some((step) => usesAction(step, 'actions/upload-artifact'))).toBe(false);
+    const pushStep = pullSteps.find((step) => runOf(step).includes('money-exports push')) ?? {};
+    expect(runOf(pushStep)).toBe(
+      'pnpm run pipeline money-exports push --from "$RUNNER_TEMP/money-exports"',
+    );
+    expect(asMap(pushStep.env, 'push env')).toEqual({
+      DATA_BUCKET: '${{ vars.HOME_DATA_BUCKET }}',
+      DATA_ENDPOINT: '${{ vars.HOME_DATA_ENDPOINT }}',
+      DATA_REGION: '${{ vars.HOME_DATA_REGION }}',
+      DATA_ACCESS_KEY_ID: '${{ secrets.HOME_DATA_ACCESS_KEY_ID }}',
+      DATA_SECRET_ACCESS_KEY: '${{ secrets.HOME_DATA_SECRET_ACCESS_KEY }}',
+    });
+    const promoteSteps = steps(job('promote'));
+    expect(promoteSteps.some((step) => usesAction(step, 'actions/download-artifact'))).toBe(false);
+    const packStep = promoteSteps.find((step) => runOf(step).includes('--pack')) ?? {};
+    const fromStep = promoteSteps.find((step) => runOf(step).includes('--from')) ?? {};
+    expect(runOf(packStep)).toBe(
+      'pnpm run pipeline promote --version "$VERSION" --pack "$RUNNER_TEMP/promote"',
+    );
+    expect(asMap(packStep.env, 'pack env')).toEqual({
+      DATA_BUCKET: '${{ vars.HOME_DATA_BUCKET }}',
+      DATA_ENDPOINT: '${{ vars.HOME_DATA_ENDPOINT }}',
+      DATA_REGION: '${{ vars.HOME_DATA_REGION }}',
+      DATA_ACCESS_KEY_ID: '${{ secrets.HOME_DATA_ACCESS_KEY_ID }}',
+      DATA_SECRET_ACCESS_KEY: '${{ secrets.HOME_DATA_SECRET_ACCESS_KEY }}',
+    });
+    expect(runOf(fromStep)).toBe(
+      'pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/promote"',
     );
   });
 
@@ -325,13 +347,11 @@ describe('pipeline-money workflow', () => {
     }
   });
 
-  it('no step uploads a path under raw/, funding-private/ or notices-private/, and no new secret is named', () => {
-    for (const value of Object.values(jobs())) {
+  it('no step uploads or downloads a workflow artifact, and only expected secrets are named', () => {
+    for (const [id, value] of Object.entries(jobs())) {
       for (const step of steps(value)) {
-        if (usesAction(step, 'actions/upload-artifact')) {
-          const path = String(asMap(step.with, 'with').path);
-          expect(path).not.toMatch(/(^|[/\s'"])(raw|funding-private|notices-private)\//);
-        }
+        expect(usesAction(step, 'actions/upload-artifact'), id).toBe(false);
+        expect(usesAction(step, 'actions/download-artifact'), id).toBe(false);
       }
     }
     const secrets = [
@@ -341,6 +361,8 @@ describe('pipeline-money workflow', () => {
       'DATA_ACCESS_KEY_ID',
       'DATA_SECRET_ACCESS_KEY',
       'FEC_API_KEY',
+      'HOME_DATA_ACCESS_KEY_ID',
+      'HOME_DATA_SECRET_ACCESS_KEY',
     ]);
   });
 });
@@ -719,9 +741,9 @@ describe('pipeline-money.yml and state lobbying', () => {
     );
     const bundle = stepOf(list, 'money-bundle');
     expect(bundle).toBeGreaterThan(test);
-    // Every step that builds or downloads waits for changed=true.
+    // Every step that builds or fetches exports waits for changed=true.
     for (const step of list.slice(test + 1)) {
-      if (runOf(step).includes('money-bundle') || usesAction(step, 'actions/download-artifact')) {
+      if (runOf(step).includes('money-bundle') || runOf(step).includes('money-exports fetch')) {
         expect(condition(step)).toBe(`\${{ !cancelled() && ${CHANGED} }}`);
       }
     }
@@ -864,11 +886,11 @@ describe('pipeline-money.yml and the donor categories', () => {
     // A failed pass keeps what it wrote; the build still runs over the partials there are.
     expect(condition(list[bulk] ?? {})).toBe('${{ !cancelled() }}');
     expect(condition(list[build] ?? {})).toBe('${{ !cancelled() }}');
-    // Every step that bundles or downloads waits for changed=true, and only money-bundle publishes.
+    // Every step that bundles or fetches exports waits for changed=true, and only money-bundle publishes.
     const bundle = stepOf(list, 'money-bundle');
     expect(bundle).toBeGreaterThan(build);
     for (const step of list.slice(build + 1)) {
-      if (runOf(step).includes('money-bundle') || usesAction(step, 'actions/download-artifact')) {
+      if (runOf(step).includes('money-bundle') || runOf(step).includes('money-exports fetch')) {
         expect(condition(step)).toBe(`\${{ !cancelled() && ${BUILD_CHANGED} }}`);
       }
     }
@@ -967,10 +989,7 @@ describe('pipeline-money.yml and the state money refresh (D-945)', () => {
       'pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"',
     );
     expect(asMap(daily.outputs, 'outputs').version).toBe('${{ steps.published.outputs.version }}');
-    const upload = list.find((step) => usesAction(step, 'actions/upload-artifact'));
-    expect(condition(upload ?? {})).toBe(
-      `\${{ !cancelled() && ${PRODUCTION_READY} && steps.published.outputs.version != '' }}`,
-    );
+    expect(list.some((step) => usesAction(step, 'actions/upload-artifact'))).toBe(false);
     expect(job('promote').needs).toContain('state-daily');
     expect(condition(job('promote'))).toContain("needs.state-daily.outputs.version != ''");
   });
@@ -1000,8 +1019,8 @@ describe('pipeline-money.yml and the state money refresh (D-945)', () => {
     expect(condition(state)).toBe(`\${{ ${ends} }}`);
     expect(asMap(state.env, 'env').STATES).toBe('${{ steps.due.outputs.states }}');
     expect(condition(stepById('state-due', 'bundle'))).toBe(`\${{ !cancelled() && ${ends} }}`);
-    const download = list.find((step) => usesAction(step, 'actions/download-artifact'));
-    expect(condition(download ?? {})).toBe(`\${{ !cancelled() && ${ends} }}`);
+    const fetchStep = list.find((step) => runOf(step).includes('money-exports fetch'));
+    expect(condition(fetchStep ?? {})).toBe(`\${{ !cancelled() && ${ends} }}`);
 
     // The due step: only the states= line reaches the output, and a failed command fails it.
     const dueRun = runOf(list[first] ?? {});
@@ -1133,10 +1152,7 @@ describe('pipeline-money.yml and a campaign own spending (D-945)', () => {
       }),
     ).toBe(true);
     expect(asMap(own.outputs, 'outputs').version).toBe('${{ steps.published.outputs.version }}');
-    const upload = list.find((step) => usesAction(step, 'actions/upload-artifact'));
-    expect(condition(upload ?? {})).toBe(
-      `\${{ !cancelled() && ${PRODUCTION_READY} && steps.published.outputs.version != '' }}`,
-    );
+    expect(list.some((step) => usesAction(step, 'actions/upload-artifact'))).toBe(false);
     expect(job('promote').needs).toContain('own-spending');
     expect(condition(job('promote'))).toContain("needs.own-spending.outputs.version != ''");
     expect(asMap(job('promote').env, 'promote env').VERSION).toContain(

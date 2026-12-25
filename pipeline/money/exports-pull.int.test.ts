@@ -6,7 +6,12 @@ import { NO_FETCHER, createRunContext } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { exportRows, ndjsonGz, writeExports } from './bundle-testing.ts';
-import { pullMoneyExports } from './exports-pull.ts';
+import {
+  PULLED_MONEY_EXPORTS_PREFIX,
+  fetchMoneyExports,
+  pullMoneyExports,
+  pushMoneyExports,
+} from './exports-pull.ts';
 import { RAW_ENV } from './raw-testing.ts';
 
 const NOW = new Date('2026-12-07T10:37:00.000Z');
@@ -112,5 +117,55 @@ describe('money-exports pull', () => {
     const logged = lines.map((line) => line.raw).join('\n');
     expect(logged).not.toContain(marker);
     expect(logged).not.toContain('fixture-marker');
+  });
+});
+
+describe('money-exports push and fetch', () => {
+  it('round-trips pulled exports through the home bucket and prunes stale keys', async () => {
+    const { ctx: prodCtx, bucket: prod } = await context();
+    const { bucket: home } = await getTestBucket('target');
+    const { log } = captureLogger();
+    const homeCtx = createRunContext({
+      env: RAW_ENV,
+      now: NOW,
+      bucket: home,
+      fetcher: NO_FETCHER,
+      log,
+    });
+
+    await writeExports(prod, { reports: [1, 2], overrides: [101] });
+    const pulled = await tempDir();
+    await pullMoneyExports(prodCtx, { out: pulled });
+
+    const staleKey = `${PULLED_MONEY_EXPORTS_PREFIX}record-reports/2026-01-01/old.ndjson.gz`;
+    await home.putBytes(staleKey, Buffer.from('stale'), 'application/gzip');
+
+    const pushed = await pushMoneyExports(homeCtx, { from: pulled });
+    expect(pushed).toEqual({ reportFiles: 1, overrideFiles: 1, deletedKeys: 1, skippedKeys: 0 });
+    expect(await home.head(staleKey)).toBeNull();
+
+    const fetchedDir = await tempDir();
+    const fetched = await fetchMoneyExports(homeCtx, { out: fetchedDir });
+    expect(fetched).toEqual({ reportFiles: 1, overrideFiles: 1 });
+    expect(await filesUnder(fetchedDir)).toEqual([
+      'record-overrides/current.ndjson.gz',
+      'record-reports/2026-12-02/export-1.ndjson.gz',
+    ]);
+    for (const key of await filesUnder(fetchedDir)) {
+      expect(Buffer.from(await readFile(join(fetchedDir, key)))).toEqual(
+        Buffer.from((await prod.getBytes(key)) ?? []),
+      );
+    }
+
+    // Pushing an empty folder clears stale exports from the home bucket.
+    const empty = await tempDir();
+    const cleared = await pushMoneyExports(homeCtx, { from: empty });
+    expect(cleared).toEqual({ reportFiles: 0, overrideFiles: 0, deletedKeys: 2, skippedKeys: 0 });
+    const fetchedEmpty = await tempDir();
+    expect(await fetchMoneyExports(homeCtx, { out: fetchedEmpty })).toEqual({
+      reportFiles: 0,
+      overrideFiles: 0,
+    });
+    expect(await filesUnder(fetchedEmpty)).toEqual([]);
   });
 });

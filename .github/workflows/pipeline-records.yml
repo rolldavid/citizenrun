@@ -68,11 +68,11 @@ concurrency:
   queue: max
 
 # The staging jobs read the staging Environment's data bucket and run once staging exists; the
-# production jobs run once production exists (D-561). A notice list is written straight into the
-# data bucket of the Environment its dispatch names, never through an artifact (D-588). Logs print
-# counts only, and no step uploads anything from raw/, funding-private/ or notices-private/ (D-116):
-# the artifacts hold the worker's exports and the published bundle's open files only. Dispatch
-# inputs reach a script only through env, checked against their pattern first.
+# production jobs run once production exists. A notice list is written straight into the data
+# bucket of the Environment its dispatch names, never through an artifact. Logs print counts only,
+# and no bundle or export is uploaded as a workflow artifact: reports-pull writes exports into the
+# home bucket and promote packs directly from it. Only the tiny documents-changed scope mark uses
+# an artifact. Dispatch inputs reach a script only through env, checked against their pattern first.
 # As for full bundles, records publishers read every jurisdiction and the previous bundle.
 # Allow 12 GiB of old space on the 16 GiB hosted runner, including manual bundle dispatches.
 jobs:
@@ -93,14 +93,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # The command copies the shared record-reports/ and record-overrides/ exports.
+      # The command copies the shared record-reports/ and record-overrides/ exports into the home bucket.
       - run: pnpm run pipeline money-exports pull --out "$RUNNER_TEMP/records-exports"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: records-exports
-          path: ${{ runner.temp }}/records-exports
-          retention-days: 1
-          if-no-files-found: ignore
+      - run: pnpm run pipeline money-exports push --from "$RUNNER_TEMP/records-exports"
+        env:
+          DATA_BUCKET: ${{ vars.HOME_DATA_BUCKET }}
+          DATA_ENDPOINT: ${{ vars.HOME_DATA_ENDPOINT }}
+          DATA_REGION: ${{ vars.HOME_DATA_REGION }}
+          DATA_ACCESS_KEY_ID: ${{ secrets.HOME_DATA_ACCESS_KEY_ID }}
+          DATA_SECRET_ACCESS_KEY: ${{ secrets.HOME_DATA_SECRET_ACCESS_KEY }}
 
   congress:
     needs: reports-pull
@@ -124,11 +125,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - if: ${{ needs.reports-pull.result == 'success' }}
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
-        with:
-          name: records-exports
-          path: ${{ runner.temp }}/records-exports
+        run: pnpm run pipeline money-exports fetch --out "$RUNNER_TEMP/records-exports"
       # A failed records-congress keeps its last good output (PIPE-runner), so the steps after it
       # still run on that output: the executive actions, the US build and the bundle are not held
       # back, and the job still fails so the failure is seen.
@@ -153,13 +151,6 @@ jobs:
           v=''
           if [ -f "$f" ]; then v="$(node -e 'process.stdout.write(String(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version ?? ""))' "$f")"; fi
           if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
-      - if: ${{ !cancelled() && steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: records-${{ steps.published.outputs.version }}
-          path: ${{ runner.temp }}/records-artifact
-          retention-days: 1
-          if-no-files-found: error
 
   states-plan:
     # The weekly cron, or a dispatch of records-states; states-ingest and states-build follow its
@@ -262,11 +253,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - if: ${{ needs.reports-pull.result == 'success' }}
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
-        with:
-          name: records-exports
-          path: ${{ runner.temp }}/records-exports
+        run: pnpm run pipeline money-exports fetch --out "$RUNNER_TEMP/records-exports"
       - env:
           STATES: ${{ needs.states-plan.outputs.states }}
           SCOPE: ${{ inputs.scope }}
@@ -301,13 +289,6 @@ jobs:
           v=''
           if [ -f "$f" ]; then v="$(node -e 'process.stdout.write(String(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version ?? ""))' "$f")"; fi
           if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
-      - if: ${{ steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: records-${{ steps.published.outputs.version }}
-          path: ${{ runner.temp }}/records-artifact
-          retention-days: 1
-          if-no-files-found: error
 
   weekly-words:
     needs: states-plan
@@ -518,14 +499,11 @@ jobs:
         run: |
           marks="$RUNNER_TEMP/documents-changed"
           if [ -d "$marks" ] && [ -n "$(ls -A "$marks")" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
-      # The exports artifact exists only when reports-pull ran (production and a schedule or a
-      # records-states dispatch). Without it the bundle reads the exports already in the home.
+      # Pulled exports exist only when reports-pull ran (production and a schedule or a
+      # records-states dispatch). Without them the bundle reads the exports already in the home.
       - if: ${{ !cancelled() && steps.changed.outputs.changed == 'true' && needs.reports-pull.result == 'success' }}
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
-        with:
-          name: records-exports
-          path: ${{ runner.temp }}/records-exports
+        run: pnpm run pipeline money-exports fetch --out "$RUNNER_TEMP/records-exports"
       # Every scope's documents output is read by the bundle itself, so no records-build runs here.
       - if: ${{ !cancelled() && steps.changed.outputs.changed == 'true' }}
         run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
@@ -538,13 +516,6 @@ jobs:
           v=''
           if [ -f "$f" ]; then v="$(node -e 'process.stdout.write(String(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version ?? ""))' "$f")"; fi
           if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
-      - if: ${{ !cancelled() && steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: records-${{ steps.published.outputs.version }}
-          path: ${{ runner.temp }}/records-artifact
-          retention-days: 1
-          if-no-files-found: error
 
   executive-checks:
     needs: reports-pull
@@ -575,11 +546,8 @@ jobs:
           set -o pipefail
           pnpm -s run pipeline records-executive --scope all --checks-only | while IFS= read -r line; do printf '%s\n' "$line" >&2; printf '%s\n' "$line"; done | grep -E '^(changed=(true|false)|build=\[.*\])$' >> "$GITHUB_OUTPUT"
       - if: ${{ !cancelled() && steps.checks.outputs.changed == 'true' && needs.reports-pull.result == 'success' }}
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
-        with:
-          name: records-exports
-          path: ${{ runner.temp }}/records-exports
+        run: pnpm run pipeline money-exports fetch --out "$RUNNER_TEMP/records-exports"
       # A written scope with a records body is built again to copy its part; the bundle reads the
       # other scopes' parts itself.
       - if: ${{ !cancelled() && steps.checks.outputs.changed == 'true' }}
@@ -607,13 +575,6 @@ jobs:
           v=''
           if [ -f "$f" ]; then v="$(node -e 'process.stdout.write(String(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version ?? ""))' "$f")"; fi
           if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
-      - if: ${{ !cancelled() && steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: records-${{ steps.published.outputs.version }}
-          path: ${{ runner.temp }}/records-artifact
-          retention-days: 1
-          if-no-files-found: error
 
   local:
     needs: reports-pull
@@ -638,11 +599,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - if: ${{ needs.reports-pull.result == 'success' }}
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
-        with:
-          name: records-exports
-          path: ${{ runner.temp }}/records-exports
+        run: pnpm run pipeline money-exports fetch --out "$RUNNER_TEMP/records-exports"
       # One process for every state, the day's one on the Legistar host: each client's head pass,
       # then the month's discovery pass while it is not done, then the backfill. A run that fails
       # leaves the last output, and the builds below apply the failure and age rules to it, so a
@@ -677,13 +635,6 @@ jobs:
           v=''
           if [ -f "$f" ]; then v="$(node -e 'process.stdout.write(String(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version ?? ""))' "$f")"; fi
           if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
-      - if: ${{ steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: records-${{ steps.published.outputs.version }}
-          path: ${{ runner.temp }}/records-artifact
-          retention-days: 1
-          if-no-files-found: error
 
   minutes:
     needs: reports-pull
@@ -709,11 +660,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - if: ${{ needs.reports-pull.result == 'success' }}
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
-        with:
-          name: records-exports
-          path: ${{ runner.temp }}/records-exports
+        run: pnpm run pipeline money-exports fetch --out "$RUNNER_TEMP/records-exports"
       # Discovery continues the states whose pass is under way or older than 30 days, oldest first.
       # A failure keeps the bodies found so far and never stops the daily check.
       - run: pnpm run pipeline records-minutes --discover --state all --max-units 400
@@ -752,13 +700,6 @@ jobs:
           v=''
           if [ -f "$f" ]; then v="$(node -e 'process.stdout.write(String(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version ?? ""))' "$f")"; fi
           if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
-      - if: ${{ steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: records-${{ steps.published.outputs.version }}
-          path: ${{ runner.temp }}/records-artifact
-          retention-days: 1
-          if-no-files-found: error
 
   socrata-catalog:
     # Monthly: the Socrata catalog's candidate council vote sets to reports/records/discovery/; it
@@ -827,13 +768,17 @@ jobs:
         run: |
           pattern='^[0-9]{8}T[0-9]{6}Z-records$'
           if ! [[ "$VERSION" =~ $pattern ]]; then echo "not a records version"; exit 1; fi
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: records-${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version || needs.minutes.outputs.version }}
-          path: ${{ runner.temp }}/records-artifact
       - env:
           VERSION: ${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version || needs.minutes.outputs.version }}
-        run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/records-artifact"
+          DATA_BUCKET: ${{ vars.HOME_DATA_BUCKET }}
+          DATA_ENDPOINT: ${{ vars.HOME_DATA_ENDPOINT }}
+          DATA_REGION: ${{ vars.HOME_DATA_REGION }}
+          DATA_ACCESS_KEY_ID: ${{ secrets.HOME_DATA_ACCESS_KEY_ID }}
+          DATA_SECRET_ACCESS_KEY: ${{ secrets.HOME_DATA_SECRET_ACCESS_KEY }}
+        run: pnpm run pipeline promote --version "$VERSION" --pack "$RUNNER_TEMP/promote"
+      - env:
+          VERSION: ${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version || needs.minutes.outputs.version }}
+        run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/promote"
 
   dispatch:
     if: ${{ github.event_name == 'workflow_dispatch' && (inputs.command == 'records-audit' || inputs.command == 'own-words' || inputs.command == 'records-build' || inputs.command == 'records-bundle' || inputs.command == 'records-congress') && vars.RAILWAY_STAGING_READY == 'true' }}
