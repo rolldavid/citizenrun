@@ -1,5 +1,6 @@
 import {
   BCommitteeMembershipSchema,
+  BContactPointSchema,
   BDistrictFallbackSchema,
   BDistrictRegistrationSchema,
   BDistrictSchema,
@@ -58,6 +59,7 @@ const STAGING_ORDER = [
   'legislative_committees',
   'committee_memberships', // after legislative_committees and people
   'office_pay_years', // D-1024: after offices, whose ids it names
+  'contact_points', // D-1125: after jurisdictions and offices, whose ids it names
 ] as const satisfies readonly BundleFileName[];
 
 /** The revision whose files the loader stages: forms and filings before the writer may emit them (the writer's rule binds the writer only). */
@@ -95,6 +97,7 @@ export const ROW_SCHEMAS: { readonly [F in FullFile | 'zip_centroids' | 'geometr
   legislative_committees: BLegislativeCommitteeSchema,
   committee_memberships: BCommitteeMembershipSchema,
   office_pay_years: BOfficePayYearSchema,
+  contact_points: BContactPointSchema,
   zip_centroids: BZipCentroidSchema,
   geometry: BGeometrySchema,
 };
@@ -125,6 +128,7 @@ export const CIVIC_ID_TABLE: { readonly [F in FullFile | 'zip_centroids']: Civic
   legislative_committees: 'legislative_committees',
   committee_memberships: null,
   office_pay_years: null, // keyed by office, year and period
+  contact_points: 'contact_points',
   zip_centroids: null,
 };
 

@@ -198,6 +198,7 @@ describe('assertSeededDatabaseUrl', () => {
       `${DEFAULT_DATABASE_URL}?host=db.example.test`,
       `${DEFAULT_DATABASE_URL}?hostaddr=192.0.2.10`,
       `${DEFAULT_DATABASE_URL}?port=6543`,
+      `${DEFAULT_DATABASE_URL}?dbname=citizenrun`,
     ]) {
       expect(() => {
         assertSeededDatabaseUrl(url);

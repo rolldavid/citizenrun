@@ -281,6 +281,8 @@ async function sendDeadlineEmail(payload: DeadlineEmail, ctx: JobContext): Promi
   // At most 5 reminder and notice emails a UTC day to one user (D-246): the count includes this one.
   const count = await countUserEmail(ctx.db, facts.userId, now);
   if (count > LIMITS.reminderEmailsPerDay) {
+    // Not sent, so not counted: it holds no place when a counted email fails and is tried again.
+    await uncountUserEmail(ctx.db, facts.userId, now);
     skip('cap');
     return;
   }
@@ -396,6 +398,8 @@ async function sendAccountNotice(payload: AccountNoticeEmail, ctx: JobContext): 
   }
   const count = await countUserEmail(ctx.db, facts.userId, now);
   if (count > LIMITS.reminderEmailsPerDay) {
+    // Not sent, so not counted: it holds no place when a counted email fails and is tried again.
+    await uncountUserEmail(ctx.db, facts.userId, now);
     skip('cap');
     return;
   }

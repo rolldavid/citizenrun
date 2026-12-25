@@ -31,6 +31,7 @@ import {
   refreshOfficePowerTops,
   scorePowers,
   searchPeopleSql,
+  titledOffices,
   viewerSearchState,
   withBoundedReads,
 } from './search.ts';
@@ -322,7 +323,7 @@ describe('powerOffices', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.slice(3)).toEqual(ordered.slice(0, 47).map((row) => row.id));
 
-    const direct = await powerOfficesInState(db, KEPT, 'ZZ', tier1, 5);
+    const direct = await powerOfficesInState(db, KEPT, ['ZZ'], tier1, 5);
     expect(direct.map((row) => row.officeId)).toEqual(ordered.slice(0, 5).map((row) => row.id));
   });
 
@@ -494,6 +495,41 @@ describe('office_power_tops', () => {
     }
     // A second run finds nothing to write.
     expect(await refreshOfficePowerTops(db)).toBe(0);
+  });
+
+  it('answers for a state that a text names, whoever asks and whatever their own state', async () => {
+    const db = getTestDb();
+    const viewer = await insertUser(db);
+    const at = async (state: string): Promise<Place> => {
+      const { id } = await insertJurisdiction(db, { state });
+      const district = await insertDistrict(db, { jurisdictionId: id });
+      return { jurisdictionId: id, districtId: district.id };
+    };
+    const [nc, wa, us] = [await at('NC'), await at('WA'), await at('US')];
+    const powers = [['utility-rates', 3]] as const;
+    const mine = await office(db, nc, { type: 'mayor', powers });
+    const mayor = await office(db, wa, { type: 'mayor', powers });
+    const statewide = await office(db, wa, { type: 'governor', powers });
+    const federal = await office(db, us, { type: 'us-president', powers });
+    await setUserDistricts(db, viewer.id, [nc.districtId]);
+    await refreshOfficePowerTops(db);
+    const inState = async (viewerId: string | null, state: string): Promise<string[]> => {
+      const input = { keptPowerIds: KEPT, viewerId, state };
+      const found = await powerOffices(db, input);
+      const read = await db
+        .transaction(async (tx) => {
+          await tx.execute(sql`delete from office_power_tops`);
+          throw Object.assign(new Error('undo'), { found: await powerOffices(tx, input) });
+        })
+        .catch((error: unknown) => (error as { found: string[] }).found);
+      expect(read).toEqual(found);
+      return found;
+    };
+    // The offices of the state, then those of the nation that serve it too.
+    expect(await inState(null, 'WA')).toEqual([mayor, statewide, federal]);
+    expect(await inState(viewer.id, 'WA')).toEqual([mayor, statewide, federal]);
+    expect(await inState(viewer.id, 'NC')).toEqual([mine, federal]);
+    expect(await inState(viewer.id, 'OH')).toEqual([federal]);
   });
 
   it('leaves out an office retired, made a placeholder, stripped of the power or removed since', async () => {
@@ -1033,6 +1069,92 @@ describe('nameOffices', () => {
       const q = `brinhaven county sheriff ${state.toLowerCase()}`;
       expect(ids(await namesOf(db, q))[0], q).toBe(sheriff);
     }
+  });
+
+  it('puts the offices of a state before a place elsewhere that has its name', async () => {
+    const db = getTestDb();
+    const kentucky = await insertJurisdiction(db, { name: 'Ohio County', state: 'KY' });
+    const district = await insertDistrict(db, { jurisdictionId: kentucky.id });
+    const where = { jurisdictionId: kentucky.id, districtId: district.id };
+    const place = {
+      sheriff: await searchable(db, where, { type: 'sheriff', title: 'Ohio County Sheriff' }),
+      clerk: await searchable(db, where, { type: 'county-clerk', title: 'Ohio County Clerk' }),
+    };
+    const alder = await town(db, 'Alder Falls County', 'OH');
+    const brindle = await town(db, 'Brindle County', 'OH');
+    const rows = await namesOf(db, 'sheriff ohio');
+    expect(sortIds(ids(rows.slice(0, 2)))).toEqual(
+      sortIds([alder.sheriff ?? '', brindle.sheriff ?? '']),
+    );
+    expect(rows[2]).toMatchObject({ officeId: place.sheriff, inState: false, titled: false });
+    expect(rows.slice(0, 2).every((row) => row.inState && row.titled)).toBe(true);
+    // The same words name the place, with a word of its name beside the state's.
+    const county = await namesOf(db, 'ohio county sheriff');
+    expect(county[0]).toMatchObject({
+      officeId: place.sheriff,
+      inState: true,
+      titled: true,
+      placed: true,
+    });
+    expect(ids(county)).toContain(alder.sheriff);
+    expect(ids(await namesOf(db, 'clerk ohio county'))[0]).toBe(place.clerk);
+    // A misspelled word is no reason to leave the state.
+    expect(sortIds(ids(await namesOf(db, 'sherrif ohio')).slice(0, 2))).toEqual(
+      sortIds([alder.sheriff ?? '', brindle.sheriff ?? '']),
+    );
+    // With a word that no office has, those like the rest of the text lead, and are no more
+    // guesses than they are without the state's name.
+    const elm = await town(db, 'Elm County', 'OH');
+    const like = await namesOf(db, 'sheriff budget ohio');
+    expect(sortIds(ids(like.slice(0, 2)))).toEqual(
+      sortIds([brindle.sheriff ?? '', elm.sheriff ?? '']),
+    );
+    expect(like[0]).toMatchObject({ inState: true, titled: false, guessed: false });
+    expect(like[2]).toMatchObject({ officeId: place.sheriff, inState: false });
+    const plain = await namesOf(db, 'sheriff budget');
+    expect(plain.find((row) => row.officeId === elm.sheriff)?.guessed).toBe(false);
+  });
+
+  it('puts a place called by the name of a state and a word before the state', async () => {
+    const db = getTestDb();
+    const at = async (name: string, state: string): Promise<Place> => {
+      const { id } = await insertJurisdiction(db, { name, state });
+      return {
+        jurisdictionId: id,
+        districtId: (await insertDistrict(db, { jurisdictionId: id })).id,
+      };
+    };
+    const council = async (name: string, state: string): Promise<string> =>
+      searchable(db, await at(name, state), { type: 'city-council', title: `${name} Council` });
+    const called = [await council('Ohio City city', 'OH'), await council('Ohio City city', 'MO')];
+    const north = await council('North Ohio City city', 'OH');
+    const alder = await council('Alder Falls city', 'OH');
+    const rows = await namesOf(db, 'ohio city council');
+    expect(sortIds(ids(rows.slice(0, 2)))).toEqual(sortIds(called));
+    expect(rows.map((row) => row.placed)).toEqual(rows.map((row) => called.includes(row.officeId)));
+    expect(ids(rows)).toEqual(expect.arrayContaining([north, alder]));
+    // Without the word, the place is one of the state like any other.
+    expect((await namesOf(db, 'council ohio')).some((row) => row.placed)).toBe(false);
+  });
+
+  it('tells which offices have a title that holds every word', async () => {
+    const db = getTestDb();
+    const where = await place(db, 'Quillmark School District');
+    const member = await searchable(db, where, {
+      type: 'school-board',
+      title: 'Quillmark Board of Education Member',
+    });
+    const clerk = await searchable(db, where, { type: 'county-clerk', title: 'Quillmark Clerk' });
+    // Both hold the words, but only the names of the place and of its type hold "school".
+    const rows = await namesOf(db, 'quillmark school');
+    expect(sortIds(ids(rows))).toEqual(sortIds([member, clerk]));
+    expect(rows.some((row) => row.titled)).toBe(false);
+    const titled = (await namesOf(db, 'board of education')).filter((row) => row.titled);
+    expect(ids(titled)).toEqual([member]);
+    expect(await titledOffices(db, [clerk, member], 'member of the board of education')).toEqual([
+      member,
+    ]);
+    expect(await titledOffices(db, [], 'board')).toEqual([]);
   });
 
   it('reads a letter before a number also as the number alone', async () => {

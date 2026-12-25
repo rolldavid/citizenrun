@@ -114,6 +114,7 @@ async function prepare(
     {
       bundleId: bundle.id,
       media: createMediaAssetWriter(testMediaStore()),
+      now: new Date('2027-01-15T06:00:00Z'),
     },
   );
   return { outcome, bundleId: bundle.id };

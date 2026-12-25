@@ -214,4 +214,85 @@ describe('mergeSearch', () => {
     const both = mergeSearch({ type: 'office', ...low, powerOffices: ['g2'] });
     expect(order(both.hits)).toEqual(['office:n1:name', 'office:g2:power', 'office:g1:name']);
   });
+
+  it('puts the offices whose title is the text first, those that hold its power before the others', () => {
+    const lists = {
+      ...LISTS,
+      powerOffices: ['p1', 'p2'],
+      nameOffices: ['n1', 'n2', 'n3'],
+      titledOffices: new Set(['p2', 'n1', 'n3']),
+    };
+    const board = { normalized: 'school board', bestPowerScore: 0.8, ...lists };
+    const result = mergeSearch({ type: 'office', ...board });
+    expect(result.powerFirst).toBe(true);
+    expect(order(result.hits)).toEqual([
+      'office:p2:power',
+      'office:n1:name',
+      'office:n3:name',
+      'office:p1:power',
+      'office:n2:name',
+    ]);
+    // One named by its whole title stays before them.
+    const exact = mergeSearch({ type: 'office', ...board, exactOffices: new Set(['n3']) });
+    expect(order(exact.hits).slice(0, 3)).toEqual([
+      'office:n3:name',
+      'office:p2:power',
+      'office:n1:name',
+    ]);
+    expect(order(mergeSearch({ type: 'person', ...board }).hits)).toEqual(['person:h1:name']);
+  });
+
+  it('puts the offices of the place named before those that have only the title', () => {
+    const { hits } = mergeSearch({
+      type: 'office',
+      normalized: 'ohio city council',
+      bestPowerScore: 0.8,
+      ...LISTS,
+      powerOffices: ['p1', 'p2'],
+      nameOffices: ['n1', 'n2', 'n3'],
+      exactOffices: new Set(['n3']),
+      placedOffices: new Set(['n2', 'p2', 'n3']),
+      titledOffices: new Set(['p1', 'n1', 'n2']),
+    });
+    expect(order(hits)).toEqual([
+      'office:n3:name',
+      'office:p2:power',
+      'office:n2:name',
+      'office:p1:power',
+      'office:n1:name',
+    ]);
+  });
+
+  it('puts the offices of the state named before the others, whatever order the lists have', () => {
+    const lists = {
+      ...LISTS,
+      nameOffices: ['x1', 's1', 'g1', 's2'],
+      guessedOffices: new Set(['g1']),
+      stateOffices: new Set(['s1', 's2', 'g1']),
+    };
+    const input = { type: 'office' as const, normalized: 'snow removal ohio', ...lists };
+    expect(order(mergeSearch({ ...input, bestPowerScore: 0.3 }).hits)).toEqual([
+      'office:s1:name',
+      'office:s2:name',
+      'office:p1:power',
+      'office:p2:power',
+      'office:g1:name',
+      'office:x1:name',
+    ]);
+    expect(order(mergeSearch({ ...input, bestPowerScore: 0.8 }).hits)).toEqual([
+      'office:p1:power',
+      'office:p2:power',
+      'office:s1:name',
+      'office:g1:name',
+      'office:s2:name',
+      'office:x1:name',
+    ]);
+    const none = mergeSearch({ ...input, bestPowerScore: null, powerOffices: [] });
+    expect(order(none.hits)).toEqual([
+      'office:s1:name',
+      'office:g1:name',
+      'office:s2:name',
+      'office:x1:name',
+    ]);
+  });
 });

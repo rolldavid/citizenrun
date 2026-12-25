@@ -35,11 +35,14 @@ export function HomeAsideLoading({ t }: { t: TFunction }): JSX.Element {
 /** Home's modules for the right column. The screen's frame draws the column round them. */
 export function HomeAside({
   aside,
+  lead,
   t,
   now,
   locale,
 }: {
   aside: NonNullable<HomeData['aside']>;
+  /** The nearest deadline leads as the featured card. */
+  lead: boolean;
   t: TFunction;
   now: Date;
   locale: string;
@@ -82,6 +85,7 @@ export function HomeAside({
         <DeadlineLedger
           title={t('feed:aside.deadlines')}
           items={items}
+          lead={lead}
           caution={t('common:confirmBeforeFiling')}
           testID="feed.aside-deadlines-live"
         />

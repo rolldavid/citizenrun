@@ -150,6 +150,7 @@ export function FollowListSheet({ list, t, ctx }: FollowListSheetProps): JSX.Ele
       keyOf={keyOf}
       typeOf={(item) => item.kind}
       loadingShape="row"
+      inset={RING}
       // The list draws its empty state only while it is ready: a list that ended with nothing is that.
       status={none ? 'ready' : status}
       empty={
@@ -180,7 +181,14 @@ export function FollowListSheet({ list, t, ctx }: FollowListSheetProps): JSX.Ele
     );
   }
   return (
-    <Dialog open={open} onClose={shown.onClose} size="sm" title={title} testID={SHEET_ID}>
+    <Dialog
+      open={open}
+      onClose={shown.onClose}
+      size="sm"
+      title={title}
+      ownScroll={true}
+      testID={SHEET_ID}
+    >
       <View style={DIALOG_LIST}>{rows}</View>
     </Dialog>
   );

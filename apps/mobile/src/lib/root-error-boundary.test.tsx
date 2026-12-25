@@ -168,6 +168,21 @@ describe('RootErrorBoundary', () => {
     loadAgain.mockRestore();
   });
 
+  it('keeps the address of the page that failed until it is tried again', () => {
+    const address = () =>
+      linksFake.calls.map((call) => call.op).filter((op) => op.endsWith('Address'));
+    fixture.toThrow = new TypeError('x is undefined');
+    renderBoundary();
+    expect(address()).toEqual(['keepAddress']);
+    fixture.toThrow = null;
+    act(() => {
+      fixture.retry?.();
+    });
+    expect(address()).toEqual(['keepAddress', 'releaseAddress']);
+    cleanup();
+    expect(address()).toEqual(['keepAddress', 'releaseAddress']);
+  });
+
   it('takes the page the server drew off the fallback, and leaves it through a reload', () => {
     const removals = () => linksFake.calls.filter((call) => call.op === 'removePublicHero');
     linksFake.scriptReloadOnce('chunk_error', [true, false]);

@@ -10,16 +10,19 @@ import {
   scorePowers,
   searchPeopleSql,
   searchUsersSql,
+  titledOffices,
   withBoundedReads,
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   ApiError,
+  isTitleText,
   keptPowers,
   mergeSearch,
   normalizeQuery,
   roundHalfAwayFromZero,
   searchLogRow,
+  stateOfPowers,
   synonymGroups,
 } from '@citizenrun/shared';
 import type {
@@ -203,22 +206,29 @@ function inOrder(ids: readonly string[], items: ReadonlyMap<string, SearchItem>)
   });
 }
 
-/** The power branch: every power's score, the kept ones and the offices that hold them. */
+/**
+ * The power branch: every power's score, the kept ones and the offices that hold them. `text` is the
+ * query without the state it names, of which the offices are then, and no other. `titledIds`: when the
+ * text may be a title, those whose title it is.
+ */
 async function powerBranch(
   db: Db,
-  groups: readonly string[],
-  normalized: string,
+  synonyms: SynonymMap,
+  text: string,
+  state: string | null,
   viewerId: string | null,
 ) {
-  const scores = await scorePowers(db, groups, normalized);
+  const scores = await scorePowers(db, synonymGroups(text, synonyms), text);
   const kept = keptPowers(scores);
   const keptIds = kept.map((row) => row.powerId);
+  const powerIds = await powerOffices(db, { keptPowerIds: keptIds, viewerId, state });
   return {
     // The best of every power, so a best under the keep threshold still decides powerFirst.
     bestPowerScore: scores[0]?.score ?? null,
     kept,
     keptIds,
-    powerIds: await powerOffices(db, { keptPowerIds: keptIds, viewerId }),
+    powerIds,
+    titledIds: isTitleText(text) ? await titledOffices(db, powerIds, text) : [],
   };
 }
 
@@ -285,12 +295,14 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
       items: inOrder(ids, await userItems(deps, input, ids)),
     };
   }
-  const groups = synonymGroups(normalized, await deps.synonyms(input.now));
+  const synonyms = await deps.synonyms(input.now);
+  const asked = stateOfPowers(input.q, normalized);
+  const text = asked?.rest ?? normalized;
   // No branch reads what another found, so they run side by side: a search waits for the slowest
   // one, not for their sum.
-  const [{ bestPowerScore, kept, keptIds, powerIds }, nameRows, personIds, userIds] =
+  const [{ bestPowerScore, kept, keptIds, powerIds, titledIds }, nameRows, personIds, userIds] =
     await Promise.all([
-      powerBranch(db, groups, normalized, viewerId),
+      powerBranch(db, synonyms, text, asked?.state ?? null, viewerId),
       nameOffices(db, normalized),
       input.type === 'all' ? searchPersonIds(db, normalized) : [],
       searchUsers && viewerId !== null ? searchUserIds(db, viewerId, prefix) : [],
@@ -298,6 +310,17 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
   const nameIds = nameRows.map((row) => row.officeId);
   const exactOffices = new Set(nameRows.flatMap((row) => (row.exact ? [row.officeId] : [])));
   const guessedOffices = new Set(nameRows.flatMap((row) => (row.guessed ? [row.officeId] : [])));
+  const placedOffices = new Set(nameRows.flatMap((row) => (row.placed ? [row.officeId] : [])));
+  const titled = new Set([
+    ...titledIds,
+    ...(isTitleText(text) ? nameRows.flatMap((row) => (row.titled ? [row.officeId] : [])) : []),
+  ]);
+  const ofState =
+    asked === null
+      ? {}
+      : {
+          stateOffices: new Set(nameRows.flatMap((row) => (row.inState ? [row.officeId] : []))),
+        };
   // L-search step 4: the order inside each office branch, and whether this search is logged.
   const ranked = await rerankBranchLists(
     { db, rerank: deps.rerank },
@@ -311,6 +334,9 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
       lists: { powerOffices: powerIds, nameOffices: nameIds },
       exactOffices,
       guessedOffices,
+      placedOffices,
+      titledOffices: titled,
+      ...ofState,
       now: input.now,
     },
   );
@@ -322,6 +348,9 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
     nameOffices: ranked.nameOffices,
     exactOffices,
     guessedOffices,
+    placedOffices,
+    titledOffices: titled,
+    ...ofState,
     people: personIds,
     users: userIds,
   });

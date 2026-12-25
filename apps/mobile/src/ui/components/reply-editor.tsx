@@ -7,6 +7,7 @@ import { space } from '@/ui/tokens';
 import { Button } from './button';
 import { Notice } from './notice';
 import { Sheet } from './sheet';
+import { SheetScroll } from './sheet-scroll';
 import { TextField } from './text-field';
 
 export type ReplyEditorProps = {
@@ -36,7 +37,7 @@ export type ReplyEditorProps = {
 };
 
 const FORM: ViewStyle = { gap: space.x4 };
-const ACTIONS: ViewStyle = { gap: space.x3 };
+const ACTIONS: ViewStyle = { marginTop: space.x4, gap: space.x3 };
 const LINE_BREAK = '\n';
 
 /** The text as it is stored: every kind of line break is one line break, and the ends are trimmed. */
@@ -82,42 +83,44 @@ export function ReplyEditor({
 
   return (
     <Sheet open={open} onClose={onClose} title={title} testID={testID}>
-      <View style={FORM}>
-        <TextField
-          kind="multiline"
-          label={title}
-          labelHidden={true}
-          value={value}
-          onChangeText={onChange}
-          helper={helper}
-          maxLength={max}
-          showCount={true}
-          disabled={busy}
-          {...fieldStatus}
-          testID={`${testID}-field`}
-        />
-        {error === null ? null : <Notice kind="error" text={error} testID={`${testID}-error`} />}
-        <View style={ACTIONS}>
-          <Button
-            variant="primary"
-            label={saveLabel}
-            disabled={cannotSave}
-            busy={busy}
-            fullWidth={true}
-            onPress={onSave}
-            testID={`${testID}-save`}
+      <SheetScroll>
+        <View style={FORM}>
+          <TextField
+            kind="multiline"
+            label={title}
+            labelHidden={true}
+            value={value}
+            onChangeText={onChange}
+            helper={helper}
+            maxLength={max}
+            showCount={true}
+            disabled={busy}
+            {...fieldStatus}
+            testID={`${testID}-field`}
           />
-          {remove === null ? null : (
-            <Button
-              variant="destructive"
-              label={remove.label}
-              disabled={busy}
-              fullWidth={true}
-              onPress={remove.onPress}
-              testID={`${testID}-remove`}
-            />
-          )}
+          {error === null ? null : <Notice kind="error" text={error} testID={`${testID}-error`} />}
         </View>
+      </SheetScroll>
+      <View style={ACTIONS}>
+        <Button
+          variant="primary"
+          label={saveLabel}
+          disabled={cannotSave}
+          busy={busy}
+          fullWidth={true}
+          onPress={onSave}
+          testID={`${testID}-save`}
+        />
+        {remove === null ? null : (
+          <Button
+            variant="destructive"
+            label={remove.label}
+            disabled={busy}
+            fullWidth={true}
+            onPress={remove.onPress}
+            testID={`${testID}-remove`}
+          />
+        )}
       </View>
     </Sheet>
   );

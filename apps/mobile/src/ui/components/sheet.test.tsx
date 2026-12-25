@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -12,6 +12,7 @@ import type { KeyEventLike } from '@/ui/shortcuts';
 import { color, gutter, radius, rule, size, space } from '@/ui/tokens';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
+import { fakeKeyboard, windowRoot } from './__fixtures__/on-screen-keyboard';
 import type { InteractionPreviewState } from './pressable';
 import { Sheet } from './sheet';
 import type { SheetProps } from './sheet';
@@ -504,5 +505,73 @@ describe('Sheet', () => {
       emit(keyEvent('j'));
       expect(onKey, String(viewport[0])).toHaveBeenCalledTimes(1);
     }
+  });
+});
+
+describe('over the on-screen keyboard', () => {
+  const keyboard = fakeKeyboard();
+  beforeEach(keyboard.install);
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+  const px = (value: number): string => `${String(value)}px`;
+
+  it('a phone sheet stands on the keyboard, and on the bottom edge again when it goes', () => {
+    setViewport(320, 640);
+    const insets = { top: 20, right: 0, bottom: 34, left: 0 };
+    cleanup();
+    renderWithProviders(
+      <SafeAreaInsetsContext.Provider value={insets}>
+        <Sheet {...STATES.withFooter} />
+      </SafeAreaInsetsContext.Provider>,
+    );
+    const frame = screen.getByTestId(STATES.withFooter.testID);
+    const root = windowRoot(frame, 640);
+    expect(root.style.paddingBottom).toBe('');
+    expect(frame.style.paddingBottom).toBe(px(space.x6 + 34));
+    keyboard.tell('keyboardWillShow', 357, 283);
+    expect(root.style.paddingBottom).toBe('283px');
+    // The keyboard covers the bottom inset, so the sheet keeps no room for it.
+    expect(frame.style.paddingBottom).toBe(px(space.x6));
+    expect(frame.style.maxHeight).toBe('100%');
+    // The scrim still covers the whole window.
+    expect(scrimOf(frame).parentElement).toBe(root);
+    keyboard.tell('keyboardWillHide', 640, 283);
+    expect(root.style.paddingBottom).toBe('');
+    expect(frame.style.paddingBottom).toBe(px(space.x6 + 34));
+  });
+
+  it('a half sheet keeps its height where the keyboard leaves the room', () => {
+    setViewport(360, 740);
+    const frame = draw({ ...STATES.half, detents: ['half'] });
+    windowRoot(frame, 740);
+    keyboard.tell('keyboardWillShow', 440, 300);
+    expect(frame.style.height).toBe('370px');
+    expect(frame.style.maxHeight).toBe('100%');
+  });
+
+  it('a phone browser keeps the sheet over its keyboard too, and leaves a zoomed page alone', () => {
+    setViewport(360, 740);
+    const view = Object.assign(new EventTarget(), { height: 740, offsetTop: 0, scale: 1 });
+    vi.stubGlobal('visualViewport', view);
+    const root = windowRoot(draw(STATES.open), 740);
+    expect(root.style.paddingBottom).toBe('');
+    act(() => {
+      view.height = 440;
+      view.dispatchEvent(new Event('resize'));
+    });
+    expect(root.style.paddingBottom).toBe('300px');
+    act(() => {
+      view.scale = 2;
+      view.dispatchEvent(new Event('resize'));
+    });
+    expect(root.style.paddingBottom).toBe('');
+  });
+
+  it('listens only while it is open', () => {
+    setViewport(...COMPACT);
+    renderWithProviders(<Sheet {...STATES.open} open={false} />);
+    expect(keyboard.listening()).toBe(0);
   });
 });

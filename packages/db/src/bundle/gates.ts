@@ -482,6 +482,7 @@ export async function sqlGates(
     checksumFailures: [],
     schemaFailures: [],
     personalData: [],
+    contactPoints: [],
     duplicateKeys: [],
   },
   kind: 'full' | 'filings' = 'full',

@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { OfficeActionCard } from '@/features/office/components/office-action-card';
 import { OfficeBoard } from '@/features/office/components/office-board';
 import { OfficeBudget } from '@/features/office/components/office-budget';
+import { OfficeContactPoints } from '@/features/office/components/office-contact';
 import { OfficeControls } from '@/features/office/components/office-controls';
 import { OfficeDeal } from '@/features/office/components/office-deal';
 import { OfficeEffort } from '@/features/office/components/office-effort';
@@ -375,8 +376,13 @@ export function OfficePage({
                 <OfficeHolders {...block} />
               </Block>
             )}
+            {data.contact === null ? null : (
+              <Block id="contact" style={SECTION} onPlace={place}>
+                <OfficeContactPoints {...block} contact={data.contact} />
+              </Block>
+            )}
             {sentOrNull(office.bodyPageUrl) === null &&
-            sentOrNull(office.contactUrl) === null ? null : (
+            (data.contact !== null || sentOrNull(office.contactUrl) === null) ? null : (
               <Block id="links" style={SECTION} onPlace={place}>
                 <OfficeLinks {...block} />
               </Block>

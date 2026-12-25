@@ -1024,6 +1024,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   effectiveHourlyCents: null,
   bodyPageUrl: null,
   contactUrl: null,
+  contactPoints: null,
   whereToFile: null,
   partySelection: null,
   eligibility: null,

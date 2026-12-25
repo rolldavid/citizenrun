@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mayLinkContact } from './official-links.ts';
+import { mayLinkContact } from './withheld-offices.ts';
 
 describe('mayLinkContact', () => {
   const may = (officeTypeId: string, title: string, jurisdictionName = 'Alder city'): boolean =>
@@ -17,7 +17,7 @@ describe('mayLinkContact', () => {
     }
   });
 
-  it('is false for a judge or a prosecutor in a mixed type, by the title', () => {
+  it('is false for a judge, a prosecutor or a public defender in a mixed type, by the title', () => {
     for (const title of [
       'Alder City Attorney',
       'Alder City Prosecutor',
@@ -25,6 +25,10 @@ describe('mayLinkContact', () => {
       'Municipal Judge',
       'Chief Magistrate',
       'Solicitor',
+      'Chancellor, Part 2',
+      'Corporation Counsel',
+      'County Referee',
+      'Public Defender',
     ]) {
       expect(may('city-officer', title), title).toBe(false);
     }
@@ -33,6 +37,7 @@ describe('mayLinkContact', () => {
   it('is true for every other office, in a place whose name has such a word too', () => {
     expect(may('mayor', 'Alder city Mayor')).toBe(true);
     expect(may('county-clerk', 'Clerk of the District Court', 'Wren County')).toBe(true);
+    expect(may('school-board', 'Trustee, Chancellor District 3')).toBe(true);
     expect(may('city-officer', 'Justice village Clerk', 'Justice village')).toBe(true);
     expect(may('water-district-board', 'Judgetown Water District Board', 'Judgetown Water')).toBe(
       true,

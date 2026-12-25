@@ -2,6 +2,7 @@ import type { i18n } from 'i18next';
 import { auth } from './en/auth.ts';
 import { cards } from './en/cards.ts';
 import { common } from './en/common.ts';
+import { desks } from './en/desks.ts';
 import { errors } from './en/errors.ts';
 import { explore } from './en/explore.ts';
 import { feed } from './en/feed.ts';
@@ -41,6 +42,7 @@ export const RESOURCES = {
     settings,
     profile,
     office,
+    desks,
     feed,
     explore,
     cards,
@@ -70,6 +72,7 @@ export const NAMESPACES = [
   'settings',
   'profile',
   'office',
+  'desks',
   'feed',
   'explore',
   'cards',

@@ -250,9 +250,20 @@ describe('shareBp', () => {
     expect(shareBp(1, 3)).toBe(3_333);
     expect(shareBp(2, 3)).toBe(6_667);
     expect(shareBp(1, 20_000)).toBe(1);
-    expect(shareBp(1, 40_000)).toBe(0);
     expect(shareBp(5, 10_000)).toBe(5);
     expect(shareBp(10_000, 10_000)).toBe(10_000);
+  });
+
+  it('only nothing is 0 and only the whole is 10,000', () => {
+    // $50 of $1,500,000, and $2,999,900 of $3,000,000: neither is none and neither is all.
+    expect(shareBp(5_000, 150_000_000)).toBe(1);
+    expect(shareBp(299_990_000, 300_000_000)).toBe(9_999);
+    expect(shareBp(299_999_999, 300_000_000)).toBe(9_999);
+    expect(shareBp(1, 40_000)).toBe(1);
+    expect(shareBp(0, 40_000)).toBe(0);
+    expect(shareBp(40_000, 40_000)).toBe(10_000);
+    // An amount above its base keeps its own share.
+    expect(shareBp(60_000, 40_000)).toBe(15_000);
   });
 
   it('a base of zero gives zero', () => {

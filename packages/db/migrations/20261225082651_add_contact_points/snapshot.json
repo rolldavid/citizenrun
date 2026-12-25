@@ -1,0 +1,651 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "dd95af37-500c-4d69-b8af-6f3f0938c3de",
+  "prevIds": [
+    "a6a9ca0f-9908-4a33-bb77-5a92bd515386"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "contact_points"
+      ],
+      "writes": [
+        "s|tbl|public.contact_points",
+        "n|tbl|public.contact_points",
+        "e|tbl|public.contact_points",
+        "n|rel|public.contact_points",
+        "n|type|public.contact_points",
+        "n|rel|public.contact_points_pkey",
+        "n|rel|public.contact_points_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "contact_points",
+        "contact_points_office"
+      ],
+      "writes": [
+        "s|idx|public.contact_points_office",
+        "n|idx|public.contact_points_office",
+        "e|idx|public.contact_points_office",
+        "n|rel|public.contact_points_office"
+      ],
+      "reads": [
+        "n|tbl|public.contact_points",
+        "n|sch|public",
+        "n|col|public.contact_points.office_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "contact_points",
+        "contact_points_jurisdiction"
+      ],
+      "writes": [
+        "s|idx|public.contact_points_jurisdiction",
+        "n|idx|public.contact_points_jurisdiction",
+        "e|idx|public.contact_points_jurisdiction",
+        "n|rel|public.contact_points_jurisdiction"
+      ],
+      "reads": [
+        "n|tbl|public.contact_points",
+        "n|sch|public",
+        "n|col|public.contact_points.jurisdiction_id",
+        "n|col|public.contact_points.office_type_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "contact_points"
+      ],
+      "writes": [
+        "s|fk|public.contact_points.contact_points_jurisdiction_id_fkey",
+        "n|fk|public.contact_points.contact_points_jurisdiction_id_fkey",
+        "e|fk|public.contact_points.contact_points_jurisdiction_id_fkey",
+        "n|con|public.contact_points.contact_points_jurisdiction_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.contact_points",
+        "n|sch|public",
+        "n|tbl|public.jurisdictions",
+        "n|sch|public",
+        "n|col|public.contact_points.jurisdiction_id",
+        "n|col|public.jurisdictions.id",
+        "e|uniqueness|public.jurisdictions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "contact_points"
+      ],
+      "writes": [
+        "s|fk|public.contact_points.contact_points_office_type_id_fkey",
+        "n|fk|public.contact_points.contact_points_office_type_id_fkey",
+        "e|fk|public.contact_points.contact_points_office_type_id_fkey",
+        "n|con|public.contact_points.contact_points_office_type_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.contact_points",
+        "n|sch|public",
+        "n|tbl|public.office_types",
+        "n|sch|public",
+        "n|col|public.contact_points.office_type_id",
+        "n|col|public.office_types.id",
+        "e|uniqueness|public.office_types.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "contact_points"
+      ],
+      "writes": [
+        "s|fk|public.contact_points.contact_points_office_id_fkey",
+        "n|fk|public.contact_points.contact_points_office_id_fkey",
+        "e|fk|public.contact_points.contact_points_office_id_fkey",
+        "n|con|public.contact_points.contact_points_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.contact_points",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.contact_points.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "suppressions"
+      ],
+      "writes": [
+        "s|ck|public.suppressions.suppressions_target_table_check"
+      ],
+      "reads": [
+        "n|tbl|public.suppressions",
+        "n|sch|public",
+        "n|col|public.suppressions.target_table",
+        "e|col|public.suppressions.target_table"
+      ],
+      "sqlHash": "da995b69d08c6be5"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "contact_points",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "owner_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "jurisdiction_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "office_type_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "value",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "value_keys",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "desk",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "source_page",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "checked_at",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "confirmation",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "refused_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "retired_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_office",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"retired_at\" is null and \"office_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_jurisdiction",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "jurisdiction_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "office_type_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"retired_at\" is null and \"jurisdiction_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_jurisdiction_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "jurisdiction_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "jurisdictions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_office_type_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_type_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "office_types",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_owner_check",
+        "value": "case \"owner_kind\"\n    when 'unit' then \"jurisdiction_id\" is not null and \"office_type_id\" is null and \"office_id\" is null\n    when 'body' then \"jurisdiction_id\" is not null and \"office_type_id\" is not null and \"office_id\" is null\n    when 'office' then \"jurisdiction_id\" is null and \"office_type_id\" is null and \"office_id\" is not null\n    else false end",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_kind_check",
+        "value": "\"kind\" in (\n    'phone', 'postal_address', 'office_mailbox', 'hours', 'social_account', 'meeting_link', 'contact_page')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_confirmation_check",
+        "value": "\"confirmation\" in ('confirmed', 'single_source')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_desk_check",
+        "value": "\"desk\" ~ '^[a-z]+(_[a-z]+)*$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_source_url_check",
+        "value": "\"source_url\" like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_source_page_check",
+        "value": "\"source_page\" like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"suppressions\",\"suppressions_target_table_check\"]",
+      "set": {
+        "value": "\"target_table\" in (\n    'people', 'offices', 'candidacies', 'officeholders', 'contact_points')"
+      }
+    }
+  ]
+}

@@ -497,6 +497,7 @@ export function RecordIssuePage({
           // The topic is already visible. Load rows below it so the control keeps focus.
           status={votes.status === 'loading' ? 'loadingMore' : votes.status}
           loadingShape="row"
+          inset={REACH}
           end={end}
           onEndReached={votes.onEndReached}
           onRetryMore={votes.onRetryMore}

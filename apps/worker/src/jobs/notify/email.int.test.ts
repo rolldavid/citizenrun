@@ -35,6 +35,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { testWorkerEnv } from '../../testing/env.ts';
 import { CaptureMailer } from '../../testing/fakes/mailer.ts';
 import { runJob } from '../../testing/job.ts';
+import { uncountUserEmail } from './email-cap.ts';
 import { notifyEmail } from './email.ts';
 
 // The brand's contacts as a case sets them: null, as brand.json holds them until the owner gives
@@ -645,9 +646,25 @@ describe('J-notify.email deadline emails', () => {
         (row) => row.key === `u:${userId}:email:1d` && row.windowStart === day.toISOString(),
       )?.count;
     expect(countOf(fourth.userId, DEADLINE_DAY)).toBe(5);
-    expect(countOf(fifth.userId, DEADLINE_DAY)).toBe(6);
+    // An email that is not sent leaves no count behind.
+    expect(countOf(fifth.userId, DEADLINE_DAY)).toBe(5);
     expect(countOf(earlier.userId, DEADLINE_DAY)).toBe(1);
     expect(countOf(earlier.userId, yesterday)).toBe(5);
+  });
+
+  it('an email skipped by the cap costs no place when a counted one fails and is tried again', async () => {
+    brand.contacts = { ...FIXTURE_CONTACTS };
+    const scenario = await reminderScenario();
+    const cap = { key: `u:${scenario.userId}:email:1d`, windowStart: DEADLINE_DAY };
+    await insertRateCounter(getTestDb(), { ...cap, count: 5 });
+    await runJob(notifyEmail, reminderPayload(scenario), deadlineRun(new CaptureMailer()));
+    expect(skipsOf('deadline_reminder')).toEqual(['cap']);
+
+    // The provider did not take the fifth after all: its place is free for the next try.
+    await uncountUserEmail(getTestDb(), scenario.userId, new Date(DEADLINE_NOW));
+    const mailer = new CaptureMailer();
+    await runJob(notifyEmail, reminderPayload(scenario), deadlineRun(mailer));
+    expect(mailer.sent).toHaveLength(1);
   });
 
   it('opted out is skipped', async () => {

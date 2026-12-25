@@ -14,6 +14,13 @@ export type SearchHit = {
  * offices of `exactOffices`, whose whole title is the query, come before every other hit and keep
  * the order the branches give them. Those of `guessedOffices`, found by a corrected word or by some
  * of the words, come after the offices of the powers.
+ *
+ * `placedOffices` hold every word of a text that names their place by a state's name and one word
+ * more, as "ohio county sheriff": they come next after the exact ones. `titledOffices`, of either
+ * branch, are those whose title holds every word of a text that may be a title: they come after
+ * those. `stateOffices` is given when the query names a state, and holds the offices of
+ * `nameOffices` that are what it asks for in that state: they come before the other names, which
+ * then follow the offices of the powers.
  */
 export function mergeSearch(input: {
   type: SearchType;
@@ -23,6 +30,9 @@ export function mergeSearch(input: {
   nameOffices: readonly string[];
   exactOffices?: ReadonlySet<string>;
   guessedOffices?: ReadonlySet<string>;
+  placedOffices?: ReadonlySet<string>;
+  titledOffices?: ReadonlySet<string>;
+  stateOffices?: ReadonlySet<string>;
   people: readonly string[];
   users: readonly string[];
 }): { hits: SearchHit[]; powerFirst: boolean } {
@@ -36,13 +46,13 @@ export function mergeSearch(input: {
     id,
     branch: 'power',
   }));
-  const nameOffices = input.nameOffices.map((id): SearchHit => ({
-    type: 'office',
-    id,
-    branch: 'name',
-  }));
+  const isElsewhere = (id: string): boolean => input.stateOffices?.has(id) === false;
+  const nameOffices = [
+    ...input.nameOffices.filter((id) => !isElsewhere(id)),
+    ...input.nameOffices.filter(isElsewhere),
+  ].map((id): SearchHit => ({ type: 'office', id, branch: 'name' }));
   const isLate = (hit: SearchHit): boolean =>
-    powerOffices.length > 0 && input.guessedOffices?.has(hit.id) === true;
+    powerOffices.length > 0 && (input.guessedOffices?.has(hit.id) === true || isElsewhere(hit.id));
   const namedOffices = nameOffices.filter((hit) => !isLate(hit));
   const lateOffices = nameOffices.filter(isLate);
   const people = input.people.map((id): SearchHit => ({ type: 'person', id, branch: 'name' }));
@@ -80,10 +90,20 @@ export function mergeSearch(input: {
       hits.push(hit);
     }
   }
-  const isExact = (hit: SearchHit): boolean =>
-    hit.type === 'office' && input.exactOffices?.has(hit.id) === true;
-  return {
-    hits: [...hits.filter(isExact), ...hits.filter((hit) => !isExact(hit))],
-    powerFirst,
+  const rank = (hit: SearchHit): number => {
+    if (hit.type !== 'office') {
+      return 4;
+    }
+    if (input.exactOffices?.has(hit.id) === true) {
+      return 0;
+    }
+    if (input.placedOffices?.has(hit.id) === true) {
+      return 1;
+    }
+    if (input.titledOffices?.has(hit.id) !== true) {
+      return 4;
+    }
+    return hit.branch === 'power' ? 2 : 3;
   };
+  return { hits: [...hits].sort((a, b) => rank(a) - rank(b)), powerFirst };
 }

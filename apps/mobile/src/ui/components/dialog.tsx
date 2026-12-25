@@ -43,6 +43,11 @@ export type DialogProps = {
     testID: string;
   }[];
   dismissible?: boolean;
+  /**
+   * What the small frame holds scrolls by itself, as a list does. Default false: the frame scrolls
+   * its words and its fields over its buttons.
+   */
+  ownScroll?: boolean;
   testID: string;
   children?: ReactNode;
 };
@@ -96,8 +101,8 @@ const FRAME_MEDIA: ViewStyle = { ...FRAME, overflow: 'hidden' };
 const BODY: ViewStyle = { marginTop: space.x2 };
 // It gives way in a frame at its full height, so the buttons under it stay in the window.
 const CONTENT: ViewStyle = { marginTop: space.x4, flexShrink: 1, minHeight: 0 };
-// On a phone the words and the fields of a small frame scroll over its buttons where they have less
-// room than they need. The scrolling box runs to the frame's edges, so it cuts no focus ring.
+// The words and the fields of a small frame scroll over its buttons where they have less room than
+// they need. The scrolling box runs to the frame's edges, so it cuts no focus ring.
 const SCROLL: ViewStyle = {
   flexGrow: 0,
   flexShrink: 1,
@@ -187,6 +192,7 @@ export function DialogFrame({
   body,
   actions = NO_ACTIONS,
   dismissible = true,
+  ownScroll = false,
   label,
   width,
   testID,
@@ -244,8 +250,8 @@ export function DialogFrame({
       {hasText && hasContent(children) ? <View style={CONTENT}>{content}</View> : content}
     </>
   );
-  // From medium up a sheet is drawn in this frame, and a list inside it scrolls by itself.
-  const scrolls = !large && layout.breakpoint === 'compact';
+  // The same at every width, so a phone that is turned keeps what is written in the dialog.
+  const scrolls = !large && !ownScroll;
 
   return (
     <>

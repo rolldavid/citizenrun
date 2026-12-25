@@ -7,6 +7,7 @@ import type { ViewStyle } from 'react-native';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, space } from '@/ui/tokens';
 
+import { useLargerText } from './crowded-beside';
 import { Text } from './text';
 
 export type TagProps = {
@@ -18,6 +19,7 @@ export type TagProps = {
 // Every tag keeps the room of the unknown tag's outline, in its own fill, so the three are one size.
 const BOX: ViewStyle = {
   alignSelf: 'flex-start',
+  maxWidth: '100%',
   borderWidth: rule.control,
   borderRadius: radius.full,
   paddingVertical: space.tagPadding[0],
@@ -28,11 +30,13 @@ const BOX: ViewStyle = {
  * C-Tag: the state of a person or a filing, and "not known yet". An eyebrow in a soft filled pill
  * with no edge: neutral on the well, or on the blue tint for a verified filing. Only a value
  * nobody knows keeps an outline, dashed, so that state has a cue that is not color. It is never a
- * target, never tilted and never in Run red or coral.
+ * target, never tilted and never in Run red or coral. It is one line; with larger text,
+ * words wider than the room they have wrap in the pill, so none is cut.
  */
 export function Tag({ label, variant }: TagProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
+  const oneLine = useLargerText() ? {} : { numberOfLines: 1 };
   const words = label ?? (variant === 'unknown' ? t('notKnownYet') : '');
   if (__DEV__ && words.toLowerCase().includes(BRAND.displayName.toLowerCase())) {
     throw new Error('A tag never carries the product name.');
@@ -45,7 +49,7 @@ export function Tag({ label, variant }: TagProps): JSX.Element {
       : { borderColor: theme.color.well, backgroundColor: theme.color.well };
   return (
     <View style={[BOX, look]}>
-      <Text role="eyebrow" tone={solid ? 'onTintBlue' : 'primary'} numberOfLines={1}>
+      <Text role="eyebrow" tone={solid ? 'onTintBlue' : 'primary'} {...oneLine}>
         {words}
       </Text>
     </View>

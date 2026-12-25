@@ -1,6 +1,8 @@
 import { refreshOfficeSearch } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
+  insertDistrict,
+  insertJurisdiction,
   insertModelVersion,
   insertOffice,
   insertPerson,
@@ -247,6 +249,34 @@ describe('TEST-search with the learned re-rank', () => {
     expect(other).toContain(town.councilId);
     const reranked = await search('fixture county', { as: inCounty });
     expect(officeIds(reranked, 'name')).toEqual([...own.reverse(), ...other.reverse()]);
+  });
+
+  it('the offices of the state named stay ahead', async () => {
+    const at = async (state: string, county: string): Promise<string> => {
+      const { id } = await insertJurisdiction(db, { name: `${county} County`, state });
+      const district = await insertDistrict(db, { jurisdictionId: id });
+      const office = await insertOffice(db, {
+        jurisdictionId: id,
+        districtId: district.id,
+        state,
+        officeTypeId: 'county-row-other',
+        title: `${county} County Surveyor`,
+      });
+      await refreshOfficeSearch(db, [office.id]);
+      return office.id;
+    };
+    const ohio = [await at('OH', 'Alder'), await at('OH', 'Brindle'), await at('OH', 'Cedar')];
+    const elsewhere = [await at('KY', 'Ohio'), await at('WV', 'Ohio')];
+    const query = 'surveyor ohio';
+    expect(isHoldout(query)).toBe(false);
+    const rules = officeIds(await search(query));
+    await putInService();
+    const reranked = officeIds(await search(query));
+    expect(reranked).not.toEqual(rules);
+    for (const found of [rules, reranked]) {
+      expect(found.slice(0, 3).sort()).toEqual([...ohio].sort());
+      expect(found.slice(3).sort()).toEqual([...elsewhere].sort());
+    }
   });
 
   it('the re-rank orders the hits before the page is cut', async () => {

@@ -127,7 +127,8 @@ function minZoomSql(kind: SQL, population: SQL): SQL {
  * Rewrites district_labels: one row per drawable district with a label point. The Census lists many
  * New England and Midwestern cities twice, as a place and as a county subdivision; the subdivision
  * gives up its label where the place of the same name holds nearly all its people, and keeps its
- * full source name where the two are different governments.
+ * full source name where the two are different governments. A city that is its own county, as in
+ * Virginia, is listed as both: the county gives up its label.
  */
 export async function refreshDistrictLabels(db: Db | Tx): Promise<number> {
   return written(
@@ -148,6 +149,12 @@ export async function refreshDistrictLabels(db: Db | Tx): Promise<number> {
   order by n.id, p.population desc nulls last
 ), county_names as materialized (
   select distinct state, source_name from named where kind = 'county'
+), own_counties as materialized (
+  select n.id from named n
+  where n.kind = 'county' and exists (
+    select 1 from named p
+    where p.kind = 'city' and p.state = n.state and p.source_name = n.source_name
+      and st_intersects(n.geom, p.label_point))
 ), want as materialized (
   select n.id, n.level, n.kind, n.state,
          case when twins.id is null then n.short_name else n.source_name end as name,
@@ -160,6 +167,7 @@ export async function refreshDistrictLabels(db: Db | Tx): Promise<number> {
   where (twins.id is null or coalesce(twins.population, 0) < 0.9 * coalesce(n.population, 0))
     -- A court district made of one county bears the county's name, which the county already shows.
     and not (starts_with(n.source_key, 'county_union:') and c.state is not null)
+    and n.id not in (select id from own_counties)
 ), gone as (
   delete from district_labels l where not exists (select 1 from want w where w.id = l.district_id)
   returning 1

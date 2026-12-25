@@ -1,4 +1,5 @@
 import { startsWithQuestionWord, stateInQuery } from '@citizenrun/shared';
+import type { StateInQuery } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
@@ -28,6 +29,10 @@ const LEAVE_OUT_MAX_WORDS = 8;
  * says little about which is meant.
  */
 const COMMON_SHARE = 0.003;
+/** What a place's name may end with beside what it is called. */
+const PLACE_KINDS = ['borough', 'city', 'county', 'parish', 'town', 'township', 'village'];
+/** The state of an office of the whole nation. */
+export const NATION_STATE = 'US';
 /** The most places whose name is the text, or starts with it, of which offices are read. */
 const PLACES_MAX = 20;
 /** Of a text that joins texts by "or", the most of them searched, and what is read for each. */
@@ -422,14 +427,49 @@ function likenessSql(text: string): { title: SQL; place: SQL; both: SQL } {
 }
 
 /** The search for every word of a text, an ordinal also as its number. */
-function typedSql(text: string): SQL {
+export function typedSql(text: string): SQL {
   const searches = readAs(text).map((form) => sql`plainto_tsquery('english', ${form})`);
   return sql`(${sql.join(searches, sql` || `)})`;
 }
 
+/** Whether the office is of the state, or of the nation and serves it too. */
+function ofStateSql({ state }: StateInQuery): SQL {
+  return sql`h.state in (${state}, ${NATION_STATE})`;
+}
+
+/** Whether the office's place is called by the state's name and the word beside it: "ohio county". */
+function ofPhraseSql({ phrases }: StateInQuery): SQL {
+  return sql`exists (select from unnest(${sql.param(phrases)}::text[]) as p(phrase)
+                     where strpos(' ' || lower(j.name) || ' ', ' ' || p.phrase || ' ') > 0)`;
+}
+
+/** Whether that is the whole name of the place, its kind aside: "Iowa City city", not "North Iowa City". */
+function ofPlaceSql({ phrases }: StateInQuery): SQL {
+  return sql`exists (select from unnest(${sql.param(phrases)}::text[]) as p(phrase)
+                     where lower(j.name) = p.phrase
+                        or lower(j.name) = any(array(select p.phrase || ' ' || k from unnest(${sql.param(PLACE_KINDS)}::text[]) k)))`;
+}
+
+/**
+ * Whether the office's title holds every typed word. When the text names a state, that is every other
+ * word in the title of an office of the state, or every word in that of a place called so.
+ */
+function titledSql(normalized: string, named: StateInQuery | null): SQL {
+  const title = titleWordsSql(sql`h.search`);
+  const whole = sql`${title} @@ ${typedSql(normalized)}`;
+  return named === null
+    ? whole
+    : sql`(${ofStateSql(named)} and ${title} @@ ${typedSql(named.rest)} or ${ofPhraseSql(named)} and ${whole})`;
+}
+
 /** The offices that hold every typed word, and those of the places the text names, ranked. */
-function wordOfficesSql(normalized: string, most: SearchHits): SQL {
+function wordOfficesSql(normalized: string, most: SearchHits, named: StateInQuery | null): SQL {
   const typed = typedSql(normalized);
+  const inState =
+    named === null
+      ? sql`false`
+      : sql`(${ofStateSql(named)} and h.search @@ ${typedSql(named.rest)}
+              or ${ofPhraseSql(named)} and h.search @@ ${typed})`;
   const like = likenessSql(normalized);
   const readings = [
     readingSql({ search: typed, in: 'title', ordered: true, most: most.title }),
@@ -440,16 +480,31 @@ function wordOfficesSql(normalized: string, most: SearchHits): SQL {
 with hits as materialized (
   ${sql.join(readings, sql` union all `)}
 )
-select h.id, h.title, h.state, false as guessed, ${like.title} as title_score,
-       greatest(ts_rank_cd(h.search, ${typed}, 32), ${like.title}, ${like.place}, ${like.both}) as score
-from (select distinct on (id) * from hits) h
-join jurisdictions j on j.id = h.jurisdiction_id
-order by score desc, title_score desc, h.id
+select s.* from (
+  select h.id, h.title, h.state, false as guessed, ${inState} as in_state,
+         ${named === null ? sql`false` : sql`${ofPlaceSql(named)} and h.search @@ ${typed}`} as placed,
+         false as near_state, ${titledSql(normalized, named)} as titled, ${like.title} as title_score,
+         greatest(ts_rank_cd(h.search, ${typed}, 32), ${like.title}, ${like.place}, ${like.both}) as score
+  from (select distinct on (id) * from hits) h
+  join jurisdictions j on j.id = h.jurisdiction_id
+) s
+order by ${leadsSql(named)}s.score desc, s.title_score desc, s.id
 limit ${PAGE}`;
 }
 
+/**
+ * When the text names a state, the place called by its name and the next word comes first, then what
+ * the text asks for in the state, and with it an office whose title is like the whole text, then the
+ * offices of the state that are like the rest of the text.
+ */
+function leadsSql(named: StateInQuery | null): SQL {
+  return named === null
+    ? sql``
+    : sql`s.placed desc, (s.in_state or s.title_score >= 1) desc, s.near_state desc, `;
+}
+
 /** The part of a query beside the state it names. */
-type InState = { state: string; rest: string; searches: NearSearches };
+type InState = StateInQuery & { searches: NearSearches };
 
 /** The readings of the second statement, the likeliest first: together they may find more than it reads. */
 function nearReadings(searches: NearSearches, inState: InState | null): Reading[] {
@@ -503,6 +558,13 @@ function nearOfficesSql(
   const rest = inState === null ? null : likenessSql(inState.rest);
   const state = inState?.state ?? '';
   const wholeRest = inState !== null && inState.searches.whole;
+  // An office of the state that holds every other word, or the words meant when one is not known.
+  const asTyped = sql`(h.search @@ q.typed or h.search @@ ${searches.whole ? sql`q.kept` : sql`q.fixed`})`;
+  const inStateWhole =
+    inState === null
+      ? sql`false`
+      : sql`(${ofStateSql(inState)} and (h.search @@ q.rest_typed or h.search @@ ${wholeRest ? sql`q.rest` : sql`q.rest_fixed`})
+              or ${ofPhraseSql(inState)} and ${asTyped})`;
   const ofRest =
     rest === null || inState === null
       ? sql`0`
@@ -510,6 +572,12 @@ function nearOfficesSql(
              ts_rank_cd(h.search, q.rest_typed, 32), ${CORRECTED}::real * ts_rank_cd(h.search, q.rest, 32),
              ${CORRECTED}::real * ts_rank_cd(h.search, q.rest_fixed, 32),
              ${rest.title}, ${rest.place}, ${rest.both}) else 0 end`;
+  // An office of the state like the rest of the text is no more a guess than one like the whole text.
+  const nearState =
+    rest === null || inState === null
+      ? sql`false`
+      : sql`(${ofStateSql(inState)} and (${rest.title} >= ${NEAR_MIN}::real
+              or j.retired_at is null and ${rest.place} >= ${NEAR_MIN}::real))`;
   return sql`-- index: offices_search, jurisdictions_name_by_id
 with hits as materialized (
   select r.* from (
@@ -525,7 +593,10 @@ scored as (
          ${like.title} as title_score, ${like.place} as place_alone, ${like.both} as both_score,
          ${ofRest} as rest_score,
          ${searches.whole}::boolean and h.search @@ q.kept or h.state = ${state}
-           and (h.search @@ q.rest_typed or ${wholeRest}::boolean and h.search @@ q.rest) as holds_whole
+           and (h.search @@ q.rest_typed or ${wholeRest}::boolean and h.search @@ q.rest) as holds_whole,
+         ${inStateWhole} as in_state,
+         ${inState === null ? sql`false` : sql`${ofPlaceSql(inState)} and ${asTyped}`} as placed,
+         ${nearState} as near_state, ${titledSql(normalized, inState)} as titled
   from (select distinct on (id) * from hits) h
   join jurisdictions j on j.id = h.jurisdiction_id
   cross join (select ${typedSql(normalized)} as typed, ${query(searches.kept)} as kept,
@@ -533,14 +604,14 @@ scored as (
                      ${query(inState?.searches.corrected)} as rest_fixed,
                      ${typedSql(inState?.rest ?? '')} as rest_typed) q
 )
-select s.id, s.title, s.state, s.title_score,
-       not (s.holds or s.holds_whole or s.title_score >= ${NEAR_MIN}::real
+select s.id, s.title, s.state, s.title_score, s.in_state, s.placed, s.near_state, s.titled,
+       not (s.holds or s.holds_whole or s.near_state or s.title_score >= ${NEAR_MIN}::real
             or s.live and s.place_alone >= ${NEAR_MIN}::real) as guessed,
        greatest(s.words, s.title_score, s.place_alone, s.both_score, s.rest_score) as score
 from scored s
 where s.holds or s.title_score >= ${NEAR_MIN}::real
    or (s.live and (s.holds_fixed or greatest(s.place_alone, s.both_score, s.rest_score) >= ${NEAR_MIN}::real))
-order by score desc, s.state = ${state} desc, s.title_score desc, s.id
+order by ${leadsSql(inState)}score desc, s.state = ${state} desc, s.title_score desc, s.id
 limit ${PAGE}`;
 }
 
@@ -552,6 +623,14 @@ export type OfficeNameRow = {
   title_score: string | number;
   /** Found by corrected words or by some of them, and not like the text itself. */
   guessed: boolean;
+  /** What the text asks for in the state it names, or in a place called by the state's name. */
+  in_state: boolean;
+  /** The same, of the place whose whole name that is: "ohio county". */
+  placed: boolean;
+  /** An office of the state named, with a title or a live place like the rest of the text. */
+  near_state: boolean;
+  /** Its title holds every word of the text. */
+  titled: boolean;
 };
 
 /** The better row of each office, best first; those of `state` lead among equals. */
@@ -560,12 +639,24 @@ function bestOf(rows: readonly OfficeNameRow[], state?: string): OfficeNameRow[]
   for (const row of rows) {
     const other = best.get(row.id);
     const better = other === undefined || Number(row.score) > Number(other.score) ? row : other;
-    best.set(row.id, { ...better, guessed: row.guessed && other?.guessed !== false });
+    best.set(row.id, {
+      ...better,
+      guessed: row.guessed && other?.guessed !== false,
+      in_state: row.in_state || other?.in_state === true,
+      placed: row.placed || other?.placed === true,
+      near_state: row.near_state || other?.near_state === true,
+      titled: row.titled || other?.titled === true,
+    });
   }
   const ofState = (row: OfficeNameRow): number => Number(row.state === state);
+  const leads = (row: OfficeNameRow): number =>
+    4 * Number(row.placed) +
+    2 * Number(state !== undefined && (row.in_state || Number(row.title_score) >= 1)) +
+    Number(row.near_state);
   return [...best.values()]
     .sort(
       (a, b) =>
+        leads(b) - leads(a) ||
         Number(b.score) - Number(a.score) ||
         ofState(b) - ofState(a) ||
         Number(b.title_score) - Number(a.title_score) ||
@@ -581,7 +672,7 @@ async function eitherOffices(tx: Tx, normalized: string): Promise<OfficeNameRow[
   if (texts.length > 1) {
     for (const text of texts) {
       found.push(
-        ...(await tx.execute<OfficeNameRow>(wordOfficesSql(text, EITHER_HITS), 'objects')),
+        ...(await tx.execute<OfficeNameRow>(wordOfficesSql(text, EITHER_HITS, null), 'objects')),
       );
     }
   }
@@ -594,11 +685,11 @@ export async function searchNames(
   normalized: string,
   most: SearchHits,
 ): Promise<OfficeNameRow[]> {
-  const found = await tx.execute<OfficeNameRow>(wordOfficesSql(normalized, most), 'objects');
+  const named = stateInQuery(normalized);
+  const found = await tx.execute<OfficeNameRow>(wordOfficesSql(normalized, most, named), 'objects');
   const last = found.at(-1);
   // The text search leaves out "in", "me" and "or", so a page may hold every word and no office of
   // the state that the text names.
-  const named = stateInQuery(normalized);
   if (
     named === null &&
     found.length >= PAGE &&

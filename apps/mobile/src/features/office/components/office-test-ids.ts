@@ -42,6 +42,14 @@ export const OFFICE_TEST_IDS = {
   seatsNotKnown: 'office.seats-not-known',
   payLaw: 'office.pay-law',
   officialLink: 'office.official-link',
+  /** Around the official contact points; and the base of one id per row, by its kind and place. */
+  contact: 'office.contact',
+  /** Base: the button of a row, by the row's part of the id. */
+  contactOpen: 'office.contact-open',
+  /** Base: the source line of a row, or alone the one line for them all. */
+  contactSource: 'office.contact-source',
+  contactShowAll: 'office.contact-show-all',
+  contactNotKnown: 'office.contact-not-known',
   meterEase: 'office.meter-ease',
   meterImpact: 'office.meter-impact',
   easeInputs: 'office.ease-inputs',

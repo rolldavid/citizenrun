@@ -26,6 +26,7 @@ import {
   homeExpandedAside,
   homeFeed,
   homeItemDeadline,
+  homeItemResults,
   homeMenuOpen,
   homeWhyOpen,
   uploadFailed,
@@ -129,8 +130,11 @@ it('keeps today in the ledger and drops expired and closed deadlines on a cached
   const today = deadlines[1];
   if (!today) throw new Error('missing office closing today');
   expect(links).toHaveLength(3);
-  expect(links[0]?.getAttribute('aria-label')).toContain('closes Tue, Nov 24. Today.');
-  expect(links[0]?.textContent).toContain('Today');
+  // The office closing today leads the module as its featured card.
+  const card = within(ledger).getByTestId('feed.aside-deadlines-live-lead');
+  expect(card.textContent).toContain('closes Tue, Nov 24');
+  expect(card.textContent).toContain('Closes today');
+  expect(card.contains(links[0] ?? null)).toBe(true);
   expect(links[0]?.getAttribute('data-testid')).toBe(
     `feed.aside-deadlines-live-${today.office.id}`,
   );
@@ -141,6 +145,28 @@ it('keeps today in the ledger and drops expired and closed deadlines on a cached
   view.rerender(show('2026-12-19T20:00:00Z'));
   expect(screen.queryByTestId('feed.aside-deadlines-live')).toBeNull();
   expect(screen.getByTestId('feed.aside-people')).toBeTruthy();
+});
+
+it('leads the right column with a featured card, and with none where the feed holds a poster', () => {
+  setViewport(1440, 900);
+  const { aside } = homeExpandedAside.data;
+  const [reminder] = homeItemDeadline.data.items;
+  const [poster] = homeItemResults.data.items;
+  if (!reminder || !poster) throw new Error('missing items');
+  const show = (items: HomeData['items']) => (
+    <NowOverrideContext.Provider value={new Date('2026-11-15T17:00:00Z')}>
+      {draw({ items, aside })}
+    </NowOverrideContext.Provider>
+  );
+  const view = renderWithProviders(show([reminder]));
+  const lead = 'feed.aside-deadlines-live-lead';
+  const count = within(screen.getByTestId('feed.aside-deadlines-live')).getAllByRole('link').length;
+  expect(screen.getByTestId(lead)).toBeTruthy();
+  view.rerender(show([reminder, poster]));
+  expect(screen.queryByTestId(lead)).toBeNull();
+  expect(within(screen.getByTestId('feed.aside-deadlines-live')).getAllByRole('link')).toHaveLength(
+    count,
+  );
 });
 
 it('removes a cached deadline at the stated closing time in the jurisdiction', () => {

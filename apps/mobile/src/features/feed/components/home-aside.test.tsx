@@ -40,7 +40,9 @@ function candidates(): { aside: Aside; people: Person[] } {
 
 function draw(aside: Aside, suggestions: readonly SuggestionEntry[]): HTMLElement {
   setViewport(1440, 900);
-  renderWithProviders(<HomeAside aside={{ ...aside, suggestions }} t={t} now={NOW} locale="en" />);
+  renderWithProviders(
+    <HomeAside aside={{ ...aside, suggestions }} lead={true} t={t} now={NOW} locale="en" />,
+  );
   return screen.getByTestId('feed.aside-people');
 }
 
@@ -139,7 +141,7 @@ it('loading keeps the people title', () => {
   if (!aside) throw new Error('missing aside');
   expect(aside.suggestions).toBe('loading');
   setViewport(1440, 900);
-  renderWithProviders(<HomeAside aside={aside} t={t} now={NOW} locale="en" />);
+  renderWithProviders(<HomeAside aside={aside} lead={true} t={t} now={NOW} locale="en" />);
   const column = screen.getByTestId('feed.right-column');
   // No row is known yet, so the title cannot follow the rows.
   const head = within(column).getByRole('heading', { name: 'People in your races' });
@@ -164,7 +166,7 @@ it('draws nothing for a failed or an empty list of suggestions', () => {
   setViewport(1440, 900);
   for (const suggestions of ['error', []] as const) {
     const view = renderWithProviders(
-      <HomeAside aside={{ ...aside, suggestions }} t={t} now={NOW} locale="en" />,
+      <HomeAside aside={{ ...aside, suggestions }} lead={true} t={t} now={NOW} locale="en" />,
     );
     const column = screen.getByTestId('feed.right-column');
     expect(screen.queryByTestId('feed.aside-people')).toBeNull();
