@@ -61,6 +61,22 @@ export function systemReplacesNavigator(system: SystemScreenId | null): boolean 
   return system === 'update' || system === 'adultsOnly' || system === 'suspended';
 }
 
+/**
+ * Whether the splash is Home's to let go (D-195): Home is the first screen of a person who is signed
+ * in and done with onboarding. While Me is on its way that is not known yet, so the splash waits; a Me
+ * that does not come holds nothing.
+ */
+export function homeHoldsSplash(input: {
+  path: string;
+  session: GuardSession;
+  system: SystemScreenId | null;
+  meUnavailable: boolean;
+}): boolean {
+  if (input.path !== '/' || systemReplacesNavigator(input.system)) return false;
+  if (input.session.kind === 'ready') return input.session.onboardingStep === 'done';
+  return input.session.kind === 'pending' && !input.meUnavailable;
+}
+
 /** The shell's banner: Me.suspension while the account is suspended. */
 function suspensionOf(me: Me | null): RootViewModel['shell']['suspended'] {
   if (me === null || me.status !== 'suspended' || me.suspension === null) {

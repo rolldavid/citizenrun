@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { cpus } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REGIONS } from '@citizenrun/shared';
+import { LEGAL_VERSIONS, REGIONS } from '@citizenrun/shared';
 import { repoRoot } from '../lib/repo-root.ts';
 import { PERF_ACCOUNT_PATTERN, PerfAccountError, ensureOnboarded, signIn } from './perf-account.ts';
 import type { ApiCall } from './perf-account.ts';
@@ -370,6 +370,27 @@ function webCall(context: PwContext, baseUrl: string): ApiCall {
   };
 }
 
+const AGREEMENT_KINDS = ['terms', 'content_policy', 'privacy_policy'] as const;
+
+/** Records the account's agreement to each document asked again (E-ME-11): the notice covers the map. */
+async function agreeToCurrentDocuments(call: ApiCall): Promise<void> {
+  const me = await call('GET', '/v1/me');
+  const needed = (me.body as { consents?: { needed?: unknown } } | null)?.consents?.needed;
+  if (me.status !== 200 || !Array.isArray(needed)) {
+    throw new PerfAccountError(`GET /v1/me answered ${String(me.status)} without its agreements`);
+  }
+  for (const kind of AGREEMENT_KINDS.filter((each) => needed.includes(each))) {
+    const answer = await call('POST', '/v1/me/consents', {
+      kind,
+      version: LEGAL_VERSIONS[kind],
+      granted: true,
+    });
+    if (answer.status !== 200) {
+      throw new PerfAccountError(`POST /v1/me/consents answered ${String(answer.status)}`);
+    }
+  }
+}
+
 /** Counts the page's requests in flight. */
 function trackRequests(page: PwPage): () => number {
   let inFlight = 0;
@@ -397,7 +418,11 @@ async function pressAndSettle(
   label: string,
 ): Promise<{ read: MapRead; atFloor: boolean }> {
   const before = await readMap(page);
-  await page.click(selector, { timeout: SETTLE_LIMIT_MS });
+  try {
+    await page.click(selector, { timeout: SETTLE_LIMIT_MS });
+  } catch {
+    throw new ViewError(`the control for ${label} could not be pressed within 30 s`);
+  }
   let lastWrites = before.writes;
   let written = false;
   let quiet = 0;
@@ -485,6 +510,7 @@ export async function main(argv: readonly string[], deps: MapFeaturesDeps): Prom
     try {
       await signIn(call, args.email, code, 'web');
       await ensureOnboarded(call, { point: null });
+      await agreeToCurrentDocuments(call);
     } catch (error) {
       if (error instanceof PerfAccountError) {
         deps.print(`map-features: ${error.message}`);
