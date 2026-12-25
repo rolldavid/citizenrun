@@ -203,14 +203,18 @@ const TWO_YEAR_TOWN_OFFICES = new Set([
 ]);
 const FIRST_EVEN_TOWN_YEAR = 2026;
 const TRANSITION_YEAR = 2025;
+const TOWN_COUNCIL_TRANSITION_YEAR = 2027;
 
 /**
  * The years a town office is elected and the text that dates them: odd years under § 80 before the
- * act; even years from 2026; and 2025 for an office whose two-year term ended that year, elected
- * then for a term ending as if elected in 2024 (§ 5). A town office of another term is elected in
- * 2025 or 2027 only as its own term gives, which the template does not say (D-923): no contest.
+ * act; even years from 2026; 2025 for a two-year office whose term ended then (§ 5); and 2027 for
+ * town councils whose four-year terms elected in 2023 complete that year for a transitional three-year
+ * term ending in 2030 (§ 5).
  */
 function townYearCitation(year: number, templateKey: string): Citation | null {
+  if (year === TOWN_COUNCIL_TRANSITION_YEAR && templateKey === 'town-council') {
+    return TOWN_TRANSITION;
+  }
   if (year >= FIRST_EVEN_TOWN_YEAR) {
     return year % 2 === 0 ? TOWN_EVEN_YEARS : null;
   }

@@ -492,9 +492,11 @@ describe('New York municipal family', () => {
     ];
     expect(dates(officeTitled(DRYDEN_TOWN, 'Dryden town Supervisor').slug)).toEqual(twoYear);
     expect(dates(officeTitled(DRYDEN_TOWN, 'Dryden town Clerk').slug)).toEqual(twoYear);
-    // The placeholder council takes § 80's even years only: its members' terms are not known.
+    // Town councils hold their transitional 2027 election under L. 2023, ch. 741, § 5 (22 June
+    // primary, 2 November general) alongside § 80's even years (2026 and 2028).
     expect(dates(officeTitled(DRYDEN_TOWN, 'Dryden town Council').slug)).toEqual([
       ...partisanYear('2026-06-23', '2026-11-03'),
+      ...partisanYear('2027-06-22', '2027-11-02'),
       ...partisanYear('2028-06-27', '2028-11-07'),
     ]);
     // New York City: 1965 and every fourth year for the mayor; 1977 and every fourth for the

@@ -24,7 +24,14 @@ import type { OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import { txRules } from '../tx.ts';
 import { txBaseRules } from './base.ts';
-import { TX_SCHOOL_SBOE, TX_SCHOOL_SBOE_PARTISAN, txSchoolsPart } from './schools.ts';
+import {
+  TX_ISD_SCHEDULES,
+  TX_SCHOOL_ISD,
+  TX_SCHOOL_SBOE,
+  TX_SCHOOL_SBOE_PARTISAN,
+  deriveTxSchoolBoardSchedule,
+  txSchoolsPart,
+} from './schools.ts';
 
 const rules = partRulesForTest('TX', txSchoolsPart, (year) => txRules.holidays(year));
 
@@ -111,7 +118,7 @@ describe('TX school and education rules', () => {
     for (const id of [...txSchoolsPart.schedules, ...txSchoolsPart.trackSets]) {
       expect(id.startsWith('tx_school_'), id).toBe(true);
     }
-    expect(txSchoolsPart.schedules).toEqual([TX_SCHOOL_SBOE]);
+    expect(txSchoolsPart.schedules).toEqual([TX_SCHOOL_SBOE, TX_SCHOOL_ISD]);
     expect(txSchoolsPart.trackSets).toEqual([TX_SCHOOL_SBOE_PARTISAN]);
   });
 
@@ -322,5 +329,96 @@ describe('TX school and education rules', () => {
     expect(independent).toEqual(
       txRules.runPlan('state-education-board', 'independent', '2027-12-01'),
     );
+  });
+
+  it('derives Texas school board election month and year from term ends using the 80% consensus rule', () => {
+    expect(
+      deriveTxSchoolBoardSchedule([
+        { startMonth: 5, endMonth: 5, endYear: 2027 },
+        { startMonth: 5, endMonth: 5, endYear: 2028 },
+        { startMonth: 5, endMonth: 5, endYear: 2029 },
+      ]),
+    ).toEqual({ month: 'May', years: [2027, 2028, 2029] });
+
+    expect(
+      deriveTxSchoolBoardSchedule([
+        { startMonth: 11, endMonth: 11, endYear: 2027 },
+        { startMonth: 11, endMonth: 12, endYear: 2029 },
+      ]),
+    ).toEqual({ month: 'Nov', years: [2027, 2029] });
+
+    // Mixed May/November boards fail the 80% threshold and stay held.
+    expect(
+      deriveTxSchoolBoardSchedule([
+        { startMonth: 5, endMonth: 5, endYear: 2027 },
+        { startMonth: 11, endMonth: 11, endYear: 2028 },
+      ]),
+    ).toBeNull();
+
+    // Past-only term ends or missing ends stay held.
+    expect(deriveTxSchoolBoardSchedule([{ startMonth: 5, endMonth: 5, endYear: 2026 }])).toBeNull();
+    expect(deriveTxSchoolBoardSchedule([{ endMonth: null, endYear: null }])).toBeNull();
+  });
+
+  it('schedules all 492 verified Texas school boards (286 May 1 2027, 29 Nov 2 2027) with Jan 13 filing', () => {
+    expect(TX_ISD_SCHEDULES.size).toBe(492);
+    let may2027 = 0;
+    let nov2027 = 0;
+    for (const unitKey of TX_ISD_SCHEDULES.keys()) {
+      const ref: OfficeRef = {
+        state: 'TX',
+        templateKey: 'isd-board-of-trustees',
+        officeTypeId: 'school-board',
+        jurisdictionKind: 'school_district',
+        jurisdictionKey: unitKey,
+        countyGeoid: null,
+        partisan: false,
+        schedule: TX_SCHOOL_ISD,
+        trackSet: 'tx_local',
+        staggerGroup: null,
+        termYears: null,
+        payAnnualCents: null,
+        population: null,
+        derivedCycle: null,
+      };
+      const c2027 = txRules.contests({ office: ref, year: 2027 });
+      if (c2027[0]?.date === '2027-05-01') may2027 += 1;
+      if (c2027[0]?.date === '2027-11-02') nov2027 += 1;
+    }
+    expect(may2027).toBe(286);
+    expect(nov2027).toBe(29);
+
+    // Andrews ISD (census:114155) votes May 1, 2027; filing runs Jan 13 to Feb 12, 2027.
+    const andrews: OfficeRef = {
+      state: 'TX',
+      templateKey: 'isd-board-of-trustees',
+      officeTypeId: 'school-board',
+      jurisdictionKind: 'school_district',
+      jurisdictionKey: 'census:114155',
+      countyGeoid: null,
+      partisan: false,
+      schedule: TX_SCHOOL_ISD,
+      trackSet: 'tx_local',
+      staggerGroup: null,
+      termYears: null,
+      payAnnualCents: null,
+      population: null,
+      derivedCycle: null,
+    };
+    const [mayContest] = txRules.contests({ office: andrews, year: 2027 });
+    expect(mayContest?.date).toBe('2027-05-01');
+    if (!mayContest) throw new Error('missing May 2027 contest');
+    const [track] = txRules.filingTracks({ office: andrews, contest: mayContest });
+    expect([track?.opensOn?.value, track?.closesOn.value, track?.closesTime?.value]).toEqual([
+      '2027-01-13',
+      '2027-02-12',
+      '17:00',
+    ]);
+
+    // Colmesneil ISD (census:114266) votes Nov 2, 2027.
+    const colmesneil = { ...andrews, jurisdictionKey: 'census:114266' };
+    expect(txRules.contests({ office: colmesneil, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-11-02',
+    ]);
   });
 });

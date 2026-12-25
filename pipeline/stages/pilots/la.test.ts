@@ -327,18 +327,16 @@ describe('Louisiana pilot expansion', () => {
   });
 
   it('offices whose election years no source gives have no contest and are counted (D-923)', () => {
-    // Written by hand from the template: the mayor-president and the twelve council districts
-    // (four-year terms) on the congressional schedule, the five Public Service Commission districts
-    // (six years) and the seven Supreme Court districts (ten years) on the congressional party
-    // primary schedule, which elects every two years and names none of their years; and the two
-    // trial courts over the captured parishes, the Eighteenth Judicial District Court and the
-    // Nineteenth's Division B, whose cycle no statute names (R.S. 13:621.18, 13:621.19).
+    // Written by hand from the template: parish governing bodies outside Plaquemines Parish now
+    // follow the gubernatorial cycle (9 October 2027), and municipalities with register-verified
+    // future term ends (Addis, Baker, Brusly, and Port Allen mayor) carry their verified cycles;
+    // offices with expired 2026 terms (Central, Zachary), mixed council ends (Port Allen council),
+    // or unanchored schedules remain unknown.
     const unknown: Record<string, number> = {
       'ebr-mayor-president': 1,
       'ebr-metropolitan-council': 12,
-      'parish-governing-body': 1,
-      'municipal-mayor': 7,
-      'municipal-governing-body': 7,
+      'municipal-mayor': 2,
+      'municipal-governing-body': 3,
       'public-service-commission': 5,
       'supreme-court': 7,
       'district-court-18': 1,
@@ -351,14 +349,33 @@ describe('Louisiana pilot expansion', () => {
     for (const ref of run.expand.officeRefs) {
       const office = run.expand.offices.find((o) => o.slug === ref.slug);
       const key = ref.template_key ?? '';
-      if (key in unknown) {
+      if (key in unknown && electionsOf(run, ref.slug).length === 0) {
         byKey[key] = (byKey[key] ?? 0) + 1;
-        expect(electionsOf(run, ref.slug), office?.title).toEqual([]);
         expect(office?.seats_up_next, office?.title).toBeNull();
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(49);
+    expect(run.expand.counts['election_years_unknown']).toBe(39);
+    // West Baton Rouge Parish governing body now votes on 9 October 2027 (general 20 November).
+    const wbrBoard = byTitle(
+      WEST_BATON_ROUGE_PARISH,
+      'West Baton Rouge Parish Governing Authority',
+    );
+    expect(electionsOf(run, wbrBoard.source_key).map((e) => [e.election_date, e.kind])).toEqual([
+      ['2027-10-09', 'primary'],
+      ['2027-11-20', 'general'],
+    ]);
+    // Register-verified municipalities get their verified dates (Baker spring 2028, Addis fall 2028).
+    const bakerMayor = byTitle('census:166053', 'Baker city Mayor');
+    expect(electionsOf(run, bakerMayor.source_key).map((e) => [e.election_date, e.kind])).toEqual([
+      ['2028-03-25', 'primary'],
+      ['2028-05-06', 'general'],
+    ]);
+    const addisMayor = byTitle('census:201860', 'Addis town Mayor');
+    expect(electionsOf(run, addisMayor.source_key).map((e) => [e.election_date, e.kind])).toEqual([
+      ['2028-11-07', 'primary'],
+      ['2028-12-16', 'general'],
+    ]);
     // The four-year parish and statewide offices of the gubernatorial cycle keep 2027 only.
     for (const office of officesOf(run, 'state:LA').filter(
       (o) => o.office_type_id === 'governor' || o.office_type_id === 'state-education-board',

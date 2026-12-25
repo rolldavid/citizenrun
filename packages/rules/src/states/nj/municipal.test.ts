@@ -25,6 +25,8 @@ import {
   NJ_MUNI_LOCAL,
   NJ_MUNI_NONPARTISAN,
   NJ_MUNI_PARTISAN,
+  mayRunoffContest,
+  mayRunoffDay,
   njMunicipalPart,
 } from './municipal.ts';
 
@@ -337,11 +339,19 @@ describe('New Jersey municipal family', () => {
 
   it('the May nonpartisan election and its petitions', () => {
     expect(contestsOf(PATERSON_COUNCIL, 2026)).toEqual([['2026-05-12', 'general', null]]);
+    expect(contestsOf(PATERSON_COUNCIL, 2027)).toEqual([['2027-05-11', 'general', null]]);
     const track = trackOf(PATERSON_COUNCIL, MAY_2026, 'nonpartisan');
     expect([track.closesOn.value, track.whereToFile?.value]).toEqual([
       '2026-02-26',
       'the municipal clerk',
     ]);
+    // A run-off takes no new filing petitions.
+    expect(
+      rules.filingTracks({
+        office: PATERSON_COUNCIL,
+        contest: { date: '2027-06-15', kind: 'general_runoff', party: null },
+      }),
+    ).toEqual([]);
     // Until 19 July 2023 the petitions were due on the 64th day before the election.
     const in2023 = trackOf(
       PATERSON_COUNCIL,
@@ -371,9 +381,19 @@ describe('New Jersey municipal family', () => {
     }
   });
 
-  it('a runoff is left to results and notices', () => {
-    // 40:45-19's run-off is held only where the voters adopted run-offs (40:45-18).
-    expect(rules.contests({ office: PATERSON_COUNCIL, year: 2026 }).map((c) => c.kind)).toEqual([
+  it('the May nonpartisan run-off falls on the fifth Tuesday after the May election', () => {
+    // N.J.S.A. 40:45-19: fifth Tuesday next following the regular municipal election (15 June 2027),
+    // held where voters adopted run-offs (40:45-18).
+    expect(mayRunoffDay(2026)).toBe('2026-06-16');
+    expect(mayRunoffDay(2027)).toBe('2027-06-15');
+    const runoff2027 = mayRunoffContest(2027);
+    expect([
+      runoff2027.date,
+      runoff2027.kind,
+      runoff2027.party,
+      runoff2027.dateCitation.citation,
+    ]).toEqual(['2027-06-15', 'general_runoff', null, 'N.J.S.A. 40:45-19']);
+    expect(rules.contests({ office: PATERSON_COUNCIL, year: 2027 }).map((c) => c.kind)).toEqual([
       'general',
     ]);
   });

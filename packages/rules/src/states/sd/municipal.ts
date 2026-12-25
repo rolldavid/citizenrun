@@ -389,6 +389,66 @@ function whereToFile(office: OfficeRef, date: IsoDate, papers: Papers): Computed
     : computed('the municipal finance officer', papers.where);
 }
 
+const MUNICIPAL_ELECTION_CHOICE = cite(
+  'SDCL 9-13-1',
+  statuteUrl('9-13-1'),
+  'In each municipality an election of officers must be held each year on the first Tuesday after the first Monday in June or the first Tuesday after the first Monday in November.',
+  SL_2025_40_FROM,
+);
+
+export type MunicipalElectionOption = {
+  readonly season: 'june' | 'november';
+  readonly electionDate: IsoDate;
+  readonly electionCitation: Citation;
+  readonly petitionOpens: Computed<IsoDate>;
+  readonly closesOn: Computed<IsoDate>;
+  readonly closesTime: Computed<LocalTime> | null;
+  readonly withdrawalDeadline: Computed<IsoDate>;
+  readonly choiceDeadlineNote: string;
+  readonly unopposedNoElection: true;
+};
+
+/**
+ * The two statutory annual municipal election options for `year` (SDCL 9-13-1) for ordinary
+ * municipalities whose choice is not yet fixed. Excludes Sioux Falls (which has its own schedule).
+ */
+export function municipalElectionOptions(
+  office: OfficeRef,
+  year: number,
+): readonly MunicipalElectionOption[] {
+  if (
+    office.schedule !== SD_MUNI_MUNICIPAL ||
+    office.templateKey.startsWith(SIOUX_FALLS_KEY) ||
+    !Number.isInteger(year) ||
+    year < 2026
+  ) {
+    return [];
+  }
+  const candidates: readonly (readonly ['june' | 'november', IsoDate])[] = [
+    ['june', juneElectionDate(year)],
+    ['november', novemberElectionDay(year)],
+  ];
+  const out: MunicipalElectionOption[] = [];
+  for (const [season, electionDate] of candidates) {
+    const papers = papersFor(electionDate);
+    if (papers === null) {
+      continue;
+    }
+    out.push({
+      season,
+      electionDate,
+      electionCitation: MUNICIPAL_ELECTION_CHOICE,
+      petitionOpens: papers.petitionOpens,
+      closesOn: papers.closesOn,
+      closesTime: papers.closesTime,
+      withdrawalDeadline: papers.withdrawal,
+      choiceDeadlineNote: 'Municipality chooses June or November by January 14.',
+      unopposedNoElection: true,
+    });
+  }
+  return out;
+}
+
 /** The nominating petition of a municipal election; a runoff takes no papers. */
 function nonpartisanTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
   if (contest.kind !== 'general') {

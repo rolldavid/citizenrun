@@ -484,9 +484,17 @@ describe('New York municipal family', () => {
     expect(contestsOf(SUPERVISOR, 2026)).toEqual(partisanYear('2026-06-23', '2026-11-03'));
     expect(contestsOf(SUPERVISOR, 2027)).toEqual([]);
     expect(contestsOf(SUPERVISOR, 2028)).toEqual(partisanYear('2028-06-27', '2028-11-07'));
-    // An office of another term has no 2025 contest of the transition.
+    // Town council seats elected to four-year terms in 2023 complete their transition election in
+    // 2027 under L. 2023, ch. 741, § 5 (22 June primary, 2 November general) and keep even years.
     expect(contestsOf(TOWN_COUNCIL, 2025)).toEqual([]);
     expect(contestsOf(TOWN_COUNCIL, 2026)).toEqual(partisanYear('2026-06-23', '2026-11-03'));
+    expect(contestsOf(TOWN_COUNCIL, 2027)).toEqual(partisanYear('2027-06-22', '2027-11-02'));
+    expect(contestsOf(TOWN_COUNCIL, 2028)).toEqual(partisanYear('2028-06-27', '2028-11-07'));
+    expect(contestsOf(TOWN_COUNCIL, 2029)).toEqual([]);
+    const [councilGeneral2027] = rules
+      .contests({ office: TOWN_COUNCIL, year: 2027 })
+      .filter((c) => c.kind === 'general');
+    expect(councilGeneral2027?.dateCitation.citation).toBe('L. 2023, ch. 741, § 5');
     const [general2023] = rules
       .contests({ office: SUPERVISOR, year: 2023 })
       .filter((c) => c.kind === 'general');

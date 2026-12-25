@@ -25,6 +25,7 @@ import {
   SD_MUNI_NONPARTISAN,
   SD_MUNI_SIOUX_FALLS,
   SD_MUNI_TOWNSHIP_MEETING,
+  municipalElectionOptions,
   sdMunicipalPart,
 } from './municipal.ts';
 
@@ -301,6 +302,28 @@ describe('South Dakota municipal family', () => {
     for (const year of [2026, 2027, 2028]) {
       expect(rules.contests({ office: BODY, year })).toEqual([]);
     }
+  });
+
+  it('one-of-two-days municipal election options for 2027 exclude Sioux Falls', () => {
+    const options = municipalElectionOptions(BODY, 2027);
+    expect(
+      options.map((o) => [
+        o.season,
+        o.electionDate,
+        o.petitionOpens.value,
+        o.closesOn.value,
+        o.closesTime?.value ?? null,
+        o.withdrawalDeadline.value,
+        o.unopposedNoElection,
+      ]),
+    ).toEqual([
+      ['june', '2027-06-08', '2027-02-08', '2027-03-16', '17:00', '2027-03-18', true],
+      ['november', '2027-11-02', '2027-07-02', '2027-08-17', '17:00', '2027-08-19', true],
+    ]);
+    expect(options[0]?.choiceDeadlineNote).toContain('January 14');
+    // Sioux Falls has its own schedule and is excluded from the general two-day option list.
+    expect(municipalElectionOptions(SF_MAYOR, 2027)).toEqual([]);
+    expect(municipalElectionOptions(TOWNSHIP_CLERK, 2027)).toEqual([]);
   });
 
   it('township officers are chosen at the meeting', () => {

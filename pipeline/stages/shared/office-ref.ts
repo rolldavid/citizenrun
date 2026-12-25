@@ -128,7 +128,15 @@ export class OfficeRefUnscheduled extends Error {
   }
 }
 
-const PLACE_KEYED_RULES_STATES: ReadonlySet<string> = new Set(['IL', 'IN', 'MN', 'OH', 'PA']);
+const PLACE_KEYED_RULES_STATES: ReadonlySet<string> = new Set([
+  'IL',
+  'IN',
+  'LA',
+  'MN',
+  'OH',
+  'PA',
+  'TX',
+]);
 
 /**
  * The rules' OfficeRef of an office row; `templateKey` is the template key, else the office type.
