@@ -5,7 +5,12 @@ import { holder, office, person, proof } from '../../bundle/testing/rows.ts';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { ElectRowSchema } from './output.ts';
-import { UNKNOWN_START_HOLD_DAYS, deriveHolders, seatClaim } from './holders.ts';
+import {
+  UNKNOWN_START_HOLD_DAYS,
+  deriveHolders,
+  requiresArkansasLocalRunoff,
+  seatClaim,
+} from './holders.ts';
 import type { HoldersInput } from './holders.ts';
 import { DISTRICT_1, RESULTS_URL, SHERIFF, TODAY, result } from './zz-derive.fixtures.ts';
 
@@ -862,6 +867,104 @@ describe('derived holders', () => {
       }),
     );
     expect(noMajority.officeholders).toEqual([]);
+  });
+
+  it('guards Arkansas local November general pluralities that require a December runoff', () => {
+    const arMayor = 'ar-benton-mayor';
+    const arSheriff = 'ar-benton-sheriff';
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const termStarts = new Map([
+      [arMayor, jan1],
+      [arSheriff, jan1],
+    ]);
+
+    // Municipal 44% vs 36% (only 8-point lead, below 50% and below 40%+20pt): must NOT seat.
+    const muniBelowThreshold = result(arMayor, '2026-11-03', {
+      total_votes: 1000,
+      candidates: [
+        { name: 'Dana Fox', party: null, votes: 440, winner: true },
+        { name: 'Lee Morgan', party: null, votes: 360, winner: false },
+        { name: 'Robin Hale', party: null, votes: 200, winner: false },
+      ],
+    });
+    const mayorOffice = office(arMayor, { office_type_id: 'mayor', term_years: 4 });
+    expect(requiresArkansasLocalRunoff(muniBelowThreshold, mayorOffice, 'AR')).toBe(true);
+    const heldOut = deriveHolders(
+      input({
+        state: 'AR',
+        today: '2027-01-02',
+        offices: [mayorOffice],
+        termStarts,
+        results: [muniBelowThreshold],
+      }),
+    );
+    expect(heldOut.officeholders).toEqual([]);
+    expect(heldOut.elects).toEqual([]);
+
+    // Municipal 45% vs 22% (at least 40% AND at least 20-point lead): wins outright and seats.
+    const muniFortyTwenty = result(arMayor, '2026-11-03', {
+      total_votes: 1000,
+      candidates: [
+        { name: 'Dana Fox', party: null, votes: 450, winner: true },
+        { name: 'Lee Morgan', party: null, votes: 220, winner: false },
+        { name: 'Robin Hale', party: null, votes: 180, winner: false },
+        { name: 'Sam Cruz', party: null, votes: 150, winner: false },
+      ],
+    });
+    expect(requiresArkansasLocalRunoff(muniFortyTwenty, mayorOffice, 'AR')).toBe(false);
+    const wonOutright = deriveHolders(
+      input({
+        state: 'AR',
+        today: '2027-01-02',
+        offices: [mayorOffice],
+        termStarts,
+        results: [muniFortyTwenty],
+      }),
+    );
+    expect(wonOutright.people.map((p) => p.name)).toEqual(['Dana Fox']);
+
+    // County office 48% vs 26% (no 40%+20pt rule for county offices; majority >50% required): must NOT seat.
+    const sheriffOffice = office(arSheriff, { office_type_id: 'sheriff', term_years: 4 });
+    const countyPlurality = result(arSheriff, '2026-11-03', {
+      total_votes: 1000,
+      candidates: [
+        { name: 'Alex Reed', party: null, votes: 480, winner: true },
+        { name: 'Pat Cole', party: null, votes: 260, winner: false },
+        { name: 'Kim West', party: null, votes: 260, winner: false },
+      ],
+    });
+    expect(requiresArkansasLocalRunoff(countyPlurality, sheriffOffice, 'AR')).toBe(true);
+    const heldCounty = deriveHolders(
+      input({
+        state: 'AR',
+        today: '2027-01-02',
+        offices: [sheriffOffice],
+        termStarts,
+        results: [countyPlurality],
+      }),
+    );
+    expect(heldCounty.officeholders).toEqual([]);
+
+    // When a certified December 1 general runoff is present, the runoff winner IS seated.
+    const decRunoff = result(arMayor, '2026-12-01', {
+      source_key: `${arMayor}|2026-12-01|general_runoff|`,
+      kind: 'general_runoff',
+      total_votes: 900,
+      candidates: [
+        { name: 'Lee Morgan', party: null, votes: 490, winner: true },
+        { name: 'Dana Fox', party: null, votes: 410, winner: false },
+      ],
+    });
+    const runoffSeated = deriveHolders(
+      input({
+        state: 'AR',
+        today: '2027-01-02',
+        offices: [mayorOffice],
+        termStarts,
+        results: [muniBelowThreshold, decRunoff],
+      }),
+    );
+    expect(runoffSeated.people.map((p) => p.name)).toEqual(['Lee Morgan']);
   });
 
   it('replaces a sourced holder only when all four replacement conditions hold', () => {

@@ -139,16 +139,27 @@ const EMPTY_COLUMNS = {
   eligibility: null,
 } as const;
 
-/** True when the entry's `applies_to` holds for a unit of this name and population. */
+/** True when the entry's `applies_to` holds for a unit of this name, population, and key. */
 export function appliesTo(
   entry: OfficeEntry,
   path: string,
   name: string,
   population: number | null,
+  unitKey?: string | null,
 ): boolean {
   const narrow = entry.applies_to;
   if (narrow === null) {
     return true;
+  }
+  if (narrow.unit_keys !== undefined) {
+    if (unitKey === undefined || unitKey === null || !narrow.unit_keys.includes(unitKey)) {
+      return false;
+    }
+  }
+  if (narrow.exclude_unit_keys !== undefined) {
+    if (unitKey !== undefined && unitKey !== null && narrow.exclude_unit_keys.includes(unitKey)) {
+      return false;
+    }
   }
   if (
     narrow.name_pattern !== null &&
@@ -843,7 +854,7 @@ export function unitOffices(
   let staggerUnmapped = 0;
   const candidates = owner.offices
     .map((entry, j) => ({ entry, path: `${prefix}.${String(j)}` }))
-    .filter(({ entry, path }) => appliesTo(entry, path, unit.name, unit.population));
+    .filter(({ entry, path }) => appliesTo(entry, path, unit.name, unit.population, unit.key));
   const applying =
     ctx.state === 'OH' && unit.kind === 'city' ? ohioCouncilChoices(unit, candidates) : candidates;
   for (const { entry, path } of applying) {

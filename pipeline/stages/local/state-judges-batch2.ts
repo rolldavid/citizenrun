@@ -1,6 +1,7 @@
 // Places sitting judges from the batch-2 statewide appellate and trial-court directory adapters
 // onto their exact non-placeholder judicial offices in `s09-local`.
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { resolveDirectoryCheck } from './roster-retention.ts';
 import { z } from 'zod';
 import { AL_ALACOURT_JUDGES } from '../../sources/state-local-rosters/al-alacourt-judges.ts';
 import { AR_DISTRICT_JUDGES } from '../../sources/state-local-rosters/ar-district-judges.ts';
@@ -245,12 +246,9 @@ export function stateJudgeSeatsBatch2(input: StateJudgesBatch2Input): RosterHold
   const placedOffices = new Set<string>();
 
   for (const key of keys) {
-    if (payload.outcomes[key] !== 'ok') continue;
-    if (payload.retained_checks?.[key] !== undefined) continue;
-
-    const at = payload.attempted_at?.[key] ?? read.read_at;
-    const atMs = Date.parse(at);
-    if (!Number.isFinite(atMs) || atMs > readAtMs) continue;
+    const check = resolveDirectoryCheck(read, key, now.getTime());
+    if (check === null) continue;
+    const { at } = check;
 
     const groups = new Map<
       string,
@@ -301,6 +299,7 @@ export function stateJudgeSeatsBatch2(input: StateJudgesBatch2Input): RosterHold
 
         out.push({
           kind: 'directory',
+          ...(check.carried ? { carried: true as const } : {}),
           officeKey: target.slug,
           name: row.name,
           first: row.first,

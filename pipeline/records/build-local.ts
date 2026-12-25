@@ -255,17 +255,15 @@ export async function buildLocalBodies(
     };
   }
 
-  // 1. The state's newest complete local output, if it is fresh enough.
+  // 1. The state's newest complete local output. When older than LOCAL_OUTPUT_MAX_AGE_DAYS,
+  // mark the state stale for monitoring while keeping the last-good votes in the edition.
   const read = await readLocalOutput(ctx, scope);
-  let output: LocalOutput | null = read;
+  const output: LocalOutput | null = read;
   let state: LocalBuild['output'] = read === null ? 'missing' : 'read';
-  let wholeFailure: string | null = null;
   if (read !== null) {
     const age = ctx.now.getTime() - Date.parse(read.finishedAt);
     if (age > LOCAL_OUTPUT_MAX_AGE_DAYS * DAY_MS) {
-      output = null;
       state = 'stale';
-      wholeFailure = 'stale_output';
     }
   }
   const clients = new Map((inputs.legistarClients ?? []).map((entry) => [entry.client, entry]));
@@ -339,17 +337,9 @@ export async function buildLocalBodies(
         roll_calls_out: 0,
       });
     };
-    // 2.1 Status: a missing or stale output, a failed body, or a body that is not `votes`.
+    // 2.1 Status: a missing output, a failed body, or a body that is not `votes`.
     if (output === null) {
-      offRow(
-        bodyCoverage(
-          entry,
-          wholeFailure === null
-            ? null
-            : { rollCallsWithMemberVotes: 0, failure: { reason: wholeFailure } },
-        ),
-        null,
-      );
+      offRow(bodyCoverage(entry, null), null);
       continue;
     }
     if (entry.coverage !== 'votes') {

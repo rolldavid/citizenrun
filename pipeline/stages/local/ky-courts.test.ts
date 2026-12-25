@@ -236,8 +236,14 @@ describe('Kentucky Court of Justice county reports', () => {
     ).toEqual([]);
     expect(kyCourtSeats({ ...input, blocked: new Set(records.keys()) })).toEqual([]);
     const read = input.read;
-    for (const date of ['2026-12-20', '2026-12-29', '2027-01-04'])
-      expect(kyCourtSeats({ ...input, now: new Date(date) })).toEqual([]);
+    expect(kyCourtSeats({ ...input, now: new Date('2026-12-20') })).toEqual([]);
+    // Past day 7 stays preserved within December; Jan 4 ends district judges while keeping circuit judges/clerks.
+    expect(kyCourtSeats({ ...input, now: new Date('2026-12-29') }).length).toBeGreaterThan(0);
+    expect(
+      kyCourtSeats({ ...input, now: new Date('2027-01-04') })
+        .map((h) => h.officeKey)
+        .sort(),
+    ).not.toContain('ky-test-district');
     for (const payload of [
       { ...read.payload, retained_checks: { [key]: at } },
       {

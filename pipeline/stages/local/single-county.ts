@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
   GA_SHERIFFS,
@@ -164,7 +165,7 @@ export function singleCountySeats(input: {
       row.seat !== null ||
       !rule.period(row.read_on) ||
       row.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+      !isRosterReadKept(row.read_on, input.today)
     )
       continue;
     const h = fact.holder;

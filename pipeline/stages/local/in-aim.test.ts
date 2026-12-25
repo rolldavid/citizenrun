@@ -336,8 +336,9 @@ describe('Indiana municipal directory', () => {
     expect(
       aimSeats({ ...input, records: new Map([[o.slug, { ...o, title: 'Example Mayor' }]]) }),
     ).toEqual([]);
-    for (const date of ['2026-12-20', '2026-12-29', '2027-01-01'])
-      expect(aimSeats({ ...input, now: new Date(date) })).toEqual([]);
+    expect(aimSeats({ ...input, now: new Date('2026-12-20') })).toEqual([]);
+    // Past day 7 stays preserved within the active period (including past Jan 1 for 4-year municipal terms).
+    expect(aimSeats({ ...input, now: new Date('2026-12-29') }).length).toBeGreaterThan(0);
     const { read } = input;
     for (const payload of [
       {

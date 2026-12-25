@@ -226,8 +226,31 @@ it('holds missing, duplicated, changed or contested circuit assignments', () => 
 it('never re-dates a failed pass and stops 2026 divisions on Jan 1 while keeping 2024 divisions', () => {
   const input = sample(),
     { read } = input;
-  for (const now of ['2026-12-20', '2026-12-29', '2027-01-01'])
-    expect(arCircuitSeats({ ...input, now: new Date(now) })).toEqual([]);
+  expect(arCircuitSeats({ ...input, now: new Date('2026-12-20') })).toEqual([]);
+  // Past day 7 within December keeps active divisions; Jan 1 turnover stops 2026 divisions.
+  expect(arCircuitSeats({ ...input, now: new Date('2026-12-29') })).toHaveLength(8);
+  expect(
+    arCircuitSeats({ ...input, now: new Date('2027-01-01') }).map((h) => [
+      h.officeKey,
+      h.seatLabel,
+    ]),
+  ).toEqual([[split.record.slug, 'Division 6']]);
+  const carried = arCircuitSeats({
+    ...input,
+    now: new Date('2026-12-29T12:00:00.000Z'),
+    read: {
+      ...read,
+      read_at: '2026-12-29T06:00:00.000Z',
+      payload: {
+        ...read.payload,
+        outcomes: { [key]: 'fetch_error' },
+        attempted_at: { [key]: '2026-12-29T06:00:00.000Z' },
+        retained_checks: { [key]: at },
+      },
+    },
+  });
+  expect(carried).toHaveLength(8);
+  expect(carried.every((h) => h.carried === true && h.proof.checked_at === at)).toBe(true);
   const lateDec = sample();
   lateDec.read.read_on = '2026-12-30';
   lateDec.read.read_at = '2026-12-30T12:00:00.000Z';

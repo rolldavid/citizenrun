@@ -1,4 +1,5 @@
 import { nameKey, type BOffice, type BJurisdiction } from '@citizenrun/shared';
+import { resolveDirectoryCheck } from './roster-retention.ts';
 import {
   aimFact,
   aimPeriod,
@@ -147,20 +148,16 @@ export function aimSeats(input: Input): RosterHolding[] {
   const { read, now } = input,
     { payload } = read,
     key = IN_AIM.key;
-  const at = payload.attempted_at?.[key] ?? read.read_at,
-    day = at.slice(0, 10);
+  const check = resolveDirectoryCheck(read, key, now.getTime());
   if (
     read.state !== 'IN' ||
     read.source !== 'directories' ||
-    payload.outcomes[key] !== 'ok' ||
-    payload.retained_checks?.[key] !== undefined ||
-    !aimPeriod(day) ||
-    !aimPeriod(now.toISOString().slice(0, 10)) ||
-    !(Date.parse(at) <= Date.parse(read.read_at)) ||
-    Date.parse(read.read_at) > now.getTime() ||
-    now.getTime() - Date.parse(at) > 7 * 86400000
+    check === null ||
+    !aimPeriod(check.day) ||
+    !aimPeriod(now.toISOString().slice(0, 10))
   )
     return [];
+  const { at, day } = check;
   const units = new Map<string, BJurisdiction>();
   for (const u of input.units) {
     if (u.state !== 'IN' || !u.census_active || !(u.kind === 'county' || u.kind === 'city'))
@@ -243,6 +240,7 @@ export function aimSeats(input: Input): RosterHolding[] {
       continue;
     out.push({
       kind: 'directory',
+      ...(check.carried ? { carried: true as const } : {}),
       directory: key,
       officeKey: target.ref.slug,
       name: fact.name,
@@ -285,6 +283,7 @@ export function aimSeats(input: Input): RosterHolding[] {
     for (const { row, fact } of unique) {
       out.push({
         kind: 'directory',
+        ...(check.carried ? { carried: true as const } : {}),
         directory: key,
         officeKey: target.ref.slug,
         name: fact.name,

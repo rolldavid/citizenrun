@@ -210,8 +210,10 @@ describe('elected school lists in the Maryland Manual', () => {
           read: { ...read, payload: { ...read.payload, rows: r } },
         }),
       ).toEqual([]);
-    for (const today of ['2026-12-14', '2026-12-23', '2028-11-02'])
+    for (const today of ['2026-12-14', '2028-11-02'])
       expect(marylandSchoolHoldings({ ...set, today })).toEqual([]);
+    // Past day 7 within the active term window stays preserved with its original check date.
+    expect(marylandSchoolHoldings({ ...set, today: '2026-12-23' }).length).toBeGreaterThan(0);
     for (const day of ['2026-12-06', '2028-11-02']) {
       const at = day + 'T08:00:00.000Z';
       expect(

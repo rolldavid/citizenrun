@@ -219,7 +219,8 @@ describe('Ohio Judicial Conference directory', () => {
   });
   it('does not age forward an old, interrupted or pre-turnover read and respects per-court cycles', () => {
     const input = fixture();
-    expect(ohSeats({ ...input, now: new Date('2026-12-29') })).toHaveLength(0);
+    // Past day 7 within December keeps active courts; future read dates still fail closed.
+    expect(ohSeats({ ...input, now: new Date('2026-12-29') })).toHaveLength(3);
     expect(ohSeats({ ...input, now: new Date('2026-12-20') })).toHaveLength(0);
     input.read.read_at = '2026-12-30T10:00:00.000Z';
     input.read.payload.attempted_at = { [key]: input.read.read_at };

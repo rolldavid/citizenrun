@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import {
   registerOfficer,
@@ -99,7 +100,7 @@ export function registerSeats(input: Input) {
       row.suffix !== proof.holder.suffix ||
       row.read_on > input.today ||
       input.today >= book.until ||
-      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+      !isRosterReadKept(row.read_on, input.today)
     ) {
       invalid.add(slug);
       continue;

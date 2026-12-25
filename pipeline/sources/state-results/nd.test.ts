@@ -17,6 +17,7 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { ND_RESULTS_RULES, ndContestText, resolveOffice } from './contest-maps/nd.ts';
 import { contestRow } from './contest.ts';
 import { carriesCertifiedLabel } from './history.ts';
+import { certifiedPageSeen } from './store.ts';
 import {
   ND_CERTIFIED_LABEL,
   ND_ELECTIONS,
@@ -26,6 +27,7 @@ import {
   ND_RESULTS_COLUMNS,
   createNdResults,
   ndArea,
+  ndCertifiedLabel,
   ndElectionLabel,
   ndExportPageUrl,
   ndPageElection,
@@ -361,6 +363,57 @@ describe('nd-results certified label', () => {
       fetchedAt: '2026-12-15T00:00:00.000Z',
     };
     expect(ndResults.certifiedLabelUrl?.(stored)).toBe(PAGE_URL);
+  });
+
+  it('matches Official <year> General or Primary Election Results across all election years and rejects mismatches', async () => {
+    expect(ndCertifiedLabel('2018-06-12')).toBe('Official 2018 Primary Election Results');
+    expect(ndCertifiedLabel('2018-11-06')).toBe('Official 2018 General Election Results');
+    expect(ndCertifiedLabel('2020-06-09')).toBe('Official 2020 Primary Election Results');
+    expect(ndCertifiedLabel('2020-11-03')).toBe('Official 2020 General Election Results');
+    expect(ndCertifiedLabel('2022-06-14')).toBe('Official 2022 Primary Election Results');
+    expect(ndCertifiedLabel('2022-11-08')).toBe('Official 2022 General Election Results');
+    expect(ndCertifiedLabel('2024-06-11')).toBe('Official 2024 Primary Election Results');
+    expect(ndCertifiedLabel('2024-11-05')).toBe('Official 2024 General Election Results');
+    expect(ndCertifiedLabel('bad-date')).toBeNull();
+
+    const stored2024 = {
+      date: '2024-11-05',
+      objectKey: 'datasets/nd-results-20241105/2026-12-15/all-contests-2024-11-05.csv',
+      url: 'https://results.sos.nd.gov/ResultsExport.aspx',
+      sha256: 'b'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-15T00:00:00.000Z',
+    };
+    expect(ndResults.certifiedLabelFor?.(stored2024)).toBe(
+      'Official 2024 General Election Results',
+    );
+
+    const checkPage = async (html: string): Promise<boolean> => {
+      const bucket = createMemoryBucket();
+      const ctx = createRunContext({
+        env: ENV,
+        now: new Date('2026-12-15T15:00:00Z'),
+        bucket,
+        fetcher: pageFetcher(bucket, new TextEncoder().encode(html)),
+        log: captureLogger().log,
+      });
+      return certifiedPageSeen(ctx, ndResults, stored2024);
+    };
+
+    expect(await checkPage('<h1><span>Official</span> 2024 General Election Results</h1>')).toBe(
+      true,
+    );
+    // Reject unofficial heading, wrong election kind, and wrong year.
+    expect(await checkPage('<h1><span>Unofficial</span> 2024 General Election Results</h1>')).toBe(
+      false,
+    );
+    expect(await checkPage('<h1><span>Official</span> 2024 Primary Election Results</h1>')).toBe(
+      false,
+    );
+    expect(await checkPage('<h1><span>Official</span> 2022 General Election Results</h1>')).toBe(
+      false,
+    );
   });
 });
 

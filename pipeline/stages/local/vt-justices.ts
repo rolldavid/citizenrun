@@ -1,4 +1,5 @@
 import { nameKey } from '@citizenrun/shared';
+import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import {
   justiceClass,
   justicePeriod,
@@ -16,20 +17,16 @@ import type { VtRosterInput } from './vt-towns.ts';
 // whole municipality if we cannot reconstruct all its printed entries.
 export function vtJusticeHoldings(input: VtRosterInput): RosterHolding[] {
   const { read, today } = input;
-  const at = read.payload.attempted_at?.[VT_JP] ?? read.read_at;
-  const day = at.slice(0, 10);
+  const check = resolveDirectoryCheckOnDay(read, VT_JP, today);
   if (
     read.state !== 'VT' ||
     read.source !== 'directories' ||
-    read.payload.outcomes[VT_JP] !== 'ok' ||
-    !justicePeriod(day) ||
-    !justicePeriod(today) ||
-    read.read_at.slice(0, 10) > today ||
-    day > today ||
-    !(Date.parse(at) <= Date.parse(read.read_at)) ||
-    !(Date.parse(today) - Date.parse(day) <= 7 * 86400000)
+    check === null ||
+    !justicePeriod(check.day) ||
+    !justicePeriod(today)
   )
     return [];
+  const { at, day } = check;
   const groups = new Map<string, DirectoryHolder[]>();
   for (const row of read.payload.rows) {
     if (row.directory !== VT_JP) continue;
@@ -154,7 +151,9 @@ export function vtJusticeHoldings(input: VtRosterInput): RosterHolding[] {
         },
       });
     }
-    if (group.length === spec.cells) out.push(...group);
+    if (group.length === spec.cells) {
+      out.push(...(check.carried ? group.map((h) => ({ ...h, carried: true as const })) : group));
+    }
   }
   return out;
 }

@@ -1770,11 +1770,16 @@ describe('s09-local roster sources (B4)', () => {
         }),
       ).toBe(true);
       expect(await rows(bucket, ATTEMPTS_FILE, AttemptSchema)).toEqual([]);
-      expect(await rows(bucket, 'facts', FactSchema)).toEqual([]);
+      const carriedFacts = await rows(bucket, 'facts', FactSchema);
+      expect(carriedFacts.length).toBeGreaterThan(0);
+      expect(carriedFacts.every((f) => f.evidence.checked_at === R_READ_AT)).toBe(true);
     }
-    expect(await refresh('2026-12-04', { kind: 'failed', directory })).toEqual([]);
+    // Past day 7, carried rows stay preserved with their original check timestamp until replaced.
+    const day8 = await refresh('2026-12-04', { kind: 'failed', directory });
+    expect(day8.map((h) => h.office_key)).toEqual([R_COUNCIL(3), R_COUNCIL(4)]);
+    expect(day8.every((h) => h.field_meta['person']?.checked_at === R_READ_AT)).toBe(true);
   });
-  it('respects source changes and never backfills a fresh empty or partly read roster', async () => {
+  it('preserves stored rows across format, not_found, terms_refused, and empty reads while accepting smaller non-empty updates', async () => {
     const directory = DIRECTORY.directory;
     for (const result of [
       { kind: 'terms_refused', directory, sentence: 'Fixture policy' },
@@ -1799,9 +1804,13 @@ describe('s09-local roster sources (B4)', () => {
       const next = await setup('2026-11-27T03:17:00.000Z', bucket);
       expect((await runStage(stage, next.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
       const held = await rows(bucket, 'officeholders', BOfficeholderSchema);
-      expect(held.map((r) => r.office_key)).toEqual(
-        result.kind === 'ok' && result.rows.length ? [R_COUNCIL(1)] : [],
-      );
+      if (result.kind === 'ok' && result.rows.length > 0) {
+        expect(held.map((r) => r.office_key)).toEqual([R_COUNCIL(1)]);
+      } else {
+        // Non-ok outcomes and empty ok reads carry forward the last good rows with their original checked_at.
+        expect(held.map((r) => r.office_key)).toEqual([R_COUNCIL(1), R_COUNCIL(4)]);
+        expect(held.every((h) => h.field_meta['person']?.checked_at === R_READ_AT)).toBe(true);
+      }
     }
   });
   it('a directory whose reader failed keeps its stored rows until it reads again', async () => {
@@ -2907,8 +2916,8 @@ describe('stage 9 beside stage 9b (B4)', () => {
       proof: { checked_at: '2026-12-24T03:17:00.000Z' },
     });
 
-    // Eight days after read_on, the failed-read grace period expires.
-    const expired = placeDirectoryRows({
+    // Eight days after read_on, carried rows remain preserved with their original check timestamp.
+    const dayEight = placeDirectoryRows({
       records,
       units: [county],
       offices,
@@ -2919,8 +2928,13 @@ describe('stage 9 beside stage 9b (B4)', () => {
       checkedAt: '2027-01-01T03:17:00.000Z',
       today: '2027-01-01',
     });
-    expect(expired.holdings).toHaveLength(0);
-    expect(expired.counts['retained_expired']).toBe(1);
+    expect(dayEight.holdings).toHaveLength(1);
+    expect(dayEight.holdings[0]).toMatchObject({
+      officeKey: 'wa-king-prosecutor',
+      name: 'Avery Quinn',
+      carried: true,
+      proof: { checked_at: '2026-12-24T03:17:00.000Z' },
+    });
   });
 });
 

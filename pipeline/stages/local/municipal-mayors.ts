@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import { weeklyRotation } from '../../sources/state-local-rosters/weekly.ts';
 import { iowaDirectories } from '../../sources/state-local-rosters/ia.ts';
@@ -39,7 +40,7 @@ export function retainLeague(today: string, row: Pick<DirectoryHolder, 'read_on'
     isMunicipalMayor(row.directory) &&
     day(row.read_on) !== undefined &&
     row.read_on <= today &&
-    Date.parse(today) - Date.parse(row.read_on) <= 7 * 86400000
+    isRosterReadKept(row.read_on, today)
   );
 }
 

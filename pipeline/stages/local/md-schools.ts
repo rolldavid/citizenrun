@@ -2,6 +2,7 @@
 // county executive branch. The electoral offices belong to the school system.
 // The selected templates in data/templates/md/schools.yaml have an exact
 // match for every seat below. Never collapse residence districts into a pool.
+import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import { looksPersonal, nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import { MD_MANUAL } from '../../sources/state-local-rosters/md.ts';
 import { holderName } from '../../sources/state-local-rosters/types.ts';
@@ -145,20 +146,17 @@ export function marylandSchoolHoldings(input: {
   blocked: ReadonlySet<string>;
 }): RosterHolding[] {
   const { read, today } = input;
-  const checkedAt = read.payload.attempted_at?.[MD_MANUAL.key] ?? read.read_at;
-  const day = checkedAt.slice(0, 10);
+  const check = resolveDirectoryCheckOnDay(read, MD_MANUAL.key, today);
   if (
     read.state !== 'MD' ||
     read.source !== 'directories' ||
-    read.payload.outcomes[MD_MANUAL.key] !== 'ok' ||
-    !(Date.parse(checkedAt) <= Date.parse(read.read_at)) ||
-    day < '2026-12-08' ||
-    read.read_at.slice(0, 10) > today ||
-    day > today ||
-    today >= '2028-11-01' ||
-    !(Date.parse(today) - Date.parse(day) <= 7 * 86400000)
+    check === null ||
+    check.day < '2026-12-08' ||
+    today >= '2028-11-01'
   )
     return [];
+  const checkedAt = check.at;
+  const { day } = check;
   const out: RosterHolding[] = [];
   for (const plan of plans) {
     const systems = input.units.filter(
@@ -273,7 +271,11 @@ export function marylandSchoolHoldings(input: {
         },
       });
     }
-    if (members.length === plan.count) out.push(...members);
+    if (members.length === plan.count) {
+      out.push(
+        ...(check.carried ? members.map((h) => ({ ...h, carried: true as const })) : members),
+      );
+    }
   }
   return out;
 }

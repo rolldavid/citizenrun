@@ -219,8 +219,9 @@ describe('Alaska city council directory', () => {
       akCouncilSeats({ ...input, units: [unit, { ...unit, source_key: 'census:990124' }] }),
     ).toEqual([]);
     expect(akCouncilSeats({ ...input, units: [{ ...unit, census_active: false }] })).toEqual([]);
-    for (const now of [new Date('2026-12-20'), new Date('2026-12-29')])
-      expect(akCouncilSeats({ ...input, now })).toEqual([]);
+    expect(akCouncilSeats({ ...input, now: new Date('2026-12-20') })).toEqual([]);
+    // Past day 7 within the active term period stays preserved with original check timestamp.
+    expect(akCouncilSeats({ ...input, now: new Date('2026-12-29') })).toHaveLength(7);
     for (const patch of [
       { quote: 'Changed' },
       { name: 'Other Person' },

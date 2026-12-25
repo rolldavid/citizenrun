@@ -119,6 +119,10 @@ export interface StateResultsSource {
   readonly inventoryOnly?: true;
   /** The text that marks the certified canvass (data/sources.yaml `certified_label`); absent or null: none recorded. */
   readonly certifiedLabel?: string | null;
+  /** An export-specific certified label when the official heading varies by election year or kind. */
+  readonly certifiedLabelFor?: (stored: StoredExport) => string | null;
+  /** The authority page carrying the certified label when the export bytes themselves do not. */
+  readonly certifiedLabelUrl?: (stored: StoredExport) => string | null;
   /**
    * True for a source that stores one export per site of a date (county sites): every stored file
    * of a date is read. Absent: the newest download of a date is its one export.

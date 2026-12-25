@@ -1,4 +1,5 @@
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import {
   ctBooks,
   ctOfficer,
@@ -46,18 +47,9 @@ export function ctHoldings(input: {
   }
   const out: RosterHolding[] = [];
   for (const book of ctBooks) {
-    const at = read.payload.attempted_at?.[book.key] ?? read.read_at;
-    const day = at.slice(0, 10);
-    if (
-      read.payload.outcomes[book.key] !== 'ok' ||
-      read.payload.retained_checks?.[book.key] !== undefined ||
-      !ctPeriod(day, book) ||
-      !ctPeriod(today, book) ||
-      day > today ||
-      !(Date.parse(at) <= Date.parse(read.read_at)) ||
-      !(Date.parse(today) - Date.parse(day) <= 7 * 86400000)
-    )
-      continue;
+    const check = resolveDirectoryCheckOnDay(read, book.key, today);
+    if (check === null || !ctPeriod(check.day, book) || !ctPeriod(today, book)) continue;
+    const { at, day } = check;
     const groups = new Map<string, DirectoryHolder[]>();
     for (const row of read.payload.rows) {
       if (row.directory !== book.key) continue;
@@ -174,7 +166,9 @@ export function ctHoldings(input: {
           proof: { source_url: book.url, quote: r.quote, confidence: 'medium', checked_at: at },
         });
       }
-      if (group.length === size) out.push(...group);
+      if (group.length === size) {
+        out.push(...(check.carried ? group.map((h) => ({ ...h, carried: true as const })) : group));
+      }
     }
   }
   return out;

@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
@@ -98,11 +99,9 @@ export function wiTownSeats(input: {
           row.name ?? '',
           row.read_on,
         );
-        const age = Date.parse(input.today) - Date.parse(row.read_on);
         return (
           proof?.holder &&
-          age >= 0 &&
-          age <= 7 * 86400000 &&
+          isRosterReadKept(row.read_on, input.today) &&
           row.unit_kind === 'township' &&
           proof.sourceUrl === row.source_url &&
           proof.quote === row.quote &&

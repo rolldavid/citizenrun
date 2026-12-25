@@ -214,6 +214,8 @@ export const OfficeEntrySchema = z.strictObject({
       name_pattern: z.string().max(200).nullable(), // a regular expression on the jurisdiction name
       population_min: z.int().min(0).nullable(),
       population_max: z.int().min(0).nullable(),
+      unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
+      exclude_unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
     })
     .nullable(),
   title: text(200), // pattern: {jurisdiction}, {label}

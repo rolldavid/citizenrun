@@ -579,6 +579,29 @@ async function bodyResult(
       counts,
     };
   }
+  const hasPreviousData =
+    prior.rollCalls.length > 0 ||
+    prior.memberVotes.length > 0 ||
+    prior.service.length > 0 ||
+    prior.measures.length > 0;
+  const kept = previous?.output?.bodyStatus.find((row) => row.body_key === body.key);
+  const carryPrevious = (reason: NonNullable<LocalBodyStatusRow['reason']>): BodyResult => {
+    ctx.log.warn('records_local.carried_on_failure', {
+      bodyKey: body.key,
+      client: slug,
+      reason,
+      rollCalls: prior.rollCalls.length,
+    });
+    return {
+      body,
+      status: kept ?? statusRow(body, slug, run.state, { status: 'ok' }, run.counts, []),
+      rows: prior,
+      snapshot: run.snapshot,
+      stateObjects: null,
+      clientState: run.state,
+      counts: { ...run.counts, carried_on_failure: 1 },
+    };
+  };
   const failed = (reason: NonNullable<LocalBodyStatusRow['reason']>): BodyResult => ({
     body,
     status: statusRow(body, slug, run.state, { status: 'failed', reason }, run.counts, []),
@@ -590,15 +613,20 @@ async function bodyResult(
     counts: run.counts,
   });
   if (run.status === 'failed') {
-    return failed(run.reason ?? 'adapter_error');
+    const reason = run.reason ?? 'adapter_error';
+    if (hasPreviousData && kept?.status === 'ok') return carryPrevious(reason);
+    return failed(reason);
   }
   if (!run.headCompleted) {
     const processed = run.state.processed_on;
-    if (processed === null || processed < addDays(ctx.today, -LOCAL_REFRESH_MAX_DAYS)) {
+    if (processed === null) {
+      return failed('not_refreshed');
+    }
+    if (processed < addDays(ctx.today, -LOCAL_REFRESH_MAX_DAYS)) {
+      if (hasPreviousData && kept?.status === 'ok') return carryPrevious('not_refreshed');
       return failed('not_refreshed');
     }
     // Refreshed recently enough: the previous status and rows are kept unchanged.
-    const kept = previous?.output?.bodyStatus.find((row) => row.body_key === body.key);
     return {
       body,
       status: kept ?? statusRow(body, slug, run.state, { status: 'ok' }, run.counts, []),

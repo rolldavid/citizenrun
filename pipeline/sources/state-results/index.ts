@@ -982,6 +982,8 @@ async function runSource(
       source,
       date,
       source.severalPerDate === true ? list : list.slice(-1),
+      true,
+      !refused && !(night && !readsTonight),
     );
     for (const problem of outcome.failed) {
       failures += 1;
