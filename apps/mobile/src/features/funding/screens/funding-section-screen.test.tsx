@@ -210,7 +210,7 @@ function stringsOf(branch: unknown): string[] {
 describe('FundingSectionScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(46);
+    expect(Object.keys(FIXTURES)).toHaveLength(51);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -499,7 +499,13 @@ describe('FundingSectionScreenView', () => {
       '$184,500 in contributions to the Fixture Disclosure Commission',
     );
     expect(screen.getByTestId('funding.raised').textContent).not.toMatch(/raised/iu);
-    expect(screen.queryByTestId('funding.group-others')).toBeNull();
+    // What others spent stands in a group of its own, never among the contributions.
+    const others = within(screen.getByTestId('funding.group-others')).getAllByRole('listitem');
+    expect(others.map(saidBy)).toEqual([
+      expect.stringContaining(
+        'Fixture Voters Alliance reported spending $25,000 supporting Dana Fixture',
+      ),
+    ]);
     expect(period.textContent).not.toContain('Totals for this state are shown as filed.');
     expect(period.textContent).not.toContain('Matched to this person');
     const state = screen.getByTestId('funding.group-state');
@@ -509,9 +515,6 @@ describe('FundingSectionScreenView', () => {
       'Fixture Growers Council $8,000 (5 contributions)',
       'Fixture Nurses Union $15,000 (9 contributions)',
       'Fixture Utility Company $5,500 (5 contributions)',
-      expect.stringContaining(
-        'Fixture Voters Alliance reported spending $25,000 supporting Dana Fixture',
-      ),
     ]);
     const link = within(state).getByTestId('funding.state-see-all');
     expect(link.textContent).toContain('disclosure.example.org');
@@ -934,8 +937,13 @@ describe('FundingSectionScreenView', () => {
           continue;
         }
         const style = styleOf(node);
-        // Number type stands on an amount alone, in the text's own ink, and on nothing else.
-        if (/^\$[\d,.]+$/u.test(node.textContent)) {
+        // Number type stands on an amount alone, in the text's own ink, and on nothing else; in the
+        // gift figures and the campaigns on record it stands on a share and a count too.
+        const figures = node.closest(
+          '[data-testid="funding.gifts"], [data-testid="funding.history"]',
+        );
+        const figure = figures === null ? /^\$[\d,.]+$/u : /^(?:\$[\d,.]+|[\d,.]+%?)$/u;
+        if (figure.test(node.textContent)) {
           expect(numerals, `${name}: ${node.textContent}`).toContain(style);
           expect(inks, `${name}: ${node.textContent}`).toContain(node.style.color);
           continue;

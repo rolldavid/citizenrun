@@ -13,6 +13,7 @@ import { MoneyRowDetail } from '@/ui/components/money-row-detail';
 import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
 import {
+  COVERAGE_LINK_ID,
   presentFundingPeriod,
   presentFundingScope,
   presentLobbyingGroup,
@@ -29,6 +30,7 @@ import type {
   TopicRowsGroupState,
 } from '@/ui/present/present-funding';
 import { presentLine } from '@/ui/present/present-line';
+import { presentMoneyHistory, presentSourceLine } from '@/ui/present/present-money-depth';
 import { reportControl } from '@/ui/present/present-report-sheet';
 import { space } from '@/ui/tokens';
 
@@ -39,7 +41,7 @@ import { LANDING, LANDING_STYLE, useLandOnce } from '../components/land-once';
 import { MoneySources } from '../components/money-sources';
 import { ReportSheetHost } from '../components/report-sheet-host';
 import { FUNDING_GROUPS } from '../view-models/constants';
-import { allKey } from '../view-models/funding-section.build';
+import { allKey, historyOf } from '../view-models/funding-section.build';
 import type { FundingSectionData, FundingSectionModel } from '../view-models/funding-section.types';
 import { FUNDING_DEPTH_TEST_IDS } from '../view-models/test-ids';
 import { useFundingSection } from '../view-models/use-funding-section';
@@ -302,12 +304,19 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
   }));
   const coverage = worded(money.coverageLine, funding);
   const seat = worded(money.seat?.line ?? null, funding);
+  const history = presentMoneyHistory(
+    historyOf(money),
+    funding,
+    ctx,
+    FUNDING_DEPTH_TEST_IDS.history,
+  );
   const notShown = worded(money.notShown, funding);
   const footer = worded(money.footer, funding);
   const dropped =
     periodDropped +
     sources.dropped +
     lobbying.dropped +
+    history.dropped +
     coverage.dropped +
     seat.dropped +
     notShown.dropped +
@@ -368,12 +377,18 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
         lobbying={lobbying.group}
         periodLoading={periodLoading}
         coverageLine={coverage.text}
+        coverageLink={
+          coverage.text === null
+            ? null
+            : presentSourceLine(money.coverageUrl, funding, COVERAGE_LINK_ID)
+        }
         seatLine={seat.text}
         periods={periods}
         periodsLabel={t('funding:ui.screen.title')}
         selectedCycle={selectedCycle}
         onSelectCycle={data.onSelectCycle}
         period={periodProps}
+        history={history.props}
         notShown={notShown.text === null ? null : { text: notShown.text, href: data.notShownHref }}
         footer={footer.text ?? ''}
         newerLines={dropped > 0 ? t('funding:ui.newerLines') : null}

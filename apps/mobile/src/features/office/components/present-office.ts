@@ -103,6 +103,7 @@ export type OfficeBlockId =
   | 'effort'
   | 'sources'
   | 'running'
+  | 'outside'
   | 'posts'
   | 'still';
 

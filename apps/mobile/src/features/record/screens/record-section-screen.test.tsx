@@ -214,7 +214,7 @@ describe('RecordSectionScreenView', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
     const names = Object.keys(fixtures);
-    expect(names).toHaveLength(54);
+    expect(names).toHaveLength(55);
     expect(names).toEqual(expect.arrayContaining([...COVERAGE_AND_PRIOR_OFFICE]));
     for (const name of names) {
       const vm = FIXTURES[name] ?? null;
@@ -323,7 +323,7 @@ describe('RecordSectionScreenView', () => {
       within(root).getByText('Votes as of Sunday, November 1, 2026 (Fixture Senate).'),
       screen.getByTestId('record.summary'),
       senate,
-      within(root).getAllByText('Fixture House')[0],
+      within(root).getAllByText('Earlier office: Fixture House')[0],
       within(root).getByText('Votes as of Sunday, November 1, 2026 (Fixture House).'),
       house,
       screen.getByTestId('record.topic-0'),
@@ -411,7 +411,13 @@ describe('RecordSectionScreenView', () => {
           .filter((node) => styleOf(node) === bodyStrong)
           .map((node) => node.textContent),
         name,
-      ).toEqual(name === 'recordPriorOffice' ? ['Fixture Senate', 'Fixture House'] : []);
+      ).toEqual(
+        name === 'recordPriorOffice'
+          ? ['Fixture Senate', 'Earlier office: Fixture House']
+          : name === 'recordPriorOfficeOnly'
+            ? ['Earlier office: Fixture House']
+            : [],
+      );
       // No meter, bar, ring, flag, tile or chip, and no picture.
       expect(
         root.querySelectorAll('[role="progressbar"], [role="meter"], [role="img"], img'),
@@ -518,7 +524,10 @@ describe('RecordSectionScreenView', () => {
           ]),
         );
         if (name === 'recordPriorOffice') {
-          for (const body of vm.data.record.bodies) data.add(body.name);
+          for (const body of vm.data.record.bodies) {
+            data.add(body.name);
+            data.add(`Earlier office: ${body.name}`);
+          }
         }
         let lines = 0;
         for (const node of words(section())) {

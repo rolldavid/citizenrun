@@ -10,9 +10,11 @@ export const COMMITTEE_TEST_IDS = {
   topicReport: 'committee.topic-report',
 } as const;
 
-/** The ids of the Funding section's depth parts: the campaign's spending, lobbying reports and sources. */
+/** The ids of the Funding section's depth parts: the campaign's spending, lobbying reports, sources and past periods. */
 export const FUNDING_DEPTH_TEST_IDS = {
   groupSpending: 'funding.group-spending',
   groupLobbying: 'funding.group-lobbying',
   sources: 'funding.sources',
+  /** Base: one id per period on record, by its place, and `all` for the button that lists them. */
+  history: 'funding.history',
 } as const;

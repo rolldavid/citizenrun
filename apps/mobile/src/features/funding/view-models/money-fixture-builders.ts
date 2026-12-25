@@ -5,6 +5,7 @@ import type {
   MoneyChannel,
   MoneyGroup,
   MoneyGroupName,
+  MoneyHistoryEntry,
   MoneyPeriod,
   MoneyRow,
   MoneyScopeView,
@@ -620,6 +621,33 @@ export function scopeView(
  * The person's Funding as E-FND-01 sends it: the fixed footer, and nothing else unless given. The
  * scopes' views follow `scopes` in its order unless given.
  */
+/** One period on record: a covered federal one with nothing known of it but what is given. */
+export function historyEntry(over: Partial<MoneyHistoryEntry> = {}): MoneyHistoryEntry {
+  return {
+    scope: 'federal',
+    level: 'federal',
+    scopeName: null,
+    cycle: FIXTURE_CYCLE,
+    from: '2025-01-01',
+    to: '2026-12-31',
+    through: FIXTURE_THROUGH,
+    role: 'candidate',
+    office: null,
+    coverage: 'covered',
+    coverageLine: null,
+    coverageUrl: null,
+    raisedCents: null,
+    raisedNotKnown: null,
+    totalsConflict: false,
+    smallDonors: null,
+    gifts: null,
+    outside: [],
+    outsideNone: null,
+    sourceUrl: null,
+    ...over,
+  };
+}
+
 export function personMoney(over: Partial<PersonMoney> = {}): PersonMoney {
   const scopes = over.scopes ?? ['federal'];
   return {

@@ -1,4 +1,4 @@
-import type { MoneyGroupName, PersonMoney } from '@citizenrun/shared';
+import type { MoneyGroupName, MoneyHistoryEntry, PersonMoney } from '@citizenrun/shared';
 import { parseMoneyRowKey } from '@citizenrun/shared/funding';
 
 import type { ItemFocus } from '@/features/record';
@@ -21,6 +21,13 @@ export function focusScope(money: PersonMoney, focus: ItemFocus): string | null 
   if (focus?.param !== 'row') return null;
   const scope = rowScope(focus.value);
   return scope !== null && scope !== money.scope && money.scopes.includes(scope) ? scope : null;
+}
+
+/** Every period on record; none from an API, or an answer held from one, that sends no history. */
+export function historyOf(money: {
+  readonly history?: readonly MoneyHistoryEntry[];
+}): readonly MoneyHistoryEntry[] {
+  return money.history ?? [];
 }
 
 /** The key of one group's "Show all" in one period. */
