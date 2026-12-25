@@ -286,6 +286,14 @@ describe('runCapture', () => {
     expect(seen).toEqual({ ios: sixOfEach, android: sixOfEach });
   });
 
+  it('lets the emulator reach the server, the API and the letters of the map', async () => {
+    const { exec, calls } = fakeDevices();
+    await run({ platforms: ['android'] }, exec);
+    expect(calls.filter((call) => call.includes(' reverse '))).toEqual(
+      ['8081', '8080', '8090'].map((port) => `adb -s ${SERIAL} reverse tcp:${port} tcp:${port}`),
+    );
+  });
+
   it('restores the devices', async () => {
     const { exec, calls } = fakeDevices();
     const files = await run({}, exec);

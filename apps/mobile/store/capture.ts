@@ -44,6 +44,8 @@ const THEMES = ['light', 'dark'] as const satisfies readonly StoreTheme[];
 
 const DEV_SERVER_PORT = 8081;
 const API_PORT = 8080;
+/** Where the local stack serves the map's letters: without them a map has no names and no counts. */
+const MAP_FILES_PORT = 8090;
 const DEV_SERVER = `http://localhost:${String(DEV_SERVER_PORT)}`;
 /** The longest the development server may take to build a bundle, in seconds. */
 const BUNDLE_SECONDS = 900;
@@ -431,8 +433,8 @@ async function captureAndroid(run: Run): Promise<readonly string[]> {
     for (const part of DEMO) {
       await start(demo(...part));
     }
-    // The emulator reaches the development server and the API at its own localhost.
-    for (const port of [DEV_SERVER_PORT, API_PORT]) {
+    // The emulator reaches each of them at its own localhost.
+    for (const port of [DEV_SERVER_PORT, API_PORT, MAP_FILES_PORT]) {
       await start(adb('reverse', `tcp:${String(port)}`, `tcp:${String(port)}`));
     }
     // The load link starts the app, as on iOS.
