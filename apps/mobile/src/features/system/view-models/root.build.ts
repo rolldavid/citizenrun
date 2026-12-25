@@ -160,5 +160,7 @@ function viewerOf(
   session: GuardSession,
 ): RootViewModel['shell']['viewer'] {
   if (session.kind === 'none') return 'visitor';
-  return session.kind === 'ready' || presence === 'present' ? 'account' : 'unknown';
+  if (session.kind === 'ready' || presence === 'present') return 'account';
+  // Nobody could say who is here: the ways in and Explore stay open to them.
+  return presence === 'absent' ? 'visitor' : 'unknown';
 }

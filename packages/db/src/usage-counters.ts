@@ -10,7 +10,9 @@ export type UsageCounterName =
   | 'geo.month'
   | 'geo.day'
   | 'visitor.list.day'
-  | 'visitor.page.day';
+  | 'visitor.page.day'
+  | 'read.last_good.day'
+  | 'explore.landing_failed.day';
 
 /** The period of a daily counter: 'YYYY-MM-DD' of `now` in UTC. */
 export function dayPeriod(now: Date): string {

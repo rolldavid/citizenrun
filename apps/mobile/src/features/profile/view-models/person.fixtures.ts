@@ -27,6 +27,7 @@ import {
   fixtureUser,
 } from '@/lib/view-models/__fixtures__/social';
 import { AVATAR_PHOTO_FIXTURE } from '@/ui/components/__fixtures__/avatar-photo';
+import { FIXTURE_PHOTO_4X5 } from '@/ui/components/__fixtures__/media';
 
 import type { PublicPageChrome } from '@/features/nudges';
 
@@ -77,6 +78,10 @@ const TREASURER_SEAT: Seat = {
   since: '2019-01-01',
   until: null,
   termEnd: null,
+  timezone: 'America/Chicago',
+  termEndedOn: null,
+  governmentEndedOn: null,
+  fieldMeta: {},
   current: true,
   partyLabel: DEMOCRATIC_LABEL,
 };
@@ -87,6 +92,10 @@ const DEPUTY_SEAT: Seat = {
   since: '2015-01-01',
   until: '2018-12-31',
   termEnd: null,
+  timezone: 'America/Chicago',
+  termEndedOn: null,
+  governmentEndedOn: null,
+  fieldMeta: {},
   current: false,
   partyLabel: DEMOCRATIC_LABEL,
 };
@@ -105,6 +114,7 @@ const CAROL_WYNN: PersonDetail = {
   nameAsFiled: null,
   photoLicense: null,
   photoSourceUrl: null,
+  profilePhoto: null,
   photoSource: null,
   origin: 'bundle',
   website: 'https://carolwynn.example',
@@ -123,6 +133,10 @@ const CAROL_WYNN: PersonDetail = {
   funding: null,
   record: null,
   positions: null,
+  trackRecord: {
+    votes: { status: 'not_known', bodies: [] },
+    funding: { status: 'not_known', period: null },
+  },
   viewer: {
     following: false,
     isOwner: false,
@@ -270,8 +284,32 @@ export const personPhotoCredit: PersonViewModel = ready(
   ),
 );
 
+/** A share-alike photo: the initials in the header, and the whole photo under it (D-1111). */
+export const personWholePhoto: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      profilePhoto: {
+        media: {
+          ...FIXTURE_PHOTO,
+          key: FIXTURE_PHOTO_4X5.key,
+          url: FIXTURE_PHOTO_4X5.url,
+          width: 320,
+          height: 400,
+        },
+        credit: 'Fixture Photographer',
+        licenseId: 'CC-BY-SA-4.0',
+        licenseName: 'CC BY-SA 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+        sourceUrl: 'https://commons.example/carol-whole',
+      },
+    },
+    true,
+  ),
+);
+
 export const personFromFilings: PersonViewModel = ready(
-  dataOf({ ...CAROL_WYNN, origin: 'filing' }, true),
+  dataOf({ ...CAROL_WYNN, nameAsFiled: 'WYNN, CAROL', origin: 'filing' }, true),
 );
 
 // No longer listed: the seat ended the day before, so the person holds no office now.
@@ -380,6 +418,53 @@ export const personSeatMapApproximate = ready({
     officeTitle: TREASURER.title,
   },
 });
+// The proofs of the ended seat and of the depth states below.
+const DEPTH_CHECKED_AT = '2026-11-09T15:00:00.000Z';
+const DEPTH_ROSTER = 'https://wrencounty.example/officials/roster';
+
+const ENDED_SEAT: Seat = {
+  ...TREASURER_SEAT,
+  termEnd: '2026-11-01',
+  termEndedOn: '2026-10-31',
+  fieldMeta: {
+    termEndedOn: depthProof(
+      'https://wrencounty.example/charter',
+      'The term of the Treasurer runs through October 31, 2026.',
+    ),
+  },
+};
+/** The current seat's term is over and no successor is on file. */
+export const personTermEnded = ready(
+  dataOf({ ...CAROL_WYNN, seats: [ENDED_SEAT, DEPUTY_SEAT] }, true),
+);
+/** The same seat once the days it is shown for are over: who holds it is not known. */
+export const personSeatNotKnown = ready(
+  dataOf({ ...CAROL_WYNN, seats: [{ ...ENDED_SEAT, current: false }, DEPUTY_SEAT] }, false),
+);
+/** The seat closed with its government, on the day it ended (D-1111). */
+export const personGovernmentEnded = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          current: false,
+          until: '2026-06-30',
+          governmentEndedOn: '2026-06-30',
+          fieldMeta: {
+            governmentEndedOn: depthProof(
+              'https://www.wrentown.example/merger-act',
+              'The village shall cease to exist after June 30, 2026.',
+            ),
+          },
+        },
+        DEPUTY_SEAT,
+      ],
+    },
+    false,
+  ),
+);
 export const personNoCurrentSeat = ready(dataOf({ ...CAROL_WYNN, seats: [DEPUTY_SEAT] }, false));
 
 // The candidate states. Carol Wynn stands again for her seat and her profile is unclaimed; Dana
@@ -554,6 +639,7 @@ const DANA_BASE: PersonDetail = {
   nameAsFiled: null,
   photoLicense: null,
   photoSourceUrl: null,
+  profilePhoto: null,
   photoSource: 'owner',
   origin: 'filing',
   website: 'https://example.test/okafor',
@@ -568,6 +654,10 @@ const DANA_BASE: PersonDetail = {
       since: '2024-01-01',
       until: null,
       termEnd: '2027-12-31',
+      timezone: 'America/New_York',
+      termEndedOn: null,
+      governmentEndedOn: null,
+      fieldMeta: {},
       current: true,
       partyLabel: UNKNOWN_LABEL,
     },
@@ -577,6 +667,10 @@ const DANA_BASE: PersonDetail = {
   record: null,
   funding: null,
   positions: null,
+  trackRecord: {
+    votes: { status: 'not_known', bodies: [] },
+    funding: { status: 'not_known', period: null },
+  },
   claimedBy: DANA_OWNER,
   followerCount: 31,
   tools: { claims: false, links: true, help: true },
@@ -827,9 +921,6 @@ export const personToolsOff: PersonViewModel = ready({
 // nonpartisan ballot, a fusion candidate, the seats' term ends, and the President. Every person,
 // office and source is invented.
 
-const DEPTH_CHECKED_AT = '2026-11-09T15:00:00.000Z';
-const DEPTH_ROSTER = 'https://wrencounty.example/officials/roster';
-
 function depthProof(sourceUrl: string, quote: string): FieldMeta {
   return {
     sourceUrl,
@@ -944,6 +1035,10 @@ export const personNonpartisanJudge: PersonViewModel = ready(
           since: '2014-01-06',
           until: null,
           termEnd: '2029-01-01',
+          timezone: 'America/Chicago',
+          termEndedOn: null,
+          governmentEndedOn: null,
+          fieldMeta: {},
           current: true,
           partyLabel: NONPARTISAN_SEAT_LABEL,
         },
@@ -1054,6 +1149,10 @@ export const personPresident: PersonViewModel = ready(
           since: '2025-01-20',
           until: null,
           termEnd: '2029-01-20',
+          timezone: 'America/Chicago',
+          termEndedOn: null,
+          governmentEndedOn: null,
+          fieldMeta: {},
           current: true,
           partyLabel: PRESIDENT_LABEL,
         },

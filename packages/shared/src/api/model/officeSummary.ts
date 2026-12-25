@@ -45,6 +45,7 @@ export interface OfficeSummary {
   /** @nullable */
   partisan: boolean | null;
   seats: number;
+  seatsKnown: boolean;
   /** @nullable */
   bodySize: number | null;
   /** @nullable */
@@ -60,6 +61,11 @@ export interface OfficeSummary {
   payMaxPeriod: PayMaxPeriod | null;
   /** @nullable */
   payMaxAnnualCents: number | null;
+  /** @nullable */
+  payMinCents: number | null;
+  payMinPeriod: PayMaxPeriod | null;
+  /** @nullable */
+  payMinAnnualCents: number | null;
   paySort: PaySort;
   /** @nullable */
   hoursPerWeek: number | null;
@@ -112,6 +118,11 @@ export interface OfficeSummary {
    */
   featuredHolderTermEnd: string | null;
   featuredHolderParty: OfficeSummaryFeaturedHolderParty;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  featuredHolderTermEndedOn: string | null;
   /** @nullable */
   openSeat: OfficeSummaryOpenSeat;
   lastResult: OfficeLastResult | null;
@@ -120,5 +131,10 @@ export interface OfficeSummary {
   fieldMeta: OfficeSummaryFieldMeta;
   /** @nullable */
   retiredAt: string | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  endedOn: string | null;
   viewer: OfficeSummaryViewer;
 }

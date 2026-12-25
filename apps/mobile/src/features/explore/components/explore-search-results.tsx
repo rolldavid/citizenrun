@@ -303,7 +303,15 @@ export function ExploreSearchResults({
   if (search.status === 'error') {
     return (
       <View style={STATE}>
-        <Notice kind="error" text={errorSentence('internal', t)} />
+        <Notice
+          kind="error"
+          text={errorSentence('internal', t)}
+          action={{
+            label: t('common:ui.retry'),
+            onPress: search.onRetry,
+            testID: EXPLORE_TEST_IDS.searchRetry,
+          }}
+        />
       </View>
     );
   }

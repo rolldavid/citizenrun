@@ -11,7 +11,9 @@ import {
 } from '../testing/index.ts';
 import { fixtureFiling, zzElection } from './match.fixtures.ts';
 import type { FixtureFilingOverrides } from './match.fixtures.ts';
-import { resolveElection, resolveOffice } from './match-office.ts';
+import { resolveElection, resolveOffice as resolveOfficeOn } from './match-office.ts';
+import type { OfficeResolution } from './match-office.ts';
+import type { StagedFiling } from './match-staged.ts';
 
 // PIPE-filing-match and J-filings.match: the office and the election
 // of a new filing key.
@@ -23,6 +25,9 @@ let db: Db;
 beforeEach(() => {
   db = getTestDb();
 });
+
+const resolveOffice = (on: Db, row: StagedFiling): Promise<OfficeResolution> =>
+  resolveOfficeOn(on, row, TODAY);
 
 function filing(overrides: FixtureFilingOverrides = {}): ReturnType<typeof fixtureFiling> {
   return fixtureFiling(overrides);
@@ -61,6 +66,119 @@ describe('resolveOffice', () => {
         officeId: zz.officeId,
       });
     }
+  });
+
+  describe('an office retired with its government', () => {
+    const LAST_DAY = '2027-01-10';
+    const past = { election_date: '2026-11-03' };
+
+    async function endedOffice(name = 'Fixture County', slug = 'zz-ended-office') {
+      const zz = await zzElection(db, {
+        today: TODAY,
+        jurisdictionName: name,
+        officeTitle: 'Fixture Council',
+        officeSlug: slug,
+        electionDate: past.election_date,
+        window: 'none',
+      });
+      await db.execute(
+        sql`update jurisdictions set ended_on = ${LAST_DAY}::date where id = ${zz.jurisdictionId}::uuid`,
+      );
+      await db.execute(sql`update offices set retired_at = now() where id = ${zz.officeId}::uuid`);
+      return zz;
+    }
+
+    it('still takes a filing for an election it held, by its hint or by its text', async () => {
+      const zz = await endedOffice();
+      const hinted = filing({
+        office_hint: 'zz-ended-office',
+        raw: { ...past, jurisdiction_text: null },
+      });
+      expect(await resolveOffice(db, hinted)).toEqual({ officeId: zz.officeId });
+      expect(await resolveOffice(db, filing({ raw: past }))).toEqual({ officeId: zz.officeId });
+    });
+
+    it('takes none for an election after its last day, or for one it never held', async () => {
+      await endedOffice();
+      expect(await resolveOffice(db, filing({ raw: { election_date: '2027-11-02' } }))).toEqual({
+        reason: 'no_office',
+      });
+      expect(await resolveOffice(db, filing({ raw: { election_date: '2024-11-05' } }))).toEqual({
+        reason: 'no_office',
+      });
+    });
+
+    it('gives way to a successor of the same name that holds the election', async () => {
+      const old = await endedOffice();
+      const next = await zzElection(db, {
+        today: TODAY,
+        jurisdictionName: 'Fixture County',
+        officeTitle: 'Fixture Council',
+      });
+      expect(await resolveOffice(db, filing({ raw: { election_date: '2027-11-02' } }))).toEqual({
+        officeId: next.officeId,
+      });
+      expect(await resolveOffice(db, filing({ raw: past }))).toEqual({ officeId: old.officeId });
+      await zzElection(db, {
+        today: TODAY,
+        officeId: next.officeId,
+        jurisdictionId: next.jurisdictionId,
+        districtId: next.districtId,
+        electionDate: past.election_date,
+        window: 'none',
+      });
+      // Both held one that day: an admin says which, unless a hint names the live one.
+      const both = { reason: 'ambiguous_office' };
+      expect(await resolveOffice(db, filing({ raw: past }))).toEqual(both);
+      const [slug] = await db.execute<{ slug: string }>(
+        sql`select slug from offices where id = ${next.officeId}::uuid`,
+        'objects',
+      );
+      expect(
+        await resolveOffice(db, filing({ office_hint: slug?.slug ?? null, raw: past })),
+      ).toEqual({ officeId: next.officeId });
+    });
+
+    it('is never put in place of the live office a hint names', async () => {
+      await endedOffice();
+      const town = await zzElection(db, {
+        today: TODAY,
+        jurisdictionName: 'Fixture County',
+        officeTitle: 'Fixture Council',
+        officeSlug: 'zz-live-office',
+      });
+      // The town has no such election on file: the filing waits for it, and names no other office.
+      expect(await resolveOffice(db, filing({ office_hint: 'zz-live-office', raw: past }))).toEqual(
+        { officeId: town.officeId },
+      );
+    });
+
+    it('does not settle a tie of two live offices', async () => {
+      await endedOffice();
+      for (const officeSlug of ['zz-live-one', 'zz-live-two']) {
+        await zzElection(db, {
+          today: TODAY,
+          jurisdictionName: 'Fixture County',
+          officeTitle: 'Fixture Council',
+          officeSlug,
+        });
+      }
+      expect(await resolveOffice(db, filing({ raw: past }))).toEqual({
+        reason: 'ambiguous_office',
+      });
+    });
+
+    it('is not one that only went missing while its government still stands', async () => {
+      const zz = await endedOffice();
+      await db.execute(
+        sql`update jurisdictions set ended_on = '2027-01-16' where id = ${zz.jurisdictionId}::uuid`,
+      );
+      for (const hint of ['zz-ended-office', null]) {
+        expect(await resolveOffice(db, filing({ office_hint: hint, raw: past }))).toEqual({
+          reason: 'no_office',
+        });
+      }
+    });
   });
 
   it('a missing jurisdiction text is no_jurisdiction', async () => {

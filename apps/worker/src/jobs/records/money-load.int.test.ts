@@ -19,6 +19,7 @@ import {
   resetStorage,
   withChange,
 } from '@citizenrun/db/testing';
+import type * as Records from '@citizenrun/db/records';
 import type {
   InsertedMoneyWorld,
   MoneyFixtureOptions,
@@ -28,7 +29,7 @@ import { civicId, newId } from '@citizenrun/shared';
 import { KindBundleStatsSchema } from '@citizenrun/shared/kinds';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteKeys } from '../../lib/bucket-ops.ts';
 import { withCivicLock } from '../../lib/civic-lock.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
@@ -39,11 +40,26 @@ import { RECORD_OVERRIDES_KEY, recordOverridesExport } from './record-overrides-
 
 // TEST-record-jobs: J-money.load over the money load core, on fixture bundles in the test bucket.
 
+// The core's gate limit, which the job leaves at its default of minutes; null keeps the default.
+const limit = vi.hoisted(() => ({ ms: null as number | null }));
+vi.mock('@citizenrun/db/records', async (importOriginal) => {
+  const actual = await importOriginal<typeof Records>();
+  const load: typeof actual.loadMoneyBundle = (db, reader, path, opts) =>
+    actual.loadMoneyBundle(
+      db,
+      reader,
+      path,
+      limit.ms === null ? opts : { ...opts, gateLimitMs: limit.ms },
+    );
+  return { ...actual, loadMoneyBundle: load };
+});
+
 type Mode = 'new' | 'approved' | 'reload';
 
 let world: InsertedMoneyWorld;
 
 beforeEach(async () => {
+  limit.ms = null;
   await resetStorage();
   world = await insertMoneyWorld(getTestDb());
 });
@@ -302,6 +318,27 @@ describe('J-money.load', () => {
     expect((await run(v1, 'reload')).outcome).toBe('completed');
     expect(await row(v1)).toEqual({ status: 'rejected', stats: SUPERSEDED_STATS });
     expect(await alerts()).toEqual([]);
+  });
+
+  it('a superseded bundle that had loaded keeps the ids its waiting notices read', async () => {
+    const db = getTestDb();
+    await insertDataBundle(db, {
+      version: version(5),
+      kind: 'money',
+      status: 'loaded',
+      loadedAt: MONEY_LOAD_NOW,
+    });
+    const v1 = await publish(baseMoneyRows(world), 1);
+    const ids = { federal: ['00000000-0000-4000-8000-000000000001'] };
+    await db.execute(
+      sql`update data_bundles set stats = ${JSON.stringify({ new_money_people: ids })}::jsonb
+          where id = ${v1}::uuid`,
+    );
+    expect((await run(v1, 'approved')).outcome).toBe('completed');
+    expect(await row(v1)).toEqual({
+      status: 'rejected',
+      stats: { ...SUPERSEDED_STATS, new_money_people: ids },
+    });
   });
 
   it('a loaded sample version supersedes nothing', async () => {
@@ -635,6 +672,64 @@ describe('J-money.load', () => {
           values: { kind: 'money', bundleId, version: version(1), gate: 'load_error' },
         },
         singletonKey: `money:${bundleId}`,
+      },
+    ]);
+  });
+
+  it('a gate that runs into its time limit names itself, and a reload loads the version', async () => {
+    const bundleId = await publish(baseMoneyRows(world), 1);
+    limit.ms = 2_000;
+    // money_gate_14 reads the live receipts, so a lock there holds it up.
+    const stopped = await getTestDb().transaction(async (tx) => {
+      await tx.execute(sql`lock table money_receipts in access exclusive mode`);
+      return run(bundleId);
+    });
+    expect(stopped.outcome).toBe('completed');
+    expect(await statusOf(bundleId)).toBe('rejected');
+    expect(await failedGate(bundleId)).toBe('money_gate_14');
+    expect(events('bundle.gate_timeout')).toEqual([
+      expect.objectContaining({
+        level: 'error',
+        kind: 'money',
+        bundleId,
+        gate: 'money_gate_14',
+        limitSeconds: 2,
+      }),
+    ]);
+    expect(await alerts()).toEqual([
+      {
+        data: {
+          kind: 'bundle_rejected',
+          values: { kind: 'money', bundleId, version: version(1), gate: 'money_gate_14' },
+        },
+        singletonKey: `money:${bundleId}`,
+      },
+    ]);
+
+    limit.ms = null;
+    await setStatus(bundleId, 'loading');
+    expect((await run(bundleId, 'reload')).outcome).toBe('completed');
+    expect(await statusOf(bundleId)).toBe('loaded');
+  });
+
+  it('the alert names a gate that truly failed before one that ran into its time limit', async () => {
+    const gateCase = MONEY_GATE_CASES.find((entry) => entry.gate === 'money_gate_01');
+    if (gateCase === undefined) {
+      throw new Error('No money_gate_01 case.');
+    }
+    const bundleId = await publish(gateCase.build(world).rows, 1);
+    limit.ms = 2_000;
+    // money_gate_11 is the first check that reads the live scopes.
+    await getTestDb().transaction(async (tx) => {
+      await tx.execute(sql`lock table money_scopes in access exclusive mode`);
+      expect((await run(bundleId)).outcome).toBe('completed');
+    });
+    expect(await statusOf(bundleId)).toBe('rejected');
+    expect(events('bundle.gate_timeout').map((line) => line.gate)).toEqual(['money_gate_11']);
+    expect((await alerts()).map((alert) => alert.data)).toEqual([
+      {
+        kind: 'bundle_rejected',
+        values: { kind: 'money', bundleId, version: version(1), gate: 'money_gate_01' },
       },
     ]);
   });

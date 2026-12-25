@@ -1,9 +1,10 @@
 import type { MoneyKindFileName } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import type { Db } from '../client.ts';
+import type { Db, Tx } from '../client.ts';
 import { MONEY_FAILURES_KEPT } from './load-money-stage.ts';
-import type { GateFailure } from './load-money-stage.ts';
+import { inCheck, makeSet } from './money-gate-sets.ts';
+import type { GateFailure, ReferenceFailureSummary } from './load-money-stage.ts';
 
 // Step 3 of PIPE-money-loader (F9): person keys resolved through people or candidacy_filings and
 // followed along merged_into; rows resting only on a pending `filing:` key skipped and counted;
@@ -23,7 +24,7 @@ export type PersonResolution = {
 
 /** Resolves person keys by F9: `filing:<filing key>` through candidacy_filings to its candidacy's person, any other key through people.source_key, then along merged_into. */
 export async function resolvePersonKeys(
-  db: Db,
+  db: Db | Tx,
   keys: readonly string[],
 ): Promise<PersonResolution> {
   const resolved = new Map<string, string>();
@@ -93,7 +94,7 @@ const PERSON_KEY_FILES = sql`('finance_filer_links', 'money_person_cycles', 'sta
                               'money_category_breakdowns')`;
 
 /** The distinct person keys of the staged finance links, person cycles, state lobbying rows and category breakdowns. */
-export async function stagedPersonKeys(db: Db, bundleId: string): Promise<string[]> {
+export async function stagedPersonKeys(db: Db | Tx, bundleId: string): Promise<string[]> {
   const rows = await db.execute<{ key: string }>(
     sql`select distinct s.data ->> 'person_key' as key from staging.money_records_rows s
         where s.bundle_id = ${bundleId}::uuid
@@ -105,20 +106,22 @@ export async function stagedPersonKeys(db: Db, bundleId: string): Promise<string
   return rows.map((row) => row.key);
 }
 
-/** The match between a staged receipt `r` and a staged finance link `l` (T-money_receipts). */
-export const RECEIPT_LINK_MATCH = sql`
-  l.data ->> 'scope' = r.data ->> 'scope'
-  and (l.data ->> 'cycle')::int = (r.data ->> 'cycle')::int
-  and (
-    (r.data ->> 'recipient_committee_id' is not null
-      and l.data ->> 'filer_kind' = 'fec_committee'
-      and l.data ->> 'fec_committee_id' = r.data ->> 'recipient_committee_id')
-    or (r.data ->> 'candidate_id' is not null
-      and l.data ->> 'filer_kind' = 'fec_candidate'
-      and l.data ->> 'fec_candidate_id' = r.data ->> 'candidate_id')
-    or (r.data ->> 'state_filer_id' is not null
-      and l.data ->> 'filer_kind' = 'state_filer'
-      and l.data ->> 'state_filer_id' = r.data ->> 'state_filer_id'))`;
+/**
+ * The filer a staged finance link `l` names, as `<filer kind>:<filer id>`, null when it names none: a
+ * receipt of the link's scope and cycle that names the same filer is the link's (T-money_receipts).
+ */
+export const LINK_FILER = sql`
+  (l.data ->> 'filer_kind') || ':' || case l.data ->> 'filer_kind'
+    when 'fec_committee' then l.data ->> 'fec_committee_id'
+    when 'fec_candidate' then l.data ->> 'fec_candidate_id'
+    when 'state_filer' then l.data ->> 'state_filer_id' end`;
+
+/** The filers a staged receipt `r` names, `k.filer` in the form of LINK_FILER: one row for each. */
+export const RECEIPT_FILERS = sql`
+  cross join lateral (values
+    ('fec_committee:' || (r.data ->> 'recipient_committee_id')),
+    ('fec_candidate:' || (r.data ->> 'candidate_id')),
+    ('state_filer:' || (r.data ->> 'state_filer_id'))) as k(filer)`;
 
 /**
  * Deletes from staging the links, person cycles, state lobbying rows and category breakdowns
@@ -126,7 +129,7 @@ export const RECEIPT_LINK_MATCH = sql`
  * all pending (found before the links are deleted). Returns how many rows were skipped.
  */
 export async function skipPendingRows(
-  db: Db,
+  db: Db | Tx,
   bundleId: string,
   pending: ReadonlySet<string>,
 ): Promise<number> {
@@ -134,31 +137,50 @@ export async function skipPendingRows(
     return 0;
   }
   const keys = sql.param([...pending]);
-  const [receipts] = await db.execute<{ n: number }>(
-    sql`with gone as (
-          delete from staging.money_records_rows r
-          where r.bundle_id = ${bundleId}::uuid and r.file = 'money_receipts'
-            and exists (select 1 from ${staged(bundleId, 'finance_filer_links')} l where ${RECEIPT_LINK_MATCH})
-            and not exists (select 1 from ${staged(bundleId, 'finance_filer_links')} l
-                            where ${RECEIPT_LINK_MATCH}
-                              and (l.data ->> 'person_key') <> all(${keys}::text[]))
-          returning 1
-        )
-        select count(*)::int as n from gone`,
-    'objects',
-  );
-  const [people] = await db.execute<{ n: number }>(
-    sql`with gone as (
-          delete from staging.money_records_rows s
-          where s.bundle_id = ${bundleId}::uuid
-            and s.file in ${PERSON_KEY_FILES}
-            and (s.data ->> 'person_key') = any(${keys}::text[])
-          returning 1
-        )
-        select count(*)::int as n from gone`,
-    'objects',
-  );
-  return (receipts?.n ?? 0) + (people?.n ?? 0);
+  return inCheck(db, async (tx) => {
+    // `kept`: a link of the filer names a person who is not pending.
+    await makeSet(
+      tx,
+      'skip_filers',
+      sql`select l.data ->> 'scope' as scope, (l.data ->> 'cycle')::int as cycle, ${LINK_FILER} as filer,
+                 coalesce(bool_or((l.data ->> 'person_key') <> all(${keys}::text[])), false) as kept
+          from ${staged(bundleId, 'finance_filer_links')} l
+          group by 1, 2, 3`,
+    );
+    await makeSet(
+      tx,
+      'skip_receipts',
+      sql`select r.line from ${staged(bundleId, 'money_receipts')} r
+          ${RECEIPT_FILERS}
+          join skip_filers f
+            on f.filer = k.filer and f.scope = r.data ->> 'scope' and f.cycle = (r.data ->> 'cycle')::int
+          group by r.line
+          having not bool_or(f.kept)`,
+    );
+    const [receipts] = await tx.execute<{ n: number }>(
+      sql`with gone as (
+            delete from staging.money_records_rows r
+            using skip_receipts x
+            where r.bundle_id = ${bundleId}::uuid and r.file = 'money_receipts' and r.part = ''
+              and r.line = x.line
+            returning 1
+          )
+          select count(*)::int as n from gone`,
+      'objects',
+    );
+    const [people] = await tx.execute<{ n: number }>(
+      sql`with gone as (
+            delete from staging.money_records_rows s
+            where s.bundle_id = ${bundleId}::uuid
+              and s.file in ${PERSON_KEY_FILES}
+              and (s.data ->> 'person_key') = any(${keys}::text[])
+            returning 1
+          )
+          select count(*)::int as n from gone`,
+      'objects',
+    );
+    return (receipts?.n ?? 0) + (people?.n ?? 0);
+  });
 }
 
 /** A person map as two parallel arrays, for `unnest(keys, ids) as pm(key, id)`. */
@@ -172,7 +194,7 @@ export function personArrays(persons: ReadonlyMap<string, string>): { keys: SQL;
 
 /** The first MONEY_FAILURES_KEPT `(file, line)` pairs a query yields, in file and line order, and the total. */
 export async function firstFailures(
-  db: Db,
+  db: Db | Tx,
   query: SQL,
 ): Promise<{ failures: GateFailure[]; total: number }> {
   const rows = await db.execute<{ file: MoneyKindFileName; line: number; total: number }>(
@@ -191,62 +213,102 @@ export async function firstFailures(
 /**
  * The `references` check of step 3 over the staged rows: every entity, group, office, election,
  * office type and issue a row names resolves, every person key resolves (unknown keys fail), and no two
- * staged person cycles resolve to one person, scope and cycle.
+ * staged person cycles resolve to one person, scope and cycle. Returns the first line references,
+ * total failing row count, and aggregate counts by file and by scope/key namespace (never a person
+ * key or name).
  */
 export async function checkReferences(
-  db: Db,
+  db: Db | Tx,
   bundleId: string,
   persons: PersonResolution,
-): Promise<{ failures: GateFailure[]; total: number }> {
+): Promise<{ failures: GateFailure[]; total: number; summary: ReferenceFailureSummary }> {
   const b = bundleId;
   const entityStaged = (column: string): SQL =>
     sql`exists (select 1 from ${staged(b, 'donor_entities')} e where e.source_key = x.data ->> ${column})`;
+  // The change log is permanent, so it keeps the rows of a donor that has left the bundle. Such a
+  // subject's log ends with the label removed, or with a platform flag that is false. The last day
+  // each subject ended on is found once: looked up in the log for every row, it took minutes.
+  const labelEnds = sql`
+    select l.data ->> 'subject_type' as subject_type, l.data ->> 'subject_key' as subject_key,
+           max(l.data ->> 'changed_on') as last_on
+    from ${staged(b, 'label_changes')} l
+    where l.data ->> 'new_value' is null
+       or l.data -> 'new_value' = '{"is_platform": false}'::jsonb
+    group by 1, 2`;
   const { keys, ids } = personArrays(persons.resolved);
   const unknown = sql.param([...persons.unknown]);
+  const personNamespace = sql`
+    case
+      when position(':' in coalesce(x.data ->> 'person_key', '')) > 1
+      then split_part(x.data ->> 'person_key', ':', 1)
+      else 'other'
+    end`;
   const query = sql`
-    select 'donor_entities' as file, x.line from ${staged(b, 'donor_entities')} x
+    select 'donor_entities' as file, x.line, null::text as scope, null::text as namespace
+      from ${staged(b, 'donor_entities')} x
       where x.data ->> 'group_key' is not null
         and not exists (select 1 from ${staged(b, 'entity_groups')} g where g.source_key = x.data ->> 'group_key')
     union all
-    select 'donor_entity_names', x.line from ${staged(b, 'donor_entity_names')} x
+    select 'donor_entity_names', x.line, null::text, null::text
+      from ${staged(b, 'donor_entity_names')} x
       where not ${entityStaged('entity_key')}
     union all
-    select 'entity_links', x.line from ${staged(b, 'entity_links')} x
+    select 'entity_links', x.line, null::text, null::text
+      from ${staged(b, 'entity_links')} x
       where not ${entityStaged('from_entity_key')}
          or (x.data ->> 'to_entity_key' is not null and not ${entityStaged('to_entity_key')})
     union all
-    select 'money_filers', x.line from ${staged(b, 'money_filers')} x where not ${entityStaged('entity_key')}
+    select 'money_filers', x.line, null::text, null::text
+      from ${staged(b, 'money_filers')} x where not ${entityStaged('entity_key')}
     union all
-    select 'money_receipts', x.line from ${staged(b, 'money_receipts')} x where not ${entityStaged('entity_key')}
+    select 'money_receipts', x.line, nullif(x.data ->> 'scope', ''), 'entity'
+      from ${staged(b, 'money_receipts')} x where not ${entityStaged('entity_key')}
     union all
-    select 'money_comparisons', x.line from ${staged(b, 'money_comparisons')} x where not ${entityStaged('entity_key')}
+    select 'money_comparisons', x.line, nullif(x.data ->> 'scope', ''), 'entity'
+      from ${staged(b, 'money_comparisons')} x where not ${entityStaged('entity_key')}
     union all
-    select 'entity_topic_links', x.line from ${staged(b, 'entity_topic_links')} x
+    select 'entity_topic_links', x.line, null::text, null::text
+      from ${staged(b, 'entity_topic_links')} x
       where not ${entityStaged('entity_key')}
          or not exists (select 1 from issues i where i.id = x.data ->> 'issue_id')
     union all
-    select 'issue_money_lists', x.line from ${staged(b, 'issue_money_lists')} x
+    select 'issue_money_lists', x.line, null::text, null::text
+      from ${staged(b, 'issue_money_lists')} x
       where not exists (select 1 from issues i where i.id = x.data ->> 'issue_id')
     union all
-    select 'label_changes', x.line from ${staged(b, 'label_changes')} x
-      where (x.data ->> 'entity_key' is not null and not ${entityStaged('entity_key')})
+    select 'label_changes', x.line, null::text, null::text
+      from ${staged(b, 'label_changes')} x
+      left join (${labelEnds}) ended
+        on ended.subject_type = x.data ->> 'subject_type'
+       and ended.subject_key = x.data ->> 'subject_key'
+      where (x.data ->> 'entity_key' is not null and not ${entityStaged('entity_key')}
+             and not coalesce(ended.last_on >= x.data ->> 'changed_on', false))
          or (x.data ->> 'issue_id' is not null
              and not exists (select 1 from issues i where i.id = x.data ->> 'issue_id'))
     union all
-    select 'money_win_benchmarks', x.line from ${staged(b, 'money_win_benchmarks')} x
+    select 'money_win_benchmarks', x.line, nullif(x.data ->> 'scope', ''), 'office_type'
+      from ${staged(b, 'money_win_benchmarks')} x
       where not exists (select 1 from office_types t where t.id = x.data ->> 'office_type_id')
     union all
-    select 'money_person_cycles', x.line from ${staged(b, 'money_person_cycles')} x
+    select 'money_person_cycles', x.line, nullif(x.data ->> 'scope', ''),
+      case
+        when x.data ->> 'office_key' is not null
+         and not exists (select 1 from offices o where o.source_key = x.data ->> 'office_key')
+        then 'office'
+        else 'election'
+      end
+      from ${staged(b, 'money_person_cycles')} x
       where (x.data ->> 'office_key' is not null
              and not exists (select 1 from offices o where o.source_key = x.data ->> 'office_key'))
          or (x.data ->> 'election_key' is not null
              and not exists (select 1 from elections e where e.source_key = x.data ->> 'election_key'))
     union all
-    select x.file, x.line from staging.money_records_rows x
+    select x.file, x.line, nullif(x.data ->> 'scope', ''), ${personNamespace}
+      from staging.money_records_rows x
       where x.bundle_id = ${b}::uuid and x.file in ('finance_filer_links', 'money_person_cycles')
         and (x.data ->> 'person_key') = any(${unknown}::text[])
     union all
-    select 'money_person_cycles', x.line
+    select 'money_person_cycles', x.line, nullif(x.data ->> 'scope', ''), 'merged_person'
       from ${staged(b, 'money_person_cycles')} x
       join unnest(${keys}::text[], ${ids}::uuid[]) as pm(key, id) on pm.key = x.data ->> 'person_key'
       where exists (
@@ -255,5 +317,38 @@ export async function checkReferences(
         where py.id = pm.id and y.line <> x.line
           and y.data ->> 'scope' = x.data ->> 'scope'
           and (y.data ->> 'cycle')::int = (x.data ->> 'cycle')::int)`;
-  return firstFailures(db, query);
+  const found = await firstFailures(db, query);
+  if (found.total === 0) {
+    return { ...found, summary: { byFile: [], byScopeNamespace: [] } };
+  }
+  const deduped = sql`
+    select distinct on (q.file, q.line) q.file, q.line, q.scope, q.namespace
+    from (${query}) q
+    order by q.file, q.line, q.scope nulls last, q.namespace nulls last`;
+  const byFileRows = await db.execute<{ file: MoneyKindFileName; n: number }>(
+    sql`select d.file, count(*)::int as n
+        from (${deduped}) d
+        group by d.file
+        order by n desc, d.file asc`,
+    'objects',
+  );
+  const byScopeRows = await db.execute<{ scope: string; namespace: string; n: number }>(
+    sql`select d.scope, d.namespace, count(*)::int as n
+        from (${deduped}) d
+        where d.scope is not null and d.namespace is not null
+        group by d.scope, d.namespace
+        order by n desc, d.scope asc, d.namespace asc`,
+    'objects',
+  );
+  return {
+    ...found,
+    summary: {
+      byFile: byFileRows.map((row) => ({ file: row.file, count: row.n })),
+      byScopeNamespace: byScopeRows.map((row) => ({
+        scope: row.scope,
+        namespace: row.namespace,
+        count: row.n,
+      })),
+    },
+  };
 }

@@ -9,7 +9,7 @@ import type { PublicPageResult } from '../inject.ts';
 import { officeImageMeta } from '../og.ts';
 import type { OfficeImageMeta } from '../og.ts';
 import { hasUpperCase, pageContextOf } from './context.ts';
-import { heroImg, officeFacts } from './hero-format.ts';
+import { endedNotice, heroImg, officeFacts, officialLinks } from './hero-format.ts';
 
 const SHARE_WIDTH = 1080;
 const SHARE_HEIGHT = 1350;
@@ -26,7 +26,7 @@ function shareSrc(
 // The office card in both themes and the card's alt-text lines after the first. A browser takes
 // the lossless WebP, about a third of the PNG's bytes, so the hero paints sooner; the PNG stays as
 // the image's own source for one that cannot read WebP.
-function cardParts(id: string, image: OfficeImageMeta): string {
+function cardParts(id: string, image: OfficeImageMeta, ended: boolean): string {
   const img = heroImg(
     shareSrc(id, 'light', image.shareLightHash, 'png'),
     SHARE_WIDTH,
@@ -41,6 +41,10 @@ function cardParts(id: string, image: OfficeImageMeta): string {
         `<source type="image/webp" srcset="${escapeHtml(shareSrc(id, 'light', image.shareLightHash, 'webp'))}">` +
         `<source media="(prefers-color-scheme: dark)" srcset="${escapeHtml(shareSrc(id, 'dark', image.shareDarkHash, 'png'))}">` +
         `${img}</picture>`;
+  // The notice above has said all of it for an office whose government has ended (D-1111).
+  if (ended) {
+    return picture;
+  }
   const lines = image.altSentences
     .slice(1)
     .map((line) => `<li>${escapeHtml(line)}</li>`)
@@ -91,10 +95,14 @@ export async function officePage(
     '<div id="os-hero" class="os-hero os-hero--office">' +
     `<h1 class="os-hero__title">${escapeHtml(detail.title)}</h1>` +
     `<p class="os-hero__subtitle">${escapeHtml(officePlace(detail.jurisdiction.name, detail.jurisdiction.state))}</p>` +
-    (image === null ? '' : cardParts(detail.id, image)) +
+    endedNotice(detail, t) +
+    (image === null ? '' : cardParts(detail.id, image, detail.ended !== null)) +
     `<section class="os-hero__facts" aria-label="${escapeHtml(t('office:publicPage.factsLabel'))}">` +
     `<dl>${facts}</dl>` +
-    `<p class="os-hero__note">${escapeHtml(t('common:confirmBeforeFiling'))}</p>` +
+    officialLinks(detail, t) +
+    (detail.ended === null
+      ? `<p class="os-hero__note">${escapeHtml(t('common:confirmBeforeFiling'))}</p>`
+      : '') +
     '</section></div>';
   return publicPageResult({
     meta,

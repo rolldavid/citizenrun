@@ -176,7 +176,7 @@ describe('WinPath', () => {
     ]);
     expect(STATES.stale.parts.at(-1)?.mark).toEqual({
       kind: 'stale',
-      text: 'Last checked Mon, Aug 3.',
+      text: 'Checked Mon, Aug 3.',
     });
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
@@ -330,11 +330,11 @@ describe('WinPath', () => {
     const props = STATES.stale;
     draw(props);
     const ballot = screen.getByTestId(`${props.testID}-ballot`);
-    const mark = within(ballot).getByText('Last checked Mon, Aug 3.');
+    const mark = within(ballot).getByText('Checked Mon, Aug 3.');
     expectRole(mark, 'caption', 1, 'mark');
     expect(mark.style.color).toBe(written(color.light.textSecondary));
     expect(ballot.getAttribute('aria-label')).toBe(
-      'To get on the ballot: File by Fri, Nov 27, 2026. Last checked Mon, Aug 3.',
+      'To get on the ballot: File by Fri, Nov 27, 2026. Checked Mon, Aug 3.',
     );
   });
 

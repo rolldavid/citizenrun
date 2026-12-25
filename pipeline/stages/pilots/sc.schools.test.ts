@@ -216,6 +216,7 @@ describe('SC school and education boards', () => {
       ['2026-06-23', 'primary_runoff', 'democratic'],
       ['2026-06-23', 'primary_runoff', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     // Berkeley's at-large member: 2024 and every four years, so 7 November 2028.
     const atLarge = officeTitled('Berkeley County School District Board of Education, At Large');
@@ -378,15 +379,20 @@ describe('South Carolina statute pass, school', () => {
     expect(powerRows(mergedOffice('Greenville County School District').slug)).toEqual([]);
   });
 
-  it('no term start where the law ties it to the certification', () => {
-    // § 59-19-315 and Act 182 of 2020 start a trustee's term one week after the certification,
-    // Act 251 of 2022 at the board's first meeting after it, and art. VI, § 7 the
-    // superintendent's with the Governor's (art. IV, § 4: the first Wednesday following the second
-    // Tuesday in January). No term-start rule states these days, so none is written.
-    expect([...OWN_KEYS].sort().map((key) => [key, mergedEntry(key).term_start])).toEqual([
-      ['berkeley-board-of-education', null],
-      ['berkeley-board-of-education-at-large', null],
-      ['charleston-board-of-trustees', null],
+  it('school trustee term starts follow S.C. Code 59-19-315 while the superintendent stays unset', () => {
+    // S.C. Code 59-19-315 starts elected school trustees one week after election certification
+    // (window 7 to 21 days after election); the State Superintendent stays null.
+    const trusteeWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 7 },
+      not_after: { kind: 'days_after_election', days: 21 },
+    };
+    expect(
+      [...OWN_KEYS].sort().map((key) => [key, mergedEntry(key).term_start?.value ?? null]),
+    ).toEqual([
+      ['berkeley-board-of-education', trusteeWindow],
+      ['berkeley-board-of-education-at-large', trusteeWindow],
+      ['charleston-board-of-trustees', trusteeWindow],
       ['state-superintendent-of-education', null],
     ]);
   });

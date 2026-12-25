@@ -1,12 +1,12 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ISSUE_IDS, civicId, newId } from '@citizenrun/shared';
+import { GIFT_FIGURES_REVISION, ISSUE_IDS, civicId, newId } from '@citizenrun/shared';
 import { KindBundleStatsSchema } from '@citizenrun/shared/kinds';
 import type { CivicTable } from '@citizenrun/shared';
 import { entitySpellingKey, labelChangeKey, topicLinkKey } from '@citizenrun/shared/funding';
 import { sql } from 'drizzle-orm';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Db } from '../client.ts';
 import type { Enqueue, EnqueueOptions } from '../queue/enqueue.ts';
 import {
@@ -26,8 +26,11 @@ import {
   FIXTURE_GROUP,
   FIXTURE_LOCAL_SCOPE,
   FIXTURE_MONEY_CREATED_AT,
+  FIXTURE_STATE,
   FIXTURE_STATE_CYCLE,
+  TOTALS_AGREE,
   baseMoneyRows,
+  buildMoneyFixture,
   campaignLink,
   directReceipt,
   earmarkedReceipt,
@@ -35,19 +38,26 @@ import {
   stateMoneyRows,
   stateOptions,
   topicBundle,
+  totalsCheckRows,
   withChange,
+  writeMoneyFixture,
 } from './__fixtures__/money/build.ts';
 import type { MoneyFixtureOptions, MoneyFixtureRows } from './__fixtures__/money/build.ts';
 import {
   FIXTURE_ELECTION_DATE,
+  MONEY_LOAD_NOW,
   firstFailedGate,
+  insertLoadingMoneyBundle,
   insertMoneyWorld,
   loadMoneyFixture,
   snapshotMoney,
   stagedCount,
 } from './__fixtures__/money/world.ts';
 import type { InsertedMoneyWorld } from './__fixtures__/money/world.ts';
+import { loadMoneyBundle } from './load-money.ts';
 import type { MoneyLoadResult } from './load-money.ts';
+import { MoneyGateTimeoutError, withGateLimit } from './money-gate-sets.ts';
+import { diskReader } from './reader.ts';
 
 // PIPE-money-loader: loadMoneyBundle on fixture bundles from disk.
 
@@ -303,6 +313,66 @@ describe('loadMoneyBundle', () => {
     });
   });
 
+  describe('the change log of a donor that left the bundle', () => {
+    const LEFT = fec('C99999998');
+    const change = (
+      changedOn: string,
+      subjectType: 'entity_display_name' | 'entity_platform',
+      oldValue: Record<string, unknown> | null,
+      newValue: Record<string, unknown> | null,
+    ) => ({
+      source_key: labelChangeKey({ subjectType, subjectKey: LEFT, changedOn, n: 1 }),
+      subject_type: subjectType,
+      subject_key: LEFT,
+      measure_key: null,
+      entity_key: LEFT,
+      issue_id: null,
+      old_value: oldValue,
+      new_value: newValue,
+      reason: 'source_correction' as const,
+      report_id: null,
+      changed_on: changedOn,
+    });
+    const NAMED = { display_name: 'Fixture Left' };
+    const LOG = [
+      change('2026-04-01', 'entity_display_name', null, NAMED),
+      change('2026-05-01', 'entity_display_name', NAMED, null),
+      change('2026-04-01', 'entity_platform', null, { is_platform: true }),
+      change('2026-05-01', 'entity_platform', { is_platform: true }, { is_platform: false }),
+    ];
+    const logOf = () =>
+      db.execute<{ entity_id: string }>(
+        sql`select entity_id from label_changes where subject_key = ${LEFT}`,
+        'objects',
+      );
+    const withLog = () =>
+      withChange(world, (rows) => {
+        rows.label_changes.push(...LOG);
+      });
+
+    it('loads without the rows when the donor was never here', async () => {
+      await loaded(withLog());
+      expect(await logOf()).toEqual([]);
+      expect(await countRows('label_changes')).toBe(1);
+    });
+
+    it('keeps the rows on the retired donor when it was', async () => {
+      await loaded(
+        withChange(world, (rows) => {
+          const giver = rows.donor_entities.find((row) => row.source_key === fec(FIXTURE_GIVER));
+          if (giver === undefined) {
+            throw new Error('no giver');
+          }
+          rows.donor_entities.push({ ...giver, source_key: LEFT, fec_committee_id: 'C99999998' });
+        }),
+      );
+      await loaded(withLog());
+      expect(await logOf()).toEqual(
+        LOG.map(() => ({ entity_id: civicId('donor_entities', LEFT) })),
+      );
+    });
+  });
+
   describe('the race step', () => {
     it('lowers coverage when one filed candidate is covered and another is not', async () => {
       await insertCandidacy(db, { personId: world.personAId, electionId: world.electionId });
@@ -336,6 +406,60 @@ describe('loadMoneyBundle', () => {
         'objects',
       );
       expect(covered.map((row) => row.coverage)).toEqual(['covered', 'covered']);
+    });
+
+    /** Person B's federal cycle with a known reason for no report, outside any staged race. */
+    const withNoReport = () =>
+      withChange(world, (rows) => {
+        rows.money_person_cycles.push(
+          personCycle(world.personB, 2026, {
+            coverage: 'no_report',
+            no_report_reason: 'declared_under',
+            no_report_threshold_cents: 500_000,
+            no_report_url: 'https://fixture.example.test/law/1',
+            linked_committees: [],
+            candidate_ids: [],
+          }),
+        );
+      });
+    const reasonOf = async (personId: string) =>
+      one<Record<string, unknown>>(
+        sql`select coverage, no_report_reason as reason, no_report_threshold_cents::int as threshold,
+                   no_report_url as url
+            from money_person_cycles where person_id = ${personId}::uuid and cycle = 2026`,
+      );
+
+    it('a candidate with a known reason for no report leaves the covered one covered', async () => {
+      await insertCandidacy(db, { personId: world.personAId, electionId: world.electionId });
+      await insertCandidacy(db, { personId: world.personBId, electionId: world.electionId });
+      const result = await loaded(withNoReport(), {
+        fixture: { schemaRevision: GIFT_FIGURES_REVISION },
+      });
+      expect(result.stats.race_downgrades).toBe(0);
+      expect((await reasonOf(world.personAId)).coverage).toBe('covered');
+      expect(await reasonOf(world.personBId)).toEqual({
+        coverage: 'no_report',
+        reason: 'declared_under',
+        threshold: 500_000,
+        url: 'https://fixture.example.test/law/1',
+      });
+    });
+
+    it('a race another candidate holds back lowers the row with no report and clears its reason', async () => {
+      const third = await insertPerson(db);
+      for (const personId of [world.personAId, world.personBId, third.id]) {
+        await insertCandidacy(db, { personId, electionId: world.electionId });
+      }
+      const result = await loaded(withNoReport(), {
+        fixture: { schemaRevision: GIFT_FIGURES_REVISION },
+      });
+      expect(result.stats.race_downgrades).toBe(2);
+      expect(await reasonOf(world.personBId)).toEqual({
+        coverage: 'race_pending',
+        reason: null,
+        threshold: null,
+        url: null,
+      });
     });
 
     it('never touches a past election', async () => {
@@ -1057,6 +1181,69 @@ describe('new money', () => {
     expect(await noticeJobs()).toEqual([]);
   });
 
+  /** Loads the same bundle again under its own row, as an admin's reload does. */
+  async function reload(
+    rows: MoneyFixtureRows,
+    version: string,
+    bundleId: string,
+    now: Date,
+    run: { approved: boolean; ends: 'loaded' | 'held' } = { approved: false, ends: 'loaded' },
+  ) {
+    await db.execute(sql`update data_bundles set status = 'loading' where id = ${bundleId}::uuid`);
+    const path = await writeMoneyFixture(buildMoneyFixture(rows, { version }), dir);
+    const result = await loadMoneyBundle(db, diskReader(path), path, {
+      bundleId,
+      approved: run.approved,
+      now,
+      enqueue,
+    });
+    expect(result.status).toBe(run.ends);
+  }
+
+  it('a bundle loaded again within 7 days keeps its people for the notice still waiting', async () => {
+    await loaded(baseMoneyRows(world));
+    const version = '20260601T113000Z-money';
+    const { bundleId } = await load(withTotal(2026, 2_500_000), { fixture: { version } });
+    const later = new Date(MONEY_LOAD_NOW.getTime() + (7 * 24 * 60 + 30) * 60 * 1000);
+    await reload(withTotal(2026, 2_500_000), version, bundleId, later);
+    expect(await newMoneyPeopleOf(bundleId)).toEqual({ federal: [world.personAId] });
+    // The notice of the first load is the only one.
+    expect(await noticeJobs()).toHaveLength(1);
+  });
+
+  it('a bundle held when it is loaded again keeps its people until it is approved', async () => {
+    await loaded(baseMoneyRows(world));
+    const version = '20260601T113000Z-money';
+    const { bundleId } = await load(withTotal(2026, 2_500_000), { fixture: { version } });
+    // Another bundle's receipts of a closed cycle, so this one's fewer are held (money_gate_14).
+    await db.execute(
+      sql`insert into money_receipts
+          select (jsonb_populate_record(r, jsonb_build_object(
+                    'id', gen_random_uuid(), 'source_key', r.source_key || ':copy',
+                    'entity_id', (select id from donor_entities where id <> r.entity_id
+                                  order by id limit 1)))).*
+          from money_receipts r where r.scope = 'federal' and r.cycle = 2024`,
+    );
+    const hours = (n: number) => new Date(MONEY_LOAD_NOW.getTime() + n * 60 * 60 * 1000);
+    const held = { approved: false, ends: 'held' } as const;
+    await reload(withTotal(2026, 2_500_000), version, bundleId, hours(1), held);
+    expect(await newMoneyPeopleOf(bundleId)).toEqual({ federal: [world.personAId] });
+    const approved = { approved: true, ends: 'loaded' } as const;
+    await reload(withTotal(2026, 2_500_000), version, bundleId, hours(30), approved);
+    expect(await newMoneyPeopleOf(bundleId)).toEqual({ federal: [world.personAId] });
+    expect(await noticeJobs()).toHaveLength(1);
+  });
+
+  it('a bundle loaded again later than that starts with no people', async () => {
+    await loaded(baseMoneyRows(world));
+    const version = '20260601T113000Z-money';
+    const { bundleId } = await load(withTotal(2026, 2_500_000), { fixture: { version } });
+    const later = new Date(MONEY_LOAD_NOW.getTime() + (7 * 24 * 60 + 31) * 60 * 1000);
+    await reload(withTotal(2026, 2_500_000), version, bundleId, later);
+    expect(Object.values((await newMoneyPeopleOf(bundleId)) ?? {}).flat()).toEqual([]);
+    expect(await noticeJobs()).toHaveLength(1);
+  });
+
   it('a rejected load enqueues nothing', async () => {
     await loaded(baseMoneyRows(world));
     // A live receipt with no filer: money_gate_01's assertion fails inside the load transaction.
@@ -1135,3 +1322,242 @@ describe('a local scope', () => {
     ]);
   });
 });
+
+describe('the gift figures, small donor money and machine links (D-1110, D-1117)', () => {
+  const FIGURES = {
+    gift_donor_count: 5,
+    gift_count: 9,
+    gift_cents: 450_000,
+    gift_median_cents: 40_000,
+    gift_through: '2025-06-30',
+    small_donor_cents: 90_000,
+    itemisation_threshold_cents: 5_000,
+  };
+  const LAW = 'https://fixture.example.test/law/2';
+
+  /** The state variant with every new field set on its scope, link and person cycle. */
+  function withFigures(): MoneyFixtureRows {
+    const rows = totalsCheckRows(world, { ...TOTALS_AGREE, ...FIGURES });
+    for (const row of rows.money_scopes) {
+      if (row.scope === FIXTURE_STATE) {
+        row.itemisation_rule_url = LAW;
+      }
+    }
+    for (const row of rows.finance_filer_links) {
+      if (row.scope === FIXTURE_STATE) {
+        row.method = 'auto_link';
+        row.reviewed_on = null;
+      }
+    }
+    return rows;
+  }
+
+  async function stored(): Promise<Record<string, unknown>> {
+    return one(
+      sql`select p.gift_donor_count, p.gift_count, p.gift_cents::int as gift_cents,
+                 p.gift_median_cents::int as gift_median_cents, p.gift_through::text as gift_through,
+                 p.small_donor_cents::int as small_donor_cents,
+                 p.itemisation_threshold_cents::int as itemisation_threshold_cents,
+                 s.itemisation_rule_url, l.method, l.reviewed_on::text as reviewed_on
+          from money_person_cycles p
+          join money_scopes s on s.scope = p.scope
+          join finance_filer_links l on l.scope = p.scope and l.person_id = p.person_id
+          where p.scope = ${FIXTURE_STATE}`,
+    );
+  }
+
+  it('an edition with them loads each, and an edition of the revision before then clears them', async () => {
+    await loaded(withFigures(), {
+      fixture: { ...stateOptions(), schemaRevision: GIFT_FIGURES_REVISION },
+    });
+    expect(await stored()).toEqual({
+      ...FIGURES,
+      itemisation_rule_url: LAW,
+      method: 'auto_link',
+      reviewed_on: null,
+    });
+    await loaded(totalsCheckRows(world, TOTALS_AGREE), {
+      fixture: { ...stateOptions(), schemaRevision: GIFT_FIGURES_REVISION - 1 },
+    });
+    expect(await stored()).toEqual({
+      ...Object.fromEntries(Object.keys(FIGURES).map((field) => [field, null])),
+      itemisation_rule_url: null,
+      method: 'state_rule',
+      reviewed_on: expect.any(String) as string,
+    });
+  });
+
+  it('five gifts of one donor never load', async () => {
+    const rows = withFigures();
+    for (const row of rows.money_person_cycles ?? []) {
+      if (row.scope === FIXTURE_STATE) {
+        row.gift_donor_count = 1;
+        row.gift_count = 5;
+      }
+    }
+    const { result } = await load(rows, {
+      fixture: { ...stateOptions(), schemaRevision: GIFT_FIGURES_REVISION },
+    });
+    expect(result.status).toBe('rejected');
+    expect(await countRows('money_person_cycles')).toBe(0);
+  });
+});
+
+describe('the time limit of a gate', () => {
+  it('names the gate, and the same version loads afterwards', async () => {
+    const { bundleId, path } = await prepared();
+    const options = { bundleId, approved: false, now: MONEY_LOAD_NOW, enqueue };
+    // money_gate_14 is the one check that reads the live receipts, so a lock there holds it up.
+    const stopped = await db.transaction(async (tx) => {
+      await tx.execute(sql`lock table money_receipts in access exclusive mode`);
+      return loadMoneyBundle(db, diskReader(path), path, { ...options, gateLimitMs: 2_000 });
+    });
+    expect(stopped.status).toBe('rejected');
+    expect(stopped.stopped).toEqual({ gate: 'money_gate_14', limitMs: 2_000 });
+    expect(stopped.stats.gates.filter((gate) => !gate.passed)).toEqual([
+      {
+        name: 'money_gate_14',
+        passed: false,
+        detail:
+          'not judged: the check was stopped after 0.03 minutes; reload this edition once the check is faster',
+      },
+    ]);
+    expect(await stagedCount(db, bundleId)).toBe(0);
+    const [row] = await db.execute<{ status: string }>(
+      sql`select status from data_bundles where id = ${bundleId}::uuid`,
+      'objects',
+    );
+    expect(row?.status).toBe('rejected');
+
+    // The admin's reload sets the same row back to loading.
+    await db.execute(
+      sql`update data_bundles set status = 'loading', stats = null where id = ${bundleId}::uuid`,
+    );
+    const again = await loadMoneyBundle(db, diskReader(path), path, options);
+    expect(again.status).toBe('loaded');
+    expect(again.stopped).toBeNull();
+  });
+
+  it('keeps the failures found before it, which come first', async () => {
+    const gateCase = MONEY_GATE_CASES.find((entry) => entry.gate === 'money_gate_01');
+    if (gateCase === undefined) {
+      throw new Error('money_gate_01 has no case.');
+    }
+    const { bundleId, path } = await prepared(gateCase.build(world).rows);
+    // money_gate_11 is the first check that reads the live scopes.
+    const stopped = await db.transaction(async (tx) => {
+      await tx.execute(sql`lock table money_scopes in access exclusive mode`);
+      return loadMoneyBundle(db, diskReader(path), path, {
+        bundleId,
+        approved: false,
+        now: MONEY_LOAD_NOW,
+        enqueue,
+        gateLimitMs: 2_000,
+      });
+    });
+    expect(stopped.status).toBe('rejected');
+    expect(stopped.stopped).toEqual({ gate: 'money_gate_11', limitMs: 2_000 });
+    const { gates } = stopped.stats;
+    expect(gates.filter((gate) => !gate.passed)).toEqual([
+      {
+        name: 'money_gate_01',
+        passed: false,
+        detail: expect.stringMatching(/^\d+ failing rows: /) as string,
+      },
+      // A reload would not help this edition, so nothing asks for one.
+      {
+        name: 'money_gate_11',
+        passed: false,
+        detail: 'not judged: the check was stopped after 0.03 minutes',
+      },
+    ]);
+    expect(gates.filter((gate) => gate.passed).map(({ name }) => name)).toEqual(
+      expect.arrayContaining(['references', 'money_gate_02', 'money_gate_10']),
+    );
+  });
+
+  it('covers the live check of the load transaction, which rolls back', async () => {
+    const { bundleId, path } = await prepared();
+    const before = await snapshotMoney(db);
+    // Once the comparisons are in, the live links are read through a view that answers after 30 s.
+    await db.execute(sql`
+      create function fixture_slow_links() returns trigger language plpgsql as $$
+      begin
+        create temporary view finance_filer_links as
+          select l.* from public.finance_filer_links l
+          join (select 1 from pg_sleep(30) offset 0) s on true;
+        return null;
+      end $$`);
+    try {
+      await db.execute(sql`
+        create trigger fixture_slow_links after insert on money_comparisons
+        for each statement execute function fixture_slow_links()`);
+      const stopped = await loadMoneyBundle(db, diskReader(path), path, {
+        bundleId,
+        approved: false,
+        now: MONEY_LOAD_NOW,
+        enqueue,
+        gateLimitMs: 2_000,
+      });
+      expect(stopped.status).toBe('rejected');
+      expect(stopped.stopped).toEqual({ gate: 'money_gate_01', limitMs: 2_000 });
+      expect(stopped.stats.gates.filter((gate) => !gate.passed).map(({ name }) => name)).toEqual([
+        'money_gate_01',
+      ]);
+    } finally {
+      await db.execute(sql`drop function fixture_slow_links() cascade`);
+    }
+    expect(await snapshotMoney(db)).toEqual(before);
+  });
+
+  it('stops one slow statement, keeps other errors and leaves the session as it was', async () => {
+    const slow = withGateLimit(db, 'money_gate_13', 100, (tx) =>
+      tx.execute(sql`select pg_sleep(30)`),
+    );
+    await expect(slow).rejects.toThrow(new MoneyGateTimeoutError('money_gate_13', 100));
+    const canceled = withGateLimit(db, 'money_gate_13', 60_000, (tx) =>
+      tx.execute(sql`select pg_cancel_backend(pg_backend_pid())`),
+    );
+    await expect(canceled).rejects.not.toBeInstanceOf(MoneyGateTimeoutError);
+    // The database's clock and this one can differ by a few milliseconds.
+    const endedAfter = async (ms: number): Promise<unknown> => {
+      const now = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValue(ms);
+      try {
+        return await withGateLimit(db, 'money_gate_13', 1_000, (tx) =>
+          tx.execute(sql`select pg_cancel_backend(pg_backend_pid())`),
+        ).catch((error: unknown) => error);
+      } finally {
+        now.mockRestore();
+      }
+    };
+    expect(await endedAfter(995)).toBeInstanceOf(MoneyGateTimeoutError);
+    expect(await endedAfter(980)).not.toBeInstanceOf(MoneyGateTimeoutError);
+    await db.transaction(async (tx) => {
+      const setting = async (): Promise<string | undefined> =>
+        (
+          await tx.execute<{ v: string }>(
+            sql`select current_setting('statement_timeout') as v`,
+            'objects',
+          )
+        )[0]?.v;
+      const before = await setting();
+      expect(await withGateLimit(tx, 'money_gate_13', 100, setting)).toBe('100ms');
+      expect(await setting()).toBe(before);
+      await expect(
+        withGateLimit(tx, 'money_gate_13', 100, (inner) => inner.execute(sql`select pg_sleep(30)`)),
+      ).rejects.toBeInstanceOf(MoneyGateTimeoutError);
+      expect(await setting()).toBe(before);
+    });
+  });
+});
+
+/** A bundle on disk, of the base rows by default, and its `loading` row, ready for loadMoneyBundle. */
+async function prepared(
+  rows: MoneyFixtureRows = baseMoneyRows(world),
+): Promise<{ bundleId: string; path: string }> {
+  const fx = buildMoneyFixture(rows, { version: nextVersion() });
+  return {
+    path: await writeMoneyFixture(fx, dir),
+    bundleId: await insertLoadingMoneyBundle(db, fx.version),
+  };
+}

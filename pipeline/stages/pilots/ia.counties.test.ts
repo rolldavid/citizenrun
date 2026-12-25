@@ -257,9 +257,18 @@ describe('Iowa counties fragment', () => {
     ] as const) {
       expect(electionDates(key, `${name} Auditor`)).toEqual(ELECTED_2028);
       expect(electionDates(key, `${name} Sheriff`)).toEqual(ELECTED_2028);
-      expect(electionDates(key, `${name} Treasurer`)).toEqual(ELECTED_2026);
-      expect(electionDates(key, `${name} Recorder`)).toEqual(ELECTED_2026);
-      expect(electionDates(key, `${name} Attorney`)).toEqual(ELECTED_2026);
+      expect(electionDates(key, `${name} Treasurer`)).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
+      expect(electionDates(key, `${name} Recorder`)).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
+      expect(electionDates(key, `${name} Attorney`)).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
   });
 
@@ -269,14 +278,14 @@ describe('Iowa counties fragment', () => {
     const story = (n: number) =>
       electionDates(STORY_COUNTY, `Story County Board of Supervisors, District ${String(n)}`);
     // Johnson County: every district in 2026; districts 2, 3 and 4 again in 2028.
-    expect(johnson(1)).toEqual(ELECTED_2026);
+    expect(johnson(1)).toEqual([...ELECTED_2026, ['2030-11-05', 'general', null]]);
     expect(johnson(2)).toEqual([...ELECTED_2026, ...ELECTED_2028]);
     expect(johnson(4)).toEqual([...ELECTED_2026, ...ELECTED_2028]);
-    expect(johnson(5)).toEqual(ELECTED_2026);
+    expect(johnson(5)).toEqual([...ELECTED_2026, ['2030-11-05', 'general', null]]);
     // Story County: every district in 2026; district 1 again in 2028 (the presidential cycle).
     expect(story(1)).toEqual([...ELECTED_2026, ...ELECTED_2028]);
-    expect(story(2)).toEqual(ELECTED_2026);
-    expect(story(3)).toEqual(ELECTED_2026);
+    expect(story(2)).toEqual([...ELECTED_2026, ['2030-11-05', 'general', null]]);
+    expect(story(3)).toEqual([...ELECTED_2026, ['2030-11-05', 'general', null]]);
     // Polk County's districts: no read source gives each district's years (D-923).
     for (let n = 1; n <= 5; n++) {
       expect(
@@ -349,7 +358,7 @@ describe('Iowa counties fragment', () => {
       for (const office of officesOf(run, key)) {
         for (const election of electionsOf(run, office.slug)) {
           expect(election.election_date >= '2025-10-12', office.title).toBe(true);
-          expect(election.election_date <= '2029-11-15', office.title).toBe(true);
+          expect(election.election_date <= '2030-11-15', office.title).toBe(true);
           expect(['primary', 'general']).toContain(election.kind);
         }
       }
@@ -535,14 +544,22 @@ describe('Iowa statute pass, county', () => {
 
   it('terms start as the law says', async () => {
     // Iowa Code 39.8 starts a county officer's term "on the first day of January following the
-    // election which is not a Sunday or legal holiday"; January 1 is a legal holiday (1C.1), so
-    // the day is January 2, or January 3 when January 2 is a Sunday. Neither a fixed day nor an
-    // nth weekday states that rule, so no county entry carries one.
+    // election which is not a Sunday or legal holiday" (roll off Sunday or holiday from Jan 1).
     const fragment = (await fragmentTemplateForTest(FRAGMENT)).template.government_types
       .filter((t) => t.kind === 'county')
       .flatMap((t) => t.offices.map((o) => o.key));
     expect(fragment).toHaveLength(20);
-    const rules = fragment.map((key) => [key, countyEntry(key).term_start]);
-    expect(rules).toEqual(fragment.map((key) => [key, null]));
+    const rollJan1 = {
+      kind: 'roll',
+      month: 1,
+      day: 1,
+      skip: 'sunday_or_holiday',
+      year_offset: 1,
+    };
+    for (const key of fragment) {
+      const start = countyEntry(key).term_start;
+      expect(start?.value, key).toEqual(rollJan1);
+      expect(start?.citation, key).toBe('Iowa Code 39.8');
+    }
   });
 });

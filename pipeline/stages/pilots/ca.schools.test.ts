@@ -43,6 +43,7 @@ const MOVED_TYPES = ['school-district', 'elementary-school-district', 'community
 /** This family's office keys. */
 const OWN_KEYS: ReadonlySet<string> = new Set([
   'school-board-member',
+  'elementary-school-board',
   'community-college-board-member',
   'county-board-of-education-member',
   'county-superintendent-of-schools',
@@ -170,13 +171,18 @@ describe('CA school and education boards', () => {
         continue;
       }
       // Every value the single file wrote is copied as it was; this family appends offices only,
-      // and the statute pass adds each moved office's statute powers (D-942), set aside here.
+      // and later passes add each moved office's statute powers, eligibility, and job restrictions,
+      // set aside here.
       expect(
         {
           ...after,
-          offices: after.offices
-            .slice(0, before.offices.length)
-            .map((office) => ({ ...office, powers: [] })),
+          offices: after.offices.slice(0, before.offices.length).map((office) => ({
+            ...office,
+            powers: [],
+            eligibility: [],
+            job_restrictions: [],
+            term_start: undefined,
+          })),
         },
         key,
       ).toEqual(before);
@@ -247,7 +253,11 @@ describe('CA school and education boards', () => {
     const spi = officeTitled('Superintendent of Public Instruction');
     // The window runs from 2025-10-27 to 2029-11-30; elected with the Governor (art. IX, § 2),
     // stagger group A from 2026 every four years.
-    expect(dates(spi.slug)).toEqual(['2026-06-02 primary', '2026-11-03 general']);
+    expect(dates(spi.slug)).toEqual([
+      '2026-06-02 primary',
+      '2026-11-03 general',
+      '2030-06-04 primary',
+    ]);
     expect(spi.partisan).toBe(false);
     expect(spi.term_years).toBe(4);
     expect(spi.term_limit_terms).toBe(2);
@@ -287,7 +297,11 @@ describe('CA school and education boards', () => {
     const superintendent = officeTitled('Colusa County Superintendent of Schools');
     expect(superintendent.placeholder).toBe(true);
     expect(superintendent.partisan).toBe(false);
-    expect(dates(superintendent.slug)).toEqual(['2026-06-02 primary', '2026-11-03 general']);
+    expect(dates(superintendent.slug)).toEqual([
+      '2026-06-02 primary',
+      '2026-11-03 general',
+      '2030-06-04 primary',
+    ]);
   });
 
   it('no county that appoints its superintendent gets the office', () => {

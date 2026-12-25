@@ -280,12 +280,12 @@ describe('Indiana courts family', () => {
     // The county units carry no court office: the courts family writes no county entry.
     expect(view(DEARBORN)).toEqual([]);
     expect(view(OHIO)).toEqual([]);
-    // The city courts on their cities; Greendale has none.
+    // The city courts on their cities (partisan under IC 3-10-6-2(b)); Greendale has none.
     expect(view(LAWRENCEBURG)).toEqual([
-      ['Judge, Lawrenceburg City Court', 'trial-judge', 1, null, null, 'tiger:place:1842462'],
+      ['Judge, Lawrenceburg City Court', 'trial-judge', 1, null, true, 'tiger:place:1842462'],
     ]);
     expect(view(BEECH_GROVE)).toEqual([
-      ['Judge, Beech Grove City Court', 'trial-judge', 1, null, null, 'tiger:place:1804204'],
+      ['Judge, Beech Grove City Court', 'trial-judge', 1, null, true, 'tiger:place:1804204'],
     ]);
     expect(view(GREENDALE)).toEqual([]);
   });
@@ -333,15 +333,26 @@ describe('Indiana courts family', () => {
         title,
       ).toEqual([['incumbent', '2026-07-15', '12:00', 'the Indiana Secretary of State']]);
     }
-    // No other court has an election year a source gives in the window (D-923).
-    for (const title of [
-      'Justice, Indiana Supreme Court',
-      'Judge, Dearborn and Ohio Circuit Court',
-      'Judge, Dearborn Superior Court No. 1',
-      'Judge, Dearborn Superior Court No. 2',
-      'Judge, Marion Circuit Court',
-      'Judge, Marion Superior Court',
-    ]) {
+    // Circuit and superior courts on verified 6-year cycles elect on their scheduled years within
+    // the 6-year window (2026-11-16 through 2032-11-16).
+    for (const title of ['Judge, Dearborn and Ohio Circuit Court', 'Judge, Marion Circuit Court']) {
+      expect(electionView(officeSlug(STATE_KEY, title)), title).toEqual([
+        ['2028-05-02', 'primary', 'democratic'],
+        ['2028-05-02', 'primary', 'republican'],
+        ['2028-11-07', 'general', null],
+      ]);
+    }
+    expect(electionView(officeSlug(STATE_KEY, 'Judge, Dearborn Superior Court No. 1'))).toEqual([
+      ['2026-05-05', 'primary', 'democratic'],
+      ['2026-05-05', 'primary', 'republican'],
+      ['2026-11-03', 'general', null],
+      ['2032-11-02', 'general', null],
+    ]);
+    expect(electionView(officeSlug(STATE_KEY, 'Judge, Dearborn Superior Court No. 2'))).toEqual([
+      ['2030-11-05', 'general', null],
+    ]);
+    // No other court has an election year in the window.
+    for (const title of ['Justice, Indiana Supreme Court', 'Judge, Marion Superior Court']) {
       expect(electionView(officeSlug(STATE_KEY, title)), title).toEqual([]);
     }
     // The Marion County township small claims judges: the Election Division's 2026 calendar names

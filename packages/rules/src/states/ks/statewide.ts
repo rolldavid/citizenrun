@@ -17,6 +17,7 @@
 // (g)), with no roll. The State Board of Canvassers meets by September 1 after a primary and by
 // December 1 after a general election (K.S.A. 25-3205(a), 25-3206(b)).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   SUNDAY,
   TUESDAY,
@@ -387,7 +388,6 @@ function noon(citation: Citation): Computed<string> {
 }
 
 const BLANK = {
-  opensOn: null,
   petitionOpens: null,
   petitionDue: null,
   withdrawalDeadline: null,
@@ -398,6 +398,7 @@ function partyTrack(office: OfficeRef, year: number, holidays: StateHolidays): T
   return {
     ...BLANK,
     track: 'party_primary',
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
     closesOn,
     closesTime: noon(closesOn.citation),
     fee: feeOf(office.officeTypeId),
@@ -421,6 +422,7 @@ function independentTrack(office: OfficeRef, year: number): TrackOut {
   return {
     ...BLANK,
     track: 'independent',
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
     closesOn,
     closesTime: noon(closesOn.citation),
     fee: { value: { kind: 'none' }, citation: closesOn.citation },
@@ -454,6 +456,7 @@ function writeInTrack(office: OfficeRef, c: ContestRef): TrackOut | null {
   return {
     ...BLANK,
     track: 'write_in',
+    opensOn: openingNotSet(citation, '2026-12-24', [citation.citation]),
     closesOn: { value: daysBefore(c.date, FOURTH_MONDAY_BEFORE), citation },
     closesTime: noon(citation),
     fee: { value: { kind: 'none' }, citation },

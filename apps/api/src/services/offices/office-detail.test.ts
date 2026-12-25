@@ -1,10 +1,17 @@
-import { OfficeDetailSchema, toFieldMeta, fieldFamily } from '@citizenrun/shared';
+import {
+  NOT_KNOWN_TRACK_RECORD,
+  OfficeDetailSchema,
+  toFieldMeta,
+  fieldFamily,
+} from '@citizenrun/shared';
 import type {
   CandidacyView,
+  OfficeDetail,
   OfficeSummary,
   PartyLabel,
   PersonPosition,
   PersonSummary,
+  TrackRecord,
   WinMoneyPart,
   WinRecordPart,
 } from '@citizenrun/shared';
@@ -76,7 +83,9 @@ function holder(who: PersonSummary): OfficeholderInput {
     person: who,
     seatLabel: null,
     since: null,
+    until: null,
     termEnd: null,
+    termEndedOn: null,
     fieldMeta: {},
     seatUpNext: null,
     termLimited: null,
@@ -116,6 +125,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     completeness: null,
     partisan: null,
     seats: 1,
+    seatsKnown: true,
     bodySize: null,
     seatsUpNext: null,
     payAnnualCents: null,
@@ -125,6 +135,9 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     payMaxCents: null,
     payMaxPeriod: null,
     payMaxAnnualCents: null,
+    payMinCents: null,
+    payMinPeriod: null,
+    payMinAnnualCents: null,
     paySort: { cents: null, basis: null },
     hoursPerWeek: null,
     fitsDayJob: null,
@@ -151,6 +164,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     featuredOfficeholder: null,
     featuredHolderSince: null,
     featuredHolderTermEnd: null,
+    featuredHolderTermEndedOn: null,
     featuredHolderParty: null,
     openSeat: null,
     lastResult: null,
@@ -166,6 +180,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     },
     fieldMeta: {},
     retiredAt: null,
+    endedOn: null,
     viewer: { following: false, bookmarked: false, running: false, declarationId: null },
     ...overrides,
   };
@@ -224,6 +239,8 @@ function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
     meetingTimes: null,
     payChangeNote: null,
     whereToFile: null,
+    bodyPageUrl: null,
+    contactUrl: null,
     partySelection: null,
     eligibility: null,
     entrenched: null,
@@ -235,6 +252,7 @@ function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
     budgetCents: null,
     budgetYear: null,
     jurisdictionFieldMeta: {},
+    successor: null,
     lean: null,
     leanBasis: null,
     ...overrides,
@@ -281,10 +299,13 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     electorContests: [],
     officeholders: [],
     holderParties: [],
+    holdersNotKnown: 0,
     candidates: [],
     candidatesCount: 0,
     recordPointers: new Map(),
     positions: new Map(),
+    trackRecords: new Map(),
+    raceOutside: NO_RACE,
     fundingPointer: null,
     declaredRunners: [],
     declaredRunnersCount: 0,
@@ -293,6 +314,15 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     ...overrides,
   };
 }
+
+const NO_RACE: OfficeDetail['raceOutside'] = {
+  status: 'not_known',
+  candidates: [],
+  support: null,
+  oppose: null,
+  counted: null,
+  sourceUrl: null,
+};
 
 describe('buildOfficeDetail', () => {
   it('carries the win path built from its own keys', () => {
@@ -406,6 +436,31 @@ describe('buildOfficeDetail', () => {
       majority: null,
       partySplit: null,
     });
+  });
+
+  it('board control states no number of seats that is not known, and still the size of the body', () => {
+    const detail = (seatsKnown: boolean, bodySize: number | null) =>
+      buildOfficeDetail(
+        input({
+          summary: summary({ seats: 1, seatsKnown, bodySize, partisan: true }),
+          row: row({ fieldMeta: { seats: PROOF } }),
+          holderParties: ['green'],
+        }),
+      );
+    expect(detail(true, 5).boardControl).toMatchObject({ seats: 1, bodySize: 5 });
+    expect(detail(false, 5).boardControl).toEqual({
+      seats: null,
+      bodySize: 5,
+      seatsUpNext: null,
+      majority: 3,
+      partySplit: [{ party: 'green', count: 1 }],
+    });
+    // With no size there is nothing to say of the body.
+    expect(detail(false, null).boardControl).toBeNull();
+    expect(detail(false, 1).boardControl).toBeNull();
+    // A number that says nothing has no proof.
+    expect(detail(true, 5).fieldMeta.seats).toBeDefined();
+    expect(detail(false, 5).fieldMeta.seats).toBeUndefined();
   });
 
   it('votesBasis follows votesEstimated, and is null with no votes to win', () => {
@@ -582,6 +637,32 @@ describe('buildOfficeDetail', () => {
     expect(none.fieldMeta).toEqual({});
   });
 
+  it("the pay minimum's proof is in fieldMeta, and the minimum is never pay", () => {
+    const atLeast = {
+      payMinCents: 3_000_000,
+      payMinPeriod: 'year',
+      payMinAnnualCents: 3_000_000,
+    } as const;
+    const fieldMeta = { pay_min_cents: PROOF, pay_annual_cents: PROOF };
+    const detail = buildOfficeDetail(
+      input({
+        summary: summary({ ...atLeast, hoursPerWeek: 20 }),
+        row: row({ termYears: 4, fieldMeta }),
+      }),
+    );
+    expect(OfficeDetailSchema.safeParse(detail).success).toBe(true);
+    expect(detail).toMatchObject({
+      ...atLeast,
+      payAnnualCents: null,
+      termPayCents: null,
+      effectiveHourlyCents: null,
+    });
+    const sent = toFieldMeta(PROOF, { family: fieldFamily('offices', 'pay_min_cents'), now: NOW });
+    expect(sent?.quote).toBe(PROOF.quote);
+    expect(detail.fieldMeta).toEqual({ payMinCents: sent });
+    expect(buildOfficeDetail(input({ row: row({ fieldMeta }) })).fieldMeta).toEqual({});
+  });
+
   it("a conflict on the maximum's proof reaches fieldMeta", () => {
     // The stored form of the up-to-conflict fixture's proof: a second statute states 7,500 a meeting.
     const stored = {
@@ -641,8 +722,9 @@ describe('buildOfficeDetail', () => {
     const fresh = read(NOW);
     expect(fresh.fieldMeta.payAnnualCents).toMatchObject({ asOf: '2027-02-01', stale: false });
     expect(fresh.budget.meta).toMatchObject({ asOf: '2027-02-01', stale: false });
-    // Two days on: pay is an official page (24 hours), a budget is reference (400 days).
-    const later = read(new Date('2027-02-03T12:00:00.000Z'));
+    // Six days on: pay is an official page (24 hours, and 96 a stored check may lag), a budget is
+    // reference (400 days).
+    const later = read(new Date('2027-02-07T12:00:00.000Z'));
     expect(later.fieldMeta.payAnnualCents).toMatchObject({ stale: true });
     expect(later.budget.meta).toMatchObject({ stale: false });
   });
@@ -684,7 +766,7 @@ describe('buildOfficeDetail', () => {
         since: PROOF,
         term_end: { ...PROOF, second_source_url: 'https://example.test/fixture-rule' },
       },
-      { since: '2023-01-02', termEnd: '2027-01-04' },
+      { since: '2023-01-02', termEnd: '2027-01-04', termEndedOn: null },
       { now: NOW },
     );
     expect(proof.invalid).toEqual([]);
@@ -697,7 +779,9 @@ describe('buildOfficeDetail', () => {
         person: person(),
         seatLabel: null,
         since: '2023-01-02',
+        until: null,
         termEnd: '2027-01-04',
+        termEndedOn: null,
         fieldMeta: proof.entries,
         seatUpNext: null,
         termLimited: null,
@@ -715,6 +799,7 @@ describe('buildOfficeDetail', () => {
         recordPointer: null,
         fundingPointer: null,
         positions: null,
+        trackRecord: NOT_KNOWN_TRACK_RECORD,
       })),
     );
   });
@@ -723,13 +808,52 @@ describe('buildOfficeDetail', () => {
     expect(
       officeholderFieldMeta(
         { since: PROOF, term_end: { bad: 1 } },
-        { since: null, termEnd: '2027-01-04' },
+        { since: null, termEnd: '2027-01-04', termEndedOn: null },
         { now: NOW },
       ),
     ).toEqual({ entries: {}, invalid: ['term_end'] });
-    expect(officeholderFieldMeta({}, { since: '2023-01-02', termEnd: null }, { now: NOW })).toEqual(
-      { entries: {}, invalid: [] },
+    expect(
+      officeholderFieldMeta(
+        {},
+        { since: '2023-01-02', termEnd: null, termEndedOn: null },
+        { now: NOW },
+      ),
+    ).toEqual({ entries: {}, invalid: [] });
+  });
+
+  it('an official link is sent with its proof only, and never a contact link for a judge', () => {
+    const linked = row({
+      bodyPageUrl: 'https://city.example.test/council',
+      contactUrl: 'https://city.example.test/contact',
+      fieldMeta: { body_page_url: PROOF, contact_url: PROOF },
+    });
+    const sent = buildOfficeDetail(input({ row: linked }));
+    expect(sent).toMatchObject({
+      bodyPageUrl: 'https://city.example.test/council',
+      contactUrl: 'https://city.example.test/contact',
+      fieldMeta: {
+        bodyPageUrl: { sourceUrl: PROOF.source_url },
+        contactUrl: { sourceUrl: PROOF.source_url },
+      },
+    });
+
+    // No proof, or one that does not parse: no link.
+    for (const fieldMeta of [{}, { body_page_url: { bad: 1 }, contact_url: { bad: 1 } }]) {
+      const unproven = buildOfficeDetail(input({ row: { ...linked, fieldMeta } }));
+      expect(unproven).toMatchObject({ bodyPageUrl: null, contactUrl: null });
+    }
+    // An address that is not a safe link is not one.
+    const unsafe = buildOfficeDetail(
+      input({ row: { ...linked, contactUrl: 'https://clerk@city.example.test/contact' } }),
     );
+    expect(unsafe.contactUrl).toBeNull();
+
+    const judge = buildOfficeDetail(
+      input({ row: linked, summary: summary({ officeTypeId: 'trial-judge' }) }),
+    );
+    expect(judge.bodyPageUrl).toBe('https://city.example.test/council');
+    expect(judge.contactUrl).toBeNull();
+    expect(judge.fieldMeta.contactUrl).toBeUndefined();
   });
 
   it('later keys have their empty forms', () => {
@@ -955,6 +1079,39 @@ describe('buildOfficeDetail positions', () => {
     ]);
     // A person the read left out gets null, never an invented entry.
     expect(detail.candidates.map((c) => c.positions)).toEqual([[], null]);
+  });
+});
+
+describe('buildOfficeDetail track record', () => {
+  it('every holder and candidate has one, and a person the read left out reads not known', () => {
+    const former = person(DEMOCRATIC);
+    const rival = { ...person(), id: '00000000-0000-7000-8000-000000000006' };
+    const known: TrackRecord = {
+      votes: {
+        status: 'known',
+        bodies: [
+          {
+            bodyKey: 'zz-senate',
+            name: 'Fixture State Senate',
+            relation: 'prior_office',
+            years: { from: 2019, to: 2022 },
+            votesCast: 812,
+          },
+        ],
+      },
+      funding: { status: 'not_known', period: null },
+    };
+    const detail = buildOfficeDetail(
+      input({
+        officeholders: [holder(rival)],
+        candidates: [candidacy(former), candidacy(rival)],
+        candidatesCount: 2,
+        trackRecords: new Map([[former.id, known]]),
+      }),
+    );
+    expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
+    expect(detail.officeholders.map((h) => h.trackRecord)).toEqual([NOT_KNOWN_TRACK_RECORD]);
+    expect(detail.candidates.map((c) => c.trackRecord)).toEqual([known, NOT_KNOWN_TRACK_RECORD]);
   });
 });
 

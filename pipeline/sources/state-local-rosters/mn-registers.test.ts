@@ -108,7 +108,13 @@ describe('county registers with township and city sections or two election calen
           day,
         ).kind,
       ).toBe('format');
-      expect(parseTownshipPages(book, s, '2027-01-01').kind).toBe('format');
+      const jan2 = parseTownshipPages(book, s, '2027-01-02');
+      expect(jan2.kind === 'ok' && jan2.rows.length).toBe(s === norman ? 120 : 40);
+      const mar9 = parseTownshipPages(book, s, '2027-03-09');
+      expect(
+        mar9.kind === 'ok' && mar9.rows.every((r) => r.officeTitle === 'Clerk') && mar9.rows.length,
+      ).toBe(s === norman ? 24 : 8);
+      expect(parseTownshipPages(book, s, '2028-03-14').kind).toBe('format');
       expect(parseTownshipPages(book, s, '2026-12-19').kind).toBe('format');
     }
   });

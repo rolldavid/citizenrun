@@ -28,12 +28,12 @@ export const harrisChairs = {
 export const txChairs = [bexarChairs, harrisChairs] as const;
 export type TxChair = (typeof txChairs)[number];
 export const txChairPage = (s: TxChair) => s.book + '/edit?usp=sharing';
-export const txChairPeriod = (today: string) => today >= '2026-12-21' && today < '2027-02-01';
+export const txChairPeriod = (today: string) => today >= '2026-12-21' && today < '2028-02-01';
 export const bexarHeading = 'BEXAR COUNTY DEMOCRATIC PARTY 2026-2028 Precinct Chair List updated ';
 export function bexarStamp(header: string) {
   const m =
     header.startsWith(bexarHeading) &&
-    /^(\d{1,2})\.(\d{1,2})\.(202[67])$/u.exec(header.slice(bexarHeading.length));
+    /^(\d{1,2})\.(\d{1,2})\.(202[678])$/u.exec(header.slice(bexarHeading.length));
   if (!m || !m[1] || !m[2] || !m[3]) return null;
   const date = m[3] + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0');
   const time = Date.parse(date);

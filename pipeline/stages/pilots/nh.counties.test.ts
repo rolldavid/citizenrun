@@ -263,7 +263,10 @@ describe('New Hampshire counties fragment', () => {
       expect(electionDates(key, title), title).toEqual([...ELECTED_2026, ...ELECTED_2028]);
     }
     // RSA 653:1, V: Rockingham's officers were elected for four years in 2026, Coos's in 2024.
-    expect(electionDates(ROCKINGHAM, 'Rockingham County Sheriff')).toEqual(ELECTED_2026);
+    expect(electionDates(ROCKINGHAM, 'Rockingham County Sheriff')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(electionDates(COOS, 'Coos County Treasurer')).toEqual(ELECTED_2028);
     // RSA 653:1, VI(i): Coos elected districts 1 and 3 in 2026 and elects 1 and 2 in 2028.
     expect(electionDates(COOS, 'Coos County Commissioner, District 1')).toEqual([
@@ -271,7 +274,10 @@ describe('New Hampshire counties fragment', () => {
       ...ELECTED_2028,
     ]);
     expect(electionDates(COOS, 'Coos County Commissioner, District 2')).toEqual(ELECTED_2028);
-    expect(electionDates(COOS, 'Coos County Commissioner, District 3')).toEqual(ELECTED_2026);
+    expect(electionDates(COOS, 'Coos County Commissioner, District 3')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // RSA 653:1, VI(b): Carroll elected districts 2 and 3 in 2026 and elects 1 and 3 in 2028.
     expect(electionDates(CARROLL, 'Carroll County Commissioner, District 1')).toEqual(ELECTED_2028);
     expect(electionDates(CARROLL, 'Carroll County Commissioner, District 3')).toEqual([
@@ -582,16 +588,25 @@ describe('New Hampshire statute pass, county', () => {
     }
   });
 
-  it('county terms carry no start a fixed rule cannot state', () => {
+  it('county terms start on the first Wednesday after the first Tuesday in January', () => {
     // RSA 653:10: county officers-elect assume office "on the first Wednesday after the first
-    // Tuesday in January". In 2031 (January 1 a Wednesday) that is 8 January, the second
-    // Wednesday, so no one nth-weekday rule gives the day; every county entry leaves it null.
+    // Tuesday in January" (on or after January 2: 2027-01-06 and 2031-01-08).
     const statutory = (year: number) => firstWeekdayAfter(nthWeekdayOfMonth(year, 1, 2, 1), 3);
     expect(statutory(2027)).toBe('2027-01-06');
     expect(statutory(2027)).toBe(nthWeekdayOfMonth(2027, 1, 3, 1));
     expect(statutory(2031)).toBe('2031-01-08');
     expect(statutory(2031)).not.toBe(nthWeekdayOfMonth(2031, 1, 3, 1));
     expect(countyEntries()).toHaveLength(41);
-    expect(countyEntries().filter((o) => o.term_start !== null)).toEqual([]);
+    const wedAfterFirstTue = {
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 2,
+      weekday: 'wed',
+      year_offset: 1,
+    };
+    for (const entry of countyEntries()) {
+      expect(entry.term_start?.value, entry.key).toEqual(wedAfterFirstTue);
+      expect(entry.term_start?.citation, entry.key).toBe('RSA 653:10');
+    }
   });
 });

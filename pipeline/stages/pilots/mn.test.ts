@@ -185,6 +185,7 @@ describe('Minnesota, the merged template', () => {
       ['2026-08-11', 'primary', 'democratic_farmer_labor'],
       ['2026-08-11', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     // 204B.09, subd. 1(a): the 84th to the 70th day before 11 August 2026.
     const governor = officeByTitle(r, STATE, 'Governor of Minnesota');
@@ -230,6 +231,7 @@ describe('Minnesota, the merged template', () => {
     expect(datesOf(r, TRAVERSE_COUNTY, 'Traverse County Sheriff')).toEqual([
       ['2026-08-11', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     expect(datesOf(r, TRAVERSE_COUNTY, 'Traverse County Commissioner, District 1')).toEqual([]);
   });
@@ -242,9 +244,9 @@ describe('Minnesota, the merged template', () => {
     expect(
       officeByTitle(r, MINNEAPOLIS_CITY, 'Minneapolis city Council Member, Ward 7').district_key,
     ).toBe('parent_fallback:census:193551:ward-7');
-    // A statutory city: its mayor (412.02) and the council each city sizes (a placeholder).
+    // A statutory city: its mayor (412.02) and the council each city sizes (seat_count_known: false).
     expect(rows(r, FALCON_HEIGHTS_CITY).map((row) => [row[0], row[1], row[3]])).toEqual([
-      ['Falcon Heights city Council', 'city-council', true],
+      ['Falcon Heights city Council', 'city-council', false],
       ['Falcon Heights city Mayor', 'mayor', false],
     ]);
     // 205.07 and 205.13, subd. 1a: a November general in every even year, filing from the 112th to
@@ -308,6 +310,7 @@ describe('Minnesota, the merged template', () => {
       [
         ['2026-08-11', 'primary', null],
         ['2026-11-03', 'general', null],
+        ['2030-11-05', 'general', null],
       ],
     );
     expect(datesOf(r, THREE_RIVERS, 'Three Rivers Park District Commissioner, District 2')).toEqual(
@@ -318,13 +321,13 @@ describe('Minnesota, the merged template', () => {
     );
     // 103D.311, subd. 2: watershed managers are appointed.
     expect(officesOf(r, COON_CREEK_WATERSHED)).toEqual([]);
-    // A district no block classifies gets the placeholder office.
+    // Hospital districts take the elected hospital-district board (seat count varies by district).
     expect(rows(r, COOK_ORR_HEALTHCARE)).toEqual([
       [
-        'Cook-orr Healthcare District',
-        'special-district-other',
+        'Cook-orr Healthcare District Board',
+        'hospital-district-board',
         1,
-        true,
+        false,
         `county_approx:${COOK_ORR_HEALTHCARE}`,
       ],
     ]);
@@ -465,7 +468,14 @@ describe('Minnesota statute pass, merged', () => {
     // 366.01, subd. 4(b); the township-officer type has no national default.
     const rows = powers(r, WHITE_BEAR_TOWNSHIP, 'White Bear township Treasurer');
     expect(ids(rows)).toEqual([['public-fund-investment', 2, `${STATUTE}366.01`]]);
-    expect(entry(r, 'town-treasurer').pay).toEqual({ local: true });
+    expect(entry(r, 'town-treasurer').pay).toEqual({
+      local: true,
+      set_by: 'town_board',
+      source_url: `${STATUTE}367.05`,
+      quote:
+        'The town board shall set the compensation of supervisors, town assessors, the treasurer, clerk, deputy clerk, if one is employed, deputy treasurer, if one is employed, and other employees of the town.',
+      citation: 'Minn. Stat. 367.05',
+    });
     // The city's government-structure page names one executive mayor.
     const seats = entry(r, 'minneapolis-mayor').seats.count;
     expect([seats?.value, seats?.quote]).toEqual([

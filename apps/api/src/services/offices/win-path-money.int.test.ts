@@ -153,8 +153,8 @@ async function spend(channel: 'ie_support' | 'ie_oppose', cents: number): Promis
   return sourceKey;
 }
 
-async function link(p: Person): Promise<void> {
-  await insertFinanceFilerLink(db, { person: p, fecCandidateId: CANDIDATE });
+async function link(p: Person): Promise<string> {
+  return (await insertFinanceFilerLink(db, { person: p, fecCandidateId: CANDIDATE })).sourceKey;
 }
 
 describe('buildWinPathMoney', () => {
@@ -290,6 +290,34 @@ describe('buildWinPathMoney', () => {
     expect(part.holders[0]?.kinds?.outside).toEqual([{ channel: 'ie_support', cents: 100 }]);
   });
 
+  it('a candidate link in dispute leaves no money under the name, on the page or its card', async () => {
+    await fundingOn();
+    const o = await office('us-house');
+    const p = await person('Fixture Holder');
+    await w9Cycle(p);
+    const key = await link(p);
+    const holder = holderOf(p, 'Fixture Holder');
+    const line = async () =>
+      (
+        await buildWinLineMoney(testApp.deps, {
+          offices: [{ officeId: o.id, state: o.state, officeTypeId: 'us-house', holder }],
+          publicPage: false,
+          now: now(),
+        })
+      ).get(o.id);
+    expect((await line())?.totalReceiptsCents).toBe(152_000_000);
+    await insertRecordHold(db, { targetType: 'finance_link', targetKey: key, personId: p.id });
+    expect(await line()).toBeNull();
+    const part = await buildWinPathMoney(testApp.deps, input(o, 'us-house', [holder]));
+    expect(part.holders[0]?.kinds).toMatchObject({
+      totalReceiptsCents: null,
+      smallDonorsCents: null,
+      itemisedIndividualsCents: null,
+      committees: [],
+      partyCents: null,
+    });
+  });
+
   it('industries from the category breakdowns, top three by share', async () => {
     await fundingOn();
     const o = await office('us-house');
@@ -345,6 +373,40 @@ describe('buildWinPathMoney', () => {
         checkedAt: breakdown.checkedAt.toISOString(),
       },
     });
+  });
+
+  it('a period whose own link is in dispute shows no industry and nothing is known', async () => {
+    await fundingOn();
+    const o = await office('us-house');
+    const p = await person('Fixture Holder');
+    await w9Cycle(p);
+    await insertDonorCategory(db, { code: 'naics-9101', kind: 'industry' });
+    await insertMoneyCategoryBreakdown(db, {
+      person: p,
+      baseCents: 10_000,
+      lines: [{ code: 'naics-9101', cents: 2_400 }],
+      smallerCents: 0,
+      notClassifiedCents: 2_000,
+    });
+    const link = await insertFinanceFilerLink(db, {
+      person: p,
+      cycle: 2026,
+      fecCandidateId: CANDIDATE,
+    });
+    const read = () =>
+      buildWinPathMoney(testApp.deps, input(o, 'us-house', [holderOf(p, 'Fixture Holder')]));
+    const before = await read();
+    expect(before.status).toBe('known');
+    expect(before.holders[0]?.kinds?.industries?.top).toHaveLength(1);
+    await insertRecordOverride(db, {
+      targetType: 'finance_link',
+      targetKey: link.sourceKey,
+      value: { target_type: 'finance_link', action: 'withdraw' },
+    });
+    const after = await read();
+    expect(after.holders[0]?.kinds?.industries).toBeNull();
+    // No figure and no outside total is left, so the part says it is not known.
+    expect(after.status).toBe('not_known');
   });
 
   it('no aggregate gives industries null', async () => {

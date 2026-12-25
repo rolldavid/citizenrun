@@ -2,6 +2,7 @@
 // and district pages state them, each read through the page parser so that the grounding of every
 // value against its quote is part of the check (PIPE-grounding).
 import { describe, expect, it } from 'vitest';
+import { excludesLocalRate } from '../../../pay/local-rate.ts';
 import { BODY_FIXTURES, bodyFixtureHtml } from './__fixtures__/zz-bodies.ts';
 import { readBodyPage, readByCode } from './index.ts';
 import type { BodyFinding, BodyPageRead } from './index.ts';
@@ -215,6 +216,13 @@ describe('pay sentences', () => {
     ).toEqual([{ target: 'members', pay_amount: 50000, pay_period: 'month' }]);
   });
 
+  it('excludesLocalRate rejects percentage-based pay figures', () => {
+    expect(excludesLocalRate('Filing fee is 1% of salary ($90).')).toBe(true);
+    expect(excludesLocalRate('Qualifying amount is 2 percent of annual salary ($120).')).toBe(true);
+    expect(excludesLocalRate('A percentage of annual salary ($90) is due at filing.')).toBe(true);
+    expect(excludesLocalRate('Council members receive $1,200 per month.')).toBe(false);
+  });
+
   it('reads a sentence that names no one only on the body’s compensation page', () => {
     const sentence = 'Compensation is $750 per month.';
     expect(pay(sentence)).toEqual([]);
@@ -246,6 +254,8 @@ describe('pay sentences', () => {
     'Members of the Board of Education serve without compensation.',
     "The City Manager's annual salary is $165,000.",
     'The filing fee for City Council candidates is $25.',
+    'Council members pay 1% of annual salary ($90) to qualify.',
+    'The mayor qualifying amount is one percent of annual salary ($120).',
     'The adopted budget for the Council is $1.2 million.',
     'Council members receive $50 per meeting, up to $200 per month.',
     'Members are reimbursed for mileage at $0.67 per mile.',
@@ -955,6 +965,21 @@ describe('sentences', () => {
           today: TODAY,
         }).findings,
         'meeting_times',
+      ),
+    ).toEqual([]);
+  });
+
+  it('refuses percentage-of-salary sentences such as 1% of salary ($90)', () => {
+    expect(
+      only(
+        page('Council members pay 1% of salary ($90) per year.', 'compensation').findings,
+        'pay_amount',
+      ),
+    ).toEqual([]);
+    expect(
+      only(
+        page('Mayor receives 2 percent of annual salary ($150) per year.', 'compensation').findings,
+        'pay_amount',
       ),
     ).toEqual([]);
   });

@@ -26,7 +26,7 @@ import {
 import { useNow } from '@/lib/now';
 import { askForAccount, explorePathOf } from '@/lib/pending-action';
 import type { PendingAction } from '@/lib/pending-action';
-import { useSessionPresence } from '@/lib/session-state';
+import { useAssumedPresence } from '@/lib/session-state';
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 import type { OfficeEntry } from '@/lib/view-models/common.types';
 import { buildUserEntry } from '@/lib/view-models/user-href';
@@ -277,7 +277,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const linked = useOfficeForMap(office);
   const { me, source: meSource } = useMe();
   // Known to have no session: Explore is built from public data alone (D-1088).
-  const presence = useSessionPresence();
+  const presence = useAssumedPresence();
   const isVisitor = presence === 'absent';
   const typedZip = useVisitorZip();
   const zipHome = useZipHome(isVisitor ? typedZip : null);
@@ -641,6 +641,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
 
   const changeSelection = (next: MapSelection | null): void => {
     forgetOffice();
+    // The place's offices are listed where the search results stand.
+    if (next !== null) closeSearch();
     update((current) => ({
       ...NO_SELECTION,
       selection: next,
@@ -662,6 +664,9 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           live.searchTimer = null;
           setVisitorZip(trimmed);
           zipHome.retry();
+          // The code in use is asked about once: its answer already stands behind the search.
+          const isAnswered = zipHome.status === 'ready' || zipHome.status === 'unknown';
+          if (isAnswered && zipHome.zip === zipOf(trimmed)) closeSearch();
         }, SEARCH_DEBOUNCE_MS);
       }
       return;
@@ -745,6 +750,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     },
     onSelectPlace,
     onOpenOffice,
+    onRetry: searched.retry,
     onClose: closeSearch,
   };
 
@@ -878,8 +884,9 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         }),
         onLevelChange: (next) => {
           forgetOffice();
-          // The selected place stays: it is drawn whatever level is chosen.
-          update({ chosenLevel: next, highlight: null, hoveredIndex: null });
+          // MAP-level-switch: the selected place and the hover go with the old level. The focus stays
+          // on the level control, so this does not count as closing the sheet.
+          update({ ...NO_SELECTION, chosenLevel: next });
         },
         onSelectionChange: changeSelection,
         onHoverDistrict,
@@ -1090,7 +1097,9 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
               // The map shows the districts of the level the offices are narrowed to.
               ...(settled.level === null || settled.level === current.filters.level
                 ? {}
-                : { chosenLevel: settled.level, highlight: null }),
+                : settled.level === current.chosenLevel
+                  ? { highlight: null }
+                  : { ...NO_SELECTION, chosenLevel: settled.level }),
             }));
           },
           onClearFilters: () => {

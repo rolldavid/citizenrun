@@ -87,6 +87,12 @@ export function parseArgs(argv: readonly string[]): { base: string } {
   return { base };
 }
 
+/**
+ * The base may name an older Node than the one that runs this checkout, and pnpm then refuses to
+ * install it or run its scripts. Its tests run on this checkout's Node, so its engine check is off.
+ */
+const ENGINE_CHECK_OFF = { pnpm_config_engine_strict: 'false' } as const;
+
 /** The commands of one run, in order: the worktree, its install, the compose stack, the tests. */
 export function buildPlan(args: {
   base: string;
@@ -97,7 +103,11 @@ export function buildPlan(args: {
 }): CompatPlan {
   const setup: Cmd[] = [
     { argv: ['git', 'worktree', 'add', '--detach', args.worktree, args.sha], cwd: args.repoRoot },
-    { argv: ['pnpm', 'install', '--frozen-lockfile'], cwd: args.worktree },
+    {
+      argv: ['pnpm', 'install', '--frozen-lockfile'],
+      cwd: args.worktree,
+      env: ENGINE_CHECK_OFF,
+    },
   ];
   if (!args.ci) {
     // In CI the job's service containers are the stack.
@@ -117,7 +127,11 @@ export function buildPlan(args: {
       ],
       cwd: args.worktree,
       // Absolute, so the worktree never resolves it against itself.
-      env: { TEST_MIGRATIONS_DIR: join(args.repoRoot, 'packages/db/migrations'), TZ: 'UTC' },
+      env: {
+        ...ENGINE_CHECK_OFF,
+        TEST_MIGRATIONS_DIR: join(args.repoRoot, 'packages/db/migrations'),
+        TZ: 'UTC',
+      },
     },
     cleanup: [
       { argv: ['git', 'worktree', 'remove', '--force', args.worktree], cwd: args.repoRoot },

@@ -344,7 +344,7 @@ describe('Oregon counties family rules', () => {
     expect(cert(DA_MARION, GENERAL_2026)?.value).toBe('2026-12-10');
     expect(cert(DA_MARION, GENERAL_2026)?.citation.citation).toBe('ORS 254.555(1)');
     // ORS 254.545(5) gives the county clerk's certificate no day.
-    expect(cert(COMMISSION, GENERAL_2026)).toBeNull();
+    expect(cert(COMMISSION, GENERAL_2026)).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

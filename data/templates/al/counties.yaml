@@ -84,7 +84,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: 'sheriff'
         office_type: 'sheriff'
         applies_to: null
@@ -114,6 +114,16 @@ government_types:
           quote: 'Sheriff 4 x x x'
           citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 14
+            weekday: mon
+            year_offset: 1
+          source_url: https://law.onecle.com/alabama/title-36/36-3-4.html
+          quote: for the term of four years from the first Monday after the second Tuesday of January next after their election
+          citation: Ala. Code 36-3-4(a)
         schedule: 'al_county_partisan'
         track_set: 'al_county_partisan'
         partisan:
@@ -165,6 +175,16 @@ government_types:
           quote: 'Circuit Clerk 6 x x'
           citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 14
+            weekday: mon
+            year_offset: 1
+          source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
+          quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
+          citation: Ala. Code 36-3-2
         schedule: 'al_county_partisan'
         track_set: 'al_county_partisan'
         partisan:
@@ -215,6 +235,16 @@ government_types:
           quote: 'Coroner 4 x x x'
           citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 14
+            weekday: mon
+            year_offset: 1
+          source_url: https://law.onecle.com/alabama/title-36/36-3-4.html
+          quote: for the term of four years from the first Monday after the second Tuesday of January next after their election
+          citation: Ala. Code 36-3-4(a)
         schedule: 'al_county_partisan'
         track_set: 'al_county_partisan'
         partisan:

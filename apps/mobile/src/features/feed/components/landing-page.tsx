@@ -63,8 +63,8 @@ export function LandingPageView({ vm }: { vm: LandingViewModel }): JSX.Element {
           />
           {vm.raceLoading ? null : (
             <>
-              <LandingCount layout={layout} />
-              <LandingFooter chrome={vm.publicPage} layout={layout} />
+              <LandingCount layout={layout} linked={vm.methodLinks} />
+              <LandingFooter chrome={vm.publicPage} layout={layout} methodLinks={vm.methodLinks} />
             </>
           )}
         </View>

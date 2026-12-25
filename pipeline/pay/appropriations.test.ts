@@ -1,35 +1,185 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fragmentTemplateForTest } from '../templates/testing.ts';
-import { cachedPayInForce, payForRules, payInForce } from './appropriations.ts';
+import {
+  cachedPayInForce,
+  CO_COUNTIES,
+  DE_FY27,
+  followsPaySchedule,
+  MI_SALARY_ISSUE,
+  MI_SOCC_2025,
+  PA_LEGISLATURE,
+  payForRules,
+  payInForce,
+  payPeriodFor,
+  payStaleAfter,
+  payWindowLines,
+} from './appropriations.ts';
+import {
+  OHIO_EXECUTIVE_QUOTE,
+  OHIO_EXECUTIVE_STATUTE,
+  OHIO_LEGISLATURE_QUOTE,
+  OHIO_LEGISLATURE_STATUTE,
+  OHIO_LSC_GUIDEBOOK,
+  ohioExecutiveSalary,
+  ohioLegislatorSalary,
+} from './ohio-statutory.ts';
 
 describe('annual state pay columns on reused templates and bundles', () => {
-  it.each([
-    ['oh', 8, '2025-12-31', '2026-01-01', '2026-12-31', '2027-01-01'],
-    ['il', 8, '2026-06-30', '2026-07-01', '2027-06-30', '2027-07-01'],
-  ] as const)(
-    'uses the published %s period and no other year',
-    async (state, count, before, first, last, after) => {
-      const { template } = await fragmentTemplateForTest(
-        join(import.meta.dirname, '../../data/templates', state, 'statewide.yaml'),
-      );
-      const rates = [...template.legislature, ...template.statewide].flatMap(({ pay }) =>
-        pay && 'kind' in pay && pay.kind === 'salary' ? [pay] : [],
-      );
-      expect(rates).toHaveLength(count);
-      for (const pay of rates) {
-        expect(pay.period).toBe('year');
-        expect(payForRules(pay.amount_cents, pay.source_url)).toBeNull();
-        for (const [today, valid] of [
-          [before, false],
-          [first, true],
-          [last, true],
-          [after, false],
-        ] as const) {
-          expect(payInForce(pay.source_url, today), today).toBe(valid);
-          expect(cachedPayInForce(pay, today, pay.amount_cents), today).toBe(valid);
-        }
+  it('uses the published il period and no other year', async () => {
+    const { template } = await fragmentTemplateForTest(
+      join(import.meta.dirname, '../../data/templates', 'il', 'statewide.yaml'),
+    );
+    const rates = [...template.legislature, ...template.statewide].flatMap(({ pay }) =>
+      pay && 'kind' in pay && pay.kind === 'salary' ? [pay] : [],
+    );
+    expect(rates).toHaveLength(8);
+    for (const pay of rates) {
+      expect(pay.period).toBe('year');
+      expect(payForRules(pay.amount_cents, pay.source_url)).toBeNull();
+      for (const [today, valid] of [
+        ['2026-06-30', false],
+        ['2026-07-01', true],
+        ['2027-06-30', true],
+        ['2027-07-01', false],
+      ] as const) {
+        expect(payInForce(pay.source_url, today), today).toBe(valid);
+        expect(cachedPayInForce(pay, today, pay.amount_cents), today).toBe(valid);
       }
-    },
-  );
+    }
+  });
+
+  it('steps Ohio legislative and statewide executive pay through 2027 and 2028 only', async () => {
+    const { template } = await fragmentTemplateForTest(
+      join(import.meta.dirname, '../../data/templates', 'oh', 'statewide.yaml'),
+    );
+    expect(followsPaySchedule(OHIO_LSC_GUIDEBOOK, OHIO_LEGISLATURE_STATUTE)).toBe(true);
+    expect(template.legislature).toHaveLength(2);
+    for (const chamber of template.legislature) {
+      const pay = chamber.pay;
+      const next = chamber.next_pay;
+      expect(pay && 'kind' in pay ? pay.source_url : null).toBe(OHIO_LSC_GUIDEBOOK);
+      expect(next?.source_url).toBe(OHIO_LEGISLATURE_STATUTE);
+      if (!pay || !('kind' in pay) || !next) continue;
+      expect(payForRules(pay.amount_cents, pay.source_url)).toBeNull();
+      expect(payForRules(next.amount_cents, next.source_url)).toBeNull();
+      for (const [today, valid] of [
+        ['2025-12-31', false],
+        ['2026-01-01', true],
+        ['2026-12-31', true],
+        ['2027-01-01', false],
+      ] as const) {
+        expect(payInForce(pay.source_url, today), today).toBe(valid);
+        expect(cachedPayInForce(pay, today, pay.amount_cents), today).toBe(valid);
+      }
+      for (const [today, expected] of [
+        ['2026-12-31', null],
+        ['2027-01-02', 7_489_700],
+        ['2027-12-31', 7_489_700],
+        ['2028-01-02', 7_620_800],
+        ['2028-12-31', 7_620_800],
+        ['2029-01-01', null],
+      ] as const) {
+        expect(payInForce(next.source_url, today), today).toBe(expected !== null);
+        expect(ohioLegislatorSalary(next.quote, today, chamber.office_type)?.amount ?? null).toBe(
+          expected,
+        );
+        expect(
+          cachedPayInForce(next, today, expected ?? 7_489_700, chamber.office_type),
+          today,
+        ).toBe(expected !== null);
+      }
+      // Reject mismatched calendar years and non-legislative office types on cached rows.
+      expect(cachedPayInForce(next, '2027-01-02', 7_620_800, chamber.office_type)).toBe(false);
+      expect(cachedPayInForce(next, '2028-01-02', 7_489_700, chamber.office_type)).toBe(false);
+      expect(cachedPayInForce(next, '2027-01-02', 7_489_700, 'governor')).toBe(false);
+      expect(ohioLegislatorSalary(OHIO_LEGISLATURE_QUOTE.slice(0, 120), '2027-01-02')).toBeNull();
+    }
+
+    const executives = template.statewide.filter(
+      (entry) => entry.pay !== null && 'kind' in entry.pay && entry.pay.kind === 'salary',
+    );
+    expect(executives).toHaveLength(6);
+    const shortLegacyQuote = OHIO_EXECUTIVE_QUOTE.slice(0, OHIO_EXECUTIVE_QUOTE.indexOf(' (5)'));
+    for (const entry of executives) {
+      const pay = entry.pay;
+      if (!pay || !('kind' in pay)) continue;
+      expect(pay.source_url).toBe(OHIO_EXECUTIVE_STATUTE);
+      expect(payForRules(pay.amount_cents, pay.source_url)).toBeNull();
+      const gov = entry.key === 'governor';
+      const byYear = [
+        ['2025-12-31', null],
+        ['2026-01-01', gov ? 18_020_300 : 13_312_100],
+        ['2026-12-31', gov ? 18_020_300 : 13_312_100],
+        ['2027-01-02', gov ? 18_335_700 : 13_545_000],
+        ['2027-12-31', gov ? 18_335_700 : 13_545_000],
+        ['2028-01-02', gov ? 18_656_500 : 13_782_100],
+        ['2028-12-31', gov ? 18_656_500 : 13_782_100],
+        ['2029-01-01', null],
+      ] as const;
+      for (const [today, expected] of byYear) {
+        expect(payInForce(pay.source_url, today), `${entry.key} ${today}`).toBe(expected !== null);
+        expect(
+          ohioExecutiveSalary(pay.quote, today, entry.office_type, entry.key)?.amount ?? null,
+          `${entry.key} ${today}`,
+        ).toBe(expected);
+        expect(
+          cachedPayInForce(pay, today, expected ?? pay.amount_cents, entry.office_type),
+          `${entry.key} ${today}`,
+        ).toBe(expected !== null);
+      }
+      // Reject stale 2026 amounts in 2027 and legacy short quotes past 2026.
+      expect(cachedPayInForce(pay, '2027-01-02', pay.amount_cents, entry.office_type)).toBe(false);
+      expect(
+        cachedPayInForce(
+          { source_url: OHIO_EXECUTIVE_STATUTE, quote: shortLegacyQuote },
+          '2026-12-31',
+          pay.amount_cents,
+          entry.office_type,
+        ),
+      ).toBe(true);
+      expect(
+        cachedPayInForce(
+          { source_url: OHIO_EXECUTIVE_STATUTE, quote: shortLegacyQuote },
+          '2027-01-02',
+          gov ? 18_335_700 : 13_545_000,
+          entry.office_type,
+        ),
+      ).toBe(false);
+    }
+  });
+
+  it('splits look-again dates from statutory ends and carries late-publishing schedules forward', () => {
+    // Late publisher: strict check expires after through, carry-forward preserves rate with its covered period.
+    expect(payInForce(MI_SALARY_ISSUE, '2027-10-01')).toBe(false);
+    expect(payInForce(MI_SALARY_ISSUE, '2027-10-01', undefined, { allowCarryForward: true })).toBe(
+      true,
+    );
+    expect(payStaleAfter(MI_SALARY_ISSUE, '2027-09-30')).toBeNull();
+    expect(payStaleAfter(MI_SALARY_ISSUE, '2027-10-01')).toEqual({
+      coveredFrom: '2026-10-01',
+      coveredThrough: '2027-09-30',
+    });
+
+    // Ongoing statutes (no statutory end date) remain in force in 2028 while still carrying a lookOn review date.
+    const okUrl = 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656';
+    expect(payInForce(okUrl, '2028-01-01')).toBe(true);
+    expect(payPeriodFor(okUrl)?.lookOn).toBe('2027-06-15');
+    expect(payInForce(CO_COUNTIES, '2028-06-01')).toBe(true);
+
+    // New statewide pay schedules for PA, DE, MI.
+    expect(payInForce(PA_LEGISLATURE, '2027-01-15')).toBe(true);
+    expect(payInForce(DE_FY27, '2027-01-15')).toBe(true);
+    expect(
+      followsPaySchedule(
+        'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf',
+        MI_SOCC_2025,
+      ),
+    ).toBe(true);
+
+    // Ops report lists upcoming and overdue look-again windows.
+    const lines = payWindowLines('2027-05-01', 60);
+    expect(lines.some((l) => l.includes('#### Pay schedules due for review'))).toBe(true);
+    expect(lines.some((l) => l.includes(okUrl))).toBe(true);
+  });
 });

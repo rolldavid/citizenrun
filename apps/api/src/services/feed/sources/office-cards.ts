@@ -420,7 +420,7 @@ export async function officeCards(
     .filter((candidate) => !asSleeper.has(candidate.key))
     .map((candidate) => candidate.officeId)
     .filter((id): id is string => id !== null);
-  const people = await featuredPersonIds(tx, runAgainstIds);
+  const people = await featuredPersonIds(tx, runAgainstIds, now);
 
   return candidates.map((candidate) => {
     const sleeper = asSleeper.get(candidate.key);

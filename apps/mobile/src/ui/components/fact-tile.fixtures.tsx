@@ -101,6 +101,16 @@ export const STATES = {
     form: 'wash',
     qualifier: 'upTo',
   },
+  // The least the law allows, when neither the pay nor its maximum is known.
+  atLeast: {
+    label: 'Pays',
+    icon: 'coins',
+    value: { text: '$30,000', about: false },
+    valueRole: 'numeral',
+    line: 'A year, the least the law allows',
+    form: 'wash',
+    qualifier: 'atLeast',
+  },
   // A value that was worked out: one caption says from what, and the tile opens its footing.
   derived: {
     label: 'Holder since',
@@ -130,7 +140,7 @@ export const STATES = {
     value: { text: '20 a week', about: false },
     valueRole: 'heading',
     line: null,
-    mark: { kind: 'stale', text: 'Last checked Mon, Mar 2.' },
+    mark: { kind: 'stale', text: 'Checked Mon, Mar 2.' },
     proof: PROOFS.stale.proof,
     testID: 'gallery.fact-tile-stale',
   },

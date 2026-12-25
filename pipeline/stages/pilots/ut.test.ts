@@ -225,8 +225,11 @@ describe('Utah, the merged template', () => {
       template.party_committee.parties,
     ]).toEqual(['party_meeting', 'county', ['democratic', 'republican']]);
     expect(template.parties_with_primaries).toEqual(STATE_PARTIES);
-    // Every special-district block is appointed or landowner-elected (17B-2a, 17D, 35A-8-404).
-    expect(template.special_districts.every((b) => !b.elected.value)).toBe(true);
+    // Every special-district block except public-infrastructure-district (17D-4-202) is appointed
+    // or landowner-elected (17B-2a, 17D, 35A-8-404).
+    expect(template.special_districts.filter((b) => b.elected.value).map((b) => b.key)).toEqual([
+      'public-infrastructure-district',
+    ]);
     const ids = (entries: readonly { schedule: string; track_set: string }[]) =>
       entries.flatMap((e) => [e.schedule, e.track_set]);
     const named = new Set([
@@ -459,9 +462,10 @@ describe('Utah, the merged template', () => {
     // recorder, surveyor and assessor from 2020 (one six-year term from 2014), each every fourth
     // year; the commissions' seat years are each county's (no contest).
     for (const office of ['Sheriff', 'Clerk', 'Auditor', 'Attorney']) {
-      expect(datesOf(counties, PIUTE_COUNTY, `Piute County ${office}`), office).toEqual(
-        elected(COUNTY_PARTIES, '2026-06-23', '2026-11-03'),
-      );
+      expect(datesOf(counties, PIUTE_COUNTY, `Piute County ${office}`), office).toEqual([
+        ...elected(COUNTY_PARTIES, '2026-06-23', '2026-11-03'),
+        ['2030-11-05', 'general', null],
+      ]);
     }
     for (const office of ['Treasurer', 'Recorder', 'Surveyor', 'Assessor']) {
       expect(datesOf(counties, PIUTE_COUNTY, `Piute County ${office}`), office).toEqual(

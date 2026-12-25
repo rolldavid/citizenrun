@@ -27,6 +27,13 @@ import { KS_BRIEF, KS_JUDICIARY } from './kansas-salary.ts';
 import { MS_JUDICIAL, mississippiSalary } from './mississippi-salary.ts';
 import { NE_COURTS, nebraskaSalary } from './nebraska-salary.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
+import {
+  OHIO_EXECUTIVE_STATUTE,
+  OHIO_LEGISLATURE_STATUTE,
+  OHIO_LSC_GUIDEBOOK,
+  ohioExecutiveCachedInForce,
+  ohioLegislatorSalary,
+} from './ohio-statutory.ts';
 
 export const HI_SALARY_REPORT =
   'https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf';
@@ -42,10 +49,30 @@ export const MI_SALARY_ISSUE =
 export const NC_SALARY_ISSUE =
   'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf';
 
+export const PA_LEGISLATURE =
+  'https://pacodeandbulletin.gov/secure/pabulletin/data/vol56/56-48/56_48_ga.pdf';
+export const DE_FY27 =
+  'https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594';
+export const IN_LEGISLATURE = 'https://iga.in.gov/ic/2026/Title_2/Article_3/Chapter_1.pdf';
+export const IN_EXECUTIVES = 'https://iga.in.gov/ic/2026/Title_4/Article_2/Chapter_1.pdf';
+export const AR_CITCOM_2026 = 'https://media.ark.org/citcom/Resolution-10-2-2026-signed.pdf';
+export const MI_SOCC_2025 =
+  'https://www.michigan.gov/mdcs/-/media/Project/Websites/mdcs/SOCC/SOCC-2025-Determination.pdf';
+
 // Fla. ch. 2026-232 § 8(1) and S.C. Act 259 of 2026, Part IA §§ 91A and 91B
 // apply for one fiscal year. Conn. Gen. Stat. § 2-9c adjusts salaries every
 // two years on the Wednesday following the first Monday of January.
-type PayPeriod = { from: string; through: string | null; series?: string };
+// `through` is set only when the statute or schedule itself ends; `lookOn` is
+// the date to check the publisher for a newer edition, and `carryAfterThrough`
+// marks late-publishing schedules whose last verified rate remains visible with
+// its covered period until a newer edition lands.
+type PayPeriod = {
+  from: string;
+  through: string | null;
+  lookOn?: string;
+  carryAfterThrough?: boolean;
+  series?: string;
+};
 export const KY_CLERKS_FY27 =
   'https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf';
 
@@ -65,35 +92,70 @@ const SCHEDULES = new Map<string, PayPeriod>([
   // in the Dec 14 JBC briefing under the FY 2026-27 salary column.
   [
     'https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf',
-    { from: '2026-07-01', through: '2027-06-30' },
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-05-01', carryAfterThrough: true },
   ],
   [CO_PREVIOUS_COUNTIES, { from: '2026-01-01', through: '2026-08-11' }],
-  [CO_COUNTIES, { from: '2026-08-12', through: '2027-12-31' }],
+  // County officers cannot have compensation changed during a term; no regular
+  // county term starts in 2028, so the 2026-2027 table holds through 2028.
+  [CO_COUNTIES, { from: '2026-08-12', through: '2028-12-31', lookOn: '2027-12-01' }],
   // Wyoming LSO Table 2 reports current salaries as of the October memo.
   // Recheck before FY 2028. The higher proposed row is not an effective schedule.
   [
     'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4',
-    { from: '2026-10-02', through: '2027-06-30' },
+    { from: '2026-10-02', through: '2027-06-30', lookOn: '2027-09-25', carryAfterThrough: true },
   ],
   // Montana's salary survey specifies a new-pay column and a biennial
   // period independent of the survey year and the individual office term.
   [
     'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf',
-    { from: '2025-07-01', through: '2027-06-30' },
+    { from: '2025-07-01', through: '2027-06-30', lookOn: '2027-05-01', carryAfterThrough: true },
   ],
-  // NRS 3.030 and 2A.080 set different first-Monday increases. Limit
+  // NRS 2.050, 3.030 and 2A.080 set different first-Monday increases. Limit
   // these bases to the reviewed period, before each adjustment.
+  [
+    'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-2',
+    { from: '2026-01-01', through: '2027-01-03' },
+  ],
+  [
+    'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-3',
+    { from: '2026-01-01', through: '2028-12-31' },
+  ],
   ['https://www.leg.state.nv.us/NRS/NRS-003.html', { from: '2026-01-01', through: '2027-01-03' }],
   ['https://www.leg.state.nv.us/NRS/NRS-002A.html', { from: '2026-01-01', through: '2028-12-31' }],
+  // D.C. Code § 1-611.09(a-1), (b-1) and § 1-204.03(d): emergency amendment effective
+  // January 2, 2027 through March 16, 2027 raises the Mayor's annual salary to $288,000
+  // and the Chairman's and Attorney General's salaries to $278,000.
+  [
+    'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09',
+    { from: '2023-01-02', through: '2027-01-01', series: 'dc-elected-pay' },
+  ],
+  [
+    'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09#a-1-2027',
+    { from: '2027-01-02', through: '2027-03-16', series: 'dc-elected-pay' },
+  ],
+  [
+    'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03',
+    { from: '2023-01-02', through: '2027-01-01', series: 'dc-chair-pay' },
+  ],
+  [
+    'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03#d-2027',
+    { from: '2027-01-02', through: '2027-03-16', series: 'dc-chair-pay' },
+  ],
   // Nebraska LB 513, second annual step. Recheck at the next fiscal year.
-  [NE_COURTS, { from: '2026-07-01', through: '2027-06-30' }],
-  // Idaho Code § 59-502. Recheck all three connected rates for FY 2028.
+  [
+    NE_COURTS,
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-06-01', carryAfterThrough: true },
+  ],
+  // Idaho Code § 59-502 ("Commencing on July 1, 2025") names no end date.
   [
     'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/',
-    { from: '2025-07-01', through: '2027-06-30' },
+    { from: '2025-07-01', through: null, lookOn: '2027-04-15' },
   ],
-  // Open SD reports current rates. Start at observation and recheck at the fiscal boundary.
-  ['https://open.sd.gov/executive_salaries.aspx', { from: '2026-12-21', through: '2027-06-30' }],
+  // Open SD reports current rates and stamps its own nightly build date.
+  [
+    'https://open.sd.gov/executive_salaries.aspx',
+    { from: '2026-12-21', through: null, lookOn: '2027-06-15' },
+  ],
   // Oklahoma Board on Legislative Compensation, order of November 2025,
   // paragraph (a). The fifteenth day after the next general election is
   // November 18, 2026. Recheck for the corresponding 2028 transition.
@@ -117,36 +179,63 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // JLBC reports the January rates, not fiscal-year averages. The series
   // flag also requires current quote proof for the two legislative chambers.
-  [PA_EXECUTIVES, { from: '2026-01-01', through: '2027-12-31', series: 'pa-executives' }],
-  [ARIZONA_PAY, { from: '2026-01-01', through: '2027-12-31', series: 'az-jlbc' }],
+  [
+    PA_EXECUTIVES,
+    { from: '2026-01-01', through: '2027-12-31', lookOn: '2027-11-10', series: 'pa-executives' },
+  ],
+  [
+    PA_LEGISLATURE,
+    { from: '2026-12-01', through: '2027-11-30', lookOn: '2027-11-10', carryAfterThrough: true },
+  ],
+  [
+    DE_FY27,
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-06-15', carryAfterThrough: true },
+  ],
+  [
+    IN_LEGISLATURE,
+    { from: '2025-07-01', through: '2027-06-30', lookOn: '2027-06-01', carryAfterThrough: true },
+  ],
+  [IN_EXECUTIVES, { from: '2025-01-01', through: null, lookOn: '2027-06-01' }],
+  [AR_CITCOM_2026, { from: '2026-10-22', through: null, lookOn: '2027-10-01' }],
+  [
+    ARIZONA_PAY,
+    { from: '2026-01-01', through: '2027-12-31', lookOn: '2027-07-30', series: 'az-jlbc' },
+  ],
   // Georgia HB 974 § 53. The January district attorney adjustment uses
   // the same page as the judicial rates. Require the office below.
-  [GA_FY27, { from: '2026-07-01', through: '2027-06-30' }],
+  [
+    GA_FY27,
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-05-14', carryAfterThrough: true },
+  ],
   // Hawaii Commission on Salaries, 2025 report, figures 1 and 3. Legislative
   // adjustments start two years later than the executive schedule.
-  [HI_EXECUTIVES, { from: '2026-07-01', through: '2027-06-30' }],
+  [
+    HI_EXECUTIVES,
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-06-01', carryAfterThrough: true },
+  ],
   [HI_LEGISLATURE, { from: '2024-01-01', through: '2026-12-31', series: 'hi-legislature' }],
-  [HI_LEGISLATURE_2027, { from: '2027-01-01', through: '2027-12-31', series: 'hi-legislature' }],
+  [
+    HI_LEGISLATURE_2027,
+    { from: '2027-01-01', through: '2027-12-31', lookOn: '2027-11-15', series: 'hi-legislature' },
+  ],
   // The California Legislative Analyst's Office labels the last bar 2026-27.
   [
     'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf',
-    { from: '2026-07-01', through: '2027-06-30' },
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-10-21', carryAfterThrough: true },
   ],
   // IL P.A. 104-464 Art. 29 §§ 25 and 35 cover a fiscal year. Ohio LSC's
-  // member column is calendar 2026 and R.C. 101.27(B)(2)(h) changes it in 2027.
-  // R.C. 141.011(A) also steps Ohio statewide executive salaries each calendar year through 2028.
+  // member column is calendar 2026; R.C. 101.27(B)(2)(h)-(i) set 2027 and 2028.
+  // R.C. 141.011(A) steps Ohio statewide executive salaries each calendar year through 2028.
   [
     'https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm',
-    { from: '2026-07-01', through: '2027-06-30' },
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-07-01', carryAfterThrough: true },
   ],
+  [OHIO_LSC_GUIDEBOOK, { from: '2026-01-01', through: '2026-12-31', series: 'oh-legislature' }],
   [
-    'https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf',
-    { from: '2026-01-01', through: '2026-12-31' },
+    OHIO_LEGISLATURE_STATUTE,
+    { from: '2027-01-01', through: '2028-12-31', series: 'oh-legislature' },
   ],
-  [
-    'https://codes.ohio.gov/ohio-revised-code/section-141.011',
-    { from: '2026-01-01', through: '2026-12-31' },
-  ],
+  [OHIO_EXECUTIVE_STATUTE, { from: '2026-01-01', through: '2028-12-31' }],
   // The term changes for Maryland's executives and legislators happen a week apart.
   // Item 1A(4) of the 2022 Assembly resolution covers the days before the 2027 term.
   [
@@ -200,22 +289,29 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // Iowa Code 331.907(2). The public survey switches fiscal years at the same URL.
   [IA_ISAC_URL, IA_ISAC_FY27],
-  [MS_JUDICIAL, { from: '2026-07-01', through: '2027-12-31' }],
-  [VT_SALARIES, { from: '2026-07-12', through: '2027-12-31' }],
+  // Miss. Code § 25-3-35 (2026 HB 1752): "From and after January 1, 2027" has no end date.
+  [MS_JUDICIAL, { from: '2026-07-01', through: null, lookOn: '2027-11-01' }],
+  // 32 V.S.A. ch. 15 last column ("as of July 11, 2027") has no end date.
+  [VT_SALARIES, { from: '2026-07-12', through: null, lookOn: '2027-12-01' }],
   [AR_URL, AR_YEAR],
   ...riIssues,
   [NH_CURRENT, nhSurveys[0]],
   [NH_NEXT, { from: nhSurveys[1].from, through: nhSurveys[2].through }],
-  // Idaho Const. art. III, sec. 23. Recheck before the second year of
-  // the two-year compensation period, which can carry a different rate.
+  // Idaho Code § 67-406b sets one legislative compensation schedule for the two-year period.
   [
     'https://legislature.idaho.gov/resources/citizenlegislature/',
-    { from: '2026-12-01', through: '2027-11-30' },
+    { from: '2026-12-01', through: '2028-11-30', lookOn: '2027-11-15' },
   ],
   // K.S.A. 75-3101a and 75-3120n reset on January 1. The December
   // briefing book reports current dollars, including for its 2027 edition.
-  [UT_BUDGET, { from: '2026-07-01', through: '2027-06-30' }],
-  [UT_JUDGES, { from: '2026-07-01', through: '2027-06-30' }],
+  [
+    UT_BUDGET,
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-03-20', carryAfterThrough: true },
+  ],
+  [
+    UT_JUDGES,
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-03-20', carryAfterThrough: true },
+  ],
   [KS_BRIEF, { from: '2026-01-01', through: '2026-12-31' }],
   [KS_JUDICIARY, { from: '2026-01-01', through: '2026-12-31' }],
   // The July LCC minutes identify the current base. Withhold the 2027
@@ -225,37 +321,50 @@ const SCHEDULES = new Map<string, PayPeriod>([
     { from: '2026-07-30', through: '2026-12-31', series: 'ks-legislature' },
   ],
   // Kentucky Acts 2026, ch. 183, Part I, and the Court of Justice FY2027 column.
+  // Acts 2026 ch. 183 Part I item 15 also adds 2% on July 1, 2027; hold the published
+  // column until the Court of Justice posts the FY2028 table.
   [
     'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx',
-    { from: '2026-07-01', through: '2027-06-30' },
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-07-07', carryAfterThrough: true },
   ],
-  [KY_CLERKS_FY27, { from: '2026-07-01', through: '2027-06-30' }],
+  [
+    KY_CLERKS_FY27,
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-07-07', carryAfterThrough: true },
+  ],
   // Michigan House Fiscal Agency, November 2026 Fiscal Snapshot.
-  [MI_SALARY_ISSUE, { from: '2026-10-01', through: '2027-09-30' }],
+  [
+    MI_SALARY_ISSUE,
+    { from: '2026-10-01', through: '2027-09-30', lookOn: '2027-11-03', carryAfterThrough: true },
+  ],
   // Michigan Public Act 21 of 2026, Article 3, § 351 (FY 2026-27 Department of Education appropriations).
-  [MI_SBE_FY27, { from: '2026-10-01', through: '2027-09-30' }],
-  // The Michigan Manual states a rate for the 2025–2026 session only.
+  [
+    MI_SBE_FY27,
+    { from: '2026-10-01', through: '2027-09-30', lookOn: '2027-10-01', carryAfterThrough: true },
+  ],
+  // The Michigan Manual states a rate for the 2025–2026 session; the 2025 SOCC
+  // determination states the continuing rates for 2027–2028.
   [
     'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf',
-    { from: '2025-01-01', through: '2026-12-31' },
+    { from: '2025-01-01', through: '2026-12-31', series: 'mi-legislature' },
+  ],
+  [
+    MI_SOCC_2025,
+    { from: '2027-01-01', through: '2028-12-31', lookOn: '2027-11-01', series: 'mi-legislature' },
   ],
   // Missouri Register, December 1, 2026, Appendices D and E, FY27.
   [
     'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf',
-    { from: '2026-07-01', through: '2027-06-30' },
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-12-01', carryAfterThrough: true },
   ],
-  // OK 20 O.S. § 92.1A, version 2(1)-(2), confirmed by the Board on
-  // Judicial Compensation (September 2025, p. 15) and 2026 SB 1174.
-  // Limit this check to the district judge citation, leaving other title 20
-  // provisions with their own applicability.
+  // OK 20 O.S. § 92.1A, version 2 ("For fiscal year 2025 and each fiscal year thereafter").
   [
     'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656',
-    { from: '2026-07-01', through: '2027-06-30' },
+    { from: '2026-07-01', through: null, lookOn: '2027-06-15' },
   ],
   // New Mexico Judicial Branch, FY2027 Judicial Officer Compensation.
   [
     'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf',
-    { from: '2026-07-04', through: '2027-06-30' },
+    { from: '2026-07-04', through: '2027-06-30', lookOn: '2027-05-15', carryAfterThrough: true },
   ],
   // N.M. Const. art. IV, sec. 10: revisit pay in 2029, when the Fifty-Ninth
   // Legislature is seated. Per diem and mileage are separate reimbursements.
@@ -265,30 +374,32 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // NC S.L. 2026-41 §§ 41.6–41.7. Recheck at the next fiscal year.
   // The executive schedule in § 41.4 uses the HTML edition separately.
-  [NC_SALARY_ISSUE, { from: '2026-07-01', through: '2027-06-30' }],
+  [
+    NC_SALARY_ISSUE,
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-07-07', carryAfterThrough: true },
+  ],
   // N.H. Const. pt. II, art. 15. The two-year term begins on Organization Day.
   // Require the salary clause, and recheck before the next general election.
   [
     'https://gc.nh.gov/orientation/documents/Legislator%20Mileage%20Reimbursement%20Policy.pdf',
     { from: '2026-12-02', through: '2028-11-06', series: 'nh-legislature' },
   ],
-  // N.D.C.C. § 54-03-20(7)(a). Require grounded monthly compensation,
-  // and recheck the amount at the next biennial appropriation boundary.
+  // N.D.C.C. § 54-03-20(7)(a) ("thereafter") continues without an end date.
   [
     'https://ndlegis.gov/cencode/t54c03.pdf',
-    { from: '2026-07-01', through: '2027-06-30', series: 'nd-legislature' },
+    { from: '2026-07-01', through: null, lookOn: '2027-07-01', series: 'nd-legislature' },
   ],
-  // New York UCS-360, April 1, 2026 column. Review at the next fiscal year.
+  // New York UCS-360, April 1, 2026 column: final step of the four-year plan through March 31, 2028.
   [
     'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city',
-    { from: '2026-04-01', through: '2027-03-31' },
+    { from: '2026-04-01', through: '2028-03-31', lookOn: '2027-03-15' },
   ],
   // Wisconsin Compensation Plan B 2.01. The June 28, 2026 judicial rates
   // apply across the courts when a new justice takes office (Wis. Const.
   // art. IV, sec. 26). The new Supreme Court term began on August 1.
   [
     'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3',
-    { from: '2026-08-01', through: '2027-06-30' },
+    { from: '2026-08-01', through: '2027-06-30', lookOn: '2027-12-11', carryAfterThrough: true },
   ],
   // B 2.04. The rate is fixed before the four-year DA term and survives
   // a vacancy (Wis. Stat. 978.01(1), 978.12(1)(a)).
@@ -319,29 +430,32 @@ const SCHEDULES = new Map<string, PayPeriod>([
   // RCW 43.03.012(3): the commission's July 2027 column is still a proposal.
   [
     'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012',
-    { from: '2026-07-01', through: '2027-06-30' },
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-02-11', carryAfterThrough: true },
   ],
   [OHIO_JUDICIAL_CHART, { from: '2026-01-01', through: '2029-12-31' }],
   // Texas LBB, Financing the Judiciary in Texas, figure 34, first tier.
   [
     'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf',
-    { from: '2025-09-01', through: '2027-08-31' },
+    { from: '2025-09-01', through: '2027-08-31', lookOn: '2027-07-26', carryAfterThrough: true },
   ],
   // Texas 2026–27 General Appropriations Act, IV-36, Strategy A.1.1.
   [
     'https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf',
-    { from: '2025-09-01', through: '2027-08-31' },
+    { from: '2025-09-01', through: '2027-08-31', lookOn: '2027-07-26', carryAfterThrough: true },
   ],
   // Maine's 133rd Legislature convened December 2. Section 2 of title 3
   // adjusts the rate each December 1. The second year is only an estimate.
-  ['https://legislature.maine.gov/doc/12758', { from: '2026-12-02', through: '2027-11-30' }],
+  [
+    'https://legislature.maine.gov/doc/12758',
+    { from: '2026-12-02', through: '2027-11-30', lookOn: '2027-11-05', carryAfterThrough: true },
+  ],
   [
     'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML',
-    { from: '2026-07-01', through: '2027-06-30' },
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-06-30', carryAfterThrough: true },
   ],
   [
     'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a',
-    { from: '2026-07-01', through: '2027-06-30' },
+    { from: '2026-07-01', through: '2027-06-30', lookOn: '2027-08-15', carryAfterThrough: true },
   ],
   [
     'https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf',
@@ -424,11 +538,83 @@ export function hasSalarySeries(source: string): boolean {
   return source === FL_EDR_FY27 || SCHEDULES.get(source)?.series !== undefined;
 }
 
+export type PayInForceOptions = {
+  /** Keep late-publishing schedules visible past `through` with their covered period. */
+  readonly allowCarryForward?: boolean;
+};
+
+/** Return schedule metadata for a tracked pay URL, if any. */
+export function payPeriodFor(source: string | null | undefined): {
+  readonly from: string;
+  readonly through: string | null;
+  readonly lookOn: string | null;
+  readonly carryAfterThrough: boolean;
+} | null {
+  const period = source ? SCHEDULES.get(source) : undefined;
+  if (!period) return null;
+  return {
+    from: period.from,
+    through: period.through,
+    lookOn: period.lookOn ?? null,
+    carryAfterThrough: period.carryAfterThrough === true,
+  };
+}
+
+/**
+ * When a carried-forward schedule is past its nominal period end, return the
+ * dates it actually covered so consumers can display its year instead of dropping pay.
+ */
+export function payStaleAfter(
+  source: string | null | undefined,
+  today: string,
+): { readonly coveredFrom: string; readonly coveredThrough: string } | null {
+  const period = source ? SCHEDULES.get(source) : undefined;
+  if (
+    !period ||
+    period.through === null ||
+    period.carryAfterThrough !== true ||
+    today <= period.through
+  ) {
+    return null;
+  }
+  return { coveredFrom: period.from, coveredThrough: period.through };
+}
+
+/**
+ * Ops summary lines for pay schedules whose look-again date or statutory end falls
+ * within `horizonDays` of `day` (or is already overdue).
+ */
+export function payWindowLines(day: string, horizonDays = 60): string[] {
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(day)) return [];
+  const startMs = Date.parse(`${day}T00:00:00Z`);
+  if (!Number.isFinite(startMs)) return [];
+  const horizonDay = new Date(startMs + horizonDays * 86_400_000).toISOString().slice(0, 10);
+  const rows: string[] = [];
+  for (const [url, period] of SCHEDULES) {
+    const checkDay = period.lookOn ?? period.through;
+    if (!checkDay || checkDay > horizonDay) continue;
+    const status = checkDay < day ? 'Overdue' : checkDay === day ? 'Due today' : 'Upcoming';
+    const ends = period.through ?? 'ongoing';
+    rows.push(`| ${checkDay} | ${ends} | ${status} | ${url} |`);
+  }
+  rows.sort();
+  if (!rows.length) return [];
+  return [
+    '',
+    '#### Pay schedules due for review',
+    '',
+    '| Look on | Period through | Status | Source |',
+    '|---|---|---|---|',
+    ...rows,
+  ];
+}
+
 /** A daily recheck of a salary schedule cannot extend the period it covers. */
 export function payInForce(
   source: string | null | undefined,
   today: string,
   officeType?: string,
+  options?: PayInForceOptions,
 ): boolean {
   if (
     source?.startsWith('https://' + MA_COMPTROLLER_HOST + '/') &&
@@ -459,10 +645,10 @@ export function payInForce(
     } else if (officeType !== 'trial-judge' && officeType !== 'state-appellate-judge') return false;
   }
   const period = source ? SCHEDULES.get(source) : undefined;
-  return (
-    period === undefined ||
-    (period.from <= today && (period.through === null || today <= period.through))
-  );
+  if (period === undefined) return true;
+  if (today < period.from) return false;
+  if (period.through === null || today <= period.through) return true;
+  return options?.allowCarryForward === true && period.carryAfterThrough === true;
 }
 
 const OHIO_COUNTY_PAY = new Set([
@@ -486,6 +672,7 @@ export function cachedPayInForce(
   today: string,
   annual: number | null,
   officeType?: string,
+  options?: PayInForceOptions,
 ): boolean {
   if (
     meta?.source_url &&
@@ -545,14 +732,27 @@ export function cachedPayInForce(
   if (meta?.source_url === NE_COURTS) {
     return (
       annual !== null &&
-      payInForce(NE_COURTS, today, officeType) &&
+      payInForce(NE_COURTS, today, officeType, options) &&
       annual === nebraskaSalary(meta.quote, officeType, meta.rule_citation)
     );
   }
   if (meta?.source_url === OHIO_JUDICIAL_CHART) {
     return annual !== null && annual === ohioJudicialSalary(meta.quote, today);
   }
-  return payInForce(meta?.source_url, today, officeType);
+  if (meta?.source_url === OHIO_LEGISLATURE_STATUTE) {
+    return (
+      annual !== null && annual === ohioLegislatorSalary(meta.quote, today, officeType)?.amount
+    );
+  }
+  if (meta?.source_url === OHIO_EXECUTIVE_STATUTE) {
+    return ohioExecutiveCachedInForce(meta, today, annual, officeType);
+  }
+  // Legacy cached Nevada Supreme Court rows that predate the subsection fragment.
+  if (meta?.source_url === 'https://www.leg.state.nv.us/NRS/NRS-002.html') {
+    if (meta.quote?.includes('January 2027')) return today >= '2026-01-01' && today <= '2027-01-03';
+    if (meta.quote?.includes('January 2029')) return today >= '2026-01-01' && today <= '2028-12-31';
+  }
+  return payInForce(meta?.source_url, today, officeType, options);
 }
 
 /**

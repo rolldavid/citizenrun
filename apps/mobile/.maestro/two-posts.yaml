@@ -1,0 +1,119 @@
+# TEST-maestro-two-posts: a post that is discarded, then two posts, all in one session. Create stays
+# mounted behind Home, so each starts with nothing of the one before it, and Home has its tab bar
+# after each. Targets are found by id; text finds only the captions the flow itself types.
+appId: ${APP_ID}
+tags:
+  - m10
+  - two-posts
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- addMedia:
+    - media/photo-1600x2000.jpg
+- runFlow:
+    file: subflows/sign-in-seed.yaml
+    env:
+      EMAIL: seed_user_06@example.test
+- extendedWaitUntil:
+    visible:
+      id: 'shell.tab-post'
+    timeout: 30000
+# Discarded from its last stage.
+- tapOn:
+    id: 'shell.tab-post'
+- runFlow: subflows/photo-to-details.yaml
+- tapOn:
+    id: 'post.caption-field'
+- inputText: Discarded caption.
+- assertVisible:
+    id: 'post.caption-field'
+    text: 'Discarded caption\.'
+- hideKeyboard
+# Android's own Back is Create's while a post is made; an iPhone has none.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: 'post.back'
+- extendedWaitUntil:
+    visible:
+      id: 'post.crop-confirm'
+    timeout: 15000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: 'post.back'
+- tapOn:
+    id: 'post.discard'
+- extendedWaitUntil:
+    visible:
+      id: 'shell.tab-post'
+    timeout: 15000
+# The first post.
+- tapOn:
+    id: 'shell.tab-post'
+- runFlow: subflows/photo-to-details.yaml
+- assertNotVisible:
+    id: 'post.caption-field'
+    text: 'Discarded caption\.'
+- tapOn:
+    id: 'post.caption-field'
+- inputText: First caption.
+- assertVisible:
+    id: 'post.caption-field'
+    text: 'First caption\.'
+- hideKeyboard
+- tapOn:
+    id: 'post.submit'
+    waitToSettleTimeoutMs: 200
+- extendedWaitUntil:
+    visible:
+      id: 'shell.tab-post'
+    timeout: 15000
+# Sent: one post is sent at a time. A post's caption is read with its author's handle before it.
+- extendedWaitUntil:
+    visible: '.*First caption\.'
+    timeout: 60000
+# The second post, from the same screen.
+- tapOn:
+    id: 'shell.tab-post'
+- runFlow: subflows/photo-to-details.yaml
+- assertNotVisible:
+    id: 'post.caption-field'
+    text: 'First caption\.'
+- tapOn:
+    id: 'post.caption-field'
+- inputText: Second caption.
+- assertVisible:
+    id: 'post.caption-field'
+    text: 'Second caption\.'
+- hideKeyboard
+- tapOn:
+    id: 'post.submit'
+    waitToSettleTimeoutMs: 200
+- extendedWaitUntil:
+    visible:
+      id: 'shell.tab-post'
+    timeout: 15000
+- extendedWaitUntil:
+    visible: '.*Second caption\.'
+    timeout: 60000
+- assertVisible:
+    id: 'shell.tab-post'

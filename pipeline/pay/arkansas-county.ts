@@ -5,7 +5,7 @@ import type { PayRegisterRow } from './schema.ts';
 
 export const AR_REGISTER = 'ar-aac-elected-salaries';
 export const AR_URL = 'https://www.arcounties.org/site/assets/files/6767/2026salarysurvey.pdf';
-export const AR_YEAR = { from: '2026-01-01', through: '2026-12-31' } as const;
+export const AR_YEAR = { from: '2026-01-01', through: null } as const;
 
 // Source position, role, exact entry, office suffix in data/templates/ar/counties.yaml.
 export const arkansasRoles = [

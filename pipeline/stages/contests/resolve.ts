@@ -43,15 +43,24 @@ export type PlacedContest = {
   readonly label: string | null; // null: the whole unit (`all`)
 };
 
-/** The seat label forms a rule may read (PIPE-contest-inventory step 4). */
+/** The seat label forms a rule may read. */
 const LABEL_NUMBER = /^\d{1,3}$/;
 const LABEL_LETTER = /^[A-Z]$/;
-const LABEL_WHOLE = /^(?:AT[- ]LARGE|CITYWIDE|COUNTY[- ]?WIDE)$/;
+const LABEL_WHOLE =
+  /^(?:AT[- ]LARGE|CITY[- ]?WIDE|COUNTY[- ]?WIDE|TOWN[- ]?WIDE|BOROUGH[- ]?WIDE|VILLAGE[- ]?WIDE|DISTRICT[- ]?WIDE|PARISH[- ]?WIDE)$/;
+const LABEL_ABBREV: Readonly<Record<string, string>> = {
+  DIST: 'DISTRICT',
+  POS: 'POSITION',
+  DIV: 'DIVISION',
+  PCT: 'PRECINCT',
+  SUBDIST: 'SUBDISTRICT',
+};
 const LABEL_WORD =
-  /^(WARD|DISTRICT|POSITION|SEAT|ZONE|AREA|POST|PLACE|DIVISION|REGION)\s+[0-9A-Z]{1,4}$/;
-const LABEL_WARD_POSITION = /^WARD\s+\d{1,2}\s+POSITION\s+\d{1,2}$/;
+  /^(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?|TRUSTEE AREA)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})$/;
+const LABEL_COMPOUND_POSITION =
+  /^(WARD|DISTRICT|DIST\.?)\s+(\d{1,2})(?:,)?\s+(?:POSITION|POS\.?)\s+(\d{1,2})$/;
 const LABEL_ORDINAL_NUM =
-  /^(\d{1,3})(?:ST|ND|RD|TH)\s+(WARD|DISTRICT|POSITION|SEAT|ZONE|AREA|POST|PLACE|DIVISION|REGION)$/;
+  /^(\d{1,3})(?:ST|ND|RD|TH)\s+(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?)$/;
 const ORDINAL_WORDS: Readonly<Record<string, string>> = {
   FIRST: '1',
   SECOND: '2',
@@ -67,24 +76,33 @@ const ORDINAL_WORDS: Readonly<Record<string, string>> = {
   TWELFTH: '12',
 };
 const LABEL_ORDINAL_WORD =
-  /^(FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH)\s+(WARD|DISTRICT)$/;
+  /^(FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH)\s+(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?)$/;
+function expandLabelKind(raw: string): string {
+  const clean = raw.replace(/\.$/u, '');
+  return LABEL_ABBREV[clean] ?? clean;
+}
 /**
  * The kind words a seat label may start with; a template district label is compared without it.
- * `precinct` is read only from a template label: a Texas commissioners court seat stands on
- * `parent_fallback:<county>:precinct-<n>`, and its contest's label is the number.
  */
 const SEAT_WORDS: ReadonlySet<string> = new Set([
   'ward',
   'district',
+  'dist',
   'position',
+  'pos',
   'seat',
   'zone',
   'area',
   'post',
   'place',
   'division',
+  'div',
   'region',
+  'subdistrict',
+  'subdist',
+  'group',
   'precinct',
+  'pct',
 ]);
 const INVENTORY_KINDS: ReadonlySet<string> = new Set([
   'county',
@@ -371,13 +389,134 @@ function findUnit(
   const folded = foldUnitName(name, rule.strip_words);
   const named = folded === '' ? [] : (unitsNamed(units, rule).get(folded) ?? []);
   const [first] = named;
-  if (first === undefined) return 'unit_not_found';
+  if (first === undefined) {
+    // Special districts on county ballots often omit the county prefix ("FIRE DISTRICT 3" for
+    // "Skagit County Fire Protection District 3"); retry within the reporting county when known.
+    if (rule.unit_kind === 'special_district' && group.countyFips !== null) {
+      return findCountyPrefixedSpecialDistrict(name, group.countyFips, rule, units);
+    }
+    // New England towns are classified as `township` in Census while some rules target `city` (and vice versa).
+    // Never cross-match when the extracted unit text explicitly names the opposite municipal class.
+    if (
+      NEW_ENGLAND_STATES.has(rule.state) &&
+      (rule.unit_kind === 'city' || rule.unit_kind === 'township')
+    ) {
+      const altKind: InventoryUnitKind = rule.unit_kind === 'city' ? 'township' : 'city';
+      const rawText = `${group.officeText} ${name}`;
+      const explicitConflict =
+        (altKind === 'township' && /\bcity\b/iu.test(rawText)) ||
+        (altKind === 'city' && /\btown(?:ship)?\b/iu.test(rawText));
+      if (!explicitConflict) {
+        const altStrip = [...new Set([...rule.strip_words, 'city', 'town', 'township'])];
+        const altFolded = foldUnitName(name, altStrip);
+        if (altFolded !== '') {
+          return findUnitByKind(units, altKind, altStrip, altFolded, group.countyFips);
+        }
+      }
+    }
+    return 'unit_not_found';
+  }
   if (named.length === 1) return first;
   // Several units share the name: the row's county tells them apart.
   const fips = group.countyFips;
   const inCounty = fips === null ? [] : named.filter((u) => u.countyGeoids.includes(fips));
   const [only] = inCounty;
   return only !== undefined && inCounty.length === 1 ? only : 'unit_ambiguous';
+}
+
+const NEW_ENGLAND_STATES: ReadonlySet<string> = new Set(['CT', 'MA', 'ME', 'NH', 'RI', 'VT']);
+
+function normalizeSpecialDistrict(text: string): string {
+  return text
+    .replace(/\bfire protection districts?\b/gu, 'fire district')
+    .replace(/\bfire dists?\b/gu, 'fire district')
+    .replace(/\bwater and sewer districts?\b/gu, 'water sewer district')
+    .replace(/\bno\s+(?=\d)/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function findUnitByKind(
+  units: readonly UnitIndexEntry[],
+  kind: InventoryUnitKind,
+  stripWords: readonly string[],
+  foldedName: string,
+  countyFips: string | null,
+): UnitIndexEntry | 'unit_not_found' | 'unit_ambiguous' {
+  const words = foldedWords(stripWords);
+  const hits: UnitIndexEntry[] = [];
+  for (const unit of units) {
+    if (!unit.active || unit.kind !== kind) continue;
+    const folded = stripTokens(
+      unit.folded.split(' ').filter((t) => t !== ''),
+      words,
+    ).join(' ');
+    if (folded === foldedName) hits.push(unit);
+  }
+  const [first] = hits;
+  if (first === undefined) return 'unit_not_found';
+  if (hits.length === 1) return first;
+  const inCounty =
+    countyFips === null ? [] : hits.filter((u) => u.countyGeoids.includes(countyFips));
+  const [only] = inCounty;
+  return only !== undefined && inCounty.length === 1 ? only : 'unit_ambiguous';
+}
+
+function findCountyPrefixedSpecialDistrict(
+  name: string,
+  countyFips: string,
+  rule: LocalContestRule,
+  units: readonly UnitIndexEntry[],
+): UnitIndexEntry | 'unit_not_found' | 'unit_ambiguous' {
+  const counties = units.filter(
+    (u) => u.active && u.kind === 'county' && u.countyGeoids.includes(countyFips),
+  );
+  if (counties.length !== 1) return 'unit_not_found';
+  const county = counties[0];
+  if (county === undefined) return 'unit_not_found';
+  const countyBase = foldUnitName(county.name, ['county']);
+  const prefixedFolded = foldUnitName(`${county.name} ${name}`, rule.strip_words);
+  const byExact = (unitsNamed(units, rule).get(prefixedFolded) ?? []).filter((u) =>
+    u.countyGeoids.includes(countyFips),
+  );
+  if (byExact.length === 1 && byExact[0] !== undefined) return byExact[0];
+  if (byExact.length > 1) return 'unit_ambiguous';
+
+  // Match special districts in this county after stripping the county prefix and normalizing
+  // common district wording (e.g., "FIRE DISTRICT 3" -> "Skagit County Fire Protection District 3").
+  const words = foldedWords(rule.strip_words);
+  const targetStripped = foldUnitName(name, rule.strip_words);
+  const targetNorm = normalizeSpecialDistrict(foldUnitName(name, []));
+  const countyPrefixes = [`${countyBase} county `, `${countyBase} `];
+  const hits: UnitIndexEntry[] = [];
+  for (const unit of units) {
+    if (
+      !unit.active ||
+      unit.kind !== 'special_district' ||
+      !unit.countyGeoids.includes(countyFips)
+    ) {
+      continue;
+    }
+    let withoutCounty = unit.folded;
+    for (const prefix of countyPrefixes) {
+      if (withoutCounty.startsWith(prefix)) {
+        withoutCounty = withoutCounty.slice(prefix.length);
+        break;
+      }
+    }
+    const stripped = stripTokens(
+      withoutCounty.split(' ').filter((t) => t !== ''),
+      words,
+    ).join(' ');
+    if (
+      (targetStripped !== '' && stripped === targetStripped) ||
+      (targetNorm !== '' && normalizeSpecialDistrict(withoutCounty) === targetNorm)
+    ) {
+      hits.push(unit);
+    }
+  }
+  if (hits.length === 1 && hits[0] !== undefined) return hits[0];
+  return hits.length > 1 ? 'unit_ambiguous' : 'unit_not_found';
 }
 
 /** The seat label of a placed contest: null for the whole unit, or why it cannot be read. */
@@ -389,24 +528,28 @@ function readLabel(
   if (rule.district_from === 'none') return { label: null };
   const raw =
     rule.district_from === 'district' ? group.districtText : match.groups?.[rule.district_from];
-  const label = collapse(raw);
+  const collapsed = collapse(raw);
+  const label = collapsed === null ? null : collapsed.toUpperCase();
   if (label === null || LABEL_WHOLE.test(label)) return { label: null };
-  if (
-    LABEL_NUMBER.test(label) ||
-    LABEL_LETTER.test(label) ||
-    LABEL_WORD.test(label) ||
-    LABEL_WARD_POSITION.test(label)
-  ) {
+  if (LABEL_NUMBER.test(label) || LABEL_LETTER.test(label)) {
     return { label };
+  }
+  const word = LABEL_WORD.exec(label);
+  if (word?.[1] !== undefined && word[2] !== undefined) {
+    return { label: `${expandLabelKind(word[1])} ${word[2]}` };
+  }
+  const compound = LABEL_COMPOUND_POSITION.exec(label);
+  if (compound?.[1] !== undefined && compound[2] !== undefined && compound[3] !== undefined) {
+    return { label: `${expandLabelKind(compound[1])} ${compound[2]} POSITION ${compound[3]}` };
   }
   const ordinalNum = LABEL_ORDINAL_NUM.exec(label);
   if (ordinalNum?.[1] !== undefined && ordinalNum[2] !== undefined) {
-    return { label: `${ordinalNum[2]} ${ordinalNum[1]}` };
+    return { label: `${expandLabelKind(ordinalNum[2])} ${ordinalNum[1]}` };
   }
   const ordinalWord = LABEL_ORDINAL_WORD.exec(label);
   if (ordinalWord?.[1] !== undefined && ordinalWord[2] !== undefined) {
     const num = ORDINAL_WORDS[ordinalWord[1]];
-    if (num !== undefined) return { label: `${ordinalWord[2]} ${num}` };
+    if (num !== undefined) return { label: `${expandLabelKind(ordinalWord[2])} ${num}` };
   }
   return 'label_unreadable';
 }
@@ -445,8 +588,10 @@ export function parseInventoryKey(
 }
 
 /**
- * Places one contest (PIPE-contest-inventory steps 2 to 4): the first rule of the state and source
- * whose anchored pattern matches the office text, the unit it names, and the seat label.
+ * Places one contest: tries rules of the state and source whose anchored pattern matches the office
+ * text in file order. When a matching rule finds no unit of its kind (`unit_not_found`), later
+ * matching rules for another unit kind are tried; ambiguity or an unreadable seat label stops
+ * immediately.
  */
 export function placeGroup<G extends PlaceableGroup>(
   group: G,
@@ -454,48 +599,48 @@ export function placeGroup<G extends PlaceableGroup>(
   units: readonly UnitIndexEntry[],
   state: string,
 ): PlacedContest | Unplaced<G> {
-  let rule: LocalContestRule | undefined;
-  let match: RegExpExecArray | null = null;
+  let matchedAny = false;
   for (const candidate of rules) {
     if (candidate.state !== state || candidate.source !== group.source) continue;
-    match = patternOf(candidate)?.exec(group.officeText) ?? null;
-    if (match !== null) {
-      rule = candidate;
-      break;
+    const match = patternOf(candidate)?.exec(group.officeText) ?? null;
+    if (match === null) continue;
+    matchedAny = true;
+    const unit = findUnit(group, candidate, match, units);
+    if (unit === 'unit_not_found') continue;
+    if (typeof unit === 'string') {
+      return { group, reason: unit };
     }
+    const read = readLabel(group, candidate, match);
+    if (read === 'label_unreadable') {
+      return { group, reason: read };
+    }
+    return {
+      key: inventoryKey(state, unit.key, candidate.office_type_id, read.label),
+      rule: candidate,
+      unitKey: unit.key,
+      label: read.label,
+    };
   }
-  if (rule === undefined || match === null) {
-    return { group, reason: 'no_rule' };
-  }
-  const unit = findUnit(group, rule, match, units);
-  if (typeof unit === 'string') {
-    return { group, reason: unit };
-  }
-  const read = readLabel(group, rule, match);
-  if (read === 'label_unreadable') {
-    return { group, reason: read };
-  }
-  return {
-    key: inventoryKey(state, unit.key, rule.office_type_id, read.label),
-    rule,
-    unitKey: unit.key,
-    label: read.label,
-  };
+  return { group, reason: matchedAny ? 'unit_not_found' : 'no_rule' };
 }
 
 /** A label compared without its kind word and leading zeros: `001`, `DISTRICT 1` and `district-1` are one seat. */
 function seatToken(key: string): string {
   const tokens = key.split('-').filter((token) => token !== '');
-  const [first] = tokens;
-  const rest =
-    tokens.length > 1 && first !== undefined && SEAT_WORDS.has(first) ? tokens.slice(1) : tokens;
+  const [first, second] = tokens;
+  let rest = tokens;
+  if (tokens.length > 2 && first === 'trustee' && second === 'area') {
+    rest = tokens.slice(2);
+  } else if (tokens.length > 1 && first !== undefined && SEAT_WORDS.has(first)) {
+    rest = tokens.slice(1);
+  }
   const joined = rest.join('-');
   return /^\d+$/.test(joined) ? String(Number(joined)) : joined;
 }
 
 /** A title's label part: its text after the last comma, when that is a seat label. */
 const TITLE_LABEL =
-  /,\s*((?:ward|district|position|seat|zone|area|post|place|division|region)\s+[0-9a-z]{1,4}|\d{1,3})$/iu;
+  /,\s*((?:ward|district|dist\.?|position|pos\.?|seat|zone|area|post|place|division|div\.?|region|subdistrict|group|precinct|trustee area)\s+[0-9a-z]{1,4}|\d{1,3})$/iu;
 
 /**
  * The seat label key of an office: the label of a by-district seat's district, else its title's

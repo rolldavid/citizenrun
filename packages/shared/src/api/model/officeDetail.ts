@@ -7,6 +7,7 @@ import type { ElectionView } from './electionView.ts';
 import type { ElectoralSummary } from './electoralSummary.ts';
 import type { Electorate } from './electorate.ts';
 import type { ElectorContestView } from './electorContestView.ts';
+import type { EndedGovernment } from './endedGovernment.ts';
 import type { FilingStatus } from './filingStatus.ts';
 import type { FinanceReportView } from './financeReportView.ts';
 import type { FitsDayJob } from './fitsDayJob.ts';
@@ -48,6 +49,7 @@ import type { PayPeriod } from './payPeriod.ts';
 import type { PaySort } from './paySort.ts';
 import type { PersonSummary } from './personSummary.ts';
 import type { PublicDeclarationView } from './publicDeclarationView.ts';
+import type { RaceOutsideMoney } from './raceOutsideMoney.ts';
 import type { ResultView } from './resultView.ts';
 import type { WinPath } from './winPath.ts';
 
@@ -69,6 +71,7 @@ export interface OfficeDetail {
   /** @nullable */
   partisan: boolean | null;
   seats: number;
+  seatsKnown: boolean;
   /** @nullable */
   bodySize: number | null;
   /** @nullable */
@@ -84,6 +87,11 @@ export interface OfficeDetail {
   payMaxPeriod: PayMaxPeriod | null;
   /** @nullable */
   payMaxAnnualCents: number | null;
+  /** @nullable */
+  payMinCents: number | null;
+  payMinPeriod: PayMaxPeriod | null;
+  /** @nullable */
+  payMinAnnualCents: number | null;
   paySort: PaySort;
   /** @nullable */
   hoursPerWeek: number | null;
@@ -136,6 +144,11 @@ export interface OfficeDetail {
    */
   featuredHolderTermEnd: string | null;
   featuredHolderParty: OfficeDetailFeaturedHolderParty;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  featuredHolderTermEndedOn: string | null;
   /** @nullable */
   openSeat: OfficeDetailOpenSeat;
   lastResult: OfficeLastResult | null;
@@ -144,6 +157,11 @@ export interface OfficeDetail {
   fieldMeta: OfficeDetailFieldMeta;
   /** @nullable */
   retiredAt: string | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  endedOn: string | null;
   viewer: OfficeDetailViewer;
   officeTypeName: string;
   /** @nullable */
@@ -164,6 +182,10 @@ export interface OfficeDetail {
   effectiveHourlyCents: number | null;
   /** @nullable */
   whereToFile: string | null;
+  /** @nullable */
+  bodyPageUrl: string | null;
+  /** @nullable */
+  contactUrl: string | null;
   partySelection: PartySelection | null;
   /** @nullable */
   eligibility: OfficeDetailEligibilityItem[] | null;
@@ -190,15 +212,19 @@ export interface OfficeDetail {
   results: ResultView[];
   electorContests: ElectorContestView[];
   officeholders: OfficeDetailOfficeholdersItem[];
+  /** @minimum 0 */
+  holdersNotKnown: number;
   /** @nullable */
   boardControl: OfficeDetailBoardControl;
   candidates: OfficeCandidateView[];
   /** @minimum 0 */
   candidatesCount: number;
+  raceOutside: RaceOutsideMoney;
   declaredRunners: PublicDeclarationView[];
   /** @minimum 0 */
   declaredRunnersCount: number;
   financeReports: FinanceReportView[];
+  ended: EndedGovernment | null;
   winPath: WinPath;
   changedAt: string;
 }

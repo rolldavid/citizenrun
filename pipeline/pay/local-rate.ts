@@ -8,11 +8,12 @@ const CONDITIONAL =
   /\b(?:(?:may|could|might|will|would|can)(?: each| also)? (?:be |elect to )?(?:receive|earn|paid|compensated|pay|entitled|granted|collect)|(?:eligible|authorized|permitted) to (?:receive|earn|collect|pay)|(?:eligible|qualif(?:y|ies)) for (?:an? )?(?:(?:annual|monthly) )?(?:stipend|salary|compensation|pay))\b/i;
 const NOT_CURRENT =
   /\b(?:would|propos(?:e[ds]?|al)|pending|draft|recommended|recommendation|motion (?:to|was)|voted against|formerly|previously)\b|\b(?:not (?:be )?(?:paid|receive|earn|compensated|entitled)(?=[^$]{0,80}\$)|(?:was|were) (?:paid|compensated)|(?:raise|increas(?:e[ds]?|ing)|decreas(?:e[ds]?|ing)|reduc(?:e[ds]?|ing)) (?:\w+ ){0,5}(?:by|to|of) \$)/i;
+const PERCENT = /%|\bpercent(?:age)?\b/i;
 
 export function excludesLocalRate(quote: string | null): boolean {
   if (!quote) return false;
   const text = quote.replace(/\s+/g, ' ');
-  return BOUND.test(text) || CONDITIONAL.test(text) || NOT_CURRENT.test(text);
+  return BOUND.test(text) || CONDITIONAL.test(text) || NOT_CURRENT.test(text) || PERCENT.test(text);
 }
 
 // S09 targets ordinary members or the mayor. A director of a department,

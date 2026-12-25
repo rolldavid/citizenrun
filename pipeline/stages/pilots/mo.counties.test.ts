@@ -793,17 +793,22 @@ describe('Missouri statute pass, county', () => {
       '2027-01-04',
       '2029-01-01',
     ]);
-    // No section read states the day a collector's, collector-treasurer's, public
-    // administrator's or surveyor's term begins (RSMo 52.015 states when a collector's ends).
-    for (const key of [
-      'collector-1',
-      'collector-2',
-      'collector-3',
-      'collector-4',
-      'collector-treasurer',
-      'public-administrator',
-      'surveyor',
-    ]) {
+    // Collectors begin on the first Monday in March after the election (RSMo 52.015), and public
+    // administrators qualify on or before January 1 (RSMo 473.730.2); collector-treasurer and
+    // surveyor stay null.
+    const firstMonMarch = {
+      month: 3,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    for (const key of ['collector-1', 'collector-2', 'collector-3', 'collector-4']) {
+      expect(entry(key).term_start?.value, key).toEqual(firstMonMarch);
+      expect(entry(key).term_start?.citation, key).toBe('RSMo 52.015');
+    }
+    expect(entry('public-administrator').term_start?.value).toEqual(JANUARY_1);
+    expect(entry('public-administrator').term_start?.citation).toBe('RSMo 473.730.2');
+    for (const key of ['collector-treasurer', 'surveyor']) {
       expect(entry(key).term_start, key).toBeNull();
     }
   });

@@ -21,6 +21,8 @@ export type PhotoCandidate = {
   readonly personKey: string;
   readonly bioguide: string | null;
   readonly wikipediaTitles: readonly string[];
+  /** Optional Wikimedia Commons filenames (without `File:`) from Wikidata P18 to try if needed. */
+  readonly commonsFiles?: readonly string[];
 };
 /**
  * `step` names the step that gave a newly stored photo; a photo kept from the previous output
@@ -215,13 +217,15 @@ export async function resolvePhotos(
     }
   }
 
-  // Step 3 (and the only step for everyone else): Commons through the Wikipedia page image.
+  // Step 3 (and the only step for everyone else): Commons through the Wikipedia page image,
+  // falling back to any Wikidata P18 Commons files when present.
   const open = works.filter((work) => work.outcome === null);
   const titles = open.flatMap((work) => work.candidate.wikipediaTitles);
   const pages: ReadonlyMap<string, { pageImage: string | null }> =
     titles.length === 0 ? new Map() : await wikipediaPageImages(ctx, titles);
-  const fileOf = new Map<Work, string>();
+  const filesOf = new Map<Work, string[]>();
   for (const work of open) {
+    const candidateFiles: string[] = [];
     let unknown = false;
     for (const title of work.candidate.wikipediaTitles) {
       const page = pages.get(title);
@@ -230,42 +234,53 @@ export async function resolvePhotos(
         continue;
       }
       if (page.pageImage !== null) {
-        fileOf.set(work, page.pageImage);
+        candidateFiles.push(page.pageImage);
         break;
       }
     }
-    if (!fileOf.has(work) && work.candidate.wikipediaTitles.length > 0) {
+    for (const file of work.candidate.commonsFiles ?? []) {
+      if (!candidateFiles.includes(file)) {
+        candidateFiles.push(file);
+      }
+    }
+    if (candidateFiles.length > 0) {
+      filesOf.set(work, candidateFiles);
+    } else if (work.candidate.wikipediaTitles.length > 0) {
       work.rejected.push(unknown ? 'fetch_failed' : 'no_page_image');
     }
   }
-  const files = [...new Set(fileOf.values())];
+  const files = [...new Set([...filesOf.values()].flat())];
   const infos: ReadonlyMap<string, CommonsInfo | 'missing'> =
     files.length === 0 ? new Map() : await commonsFileInfo(ctx, files);
-  for (const [work, file] of fileOf) {
-    const info = infos.get(file);
-    if (info === undefined) {
-      work.rejected.push('fetch_failed');
-      continue;
+  for (const [work, candidateFiles] of filesOf) {
+    for (const file of candidateFiles) {
+      const info = infos.get(file);
+      if (info === undefined) {
+        work.rejected.push('fetch_failed');
+        continue;
+      }
+      if (info === 'missing') {
+        work.rejected.push('missing');
+        continue;
+      }
+      const checked = commonsRecord(info);
+      if (!checked.ok) {
+        work.rejected.push(checked.reason);
+        continue;
+      }
+      if (sameSource(work.previous, checked.record)) {
+        finish(work, work.previous, null);
+        break;
+      }
+      const image = await fetchImage(ctx, info.thumbUrl ?? info.url);
+      if (!image.ok) {
+        work.rejected.push(image.reason);
+        continue;
+      }
+      if (await storeAs(ctx, work, checked.record, image.bytes, 'step3')) {
+        break;
+      }
     }
-    if (info === 'missing') {
-      work.rejected.push('missing');
-      continue;
-    }
-    const checked = commonsRecord(info);
-    if (!checked.ok) {
-      work.rejected.push(checked.reason);
-      continue;
-    }
-    if (sameSource(work.previous, checked.record)) {
-      finish(work, work.previous, null);
-      continue;
-    }
-    const image = await fetchImage(ctx, info.thumbUrl ?? info.url);
-    if (!image.ok) {
-      work.rejected.push(image.reason);
-      continue;
-    }
-    await storeAs(ctx, work, checked.record, image.bytes, 'step3');
   }
 
   return works.map((work) => {

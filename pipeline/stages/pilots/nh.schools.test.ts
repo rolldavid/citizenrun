@@ -215,7 +215,9 @@ describe('NH school and education boards', () => {
         expect(office.placeholder, key).toBe(true);
         expect(office.body_size, key).toBeNull();
         expect(office.term_years, key).toBeNull();
-        expect(office.partisan, key).toBeNull();
+        expect(office.partisan, key).toBe(
+          key === SHAKER || key === MERRIMACK_VALLEY ? false : null,
+        );
         expect(office.pay_annual_cents, key).toBeNull();
       }
     }
@@ -485,13 +487,16 @@ describe('New Hampshire statute pass, school', () => {
   });
 
   it('terms start as the law says', () => {
-    // RSA 671:3: "the term of any officer elected under the provisions of this chapter shall begin
-    // upon the officer's election and qualification for office", and a cooperative's officers
-    // "assume office at the close of the annual meeting" (RSA 195:5): no fixed day, so no entry of
-    // this family carries a term start.
-    expect(schoolEntries().map((e) => [e.key, e.term_start])).toEqual([
-      ['school-board', null],
-      ['oyster-river-cooperative-school-board', null],
+    // RSA 671:3 starts elected school district officers on election and qualification (0-to-30-day
+    // window); placeholder cooperative, city, and interstate entries stay null.
+    const schoolWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'days_after_election', days: 30 },
+    };
+    expect(schoolEntries().map((e) => [e.key, e.term_start?.value ?? null])).toEqual([
+      ['school-board', schoolWindow],
+      ['oyster-river-cooperative-school-board', schoolWindow],
       ['cooperative-school-board', null],
       ['city-school-board', null],
       ['interstate-school-board', null],

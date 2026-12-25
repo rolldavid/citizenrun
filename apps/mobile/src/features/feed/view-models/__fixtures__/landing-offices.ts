@@ -56,6 +56,7 @@ export const LANDING_OFFICE_BASE: OfficeSummary = {
   completeness: 'complete',
   partisan: true,
   seats: 1,
+  seatsKnown: true,
   bodySize: null,
   seatsUpNext: null,
   payAnnualCents: 6120000,
@@ -65,6 +66,9 @@ export const LANDING_OFFICE_BASE: OfficeSummary = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  payMinCents: null,
+  payMinPeriod: null,
+  payMinAnnualCents: null,
   paySort: { cents: 6120000, basis: 'annual' },
   hoursPerWeek: 40,
   fitsDayJob: 'no',
@@ -96,6 +100,7 @@ export const LANDING_OFFICE_BASE: OfficeSummary = {
   featuredOfficeholder: null,
   featuredHolderSince: null,
   featuredHolderTermEnd: null,
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: null,
   openSeat: null,
   lastResult: null,
@@ -112,6 +117,7 @@ export const LANDING_OFFICE_BASE: OfficeSummary = {
     ),
   },
   retiredAt: null,
+  endedOn: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },
 };
 

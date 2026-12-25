@@ -208,7 +208,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: minneapolis-mayor
         office_type: mayor
         applies_to:
@@ -376,7 +376,11 @@ government_types:
         term_limit_terms: null
         schedule: mn_muni_city_charter
         track_set: mn_muni_no_primary
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. § 200.02 subd. 28'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -420,7 +424,11 @@ government_types:
         term_limit_terms: null
         schedule: mn_muni_city_charter
         track_set: mn_muni_no_primary
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. § 200.02 subd. 28'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -719,6 +727,18 @@ government_types:
           quote: Each supervisor shall be elected for a term of three years and shall serve until a successor is elected and qualified.
           citation: Minn. Stat. 367.03, subd. 1
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 8
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.25
+          quote: within ten days after receiving a certificate or notice of election or appointment, shall take and subscribe the oath
+          citation: Minn. Stat. 367.25, 205.185, 209.021, 367.03
         schedule: mn_muni_town_march
         track_set: mn_muni_town
         partisan:
@@ -784,6 +804,10 @@ government_types:
             citation: 'Minn. Stat. 118A.02, subd. 1(a); government entity, 118A.01, subd. 2'
         pay:
           local: true
+          set_by: town_board
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.05
+          quote: 'The town board shall set the compensation of supervisors, town assessors, the treasurer, clerk, deputy clerk, if one is employed, deputy treasurer, if one is employed, and other employees of the town.'
+          citation: 'Minn. Stat. 367.05'
         pay_range: null
         benefits: null
         eligibility: []
@@ -820,6 +844,18 @@ government_types:
           quote: The clerk and treasurer each shall serve for two years and until their successors are elected and qualified.
           citation: Minn. Stat. 367.03, subd. 5
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 8
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.25
+          quote: within ten days after receiving a certificate or notice of election or appointment, shall take and subscribe the oath
+          citation: Minn. Stat. 367.25, 205.185, 209.021, 367.03
         schedule: mn_muni_town_march
         track_set: mn_muni_town
         partisan:
@@ -835,6 +871,10 @@ government_types:
             citation: 'Minn. Stat. 205.17, subd. 1'
         pay:
           local: true
+          set_by: town_board
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.05
+          quote: 'The town board shall set the compensation of supervisors, town assessors, the treasurer, clerk, deputy clerk, if one is employed, deputy treasurer, if one is employed, and other employees of the town.'
+          citation: 'Minn. Stat. 367.05'
         pay_range: null
         benefits: null
         eligibility: []
@@ -871,6 +911,18 @@ government_types:
           quote: The clerk and treasurer each shall serve for two years and until their successors are elected and qualified.
           citation: Minn. Stat. 367.03, subd. 5
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 8
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.25
+          quote: within ten days after receiving a certificate or notice of election or appointment, shall take and subscribe the oath
+          citation: Minn. Stat. 367.25, 205.185, 209.021, 367.03
         schedule: mn_muni_town_march
         track_set: mn_muni_town
         partisan:
@@ -886,6 +938,10 @@ government_types:
             citation: 'Minn. Stat. 366.01, subd. 4(b)'
         pay:
           local: true
+          set_by: town_board
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.05
+          quote: 'The town board shall set the compensation of supervisors, town assessors, the treasurer, clerk, deputy clerk, if one is employed, deputy treasurer, if one is employed, and other employees of the town.'
+          citation: 'Minn. Stat. 367.05'
         pay_range: null
         benefits: null
         eligibility: []

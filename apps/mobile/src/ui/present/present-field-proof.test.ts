@@ -231,18 +231,18 @@ describe('presentFieldProof', () => {
   it('stale', () => {
     const aged = proof({ stale: true, asOf: '2026-03-02' });
     expect(presentFieldProof('Pays', '$52,900 a year', aged, t, ctx, BIND).stale).toBe(
-      'This was last checked Mar 2, 2026, longer ago than we aim for. Checked daily.',
+      'Checked Mar 2, 2026, longer ago than we aim for. Checked daily.',
     );
     // With no cadence sent the sentence stops at the age.
     expect(
       presentFieldProof('Pays', '$52,900 a year', { ...aged, cadence: null }, t, ctx, BIND).stale,
-    ).toBe('This was last checked Mar 2, 2026, longer ago than we aim for.');
+    ).toBe('Checked Mar 2, 2026, longer ago than we aim for.');
     // A fresh value says nothing of its age.
     expect(presentFieldProof('Pays', '$52,900 a year', proof(), t, ctx, BIND).stale).toBeNull();
     // With no date of its own the day it was checked is its age.
     expect(
       presentFieldProof('Pays', '$1', proof({ stale: true, asOf: null }), t, ctx, BIND).stale,
-    ).toBe('This was last checked Nov 9, 2026, longer ago than we aim for. Checked daily.');
+    ).toBe('Checked Nov 9, 2026, longer ago than we aim for. Checked daily.');
   });
 
   it('a proof with no source of its own lists what other sources say, and no confidence', () => {
@@ -290,7 +290,7 @@ describe('presentFactMark', () => {
     ).toEqual({ kind: 'disputed', text: 'Sources differ.' });
     expect(
       presentFactMark(proof({ stale: true, asOf: '2026-03-02', derivedFrom }), t, ctx),
-    ).toEqual({ kind: 'stale', text: 'Last checked Mar 2.' });
+    ).toEqual({ kind: 'stale', text: 'Checked Mar 2.' });
     expect(presentFactMark(proof({ derivedFrom }), t, ctx)).toEqual({
       kind: 'derived',
       text: 'From the 2024 result.',
@@ -306,7 +306,7 @@ describe('presentFactMark', () => {
   it('a stale date in another year carries the year', () => {
     expect(presentFactMark(proof({ stale: true, asOf: '2025-12-30' }), t, ctx)).toEqual({
       kind: 'stale',
-      text: 'Last checked Dec 30, 2025.',
+      text: 'Checked Dec 30, 2025.',
     });
   });
 

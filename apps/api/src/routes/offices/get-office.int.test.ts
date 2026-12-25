@@ -818,6 +818,7 @@ describe('GET /v1/offices/:idOrSlug scores', () => {
     partisan: false,
     placeholder: false,
     seats: 1,
+    seatsKnown: true,
     bodySize: 1,
     seatsUpNext: 1,
     termYears: 4,
@@ -1629,6 +1630,61 @@ describe('GET /v1/offices/:idOrSlug win path', () => {
         cashAsOf: null,
       },
     ]);
+  });
+
+  it('an office whose number of seats is not known has no holder up next but one whose seat is said to be', async () => {
+    const { db } = testApp.deps;
+    const office = await cityOffice({ seats: 1, bodySize: null, seatsKnown: false });
+    const up = await insertPerson(db, { name: 'Fixture Up' });
+    for (const personId of [(await insertPerson(db)).id, (await insertPerson(db)).id]) {
+      await insertOfficeholder(db, { officeId: office.id, personId });
+    }
+    const upNextOf = async (): Promise<string[] | undefined> => {
+      vi.mocked(buildWinPathMoney).mockClear();
+      await detailOf(office.slug);
+      return vi
+        .mocked(buildWinPathMoney)
+        .mock.calls[0]?.[1].holdersUpNext.map((holder) => holder.personId);
+    };
+    expect((await detailOf(office.slug)).seatsKnown).toBe(false);
+    expect(await upNextOf()).toEqual([]);
+    await insertOfficeholder(db, { officeId: office.id, personId: up.id, seatUpNext: true });
+    expect(await upNextOf()).toEqual([up.id]);
+    expect((await detailOf((await cityOffice()).slug)).seatsKnown).toBe(true);
+  });
+
+  it("sends the law's minimum with its proof beside a pay that is not known", async () => {
+    const quote = 'The salary shall be not less than $30,000 a year.';
+    const office = await cityOffice({
+      payKind: null,
+      payAmountCents: null,
+      payPeriod: null,
+      payAnnualCents: null,
+      payMinCents: 3_000_000,
+      payMinPeriod: 'year',
+      payMinAnnualCents: 3_000_000,
+      fieldMeta: {
+        pay_min_cents: {
+          source_url: 'https://code.example.test/pay',
+          confidence: 'high',
+          checked_at: '2026-11-01T00:00:00.000Z',
+          quote,
+        },
+      },
+    });
+    const detail = await detailOf(office.slug);
+    expect(detail).toMatchObject({
+      payAnnualCents: null,
+      payAmountCents: null,
+      payMinCents: 3_000_000,
+      payMinPeriod: 'year',
+      payMinAnnualCents: 3_000_000,
+      paySort: { cents: null, basis: null },
+    });
+    expect(detail.fieldMeta.payMinCents).toMatchObject({
+      quote,
+      sourceUrl: 'https://code.example.test/pay',
+    });
   });
 
   it('no-store when a part is known', async () => {

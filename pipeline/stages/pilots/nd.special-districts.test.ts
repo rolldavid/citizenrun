@@ -188,6 +188,8 @@ describe('North Dakota special districts', () => {
       ['airport-authority', false],
       ['vector-control-district', false],
       ['municipal-power-agency', false],
+      ['ambulance-district', true],
+      ['garrison-diversion-conservancy-district', true],
     ]);
   });
 
@@ -230,10 +232,15 @@ describe('North Dakota special districts', () => {
     expect(offices(FARGO_PARK)).toEqual([
       ['Fargo Park District Commissioner', 'special-district-other', 5, false],
     ]);
-    // 40-49-05: five or three, as the city decided; West Fargo's count is not read, so the
-    // placeholder office.
+    // 40-49-05: five or three, as the city decided; West Fargo's count is not read, so it gets the
+    // unsized park-district board entry.
     expect(offices(WEST_FARGO_PARK)).toEqual([
-      ['West Fargo Park District', 'special-district-other', 1, true],
+      ['West Fargo Park District Board', 'special-district-other', 1, false],
+    ]);
+    expect(officesOf(run, WEST_FARGO_PARK)[0]?.seat_count_known).toBe(false);
+    expect(elections(WEST_FARGO_PARK).map((e) => e.slice(1))).toEqual([
+      ['2026-06-09', 'general', null],
+      ['2028-06-13', 'general', null],
     ]);
   });
 
@@ -257,17 +264,20 @@ describe('North Dakota special districts', () => {
   });
 
   it('an unclassified special district gets a placeholder', () => {
-    // A rural ambulance service district elects five to ten directors at its annual meeting as its
-    // bylaws set (11-28.3-06); the flood diversion authority's act was not read: no block.
+    // A rural ambulance service district elects five to ten directors (11-28.3-06) under the
+    // ambulance-district block with seat count unknown; the flood diversion authority has no block.
     expect(offices(DIVIDE_AMBULANCE)).toEqual([
-      ['Divide County Rural Ambulance Service District', 'special-district-other', 1, true],
+      ['Divide County Rural Ambulance Service District Board', 'special-district-other', 1, false],
+    ]);
+    expect(officesOf(run, DIVIDE_AMBULANCE)[0]?.seat_count_known).toBe(false);
+    expect(elections(DIVIDE_AMBULANCE).map((e) => e.slice(1))).toEqual([
+      ['2026-11-03', 'general', null],
+      ['2028-11-07', 'general', null],
     ]);
     expect(offices(METRO_FLOOD_DIVERSION)).toEqual([
       ['Metro Flood Diversion Authority', 'special-district-other', 1, true],
     ]);
-    for (const key of [DIVIDE_AMBULANCE, METRO_FLOOD_DIVERSION, WEST_FARGO_PARK]) {
-      expect(elections(key), key).toEqual([]);
-    }
+    expect(elections(METRO_FLOOD_DIVERSION), METRO_FLOOD_DIVERSION).toEqual([]);
   });
 
   it('elections follow the schedules', () => {
@@ -292,14 +302,18 @@ describe('North Dakota special districts', () => {
       null,
     ];
     const expected = [
-      ...SWA_COUNTIES.map((c) =>
+      ...SWA_COUNTIES.flatMap((c) =>
         SWA_2002_CYCLE.has(c)
-          ? director(`${c} County`, '2026-06-09', 'primary')
-          : director(`${c} County`, '2028-06-13', 'primary'),
+          ? [
+              director(`${c} County`, '2026-06-09', 'primary'),
+              director(`${c} County`, '2030-06-11', 'primary'),
+            ]
+          : [director(`${c} County`, '2028-06-13', 'primary')],
       ),
       director('City of Dickinson', '2026-06-09', 'general'),
       director('City of Dickinson', '2028-06-13', 'general'),
       director('City of Mandan', '2026-06-09', 'general'),
+      director('City of Mandan', '2030-06-11', 'general'),
     ].sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1));
     expect(elections(SOUTHWEST_WATER)).toEqual(expected);
   });
@@ -420,7 +434,7 @@ describe('North Dakota statute pass, special-district', () => {
     expect(powersOf(SOUTHWEST_WATER)).toEqual(Array.from({ length: 14 }, () => SWA_POWERS));
     expect(powersOf(CASS_SOIL)).toEqual([SOIL_POWERS]);
     expect(powersOf(FARGO_PARK)).toEqual([PARK_POWERS]);
-    // A placeholder of a type with no default gets no power row.
+    // Unsized boards of a type with no default get no power row.
     expect(powersOf(WEST_FARGO_PARK)).toEqual([[]]);
     expect(powersOf(DIVIDE_AMBULANCE)).toEqual([[]]);
   });
@@ -453,9 +467,15 @@ describe('North Dakota statute pass, special-district', () => {
     if (fargo?.term_start) {
       expect(termStartDate(fargo.term_start.value, 2026)).toBe('2026-07-01');
     }
-    // 4.1-20-18 fixes six-year terms but no day a term begins.
+    // N.D.C.C. § 44-01-03: state and district officers qualify and enter office on January 1.
     const [supervisors] = entriesOf('soil-conservation-district');
-    expect(supervisors?.term_start).toBeNull();
+    expect(supervisors?.term_start?.value).toEqual({
+      month: 1,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
+    expect(supervisors?.term_start?.citation).toBe('N.D.C.C. § 44-01-03');
   });
 
   it('school and district pay and ceilings', () => {
@@ -484,7 +504,8 @@ describe('North Dakota statute pass, special-district', () => {
       'park-district',
     ]) {
       for (const entry of entriesOf(blockKey)) {
-        expect(entry.pay, entry.key).toEqual({ local: true });
+        const expectedPay = entry.key === 'park-district-board' ? null : { local: true };
+        expect(entry.pay, entry.key).toEqual(expectedPay);
         expect(entry.pay_range, entry.key).toBeNull();
       }
     }

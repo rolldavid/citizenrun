@@ -83,15 +83,20 @@ statewide:
         source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/47-812'
         quote: 'The Council, after public hearing, shall by October 15 of each year establish, by act, rates of taxation, by class, as provided in § 47-813, and the rates shall be applied, during the tax year, to the assessed value of all real property subject to taxation.'
         citation: 'D.C. Code § 47-812(a)'
-    # D.C. Code § 1-204.03(d) pays the Chairman $10,000 less than the Mayor, whose $250,000 is in
-    # § 1-611.09(a-1): no one quoted text states the amount, so it is left null.
     pay:
       kind: 'salary'
       amount_cents: 24000000
       period: 'year'
       source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03'
-      quote: 'Notwithstanding subsection (a), as of December 21, 2001, the Chairman shall receive compensation, payable in equal installments, at a rate equal to ,000 less than the annual compensation of the Mayor.'
-      citation: "D.C. Code § 1-204.03(d) (,000 less than the Mayor's ,000 annual compensation under § 1-611.09(a-1))"
+      quote: 'Notwithstanding subsection (a), as of December 21, 2001, the Chairman shall receive compensation, payable in equal installments, at a rate equal to $10,000 less than the annual compensation of the Mayor.'
+      citation: "D.C. Code § 1-204.03(d) ($10,000 less than the Mayor's $250,000 annual compensation under § 1-611.09(a-1))"
+    next_pay:
+      kind: 'salary'
+      amount_cents: 27800000
+      period: 'year'
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03#d-2027'
+      quote: 'Notwithstanding subsection (a), as of December 21, 2001, the Chairman shall receive compensation, payable in equal installments, at a rate equal to $10,000 less than the annual compensation of the Mayor.'
+      citation: "D.C. Code § 1-204.03(d) ($10,000 less than the Mayor's $288,000 annual compensation under § 1-611.09(a-1), emergency amendment effective January 2, 2027 through March 16, 2027)"
     pay_range: null
     benefits: null
     eligibility:
@@ -306,6 +311,13 @@ statewide:
       source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09'
       quote: 'In accordance with § 1-204.21(d), effective January 2, 2023, the Mayor shall receive annual compensation in the amount of $250,000, which shall be payable in equal and periodic installments. The compensation shall not be subject to step, cost of living, or other increases.'
       citation: 'D.C. Code § 1-611.09(a-1)'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 28800000
+      period: 'year'
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09#a-1-2027'
+      quote: 'In accordance with § 1-204.21(d), effective January 2, 2027, the Mayor shall receive annual compensation in the amount of $288,000, which shall be payable in equal and periodic installments.'
+      citation: 'D.C. Code § 1-611.09(a-1) (emergency amendment effective January 2, 2027 through March 16, 2027)'
     pay_range: null
     benefits: null
     eligibility:
@@ -389,8 +401,6 @@ statewide:
         source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/23-101'
         quote: 'Prosecutions for violations of all police or municipal ordinances or regulations and for violations of all penal statutes in the nature of police or municipal regulations, where the maximum punishment is a fine only, or imprisonment not exceeding one year, shall be conducted in the name of the District of Columbia by the Corporation Counsel for the District of Columbia [Attorney General for the District of Columbia] or his assistants'
         citation: 'D.C. Code § 23-101(a)'
-    # D.C. Code § 1-611.09(b-1) pays the Attorney General as the Chairman, whose pay is the Mayor's
-    # less $10,000 (§ 1-204.03(d)): no one quoted text states the amount, so it is left null.
     pay:
       kind: 'salary'
       amount_cents: 24000000
@@ -398,6 +408,13 @@ statewide:
       source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09'
       quote: 'In accordance with § 1-301.85, the Attorney General shall receive compensation in an amount equal to the Chairman of the Council.'
       citation: 'D.C. Code § 1-611.09(b-1) and § 1-301.85(b) (equal to Chairman of the Council under § 1-204.03(d))'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 27800000
+      period: 'year'
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09#a-1-2027'
+      quote: 'In accordance with § 1-301.85, the Attorney General shall receive compensation in an amount equal to the Chairman of the Council.'
+      citation: 'D.C. Code § 1-611.09(b-1) and § 1-301.85(b) (equal to Chairman of the Council under § 1-204.03(d), $278,000 from January 2, 2027 through March 16, 2027)'
     pay_range: null
     benefits: null
     eligibility:

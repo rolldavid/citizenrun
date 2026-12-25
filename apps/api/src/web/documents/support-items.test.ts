@@ -74,8 +74,9 @@ describe('the money and record kinds of the /support form', () => {
     const lines = html.split('\n');
     const input = lines.findIndex((line) => line.includes('name="itemUrl"'));
     expect(lines[input]).toContain('aria-invalid="true"');
+    expect(lines[input]).toContain('aria-describedby="itemUrl-error"');
     expect(lines[input + 1]).toBe(
-      '<p role="alert">Use the item&#39;s own link on this site, from &quot;Report a problem&quot; or the share menu.</p>',
+      '<p role="alert" id="itemUrl-error">Use the item&#39;s own link on this site, from &quot;Report a problem&quot; or the share menu.</p>',
     );
     expect(lines.filter((line) => line.includes('role="alert"'))).toHaveLength(1);
   });
@@ -101,6 +102,7 @@ describe('the money and record kinds of the /support form', () => {
     const lines = html.split('\n');
     const input = lines.findIndex((line) => line.includes('name="sourceUrl"'));
     expect(lines[input]).toContain('aria-invalid="true"');
-    expect(lines[input + 1]).toContain('<p role="alert">');
+    expect(lines[input]).toContain('aria-describedby="sourceUrl-error"');
+    expect(lines[input + 1]).toContain('<p role="alert" id="sourceUrl-error">');
   });
 });

@@ -1,3 +1,4 @@
+import { seatsNotKnown, sentOrNull } from '@citizenrun/shared';
 import type {
   FieldMeta,
   OfficeDetail,
@@ -167,7 +168,7 @@ function retentionNextOf(
   if (next === null || next.kind !== 'retention') {
     return null;
   }
-  const upNext = holder.seatUpNext ?? (office.seats === 1 ? true : null);
+  const upNext = holder.seatUpNext ?? (!seatsNotKnown(office) && office.seats === 1 ? true : null);
   return upNext === true ? next.electionDate : null;
 }
 
@@ -207,6 +208,10 @@ export function officeDepthOf(office: OfficeDetail): OfficeDepth {
       party: partyFactsOf(holder.person, office.partisan, holder.partyLabel),
       since: { value: holder.since, proof: proofOf(holder.fieldMeta.since) },
       termEndsOn: { value: holder.termEnd, proof: proofOf(holder.fieldMeta.termEnd) },
+      termEndedOn: {
+        value: sentOrNull(holder.termEndedOn),
+        proof: proofOf(holder.fieldMeta.termEndedOn),
+      },
       retentionNext: retentionNextOf(office, holder),
     })),
     candidates: office.candidates.map((candidacy) => ({
@@ -266,12 +271,18 @@ export function personDepthOf(
       current?.partyLabel ?? person.partyLabel,
       person.fieldMeta.party,
     ),
-    // A seat's dates carry no FieldMeta.
-    seats: person.seats.map((seat) => ({
-      officeId: seat.office.id,
-      since: { value: seat.since, proof: null },
-      termEndsOn: { value: seat.termEnd, proof: null },
-    })),
+    seats: person.seats.map((seat) => {
+      const fieldMeta = sentOrNull(seat.fieldMeta);
+      return {
+        officeId: seat.office.id,
+        since: { value: seat.since, proof: proofOf(fieldMeta?.since) },
+        termEndsOn: { value: seat.termEnd, proof: proofOf(fieldMeta?.termEnd) },
+        termEndedOn: {
+          value: sentOrNull(seat.termEndedOn),
+          proof: proofOf(fieldMeta?.termEndedOn),
+        },
+      };
+    }),
     nextElection: {
       value: next?.electionDate ?? null,
       proof:

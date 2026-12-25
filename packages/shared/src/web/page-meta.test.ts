@@ -197,6 +197,7 @@ const OFFICE: OfficeMetaInput = {
   title: 'County Clerk',
   jurisdiction: { name: 'Fixture County', state: 'ZZ' },
   retiredAt: null,
+  endedOn: null,
 };
 const SENTENCES = [
   'County Clerk, Fixture County.',
@@ -257,6 +258,11 @@ describe('the public page heads', () => {
       SENTENCES,
       ctx(),
     );
+    expect(meta.robots).toBe('noindex');
+  });
+
+  it('an office whose government has ended is noindex', () => {
+    const meta = officePageMeta({ ...OFFICE, endedOn: '2026-06-30' }, SENTENCES, ctx());
     expect(meta.robots).toBe('noindex');
   });
 
@@ -328,14 +334,32 @@ describe('the public page heads', () => {
     [person('won'), 'Fixture Person won the election for Mayor, Fixture City, ZZ.'],
     [
       person('lost', [
-        { current: false, office: RACE_OFFICE },
-        { current: true, office: HOLDER_OFFICE },
+        { current: false, termEndedOn: null, office: RACE_OFFICE },
+        { current: true, termEndedOn: null, office: HOLDER_OFFICE },
       ]),
       'Fixture Person holds the office of County Treasurer, Fixture County, ZZ.',
+    ],
+    // D-1111: a term that ended with no successor on file is never said to be held.
+    [
+      person(null, [{ current: true, termEndedOn: '2027-01-04', office: HOLDER_OFFICE }]),
+      'Fixture Person held the office of County Treasurer, Fixture County, ZZ. Term ended, successor not confirmed.',
+    ],
+    [
+      person(null, [{ current: false, termEndedOn: '2027-01-04', office: HOLDER_OFFICE }]),
+      'Fixture Person, from public records.',
     ],
     [person('withdrawn'), 'Fixture Person, from public records.'],
     [person(null), 'Fixture Person, from public records.'],
   ];
+
+  it('a seat with no word on the end of its term is held', () => {
+    const seat = { current: true, termEndedOn: null, office: HOLDER_OFFICE };
+    const older = structuredClone(seat);
+    Reflect.deleteProperty(older, 'termEndedOn');
+    expect(personPageMeta(person(null, [older]), ctx())).toEqual(
+      personPageMeta(person(null, [seat]), ctx()),
+    );
+  });
 
   it('person descriptions follow the newest candidacy', () => {
     for (const [input, expected] of PERSON_CASES) {

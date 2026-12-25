@@ -1,0 +1,269 @@
+import type { SearchResult } from '@citizenrun/shared';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { createElement } from 'react';
+import type { JSX, ReactElement } from 'react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { writeMeToCache } from '@/features/system';
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
+import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { fixturePost } from '@/lib/view-models/__fixtures__/social';
+import { queryClient } from '@/platform/query-client';
+import type { PickedPhoto } from '@/platform/upload';
+import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub } from '@/test/api-stub';
+import { linksFake } from '@/test/platform/links';
+import { uploadFake } from '@/test/platform/upload';
+import { renderWithProviders, setViewport } from '@/test/render';
+import { resetRouterMock, routerCalls, setScreenFocused } from '@/test/router-mock';
+import { ToastHost } from '@/ui/components/toast';
+import { useFullScreen } from '@/ui/shells/full-screen';
+
+import { loadStudio } from '../components/studio-loader';
+import { postUpload } from '../data/post-upload';
+import { CreateScreen } from '../screens/create-screen';
+
+// Create as a phone holds it: one screen, mounted once, that every post of a session is made on.
+
+// The image library does not load in this environment: this stands in for the view a photo is
+// drawn with.
+vi.mock('expo-image', () => ({
+  Image: (props: Record<string, unknown>): ReactElement =>
+    createElement('div', { 'data-photo': props['recyclingKey'] }),
+}));
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
+vi.mock('expo-router', async () => {
+  const { routerModule } = await import('@/test/router-mock');
+  const { TestLink, useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  return {
+    ...routerModule,
+    Link: TestLink,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+  };
+});
+// react-native-safe-area-context 5.11.1 and react-native-svg 15.16.0 name their CommonJS builds as
+// `main`, which load the phone files; the module builds are the ones that run on the web.
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
+let stub: ApiStub;
+
+function photo(n: number): PickedPhoto {
+  return {
+    kind: 'photo',
+    previewUri: `blob:fixture-${String(n)}`,
+    width: 1080,
+    height: 1350,
+    mimeType: 'image/jpeg',
+    fileSize: 1000 * n,
+  };
+}
+
+/** Whether a tab's screen has asked for the room of the tab bar, as the tab navigator reads it. */
+function Bar(): JSX.Element {
+  return <output data-testid="bar">{useFullScreen() ? 'hidden' : 'shown'}</output>;
+}
+
+const bar = () => screen.getByTestId('bar').textContent;
+const has = (testID: string) => screen.queryByTestId(testID) !== null;
+const chosenTags = () => screen.queryAllByTestId(/^post\.tag-office-chosen-/u);
+const caption = () => screen.getByTestId<HTMLTextAreaElement>('post.caption-field');
+
+function press(testID: string): void {
+  fireEvent.click(screen.getByTestId(testID));
+}
+
+/** Leaves the tab for Home, or comes back to it: the screen stays mounted. */
+function front(focused: boolean): void {
+  act(() => {
+    setScreenFocused(focused);
+  });
+}
+
+async function choosePhoto(n: number): Promise<void> {
+  uploadFake.scriptPickPostMedia({ kind: 'picked', items: [photo(n)], truncated: false });
+  press('post.file-input');
+  await screen.findByTestId('post.crop-confirm');
+}
+
+async function toDetails(n: number): Promise<void> {
+  await choosePhoto(n);
+  press('post.crop-confirm');
+  await screen.findByTestId('post.caption-field');
+}
+
+async function open(): Promise<void> {
+  renderWithProviders(
+    <QueryClientProvider client={queryClient.get()}>
+      <ToastHost>
+        <CreateScreen />
+        <Bar />
+      </ToastHost>
+    </QueryClientProvider>,
+  );
+  await screen.findByTestId('post.studio');
+}
+
+/** The body of each post sent, in order. */
+const posts = () =>
+  stub.requests
+    .filter((request) => request.method === 'POST' && request.path === '/v1/posts')
+    .map((request) => request.body);
+
+beforeAll(async () => {
+  await loadStudio();
+}, 60_000);
+
+beforeEach(() => {
+  setViewport(390, 844);
+  stub = installApiStub([
+    {
+      method: 'POST',
+      path: '/v1/uploads',
+      reply: (_request, index) =>
+        json(201, {
+          uploadId: `01890000-0000-7000-8000-${String(900 + index).padStart(12, '0')}`,
+          key: `incoming/fixture-${String(index)}`,
+          method: 'POST',
+          url: 'https://bucket.example.test/upload',
+          fields: {},
+          headers: {},
+          maxBytes: 20_000_000,
+          expiresAt: new Date(Date.now() + 300_000).toISOString(),
+        }),
+    },
+    {
+      method: 'POST',
+      path: '/v1/posts',
+      reply: (request) => {
+        const body = request.body as { id: string }; // the stub hands the parsed JSON body
+        return json(201, fixturePost({ id: body.id, status: 'processing' }));
+      },
+    },
+    {
+      method: 'GET',
+      path: '/v1/search',
+      reply: (request) => {
+        const empty: SearchResult = { searchId: null, intent: 'name', powers: [], items: [] };
+        const office = { kind: 'office', office: fixtureOfficeSummary(), via: 'name' } as const;
+        return json(
+          200,
+          request.query.type === 'office'
+            ? { ...empty, items: [{ ...office, powerId: null }] }
+            : empty,
+        );
+      },
+    },
+  ]);
+  configureTestApiClient();
+  markNavigationReady();
+  postUpload.resetForTests();
+  writeMeToCache(queryClient.get(), fixtureMe({ newAccountUntil: '2020-01-01T00:00:00.000Z' }));
+});
+
+afterEach(() => {
+  postUpload.resetForTests();
+  vi.unstubAllGlobals();
+  resetRouterMock();
+  resetNavigationState();
+});
+
+describe('Create on a phone, over a session', () => {
+  it('makes two posts from the same screen, with the tab bar on Home after each', async () => {
+    await open();
+    for (const n of [1, 2]) {
+      front(true);
+      expect(has('post.file-input'), String(n)).toBe(true);
+      expect(bar()).toBe('shown');
+      await toDetails(n);
+      expect(bar()).toBe('hidden');
+      expect(caption().value).toBe('');
+      fireEvent.change(caption(), { target: { value: `Caption ${String(n)}` } });
+      press('post.submit');
+      expect(routerCalls).toHaveLength(n);
+      expect(routerCalls.at(-1)).toEqual({ op: 'replace', path: '/' });
+      front(false);
+      expect(bar()).toBe('shown');
+      await vi.waitFor(() => {
+        expect(postUpload.postedSeq()).toBe(n);
+      });
+    }
+    expect(posts()).toMatchObject([{ caption: 'Caption 1' }, { caption: 'Caption 2' }]);
+    expect(new Set(postUpload.recentPostIds()).size).toBe(2);
+  });
+
+  it('starts again after a discard with nothing of the discarded post', async () => {
+    await open();
+    await toDetails(1);
+    fireEvent.change(caption(), { target: { value: 'A discarded caption' } });
+    press('post.tag-row');
+    fireEvent.change(await screen.findByTestId('post.tag-office-search'), {
+      target: { value: 'fixture' },
+    });
+    fireEvent.click(await screen.findByTestId('post.tag-office-office'));
+    expect(chosenTags()).not.toHaveLength(0);
+    press('post.tag-sheet-grabber');
+    press('post.back');
+    await screen.findByTestId('post.crop-confirm');
+    press('post.back');
+    press('post.discard');
+    front(false);
+    expect(bar()).toBe('shown');
+
+    front(true);
+    expect(has('post.file-input')).toBe(true);
+    await toDetails(2);
+    expect(caption().value).toBe('');
+    expect(chosenTags()).toHaveLength(0);
+    press('post.submit');
+    await vi.waitFor(() => {
+      expect(posts()).toMatchObject([{ caption: null, tags: [] }]);
+    });
+  });
+
+  it('gives the tab bar back while it is behind, and keeps what is being made', async () => {
+    await open();
+    await choosePhoto(1);
+    expect(bar()).toBe('hidden');
+    front(false);
+    expect(bar()).toBe('shown');
+    front(true);
+    expect(bar()).toBe('hidden');
+    expect(has('post.crop-confirm')).toBe(true);
+  });
+
+  it("takes the system's Back as its own while something is being made", async () => {
+    await open();
+    // At the start it is the system's: it leaves for Home.
+    expect(linksFake.pressBack()).toBe(false);
+    await toDetails(1);
+    act(() => {
+      expect(linksFake.pressBack()).toBe(true);
+    });
+    await screen.findByTestId('post.crop-confirm');
+    act(() => {
+      linksFake.pressBack();
+    });
+    expect(has('post.discard-dialog')).toBe(true);
+    // Back over the question keeps the post.
+    act(() => {
+      linksFake.pressBack();
+    });
+    expect(has('post.crop-confirm')).toBe(true);
+    expect(routerCalls).toEqual([]);
+    // Behind another tab it is not Create's.
+    front(false);
+    expect(linksFake.pressBack()).toBe(false);
+  });
+});

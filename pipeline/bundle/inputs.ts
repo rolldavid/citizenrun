@@ -54,6 +54,8 @@ import { z } from 'zod';
 import { ledgerMonth, readStopped } from '../extract/ledger.ts';
 import { NoticeRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
+import { DIRECTORY_FUNNEL_FILE, DirectoryFunnelRowSchema } from './directory-funnel.ts';
+import type { DirectoryFunnelRow } from './directory-funnel.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import {
   loadBoundarySources,
@@ -208,6 +210,7 @@ export type StateInputs = {
     readonly officeholders: readonly BOfficeholder[];
     readonly facts: readonly Fact[];
     readonly assets: readonly AssetRow[];
+    readonly directory_funnel?: readonly DirectoryFunnelRow[];
   };
   /** PIPE-derived's derived holders, their people and its facts; absent or empty without an output. */
   readonly derive?: {
@@ -234,7 +237,7 @@ export type StateInputs = {
   /**
    * Stage 7's registered voters from the newest complete `s07-registration` output, with its
    * counters (PIPE-registration), and its facts: party committee offices' `electorate` from
-   * the state's registration by party (R-037); none without one.
+   * the state's registration by party; none without one.
    */
   readonly registration?: {
     readonly meta: StageMeta | null;
@@ -399,6 +402,24 @@ async function listingWebsites(
   return counts;
 }
 
+async function readOptionalDirectoryFunnel(
+  ctx: RunContext,
+  local: Awaited<ReturnType<typeof stageReader>>,
+  state: string,
+): Promise<readonly DirectoryFunnelRow[]> {
+  try {
+    return await local.rows(DIRECTORY_FUNNEL_FILE, DirectoryFunnelRowSchema);
+  } catch (error) {
+    if (!(error instanceof StageFileInvalid)) throw error;
+    ctx.log.warn('bundle.directory_funnel_unreadable', {
+      state,
+      file: DIRECTORY_FUNNEL_FILE,
+      lineNumber: error.lineNumber,
+    });
+    return [];
+  }
+}
+
 async function readState(
   ctx: RunContext,
   state: string,
@@ -519,6 +540,7 @@ async function readState(
       officeholders: await local.rows('officeholders', BOfficeholderSchema),
       facts: await local.rows('facts', FactSchema),
       assets: await local.rows('assets', AssetRowSchema),
+      directory_funnel: await readOptionalDirectoryFunnel(ctx, local, state),
     },
     derive: {
       meta: derive.meta,

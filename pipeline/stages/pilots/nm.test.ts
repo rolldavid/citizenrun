@@ -237,9 +237,10 @@ describe('New Mexico, the merged template', () => {
       1,
       STATE_DISTRICT,
     ]);
-    expect(datesOf(statewide, STATE, 'Governor of New Mexico')).toEqual(
-      partisan('2026-06-02', '2026-11-03'),
-    );
+    expect(datesOf(statewide, STATE, 'Governor of New Mexico')).toEqual([
+      ...partisan('2026-06-02', '2026-11-03'),
+      ['2030-11-05', 'general', null],
+    ]);
 
     // Counties: Bernalillo's five commission districts (4-38-3(A)), its row officers, its district
     // attorney, and the courts family's county offices (the Second Judicial District's 31 judges,
@@ -424,9 +425,10 @@ describe('New Mexico, the merged template', () => {
     // 2026 proclamation's Bernalillo County block); the party filing day the second Tuesday of
     // March (1-8-26(B)), independents and write-ins the twenty-third day after the primary
     // (1-8-52(A), 1-8-66(A)).
-    expect(datesOf(counties, BERNALILLO_COUNTY, 'Bernalillo County Sheriff')).toEqual(
-      partisan('2026-06-02', '2026-11-03'),
-    );
+    expect(datesOf(counties, BERNALILLO_COUNTY, 'Bernalillo County Sheriff')).toEqual([
+      ...partisan('2026-06-02', '2026-11-03'),
+      ['2030-11-05', 'general', null],
+    ]);
     expect(datesOf(counties, BERNALILLO_COUNTY, 'Bernalillo County Clerk')).toEqual(
       partisan('2028-06-06', '2028-11-07'),
     );
@@ -439,6 +441,14 @@ describe('New Mexico, the merged template', () => {
         [
           ['independent', '2026-06-25', '2026-06-25'],
           ['write_in', '2026-06-25', '2026-06-25'],
+        ],
+      ],
+      [
+        '2030-11-05',
+        'general',
+        [
+          ['independent', '2030-06-27', '2030-06-27'],
+          ['write_in', '2030-06-27', '2030-06-27'],
         ],
       ],
     ]);
@@ -478,6 +488,14 @@ describe('New Mexico, the merged template', () => {
         [
           ['nonpartisan', '2026-01-06', '2026-01-06'],
           ['write_in', '2026-01-13', '2026-01-13'],
+        ],
+      ],
+      [
+        '2030-03-05',
+        'general',
+        [
+          ['nonpartisan', '2030-01-08', '2030-01-08'],
+          ['write_in', '2030-01-15', '2030-01-15'],
         ],
       ],
     ]);

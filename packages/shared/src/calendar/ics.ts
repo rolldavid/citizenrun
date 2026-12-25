@@ -6,8 +6,8 @@ import type { TFunction } from '../i18n/format/t-function.ts';
 
 export type CalendarEventKind = 'opens' | 'deadline' | 'petition' | 'election';
 
-/** A dated event's day and its proof: YYYY-MM-DD, the https source, the ISO instant it was checked. */
-export type CalendarDate = { date: string; sourceUrl: string | null; checkedAt: string | null };
+/** A dated event's day, YYYY-MM-DD, and its https source. */
+export type CalendarDate = { date: string; sourceUrl: string | null };
 
 /** One declaration's office and dates; it carries no ballot line, party, plan or progress (INV-06). */
 export type CalendarDeclaration = {
@@ -23,6 +23,11 @@ export type CalendarDeclaration = {
   deadline: (CalendarDate & { closesTime: string | null }) | null;
   petition: CalendarDate | null;
   election: CalendarDate | null;
+  /**
+   * The ISO instant these dates last changed or gave way to later ones. It never goes back, unlike
+   * the check time of the date shown: the next election's may be older than the one that passed.
+   */
+  changedAt: string;
 };
 
 export type BuildCalendarInput = {
@@ -39,7 +44,7 @@ export type BuildCalendarInput = {
 
 /** The 12-hour refresh hint of the calendar (D-252). */
 const CALENDAR_TTL_SECONDS = 43_200;
-/** 2026-01-01T00:00:00Z: the epoch of SEQUENCE, and DTSTAMP when a date was never checked (L-ics). */
+/** 2026-01-01T00:00:00Z: the epoch of SEQUENCE (L-ics). */
 const SEQUENCE_EPOCH_SECONDS = 1_767_225_600;
 /** SEQUENCE counts minutes since its epoch (L-ics). */
 const SEQUENCE_STEP_SECONDS = 60;
@@ -60,12 +65,9 @@ function utcMidnight(date: string): Date {
   return instant;
 }
 
-/** The checked time in milliseconds, or null; RangeError when it is not an instant. */
-function checkedMs(checkedAt: string | null): number | null {
-  if (checkedAt === null) {
-    return null;
-  }
-  const ms = Date.parse(checkedAt);
+/** An ISO instant in milliseconds; RangeError when it is not one. */
+function instantMs(instant: string): number {
+  const ms = Date.parse(instant);
   if (Number.isNaN(ms)) {
     throw new RangeError('Not an instant.');
   }
@@ -96,6 +98,11 @@ export function buildCalendar(input: BuildCalendarInput): string {
 
   for (const declaration of input.declarations) {
     const vars = { office: declaration.officeTitle, place: declaration.placeName };
+    const changed = instantMs(declaration.changedAt);
+    const sequence = Math.max(
+      0,
+      Math.floor((changed / MS_PER_SECOND - SEQUENCE_EPOCH_SECONDS) / SEQUENCE_STEP_SECONDS),
+    );
     for (const kind of EVENT_KINDS) {
       const value = dateOf(declaration, kind);
       if (value === null) {
@@ -132,7 +139,6 @@ export function buildCalendar(input: BuildCalendarInput): string {
       }
       lines.push(url, t('common:confirmBeforeFiling'));
 
-      const checked = checkedMs(value.checkedAt);
       cal.createEvent({
         id: `${declaration.declarationId}-${kind}@${input.uidHost}`,
         start,
@@ -140,17 +146,9 @@ export function buildCalendar(input: BuildCalendarInput): string {
         summary,
         description: lines.join('\n'),
         url,
-        stamp: new Date(checked ?? SEQUENCE_EPOCH_SECONDS * MS_PER_SECOND),
-        sequence:
-          checked === null
-            ? 0
-            : Math.max(
-                0,
-                Math.floor(
-                  (checked / MS_PER_SECOND - SEQUENCE_EPOCH_SECONDS) / SEQUENCE_STEP_SECONDS,
-                ),
-              ),
-        ...(checked === null ? {} : { lastModified: new Date(checked) }),
+        stamp: new Date(changed),
+        sequence,
+        lastModified: new Date(changed),
       });
     }
   }

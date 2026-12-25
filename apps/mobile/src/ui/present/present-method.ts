@@ -14,7 +14,12 @@ import { presentLine } from './present-line';
 export type MethodPageT = TFunction<readonly ['common', 'method', 'record']>;
 
 /** A label and its value, as a fact row takes them. */
-export type MethodFact = { label: string; value: DisplayValue };
+export type MethodFact = {
+  label: string;
+  value: DisplayValue;
+  /** The value is a sentence, a phrase or a list in words: text to read, not a figure. */
+  prose?: boolean;
+};
 
 type MoneyTopic = NonNullable<MoneyMethod['topics']>[number];
 type Cells = MethodTableProps['rows'][number]['cells'];
@@ -76,13 +81,23 @@ export function presentTopicFacts(
   showLabel: string | null;
 } {
   const count = (value: number): DisplayValue => known(formatNumber(value, ctx.locale));
-  const rows: MethodFact[] = [{ label: t('method:topics.subject'), value: known(topic.subject) }];
+  const rows: MethodFact[] = [
+    { label: t('method:topics.subject'), value: known(topic.subject), prose: true },
+  ];
   // A list with nothing in it has no row: a row with no words would read as a gap.
   if (topic.scanTerms.length > 0) {
-    rows.push({ label: t('method:topics.terms'), value: known(listOf(topic.scanTerms, t)) });
+    rows.push({
+      label: t('method:topics.terms'),
+      value: known(listOf(topic.scanTerms, t)),
+      prose: true,
+    });
   }
   if (topic.exclusions.length > 0) {
-    rows.push({ label: t('method:topics.exclusions'), value: known(listOf(topic.exclusions, t)) });
+    rows.push({
+      label: t('method:topics.exclusions'),
+      value: known(listOf(topic.exclusions, t)),
+      prose: true,
+    });
   }
   rows.push(
     { label: t('method:topics.queued'), value: count(topic.queued) },
@@ -178,14 +193,15 @@ export function presentRubricIssues(
     version: t('method:rubric.version', { version: issue.version }),
     families: issue.families.map((family) => {
       const rows: MethodFact[] = [
-        { label: t('method:rubric.outcome'), value: known(family.outcomeName) },
-        { label: t('method:rubric.advancing'), value: known(family.effectPhrase) },
-        { label: t('method:rubric.reversing'), value: known(family.reversePhrase) },
+        { label: t('method:rubric.outcome'), value: known(family.outcomeName), prose: true },
+        { label: t('method:rubric.advancing'), value: known(family.effectPhrase), prose: true },
+        { label: t('method:rubric.reversing'), value: known(family.reversePhrase), prose: true },
       ];
       if (family.exclusions.length > 0) {
         rows.push({
           label: t('method:rubric.exclusions'),
           value: known(listOf(family.exclusions, t)),
+          prose: true,
         });
       }
       if (family.country !== null) {
@@ -213,9 +229,9 @@ export function presentMotionRules(
       caption: body.bodyName,
       columns: [
         { id: 'kind', header: t('record:ui.column.kind') },
-        { id: 'examples', header: t('record:ui.column.examples') },
-        { id: 'yes', header: t('record:ui.column.yes') },
-        { id: 'treated', header: t('record:ui.column.treated') },
+        { id: 'examples', header: t('record:ui.column.examples'), prose: true },
+        { id: 'yes', header: t('record:ui.column.yes'), prose: true },
+        { id: 'treated', header: t('record:ui.column.treated'), prose: true },
       ],
       rows: body.kinds.map((kind, index) => ({
         id: String(index),
@@ -374,7 +390,7 @@ export function presentCoverage(
         testID: `${TABLE_IDS.coverage}-${String(place)}`,
       },
       reasons: bodies.flatMap((body) =>
-        body.reason === null ? [] : [{ label: body.name, value: known(body.reason) }],
+        body.reason === null ? [] : [{ label: body.name, value: known(body.reason), prose: true }],
       ),
       minutes: bodies.flatMap((body) =>
         body.minutesUrl === null

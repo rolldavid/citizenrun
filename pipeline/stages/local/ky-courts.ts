@@ -1,12 +1,13 @@
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import {
   kyCourtFact,
+  kyCourtPeriod,
   kyPages,
   kyPosition,
   KY_COURTS,
+  type KyCourtKind,
   type KyPage,
 } from '../../sources/state-local-rosters/ky-courts.ts';
-import { kyPeriod } from '../../sources/state-local-rosters/ky.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts';
@@ -182,14 +183,15 @@ export function kyCourtSeats(input: Input): RosterHolding[] {
     { payload } = read,
     { key } = KY_COURTS;
   const at = payload.attempted_at?.[key] ?? read.read_at,
-    day = at.slice(0, 10);
+    day = at.slice(0, 10),
+    nowDay = now.toISOString().slice(0, 10);
   if (
     read.state !== 'KY' ||
     read.source !== 'directories' ||
     payload.outcomes[key] !== 'ok' ||
     payload.retained_checks?.[key] !== undefined ||
-    !kyPeriod(day) ||
-    !kyPeriod(now.toISOString().slice(0, 10)) ||
+    !kyCourtPeriod(day) ||
+    !kyCourtPeriod(nowDay) ||
     !(Date.parse(at) <= Date.parse(read.read_at)) ||
     Date.parse(read.read_at) > now.getTime() ||
     now.getTime() - Date.parse(at) > 7 * 86400000
@@ -209,6 +211,9 @@ export function kyCourtSeats(input: Input): RosterHolding[] {
       refs.filter((q) => q.district_key === r.district_key || q.slug === r.slug).length !== 1
     )
       continue;
+    const kind: KyCourtKind =
+      s.area === null ? 'clerk' : s.area.startsWith('court-circuit-') ? 'circuit' : 'district';
+    if (!kyCourtPeriod(day, kind) || !kyCourtPeriod(nowDay, kind)) continue;
     const judges = grouped(s, rows, day, r.seats);
     if (!judges) continue;
     for (const id of judges.keys()) {

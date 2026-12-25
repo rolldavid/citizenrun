@@ -13,6 +13,7 @@ import {
   VOIDED_MEMBER_AIPAC_DIRECT,
   WAHAB_JSTREETPAC_EARMARKED,
 } from './__fixtures__/worked-examples.ts';
+import { PLATFORM_GIFTS_MIN_CENTS } from './constants.ts';
 import {
   LIMITS_FOOTER,
   NO_REGISTRATION_THRESHOLD_CENTS,
@@ -24,6 +25,7 @@ import {
   rowLineMissing,
   rowLines,
 } from './lines.ts';
+import type { NoReport } from './lines.ts';
 import { isListed } from './row-order.ts';
 import { isSmallGroup } from './small-group.ts';
 import {
@@ -742,18 +744,26 @@ describe('periodLines', () => {
     expect(period({ lobbyistPacCents: null }).registrantTotal).toBeNull();
   });
 
-  it('individuals total: sends a missing total as null', () => {
+  it('individuals total: a missing unitemised total leaves the itemised one alone', () => {
     expect(period({ individualUnitemisedCents: null }).individualsTotal).toEqual(
-      line('money.individuals_total', {
-        itemizedCents: 300_000_000,
-        unitemizedCents: null,
-        cycle: 2026,
-      }),
+      line('money.individuals_itemized', { itemizedCents: 300_000_000, cycle: 2026 }),
     );
     expect(
       period({ individualItemisedCents: null, individualUnitemisedCents: null }).individualsTotal,
     ).toBeNull();
     expect(period({ coverage: 'no_committee_link' }).individualsTotal).toBeNull();
+  });
+
+  it('individuals total: an unitemised amount fewer than five people may have given is not said', () => {
+    const said = (cents: number) =>
+      period({ individualUnitemisedCents: cents }).individualsTotal?.values['unitemizedCents'];
+    expect([1, 80_000, 80_001, 0].map(said)).toEqual([undefined, undefined, 80_001, 0]);
+    expect(period({ individualUnitemisedCents: 80_000 }).individualsTotal?.template).toBe(
+      'money.individuals_itemized',
+    );
+    expect(
+      period({ individualItemisedCents: null, individualUnitemisedCents: 80_000 }).individualsTotal,
+    ).toBeNull();
   });
 
   it('a covered period with spending not loaded is unchecked', () => {
@@ -782,8 +792,34 @@ describe('coverageLine', () => {
     ['window_gap', line('money.window_gap', { cycle: 2026 })],
     ['not_covered', line('money.not_covered', {})],
     ['no_data_source', line('money.not_covered', {})],
+    ['no_report', line('money.no_report_exempt', {})],
   ])('%s', (coverage, expected) => {
-    expect(coverageLine(coverage, NAME, 2026)).toEqual(expected);
+    const known = { reason: 'office_exempt', thresholdCents: null } as const;
+    // A reason is read for no_report alone, whatever is stored beside another coverage.
+    expect(coverageLine(coverage, NAME, 2026, known)).toEqual(expected);
+  });
+
+  it('each known reason for no report has its own sentence', () => {
+    const of = (reason: NoReport['reason'], thresholdCents: number | null) =>
+      coverageLine('no_report', NAME, 2026, { reason, thresholdCents });
+    expect(of('office_exempt', null)).toEqual(line('money.no_report_exempt', {}));
+    expect(of('declared_under', 200_000)).toEqual(
+      line('money.no_report_declared', { thresholdCents: 200_000 }),
+    );
+    expect(of('none_listed', null)).toEqual(line('money.no_report_none_listed', {}));
+    expect(of('none_on_file', 100_000)).toEqual(
+      line('money.no_report_none_on_file', { thresholdCents: 100_000 }),
+    );
+  });
+
+  it('a reason that is missing, or lacks the amount it names, claims nothing', () => {
+    const notCovered = line('money.not_covered', {});
+    expect(coverageLine('no_report', NAME, 2026, null)).toEqual(notCovered);
+    for (const reason of ['declared_under', 'none_on_file'] as const) {
+      expect(coverageLine('no_report', NAME, 2026, { reason, thresholdCents: null })).toEqual(
+        notCovered,
+      );
+    }
   });
 
   it('the threshold and the footer', () => {
@@ -1042,6 +1078,21 @@ describe('rowLines for Form 3L and state rows', () => {
     expect(hasRowLine({ ...STATE_IE_ROW, amountNetCents: 100_000 })).toBe(true);
   });
 
+  it('a state spending row names the election year where the scope is kept by it', () => {
+    const lineOf = (position: 'support' | 'oppose') =>
+      rowLines({ ...STATE_IE_ROW, position }, { ...M16_ROW_CONTEXT, stateWindow: { year: 2025 } })
+        .line;
+    expect(lineOf('support').template).toBe('money.state_ie_support_year');
+    expect(lineOf('oppose')).toEqual(
+      line('money.state_ie_oppose_year', {
+        entity: STATE_IE_ROW.committee.name,
+        amountCents: STATE_IE_ROW.amountNetCents,
+        name: M16_ROW_CONTEXT.personName,
+        year: 2025,
+      }),
+    );
+  });
+
   it('a Form 3L row of one cent has a line', () => {
     const oneCent = { ...BUNDLED_ROW, amountNetCents: 1 };
     expect(hasRowLine(oneCent)).toBe(true);
@@ -1147,6 +1198,25 @@ describe('periodLines platform totals', () => {
   it('a platform total resting on four contributions gives no line and one on five gives one', () => {
     expect(one({ contributionCount: 4 })).toEqual([]);
     expect(one({ contributionCount: 5 })).toHaveLength(1);
+  });
+
+  it('the gifts and their average are named only from the amount that proves five givers', () => {
+    const plain = (amountCents: number) =>
+      line('money.platform_total', { platform: 'FIXTURE PLATFORM TWO', amountCents, cycle: 2026 });
+    expect(PLATFORM_GIFTS_MIN_CENTS).toBe(10_000_000);
+    expect(one({ amountCents: 9_999_999, contributionCount: 900 })).toEqual([plain(9_999_999)]);
+    expect(one({ amountCents: 10_000_000, contributionCount: 900 })).toEqual([
+      line('money.platform_total_gifts', {
+        platform: 'FIXTURE PLATFORM TWO',
+        amountCents: 10_000_000,
+        giftCount: 900,
+        averageCents: 11_111,
+        cycle: 2026,
+      }),
+    ]);
+    // The amount alone does not make four gifts sayable.
+    expect(one({ amountCents: 10_000_000, contributionCount: 4 })).toEqual([]);
+    expect(one({ amountCents: 10_000_000, contributionCount: 5 })[0]?.values['giftCount']).toBe(5);
   });
 
   it('a platform total of zero gives no line', () => {

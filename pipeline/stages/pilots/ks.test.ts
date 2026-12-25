@@ -496,16 +496,29 @@ describe('Kansas, the merged template', () => {
     const schools = capture('schools');
     const districts = capture('special-districts');
     const others = capture('special-districts/others');
+    // Merriam Drainage District (3-seat board) and Cross Creek Watershed Joint District 42 (board
+    // with seat_count_known: false) are now classified under drainage-district / watershed-district.
+    expect(
+      officesOf(districts, MERRIAM_DRAINAGE).map((o) => [
+        o.office_type_id,
+        o.title,
+        o.seats,
+        o.placeholder,
+      ]),
+    ).toEqual([['soil-water-conservation-board', 'Merriam Drainage District Board', 3, false]]);
+    expect(
+      officesOf(districts, CROSS_CREEK_WATERSHED).map((o) => [
+        o.office_type_id,
+        o.title,
+        o.seats,
+        o.placeholder,
+      ]),
+    ).toEqual([
+      ['soil-water-conservation-board', 'Cross Creek Watershed Joint District 42 Board', 1, false],
+    ]);
     for (const [run, key, type, title] of [
       [schools, FORT_LEAVENWORTH, 'school-board', 'Fort Leavenworth Unified School District 207'],
       [schools, WASHBURN, 'school-board', 'Washburn University of Topeka'],
-      [districts, MERRIAM_DRAINAGE, 'special-district-other', 'Merriam Drainage District'],
-      [
-        districts,
-        CROSS_CREEK_WATERSHED,
-        'special-district-other',
-        'Cross Creek Watershed Joint District 42',
-      ],
       [others, LINN_BOURBON_HOSPITAL, 'special-district-other', 'Linn Bourbon Hospital District 1'],
     ] as const) {
       const offices = officesOf(run, key);
@@ -558,7 +571,10 @@ describe('Kansas, the merged template', () => {
     const statewide = capture('statewide');
     // The executive officers: every fourth year from 1978 (K.S.A. 25-101a(a)): 2026.
     for (const [title] of EXECUTIVES) {
-      expect(datesOf(statewide, STATE, title), title).toEqual(Y2026);
+      expect(datesOf(statewide, STATE, title), title).toEqual([
+        ...Y2026,
+        '2030-11-05 general null',
+      ]);
     }
     expect(datesOf(statewide, STATE, TRUSTEES)).toEqual([]);
     const ref = (district: string) => {
@@ -577,6 +593,7 @@ describe('Kansas, the merged template', () => {
     expect(datesOf(four, JOHNSON, 'Johnson County Board of County Commissioners Chair')).toEqual([
       '2026-08-04 primary null',
       '2026-11-03 general null',
+      '2030-11-05 general null',
     ]);
     expect(datesOf(four, WALLACE, 'Wallace County Commissioner, District 2')).toEqual([]);
     // City offices in odd years (25-21a01(a)); Overland Park's mayor in 2029 (2025's general is
@@ -587,7 +604,10 @@ describe('Kansas, the merged template', () => {
       '2029-08-07 primary null',
       '2029-11-06 general null',
     ]);
-    expect(datesOf(municipal, WAKARUSA, 'Wakarusa township Clerk')).toEqual(Y2026);
+    expect(datesOf(municipal, WAKARUSA, 'Wakarusa township Clerk')).toEqual([
+      ...Y2026,
+      '2030-11-05 general null',
+    ]);
     expect(datesOf(municipal, WAKARUSA, 'Wakarusa township Trustee')).toEqual(Y2028);
     // School and college boards in odd years (25-2010, 71-1413); the State Board's odd positions
     // in 2026, even ones in 2028 (25-1906(b)).
@@ -595,7 +615,10 @@ describe('Kansas, the merged template', () => {
     expect(
       datesOf(schools, KCK_USD, 'Kansas City Unified School District 500 Board of Education'),
     ).toEqual(LOCAL);
-    expect(datesOf(schools, STATE, 'State Board of Education, District 1')).toEqual(Y2026);
+    expect(datesOf(schools, STATE, 'State Board of Education, District 1')).toEqual([
+      ...Y2026,
+      '2030-11-05 general null',
+    ]);
     expect(datesOf(schools, STATE, 'State Board of Education, District 10')).toEqual(Y2028);
     // Water District No. 1 in November of odd years, with no primary (19-3505(c), 19-3507(b));
     // the conservation district's annual meeting has no fixed day.

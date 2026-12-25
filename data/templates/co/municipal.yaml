@@ -2004,6 +2004,18 @@ government_types:
           quote: 'The Mayor and council members serve staggered four-year terms, beginning on the first city council meeting following their election.'
           citation: 'City of Thornton, Running For & Serving Council'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 15
+          source_url: https://www.thorntonco.gov/government/mayor-council/elections-voter-information/running-council
+          quote: beginning on the first city council meeting following their election
+          citation: City of Thornton candidate page
         schedule: co_muni_unanchored
         track_set: co_muni_charter
         partisan: null
@@ -2116,6 +2128,18 @@ government_types:
           quote: 'The Mayor and council members serve staggered four-year terms, beginning on the first city council meeting following their election.'
           citation: 'City of Thornton, Running For & Serving Council'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 15
+          source_url: https://www.thorntonco.gov/government/mayor-council/elections-voter-information/running-council
+          quote: beginning on the first city council meeting following their election
+          citation: City of Thornton candidate page
         schedule: co_muni_unanchored
         track_set: co_muni_charter
         partisan: null
@@ -2229,7 +2253,11 @@ government_types:
           citation: 'Broomfield Charter, as stated by the City and County of Broomfield'
         schedule: co_muni_unanchored
         track_set: co_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.broomfield.org/DocumentCenter/View/48535'
+          quote: 'All elections for Broomfield shall be nonpartisan. No candidate for any Broomfield elected office shall run under a party label of any kind.'
+          citation: 'Broomfield City and County Charter § 3.4'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -2345,7 +2373,11 @@ government_types:
           citation: 'Broomfield Charter, as stated by the City and County of Broomfield'
         schedule: co_muni_unanchored
         track_set: co_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.broomfield.org/DocumentCenter/View/48535'
+          quote: 'All elections for Broomfield shall be nonpartisan. No candidate for any Broomfield elected office shall run under a party label of any kind.'
+          citation: 'Broomfield City and County Charter § 3.4'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -2450,6 +2482,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -2576,6 +2620,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -2702,6 +2758,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -2828,6 +2896,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -2954,6 +3034,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -3080,6 +3172,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -3206,6 +3310,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -3332,6 +3448,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -3458,6 +3586,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -3584,6 +3724,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -3710,6 +3862,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -3836,6 +4000,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -3962,6 +4138,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -4088,6 +4276,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -4214,6 +4414,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -4340,6 +4552,18 @@ government_types:
           quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
           citation: 'C.R.S. 31-4-301(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: within ten days after the person has been notified of the person's appointment or election
+          citation: C.R.S. 31-4-301(3), 31-4-401(2)
         schedule: co_muni_town
         track_set: co_muni_town_petition
         partisan:
@@ -4466,6 +4690,20 @@ government_types:
           quote: 'The officers shall hold their respective offices for terms of two years'
           citation: 'C.R.S. 31-4-105'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 1
+              day: 13
+              year_offset: 1
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: commencing at the first meeting of the governing body following the survey of election returns
+          citation: C.R.S. 31-4-105
         schedule: co_muni_city
         track_set: co_muni_city_petition
         partisan:
@@ -4592,6 +4830,20 @@ government_types:
           quote: 'The officers shall hold their respective offices for terms of two years'
           citation: 'C.R.S. 31-4-105'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 1
+              day: 13
+              year_offset: 1
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: commencing at the first meeting of the governing body following the survey of election returns
+          citation: C.R.S. 31-4-105
         schedule: co_muni_city
         track_set: co_muni_city_petition
         partisan:
@@ -4658,6 +4910,20 @@ government_types:
           quote: 'The officers shall hold their respective offices for terms of two years'
           citation: 'C.R.S. 31-4-105'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 1
+              day: 13
+              year_offset: 1
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: commencing at the first meeting of the governing body following the survey of election returns
+          citation: C.R.S. 31-4-105
         schedule: co_muni_city
         track_set: co_muni_city_petition
         partisan:
@@ -4720,6 +4986,20 @@ government_types:
           quote: 'The officers shall hold their respective offices for terms of two years'
           citation: 'C.R.S. 31-4-105'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 1
+              day: 13
+              year_offset: 1
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: commencing at the first meeting of the governing body following the survey of election returns
+          citation: C.R.S. 31-4-105
         schedule: co_muni_city
         track_set: co_muni_city_petition
         partisan:

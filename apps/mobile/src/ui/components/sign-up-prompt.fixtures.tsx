@@ -53,6 +53,7 @@ export const STATES = {
     subject: PERSON,
     testID: 'gallery.sign-up-prompt-message',
   },
+  help: { ...PROMPT, action: 'help', subject: PERSON, testID: 'gallery.sign-up-prompt-help' },
   comment: {
     ...PROMPT,
     action: 'comment',

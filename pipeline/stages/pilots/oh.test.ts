@@ -133,7 +133,7 @@ describe('Ohio pilot expansion', () => {
     ]);
     // A city school district: the board's placeholder entry (no statutory default size written).
     expect(offices(CELINA_CITY_SCHOOLS)).toEqual([
-      ['Celina City School District Board of Education', 'school-board', 1, true],
+      ['Celina City School District Board of Education', 'school-board', 1, false],
     ]);
     // The executive offices, the Supreme Court (Ohio Const. art. IV, sec. 2: a chief justice and
     // six justices), the two courts of appeals whose county unions hold Mercer (third district)
@@ -303,11 +303,9 @@ describe('Ohio pilot expansion', () => {
     expect(offices(MERCER_HOSPITAL_DISTRICT)).toEqual([]);
   });
 
-  it('an unclassified special district gets a placeholder', () => {
-    // A fire district that is not a joint fire district matches no block.
-    expect(offices(SOUTHWEST_MERCER_FIRE)).toEqual([
-      ['Southwest Mercer Fire District', 'special-district-other', 1, true],
-    ]);
+  it('a township or joint fire district is appointed and gets no office', () => {
+    // R.C. 505.371 / 505.71: fire district boards are appointed by the participating subdivisions.
+    expect(offices(SOUTHWEST_MERCER_FIRE)).toEqual([]);
     expect(placeholderCount(run, 'special_district')).toBeGreaterThan(0);
   });
 
@@ -327,10 +325,14 @@ describe('Ohio pilot expansion', () => {
       expect(
         committee.map((o) => [o.office_type_id, o.party_selection]),
         key,
-      ).toEqual([['party-precinct-committee', 'primary_ballot']]);
+      ).toEqual([
+        ['party-precinct-committee', 'primary_ballot'],
+        ['party-committee', 'primary_ballot'],
+      ]);
       const party = key.split(':')[3] ?? '';
       // R.C. 3517.03: elected at the primary of an even-numbered year; the first in the window.
-      expect(electionDates(committee[0]?.slug ?? '').slice(0, 1), key).toEqual([
+      const precinct = committee.find((o) => o.office_type_id === 'party-precinct-committee');
+      expect(electionDates(precinct?.slug ?? '').slice(0, 1), key).toEqual([
         ['2026-05-05', 'primary', party],
       ]);
     }
@@ -461,7 +463,10 @@ describe('Ohio, every family', () => {
     // Ohio Const. art. III, sec. 2: elected in 2022 and every fourth year; the 2026 primary is the
     // first Tuesday after the first Monday in May (R.C. 3501.01).
     for (const title of ['Governor of Ohio', 'Ohio Auditor of State', 'Ohio Treasurer of State']) {
-      expect(datesOf('statewide', 'state:OH', title), title).toEqual(ELECTED_2026);
+      expect(datesOf('statewide', 'state:OH', title), title).toEqual([
+        ...ELECTED_2026,
+        '2030-11-05 general',
+      ]);
     }
     // A seat elected only by a system's members is not a public election: no contest.
     const pension = rowsOf('statewide', 'state:OH').filter((o) => o[1] === 'pension-board');
@@ -486,10 +491,14 @@ describe('Ohio, every family', () => {
     ]);
     // The executive from 2010 and the odd districts in 2026; the even districts and the prosecuting
     // attorney in 2028 (the counties part's oh_county_charter and the base's schedules).
-    expect(datesOf('counties', cuyahoga, 'Cuyahoga County Executive')).toEqual(ELECTED_2026);
-    expect(datesOf('counties', cuyahoga, 'Cuyahoga County Council, District 11')).toEqual(
-      ELECTED_2026,
-    );
+    expect(datesOf('counties', cuyahoga, 'Cuyahoga County Executive')).toEqual([
+      ...ELECTED_2026,
+      '2030-11-05 general',
+    ]);
+    expect(datesOf('counties', cuyahoga, 'Cuyahoga County Council, District 11')).toEqual([
+      ...ELECTED_2026,
+      '2030-11-05 general',
+    ]);
     expect(datesOf('counties', cuyahoga, 'Cuyahoga County Council, District 10')).toEqual(
       ELECTED_2028,
     );
@@ -518,8 +527,8 @@ describe('Ohio, every family', () => {
       '2027-11-02 general',
       '2029-11-06 general',
     ]);
-    // No section names the year of a village mayor: "not known yet".
-    expect(datesOf('municipal', mendon, 'Mendon village Mayor')).toEqual([]);
+    // Village mayors outside Cuyahoga County default to the 2023/2027 four-year cycle.
+    expect(datesOf('municipal', mendon, 'Mendon village Mayor')).toEqual(['2027-11-02 general']);
   });
 
   it('schools: five-member boards, the non-operating districts and the city placeholder', () => {
@@ -535,7 +544,7 @@ describe('Ohio, every family', () => {
     }
     // R.C. 3313.02 gives a city board a range, not a count: the board's placeholder entry.
     expect(rowsOf('schools', keyOf('schools', 'Celina City School District'))).toEqual([
-      ['Celina City School District Board of Education', 'school-board', 1, true],
+      ['Celina City School District Board of Education', 'school-board', 1, false],
     ]);
   });
 
@@ -551,19 +560,17 @@ describe('Ohio, every family', () => {
         [`${unit} Board of Supervisors`, 'soil-water-conservation-board', 5, false],
       ]);
     }
-    // Appointed boards get no office (R.C. 505.371, 513.07); an unclassified district a placeholder.
+    // Appointed boards get no office (R.C. 505.371, 505.71, 513.07).
     for (const unit of [
       'Eagle Joint Fire District',
       'Akron-bath-copley Joint Township Hospital District',
+      'Westfield Fire and Rescue District',
     ]) {
       const capture = family(first).units.jurisdictions.some((j) => j.name === unit)
         ? first
         : second;
       expect(rowsOf(capture, keyOf(capture, unit)), unit).toEqual([]);
     }
-    expect(rowsOf(second, keyOf(second, 'Westfield Fire and Rescue District'))).toEqual([
-      ['Westfield Fire and Rescue District', 'special-district-other', 1, true],
-    ]);
   });
 
   it('courts: the courts of appeals on their unions and a whole-county municipal court', () => {

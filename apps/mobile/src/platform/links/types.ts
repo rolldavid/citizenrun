@@ -21,7 +21,7 @@ export type PageKeyEvent = {
 /** A face to wait for, as the design system's font list names it (family plus weight). */
 export type PageFontFace = { family: string; weight: number };
 
-/** Where "Get the app" or "Open in app" sends a web visitor (D-167, R-010). */
+/** Where "Get the app" or "Open in app" sends a web visitor (D-167). */
 export type AppTarget =
   | { kind: 'link'; href: string; device: 'ios' | 'android' } // a phone browser: the go host on iOS, an intent URL with a Play Store fallback on Android
   | {
@@ -80,6 +80,10 @@ export interface Links {
   /** Web: reloads the page once per visit for this reason (D-163) and returns true; returns false when
    *  this visit already reloaded for it. Phones: returns false and does nothing. */
   reloadOnce(reason: ReloadReason): boolean;
+  /** Web: loads a page of the site again from the server, in place of the one that is open, and returns
+   *  true; for a press of the person's own, since nothing limits it. `path` is one safeInternalPath
+   *  answered. Phones: returns false and does nothing. */
+  loadAgain(path: string): boolean;
   /** Web: adds one `keydown` listener on `document`; the returned function removes it. Phones: never calls the
    *  listener and returns a function that does nothing. */
   subscribeKeyDown(listener: (event: PageKeyEvent) => void): Unsubscribe;
@@ -87,7 +91,7 @@ export interface Links {
    *  Phones: true at once (the faces are in the binary). */
   fontsReady(faces: readonly PageFontFace[]): Promise<boolean>;
 
-  // ---- PM-links-handoff, milestone 9 ----
+  // ---- PM-links-handoff ----
   /** True on the web, where the visitor is not in the app; false in the phone apps, where the announcement bar
    *  and the app nudges never render. */
   readonly appPromotionSupported: boolean;
@@ -118,4 +122,11 @@ export interface Links {
    *  browser drew itself, as a swipe between pages, is not offered. The returned function removes the listener.
    *  Phones: never calls the listener and returns a function that does nothing. */
   readonly subscribeHistoryStep: (listener: (step: HistoryStep) => boolean) => Unsubscribe;
+  /** Takes the system's Back for a screen that has a step of its own to go back: until the returned function is
+   *  called, `onBack` runs in place of the navigation. Android: the back button and gesture. Web: a step through
+   *  the browser's history, which is undone, a swipe between pages included. iOS has no such Back. */
+  readonly holdBack: (onBack: () => void) => Unsubscribe;
+  /** Phones: the newest link the system opened the app with since its process began, one that came before any of
+   *  the app's code ran included; null without one. Web: null, the page's address is its link. */
+  readonly newestLink: () => string | null;
 }

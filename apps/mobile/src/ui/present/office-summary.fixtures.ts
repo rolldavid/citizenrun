@@ -56,6 +56,7 @@ const KNOWN: OfficeSummary = {
   completeness: null,
   partisan: false,
   seats: 1,
+  seatsKnown: true,
   bodySize: null,
   seatsUpNext: 1,
   payAnnualCents: 5290000,
@@ -65,6 +66,9 @@ const KNOWN: OfficeSummary = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  payMinCents: null,
+  payMinPeriod: null,
+  payMinAnnualCents: null,
   paySort: { cents: null, basis: null },
   hoursPerWeek: 20,
   fitsDayJob: 'likely',
@@ -99,6 +103,7 @@ const KNOWN: OfficeSummary = {
   featuredOfficeholder: null,
   featuredHolderSince: null,
   featuredHolderTermEnd: null,
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: null,
   openSeat: null,
   lastResult: null,
@@ -114,6 +119,7 @@ const KNOWN: OfficeSummary = {
   },
   fieldMeta: { payAnnualCents: HIGH_PROOF },
   retiredAt: null,
+  endedOn: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },
 };
 
@@ -285,8 +291,17 @@ const PAY_MAX_PROOF: FieldMeta = {
   quote: 'A council member may be paid up to $12,000 a year.',
 };
 
-/** The depth cases of a row and a card: a pay known only as its maximum, and the President. */
-export const OFFICE_DEPTH_FIXTURES: Readonly<Record<'payUpTo' | 'president', OfficeSummary>> = {
+/** The proof of a statutory pay minimum: a quoted code section, at high confidence. */
+const PAY_MIN_PROOF: FieldMeta = {
+  ...HIGH_PROOF,
+  sourceUrl: 'https://elections.wrencounty.example/code-clerk-pay',
+  quote: 'The salary of the clerk shall be not less than $30,000 a year.',
+};
+
+/** The depth cases of a row and a card: a pay known only as its legal limit, and the President. */
+export const OFFICE_DEPTH_FIXTURES: Readonly<
+  Record<'payUpTo' | 'payAtLeast' | 'president', OfficeSummary>
+> = {
   // The pay itself not known; the most the law allows is $12,000 a year (D-317: never the pay).
   payUpTo: {
     ...KNOWN,
@@ -303,6 +318,23 @@ export const OFFICE_DEPTH_FIXTURES: Readonly<Record<'payUpTo' | 'president', Off
     payMaxAnnualCents: 1200000,
     paySort: { cents: 1200000, basis: 'up_to' },
     fieldMeta: { payMaxCents: PAY_MAX_PROOF },
+  },
+  // The pay itself not known; the least the law allows is $30,000 a year (D-1111).
+  payAtLeast: {
+    ...KNOWN,
+    id: 'fixture-office-9',
+    slug: 'fixture-county-clerk',
+    title: 'County Clerk',
+    officeTypeId: 'county-clerk',
+    payAnnualCents: null,
+    payKind: null,
+    payAmountCents: null,
+    payPeriod: null,
+    payMinCents: 3000000,
+    payMinPeriod: 'year',
+    payMinAnnualCents: 3000000,
+    paySort: { cents: null, basis: null },
+    fieldMeta: { payMinCents: PAY_MIN_PROOF },
   },
   // Won by 270 of 538 electoral votes; paid $400,000 a year.
   president: {

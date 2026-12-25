@@ -1,0 +1,107 @@
+import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import type { Tx } from '../client.ts';
+
+// Takes the rows a whole-row suppression names out of the app (T-suppressions, D-1124): in the
+// admin's decision itself, and in every load, revert and filings match, which find a row that came
+// back or was written while the decision was made.
+
+/** How many rows of each table went. */
+export type Takedowns = { people: number; candidacies: number; officeholders: number };
+
+/**
+ * Retires every live person, and deletes every candidacy and officeholder, that a `*` suppression
+ * names, whatever created them, in the caller's transaction. A retired person keeps their
+ * candidacies and seats, so that a filing of theirs is still known as theirs and does not make them
+ * a second page; every public read leaves those out (`personTakenDown`). The mark on the person says
+ * that the takedown alone retired them: once it is lifted, the next load or filing brings them back.
+ * A person whose page is claimed stays, with their candidacies, until the claim is settled.
+ */
+export async function applyTakedowns(tx: Tx, input: { now: Date }): Promise<Takedowns> {
+  const at = sql`${input.now.toISOString()}::timestamptz`;
+  // index: suppressions_target_key; people_source_key_key
+  const people = await tx.execute<{ id: string }>(
+    sql`update people p set retired_at = ${at}, reverted_at = ${at}
+        from suppressions x
+        where x.target_table = 'people' and x.field = '*' and p.source_key = x.target_key
+          and p.retired_at is null and p.claimed_by is null
+        returning p.id`,
+    'objects',
+  );
+  // index: suppressions_target_key; candidacies_filing_key_key; candidacy_filings_pkey; people_pkey
+  const candidacies = await tx.execute<{ id: string }>(
+    sql`select c.id from candidacies c join people p on p.id = c.person_id
+        where p.claimed_by is null and c.id in (
+          select k.id from suppressions x join candidacies k on k.filing_key = x.target_key
+          where x.target_table = 'candidacies' and x.field = '*'
+          union
+          select f.candidacy_id from suppressions x
+          join candidacy_filings f on f.filing_key = x.target_key
+          where x.target_table = 'candidacies' and x.field = '*')
+        order by c.id for update of c`,
+    'objects',
+  );
+  if (candidacies.length > 0) {
+    await deleteCandidacies(tx, sql`${sql.param(candidacies.map(({ id }) => id))}::uuid[]`, at);
+  }
+  // index: suppressions_target_key; officeholders_source_key_key
+  const officeholders = await tx.execute<{ id: string }>(
+    sql`delete from officeholders h using suppressions x
+        where x.target_table = 'officeholders' and x.field = '*' and h.source_key = x.target_key
+        returning h.id`,
+    'objects',
+  );
+  return {
+    people: people.length,
+    candidacies: candidacies.length,
+    officeholders: officeholders.length,
+  };
+}
+
+/**
+ * What a decision that suppresses whole rows does at once, after its suppressions are written: takes
+ * the rows down, or changes nothing and returns `claimed` when a person among them, or whose
+ * candidacy it is, has a claimed page.
+ */
+export async function takeDown(
+  tx: Tx,
+  input: {
+    table: 'people' | 'candidacies' | 'officeholders';
+    keys: readonly string[];
+    now: Date;
+  },
+): Promise<'claimed' | Takedowns> {
+  const keys = sql`${sql.param([...input.keys])}::text[]`;
+  if (input.table !== 'officeholders') {
+    const which =
+      input.table === 'people'
+        ? sql`p.source_key = any(${keys})`
+        : sql`p.id in (select c.person_id from candidacies c where c.filing_key = any(${keys}))`;
+    // index: people_source_key_key; candidacies_filing_key_key; people_pkey
+    const named = await tx.execute<{ claimed: boolean }>(
+      sql`select p.claimed_by is not null as claimed from people p where ${which}
+          order by p.id for update of p`,
+      'objects',
+    );
+    if (named.some(({ claimed }) => claimed)) {
+      return 'claimed';
+    }
+  }
+  return applyTakedowns(tx, { now: input.now });
+}
+
+/** Deletes candidacies with their filings; a declaration and a campaign link only lose the link. */
+async function deleteCandidacies(tx: Tx, ids: SQL, at: SQL): Promise<void> {
+  // index: declarations_candidacy
+  await tx.execute(
+    sql`update declarations set candidacy_id = null where candidacy_id = any(${ids})`,
+  );
+  // A link of one candidacy is not one of the person's own, so it goes until a load names it again.
+  // Read whole: its candidacy index leaves the retired links out, and one of those holds the row too.
+  await tx.execute(
+    sql`update campaign_links set candidacy_id = null, retired_at = coalesce(retired_at, ${at})
+        where candidacy_id = any(${ids})`,
+  );
+  // index: candidacies_pkey
+  await tx.execute(sql`delete from candidacies where id = any(${ids})`);
+}

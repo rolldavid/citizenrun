@@ -12,6 +12,7 @@ import type {
   OfficeSections,
   OfficeViewModel,
 } from '@/features/office/view-models/office.types';
+import { officeDepthOf } from '@/lib/view-models/depth';
 import type { BallotStepView, RunDepth } from '@/lib/view-models/win.types';
 import { presentPartyFacts, presentPersonRow } from '@/ui/present';
 
@@ -35,6 +36,7 @@ import {
   presentStillCollecting,
   presentIssueChips,
   presentNotices,
+  presentOfficialLinks,
   presentPageSources,
   presentPay,
   roundEstimate,
@@ -659,7 +661,11 @@ describe('the board and filing', () => {
 describe('labels and sources', () => {
   it('field labels cover the report list', () => {
     const labels = FIELD_REPORT_FIELDS.map((field) => reportFieldLabel(field, t));
-    expect(labels).toHaveLength(24);
+    expect(labels).toHaveLength(26);
+    expect(labels.slice(0, 2)).toEqual([
+      'The wrong person is named as the holder',
+      'The holder is no longer in office',
+    ]);
     for (const label of labels) {
       expect(label).not.toBe('');
       expect(label).not.toContain('office:');
@@ -1091,7 +1097,7 @@ describe('the office in depth', () => {
   it('pay up to', () => {
     const data = dataOf(fixtures.officePayUpTo);
     const pay = presentPay(data.office, t, ctx, pageActions(), data.depth);
-    if (pay.figure?.kind !== 'upTo') {
+    if (pay.figure?.kind !== 'limit') {
       throw new Error('a maximum is stated as a wash tile');
     }
     // The most the law allows, with "up to" before it: never the pay itself.
@@ -1118,6 +1124,37 @@ describe('the office in depth', () => {
       line: 'a year',
     });
     expect(hero.source).not.toBeNull();
+  });
+
+  it('pay at least', () => {
+    const data = dataOf(fixtures.officePayAtLeast);
+    const pay = presentPay(data.office, t, ctx, pageActions(), data.depth);
+    if (pay.figure?.kind !== 'limit') {
+      throw new Error('a minimum is stated as a wash tile');
+    }
+    expect(pay.figure.tile).toMatchObject({
+      form: 'wash',
+      label: 'Pay',
+      value: { text: '$30,000', about: false },
+      qualifier: 'atLeast',
+      line: 'a year, the least the law allows',
+      testID: 'office.field-payMinCents',
+    });
+    const quote = 'The salary of the treasurer shall be not less than $30,000 a year.';
+    expect(pay.figure.law).toBe(quote);
+    expect(pay.figure.tile.proof).toMatchObject({
+      value: 'at least $30,000 a year',
+      sources: [{ quote }],
+    });
+    // The hero states the pay, and the pay is not known.
+    const hero = presentHero(data, t, ctx, pageActions());
+    expect(JSON.stringify(hero.leads)).not.toContain('30,000');
+    // Under a known maximum the minimum is not shown, and neither is its source.
+    const capped = { ...data.office, payMaxCents: 6_000_000, payMaxPeriod: 'year' as const };
+    const over = presentPay(capped, t, ctx, pageActions(), data.depth);
+    expect(JSON.stringify(over)).not.toContain('30,000');
+    expect(pageFieldMeta(data.office).payMinCents).toBeDefined();
+    expect(pageFieldMeta(capped).payMinCents).toBeUndefined();
   });
 
   it('pay and maximum', () => {
@@ -1327,6 +1364,131 @@ describe('the office in depth', () => {
         tags: [{ text: 'Democratic', variant: 'neutral' }],
       },
     });
+  });
+
+  it('the official pages have the words of their government, the site and the day of the check', () => {
+    const proof = OFFICE.fieldMeta.termYears;
+    if (proof === undefined) {
+      throw new Error('The fixture has a proof.');
+    }
+    const meta = {
+      ...proof,
+      sourceUrl: 'https://www.wren.example.test/',
+      checkedAt: '2026-11-09T00:00:00.000Z',
+    };
+    const town = officeWith({
+      jurisdiction: { ...OFFICE.jurisdiction, kind: 'city', name: 'Wren town' },
+      bodyPageUrl: 'https://www.wren.example.test/council',
+      contactUrl: 'https://www.wren.example.test/contact',
+      fieldMeta: { ...OFFICE.fieldMeta, bodyPageUrl: meta, contactUrl: meta },
+    });
+    const links = presentOfficialLinks(town, t, ctx);
+    expect(links.map(({ label, href, source }) => ({ label, href, source }))).toEqual([
+      {
+        label: 'Official page',
+        href: 'https://www.wren.example.test/council',
+        source: 'wren.example.test. Checked Nov 9.',
+      },
+      {
+        label: 'Contact the town',
+        href: 'https://www.wren.example.test/contact',
+        source: 'wren.example.test. Checked Nov 9.',
+      },
+    ]);
+    expect(presentOfficialLinks({ ...town, contactUrl: null }, t, ctx)).toHaveLength(1);
+    expect(
+      presentOfficialLinks(officeWith({ bodyPageUrl: null, contactUrl: null }), t, ctx),
+    ).toEqual([]);
+  });
+
+  it('a holder whose term ended has the mark on the row, in the footing and in the hero', () => {
+    const [first] = DEPTH.office.officeholders;
+    const termProof = OFFICE.fieldMeta.termYears;
+    if (first === undefined || termProof === undefined) {
+      throw new Error('The depth fixture has a holder.');
+    }
+    const meta = {
+      ...termProof,
+      sourceUrl: 'https://law.example.test/terms',
+    };
+    const holder = {
+      ...first,
+      termEndedOn: '2027-01-04',
+      fieldMeta: { ...first.fieldMeta, termEndedOn: meta },
+    };
+    const office = {
+      ...DEPTH.office,
+      officeholders: [holder],
+      featuredHolderTermEndedOn: '2027-01-04',
+    };
+    const [item] = DEPTH.officeholders;
+    const officeholders = item === undefined ? [] : [{ ...item, holder }];
+    const depth = officeDepthOf(office);
+    // The API counts the days: a clock that runs behind it changes nothing.
+    const [row] = presentHolders(office, officeholders, t, ctx, pageActions(), depth);
+    expect(row?.person.line).toBe('Took office 2019 · term ran to Jan 4, 2027');
+    expect(row?.person.note).toContain('Term ended, successor not confirmed');
+    expect(row?.proof?.sources.map((source) => source.value)).toContain('Term ran to Jan 4, 2027');
+    const parts = { ...DEPTH, office, officeholders, depth };
+    const hero = presentHero(parts, t, ctx, pageActions());
+    expect(hero.holder).toMatchObject({
+      kind: 'person',
+      row: { note: expect.stringContaining('Term ended, successor not confirmed') as string },
+    });
+    // The hero says it too where the holder is not among those listed.
+    const alone = presentHero({ ...parts, officeholders: [] }, t, ctx, pageActions());
+    expect(alone.holder).toMatchObject({
+      kind: 'words',
+      line: 'Term ended, successor not confirmed',
+    });
+  });
+
+  it('a term end that is past is never said as ahead, by the calendar of the office', () => {
+    const { office } = DEPTH;
+    const zoned = {
+      ...office,
+      jurisdiction: { ...office.jurisdiction, timezone: 'America/New_York' },
+    };
+    const rowOn = (now: string, on = zoned, seatLabel: string | null = null) => {
+      const officeholders = DEPTH.officeholders.map((item) => ({
+        ...item,
+        holder: { ...item.holder, seatLabel },
+      }));
+      return presentHolders(
+        on,
+        officeholders,
+        t,
+        { ...ctx, now: new Date(now) },
+        pageActions(),
+        DEPTH.depth,
+      )[0];
+    };
+    const ahead = 'Holder since 2019 · term ends Jan 4, 2027';
+    const past = 'Holder since 2019 · term ran to Jan 4, 2027';
+    expect(rowOn('2027-01-03T17:00:00Z')?.person.line).toBe(ahead);
+    expect(rowOn('2027-01-04T17:00:00Z')?.person.line).toBe(ahead);
+    // 02:00 UTC on January 5 is still January 4 in New York; 06:00 UTC is not.
+    expect(rowOn('2027-01-05T02:00:00Z')?.person.line).toBe(ahead);
+    const over = rowOn('2027-01-05T06:00:00Z');
+    expect(over?.person.line).toBe(past);
+    const honolulu = {
+      ...office,
+      jurisdiction: { ...office.jurisdiction, timezone: 'Pacific/Honolulu' },
+    };
+    expect(rowOn('2027-01-05T06:00:00Z', honolulu)?.person.line).toBe(ahead);
+    expect(rowOn('2027-01-05T17:00:00Z', zoned, 'Seat 2')?.person.line).toBe(
+      'Seat 2 · Holder since 2019 · term ran to Jan 4, 2027',
+    );
+    // The footing words the date as the row does.
+    expect(over?.proof?.sources.map((source) => source.value)).toContain('Term ran to Jan 4, 2027');
+    // The hero's holder card says the same line.
+    const hero = presentHero(
+      { ...DEPTH, office: zoned },
+      t,
+      { ...ctx, now: new Date('2027-01-05T17:00:00Z') },
+      pageActions(),
+    );
+    expect(hero.holder).toMatchObject({ row: { line: past } });
   });
 
   it('a term end stays attached to its seat and to a source', () => {
@@ -1561,14 +1723,12 @@ describe('the office in depth', () => {
     }
     // A stale value keeps its value and its tile; one caption says its age.
     expect(pay.figure.number.value.text).toBe('$52,900');
-    expect(pay.figure.mark).toEqual({ kind: 'stale', text: 'Last checked Mar 2.' });
+    expect(pay.figure.mark).toEqual({ kind: 'stale', text: 'Checked Mar 2.' });
     expect(pay.rows.find((row) => row.key === 'hoursPerWeek')?.mark).toEqual({
       kind: 'stale',
-      text: 'Last checked Mar 2.',
+      text: 'Checked Mar 2.',
     });
-    expect(pay.figure.proof?.stale).toBe(
-      'This was last checked Mar 2, 2026, longer ago than we aim for.',
-    );
+    expect(pay.figure.proof?.stale).toBe('Checked Mar 2, 2026, longer ago than we aim for.');
     expect(pay.sources[0]?.text.startsWith('Some facts are out of date ·')).toBe(true);
     // Disputed and stale: "Sources differ." is the caption, and the sheet says both.
     const budget = budgetOf(data.office, t, ctx, page, data.depth);

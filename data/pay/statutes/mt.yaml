@@ -259,3 +259,23 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+
+  - key: mt-county-attorney-full-time
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-attorney$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 30000
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://leg.mt.gov/bills/mca/title_0070/chapter_0040/part_0270/section_0060/0070-0040-0270-0060.html
+      quote: 'In a county with a population of 30,000 or more, the office of county attorney must be a full-time position.'
+      citation: 'MCA 7-4-2706(2)'
+    hours_per_week: null
+    note: null

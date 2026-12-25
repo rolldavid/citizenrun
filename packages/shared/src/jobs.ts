@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TrackSchema } from './bundle/common.ts';
 import { SuspendedReasonSchema } from './schemas/me.ts';
 
 // Every queue name and payload schema, so the API enqueues exactly what the worker consumes. A
@@ -159,6 +160,7 @@ export const OpsAlertKindSchema = z.enum([
   'cost_projection',
   'legal_hold_expiring',
   'visitor_reading_high',
+  'reads_degraded',
   'moderation_digest',
   'stuck_items',
   'data_digest',
@@ -227,6 +229,9 @@ export const GroupedPushTypeSchema = z.enum([
 ]);
 export type GroupedPushType = z.infer<typeof GroupedPushTypeSchema>;
 
+// Where a deadline value stands: the election itself, one of its filing tracks, or the office.
+const DeadlinePlaceSchema = z.enum(['election', ...TrackSchema.options, 'office']);
+
 /** One changed deadline value: dates, `HH:MM` and integers only; null for text fields and unknown values. */
 export const DeadlineChangeSchema = z
   .object({
@@ -247,15 +252,36 @@ export const DeadlineChangeSchema = z
     new: Scalar.nullable(),
     // Set only for the field 'form_status'.
     formId: Id.nullable(),
+    // Every place the field changed on, with its own values, so a change can be told from one that
+    // was undone (D-1115); `old` and `new` above are the first place's. Absent for text fields, an
+    // admin's correction and a job queued before the field existed.
+    places: z
+      .array(
+        z
+          .object({
+            at: DeadlinePlaceSchema,
+            old: Scalar.nullable(),
+            new: Scalar.nullable(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(DeadlinePlaceSchema.options.length)
+      .optional(),
   })
   .strict();
 export type DeadlineChange = z.infer<typeof DeadlineChangeSchema>;
 export type DeadlineChangeField = DeadlineChange['field'];
+export type DeadlinePlace = z.infer<typeof DeadlinePlaceSchema>;
 
 // A records body's key, as record-notices.send carries it.
 const RecordBodyKey = z.string().regex(/^[a-z0-9:_-]{1,80}$/);
 // A money scope: federal, a state's two-letter code, or a local scope `<ST>-<LOCAL>`.
 const MoneyScope = z.string().regex(/^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/);
+
+// When a notice of a bundle that was still loading first waited, in epoch milliseconds; absent until
+// then (D-1115).
+const WaitingSinceMs = z.number().int().positive().optional();
 
 /** The events a `notify.event` job turns into notifications (D-432). */
 export const NotifyEventSchema = z.discriminatedUnion('event', [
@@ -273,11 +299,21 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('post_live'), postId: Id }).strict(),
   z.object({ event: z.literal('help_offer'), userId: Id, candidateUserId: Id }).strict(),
   z
-    .object({ event: z.literal('new_candidacy'), candidacyId: Id, bundleId: Id.nullable() })
+    .object({
+      event: z.literal('new_candidacy'),
+      candidacyId: Id,
+      bundleId: Id.nullable(),
+      waitingSinceMs: WaitingSinceMs,
+    })
     .strict(),
   // A candidacy that is only committee_registered (D-945).
   z
-    .object({ event: z.literal('new_registration'), candidacyId: Id, bundleId: Id.nullable() })
+    .object({
+      event: z.literal('new_registration'),
+      candidacyId: Id,
+      bundleId: Id.nullable(),
+      waitingSinceMs: WaitingSinceMs,
+    })
     .strict(),
   z.object({ event: z.literal('public_declaration'), declarationId: Id }).strict(),
   z
@@ -289,6 +325,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       // Both null when raised by an admin correction rather than a bundle (D-432).
       bundleId: Id.nullable(),
       changes: z.array(DeadlineChangeSchema).min(1).max(20),
+      waitingSinceMs: WaitingSinceMs,
     })
     .strict(),
   z.object({ event: z.literal('claim_decided'), claimId: Id }).strict(),
@@ -327,9 +364,23 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       { message: 'a record report alert names a record report' },
     ),
   // The roll calls a records load inserted for one body, read from the bundle's stats (D-945).
-  z.object({ event: z.literal('new_votes'), bundleId: Id, bodyKey: RecordBodyKey }).strict(),
+  z
+    .object({
+      event: z.literal('new_votes'),
+      bundleId: Id,
+      bodyKey: RecordBodyKey,
+      waitingSinceMs: WaitingSinceMs,
+    })
+    .strict(),
   // The people whose covered cycle total a money load changed in one scope (D-948).
-  z.object({ event: z.literal('new_money'), bundleId: Id, scope: MoneyScope }).strict(),
+  z
+    .object({
+      event: z.literal('new_money'),
+      bundleId: Id,
+      scope: MoneyScope,
+      waitingSinceMs: WaitingSinceMs,
+    })
+    .strict(),
 ]);
 export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
 

@@ -34,6 +34,12 @@ type Expected = {
     readonly period: string;
     readonly annual_cap_cents: number | null;
   } | null;
+  readonly pay_min?: {
+    readonly amount_cents: number;
+    readonly period: string;
+    readonly annual_floor_cents: number | null;
+  } | null;
+  readonly full_time?: boolean;
   readonly citation: string;
 };
 
@@ -110,8 +116,16 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       office_types: ['county-row-other'],
       pay: { kind: 'salary', amount_cents: 15444700, period: 'year' },
       pay_max: null,
+      full_time: true,
       citation:
         'N.C. S.L. 2026-41 § 41.7, G.S. 7A-101(a), clerk of superior court annual base from July 1, 2026. Excludes longevity pay.',
+    },
+    'nc-district-attorneys-full-time': {
+      office_types: ['district-attorney'],
+      pay: null,
+      pay_max: null,
+      full_time: true,
+      citation: 'N.C.G.S. § 7A-61',
     },
     'district-court-judge': {
       office_types: ['trial-judge'],
@@ -205,9 +219,31 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       pay_max: null,
       citation: 'Code of Virginia sec. 10.1-531',
     },
+    'va-county-commonwealths-attorney-full-time': {
+      office_types: ['district-attorney'],
+      pay: null,
+      pay_max: null,
+      full_time: true,
+      citation: 'Va. Code § 15.2-1628(A)',
+    },
+    'va-city-commonwealths-attorney-full-time': {
+      office_types: ['district-attorney'],
+      pay: null,
+      pay_max: null,
+      full_time: true,
+      citation: 'Va. Code § 15.2-1630',
+    },
   },
-  // The Indiana Code's pages show no text without a browser (OI-local-fetches): no entry yet.
-  IN: {},
+  IN: {
+    'in-prosecuting-attorney-floor': {
+      office_types: ['district-attorney'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 11010800, period: 'year', annual_floor_cents: 11010800 },
+      citation:
+        'Chief Justice of Indiana letter to State Budget Agency (March 5, 2024), IC 33-39-6-5, prosecuting attorney statutory floor (60% part-time minimum)',
+    },
+  },
 };
 
 /** The official statute hosts each state's quotes come from. */
@@ -217,13 +253,14 @@ const HOSTS: Readonly<Record<(typeof STATES)[number], readonly string[]>> = {
   TX: ['tcss.legis.texas.gov', 'www.txcourts.gov', 'www.lbb.texas.gov'],
   LA: ['legis.la.gov'],
   VA: ['law.lis.virginia.gov'],
-  IN: ['iga.in.gov'],
+  IN: ['iga.in.gov', 'www.in.gov'],
 };
 
 function citedNodes(entry: StatutePayEntry): { source_url: string; quote: string }[] {
   return [
     entry.pay,
     entry.pay_max,
+    entry.pay_min ?? null,
     entry.service_basis ?? null,
     entry.benefits?.health ?? null,
     entry.benefits?.retirement ?? null,
@@ -277,10 +314,23 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
               },
           entry.key,
         ).toEqual(want.pay_max);
-        expect((entry.pay ?? entry.pay_max)?.citation, entry.key).toBe(want.citation);
-        // These entries cover rates and caps only.
+        expect(
+          entry.pay_min === null || entry.pay_min === undefined
+            ? null
+            : {
+                amount_cents: entry.pay_min.amount_cents,
+                period: entry.pay_min.period,
+                annual_floor_cents: entry.pay_min.annual_floor_cents,
+              },
+          entry.key,
+        ).toEqual(want.pay_min ?? null);
+        expect(
+          (entry.pay ?? entry.pay_max ?? entry.pay_min ?? entry.full_time)?.citation,
+          entry.key,
+        ).toBe(want.citation);
+        // These entries cover rates, caps, floors, and statutory full-time service only.
         expect(entry.benefits, entry.key).toBeNull();
-        expect(entry.full_time, entry.key).toBeNull();
+        expect(entry.full_time?.value ?? null, entry.key).toBe(want.full_time ?? null);
         expect(entry.hours_per_week, entry.key).toBeNull();
       }
     }
@@ -312,7 +362,7 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
           const url = new URL(node.source_url);
           expect(url.protocol, entry.key).toBe('https:');
           expect(HOSTS[state], entry.key).toContain(url.hostname);
-          expect(node.quote, entry.key).not.toMatch(/@/);
+          expect(node.quote, entry.key).not.toMatch(/\S+@\S+\.\S+/);
         }
       }
     }

@@ -506,7 +506,11 @@ government_types:
         term_limit_terms: null
         schedule: ok_muni_local
         track_set: ok_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf'
+          quote: 'Municipal elections shall be nonpartisan and all candidates shall file as independent candidates unless, prior to the date for notifying the county election board of the call for the election, the municipality has in effect an ordinance providing for a partisan primary election'
+          citation: '11 O.S. § 16-105.1'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -557,7 +561,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: ok-muni-town-trustees
         office_type: city-council
         applies_to:
@@ -571,6 +575,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [3, 5]
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: either three (3) or five (5) trustees
+          citation: 11 O.S. § 12-102
         stagger: []
         term_years:
           value: 4
@@ -635,7 +644,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: ok-muni-town-clerk
         office_type: city-officer
         applies_to:
@@ -660,6 +669,16 @@ government_types:
           quote: 'In a statutory town, the terms of the elected officers shall be staggered so that at any one general municipal election, the following officers are to be elected for four-year terms: 1. Trustees from odd-numbered wards; and 2. The clerk.'
           citation: 11 O.S. § 16-205
         term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: The term of office of an elected official shall begin at 12:00 noon on the second Monday following the general municipal election
+          citation: 11 O.S. 8-102
         schedule: ok_muni_cycle
         track_set: ok_muni_nonpartisan
         partisan:
@@ -711,6 +730,16 @@ government_types:
           quote: 'At the next general municipal election, the following officers are to be elected for four-year terms: 1. Trustees from even-numbered wards; and 2. The treasurer.'
           citation: 11 O.S. § 16-205
         term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: The term of office of an elected official shall begin at 12:00 noon on the second Monday following the general municipal election
+          citation: 11 O.S. 8-102
         schedule: ok_muni_cycle
         track_set: ok_muni_nonpartisan
         partisan:
@@ -751,6 +780,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [3, 5]
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: either three (3) or five (5) trustees
+          citation: 11 O.S. § 12-102
         stagger: []
         term_years:
           value: 4
@@ -815,7 +849,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: ok-muni-meeting-clerk
         office_type: city-officer
         applies_to:

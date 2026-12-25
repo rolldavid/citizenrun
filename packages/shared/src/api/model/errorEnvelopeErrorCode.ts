@@ -142,6 +142,7 @@ export const ErrorEnvelopeErrorCode = {
   confidence_not_allowed: 'confidence_not_allowed',
   removal_target_invalid: 'removal_target_invalid',
   suppress_invalid: 'suppress_invalid',
+  settle_claim_first: 'settle_claim_first',
   hold_destroyed: 'hold_destroyed',
   not_expired: 'not_expired',
   flag_not_editable: 'flag_not_editable',

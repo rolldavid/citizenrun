@@ -424,16 +424,22 @@ describe('Georgia statute pass, municipal', () => {
     // A mayor elected in 2026 takes office on Monday 4 January 2027 (1 January 2027 is a Friday).
     expect(columbus === null ? null : termStartDate(columbus.value, 2026)).toBe('2027-01-04');
     expect(termStartDate(january1, 2026)).toBe('2027-01-01');
-    // No rule the schema holds: Atlanta's charter was not read; Athens-Clarke's charter names no
-    // day for the mayor and starts the commission at its first regular meeting in January; Columbus's
-    // councilors take office at a meeting the Council sets.
+    // Columbus Charter § 3-100(2) starts council terms at the regular meeting within seven days
+    // following the first Monday in January (window Jan 1 to Jan 14). Atlanta and Athens-Clarke
+    // stay null.
+    for (const key of ['columbus-council-district-1', 'columbus-council-post-10']) {
+      expect(entry(key).term_start?.value, key).toEqual({
+        kind: 'window',
+        not_before: { kind: 'fixed', month: 1, day: 1, year_offset: 1 },
+        not_after: { kind: 'fixed', month: 1, day: 14, year_offset: 1 },
+      });
+      expect(entry(key).term_start?.citation, key).toBe('Columbus Charter 3-100(2)');
+    }
     for (const key of [
       'atlanta-mayor',
       'atlanta-council-district',
       'athens-clarke-mayor',
       'athens-clarke-commission-district',
-      'columbus-council-district-1',
-      'columbus-council-post-10',
     ]) {
       expect(entry(key).term_start, key).toBeNull();
     }

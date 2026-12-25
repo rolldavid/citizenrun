@@ -302,6 +302,8 @@ describe('Tennessee, the merged template', () => {
       ['soil-and-water-conservation-district', false],
       ['soil-and-water-conservation-district-other-function', false],
       ['railroad-authority', false],
+      ['utility-district', false],
+      ['airport-authority', false],
     ]);
     const ids = (entries: readonly { schedule: string; track_set: string }[]) =>
       entries.flatMap((e) => [e.schedule, e.track_set]);
@@ -353,10 +355,9 @@ describe('Tennessee, the merged template', () => {
         false,
       ]),
     );
-    // Special districts: a utility district's commissioners are its charter's choice.
-    expect(rows(capture('special-districts'), TUCKALEECHEE_UTILITY)).toEqual([
-      ['Tuckaleechee Utility District', 'special-district-other', 1, true],
-    ]);
+    // Special districts: utility districts are appointed or customer-elected (T.C.A. § 7-82-307),
+    // so they take no public office.
+    expect(rows(capture('special-districts'), TUCKALEECHEE_UTILITY)).toEqual([]);
     // Courts: Shelby County's courts on the county, beside its county offices.
     const courts = officesOf(capture('courts'), SHELBY_COUNTY)
       .filter((o) => o.office_type_id === 'trial-judge')
@@ -378,6 +379,7 @@ describe('Tennessee, the merged template', () => {
         .map((o) => [o.title, o.office_type_id, o.seats, o.party_selection])
         .sort(byTitle),
     ).toEqual([
+      ['Davidson County Democratic Party County Chair', 'party-committee', 1, 'primary_ballot'],
       [
         'Davidson County Democratic Party State Executive Committeeman',
         'party-committee',
@@ -463,15 +465,9 @@ describe('Tennessee, the merged template', () => {
   });
 
   it('a utility district follows its selection rule', () => {
-    // 7-82-307: appointment or a customers' election, each district's choice: the charter rule's
-    // placeholder, with no election.
+    // 7-82-307: appointment or a customers' election, not a public ballot: no office.
     const r = capture('special-districts');
-    const office = officeByTitle(r, TUCKALEECHEE_UTILITY, 'Tuckaleechee Utility District');
-    expect([office.placeholder, office.district_key]).toEqual([
-      true,
-      `county_approx:${TUCKALEECHEE_UTILITY}`,
-    ]);
-    expect(electionsOf(r, office.slug)).toEqual([]);
+    expect(officesOf(r, TUCKALEECHEE_UTILITY)).toEqual([]);
     // An appointed watershed board and a landowner-elected soil conservation board get no office.
     expect(officesOf(r, INDIAN_CREEK_WATERSHED)).toEqual([]);
     expect(officesOf(r, BLOUNT_SOIL)).toEqual([]);
@@ -533,7 +529,14 @@ describe('Tennessee, the merged template', () => {
       ],
     ]);
     for (const office of onUnions) {
-      expect(electionsOf(r, office.slug), office.title).toEqual([]);
+      if (office.title === 'District Attorney General, Judicial District 30') {
+        expect(
+          electionsOf(r, office.slug).map((e) => [e.election_date, e.kind, e.party]),
+          office.title,
+        ).toEqual([['2030-08-01', 'general', null]]);
+      } else {
+        expect(electionsOf(r, office.slug), office.title).toEqual([]);
+      }
     }
   });
 
@@ -821,6 +824,7 @@ describe('Tennessee statute pass, merged', () => {
     expect(r.template.template.party_committee.offices.map((o) => [o.key, o.term_start])).toEqual([
       ['state-executive-committeeman', null],
       ['state-executive-committeewoman', null],
+      ['county-chair', null],
     ]);
   });
 });

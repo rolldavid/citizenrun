@@ -32,7 +32,13 @@ import type {
   TrackOut,
 } from '../../types.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
+import { openingNotSet } from '../../opening.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
+import {
+  OH_CITY_OFFICER_FIRST_YEAR,
+  OH_COMMON_PLEAS_CYCLE_YEARS,
+  OH_VILLAGE_MAYOR_2025_CYCLE,
+} from './cycle-data.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
 import { CHARTER_KEY_CYCLES, charterCycle, OH_CITY_CHARTER } from './charter-cities.ts';
 import { judicialFilings, localJudicialFee, regularFilings } from './regular-filings.ts';
@@ -487,6 +493,7 @@ const SCHEDULES = [
   'oh_pension_board',
   'oh_committee_presidential',
   'oh_committee_gubernatorial',
+  'oh_party_county_chair',
   OH_CITY_CHARTER,
 ] as const;
 const TRACK_SETS = [
@@ -494,6 +501,7 @@ const TRACK_SETS = [
   'oh_nonpartisan',
   'oh_judicial',
   'oh_precinct_committee',
+  'oh_party_no_filing',
   'oh_swcd',
   'oh_pension_board',
   OH_CITY_CHARTER,
@@ -622,10 +630,26 @@ function derivedCharterCityContests(office: OfficeRef, year: number): ContestOut
 
 function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
   const even = year % 2 === 0;
+  const unitKey = office.jurisdictionKey ?? null;
   switch (office.schedule) {
     case 'oh_general':
-    case 'oh_judicial':
       return even ? partisanCycle(year, STATE_GENERAL) : [];
+    case 'oh_judicial': {
+      if (!even) return [];
+      if (unitKey !== null && office.templateKey.startsWith('common-pleas-')) {
+        const baseKey = office.templateKey.replace(
+          /-(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d+.*$/,
+          '',
+        );
+        const years =
+          OH_COMMON_PLEAS_CYCLE_YEARS.get(`${unitKey}|${office.templateKey}`) ??
+          OH_COMMON_PLEAS_CYCLE_YEARS.get(`${unitKey}|${baseKey}`);
+        if (years !== undefined && !years.some((first) => (year - first) % 6 === 0)) {
+          return [];
+        }
+      }
+      return partisanCycle(year, STATE_GENERAL);
+    }
     case 'oh_primary':
     case 'oh_committee_presidential':
     case 'oh_committee_gubernatorial':
@@ -640,14 +664,41 @@ function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
         return year % 4 === 3 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
       if (office.templateKey === 'reynoldsburg-council-at-large')
         return year % 4 === 1 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
-      return even ? [] : partisanCycle(year, MUNICIPAL_GENERAL);
-    case 'oh_municipal_general':
+      if (even) return [];
+      if (unitKey !== null) {
+        if (office.templateKey === 'larger-village-mayor') {
+          if (OH_VILLAGE_MAYOR_2025_CYCLE.has(unitKey)) {
+            return (year - 2025) % 4 === 0 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
+          }
+          if (office.countyGeoid !== '39035') {
+            return (year - 2023) % 4 === 0 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
+          }
+        }
+        const first = OH_CITY_OFFICER_FIRST_YEAR.get(`${unitKey}|${office.templateKey}`);
+        if (first !== undefined && (year - first) % 4 !== 0) {
+          return [];
+        }
+      }
+      return partisanCycle(year, MUNICIPAL_GENERAL);
+    case 'oh_municipal_general': {
+      if (even) return [];
+      if (unitKey !== null && office.templateKey === 'village-mayor') {
+        if (OH_VILLAGE_MAYOR_2025_CYCLE.has(unitKey)) {
+          return (year - 2025) % 4 === 0 ? [general(year, MUNICIPAL_GENERAL)] : [];
+        }
+        if (office.countyGeoid !== '39035') {
+          return (year - 2023) % 4 === 0 ? [general(year, MUNICIPAL_GENERAL)] : [];
+        }
+      }
+      return [general(year, MUNICIPAL_GENERAL)];
+    }
     case 'oh_township':
     case 'oh_school':
       return even ? [] : [general(year, MUNICIPAL_GENERAL)];
     case 'oh_swcd':
     case 'oh_pension_board':
-      // The district or the system's board sets the date (PIPE-rules-fixtures rule 7).
+    case 'oh_party_county_chair':
+      // Chosen by the district, board, or county central committee organization meeting.
       return [];
     case OH_CITY_CHARTER:
       return charterCityContests(office, year);
@@ -666,7 +717,7 @@ function emptyTrack(
 ): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track,
-    opensOn: null,
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
     closesOn,
     closesTime: null,
     petitionOpens: null,
@@ -1108,18 +1159,20 @@ function nonpartisanTrack(office: OfficeRef, contest: ContestRef): TrackOut | nu
   if (office.jurisdictionKind === 'city') {
     // R.C. 3513.251 reaches a municipal corporation of fewer than two thousand people.
     const due = lastDay(unrolled, VILLAGE_DEADLINE, election);
-    const village =
-      regular2027 &&
+    const statutoryVillage =
+      office.state === STATE &&
+      contest.party === null &&
       office.partisan === false &&
       office.schedule === 'oh_municipal_general' &&
       VILLAGE_OFFICES.get(office.templateKey) === office.officeTypeId &&
       office.population !== null &&
       office.population >= 0 &&
       office.population < 2000;
+    const village = regular2027 && statutoryVillage;
     return {
       ...emptyTrack('nonpartisan', due),
       fee: village ? filingFee2027(14) : null,
-      whereToFile: village
+      whereToFile: statutoryVillage
         ? {
             value: 'the board of elections',
             citation: cite(
@@ -1194,6 +1247,7 @@ function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly Tra
     }
     case 'oh_swcd':
     case 'oh_pension_board':
+    case 'oh_party_no_filing':
     case OH_CITY_CHARTER:
       // A charter city's charter sets its own petition and deadline; none is computed here yet.
       return [];
@@ -1212,7 +1266,11 @@ const CANVASS_COMPLETE = cite(
 );
 
 function ohCertification(office: OfficeRef, contestRef: ContestRef): Computed<IsoDate> | null {
-  if (office.schedule === 'oh_swcd' || office.schedule === 'oh_pension_board') {
+  if (
+    office.schedule === 'oh_swcd' ||
+    office.schedule === 'oh_pension_board' ||
+    office.schedule === 'oh_party_county_chair'
+  ) {
     return null;
   }
   // The text in force before the current version is not read: no date before it (D-322).

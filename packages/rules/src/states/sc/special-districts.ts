@@ -9,6 +9,8 @@
 // schedule.
 import { SUNDAY, addDays, novemberElectionDay, weekdayOf } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
+import { scLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -115,7 +117,7 @@ function nonpartisanTracks(contestRef: ContestRef): readonly TrackOut[] {
   return [
     {
       track: 'nonpartisan',
-      opensOn: null,
+      opensOn: openingNotSet(PETITION_DUE, '2026-12-24', [PETITION_DUE.citation]),
       closesOn: due,
       closesTime: computed('12:00', PETITION_DUE),
       petitionOpens: null,
@@ -215,7 +217,6 @@ export const scSpecialDistrictsPart: StateRulesPart = {
     }
     return nonpartisanTracks(contestRef);
   },
-  // The canvass sections were not read for this family: no date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => scLocalCertification(contest),
   runPlan,
 };

@@ -303,6 +303,9 @@ describe('nothing leaks to other surfaces', () => {
               'personFundingDonate',
               'personFundingNotCovered',
               'personSectionsInline',
+              'personTrackRecord',
+              'personTrackRecordState',
+              'personTrackRecordNotKnown',
             ]
           : [],
       );
@@ -311,7 +314,15 @@ describe('nothing leaks to other surfaces', () => {
       );
       expect(withPointer).toEqual(
         screen === 'office-slug'
-          ? ['officeFundingPointers', 'officeRecordPointer', 'officeRecordPointerNoIssues']
+          ? [
+              'officeFundingPointers',
+              'officeRecordPointer',
+              'officeRecordPointerNoIssues',
+              'officeTrackRecords',
+              'officeRaceOutside',
+              'officeRaceOutsideMany',
+              'officeRaceOutsideNotKnown',
+            ]
           : [],
       );
     });

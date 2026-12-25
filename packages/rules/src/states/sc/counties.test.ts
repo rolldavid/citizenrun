@@ -282,9 +282,10 @@ describe('South Carolina counties family rules', () => {
       track.closesOn.value,
       track.petitionDue?.value,
       track.closesTime?.value,
-      track.opensOn,
+      track.opensOn?.value ?? null,
       track.withdrawalDeadline?.value,
     ]).toEqual(['2026-07-15', '2026-07-15', '12:00', null, '2026-10-04']);
+    expect(track.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     expect(track.closesOn.citation.citation).toBe('S.C. Code § 7-13-351');
     expect(track.fee?.value).toEqual({ kind: 'none' });
     expect(track.fee?.citation.sourceUrl).toBe('https://scvotes.gov/candidates/');
@@ -448,6 +449,6 @@ describe('South Carolina counties family rules', () => {
         office: office(SHERIFF, 'cert'),
         contest: { date: '2026-11-03', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });

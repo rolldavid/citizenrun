@@ -1,3 +1,4 @@
+import { featuredFirst } from '@citizenrun/shared';
 import type { LandingHighlights, LandingStripItem, OfficeSummary } from '@citizenrun/shared';
 
 import type { PublicPageChrome } from '@/features/nudges';
@@ -24,6 +25,7 @@ export type LandingInput = {
   next: string | null; // the `next` query parameter, unchecked
   signedIn: boolean;
   zip: LandingZip;
+  methodLinks: boolean;
   publicPage: PublicPageChrome; // usePublicPageChrome('/')
   askForAccount: AskInPlace;
   subjectOf: {
@@ -32,7 +34,6 @@ export type LandingInput = {
   };
 };
 
-const ROW_MAX = 5;
 const PEOPLE_MAX = 2;
 const PICTURES_MAX = 4;
 
@@ -118,8 +119,8 @@ export function buildLanding(input: LandingInput): LandingViewModel {
   const { data, highlights, next, askForAccount, subjectOf } = input;
   // Rule N2.
   const signUpHref = next === null ? '/sign-in' : signInHref(safeInternalPath(next));
-  // The page's own offices, or the ones asked for where the page was reached inside the app.
-  const offices = data === null ? (highlights?.offices ?? []) : data.offices;
+  // The page's own offices, or the same ones asked for where the page was reached inside the app.
+  const offices = data === null ? featuredFirst(highlights?.offices ?? []) : data.offices;
   const [featured, ...rest] = offices.map((office) =>
     visitorOfficeEntry(office, askForAccount, subjectOf.office),
   );
@@ -150,12 +151,13 @@ export function buildLanding(input: LandingInput): LandingViewModel {
           ? 'loading'
           : 'none',
     featured: featured ?? null,
-    soon: rest.filter((entry) => belongsInRow(entry.office)).slice(0, ROW_MAX),
+    soon: rest.filter((entry) => belongsInRow(entry.office)),
     people,
     // A person in the rows is not drawn a second time beside them.
     pictures: picturesOf(strip, candidates.slice(PEOPLE_MAX)),
     raceLoading: input.highlightsPending,
     zip: input.zip,
+    methodLinks: input.methodLinks,
     publicPage: { ...input.publicPage, signUpHref },
   };
 }

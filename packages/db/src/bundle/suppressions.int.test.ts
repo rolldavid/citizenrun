@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   fixtureVersion,
   getTestDb,
+  insertPerson,
   insertRemovalRequest,
   insertSuppression,
   insertUser,
@@ -184,6 +185,38 @@ describe('suppressions hold', () => {
     expect(
       (await changesOf(third.bundleId)).filter((change) => change.table_name === 'people'),
     ).toEqual([]);
+  });
+
+  it("a live person with a '*' suppression is retired whatever created them, unless their page is claimed", async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY });
+    const filing = { created_by: 'filing', key: 'fixture', datasets: [] };
+    const owner = await insertUser(db);
+    const made = await insertPerson(db, { sourceKey: 'filing:fixture', origin: filing });
+    const claimed = keyOf(nth(files, 'people', 1));
+    const lifted = keyOf(nth(files, 'people', 2));
+    await loadFixture(db, input(0, files), { now: NOW });
+    await db.execute(
+      sql`update people set claimed_by = ${owner.id}::uuid where source_key = ${claimed}`,
+    );
+    for (const targetKey of [made.sourceKey, claimed, lifted]) {
+      await insertSuppression(db, { targetTable: 'people', targetKey, field: '*' });
+    }
+
+    const second = await loadFixture(db, input(1, files), { now: LATER });
+    expect(second.result.status).toBe('loaded');
+    expect((await personByKey(made.sourceKey))?.retired_at).toBe(LATER.toISOString());
+    expect((await personByKey(claimed))?.retired_at).toBeNull();
+    const [marked] = await query<{ n: number }>(
+      sql`select count(*)::int as n from people where reverted_at = retired_at`,
+    );
+    expect(marked?.n).toBe(2);
+
+    // A lifted takedown lets the next load bring the person back.
+    await db.execute(sql`delete from suppressions where target_key = ${lifted}`);
+    await loadFixture(db, input(2, files), { now: LATEST });
+    expect((await personByKey(lifted))?.retired_at).toBeNull();
+    expect((await personByKey(made.sourceKey))?.retired_at).toBe(LATER.toISOString());
   });
 
   it('a suppressed photo stays null with its five companion columns', async () => {

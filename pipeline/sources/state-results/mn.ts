@@ -1,9 +1,9 @@
-// Minnesota's results data files (`mn-sos-results`, PIPE-results-state, MN row): the Secretary of
-// State's results site offers each election's data files on its Media Files page, one file per office
-// level, with county, municipal and school district contests. The host answered the fetcher with a
-// bot-validation challenge (D-087), so the source is `robots`: it makes no request, and the
-// files wait for a hand download (OI-local-fetches, PIPE-local-fetch). Contests resolve through the
-// contest inventory (PIPE-contest-inventory).
+// Minnesota Secretary of State official election results parser (`mn-sos-results`):
+// parses the official 16-column semicolon-delimited static media files (`allracesbycounty.txt`
+// and `local.txt`) into `ContestTally` rows, mapping all 87 county codes (`01`..`87`) to official
+// county names and splitting partisan contests by party on August primary dates.
+// The Secretary of State's website terms forbid automated data collection, so the source stays
+// `terms`, makes zero live network requests, and reads only verified saved files.
 import { parse as parseCsv } from 'csv-parse/sync';
 import { ContestAccumulator, cleanCell, countCell, decodeText, sortTallies } from './read.ts';
 import { ResultsFormatError } from './types.ts';
@@ -12,6 +12,106 @@ import type { ContestTally, StateResultsSource, StoredExport } from './types.ts'
 export const SOURCE_IDS = ['mn-sos-results'] as const;
 
 const SOURCE_ID = 'mn-sos-results';
+
+/** Official Minnesota 2-digit county codes (`01`..`87`) in alphabetical order. */
+const MN_COUNTIES: readonly string[] = Object.freeze([
+  'Aitkin',
+  'Anoka',
+  'Becker',
+  'Beltrami',
+  'Benton',
+  'Big Stone',
+  'Blue Earth',
+  'Brown',
+  'Carlton',
+  'Carver',
+  'Cass',
+  'Chippewa',
+  'Chisago',
+  'Clay',
+  'Clearwater',
+  'Cook',
+  'Cottonwood',
+  'Crow Wing',
+  'Dakota',
+  'Dodge',
+  'Douglas',
+  'Faribault',
+  'Fillmore',
+  'Freeborn',
+  'Goodhue',
+  'Grant',
+  'Hennepin',
+  'Houston',
+  'Hubbard',
+  'Isanti',
+  'Itasca',
+  'Jackson',
+  'Kanabec',
+  'Kandiyohi',
+  'Kittson',
+  'Koochiching',
+  'Lac qui Parle',
+  'Lake',
+  'Lake of the Woods',
+  'Le Sueur',
+  'Lincoln',
+  'Lyon',
+  'McLeod',
+  'Mahnomen',
+  'Marshall',
+  'Martin',
+  'Meeker',
+  'Mille Lacs',
+  'Morrison',
+  'Mower',
+  'Murray',
+  'Nicollet',
+  'Nobles',
+  'Norman',
+  'Olmsted',
+  'Otter Tail',
+  'Pennington',
+  'Pine',
+  'Pipestone',
+  'Polk',
+  'Pope',
+  'Ramsey',
+  'Red Lake',
+  'Redwood',
+  'Renville',
+  'Rice',
+  'Rock',
+  'Roseau',
+  'St. Louis',
+  'Scott',
+  'Sherburne',
+  'Sibley',
+  'Stearns',
+  'Steele',
+  'Stevens',
+  'Swift',
+  'Todd',
+  'Traverse',
+  'Wabasha',
+  'Wadena',
+  'Waseca',
+  'Washington',
+  'Watonwan',
+  'Wilkin',
+  'Winona',
+  'Wright',
+  'Yellow Medicine',
+]);
+
+/** Resolves a Minnesota 2-digit county code (`01`..`87`) to its official `<Name> County` label. */
+export function mnCountyName(code: string): string | null {
+  const trimmed = code.trim();
+  if (!/^\d{1,2}$/u.test(trimmed)) return null;
+  const index = Number(trimmed) - 1;
+  const base = MN_COUNTIES[index];
+  return base === undefined ? null : `${base} County`;
+}
 
 /** One field layout of a delimited results file: its header as written and the columns read from it. */
 export type MnResultsLayout = {
@@ -40,6 +140,7 @@ export const MN_RESULTS_LAYOUTS: readonly MnResultsLayout[] = [];
 
 const MN_MEDIA_COLUMNS = 16;
 const ELECT_COUNT = /\(Elect\s+([1-9]\d*)\)/iu;
+const SPECIAL_ELECTION_OFFICE = /\bspecial\s+election\b/iu;
 const MN_AGGREGATE_WRITEIN = /^write[- ]?ins?\**$/iu;
 const MN_QUESTION_CHOICES: ReadonlySet<string> = new Set(['YES', 'NO']);
 
@@ -54,13 +155,21 @@ function isMnMediaRow(cells: readonly string[]): boolean {
 
 function isCountyOnlyRace(officeId: string, officeName: string): boolean {
   return (
+    /^039\d$/u.test(officeId) ||
     /^04\d\d$/u.test(officeId) ||
     /\bcounty\b/iu.test(officeName) ||
-    /\bsoil and water conservation district\b/iu.test(officeName)
+    /\bsoil and water\b/iu.test(officeName)
   );
 }
 
-function parseMnMediaLines(lines: readonly string[]): readonly ContestTally[] {
+function isPrimaryDate(date: string | undefined): boolean {
+  return date !== undefined && /^\d{4}-08-\d{2}$/u.test(date);
+}
+
+function parseMnMediaLines(lines: readonly string[], date?: string): readonly ContestTally[] {
+  const primary = isPrimaryDate(date);
+  const defaultElectionLabel =
+    date === undefined ? null : primary ? 'State Primary' : 'General Election';
   const contests = new Map<
     string,
     { contest: ContestAccumulator; unit: string | null; choices: Set<string> }
@@ -75,6 +184,7 @@ function parseMnMediaLines(lines: readonly string[]): readonly ContestTally[] {
       throw new ResultsFormatError(SOURCE_ID, 'a media row does not belong to MN');
     }
     const countyId = cleanCell(cells[1]);
+    const countyName = countyId !== '' ? (mnCountyName(countyId) ?? countyId) : null;
     const officeId = cleanCell(cells[3]);
     const officeName = cleanCell(cells[4]);
     const district = cleanCell(cells[5]) || null;
@@ -93,15 +203,26 @@ function parseMnMediaLines(lines: readonly string[]): readonly ContestTally[] {
       throw new ResultsFormatError(SOURCE_ID, 'a vote cell is missing or negative');
     }
 
-    const countyUnit = countyId !== '' && isCountyOnlyRace(officeId, officeName) ? countyId : null;
-    const key = `${officeId}\u0000${officeName}\u0000${district ?? ''}\u0000${countyUnit ?? ''}`;
+    const isAggregateWriteIn = MN_AGGREGATE_WRITEIN.test(rawCandidate);
+    const isWriteInParty = party.toUpperCase() === 'WI';
+    const partyText = party === '' || party.toUpperCase() === 'NP' || isWriteInParty ? null : party;
+    const contestParty = primary ? partyText : null;
+
+    const countyUnit =
+      countyName !== null && isCountyOnlyRace(officeId, officeName) ? countyName : null;
+    const key = `${officeId}\u0000${officeName}\u0000${district ?? ''}\u0000${countyUnit ?? ''}\u0000${contestParty ?? ''}`;
     let entry = contests.get(key);
     if (entry === undefined) {
+      const electionLabel = SPECIAL_ELECTION_OFFICE.test(officeName)
+        ? primary
+          ? 'Special Primary'
+          : 'Special Election'
+        : defaultElectionLabel;
       entry = {
         contest: new ContestAccumulator(officeName, {
           districtText: district,
-          partyText: null,
-          electionLabel: null,
+          partyText: contestParty,
+          electionLabel,
         }),
         unit: countyUnit,
         choices: new Set<string>(),
@@ -115,9 +236,6 @@ function parseMnMediaLines(lines: readonly string[]): readonly ContestTally[] {
       suffix !== '' && !rawCandidate.toLowerCase().endsWith(suffix.toLowerCase())
         ? `${rawCandidate} ${suffix}`
         : rawCandidate;
-    const isAggregateWriteIn = MN_AGGREGATE_WRITEIN.test(rawCandidate);
-    const isWriteInParty = party.toUpperCase() === 'WI';
-    const partyText = party === '' || party.toUpperCase() === 'NP' || isWriteInParty ? null : party;
 
     if (fullName !== '') {
       entry.choices.add(fullName.toUpperCase());
@@ -127,7 +245,7 @@ function parseMnMediaLines(lines: readonly string[]): readonly ContestTally[] {
       namedWriteIn: !isAggregateWriteIn && isWriteInParty && fullName !== '' ? fullName : null,
       partyText,
       votes,
-      place: countyId || null,
+      place: countyName,
       magnitude,
     });
   }
@@ -196,6 +314,7 @@ function columnOf(layout: MnResultsLayout, name: string | null): number {
 export function parseMnText(
   text: string,
   layouts: readonly MnResultsLayout[] = MN_RESULTS_LAYOUTS,
+  date?: string,
 ): readonly ContestTally[] {
   const layout = tryLayoutOf(text, layouts);
   if (layout === null) {
@@ -203,7 +322,7 @@ export function parseMnText(
     const lines = stripped.split(/\r?\n/u).filter((line) => line.trim() !== '');
     const first = lines[0];
     if (first !== undefined && isMnMediaRow(first.split(';'))) {
-      return parseMnMediaLines(lines);
+      return parseMnMediaLines(lines, date);
     }
     throw new ResultsFormatError(SOURCE_ID, 'the data file has a header no known layout has');
   }
@@ -261,12 +380,11 @@ export function parseMnText(
 export const SOURCE: StateResultsSource = {
   id: SOURCE_ID,
   state: 'MN',
-  // The host challenged the fetcher on its first page requests (D-087): no request is made.
-  status: 'robots',
+  // The Secretary of State's terms forbid automated data collection: zero live requests.
+  status: 'terms',
   resolver: 'inventory',
-  // data/sources.yaml records no certified label for this host.
   certifiedLabel: null,
-  parserVersion: 2,
+  parserVersion: 3,
 
   listDates(): Promise<readonly string[] | null> {
     return Promise.resolve(null);
@@ -276,7 +394,7 @@ export const SOURCE: StateResultsSource = {
     return Promise.resolve(null);
   },
 
-  parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
-    return Promise.resolve().then(() => parseMnText(decodeText(raw)));
+  parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {
+    return Promise.resolve().then(() => parseMnText(decodeText(raw), MN_RESULTS_LAYOUTS, date));
   },
 };

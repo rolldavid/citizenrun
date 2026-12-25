@@ -310,7 +310,7 @@ describe('Michigan, the merged template', () => {
           'Keweenaw County Board of Commissioners',
           'county-commission',
           1,
-          true,
+          false,
           'tiger:county:26083',
         ] satisfies Row,
         ...officers('Keweenaw County', '26083', []),
@@ -340,7 +340,6 @@ describe('Michigan, the merged template', () => {
     expect(rows(municipal, ROMEO, 'municipal').map((r) => r.slice(0, 4))).toEqual([
       ['Romeo village Clerk', 'city-officer', 1, false],
       ['Romeo village President', 'mayor', 1, false],
-      ['Romeo village Treasurer', 'city-officer', 1, false],
       ['Romeo village Trustee', 'city-council', 6, false],
     ]);
     expect(rows(municipal, STERLING_HEIGHTS, 'municipal').map((r) => r.slice(0, 4))).toEqual([
@@ -356,7 +355,7 @@ describe('Michigan, the merged template', () => {
       ['Detroit Public Schools Community District Board of Education', 'school-board', 7, false],
     ]);
     expect(rows(schools, RIVER_ROUGE, 'schools').map((r) => r.slice(0, 4))).toEqual([
-      ['River Rouge School District Board of Education', 'school-board', 1, true],
+      ['River Rouge School District Board of Education', 'school-board', 1, false],
     ]);
     expect(rows(schools, SCHOOLCRAFT, 'schools').map((r) => r.slice(0, 4))).toEqual([
       [
@@ -452,20 +451,30 @@ describe('Michigan, the merged template', () => {
     const statewide = capture('statewide');
     // The Governor: four-year terms from 2022 (art. V, § 21), so 2026 only in the window, which
     // runs from November 9, 2025 to December 13, 2029. The convention officers: the general only.
-    expect(datesOf(statewide, STATE, 'Governor of Michigan')).toEqual(Y2026);
+    expect(datesOf(statewide, STATE, 'Governor of Michigan')).toEqual([
+      ...Y2026,
+      '2030-11-05 general null',
+    ]);
     expect(datesOf(statewide, STATE, 'Attorney General of Michigan')).toEqual([
       '2026-11-03 general null',
+      '2030-11-05 general null',
     ]);
     const refSlug = (district: string) =>
       statewideUnits.knownRefs.find((r) => r.district_key === district)?.slug ?? '';
     // The Senate with the Governor; the House and Congress every even year.
-    expect(dates(statewide, refSlug('tiger:sldu:26038'))).toEqual(Y2026);
+    expect(dates(statewide, refSlug('tiger:sldu:26038'))).toEqual([
+      ...Y2026,
+      '2030-11-05 general null',
+    ]);
     expect(dates(statewide, refSlug('tiger:sldl:26001'))).toEqual([...Y2026, ...Y2028]);
 
     // Counties: Wayne County's executive in 2026 (Charter § 8.120(b): first elected 1982); the
     // county officers in 2000 and every fourth year after (MCL 168.200(1)), so 2028.
     const counties = capture('counties');
-    expect(datesOf(counties, WAYNE, 'Wayne County Executive')).toEqual(Y2026);
+    expect(datesOf(counties, WAYNE, 'Wayne County Executive')).toEqual([
+      ...Y2026,
+      '2030-11-05 general null',
+    ]);
     expect(datesOf(counties, KEWEENAW, 'Keweenaw County Sheriff')).toEqual(Y2028);
 
     // Municipal: township officers every fourth year from 1980 on each party's primary (MCL
@@ -647,10 +656,23 @@ describe('Michigan statute pass, merged', () => {
       ['election-administration', 2, `${MCL}168-23`],
       ['public-fund-investment', 2, `${MCL}129-91`],
     ]);
-    // `county-row-other` has no default and the register of deeds no list; Keweenaw's board is
-    // on the placeholder entry.
+    // `county-row-other` has no default and the register of deeds no list; Keweenaw's board
+    // has seat_count_known: false and expands its statutory county-commission powers.
     expect(powersOf('counties', WAYNE, 'Wayne County Register of Deeds')).toEqual([]);
-    expect(powersOf('counties', KEWEENAW, 'Keweenaw County Board of Commissioners')).toEqual([]);
+    expect(
+      powersOf('counties', KEWEENAW, 'Keweenaw County Board of Commissioners').map((r) => [
+        r[0],
+        r[1],
+      ]),
+    ).toEqual([
+      ['assessment-appeals', 2],
+      ['local-transport-funding', 2],
+      ['police-jail-budget', 2],
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['public-health-programs', 2],
+      ['zoning-land-use', 2],
+    ]);
   });
 
   it('municipal: a township board names the depository and funds the police, its clerk checks absent voters', () => {
@@ -708,8 +730,15 @@ describe('Michigan statute pass, merged', () => {
       'Except as otherwise provided in subsection (4), the board of a school district, other than a school district that was organized as a primary school district during the 1995-1996 school year, or of an intermediate school district shall employ a superintendent of schools, who shall meet the requirements of section 1246.',
     );
     expect(
-      powersOf('schools', RIVER_ROUGE, 'River Rouge School District Board of Education'),
-    ).toEqual([]);
+      powersOf('schools', RIVER_ROUGE, 'River Rouge School District Board of Education').map(
+        (r) => [r[0], r[1]],
+      ),
+    ).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['public-fund-investment', 2],
+      ['school-governance', 3],
+    ]);
     // MCL 389.144(1), 389.123(d), 389.142(1) 2; 389.124(a) 3; MCL 389.112: no pay, no maximum.
     const college = 'Schoolcraft Community College District Board of Trustees';
     expect(cited('schools', SCHOOLCRAFT, college)).toEqual([

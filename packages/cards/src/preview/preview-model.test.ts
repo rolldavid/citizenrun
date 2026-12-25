@@ -207,6 +207,14 @@ describe('preview frame model', () => {
     expect(previewDealSentences(unpaid, t, ctx).pay).toBe('Unpaid.');
   });
 
+  it('an office whose government has ended says so in place of the deal', () => {
+    const model = build(officeInput(dataOf(officeWith({ endedOn: '2026-06-30' }))));
+    expect(thirdOf(model)).toBe('Ended Jun 30, 2026. No one can run for this office.');
+    expect(model.alt).toContain('This government ended on June 30, 2026.');
+    // Nobody files for it, so there is no word about confirming before you file.
+    expect(model.caution).toEqual([]);
+  });
+
   it('a past deadline has no closing sentence', () => {
     // The day before the fixtures' instant in the county's zone.
     const past = dataOf(officeWith({ filingDeadline: deadlineOn('2026-11-14') }));
@@ -280,6 +288,7 @@ describe('preview frame model', () => {
     expect(lineOf('filed')).toBe('Filed for County Treasurer');
     expect(lineOf('won')).toBe('Won County Treasurer');
     expect(lineOf('holds')).toBe('Holds County Treasurer');
+    expect(lineOf('term_ended')).toBe('Term ended');
     expect(lineOf('none')).toBe('From public records');
     const model = build(personInput());
     expect(model.kind).toBe('candidate');
@@ -292,6 +301,27 @@ describe('preview frame model', () => {
     );
     expect(model.caution).toHaveLength(1);
     expect(model.alt).toBe('Fixture Candidate Lee. Filed for County Treasurer');
+  });
+
+  it('a holder whose term ended has the mark whole under a name of any length, then the office held', () => {
+    const mark = 'Term ended, successor not confirmed';
+    for (const name of [
+      'Fixture Lee',
+      'Fixture Candidate Lee',
+      'Carolina Wynn-Abernathy Featherstonehaugh de las Montgomerie',
+    ]) {
+      const long = build(personInput({ name, status: 'term_ended' }));
+      expect(long.second?.text, name).toBe('Term ended');
+      expect(long.third[0]?.text, name).toMatch(/^Successor not confirmed\./);
+    }
+    const ended = build(personInput({ name: 'Fixture Lee', status: 'term_ended' }));
+    expect(thirdOf(ended).startsWith('Successor not confirmed. Held County Treasurer.')).toBe(true);
+    expect(ended.alt).toBe(`Fixture Lee. Held County Treasurer. ${mark}`);
+    const alone = build(
+      personInput({ name: 'Fixture Lee', status: 'term_ended', officeCard: null }),
+    );
+    expect(alone.second?.text).toBe('Term ended');
+    expect(thirdOf(alone)).toBe('Successor not confirmed. Held County Treasurer.');
   });
 
   it('a candidate with no office card stands on the empty chair', () => {

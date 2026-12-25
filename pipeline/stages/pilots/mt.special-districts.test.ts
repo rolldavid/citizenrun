@@ -185,6 +185,15 @@ describe('Montana special districts', () => {
         [['soil-water-conservation-board', 5, 4, 'mt_district_conservation']],
       ],
       ['resort-area-district', true, [['special-district-other', 5, 4, 'mt_district_may']]],
+      ['hospital-district', true, [['hospital-district-board', null, 3, 'mt_district_may']]],
+      ['housing-authority', false, []],
+      ['airport-authority', false, []],
+      [
+        'county-water-and-sewer-district',
+        true,
+        [['water-district-board', null, 4, 'mt_district_may']],
+      ],
+      ['irrigation-or-drainage-district', false, []],
     ]);
     // A board whose groups no source gives stands with no stagger, so its years read "not known
     // yet" (D-923).
@@ -205,12 +214,17 @@ describe('Montana special districts', () => {
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     expect(Object.fromEntries([...counts].sort(([a], [b]) => (a < b ? -1 : 1)))).toEqual({
+      'airport-authority active': 8,
       'conservation-district active': 57,
+      'county-water-and-sewer-district active': 7,
       'county-water-sewer-district active': 154,
       'county-water-sewer-district inactive': 3,
       'drainage-district active': 18,
+      'hospital-district active': 17,
+      'housing-authority active': 13,
       'irrigation-district active': 50,
-      'none active': 269,
+      'irrigation-or-drainage-district active': 2,
+      'none active': 222,
       'resort-area-district active': 3,
       'rural-fire-district active': 186,
     });
@@ -226,6 +240,10 @@ describe('Montana special districts', () => {
     expect(blocks.get('206806')).toBe('conservation-district'); // filed under 64 - IRRIGATION
     expect(blocks.get('216800')).toBe('resort-area-district'); // Big Sky Resort Area District
     expect(blocks.get('216801')).toBe('resort-area-district'); // filed under 80 - SEWERAGE
+    expect(blocks.get('130085')).toBe('hospital-district'); // Ruby Valley Hospital District
+    expect(blocks.get('151190')).toBe('county-water-and-sewer-district'); // Riverside Sewer and Water Maintenance District
+    expect(blocks.get('108128')).toBe('county-water-and-sewer-district'); // Beaverhead-Jackson Water & Sewer
+    expect(blocks.get('151292')).toBe('county-water-and-sewer-district'); // Mill Creek Water District
   });
 
   it('a landowner-voter district falls in a block with no office', async () => {
@@ -238,23 +256,18 @@ describe('Montana special districts', () => {
   });
 
   it('an unclassified special district gets the placeholder', async () => {
-    // Fire service areas are governed as the county commissioners choose (7-33-2403), hospital
-    // district boards have three or five trustees by bylaws (7-34-2115), cemetery and television
-    // districts by the governing body's choice (7-11-1021), library district boards have no size
-    // in statute (22-1-704, 22-1-706), and regional water authorities and maintenance districts
-    // were not read: no block, so PIPE-expand step 3 gives each the placeholder office.
+    // Fire service areas are governed as the county commissioners choose (7-33-2403), cemetery and
+    // television districts by the governing body's choice (7-11-1021), library district boards have
+    // no size in statute (22-1-704, 22-1-706), and regional water authorities were not read: no
+    // block, so each gets the placeholder office.
     const blocks = await blockByPid6();
     for (const pid6 of [
       '250281', // Chief Cliff Fire Service Area
       '151191', // Big Sky Fire Department
-      '130085', // Ruby Valley Hospital District
       '151244', // Augusta Cemetery District
       '130071', // Basin Television District
       '220169', // Plains Public Library District
       '214132', // Dry Prairie Rural Water Authority
-      '151190', // Riverside Sewer and Water Maintenance District
-      '108128', // Beaverhead-Jackson Water & Sewer, with no "district" in its name
-      '151292', // Mill Creek Water District, filed under 64 - IRRIGATION
     ]) {
       expect(blocks.get(pid6), pid6).toBeNull();
     }
@@ -308,6 +321,15 @@ describe('Montana special districts', () => {
         'county_approx:census:216800',
       ],
     ]);
+    expect(unitOffices('195037')).toEqual([
+      [
+        'Public Hospital District of Beaverhead County Board',
+        'hospital-district-board',
+        1,
+        false,
+        'county_approx:census:195037',
+      ],
+    ]);
   });
 
   it('a landowner-voter district gets no office', () => {
@@ -317,9 +339,8 @@ describe('Montana special districts', () => {
   });
 
   it('an unclassified special district gets a placeholder', () => {
-    // A cemetery district, a fire service area and a hospital district: each body's size or
-    // choice is the governing body's or the bylaws' (7-11-1021, 7-33-2403, 7-34-2115), so
-    // PIPE-expand step 3's placeholder.
+    // A cemetery district and a fire service area: each body's size or choice is the governing
+    // body's (7-11-1021, 7-33-2403), so each gets a placeholder office.
     expect(unitOffices('151182')).toEqual([
       [
         'Meadow View Cemetery District',
@@ -338,25 +359,29 @@ describe('Montana special districts', () => {
         'county_approx:census:219167',
       ],
     ]);
-    expect(unitOffices('195037')).toEqual([
-      [
-        'Public Hospital District of Beaverhead County',
-        'special-district-other',
-        1,
-        true,
-        'county_approx:census:195037',
-      ],
-    ]);
   });
 
   it('elections follow the schedules', () => {
-    // Every board is staggered (7-33-2106, 7-13-2234, 7-6-1543, 76-15-304) with no cited groups,
-    // so its election years are unknown (D-923) and no election is written; a placeholder office
-    // has no schedule.
+    // The four fixed-size boards are staggered (7-33-2106, 7-13-2234, 7-6-1543, 76-15-304) with no
+    // cited groups, so their election years are unknown and no election is written; the hospital
+    // district board with unknown seat count receives the annual May special-district schedule
+    // (MCA 13-1-504(1)); placeholders have no schedule.
     const offices = run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'));
     expect(offices).toHaveLength(7);
     for (const office of offices) {
-      expect(electionsOf(run, office.slug), office.title).toEqual([]);
+      if (office.jurisdiction_key === 'census:195037') {
+        expect(
+          electionsOf(run, office.slug).map((e) => [e.election_date, e.kind, e.party]),
+          office.title,
+        ).toEqual([
+          ['2026-05-05', 'general', null],
+          ['2027-05-04', 'general', null],
+          ['2028-05-02', 'general', null],
+          ['2029-05-08', 'general', null],
+        ]);
+      } else {
+        expect(electionsOf(run, office.slug), office.title).toEqual([]);
+      }
     }
   });
 });
@@ -504,10 +529,15 @@ describe('Montana statute pass, special-district', () => {
       expect(termStartDate(water.term_start.value, 2026)).toBe('2026-06-01');
       expect(termStartDate(water.term_start.value, 2027)).toBe('2027-06-07');
     }
-    // Fire trustees' and resort directors' terms begin on the election day itself (7-33-2106(1)(d),
-    // 7-6-1543(3)), the first Tuesday after the first Monday in May, which no rule of the schema
-    // states; the conservation act fixes no day.
-    for (const key of ['rural-fire-district', 'resort-area-district', 'conservation-district']) {
+    // Rural fire trustees begin on election day itself (MCA 7-33-2106(1)(d)); resort and
+    // conservation districts stay null.
+    expect(entryOf('rural-fire-district').term_start?.value).toEqual({
+      kind: 'days_after_election',
+      days: 0,
+      nth_weekday: null,
+    });
+    expect(entryOf('rural-fire-district').term_start?.citation).toBe('MCA 7-33-2106(1)(d)');
+    for (const key of ['resort-area-district', 'conservation-district']) {
       expect(entryOf(key).term_start, key).toBeNull();
     }
   });

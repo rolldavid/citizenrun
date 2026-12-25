@@ -196,7 +196,9 @@ describe('MO special-district rules', () => {
 
   it('each board files where its statute says', () => {
     const contest = april('2026-04-07');
-    expect(rules.filingTracks({ office: WATER, contest })[0]?.whereToFile).toBeNull();
+    expect(rules.filingTracks({ office: WATER, contest })[0]?.whereToFile?.value).toBe(
+      'the special district or election authority conducting the election',
+    );
     const hospital = rules.filingTracks({ office: HOSPITAL, contest })[0]?.whereToFile;
     expect(hospital?.value).toBe('the secretary of the board of directors of the district');
     expect(hospital?.citation.citation).toBe('RSMo 206.090.2');

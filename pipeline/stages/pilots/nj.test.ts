@@ -235,7 +235,7 @@ describe('New Jersey, the merged template', () => {
       ['county', 'county', 20],
       ['city', 'city', 14],
       ['township', 'township', 1],
-      ['school-district', 'school_district', 1],
+      ['school-district', 'school_district', 2],
     ]);
     // Both chambers on one group elected every second year from 2023: the Senate's years come from
     // the nj_senate schedule (its term is null), the Assembly's two members are elected together.
@@ -273,7 +273,10 @@ describe('New Jersey, the merged template', () => {
       'primary_ballot',
       'precinct',
       ['democratic', 'republican'],
-      [['county-committee-member', 'party-precinct-committee', true]],
+      [
+        ['county-committee-member', 'party-precinct-committee', true],
+        ['county-chair', 'party-committee', undefined],
+      ],
     ]);
     // The bodies each unit sets with no default (08 section 5.6 rule 2): the county board's size,
     // the governing body of a municipality with no kind word in its name, the township committee.
@@ -282,8 +285,6 @@ describe('New Jersey, the merged template', () => {
     );
     expect(placeholders).toEqual([
       ['county', 'county-commission-placeholder', 'county-commission'],
-      ['city', 'municipal-governing-body', 'city-council'],
-      ['township', 'township-committee', 'township-board'],
     ]);
     // The fire districts are the only elected special-district block.
     expect(template.special_districts.map((s) => [s.key, s.elected.value])).toEqual([
@@ -444,14 +445,14 @@ describe('New Jersey, the merged template', () => {
       ]);
     }
     expect(rows(capture('municipal'), PRINCETON)).toEqual([
-      ['Princeton Governing Body', 'city-council', 1, true, 'tiger:place:3460900'],
+      ['Princeton Governing Body', 'city-council', 1, false, 'tiger:place:3460900'],
     ]);
     expect(rows(capture('municipal'), WEEHAWKEN)).toEqual([
       [
         'Weehawken township Township Committee',
         'township-board',
         1,
-        true,
+        false,
         'tiger:cousub:3401777930',
       ],
     ]);
@@ -522,6 +523,13 @@ describe('New Jersey, the merged template', () => {
         const key = `party:NJ:${county}:${party}`;
         const label = party === 'democratic' ? 'Democratic' : 'Republican';
         expect(rows(capture('party'), key), key).toEqual([
+          [
+            `${name} County ${label} Party County Chair`,
+            'party-committee',
+            1,
+            false,
+            `county_approx:${key}`,
+          ],
           [
             `${name} County ${label} Party County Committee Member`,
             'party-precinct-committee',
@@ -606,9 +614,7 @@ describe('New Jersey, the merged template', () => {
     }
     expect(elections(capture('municipal'), NEWARK, 'Newark city Mayor')).toEqual([]);
 
-    // The annual school election, the third Tuesday in April, petitions on the 50th day before:
-    // 21 April 2026 (2 March), 20 April 2027 (1 March), 18 April 2028 (28 February, a leap year)
-    // and 17 April 2029 (26 February).
+    // The November school election (19:60-1.1), petitions due the last Monday in July (19:60-7).
     expect(
       elections(
         capture('schools'),
@@ -616,10 +622,11 @@ describe('New Jersey, the merged template', () => {
         'Trenton City School District Board of Education',
       ),
     ).toEqual([
-      ['2026-04-21', 'general', null, [['nonpartisan', null, '2026-03-02']]],
-      ['2027-04-20', 'general', null, [['nonpartisan', null, '2027-03-01']]],
-      ['2028-04-18', 'general', null, [['nonpartisan', null, '2028-02-28']]],
-      ['2029-04-17', 'general', null, [['nonpartisan', null, '2029-02-26']]],
+      ['2025-11-04', 'general', null, [['nonpartisan', null, '2025-07-28']]],
+      ['2026-11-03', 'general', null, [['nonpartisan', null, '2026-07-27']]],
+      ['2027-11-02', 'general', null, [['nonpartisan', null, '2027-07-26']]],
+      ['2028-11-07', 'general', null, [['nonpartisan', null, '2028-07-31']]],
+      ['2029-11-06', 'general', null, [['nonpartisan', null, '2029-07-30']]],
     ]);
     // The fire district election, the third Saturday in February, petitions 29 days before: 21
     // February 2026 (23 January), 20 February 2027 (22 January), 19 February 2028 (21 January) and
@@ -745,15 +752,25 @@ describe('New Jersey statute pass, merged', () => {
     expect(council.find((r) => r[0] === 'property-tax-levy')?.[3]).toBe(
       LIS('37993/39582', 'document-frameset'),
     );
-    // The township committee is a placeholder: its entry's powers reach no office.
+    // The township committee has seat_count_known: false and expands its statutory powers.
     const committee = officeByTitle(
       capture('municipal'),
       WEEHAWKEN,
       'Weehawken township Township Committee',
     );
     expect(
-      capture('municipal').expand.officePowers.filter((p) => p.office_key === committee.slug),
-    ).toEqual([]);
+      capture('municipal')
+        .expand.officePowers.filter((p) => p.office_key === committee.slug)
+        .map((p) => [p.power_id, p.relevance]),
+    ).toEqual([
+      ['local-transport-funding', 2],
+      ['police-jail-budget', 2],
+      ['property-tax-levy', 3],
+      ['public-employee-bargaining', 2],
+      ['rent-tenant-rules', 2],
+      ['tax-abatements', 3],
+      ['zoning-land-use', 3],
+    ]);
   });
 
   it("schools: Trenton's board serves without pay and governs its schools", () => {
@@ -803,7 +820,9 @@ describe('New Jersey statute pass, merged', () => {
   it('party: a county committee candidate is a legal voter of the unit', () => {
     // N.J.S.A. 19:23-15: the acceptance every candidate on a primary petition files.
     const key = 'party:NJ:34033:democratic';
-    const [office] = officesOf(capture('party'), key);
+    const office = officesOf(capture('party'), key).find(
+      (o) => o.office_type_id === 'party-precinct-committee',
+    );
     expect(
       (office?.eligibility ?? [])
         .filter((e) => e.kind === 'registered_voter')

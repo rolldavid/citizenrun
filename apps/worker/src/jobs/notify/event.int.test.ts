@@ -35,6 +35,7 @@ import {
   insertDataExport,
   insertDeclaration,
   insertElection,
+  insertFilingTrack,
   insertFollow,
   insertHelpOffer,
   insertIssueFamily,
@@ -243,6 +244,27 @@ describe('J-notify.event public_declaration', () => {
       jobs.map((job) => job.id),
     );
     expect((await announcedAt(declaration.id))?.toISOString()).toBe(NOW);
+  });
+
+  it('a declaration for an office whose government has ended notifies nobody', async () => {
+    const { officeId, declaration } = await scene();
+    const endOn = (day: string) =>
+      getTestDb().execute(
+        sql`update jurisdictions set ended_on = ${day}::date
+            where id = (select jurisdiction_id from offices where id = ${officeId}::uuid)`,
+      );
+    await endOn(TODAY);
+    await run({ event: 'public_declaration', declarationId: declaration.id });
+    expect(await rows()).toEqual([]);
+    expect(await peekQueue('notify.push')).toEqual([]);
+    expect(await announcedAt(declaration.id)).toBeNull();
+    expect(logLines('notify.event.dropped')).toEqual([
+      expect.objectContaining({ notifyEvent: 'public_declaration', reason: 'contest_passed' }),
+    ]);
+    // The day before the last day it is still told.
+    await endOn('2027-03-03');
+    await run({ event: 'public_declaration', declarationId: declaration.id });
+    expect(await rows()).toHaveLength(2);
   });
 
   it('a declaration that is no longer public notifies nobody', async () => {
@@ -473,6 +495,72 @@ describe('J-notify.event deadline_changed', () => {
       expect.objectContaining({ reason: 'ended' }),
     ]);
   });
+
+  it.each([
+    ['a bundle', 'the government has ended', '2027-03-01', 'bundle'],
+    ['an admin correction', 'the government has ended', '2027-03-01', null],
+    ['a bundle', 'the election comes after the last day', '2027-04-01', 'bundle'],
+  ])('a notice of %s is dropped once %s', async (_from, _name, lastDay, from) => {
+    const db = getTestDb();
+    const { officeId, election, declaration } = await scene();
+    await db.execute(
+      sql`update jurisdictions set ended_on = ${lastDay}::date
+          where id = (select jurisdiction_id from offices where id = ${officeId}::uuid)`,
+    );
+    const bundle = from === null ? null : await insertDataBundle(db, { status: 'loaded' });
+    await run({
+      event: 'deadline_changed',
+      declarationId: declaration.id,
+      officeId,
+      electionId: election?.id ?? null,
+      bundleId: bundle?.id ?? null,
+      changes: CHANGES,
+    });
+    expect(await rows()).toEqual([]);
+    expect(await peekQueue('notify.push')).toEqual([]);
+    expect(await peekQueue('notify.email')).toEqual([]);
+    expect(logLines('notify.event.dropped')).toEqual([
+      expect.objectContaining({ notifyEvent: 'deadline_changed', reason: 'contest_passed' }),
+    ]);
+  });
+
+  it.each([
+    ['no line', null, false],
+    ['independent', 'independent', false],
+    ['a party', 'party:green', true],
+  ])(
+    'an admin correction goes to the standing election of a run with %s that stores a later one',
+    async (_name, ballotLine, primary) => {
+      const db = getTestDb();
+      const { officeId, declaration, user } = await scene();
+      await db.update(declarations).set({ ballotLine }).where(eq(declarations.id, declaration.id));
+      await db.execute(
+        sql`update jurisdictions set ended_on = '2027-04-01'
+            where id = (select jurisdiction_id from offices where id = ${officeId}::uuid)`,
+      );
+      const correction = {
+        event: 'deadline_changed',
+        declarationId: declaration.id,
+        officeId,
+        electionId: null,
+        bundleId: null,
+        changes: CHANGES,
+      } as const;
+      await run(correction);
+      expect(await rows(user.id)).toEqual([]);
+      const standing = await insertElection(db, {
+        officeId,
+        electionDate: '2027-03-30',
+        filingDeadline: null,
+        ...(primary ? { kind: 'primary', party: 'green' } : { kind: 'general' }),
+      });
+      await run(correction);
+      expect((await rows(user.id))[0]?.target).toMatchObject({
+        type: 'election',
+        id: standing.id,
+      });
+    },
+  );
 
   it('a notice for another office is dropped', async () => {
     const { election, declaration } = await scene();
@@ -2737,6 +2825,633 @@ describe('J-notify.event new_money', () => {
 });
 
 // E-13: each recipient of an inserted row hears `notification` once, in the batch's transaction.
+describe('J-notify.event while the bundle of a notice has not settled', () => {
+  type BundleEvent = Extract<NotifyEvent, { bundleId: string | null }>;
+  type Scene = { payload: BundleEvent; userId: string };
+  type RowType = 'deadline_changed' | 'new_filing' | 'new_registration' | 'new_vote' | 'new_money';
+
+  const NOW_MS = Date.parse(NOW);
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const LIMIT_MS = 7 * DAY_MS;
+  const QUARTER_HOUR_LATER = '2027-03-02T15:15:00.000Z';
+
+  const at = (ms: number): string => new Date(ms).toISOString();
+
+  async function candidacyScene(event: 'new_candidacy' | 'new_registration', bundleId: string) {
+    const db = getTestDb();
+    const { id: officeId } = await office();
+    const election = await insertElection(db, { officeId, electionDate: '2027-11-02' });
+    const person = await insertPerson(db, { name: 'Fixture Filer' });
+    const candidacy = await insertCandidacy(db, {
+      personId: person.id,
+      electionId: election.id,
+      status: event === 'new_candidacy' ? 'filed' : 'committee_registered',
+    });
+    const fan = await followerOf(officeId);
+    return { payload: { event, candidacyId: candidacy.id, bundleId }, userId: fan.id };
+  }
+
+  async function deadlineScene(bundleId: string): Promise<Scene> {
+    const { id: officeId } = await office();
+    const user = await insertUser(getTestDb());
+    const declaration = await insertDeclaration(getTestDb(), { userId: user.id, officeId });
+    const payload = {
+      event: 'deadline_changed',
+      declarationId: declaration.id,
+      officeId,
+      electionId: null,
+      bundleId,
+      changes: [{ field: 'closes_on', old: '2027-03-05', new: '2027-03-12', formId: null }],
+    } satisfies NotifyEvent;
+    return { payload, userId: user.id };
+  }
+
+  async function votesScene(bundleId: string): Promise<Scene> {
+    const w = await voteWorld();
+    const { rollCall } = await holderVote(w, '2027-03-01', null);
+    const fan = await followerOf(w.officeId);
+    await setStats(bundleId, { new_roll_calls: { 'us-house': [rollCall.id] } });
+    return { payload: { event: 'new_votes', bundleId, bodyKey: 'us-house' }, userId: fan.id };
+  }
+
+  async function moneyScene(bundleId: string): Promise<Scene> {
+    const w = await moneyWorld();
+    const fan = await followerOf(w.holderOffice);
+    await setStats(bundleId, { new_money_people: { federal: [w.holder] } });
+    return { payload: { event: 'new_money', bundleId, scope: 'federal' }, userId: fan.id };
+  }
+
+  async function setStats(bundleId: string, stats: Record<string, unknown>): Promise<void> {
+    await getTestDb().execute(
+      sql`update data_bundles set stats = ${JSON.stringify(stats)}::jsonb where id = ${bundleId}::uuid`,
+    );
+  }
+
+  async function settle(bundleId: string, status: string): Promise<void> {
+    await getTestDb().execute(
+      sql`update data_bundles set status = ${status} where id = ${bundleId}::uuid`,
+    );
+  }
+
+  async function loading(kind: string, createdAt = '2027-03-02T14:30:00.000Z') {
+    return insertDataBundle(getTestDb(), {
+      kind,
+      status: 'loading',
+      createdAt: new Date(createdAt),
+    });
+  }
+
+  const OLDER = '20270301T060000Z';
+
+  /** Gives the bundle a version, and says whether its rows were written, an hour before NOW. */
+  async function versioned(bundleId: string, time: string, written: boolean): Promise<void> {
+    await getTestDb().execute(
+      sql`update data_bundles set version = ${time} || '-' || kind,
+                 loaded_at = case when ${written} then ${at(NOW_MS - 3_600_000)}::timestamptz end
+          where id = ${bundleId}::uuid`,
+    );
+  }
+
+  /** A loaded bundle of the kind, newer than OLDER unless `time` says otherwise. */
+  async function replacedBy(kind: string, time = '20270302T060000Z'): Promise<string> {
+    const { id } = await insertDataBundle(getTestDb(), {
+      kind,
+      version: `${time}-${kind}`,
+      status: 'loaded',
+      loadedAt: new Date(NOW),
+    });
+    return id;
+  }
+
+  /** Takes the waiting copy off the queue, as the worker does when its time comes. */
+  async function takeQueued(): Promise<BundleEvent> {
+    const queued = await peekQueue('notify.event');
+    expect(queued).toHaveLength(1);
+    await getTestDb().execute(sql`delete from pgboss.job where name = 'notify.event'`);
+    return queued[0]?.data as BundleEvent;
+  }
+
+  // Every event a bundle raises, with each kind of bundle that raises it and the row it writes.
+  const CASES: readonly [
+    BundleEvent['event'],
+    string,
+    RowType,
+    (bundleId: string) => Promise<Scene>,
+  ][] = [
+    ['deadline_changed', 'full', 'deadline_changed', deadlineScene],
+    ['new_candidacy', 'full', 'new_filing', (id) => candidacyScene('new_candidacy', id)],
+    ['new_candidacy', 'filings', 'new_filing', (id) => candidacyScene('new_candidacy', id)],
+    [
+      'new_registration',
+      'full',
+      'new_registration',
+      (id) => candidacyScene('new_registration', id),
+    ],
+    [
+      'new_registration',
+      'filings',
+      'new_registration',
+      (id) => candidacyScene('new_registration', id),
+    ],
+    ['new_votes', 'records', 'new_vote', votesScene],
+    ['new_money', 'money', 'new_money', moneyScene],
+  ];
+
+  describe.each(CASES)('%s of a %s bundle', (event, kind, rowType, sceneOf) => {
+    it('is sent again to start 15 minutes later, once per window, from a payload with no first wait', async () => {
+      const bundle = await loading(kind);
+      const { payload } = await sceneOf(bundle.id);
+      await run(payload);
+      expect(await rows()).toEqual([]);
+      const queued = await peekQueue('notify.event');
+      expect(queued.map((job) => job.data)).toEqual([{ ...payload, waitingSinceMs: NOW_MS }]);
+      const delay = (queued[0]?.startAfter.getTime() ?? 0) - Date.now();
+      expect(delay).toBeGreaterThan(890_000);
+      expect(delay).toBeLessThanOrEqual(901_000);
+      expect(logLines('notify.event.waiting')).toEqual([
+        expect.objectContaining({ notifyEvent: event }),
+      ]);
+      expect(dropReasons()).toEqual([]);
+
+      // The same job again, as pg-boss retries one whose completion was lost.
+      await run(payload);
+      expect(await peekQueue('notify.event')).toHaveLength(1);
+    });
+
+    it('goes out once when the bundle is loaded', async () => {
+      const bundle = await loading(kind);
+      const { payload, userId } = await sceneOf(bundle.id);
+      await run(payload);
+      await settle(bundle.id, 'loaded');
+      const resent = await takeQueued();
+      await run(resent, QUARTER_HOUR_LATER);
+      await run(resent, '2027-03-02T15:15:10.000Z');
+      expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[userId, rowType]]);
+      expect(await peekQueue('notify.push')).toHaveLength(1);
+      expect(await peekQueue('notify.event')).toEqual([]);
+    });
+
+    it('goes out when its bundle was made days before it was approved', async () => {
+      const bundle = await loading(kind, '2027-02-26T09:00:00.000Z');
+      const { payload, userId } = await sceneOf(bundle.id);
+      await run(payload);
+      await settle(bundle.id, 'loaded');
+      await run(await takeQueued(), QUARTER_HOUR_LATER);
+      expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[userId, rowType]]);
+    });
+
+    it('waits while the bundle is held and goes out once when it is approved', async () => {
+      const bundle = await loading(kind);
+      const { payload, userId } = await sceneOf(bundle.id);
+      await settle(bundle.id, 'held');
+      await run(payload);
+      await run(await takeQueued(), at(NOW_MS + 2 * DAY_MS));
+      expect(await rows()).toEqual([]);
+      // The approval sets the row loading; the load and the match then settle it.
+      await settle(bundle.id, 'loading');
+      await run(await takeQueued(), at(NOW_MS + 3 * DAY_MS));
+      expect(await rows()).toEqual([]);
+      await settle(bundle.id, 'loaded');
+      const resent = await takeQueued();
+      expect(resent).toEqual({ ...payload, waitingSinceMs: NOW_MS });
+      await run(resent, at(NOW_MS + 4 * DAY_MS));
+      await run(resent, at(NOW_MS + 4 * DAY_MS + 10_000));
+      expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[userId, rowType]]);
+      expect(dropReasons()).toEqual([]);
+    });
+
+    it.each([
+      ['reverted', 'reverted', true],
+      ['rejected before its rows were written', 'rejected', false],
+    ] as const)('is dropped at once when the bundle is %s', async (_, status, written) => {
+      const bundle = await loading(kind);
+      const { payload } = await sceneOf(bundle.id);
+      await run(payload);
+      await versioned(bundle.id, OLDER, written);
+      await settle(bundle.id, status);
+      await run(await takeQueued(), QUARTER_HOUR_LATER);
+      expect(await rows()).toEqual([]);
+      expect(await peekQueue('notify.event')).toEqual([]);
+      expect(dropReasons()).toEqual(['bundle_not_loaded']);
+    });
+
+    // A newer loaded bundle saw this one's rows in place and raised nothing for them.
+    it.each(['held', 'rejected'])(
+      'goes out once when a %s bundle whose rows are in place has been replaced',
+      async (status) => {
+        const bundle = await loading(kind);
+        const { payload, userId } = await sceneOf(bundle.id);
+        await settle(bundle.id, 'held');
+        await run(payload);
+        await versioned(bundle.id, OLDER, true);
+        await replacedBy(kind);
+        await settle(bundle.id, status);
+        const resent = await takeQueued();
+        await run(resent, at(NOW_MS + DAY_MS));
+        await run(resent, at(NOW_MS + DAY_MS + 10_000));
+        expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[userId, rowType]]);
+        expect(await peekQueue('notify.event')).toEqual([]);
+        expect(dropReasons()).toEqual([]);
+      },
+    );
+
+    it.each([
+      ['rejected before its rows were written', 'rejected', false],
+      ['reverted', 'reverted', true],
+    ] as const)('is dropped when a bundle %s has been replaced', async (_, status, written) => {
+      const bundle = await loading(kind);
+      const { payload } = await sceneOf(bundle.id);
+      await run(payload);
+      await versioned(bundle.id, OLDER, written);
+      await replacedBy(kind);
+      await settle(bundle.id, status);
+      await run(await takeQueued(), QUARTER_HOUR_LATER);
+      expect(await rows()).toEqual([]);
+      expect(await peekQueue('notify.event')).toEqual([]);
+      expect(dropReasons()).toEqual(['bundle_not_loaded']);
+    });
+
+    it('waits when the held bundle is rejected with its rows in place, until one replaces it', async () => {
+      const bundle = await loading(kind);
+      const { payload, userId } = await sceneOf(bundle.id);
+      await versioned(bundle.id, OLDER, true);
+      await settle(bundle.id, 'held');
+      await run(payload);
+      await settle(bundle.id, 'rejected');
+      await run(await takeQueued(), at(NOW_MS + DAY_MS));
+      expect(await rows()).toEqual([]);
+      const resent = await takeQueued();
+      expect(resent).toEqual({ ...payload, waitingSinceMs: NOW_MS });
+      await replacedBy(kind);
+      await run(resent, at(NOW_MS + 2 * DAY_MS));
+      await run(resent, at(NOW_MS + 2 * DAY_MS + 10_000));
+      expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[userId, rowType]]);
+      expect(await peekQueue('notify.event')).toEqual([]);
+      expect(dropReasons()).toEqual([]);
+    });
+
+    it.each(['loading', 'held', 'rejected'])(
+      'is dropped with a warning 7 days after its own first wait on a bundle still %s',
+      async (status) => {
+        const bundle = await loading(kind);
+        await versioned(bundle.id, OLDER, true);
+        await settle(bundle.id, status);
+        const { payload } = await sceneOf(bundle.id);
+        await run(payload);
+        // Each wait keeps the first one's time.
+        await run(await takeQueued(), at(NOW_MS + LIMIT_MS - 1));
+        const last = await takeQueued();
+        expect(last).toEqual({ ...payload, waitingSinceMs: NOW_MS });
+        expect(dropReasons()).toEqual([]);
+        await run(last, at(NOW_MS + LIMIT_MS));
+        expect(await rows()).toEqual([]);
+        expect(await peekQueue('notify.event')).toEqual([]);
+        expect(logLines('notify.event.dropped')).toEqual([
+          expect.objectContaining({
+            level: 'warn',
+            notifyEvent: event,
+            reason: 'bundle_not_settled',
+          }),
+        ]);
+      },
+    );
+  });
+
+  // An admin loaded it again after the other one: the other one never held these rows.
+  it('a bundle that loaded before the held one wrote its rows does not replace it', async () => {
+    const bundle = await insertDataBundle(getTestDb(), { kind: 'filings', status: 'held' });
+    const { payload, userId } = await candidacyScene('new_candidacy', bundle.id);
+    await versioned(bundle.id, OLDER, true);
+    for (const kind of ['full', 'filings']) {
+      const earlier = await replacedBy(kind);
+      await getTestDb().execute(
+        sql`update data_bundles set loaded_at = ${at(NOW_MS - DAY_MS)}::timestamptz
+            where id = ${earlier}::uuid`,
+      );
+    }
+    await run(payload);
+    expect(await rows()).toEqual([]);
+    await replacedBy('full', '20270302T070000Z');
+    await run(await takeQueued(), QUARTER_HOUR_LATER);
+    expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[userId, 'new_filing']]);
+  });
+
+  describe('the looks at a waiting notice', () => {
+    it('come behind the fresh notices of the queue', async () => {
+      const bundle = await insertDataBundle(getTestDb(), { status: 'held' });
+      const { payload } = await deadlineScene(bundle.id);
+      await run(payload);
+      const [waiting] = await getTestDb().execute<{ priority: number }>(
+        sql`select priority from pgboss.job where name = 'notify.event'`,
+        'objects',
+      );
+      expect(waiting?.priority).toBe(-1);
+    });
+
+    const MINUTE_MS = 60_000;
+
+    async function delayAfter(payload: NotifyEvent, waitedMs: number): Promise<number> {
+      await run({ ...payload, waitingSinceMs: NOW_MS } as NotifyEvent, at(NOW_MS + waitedMs));
+      const [queued] = await peekQueue('notify.event');
+      const delay = Math.round(((queued?.startAfter.getTime() ?? 0) - Date.now()) / 1000);
+      await takeQueued();
+      return delay;
+    }
+
+    it('are four of 15 minutes, then one an hour, the last at the limit', async () => {
+      const bundle = await insertDataBundle(getTestDb(), { status: 'held' });
+      const { payload } = await deadlineScene(bundle.id);
+      const delays: number[] = [];
+      const LOOKS = [
+        [0, 900],
+        [15 * MINUTE_MS, 900],
+        [30 * MINUTE_MS, 900],
+        [45 * MINUTE_MS, 900],
+        [60 * MINUTE_MS, 3600],
+        [3 * DAY_MS, 3600],
+        [LIMIT_MS - 10 * MINUTE_MS, 600],
+      ] as const;
+      for (const [waited, expected] of LOOKS) {
+        const delay = await delayAfter(payload, waited);
+        expect(Math.abs(delay - expected)).toBeLessThanOrEqual(5);
+        delays.push(delay);
+      }
+      expect(delays).toHaveLength(LOOKS.length);
+    });
+
+    it('the first hourly look is not lost to the quarter-hour one before it', async () => {
+      const db = getTestDb();
+      const bundle = await insertDataBundle(db, { status: 'held' });
+      const { payload } = await deadlineScene(bundle.id);
+      await run({ ...payload, waitingSinceMs: NOW_MS }, at(NOW_MS + 45 * MINUTE_MS));
+      // The look has run; its window starts with the hour, as every fourth one's does.
+      await db.execute(
+        sql`update pgboss.job set state = 'completed', completed_on = now(),
+                   singleton_on = date_trunc('hour', now() at time zone 'UTC')
+            where name = 'notify.event'`,
+      );
+      await run({ ...payload, waitingSinceMs: NOW_MS }, at(NOW_MS + 60 * MINUTE_MS));
+      expect(await peekQueue('notify.event')).toHaveLength(1);
+    });
+  });
+
+  it('a filings bundle is replaced by a full bundle that is not older', async () => {
+    const bundle = await insertDataBundle(getTestDb(), { kind: 'filings', status: 'held' });
+    const { payload, userId } = await candidacyScene('new_candidacy', bundle.id);
+    await versioned(bundle.id, OLDER, true);
+    await replacedBy('full', '20270301T050000Z');
+    await run(payload);
+    expect(await rows()).toEqual([]);
+    await replacedBy('full');
+    await run(await takeQueued(), QUARTER_HOUR_LATER);
+    expect((await rows()).map((row) => [row.userId, row.type])).toEqual([[userId, 'new_filing']]);
+  });
+
+  // What is true when the notice goes out, not when it was raised.
+  describe('says what is true when it is sent', () => {
+    const DAYS_LATER = at(NOW_MS + 3 * DAY_MS); // 2027-03-05, 10:00 in the fixture county
+
+    type Sides = {
+      electionDate?: string;
+      track?: { opensOn: string; closesOn: string; feeCents?: number };
+      changes: DeadlineChange[];
+    };
+
+    async function sent(input: Sides) {
+      const db = getTestDb();
+      const { id: officeId } = await office();
+      const election = await insertElection(db, {
+        officeId,
+        electionDate: input.electionDate ?? '2027-06-01',
+      });
+      if (input.track !== undefined) {
+        await insertFilingTrack(db, { ...input.track, electionId: election.id });
+      }
+      const user = await insertUser(db);
+      const declaration = await insertDeclaration(db, {
+        userId: user.id,
+        officeId,
+        electionId: election.id,
+      });
+      const bundle = await insertDataBundle(db, { status: 'held' });
+      const payload: NotifyEvent = {
+        event: 'deadline_changed',
+        declarationId: declaration.id,
+        officeId,
+        electionId: election.id,
+        bundleId: bundle.id,
+        changes: input.changes,
+      };
+      return { officeId, electionId: election.id, bundleId: bundle.id, payload };
+    }
+
+    async function approvedLater(bundleId: string, payload: NotifyEvent): Promise<void> {
+      await run(payload);
+      const waiting = await takeQueued();
+      await settle(bundleId, 'loaded');
+      await run(waiting, DAYS_LATER);
+    }
+
+    async function setOfficeFee(officeId: string, cents: number): Promise<void> {
+      await getTestDb().execute(
+        sql`update offices set filing_fee_cents = ${cents} where id = ${officeId}::uuid`,
+      );
+    }
+
+    async function toldFields(): Promise<unknown[]> {
+      return (await peekQueue('notify.email')).map(
+        (job) => (job.data as { fields: unknown }).fields,
+      );
+    }
+
+    const closes = (old: string | null, next: string | null): DeadlineChange => ({
+      field: 'closes_on',
+      old,
+      new: next,
+      formId: null,
+      places: [{ at: 'nonpartisan', old, new: next }],
+    });
+    const fee = (
+      old: number | null,
+      next: number | null,
+      at: 'office' | 'nonpartisan' = 'office',
+    ): DeadlineChange => ({
+      field: 'fee_cents',
+      old,
+      new: next,
+      formId: null,
+      places: [{ at, old, new: next }],
+    });
+
+    it('a deadline that has passed since is still told', async () => {
+      const { bundleId, payload } = await sent({
+        track: { opensOn: '2027-02-01', closesOn: '2027-03-03' },
+        changes: [closes('2027-03-20', '2027-03-03')],
+      });
+      await approvedLater(bundleId, payload);
+      expect(await toldFields()).toEqual([['closes_on']]);
+    });
+
+    it('a deadline that was moved back to its old day is not told', async () => {
+      const { bundleId, payload } = await sent({
+        track: { opensOn: '2027-02-01', closesOn: '2027-03-20' },
+        changes: [closes('2027-03-20', '2027-03-27')],
+      });
+      await approvedLater(bundleId, payload);
+      expect(await rows()).toEqual([]);
+      expect(dropReasons()).toEqual(['undone']);
+    });
+
+    it('a deadline that moved on to a third day is told', async () => {
+      const { bundleId, payload } = await sent({
+        track: { opensOn: '2027-02-01', closesOn: '2027-04-02' },
+        changes: [closes('2027-03-20', '2027-03-27')],
+      });
+      await approvedLater(bundleId, payload);
+      expect(await toldFields()).toEqual([['closes_on']]);
+    });
+
+    it('only the changes that still hold are told', async () => {
+      const { officeId, bundleId, payload } = await sent({
+        track: { opensOn: '2027-02-01', closesOn: '2027-03-27' },
+        changes: [closes('2027-03-20', '2027-03-27'), fee(5000, 6000)],
+      });
+      // An admin put the fee back while the bundle was held.
+      await setOfficeFee(officeId, 5000);
+      await approvedLater(bundleId, payload);
+      expect(await toldFields()).toEqual([['closes_on']]);
+      expect((await rows())[0]?.target).toMatchObject({ fields: ['closes_on'] });
+    });
+
+    it('a value taken away and one first known are told, and neither when undone', async () => {
+      // The track holds the same fee, so the office's is gone though 5000 is still in the plan.
+      const track = { opensOn: '2027-02-01', closesOn: '2027-03-20', feeCents: 5000 };
+      const gone = await sent({ track, changes: [fee(5000, null)] });
+      await approvedLater(gone.bundleId, gone.payload);
+      expect(await toldFields()).toEqual([['fee_cents']]);
+      const known = await sent({ changes: [fee(null, 5000)] });
+      await setOfficeFee(known.officeId, 5000);
+      await approvedLater(known.bundleId, known.payload);
+      expect(await toldFields()).toHaveLength(2);
+      expect(dropReasons()).toEqual([]);
+
+      const back = await sent({ track, changes: [fee(5000, null)] });
+      await setOfficeFee(back.officeId, 5000);
+      await approvedLater(back.bundleId, back.payload);
+      const added = await sent({ track, changes: [fee(null, 5000)] });
+      await approvedLater(added.bundleId, added.payload);
+      expect(await toldFields()).toHaveLength(2);
+      expect(dropReasons()).toEqual(['undone', 'undone']);
+    });
+
+    it('a value gone from the track is told while the office still holds it', async () => {
+      const track = { opensOn: '2027-02-01', closesOn: '2027-03-20' };
+      const { officeId, bundleId, payload } = await sent({
+        track,
+        changes: [fee(5000, null, 'nonpartisan')],
+      });
+      await setOfficeFee(officeId, 5000);
+      await approvedLater(bundleId, payload);
+      expect(await toldFields()).toEqual([['fee_cents']]);
+    });
+
+    it('a change undone in one place is told with the values of the other', async () => {
+      const { officeId, bundleId, payload } = await sent({
+        track: { opensOn: '2027-02-01', closesOn: '2027-03-20', feeCents: 5000 },
+        changes: [
+          {
+            ...fee(5000, 6000, 'nonpartisan'),
+            places: [
+              { at: 'nonpartisan', old: 5000, new: 6000 },
+              { at: 'office', old: 2500, new: 3000 },
+            ],
+          },
+        ],
+      });
+      await setOfficeFee(officeId, 3000);
+      await approvedLater(bundleId, payload);
+      expect((await rows())[0]?.target).toMatchObject({
+        fields: ['fee_cents'],
+        old: [2500],
+        new: [3000],
+      });
+    });
+
+    it('a change queued without its place is told, also when the old value is there', async () => {
+      const { officeId, bundleId, payload } = await sent({
+        changes: [{ field: 'fee_cents', old: 5000, new: 6000, formId: null }],
+      });
+      await setOfficeFee(officeId, 5000);
+      await approvedLater(bundleId, payload);
+      expect(await toldFields()).toEqual([['fee_cents']]);
+    });
+
+    it('nothing is told once the election is over', async () => {
+      const { bundleId, payload } = await sent({
+        electionDate: '2027-03-04',
+        changes: [fee(5000, 6000)],
+      });
+      await approvedLater(bundleId, payload);
+      expect(await rows()).toEqual([]);
+      expect(dropReasons()).toEqual(['contest_passed']);
+    });
+
+    it('an election date moved into the past and a retired election are told', async () => {
+      const date = (old: string, next: string | null): DeadlineChange => ({
+        field: 'election_date',
+        old,
+        new: next,
+        formId: null,
+        places: [{ at: 'election', old, new: next }],
+      });
+      const past = await sent({
+        electionDate: '2027-03-04',
+        changes: [date('2027-06-01', '2027-03-04')],
+      });
+      await approvedLater(past.bundleId, past.payload);
+      const retired = await sent({ changes: [date('2027-06-01', null)] });
+      await getTestDb().execute(
+        sql`update elections set retired_at = now() where id = ${retired.electionId}::uuid`,
+      );
+      await approvedLater(retired.bundleId, retired.payload);
+      expect(await toldFields()).toEqual([['election_date'], ['election_date']]);
+    });
+
+    it.each(['new_candidacy', 'new_registration'] as const)(
+      'a %s withdrawn since is not told',
+      async (event) => {
+        const bundle = await insertDataBundle(getTestDb(), { status: 'held' });
+        const { payload } = await candidacyScene(event, bundle.id);
+        await getTestDb().execute(
+          sql`update candidacies set status = 'withdrawn' where id = ${payload.candidacyId}::uuid`,
+        );
+        await approvedLater(bundle.id, payload);
+        expect(await rows()).toEqual([]);
+        expect(dropReasons()).toEqual(['not_notifiable']);
+      },
+    );
+
+    it('a filing of a person merged since names the person who remains', async () => {
+      const db = getTestDb();
+      const bundle = await insertDataBundle(db, { status: 'held' });
+      const { payload } = await candidacyScene('new_candidacy', bundle.id);
+      const survivor = await insertPerson(db, { name: 'Fixture Survivor' });
+      await db.execute(
+        sql`with moved as (update candidacies c set person_id = ${survivor.id}::uuid
+                           from candidacies was
+                           where c.id = ${payload.candidacyId}::uuid and was.id = c.id
+                           returning was.person_id)
+            update people set merged_into = ${survivor.id}::uuid, retired_at = now()
+            where id in (select person_id from moved)`,
+      );
+      await approvedLater(bundle.id, payload);
+      expect((await rows()).map((row) => row.target)).toEqual([
+        expect.objectContaining({ person_id: survivor.id }),
+      ]);
+    });
+  });
+});
+
 describe('J-notify.event live events', () => {
   it('each recipient of an inserted row gets one notification event', async () => {
     const db = getTestDb();

@@ -551,7 +551,7 @@ const PILOT_EXPECT: Readonly<
     // and the Governor, Secretary of State and Attorney General declare the legislative, federal and
     // district attorney general offices "as soon as the returns are received" (Tenn. Code Ann.
     // 2-8-110), with no day or deadline.
-    certificationNotFixed: ['tn_state_federal', 'tn_county_partisan'],
+    certificationNotFixed: ['tn_state_federal'],
   },
   WV: {
     name: 'West Virginia',
@@ -609,7 +609,7 @@ const PILOT_EXPECT: Readonly<
     ],
     pensionBoard: false,
     // No section fixes the day the state's results are final.
-    certificationNotFixed: ['in_primary', 'in_convention', 'in_court_small_claims'],
+    certificationNotFixed: ['in_court_small_claims', 'in_court_partisan', 'in_court_nonpartisan'],
   },
   MT: {
     name: 'Montana',
@@ -672,12 +672,7 @@ const PILOT_EXPECT: Readonly<
     ],
     pensionBoard: true,
     // C.R.S. 1-10-105(1) fixes no day for the state canvass.
-    certificationNotFixed: [
-      'co_state_executive',
-      'co_school_statewide_board',
-      'co_court_retention',
-      'co_federal',
-    ],
+    certificationNotFixed: ['co_state_executive', 'co_federal'],
   },
   PA: {
     name: 'Pennsylvania',
@@ -704,7 +699,7 @@ const PILOT_EXPECT: Readonly<
     pensionBoard: true,
     // The Secretary tabulates and canvasses "forthwith" (Election Code section 1409), with no
     // fixed day.
-    certificationNotFixed: ['pa_primary_general', 'pa_court_judicial'],
+    certificationNotFixed: [],
   },
   // The District has no county government and no state legislature: the Council is its one
   // chamber, written as `state-senate` (08 section 5.6 rule 11), elected one member a ward.
@@ -793,7 +788,7 @@ const PILOT_EXPECT: Readonly<
     pensionBoard: true,
     // The state canvassing board's sections were not read for a day of the Public Education
     // Commission's general.
-    certificationNotFixed: ['nm_school_pec'],
+    certificationNotFixed: [],
   },
   MD: {
     name: 'Maryland',
@@ -829,7 +824,7 @@ const PILOT_EXPECT: Readonly<
     pensionBoard: true,
     // The Board of State Canvassers convenes "within 30 days after each election" (Md. Code, Elec.
     // Law 11-503(a)), with no fixed day.
-    certificationNotFixed: ['md_gubernatorial', 'md_federal'],
+    certificationNotFixed: [],
   },
   MA: {
     name: 'Massachusetts',
@@ -872,7 +867,7 @@ const PILOT_EXPECT: Readonly<
     ],
     pensionBoard: true,
     // No canvass section read gives the state election's certification a computable day.
-    certificationNotFixed: ['ma_state_election', 'ma_county_state'],
+    certificationNotFixed: [],
   },
   ID: {
     name: 'Idaho',
@@ -965,7 +960,7 @@ const PILOT_EXPECT: Readonly<
     ],
     pensionBoard: true,
     // No section read gives the State Board's certification a computable day.
-    certificationNotFixed: ['ny_primary_general', 'ny_court_general'],
+    certificationNotFixed: ['ny_court_general'],
   },
   GA: {
     name: 'Georgia',
@@ -997,7 +992,7 @@ const PILOT_EXPECT: Readonly<
     // The certification sections were not read on an official page for the courts' nonpartisan
     // elections (O.C.G.A. 21-2-493, 21-2-499), nor any canvass section for the State School
     // Superintendent's schedule: no computable day.
-    certificationNotFixed: ['ga_court_nonpartisan', 'ga_school_superintendent'],
+    certificationNotFixed: [],
   },
   IA: {
     name: 'Iowa',
@@ -1108,7 +1103,7 @@ const PILOT_EXPECT: Readonly<
     pensionBoard: false,
     // S.C. Code 7-17-10 and 7-17-510 set the canvassers' meetings and a transmittal deadline, not
     // one day for the solicitors; no canvass section was read for the State Superintendent.
-    certificationNotFixed: ['sc_county_partisan', 'sc_school_partisan'],
+    certificationNotFixed: [],
   },
   NJ: {
     name: 'New Jersey',
@@ -1155,7 +1150,7 @@ const PILOT_EXPECT: Readonly<
     pensionBoard: false,
     // ORS 254.555(1) leaves out the Governor after the general election, whose returns the
     // Legislative Assembly opens (Or. Const. art. V, § 4), and no section read fixes the judges' day.
-    certificationNotFixed: ['or_governor', 'or_court_judicial'],
+    certificationNotFixed: ['or_governor'],
   },
   AL: {
     name: 'Alabama',
@@ -1301,7 +1296,7 @@ const PILOT_EXPECT: Readonly<
     pensionBoard: true,
     // No canvass section for the district attorneys' or the district judges' elections has been
     // read, so the module computes no certification day for them (D-322).
-    certificationNotFixed: ['ok_county_partisan', 'ok_court_district'],
+    certificationNotFixed: ['ok_court_district'],
   },
   MI: {
     name: 'Michigan',
@@ -1396,7 +1391,6 @@ const PILOT_EXPECT: Readonly<
     // Duval's county court are certified by the county canvassing board, on no day a section read
     // gives (D-322).
     certificationNotFixed: [
-      'fl_county_state_attorney',
       'circuit-judge-circuit-11',
       'circuit-judge-circuit-13',
       'circuit-judge-circuit-15',
@@ -1523,12 +1517,7 @@ const PILOT_EXPECT: Readonly<
     ],
     pensionBoard: false,
     // The state canvassing board meets on a day the Secretary of State sets (W.S. 22-16-118).
-    certificationNotFixed: [
-      'wy_statewide',
-      'wy_school_superintendent',
-      'wy_court_retention',
-      'wy_primary_general',
-    ],
+    certificationNotFixed: [],
   },
   CT: {
     name: 'Connecticut',

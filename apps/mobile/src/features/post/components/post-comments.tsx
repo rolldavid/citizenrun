@@ -6,10 +6,10 @@ import type { HostInstance, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { CommentEntry, PostData } from '@/features/post/view-models/post.types';
+import { useScreenFocused } from '@/lib/navigation';
 import { Avatar } from '@/ui/components/avatar';
 import { CommentRow } from '@/ui/components/comment-row';
 import { LazyComposer } from '@/ui/components/lazy-media-input';
-import { Link } from '@/ui/components/link';
 import { ListRow } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
 import { OfficeTile } from '@/ui/components/office-tile';
@@ -190,27 +190,32 @@ export function CommentsHeading({ data }: { data: PostData }): JSX.Element {
   );
 }
 
+// As wide as its words, and so are its press target and its focus ring.
+const ASK: ViewStyle = { alignItems: 'flex-start' };
+
 /**
- * The line that asks a visitor to sign in, where a comment would be written. As a bar it stands at
- * the foot of the screen or of the pane, over a soft rule and clear of the bottom inset. In the
- * list it is the last line under the comments: a public page on the web keeps its one bar for the
- * public footer.
+ * The line that asks a visitor for an account, in place, where a comment would be written. As a bar
+ * it stands at the foot of the screen or of the pane, over a soft rule and clear of the bottom inset.
+ * In the list it is the last line under the comments: a public page on the web keeps its one bar for
+ * the public footer.
  */
 export function SignInLine({
-  href,
+  onPress,
   place,
 }: {
-  href: PostData['composer']['signInHref'];
+  onPress: () => void;
   place: 'bar' | 'list';
 }): JSX.Element {
   const { t } = usePostT();
   const theme = useTheme();
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
+  const words = t('post:comments.signIn');
   return (
     <View
       style={[
         SIGN_IN,
+        ASK,
         // The line keeps the gutter wherever it stands.
         { paddingHorizontal: layout.gutter },
         place === 'bar'
@@ -226,11 +231,33 @@ export function SignInLine({
           : null,
       ]}
     >
-      <Text role="caption" tone="secondary">
-        <Link href={href} testID="post.sign-in">
-          {t('post:comments.signIn')}
-        </Link>
-      </Text>
+      <Pressable
+        role="button"
+        label={words}
+        onPress={onPress}
+        feedback="none"
+        hover="none"
+        radius={radius.none}
+        testID="post.sign-in"
+      >
+        {({ hovered, focused }) => {
+          const thick = hovered || focused;
+          return (
+            <View
+              style={{
+                borderBottomWidth: thick ? rule.underlineHover : rule.underline,
+                borderBottomColor: theme.color.linkText,
+                // The room the thicker underline takes, so nothing moves when it thickens.
+                marginBottom: thick ? 0 : rule.underlineHover - rule.underline,
+              }}
+            >
+              <Text role="caption" tone="secondary">
+                {words}
+              </Text>
+            </View>
+          );
+        }}
+      </Pressable>
     </View>
   );
 }
@@ -251,6 +278,7 @@ export function PostComposer({
   const { t } = usePostT();
   const layout = useBreakpoint();
   const { composer } = data;
+  const inFront = useScreenFocused();
   const [value, setValue] = useState('');
   // The field is cleared each time a comment is accepted.
   const [sent, setSent] = useState(composer.sentCount);
@@ -262,7 +290,7 @@ export function PostComposer({
   }
 
   if (composer.mode === 'signedOut') {
-    return <SignInLine href={composer.signInHref} place="bar" />;
+    return <SignInLine onPress={composer.onAskToComment} place="bar" />;
   }
 
   const closed = composer.mode === 'closed';
@@ -297,6 +325,8 @@ export function PostComposer({
               }
         }
         closedText={closed ? t('post:comments.closed') : null}
+        // A page that still stands under sign-in waits until it is in front.
+        takeFocus={!closed && inFront && composer.focusAsked ? composer.takeFocus : null}
         ground={ground}
         testID="post.comment"
       />

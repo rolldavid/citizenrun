@@ -11,6 +11,7 @@
 // cycle is anchored on the Secretary of State's official returns of the 2022 and 2026 general
 // elections, which list both offices in every county; the 2024 returns list only the high bailiff.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { vtCountyCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   THURSDAY,
@@ -407,9 +408,7 @@ export const vtCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: VT_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // The county canvassing committee meets on the third day after a primary (17 V.S.A. § 2368(2));
-  // no section read fixes the day results are final, so none is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => vtCountyCertification(contest),
   countyPay: vermontCountyPay,
   runPlan,
 };

@@ -144,10 +144,10 @@ describe('AR school and education boards', () => {
     // large, chosen by each district), so the `placeholder: true` entry gives each district one
     // placeholder office titled after the board, with the entry's schedule.
     expect(own(SCRANTON)).toEqual([
-      ['school-board', 'Scranton School District Board of Directors', 1, true],
+      ['school-board', 'Scranton School District Board of Directors', 1, false],
     ]);
     expect(own(PARIS)).toEqual([
-      ['school-board', 'Paris School District Board of Directors', 1, true],
+      ['school-board', 'Paris School District Board of Directors', 1, false],
     ]);
     const office = officeTitled('Paris School District Board of Directors');
     // The nonpartisan ballot is the entry's cited fact (Ark. Code § 7-10-102(a)); the rest is unknown.
@@ -293,7 +293,7 @@ describe('Arkansas statute pass, school', () => {
       'Scranton School District Board of Directors',
       'Paris School District Board of Directors',
     ]) {
-      expect(mergedPowers(title), title).toEqual([]);
+      expect(mergedPowers(title), title).toEqual(BOARD_POWERS);
     }
   });
 

@@ -20,6 +20,7 @@ import {
   FormViewSchema,
   JurisdictionKindSchema,
   MeetingTimeSchema,
+  NOT_KNOWN_TRACK_RECORD,
   OFFICE_USER_CONTENT_KEYS,
   OfficeCandidateViewSchema,
   OfficeDetailSchema,
@@ -44,6 +45,7 @@ import {
   RunPlanSchema,
   RunPlanStepSchema,
   SearchItemSchema,
+  TrackRecordSchema,
   WIN_MONEY_HOLDERS,
   WIN_MONEY_INDUSTRIES,
   WIN_RECORD_LATEST,
@@ -66,6 +68,7 @@ import {
   officeSummaryElectoral,
   officeSummaryFixture,
   officeSummaryUnopposed,
+  officeSummaryAtLeast,
   officeSummaryUpTo,
   officeSummaryUpToConflict,
   officeSummaryWonBy,
@@ -186,7 +189,7 @@ describe('civic shapes', () => {
     }
   });
 
-  it("office detail's fieldMeta has its 24 keys", () => {
+  it("office detail's fieldMeta has its 27 keys", () => {
     expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape).sort()).toEqual(
       [
         'payAnnualCents',
@@ -196,6 +199,7 @@ describe('civic shapes', () => {
         'payMaxCents',
         'payMaxPeriod',
         'payMaxAnnualCents',
+        'payMinCents',
         'benefits',
         'hoursPerWeek',
         'fullTime',
@@ -204,6 +208,8 @@ describe('civic shapes', () => {
         'filingFeeCents',
         'signaturesRequired',
         'whereToFile',
+        'bodyPageUrl',
+        'contactUrl',
         'seats',
         'bodySize',
         'seatsUpNext',
@@ -215,11 +221,12 @@ describe('civic shapes', () => {
         'filingDeadline',
       ].sort(),
     );
-    expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape)).toHaveLength(24);
+    expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape)).toHaveLength(27);
     expect(Object.keys(OfficeSummarySchema.shape.fieldMeta.shape)).toEqual([
       'payAnnualCents',
       'payAmountCents',
       'payMaxCents',
+      'payMinCents',
       'hoursPerWeek',
       'filingFeeCents',
       'filingDeadline',
@@ -338,6 +345,41 @@ describe('pay maximums', () => {
   });
 });
 
+describe('pay minimums and seats not known', () => {
+  it('the fixture parses, and its minimum is no pay and no sort value', () => {
+    expect(OfficeSummarySchema.parse(officeSummaryAtLeast)).toEqual(officeSummaryAtLeast);
+    expect(officeSummaryAtLeast).toMatchObject({
+      payAnnualCents: null,
+      payAmountCents: null,
+      payMaxCents: null,
+      paySort: { cents: null, basis: null },
+    });
+  });
+
+  it('a summary never leaves out the minimum or whether the seats are known', () => {
+    const keys = ['payMinCents', 'payMinPeriod', 'payMinAnnualCents', 'seatsKnown'] as const;
+    for (const key of keys) {
+      expect(OfficeSummarySchema.safeParse(without(officeSummaryFixture, key)).success, key).toBe(
+        false,
+      );
+    }
+  });
+
+  it('a board and a result line may leave the number of seats not known', () => {
+    const board = { seats: null, bodySize: 5, seatsUpNext: null, majority: 3, partySplit: null };
+    expect(OfficeDetailSchema.shape.boardControl.parse(board)).toEqual(board);
+    const result = {
+      kind: 'margin',
+      year: 2024,
+      marginVotes: 12,
+      marginPoints: null,
+      seats: null,
+      certified: true,
+    };
+    expect(OfficeWinLineSchema.parse({ ...winLineNotKnown, result }).result).toEqual(result);
+  });
+});
+
 describe('term end and retention', () => {
   it('the term-end and retention fixtures parse', () => {
     expect(OfficeDetailSchema.parse(officeDetailWithTermEnd)).toEqual(officeDetailWithTermEnd);
@@ -360,7 +402,7 @@ describe('term end and retention', () => {
       'termEnd',
       'fieldMeta',
     ]);
-    expect(Object.keys(holder.shape.fieldMeta.shape)).toEqual(['since', 'termEnd']);
+    expect(Object.keys(holder.shape.fieldMeta.shape)).toEqual(['since', 'termEnd', 'termEndedOn']);
     const seat = PersonDetailSchema.shape.seats.element;
     const seatKeys = Object.keys(seat.shape);
     expect(seatKeys.indexOf('termEnd')).toBe(seatKeys.indexOf('until') + 1);
@@ -643,12 +685,14 @@ describe('FieldReportInput', () => {
     ).toBe(false);
   });
 
-  it('field report fields are the 24 of the list', () => {
-    expect(FIELD_REPORT_FIELDS).toHaveLength(24);
+  it('field report fields are the 26 of the list', () => {
+    expect(FIELD_REPORT_FIELDS).toHaveLength(26);
+    // The two about the holder come first, where a person who knows of one looks.
+    expect(FIELD_REPORT_FIELDS.slice(0, 2)).toEqual(['wrong_person', 'no_longer_in_office']);
     expect(FIELD_REPORT_FIELDS).toContain('title');
     expect(FIELD_REPORT_FIELDS).toContain('petition_due');
     expect(FIELD_REPORT_FIELDS).not.toContain('fits_day_job');
-    expect(new Set(FIELD_REPORT_FIELDS).size).toBe(24);
+    expect(new Set(FIELD_REPORT_FIELDS).size).toBe(26);
     expect(FieldReportInputSchema.safeParse({ field: 'fits_day_job', message: 'x' }).success).toBe(
       false,
     );
@@ -1086,6 +1130,7 @@ describe('PersonPosition', () => {
       recordPointer: null,
       fundingPointer: null,
       positions: personPositionsTemplate,
+      trackRecord: NOT_KNOWN_TRACK_RECORD,
     };
     expect(OfficeCandidateViewSchema.parse(candidate)).toEqual(candidate);
     expect(OfficeCandidateViewSchema.safeParse(without(candidate, 'positions')).success).toBe(
@@ -1096,6 +1141,43 @@ describe('PersonPosition', () => {
     expect(PersonDetailSchema.parse(personDetailWithPartyFixture).positions).toBeNull();
     // CandidacyView elsewhere (a person's own timeline, search) gains nothing.
     expect(Object.keys(CandidacyViewSchema.shape)).not.toContain('positions');
+  });
+
+  it("a track record has its money half, and an office page the race's outside spending", () => {
+    expect(TrackRecordSchema.safeParse(without(NOT_KNOWN_TRACK_RECORD, 'funding')).success).toBe(
+      false,
+    );
+    expect(
+      OfficeDetailSchema.safeParse(without(officeDetailWithTermEnd, 'raceOutside')).success,
+    ).toBe(false);
+  });
+
+  it('a track record is on every listed person and the person page, and known only with a body', () => {
+    const [holder] = officeDetailWithTermEnd.officeholders;
+    expect(
+      OfficeDetailSchema.safeParse({
+        ...officeDetailWithTermEnd,
+        officeholders: [{ ...holder, trackRecord: null }],
+      }).success,
+    ).toBe(false);
+    expect(
+      PersonDetailSchema.safeParse(without(personDetailWithPartyFixture, 'trackRecord')).success,
+    ).toBe(false);
+    const body = {
+      bodyKey: 'zz-senate',
+      name: 'Fixture State Senate',
+      relation: 'prior_office',
+      years: { from: 2019, to: 2024 },
+      votesCast: null,
+    };
+    const parse = (status: string, bodies: unknown[]) =>
+      TrackRecordSchema.safeParse({ ...NOT_KNOWN_TRACK_RECORD, votes: { status, bodies } }).success;
+    expect(parse('known', [body])).toBe(true);
+    expect(parse('known', [])).toBe(false);
+    expect(parse('not_known', [])).toBe(true);
+    expect(parse('not_known', [body])).toBe(false);
+    expect(parse('off', [])).toBe(true);
+    expect(parse('off', [body])).toBe(false);
   });
 
   it('the position limits are the contract values', () => {

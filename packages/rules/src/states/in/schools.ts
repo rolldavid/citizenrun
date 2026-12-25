@@ -18,6 +18,7 @@ import {
 import type { HolidayCalendar } from '../../dates.ts';
 import { IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { inCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -116,10 +117,13 @@ function contestsFor(office: OfficeRef, year: number): readonly ContestOut[] {
   if (office.schedule !== IN_SCHOOL_GENERAL) {
     throw new RangeError(`in schools: unknown schedule ${office.schedule}`);
   }
-  // General elections are held in even-numbered years; a board's seats are on the ones its cycle
-  // names, and no year is given without one (D-923).
+  // General elections are held in even-numbered years; when a board carries an explicit derived
+  // cycle, honor its years, otherwise every even-numbered year has a general election (IC 20-23-4-29.1).
+  if (year % 2 !== 0) {
+    return [];
+  }
   const cycle = cycleOf(office, undefined);
-  if (year % 2 !== 0 || cycle === undefined || !inCycle(cycle, year)) {
+  if (cycle !== undefined && !inCycle(cycle, year)) {
     return [];
   }
   return [
@@ -248,7 +252,6 @@ export const inSchoolsPart: StateRulesPart = {
   runPlanOfficeTypes: ['school-board'],
   contests: ({ office, year }) => contestsFor(office, year),
   filingTracks: ({ office, contest: ref }, holidays) => tracksFor(office, ref, holidays),
-  // No section read gives the day a school board result is certified (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => inCertification(contest),
   runPlan: runPlanFor,
 };

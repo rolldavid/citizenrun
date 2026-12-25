@@ -1,6 +1,7 @@
 import { createInstance } from 'i18next';
 import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
+import { giftFigures, giftLines, giftsCoveredLine } from '../funding/gift-figures.ts';
 import { WORKED_EXAMPLES } from '../funding/__fixtures__/worked-examples.ts';
 import type { WorkedExample } from '../funding/__fixtures__/worked-examples.ts';
 import { hasRowLine, rowLines } from '../funding/lines.ts';
@@ -275,6 +276,117 @@ describe('renderLine', () => {
       }),
     ).toBe(
       "Donors' contributions passed on through Fixture Platform One, a payment platform, as the campaign reported them: $12,500 in 2025-26.",
+    );
+    expect(
+      render('money.platform_total_gifts', {
+        platform: 'Fixture Platform One',
+        amountCents: 12_500_000,
+        giftCount: 1234,
+        averageCents: 10_130,
+        cycle: 2026,
+      }),
+    ).toBe(
+      "Donors' contributions passed on through Fixture Platform One, a payment platform, as the campaign reported them: $125,000 in 1,234 gifts, $101.30 on average, in 2025-26.",
+    );
+  });
+
+  it('the gift figures say about how many donors and name the gifts they cover', () => {
+    const gifts = giftFigures({
+      giftDonorCount: 412,
+      giftCount: 1_034,
+      giftCents: 20_680_517,
+      giftMedianCents: 12_500,
+      giftThrough: '2026-06-30',
+      itemisationThresholdCents: 20_000,
+    });
+    if (gifts === null) throw new Error('no figures');
+    const lines = giftLines(gifts);
+    expect(renderLine(lines.donors, t)).toBe(
+      'About 412 donors gave 1,034 itemized gifts, in reports through Tuesday, June 30, 2026.',
+    );
+    expect(renderLine(lines.average, t)).toBe(
+      'The average itemized gift was $200.01; the median was $125.',
+    );
+    expect(renderLine(lines.covered, t)).toBe(
+      'This covers itemized gifts, from donors who gave more than $200.',
+    );
+    expect(renderLine(giftsCoveredLine(0), t)).toBe(
+      'This covers every reported gift from an individual.',
+    );
+    expect(renderLine(giftsCoveredLine(null), t)).toBe(
+      'This covers itemized gifts from individuals.',
+    );
+  });
+
+  it('each reason for no report reads as its own sentence', () => {
+    expect(render('money.no_report_exempt', {})).toBe(
+      'The law asks for no report from this office.',
+    );
+    expect(render('money.no_report_declared', { thresholdCents: 200_000 })).toBe(
+      'The campaign declared it would stay under $2,000.',
+    );
+    expect(render('money.no_report_none_listed', {})).toBe(
+      'Filed its reports; none lists a contribution.',
+    );
+    expect(render('money.no_report_none_on_file', { thresholdCents: 100_000 })).toBe(
+      'None on file; the law asks for one only above $1,000.',
+    );
+  });
+
+  it('small-donor money names the money its share is of', () => {
+    expect(
+      render('money.small_donors_share', {
+        amountCents: 30_000_000,
+        limitCents: 20_000,
+        shareBp: 2_500,
+        baseCents: 120_000_000,
+      }),
+    ).toBe(
+      '$300,000 came from donors who gave $200 or less, 25% of the $1,200,000 from individuals.',
+    );
+  });
+
+  it("a state's outside totals and itemized contributions claim no more than was identified", () => {
+    const window = { from: '2025-01-01', to: '2026-12-31' };
+    const amountCents = 70_000;
+    expect(
+      render('money.outside_state_oppose', { name: 'Fixture Person', amountCents, ...window }),
+    ).toMatch(
+      /^Independent spending opposing Fixture Person, .*\$700, from the spenders identified so far\.$/,
+    );
+    expect(
+      render('money.race_outside_state_support', { amountCents, year: 2026, ...window }),
+    ).toMatch(
+      /^Independent spending supporting the candidates in this race, 2026 election year, .*identified so far\.$/,
+    );
+    // Where campaigns are kept by election year the line names it, and no day.
+    expect(render('money.race_outside_state_support_year', { amountCents, year: 2026 })).toBe(
+      'Independent spending supporting the candidates in this race, 2026 election year: $700, from the spenders identified so far.',
+    );
+    expect(
+      render('money.state_total', {
+        ...window,
+        name: 'Fixture Person',
+        totalCents: 500_000,
+        agency: 'Fixture Agency',
+      }),
+    ).toContain('reported $5,000 in itemized contributions to Fixture Agency.');
+  });
+
+  it('what individuals gave reads whole without its unitemized amount', () => {
+    expect(render('money.individuals_itemized', { itemizedCents: 300_000, cycle: 2026 })).toBe(
+      'Individuals gave $3,000 in itemized contributions in 2025-26, as the campaign reported them.',
+    );
+  });
+
+  it("a race's totals name the election year and the period, and speak of the race", () => {
+    expect(
+      render('money.race_outside_support', { amountCents: 70_000, year: 2026, cycle: 2026 }),
+    ).toBe(
+      'Independent spending supporting the candidates in this race, 2026 election year, in 2025-26: $700.',
+    );
+    expect(render('money.race_outside_counted_review', { counted: 1, listed: 3, year: 2026 })).toBe(
+      'Counted in full for 1 of 3 candidates in this race, 2026 election year. At least one entry about the others is under review.',
     );
   });
 

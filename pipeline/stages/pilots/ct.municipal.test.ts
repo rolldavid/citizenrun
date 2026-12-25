@@ -908,6 +908,30 @@ describe('Connecticut statute pass, municipal', () => {
         'in each municipality which holds its municipal election on the first Monday of May in the odd-numbered years, in the absence of such special act or charter provision, or action of the legislative body, such terms shall begin on the first day of July following the municipal election at which such official is elected',
       citation: 'Conn. Gen. Stat. § 9-187a(1)',
     };
+    const REGISTRAR_TERM = {
+      value: {
+        kind: 'on_or_after',
+        month: 1,
+        from_day: 3,
+        weekday: 'wed',
+        year_offset: 1,
+      },
+      source_url: CHAP('146'),
+      quote:
+        'from the Wednesday following the first Monday of the January next succeeding their election',
+      citation: 'Conn. Gen. Stat. 9-190a',
+    };
+    const MUNI_WINDOW_TERM = {
+      value: {
+        kind: 'window',
+        not_before: { kind: 'days_after_election', days: 0 },
+        not_after: { kind: 'days_after_election', days: 70 },
+      },
+      source_url: CHAP('146'),
+      quote:
+        'in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election',
+      citation: 'Conn. Gen. Stat. 9-187a',
+    };
     const expected: Record<string, unknown> = {
       'hartford-mayor': HARTFORD_TERM,
       'hartford-council': HARTFORD_TERM,
@@ -918,7 +942,16 @@ describe('Connecticut statute pass, municipal', () => {
       'waterbury-city-clerk': WATERBURY_TWO,
       'waterbury-city-sheriff': WATERBURY_TWO,
       'waterbury-aldermen': WATERBURY_TWO,
+      'waterbury-registrars': REGISTRAR_TERM,
+      'city-legislative-body': MUNI_WINDOW_TERM,
       'town-clerk': TOWN_CLERK,
+      'town-registrars': REGISTRAR_TERM,
+      'city-registrars': REGISTRAR_TERM,
+      'town-first-selectman': MUNI_WINDOW_TERM,
+      'town-selectmen': MUNI_WINDOW_TERM,
+      'town-treasurer': MUNI_WINDOW_TERM,
+      'town-tax-collector': MUNI_WINDOW_TERM,
+      'town-board-of-assessment-appeals': MUNI_WINDOW_TERM,
       'union-first-selectman': MAY_TOWN,
       'union-selectmen': MAY_TOWN,
       'union-clerk': MAY_TOWN,
@@ -926,10 +959,8 @@ describe('Connecticut statute pass, municipal', () => {
       'union-tax-collector': MAY_TOWN,
       'union-board-of-assessment-appeals': MAY_TOWN,
     };
-    // No rule is written where the law's day is no fixed day or nth weekday of a month: the
-    // November towns' other officers begin "on the second Tuesday next following the day of the
-    // municipal election" (§ 9-187a(2)), the registrars "from the Wednesday following the first
-    // Monday of the January next succeeding their election" (§ 9-190a).
+    // November town officers carry the 0-to-70-day window of § 9-187a; registrars carry the exact
+    // Wednesday after the first Monday in January (§ 9-190a).
     for (const key of Object.keys(CITED)) {
       expect(mergedEntry(key).term_start ?? null, key).toEqual(expected[key] ?? null);
     }

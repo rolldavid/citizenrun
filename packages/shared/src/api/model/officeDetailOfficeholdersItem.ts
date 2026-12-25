@@ -7,6 +7,7 @@ import type { OfficeDetailOfficeholdersItemRecordPointer } from './officeDetailO
 import type { PartyLabel } from './partyLabel.ts';
 import type { PersonPosition } from './personPosition.ts';
 import type { PersonSummary } from './personSummary.ts';
+import type { TrackRecord } from './trackRecord.ts';
 
 export type OfficeDetailOfficeholdersItem = {
   person: PersonSummary | null;
@@ -24,6 +25,16 @@ export type OfficeDetailOfficeholdersItem = {
    */
   termEnd: string | null;
   fieldMeta: OfficeDetailOfficeholdersItemFieldMeta;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  termEndedOn: string | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  until: string | null;
   /** @nullable */
   seatUpNext: boolean | null;
   /** @nullable */
@@ -45,4 +56,5 @@ export type OfficeDetailOfficeholdersItem = {
   fundingPointer: OfficeDetailOfficeholdersItemFundingPointer;
   /** @nullable */
   positions: PersonPosition[] | null;
+  trackRecord: TrackRecord;
 };

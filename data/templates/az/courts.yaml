@@ -559,7 +559,17 @@ government_types:
           quote: 'Judges of the superior court in counties having a population of two hundred fifty thousand persons or more according to the most recent United States census shall hold office for a regular term of four years except as provided by this article.'
           citation: 'Ariz. Const. art. VI, sec. 12'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
         retention:
           threshold_pct:
             value: 50
@@ -648,7 +658,17 @@ government_types:
           quote: 'Judges of the superior court in counties having a population of two hundred fifty thousand persons or more according to the most recent United States census shall hold office for a regular term of four years except as provided by this article.'
           citation: 'Ariz. Const. art. VI, sec. 12'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
         retention:
           threshold_pct:
             value: 50
@@ -737,7 +757,17 @@ government_types:
           quote: 'Judges of the superior court in counties having a population of two hundred fifty thousand persons or more according to the most recent United States census shall hold office for a regular term of four years except as provided by this article.'
           citation: 'Ariz. Const. art. VI, sec. 12'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
         retention:
           threshold_pct:
             value: 50
@@ -826,7 +856,17 @@ government_types:
           quote: 'Judges of the superior court in counties having a population of two hundred fifty thousand persons or more according to the most recent United States census shall hold office for a regular term of four years except as provided by this article.'
           citation: 'Ariz. Const. art. VI, secs. 12 and 40'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
         retention:
           threshold_pct:
             value: 50

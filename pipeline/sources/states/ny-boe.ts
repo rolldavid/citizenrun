@@ -487,6 +487,7 @@ export const nyBoeProfile: StateAdapterProfile = {
   stateNameTokens: ['NEW YORK', 'NYS', 'NY'],
   datasets: [NY_CF_DATASET, NY_FILERS_DATASET],
   purposeClasses: NY_PURPOSE_CLASSES,
+  // No payeeEntityClasses: expenditure schedules file no payee entity type, so payees stay unclassified.
 };
 
 // ---------------------------------------------------------------------------------------------

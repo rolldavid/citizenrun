@@ -114,6 +114,16 @@ special_districts:
           quote: 'Except as provided in subsection (2) of this section, members of the board shall hold office for a period of six years from the first Tuesday after the first Monday in January following their election or until their successors are elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-540(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: tue
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-540
+          quote: until the first Tuesday after the first Monday in January
+          citation: Neb. Rev. Stat. 32-540
         schedule: 'ne_district_primary_general'
         track_set: 'ne_district_nonpartisan'
         partisan:
@@ -310,6 +320,10 @@ special_districts:
         - '61 - PARKS AND RECREATION'
         - '98 - SEWERAGE AND WATER SUPPLY'
       name_patterns: ['sanitary (and |& )?improvement district', '\bsid\b']
+      extra_unit_keys:
+        - census:218294
+        - census:218299
+        - census:218302
     offices: []
   - key: 'housing-agency'
     enabling_statute:
@@ -384,6 +398,16 @@ special_districts:
           quote: 'Except for members initially appointed pursuant to section 3-611, members shall serve for terms of six years and shall be nominated and elected in the manner provided by law for election of nonpartisan officers of the county.'
           citation: 'Neb. Rev. Stat. 32-548'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5; Neb. Rev. Stat. 32-549
         schedule: 'ne_district_primary_general'
         track_set: 'ne_district_nonpartisan'
         partisan:
@@ -449,6 +473,22 @@ special_districts:
           quote: 'Except for members initially appointed pursuant to section 3-502, members of the board shall serve for terms of six years and shall be nominated and elected in the manner provided by law for the election of officers of the city concerned and shall take office at the same time as the officers of such city.'
           citation: 'Neb. Rev. Stat. 32-547'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-547
+          quote: shall take office at the same time as the officers of such city
+          citation: Neb. Rev. Stat. 32-547
         schedule: 'ne_district_parent_election'
         track_set: 'ne_district_no_papers'
         partisan: null
@@ -581,3 +621,345 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+  - key: cemetery-district
+    enabling_statute:
+      value: Neb. Rev. Stat. 12-913 (elected at a public meeting) (cemetery district)
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=12-913
+      quote:
+        permanent organization shall be effected by the election of a board of trustees consisting of three or five residents
+        of the district
+      citation: Neb. Rev. Stat. 12-913 (elected at a public meeting)
+    elected:
+      value: true
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=12-913
+      quote:
+        permanent organization shall be effected by the election of a board of trustees consisting of three or five residents
+        of the district
+      citation: Neb. Rev. Stat. 12-913 (elected at a public meeting)
+    classifier:
+      function_names:
+        - 02 - CEMETERIES
+      name_patterns: []
+      unit_keys:
+        - census:108561
+        - census:108562
+        - census:108572
+        - census:108586
+        - census:108643
+        - census:108660
+        - census:108661
+        - census:108690
+        - census:108699
+        - census:108706
+        - census:108737
+        - census:108747
+        - census:108749
+        - census:108755
+        - census:108759
+        - census:130399
+        - census:130433
+        - census:130436
+        - census:130471
+        - census:130472
+        - census:130489
+        - census:130499
+        - census:130510
+        - census:130522
+        - census:130532
+        - census:130539
+        - census:130546
+        - census:130587
+        - census:130588
+        - census:130620
+        - census:151428
+        - census:151456
+        - census:151457
+        - census:151458
+        - census:151496
+        - census:151504
+        - census:151506
+        - census:151537
+        - census:151553
+        - census:151554
+        - census:151555
+        - census:151556
+        - census:151610
+        - census:151611
+        - census:151612
+        - census:151680
+        - census:151692
+        - census:151701
+        - census:151716
+        - census:151717
+        - census:151723
+        - census:151750
+        - census:151779
+        - census:151807
+        - census:151811
+        - census:151814
+        - census:151815
+        - census:151816
+        - census:151818
+        - census:151819
+        - census:151820
+        - census:151821
+        - census:151844
+        - census:151845
+        - census:151898
+        - census:151902
+        - census:151998
+        - census:152018
+        - census:152019
+        - census:152079
+        - census:152082
+        - census:186464
+        - census:190856
+        - census:192746
+        - census:195705
+        - census:195706
+        - census:206819
+        - census:214452
+        - census:214456
+        - census:214457
+        - census:214459
+        - census:218347
+        - census:218349
+        - census:218369
+        - census:234274
+        - census:234275
+        - census:234278
+        - census:247712
+        - census:247752
+        - census:249672
+        - census:251634
+        - census:251635
+        - census:251636
+    offices:
+      - key: cemetery-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=12-913
+          quote:
+            permanent organization shall be effected by the election of a board of trustees consisting of three or five residents
+            of the district
+          citation: Neb. Rev. Stat. 12-913 (elected at a public meeting)
+        term_limit_terms: null
+        schedule: ne_district_annual_meeting
+        track_set: ne_district_no_papers
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+            - 3
+            - 5
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=12-913
+          quote:
+            permanent organization shall be effected by the election of a board of trustees consisting of three or five residents
+            of the district
+          citation: Neb. Rev. Stat. 12-913 (elected at a public meeting)
+  - key: public-power-or-irrigation-district
+    enabling_statute:
+      value: Neb. Rev. Stat. 32-512; 70-803 (public power or irrigation district)
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+      quote:
+        their successors shall be nominated and elected on the nonpartisan ballot ... The term of each elected director
+        shall be not more than six years
+      citation: Neb. Rev. Stat. 32-512; 70-803
+    elected:
+      value: true
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+      quote:
+        their successors shall be nominated and elected on the nonpartisan ballot ... The term of each elected director
+        shall be not more than six years
+      citation: Neb. Rev. Stat. 32-512; 70-803
+    classifier:
+      function_names:
+        - 92 - ELECTRIC POWER UTILITY
+      name_patterns: []
+      unit_keys:
+        - census:108592
+        - census:108598
+        - census:108659
+        - census:130392
+        - census:130428
+        - census:130443
+        - census:130479
+        - census:130484
+        - census:130548
+        - census:130602
+        - census:139112
+        - census:151462
+        - census:151478
+        - census:151508
+        - census:151730
+        - census:151760
+        - census:151859
+        - census:151884
+        - census:151885
+        - census:151888
+        - census:152007
+        - census:152024
+        - census:152078
+        - census:190844
+        - census:192754
+        - census:202133
+        - census:206813
+        - census:206821
+        - census:206823
+        - census:212931
+    offices:
+      - key: public-power-or-irrigation-district-board
+        office_type: public-power-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+  - key: natural-resources-district
+    enabling_statute:
+      value: Neb. Rev. Stat. 32-513; 2-3213 (natural resources district)
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+      quote:
+        candidates for the board of directors of natural resources districts shall be elected for four-year terms at the
+        statewide general election
+      citation: Neb. Rev. Stat. 32-513; 2-3213
+    elected:
+      value: true
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+      quote:
+        candidates for the board of directors of natural resources districts shall be elected for four-year terms at the
+        statewide general election
+      citation: Neb. Rev. Stat. 32-513; 2-3213
+    classifier:
+      function_names:
+        - 59 - OTHER NATURAL RESOURCES
+        - 88 - SOIL AND WATER CONSERVATION
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:108582
+        - census:108681
+        - census:130418
+        - census:130430
+        - census:130593
+        - census:139165
+        - census:151427
+        - census:151442
+        - census:151498
+        - census:151510
+        - census:151677
+        - census:151698
+        - census:151735
+        - census:151756
+        - census:152047
+        - census:152057
+        - census:152085
+        - census:186463
+        - census:206812
+        - census:206816
+        - census:206817
+        - census:212932
+        - census:213111
+    offices:
+      - key: natural-resources-district-board
+        office_type: soil-water-conservation-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+  - key: dike-levee-or-drainage-district
+    enabling_statute:
+      value: Neb. Rev. Stat. 31-301 and after (dike, levee or drainage district)
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=31-407
+      quote:
+        At all elections following the election by which the district is organized, each voter shall have one vote for
+        each unit of benefit then apportioned against the land owned by the voter.
+      citation: Neb. Rev. Stat. 31-301 and after
+    elected:
+      value: false
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=31-407
+      quote:
+        At all elections following the election by which the district is organized, each voter shall have one vote for
+        each unit of benefit then apportioned against the land owned by the voter.
+      citation: Neb. Rev. Stat. 31-301 and after
+    classifier:
+      function_names:
+        - 51 - DRAINAGE
+        - 63 - FLOOD CONTROL
+        - 64 - IRRIGATION
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:139105
+        - census:151849
+        - census:151854
+        - census:152053
+        - census:152054
+        - census:190849
+        - census:202135
+        - census:218306
+    offices: []

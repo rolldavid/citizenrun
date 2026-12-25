@@ -46,6 +46,72 @@ describe('head', () => {
     expect(target.current.hasAttribute('inert')).toBe(false);
   });
 
+  describe('the box the library draws around an open modal', () => {
+    /** A box as the library marks it, with the named frame an overlay draws inside it. */
+    function modalBox(): { box: HTMLElement; frame: HTMLElement } {
+      const box = document.createElement('div');
+      box.setAttribute('aria-modal', 'true');
+      box.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Fixture"></div>';
+      const frame = box.firstElementChild;
+      if (!(frame instanceof HTMLElement)) throw new Error('no frame');
+      return { box, frame };
+    }
+    // The library gives the box its role once it is on top, and takes it away when it is not.
+    async function role(box: HTMLElement, value: 'dialog' | null): Promise<void> {
+      if (value === null) box.removeAttribute('role');
+      else box.setAttribute('role', value);
+      await Promise.resolve();
+    }
+
+    it('is no dialog, so the frame inside it is the only one', async () => {
+      const { box, frame } = modalBox();
+      const view = render(<web.head.ModalLayer target={{ current: box }} visible={true} />);
+      expect(box.hasAttribute('aria-modal')).toBe(false);
+      await role(box, 'dialog');
+      expect(box.getAttribute('role')).toBe('none');
+      expect(box.hasAttribute('aria-modal')).toBe(false);
+      expect(box.hasAttribute('inert')).toBe(false);
+      // The library writes its marks again: they go again.
+      box.setAttribute('aria-modal', 'true');
+      await role(box, 'dialog');
+      expect(box.getAttribute('role')).toBe('none');
+      expect(box.hasAttribute('aria-modal')).toBe(false);
+      expect(frame.getAttribute('role')).toBe('dialog');
+      expect(frame.getAttribute('aria-modal')).toBe('true');
+      view.unmount();
+    });
+
+    it('is inert only while another one covers it', async () => {
+      const under = modalBox();
+      const over = modalBox();
+      const first = { current: under.box };
+      const second = { current: over.box };
+      const stack = (covered: boolean) => (
+        <>
+          <web.head.ModalLayer target={first} visible={true} />
+          <web.head.ModalLayer target={second} visible={covered} />
+        </>
+      );
+      const view = render(stack(false));
+      await role(under.box, 'dialog');
+      expect(under.box.hasAttribute('inert')).toBe(false);
+      view.rerender(stack(true));
+      // Until the library has let the lower one go, it can still give the focus up.
+      expect(under.box.hasAttribute('inert')).toBe(false);
+      await role(under.box, null);
+      await role(over.box, 'dialog');
+      expect(under.box.hasAttribute('inert')).toBe(true);
+      expect(over.box.hasAttribute('inert')).toBe(false);
+      expect(over.box.getAttribute('role')).toBe('none');
+      view.rerender(stack(false));
+      expect(under.box.hasAttribute('inert')).toBe(false);
+      await role(under.box, 'dialog');
+      expect(under.box.getAttribute('role')).toBe('none');
+      expect(under.box.hasAttribute('inert')).toBe(false);
+      view.unmount();
+    });
+  });
+
   it('the web file sets the theme-color meta tag and follows its color', () => {
     const { ThemeColor } = web.head;
     const view = render(<ThemeColor color="#F1EFE7" />);

@@ -6,6 +6,7 @@ const DEFAULT_PRESENCE: SessionPresence = 'unknown';
 
 let presence: SessionPresence = DEFAULT_PRESENCE;
 let ending = false;
+let checkFailed = false;
 const listeners = new Set<() => void>();
 
 /**
@@ -30,9 +31,35 @@ export function setSessionPresence(next: SessionPresence): void {
     return;
   }
   presence = next;
+  notify();
+}
+
+function notify(): void {
   for (const listener of [...listeners]) {
     listener();
   }
+}
+
+/** Set by the root view-model: the question who is here was asked and got no answer. */
+export function setSessionCheckFailed(next: boolean): void {
+  if (next === checkFailed) {
+    return;
+  }
+  checkFailed = next;
+  notify();
+}
+
+/**
+ * The presence to draw by. While the server cannot say who is here the person counts as a visitor, so
+ * what needs no account works; the real answer takes over when it comes. Never a reason to redirect or
+ * to end a session.
+ */
+export function getAssumedPresence(): SessionPresence {
+  return presence === 'unknown' && checkFailed ? 'absent' : presence;
+}
+
+export function useAssumedPresence(): SessionPresence {
+  return useSyncExternalStore(subscribeSessionPresence, getAssumedPresence, getAssumedPresence);
 }
 
 export function subscribeSessionPresence(listener: () => void): () => void {
@@ -49,5 +76,6 @@ export function useSessionPresence(): SessionPresence {
 /** Restores 'unknown'. Called by tests. */
 export function resetSessionPresence(): void {
   ending = false;
+  setSessionCheckFailed(false);
   setSessionPresence(DEFAULT_PRESENCE);
 }

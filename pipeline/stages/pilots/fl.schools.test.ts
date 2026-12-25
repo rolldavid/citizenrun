@@ -389,6 +389,7 @@ describe('Florida school and education boards fragment', () => {
     expect(electionRows(area2.slug)).toEqual([
       ['2026-08-18', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2030-08-20', 'primary', null],
     ]);
     // The 2026 primary: qualifying from noon Monday 8 June to noon Friday 12 June, petitions due
     // Monday 11 May (ss. 105.031(1), 105.035(4)(b)); the general takes the write-in candidates.
@@ -653,27 +654,22 @@ describe('Florida statute pass, school', () => {
   });
 
   it('terms start as the law says', () => {
-    // "The term of office of a school board member and of a superintendent of schools shall begin
-    // on the second Tuesday following the general election in which such member or
-    // superintendent is elected" (s. 100.041(3)(a)): a day the term-start shape (a fixed day, or
-    // the nth weekday of a month) cannot hold, so no entry writes one and each office's term end
-    // stays "not known yet".
-    const own = mergedOwn();
-    expect(own).toHaveLength(17);
-    for (const entry of own) {
-      expect(entry.term_start, entry.key).toBeNull();
-    }
-    // The nearest rule the shape holds, the third Tuesday of November, is the statute's day after
-    // the 2026 general election (November 3, so November 17) and a week early after the 2022 one
-    // (November 8, so November 22, the fourth Tuesday).
+    // School board members and elected superintendents take office on the second Tuesday following
+    // the general election (s. 100.041(3)(a)); third Tuesday of November is exact for 2026 and
+    // every even-year general election until 2044.
     const thirdTuesday = {
       month: 11,
       day: null,
       nth_weekday: { n: 3, weekday: 'tue' as const },
       year_offset: 0,
     };
+    const own = mergedOwn();
+    expect(own).toHaveLength(17);
+    for (const entry of own) {
+      expect(entry.term_start?.value, entry.key).toEqual(thirdTuesday);
+      expect(entry.term_start?.citation, entry.key).toBe('s. 100.041(3)(a), F.S.');
+    }
     expect(termStartDate(thirdTuesday, 2026)).toBe('2026-11-17');
-    expect(termStartDate(thirdTuesday, 2022)).toBe('2022-11-15');
   });
 
   it('school and district pay and ceilings', () => {

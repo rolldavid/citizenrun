@@ -1,8 +1,9 @@
 import { routeClassOf } from '@citizenrun/shared';
 import type { RouteClass } from '@citizenrun/shared';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { dismissTo, isAtLocation, replaceWith } from '@/lib/navigation';
+import { openStartLink } from '@/lib/start-link';
 
 import { useMinorEnded, useUpgradeBlocked } from '../data/system-state';
 
@@ -21,18 +22,31 @@ function leavesSignInFlow(from: RouteClass, to: string): boolean {
   return SIGN_IN_FLOW.has(from) && !SIGN_IN_FLOW.has(routeClassOf(to));
 }
 
-/** Applies the guard's redirects (SCR-root-layout guards); the root layout calls it once. */
+/**
+ * Applies the guard's redirects (SCR-root-layout guards), and opens the link that came while the app
+ * was starting where they end; the root layout calls it once.
+ */
 export function useNavigationGuard(): void {
   const { result, path, next, boot, navigatorReady, input, routeClass } = useGuardState();
   const upgradeBlocked = useUpgradeBlocked();
   const minorEnded = useMinorEnded();
   const target = result.kind === 'redirect' ? result.to : null;
+  const signedIn = input.session.kind === 'ready';
   // Guard row 12: `/create` at medium or expanded goes to `/` with the create dialog open.
   const opensCreateDialog = path === '/create' && input.breakpoint !== 'compact' && target === '/';
+  // The row is for opening `/create`. A phone turned on its side while the screen is open keeps it,
+  // with the post being made on it.
+  const createScreenOpen = useRef(false);
 
   useEffect(() => {
     if (boot !== 'ready' || !navigatorReady || upgradeBlocked || minorEnded) return;
-    if (target === null || isAtLocation(target, path, next)) return;
+    if (path !== '/create') createScreenOpen.current = false;
+    else if (target === null && signedIn) createScreenOpen.current = true;
+    if (target === null || isAtLocation(target, path, next)) {
+      openStartLink();
+      return;
+    }
+    if (opensCreateDialog && createScreenOpen.current) return;
     // Dismissing goes back to the target where the stack holds it, and replaces where it does not.
     if (leavesSignInFlow(routeClass, target)) dismissTo(target);
     else replaceWith(target);
@@ -47,5 +61,6 @@ export function useNavigationGuard(): void {
     upgradeBlocked,
     minorEnded,
     opensCreateDialog,
+    signedIn,
   ]);
 }

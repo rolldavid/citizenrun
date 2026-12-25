@@ -64,6 +64,7 @@ function input(overrides: Partial<LandingInput> = {}): LandingInput {
     next: null,
     signedIn: false,
     zip: NO_ZIP,
+    methodLinks: true,
     publicPage: chrome(),
     askForAccount: () => {},
     subjectOf: {
@@ -141,6 +142,13 @@ describe('buildLanding', () => {
     expect(moved.sample).toBe('ready');
     expect(buildLanding(input({ data: null, highlightsPending: true })).sample).toBe('loading');
     expect(buildLanding(input({ data: null })).sample).toBe('none');
+    // The one with the most of its sentence known stands first, as the server puts it.
+    const known = { ...CLERK, hoursPerWeek: 12 };
+    const unknown = { ...COUNCIL, hoursPerWeek: null };
+    const both = buildLanding(
+      input({ data: null, highlights: { offices: [unknown, known], strip: [] } }),
+    );
+    expect(both.featured?.office).toBe(known);
     // The server looked and found none: nothing takes the card's place later.
     const none = buildLanding(input({ data: { offices: [] }, highlights }));
     expect(none.sample).toBe('none');
@@ -269,7 +277,7 @@ describe('the landing fixtures', () => {
     const { landingSample } = fixtures;
     expect(landingSample.sample).toBe('ready');
     expect(landingSample.featured?.office.title).toBe('County Treasurer');
-    expect(landingSample.soon).toHaveLength(5);
+    expect(landingSample.soon).toHaveLength(3);
     expect(landingSample.people).toHaveLength(2);
     expect(landingSample.pictures).toHaveLength(4);
     expect(landingSample.logInHref).toBe('/sign-in');

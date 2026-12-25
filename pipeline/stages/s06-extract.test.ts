@@ -17,6 +17,7 @@ import { bucketKeys } from '../lib/bucket.ts';
 import { resolve } from '../lib/confidence.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
 import type { StageModule } from '../lib/runner.ts';
+import { storeText } from '../crawlers/text-store.ts';
 import { FactSchema } from '../lib/facts.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -815,5 +816,223 @@ describe('s06-extract', () => {
     expect(
       await bucket.head(bucketKeys.stageFailed('s06-extract', 'ZZ', 'extract-2')),
     ).not.toBeNull();
+  });
+
+  it('preserves still-grounded facts and holders with their original checked_at when a page changes and drops ungrounded quotes', async () => {
+    const bucket = createMemoryBucket();
+    const oldText = [
+      'Council members are paid an annual salary of $52,941.',
+      'Fixture Person, Mayor (District 1, term ends December 2028).',
+      'Morgan Vance, Councilmember.',
+    ].join('\n');
+    const oldSha = await storeText(bucket, oldText);
+    const oldUnit = unit('old-page', { unit_sha256: oldSha, page_text_sha256: oldSha });
+    const ctx1 = fixtureContext(bucket, { runId: 'extract-1' });
+    await runStage(unitsStage([oldUnit]), ctx1, ['ZZ'], { dryRun: false });
+    await writeFindings(
+      bucket,
+      passA(
+        oldUnit,
+        [
+          PAY_A,
+          finding('holder_name', 'Fixture Person', 'Fixture Person, Mayor'),
+          finding('holder_name', 'Morgan Vance', 'Morgan Vance, Councilmember'),
+        ],
+        { collected_at: COLLECTED },
+      ),
+    );
+    expect((await runStage(s06Extract, ctx1, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+
+    // Page text changes: pay line and Fixture Person remain verbatim, Morgan Vance is removed.
+    const newText = [
+      'Updated banner for 2027.',
+      'Council members are paid an annual salary of $52,941.',
+      'Fixture Person, Mayor (District 1, term ends December 2028).',
+      'Newcomer Person, Councilmember.',
+    ].join('\n');
+    const newSha = await storeText(bucket, newText);
+    const newUnit = unit('new-page', { unit_sha256: newSha, page_text_sha256: newSha });
+    const ctx2 = fixtureContext(bucket, {
+      runId: 'extract-2',
+      now: new Date('2026-12-05T10:00:00.000Z'),
+    });
+    await runStage(unitsStage([newUnit]), ctx2, ['ZZ'], { dryRun: false });
+    // No findings exist for newSha yet: stage carries forward still-grounded rows with zero model calls.
+    expect((await runStage(s06Extract, ctx2, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+
+    const carriedFacts = [];
+    for await (const row of readStageRows(bucket, 's06-extract', 'ZZ', 'facts', FactSchema)) {
+      carriedFacts.push(row);
+    }
+    expect(carriedFacts.map((fact) => [fact.field, fact.evidence.checked_at])).toEqual([
+      ['pay_amount_cents', COLLECTED],
+      ['pay_kind', COLLECTED],
+    ]);
+
+    const carriedHolders = [];
+    for await (const row of readStageRows(
+      bucket,
+      's06-extract',
+      'ZZ',
+      'holders',
+      (await import('../extract/stage6-files.ts')).HolderRowSchema,
+    )) {
+      carriedHolders.push(row);
+    }
+    expect(carriedHolders).toEqual([
+      expect.objectContaining({
+        name: 'Fixture Person',
+        unit_sha256: newSha,
+        checked_at: COLLECTED,
+      }),
+    ]);
+
+    const meta = await readStageMeta(bucket, 's06-extract', 'ZZ');
+    const detail = meta?.checks.find((check) => check.name === 'extraction')?.detail ?? '';
+    expect(detail).toContain('units_queued=1');
+    expect(detail).toContain('carried_facts=2');
+    expect(detail).toContain('carried_holders=1');
+    expect(detail).toContain('carried_dropped=1');
+  });
+
+  it('drops carried holders whose term_end has passed and lets a newer page extraction win over a carried name', async () => {
+    const bucket = createMemoryBucket();
+    const { HolderRowSchema } = await import('../extract/stage6-files.ts');
+    const pageAUrl = 'https://fixture.example.gov/mayor';
+    const pageBUrl = 'https://fixture.example.gov/directory';
+
+    // Initial run: page A has a holder whose term ends 2026-12-31, page B has an undated old mayor.
+    const oldTextA = 'Casey Jordan, Mayor — term ends December 31, 2026.';
+    const oldTextB = 'Morgan Ellis, Mayor of Fixture City.';
+    const oldShaA = await storeText(bucket, oldTextA);
+    const oldShaB = await storeText(bucket, oldTextB);
+    const oldUnitA = unit('old-a', {
+      url: pageAUrl,
+      unit_sha256: oldShaA,
+      page_text_sha256: oldShaA,
+    });
+    const oldUnitB = unit('old-b', {
+      url: pageBUrl,
+      unit_sha256: oldShaB,
+      page_text_sha256: oldShaB,
+    });
+    const ctx1 = fixtureContext(bucket, {
+      runId: 'extract-term-1',
+      now: new Date('2026-12-15T10:00:00.000Z'),
+    });
+    await runStage(unitsStage([oldUnitA, oldUnitB]), ctx1, ['ZZ'], { dryRun: false });
+    await writeFindings(
+      bucket,
+      passA(
+        oldUnitA,
+        [
+          finding(
+            'holder_name',
+            'Casey Jordan',
+            'Casey Jordan, Mayor — term ends December 31, 2026.',
+          ),
+          finding(
+            'holder_term_end',
+            '2026-12-31',
+            'Casey Jordan, Mayor — term ends December 31, 2026.',
+          ),
+        ],
+        {
+          collected_at: '2026-12-15T10:00:00.000Z',
+          fields: ['holder_name', 'holder_seat', 'holder_term_end'],
+        },
+      ),
+    );
+    await writeFindings(
+      bucket,
+      passA(
+        oldUnitB,
+        [finding('holder_name', 'Morgan Ellis', 'Morgan Ellis, Mayor of Fixture City.')],
+        { collected_at: '2026-12-15T10:00:00.000Z' },
+      ),
+    );
+    expect((await runStage(s06Extract, ctx1, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+
+    // On 2027-01-05: page A is updated and freshly extracted with the new mayor; page B changes
+    // (still containing the old quote) and waits in the queue.
+    const newTextA = 'Updated 2027: Avery Quinn, Mayor of Fixture City.';
+    const newTextB =
+      '2027 header\nMorgan Ellis, Mayor of Fixture City.\nCasey Jordan, Mayor — term ends December 31, 2026.';
+    const newShaA = await storeText(bucket, newTextA);
+    const newShaB = await storeText(bucket, newTextB);
+    const newUnitA = unit('new-a', {
+      url: pageAUrl,
+      unit_sha256: newShaA,
+      page_text_sha256: newShaA,
+    });
+    const newUnitB = unit('new-b', {
+      url: pageBUrl,
+      unit_sha256: newShaB,
+      page_text_sha256: newShaB,
+    });
+    const ctx2 = fixtureContext(bucket, {
+      runId: 'extract-term-2',
+      now: new Date('2027-01-05T10:00:00.000Z'),
+    });
+    await runStage(unitsStage([newUnitA, newUnitB]), ctx2, ['ZZ'], { dryRun: false });
+    await writeFindings(
+      bucket,
+      passA(
+        newUnitA,
+        [finding('holder_name', 'Avery Quinn', 'Avery Quinn, Mayor of Fixture City.')],
+        { collected_at: '2027-01-05T10:00:00.000Z' },
+      ),
+    );
+    expect((await runStage(s06Extract, ctx2, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+
+    const holders = [];
+    for await (const row of readStageRows(
+      bucket,
+      's06-extract',
+      'ZZ',
+      'holders',
+      HolderRowSchema,
+    )) {
+      holders.push(row);
+    }
+    // Newer fresh page extraction wins cleanly; expired and superseded carried holders are dropped.
+    expect(holders.map((h) => h.name)).toEqual(['Avery Quinn']);
+
+    // Also verify carried term_end expiry directly when no fresh page exists for the office.
+    const expiredOnlyText = '2027 header\nCasey Jordan, Mayor — term ends December 31, 2026.';
+    const expiredSha = await storeText(bucket, expiredOnlyText);
+    const expiredUnit = unit('expired-a', {
+      url: pageAUrl,
+      unit_sha256: expiredSha,
+      page_text_sha256: expiredSha,
+    });
+    const ctxSeed = fixtureContext(bucket, {
+      runId: 'extract-term-seed',
+      now: new Date('2026-12-15T12:00:00.000Z'),
+    });
+    const ctx3 = fixtureContext(bucket, {
+      runId: 'extract-term-3',
+      now: new Date('2027-01-05T12:00:00.000Z'),
+    });
+    // Seed previous output with only the expired holder.
+    await runStage(unitsStage([oldUnitA]), ctxSeed, ['ZZ'], { dryRun: false });
+    expect((await runStage(s06Extract, ctxSeed, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    await runStage(unitsStage([expiredUnit]), ctx3, ['ZZ'], { dryRun: false });
+    expect((await runStage(s06Extract, ctx3, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+
+    const afterExpired = [];
+    for await (const row of readStageRows(
+      bucket,
+      's06-extract',
+      'ZZ',
+      'holders',
+      HolderRowSchema,
+    )) {
+      afterExpired.push(row);
+    }
+    expect(afterExpired).toEqual([]);
+    const meta3 = await readStageMeta(bucket, 's06-extract', 'ZZ');
+    const detail3 = meta3?.checks.find((check) => check.name === 'extraction')?.detail ?? '';
+    expect(detail3).toContain('carried_term_expired=1');
   });
 });

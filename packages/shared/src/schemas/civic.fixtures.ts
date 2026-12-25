@@ -48,6 +48,7 @@ const ELECTORAL_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f72';
 const ELECTOR_CONTEST_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f73';
 const UP_TO_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f74';
 const UP_TO_CONFLICT_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f75';
+const AT_LEAST_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f7a';
 const REGISTERED_TURNOUT_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f76';
 const ADULT_TURNOUT_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f77';
 const WIN_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f78';
@@ -464,6 +465,7 @@ export const officeSummaryFixture: OfficeSummary = {
   completeness: null,
   partisan: true,
   seats: 1,
+  seatsKnown: true,
   bodySize: null,
   seatsUpNext: null,
   payAnnualCents: null,
@@ -473,6 +475,9 @@ export const officeSummaryFixture: OfficeSummary = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  payMinCents: null,
+  payMinPeriod: null,
+  payMinAnnualCents: null,
   paySort: { cents: null, basis: null },
   hoursPerWeek: null,
   fitsDayJob: null,
@@ -499,6 +504,7 @@ export const officeSummaryFixture: OfficeSummary = {
   featuredOfficeholder: null,
   featuredHolderSince: null,
   featuredHolderTermEnd: null,
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: null,
   openSeat: null,
   lastResult: null,
@@ -506,6 +512,7 @@ export const officeSummaryFixture: OfficeSummary = {
   winLine: winLineNotKnown,
   fieldMeta: {},
   retiredAt: null,
+  endedOn: null,
   viewer: { following: false, bookmarked: false, running: true, declarationId: DECLARATION_ID },
 };
 
@@ -562,6 +569,19 @@ export const officeSummaryUpTo: OfficeSummary = {
   // L-pay-rank: no pay is known, so the pay sorts read the yearly maximum, marked.
   paySort: { cents: 240000, basis: 'up_to' },
   fieldMeta: { payMaxCents: PAY_MAX_PROOF },
+};
+
+/** An office whose number of seats is not known and whose pay is known only as the law's minimum (D-1111). */
+export const officeSummaryAtLeast: OfficeSummary = {
+  ...officeSummaryFixture,
+  id: AT_LEAST_OFFICE_ID,
+  slug: 'fixture-county-reeve',
+  title: 'Reeve',
+  seatsKnown: false,
+  payMinCents: 3000000,
+  payMinPeriod: 'year',
+  payMinAnnualCents: 3000000,
+  fieldMeta: { payMinCents: PAY_MAX_PROOF },
 };
 
 /** The same maximum where a second source states another one; both are kept (D-944). */
@@ -930,6 +950,7 @@ export const personDetailWithPartyFixture: PersonDetail = {
   nameAsFiled: null,
   photoLicense: null,
   photoSourceUrl: null,
+  profilePhoto: null,
   photoSource: null,
   origin: 'bundle',
   website: null,
@@ -951,6 +972,10 @@ export const personDetailWithPartyFixture: PersonDetail = {
       since: '2023-01-02',
       until: null,
       termEnd: null,
+      timezone: 'America/New_York',
+      termEndedOn: null,
+      governmentEndedOn: null,
+      fieldMeta: {},
       current: true,
       partyLabel: partyLabelNonpartisanFixture,
     },
@@ -960,6 +985,10 @@ export const personDetailWithPartyFixture: PersonDetail = {
   record: null,
   funding: null,
   positions: null,
+  trackRecord: {
+    votes: { status: 'not_known', bodies: [] },
+    funding: { status: 'not_known', period: null },
+  },
   claimedBy: null,
   followerCount: 0,
   tools: { claims: false, links: false, help: false },
@@ -982,6 +1011,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   featuredOfficeholder: personSummaryFixture,
   featuredHolderSince: '2023-01-02',
   featuredHolderTermEnd: '2027-01-04',
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: partyLabelUnknownFixture,
   officeTypeName: 'County clerk',
   termYears: 4,
@@ -992,6 +1022,8 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   payChangeNote: null,
   termPayCents: null,
   effectiveHourlyCents: null,
+  bodyPageUrl: null,
+  contactUrl: null,
   whereToFile: null,
   partySelection: null,
   eligibility: null,
@@ -1032,7 +1064,9 @@ export const officeDetailWithTermEnd: OfficeDetail = {
       partyLabel: partyLabelUnknownFixture,
       seatLabel: null,
       since: '2023-01-02',
+      until: null,
       termEnd: '2027-01-04',
+      termEndedOn: null,
       fieldMeta: { since: HOLDER_PROOF, termEnd: TERM_END_PROOF },
       seatUpNext: null,
       termLimited: null,
@@ -1043,14 +1077,28 @@ export const officeDetailWithTermEnd: OfficeDetail = {
       recordPointer: null,
       fundingPointer: null,
       positions: null,
+      trackRecord: {
+        votes: { status: 'not_known', bodies: [] },
+        funding: { status: 'not_known', period: null },
+      },
     },
   ],
+  holdersNotKnown: 0,
+  raceOutside: {
+    status: 'not_known',
+    candidates: [],
+    support: null,
+    oppose: null,
+    counted: null,
+    sourceUrl: null,
+  },
   boardControl: null,
   candidates: [],
   candidatesCount: 0,
   declaredRunners: [],
   declaredRunnersCount: 0,
   financeReports: [],
+  ended: null,
   winPath: winPathNotKnown,
   changedAt: '2027-01-15T10:00:00.000Z',
   fieldMeta: { termYears: SOURCE },
@@ -1180,6 +1228,7 @@ export const runPlanFixture: RunPlan = {
         }
       : item,
   ),
+  governmentEndsOn: { value: null, meta: null },
   whereToFile: { value: 'Fixture County Clerk', meta: SOURCE },
   fee: { value: 5000, meta: SOURCE },
   signatures: { required: { value: 500, meta: SOURCE }, rowsPerSheet: 10, sheetsToPrint: 63 },

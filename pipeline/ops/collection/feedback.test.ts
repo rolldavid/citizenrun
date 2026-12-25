@@ -184,34 +184,90 @@ describe('collection feedback', () => {
       expect(history).toContainEqual(
         expect.objectContaining({ ...identity, attempted: 1, verified: 1 }),
       );
-    expect(() =>
-      reconcile([then], [{ ...attempt, office: sibling }], now, new Set(), day, roster),
-    ).toThrow(/Conflicting/);
+    const quarantinedOffice = reconcile(
+      [then],
+      [{ ...attempt, office: sibling }],
+      now,
+      new Set(),
+      day,
+      roster,
+    );
+    expect(quarantinedOffice.receipts).toEqual([]);
+    expect(quarantinedOffice.quarantined).toBe(1);
+    expect(quarantinedOffice.quarantineReasons).toEqual({ office: 1 });
     for (const change of [{ office: sibling }, { seats: 2 }])
-      expect(() => outcomes('KY', [then, { ...then, ...change }])).toThrow(/Conflicting/);
+      expect(outcomes('KY', [then, { ...then, ...change }])).toEqual([]);
   });
 
-  it('fails closed when dispositions or methods disagree, even without a matching publication', () => {
+  it('quarantines single conflicting receipts, keeps newer cost and first method/scope metadata', () => {
+    const healthyDigest = evidenceDigest(office, 'fixture-person:healthy', url, checked);
+    const healthyAttempt: Attempt = { ...attempt, digest: healthyDigest };
     const rejected = { ...attempt, rejected: true };
     for (const rows of [
-      [attempt, rejected],
-      [rejected, attempt],
+      [attempt, rejected, healthyAttempt],
+      [rejected, attempt, healthyAttempt],
     ]) {
-      expect(() => reconcile([], rows, offices, new Set(), day, roster)).toThrow(/Conflicting/);
+      const res = reconcile([], rows, offices, new Set([healthyDigest]), day, roster);
+      expect(res.receipts.map((r) => r.digest)).toEqual([healthyDigest]);
+      expect(res.quarantined).toBe(1);
+      expect(res.quarantineReasons).toEqual({ outcome: 1 });
     }
     expect(() => reconcile([], [rejected], offices, new Set([digest]), day, roster)).toThrow(
       /Conflicting/,
     );
-    expect(() =>
-      reconcile(
-        [receipt],
-        [{ ...attempt, method: 'state-directory' }],
-        offices,
-        new Set([digest]),
-        day,
-        roster,
-      ),
-    ).toThrow(/Conflicting/);
+    // Method and scope metadata differences keep the first value; cost keeps the newer value.
+    const costAndMethod = reconcile(
+      [{ ...receipt, cost: 1 }],
+      [{ ...attempt, method: 'state-directory', cost: 4 }],
+      offices,
+      new Set([digest]),
+      day,
+      roster,
+    );
+    expect(costAndMethod.quarantined).toBeUndefined();
+    expect(costAndMethod.receipts).toHaveLength(1);
+    expect(costAndMethod.receipts[0]).toMatchObject({
+      digest,
+      method: receipt.method,
+      unit: receipt.unit,
+      type: receipt.type,
+      district: receipt.district,
+      cost: 4,
+    });
+    const scopePreserved = outcomes('KY', [
+      { ...receipt, cost: 1 },
+      {
+        ...receipt,
+        method: 'state-directory',
+        unit: 'state:OH',
+        type: 'mayor',
+        district: 'fixture:two',
+        cost: 3,
+      },
+    ]);
+    expect(scopePreserved).toMatchObject([
+      {
+        method: receipt.method,
+        unit: receipt.unit,
+        type: receipt.type,
+        district: receipt.district,
+        cost: 3,
+        attempted: 1,
+        verified: 1,
+      },
+    ]);
+    // A date conflict quarantines only that receipt while healthy receipts survive.
+    const dateConflict = reconcile(
+      [{ ...receipt, office }],
+      [{ ...attempt, checked: '2027-03-02T09:14:15.016Z' }, healthyAttempt],
+      offices,
+      new Set([digest, healthyDigest]),
+      day,
+      roster,
+    );
+    expect(dateConflict.receipts.map((r) => r.digest)).toEqual([healthyDigest]);
+    expect(dateConflict.quarantined).toBe(1);
+    expect(dateConflict.quarantineReasons).toEqual({ date: 1 });
   });
 });
 
@@ -267,9 +323,17 @@ it('matches a page link only on exact office, value, date and direct source', as
   expect(result.pending).toBe(3);
   expect(outcomes('KY', result.receipts)).toMatchObject([{ field: 'bodyPage', verified: 1 }]);
   expect(JSON.stringify(result)).not.toContain('https:');
-  expect(() =>
-    reconcile(result.receipts, [{ ...link, field: 'contact' }], ky, scan.proofs, day, roster),
-  ).toThrow(/Conflicting/);
+  const fieldConflict = reconcile(
+    result.receipts,
+    [{ ...link, field: 'contact' }],
+    ky,
+    scan.proofs,
+    day,
+    roster,
+  );
+  expect(fieldConflict.receipts).toEqual([]);
+  expect(fieldConflict.quarantined).toBe(1);
+  expect(fieldConflict.quarantineReasons).toEqual({ field: 1 });
 });
 
 describe('collection check isolation', () => {

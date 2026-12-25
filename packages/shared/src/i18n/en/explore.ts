@@ -106,7 +106,7 @@ export const explore = {
   map: {
     label: 'Map of districts and offices',
     keyboardHint:
-      'Arrow keys move the map. Plus and minus zoom. Enter opens what is at the centre. The list shows the same offices.',
+      'Arrow keys move the map. Plus and minus zoom. Enter opens what is at the center. The list shows the same offices.',
     touchHint: 'The list shows the same offices.',
     districtMapAlt: 'Map with {{place}} highlighted',
     selectionCleared: 'Showing the whole map.',
@@ -180,6 +180,10 @@ export const explore = {
     sheetEmpty: 'No offices here yet.',
     nearMeOutside: 'You are outside the area we cover.',
     nearMeNotCovered: "We don't cover this place yet.",
+    placePayAtLeastYear: 'Pay by law at least {{amount}} a year',
+    placePayAtLeastMonth: 'Pay by law at least {{amount}} a month',
+    placePayAtLeastMeeting: 'Pay by law at least {{amount}} per meeting',
+    placePayAtLeastDay: 'Pay by law at least {{amount}} per day of service',
     placePayYear: 'Pays {{amount}} a year',
     placePayYear_about: 'Pays about {{amount}} a year',
     placePayMonth: 'Pays {{amount}} a month',

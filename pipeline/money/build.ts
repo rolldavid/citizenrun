@@ -96,9 +96,11 @@ import {
   loadCertifiedSenateResults,
   loadCurrentOfficeholders,
   loadFederalElections,
+  loadFederalExecutives,
   loadFederalFilings,
   loadFederalOffices,
   loadLegislators,
+  loadPastLegislators,
   writeStageRows,
 } from './inputs.ts';
 import { federalCycles, filedCandidatesOf, readBulkRows } from './links.ts';
@@ -1173,6 +1175,7 @@ type Shared = {
   files: FundingFiles;
   cycles: number[];
   currentCycle: number;
+  emptyCycles: ReadonlySet<number>;
   bulk: BulkInputs;
   linkOut: LinkOutputs;
   idx: LinkIndexes;
@@ -1195,8 +1198,9 @@ async function readShared(
   files: FundingFiles,
   cycles: number[],
   currentCycle: number,
+  emptyCycles: ReadonlySet<number>,
 ): Promise<Shared> {
-  const bulk = await loadBulkInputs(ctx, cycles);
+  const bulk = await loadBulkInputs(ctx, cycles, undefined, emptyCycles);
   const linkOut = await loadLinkOutputs(ctx);
   const idx = indexLinks(linkOut.links);
   const log = await loadFilingsLog(ctx);
@@ -1271,6 +1275,7 @@ async function readShared(
     files,
     cycles,
     currentCycle,
+    emptyCycles,
     bulk,
     linkOut,
     idx,
@@ -1840,12 +1845,16 @@ async function fullBuild(
       'no complete current membership for federal links',
     );
   }
+  const pastLegislators = await loadPastLegislators(ctx);
+  const executives = await loadFederalExecutives(ctx, pastLegislators);
   const holders = federalHolders(snapshot.holders, snapshot.offices);
   const eligible = await windowLinks(
     {
       cycles,
       currentCycle,
       legislators,
+      pastLegislators,
+      executives,
       officeholders: holders,
       filedCandidates: snapshot.filed,
       elections: snapshot.elections,
@@ -1855,7 +1864,9 @@ async function fullBuild(
       unregistered: snapshot.linkOut.unregistered,
     },
     async () => {
-      const candidates = await readBulkRows(ctx, 'fec-cn', currentCycle, CnRowSchema);
+      const candidates = snapshot.emptyCycles.has(currentCycle)
+        ? []
+        : await readBulkRows(ctx, 'fec-cn', currentCycle, CnRowSchema);
       if (candidates === null)
         throw new MissingInput('s07-money-bulk', 'current candidate master unavailable');
       const published = await loadPublishedPeopleKeys(ctx);
@@ -2107,6 +2118,8 @@ async function fullBuild(
   const windows = windowsOf(shared, {
     statutoryCandidates: eligible.statutoryCandidates,
     legislators,
+    pastLegislators,
+    executives,
     holders,
     certified: new Set(certified.filter((r) => r.kind === 'general').map((r) => r.office_key)),
     rows: receipts,
@@ -2282,6 +2295,8 @@ function windowsOf(
   extra: {
     statutoryCandidates: ReadonlySet<string>;
     legislators: Awaited<ReturnType<typeof loadLegislators>>;
+    pastLegislators?: Awaited<ReturnType<typeof loadPastLegislators>>;
+    executives?: Awaited<ReturnType<typeof loadFederalExecutives>>;
     holders: ReturnType<typeof federalHolders>;
     certified: ReadonlySet<string>;
     rows: readonly BMoneyReceipt[];
@@ -2293,6 +2308,8 @@ function windowsOf(
     today: shared.now.slice(0, 10),
     statutoryCandidates: extra.statutoryCandidates,
     legislators: extra.legislators,
+    ...(extra.pastLegislators === undefined ? {} : { pastLegislators: extra.pastLegislators }),
+    ...(extra.executives === undefined ? {} : { executives: extra.executives }),
     officeholders: extra.holders,
     filedCandidates: shared.filed,
     elections: shared.elections,
@@ -2699,10 +2716,11 @@ async function build(
     );
   }
   if (opts.ownSpendingOnly === true) {
-    return ownSpendingOnlyBuild(ctx, out, scopeCycles);
+    return ownSpendingOnlyBuild(ctx, out, scopeCycles, currentCycle);
   }
   let outputs: Outputs;
   let loadedCycles: number[] = [];
+  let emptyCycles: ReadonlySet<number> = new Set();
   let datasets: StageResult['datasets'];
   const periodChecks: StageResult['checks'][number][] = [];
   try {
@@ -2717,9 +2735,13 @@ async function build(
         detail: `missing ${left.missing.join(', ')}`,
       });
     }
+    for (const empty of periods.emptyCycles) {
+      ctx.log.info('money.cycle_bulk_unpublished', { cycle: empty });
+    }
     const cycles = periods.cycles;
     loadedCycles = cycles;
-    const shared = await readShared(ctx, files, cycles, currentCycle);
+    emptyCycles = periods.emptyCycles;
+    const shared = await readShared(ctx, files, cycles, currentCycle, emptyCycles);
     const loaded = new Set(cycles);
     datasets = Object.fromEntries(
       Object.entries(shared.bulk.datasets).filter(([key]) => {
@@ -2757,6 +2779,7 @@ async function build(
         links: outputs.financeLinks,
         cycles: loadedCycles,
         mode: 'full',
+        emptyCycles,
       });
     } catch (error) {
       // The rest of the build stands: the last good own-spending files are kept and the check says why.

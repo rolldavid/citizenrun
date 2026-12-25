@@ -1,13 +1,17 @@
+import { localDateTimeIn } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { recomputeHeadlineDeadlines } from '../sql/headline-deadline.ts';
-import { refreshOfficeSearch } from '../sql/office-search.ts';
+import { rewriteOfficeSearch } from '../sql/office-search.ts';
+import { refreshChangedPowerTops } from '../sql/search.ts';
+import { nearDeadline, writesDiffering } from './check-dates.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
 import {
   KEY_COLUMNS,
   LOADER_COLUMNS,
   beforeObject,
+  changedBeforeObject,
   keyMatch,
   loaderColumnNames,
   nameLiteral,
@@ -16,13 +20,20 @@ import {
 } from './columns.ts';
 import type { LoaderTable } from './columns.ts';
 import type { PhotoPlacement } from './copy-assets.ts';
-import { materialChangeQuery } from './holds.ts';
+import {
+  HOLD_TODAY_ZONE,
+  closingDay,
+  materialChangeQuery,
+  seatsKnownValue,
+  seatsOverridden,
+} from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
 import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressions.ts';
+import { applyTakedowns } from './takedown.ts';
 import type { FullFile } from './tables.ts';
 
 // The upsert of PIPE-loader (P8-53), run in one transaction. Each table's statement
-// captures the prior row, upserts and writes its bundle_changes rows in one data-modifying
+// captures the prior values, upserts and writes its bundle_changes rows in one data-modifying
 // statement; a row whose values all equal the live ones is dropped before the insert, so it is
 // neither written, locked nor recorded, and a second load of the same rows writes nothing. Every
 // statement binds the load's `now`, and no bucket is touched here.
@@ -48,7 +59,8 @@ const PHOTO_COLUMNS = [
   'photo_source_url',
 ] as const;
 
-type Bound = { b: SQL; now: SQL };
+/** `today` is the load's Pacific/Pago_Pago calendar day, the one the holds read. */
+type Bound = { b: SQL; now: SQL; today: SQL };
 
 const id = (name: string): SQL => sql`${sql.identifier(name)}`;
 
@@ -72,9 +84,19 @@ type UpsertSpec = {
   orWhere?: SQL;
   /** The whole change test, replacing the default, over the live row `t` and the incoming row's alias. */
   where?: (incoming: string) => SQL;
+  /**
+   * A condition over `t` and the incoming row `src` under which a row is written for its check times
+   * alone; without it such a row waits for its slot (D-1119).
+   */
+  lastChecked?: SQL;
 };
 
-/** The upsert of one table with its bundle_changes rows: `insert` (before null) or `update` (the prior LOADER columns). */
+/**
+ * The upsert of one table with its bundle_changes rows: `insert` (before null) or `update` (the prior
+ * values of the LOADER columns whose value changes, and of no other). The steps after an upsert read
+ * a key of `before` as "this column changed". The rows left as they are although their check times
+ * moved are counted in load_waiting (D-1119).
+ */
 function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
   const { table } = spec;
   const keys = KEY_COLUMNS[table];
@@ -84,9 +106,9 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
     const value = sql`${id(incoming)}.${id(name)}`;
     return keep === null ? value : sql`case when ${keep} then t.${id(name)} else ${value} end`;
   };
-  const setItems = nonKey.map(
-    (name) => sql`${id(name)} = ${spec.set?.[name] ?? resolved(name, 'excluded')}`,
-  );
+  const written = (name: string, incoming: string): SQL =>
+    spec.set?.[name] ?? resolved(name, incoming);
+  const setItems = nonKey.map((name) => sql`${id(name)} = ${written(name, 'excluded')}`);
   const compared = nonKey.filter((name) => !(spec.notCompared ?? []).includes(name));
   const differs = (incoming: string): SQL => {
     if (spec.where !== undefined) {
@@ -96,25 +118,52 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
     return spec.orWhere === undefined ? changed : sql`(${changed} or ${spec.orWhere})`;
   };
   const columns = list(spec.columns.map(id));
-  const isNew = list(keys.map((key) => sql`t.${id(key)}`));
+  const isNew = sql`(${list(keys.map((key) => sql`t.${id(key)}`))}) is null`;
+  const prior = changedBeforeObject(table, 't', (name) =>
+    keys.includes(name) ? null : written(name, 'src'),
+  );
+  // Whether a new or differing row is written now, or waits because its check times are all that moved.
+  const ready =
+    spec.where === undefined
+      ? sql.join(
+          [
+            isNew,
+            ...(spec.orWhere === undefined ? [] : [spec.orWhere]),
+            ...(spec.lastChecked === undefined ? [] : [sql`(${spec.lastChecked})`]),
+            writesDiffering(table, compared, (name) => resolved(name, 'src')),
+          ],
+          sql` or `,
+        )
+      : sql`true`;
   // ON CONFLICT DO UPDATE locks every conflicting row, even one its WHERE then leaves alone: that
-  // dirties the row's page and logs it. So only new and differing rows reach the insert.
-  return sql`with src as (${spec.source}),
-    todo as (
-      select src.* from src left join ${id(table)} t on ${keyMatch(table, 'src', 't')}
-      where (${isNew}) is null or ${differs('src')}),
-    prior as (select t.* from ${id(table)} t join todo on ${keyMatch(table, 'todo', 't')}),
+  // dirties the row's page and logs it. So only the rows to write reach the insert.
+  // The prior values are taken in the same read of the live row that finds it differing. `offset 0`
+  // keeps the source a query of its own, so a staged value is read out of its JSON once and not again
+  // at each place that names it; the one on `v` keeps the verdict from being worked out per column. A
+  // row that waits carries its key alone.
+  return sql`with src as (${spec.source} offset 0),
+    todo as materialized (
+      select ${list([
+        ...keys.map((key) => sql`src.${id(key)}`),
+        ...nonKey.map((name) => sql`case when v.ready then src.${id(name)} end as ${id(name)}`),
+      ])}, v.ready, case when v.ready and not (${isNew}) then ${prior} end as prior_values
+      from src left join ${id(table)} t on ${keyMatch(table, 'src', 't')}
+      cross join lateral (select (${ready}) as ready offset 0) v
+      where ${isNew} or ${differs('src')}),
     up as (
       insert into ${id(table)} as t (${columns})
-      select ${columns} from todo
+      select ${columns} from todo where ready
       on conflict (${list(keys.map(id))}) do update set ${list(setItems)}
       where ${differs('excluded')}
-      returning ${list(keys.map((key) => sql`t.${id(key)}`))}, (t.xmax = 0) as inserted)
-    insert into bundle_changes (bundle_id, table_name, row_key, op, before)
-    select ${bound.b}, ${nameLiteral(table)}, ${rowKeyObject(table, 'up')},
-           case when up.inserted then 'insert' else 'update' end,
-           case when up.inserted then null else ${beforeObject(table, 'prior')} end
-    from up left join prior on ${keyMatch(table, 'prior', 'up')}`;
+      returning ${list(keys.map((key) => sql`t.${id(key)}`))}, (t.xmax = 0) as inserted),
+    logged as (
+      insert into bundle_changes (bundle_id, table_name, row_key, op, before)
+      select ${bound.b}, ${nameLiteral(table)}, ${rowKeyObject(table, 'up')},
+             case when up.inserted then 'insert' else 'update' end,
+             case when up.inserted then null else todo.prior_values end
+      from up join todo on ${keyMatch(table, 'todo', 'up')})
+    insert into load_waiting (table_name, waiting)
+    select ${nameLiteral(table)}, count(*) from todo where not ready having count(*) > 0`;
 }
 
 /**
@@ -136,7 +185,12 @@ function retireWithChanges(
   extra: SQL = sql``,
   suppressed: SQL = sql`false`,
 ): SQL {
-  const alsoSet = table === 'offices' ? sql`, updated_at = ${bound.now}` : sql``;
+  const alsoSet =
+    table === 'offices'
+      ? sql`, updated_at = greatest(t.updated_at, ${bound.now})`
+      : table === 'people'
+        ? sql`, reverted_at = case when ${suppressed} then ${bound.now} else t.reverted_at end`
+        : sql``;
   // index: bundle_rows_key
   return sql`with gone as (
       update ${id(table)} t set retired_at = ${bound.now}${alsoSet}
@@ -222,7 +276,7 @@ async function jurisdictionsStep(tx: Tx, bound: Bound): Promise<void> {
   // index: bundle_rows_key
   const source = sql`select s.id, ${stagedColumns(
     'jurisdictions',
-    { parent_id: sql`p.id` },
+    { parent_id: sql`p.id`, successor_id: sql`n.id` },
     {
       label_point: sql`case when s.data ->> 'label_lng' is null then null
         else st_setsrid(st_makepoint((s.data ->> 'label_lng')::float8, (s.data ->> 'label_lat')::float8), 4326) end`,
@@ -231,6 +285,8 @@ async function jurisdictionsStep(tx: Tx, bound: Bound): Promise<void> {
     from staging.bundle_rows s
     left join staging.bundle_rows p on p.bundle_id = ${b} and p.file = 'jurisdictions'
                                    and p.source_key = s.data ->> 'parent_key'
+    left join staging.bundle_rows n on n.bundle_id = ${b} and n.file = 'jurisdictions'
+                                   and n.source_key = s.data ->> 'successor_key'
     where s.bundle_id = ${b} and s.file = 'jurisdictions'`;
   await run(tx, upsertWithChanges(bound, { table: 'jurisdictions', source, columns }));
   await run(tx, retireWithChanges(bound, 'jurisdictions'));
@@ -305,7 +361,8 @@ async function districtFallbacksStep(tx: Tx, bound: Bound): Promise<void> {
 async function officesStep(tx: Tx, bound: Bound): Promise<void> {
   const { b, now } = bound;
   const columns = ['id', ...loaderColumnNames('offices'), 'updated_at'];
-  // index: bundle_rows_key; jurisdictions_source_key_key; districts_source_key_key
+  // index: bundle_rows_key; jurisdictions_source_key_key; districts_source_key_key;
+  // offices_source_key_key
   // A suppressed column is written null and compared as null (PIPE-loader-suppressions).
   const source = sql`select s.id, ${stagedColumns(
     'offices',
@@ -313,6 +370,14 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
       jurisdiction_id: sql`j.id`,
       district_id: sql`d.id`,
       state: sql`j.state`,
+      // An office of a government that has ended is retired in the load itself, and keeps the time
+      // it was: written as live, it would be offered again until the next scoring (D-1111).
+      // `retireEndedOffices` does the same on the day itself.
+      retired_at: sql`case when j.ended_on <= ${bound.today} then coalesce(lo.retired_at, ${now}) end`,
+      seats_known: seatsKnownValue(
+        stagedValue('s', 'seats_known', 'bool'),
+        sql`coalesce(${seatsOverridden('lo')}, false)`,
+      ),
       changed_at: now,
     }),
     { updated_at: now },
@@ -320,6 +385,7 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
     from staging.bundle_rows s
     join jurisdictions j on j.source_key = s.data ->> 'jurisdiction_key'
     join districts d on d.source_key = s.data ->> 'district_key'
+    left join offices lo on lo.source_key = s.source_key
     where s.bundle_id = ${b} and s.file = 'offices'
       and not ${rowSuppressed('offices', sql`s.source_key`)}`;
   // index: load_changed_offices_pkey
@@ -332,8 +398,8 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
       columns,
       kept: officesKept,
       set: {
-        changed_at: sql`case when ${material} then ${now} else t.changed_at end`,
-        updated_at: now,
+        changed_at: sql`case when ${material} then greatest(t.changed_at, ${now}) else t.changed_at end`,
+        updated_at: sql`greatest(t.updated_at, ${now})`,
       },
       notCompared: ['changed_at', 'updated_at'],
       orWhere: material,
@@ -345,18 +411,41 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
-/** The offices whose children a full child file replaces: staged, retired by this load, or named by a staged child row. */
+/**
+ * The offices whose children a full child file replaces: staged, retired by this load, named by a
+ * staged child row, or retired earlier with a government whose passed last day this load took back
+ * or moved to a day later than today. The last are offices merely absent from the edition again, so
+ * nothing kept for the end stays.
+ */
 function officeParents(
   bound: Bound,
   child: 'office_powers' | 'office_pay_years' | 'officeholders',
 ): SQL {
-  const { b } = bound;
-  // index: bundle_rows_key; bundle_changes_bundle; offices_source_key_key
+  const { b, today } = bound;
+  // index: bundle_rows_key; bundle_changes_bundle; offices_source_key_key; offices_jurisdiction
   return sql`select s.id from staging.bundle_rows s where s.bundle_id = ${b} and s.file = 'offices'
     union select (c.row_key ->> 'id')::uuid from bundle_changes c
           where c.bundle_id = ${b} and c.table_name = 'offices' and c.op = 'retire'
     union select o.id from staging.bundle_rows s join offices o on o.source_key = s.data ->> 'office_key'
-          where s.bundle_id = ${b} and s.file = ${nameLiteral(child)}`;
+          where s.bundle_id = ${b} and s.file = ${nameLiteral(child)}
+    union select o.id from bundle_changes c
+          join jurisdictions j on j.id = (c.row_key ->> 'id')::uuid
+            and (j.ended_on is null or j.ended_on > ${today})
+          join offices o on o.jurisdiction_id = j.id and o.retired_at is not null
+          where c.bundle_id = ${b} and c.table_name = 'jurisdictions' and c.op = 'update'
+            and (c.before ->> 'ended_on')::date <= ${today}`;
+}
+
+/**
+ * The offices whose government has ended by the load's day (D-1111). Their powers, pay years and
+ * holders are the last ones on file, so a file that says nothing about such an office deletes none
+ * of them; a file that names it replaces them, as it does for a live office. A government that ends
+ * on a later day is still a live one.
+ */
+function endedOffices(bound: Bound): SQL {
+  // index: offices_jurisdiction
+  return sql`select o.id from jurisdictions j join offices o on o.jurisdiction_id = j.id
+             where j.ended_on <= ${bound.today}`;
 }
 
 async function officePowersStep(tx: Tx, bound: Bound): Promise<void> {
@@ -383,9 +472,12 @@ async function officePowersStep(tx: Tx, bound: Bound): Promise<void> {
       'p',
       sql`delete from office_powers p using par
           where p.office_id = par.id
+            and (not exists (select 1 from ended where ended.id = p.office_id)
+                 or exists (select 1 from staged where staged.office_id = p.office_id))
             and not exists (select 1 from staged
                             where staged.office_id = p.office_id and staged.power_id = p.power_id)`,
       sql`par as (${officeParents(bound, 'office_powers')}),
+        ended as materialized (${endedOffices(bound)}),
         staged as (select s.data ->> 'power_id' as power_id, o.id as office_id
                    from staging.bundle_rows s join offices o on o.source_key = s.data ->> 'office_key'
                    where s.bundle_id = ${b} and s.file = 'office_powers'),`,
@@ -419,16 +511,37 @@ async function officePayYearsStep(tx: Tx, bound: Bound): Promise<void> {
       'p',
       sql`delete from office_pay_years p using par
           where p.office_id = par.id
+            and (not exists (select 1 from ended where ended.id = p.office_id)
+                 or exists (select 1 from staged where staged.office_id = p.office_id))
             and not exists (select 1 from staged
                             where staged.office_id = p.office_id and staged.year = p.year
                               and staged.period = p.period)`,
       sql`par as (${officeParents(bound, 'office_pay_years')}),
+        ended as materialized (${endedOffices(bound)}),
         staged as (select o.id as office_id, (s.data ->> 'year')::int as year,
                           s.data ->> 'period' as period
                    from staging.bundle_rows s join offices o on o.source_key = s.data ->> 'office_key'
                    where s.bundle_id = ${b} and s.file = 'office_pay_years'),`,
     ),
   );
+}
+
+/** The live elections with a track near its deadline, by the staged tracks, or by the live ones of a bundle without them. */
+async function nearElectionsStep(tx: Tx, bound: Bound, staged: boolean): Promise<void> {
+  await run(
+    tx,
+    sql`create temp table load_near_elections (election_id uuid primary key) on commit drop`,
+  );
+  // index: bundle_rows_key; elections_source_key_key
+  const near = staged
+    ? sql`select e.id from staging.bundle_rows s
+          join elections e on e.source_key = s.data ->> 'election_key'
+          where s.bundle_id = ${bound.b} and s.file = 'filing_tracks'
+            and (${nearDeadline(stagedValue('s', 'opens_on', 'date'), stagedValue('s', 'closes_on', 'date'), bound.today)})`
+    : sql`select f.election_id from filing_tracks f
+          where ${nearDeadline(sql`f.opens_on`, sql`f.closes_on`, bound.today)}`;
+  await run(tx, sql`insert into load_near_elections (election_id) ${near} on conflict do nothing`);
+  await run(tx, sql`analyze load_near_elections`);
 }
 
 async function electionsStep(tx: Tx, bound: Bound): Promise<void> {
@@ -445,6 +558,8 @@ async function electionsStep(tx: Tx, bound: Bound): Promise<void> {
       table: 'elections',
       source,
       columns: ['id', ...loaderColumnNames('elections')],
+      // index: load_near_elections_pkey
+      lastChecked: sql`exists (select 1 from load_near_elections e where e.election_id = t.id)`,
     }),
   );
   await run(tx, retireWithChanges(bound, 'elections'));
@@ -463,6 +578,7 @@ async function filingTracksStep(tx: Tx, bound: Bound): Promise<void> {
       table: 'filing_tracks',
       source,
       columns: ['id', ...loaderColumnNames('filing_tracks')],
+      lastChecked: nearDeadline(sql`src.opens_on`, sql`src.closes_on`, bound.today),
     }),
   );
   // Per parent election: staged, retired by this load, or named by a staged track.
@@ -510,23 +626,43 @@ async function resultsStep(tx: Tx, bound: Bound): Promise<void> {
       table: 'results',
       source,
       columns: ['id', ...loaderColumnNames('results')],
+      // The filing match closes candidacies from the results a load wrote (closeFromResults).
+      lastChecked: sql`true`,
     }),
   );
 }
 
+/** The track columns L-headline-deadline reads. */
+const HEADLINE_TRACK_COLUMNS = [
+  'election_id',
+  'opens_on',
+  'closes_on',
+  'closes_time',
+  'petition_due',
+  'basis',
+] as const;
+
+/** Whether an `update` change of the upsert names one of these columns (upsertWithChanges). */
+function changedOneOf(change: string, names: readonly string[]): SQL {
+  return sql`${id(change)}.before ?| array[${list(names.map(nameLiteral))}]`;
+}
+
 async function headlineStep(tx: Tx, bound: Bound): Promise<void> {
   const { b } = bound;
+  // The five columns come from the tracks alone. A track whose proof date is all that changed cannot
+  // move them, and nearly every track is like that when a new edition is loaded.
   // index: bundle_changes_bundle; filing_tracks_pkey
   const electionIds = await ids(
     tx,
     sql`select (c.row_key ->> 'id')::uuid as id from bundle_changes c
-        where c.bundle_id = ${b} and c.table_name = 'elections' and c.op in ('insert', 'update')
+        where c.bundle_id = ${b} and c.table_name = 'elections' and c.op = 'insert'
         union
         select (c.before ->> 'election_id')::uuid from bundle_changes c
         where c.bundle_id = ${b} and c.table_name = 'filing_tracks' and c.before ->> 'election_id' is not null
         union
         select t.election_id from bundle_changes c join filing_tracks t on t.id = (c.row_key ->> 'id')::uuid
-        where c.bundle_id = ${b} and c.table_name = 'filing_tracks' and c.op in ('insert', 'update')
+        where c.bundle_id = ${b} and c.table_name = 'filing_tracks'
+          and (c.op = 'insert' or c.op = 'update' and ${changedOneOf('c', HEADLINE_TRACK_COLUMNS)})
         order by 1`,
   );
   for (const piece of chunk(electionIds, ID_CHUNK)) {
@@ -663,15 +799,19 @@ async function peopleStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<voi
     }),
   );
   // Only people the bundle created are retired by absence, never a merged row or a survivor a
-  // staged person writes to (PIPE-loader); a '*'-suppressed person reads as absent.
+  // staged person writes to (PIPE-loader). A '*'-suppressed person is retired whatever created them,
+  // unless their page is claimed, with the mark of a takedown (applyTakedowns).
+  const takenDown = sql`(t.claimed_by is null and ${rowSuppressed('people', sql`t.source_key`)})`;
   await run(
     tx,
     retireWithChanges(
       bound,
       'people',
-      sql`and t.origin ->> 'created_by' = 'bundle' and t.merged_into is null
-          and not exists (select 1 from load_person_targets g where g.target_id = t.id)`,
-      rowSuppressed('people', sql`t.source_key`),
+      sql`and t.merged_into is null
+          and (${takenDown}
+               or (t.origin ->> 'created_by' = 'bundle'
+                   and not exists (select 1 from load_person_targets g where g.target_id = t.id)))`,
+      takenDown,
     ),
   );
 }
@@ -728,15 +868,25 @@ async function givenNameAliasesStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
-async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
-  const { b } = bound;
-  // index: bundle_rows_key; offices_source_key_key; load_person_targets_pkey
+async function officeholdersStep(tx: Tx, bound: Bound, now: Date): Promise<void> {
+  const { b, today } = bound;
+  // A holder of an ended government left on its last day when the file gives no `until` (D-1111).
+  // That is the day the holding ended, so no `term_ended_on` stands beside it.
+  const until = sql`coalesce((s.data ->> 'until')::date, ${closingDay(
+    sql`(s.data ->> 'since')::date`,
+    sql`j.ended_on`,
+    today,
+  )})`;
+  // index: bundle_rows_key; offices_source_key_key; jurisdictions_pkey; load_person_targets_pkey
   const source = sql`select s.id, ${stagedColumns('officeholders', {
     office_id: sql`o.id`,
     person_id: sql`tg.target_id`,
+    until,
+    term_ended_on: sql`case when ${until} is null then (s.data ->> 'term_ended_on')::date end`,
   })}
     from staging.bundle_rows s
     join offices o on o.source_key = s.data ->> 'office_key'
+    join jurisdictions j on j.id = o.jurisdiction_id
     join load_person_targets tg on tg.person_key = s.data ->> 'person_key'
     where s.bundle_id = ${b} and s.file = 'officeholders'
       and not ${rowSuppressed('officeholders', sql`s.source_key`)}`;
@@ -748,8 +898,10 @@ async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
       columns: ['id', ...loaderColumnNames('officeholders')],
     }),
   );
-  // A '*'-suppressed holder reads as absent from the file, so a live one is deleted.
-  // index: officeholders_office; bundle_rows_key
+  // A '*'-suppressed holder reads as absent from the file, so a live one is deleted, also when its
+  // ended government is in no edition any more. An ended government's other holders stay while the
+  // file names no holder of the office.
+  // index: officeholders_office; bundle_rows_key; suppressions_target_key; officeholders_source_key_key
   await run(
     tx,
     recordDeleted(
@@ -758,12 +910,62 @@ async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
       'h',
       sql`delete from officeholders h using par
           where h.office_id = par.id
-            and (not exists (select 1 from staging.bundle_rows s
-                             where s.bundle_id = ${b} and s.file = 'officeholders' and s.source_key = h.source_key)
+            and ((not exists (select 1 from staging.bundle_rows s
+                              where s.bundle_id = ${b} and s.file = 'officeholders' and s.source_key = h.source_key)
+                  and (not exists (select 1 from ended where ended.id = h.office_id)
+                       or exists (select 1 from named where named.office_id = h.office_id)))
                  or ${rowSuppressed('officeholders', sql`h.source_key`)})`,
-      sql`par as (${officeParents(bound, 'officeholders')}),`,
+      sql`par as (${officeParents(bound, 'officeholders')}
+            union select x.office_id from suppressions z join officeholders x on x.source_key = z.target_key
+                  where z.target_table = 'officeholders' and z.field = '*'),
+        ended as materialized (${endedOffices(bound)}),
+        named as materialized (
+            select distinct o.id as office_id
+            from staging.bundle_rows s
+            join offices o on o.source_key = s.data ->> 'office_key'
+            join ended on ended.id = o.id
+            where s.bundle_id = ${b} and s.file = 'officeholders'
+              and not ${rowSuppressed('officeholders', sql`s.source_key`)}),`,
     ),
   );
+  // The holders of an ended government the file does not name are closed on its last day. When this
+  // load moved that day or took it back, those closed on the old one follow it.
+  // index: bundle_changes_bundle; offices_jurisdiction; officeholders_office; bundle_rows_key;
+  // officeholders_pkey
+  await run(
+    tx,
+    sql`with moved as materialized (
+        select (c.row_key ->> 'id')::uuid as id, (c.before ->> 'ended_on')::date as was
+        from bundle_changes c
+        where c.bundle_id = ${b} and c.table_name = 'jurisdictions' and c.op = 'update'
+          and (c.before ->> 'ended_on')::date <= ${today}),
+      aimed as (
+        select h.id, ${closingDay(sql`h.since`, sql`j.ended_on`, today)} as until
+        from jurisdictions j
+        left join moved m on m.id = j.id
+        join offices o on o.jurisdiction_id = j.id
+        join officeholders h on h.office_id = o.id
+        where (j.ended_on <= ${today} or m.id is not null)
+          and (h.until is null or h.until = m.was)
+          and not exists (select 1 from staging.bundle_rows s
+                          where s.bundle_id = ${b} and s.file = 'officeholders' and s.source_key = h.source_key)),
+      prior as (
+        select h.* from officeholders h join aimed on aimed.id = h.id
+        where h.until is distinct from aimed.until),
+      up as (
+        update officeholders h
+        set until = aimed.until,
+            term_ended_on = case when aimed.until is null then h.term_ended_on end
+        from prior join aimed on aimed.id = prior.id
+        where h.id = prior.id
+        returning h.id)
+      insert into bundle_changes (bundle_id, table_name, row_key, op, before)
+      select ${b}, 'officeholders', ${rowKeyObject('officeholders', 'up')}, 'update',
+             ${beforeObject('officeholders', 'prior')}
+      from up join prior on ${keyMatch('officeholders', 'prior', 'up')}`,
+  );
+  // A candidacy under a takedown goes in any load; the people and the holders went above.
+  await applyTakedowns(tx, { now });
 }
 
 async function powersStep(tx: Tx, bound: Bound): Promise<void> {
@@ -959,37 +1161,45 @@ async function committeeMembershipsStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
-async function officeSearchStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<void> {
+/** The office columns L-office-search reads: its title and the three rows whose names it holds. */
+const SEARCH_OFFICE_COLUMNS = [
+  'title',
+  'jurisdiction_id',
+  'district_id',
+  'office_type_id',
+] as const;
+
+/** Returns the offices whose words the load adds at its end. */
+async function officeSearchStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<string[]> {
   const { b } = bound;
-  // A parent's row counts only when its name, the one part the vector holds, changed: a new proof
-  // date on a county is no reason to write its offices again.
+  // A row counts only when a part the vector holds changed: a new proof date on an office or on its
+  // county is no reason to build the vector again.
   // index: bundle_changes_bundle; jurisdictions_pkey; districts_pkey; offices_jurisdiction; offices_district
   const officeIds = await ids(
     tx,
     sql`select (c.row_key ->> 'id')::uuid as id from bundle_changes c
-        where c.bundle_id = ${b} and c.table_name = 'offices' and c.op in ('insert', 'update')
+        where c.bundle_id = ${b} and c.table_name = 'offices'
+          and (c.op = 'insert' or c.op = 'update' and ${changedOneOf('c', SEARCH_OFFICE_COLUMNS)})
         union
         select o.id from bundle_changes c
           join jurisdictions j on j.id = (c.row_key ->> 'id')::uuid
           join offices o on o.jurisdiction_id = j.id
         where c.bundle_id = ${b} and c.table_name = 'jurisdictions' and c.op = 'update'
-          and c.before ->> 'name' is distinct from j.name
+          and c.before ? 'name'
         union
         select o.id from bundle_changes c
           join districts d on d.id = (c.row_key ->> 'id')::uuid
           join offices o on o.district_id = d.id
         where c.bundle_id = ${b} and c.table_name = 'districts' and c.op = 'update'
-          and c.before ->> 'name' is distinct from d.name
+          and c.before ? 'name'
         order by 1`,
   );
-  let written = 0;
   ctx.progress?.('search_started', { targets: officeIds.length });
-  for (const piece of chunk(officeIds, ID_CHUNK)) {
-    // L-office-search is part of this load. Bind the same clock in the vector update
-    // instead of sending a second UPDATE that rewrites every matching office again.
-    written += await refreshOfficeSearch(tx, piece, ctx.now);
-  }
+  // L-office-search is part of this load. Bind the same clock in the vector update
+  // instead of sending a second UPDATE that rewrites every matching office again.
+  const written = await rewriteOfficeSearch(tx, officeIds, ctx.now);
   ctx.progress?.('search_complete', { targets: officeIds.length, written });
+  return officeIds;
 }
 
 async function staleDistrictsStep(tx: Tx, bound: Bound): Promise<void> {
@@ -1016,6 +1226,8 @@ async function staleDistrictsStep(tx: Tx, bound: Bound): Promise<void> {
 export type UpsertOutcome = {
   /** Staged campaign links whose `filing:` key is not yet in candidacy_filings; null without the file (D-945). */
   readonly pendingLinks: number | null;
+  /** The offices whose text search was written: the caller adds their words last (addOfficeWords). */
+  readonly searched: readonly string[];
 };
 
 /**
@@ -1024,9 +1236,11 @@ export type UpsertOutcome = {
  * so the caller's transaction rolls everything back (P8-53).
  */
 export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOutcome> {
+  const today = localDateTimeIn(HOLD_TODAY_ZONE, ctx.now).date;
   const bound: Bound = {
     b: sql`${ctx.bundleId}::uuid`,
     now: sql`${ctx.now.toISOString()}::timestamptz`,
+    today: sql`${today}::date`,
   };
   const has = (file: FullFile): boolean => ctx.files.has(file);
   // A utility statement takes no parameters: create first, then fill with an insert that does.
@@ -1036,11 +1250,15 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   );
   await run(
     tx,
-    sql`insert into load_changed_offices (office_id, state) ${materialChangeQuery(ctx.bundleId)}`,
+    sql`insert into load_changed_offices (office_id, state) ${materialChangeQuery(ctx.bundleId, today)}`,
   );
   await run(
     tx,
     sql`create temp table load_person_targets (person_key text primary key, target_id uuid not null, depth int not null) on commit drop`,
+  );
+  await run(
+    tx,
+    sql`create temp table load_waiting (table_name text primary key, waiting int not null) on commit drop`,
   );
   if (has('jurisdictions')) {
     await jurisdictionsStep(tx, bound);
@@ -1065,6 +1283,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     await officePayYearsStep(tx, bound);
   }
   if (has('elections')) {
+    await nearElectionsStep(tx, bound, has('filing_tracks'));
     await electionsStep(tx, bound);
   }
   if (has('filing_tracks')) {
@@ -1095,7 +1314,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     await givenNameAliasesStep(tx, bound);
   }
   if (has('officeholders')) {
-    await officeholdersStep(tx, bound);
+    await officeholdersStep(tx, bound, ctx.now);
     ctx.progress?.('officeholders_complete');
   }
   if (has('power_phrases')) {
@@ -1116,7 +1335,17 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   }
   // Results and phrases never feed offices.search (D-292).
   ctx.progress?.('memberships_complete');
-  await officeSearchStep(tx, bound, ctx);
+  // Per table, the rows whose check times moved and whose stored ones stay for now (D-1119).
+  const waiting = await tx.execute<{ table_name: string; waiting: number }>(
+    sql`select table_name, waiting from load_waiting`,
+    'objects',
+  );
+  ctx.progress?.(
+    'check_dates_waiting',
+    Object.fromEntries(waiting.map((row) => [row.table_name, row.waiting])),
+  );
+  const searched = await officeSearchStep(tx, bound, ctx);
+  await refreshChangedPowerTops(tx, [ctx.bundleId]);
   await staleDistrictsStep(tx, bound);
-  return { pendingLinks };
+  return { pendingLinks, searched };
 }

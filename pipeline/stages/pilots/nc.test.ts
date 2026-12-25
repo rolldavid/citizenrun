@@ -192,9 +192,9 @@ describe('North Carolina pilot expansion', () => {
         ref.schedule !== 'nc_no_public_election' &&
         ref.office_type_id !== 'trial-judge',
     );
-    // Three row offices of each county, the Durham board, the two prosecutorial districts
+    // Three row offices of each county, both county boards, the two prosecutorial districts
     // touching Durham and Orange counties, and the ten Council of State offices.
-    expect(partisan.length).toBe(19);
+    expect(partisan.length).toBe(20);
     // The row offices and district attorneys are elected on the 2022/2026/2030 cycle: the next
     // contest after 2026 is in 2030, past the window, and the clerk and the register have no cited
     // year, so no contest at all.
@@ -207,15 +207,19 @@ describe('North Carolina pilot expansion', () => {
     ]);
     for (const ref of partisan.filter((r) => rowOffices.has(r.template_key))) {
       const elections = electionsOf(run, ref.slug);
-      expect(
-        elections.filter((e) => e.election_date >= TODAY),
-        ref.slug,
-      ).toEqual([]);
-      if (
-        ref.template_key !== 'sheriff' &&
-        !ref.template_key?.startsWith('district-attorney-prosecutorial-district-')
-      ) {
-        expect(elections, ref.slug).toEqual([]);
+      if (ref.template_key === 'sheriff') {
+        expect(
+          elections.filter((e) => e.election_date >= TODAY).map((e) => [e.election_date, e.kind]),
+          ref.slug,
+        ).toEqual([['2030-11-05', 'general']]);
+      } else {
+        expect(
+          elections.filter((e) => e.election_date >= TODAY),
+          ref.slug,
+        ).toEqual([]);
+        if (!ref.template_key?.startsWith('district-attorney-prosecutorial-district-')) {
+          expect(elections, ref.slug).toEqual([]);
+        }
       }
     }
     expect(partisan.filter((r) => rowOffices.has(r.template_key)).length).toBe(8);

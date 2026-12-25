@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next';
 
 import { usePublicPageChrome } from '@/features/nudges';
 import type { PublicPageChrome, QrPopoverState } from '@/features/nudges';
+import { useMethodPagesOpen } from '@/lib/method-pages';
 import { askForAccount } from '@/lib/pending-action';
 import { takePublicPageData } from '@/lib/public-page-data';
+import { useAssumedPresence } from '@/lib/session-state';
 import { useViewerPresence } from '@/lib/viewer';
 
 import { useLandingHighlights } from '../data/use-landing-highlights';
@@ -57,6 +59,8 @@ export function useLandingViewModel(next: string | null): LandingViewModel {
   const { status, highlights } = useLandingHighlights();
   const signedIn = useViewerPresence() === 'signedIn';
   const zip = useLandingZip();
+  // Like the page's other reads, not before the session is known.
+  const methodLinks = useMethodPagesOpen(useAssumedPresence() !== 'unknown');
   const data = page?.data ?? null;
   const subjectOf = useMemo<LandingInput['subjectOf']>(
     () => ({
@@ -75,10 +79,11 @@ export function useLandingViewModel(next: string | null): LandingViewModel {
         next,
         signedIn,
         zip,
+        methodLinks,
         publicPage,
         askForAccount,
         subjectOf,
       }),
-    [data, highlights, status, next, signedIn, zip, publicPage, subjectOf],
+    [data, highlights, status, next, signedIn, zip, methodLinks, publicPage, subjectOf],
   );
 }

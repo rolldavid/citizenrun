@@ -297,8 +297,14 @@ describe('Connecticut courts fragment', () => {
       ['2026-08-11', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
     ];
-    expect(electionView(STATE_KEY, TOBACCO_VALLEY)).toEqual(expected);
-    expect(electionView(WEST_HARTFORD, 'Judge of probate, West Hartford town')).toEqual(expected);
+    expect(electionView(STATE_KEY, TOBACCO_VALLEY)).toEqual([
+      ...expected,
+      ['2030-11-05', 'general', null],
+    ]);
+    expect(electionView(WEST_HARTFORD, 'Judge of probate, West Hartford town')).toEqual([
+      ...expected,
+      ['2030-11-05', 'general', null],
+    ]);
   });
 
   it('filers have their own deadlines', () => {
@@ -498,24 +504,27 @@ describe('Connecticut statute pass, court', () => {
 
   it('terms start as the law says', () => {
     // § 45a-18(b): a judge of probate holds office from "the Wednesday after the first Monday in
-    // January" after the election: 6 January 2027 for the 2026 election (the first Monday is the
-    // 4th), the first Wednesday, and 8 January 2031 for the 2030 election (the first Monday is the
-    // 6th), the second. No rule of the template's form states both, so no court entry carries one.
-    const nth = (n: number) => ({
+    // January" after the election (on or after January 3). All 54 probate courts carry this rule.
+    const wedAfterFirstMon = {
+      kind: 'on_or_after' as const,
       month: 1,
-      day: null,
-      nth_weekday: { n, weekday: 'wed' as const },
+      from_day: 3,
+      weekday: 'wed' as const,
       year_offset: 1,
-    });
-    expect([termStartDate(nth(1), 2026), termStartDate(nth(1), 2030)]).toEqual([
-      '2027-01-06',
-      '2031-01-01',
-    ]);
-    expect([termStartDate(nth(2), 2026), termStartDate(nth(2), 2030)]).toEqual([
-      '2027-01-13',
-      '2031-01-08',
-    ]);
-    expect(mergedCourts().filter((e) => e.term_start !== null)).toEqual([]);
+    };
+    expect([
+      termStartDate(wedAfterFirstMon, 2026),
+      termStartDate(wedAfterFirstMon, 2028),
+      termStartDate(wedAfterFirstMon, 2030),
+    ]).toEqual(['2027-01-06', '2029-01-03', '2031-01-08']);
+    const dated = mergedCourts().filter((e) => e.term_start !== null);
+    expect(dated).toHaveLength(54);
+    for (const entry of dated) {
+      expect(entry.term_start?.value, entry.key).toEqual(wedAfterFirstMon);
+      expect(entry.term_start?.citation, entry.key).toMatch(
+        /^Conn\. Gen\. Stat\. §? ?45a-18\(b\)$/,
+      );
+    }
     expect(mergedCourts().filter((e) => e.term_years?.quote !== TERM_QUOTE)).toEqual([]);
   });
 
@@ -556,6 +565,7 @@ describe('Connecticut statute pass, court', () => {
     expect([...new Set(contests.map(([date]) => date))].sort()).toEqual([
       '2026-08-11',
       '2026-11-03',
+      '2030-11-05',
     ]);
   });
 });

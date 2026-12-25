@@ -131,6 +131,26 @@ describe('canReceiveOffers', () => {
     expect(await canReceiveOffers(db(), flags, noDeadline.id, NOW)).toBe(true);
   });
 
+  it('a run for an office of a government that ended does not, and one for another office does', async () => {
+    const author = await declarer('ZZ');
+    const { owner, person } = await claimedCandidate('ZZ');
+    const endAll = (day: string) =>
+      db().execute(sql`update jurisdictions set ended_on = ${day}::date`);
+    // The fixture election is later than either day: one that will not be held is no run either.
+    await endAll('2027-03-20');
+    expect(await canReceiveOffers(db(), flags, author.id, NOW)).toBe(true);
+    expect(await canReceiveOffers(db(), flags, owner.id, NOW)).toBe(false);
+    await endAll('2027-03-05');
+    expect(await canReceiveOffers(db(), flags, author.id, NOW)).toBe(false);
+    expect(await canReceiveOffers(db(), flags, owner.id, NOW)).toBe(false);
+    const other = await officeIn('ZZ');
+    const election = await insertElection(db(), { officeId: other.id });
+    await insertCandidacy(db(), { personId: person.id, electionId: election.id });
+    await insertDeclaration(db(), { userId: author.id, officeId: other.id, public: true });
+    expect(await canReceiveOffers(db(), flags, owner.id, NOW)).toBe(true);
+    expect(await canReceiveOffers(db(), flags, author.id, NOW)).toBe(true);
+  });
+
   it('accepts_help off refuses', async () => {
     const { owner } = await claimedCandidate('ZZ', { user: { acceptsHelp: false } });
     expect(await canReceiveOffers(db(), flags, owner.id, NOW)).toBe(false);

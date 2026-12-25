@@ -189,8 +189,8 @@ describe('DE statewide family', () => {
       ['Lieutenant Governor of Delaware', 'statewide-executive-other', STATE_DISTRICT, 1],
       ['State Treasurer of Delaware', 'state-treasurer', STATE_DISTRICT, 1],
     ]);
-    // No section read fixes an amount: pay is set through the appropriations acts.
-    expect(stateOffice('Governor of Delaware').pay_annual_cents).toBeNull();
+    // FY 2027 Budget Act (85 Del. Laws ch. 324 § 10) sets the Governor's salary at $185,096.
+    expect(stateOffice('Governor of Delaware').pay_annual_cents).toBe(18_509_600);
     // Stage 2's offices: one per SLDU and SLDL district, the at-large House seat and two Senate seats.
     const count = (type: string) =>
       units.knownRefs.filter((ref) => ref.office_type_id === type).length;
@@ -256,6 +256,7 @@ describe('DE statewide family', () => {
         '2026-09-15 primary democratic',
         '2026-09-15 primary republican',
         '2026-11-03 general',
+        '2030-11-05 general',
       ]);
     }
     // The saved stage 2 refs of the chambers were built before Delaware had a template, so they

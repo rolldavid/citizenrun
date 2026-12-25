@@ -2178,7 +2178,15 @@ government_types:
           quote: 'The judges of the family court outside the city of New York, shall be chosen by the electors of the counties wherein they reside for terms of ten years.'
           citation: 'N.Y. Const. art. VI, § 13(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -2424,7 +2432,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -2501,7 +2517,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -2578,7 +2602,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -2649,7 +2681,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -2726,7 +2766,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -2803,7 +2851,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -2880,7 +2936,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -2957,7 +3021,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -3034,7 +3106,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -3111,7 +3191,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -3188,7 +3276,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -3265,7 +3361,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -3342,7 +3446,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -3419,7 +3531,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -3496,7 +3616,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -3573,7 +3701,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -3644,7 +3780,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -3721,7 +3865,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -3798,7 +3950,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -3875,7 +4035,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -3952,7 +4120,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -4029,7 +4205,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -4106,7 +4290,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -4183,7 +4375,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -4260,7 +4460,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -4337,7 +4545,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -4414,7 +4630,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -4491,7 +4715,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -4568,7 +4800,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -4645,7 +4885,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -4722,7 +4970,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -4799,7 +5055,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -4876,7 +5140,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -4953,7 +5225,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -5030,7 +5310,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -5107,7 +5395,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -5184,7 +5480,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -5255,7 +5559,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -5332,7 +5644,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -5409,7 +5729,15 @@ government_types:
           quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
           citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -5528,6 +5856,11 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/UJC105'
             quote: 'No town or village justice selected for a term of office commencing on or after September first, nineteen hundred sixty-seven, except one who has been admitted to practice law in this state, shall assume the functions of his office unless he has filed with the clerk of his municipality a certificate of completion of a course of education and training prescribed by the administrative board.'
             citation: 'N.Y. Uniform Justice Court Act § 105(a)'
+          - kind: residency
+            value: resident of the town
+            source_url: https://legislation.nysenate.gov/pdf/laws/PBO3/
+            quote: a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen
+            citation: N.Y. Public Officers Law § 3(1)
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'no employment as a peace officer or police officer'

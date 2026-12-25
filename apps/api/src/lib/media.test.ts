@@ -5,6 +5,7 @@ import {
   toAvatarMedia,
   toMessageMedia,
   toPersonPhoto,
+  toProfilePhoto,
   toPostMedia,
 } from './media.ts';
 import type { PostMediaRow } from './media.ts';
@@ -59,15 +60,12 @@ describe('toAvatarMedia', () => {
   });
 });
 
-describe('toPersonPhoto', () => {
-  const PHOTO_KEY = civicPhotoKey('a'.repeat(64));
+const PHOTO_KEY = civicPhotoKey('a'.repeat(64));
+const SIZED = { photoKey: PHOTO_KEY, photoWidth: 320, photoHeight: 400 };
 
+describe('toPersonPhoto', () => {
   it('a person photo is a 320-wide civic image with no blurhash', async () => {
-    const photo = await toPersonPhoto(
-      { photoKey: PHOTO_KEY, photoWidth: 320, photoHeight: 400 },
-      media,
-      NOW,
-    );
+    const photo = await toPersonPhoto({ ...SIZED, photoLicense: 'CC-BY-4.0' }, media, NOW);
     expect(photo).toEqual({
       kind: 'image',
       key: PHOTO_KEY,
@@ -87,7 +85,7 @@ describe('toPersonPhoto', () => {
 
   it('a photo with no stored size keeps the size unknown', async () => {
     const photo = await toPersonPhoto(
-      { photoKey: PHOTO_KEY, photoWidth: null, photoHeight: null },
+      { photoKey: PHOTO_KEY, photoWidth: null, photoHeight: null, photoLicense: null },
       media,
       NOW,
     );
@@ -96,8 +94,56 @@ describe('toPersonPhoto', () => {
 
   it('no photo key gives null', async () => {
     expect(
-      await toPersonPhoto({ photoKey: null, photoWidth: 320, photoHeight: 400 }, media, NOW),
+      await toPersonPhoto({ ...SIZED, photoKey: null, photoLicense: null }, media, NOW),
     ).toBeNull();
+  });
+
+  it('a share-alike photo is null, however its licence is spelled', async () => {
+    for (const photoLicense of ['CC-BY-SA-4.0', 'CC-BY-SA-3.0-DE', 'cc by-sa 2.0']) {
+      expect(await toPersonPhoto({ ...SIZED, photoLicense }, media, NOW), photoLicense).toBeNull();
+    }
+  });
+});
+
+describe('toProfilePhoto', () => {
+  const CREDITED = {
+    ...SIZED,
+    photoLicense: 'CC-BY-SA-4.0',
+    photoCredit: 'Fixture Author',
+    photoSourceUrl: 'https://example.test/fixture-photo',
+  };
+
+  it('a share-alike photo carries its credit, its licence by name and address, and its source', async () => {
+    expect(await toProfilePhoto(CREDITED, media, NOW)).toEqual({
+      media: expect.objectContaining({ key: PHOTO_KEY, width: 320, height: 400 }),
+      credit: 'Fixture Author',
+      licenseId: 'CC-BY-SA-4.0',
+      licenseName: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      sourceUrl: 'https://example.test/fixture-photo',
+    });
+  });
+
+  it('a photo under any other licence, or with no licence, is not one', async () => {
+    for (const photoLicense of ['CC-BY-4.0', 'CC0-1.0', 'LicenseRef-PD', null]) {
+      expect(
+        await toProfilePhoto({ ...CREDITED, photoLicense }, media, NOW),
+        String(photoLicense),
+      ).toBeNull();
+    }
+  });
+
+  it('a share-alike photo that cannot be credited in full is not shown at all', async () => {
+    for (const missing of [
+      { photoCredit: null },
+      { photoSourceUrl: null },
+      { photoLicense: 'GFDL-1.2-or-later' },
+      { photoKey: null },
+    ]) {
+      const row = { ...CREDITED, ...missing };
+      expect(await toProfilePhoto(row, media, NOW), JSON.stringify(missing)).toBeNull();
+      expect(await toPersonPhoto(row, media, NOW), JSON.stringify(missing)).toBeNull();
+    }
   });
 });
 

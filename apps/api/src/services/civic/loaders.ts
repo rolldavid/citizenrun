@@ -1,4 +1,4 @@
-import { officeSummaryRows } from '@citizenrun/db';
+import { electionStandsAloneSql, officeSummaryRows, personTakenDown } from '@citizenrun/db';
 import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
 import {
   BallotTrackSchema,
@@ -10,6 +10,7 @@ import {
   fieldMetaEntries,
   freshnessOf,
   isElectoralOfficeType,
+  isNearDeadline,
   localDateTimeIn,
   roundDiv,
   roundHalfAwayFromZero,
@@ -386,7 +387,7 @@ export function winLineOf(
         year: yearOf(general.electionDate),
         marginVotes: general.marginVotes,
         marginPoints: general.marginPoints,
-        seats: summary.seats,
+        seats: summary.seatsKnown ? summary.seats : null,
         certified: general.certified,
       };
     }
@@ -476,7 +477,7 @@ function toOfficeSummary(
     next?.filingDeadline == null
       ? null
       : { date: next.filingDeadline, time: next.filingDeadlineTime, timezone: zone };
-  const filingStatus = officeFilingStatus(
+  const status = officeFilingStatus(
     {
       next:
         next === null
@@ -492,15 +493,20 @@ function toOfficeSummary(
     },
     input.now,
   );
+  // The office of a government that ended has no election to file for (D-1111).
+  const filingStatus = row.endedOn === null ? status : 'no_election';
   // An open filing window shortens the target of the registrations family (PIPE-freshness).
   const windowOpen = filingStatus === 'open';
   const pay = officePayForReader(row);
+  // A pay kept from an older reader is still known, so no minimum stands in for it (D-1111).
+  const payMinCents = pay === row ? row.payMinCents : null;
   const { entries, invalid } = fieldMetaEntries(
     row.fieldMeta,
     [
       ['payAnnualCents', 'pay_annual_cents', row.payAnnualCents],
       ['payAmountCents', 'pay_amount_cents', pay.payAmountCents],
       ['payMaxCents', 'pay_max_cents', row.payMaxCents],
+      ['payMinCents', 'pay_min_cents', payMinCents],
       ['hoursPerWeek', 'hours_per_week', row.hoursPerWeek],
       ['filingFeeCents', 'filing_fee_cents', row.filingFeeCents],
     ],
@@ -510,10 +516,15 @@ function toOfficeSummary(
   const fieldMeta: OfficeSummary['fieldMeta'] = { ...entries };
   if (filingDeadline !== null) {
     // The headline track's proof covers closes_on (T-filing_tracks).
+    const headline = row.electionCandidates.find((candidate) => candidate.id === next?.id);
     const proof = storedProof(input.ctx, next?.proof, 'closes_on', {
       family: fieldFamily('filing_tracks', 'closes_on'),
       now: input.now,
       windowOpen,
+      lastChecked: isNearDeadline(
+        { opensOn: headline?.headline_opens_on ?? null, closesOn: filingDeadline.date },
+        input.now,
+      ),
     });
     if (proof !== null) {
       fieldMeta.filingDeadline = proof;
@@ -583,6 +594,7 @@ function toOfficeSummary(
     completeness: row.completeness,
     partisan: row.partisan,
     seats: row.seats,
+    seatsKnown: row.seatsKnown,
     bodySize: row.bodySize,
     seatsUpNext: row.seatsUpNext,
     payAnnualCents: row.payAnnualCents,
@@ -592,6 +604,10 @@ function toOfficeSummary(
     payMaxCents: row.payMaxCents,
     payMaxPeriod: row.payMaxPeriod,
     payMaxAnnualCents: row.payMaxAnnualCents,
+    // Shown as the law's minimum and never pay: paySort below does not read it (D-1111).
+    payMinCents,
+    payMinPeriod: payMinCents === null ? null : row.payMinPeriod,
+    payMinAnnualCents: payMinCents === null ? null : row.payMinAnnualCents,
     // L-pay-rank as J-score.offices stored it: an "up to" figure stays marked.
     paySort: { cents: row.paySortCents, basis: row.paySortBasis },
     hoursPerWeek: row.hoursPerWeek,
@@ -624,12 +640,14 @@ function toOfficeSummary(
     featuredOfficeholder: featured ?? null,
     featuredHolderSince,
     featuredHolderTermEnd,
+    featuredHolderTermEndedOn: row.featuredHolderTermEndedOn,
     featuredHolderParty,
-    openSeat: openSeatOf(row),
+    openSeat: row.endedOn === null ? openSeatOf(row) : null,
     lastResult: lastResultOf(row),
     electoral: electoralOf(row, input.ctx),
     fieldMeta,
     retiredAt: row.retiredAt,
+    endedOn: row.endedOn,
     // L-office-summary step 4: the viewer's open declaration, null when logged out (00 6.10).
     viewer: {
       following: row.following,
@@ -705,6 +723,7 @@ export async function loadOfficeSummaryEntries(
     viewerId: input.viewerId,
     singleIssueId,
     todayPagoPago: localDateTimeIn(PREFILTER_ZONE, input.now).date,
+    now: input.now,
   });
   // The featured holders, and the win line's holders a live body's card keeps (step 8).
   const personIds = rows.flatMap((row) => [
@@ -884,7 +903,7 @@ function toFilingTrack(
   track: StoredTrack,
   zone: string | null,
   ctx: CivicReadContext,
-  read: { now: Date; windowOpen: boolean },
+  read: { now: Date; windowOpen: boolean; lastChecked: boolean },
 ): FilingTrack {
   const stored = isRecord(track.field_meta) ? track.field_meta : {};
   const fieldMeta: FilingTrack['fieldMeta'] = {};
@@ -896,6 +915,7 @@ function toFilingTrack(
       family: fieldFamily('filing_tracks', storedKey),
       now: read.now,
       windowOpen: read.windowOpen,
+      lastChecked: read.lastChecked,
     };
     if (Object.hasOwn(stored, storedKey)) {
       const meta = storedProof(ctx, stored[storedKey], storedKey, opts);
@@ -982,7 +1002,9 @@ export async function loadElectionViews(
                e.deadline_conflict as "deadlineConflict",
                e.field_meta -> 'election_date' as "electionDateMeta",
                j.timezone,
-               (select count(*) from candidacies c where c.election_id = e.id)::int as "candidatesCount",
+               (select count(*) from candidacies c
+                where c.election_id = e.id
+                  and not ${personTakenDown(sql`c.person_id`)})::int as "candidatesCount",
                coalesce((
                  select jsonb_agg(jsonb_build_object(
                           'id', ft.id,
@@ -1024,6 +1046,14 @@ export async function loadElectionViews(
       input.now,
     );
     const read = { now: input.now, windowOpen: filingStatus === 'open' };
+    // A near track and the election of one are stored with their last check (D-1119).
+    const tracks = row.tracks.map((track) => ({
+      track,
+      lastChecked: isNearDeadline(
+        { opensOn: track.opens_on, closesOn: track.closes_on },
+        input.now,
+      ),
+    }));
     result.set(row.id, {
       id: row.id,
       officeId: row.officeId,
@@ -1031,6 +1061,7 @@ export async function loadElectionViews(
       electionDateMeta: storedProof(input.ctx, row.electionDateMeta, 'election_date', {
         family: fieldFamily('elections', 'election_date'),
         ...read,
+        lastChecked: tracks.some(({ lastChecked }) => lastChecked),
       }),
       kind: row.kind,
       party: row.party,
@@ -1044,7 +1075,9 @@ export async function loadElectionViews(
       deadlineBasis: row.deadlineBasis,
       deadlineConflict: row.deadlineConflict === null ? null : row.deadlineConflict.map(toConflict),
       filingStatus,
-      tracks: row.tracks.map((track) => toFilingTrack(track, zone, input.ctx, read)),
+      tracks: tracks.map(({ track, lastChecked }) =>
+        toFilingTrack(track, zone, input.ctx, { ...read, lastChecked }),
+      ),
       candidatesCount: row.candidatesCount,
     });
   }
@@ -1237,7 +1270,8 @@ function ballotAccessOf(
       { ...track, id: civicId('filing_tracks', `${row.sourceKey}|${track.track}`), field_meta: {} },
       row.timezone,
       ctx,
-      { now, windowOpen: false },
+      // A load writes every contest with its last check.
+      { now, windowOpen: false, lastChecked: true },
     ),
   );
 }
@@ -1263,6 +1297,7 @@ function toElectorContestView(
       now,
       certified: row.certified,
       electionDate: row.electionDate,
+      lastChecked: true,
     });
     if (meta !== null) {
       fieldMeta[wireKey] = meta;
@@ -1425,7 +1460,13 @@ function candidacyPartyLabel(row: CandidacyDbRow, now: Date, ctx: CivicReadConte
     lines: row.lines.map((line) => line.key),
     names,
     // A candidacy states one party on one list; it carries no second source or conflict.
-    proof: { sourceUrl: row.sourceUrl, checkedAt: row.checkedAt, conflict: false },
+    // Every match of its state stamps the time its list was read, so that time never lags.
+    proof: {
+      sourceUrl: row.sourceUrl,
+      checkedAt: row.checkedAt,
+      conflict: false,
+      lastChecked: true,
+    },
     officeProof:
       partisanMeta === null
         ? null
@@ -1661,6 +1702,7 @@ export async function loadFinanceReports(
                     where e.office_id = o.id
                       and e.retired_at is null
                       and e.election_date >= o.today
+                      and ${electionStandsAloneSql('e')}
                     order by e.election_date,
                              array_position(array['primary', 'primary_runoff', 'general',
                                                   'general_runoff', 'special', 'retention']::text[],

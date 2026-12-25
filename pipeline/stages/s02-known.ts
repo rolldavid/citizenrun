@@ -55,6 +55,7 @@ import {
   payForRules,
   payInForce,
 } from '../pay/appropriations.ts';
+import { OHIO_LEGISLATURE_STATUTE, ohioLegislatorSalary } from '../pay/ohio-statutory.ts';
 import { PAY_EVIDENCE_FILE, payReceipts, payStamps } from '../pay/evidence.ts';
 import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
@@ -139,6 +140,8 @@ import { legislativeProofs } from './legislative-proofs.ts';
 import { housePositions } from './house-positions.ts';
 import { NATION_STATE, buildNational } from './national.ts';
 import type { NationalInput } from './national.ts';
+import { chamberPageFields, loadChamberPages } from './known/chamber-pages.ts';
+import type { ChamberPageIndex } from './known/chamber-pages.ts';
 import { groundPresidency } from './presidency.ts';
 
 export type SlugRequest = { identity: string; base: string };
@@ -170,6 +173,8 @@ export type KnownInput = {
   readonly congressTerms?: HolderFile<ReadonlyMap<string, CongressMember>> | null;
   /** The Open States legislator files by person id; absent or null: legislators get no dates. */
   readonly legislature?: HolderFile<ReadonlyMap<string, LegislatorRoles>> | null;
+  /** Verified legislative chamber and contact pages (`data/chamber-pages.yaml`). */
+  readonly chamberPages?: ChamberPageIndex;
 };
 
 /** A holder file's rows and the instant it was read. */
@@ -332,7 +337,6 @@ function payColumns(
   }
   // A new term needs independent proof. An unpaid chamber also requires an
   // explicit, verified statement: missing salary evidence cannot establish zero.
-  const meta = citedMeta(out, path, pay);
   if (
     (next !== undefined ||
       hasSalarySeries(pay.source_url) ||
@@ -342,11 +346,28 @@ function payColumns(
   ) {
     return { columns: NO_PAY, fieldMeta: {} };
   }
+  let amountCents = pay.amount_cents;
+  let effectivePay = pay;
+  if (pay.source_url === OHIO_LEGISLATURE_STATUTE) {
+    const rate = ohioLegislatorSalary(pay.quote, today, chamber.office_type);
+    if (
+      state !== 'OH' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      rate === null ||
+      rate.base2027 !== pay.amount_cents
+    ) {
+      return { columns: NO_PAY, fieldMeta: {} };
+    }
+    amountCents = rate.amount;
+    effectivePay = { ...pay, citation: rate.citation };
+  }
+  const meta = citedMeta(out, path, effectivePay);
   const annual =
     pay.period === 'year'
-      ? pay.amount_cents
+      ? amountCents
       : pay.period === 'month'
-        ? pay.amount_cents * MONTHS_PER_YEAR
+        ? amountCents * MONTHS_PER_YEAR
         : null;
   const fieldMeta: FieldMetaMap = {
     pay_kind: meta,
@@ -359,7 +380,7 @@ function payColumns(
   return {
     columns: {
       pay_kind: pay.kind,
-      pay_amount_cents: pay.amount_cents,
+      pay_amount_cents: amountCents,
       pay_period: pay.period,
       pay_annual_cents: annual,
     },
@@ -1388,6 +1409,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       pay_range: null,
       template_seats: draft.templateSeats,
       population: draft.population,
+      ...(draft.termStart === null ? {} : { term_start: draft.termStart.node.value }),
     } satisfies OfficeRefRow);
     // Without a rules module a congressional office takes its regular generals (step 4a).
     const congressional = federalOfficeOf(ref);
@@ -1412,6 +1434,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       federalPending.push({ ref, contests });
     }
     const next = nextElecting(contests, input.today);
+    const chamberLinks = chamberPageFields(state, draft.typeId, input.chamberPages);
     officeRefs.push(ref);
     offices.push(
       BOfficeSchema.parse({
@@ -1448,7 +1471,13 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
           congressional === null
             ? chamberEligibility(template, draft.typeId, draft.identity)
             : congressEligibility(congressional.officeTypeId, input.federalMarks),
-        field_meta: draft.fieldMeta,
+        ...(chamberLinks.body_page_url !== undefined
+          ? { body_page_url: chamberLinks.body_page_url }
+          : {}),
+        ...(chamberLinks.contact_url !== undefined
+          ? { contact_url: chamberLinks.contact_url }
+          : {}),
+        field_meta: { ...draft.fieldMeta, ...chamberLinks.fieldMeta },
       } satisfies BOffice),
     );
     for (const power of draft.powers) {
@@ -1683,11 +1712,16 @@ export function makeS02Known(deps: {
   rulesFor: (s: string) => StateRules | null;
   mapperFor?: (state: string, stateFips: string) => DistrictMapper;
 }): StageModule {
-  let reference: Promise<{ relevance: RelevanceDefaults; parties: PartiesFile }> | null = null;
+  let reference: Promise<{
+    relevance: RelevanceDefaults;
+    parties: PartiesFile;
+    chamberPages: ChamberPageIndex;
+  }> | null = null;
   const loadReference = () =>
     (reference ??= (async () => ({
       relevance: await loadRelevanceDefaults(repoRoot()),
       parties: await loadParties(),
+      chamberPages: await loadChamberPages(),
     }))());
   const parsedLegislators = new WeakMap<RunContext, Promise<ParsedLegislators>>();
   const legislatorsOf = (ctx: RunContext): Promise<ParsedLegislators> => {
@@ -1867,7 +1901,7 @@ export function makeS02Known(deps: {
             : undefined,
         );
       const federalMarks = await groundFederalTerms(ctx);
-      const { relevance, parties } = await loadReference();
+      const { relevance, parties, chamberPages } = await loadReference();
       const failures: string[] = [];
       const assigner =
         (registry: SlugRegistry) =>
@@ -1892,6 +1926,7 @@ export function makeS02Known(deps: {
         federalMarks,
         relevanceDefaults: relevance,
         parties,
+        chamberPages,
         assignSlugs: assigner(await loadSlugRegistry(ctx.bucket, 'offices')),
         assignPersonSlugs: assigner(await loadSlugRegistry(ctx.bucket, 'people')),
         openStatesCheckedAt: checkedAt,

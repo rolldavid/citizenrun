@@ -1,7 +1,14 @@
 // PIPE-derived (stage 10a): the files the stage writes, its counters and the shape of its facts. A
 // derived fact carries the proof it is stored with (`meta`), because the `derived` mark (D-942 O-A)
 // has no place in PIPE-confidence's evidence.
-import { FieldMetaRowSchema } from '@citizenrun/shared';
+import {
+  FieldMetaRowSchema,
+  IsoDateSchema,
+  IsoInstantSchema,
+  SafeUrlSchema,
+  SlugSchema,
+  SourceKeySchema,
+} from '@citizenrun/shared';
 import type { FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { Evidence } from '../../lib/confidence.ts';
@@ -15,6 +22,7 @@ export const S10_DERIVE_FILES = {
   people: 'people',
   personAliases: 'person_aliases',
   officeholders: 'officeholders',
+  elects: 'elects',
   facts: 'facts',
 } as const;
 
@@ -40,6 +48,23 @@ export const DerivedFactSchema = z.strictObject({
   meta: FieldMetaRowSchema,
 });
 export type DerivedFact = Fact & { readonly meta: FieldMetaRow };
+
+/**
+ * One line of the stage's `elects` file: a certified general winner whose term has not yet begun
+ * or whose term-start rule is not cited. Kept separate from current `officeholders`.
+ */
+export const ElectRowSchema = z.strictObject({
+  office_key: SlugSchema,
+  person_key: SourceKeySchema,
+  name: z.string().min(1).max(300),
+  result_key: SourceKeySchema,
+  election_date: IsoDateSchema,
+  takes_office_on: IsoDateSchema.nullable(),
+  basis: z.enum(['cited_term_start', 'unknown_start']),
+  source_url: SafeUrlSchema.nullable(),
+  checked_at: IsoInstantSchema,
+});
+export type ElectRow = z.infer<typeof ElectRowSchema>;
 
 export type Counts = Record<string, number>;
 
@@ -73,6 +98,13 @@ const MS_PER_DAY = 86_400_000;
 /** Days since 1970-01-01 of a `YYYY-MM-DD` date. */
 export function dayNumber(date: string): number {
   return Date.parse(`${date}T00:00:00.000Z`) / MS_PER_DAY;
+}
+
+/** `date` plus `days`, as `YYYY-MM-DD`. */
+export function addDays(date: string, days: number): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+  const out = new Date(Date.UTC(y, m - 1, d + days));
+  return out.toISOString().slice(0, 10);
 }
 
 /** `date` plus `years` (a fraction of a year counts in whole months), as `YYYY-MM-DD`. */

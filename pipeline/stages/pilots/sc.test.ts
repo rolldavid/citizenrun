@@ -238,8 +238,8 @@ describe('South Carolina, the merged template', () => {
       'sc',
     ]);
     expect(template.government_types.map((g) => [g.key, g.kind, g.offices.length])).toEqual([
-      ['county', 'county', 16],
-      ['municipality', 'city', 7],
+      ['county', 'county', 17],
+      ['municipality', 'city', 29],
       ['school-district', 'school_district', 3],
     ]);
     // The Senate every four years from 2024 (art. III, § 6), the House every second year (§ 2).
@@ -273,9 +273,32 @@ describe('South Carolina, the merged template', () => {
     );
     expect(placeholders).toEqual([
       ['county', 'county-commission-placeholder', 'county-commission'],
+      ['county', 'fairfield-county-council', 'county-commission'],
+      ['municipality', 'city-council-even-november-1', 'city-council'],
+      ['municipality', 'city-council-even-november-2', 'city-council'],
+      ['municipality', 'city-council-even-november-3', 'city-council'],
+      ['municipality', 'city-council-odd-november-1', 'city-council'],
+      ['municipality', 'city-council-odd-november-2', 'city-council'],
+      ['municipality', 'city-council-odd-november-3', 'city-council'],
+      ['municipality', 'city-council-odd-november-4', 'city-council'],
+      ['municipality', 'city-council-odd-november-5', 'city-council'],
+      ['municipality', 'city-council-odd-november-6', 'city-council'],
+      ['municipality', 'city-council-odd-november-7', 'city-council'],
+      ['municipality', 'city-council-odd-november-8', 'city-council'],
+      ['municipality', 'city-council-odd-november-9', 'city-council'],
+      ['municipality', 'city-council-odd-november-10', 'city-council'],
+      ['municipality', 'city-council-odd-november-11', 'city-council'],
+      ['municipality', 'city-council-odd-november-12', 'city-council'],
+      ['municipality', 'city-council-odd-november-13', 'city-council'],
+      ['municipality', 'city-council-odd-november-14', 'city-council'],
+      ['municipality', 'city-council-odd-november-15', 'city-council'],
+      ['municipality', 'city-council-even-april-1', 'city-council'],
+      ['municipality', 'city-council-even-april-2', 'city-council'],
+      ['municipality', 'city-council-odd-april', 'city-council'],
+      ['municipality', 'city-council-odd-november-4yr', 'city-council'],
       ['municipality', 'city-council-placeholder', 'city-council'],
     ]);
-    // The conservation districts are the only elected special-district block.
+    // Conservation districts and elected/part-elected special purpose districts are elected.
     expect(template.special_districts.map((s) => [s.key, s.elected.value])).toEqual([
       ['rural-community-water-district', false],
       ['joint-municipal-water-system', false],
@@ -284,6 +307,9 @@ describe('South Carolina, the merged template', () => {
       ['housing-authority', false],
       ['regional-transportation-authority', false],
       ['joint-municipal-electric-agency', false],
+      ['special-purpose-district', false],
+      ['special-purpose-district-2', true],
+      ['special-purpose-district-part-elected', true],
     ]);
   });
 
@@ -452,19 +478,23 @@ describe('South Carolina, the merged template', () => {
         `county_approx:${GREENVILLE_SWCD}`,
       ],
     ]);
-    for (const [run, key, name] of [
-      [capture('special-districts-a'), IRMO_FIRE, 'Irmo Fire District'],
-      [capture('special-districts-a'), GREENVILLE_ARENA, 'Greenville Arena District'],
-      [
-        capture('special-districts-b'),
-        SPARTANBURG_REGIONAL_HEALTH,
-        'Spartanburg Regional Health Services District',
-      ],
+    // Appointed special purpose districts get no office; an unclassified district takes step 3's
+    // placeholder.
+    for (const [run, key] of [
+      [capture('special-districts-a'), IRMO_FIRE],
+      [capture('special-districts-a'), GREENVILLE_ARENA],
     ] as const) {
-      expect(rows(run, key)).toEqual([
-        [name, 'special-district-other', 1, true, `county_approx:${key}`],
-      ]);
+      expect(rows(run, key)).toEqual([]);
     }
+    expect(rows(capture('special-districts-b'), SPARTANBURG_REGIONAL_HEALTH)).toEqual([
+      [
+        'Spartanburg Regional Health Services District',
+        'special-district-other',
+        1,
+        true,
+        `county_approx:${SPARTANBURG_REGIONAL_HEALTH}`,
+      ],
+    ]);
     expect(savedUnits.get('special-districts-a')?.has(HOUSING_AUTHORITY)).toBe(true);
     expect(rows(capture('special-districts-a'), HOUSING_AUTHORITY)).toEqual([]);
 
@@ -504,15 +534,28 @@ describe('South Carolina, the merged template', () => {
   });
 
   it('elections follow the schedules', () => {
+    const general2030: ElectionRow = [
+      '2030-11-05',
+      'general',
+      null,
+      [['independent', null, '2030-07-15']],
+    ];
     // The constitutional officers: 2026 (S.C. Const. art. IV, § 3). The Lieutenant Governor is
     // elected jointly with the Governor at the general and files no paper of its own.
-    expect(elections(capture('statewide'), STATE, 'Governor of South Carolina')).toEqual(Y2026);
+    expect(elections(capture('statewide'), STATE, 'Governor of South Carolina')).toEqual([
+      ...Y2026,
+      general2030,
+    ]);
     expect(elections(capture('statewide'), STATE, 'Lieutenant Governor of South Carolina')).toEqual(
-      [['2026-11-03', 'general', null, []]],
+      [
+        ['2026-11-03', 'general', null, []],
+        ['2030-11-05', 'general', null, []],
+      ],
     );
-    expect(elections(capture('statewide'), STATE, 'State Superintendent of Education')).toEqual(
-      Y2026,
-    );
+    expect(elections(capture('statewide'), STATE, 'State Superintendent of Education')).toEqual([
+      ...Y2026,
+      general2030,
+    ]);
     // Every Senate seat in 2028; every House district and congressional district in 2026 and 2028.
     expect(electionsOfSlug(capture('statewide'), refSlug('tiger:sldu:45001'))).toEqual(Y2028);
     expect(electionsOfSlug(capture('statewide'), refSlug('tiger:sldl:45001'))).toEqual([
@@ -526,11 +569,18 @@ describe('South Carolina, the merged template', () => {
     // Greenville's sheriff in 2028 (2024 and every fourth year); Horry's chairman, Berkeley's
     // supervisor and the judges of probate in 2026.
     expect(elections(capture('counties'), GREENVILLE, 'Greenville County Sheriff')).toEqual(Y2028);
-    expect(elections(capture('counties'), HORRY, 'Horry County Council Chairman')).toEqual(Y2026);
-    expect(elections(capture('counties'), BERKELEY, 'Berkeley County Supervisor')).toEqual(Y2026);
-    expect(elections(capture('courts'), GREENVILLE, 'Greenville County Probate Judge')).toEqual(
-      Y2026,
-    );
+    expect(elections(capture('counties'), HORRY, 'Horry County Council Chairman')).toEqual([
+      ...Y2026,
+      general2030,
+    ]);
+    expect(elections(capture('counties'), BERKELEY, 'Berkeley County Supervisor')).toEqual([
+      ...Y2026,
+      general2030,
+    ]);
+    expect(elections(capture('courts'), GREENVILLE, 'Greenville County Probate Judge')).toEqual([
+      ...Y2026,
+      general2030,
+    ]);
     // A council on the placeholder entry: the partisan elections of every even year.
     for (const [run, key, title] of [
       [capture('counties'), ALLENDALE, 'Allendale County Council'],
@@ -546,10 +596,15 @@ describe('South Carolina, the merged template', () => {
     ]) {
       expect(elections(capture('counties'), GREENVILLE, title), title).toEqual([]);
     }
-    // Each municipality sets the day of its elections (§ 5-15-50): none is computed (D-330).
+    // Charleston, Columbia and McClellanville council seats follow the odd-year November schedule
+    // (S.C. Code §§ 5-15-45, 5-15-50(B)-(D)); default mayors and Charleston's 6-year CPW without
+    // per-seat stagger stay undated.
     for (const key of [CHARLESTON, COLUMBIA, MCCLELLANVILLE]) {
       for (const office of officesOf(capture('municipal'), key)) {
-        expect(electionsOf(capture('municipal'), office.slug), office.title).toEqual([]);
+        const dates = electionsOf(capture('municipal'), office.slug).map((e) => e.election_date);
+        expect(dates, office.title).toEqual(
+          office.office_type_id === 'city-council' ? ['2027-11-02', '2029-11-06'] : [],
+        );
       }
     }
     // Berkeley's member at large: 2024 and every fourth year, the statement due 15 August 2028.
@@ -575,8 +630,11 @@ describe('South Carolina, the merged template', () => {
     // A placeholder office has no election, and a party committee none.
     const [greenvilleSchools] = officesOf(capture('schools'), GREENVILLE_SCHOOLS);
     expect(electionsOf(capture('schools'), greenvilleSchools?.slug ?? '')).toEqual([]);
-    const [irmo] = officesOf(capture('special-districts-a'), IRMO_FIRE);
-    expect(electionsOf(capture('special-districts-a'), irmo?.slug ?? '')).toEqual([]);
+    const [spartanburgHealth] = officesOf(
+      capture('special-districts-b'),
+      SPARTANBURG_REGIONAL_HEALTH,
+    );
+    expect(electionsOf(capture('special-districts-b'), spartanburgHealth?.slug ?? '')).toEqual([]);
     for (const office of capture('party').expand.offices.filter(
       (o) => o.office_type_id === 'party-committee',
     )) {

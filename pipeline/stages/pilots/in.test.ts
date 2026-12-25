@@ -213,12 +213,14 @@ describe('Indiana merged template', () => {
     const run = capture('municipal');
     expect(rows(run, FORT_WAYNE)).toEqual([
       ['Fort Wayne city Clerk or Clerk-Treasurer', 'city-officer', 1, false],
-      ['Fort Wayne city Common Council', 'city-council', 1, true],
+      ['Fort Wayne city Common Council', 'city-council', 1, false],
       ['Fort Wayne city Mayor', 'mayor', 1, false],
     ]);
     expect(datesOf(run, FORT_WAYNE, 'Fort Wayne city Common Council')).toEqual(ELECTED_2027);
-    // A town under 3,500 outside Marion County: the general only (IC 3-8-5-2).
+    // A town under 3,500 outside Marion County: the general only (IC 3-8-5-2). Grabill uses a
+    // staggered split cycle across even (2026/2030) and municipal (2027) years.
     expect(datesOf(run, GRABILL, 'Grabill town Council')).toEqual([
+      ['2026-11-03', 'general', null],
       ['2027-11-02', 'general', null],
     ]);
     expect(rows(run, NORTH_TOWNSHIP)).toEqual([
@@ -231,11 +233,12 @@ describe('Indiana merged template', () => {
   it('a school corporation gets its placeholder board', () => {
     const run = capture('schools');
     expect(rows(run, FORT_WAYNE_SCHOOLS)).toEqual([
-      ['Fort Wayne Community Schools School Board', 'school-board', 1, true],
+      ['Fort Wayne Community Schools School Board', 'school-board', 1, false],
     ]);
-    expect(datesOf(run, FORT_WAYNE_SCHOOLS, 'Fort Wayne Community Schools School Board')).toEqual(
-      [],
-    );
+    expect(datesOf(run, FORT_WAYNE_SCHOOLS, 'Fort Wayne Community Schools School Board')).toEqual([
+      ['2026-11-03', 'general', null],
+      ['2028-11-07', 'general', null],
+    ]);
   });
 
   it('an appointed district gets no office and an unclassified one a placeholder', () => {

@@ -39,18 +39,31 @@ export const ctBooks = [
 ] as const;
 export type CtBook = (typeof ctBooks)[number];
 export const ctDate = '2026-09-22';
-// Withdraw both dated lists before the new registrar term under CGS § 9-190a.
-// This is a source cutoff. It is not an individual term date.
-export const ctPeriod = (day: string) => day >= '2026-12-20' && day < '2027-01-06';
+// Registrars of voters elected in November 2026 take office January 6, 2027 (CGS § 9-190a).
+// Town clerks are elected in odd-numbered municipal years (May 2027 for Union, November 2027 otherwise).
+export function ctPeriod(day: string, book?: CtBook | string): boolean {
+  if (day < '2026-12-20') return false;
+  const key = typeof book === 'string' ? book : book?.key;
+  if (key === 'ct-sots-registrars') return day < '2027-01-06';
+  return day < '2027-11-01';
+}
 export const isCtBook = (id: string) => ctBooks.some((b) => b.key === id);
 
-export function ctOfficer(book: CtBook, town: string, name: string, tag: string, day: string) {
+export function ctOfficer(
+  book: CtBook,
+  town: string,
+  name: string,
+  tag: string,
+  day: string,
+  partyCode?: string | null,
+) {
   const holder = holderName(name);
   // An appointed clerk does not establish that the elected template applies.
   // § 9-192 provides for an appointed replacement in the registrar office.
   // Neither deputy registrars nor assistants have the listed registrar title.
   if (
-    !ctPeriod(day) ||
+    !ctPeriod(day, book) ||
+    (book.key === 'ct-sots-town-clerks' && town === 'Union' && day >= '2027-05-01') ||
     !/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(town) ||
     !(tag === 'Elec' || tag === 'Re-e' || (book.size === 2 && tag === 'Appo')) ||
     !holder?.first ||
@@ -62,16 +75,19 @@ export function ctOfficer(book: CtBook, town: string, name: string, tag: string,
     )
   )
     return null;
+  const party = partyCode === 'D' || partyCode === 'R' || partyCode === 'U' ? partyCode : null;
+  const townLabel = party ? `${town} (${party})` : town;
   const row = directoryRow({
     directory: book.key,
     unit: { state: 'CT', kind: null, name: town, county: null },
     officeTitle: book.title,
     holder,
+    party,
     asOf: ctDate,
     readOn: day,
     sourceUrl: book.url,
-    // Omit the party code and every contact line. Keep the printed qualifier.
-    quote: [book.header, book.stamp, name, town, book.title + ' ' + tag].join(' … '),
+    // Omit contact lines. Keep the printed party code (when known) and election qualifier.
+    quote: [book.header, book.stamp, name, townLabel, book.title + ' ' + tag].join(' … '),
   });
   return rowCarriesContact(row) ? null : row;
 }
@@ -85,7 +101,7 @@ export function hasElection(group: readonly { quote: string }[]) {
 export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], day: string) {
   const cover = pages[0];
   if (
-    !ctPeriod(day) ||
+    !ctPeriod(day, book) ||
     pages.length !== book.pages ||
     !cover?.some((p) => p.str === 'State of Connecticut' && p.y === 713) ||
     !cover.some((p) => p.str === book.header && p.y === 569) ||
@@ -97,14 +113,15 @@ export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], da
     for (const [index, cell] of page.entries()) {
       if (!/\b(?:Town Clerk|Registrar Of Voters)\b/i.test(cell.str)) continue;
       const m =
-        /^([A-Za-z ]+) \([A-Z]{1,2}\) (Town Clerk|Registrar Of Voters) (Elec|Re-e|Appo|Unkn)$/.exec(
+        /^([A-Za-z ]+) \(([A-Z]{1,2})\) (Town Clerk|Registrar Of Voters) (Elec|Re-e|Appo|Unkn)$/.exec(
           cell.str,
         );
       const name = page[index - 1];
       if (
         !m?.[1] ||
-        !m[3] ||
-        m[2] !== book.title ||
+        !m[2] ||
+        !m[4] ||
+        m[3] !== book.title ||
         !name ||
         ![32, 331].includes(cell.x) ||
         cell.x !== name.x ||
@@ -112,8 +129,9 @@ export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], da
       )
         return null;
       const town = m[1];
+      const partyCode = m[2];
       const group = towns.get(town) ?? [];
-      group.push(ctOfficer(book, town, name.str, m[3], day));
+      group.push(ctOfficer(book, town, name.str, m[4], day, partyCode));
       towns.set(town, group);
     }
   }
@@ -132,7 +150,8 @@ export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], da
 
 export async function readCtTown(ctx: RunContext, book: CtBook): Promise<DirectoryRead> {
   const { key: directory, url } = book;
-  if (!ctBooks.includes(book) || !ctPeriod(ctx.today)) return { kind: 'not_found', directory, url };
+  if (!ctBooks.includes(book) || !ctPeriod(ctx.today, book))
+    return { kind: 'not_found', directory, url };
   const chunks: Uint8Array[] = [];
   const response = await ctx.fetcher.stream(
     {

@@ -56,7 +56,7 @@ function brokenZz(change: (t: Mutable) => void): string {
 }
 
 /** A cited fixture value. */
-function fixtureCited(value: number): Mutable {
+function fixtureCited(value: number | readonly number[]): Mutable {
   return {
     value,
     source_url: 'https://example.test/zz/code',
@@ -261,7 +261,7 @@ describe('validateTemplateText', () => {
     ]);
   });
 
-  it('a body elected in part is an at-large entry with no stagger group (D-993)', () => {
+  it('a body elected in part is admitted on at-large, by-district, and placeholder entries with no stagger group', () => {
     const inPart = {
       value: true,
       source_url: 'https://example.test/zz/code',
@@ -283,16 +283,24 @@ describe('validateTemplateText', () => {
         message: 'a body elected in part with stagger groups states its split',
       },
     ]);
-    // A by-district council is not one at-large body.
+    // A by-district council without stagger groups is accepted.
     const council = brokenZz((t) => {
       at(t, 'government_types', 1, 'offices', 0).elected_in_part = inPart;
     });
-    expect(errorsOf(council, zzContext())).toEqual([
-      {
-        path: 'government_types.1.offices.0.elected_in_part',
-        message: 'a body elected in part is an at-large entry that is not a placeholder',
-      },
-    ]);
+    expect(errorsOf(council, zzContext())).toEqual([]);
+    // A placeholder entry without stagger groups is accepted.
+    const blank = brokenZz((t) => {
+      const entry = at(t, 'government_types', 1, 'offices', 0);
+      entry.placeholder = true;
+      entry.elected_in_part = inPart;
+      at(entry, 'seats').arrangement = 'at_large';
+      at(entry, 'seats').count = null;
+      at(entry, 'seats').district_count = null;
+      at(entry, 'seats').label_pattern = null;
+      entry.body_size = null;
+      entry.stagger = [];
+    });
+    expect(errorsOf(blank, zzContext())).toEqual([]);
   });
 
   it('per_precinct sits only on a precinct committee entry of a committee elected by precinct', () => {
@@ -678,11 +686,28 @@ describe('validateTemplateText', () => {
       block['stagger'] = [];
       block['placeholder'] = true;
     });
-    expect(errorsOf(special, zzContext())).toEqual([
-      {
-        path: 'special_districts.0.offices.0.placeholder',
-        message: 'a placeholder entry sits in a government type',
-      },
+    expect(errorsOf(special, zzContext())).toEqual([]);
+  });
+
+  it('validates applies_to unit_keys/exclude_unit_keys and legal_sizes', () => {
+    const ok = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council['applies_to'] = {
+        name_pattern: null,
+        population_min: null,
+        population_max: null,
+        unit_keys: ['census:123456'],
+        exclude_unit_keys: ['census:654321'],
+      };
+      council['legal_sizes'] = fixtureCited([4, 6]);
+    });
+    expect(errorsOf(ok, zzContext())).toEqual([]);
+
+    const unsorted = brokenZz((t) => {
+      at(t, 'government_types', 1, 'offices', 0)['legal_sizes'] = fixtureCited([6, 4]);
+    });
+    expect(paths(unsorted, zzContext())).toEqual([
+      'government_types.1.offices.0.legal_sizes.value',
     ]);
   });
 
@@ -698,7 +723,13 @@ describe('validateTemplateText', () => {
       nth_weekday: { n: 2, weekday: 'mon' },
       year_offset: 1,
     });
-    expect(template.legislature.map((chamber) => chamber.term_start?.value.day)).toEqual([1, 1]);
+    expect(
+      template.legislature.map((chamber) =>
+        chamber.term_start && !('kind' in chamber.term_start.value)
+          ? chamber.term_start.value.day
+          : undefined,
+      ),
+    ).toEqual([1, 1]);
     expect(template.statewide[3]?.retention).toMatchObject({
       threshold_pct: { value: 60 },
       comparison: 'at_least',
@@ -814,5 +845,167 @@ describe('validateTemplateText', () => {
       ['statewide.3', 'associate-judge-east', 'statewide', 'statewide'],
       ['party_committee.offices.0', 'precinct-committee', 'party_committee', 'party_committee'],
     ]);
+  });
+
+  it('validates seat_count_known false entries and rejects invalid combinations', () => {
+    const valid = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council['seat_count_known'] = false;
+      at(council, 'seats')['arrangement'] = 'at_large';
+      at(council, 'seats')['count'] = null;
+      at(council, 'seats')['district_count'] = null;
+      at(council, 'seats')['label_pattern'] = null;
+      council['body_size'] = null;
+      council['stagger'] = [];
+    });
+    expect(errorsOf(valid, zzContext())).toEqual([]);
+
+    const withPlaceholder = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council['placeholder'] = true;
+      council['seat_count_known'] = false;
+      at(council, 'seats')['arrangement'] = 'at_large';
+      at(council, 'seats')['count'] = null;
+      at(council, 'seats')['district_count'] = null;
+      at(council, 'seats')['label_pattern'] = null;
+      council['body_size'] = null;
+      council['stagger'] = [];
+    });
+    expect(paths(withPlaceholder, zzContext())).toContain(
+      'government_types.1.offices.0.seat_count_known',
+    );
+
+    const withCount = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council['seat_count_known'] = false;
+    });
+    expect(paths(withCount, zzContext())).toContain(
+      'government_types.1.offices.0.seat_count_known',
+    );
+  });
+
+  it('validates cited local pay delegation, powers_local, and all 5 extended term_start shapes', () => {
+    const withLocalDelegation = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council['pay'] = {
+        local: true,
+        set_by: 'council',
+        source_url: 'https://example.test/zz/pay',
+        quote: 'The city council fixes the compensation.',
+        citation: 'ZZ Code 10',
+      };
+      council['powers_local'] = {
+        local: true,
+        set_by: 'council',
+        source_url: 'https://example.test/zz/powers',
+        quote: 'Powers are established by local charter.',
+        citation: 'ZZ Code 11',
+      };
+    });
+    expect(errorsOf(withLocalDelegation, zzContext())).toEqual([]);
+
+    const setTermStart = (value: unknown) =>
+      brokenZz((t) => {
+        at(t, 'statewide', 0)['term_start'] = {
+          value,
+          source_url: 'https://example.test/zz/start',
+          quote: 'Term begins as stated.',
+          citation: 'ZZ Code 12',
+        };
+      });
+
+    expect(
+      errorsOf(
+        setTermStart({
+          kind: 'on_or_after',
+          month: 1,
+          from_day: 2,
+          weekday: 'tue',
+          year_offset: 1,
+        }),
+        zzContext(),
+      ),
+    ).toEqual([]);
+    expect(
+      errorsOf(
+        setTermStart({
+          kind: 'roll',
+          month: 1,
+          day: 1,
+          skip: 'weekend_or_holiday',
+          year_offset: 1,
+        }),
+        zzContext(),
+      ),
+    ).toEqual([]);
+    expect(
+      errorsOf(
+        setTermStart({
+          kind: 'days_after_election',
+          days: null,
+          nth_weekday: { n: 2, weekday: 'tue' },
+        }),
+        zzContext(),
+      ),
+    ).toEqual([]);
+    expect(
+      errorsOf(
+        setTermStart({
+          kind: 'window',
+          not_before: { kind: 'days_after_election', days: 0 },
+          not_after: { kind: 'days_after_election', days: 40 },
+        }),
+        zzContext(),
+      ),
+    ).toEqual([]);
+    expect(
+      errorsOf(
+        setTermStart({
+          kind: 'per_seat',
+          seats: [
+            {
+              seat_label: 'Seat 1',
+              start: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+            },
+            {
+              seat_label: 'Seat 2',
+              start: { month: 1, day: 2, nth_weekday: null, year_offset: 1 },
+            },
+          ],
+        }),
+        zzContext(),
+      ),
+    ).toEqual([]);
+
+    // Invalid: inverted window and duplicate per_seat labels are rejected.
+    expect(
+      paths(
+        setTermStart({
+          kind: 'window',
+          not_before: { kind: 'days_after_election', days: 40 },
+          not_after: { kind: 'days_after_election', days: 10 },
+        }),
+        zzContext(),
+      ),
+    ).toContain('statewide.0.term_start.value');
+
+    expect(
+      paths(
+        setTermStart({
+          kind: 'per_seat',
+          seats: [
+            {
+              seat_label: 'Seat 1',
+              start: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+            },
+            {
+              seat_label: 'Seat 1',
+              start: { month: 1, day: 2, nth_weekday: null, year_offset: 1 },
+            },
+          ],
+        }),
+        zzContext(),
+      ),
+    ).toContain('statewide.0.term_start.value.seats.1.seat_label');
   });
 });

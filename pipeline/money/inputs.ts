@@ -9,9 +9,10 @@ import {
   BFilingSchema,
   BOfficeSchema,
   BOfficeholderSchema,
+  BPersonSchema,
   BResultSchema,
 } from '@citizenrun/shared';
-import type { BFiling, BOffice, BOfficeholder, BResult } from '@citizenrun/shared';
+import type { BFiling, BOffice, BOfficeholder, BPerson, BResult } from '@citizenrun/shared';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { readDelimited } from '../lib/csv.ts';
@@ -23,7 +24,13 @@ import {
   readStageRows as readRunnerRows,
 } from '../lib/runner.ts';
 import type { RunContext, StageId, StageOutput } from '../lib/runner.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
 import { CONGRESS_DATASET, LEGISLATORS_FILE } from '../sources/congress.ts';
+import {
+  CONGRESS_TERMS_DATASET,
+  LEGISLATORS_HISTORICAL_FILE,
+  parsePastCongress,
+} from '../sources/congress-terms.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
 import { metaFileName } from '../filings/state-files.ts';
 import type { FederalElection, Legislator } from './types.ts';
@@ -239,9 +246,18 @@ function sha256Hex(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
+const COVERED_STATES: ReadonlySet<string> = new Set(PIPELINE_STATES.map((s) => s.code));
+
+/** Keeps only legislators in states covered by the people build (`PIPELINE_STATES`). */
+export function filterCoveredLegislators(members: readonly Legislator[]): Legislator[] {
+  return members.filter((member) => COVERED_STATES.has(member.state));
+}
+
 /**
  * The members of the newest complete edition of the `congress-legislators` dataset: an edition
  * whose record lists the file with the SHA-256 its bytes have. [] with the warning when none is.
+ * Members outside `PIPELINE_STATES` (such as territorial delegates) are excluded to match the
+ * people build.
  */
 export async function loadLegislators(ctx: RunContext): Promise<Legislator[]> {
   const prefix = `datasets/${CONGRESS_DATASET}/`;
@@ -267,10 +283,172 @@ export async function loadLegislators(ctx: RunContext): Promise<Legislator[]> {
     if (bytes === null || sha256Hex(bytes) !== listed.sha256) {
       continue;
     }
-    return parseMoneyLegislators(new TextDecoder('utf-8').decode(bytes));
+    const all = await parseMoneyLegislators(new TextDecoder('utf-8').decode(bytes));
+    const members = filterCoveredLegislators(all);
+    if (members.length !== all.length) {
+      ctx.log.info('money.members_outside_coverage', { members: all.length - members.length });
+    }
+    return members;
   }
   inputMissing(ctx, { stage: CONGRESS_DATASET, scope: 'US', file: LEGISLATORS_FILE });
   return [];
+}
+
+const DATASET_EDITION = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$/;
+
+/**
+ * Past members of Congress from the newest stored edition of `legislators-historical.yaml` whose
+ * terms reached 2017-01-03, mapped to `Legislator` records for preserving historical FEC links
+ * when members leave Congress. Never downloads; returns [] silently when absent or unreadable.
+ */
+export async function loadPastLegislators(ctx: RunContext): Promise<Legislator[]> {
+  const prefix = bucketKeys.datasetPrefix(CONGRESS_TERMS_DATASET);
+  const editions: string[] = [];
+  for await (const info of ctx.bucket.list(prefix)) {
+    const rest = info.key.slice(prefix.length).split('/');
+    const [edition = '', name = ''] = rest;
+    if (
+      rest.length === 2 &&
+      name === LEGISLATORS_HISTORICAL_FILE &&
+      DATASET_EDITION.test(edition)
+    ) {
+      editions.push(edition);
+    }
+  }
+  editions.sort();
+  const newest = editions.at(-1);
+  if (newest === undefined) {
+    return [];
+  }
+  const bytes = await ctx.bucket.getBytes(
+    bucketKeys.dataset(CONGRESS_TERMS_DATASET, newest, LEGISLATORS_HISTORICAL_FILE),
+  );
+  if (bytes === null) {
+    return [];
+  }
+  const parsed = parsePastCongress(new TextDecoder('utf-8').decode(bytes));
+  if (!parsed.ok) {
+    return [];
+  }
+  const out: Legislator[] = [];
+  for (const member of parsed.members) {
+    const lastTerm = member.terms.at(-1);
+    if (lastTerm === undefined || !COVERED_STATES.has(lastTerm.state)) {
+      continue;
+    }
+    const fecIds = member.ids.fec.filter((id) => FEC_ID.test(id));
+    out.push({
+      personKey: `bioguide:${member.bioguide}`,
+      bioguideId: member.bioguide,
+      fecIds,
+      senateClass: lastTerm.type === 'sen' ? lastTerm.senateClass : null,
+      chamber: lastTerm.type === 'sen' ? 'senate' : 'house',
+      state: lastTerm.state,
+      district:
+        lastTerm.type === 'rep' && lastTerm.district !== null && lastTerm.district >= 0
+          ? String(lastTerm.district)
+          : null,
+      nameTokens: nameTokens(
+        [member.name.first, member.name.middle, member.name.last, member.name.suffix]
+          .filter((part): part is string => part !== null)
+          .join(' '),
+      ),
+    });
+  }
+  return out;
+}
+
+export type FederalExecutive = {
+  readonly personKey: string;
+  readonly officeKey: string;
+  readonly officeType: 'us-president' | 'us-vice-president';
+  readonly nameTokens: readonly string[];
+  /** Known FEC candidate IDs (for example from prior congressional service). */
+  readonly fecIds: readonly string[];
+};
+
+const EXECUTIVE_TYPES: ReadonlySet<string> = new Set(['us-president', 'us-vice-president']);
+
+async function optionalNationalRows<T>(
+  ctx: RunContext,
+  file: string,
+  schema: z.ZodType<T>,
+): Promise<T[] | null> {
+  const meta = await readStageMeta(ctx.bucket, 's02-known', 'US');
+  if (meta === null || !meta.files.some((entry) => entry.name === file)) {
+    return null;
+  }
+  const rows: T[] = [];
+  try {
+    for await (const row of readRunnerRows(ctx.bucket, 's02-known', 'US', file, schema)) {
+      rows.push(row);
+    }
+  } catch (error) {
+    if (
+      error instanceof StageOutputMismatchError ||
+      error instanceof StageOutputMissingError ||
+      error instanceof NdjsonLineError
+    ) {
+      return null;
+    }
+    throw error;
+  }
+  return rows;
+}
+
+/**
+ * Current President and Vice President from `s02-known/US`, attaching any FEC candidate IDs known
+ * from `pastLegislators` (such as a Vice President who previously served in Congress). Returns []
+ * silently when `s02-known/US` is absent.
+ */
+export async function loadFederalExecutives(
+  ctx: RunContext,
+  pastLegislators: readonly Legislator[] = [],
+): Promise<FederalExecutive[]> {
+  const offices = await optionalNationalRows(ctx, 'offices', BOfficeSchema);
+  const holders = await optionalNationalRows(ctx, 'officeholders', BOfficeholderSchema);
+  const people = await optionalNationalRows(ctx, 'people', BPersonSchema);
+  if (offices === null || holders === null || people === null) {
+    return [];
+  }
+  const officeByKey = new Map<string, 'us-president' | 'us-vice-president'>();
+  for (const office of offices) {
+    if (EXECUTIVE_TYPES.has(office.office_type_id)) {
+      officeByKey.set(
+        office.source_key,
+        office.office_type_id as 'us-president' | 'us-vice-president',
+      );
+    }
+  }
+  const personByKey = new Map<string, BPerson>(people.map((person) => [person.source_key, person]));
+  const pastFecIds = new Map<string, readonly string[]>(
+    pastLegislators.map((member) => [member.personKey, member.fecIds]),
+  );
+  const seen = new Set<string>();
+  const out: FederalExecutive[] = [];
+  for (const holder of holders) {
+    if (holder.until !== null) {
+      continue;
+    }
+    const officeType = officeByKey.get(holder.office_key);
+    const person = personByKey.get(holder.person_key);
+    if (officeType === undefined || person === undefined || seen.has(holder.person_key)) {
+      continue;
+    }
+    seen.add(holder.person_key);
+    const nameText =
+      person.first_name !== null && person.last_name !== null
+        ? `${person.first_name} ${person.last_name}`
+        : person.name;
+    out.push({
+      personKey: holder.person_key,
+      officeKey: holder.office_key,
+      officeType,
+      nameTokens: nameTokens(nameText),
+      fecIds: [...(pastFecIds.get(holder.person_key) ?? [])],
+    });
+  }
+  return out.sort((a, b) => (a.personKey < b.personKey ? -1 : a.personKey > b.personKey ? 1 : 0));
 }
 
 // ---------------------------------------------------------------------------------------------

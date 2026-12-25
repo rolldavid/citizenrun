@@ -202,13 +202,13 @@ describe('CO school and education boards', () => {
         'co_school_board',
         false,
       ],
-      ['board-of-education', null, 'at_large', null, null, null, null, 4, 'co_school_board', true],
+      ['board-of-education', null, 'at_large', null, null, null, null, 4, 'co_school_board', false],
     ]);
     // A local college district's board has five, seven, nine or eleven members, as its board
     // decides (C.R.S. 23-71-110(1) and (3)).
     expect(
-      colleges?.offices.map((o) => [o.key, o.office_type, o.seats.count, o.placeholder]),
-    ).toEqual([['board-of-trustees', 'community-college-board', null, true]]);
+      colleges?.offices.map((o) => [o.key, o.office_type, o.seats.count, o.seat_count_known]),
+    ).toEqual([['board-of-trustees', 'community-college-board', null, false]]);
   });
 
   it('the Regents are nine statewide entries', () => {
@@ -289,21 +289,19 @@ describe('CO school and education boards', () => {
         'Greeley School District 6 Board of Education',
         'school-board',
         1,
-        null,
+        4,
         'tiger:unsd:0804410',
-        true,
+        false,
       ],
     ]);
-    // A local college district's board (23-71-110(1)): the placeholder entry's office, on the
-    // county-approximate district of a unit with no boundary layer.
     expect(officeRows(AIMS)).toEqual([
       [
         'Aims Community College Board of Trustees',
         'community-college-board',
         1,
-        null,
+        4,
         'county_approx:census:210136',
-        true,
+        false,
       ],
     ]);
   });
@@ -335,13 +333,16 @@ describe('CO school and education boards', () => {
     const generalOf = (label: string) =>
       generals(regent(label)?.slug ?? '').filter((d) => d.endsWith('general'));
     for (const n of [2, 6, 7]) {
-      expect(generalOf(`Congressional District ${String(n)}`)).toEqual(['2026-11-03 general']);
+      expect(generalOf(`Congressional District ${String(n)}`)).toEqual([
+        '2026-11-03 general',
+        '2032-11-02 general',
+      ]);
     }
     for (const n of [1, 4, 8]) {
       expect(generalOf(`Congressional District ${String(n)}`)).toEqual(['2028-11-07 general']);
     }
     for (const label of ['Congressional District 3', 'Congressional District 5', 'At Large']) {
-      expect(generalOf(label), label).toEqual([]);
+      expect(generalOf(label), label).toEqual(['2030-11-05 general']);
     }
   });
 });
@@ -448,11 +449,12 @@ describe('Colorado statute pass, school', () => {
       'Aims Community College Board of Trustees',
     ]) {
       const office = mergedOffice(title);
-      expect(office.placeholder, title).toBe(true);
+      expect(office.placeholder, title).toBe(false);
+      expect(office.seat_count_known, title).toBe(false);
       expect(
-        merged.expand.officePowers.filter((p) => p.office_key === office.slug),
+        merged.expand.officePowers.filter((p) => p.office_key === office.slug).length,
         title,
-      ).toEqual([]);
+      ).toBeGreaterThan(0);
     }
     // The Regents appoint officers, fix salaries, and control all university funds
     // (C.R.S. 23-20-112(1), 23-20-117.5(1)).
@@ -476,11 +478,19 @@ describe('Colorado statute pass, school', () => {
     );
   });
 
-  it('no school term start is fixed by the law', () => {
-    // A school director takes office "no later than fifteen days" after the abstract of votes
-    // (C.R.S. 22-31-104(3)), a day no calendar rule gives; title 23 fixes no day for trustees or
-    // Regents, and the Constitution's art. IX sec. 12 gives the Regents' term only in years.
-    for (const key of [...SCHOOL_BOARDS, 'board-of-trustees', ...REGENTS]) {
+  it('school term starts follow C.R.S. 22-31-104(3) while trustees and Regents stay unset', () => {
+    // A school director takes office no later than fifteen days after receiving the official
+    // abstract of votes (C.R.S. 22-31-104(3)), bounded within 37 days of election day; title 23
+    // fixes no day for trustees or Regents.
+    for (const key of SCHOOL_BOARDS) {
+      expect(entries.get(key)?.term_start?.value, key).toEqual({
+        kind: 'window',
+        not_before: { kind: 'days_after_election', days: 0 },
+        not_after: { kind: 'days_after_election', days: 37 },
+      });
+      expect(entries.get(key)?.term_start?.citation, key).toBe('C.R.S. 22-31-104(3)');
+    }
+    for (const key of ['board-of-trustees', ...REGENTS]) {
       expect(entries.get(key)?.term_start, key).toBeNull();
     }
   });

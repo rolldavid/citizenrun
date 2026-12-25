@@ -67,6 +67,15 @@ import { changeCauses, labelChanges } from './bundle-labels.ts';
 import { applyMoneyOverrides, applyTopicOverrides, recountListed } from './bundle-overrides.ts';
 import { loadPartyOf } from './bundle-party.ts';
 import {
+  AcceptedDirectoryUnavailableError,
+  filterLobbyingByAcceptedPeople,
+  filterMoneyRowsByAcceptedPeople,
+  filterSpendingByAcceptedPeople,
+  loadAcceptedDirectory,
+  totalSetAside,
+} from './bundle-references.ts';
+import type { AcceptedDirectory, AcceptedFilterCounts } from './bundle-references.ts';
+import {
   BULK_STAGE_ID,
   FUNDING_STAGE,
   FundingOutputMissing,
@@ -183,6 +192,10 @@ export type MoneyBundleOptions = {
   readonly categoryFiles?: CategoryFiles;
   /** The source register the scheme's basis URLs come from; `data/sources.yaml` when absent. */
   readonly sources?: readonly SourceEntry[];
+  /** Accepted full-edition person keys; when omitted, read from the bucket when available. */
+  readonly acceptedPeople?: ReadonlySet<string> | null;
+  /** Wall clock for checking worker load status freshness; default `() => new Date()`. */
+  readonly clock?: () => Date;
 };
 
 export type MoneyBundleOutcome = { result: StageResult; published: string | null };
@@ -239,12 +252,14 @@ function bundleInputs(
   states: readonly StateInput[],
   lobbying: readonly { state: string; meta: StageMeta }[],
   categories: StageMeta | null,
+  acceptedManifestSha256: string | null = null,
 ): Record<string, string> {
   return {
     ...Object.fromEntries(funding.files.map((file) => [file.name, file.sha256])),
     ...stateInputHashes(states),
     ...lobbyingInputs(lobbying),
     ...categoryInputHashes(categories),
+    ...(acceptedManifestSha256 === null ? {} : { accepted_full_manifest: acceptedManifestSha256 }),
   };
 }
 
@@ -515,8 +530,34 @@ function filingsCited(rows: MoneyRows, facts: readonly FilingFact[], checkedAt: 
   );
 }
 
+function benchmarkWinnerCount(rows: readonly unknown[] | null): number {
+  if (rows === null) {
+    return 0;
+  }
+  let total = 0;
+  for (const row of rows) {
+    const winners = (row as { winner_person_cycles?: unknown } | null)?.winner_person_cycles;
+    if (Array.isArray(winners)) {
+      total += winners.length;
+    }
+  }
+  return total;
+}
+
 type Prepared = {
   readonly rows: MoneyRows;
+  readonly postOverrideLinks: MoneyRows['finance_filer_links'];
+  readonly postOverridePersonCycles: MoneyRows['money_person_cycles'];
+  readonly lobbying: readonly unknown[];
+  readonly acceptedDroppedPeople: ReadonlySet<string>;
+  readonly acceptedCounts: Pick<
+    AcceptedFilterCounts,
+    | 'financeFilerLinks'
+    | 'moneyReceipts'
+    | 'moneyPersonCycles'
+    | 'labelChanges'
+    | 'stateLobbyingRows'
+  >;
   readonly checks: GateResult[];
   readonly disputeCounts: Readonly<Record<string, number>>;
   /** The inputs of the owner's private copy, kept for after the files are written. */
@@ -583,6 +624,8 @@ async function prepare(
   holders: GateContext['currentOfficeholders'],
   stateDonors: ReturnType<typeof stateDonorDecisions>,
   lobbying: readonly unknown[],
+  acceptedPeople: ReadonlySet<string> | null,
+  recomputeHolders: boolean,
 ): Promise<Prepared> {
   const now = ctx.now.toISOString();
   const build: MoneyRows = {
@@ -600,9 +643,33 @@ async function prepare(
     topicDisputeInput(build, files),
   );
   const applied = applyMoneyOverrides(build, loop.overrides, files);
-  const rows: MoneyRows = { ...applied.rows };
-  if (applied.changed) {
-    // Rows left out by an override change the comparisons the loader recomputes (gate 13).
+  const postOverrideLinks = applied.rows.finance_filer_links;
+  const postOverridePersonCycles = applied.rows.money_person_cycles;
+  const filteredRows =
+    acceptedPeople === null
+      ? {
+          rows: applied.rows,
+          changed: false,
+          droppedPeople: new Set<string>(),
+          counts: {
+            financeFilerLinks: 0,
+            moneyReceipts: 0,
+            moneyPersonCycles: 0,
+            labelChanges: 0,
+          },
+        }
+      : filterMoneyRowsByAcceptedPeople(applied.rows, acceptedPeople);
+  const filteredLobbying =
+    acceptedPeople === null
+      ? { rows: [...lobbying], dropped: 0, droppedPeople: new Set<string>() }
+      : filterLobbyingByAcceptedPeople(lobbying, acceptedPeople);
+  const acceptedDroppedPeople = new Set<string>([
+    ...filteredRows.droppedPeople,
+    ...filteredLobbying.droppedPeople,
+  ]);
+  const rows: MoneyRows = { ...filteredRows.rows };
+  if (applied.changed || filteredRows.changed || recomputeHolders) {
+    // Rows left out by an override or accepted-directory filter change the comparisons (gate 13).
     rows.money_comparisons = recomputeComparisons(rows, holders, now);
   }
   rows.money_filings = filingsCited(rows, funding.facts, now);
@@ -683,12 +750,20 @@ async function prepare(
       }),
       rows.money_person_cycles,
     ),
-    gate15(lobbying, rows.donor_entities),
+    gate15(filteredLobbying.rows, rows.donor_entities),
     readerSelftestCheck(rawChecks),
     personalDataCheck(rows),
   ];
   return {
     rows,
+    postOverrideLinks,
+    postOverridePersonCycles,
+    lobbying: filteredLobbying.rows,
+    acceptedDroppedPeople,
+    acceptedCounts: {
+      ...filteredRows.counts,
+      stateLobbyingRows: filteredLobbying.dropped,
+    },
     checks,
     disputeCounts: {
       ...loop.counts,
@@ -756,6 +831,29 @@ export async function runMoneyBundle(
     return refused(ctx, 'loader_too_old');
   }
 
+  // 1b. The accepted full edition's people keys, when available in the bucket.
+  let accepted: AcceptedDirectory | null = null;
+  if (opts.acceptedPeople !== undefined) {
+    accepted =
+      opts.acceptedPeople === null
+        ? null
+        : {
+            version: 'explicit',
+            manifestSha256: null,
+            people: opts.acceptedPeople,
+            federalHolders: null,
+          };
+  } else {
+    try {
+      accepted = await loadAcceptedDirectory(ctx, opts.clock);
+    } catch (error) {
+      if (error instanceof AcceptedDirectoryUnavailableError) {
+        return refused(ctx, 'accepted_directory_unavailable', error.message);
+      }
+      throw error;
+    }
+  }
+
   // 2. Nothing new: the last good bundle stays.
   const fundingMeta = await readStageMeta(ctx.bucket, FUNDING_STAGE, MONEY_SCOPE);
   if (fundingMeta === null) {
@@ -766,7 +864,13 @@ export async function runMoneyBundle(
   const lobbyingMetas = await readLobbyingMetas(ctx);
   // The last good categories output: a build that failed kept it (08 PIPE-runner).
   const categoriesMeta = await readStageMeta(ctx.bucket, CATEGORIES_STAGE, MONEY_SCOPE);
-  const inputs = bundleInputs(fundingMeta, states, lobbyingMetas, categoriesMeta);
+  const inputs = bundleInputs(
+    fundingMeta,
+    states,
+    lobbyingMetas,
+    categoriesMeta,
+    accepted?.manifestSha256 ?? null,
+  );
   const skip = await nothingNew(ctx, fundingMeta, inputs);
   if (skip !== null) {
     ctx.log.info('money.bundle_skipped', { reason: skip });
@@ -809,7 +913,7 @@ export async function runMoneyBundle(
     throw error;
   }
   const raw = await readRawChecks(ctx);
-  const holders = await officeholders(ctx);
+  const holders = accepted?.federalHolders ?? (await officeholders(ctx));
   const version = await freeVersion(ctx);
   // Every state's rows in one file; listed while any state has an output or the last bundle had it.
   const lobbyingRows = lobbying.flatMap((state) => state.rows);
@@ -841,44 +945,57 @@ export async function runMoneyBundle(
     holders,
     stateDonorDecisions(states),
     lobbyingRows,
+    accepted?.people ?? null,
+    accepted?.federalHolders !== null && accepted?.federalHolders !== undefined,
   );
 
-  // The donor categories (D-946): the scheme, the federal and state breakdowns, money_gate_16
-  // and the five rule from the partials.
-  const category = await categoryChecks(ctx, opts, {
-    output: categories,
-    states,
-    previous,
-    built,
-    rows: prepared.rows,
-  });
-  // The winners' benchmark (D-943), over the person cycles the overrides left, and money_gate_17.
+  // The winners' benchmark, over the person cycles left after overrides and accepted filtering,
+  // and money_gate_17.
+  const preAcceptedBenchmarks =
+    accepted === null
+      ? null
+      : benchmarksOf(funding.winBenchmarks, prepared.postOverridePersonCycles);
   const benchmarks = benchmarksOf(funding.winBenchmarks, prepared.rows.money_person_cycles);
-  // A campaign's own spending (D-942 O-O): the federal lines with each carried state's, and
+  const benchmarkWinnersDropped =
+    accepted === null
+      ? 0
+      : Math.max(0, benchmarkWinnerCount(preAcceptedBenchmarks) - benchmarkWinnerCount(benchmarks));
+  // A campaign's own spending: the federal lines with each carried state's, and
   // money_gate_18 when the bundle lists them.
-  // A filer whose own link a finance_link withdraw left out loses its lines, as its receipts.
+  // A filer whose own link an override or accepted-directory filter left out loses its lines.
   const listed = spendingFiles(
     { lines: funding.spendingLines, payees: funding.spendingPayees },
     states,
     previous?.manifest.files.some((file) => file.name === 'money_spending_lines') ?? false,
   );
-  const spending =
-    listed === null
-      ? null
-      : withoutWithdrawnFilers(
-          listed,
-          built.finance_filer_links,
-          prepared.rows.finance_filer_links,
-        );
-  const checks = [
-    ...prepared.checks,
-    ...category.checks,
-    ...(benchmarks === null ? [] : [gate17(benchmarks, prepared.rows.money_person_cycles)]),
-    ...(spending === null ? [] : [gate18(spending, prepared.rows)]),
-  ];
+  let spending: SpendingFiles | null = null;
+  let spendingLinesDropped = 0;
+  let spendingPayeesDropped = 0;
+  if (listed !== null) {
+    const afterOverrides = withoutWithdrawnFilers(
+      listed,
+      built.finance_filer_links,
+      prepared.postOverrideLinks,
+    );
+    if (accepted === null) {
+      spending = afterOverrides;
+    } else {
+      const afterAccepted = filterSpendingByAcceptedPeople(
+        afterOverrides,
+        prepared.postOverrideLinks,
+        prepared.rows.finance_filer_links,
+      );
+      spending = afterAccepted.files;
+      spendingLinesDropped = afterAccepted.linesDropped;
+      spendingPayeesDropped = afterAccepted.payeesDropped;
+    }
+  }
+  const benchmarkChecks =
+    benchmarks === null ? [] : [gate17(benchmarks, prepared.rows.money_person_cycles)];
+  const spendingChecks = spending === null ? [] : [gate18(spending, prepared.rows)];
 
   // 8. The reports and the topic queues, before the gates decide, so a refused bundle still
-  // leaves them (PIPE-money-topics step 7).
+  // leaves them.
   const reports = await copyReports(
     ctx,
     version,
@@ -893,6 +1010,68 @@ export async function runMoneyBundle(
     version,
     files: reports + stateReports + categoryReports,
   });
+
+  // Stop on cheap gate failures before scanning donor category partials in categoryChecks.
+  const cheapChecks = [...prepared.checks, ...benchmarkChecks, ...spendingChecks];
+  const cheapFailed = cheapChecks.filter(blocking);
+  if (cheapFailed.length > 0) {
+    ctx.log.warn('money.bundle_refused', {
+      reason: 'gates',
+      gates: cheapFailed.map((check) => check.name),
+    });
+    return outcome(cheapChecks, null);
+  }
+
+  // The donor categories: the scheme, the federal and state breakdowns, money_gate_16
+  // and the five rule from the partials.
+  const category = await categoryChecks(ctx, opts, {
+    output: categories,
+    states,
+    previous,
+    built,
+    rows: prepared.rows,
+    acceptedPeople: accepted?.people ?? null,
+  });
+  const acceptedChecks: GateResult[] = [];
+  if (accepted !== null) {
+    const counts: AcceptedFilterCounts = {
+      peopleDropped: prepared.acceptedDroppedPeople.size,
+      ...prepared.acceptedCounts,
+      moneyCategoryBreakdowns: category.leftOutByAccepted,
+      moneySpendingLines: spendingLinesDropped,
+      moneySpendingPayees: spendingPayeesDropped,
+      moneyWinBenchmarkWinners: benchmarkWinnersDropped,
+    };
+    const droppedTotal = totalSetAside(counts);
+    const logPayload = { fullVersion: accepted.version, ...counts, total: droppedTotal };
+    if (droppedTotal > 0) {
+      ctx.log.warn('money.accepted_directory_filtered', logPayload);
+    } else {
+      ctx.log.info('money.accepted_directory_filtered', logPayload);
+    }
+    await ctx.bucket.putBytes(
+      bucketKeys.fundingReportKey(version, 'accepted-directory.json'),
+      Buffer.from(
+        `${JSON.stringify({ full_version: accepted.version, counts }, null, 2)}\n`,
+        'utf8',
+      ),
+      'application/json',
+    );
+    acceptedChecks.push({
+      name: 'accepted_directory',
+      passed: true,
+      detail: clipDetail(
+        `full=${accepted.version}; people_dropped=${String(counts.peopleDropped)}; rows_set_aside=${String(droppedTotal)}`,
+      ),
+    });
+  }
+  const checks = [
+    ...prepared.checks,
+    ...acceptedChecks,
+    ...category.checks,
+    ...benchmarkChecks,
+    ...spendingChecks,
+  ];
 
   const failed = checks.filter(blocking);
   if (failed.length > 0) {
@@ -910,7 +1089,7 @@ export async function runMoneyBundle(
   try {
     encoded = encodeAll(
       prepared.rows,
-      lobbyingListed ? lobbyingRows : null,
+      lobbyingListed ? prepared.lobbying : null,
       category.rows,
       benchmarks,
       spending,
@@ -1059,14 +1238,15 @@ async function categoryChecks(
     readonly previous: PreviousBundle | null;
     readonly built: MoneyRows;
     readonly rows: MoneyRows;
+    readonly acceptedPeople: ReadonlySet<string> | null;
   },
-): Promise<{ rows: CategoryRows | null; checks: GateResult[] }> {
+): Promise<{ rows: CategoryRows | null; checks: GateResult[]; leftOutByAccepted: number }> {
   const stateBreakdowns = input.states.flatMap((state) => state.breakdowns);
   const previousListed =
     input.previous?.manifest.files.some((file) => file.name === 'money_category_breakdowns') ??
     false;
   if (input.output === null && stateBreakdowns.length === 0 && !previousListed) {
-    return { rows: null, checks: [] };
+    return { rows: null, checks: [], leftOutByAccepted: 0 };
   }
   const files = opts.categoryFiles ?? (await loadCategoryFiles());
   // The repository's scheme, for a bundle whose categories output does not exist yet.
@@ -1081,10 +1261,11 @@ async function categoryChecks(
     schemeRows: () => scheme,
     builtPersonCycles: personCycleKeys(input.built.money_person_cycles),
     finalPersonCycles: personCycleKeys(input.rows.money_person_cycles),
+    acceptedPeople: input.acceptedPeople,
   });
   const rows = assembled.rows;
   if (rows === null) {
-    return { rows: null, checks: [] };
+    return { rows: null, checks: [], leftOutByAccepted: 0 };
   }
   const gate = categoryGate({
     categories: rows.donor_categories,
@@ -1103,6 +1284,7 @@ async function categoryChecks(
   }
   return {
     rows,
+    leftOutByAccepted: assembled.leftOutByAccepted ?? 0,
     checks: [
       assembled.leftOut === 0
         ? gate

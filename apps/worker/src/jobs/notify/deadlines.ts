@@ -2,6 +2,8 @@ import {
   NOTIFICATION_INSERT_MAX,
   REMINDER_THRESHOLDS,
   deadlineReminderRow,
+  electionStandsAloneSql,
+  electionStandsSql,
   insertNotificationRows,
 } from '@citizenrun/db';
 import type { Db, NotificationInsert, ReminderThreshold } from '@citizenrun/db';
@@ -82,6 +84,7 @@ type DeclaredRow = {
   declaration_id: string;
   user_id: string;
   office_id: string;
+  /** Null also when the stored election is retired or past (L-ballot-select rule 5). */
   stored_election_id: string | null;
   ballot_line: string | null;
   notification_settings: unknown;
@@ -119,6 +122,7 @@ async function declaredIds(
         join declarations d on d.office_id = o.id and d.ended_at is null
         join users u on u.id = d.user_id and u.status = 'active'
         where t.closes_on between ${window.from}::date and ${window.to}::date
+          and ${electionStandsAloneSql('e')}
           and d.id > ${after}::uuid
         order by d.id
         limit ${BATCH_SIZE}`,
@@ -128,7 +132,8 @@ async function declaredIds(
 }
 
 // The tracks the declarations' ballot lines select, in the window, ordered per declaration by
-// closing date then track, so the earliest closing track writes a shared key first.
+// closing date, the runner's own before the incumbent track, then track: of the tracks closing on
+// one day, which share a dedupe key, the first gives the row its closing time.
 async function declaredPairs(
   db: Db,
   ids: readonly string[],
@@ -136,7 +141,10 @@ async function declaredPairs(
 ): Promise<ReminderPair[]> {
   const candidates = await db.execute<DeclaredRow>(
     sql`select d.id as declaration_id, d.user_id, d.office_id,
-               d.election_id as stored_election_id, d.ballot_line,
+               (select s.id from elections s
+                where s.id = d.election_id and s.retired_at is null
+                  and s.election_date >= ${window.today}::date) as stored_election_id,
+               d.ballot_line,
                u.notification_settings, o.partisan, o.next_election_id, j.timezone,
                t.election_id, t.track,
                (select array_agg(ft.track order by ft.track) from filing_tracks ft
@@ -150,7 +158,7 @@ async function declaredPairs(
         join elections e on e.office_id = o.id and e.retired_at is null
         join filing_tracks t on t.election_id = e.id
           and t.closes_on between ${window.from}::date and ${window.to}::date
-        where d.id = any(${sql.param(ids)}::uuid[])`,
+        where d.id = any(${sql.param(ids)}::uuid[]) and ${electionStandsSql('e', 'j')}`,
     'objects',
   );
   const unchosen = [
@@ -161,9 +169,10 @@ async function declaredPairs(
   const electionsByOffice = new Map<string, ElectionFacts[]>();
   if (unchosen.length > 0) {
     const elections = await db.execute<ElectionRow>(
-      sql`select id, office_id, kind, party, filing_deadline::text as filing_deadline
-          from elections
-          where office_id = any(${sql.param(unchosen)}::uuid[]) and retired_at is null`,
+      sql`select e.id, e.office_id, e.kind, e.party, e.filing_deadline::text as filing_deadline
+          from elections e
+          where e.office_id = any(${sql.param(unchosen)}::uuid[]) and e.retired_at is null
+            and ${electionStandsAloneSql('e')}`,
       'objects',
     );
     for (const election of elections) {
@@ -194,6 +203,7 @@ async function declaredPairs(
     (a, b) =>
       compareText(a.declaration_id, b.declaration_id) ||
       compareText(a.closes_on, b.closes_on) ||
+      Number(a.track === 'incumbent') - Number(b.track === 'incumbent') ||
       compareText(a.track, b.track),
   );
   return kept.map((row) => ({
@@ -244,7 +254,7 @@ async function followedPairs(
         join users u on u.id = f.follower_id and u.status = 'active'
         where o.state = ${state} and o.retired_at is null and not o.placeholder
           and o.next_filing_deadline between ${window.from}::date and ${window.to}::date
-          and e.filing_deadline is not null
+          and e.filing_deadline is not null and ${electionStandsSql('e', 'j')}
           and not exists (select 1 from declarations d
                           where d.user_id = f.follower_id and d.office_id = o.id
                             and d.ended_at is null)
@@ -420,8 +430,9 @@ async function runFollowed(
 /**
  * J-notify.deadlines: the daily filing-deadline reminders at 30, 14, 7, 3 and 1 days, for declared
  * offices (the track the ballot line selects) and followed offices (the headline deadline), with a
- * push for both and the opted-in email for a declared office at 14 and 3 days. The dedupe key
- * makes a late, repeated or caught-up run correct; the log holds counts only.
+ * push for both and the opted-in email for a declared office at 14 and 3 days. The dedupe key, one
+ * per user, election, closing day and threshold, makes a late, repeated or caught-up run correct;
+ * the log holds counts only.
  */
 export const notifyDeadlines: JobDefinition<'notify.deadlines'> = {
   name: 'notify.deadlines',

@@ -5,8 +5,10 @@ import {
   formatNumber,
   isAbout,
   localDateTimeIn,
+  payMinimum,
+  sentOrNull,
 } from '@citizenrun/shared';
-import type { OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { OfficeSummary, PayMinimum, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
 import { dateLineFits } from '../regions/facts.tsx';
 import {
@@ -212,6 +214,44 @@ function payCaption(pay: OfficePay, office: OfficeSummary, t: TFunction, ctx: Ca
   }
 }
 
+/** The period of a legal pay minimum, as the line under its fact. */
+function payMinimumPeriod(min: PayMinimum, t: TFunction): string {
+  switch (min.period) {
+    case 'year':
+      return t('cards:run.captionYear');
+    case 'month':
+      return t('cards:run.captionMonth');
+    case 'meeting':
+      return t('cards:run.captionMeeting');
+    case 'day':
+      return t('cards:run.captionDay');
+    default:
+      return assertNever(min.period);
+  }
+}
+
+/**
+ * Pay as the first fact, where it is not known: the unknown phrase, or the least the law allows
+ * under a label that says so. The amount is whole, since a rounded one could claim more (D-1111).
+ */
+function payUnknownFact(min: PayMinimum | null, t: TFunction, ctx: CardContext): FactModel {
+  return min === null
+    ? {
+        kind: 'phrase',
+        phrase: t('common:notKnownYet'),
+        label: t('cards:fact.pay'),
+        dateLine: null,
+      }
+    : {
+        kind: 'figure',
+        value: moneyText(min.cents, ctx),
+        aboutWord: null,
+        label: t('cards:fact.payLeast'),
+        flag: false,
+        dateLine: payMinimumPeriod(min, t),
+      };
+}
+
 /** A figure for the big slot: in full, or compact only when it is too wide at the smallest size. */
 function bigFigure(
   full: string,
@@ -318,16 +358,43 @@ export function daysToFileFact(office: OfficeSummary, t: TFunction, ctx: CardCon
   }
 }
 
+/** The figure tile and the facts of an office whose government ended. */
+function endedFigures(t: TFunction): { big: BigNumberModel; facts: [FactModel, FactModel] } {
+  return {
+    big: { kind: 'unknown', phrase: t('cards:ended.phrase'), caption: t('cards:ended.caption') },
+    facts: [
+      {
+        kind: 'phrase',
+        phrase: t('cards:fact.filingClosed'),
+        label: t('cards:fact.filing'),
+        dateLine: null,
+      },
+      {
+        kind: 'phrase',
+        phrase: t('cards:fact.noneSet'),
+        label: t('cards:fact.nextElection'),
+        dateLine: null,
+      },
+    ],
+  };
+}
+
 /**
  * The big number and the two facts of an office. Unknown is said once: when pay is not known the
  * next known number takes the big slot under a caption that names only itself, and pay is the
- * first fact, as unknown. With nothing known the big slot says so for pay.
+ * first fact, as unknown or as the least the law allows. With nothing known the big slot says so
+ * for pay, and the least the law allows, where it is on file, is still the first fact. The office
+ * of a government that ended pays nothing, wins no votes and closes on no day, so it has none of
+ * the three (D-1111).
  */
 export function officeFigures(
   office: OfficeSummary,
   t: TFunction,
   ctx: CardContext,
 ): { big: BigNumberModel; facts: [FactModel, FactModel] } {
+  if (sentOrNull(office.endedOn) !== null) {
+    return endedFigures(t);
+  }
   const pay = officePay(office);
   const votes = votesFact(office, t, ctx);
   const days = daysToFileFact(office, t, ctx);
@@ -356,12 +423,9 @@ export function officeFigures(
       facts: [votes, days],
     };
   }
-  const payUnknown: FactModel = {
-    kind: 'phrase',
-    phrase: t('common:notKnownYet'),
-    label: t('cards:fact.pay'),
-    dateLine: null,
-  };
+  // The least the law allows never takes the slot of a number that is known (D-1111).
+  const min = payMinimum(office);
+  const payUnknown = payUnknownFact(min, t, ctx);
   const electoral = electoralVotesIn('big', office, t);
   if (electoral !== null) {
     return {
@@ -408,6 +472,7 @@ export function officeFigures(
       phrase: t('common:notKnownYet'),
       caption: t('cards:run.captionPayOnly'),
     },
-    facts: [votes, days],
+    // The votes are not known here either: a legal minimum says more than a second unknown.
+    facts: [min === null ? votes : payUnknown, days],
   };
 }

@@ -213,3 +213,22 @@ it('distinguishes a confirmed rejected first full from a missing worker report',
   expect(failedNames(await runBundle(bucket))).toEqual(['active_full_references']);
   expect(await recordsBundleKeys(bucket)).toEqual([]);
 });
+
+it('uses the current wall clock rather than process start when checking the worker report', async () => {
+  const bucket = createMemoryBucket();
+  await writeHome(bucket);
+  const processStart = '2026-12-21T18:44:02.000Z';
+  const reportCheckedAt = '2026-12-21T18:45:10.000Z';
+  const readAt = '2026-12-21T18:48:00.000Z';
+  const failed = receipt(older, reportCheckedAt);
+  await bucket.putJson(
+    BUNDLE_LOAD_STATUS_KEY,
+    { ...failed, loads: failed.loads.map((r) => ({ ...r, active: null })) },
+    BundleLoadStatusSchema,
+  );
+  const outcome = await runBundle(bucket, {
+    now: processStart,
+    clock: () => new Date(readAt),
+  });
+  expect(failedNames(outcome)).toEqual(['active_full_references']);
+});

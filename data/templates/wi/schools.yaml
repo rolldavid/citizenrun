@@ -54,9 +54,29 @@ government_types:
           quote: 'The regular terms of board members shall be 4 years.'
           citation: 'Wis. Stat. 119.08(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 4
+              day: 22
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 5
+              day: 7
+              year_offset: 0
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/119.10
+          quote: Annually, no earlier than the 4th Monday in April and no later than the first Monday in May, the board shall hold its organizational meeting
+          citation: Wis. Stat. 119.10(2)
         schedule: 'wi_school_spring'
         track_set: 'wi_school_spring'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         # D-942: the board's own powers (119.16(1m), 119.46(1), 119.18(10)(b)) and its seat on a
         # tax incremental district's joint review board (66.1105(4m)(a)).
         powers:
@@ -122,9 +142,29 @@ government_types:
           quote: 'The regular terms of board members shall be 4 years.'
           citation: 'Wis. Stat. 119.08(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 4
+              day: 22
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 5
+              day: 7
+              year_offset: 0
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/119.10
+          quote: Annually, no earlier than the 4th Monday in April and no later than the first Monday in May, the board shall hold its organizational meeting
+          citation: Wis. Stat. 119.10(2)
         schedule: 'wi_school_spring'
         track_set: 'wi_school_spring'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         # D-942: the board's own powers (119.16(1m), 119.46(1), 119.18(10)(b)) and its seat on a
         # tax incremental district's joint review board (66.1105(4m)(a)).
         powers:
@@ -172,6 +212,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [3, 5, 7, 9]
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/120/i/01'
+          quote: 'may have 3, 5, 7 or 9 school board members'
+          citation: 'Wis. Stat. 120.01(2)'
         stagger: []
         term_years:
           value: 3
@@ -192,7 +237,11 @@ government_types:
           citation: 'Wis. Stat. 120.06(4)'
         schedule: 'wi_school_spring'
         track_set: 'wi_school_spring'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         # D-942: the board's own powers (118.24(1); 120.12(3)(a) and (4m), which 120.44(2) gives a
         # unified board too) and its seat on a tax incremental district's joint review board
         # (66.1105(4m)(a)).
@@ -231,7 +280,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
   # Technical college districts: the district board is appointed (38.10).
   - key: 'technical-college-district'
     kind: 'school_district'

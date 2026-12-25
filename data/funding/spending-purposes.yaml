@@ -3,18 +3,18 @@
 - { text: 'DIGITAL ADVERTISING', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'PAYROLL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MEDIA', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'MEDIA ADVERTISING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MEDIA ADVERTISING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'TV ADVERTISING', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'PAYROLL TAXES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING CONSULTING', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'ONLINE ADVERTISING', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'POSTAGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ADVERTISING', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAIL', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'DIRECT MAIL', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'CREDIT CARD PAYMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SALARY', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DIGITAL CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'ONLINE FUNDRAISING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'ONLINE FUNDRAISING', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'POLLING', purpose: polling, decided_on: '2026-12-21' }
 - { text: 'LEGAL CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PRINTING', purpose: administrative, decided_on: '2026-12-21' }
@@ -23,9 +23,9 @@
 - { text: 'MEDIA PRODUCTION', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'MERCHANT FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'LEGAL SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAIL PRINTING POSTAGE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAIL SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DIGITAL FUNDRAISING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'DIRECT MAIL PRINTING POSTAGE', purpose: advertising, decided_on: '2026-12-24' }
+- { text: 'DIRECT MAIL SERVICES', purpose: advertising, decided_on: '2026-12-24' }
+- { text: 'DIGITAL FUNDRAISING', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'CANVASSING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CREDIT CARD PROCESSING FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SMS ADVERTISING', purpose: advertising, decided_on: '2026-12-21' }
@@ -39,21 +39,21 @@
 - { text: 'PAID MEDIA', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'CREDIT CARD PROCESSING FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TRAVEL', purpose: travel, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAIL PRODUCTION', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'DIRECT MAIL PRODUCTION', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'SERVICE FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING SERVICES', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'PAYROLL SEE BELOW IF ITEMIZED', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TELEVISION ADVERTISING', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'TEXT MESSAGING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'TEXT MESSAGING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'RENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'RESEARCH', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TELEMARKETING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DATA SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FINANCE CONSULTING', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'MEDIA PLACEMENT', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MEDIA PLACEMENT', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'FUNDRAISING FEES', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'IN KIND CONTRIBUTION', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'MEDIA CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MEDIA CONSULTING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'ADVERTISING DIGITAL', purpose: advertising, decided_on: '2026-12-21' }
 - {
     text: 'CREDIT CARD PAYMENT SEE BELOW IF ITEMIZED',
@@ -66,14 +66,14 @@
 - { text: 'DATA SERVICE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SURVEY RESEARCH', purpose: polling, decided_on: '2026-12-21' }
 - { text: 'AD BUY', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'PRINTING POSTAGE', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'PRINTING POSTAGE', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'CREDIT CARD PAYMENT SEE BELOW', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'TEXTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'TEXTING SERVICES', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'STRATEGIC CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ADVERTISING TELEVISION', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'DIGITAL ADS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'RESEARCH CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DIGITAL CONSULTING SERVICES', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'DIGITAL CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'DIGITAL ACQUISITION', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING CONSULTANT', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'DIGITAL SERVICES', purpose: administrative, decided_on: '2026-12-21' }
@@ -83,7 +83,7 @@
 - { text: 'VENUE RENTAL AND CATERING', purpose: events, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'HEALTH INSURANCE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'TEXT MESSAGING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'TEXT MESSAGING SERVICES', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'STRATEGIC CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'LEGAL FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAYROLL SEE DETAILS', purpose: administrative, decided_on: '2026-12-21' }
@@ -94,10 +94,10 @@
 - { text: 'TRAVEL AIR', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'BANK FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'POSTAGE SHIPPING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CATERING', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'CATERING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'VIDEO PRODUCTION SERVICES', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'DIGITAL FUNDRAISING FEES', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAIL POSTAGE', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'DIRECT MAIL POSTAGE', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'CREDIT CARD MERCHANT FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'RESEARCH SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SECURITY SERVICES', purpose: administrative, decided_on: '2026-12-21' }
@@ -110,24 +110,24 @@
 - { text: 'DIGITAL FUNDRAISING CONSULTING', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'TRAVEL EXPENSES', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'CREDIT CARD FEES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT PRODUCTION', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT PRODUCTION', purpose: events, decided_on: '2026-12-24' }
 - { text: 'FIELD CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'COMPUTER EQUIPMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'BANK FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MANAGEMENT CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TRANSPORTATION', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING PHONE CALLS', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'DIRECT MARKETING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'DIRECT MARKETING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'RADIO ADVERTISING', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'DATABASE SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'VIDEO PRODUCTION', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'MEDIA PRODUCTION SERVICES', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAIL EXPENSE', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'DIRECT MAIL EXPENSE', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'GENERAL CAMPAIGN CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ACCOUNTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PROCESSING FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAYROLL TAX', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CONSULTANT MEDIA', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'CONSULTANT MEDIA', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'MEDIA TIME BUY', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'EMPLOYEE BENEFITS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SOFTWARE SUBSCRIPTION', purpose: administrative, decided_on: '2026-12-21' }
@@ -138,16 +138,16 @@
     decided_on: '2026-12-21',
   }
 - { text: 'CONSULTANT FUNDRAISING', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'POSTAGE DELIVERY', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'POSTAGE DELIVERY', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'CONTRIBUTION', purpose: contributions, decided_on: '2026-12-21' }
 - { text: 'ADVERTISING EXPENSE', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'EMAIL SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CANVASSING SERVICES', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'CANVASSING SERVICES', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'AD PRODUCTION', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'GENERAL STRATEGY CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PROCESSING FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DONOR MEMENTOS', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'PHONE BANKS', purpose: events, decided_on: '2026-12-21' }
+- { text: 'PHONE BANKS', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'CC TRANSACTION FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TRAVEL AIRFARE', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'WEB SERVICE', purpose: administrative, decided_on: '2026-12-21' }
@@ -156,9 +156,9 @@
 - { text: 'OFFICE RENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'COMPUTER SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TV AD BUY', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'TEXTING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'TEXTING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'INTERNET ADVERTISING', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'MERCHANDISE FEES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MERCHANDISE FEES', purpose: materials, decided_on: '2026-12-24' }
 - { text: 'FACILITY RENTAL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SOFTWARE RENTAL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING EXPENSES', purpose: fundraising, decided_on: '2026-12-21' }
@@ -175,13 +175,13 @@
   }
 - { text: 'PRINTING COPYING', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'POLITICAL CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAIL PRINTING', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'DIRECT MAIL PRINTING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'DIGITAL AD BUY', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'CONSULTANT DIGITAL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'LODGING', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'DATA ANALYTICS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SUBSCRIPTION', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'JFC FUNDRAISING CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'JFC FUNDRAISING CONSULTING', purpose: fundraising, decided_on: '2026-12-24' }
 - {
     text: 'CREDIT CARD PAYMENT VENDORS THAT AGGREGATE OVER 200 LISTED BELOW',
     purpose: administrative,
@@ -198,20 +198,20 @@
     purpose: administrative,
     decided_on: '2026-12-21',
   }
-- { text: 'DIGITAL MARKETING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'DIGITAL MARKETING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'ONLINE PROCESSING FEE', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'PAYROLL SEE MEMOS', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'FACILITY RENTAL CATERING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'FACILITY RENTAL CATERING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'IN KIND', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'MEDIA SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MEDIA SERVICES', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'MEDIA ADVERTISEMENT', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'DIGITAL MEDIA SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'DIGITAL MEDIA SERVICES', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'SURVEY', purpose: polling, decided_on: '2026-12-21' }
-- { text: 'EVENT CATERING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT CATERING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'TELEPHONE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING CONSULTING AND EXPENSES', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'GOTV PHONE CALLS', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAIL CONSULTING', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'GOTV PHONE CALLS', purpose: advertising, decided_on: '2026-12-24' }
+- { text: 'DIRECT MAIL CONSULTING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'PRINTING AND POSTAGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PRINTING EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CONSULTING POLITICAL STRATEGY', purpose: administrative, decided_on: '2026-12-21' }
@@ -224,18 +224,18 @@
     decided_on: '2026-12-21',
   }
 - { text: 'SITE RENTAL', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'PAC FUNDRAISING CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'POSTAGE PRINTING', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'PAC FUNDRAISING CONSULTING', purpose: fundraising, decided_on: '2026-12-24' }
+- { text: 'POSTAGE PRINTING', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'FUNDRAISING', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAIL FUNDRAISING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'DIRECT MAIL FUNDRAISING', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'WEBSITE CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WEBSITE SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PRINTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'COMMUNICATION SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'MERCHANDISE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MERCHANDISE', purpose: materials, decided_on: '2026-12-24' }
 - { text: 'PAYROLL SEE MEMO ENTRIES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DIGITAL STRATEGY CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DIGITAL ADVERTISEMENT', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'DIGITAL ADVERTISEMENT', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'CONSULTANT COMPLIANCE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ADMINISTRATIVE CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING CONSULTING EXPENSES', purpose: fundraising, decided_on: '2026-12-21' }
@@ -243,18 +243,18 @@
 - { text: 'DIGITAL ADVERTISING SERVICES', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'SOFTWARE LICENSING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MERCHANT PROCESSING FEES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CONTRIBUTION PROCESSING FEES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'CONTRIBUTION PROCESSING FEES', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'ONLINE ADS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'DATA MANAGEMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MAIL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'COMMUNICATION CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DIGITAL MEDIA CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'DIGITAL MEDIA CONSULTING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'PAC STRATEGY CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT SEE BELOW IF ITEMIZED', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TRANSPORTATION SERVICES', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'STIPEND', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WAGES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'WEB ADS', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'WEB ADS', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'MEDIA PRODUCTION COSTS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'EQUIPMENT RENTAL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ADVERTISEMENT', purpose: advertising, decided_on: '2026-12-21' }
@@ -263,17 +263,17 @@
 - { text: 'SOFTWARE SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SEE MEMO ENTRIES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TECHNOLOGY CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'FACILITY RENTAL CATERING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'FACILITY RENTAL CATERING SERVICES', purpose: events, decided_on: '2026-12-24' }
 - { text: 'DATABASE MANAGEMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ADVERTISING RADIO', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'PRINTING DESIGN SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'PAC FUNDRAISING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'PAC FUNDRAISING SERVICES', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'PAYROLL TAXES WITHHOLDINGS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DATA MANAGEMENT SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'INTEREST', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ACCOUNTING COMPLIANCE SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TEXT MESSAGES', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'MEDIA CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MEDIA CONSULTING SERVICES', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'TAX PAYMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CREDIT CARD SEE BELOW', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CONSULTING COMMUNICATIONS', purpose: administrative, decided_on: '2026-12-21' }
@@ -284,10 +284,10 @@
 - { text: 'FINANCE CONSULTING TRAVEL', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'PAC DIGITAL CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PRINTING OF CAMPAIGN MATERIALS', purpose: materials, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAILING SERVICES', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'DIRECT MAILING SERVICES', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'MERCHANT SERVICE FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING CONSULTING FEES', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'FUNDRAISING CONSULTING TRAVEL', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'FUNDRAISING CONSULTING TRAVEL', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'EMAIL ACQUISITION', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'AIRFARE', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'COMMUNICATIONS CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
@@ -300,9 +300,9 @@
 - { text: 'AIR TRAVEL', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'DATABASE MANAGEMENT SERVICE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'LEGAL AND COMPLIANCE SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT TICKETS', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAILING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'TEXTING SERVICE', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'EVENT TICKETS', purpose: events, decided_on: '2026-12-24' }
+- { text: 'DIRECT MAILING', purpose: advertising, decided_on: '2026-12-24' }
+- { text: 'TEXTING SERVICE', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'PRINTING CAMPAIGN MATERIALS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'LIST PURCHASE', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'DIGITAL CONSULTING ADVERTISING', purpose: administrative, decided_on: '2026-12-21' }
@@ -313,30 +313,30 @@
 - { text: 'RESEARCH CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING MAIL', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'ADVERTISING PRODUCTION', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'FUNDRAISING CONSULTING FEE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'FUNDRAISING CONSULTING FEE', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'MILEAGE REIMBURSEMENT', purpose: travel, decided_on: '2026-12-21' }
-- { text: 'EVENT SPONSORSHIP', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT SPONSORSHIP', purpose: events, decided_on: '2026-12-24' }
 - { text: 'PHOTOGRAPHY SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SEE MEMO ITEMS', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'TRAVEL EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'TRAVEL EXPENSE', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'ONLINE CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT CONSULTING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'VIDEOGRAPHY SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'BUILDING MAINTENANCE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT SUPPLIES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT SUPPLIES', purpose: events, decided_on: '2026-12-24' }
 - { text: 'CONSULTANT COMMUNICATIONS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ACCOUNTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAIL EXPENSES', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'DIRECT MAIL EXPENSES', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'FOOD BEVERAGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'COMPLIANCE SOFTWARE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAIL PRODUCTION POSTAGE', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'DIRECT MAIL PRODUCTION POSTAGE', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'EARMARK PROCESSING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'EMAIL LIST ACQUISITION', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'CONSULTING DIGITAL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING SOFTWARE', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAIL PRINTING AND POSTAGE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'DIRECT MAIL PRINTING AND POSTAGE', purpose: advertising, decided_on: '2026-12-24' }
 - {
     text: 'POLITICAL STRATEGY CONSULTING TRAVEL',
     purpose: administrative,
@@ -359,10 +359,10 @@
 - { text: 'DIGITAL CONSULTANT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MANAGEMENT SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FILING FEE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'SOCIAL MEDIA CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'SOCIAL MEDIA CONSULTING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'EARMARK FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'EMAIL PLATFORM', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'MERCHANDISE FULFILLMENT', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'MERCHANDISE FULFILLMENT', purpose: materials, decided_on: '2026-12-24' }
 - { text: 'MARKETING', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'PER DIEM', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'YARD SIGNS', purpose: materials, decided_on: '2026-12-21' }
@@ -372,17 +372,13 @@
     purpose: administrative,
     decided_on: '2026-12-21',
   }
-- { text: 'MAILING', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'PRINTING SHIPPING', purpose: fundraising, decided_on: '2026-12-21' }
-- {
-    text: 'FUNDRAISING CONSULTING TRAVEL CATERING',
-    purpose: administrative,
-    decided_on: '2026-12-21',
-  }
-- { text: 'PEER TO PEER TEXTING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MAILING', purpose: advertising, decided_on: '2026-12-24' }
+- { text: 'PRINTING SHIPPING', purpose: administrative, decided_on: '2026-12-24' }
+- { text: 'FUNDRAISING CONSULTING TRAVEL CATERING', purpose: fundraising, decided_on: '2026-12-24' }
+- { text: 'PEER TO PEER TEXTING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'SIGNS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'MILEAGE', purpose: travel, decided_on: '2026-12-21' }
-- { text: 'VOTER OUTREACH SERVICES', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'VOTER OUTREACH SERVICES', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'GOTV CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SEE MEMOS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CREDIT CARD', purpose: administrative, decided_on: '2026-12-21' }
@@ -392,19 +388,19 @@
 - { text: 'CAMPAIGN LITERATURE', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'STRATEGIC PLANNING CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DATA CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CONSULTING MEDIA', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'CONSULTING MEDIA', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'CAGING SERVICES', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'ADMINISTRATIVE SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TELEPHONE CALLS', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'PHONE CALLS', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'PHONE CALLS', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'ACCOUNTING COMPLIANCE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FIELD CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'EVENT SPACE RENTAL', purpose: events, decided_on: '2026-12-21' }
 - { text: 'TRAVEL REIMBURSEMENT', purpose: travel, decided_on: '2026-12-21' }
-- { text: 'SMS MESSAGING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'SMS MESSAGING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'DIGITAL ADVERTISEMENTS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'SIGNATURE GATHERING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'TEXT MESSAGE SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'TEXT MESSAGE SERVICES', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'ACCOUNTING FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ONLINE PROCESSING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN STRATEGY CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
@@ -412,7 +408,7 @@
 - { text: 'VOTER FILE ACCESS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DIGITAL PRODUCTION', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'PAYMENT PROCESSING FEES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'MARKETING CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MARKETING CONSULTING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'TV ADS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'RELOCATION STIPEND', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DUES AND SUBSCRIPTIONS', purpose: administrative, decided_on: '2026-12-21' }
@@ -427,7 +423,7 @@
 - { text: 'COMPLIANCE CONSULTING POSTAGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PETITIONING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ADVERTISING PRINT', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'MESSAGE PHONE CALLS', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MESSAGE PHONE CALLS', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'POLITICAL CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'EVENT PRODUCTION SERVICES', purpose: events, decided_on: '2026-12-21' }
 - { text: 'PAYROLL BELOW IF ITEMIZED', purpose: administrative, decided_on: '2026-12-21' }
@@ -445,17 +441,17 @@
 - { text: 'FUNDRAISING CONSULTING CATERING TRAVEL', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'INTERNET SERVICE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAYROLL TAXES AND FEES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'PAC POLLING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'PAC POLLING', purpose: polling, decided_on: '2026-12-24' }
 - { text: 'MAILING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING CONSULTING CATERING', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'INCOME TAX', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PHOTOGRAPHY', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CATERING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'CATERING SERVICES', purpose: events, decided_on: '2026-12-24' }
 - { text: 'GRAPHIC DESIGN', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TRAVEL LODGING', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'JFC CC TRANSACTION FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MAILERS', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'EVENT SECURITY', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT SECURITY', purpose: events, decided_on: '2026-12-24' }
 - { text: 'SUBSCRIPTIONS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'STAFF PAYROLL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN MANAGEMENT SERVICES', purpose: administrative, decided_on: '2026-12-21' }
@@ -465,7 +461,7 @@
 - { text: 'STORAGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TRAVEL GROUND TRANSPORTATION', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'DIGITAL FUNDRAISING CONSULTANT', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'IN KIND VOTER FILE ACCESS', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'IN KIND VOTER FILE ACCESS', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'PAYROLL FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ONLINE FUNDRAISING FEES', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'COMMUNICATIONS SERVICES', purpose: administrative, decided_on: '2026-12-21' }
@@ -476,14 +472,14 @@
 - { text: 'CAMPAIGN CONSULTING FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAC POSTAGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'MEDIA CONSULTANT', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MEDIA CONSULTANT', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'COMPUTER SUPPORT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TV PRODUCTION', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'CAMPAIGN APPAREL', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'PHONE BANKING', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'CAMPAIGN APPAREL', purpose: materials, decided_on: '2026-12-24' }
+- { text: 'PHONE BANKING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'CREDIT CARD PAYMENT SEE MEMO ITEMS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'UNLIMITED TRANSFER', purpose: transfers, decided_on: '2026-12-21' }
-- { text: 'EVENT PLANNING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT PLANNING SERVICES', purpose: events, decided_on: '2026-12-24' }
 - { text: 'COMPLIANCE AND ACCOUNTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - {
     text: 'COMPLIANCE CONSULTING DELIVERY SERVICE',
@@ -521,18 +517,18 @@
 - { text: 'COMMUNICATIONS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MAILING LIST RENTAL', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'ADVERTISING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'TRANSPORTATION SERVICE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CATERING FACILITY RENTAL', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'TRANSPORTATION SERVICE', purpose: travel, decided_on: '2026-12-24' }
+- { text: 'CATERING FACILITY RENTAL', purpose: events, decided_on: '2026-12-24' }
 - { text: 'PAYROLL TAXES FEES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'SOCIAL MEDIA CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'SMS TEXTING', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'SOCIAL MEDIA CONSULTING SERVICES', purpose: advertising, decided_on: '2026-12-24' }
+- { text: 'SMS TEXTING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'EVENT ENTERTAINMENT', purpose: events, decided_on: '2026-12-21' }
 - { text: 'DIRECT MAIL PROCESSING', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'EMAIL FUNDRAISING', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'PAYROLL SERVICE FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'STRATEGIC CAMPAIGN CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAC MANAGEMENT CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT FACILITY RENTAL', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT FACILITY RENTAL', purpose: events, decided_on: '2026-12-24' }
 - { text: 'WEBSITE DESIGN', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'POLLING RESEARCH', purpose: polling, decided_on: '2026-12-21' }
 - { text: 'BANK CHARGES', purpose: administrative, decided_on: '2026-12-21' }
@@ -549,11 +545,11 @@
 - { text: 'GENERAL CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'LIST AQUISITION', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'CAGING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'CAGING', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'INCOME TAXES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAGING AND ESCROW', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'DIGITAL ADVERTISING CONSULTING', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'EVENT SITE RENTAL', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT SITE RENTAL', purpose: events, decided_on: '2026-12-24' }
 - { text: 'MEETING EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'LEGAL AND TREASURY FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT TRAVEL', purpose: travel, decided_on: '2026-12-21' }
@@ -573,12 +569,12 @@
 - { text: 'MEMBERSHIP DUES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAYROLL WAGES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PRINTING MAILING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CATERING EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'CATERING EXPENSE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'CONSULTING COMPLIANCE', purpose: administrative, decided_on: '2026-12-21' }
 - {
     text: 'CONSULTING FEES AND REIMBURSED EXPENSES',
-    purpose: fundraising,
-    decided_on: '2026-12-21',
+    purpose: administrative,
+    decided_on: '2026-12-24',
   }
 - { text: 'DIGITAL MEDIA PRODUCTION', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'REIMBURSABLE EXPENSES', purpose: administrative, decided_on: '2026-12-21' }
@@ -590,7 +586,7 @@
 - { text: 'FUNDRAISING EVENT EXPENSES', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN WORKER', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAC PRINTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'POSTAGE AND SHIPPING', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'POSTAGE AND SHIPPING', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'INTERNET SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PRINT EXPENSE', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'IN KIND CATERING', purpose: events, decided_on: '2026-12-21' }
@@ -608,13 +604,13 @@
 - { text: 'PAC ACCOUNTING COMPLIANCE SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TV AD PRODUCTION', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'COMPLIANCE CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'COLLATERAL SIGNS', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'COLLATERAL SIGNS', purpose: materials, decided_on: '2026-12-24' }
 - { text: 'BILLBOARDS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'RADIO ADS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'VENUE RENTAL', purpose: events, decided_on: '2026-12-21' }
 - { text: 'ONLINE PROCESSING FEES', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'OPERATIONS CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'TEXT MESSAGING SERVICE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'TEXT MESSAGING SERVICE', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'CATERING EVENTS', purpose: events, decided_on: '2026-12-21' }
 - { text: 'FOOD AND BEVERAGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN SIGNS', purpose: materials, decided_on: '2026-12-21' }
@@ -636,7 +632,7 @@
 - { text: 'MEDIA PRODUCTION TRAVEL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CREDIT PROCESSING FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CC PROCESSING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'FUNDRAISING CONSULTING POSTAGE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'FUNDRAISING CONSULTING POSTAGE', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'QUALIFYING FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'OFFICE MAINTENANCE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TRAVEL FOOD BEVERAGE', purpose: travel, decided_on: '2026-12-21' }
@@ -647,12 +643,12 @@
 - { text: 'FUNDRAISING EVENT CATERING', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'FIELD CONSULTANT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TRAVEL MILEAGE', purpose: travel, decided_on: '2026-12-21' }
-- { text: 'RESEARCH POLLING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CATERING FOOD BEVERAGE', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'RESEARCH POLLING', purpose: polling, decided_on: '2026-12-24' }
+- { text: 'CATERING FOOD BEVERAGE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'PAC ACCOUNTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'UNION DUES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DIGITAL MANAGEMENT', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT SPONSOR', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT SPONSOR', purpose: events, decided_on: '2026-12-24' }
 - { text: 'JANITORIAL SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CONSULTING FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAC LEGAL FEES', purpose: administrative, decided_on: '2026-12-21' }
@@ -663,13 +659,13 @@
 - { text: 'CONTRIBUTION PROCESSING FEE', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'TRAVEL STIPEND', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'EXPENSE REIMBURSEMENT SEE MEMOS', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'POSTAGE AND DELIVERY', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'POSTAGE AND DELIVERY', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'EVENT VENUE RENTAL', purpose: events, decided_on: '2026-12-21' }
 - { text: 'IN KIND TRAVEL', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'PRODUCTION', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'FIELD WORK', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING RETAINER', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'POLLING CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'POLLING CONSULTING', purpose: polling, decided_on: '2026-12-24' }
 - { text: 'MERCHANT BANK PROCESSING FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CONTRIBUTION PROCESSING', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'INTERNET ACCESS', purpose: administrative, decided_on: '2026-12-21' }
@@ -683,20 +679,16 @@
 - { text: 'STRATEGIC COMMUNICATIONS CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - {
     text: 'FUNDRAISING CONSULTING EVENT CATERING TRAVEL',
-    purpose: administrative,
-    decided_on: '2026-12-21',
+    purpose: fundraising,
+    decided_on: '2026-12-24',
   }
-- {
-    text: 'FUNDRAISING CONSULTING EVENT CATERING',
-    purpose: administrative,
-    decided_on: '2026-12-21',
-  }
+- { text: 'FUNDRAISING CONSULTING EVENT CATERING', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'CAMPAIGN CONSULTANT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SOFTWARE SUPPORT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ONLINE ADVERTISEMENTS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'FEDERAL TAXES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DATA PURCHASE', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'MAIL PRODUCTION', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'DATA PURCHASE', purpose: administrative, decided_on: '2026-12-24' }
+- { text: 'MAIL PRODUCTION', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'TELECOMMUNICATION SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CONSULTING FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'RADIO AD BUY', purpose: advertising, decided_on: '2026-12-21' }
@@ -705,7 +697,7 @@
 - { text: 'TRAINING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN ADVERTISING', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'TELEPHONE EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'ADVERTISING MARKETING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'ADVERTISING MARKETING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'COMMUNICATION CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WEBSITE HOSTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TELEPHONE SERVICE', purpose: administrative, decided_on: '2026-12-21' }
@@ -713,17 +705,17 @@
 - { text: 'PAC LEGAL SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'COMPLIANCE SERVICES POSTAGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MERCHANT PROCESSING FEE', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'IN KIND EVENT CATERING', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'IN KIND EVENT CATERING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'EVENT EXPENSES', purpose: events, decided_on: '2026-12-21' }
 - { text: 'PAC COMPLIANCE SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ORGANIZING CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'STRATEGY CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DATABASE SUPPORT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'RADIO BUY', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'CATERING MEALS', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'CATERING MEALS', purpose: events, decided_on: '2026-12-24' }
 - { text: 'REGISTRATION FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAYROLL SALARY', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'SURVEYS', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'SURVEYS', purpose: polling, decided_on: '2026-12-24' }
 - { text: 'ACCOUNTING REPORTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CREDIT CARD FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'POLITICAL CONSULTANT', purpose: administrative, decided_on: '2026-12-21' }
@@ -735,13 +727,13 @@
   }
 - { text: 'VOTER OUTREACH', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TELECOMMUNICATIONS SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT PLANNING', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'EVENT PLANNING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'DATABASE FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SOCIAL MEDIA', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'DIGITAL AD PRODUCTION', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'GOTV CALLS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ACCOUNTING CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT VENUE', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'EVENT VENUE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'EVENT SPACE', purpose: events, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING CATERING', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'IN KIND TRAVEL EXPENSES', purpose: travel, decided_on: '2026-12-21' }
@@ -754,7 +746,7 @@
 - { text: 'PRINTING STICKERS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT SEE MEMOS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TRANSPORTATION SVC', purpose: travel, decided_on: '2026-12-21' }
-- { text: 'SOCIAL MEDIA MANAGEMENT', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'SOCIAL MEDIA MANAGEMENT', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'ADS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'PHONEBANKING', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISER CATERING EXPENSE', purpose: fundraising, decided_on: '2026-12-21' }
@@ -773,10 +765,10 @@
 - { text: 'STAFFING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ACCOUNTING AND COMPLIANCE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WEB ADVERTISING', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'MARKETING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MARKETING SERVICES', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'NEWSPAPER ADS', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'ROBOCALLS', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DIRECT MAIL SERVICE', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'ROBOCALLS', purpose: advertising, decided_on: '2026-12-24' }
+- { text: 'DIRECT MAIL SERVICE', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'OFFICE UTILITIES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'LEGAL CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'INTERNET', purpose: administrative, decided_on: '2026-12-21' }
@@ -788,17 +780,17 @@
 - { text: 'FINANCE CONSULTANT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'BOOKKEEPING COMPLIANCE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DESIGN CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'SOCIAL MEDIA SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'SOCIAL MEDIA SERVICES', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'COMMUNICATIONS CONSULTING TRAVEL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SECURITY DEPOSIT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PARKING', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'GENERAL POLITICAL CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'E MARKETING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'E MARKETING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'CAMPAIGN STRATEGY', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAC MANAGEMENT SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT DEPOSIT', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'EVENT DEPOSIT', purpose: events, decided_on: '2026-12-24' }
 - { text: 'PRINT ADS', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'RECEPTION CATERING', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'RECEPTION CATERING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'VOTER CONTACT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ADMINISTRATIVE CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN STAFF', purpose: administrative, decided_on: '2026-12-21' }
@@ -809,8 +801,8 @@
     decided_on: '2026-12-21',
   }
 - { text: 'TRANSLATION SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT EXPENSE CATERING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'PAC LODGING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT EXPENSE CATERING', purpose: events, decided_on: '2026-12-24' }
+- { text: 'PAC LODGING', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'PROFESSIONAL FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PRODUCTION COSTS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT ITEMIZED BELOW', purpose: administrative, decided_on: '2026-12-21' }
@@ -829,9 +821,9 @@
 - { text: 'FUNDRAISING EVENT VENUE RENTAL', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'ATTORNEY FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'VAN ACCESS', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT TICKET', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT TICKET', purpose: events, decided_on: '2026-12-24' }
 - { text: 'FUNDRAISING CONSULTING EXPENSE', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'PAC EVENT CATERING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'PAC EVENT CATERING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'CAMPAIGN PARAPHERNALIA', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'VIDEO', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'DIGITAL', purpose: administrative, decided_on: '2026-12-21' }
@@ -844,21 +836,21 @@
 - { text: 'COMPLIANCE DATABASE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN RESEARCH', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WEBSITE DESIGN SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'REIMBURSEMENT CATERING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'MAILING EXPENSES', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'REIMBURSEMENT CATERING', purpose: events, decided_on: '2026-12-24' }
+- { text: 'MAILING EXPENSES', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'CANDIDATE STATEMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'EMAIL HOSTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WORKERS COMPENSATION', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'FUNDRAISING EVENT TICKETS', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'FUNDRAISING EVENT TICKETS', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'CAMPAIGN MANAGER SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TRANSACTION FEES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'STRATEGY CONSULTING EXPENSES', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'FUNDRAISING CONSULTANT EXPENSES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'STRATEGY CONSULTING EXPENSES', purpose: administrative, decided_on: '2026-12-24' }
+- { text: 'FUNDRAISING CONSULTANT EXPENSES', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'EVENT REGISTRATION', purpose: events, decided_on: '2026-12-21' }
 - { text: 'COMPLIANCE REPORTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'COMPLIANCE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'EMPLOYEE HEALTH INSURANCE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT SPACE RENTAL CATERING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT SPACE RENTAL CATERING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'BILLBOARD', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'PHONES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'IN KIND FOOD BEVERAGE', purpose: administrative, decided_on: '2026-12-21' }
@@ -868,19 +860,19 @@
 - { text: 'ACTBLUE FEES', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'ROOM RENTAL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'NON FEDERAL CONTRIBUTION', purpose: contributions, decided_on: '2026-12-21' }
-- { text: 'EVENT VENUE AND CATERING', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'EVENT SPACE CATERING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT SPACE AND CATERING', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'EVENT CATERING SITE RENTAL', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT VENUE AND CATERING', purpose: events, decided_on: '2026-12-24' }
+- { text: 'EVENT SPACE CATERING', purpose: events, decided_on: '2026-12-24' }
+- { text: 'EVENT SPACE AND CATERING', purpose: events, decided_on: '2026-12-24' }
+- { text: 'EVENT CATERING SITE RENTAL', purpose: events, decided_on: '2026-12-24' }
 - { text: 'WEBSITE MAINTENANCE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PRODUCTION SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FELLOWSHIP STIPEND', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT COSTS', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'EVENT COSTS', purpose: events, decided_on: '2026-12-24' }
 - { text: 'EMAIL SERVICE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT FOOD AND BEVERAGE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'SMS SERVICES', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'EVENT FOOD AND BEVERAGE', purpose: events, decided_on: '2026-12-24' }
+- { text: 'SMS SERVICES', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'STAFF', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT REGISTRATION FEE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT REGISTRATION FEE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'ADVERTISMENT', purpose: advertising, decided_on: '2026-12-21' }
 - {
     text: 'COMPLIANCE CONSULTING AND SUBSCRIPTION',
@@ -901,7 +893,7 @@
     purpose: administrative,
     decided_on: '2026-12-21',
   }
-- { text: 'EVENT EQUIPMENT RENTAL', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT EQUIPMENT RENTAL', purpose: events, decided_on: '2026-12-24' }
 - { text: 'FUNDRAISER ENTERTAINMENT', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING EVENT DEPOSIT', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'ROBO CALLS', purpose: advertising, decided_on: '2026-12-21' }
@@ -924,46 +916,46 @@
 - { text: 'MEDIA TRAINING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'UNEMPLOYMENT TAXES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT SEE MEMO', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'PRINTING YARD SIGNS', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'PRINTING YARD SIGNS', purpose: materials, decided_on: '2026-12-24' }
 - { text: 'IN KIND LEGAL SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING SUPPLIES', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'FUNDRASING CONSULTING', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'EVENT SERVICES', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'EVENT SERVICES', purpose: events, decided_on: '2026-12-24' }
 - { text: 'MEAL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'BANK SERVICE CHARGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAYROLL SERVICE FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT SEE MEMO ENTRIES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT CATERING EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DIGITAL MARKETING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT MANAGEMENT CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT CATERING EXPENSE', purpose: events, decided_on: '2026-12-24' }
+- { text: 'DIGITAL MARKETING SERVICES', purpose: advertising, decided_on: '2026-12-24' }
+- { text: 'EVENT MANAGEMENT CONSULTING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'PAYROLL INVOICE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'FACILITY RENTAL FOOD BEVERAGE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'FACILITY RENTAL FOOD BEVERAGE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'DATABASE SERVICE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TELEPHONES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DONOR GIFTS', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'DONOR GIFTS', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'SHIPPING POSTAGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WEBSITE EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT MANAGEMENT SERVICES', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'EVENT VENUE CATERING', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'CATERING AND FACILITY RENTAL', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'EVENT MANAGEMENT SERVICES', purpose: events, decided_on: '2026-12-24' }
+- { text: 'EVENT VENUE CATERING', purpose: events, decided_on: '2026-12-24' }
+- { text: 'CATERING AND FACILITY RENTAL', purpose: events, decided_on: '2026-12-24' }
 - { text: 'CAMPAIGN EVENT EXPENSE', purpose: events, decided_on: '2026-12-21' }
 - { text: 'PRINTING SIGNS', purpose: materials, decided_on: '2026-12-21' }
-- { text: 'INTERPRETATION SERVICES', purpose: events, decided_on: '2026-12-21' }
+- { text: 'INTERPRETATION SERVICES', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'INSURANCE PREMIUM', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DELIVERY', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'POLL', purpose: polling, decided_on: '2026-12-21' }
 - { text: 'FLOWERS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'INTERPRETING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT SITE RENTAL CATERING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT SITE RENTAL CATERING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'IN KIND DIGITAL ADVERTISING', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'IN KIND PRINTING', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'DOOR HANGERS', purpose: materials, decided_on: '2026-12-21' }
-- { text: 'FUNDRAISING EVENT VENUE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'FUNDRAISING EVENT VENUE', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'RENT AND UTILITIES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'IN KIND FUNDRAISING CONSULTING', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'GENERAL LIABILITY INSURANCE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MEMBERSHIP', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'STATISTICAL MODELING', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'STATISTICAL MODELING', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'YEAR END BONUS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'STRATEGIC CONSULTING MILEAGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DIGITAL AD', purpose: advertising, decided_on: '2026-12-21' }
@@ -973,18 +965,14 @@
 - { text: 'COMPLIANCE FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PALM CARDS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'OFFICE RENTAL', purpose: administrative, decided_on: '2026-12-21' }
-- {
-    text: 'FUNDRAISING CONSULTING FOOD BEVERAGE',
-    purpose: administrative,
-    decided_on: '2026-12-21',
-  }
+- { text: 'FUNDRAISING CONSULTING FOOD BEVERAGE', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'EVENT FOOD BEVERAGE', purpose: events, decided_on: '2026-12-21' }
 - { text: 'SOCIAL MEDIA CONSULTANT', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'EXPENSE REIMBURSEMENT SEE MEMO', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'GOTV', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'EMAIL LIST PURCHASE', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'LEGAL EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'DOOR KNOCKING', purpose: events, decided_on: '2026-12-21' }
+- { text: 'DOOR KNOCKING', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'CAMPAIGN FINANCE SOFTWARE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'IN KIND TRAVEL EXPENSE', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN WORK', purpose: administrative, decided_on: '2026-12-21' }
@@ -1001,7 +989,7 @@
 - { text: 'JFC SOFTWARE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'IN KIND CATERING SERVICES', purpose: events, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN DATABASE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'OUTDOOR ADVERTISING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'OUTDOOR ADVERTISING', purpose: advertising, decided_on: '2026-12-24' }
 - { text: 'FIELD DIRECTOR', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CONSULTANT TRAVEL', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN MAILERS', purpose: advertising, decided_on: '2026-12-21' }
@@ -1022,31 +1010,27 @@
 - { text: 'COPYWRITING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DATA', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENTS SEE BELOW', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CATERING FOR EVENT', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'JFC EVENT CATERING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'CATERING FOR EVENT', purpose: events, decided_on: '2026-12-24' }
+- { text: 'JFC EVENT CATERING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'EVENT', purpose: events, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT MILEAGE', purpose: travel, decided_on: '2026-12-21' }
-- { text: 'EVENT FEES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT FEES', purpose: events, decided_on: '2026-12-24' }
 - { text: 'VIDEO PRODUCTION COSTS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'COMMUNICATION SOFTWARE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TRAVEL PER DIEM', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'FACEBOOK ADS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'MEETING EXPENSE MEALS', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'FUNDRAISING MAIL FEES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'FUNDRAISING MAIL FEES', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'IN KIND ADVERTISING', purpose: advertising, decided_on: '2026-12-21' }
-- {
-    text: 'EVENT EXPENSE FACILITY RENTAL CATERING',
-    purpose: administrative,
-    decided_on: '2026-12-21',
-  }
+- { text: 'EVENT EXPENSE FACILITY RENTAL CATERING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'SECURITY CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'POLITICAL DIRECTOR', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'MERCHANDISE EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MERCHANDISE EXPENSE', purpose: materials, decided_on: '2026-12-24' }
 - { text: 'FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'JFC COMPLIANCE SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'COMPUTER SUPPLIES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'IN KIND CAMPAIGN CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CONTRIBUTION REFUND', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'CONTRIBUTION REFUND', purpose: refunds, decided_on: '2026-12-24' }
 - { text: 'PUBLIC RELATIONS SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'GENERAL CONSULTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'OFFICE EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
@@ -1058,14 +1042,14 @@
 - { text: 'BOOKS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FIELD OPERATIONS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN CONTRIBUTION', purpose: contributions, decided_on: '2026-12-21' }
-- { text: 'JFC CATERING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'JFC CATERING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'PAC BANK FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT BELOW IF ITEMIZED', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'FUNDRAISING CONSULTING SHIPPING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT EQUIPMENT', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'FUNDRAISING CONSULTING SHIPPING', purpose: fundraising, decided_on: '2026-12-24' }
+- { text: 'EVENT EQUIPMENT', purpose: events, decided_on: '2026-12-24' }
 - { text: 'DIGITAL SOFTWARE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'IN KIND RENT', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CATERING SITE RENTAL', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'CATERING SITE RENTAL', purpose: events, decided_on: '2026-12-24' }
 - { text: 'BALLOT QUALIFYING FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ONLINE DATABASE FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN T SHIRTS', purpose: materials, decided_on: '2026-12-21' }
@@ -1074,8 +1058,8 @@
 - { text: 'EVENTS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'AIRFARE EXPENSE', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'LITERATURE', purpose: materials, decided_on: '2026-12-21' }
-- { text: 'EVENT HOSTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT RENTAL', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT HOSTING', purpose: events, decided_on: '2026-12-24' }
+- { text: 'EVENT RENTAL', purpose: events, decided_on: '2026-12-24' }
 - { text: 'STATIONARY', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'GRAPHIC DESIGN CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SERVICE FEES', purpose: administrative, decided_on: '2026-12-21' }
@@ -1094,16 +1078,16 @@
 - { text: 'CAMPAIGN SUPPLIES', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'SOFTWARE EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN FINANCE CONSULTING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT CATERING TRAVEL', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT CATERING TRAVEL', purpose: events, decided_on: '2026-12-24' }
 - { text: 'MEDIA MONITORING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SOFTWARE AND SUPPORT', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT PHOTOGRAPHY', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT PHOTOGRAPHY', purpose: events, decided_on: '2026-12-24' }
 - { text: 'CATERING ROOM RENTAL', purpose: events, decided_on: '2026-12-21' }
 - { text: 'FIELD STAFF', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'GROUND TRANSPORTATION', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'EMAIL PROGRAM', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT SEE MEMO ENTRY', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'PAC AIRFARE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'PAC AIRFARE', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'SIGN INSTALLATION', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT CATERING TRAVEL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PHONE EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
@@ -1115,15 +1099,15 @@
 - { text: 'GOTV SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SERVICE CHARGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'STORAGE UNIT RENTAL', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT SPONSORSHIP FEE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT SPONSORSHIP FEE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'FUEL', purpose: travel, decided_on: '2026-12-21' }
-- { text: 'POSTAGE FOR MAILING', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'PARKING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'POSTAGE FOR MAILING', purpose: administrative, decided_on: '2026-12-24' }
+- { text: 'PARKING SERVICES', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'EVENT REIMBURSEMENT', purpose: events, decided_on: '2026-12-21' }
 - { text: 'REPORTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'EVENT FOOD', purpose: events, decided_on: '2026-12-21' }
-- { text: 'FACILITY RENTAL AND CATERING', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'CATERING AND ROOM RENTAL', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'FACILITY RENTAL AND CATERING', purpose: events, decided_on: '2026-12-24' }
+- { text: 'CATERING AND ROOM RENTAL', purpose: events, decided_on: '2026-12-24' }
 - { text: 'ACCOUNTING SERVICE', purpose: administrative, decided_on: '2026-12-21' }
 - {
     text: 'EXPENSE REIMBURSEMENT SEE ITEMIZATION BELOW MILEAGE',
@@ -1134,10 +1118,10 @@
 - { text: 'FOOD AND BEVERAGES', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'CC PROCESSING FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CELL PHONE SERVICE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'PRINTING MAILING', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'PRINTING MAILING', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'CANDIDATE SALARY', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MEDIA MONITORING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT FACILITY', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT FACILITY', purpose: events, decided_on: '2026-12-24' }
 - { text: 'MAIL LIST PROCESSING', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENTS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DEBT PAYMENT', purpose: administrative, decided_on: '2026-12-21' }
@@ -1162,7 +1146,7 @@
 - { text: 'WEB DESIGN SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING EVENT SUPPLIES', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'OFFICE EQUIPMENT RENTAL', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CAMPAIGN CONSULTING EXPENSES', purpose: events, decided_on: '2026-12-21' }
+- { text: 'CAMPAIGN CONSULTING EXPENSES', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'TREASURY SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MEMBERSHIP FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CATERING FOR FUNDRAISING EVENT', purpose: fundraising, decided_on: '2026-12-21' }
@@ -1188,12 +1172,12 @@
 - { text: 'FUNDRAISING PRINTING', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'PROMOTIONAL MATERIALS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'ACCOUNTING SOFTWARE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT FEE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT FEE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'AUTOMOBILE EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PETITIONS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SECURITY SYSTEM', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT ROOM RENTAL', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT DECORATIONS', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'EVENT ROOM RENTAL', purpose: events, decided_on: '2026-12-24' }
+- { text: 'EVENT DECORATIONS', purpose: events, decided_on: '2026-12-24' }
 - { text: 'LAWN SIGNS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'FACILITY ROOM RENTAL', purpose: events, decided_on: '2026-12-21' }
 - { text: 'BANK SERVICE CHARGES', purpose: administrative, decided_on: '2026-12-21' }
@@ -1209,9 +1193,9 @@
 - { text: 'TAX', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MERCHANT BANK FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'OPERATIONS', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CATERING REIMBURSEMENT', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'CATERING REIMBURSEMENT', purpose: events, decided_on: '2026-12-24' }
 - { text: 'TECHNICAL SUPPORT', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'APPAREL', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'APPAREL', purpose: materials, decided_on: '2026-12-24' }
 - { text: 'CELL PHONES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAC CREDIT CARD PROCESSING FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WEBHOSTING', purpose: administrative, decided_on: '2026-12-21' }
@@ -1223,7 +1207,7 @@
 - { text: 'SPACE RENTAL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAC TRAVEL', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'VIDEO SERVICES', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'ROOM RENTAL CATERING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'ROOM RENTAL CATERING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'STORAGE RENTAL', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'COMMUNITY OUTREACH', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DONATION PROCESSING FEES', purpose: fundraising, decided_on: '2026-12-21' }
@@ -1245,25 +1229,25 @@
 - { text: 'ENTERTAINMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'VOTER LIST', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'QUALIFYING FEES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT STAFFING', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'EVENT RENTAL SPACE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT STAFFING', purpose: events, decided_on: '2026-12-24' }
+- { text: 'EVENT RENTAL SPACE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'EMAILS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'IN KIND EVENT FOOD AND BEVERAGE', purpose: events, decided_on: '2026-12-21' }
 - { text: 'EVENT SPACE RENTAL AND CATERING', purpose: events, decided_on: '2026-12-21' }
 - { text: 'IN KIND WEBSITE DEVELOPMENT', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'PRINTING COSTS', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'PRINTING COSTS', purpose: administrative, decided_on: '2026-12-24' }
 - { text: 'TRAVEL EXPENSE REIMBURSEMENT', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'JFC PRINTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'SOCIAL MEDIA ADS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'AUTO INSURANCE', purpose: travel, decided_on: '2026-12-21' }
-- { text: 'DONATIONS', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'DONATIONS', purpose: donations, decided_on: '2026-12-24' }
 - { text: 'SALARIES BENEFITS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'STICKERS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'STAFF TRAINING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WEBSITE DESIGN HOSTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PRINTED CAMPAIGN MATERIALS', purpose: materials, decided_on: '2026-12-21' }
-- { text: 'EVENT EXPENSE FOOD BEVERAGE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT EXPENSE FOOD BEVERAGE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'IN KIND FUNDRAISING SERVICES', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'FIELDWORK', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN EVENT EXPENSES', purpose: events, decided_on: '2026-12-21' }
@@ -1272,14 +1256,14 @@
 - { text: 'MARKETING MATERIALS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'GIFTS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'RADIO', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'LOAN REPAYMENT', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'LOAN REPAYMENT', purpose: loan_repayments, decided_on: '2026-12-24' }
 - { text: 'IN KIND OFFICE RENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING EVENT SPACE', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'STAFF TRAVEL', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING EVENT FOOD AND BEVERAGE', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'IN KIND EVENT TICKETS', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'IN KIND EVENT TICKETS', purpose: events, decided_on: '2026-12-24' }
 - { text: 'FEC ACCOUNTING COMPLIANCE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT REGISTRATION FEES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT REGISTRATION FEES', purpose: events, decided_on: '2026-12-24' }
 - { text: 'FUNDRAISING REIMBURSEMENT', purpose: fundraising, decided_on: '2026-12-21' }
 - {
     text: 'COMPLIANCE CONSULTING OFFICE SUPPLIES',
@@ -1292,10 +1276,10 @@
 - { text: 'SOCIAL MEDIA MARKETING', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'CONTRIBUTION NON FEDERAL', purpose: contributions, decided_on: '2026-12-21' }
 - { text: 'SHIPPING EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'REFUND', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'REFUND', purpose: refunds, decided_on: '2026-12-24' }
 - { text: 'FUNDRAISER FOOD BEVERAGES', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'IN KIND FOOD AND BEVERAGES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'PAC EVENT TICKETS', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'PAC EVENT TICKETS', purpose: events, decided_on: '2026-12-24' }
 - { text: 'SOFTWARE SERVICE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WEBSITE MANAGEMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'GAS', purpose: travel, decided_on: '2026-12-21' }
@@ -1303,11 +1287,11 @@
 - { text: 'MOVING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MOVING EXPENSES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'LEGAL TREASURY EXPENSES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT CATERING REIMBURSEMENT', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'EVENT COORDINATION', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT CATERING REIMBURSEMENT', purpose: events, decided_on: '2026-12-24' }
+- { text: 'EVENT COORDINATION', purpose: events, decided_on: '2026-12-24' }
 - { text: 'TRAVEL MEALS', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT SOFTWARE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'IN KIND SIGNS', purpose: advertising, decided_on: '2026-12-21' }
+- { text: 'IN KIND SIGNS', purpose: materials, decided_on: '2026-12-24' }
 - { text: 'IN KIND EVENT EXPENSES', purpose: events, decided_on: '2026-12-21' }
 - { text: 'RENTAL CAR', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'SIGN PLACEMENT', purpose: administrative, decided_on: '2026-12-21' }
@@ -1347,11 +1331,11 @@
 - { text: 'COMPLIANCE CONSULTING EXPENSES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT POSTAGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WEBSITE SERVICE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT TRANSPORTATION', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT TRANSPORTATION', purpose: events, decided_on: '2026-12-24' }
 - { text: 'CAMPAIGN PRINTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN ATTIRE', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'MEETING REGISTRATION FEES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CATERING AND SITE RENTAL', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'CATERING AND SITE RENTAL', purpose: events, decided_on: '2026-12-24' }
 - { text: 'RENTAL SPACE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ADMIN SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ACTBLUE FEE', purpose: fundraising, decided_on: '2026-12-21' }
@@ -1362,17 +1346,17 @@
 - { text: 'OFFICE SUPPLIES SOFTWARE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ACCOUNTING REPORTING FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'COMPLIANCE SERVICES SHIPPING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'VENUE RENTAL CATERING', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'VENUE RENTAL CATERING', purpose: events, decided_on: '2026-12-24' }
 - { text: 'LODGING EXPENSE', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'FOOD FOR MEETING', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT SUPPLIES REIMBURSEMENT', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT SUPPLIES REIMBURSEMENT', purpose: events, decided_on: '2026-12-24' }
 - { text: 'GOOGLE ADS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT OFFICE SUPPLIES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISER CATERING', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'RENTAL', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'POSTAGE REIMBURSEMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'BANK SERVICE FEES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'PARADE FEE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'PARADE FEE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'IN KIND FILING FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSE CATERING', purpose: events, decided_on: '2026-12-21' }
 - { text: 'SPEAKER FEE', purpose: administrative, decided_on: '2026-12-21' }
@@ -1380,7 +1364,7 @@
 - { text: 'DATA STORAGE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'BANK SERVICE FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'POSTCARDS', purpose: materials, decided_on: '2026-12-21' }
-- { text: 'IN KIND YARD SIGNS', purpose: advertising, decided_on: '2026-12-21' }
+- { text: 'IN KIND YARD SIGNS', purpose: materials, decided_on: '2026-12-24' }
 - { text: 'NEWSPAPER AD', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'MOVING STIPEND', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN EVENT SUPPLIES', purpose: events, decided_on: '2026-12-21' }
@@ -1392,15 +1376,15 @@
 - { text: 'REIMBURSEMENT EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAYMENT PROCESSING', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'TRAVEL REIMBURSEMENT SEE BELOW', purpose: travel, decided_on: '2026-12-21' }
-- { text: 'REIMBURSEMENT SEE MEMO DETAILS', purpose: events, decided_on: '2026-12-21' }
-- { text: 'EVENT VENUE EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CATERING DEPOSIT', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'REIMBURSEMENT SEE MEMO DETAILS', purpose: administrative, decided_on: '2026-12-24' }
+- { text: 'EVENT VENUE EXPENSE', purpose: events, decided_on: '2026-12-24' }
+- { text: 'CATERING DEPOSIT', purpose: events, decided_on: '2026-12-24' }
 - { text: 'CATERING FOR CAMPAIGN EVENT', purpose: events, decided_on: '2026-12-21' }
 - { text: 'THANK YOU GIFTS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CELL PHONE SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MERCHANT SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING EVENT SPACE RENTAL', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'MILEAGE EXPENSE REIMBURSEMENT', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MILEAGE EXPENSE REIMBURSEMENT', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'MOBILE PHONE SERVICE', purpose: administrative, decided_on: '2026-12-21' }
 - {
     text: 'OFFICE SUPPLIES REIMBURSEMENT SEE BELOW IF ITEMIZED',
@@ -1420,15 +1404,15 @@
 - { text: 'TAX PREPARATION', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PHOTO SHOOT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'STORAGE FEE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'IN KIND FUNDRAISING EVENT EXPENSES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'PRINTING T SHIRTS', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'IN KIND FUNDRAISING EVENT EXPENSES', purpose: fundraising, decided_on: '2026-12-24' }
+- { text: 'PRINTING T SHIRTS', purpose: materials, decided_on: '2026-12-24' }
 - { text: 'MILAGE REIMBURSEMENT', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'MEETING EXPENSES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PAYROLL SVC', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TRAVEL REIMBURSEMENTS', purpose: travel, decided_on: '2026-12-21' }
-- { text: 'EVENT BEVERAGES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT BEVERAGES', purpose: events, decided_on: '2026-12-24' }
 - { text: 'BANNERS', purpose: materials, decided_on: '2026-12-21' }
-- { text: 'EXPENSE REIMBURSEMENT MILEAGE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EXPENSE REIMBURSEMENT MILEAGE', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'SHIRTS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN MATERIAL', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'IN KIND PHOTOGRAPHY', purpose: materials, decided_on: '2026-12-21' }
@@ -1441,11 +1425,11 @@
 - { text: 'MOVING EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'BANKING FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MOBILE PHONE EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'ONLINE CONTRIBUTION PROCESSING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'ONLINE CONTRIBUTION PROCESSING', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'IN KIND WEBSITE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FUNDRAISING EVENT FOOD BEVERAGE', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'DEPOSIT', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'PROMOTIONAL ITEMS', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'PROMOTIONAL ITEMS', purpose: materials, decided_on: '2026-12-24' }
 - { text: 'TSHIRTS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'WEB HOSTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'FILLING FEE', purpose: administrative, decided_on: '2026-12-21' }
@@ -1462,7 +1446,7 @@
 - { text: 'REFUND OF CONTRIBUTION', purpose: refunds, decided_on: '2026-12-21' }
 - { text: 'VOLUNTEER COORDINATOR', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'COPIER LEASE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CAR SERVICE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'CAR SERVICE', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'SERVICE CHARGES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'LEGAL AND TREASURY EXPENSES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'RAIL TRAVEL', purpose: travel, decided_on: '2026-12-21' }
@@ -1485,12 +1469,12 @@
 - { text: 'DELIVERY SERVICE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CHECK PROCESSING FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WORKER S COMPENSATION', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'CATERING VENUE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'CATERING VENUE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'IN KIND WEBSITE DESIGN', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'CONFERENCE FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSE TRAVEL', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'PRINT', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'IN KIND EVENT VENUE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'IN KIND EVENT VENUE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'SOFTWARE REIMBURSEMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'HEALTH CARE STIPEND', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CATERING FOR FUNDRAISER', purpose: fundraising, decided_on: '2026-12-21' }
@@ -1503,15 +1487,15 @@
 - { text: 'LOGO DESIGN', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ENVELOPES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'UNEMPLOYMENT INSURANCE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT EXPENSE REIMBURSEMENT', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT EXPENSE REIMBURSEMENT', purpose: events, decided_on: '2026-12-24' }
 - { text: 'SUPPORTER GIFT', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'CLEANING SERVICE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'EVENT ATTENDANCE', purpose: events, decided_on: '2026-12-21' }
 - { text: 'E MAIL SERVICE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT TABLE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT TABLE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'IN KIND FUNDRAISING EVENT', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'IN KIND IN KIND EVENT CATERING', purpose: contributions, decided_on: '2026-12-21' }
-- { text: 'IN KIND EVENT SUPPLIES', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'IN KIND IN KIND EVENT CATERING', purpose: events, decided_on: '2026-12-24' }
+- { text: 'IN KIND EVENT SUPPLIES', purpose: events, decided_on: '2026-12-24' }
 - { text: 'FUNDRAISER FOOD AND BEVERAGE', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'IN KIND FOOD FOR FUNDRAISER', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'PARADE ENTRY FEE', purpose: events, decided_on: '2026-12-21' }
@@ -1522,12 +1506,12 @@
 - { text: 'ANNUAL DUES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CANVASSING SUPPLIES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'COMPUTER', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'BEVERAGES FOR EVENT', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'BEVERAGES FOR EVENT', purpose: events, decided_on: '2026-12-24' }
 - { text: 'DISABILITY INSURANCE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'BUSINESS CARDS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'BANKING FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'THANK YOU CARDS', purpose: materials, decided_on: '2026-12-21' }
-- { text: 'REIMBURSEMENT TRANSPORTATION', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'REIMBURSEMENT TRANSPORTATION', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'FLYERS', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'PRINTING MATERIALS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'COMMUNICATION', purpose: administrative, decided_on: '2026-12-21' }
@@ -1540,23 +1524,23 @@
 - { text: 'PRINTING REIMBURSEMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'LEGAL SERVICE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'MEETINGS', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'IN KIND EVENT SPONSORSHIP', purpose: contributions, decided_on: '2026-12-21' }
+- { text: 'IN KIND EVENT SPONSORSHIP', purpose: events, decided_on: '2026-12-24' }
 - { text: 'CAMPAIGN ADVERTISEMENT', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'FOOD AND OR BEVERAGE S', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'IN KIND VIDEOGRAPHY', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'EVENT ENTERTAINMENT SERVICES', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT ENTERTAINMENT SERVICES', purpose: events, decided_on: '2026-12-24' }
 - { text: 'PHOTOGRAPHIC SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PHOTOGRAPHY EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DJ SERVICES', purpose: events, decided_on: '2026-12-21' }
 - { text: 'OFFICE SUPPLIES REIMBURSEMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'INTERNET EXPENSE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'IN KIND TRANSPORTATION', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'IN KIND TRANSPORTATION', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'MEETING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN TSHIRTS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'IN KIND EVENT FOOD BEVERAGE', purpose: events, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN BUTTONS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'LODGING REIMBURSEMENT', purpose: travel, decided_on: '2026-12-21' }
-- { text: 'EVENT REFRESHMENTS', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'EVENT REFRESHMENTS', purpose: events, decided_on: '2026-12-24' }
 - { text: 'IN KIND FACILITY RENTAL CATERING', purpose: events, decided_on: '2026-12-21' }
 - { text: 'FILING FEE REIMBURSEMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'STATIONERY', purpose: administrative, decided_on: '2026-12-21' }
@@ -1568,11 +1552,11 @@
 - { text: 'THANK YOU GIFT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'IN KIND MEALS', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'ROOM RENTAL FEE', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'CATERING EXPENSES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'ACT BLUE FEE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'CATERING EXPENSES', purpose: events, decided_on: '2026-12-24' }
+- { text: 'ACT BLUE FEE', purpose: fundraising, decided_on: '2026-12-24' }
 - { text: 'INSURANCE WORKERS COMPENSATION', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'TABLE SPONSORSHIP', purpose: advertising, decided_on: '2026-12-21' }
-- { text: 'IN KIND T SHIRTS', purpose: contributions, decided_on: '2026-12-21' }
+- { text: 'IN KIND T SHIRTS', purpose: materials, decided_on: '2026-12-24' }
 - { text: 'TECH SUPPORT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DELIVERY SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'AIRFARE REIMBURSEMENT', purpose: travel, decided_on: '2026-12-21' }
@@ -1582,7 +1566,7 @@
 - { text: 'PO BOX', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'ONLINE SERVICE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT EVENT SUPPLIES', purpose: events, decided_on: '2026-12-21' }
-- { text: 'IN KIND TRAVEL LODGING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'IN KIND TRAVEL LODGING', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'INTERNET UTILITY', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WEBSITE FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PARADE CANDY', purpose: administrative, decided_on: '2026-12-21' }
@@ -1617,7 +1601,7 @@
 - { text: 'BEVERAGES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PRINTER', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WEBSITE DOMAIN', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT FOOD AND BEVERAGES', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'EVENT FOOD AND BEVERAGES', purpose: events, decided_on: '2026-12-24' }
 - { text: 'WEBSITE HOSTING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT SUPPLIES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'IN KIND EVENT FOOD', purpose: events, decided_on: '2026-12-21' }
@@ -1628,9 +1612,9 @@
 - { text: 'PRINT MATERIALS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'IN KIND ONLINE ADVERTISING', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'TRAVEL OFFICE SUPPLIES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'FOOD AND BEVERAGE FOR EVENT', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'FOOD AND BEVERAGE FOR EVENT', purpose: events, decided_on: '2026-12-24' }
 - { text: 'CAMPAIGN BANNERS', purpose: materials, decided_on: '2026-12-21' }
-- { text: 'IN KIND FOOD FOR EVENT', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'IN KIND FOOD FOR EVENT', purpose: events, decided_on: '2026-12-24' }
 - { text: 'REGISTRATION', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'POSTAGE STAMPS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WIRE TRANSFER FEE', purpose: administrative, decided_on: '2026-12-21' }
@@ -1648,7 +1632,7 @@
 - { text: 'PHOTOS', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT OFFICE EQUIPMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WEB SITE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT MUSIC', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'EVENT MUSIC', purpose: events, decided_on: '2026-12-24' }
 - { text: 'DOMAIN HOSTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CAMPAIGN STICKERS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'SHIPPING SERVICES', purpose: administrative, decided_on: '2026-12-21' }
@@ -1713,25 +1697,25 @@
 - { text: 'TRAVEL INSURANCE', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'IN KIND PRINTING SERVICES', purpose: advertising, decided_on: '2026-12-21' }
 - { text: 'REIMBURSEMENT AIRFARE', purpose: travel, decided_on: '2026-12-21' }
-- { text: 'IN KIND EVENT TICKET', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'IN KIND EVENT TICKET', purpose: events, decided_on: '2026-12-24' }
 - { text: 'FUNDRAISING EVENT FOOD', purpose: fundraising, decided_on: '2026-12-21' }
 - { text: 'AIR TRAVEL FEE', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'VOLUNTEER FOOD', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'IN KIND EVENT SPACE', purpose: fundraising, decided_on: '2026-12-21' }
+- { text: 'IN KIND EVENT SPACE', purpose: events, decided_on: '2026-12-24' }
 - { text: 'SHIPPING FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PERMIT FEE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'REIMBURSEMENT FOR MILEAGE', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'REIMBURSEMENT FOR MILEAGE', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'COURIER SERVICE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'RACK CARDS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'CHECK ORDER', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'EVENT MEALS', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'EVENT MEALS', purpose: events, decided_on: '2026-12-24' }
 - { text: 'TRAVEL PARKING', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'GIFT', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'MILEAGE REIMBURSMENT', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'MILEAGE REIMBURSMENT', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'PRINTING FLYERS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'POSTAGE OFFICE SUPPLIES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'COMPUTER REPAIR', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'IN KIND FUEL', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'IN KIND FUEL', purpose: travel, decided_on: '2026-12-24' }
 - {
     text: 'REIMBURSEMENT ITEMIZATION NOT REQUIRED',
     purpose: administrative,
@@ -1793,8 +1777,8 @@
 - { text: 'CHECK PRINTING', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PO BOX RENTAL FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WIRE FEES', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'IN KIND POSTAGE STAMPS', purpose: fundraising, decided_on: '2026-12-21' }
-- { text: 'IN KIND PARKING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'IN KIND POSTAGE STAMPS', purpose: administrative, decided_on: '2026-12-24' }
+- { text: 'IN KIND PARKING', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'SUPPLIES REIMBURSEMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'WIRE TRANSFER FEES', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'PARKING REIMBURSEMENT', purpose: travel, decided_on: '2026-12-21' }
@@ -1807,7 +1791,7 @@
 - { text: 'TRAVEL FEES', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'IN KIND BUSINESS CARDS', purpose: materials, decided_on: '2026-12-21' }
 - { text: 'PRINTER INK', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'TRAVEL NO ITEMIZATION REQUIRED', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'TRAVEL NO ITEMIZATION REQUIRED', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'IN KIND WEBSITE HOSTING', purpose: administrative, decided_on: '2026-12-21' }
 - {
     text: 'MEAL REIMBURSEMENT SEE BELOW IF ITEMIZED',
@@ -1821,8 +1805,8 @@
 - { text: 'GAS REIMBURSEMENT', purpose: travel, decided_on: '2026-12-21' }
 - {
     text: 'SUPPLIES REIMBURSEMENT SEE BELOW IF ITEMIZED',
-    purpose: events,
-    decided_on: '2026-12-21',
+    purpose: administrative,
+    decided_on: '2026-12-24',
   }
 - { text: 'POST OFFICE BOX FEE', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'IN KIND PO BOX', purpose: administrative, decided_on: '2026-12-21' }
@@ -1830,7 +1814,7 @@
 - { text: 'MEAL REIMBURSEMENT', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'DOMAIN', purpose: administrative, decided_on: '2026-12-21' }
 - { text: 'CHECK PRINTING FEE', purpose: administrative, decided_on: '2026-12-21' }
-- { text: 'REIMBURSEMENT PARKING', purpose: administrative, decided_on: '2026-12-21' }
+- { text: 'REIMBURSEMENT PARKING', purpose: travel, decided_on: '2026-12-24' }
 - { text: 'TRAVEL FEE', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'BAGGAGE FEE', purpose: travel, decided_on: '2026-12-21' }
 - { text: 'STOP PAYMENT FEE', purpose: administrative, decided_on: '2026-12-21' }

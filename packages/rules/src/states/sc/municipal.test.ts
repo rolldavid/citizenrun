@@ -15,8 +15,13 @@ import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
+  SC_MUNI_EVEN_APRIL,
+  SC_MUNI_EVEN_NOVEMBER,
   SC_MUNI_LOCAL_DATE,
   SC_MUNI_LOCAL_FILING,
+  SC_MUNI_ODD_APRIL,
+  SC_MUNI_ODD_NOVEMBER,
+  SC_MUNI_ODD_NOVEMBER_4YR,
   SC_MUNI_RUN_PLAN_2027,
   SC_MUNI_RUN_PLAN_FROM,
   SC_MUNI_RUN_PLAN_TYPES,
@@ -136,6 +141,11 @@ describe('South Carolina municipal family', () => {
     expect(scMunicipalPart.family).toBe('municipal');
     expect([...scMunicipalPart.schedules, ...scMunicipalPart.trackSets]).toEqual([
       'sc_muni_local_date',
+      'sc_muni_odd_november',
+      'sc_muni_odd_november_4yr',
+      'sc_muni_odd_april',
+      'sc_muni_even_november',
+      'sc_muni_even_april',
       'sc_muni_local_filing',
     ]);
     // That each id is named by an entry of the fragment is the expansion test's case.
@@ -156,6 +166,43 @@ describe('South Carolina municipal family', () => {
         ).toEqual([]);
       }
     }
+  });
+
+  it('computes fixed municipal election dates under 2026 Act No. 213 from 2027', () => {
+    const oddNov = office({ schedule: SC_MUNI_ODD_NOVEMBER });
+    expect(rules.contests({ office: oddNov, year: 2026 })).toEqual([]);
+    expect(rules.contests({ office: oddNov, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-11-02',
+    ]);
+    expect(rules.contests({ office: oddNov, year: 2028 })).toEqual([]);
+    expect(rules.contests({ office: oddNov, year: 2029 }).map((c) => c.date)).toEqual([
+      '2029-11-06',
+    ]);
+
+    const oddNov4 = office({ schedule: SC_MUNI_ODD_NOVEMBER_4YR });
+    expect(rules.contests({ office: oddNov4, year: 2027 })).toEqual([]);
+    expect(rules.contests({ office: oddNov4, year: 2029 }).map((c) => c.date)).toEqual([
+      '2029-11-06',
+    ]);
+    expect(rules.contests({ office: oddNov4, year: 2031 })).toEqual([]);
+
+    const oddApr = office({ schedule: SC_MUNI_ODD_APRIL });
+    expect(rules.contests({ office: oddApr, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-04-06',
+    ]);
+    expect(rules.contests({ office: oddApr, year: 2028 })).toEqual([]);
+
+    const evenNov = office({ schedule: SC_MUNI_EVEN_NOVEMBER });
+    expect(rules.contests({ office: evenNov, year: 2027 })).toEqual([]);
+    expect(rules.contests({ office: evenNov, year: 2028 }).map((c) => c.date)).toEqual([
+      '2028-11-07',
+    ]);
+
+    const evenApr = office({ schedule: SC_MUNI_EVEN_APRIL });
+    expect(rules.contests({ office: evenApr, year: 2027 })).toEqual([]);
+    expect(rules.contests({ office: evenApr, year: 2028 }).map((c) => c.date)).toEqual([
+      '2028-04-04',
+    ]);
   });
 
   it('one track of each kind', () => {

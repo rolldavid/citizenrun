@@ -157,6 +157,9 @@ describe('Minnesota special districts', () => {
       ['regional-railroad-authority', false],
       ['municipal-power-agency', false],
       ['metropolitan-mosquito-control-district', false],
+      ['joint-powers-body', false],
+      ['sanitary-district', false],
+      ['hospital-district', true],
     ]);
   });
 
@@ -210,17 +213,20 @@ describe('Minnesota special districts', () => {
     }
   });
 
-  it('an unclassified special district gets a placeholder', () => {
+  it('a hospital district gets a board with unknown seat count', () => {
     expect(offices(COOK_ORR_HEALTHCARE)).toEqual([
       [
-        'Cook-orr Healthcare District',
-        'special-district-other',
+        'Cook-orr Healthcare District Board',
+        'hospital-district-board',
         1,
-        true,
+        false,
         `county_approx:${COOK_ORR_HEALTHCARE}`,
       ],
     ]);
-    expect(elections(COOK_ORR_HEALTHCARE)).toEqual([]);
+    expect(elections(COOK_ORR_HEALTHCARE)).toEqual([
+      ['Cook-orr Healthcare District Board', '2026-11-03', 'general', null],
+      ['Cook-orr Healthcare District Board', '2028-11-07', 'general', null],
+    ]);
   });
 
   it('elections follow the schedules', () => {
@@ -231,14 +237,17 @@ describe('Minnesota special districts', () => {
     expect(elections(THREE_RIVERS)).toEqual([
       ['Three Rivers Park District Commissioner, District 1', '2026-08-11', 'primary', null],
       ['Three Rivers Park District Commissioner, District 1', '2026-11-03', 'general', null],
+      ['Three Rivers Park District Commissioner, District 1', '2030-11-05', 'general', null],
       ['Three Rivers Park District Commissioner, District 2', '2028-08-08', 'primary', null],
       ['Three Rivers Park District Commissioner, District 2', '2028-11-07', 'general', null],
       ['Three Rivers Park District Commissioner, District 3', '2026-08-11', 'primary', null],
       ['Three Rivers Park District Commissioner, District 3', '2026-11-03', 'general', null],
+      ['Three Rivers Park District Commissioner, District 3', '2030-11-05', 'general', null],
       ['Three Rivers Park District Commissioner, District 4', '2028-08-08', 'primary', null],
       ['Three Rivers Park District Commissioner, District 4', '2028-11-07', 'general', null],
       ['Three Rivers Park District Commissioner, District 5', '2026-08-11', 'primary', null],
       ['Three Rivers Park District Commissioner, District 5', '2026-11-03', 'general', null],
+      ['Three Rivers Park District Commissioner, District 5', '2030-11-05', 'general', null],
     ]);
   });
 
@@ -324,8 +333,10 @@ describe('Minnesota statute pass, special-district', () => {
     // 383B.73 and 398.10 (chapter 398 applies through 383B.71): special-district-other has no
     // default, so these rows are the commissioners' only powers.
     expect(powersOf(THREE_RIVERS)).toEqual([1, 2, 3, 4, 5].map(() => PARK_POWERS));
-    // A placeholder of a type with no default gets no power row.
-    expect(powersOf(COOK_ORR_HEALTHCARE)).toEqual([[]]);
+    // A hospital district board with no statute powers carries its office type's national default.
+    expect(powersOf(COOK_ORR_HEALTHCARE)).toEqual([
+      [['public-hospital-governance', 3, null, null]],
+    ]);
   });
 
   it('terms start as the law says', () => {

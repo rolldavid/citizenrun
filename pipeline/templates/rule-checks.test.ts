@@ -616,3 +616,58 @@ it('checks only the reviewed December 2026 Mississippi calendar during its 2027 
     await previousRules({ ...ctx, now: new Date('2028-01-01T12:00:00Z') }, 'MS', pages),
   ).toEqual([]);
 });
+
+it('keeps prior-year Florida Statutes current in the new year while still rejecting past-year guides and older editions', async () => {
+  const flCourtStatute = 'https://www.flsenate.gov/Laws/Statutes/2026/105.031';
+  const flMuniStatute = 'https://www.flsenate.gov/Laws/Statutes/2026/99.012';
+  const flOldStatute = 'https://www.flsenate.gov/Laws/Statutes/2025/105.031';
+  const flCalendar2026 = 'https://files.floridados.gov/media/711204/2026-calendar-20260713.pdf';
+  const alCalendar2026 =
+    'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf';
+  const inManual2026 =
+    'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf';
+  const bucket = createMemoryBucket();
+  const fetcher = fakeFetcher(bucket, {});
+  const ctx2027 = fixtureContext({ bucket, fetcher, now: new Date('2027-01-02T12:00:00Z') });
+  const flPages = [flCourtStatute, flCalendar2026].map((source_url) => ({
+    ...template,
+    node: { ...template.node, source_url },
+  }));
+  const flRecords = [
+    flCourtStatute,
+    flMuniStatute,
+    flOldStatute,
+    flCourtStatute + '?v=1',
+    flCourtStatute + '#sec',
+    flCalendar2026,
+  ].map((source_url) => row({ ...p, source_url }));
+  await table(ctx2027, 's04-expand', 'elections', flRecords, 'FL');
+  await table(ctx2027, 's05-deadlines', 'filing_tracks', [], 'FL');
+  expect(
+    (await previousRules(ctx2027, 'FL', flPages)).map((q) => q.node.source_url).sort(),
+  ).toEqual([flCourtStatute, flMuniStatute]);
+  // By 2028 the 2026 Florida Statutes compilation is two years old and must be excluded.
+  expect(
+    await previousRules({ ...ctx2027, now: new Date('2028-01-02T12:00:00Z') }, 'FL', flPages),
+  ).toEqual([]);
+  // Non-FL states never inherit the Florida Statutes exception.
+  await table(
+    ctx2027,
+    's04-expand',
+    'elections',
+    [row({ ...p, source_url: flCourtStatute })],
+    'ZZ',
+  );
+  await table(ctx2027, 's05-deadlines', 'filing_tracks', [], 'ZZ');
+  expect(await previousRules(ctx2027, 'ZZ', flPages)).toEqual([]);
+  // Genuine past-year editions (AL 2026 calendar, IN 2026 manual) remain excluded in 2027.
+  for (const [st, url] of [
+    ['AL', alCalendar2026],
+    ['IN', inManual2026],
+  ] as const) {
+    await table(ctx2027, 's04-expand', 'elections', [row({ ...p, source_url: url })], st);
+    await table(ctx2027, 's05-deadlines', 'filing_tracks', [], st);
+    const pages = [{ ...template, node: { ...template.node, source_url: url } }];
+    expect(await previousRules(ctx2027, st, pages)).toEqual([]);
+  }
+});

@@ -24,7 +24,8 @@ import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 
-export type StopReason = 'workspace_limit' | 'share_exhausted';
+export type MonthStopReason = 'workspace_limit' | 'share_exhausted';
+export type StopReason = MonthStopReason | 'time_budget';
 
 /** `pipeline-stopped.json` (PIPE-ai-runner submit step 7). */
 export const StoppedSchema = z.strictObject({
@@ -238,7 +239,7 @@ export async function readStopped(bucket: DataBucket, month: string): Promise<St
 export async function writeStopped(
   bucket: DataBucket,
   month: string,
-  reason: StopReason,
+  reason: MonthStopReason,
   now: Date,
 ): Promise<void> {
   await bucket.putJson(

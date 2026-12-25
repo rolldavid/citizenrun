@@ -357,6 +357,7 @@ describe('PA statewide family', () => {
         '2026-05-19 primary democratic',
         '2026-05-19 primary republican',
         '2026-11-03 general',
+        '2030-11-05 general',
       ]);
     }
     for (const title of [

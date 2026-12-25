@@ -177,7 +177,7 @@ describe('mergeEligibility', () => {
     ]);
   });
 
-  it('empty inputs give an empty list, and a placeholder office keeps null', async () => {
+  it('empty inputs write null on expanded offices and placeholders so unknown rules never draw a blank card', async () => {
     expect(
       mergeEligibility({ entry: [], jobRestrictions: [], common: [], officeKey: 'zz' }),
     ).toEqual([]);
@@ -187,7 +187,7 @@ describe('mergeEligibility', () => {
     expect(fromEntries.length).toBeGreaterThan(0);
     expect(placeholders.length).toBeGreaterThan(0);
     for (const office of fromEntries) {
-      expect(office.eligibility, office.slug).toEqual([]);
+      expect(office.eligibility, office.slug).toBeNull();
     }
     for (const office of placeholders) {
       expect(office.eligibility, office.slug).toBeNull();

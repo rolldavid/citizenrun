@@ -346,12 +346,18 @@ describe('Pennsylvania municipal family', () => {
       '2029-05-15 primary republican',
       '2029-11-06 general',
     ];
-    // Supervisors and auditors: one seat in each of groups A (2021), B (2023) and C (2025) every
-    // six years, so a seat at each municipal election.
+    // Supervisors: one seat in each of groups A (2021), B (2023) and C (2025) every six years, so a
+    // seat at each municipal election. Borough councils: elected in part at each municipal election
+    // under 8 Pa.C.S. § 811.
     expect(dates(officeTitled(KILBUCK, 'Kilbuck township Board of Supervisors').slug)).toEqual(all);
     expect(
-      dates(officeTitled(SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Auditor').slug),
+      dates(officeTitled(SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Council').slug),
     ).toEqual(all);
+    // Most boroughs appoint an independent auditor under 8 Pa.C.S. § 1005(7), so borough-auditors
+    // leaves stagger empty rather than inventing a 2027 race.
+    expect(
+      electionsOf(run, officeTitled(SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Auditor').slug),
+    ).toEqual([]);
     // The township tax collector: 1993 and every four years after, so 2025 and 2029.
     expect(dates(officeTitled(KILBUCK, 'Kilbuck township Tax Collector').slug)).toEqual([
       '2025-11-04 general',
@@ -363,16 +369,28 @@ describe('Pennsylvania municipal family', () => {
     expect(dates(officeTitled(MCKEESPORT, 'McKeesport city Council').slug)).toEqual(all);
     // A placeholder office takes every contest its schedule gives.
     expect(dates(officeTitled(PITTSBURGH, 'Pittsburgh city Mayor').slug)).toEqual(all);
-    // A four-year office with no cited years (the borough mayor and council, the city's
-    // controller, Philadelphia's council) gets none rather than a guessed year (D-923).
-    for (const [key, title] of [
-      [SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Mayor'],
-      [SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Council'],
-      [MCKEESPORT, 'McKeesport city Controller'],
-      [PHILADELPHIA, 'Philadelphia city Council Member at Large'],
-    ] as const) {
-      expect(electionsOf(run, officeTitled(key, title).slug), title).toEqual([]);
-    }
+    // Verified borough, third-class city, and Philadelphia four-year offices now carry their exact cycles.
+    expect(
+      dates(officeTitled(MCKEESPORT, 'McKeesport city Controller').slug),
+      'McKeesport city Controller',
+    ).toEqual([
+      '2025-11-04 general',
+      '2029-05-15 primary democratic',
+      '2029-05-15 primary republican',
+      '2029-11-06 general',
+    ]);
+    expect(
+      dates(officeTitled(PHILADELPHIA, 'Philadelphia city Council Member at Large').slug),
+      'Philadelphia city Council Member at Large',
+    ).toEqual([
+      '2027-05-18 primary democratic',
+      '2027-05-18 primary republican',
+      '2027-11-02 general',
+    ]);
+    // Sewickley Heights borough mayor is unmapped in the verified cycle table and stays blank.
+    expect(
+      electionsOf(run, officeTitled(SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Mayor').slug),
+    ).toEqual([]);
   });
 
   it("the 2027 supervisors' tracks follow the petition and paper windows", () => {
@@ -397,6 +415,123 @@ describe('Pennsylvania municipal family', () => {
     expect(
       tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
     ).toEqual([['independent', '2027-03-10', '2027-08-02']]);
+
+    // Borough council 2027 primary tracks match the borough/township petition window.
+    const councilPrimary = electionsOf(
+      run,
+      officeTitled(SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Council').slug,
+    ).find((e) => e.election_date === '2027-05-18' && e.party === 'democratic');
+    expect(
+      tracksOf(run, councilPrimary?.source_key ?? '').map((t) => [
+        t.track,
+        t.petition_opens,
+        t.closes_on,
+      ]),
+    ).toEqual([['party_primary', '2027-02-16', '2027-03-09']]);
+  });
+
+  it('borough and township eligibility carry grounded statutory rules, bars, tax collector requirements, military service, and null for unknown offices', () => {
+    const PALEGIS_8 =
+      'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true';
+    const ACT_69 = 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM';
+    const TITLE_73 = 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM';
+    const ACT_394 = 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM';
+
+    // Borough council ward residency asks for 1 year in the borough + present residence in ward,
+    // NOT 1 year in the ward (8 Pa.C.S. § 801(a)(2)), and includes active military service (53 Pa.C.S. § 1142).
+    const council = officeTitled(SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Council');
+    const councilResidency = council.eligibility?.find((e) => e.kind === 'residency');
+    expect(councilResidency?.value).toContain('currently residing in the ward');
+    expect(councilResidency?.value).not.toContain('borough (or ward');
+    expect(councilResidency?.value).toContain('53 Pa.C.S. § 1142');
+
+    // Every borough office carries residency, voter, and the three statutory incompatibility bars.
+    for (const title of [
+      'Sewickley Heights borough Mayor',
+      'Sewickley Heights borough Council',
+      'Sewickley Heights borough Tax Collector',
+      'Sewickley Heights borough Auditor',
+    ]) {
+      const items = officeTitled(SEWICKLEY_HEIGHTS, title).eligibility ?? [];
+      expect(
+        items.filter((e) => e.source_url === PALEGIS_8).map((e) => e.kind),
+        title,
+      ).toEqual([
+        'residency',
+        'registered_voter',
+        'outside_employment_ban',
+        'outside_employment_ban',
+        'outside_employment_ban',
+      ]);
+      expect(items.find((e) => e.kind === 'residency')?.value, title).toContain(
+        '53 Pa.C.S. § 1142',
+      );
+      expect(
+        items.every((e) => e.quote && e.quote.length > 0),
+        title,
+      ).toBe(true);
+    }
+
+    // Township offices carry Second Class (Act 69) + First Class non-home-rule (73 Pa.C.S. § 1701)
+    // residency/voter rules, military service protection, and incompatible-office bans.
+    for (const title of [
+      'Kilbuck township Board of Supervisors',
+      'Kilbuck township Tax Collector',
+      'Kilbuck township Auditor',
+    ]) {
+      const items = officeTitled(KILBUCK, title).eligibility ?? [];
+      expect(
+        items.filter((e) => e.kind === 'residency').map((e) => e.source_url),
+        title,
+      ).toEqual([ACT_69, TITLE_73]);
+      expect(
+        items.filter((e) => e.kind === 'registered_voter').map((e) => e.source_url),
+        title,
+      ).toEqual([ACT_69, TITLE_73]);
+      expect(
+        items.filter((e) => e.kind === 'outside_employment_ban'),
+        title,
+      ).toHaveLength(2);
+      expect(
+        items
+          .filter((e) => e.kind === 'residency')
+          .every((e) => e.value.includes('53 Pa.C.S. § 1142')),
+        title,
+      ).toBe(true);
+    }
+
+    // Both borough and township tax collectors carry the State Police record report & state exam (1945 Act 394 §§ 4.5, 4.6).
+    for (const [unitKey, title] of [
+      [SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Tax Collector'],
+      [KILBUCK, 'Kilbuck township Tax Collector'],
+    ] as const) {
+      const taxItems = (officeTitled(unitKey, title).eligibility ?? []).filter(
+        (e) => e.source_url === ACT_394,
+      );
+      expect(
+        taxItems.map((e) => e.kind),
+        title,
+      ).toEqual(['other', 'other']);
+      expect(taxItems[0]?.value, title).toContain('State Police criminal history');
+      expect(taxItems[1]?.value, title).toContain('qualification examination');
+    }
+
+    // Third-class city council (11 Pa.C.S.) and Philadelphia Mayor (Home Rule Charter) carry
+    // grounded eligibility rules.
+    expect(
+      (officeTitled(MCKEESPORT, 'McKeesport city Council').eligibility ?? []).map((e) => e.kind),
+    ).toEqual(['min_age', 'residency', 'outside_employment_ban']);
+    expect(
+      (officeTitled(PHILADELPHIA, 'Philadelphia city Mayor').eligibility ?? []).map((e) => e.kind),
+    ).toEqual(['min_age', 'residency', 'resign_to_run']);
+
+    // Offices without statutory rules in this fragment expand to null (never an empty list).
+    for (const [unitKey, title] of [
+      [PITTSBURGH, 'Pittsburgh city Council'],
+      [MOUNT_LEBANON, 'Mount Lebanon municipality Council'],
+    ] as const) {
+      expect(officeTitled(unitKey, title).eligibility, title).toBeNull();
+    }
   });
 
   it('the listing names of a borough and a city that lack their kind word take the class entries', () => {

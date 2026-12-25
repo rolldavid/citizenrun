@@ -140,12 +140,20 @@ describe('ME school and education boards', () => {
     expect(new Set(offices.map((o) => o.track_set))).toEqual(new Set(meSchoolsPart.trackSets));
     // Every board is sized by its own unit's apportionment, vote or charter (20-A M.R.S. 1251(1),
     // 1471(1), 1651(2)(C), 2303, 2301): each is a placeholder entry, with no count written.
-    expect(offices.map((o) => [o.key, o.placeholder, o.seats.count, o.body_size])).toEqual([
-      ['sad-board-of-directors', true, null, null],
-      ['rsu-board-of-directors', true, null, null],
-      ['csd-school-committee', true, null, null],
-      ['csd-board-of-trustees', true, null, null],
-      ['school-committee', true, null, null],
+    expect(
+      offices.map((o) => [
+        o.key,
+        o.placeholder ?? false,
+        o.seat_count_known ?? true,
+        o.seats.count,
+        o.body_size,
+      ]),
+    ).toEqual([
+      ['sad-board-of-directors', false, false, null, null],
+      ['rsu-board-of-directors', false, false, null, null],
+      ['csd-school-committee', true, true, null, null],
+      ['csd-board-of-trustees', true, true, null, null],
+      ['school-committee', true, true, null, null],
     ]);
   });
 
@@ -163,10 +171,10 @@ describe('ME school and education boards', () => {
   it('each saved unit expands to its offices', () => {
     // Administrative districts and regional school units: the board of directors' placeholder.
     expect(own(SAD_11)).toEqual([
-      ['school-board', 'School Administrative District 11 Board of Directors', 1, true],
+      ['school-board', 'School Administrative District 11 Board of Directors', 1, false],
     ]);
     expect(own(RSU_02)).toEqual([
-      ['school-board', 'Regional School Unit 02 Board of Directors', 1, true],
+      ['school-board', 'Regional School Unit 02 Board of Directors', 1, false],
     ]);
     // A community school district of kindergarten to grade 12 elects its school committee
     // directly (20-A M.R.S. 1653(1)(B)); another's committee is chosen by the towns' committees
@@ -322,6 +330,16 @@ describe('Maine statute pass, school', () => {
     for (const title of [
       'School Administrative District 11 Board of Directors',
       'Regional School Unit 02 Board of Directors',
+    ]) {
+      const office = mergedOffice(title);
+      expect(office.placeholder, title).toBe(false);
+      expect(office.seat_count_known, title).toBe(false);
+      expect(
+        merged.expand.officePowers.filter((p) => p.office_key === office.slug).length,
+        title,
+      ).toBeGreaterThan(0);
+    }
+    for (const title of [
       'Boothbay-Boothbay Harbor Community School District School Committee',
       'East Range Community School District Board of Trustees',
       'Augusta School Committee',
@@ -337,16 +355,26 @@ describe('Maine statute pass, school', () => {
   });
 
   it('terms start as the law says', () => {
-    // 20-A M.R.S. 1003 starts a new member's term "Immediately upon being elected and sworn in" or
-    // on a date the town's voters fix (also 1653(1)(C), 1472-C, 2305(2)): no entry states one rule.
+    // 20-A M.R.S. 1003 starts a municipal school committee member immediately on election and oath
+    // or on a voter-fixed date up to July 1; regional unit boards stay null.
+    const schoolWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'fixed', month: 7, day: 1, year_offset: 0 },
+    };
     for (const key of BOARD_KEYS) {
-      expect(entry(key).term_start, key).toBeNull();
+      if (key === 'school-committee') {
+        expect(entry(key).term_start?.value, key).toEqual(schoolWindow);
+        expect(entry(key).term_start?.citation, key).toBe('20-A M.R.S. 1003');
+      } else {
+        expect(entry(key).term_start, key).toBeNull();
+      }
     }
     const normalised = merged.template.template.government_types
       .flatMap((g) => g.offices)
       .filter((o) => BOARD_KEYS.includes(o.key));
-    expect(normalised.map((o) => [o.key, o.term_start])).toEqual(
-      BOARD_KEYS.map((key) => [key, null]),
+    expect(normalised.map((o) => [o.key, o.term_start?.value ?? null])).toEqual(
+      BOARD_KEYS.map((key) => [key, key === 'school-committee' ? schoolWindow : null]),
     );
   });
 

@@ -59,6 +59,8 @@ const DOCUMENT_PAGE_RULE_LINES = [
   'header svg{flex:none}',
   'header a:hover,header a:focus-visible{text-decoration-line:underline}',
   'main{padding-top:32px;padding-bottom:48px}',
+  'main>div{margin-top:24px}',
+  ':target{scroll-margin-top:24px}',
   'h1{font:700 28px/32px var(--font-sans);letter-spacing:-0.025em;margin:0 0 24px}',
   'h2{font:700 20px/26px var(--font-sans);letter-spacing:-0.02em;margin:32px 0 12px}',
   'h3{font:700 16px/22px var(--font-sans);margin:24px 0 8px}',
@@ -76,15 +78,25 @@ const DOCUMENT_PAGE_RULE_LINES = [
   'footer a{color:var(--text-secondary);min-height:44px;display:inline-flex;align-items:center}',
   'form{display:grid;gap:16px;margin:24px 0}',
   'label{display:grid;gap:8px;font:600 14px/18px var(--font-sans)}',
+  'label[for]{margin-bottom:-8px}',
+  '[role=radiogroup]>p{margin:0 0 4px;font:600 14px/18px var(--font-sans)}',
   'input,textarea,select{width:100%;min-height:52px;padding:12px 16px;border:1.5px solid var(--rule);border-radius:var(--radius-control);background:var(--surface);color:var(--text);font:400 16px/22px var(--font-sans)}',
   'textarea{min-height:144px;resize:vertical}',
-  'input[type=checkbox],input[type=radio]{width:20px;min-height:20px;height:20px;padding:0;accent-color:var(--brand)}',
-  'label:has(input[type=checkbox]),label:has(input[type=radio]){grid-template-columns:20px 1fr;align-items:center;min-height:44px;font:400 16px/22px var(--font-sans)}',
+  'input[type=checkbox],input[type=radio]{appearance:none;display:grid;place-content:center;width:20px;min-height:20px;height:20px;margin:0;padding:0;accent-color:var(--brand)}',
+  'input[type=checkbox]{border-radius:var(--radius-small)}',
+  'input[type=radio]{border-radius:50%}',
+  'input[type=checkbox]:checked{border-color:var(--brand);background:var(--brand)}',
+  'input[type=radio]:checked{border-color:var(--brand)}',
+  'input[type=checkbox]:checked::before{content:"";width:12px;height:12px;background:var(--on-brand);clip-path:polygon(14% 44%,0 60%,38% 94%,100% 24%,84% 10%,37% 64%)}',
+  'input[type=radio]:checked::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--brand)}',
+  '@media (forced-colors:active){input[type=checkbox],input[type=radio]{appearance:auto}input:checked::before{content:none}}',
+  'label:has(input[type=checkbox]),label:has(input[type=radio]){grid-template-columns:20px 1fr;gap:12px;align-items:center;min-height:44px;padding:8px 0;font:400 16px/22px var(--font-sans)}',
   'button{min-height:44px;padding:8px 16px;border:0;border-radius:var(--radius-control);background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand);font:700 16px/22px var(--font-sans);cursor:pointer;justify-self:start}',
   'button:hover{background:var(--brand-hover)}',
   'button:active{transform:scale(0.96)}',
-  '[aria-invalid=true]{border:2px solid var(--danger)}',
-  '[role=alert]{color:var(--danger);font:400 13px/18px var(--font-sans)}',
+  'input[aria-invalid=true],textarea[aria-invalid=true]{border:2px solid var(--danger)}',
+  '[role=radiogroup][aria-invalid=true] input{border-color:var(--danger)}',
+  '[role=alert]{margin:-8px 0 0;color:var(--danger);font:400 13px/18px var(--font-sans)}',
   '[role=status]{background:var(--well);border-radius:var(--radius-control);padding:12px}',
   'input[name=website],label:has(input[name=website]){display:none}',
   '[hidden]{display:none}',
@@ -104,6 +116,8 @@ const PUBLIC_HERO_RULE_LINES = [
   '.os-hero__media--photo{background:none;max-width:320px;box-shadow:none}',
   '.os-hero__media--photo img{border:1px solid var(--rule-soft)}',
   '.os-hero__credit{font:600 12px/16px var(--font-sans);color:var(--text-secondary);padding-top:4px}',
+  '.os-hero__photo{max-width:240px;padding-top:8px}',
+  '.os-hero__photo img{display:block;width:100%;height:auto}',
   '.os-hero__avatar{order:-1;width:80px;height:80px;border-radius:50%;background:var(--well);object-fit:cover}',
   '.os-hero__title{font:700 28px/32px var(--font-sans);letter-spacing:-0.025em}',
   '.os-hero__subtitle,.os-hero__author{font:400 13px/18px var(--font-sans);color:var(--text-secondary)}',
@@ -133,6 +147,7 @@ const PUBLIC_HERO_SELECTORS = [
   '.os-hero__media--card',
   '.os-hero__media--photo',
   '.os-hero__credit',
+  '.os-hero__photo',
   '.os-hero__avatar',
   '.os-hero__title',
   '.os-hero__subtitle',
@@ -370,7 +385,7 @@ describe('server CSS from tokens', () => {
   });
 
   it('document page rules equal the contract text', () => {
-    expect(DOCUMENT_PAGE_RULE_LINES.length).toBe(41);
+    expect(DOCUMENT_PAGE_RULE_LINES.length).toBe(53);
     expect(DOCUMENT_PAGE_CSS.startsWith(DOCUMENT_PAGE_HEAD)).toBe(true);
     expect(documentPageRules().split('\n')).toEqual(DOCUMENT_PAGE_RULE_LINES);
     expect(documentPageRules()).toBe(DOCUMENT_PAGE_RULE_LINES.join('\n'));
@@ -448,7 +463,7 @@ describe('server CSS from tokens', () => {
   });
 
   it('PUBLIC_HERO_CSS is the hero stylesheet, exactly', () => {
-    expect(PUBLIC_HERO_RULE_LINES.length).toBe(33);
+    expect(PUBLIC_HERO_RULE_LINES.length).toBe(35);
     expect(publicHeroRules().split('\n')).toEqual(PUBLIC_HERO_RULE_LINES);
     // Joined as the document page joins its parts: one line feed between the properties and each rule.
     expect(PUBLIC_HERO_CSS).toBe([tokensCss(), ...PUBLIC_HERO_RULE_LINES].join('\n'));
@@ -598,6 +613,26 @@ describe('server CSS from tokens', () => {
       .split('\n')
       .find((line) => line.startsWith('label:has(input[type=checkbox])'));
     expect(declarationValue(choice ?? '', 'min-height')).toBe(`${String(size.target)}px`);
+  });
+
+  it('document pages draw a checkbox and a radio from the tokens, not as the browser does', () => {
+    const lines = documentPageRules().split('\n');
+    const box = lines.find((line) => line.startsWith('input[type=checkbox],input[type=radio]{'));
+    expect(declarationValue(box ?? '', 'appearance')).toBe('none');
+    // The browser's own margin would set the control off the column's edge.
+    expect(declarationValue(box ?? '', 'margin')).toBe('0');
+    const dot = lines.find((line) => line.startsWith('input[type=radio]:checked::before{'));
+    expect(declarationValue(dot ?? '', 'width')).toBe(`${String(size.radioDot)}px`);
+    // A forced palette drops the fills, so the browser draws the controls there.
+    expect(documentPageRules()).toContain('@media (forced-colors:active)');
+  });
+
+  it('a choice with no answer marks its radios and draws no box around them', () => {
+    const lines = documentPageRules().split('\n');
+    expect(lines).toContain(
+      '[role=radiogroup][aria-invalid=true] input{border-color:var(--danger)}',
+    );
+    expect(lines.some((line) => line.startsWith('[aria-invalid=true]{'))).toBe(false);
   });
 
   it('document pages show the focus ring', () => {

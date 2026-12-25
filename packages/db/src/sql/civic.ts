@@ -30,6 +30,8 @@ import type { elections, FormRow } from '../schema/civic.ts';
 import type { districts, jurisdictions } from '../schema/geo.ts';
 import type { people } from '../schema/people.ts';
 import { declarations } from '../schema/social.ts';
+import { electionStandsSql, governmentEndedOnSql } from './ended-government.ts';
+import { endedTermSql, officeTodaySql } from './ended-term.ts';
 import { opportunitySql, overallSql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
 import { recordsLiveOfficeIds } from './record-surface.ts';
 import { withBoundedReads } from './search.ts';
@@ -67,9 +69,22 @@ export function activeElections(e: ElectionsTable): SQL {
   return sql`${e.retiredAt} is null`;
 }
 
-/** retired_at is null, merged_into is null and not roster_only (D-316). */
+/** retired_at is null, merged_into is null, not roster_only (D-316) and under no takedown (D-1124). */
 export function activePeople(p: PeopleTable): SQL {
-  return sql`(${p.retiredAt} is null and ${p.mergedInto} is null and not ${p.rosterOnly})`;
+  return sql`(${p.retiredAt} is null and ${p.mergedInto} is null and not ${p.rosterOnly}
+    and not ${personTakenDown(sql`${p.id}`)})`;
+}
+
+/**
+ * SQL: true when a whole-row takedown keeps the person `<personId>` out (T-suppressions, D-1124).
+ * Unlike one retired for another reason they have no page, and no list, count or name shows them. A
+ * claimed page stays until its claim is settled. The few takedowns are read once per statement.
+ */
+export function personTakenDown(personId: SQL): SQL {
+  // index: suppressions_target_key; people_source_key_key
+  return sql`(${personId} in (
+    select td.id from suppressions sx join people td on td.source_key = sx.target_key
+    where sx.target_table = 'people' and sx.field = '*' and td.claimed_by is null))`;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -87,6 +102,8 @@ export type OfficeElectionCandidateRow = {
   filing_deadline_time: string | null;
   /** The headline track's stored proof, or null when the election has no deadline or no such track. */
   proof: unknown;
+  /** The headline track's opens_on; null with no headline track. */
+  headline_opens_on: string | null;
   /** The headline track's fee_cents (L-office-summary step 8c); null with no headline track. */
   headline_fee_cents: number | null;
   /** The headline track's signatures; null with no headline track. */
@@ -108,6 +125,8 @@ export type OfficeSummaryRow = {
   completeness: 'complete' | 'partial' | 'minimal' | null;
   partisan: boolean | null;
   seats: number;
+  /** offices.seats_known: false when `seats` states nothing (D-1111). */
+  seatsKnown: boolean;
   bodySize: number | null;
   seatsUpNext: number | null;
   vacantSeatsUpNext: number | null;
@@ -119,6 +138,10 @@ export type OfficeSummaryRow = {
   payMaxCents: number | null;
   payMaxPeriod: PayMaxPeriod | null;
   payMaxAnnualCents: number | null;
+  /** offices.pay_min_cents: a statutory minimum, shown and never pay: no sort or filter reads it (D-1111). */
+  payMinCents: number | null;
+  payMinPeriod: PayMaxPeriod | null;
+  payMinAnnualCents: number | null;
   hoursPerWeek: number | null;
   fitsDayJob: FitsDayJob | null;
   fullTime: boolean | null;
@@ -134,6 +157,8 @@ export type OfficeSummaryRow = {
   /** offices.field_meta as stored. */
   fieldMeta: unknown;
   retiredAt: string | null;
+  /** The last day of the office's government, once it has ended (D-1111); else null. */
+  endedOn: string | null;
   nextElectionId: string | null;
   jurisdictionId: string;
   jurisdictionName: string;
@@ -199,6 +224,8 @@ export type OfficeSummaryRow = {
   featuredHolderSince: string | null;
   /** officeholders.term_end of the featured holder. */
   featuredHolderTermEnd: string | null;
+  /** The day the featured holder's term ended by law, for the days the holder is still shown (D-1111); else null. */
+  featuredHolderTermEndedOn: string | null;
   /** officeholders.field_meta of the featured holder as stored (the proof of since and term_end); null with no holder. */
   featuredHolderFieldMeta: unknown;
   /** officeholders.cash_on_hand_cents of the featured holder; null with no holder or when not known. */
@@ -408,6 +435,8 @@ type OfficeSummaryDbRow = Omit<
   | 'payAmountCents'
   | 'payMaxCents'
   | 'payMaxAnnualCents'
+  | 'payMinCents'
+  | 'payMinAnnualCents'
   | 'hoursPerWeek'
   | 'filingFeeCents'
   | 'costToRunCents'
@@ -436,6 +465,8 @@ type OfficeSummaryDbRow = Omit<
   payAmountCents: NumericText | null;
   payMaxCents: NumericText | null;
   payMaxAnnualCents: NumericText | null;
+  payMinCents: NumericText | null;
+  payMinAnnualCents: NumericText | null;
   hoursPerWeek: NumericText | null;
   filingFeeCents: NumericText | null;
   costToRunCents: NumericText | null;
@@ -517,6 +548,8 @@ export async function officeSummaryRows(
     /** The issue of single-issue Impact (L-impact-office rule 3); null takes the office's strongest. */
     singleIssueId: string | null;
     todayPagoPago: string;
+    /** Counts the days since a holder's term ended, on each office's own day (D-1111). */
+    now: Date;
   },
 ): Promise<OfficeSummaryRow[]> {
   const { officeIds, viewerId, singleIssueId, todayPagoPago } = input;
@@ -532,12 +565,23 @@ export async function officeSummaryRows(
     viewerId === null
       ? singleImpact
       : sql`(case when vi.has_issues then ${personalImpactSql(viewerId, 'o')} else ${singleImpact} end)`;
-  // A single-seat office: seats = 1 and body_size null or 1 (L-holders-up-next).
-  const singleSeat = sql`(o.seats = 1 and (o.body_size is null or o.body_size = 1))`;
+  // A single-seat office: seats = 1 and body_size null or 1 (L-holders-up-next), never one whose
+  // number of seats is not known (D-1111).
+  const singleSeat = sql`(o.seats_known and o.seats = 1 and (o.body_size is null or o.body_size = 1))`;
+  // D-1111: a holder whose term ended is featured with the mark, after every holder in their term
+  // (D-1114), and then no longer; what such a holder said of the race for the next term no longer
+  // opens the seat.
+  const officeToday = officeTodaySql(sql`j.timezone`, input.now);
+  const ended = endedTermSql('oh', officeToday);
+  // D-1111: a government that ended has no holder to feature and no seat to call open, and no
+  // election after its last day is one of its own.
+  const governmentEndedOn = governmentEndedOnSql('j', officeToday);
+  const stands = sql`(${governmentEndedOn}) is null`;
   // The Pago Pago date keeps every deadline still open somewhere; the exact test is
   // pickNextElection's, in the jurisdiction's zone. A runoff or a retention is never fileable
   // (L-target-election rule 1).
   const stillOpen = sql`e.kind not in ('primary_runoff', 'general_runoff', 'retention')
+      and ${electionStandsSql('e', 'j')}
       and (e.filing_deadline >= ${today} or (e.filing_deadline is null and e.election_date > ${today}))`;
   // L-office-summary step 4: the viewer's open declaration gives running and declarationId.
   // index: declarations_one_open
@@ -576,6 +620,7 @@ export async function officeSummaryRows(
           o.completeness as "completeness",
           o.partisan as "partisan",
           o.seats as "seats",
+          o.seats_known as "seatsKnown",
           o.body_size as "bodySize",
           o.seats_up_next as "seatsUpNext",
           o.vacant_seats_up_next as "vacantSeatsUpNext",
@@ -586,6 +631,9 @@ export async function officeSummaryRows(
           o.pay_max_cents as "payMaxCents",
           o.pay_max_period as "payMaxPeriod",
           o.pay_max_annual_cents as "payMaxAnnualCents",
+          o.pay_min_cents as "payMinCents",
+          o.pay_min_period as "payMinPeriod",
+          o.pay_min_annual_cents as "payMinAnnualCents",
           o.hours_per_week as "hoursPerWeek",
           o.fits_day_job as "fitsDayJob",
           o.full_time as "fullTime",
@@ -600,6 +648,7 @@ export async function officeSummaryRows(
           o.votes_estimated as "votesEstimated",
           o.field_meta as "fieldMeta",
           ${isoInstant(sql`o.retired_at`)} as "retiredAt",
+          (${governmentEndedOn})::text as "endedOn",
           o.next_election_id as "nextElectionId",
           j.id as "jurisdictionId",
           j.name as "jurisdictionName",
@@ -631,7 +680,8 @@ export async function officeSummaryRows(
           case when vi.has_issues then null else oi1.issue_id end as "singleIssueHeadlineId",
           coalesce(nx.candidates, '[]'::jsonb) as "electionCandidates",
           (select max(e3.election_date) from elections e3
-            where e3.office_id = o.id and e3.retired_at is null)::text as "lastElectionDate",
+            where e3.office_id = o.id and e3.retired_at is null
+              and ${electionStandsSql('e3', 'j')})::text as "lastElectionDate",
           exists (select 1 from follows f
             where f.follower_id = ${viewer} and f.target_type = 'office' and f.target_id = o.id) as "following",
           exists (select 1 from bookmarks b
@@ -643,6 +693,7 @@ export async function officeSummaryRows(
           fh.person_id as "featuredPersonId",
           fh.since::text as "featuredHolderSince",
           fh.term_end::text as "featuredHolderTermEnd",
+          fh.term_ended_on::text as "featuredHolderTermEndedOn",
           fh.field_meta as "featuredHolderFieldMeta",
           fh.cash_on_hand_cents as "featuredHolderCashOnHandCents",
           fh.cash_as_of::text as "featuredHolderCashAsOf",
@@ -691,6 +742,7 @@ export async function officeSummaryRows(
                    'filing_deadline', c.filing_deadline,
                    'filing_deadline_time', to_char(c.filing_deadline_time, 'HH24:MI'),
                    'proof', hp.proof,
+                   'headline_opens_on', hp.opens_on,
                    'headline_fee_cents', hp.fee_cents,
                    'headline_signatures', hp.signatures,
                    'headline_where_to_file', hp.where_to_file)) as candidates
@@ -699,6 +751,7 @@ export async function officeSummaryRows(
                    e.filing_deadline_time
             from elections e
             where o.next_election_id is not null and e.id = o.next_election_id
+              and ${electionStandsSql('e', 'j')}
             union all
             select e.id, e.election_date, e.kind, e.party, e.filing_opens, e.filing_deadline,
                    e.filing_deadline_time
@@ -729,6 +782,7 @@ export async function officeSummaryRows(
                              || case when ft.rule_citation is null then '{}'::jsonb
                                      else jsonb_build_object('rule_citation', ft.rule_citation) end
                    end as proof,
+                   ft.opens_on,
                    ft.fee_cents,
                    ft.signatures,
                    ft.where_to_file
@@ -780,20 +834,23 @@ export async function officeSummaryRows(
           limit 1
         ) oi1 on true
         left join lateral (
-          select oh.person_id, oh.since, oh.term_end, oh.field_meta, oh.cash_on_hand_cents,
-                 oh.cash_as_of
+          select oh.person_id, oh.since, oh.term_end, ${ended.endedOn} as term_ended_on,
+                 oh.field_meta, oh.cash_on_hand_cents, oh.cash_as_of
           from officeholders oh
           join people p on p.id = oh.person_id
-          where oh.office_id = o.id and oh.until is null
+          where oh.office_id = o.id and oh.until is null and ${ended.shown} and ${stands}
             and (${singleSeat} or oh.seat_up_next = true)
-          order by oh.seat_up_next desc nulls last, oh.since nulls last, p.name
+            and not ${personTakenDown(sql`oh.person_id`)}
+          order by ${ended.inTerm} desc, oh.seat_up_next desc nulls last, oh.since nulls last,
+                   p.name
           limit 1
         ) fh on true
         left join lateral (
           select bool_or(oh.term_limited) as term_limited, bool_or(oh.not_running) as not_running
           from officeholders oh
-          where oh.office_id = o.id and oh.until is null
+          where oh.office_id = o.id and oh.until is null and ${ended.inTerm} and ${stands}
             and (${singleSeat} or oh.seat_up_next = true)
+            and not ${personTakenDown(sql`oh.person_id`)}
         ) os on true
         left join lateral (
           select r.id, r.election_date, r.total_votes, r.winner_votes, r.margin_votes, r.contested,
@@ -903,6 +960,8 @@ export async function officeSummaryRows(
       payAmountCents: nullable(row.payAmountCents, toSafeInteger),
       payMaxCents: nullable(row.payMaxCents, toSafeInteger),
       payMaxAnnualCents: nullable(row.payMaxAnnualCents, toSafeInteger),
+      payMinCents: nullable(row.payMinCents, toSafeInteger),
+      payMinAnnualCents: nullable(row.payMinAnnualCents, toSafeInteger),
       hoursPerWeek: nullable(row.hoursPerWeek, toNumber),
       filingFeeCents: nullable(row.filingFeeCents, toSafeInteger),
       costToRunCents: nullable(row.costToRunCents, toSafeInteger),
@@ -925,23 +984,33 @@ export async function officeSummaryRows(
 }
 
 /**
+ * The offices among `officeIds` whose body's records are live (L-22), in one read for the set. The
+ * kill switch is read through a flag reader made for this call, whose fixed clock reads no wall
+ * time, so every call reads it afresh. No statement for an empty list.
+ */
+export async function officesWithLiveRecords(
+  db: Db | Tx,
+  officeIds: readonly string[],
+): Promise<Set<string>> {
+  if (officeIds.length === 0) {
+    return new Set();
+  }
+  const flags = createFlagReader(db, { now: () => new Date(0) });
+  return recordsLiveOfficeIds(db, officeIds, { recordsOn: await flags.isOn('records_on') });
+}
+
+/**
  * L-office-summary step 8 (L-22, D-591): an office whose body is live shows no featured
- * officeholder. Only offices that have one are looked up; the kill switch is read through a flag
- * reader made for this call, whose fixed clock reads no wall time, so every call reads it afresh.
- * The person is removed and nothing is put in its place; `winLineHolder` stays (12c 13.1, D-948).
+ * officeholder. Only offices that have one are looked up. The person is removed and nothing is put
+ * in its place; `winLineHolder` stays (12c 13.1, D-948), and so does the day a term ended: it says
+ * of the office that no holder is confirmed (D-1111).
  */
 async function withoutLiveFeatured(
   db: Db | Tx,
   rows: OfficeSummaryRow[],
 ): Promise<OfficeSummaryRow[]> {
   const featured = rows.flatMap((row) => (row.featuredPersonId === null ? [] : [row.id]));
-  if (featured.length === 0) {
-    return rows;
-  }
-  const flags = createFlagReader(db, { now: () => new Date(0) });
-  const live = await recordsLiveOfficeIds(db, featured, {
-    recordsOn: await flags.isOn('records_on'),
-  });
+  const live = await officesWithLiveRecords(db, featured);
   if (live.size === 0) {
     return rows;
   }
@@ -1633,9 +1702,12 @@ function listedSql(input: RankedPageInput): SQL[] {
   ];
 }
 
-/** Whether the office aliased `o` holds the typed words, or has a title near them. */
+/**
+ * Whether the office aliased `o` holds the typed words, or has a title near them. A hyphen, a quote
+ * mark or the word "or" is no instruction: "-dock" would ask for every office without the word.
+ */
 function textMatch(o: SQL, q: string): SQL {
-  return sql`(${o}.search @@ websearch_to_tsquery('english', ${q}) or ${o}.title % ${q})`;
+  return sql`(${o}.search @@ plainto_tsquery('english', ${q}) or ${o}.title % ${q})`;
 }
 
 /** The offices whose text is tested in the list's own order: enough for a page of a common word. */
@@ -1650,15 +1722,32 @@ const LIST_TEXT_HITS = 30_000;
 type TextRead = 'first' | 'matches' | null;
 
 /**
- * The ids of the states' offices that match the typed words, at most LIST_TEXT_HITS of them by the
- * words. `also` is a test of the office `h` that leaves out those of no use to the page.
+ * The ids of the states' offices that match the typed words, at most `most` of them by the words.
+ * The list's other filters, and `also`, a test of the office `o`, are asked of each office before it
+ * counts, so that the limit never drops one that the list holds.
  */
-export function textHits(q: string, states: readonly string[], also: SQL = sql`true`): SQL {
+export function textHits(
+  q: string,
+  states: readonly string[],
+  filters: OfficeListFilters,
+  todayPagoPago: string,
+  also: SQL = sql`true`,
+  most: number = LIST_TEXT_HITS,
+): SQL {
+  const tests = sql.join(
+    [
+      ...officeListFilterSql({ ...filters, minImpact: null, q: null }, todayPagoPago, sql`null`),
+      also,
+    ],
+    sql` and `,
+  );
   // index: offices_search, offices_title_near
-  return sql`(select h.id from offices h
-              where h.search @@ websearch_to_tsquery('english', ${q}) and h.retired_at is null
-                and h.state = any(${sql.param(states)}::char(2)[]) and ${also}
-              limit ${LIST_TEXT_HITS})
+  return sql`(select o.id from offices o
+              ${filterJoins(filters)}
+              where o.search @@ plainto_tsquery('english', ${q}) and o.retired_at is null
+                and not o.placeholder
+                and o.state = any(${sql.param(states)}::char(2)[]) and ${tests}
+              limit ${most})
              union
              select h.id from offices h where h.title % ${q} and h.retired_at is null`;
 }
@@ -1722,7 +1811,7 @@ function narrowedPageSql(
             ${limit}`;
   const hits =
     text === 'matches' && filters.q !== null
-      ? sql`with hits as materialized (${textHits(filters.q, input.states)}) `
+      ? sql`with hits as materialized (${textHits(filters.q, input.states, filters, todayPagoPago)}) `
       : sql``;
   // index: offices_list, office_issues_list, office_issues_pkey, user_issues_pkey, jurisdictions_pkey
   return sql`${hits}select o.id, o.k, false as p, o.next_filing_deadline::text as "nextFilingDeadline",
@@ -2033,6 +2122,7 @@ function declaredRunnerScope(officeId: string, declarerTest: SQL, todayPagoPago:
         where dc.office_id = ${officeId}::uuid
           and dc.is_public and dc.ended_at is null and dc.hidden_at is null and dc.candidacy_id is null
           and dc.announced_at is not null
+          and (${governmentEndedOnSql('j', sql`${todayPagoPago}::date`)}) is null
           and ${declarerTest}
           and not (e.filing_deadline is not null and e.filing_deadline + 14 < ${todayPagoPago}::date)`;
 }

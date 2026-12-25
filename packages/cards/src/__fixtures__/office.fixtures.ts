@@ -123,6 +123,7 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   completeness: null,
   partisan: false,
   seats: 1,
+  seatsKnown: true,
   bodySize: null,
   seatsUpNext: 1,
   payAnnualCents: 5290000,
@@ -132,6 +133,9 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  payMinCents: null,
+  payMinPeriod: null,
+  payMinAnnualCents: null,
   paySort: { cents: null, basis: null },
   hoursPerWeek: 20,
   fitsDayJob: 'likely',
@@ -166,6 +170,7 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   featuredOfficeholder: CAROL_WYNN,
   featuredHolderSince: '2019-01-07',
   featuredHolderTermEnd: null,
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: CAROL_WYNN.partyLabel,
   openSeat: null,
   lastResult: null,
@@ -195,6 +200,7 @@ export const FIXTURE_OFFICE: OfficeSummary = {
     },
   },
   retiredAt: null,
+  endedOn: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },
 };
 
@@ -209,6 +215,7 @@ const NO_HOLDER_OFFICE: OfficeSummary = {
   featuredOfficeholder: null,
   featuredHolderSince: null,
   featuredHolderTermEnd: null,
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: null,
   openSeat: null,
 };
@@ -251,6 +258,7 @@ export const RUN_AGAINST_FIXTURES: Readonly<
     featuredOfficeholder: null,
     featuredHolderSince: null,
     featuredHolderTermEnd: null,
+    featuredHolderTermEndedOn: null,
     featuredHolderParty: null,
     headlineIssueId: null,
     issues: [],
@@ -318,6 +326,7 @@ export const OFFICE_HERO_FIXTURES: Readonly<
     featuredOfficeholder: DANA_OKAFOR,
     featuredHolderSince: '2021-01-04',
     featuredHolderTermEnd: null,
+    featuredHolderTermEndedOn: null,
     featuredHolderParty: DANA_OKAFOR.partyLabel,
   }),
   noHolder: RUN_AGAINST_FIXTURES.noHolder,
@@ -627,6 +636,34 @@ export const runAgainstPayUpTo: RunAgainstData = dataFor({
   },
 });
 
+/**
+ * The pay not known and the least the law allows $30,000 a year, in an office whose number of seats
+ * is not known: the votes keep the figure tile, and the minimum is the first fact (D-1111).
+ */
+export const runAgainstPayAtLeast: RunAgainstData = dataFor({
+  ...FIXTURE_OFFICE,
+  seatsKnown: false,
+  payAnnualCents: null,
+  payKind: null,
+  payAmountCents: null,
+  payPeriod: null,
+  payMinCents: 3000000,
+  payMinPeriod: 'year',
+  payMinAnnualCents: 3000000,
+  paySort: { cents: null, basis: null },
+  fieldMeta: {
+    hoursPerWeek: LOW_PROOF,
+    ...(FIXTURE_OFFICE.fieldMeta.filingDeadline === undefined
+      ? {}
+      : { filingDeadline: FIXTURE_OFFICE.fieldMeta.filingDeadline }),
+    payMinCents: {
+      ...PAY_PROOF,
+      sourceUrl: 'https://elections.wrencounty.example/code-treasurer-pay',
+      quote: 'The salary of the treasurer shall be not less than $30,000 a year.',
+    },
+  },
+});
+
 /** The President: "270 electoral votes win it", paid $400,000 a year, no holder shown. */
 export const runAgainstPresident: RunAgainstData = dataFor({
   ...FIXTURE_OFFICE,
@@ -674,6 +711,7 @@ export const runAgainstPresident: RunAgainstData = dataFor({
   featuredOfficeholder: null,
   featuredHolderSince: null,
   featuredHolderTermEnd: null,
+  featuredHolderTermEndedOn: null,
   featuredHolderParty: null,
   electoral: {
     electionDate: '2028-11-07',

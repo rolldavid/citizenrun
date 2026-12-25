@@ -216,7 +216,7 @@ describe('Oregon municipal family', () => {
     // Every other city's council: the charter sets its size, so the placeholder entry.
     expect([
       placeholder?.applies_to,
-      placeholder?.placeholder,
+      placeholder?.seat_count_known,
       placeholder?.seats,
       placeholder?.body_size,
       placeholder?.stagger,
@@ -226,7 +226,7 @@ describe('Oregon municipal family', () => {
       placeholder?.pay,
     ]).toEqual([
       null,
-      true,
+      false,
       { arrangement: 'at_large', count: null, district_count: null, label_pattern: null },
       null,
       [],
@@ -248,13 +248,13 @@ describe('Oregon municipal family', () => {
 
   it('each saved unit expands to its offices', () => {
     expect(unitOffices(GRESHAM)).toEqual([
-      ['Gresham city Council', 'city-council', 1, true, 'tiger:place:4131250'],
+      ['Gresham city Council', 'city-council', 1, false, 'tiger:place:4131250'],
     ]);
     expect(unitOffices(LONEROCK)).toEqual([
-      ['Lonerock city Council', 'city-council', 1, true, 'tiger:place:4143400'],
+      ['Lonerock city Council', 'city-council', 1, false, 'tiger:place:4143400'],
     ]);
     expect(unitOffices(LAKEVIEW)).toEqual([
-      ['Lakeview town Council', 'city-council', 1, true, 'tiger:place:4140700'],
+      ['Lakeview town Council', 'city-council', 1, false, 'tiger:place:4140700'],
     ]);
     // Portland: its Mayor and Auditor, one three-seat office per council district on districts
     // drawn from the city (no council-district layer), and no council placeholder beside them.
@@ -294,7 +294,15 @@ describe('Oregon municipal family', () => {
     }
     // Portland's Mayor in 2028 (first 2024, every four years); its Auditor in 2026 (first 2026).
     expect(electionRows(officeOf(PORTLAND, 'mayor').slug)).toEqual([y2028]);
-    expect(electionRows(officeOf(PORTLAND, 'city-officer').slug)).toEqual([y2026]);
+    expect(electionRows(officeOf(PORTLAND, 'city-officer').slug)).toEqual([
+      y2026,
+      [
+        '2030-11-05',
+        'general',
+        ['incumbent', '2030-06-05', '2030-08-20', '17:00'],
+        ['nonpartisan', '2030-06-05', '2030-08-27', '17:00'],
+      ],
+    ]);
     // A council district's four-year seats fall in the cycle its district number sets (charter
     // 3-101), which a by-district entry cannot give: no dated election.
     for (const office of officesOf(run, PORTLAND).filter(
@@ -478,8 +486,9 @@ describe('Oregon statute pass, municipal', () => {
       [LAKEVIEW, 'Lakeview town Council'],
     ] as const) {
       const office = mergedOffice(key, title);
-      expect(office.placeholder, title).toBe(true);
-      expect(powersOf(office.slug), title).toEqual([]);
+      expect(office.placeholder, title).toBe(false);
+      expect(office.seat_count_known, title).toBe(false);
+      expect(powersOf(office.slug).length, title).toBeGreaterThan(0);
     }
   });
 

@@ -227,6 +227,12 @@ describe('Oregon counties fragment', () => {
     const offices = county.flatMap((t) => t.offices);
     expect(offices.map((o) => [o.key, o.office_type, o.schedule, o.track_set])).toEqual([
       ['board-of-commissioners', 'county-commission', OR_COUNTY_COMMISSION, OR_COUNTY_PARTISAN],
+      [
+        'union-county-board-of-commissioners',
+        'county-commission',
+        OR_COUNTY_CYCLE,
+        OR_COUNTY_NONPARTISAN,
+      ],
       ['board-of-commissioners-local', 'county-commission', OR_COUNTY_CHARTER, OR_COUNTY_CHARTER],
       ['county-court-commissioners', 'county-commission', OR_COUNTY_COMMISSION, OR_COUNTY_PARTISAN],
       ['county-judge', 'county-executive', OR_COUNTY_CYCLE, OR_COUNTY_NONPARTISAN],
@@ -247,9 +253,11 @@ describe('Oregon counties fragment', () => {
     expect(template.county_pay).toBe('local');
     expect(orCountiesPart.countyPay).toBeUndefined();
     expect(offices.every((o) => o.pay !== null && 'local' in o.pay)).toBe(true);
-    // ORS 249.002(7): commissioners are partisan; the officers and the district attorney are not.
+    // ORS 249.002(7): statutory commissioners are partisan (Union County is nonpartisan); officers
+    // and the district attorney are nonpartisan.
     expect(offices.map((o) => o.partisan?.value ?? null)).toEqual([
       true,
+      false,
       null,
       true,
       false,
@@ -260,7 +268,7 @@ describe('Oregon counties fragment', () => {
       false,
       false,
     ]);
-    const [board, local, court] = offices;
+    const [board, , local, court] = offices;
     expect([board?.body_size?.value, court?.body_size?.value]).toEqual([3, 2]);
     expect([board?.elected_in_part?.value, court?.elected_in_part?.value]).toEqual([true, true]);
     expect(local?.placeholder).toBe(true);
@@ -280,6 +288,7 @@ describe('Oregon counties fragment', () => {
     // governing-body entry, so none is left without an office or the placeholder.
     const bodies = [
       'board-of-commissioners',
+      'union-county-board-of-commissioners',
       'board-of-commissioners-local',
       'county-court-commissioners',
     ];
@@ -291,7 +300,8 @@ describe('Oregon counties fragment', () => {
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     expect([...counts.entries()]).toEqual([
-      ['board-of-commissioners', 19],
+      ['board-of-commissioners', 18],
+      ['union-county-board-of-commissioners', 1],
       ['board-of-commissioners-local', 10],
       ['county-court-commissioners', 7],
     ]);
@@ -378,6 +388,7 @@ describe('Oregon counties fragment', () => {
       expect(electionDates(key, title), title).toEqual([
         ['2026-05-19', 'primary', null],
         ['2026-11-03', 'general', null],
+        ['2030-05-21', 'primary', null],
       ]);
     }
     for (const [key, title] of [

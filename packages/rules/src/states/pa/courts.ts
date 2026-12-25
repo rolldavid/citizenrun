@@ -12,6 +12,7 @@
 // declaration of candidacy for retention with the Secretary of the Commonwealth on or before the
 // first Monday of January of the election year (art. V, § 15(b); 42 Pa.C.S. § 3153(a)), and may
 // revoke it on or before the thirteenth Tuesday before the primary (Election Code § 978.2).
+import { paCountyCertification } from '../statutory-certification.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -699,9 +700,6 @@ export const paCourtsPart: StateRulesPart = {
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: contestRef }, holidays) =>
     filingTracks(office, contestRef, holidays),
-  // The Secretary of the Commonwealth tabulates the returns "forthwith" on receiving the counties'
-  // certified returns and certifies a judge's result to the Governor "immediately" (Election Code
-  // §§ 1409 and 1415): no section fixes the day, so it is not known yet (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => paCountyCertification(contest),
   runPlan,
 };

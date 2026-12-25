@@ -31,7 +31,11 @@ export { deadlineLabel } from './text/deadline-label.ts';
 export { dealLine } from './text/deal-line.ts';
 export { leanLabel } from './text/lean-label.ts';
 export { partyLabel } from './text/party-label.ts';
+export { payMinimum, payMinimumSentence } from './text/pay-minimum.ts';
+export { seatsNotKnown } from './text/seats-known.ts';
+export { sentOrNull } from './text/sent-or-null.ts';
 export type { DealInput } from './text/deal-line.ts';
+export type { PayMinimum, PayMinimumInput } from './text/pay-minimum.ts';
 // The win path's sentences are drawn only by the pages that show them. Import
 // @citizenrun/shared/win-path there.
 export * from './web/index.ts';
@@ -80,8 +84,9 @@ export { SOURCE_CREDITS } from './legal/source-credits.ts';
 export * from './num/index.ts';
 export { FALLBACK_TIME_ZONE, daysUntil, localDateTimeIn } from './time/days-until.ts';
 export type { LocalDateTime } from './time/days-until.ts';
+export { termHasRun } from './time/term.ts';
 export { filingWindowState } from './time/filing-window.ts';
-export type { FilingWindowInput, FilingWindowState } from './time/filing-window.ts';
+export type { FilingWindowInput, FilingWindowState, OpeningBasis } from './time/filing-window.ts';
 export { impactLevel } from './scoring/impact-level.ts';
 export type { ImpactLevel } from './scoring/impact-level.ts';
 export * from './map/index.ts';
@@ -93,6 +98,7 @@ export * from './party/index.ts';
 // The funding and record response shapes, as types only: the app's screens read them and they add
 // nothing to the web chunks (D-974).
 export type * from './schemas/funding.ts';
+export type * from './schemas/race-money.ts';
 export type * from './schemas/record.ts';
 // The post, comment and profile shapes, as types only: the social screens read them.
 export type * from './schemas/posts.ts';

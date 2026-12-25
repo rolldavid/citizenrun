@@ -3,6 +3,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { TrackRecordBlock } from '@/features/track-record';
 import { Button } from '@/ui/components/button';
 import { PersonRow } from '@/ui/components/person-row';
 import { SectionHeader } from '@/ui/components/section-header';
@@ -43,7 +44,8 @@ const QUIET = {
  * person who filed may carry a funding line under the row, the same words for each; a declared
  * runner never does. A signed-in viewer finds a menu at the end of each row, from which the filing
  * match or the declaration is reported; a visitor's rows have none, and keep the tag at the right.
- * Right under a filed person's row, the control that opens their positions on the viewer's issues
+ * Right under a filed person's row stand their votes and money, the same two figures for everyone
+ * (INV-76), then the control that opens their positions on the viewer's issues
  * and the campaign's own links, the same for every candidate who has either (D-943, D-945).
  * While the page shows the data it came with, the people who say they are running are not known
  * yet: the head carries no count and loading rows stand in their place. Everything a person only
@@ -116,6 +118,15 @@ export function OfficeRunning({
               // Every row has the same id: the filing is what tells one from the next.
               <Fragment key={candidacy?.id ?? index}>
                 <PersonRow {...row} />
+                {candidacy === undefined ? null : (
+                  <TrackRecordBlock
+                    row={candidacy}
+                    name={candidacy.person.name}
+                    ctx={ctx}
+                    form="row"
+                    testID={OFFICE_TEST_IDS.trackRecord}
+                  />
+                )}
                 {listed === undefined ? null : (
                   <OfficePersonDepth
                     data={data}

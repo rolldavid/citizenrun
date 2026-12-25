@@ -6,6 +6,7 @@ import type { JSX, ReactElement } from 'react';
 import { BackHandler, View } from 'react-native';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { loadTrackRecordParts } from '@/features/track-record';
 import { loadOfficeFundingPointer } from '@/features/office/components/funding-pointer-loader';
 import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
@@ -24,6 +25,7 @@ import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
 import { setViewerPresence } from '@/lib/viewer';
 import { fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
+import { officeDepthOf } from '@/lib/view-models/depth';
 import { resetNudgeVisitForTests } from '@/test/nudges';
 import { headFake } from '@/test/platform/head';
 import { linksFake } from '@/test/platform/links';
@@ -395,6 +397,7 @@ describe('OfficeScreenView', () => {
       ['officeNoElection', 'No election scheduled'],
       ['officePlaceholder', 'No filing details yet'],
       ['officeRetired', 'No longer listed'],
+      ['officeEnded', 'Government ended'],
     ] as const satisfies readonly (readonly [keyof typeof fixtures, string])[];
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
@@ -419,12 +422,17 @@ describe('OfficeScreenView', () => {
         expect(nameOf(run), where).toBe(`${reason}. Run for this office`);
         fireEvent.click(run);
         expect(onRun, where).not.toHaveBeenCalled();
-        // Its neighbours keep their places beside it.
-        expect(within(screen.getByTestId('office.actions')).getAllByRole('button'), where).toEqual([
-          run,
-          screen.getByTestId('office.follow-button'),
-          screen.getByTestId('office.bookmark-button'),
-        ]);
+        // Its neighbours keep their places beside it, but for an office whose government has ended.
+        const buttons = within(screen.getByTestId('office.actions')).getAllByRole('button');
+        expect(buttons, where).toEqual(
+          name === 'officeEnded'
+            ? [run]
+            : [
+                run,
+                screen.getByTestId('office.follow-button'),
+                screen.getByTestId('office.bookmark-button'),
+              ],
+        );
       }
     }
     setViewport(...COMPACT);
@@ -942,6 +950,38 @@ describe('OfficeScreenView', () => {
     layOutPosts(width);
     expect(screen.getByTestId('office.post-grid')).toBeTruthy();
     expect(screen.queryByTestId('office.posts-more')).toBeNull();
+  });
+
+  it('a term that ended has its mark, and the official pages open outside', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeTermEnded);
+    expect(screen.getAllByText(/Term ended, successor not confirmed/).length).toBeGreaterThan(0);
+    const page = screen.getByTestId('office.official-link-bodyPage');
+    expect(nameOf(page)).toContain('Official page');
+    expect(page.getAttribute('href')).toBe('https://www.wrentown.example/select-board');
+    const contact = screen.getByTestId('office.official-link-contact');
+    expect(nameOf(contact)).toContain('Contact the town');
+    expect(contact.getAttribute('href')).toBe('https://www.wrentown.example/contact');
+    expect(contact.getAttribute('target')).toBe('_blank');
+    expect(contact.getAttribute('rel')).toContain('noopener');
+
+    draw(fixtures.officeHoldersNotKnown);
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
+      'Who holds 2 seats is not known yet.',
+    );
+    expect(screen.queryByTestId('office.official-link-contact')).toBeNull();
+
+    // With nobody listed the block still stands, and says so; nobody is there to be entrenched.
+    draw(fixtures.officeNobodyKnown);
+    expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
+      'Who holds 1 seat is not known yet.',
+    );
+    expect(screen.queryByTestId('office.holder-entrenched')).toBeNull();
+
+    // An office with neither link has no block for them.
+    draw(fixtures.officeReady);
+    expect(screen.queryByTestId('office.official-link-bodyPage')).toBeNull();
+    expect(screen.queryByText('Official pages')).toBeNull();
   });
 
   it('no posts block when there are none', () => {
@@ -1533,8 +1573,14 @@ describe('OfficeScreenView', () => {
     fireEvent.click(screen.getByTestId('office.report-open'));
     const sheet = screen.getByTestId('office.report-sheet');
     expect(within(sheet).getByRole('heading', { name: 'Report a mistake' })).toBeTruthy();
-    // Something else about the office, then the 24 fields.
-    expect(within(sheet).getAllByRole('radio')).toHaveLength(25);
+    // Something else about the office, the two about its holder, then the 24 fields.
+    const choices = within(sheet).getAllByRole('radio');
+    expect(choices).toHaveLength(27);
+    expect(choices.slice(0, 3).map((choice) => choice.textContent)).toEqual([
+      'Something else about this office',
+      'The wrong person is named as the holder',
+      'The holder is no longer in office',
+    ]);
 
     const send = screen.getByTestId('office.report-send');
     expect(nameOf(send)).toBe('Add a note or a link');
@@ -1564,6 +1610,14 @@ describe('OfficeScreenView', () => {
     fireEvent.click(screen.getByTestId('office.report-send'));
     expect(onSubmit).toHaveBeenLastCalledWith({
       field: 'filing_fee_cents',
+      message: null,
+      sourceUrl: 'https://wrencounty.example/fees',
+    });
+    // What can be wrong about the holder is a choice of its own.
+    fireEvent.click(screen.getByText('The holder is no longer in office'));
+    fireEvent.click(screen.getByTestId('office.report-send'));
+    expect(onSubmit).toHaveBeenLastCalledWith({
+      field: 'no_longer_in_office',
       message: null,
       sourceUrl: 'https://wrencounty.example/fees',
     });
@@ -2053,6 +2107,77 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId(/^office\.notice-/u)).toBeNull();
   });
 
+  it('a government that ended: the day, the successor and the source, and no run', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeEnded);
+      const notice = screen.getByTestId('office.notice-ended');
+      expect(notice.textContent).toContain(
+        'This government ended on June 30, 2026. No one can run for this office.',
+      );
+      expect(notice.textContent).toContain('Its successor is Fixture Wren town, ZZ.');
+      const successor = screen.getByTestId('office.notice-successor');
+      expect(successor.textContent).toBe('See Select Board Member');
+      expect(successor.getAttribute('href')).toBe('/office/select-board-member-wren-zz');
+      expect(screen.getByTestId('office.source-link-ended').textContent).toContain(
+        'wrentown.example',
+      );
+      // One notice says it all: not that the office is unlisted, nor that no election is scheduled.
+      expect(screen.getAllByTestId(/^office\.notice-(ended|retired|no-election)$/u)).toHaveLength(
+        1,
+      );
+      // The last holder and the results stay; what speaks of running does not.
+      expect(screen.getByText('Who held it last')).toBeTruthy();
+      expect(screen.queryByText('Who holds it')).toBeNull();
+      expect(screen.getByText('Held the seat from 2019 until Jun 30, 2026')).toBeTruthy();
+      expect(screen.getByText('Results')).toBeTruthy();
+      for (const gone of ['The deal', 'Filing', 'What it takes to win', 'How hard, how much']) {
+        expect(screen.queryByText(gone), gone).toBeNull();
+      }
+      // Neither follow nor bookmark is offered, and no report of a mistake.
+      expect(screen.queryByTestId('office.follow-button')).toBeNull();
+      expect(screen.queryByTestId('office.bookmark-button')).toBeNull();
+      expect(screen.queryByTestId('office.report-open')).toBeNull();
+    }
+  });
+
+  it('a government that ended: whoever follows, saved or runs can still undo it', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeEndedFollowed);
+    expect(screen.getByTestId('office.run-button').textContent).toBe('Running');
+    expect(screen.getByTestId('office.follow-button').textContent).toBe('Following');
+    expect(screen.getByTestId('office.bookmark-button')).toBeTruthy();
+  });
+
+  it('an ended office with seats not known says so in the past, beside when the seat closed', () => {
+    setViewport(...COMPACT);
+    const base = fixtures.officeEnded;
+    if (base.status !== 'ready') throw new Error('the fixture is ready');
+    const office = { ...base.data.office, seatsKnown: false, holdersNotKnown: 2 };
+    draw({ ...base, data: { ...base.data, office } });
+    const block = screen.getByTestId('office.seats-not-known');
+    expect(block.textContent).toBe('How many people held this office is not known.');
+    expect(document.body.textContent).toContain('Held the seat from 2019 until Jun 30, 2026');
+    expect(document.body.textContent).not.toContain('hold this office');
+    expect(screen.queryByTestId('office.holders-not-known')).toBeNull();
+    // With nobody on record there is no one to name last, so the block is not there.
+    draw({
+      ...base,
+      data: { ...base.data, office: { ...office, officeholders: [] }, officeholders: [] },
+    });
+    expect(document.body.textContent).not.toContain('Who held it last');
+    expect(screen.queryByTestId('office.seats-not-known')).toBeNull();
+  });
+
+  it('a government that ended with no successor on record names none', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeEndedNoSuccessor);
+    const notice = screen.getByTestId('office.notice-ended');
+    expect(notice.textContent).toContain('This government ended on June 30, 2026.');
+    expect(notice.textContent).not.toContain('successor');
+    expect(screen.queryByTestId('office.notice-successor')).toBeNull();
+  });
+
   it('a party seat filled at a caucus has no deadline', () => {
     setViewport(...COMPACT);
     draw(fixtures.officePartySelection);
@@ -2328,6 +2453,118 @@ describe('the office in depth', () => {
     expect(screen.getByTestId('office.first-facts').textContent).toContain('up to');
   });
 
+  it('a pay known only as its minimum shows the law’s words, and the deal still does not know it', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officePayAtLeast);
+    const figure = screen.getByTestId('office.field-payMinCents');
+    expect(figure.getAttribute('role')).toBe('button');
+    expect(figure.textContent).toContain('at least');
+    expect(figure.textContent).toContain('$30,000');
+    expect(figure.textContent).toContain('a year, the least the law allows');
+    expect(screen.getByTestId('office.pay-law').textContent).toBe(
+      'What the law says“The salary of the treasurer shall be not less than $30,000 a year.”',
+    );
+    expect(screen.queryByTestId('office.field-payAmountCents')).toBeNull();
+    expect(screen.getByTestId('office.deal-line').textContent).not.toContain('30,000');
+    expect(screen.getByTestId('office.first-facts').textContent).not.toContain('30,000');
+  });
+
+  it('an office whose number of seats is not known says so with its holders', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeSeatsNotKnown);
+    expect(screen.getByTestId('office.seats-not-known').textContent).toBe(
+      'How many people hold this office is not known yet.',
+    );
+    // What is known of the body is still said, and the office can be run for.
+    expect(screen.getByTestId('office.field-seatsUpNext').textContent).toContain(
+      '3 of 7 seats are up',
+    );
+    expect(screen.getAllByTestId(/^office\.run/u).length).toBeGreaterThan(0);
+    draw(fixtures.officeReady);
+    expect(screen.queryByTestId('office.seats-not-known')).toBeNull();
+  });
+
+  it('an answer without the end of a term, the links and the open seats says nothing of them', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.officeReady;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    const office: typeof vm.data.office = {
+      ...structuredClone(vm.data.office),
+      holdersNotKnown: 0,
+      bodyPageUrl: null,
+      contactUrl: null,
+    };
+    const show = (listed: boolean): string => {
+      const officeholders = listed
+        ? vm.data.officeholders.flatMap(({ entry }, index) => {
+            const holder = office.officeholders[index];
+            return holder === undefined ? [] : [{ holder, entry }];
+          })
+        : [];
+      const depth = officeDepthOf(office);
+      draw({ ...vm, data: { ...vm.data, office, officeholders, depth } });
+      return document.body.textContent;
+    };
+    const named = show(true);
+    const alone = show(false);
+    for (const field of [
+      'featuredHolderTermEndedOn',
+      'holdersNotKnown',
+      'bodyPageUrl',
+      'contactUrl',
+    ]) {
+      Reflect.deleteProperty(office, field);
+    }
+    for (const holder of office.officeholders) {
+      Reflect.deleteProperty(holder, 'termEndedOn');
+    }
+    expect(show(true)).toBe(named);
+    expect(screen.queryByTestId('office.holders-not-known')).toBeNull();
+    expect(show(false)).toBe(alone);
+    expect(document.body.textContent).not.toContain('Term ended');
+  });
+
+  it('an answer without the fields of an ended government draws the page of an office that stands', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.officeReady;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    draw(vm);
+    const before = document.body.textContent;
+    const office = structuredClone(vm.data.office);
+    Reflect.deleteProperty(office, 'endedOn');
+    Reflect.deleteProperty(office, 'ended');
+    const officeholders = structuredClone(vm.data.officeholders.map(({ holder }) => holder)).map(
+      (holder, index) => {
+        Reflect.deleteProperty(holder, 'until');
+        const entry = vm.data.officeholders[index]?.entry;
+        if (entry === undefined) throw new Error('each holder has an entry');
+        return { holder, entry };
+      },
+    );
+    draw({ ...vm, data: { ...vm.data, office, officeholders } });
+    expect(document.body.textContent).toBe(before);
+    expect(screen.queryByTestId('office.notice-ended')).toBeNull();
+  });
+
+  it('an answer without the minimum and seat fields draws the page as it was drawn before them', () => {
+    setViewport(...COMPACT);
+    const older = structuredClone(dataOf(fixtures.officePayAtLeast).office);
+    for (const key of ['seatsKnown', 'payMinCents', 'payMinPeriod', 'payMinAnnualCents']) {
+      Reflect.deleteProperty(older, key);
+    }
+    Reflect.deleteProperty(older.fieldMeta, 'payMinCents');
+    const vm = fixtures.officePayAtLeast;
+    if (vm.status !== 'ready') {
+      throw new Error('the fixture is ready');
+    }
+    draw({ ...vm, data: { ...vm.data, office: older } });
+    expect(screen.queryByTestId('office.field-payMinCents')).toBeNull();
+    expect(screen.queryByTestId('office.seats-not-known')).toBeNull();
+    const page = document.body.textContent;
+    expect(page).not.toMatch(/undefined|NaN/u);
+    expect(screen.getByTestId('office.missing-pay').textContent).toContain('pay');
+  });
+
   it('a judge kept by retention votes reads as one', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeRetention);
@@ -2365,11 +2602,11 @@ describe('the office in depth', () => {
 
       draw(fixtures.officeStaleFacts);
       expect(screen.queryByTestId('office.notice-party-seat')).toBeNull();
-      // A stale value keeps its value; one caption says when it was last checked.
+      // A stale value keeps its value; one caption says when it was checked.
       const pay = screen.getByTestId('office.proof-open-pay');
-      expect(nameOf(pay)).toBe('Pay a year: $52,900. Last checked Mar 2.');
+      expect(nameOf(pay)).toBe('Pay a year: $52,900. Checked Mar 2.');
       expect(pay.textContent).toContain('$52,900');
-      expect(pay.textContent).toContain('Last checked Mar 2.');
+      expect(pay.textContent).toContain('Checked Mar 2.');
       expect(nameOf(screen.getByTestId('office.source-link-pay-1'))).toContain(
         'Some facts are out of date ·',
       );
@@ -2541,8 +2778,12 @@ describe('funding pointer lines on the office page', () => {
       const data = dataOf(fixtures.officeFundingPointers);
       const lines = screen.getAllByTestId('office.funding-pointer');
       expect(lines).toHaveLength(3);
-      // The same words for the holder and for each person who filed.
-      expect(lines.map((line) => line.textContent)).toEqual([POINTER, POINTER, POINTER]);
+      // The same words for the holder and for each person who filed, whatever their figures say.
+      expect(lines.map((line) => line.textContent)).toEqual([
+        'See funding',
+        'See funding',
+        'See funding',
+      ]);
       // Each leads to its own person's Funding.
       const slugs = [
         ...data.candidates.entries.map(({ candidacy }) => candidacy.person.slug),
@@ -2581,9 +2822,14 @@ describe('funding pointer lines on the office page', () => {
     setViewport(...COMPACT);
   });
 
-  it('a person with no period reads the line with none', () => {
+  it('with no figures over it, the line says the period, or none for a person without one', () => {
     setViewport(...COMPACT);
     const data = dataOf(fixtures.officeFundingPointers);
+    // An answer from before the figures.
+    const bare = <T extends { trackRecord: unknown }>(row: T): T => {
+      const { trackRecord: _track, ...rest } = row;
+      return rest as T;
+    };
     draw({
       status: 'ready',
       refreshing: false,
@@ -2592,8 +2838,15 @@ describe('funding pointer lines on the office page', () => {
         ...data,
         officeholders: data.officeholders.map((item) => ({
           ...item,
-          holder: { ...item.holder, fundingPointer: { cycle: null } },
+          holder: bare({ ...item.holder, fundingPointer: { cycle: null } }),
         })),
+        candidates: {
+          ...data.candidates,
+          entries: data.candidates.entries.map((each) => ({
+            ...each,
+            candidacy: bare(each.candidacy),
+          })),
+        },
       },
     });
     const lines = screen.getAllByTestId('office.funding-pointer');
@@ -2613,7 +2866,7 @@ describe('funding pointer lines on the office page', () => {
       expect(candidacy.fundingPointer).toBeNull();
     }
     expect(screen.queryAllByTestId('office.funding-pointer')).toEqual([]);
-    expect(screen.queryByText(/See funding\./u)).toBeNull();
+    expect(screen.queryByText(/See funding/u)).toBeNull();
   });
 
   it('no other fixture of the page draws one', { timeout: 90_000 }, () => {
@@ -3765,5 +4018,100 @@ describe('the office page at medium and expanded widths', () => {
         expect([inside.paddingLeft, inside.paddingRight], where).toEqual([room, room]);
       }
     }
+  });
+});
+
+describe('track records and outside spending on the office page', () => {
+  // Their code and words load on demand; loaded first, the page draws them on its first render.
+  beforeAll(async () => {
+    await loadTrackRecordParts();
+    await loadOfficeFundingPointer();
+  });
+
+  const TRACK = 'office.track-record';
+  const RACE = 'office.race-outside';
+
+  it('stand under every person who holds the office or filed, in one shape', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeTrackRecords);
+      const strips = screen.getAllByTestId(TRACK);
+      expect(strips).toHaveLength(3);
+      for (const strip of strips) {
+        expect(strip.getAttribute('aria-label')).toMatch(/^Track record of /u);
+        expect(strip.textContent).toContain('Recorded votes');
+      }
+      const unknown = strips.filter((strip) => strip.textContent.includes('Campaign money'));
+      expect(unknown).toHaveLength(1);
+      expect(unknown[0]?.textContent.match(/not known yet/gu)).toHaveLength(2);
+      // One line for everyone, that says nothing of what is on record beside the figures.
+      const pointers = screen.getAllByTestId('office.funding-pointer');
+      expect(pointers.map((each) => each.textContent)).toEqual([
+        'See funding',
+        'See funding',
+        'See funding',
+      ]);
+      expect(pointers[0]?.getAttribute('aria-label')).toMatch(/^See funding of .+/u);
+      expect(screen.queryByText(/Funding on record/u)).toBeNull();
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('an answer from before the fields, or with them off, draws none', () => {
+    setViewport(...COMPACT);
+    const data = dataOf(fixtures.officeRaceOutside);
+    const { raceOutside: _race, ...office } = data.office;
+    const bare = <T extends { trackRecord: unknown }>(row: T): T => {
+      const { trackRecord: _track, ...rest } = row;
+      return rest as T;
+    };
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: {
+        ...data,
+        office: office as typeof data.office,
+        officeholders: data.officeholders.map((each) => ({ ...each, holder: bare(each.holder) })),
+        candidates: {
+          ...data.candidates,
+          entries: data.candidates.entries.map((each) => ({
+            ...each,
+            candidacy: bare(each.candidacy),
+          })),
+        },
+      },
+    });
+    expect(screen.queryAllByTestId(TRACK)).toEqual([]);
+    expect(screen.queryByTestId(RACE)).toBeNull();
+    // With no figures over it the line says what is on record.
+    const pointers = screen.getAllByTestId('office.funding-pointer');
+    expect(pointers).toHaveLength(3);
+    expect(pointers[0]?.textContent).toMatch(/^Funding on record/u);
+  });
+
+  it('the race lists its own people, whoever the page lists', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeRaceOutside);
+    const race = screen.getByTestId(RACE);
+    const names = within(race)
+      .getAllByRole('listitem')
+      .map((row) => within(row).getByRole('heading', { level: 3 }).textContent);
+    expect(names).toEqual(['Carol Wynn', 'Luis Marrero', 'Dana Okafor']);
+    expect(within(race).getByTestId(`${RACE}-source`).getAttribute('href')).toMatch(
+      /^https:\/\/www\.fec\.gov\/data\/elections\//u,
+    );
+    draw(fixtures.officeRaceOutsideMany);
+    const many = screen.getByTestId(RACE);
+    // A card for each person with spending; the rest are in the lines under them.
+    expect(within(many).getAllByRole('listitem')).toHaveLength(3);
+    expect(many.textContent).toContain('Not known yet: Fixture Candidate 5');
+    expect(many.textContent).toContain('This covers 24 people.');
+    fireEvent.click(screen.getByTestId(`${RACE}-all`));
+    expect(within(many).getAllByRole('listitem')).toHaveLength(24);
+    draw(fixtures.officeRaceOutsideNotKnown);
+    expect(screen.getByTestId(RACE).textContent).toContain(
+      'Outside spending in this race is not known yet.',
+    );
   });
 });

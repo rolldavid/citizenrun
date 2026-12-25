@@ -5,6 +5,7 @@
 // weekend or a holiday under 1 Pa.C.S. § 1908 (D-330); the member-elected seats of the Public School
 // Employees' Retirement Board, which have no public contest; and the run plans of the family's
 // office types.
+import { paCountyCertification } from '../statutory-certification.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   TUESDAY,
@@ -496,8 +497,7 @@ export const paStatewidePart: StateRulesPart = {
     office.schedule === PA_PRIMARY_GENERAL ? primaryGeneralContests(year) : [],
   filingTracks: ({ office, contest }, holidays) =>
     office.trackSet === PA_PARTISAN ? partisanTracks(office, contest, holidays) : [],
-  // Section 1409 has the Secretary of the Commonwealth certify "forthwith": no computable date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => paCountyCertification(contest),
   runPlan,
 };
 

@@ -2,6 +2,8 @@ import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 
+import { trackRecordOf } from '@/lib/view-models/listed-money';
+import type { MaybeTrackRecord } from '@/lib/view-models/listed-money';
 import { RecordPointer } from '@/ui/components/record-pointer';
 import { presentRecordPointer } from '@/ui/present/present-record';
 import type { RecordT } from '@/ui/present/present-record';
@@ -18,7 +20,9 @@ export function RecordPointerLine({
   slug,
   t,
 }: {
-  item: { recordPointer: { countedVotes: number; issuesCounted: number | null } | null };
+  item: {
+    recordPointer: { countedVotes: number; issuesCounted: number | null } | null;
+  } & MaybeTrackRecord;
   slug: string;
   t: TFunction;
 }): JSX.Element | null {
@@ -29,7 +33,11 @@ export function RecordPointerLine({
   }
   return (
     <View>
-      <RecordPointer {...pointer} testID={OFFICE_TEST_IDS.recordPointer} />
+      <RecordPointer
+        {...pointer}
+        underFigures={trackRecordOf(item) !== null}
+        testID={OFFICE_TEST_IDS.recordPointer}
+      />
     </View>
   );
 }

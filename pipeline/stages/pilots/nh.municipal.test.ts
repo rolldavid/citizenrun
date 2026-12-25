@@ -228,12 +228,17 @@ describe('New Hampshire municipal family', () => {
       [WEARE, 'Weare town'],
     ] as const) {
       expect(rows(key)).toEqual(townRows(name, 3));
-      // The unofficial ballot: nominations from the floor, nothing filed (RSA 669:11, 669:54).
-      for (const office of officesOf(run, key)) {
-        for (const e of electionsOf(run, office.slug)) {
-          expect(tracksOf(run, e.source_key)).toEqual([]);
-        }
-      }
+      // Towns whose ballot vs. floor status is unverified show the RSA 669:19 filing period with
+      // instructions to confirm with the town clerk (RSA 669:11, 669:19, 669:54).
+      expect(trackRows(key, `Selectman, ${name}`, '2027-03-09')).toEqual([
+        [
+          'nonpartisan',
+          '2027-01-20',
+          '2027-01-29',
+          '17:00',
+          'ask the town clerk (official-ballot towns file under RSA 669:19; unofficial-ballot towns nominate from the floor under RSA 669:54)',
+        ],
+      ]);
       // One selectman, one trustee, the clerk and the treasurer each year (RSA 41:8, 31:22,
       // 41:16, 41:26); a supervisor in even years (RSA 41:46-a).
       expect(electionDates(key, `Selectman, ${name}`)).toEqual(TOWN_ELECTIONS);
@@ -706,17 +711,22 @@ describe('New Hampshire statute pass, municipal', () => {
     // Elected in November 2027, the Council takes office on 1 January 2028.
     const concord = mergedEntry('concord-mayor').term_start?.value;
     expect(concord === undefined ? null : termStartDate(concord, 2027)).toBe('2028-01-01');
-    // A town officer's term "shall begin upon his election and qualification for office" (RSA
-    // 669:10, I), Salem's officials "take office within 10 days following their election" (charter
-    // § 8.2, B), and Manchester's charter was not read: no fixed day, so no rule.
+    // General-law town officers take office on qualification within 30 days after the March town
+    // meeting (RSA 669:10, 42:3, 42:6: 0-to-30-day window); charter cities and unread town
+    // charters stay null.
     const unruled = municipalEntries()
       .filter((o) => o.term_start === null)
       .map((o) => o.key);
-    expect(unruled).toHaveLength(26);
+    expect(unruled).toHaveLength(14);
     expect(unruled).not.toContain('concord-mayor');
-    for (const key of ['town-selectmen-floor', 'town-clerk-floor', 'salem-town-council']) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
+    for (const key of ['town-selectmen-floor', 'town-clerk-floor']) {
+      expect(mergedEntry(key).term_start?.value, key).toEqual({
+        kind: 'window',
+        not_before: { kind: 'days_after_election', days: 0 },
+        not_after: { kind: 'days_after_election', days: 30 },
+      });
     }
+    expect(mergedEntry('salem-town-council').term_start).toBeNull();
   });
 
   it('elected superintendents, regents and township officers', () => {

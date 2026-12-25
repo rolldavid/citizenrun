@@ -268,6 +268,7 @@ describe('South Dakota, the merged template', () => {
       ['2026-07-28', 'primary_runoff', 'libertarian'],
       ['2026-07-28', 'primary_runoff', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     // The 2026 calendar: petitions by March 31; independent certificates by April 28.
     const elections = electionsOf(r, governor.slug);
@@ -282,6 +283,7 @@ describe('South Dakota, the merged template', () => {
     const attorney = officeByTitle(r, STATE, 'South Dakota Attorney General');
     expect(datesOf(r, STATE, 'South Dakota Attorney General')).toEqual([
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     const [general] = electionsOf(r, attorney.slug);
     expect(tracksOf(r, general?.source_key ?? '').map((t) => [t.track, t.closes_on])).toEqual([
@@ -313,9 +315,9 @@ describe('South Dakota, the merged template', () => {
       ['Sioux Falls city Mayor', 'mayor', 1, false],
     ]);
     expect(rows(r, VALLEY_SPRINGS)).toEqual([
-      ['Valley Springs city Governing Body', 'city-council', 1, true],
+      ['Valley Springs city Governing Body', 'city-council', 1, false],
     ]);
-    expect(rows(r, SHERMAN)).toEqual([['Sherman town Governing Body', 'city-council', 1, true]]);
+    expect(rows(r, SHERMAN)).toEqual([['Sherman town Governing Body', 'city-council', 1, false]]);
     expect(rows(r, WALL_LAKE)).toEqual([
       ['Wall Lake township Board of Supervisors', 'township-board', 3, false],
       ['Wall Lake township Clerk', 'township-officer', 1, false],
@@ -332,10 +334,10 @@ describe('South Dakota, the merged template', () => {
       ['Sioux Valley School District 05-5 School Board', 'school-board', 5, false],
     ]);
     expect(rows(r, HARRISBURG)).toEqual([
-      ['Harrisburg School District 41-2 School Board', 'school-board', 1, true],
+      ['Harrisburg School District 41-2 School Board', 'school-board', 1, false],
     ]);
     expect(rows(r, ELK_MOUNTAIN)).toEqual([
-      ['Elk Mountain School District 16-2 School Board', 'school-board', 1, true],
+      ['Elk Mountain School District 16-2 School Board', 'school-board', 1, false],
     ]);
   });
 
@@ -354,9 +356,10 @@ describe('South Dakota, the merged template', () => {
     for (const key of [FALL_RIVER_WATER_USERS, ANGOSTURA_IRRIGATION, LAKE_PARK_ROAD]) {
       expect(officesOf(r, key), key).toEqual([]);
     }
-    // 34-31A-13 and 46A-3B-2 give no default count.
+    // 34-31A-13 rural fire protection districts take the fire-district-board entry (seat_count_known: false);
+    // 46A-3B-2 gives no default count so water development stays a placeholder.
     expect(rows(r, HOT_SPRINGS_RURAL_FIRE)).toEqual([
-      ['Hot Springs Rural Fire District', 'special-district-other', 1, true],
+      ['Hot Springs Rural Fire District Board', 'fire-district-board', 1, false],
     ]);
     expect(rows(r, EAST_DAKOTA_WATER_DEVELOPMENT)).toEqual([
       ['East Dakota Water Development District', 'special-district-other', 1, true],
@@ -384,7 +387,9 @@ describe('South Dakota, the merged template', () => {
       ['incumbent', '2028-08-01'],
     ]);
     // The circuits are elected in 2022 and 2030, outside the window.
-    expect(datesOf(r, STATE, 'South Dakota Circuit Court Judge, Second Circuit')).toEqual([]);
+    expect(datesOf(r, STATE, 'South Dakota Circuit Court Judge, Second Circuit')).toEqual([
+      ['2030-11-05', 'general', null],
+    ]);
   });
 
   it('party committees per county for the listed parties', () => {
@@ -439,9 +444,10 @@ describe('South Dakota, the merged template', () => {
     // 7-7-1.1: sheriff, auditor and register of deeds from 1974; treasurer, state's attorney and
     // coroner from 1976; each fourth year after. 7-8-1: commissioners at every general election.
     for (const office of ['Sheriff', 'Auditor', 'Register of Deeds']) {
-      expect(datesOf(counties, MINNEHAHA_COUNTY, `Minnehaha County ${office}`), office).toEqual(
-        ELECTED_2026,
-      );
+      expect(datesOf(counties, MINNEHAHA_COUNTY, `Minnehaha County ${office}`), office).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     for (const office of ['Treasurer', "State's Attorney", 'Coroner']) {
       expect(datesOf(counties, PENNINGTON_COUNTY, `Pennington County ${office}`), office).toEqual(
@@ -690,8 +696,8 @@ describe('South Dakota statute pass, merged', () => {
       ];
     };
     const FIRE = '24 - LOCAL FIRE PROTECTION';
-    const fire = officeByTitle(r, HOT_SPRINGS_RURAL_FIRE, 'Hot Springs Rural Fire District');
-    // As the placeholder it is today, the fire district's office takes no maximum.
+    const fire = officeByTitle(r, HOT_SPRINGS_RURAL_FIRE, 'Hot Springs Rural Fire District Board');
+    // As a fire-district-board (not a placeholder), the fire district's office takes the $40/day cap.
     expect(
       joined(
         HOT_SPRINGS_RURAL_FIRE,
@@ -700,17 +706,17 @@ describe('South Dakota statute pass, merged', () => {
         fire.office_type_id,
         fire.placeholder,
       ),
-    ).toEqual([null, null, null, null]);
-    // As a fire district board (once a sourced board size writes one), the cap and no pay.
+    ).toEqual([null, 4000, 'day', `${SDCL}34-31A-15.html`]);
+    // A placeholder office takes no maximum.
     expect(
       joined(
         HOT_SPRINGS_RURAL_FIRE,
         'Hot Springs Rural Fire District',
         FIRE,
-        'fire-district-board',
-        false,
+        'special-district-other',
+        true,
       ),
-    ).toEqual([null, 4000, 'day', `${SDCL}34-31A-15.html`]);
+    ).toEqual([null, null, null, null]);
     // An ambulance district's board likewise (the saved listing's Hot Springs Ambulance Service
     // District); a health district of another name (a fixture name) takes none.
     expect(

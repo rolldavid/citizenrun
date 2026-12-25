@@ -44,6 +44,7 @@ async function rowsFor(
     viewerId,
     singleIssueId: null,
     todayPagoPago: TODAY,
+    now: new Date(`${TODAY}T20:00:00.000Z`),
   });
   return new Map(rows.map((row) => [row.id, row]));
 }
@@ -481,6 +482,7 @@ describe('officeSummaryRows', () => {
       filing_deadline: TODAY,
       filing_deadline_time: null,
       proof: null,
+      headline_opens_on: null,
       headline_fee_cents: null,
       headline_signatures: null,
       headline_where_to_file: null,
@@ -663,6 +665,36 @@ describe('officeSummaryRows', () => {
     });
   });
 
+  it('a pay minimum and whether the seats are known are returned', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db, {
+      seatsKnown: false,
+      payMinCents: 250000,
+      payMinPeriod: 'month',
+      payMinAnnualCents: 3000000,
+    });
+    const row = await rowFor(db, office.id);
+    expect(row).toMatchObject({
+      seats: 1,
+      seatsKnown: false,
+      payMinCents: 250000,
+      payMinPeriod: 'month',
+      payMinAnnualCents: 3000000,
+      // A minimum is never pay (D-1111).
+      payAnnualCents: null,
+      payMaxCents: null,
+      paySortCents: null,
+    });
+    expect(typeof row.payMinCents).toBe('number');
+    expect(typeof row.payMinAnnualCents).toBe('number');
+    expect(await rowFor(db, (await insertOffice(db)).id)).toMatchObject({
+      seatsKnown: true,
+      payMinCents: null,
+      payMinPeriod: null,
+      payMinAnnualCents: null,
+    });
+  });
+
   it('no maximum gives nulls', async () => {
     const db = getTestDb();
     const office = await insertOffice(db, { payAnnualCents: 1200000, payPeriod: 'year' });
@@ -824,6 +856,7 @@ describe('officeSummaryRows', () => {
         viewerId: null,
         singleIssueId: null,
         todayPagoPago: TODAY,
+        now: new Date(`${TODAY}T20:00:00.000Z`),
       }),
     ).toEqual([]);
     expect(sent).toBe(0);
@@ -833,6 +866,7 @@ describe('officeSummaryRows', () => {
       viewerId: null,
       singleIssueId: null,
       todayPagoPago: TODAY,
+      now: new Date(`${TODAY}T20:00:00.000Z`),
     });
     expect(sent).toBe(1);
   });
@@ -1124,6 +1158,7 @@ describe('officeSummaryRows win line (step 8c)', () => {
     const [candidate] = (await rowFor(db, office.id)).electionCandidates;
     expect(candidate).toMatchObject({
       id: election.id,
+      headline_opens_on: TODAY,
       headline_fee_cents: 5000,
       headline_signatures: 50,
       headline_where_to_file: 'Fixture County Clerk',
@@ -1133,6 +1168,7 @@ describe('officeSummaryRows win line (step 8c)', () => {
     await insertElection(db, { officeId: bare.id, electionDate: plus(TODAY, 90) });
     const [none] = (await rowFor(db, bare.id)).electionCandidates;
     expect(none).toMatchObject({
+      headline_opens_on: null,
       headline_fee_cents: null,
       headline_signatures: null,
       headline_where_to_file: null,

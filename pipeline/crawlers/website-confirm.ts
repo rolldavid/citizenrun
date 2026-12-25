@@ -2,6 +2,28 @@
 // only when its home page's title or first heading names the unit.
 import { load } from 'cheerio';
 import { isSuspiciousPage } from './domain-guard.ts';
+import {
+  buildSharedAddressIndex,
+  confirmSiteIdentity as confirmSiteIdentityCore,
+  normalizeAddressText,
+} from './site-identity.ts';
+import type {
+  ConfirmSiteIdentityInput,
+  SiteIdentityUnit,
+  SiteIdentityUnitKind,
+  SiteIdentityVerdict,
+  SiteProofKind,
+  SiteRefusalReason,
+} from './site-identity.ts';
+
+export { buildSharedAddressIndex, normalizeAddressText };
+export type {
+  SiteIdentityUnit,
+  SiteIdentityUnitKind,
+  SiteIdentityVerdict,
+  SiteProofKind,
+  SiteRefusalReason,
+};
 
 /** The words a name key drops: the kind words of a unit's name, `of` and `the`. */
 const DROPPED_WORDS: ReadonlySet<string> = new Set([
@@ -140,4 +162,16 @@ export function namesUnit(html: string, unitName: string): boolean {
     const textDistrict = canonicalDistrictKey(unitNameKey(text));
     return textDistrict !== null && ` ${textDistrict} `.includes(` ${districtKey} `);
   });
+}
+
+/**
+ * Confirms whether a candidate website belongs to `unit` by combining the postal-address and
+ * ZIP identity rule (Proofs A, B, and C) with the existing `namesUnit` check. Postal addresses
+ * are compared strictly in memory and are never persisted or logged.
+ */
+export function confirmSiteIdentity(
+  input: Omit<ConfirmSiteIdentityInput, 'engineNameOk'> & { readonly engineNameOk?: boolean },
+): SiteIdentityVerdict {
+  const engineNameOk = input.engineNameOk ?? namesUnit(input.homeHtml, input.unit.name);
+  return confirmSiteIdentityCore({ ...input, engineNameOk });
 }

@@ -53,7 +53,13 @@ const brandHost = vi.hoisted(() => {
   return state;
 });
 
+const linking = vi.hoisted(() => {
+  const state: { url: string | null } = { url: null };
+  return state;
+});
+
 vi.mock('react-native', () => rn);
+vi.mock('expo-linking', () => ({ getLinkingURL: () => linking.url }));
 vi.mock('@/lib/env', () => ({ getAppEnv: (): AppEnv => env.value }));
 vi.mock('expo-constants', () => ({
   default: {
@@ -87,7 +93,12 @@ const { links: web } = await vi.importActual<typeof WebIndex>('./index.web');
 
 const page = {
   open: vi.fn((_url: string, _target: string, _features: string): null => null),
-  location: { reload: vi.fn(), assign: vi.fn((_url: string) => undefined), href: '' },
+  location: {
+    reload: vi.fn(),
+    assign: vi.fn((_url: string) => undefined),
+    replace: vi.fn((_url: string) => undefined),
+    href: '',
+  },
 };
 
 function httpsUrl(length: number): string {
@@ -128,6 +139,16 @@ afterEach(() => {
 });
 
 describe('links', () => {
+  it('the newest link is the phone’s to tell, and never the development launcher’s', () => {
+    linking.url = null;
+    expect(phone.newestLink()).toBeNull();
+    linking.url = 'fixture-scheme://office/x';
+    expect(phone.newestLink()).toBe('fixture-scheme://office/x');
+    expect(web.newestLink()).toBeNull();
+    linking.url = 'fixture-scheme://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081';
+    expect(phone.newestLink()).toBeNull();
+  });
+
   it('external links use the system browser', async () => {
     expect(await phone.openExternal('https://example.test/a')).toBe('opened');
     expect(openURL).toHaveBeenCalledWith('https://example.test/a');
@@ -322,6 +343,13 @@ describe('links', () => {
 
     expect(web.storeListingSupported).toBe(false);
     expect(await web.openStoreListing()).toBe(false);
+  });
+
+  it('load a page again', () => {
+    expect(web.loadAgain('/office/wren-county-clerk')).toBe(true);
+    expect(page.location.replace.mock.calls).toEqual([['/office/wren-county-clerk']]);
+    expect(phone.loadAgain('/office/wren-county-clerk')).toBe(false);
+    expect(page.location.replace).toHaveBeenCalledTimes(1);
   });
 
   it('reload once', () => {

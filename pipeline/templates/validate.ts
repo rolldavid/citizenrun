@@ -7,7 +7,13 @@ import { followsPaySchedule } from '../pay/appropriations.ts';
 import { joinPath } from './errors.ts';
 import type { TemplateError } from './errors.ts';
 import { StateTemplateSchema } from './schema.ts';
-import type { ChamberEntry, OfficeEntry, StateTemplate } from './schema.ts';
+import type {
+  ChamberEntry,
+  OfficeEntry,
+  SingleTermStartRule,
+  StateTemplate,
+  TermStartWindowBound,
+} from './schema.ts';
 import { LETTER_TOKEN_MAX } from './title.ts';
 
 export type ValidateContext = {
@@ -203,23 +209,28 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
           'per_precinct belongs to a precinct committee entry of a party committee elected by precinct',
       });
     }
-    if (entry.elected_in_part !== undefined) {
-      // D-993 item 1: a body elected in part with no stated split is at large, with no group.
-      if (entry.placeholder === true || entry.seats.arrangement !== 'at_large') {
+    if (entry.elected_in_part !== undefined && entry.stagger.length > 0) {
+      errors.push({
+        path: `${path}.elected_in_part`,
+        message: 'a body elected in part with stagger groups states its split',
+      });
+    }
+    if (entry.legal_sizes !== undefined) {
+      const sizes = entry.legal_sizes.value;
+      const uniqueSorted = [...new Set(sizes)].sort((a, b) => a - b);
+      if (uniqueSorted.length !== sizes.length || sizes.some((n, idx) => n !== uniqueSorted[idx])) {
         errors.push({
-          path: `${path}.elected_in_part`,
-          message: 'a body elected in part is an at-large entry that is not a placeholder',
-        });
-      }
-      if (entry.stagger.length > 0) {
-        errors.push({
-          path: `${path}.elected_in_part`,
-          message: 'a body elected in part with stagger groups states its split',
+          path: `${path}.legal_sizes.value`,
+          message: 'legal_sizes must be strictly ascending unique integers',
         });
       }
     }
     if (entry.placeholder === true) {
       errors.push(...placeholderEntryErrors(path, entry, scope));
+      continue;
+    }
+    if (entry.seat_count_known === false) {
+      errors.push(...unknownSeatCountEntryErrors(path, entry, scope));
       continue;
     }
     const { arrangement, count, district_count: districtCount, label_pattern: label } = entry.seats;
@@ -393,20 +404,92 @@ const RETENTION_OFFICE_TYPES: ReadonlySet<string> = new Set([
 /** The most days each month has in any year, February's in a leap year. */
 const MOST_DAYS_IN_MONTH: readonly number[] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-/** Rule 11's clauses on one term start: exactly one of day and nth_weekday, and a day the month has. */
+function windowBoundErrors(path: string, bound: TermStartWindowBound): TemplateError[] {
+  if (bound.kind === 'fixed' && bound.day > (MOST_DAYS_IN_MONTH[bound.month - 1] ?? 0)) {
+    return [{ path: `${path}.day`, message: 'the month has no such day in any year' }];
+  }
+  return [];
+}
+
+function singleTermStartErrors(path: string, rule: SingleTermStartRule): TemplateError[] {
+  if (!('kind' in rule)) {
+    const { month, day, nth_weekday: nthWeekday } = rule;
+    if ((day === null) === (nthWeekday === null)) {
+      return [{ path, message: 'a term start sets exactly one of day and nth_weekday' }];
+    }
+    if (day !== null && day > (MOST_DAYS_IN_MONTH[month - 1] ?? 0)) {
+      return [{ path: `${path}.day`, message: 'the month has no such day in any year' }];
+    }
+    return [];
+  }
+  switch (rule.kind) {
+    case 'on_or_after':
+      if (rule.from_day > (MOST_DAYS_IN_MONTH[rule.month - 1] ?? 0)) {
+        return [{ path: `${path}.from_day`, message: 'the month has no such day in any year' }];
+      }
+      return [];
+    case 'roll':
+      if (rule.day > (MOST_DAYS_IN_MONTH[rule.month - 1] ?? 0)) {
+        return [{ path: `${path}.day`, message: 'the month has no such day in any year' }];
+      }
+      return [];
+    case 'days_after_election':
+      if ((rule.days === null) === (rule.nth_weekday === null)) {
+        return [{ path, message: 'days_after_election sets exactly one of days and nth_weekday' }];
+      }
+      return [];
+    case 'window': {
+      const errors: TemplateError[] = [
+        ...windowBoundErrors(`${path}.not_before`, rule.not_before),
+        ...windowBoundErrors(`${path}.not_after`, rule.not_after),
+      ];
+      if (
+        rule.not_before.kind === 'days_after_election' &&
+        rule.not_after.kind === 'days_after_election' &&
+        rule.not_before.days > rule.not_after.days
+      ) {
+        errors.push({ path, message: 'window not_before cannot exceed not_after' });
+      }
+      if (
+        rule.not_before.kind === 'fixed' &&
+        rule.not_after.kind === 'fixed' &&
+        (rule.not_before.year_offset > rule.not_after.year_offset ||
+          (rule.not_before.year_offset === rule.not_after.year_offset &&
+            (rule.not_before.month > rule.not_after.month ||
+              (rule.not_before.month === rule.not_after.month &&
+                rule.not_before.day > rule.not_after.day))))
+      ) {
+        errors.push({ path, message: 'window not_before cannot follow not_after' });
+      }
+      return errors;
+    }
+  }
+}
+
+/** Rule 11's clauses on one term start across all statutory shapes. */
 function termStartErrors(path: string, termStart: OfficeEntry['term_start']): TemplateError[] {
   if (termStart === null) {
     return [];
   }
   const at = `${path}.term_start.value`;
-  const { month, day, nth_weekday: nthWeekday } = termStart.value;
-  if ((day === null) === (nthWeekday === null)) {
-    return [{ path: at, message: 'a term start sets exactly one of day and nth_weekday' }];
+  const rule = termStart.value;
+  if ('kind' in rule && rule.kind === 'per_seat') {
+    const errors: TemplateError[] = [];
+    const seen = new Set<string>();
+    rule.seats.forEach((seat, index) => {
+      const seatPath = `${at}.seats.${String(index)}`;
+      if (seen.has(seat.seat_label)) {
+        errors.push({
+          path: `${seatPath}.seat_label`,
+          message: 'duplicate seat_label in per_seat',
+        });
+      }
+      seen.add(seat.seat_label);
+      errors.push(...singleTermStartErrors(`${seatPath}.start`, seat.start));
+    });
+    return errors;
   }
-  if (day !== null && day > (MOST_DAYS_IN_MONTH[month - 1] ?? 0)) {
-    return [{ path: `${at}.day`, message: 'the month has no such day in any year' }];
-  }
-  return [];
+  return singleTermStartErrors(at, rule);
 }
 
 /** Rule 3's clauses for an entry with `placeholder: true`, each at the entry's `placeholder`. */
@@ -417,6 +500,12 @@ function placeholderEntryErrors(
 ): TemplateError[] {
   const at = `${path}.placeholder`;
   const errors: TemplateError[] = [];
+  if (entry.seat_count_known === false) {
+    errors.push({
+      path: `${path}.seat_count_known`,
+      message: 'a placeholder entry cannot also set seat_count_known',
+    });
+  }
   if (entry.seats.arrangement !== 'at_large') {
     errors.push({ path: at, message: 'a placeholder entry is at_large' });
   }
@@ -435,9 +524,47 @@ function placeholderEntryErrors(
   if (entry.stagger.length > 0) {
     errors.push({ path: at, message: 'a placeholder entry has no stagger' });
   }
-  // A party committee whose member count the code computes per county holds a placeholder too.
-  if (scope !== 'government_type' && scope !== 'party_committee') {
+  // A party committee or special district whose member count is not fixed by law may hold a placeholder.
+  if (scope !== 'government_type' && scope !== 'party_committee' && scope !== 'special_district') {
     errors.push({ path: at, message: 'a placeholder entry sits in a government type' });
+  }
+  return errors;
+}
+
+/** Validation rules for an office entry with `seat_count_known: false`. */
+function unknownSeatCountEntryErrors(
+  path: string,
+  entry: OfficeEntry,
+  scope: TemplateOfficeScope,
+): TemplateError[] {
+  const at = `${path}.seat_count_known`;
+  const errors: TemplateError[] = [];
+  if (entry.seats.arrangement !== 'at_large') {
+    errors.push({ path: at, message: 'an entry with seat_count_known: false is at_large' });
+  }
+  if (entry.seats.count !== null) {
+    errors.push({ path: at, message: 'an entry with seat_count_known: false has no seats.count' });
+  }
+  if (entry.seats.district_count !== null) {
+    errors.push({
+      path: at,
+      message: 'an entry with seat_count_known: false has no seats.district_count',
+    });
+  }
+  if (entry.seats.label_pattern !== null) {
+    errors.push({
+      path: at,
+      message: 'an entry with seat_count_known: false has no seats.label_pattern',
+    });
+  }
+  if (entry.body_size !== null) {
+    errors.push({ path: at, message: 'an entry with seat_count_known: false has no body_size' });
+  }
+  if (entry.stagger.length > 0) {
+    errors.push({ path: at, message: 'an entry with seat_count_known: false has no stagger' });
+  }
+  if (scope === 'statewide') {
+    errors.push({ path: at, message: 'statewide offices must state an exact seat count' });
   }
   return errors;
 }

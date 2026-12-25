@@ -1,11 +1,14 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { SEARCH_MAX_OFFICES } from '@citizenrun/shared';
+import { SEARCH_MAX_OFFICES, normalizeQuery } from '@citizenrun/shared';
 import type { Level, OfficeLevel, SearchRerankOffice } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
 import { users } from '../schema/accounts.ts';
+import { NATION_SCOPE } from '../schema/civic.ts';
 import { personalImpactSql } from './impact.ts';
+import { SEARCH_HITS, searchNames } from './office-names.ts';
+import type { SearchHits } from './office-names.ts';
 import { visibleUser } from './visibility.ts';
 
 // L-search-power-sql, L-search-office-sql and L-search-name-sql: the statements of the power and
@@ -155,6 +158,136 @@ limit ${limit}`,
   return toPowerOfficeRows(rows);
 }
 
+/** The first offices of a power kept for each scope: a page of them, and some more in case one was retired since. */
+const TOPS_KEPT = SEARCH_MAX_OFFICES + 10;
+
+/** The order of tiers 2 and 3 after the relevance: level, rank_base, id. */
+function topOrder(level: SQL, rankBase: SQL, id: SQL): SQL {
+  return sql`case ${level} when 'local' then 0 when 'county' then 1 when 'special' then 2 when 'state' then 3 else 4 end,
+         ${rankBase} desc nulls last, ${id}`;
+}
+
+/** Whether `office_power_tops` was never written: a database without a load since the table was made. */
+async function hasNoPowerTops(db: Db | Tx): Promise<boolean> {
+  const [row] = await db.execute<{ empty: boolean }>(
+    sql`-- index: office_power_tops_pkey, one row
+select not exists (select from office_power_tops) as empty`,
+    'objects',
+  );
+  return row?.empty ?? true;
+}
+
+/**
+ * Rewrites `office_power_tops` from the powers, the offices and their stored scores: for each power
+ * the first TOPS_KEPT offices of the nation and of each state. It writes only what changed, so a
+ * search never sees an empty table and a second run writes nothing. Returns the rows written. Two
+ * of them never run at once: the jobs that call it hold the civic-write lock.
+ */
+export async function refreshOfficePowerTops(db: Db | Tx): Promise<number> {
+  const order = sql`op.relevance desc, ${topOrder(sql`t.level`, sql`o.rank_base`, sql`o.id`)}`;
+  const [row] = await db.execute<{ n: number }>(
+    sql`-- index: none, every live office's powers are read once per scoring run
+with ranked as materialized (
+  select o.state::text as state, op.power_id, o.id, op.relevance, t.level, o.rank_base,
+         row_number() over (partition by op.power_id order by ${order}) as in_nation,
+         row_number() over (partition by op.power_id, o.state order by ${order}) as in_state
+  from office_powers op
+  join offices o on o.id = op.office_id
+  join office_types t on t.id = o.office_type_id
+  where o.retired_at is null and not o.placeholder
+), wanted as materialized (
+  select ${NATION_SCOPE}::text as scope, power_id, id, relevance, level, rank_base
+  from ranked where in_nation <= ${TOPS_KEPT}
+  union all
+  select state, power_id, id, relevance, level, rank_base from ranked where in_state <= ${TOPS_KEPT}
+), gone as (
+  delete from office_power_tops p
+  where not exists (select from wanted w
+                    where w.scope = p.scope and w.power_id = p.power_id and w.id = p.office_id)
+  returning 1
+), put as (
+  insert into office_power_tops as p (scope, power_id, office_id, relevance, level, rank_base)
+  select scope, power_id, id, relevance, level, rank_base from wanted
+  order by scope, power_id, id
+  on conflict (scope, power_id, office_id) do update
+  set relevance = excluded.relevance, level = excluded.level, rank_base = excluded.rank_base
+  where (p.relevance, p.level, p.rank_base)
+        is distinct from (excluded.relevance, excluded.level, excluded.rank_base)
+  returning 1
+)
+select ((select count(*) from gone) + (select count(*) from put))::int as n`,
+    'objects',
+  );
+  return row?.n ?? 0;
+}
+
+/** The columns of an office that `refreshOfficePowerTops` reads and a load writes. */
+const TOPS_OFFICE_COLUMNS = ['state', 'office_type_id', 'placeholder', 'retired_at'] as const;
+
+/**
+ * The same at the end of a load or a revert, inside its transaction, when it added, removed or
+ * retired an office or a power of one, or changed what the rows here are made of. So no search sees
+ * the new offices with the old tops: a load that gives the offices new ids would leave none of them
+ * live. A new check date, quote or fee is no reason to read every power again. The scoring that
+ * follows only changes their order.
+ */
+export async function refreshChangedPowerTops(tx: Tx, bundleIds: readonly string[]): Promise<void> {
+  const [row] = await tx.execute<{ changed: boolean }>(
+    sql`-- index: bundle_changes_bundle
+select exists (select from bundle_changes c where c.bundle_id = any(${sql.param([...bundleIds])}::uuid[])
+                 and (c.table_name = 'offices'
+                        and (c.op <> 'update' or c.before ?| ${sql.param([...TOPS_OFFICE_COLUMNS])}::text[])
+                      or c.table_name = 'office_powers'
+                        and (c.op <> 'update' or c.before ? 'relevance'))) as changed`,
+    'objects',
+  );
+  if (row?.changed === true) {
+    await refreshOfficePowerTops(tx);
+  }
+}
+
+/**
+ * Tiers 2 and 3 from `office_power_tops`: the offices of the scope that hold a kept power, outside
+ * `excludeIds`, in the order of `powerOfficesInState` or `powerOfficesInNation`. An office that was
+ * retired or lost the power since the last run is left out. No row means that nothing holds these
+ * powers there. Null when the table cannot tell: it is empty, or it has rows here and none is live,
+ * which only a load by the code before this table leaves behind.
+ */
+async function topPowerOffices(
+  db: Db | Tx,
+  keptPowerIds: readonly string[],
+  scope: string,
+  excludeIds: readonly string[],
+  limit: number,
+): Promise<string[] | null> {
+  const order = topOrder(sql`f.level`, sql`f.rank_base`, sql`f.office_id`);
+  const rows = await db.execute<{ id: string; live: boolean }>(
+    sql`-- index: office_power_tops_pkey, offices_pkey, office_powers primary key
+with first as materialized (
+  select p.office_id, max(p.relevance) as relevance, p.level, p.rank_base
+  from office_power_tops p
+  where p.scope = ${scope} and p.power_id = any(${sql.param(keptPowerIds)}::text[])
+  group by p.office_id, p.level, p.rank_base
+), f as materialized (
+  select f.* from first f where f.office_id <> all(${sql.param(excludeIds)}::uuid[])
+  order by f.relevance desc, ${order}
+  limit ${TOPS_KEPT}
+)
+select f.office_id as id,
+       o.retired_at is null and not o.placeholder
+       and exists (select from office_powers op
+                    where op.office_id = f.office_id and op.power_id = any(${sql.param(keptPowerIds)}::text[])) as live
+from f join offices o on o.id = f.office_id
+order by f.relevance desc, ${order}`,
+    'objects',
+  );
+  const live = rows.filter((row) => row.live);
+  if (live.length === 0 && (rows.length > 0 || (await hasNoPowerTops(db)))) {
+    return null;
+  }
+  return live.slice(0, limit).map((row) => row.id);
+}
+
 /** L-search-office-sql: at most SEARCH_MAX_OFFICES offices in tier order (tier 1 is read whole and may pass it); [] when no power is kept. A visitor (null) has the nation's tier alone. */
 export async function powerOffices(
   db: Db | Tx,
@@ -173,136 +306,93 @@ export async function powerOffices(
     if (room <= 0) {
       return ids;
     }
+    const tops = await topPowerOffices(db, input.keptPowerIds, state, ids, room);
+    if (tops !== null) {
+      return [...ids, ...tops];
+    }
     const tier2 = await powerOfficesInState(db, input.keptPowerIds, state, ids, room);
     return [...ids, ...tier2.map((row) => row.officeId)];
+  }
+  const tops = await topPowerOffices(db, input.keptPowerIds, NATION_SCOPE, [], SEARCH_MAX_OFFICES);
+  if (tops !== null) {
+    return tops;
   }
   // Tier 3 keeps the first row of an office that holds two kept powers.
   const tier3 = await powerOfficesInNation(db, input.keptPowerIds, SEARCH_MAX_OFFICES);
   return [...new Set(tier3.map((row) => row.officeId))];
 }
 
-export type NameOfficeRow = { officeId: string; score: number };
+/**
+ * `exact`: the office's whole title is the text, letter case and punctuation aside. `guessed`: it was
+ * found by a corrected word or by some of the words, so an office that holds a power goes before it.
+ */
+export type NameOfficeRow = {
+  officeId: string;
+  score: number;
+  exact: boolean;
+  guessed: boolean;
+};
 
-/** The most offices ranked that hold every typed word, that have the nearest titles, and of the nearest places. */
-export const SEARCH_HITS = { words: 2_000, titles: 200, places: 1_000 } as const;
+/** What a bounded read is planned with: no sequential scan, and this many pages asked for at once. */
+const BOUNDED_READS = { enable_seqscan: 'off', effective_io_concurrency: '64' } as const;
 
-/** The pages a bounded read asks the disk for at once. */
-const READS_AT_ONCE = 64;
+/**
+ * The same for the offices of a typed text. Without plain index scans the planner cannot walk another
+ * index of the offices and drop what does not hold the words. Nothing is compiled: with scans off a plan
+ * looks costly enough for it, and compiling takes longer than the read.
+ */
+const TEXT_READS = { ...BOUNDED_READS, enable_indexscan: 'off', jit: 'off' } as const;
 
 /**
  * Runs `read` for a capped number of rows that lie anywhere in a wide table. Sequential scans are off:
  * such a read has no order, so the planner may prefer to walk the table, which is long where the rows
  * lie together. A bitmap scan asks for many pages at once, or a page not in memory costs a wait each.
  */
-export async function withBoundedReads<T>(db: Db | Tx, read: (tx: Tx) => Promise<T>): Promise<T> {
+export async function withBoundedReads<T>(
+  db: Db | Tx,
+  read: (tx: Tx) => Promise<T>,
+  settings: Readonly<Record<string, string>> = BOUNDED_READS,
+): Promise<T> {
+  const set = (tx: Tx, names: readonly string[], values: readonly string[]): Promise<unknown> =>
+    tx.execute(
+      sql`select set_config(s.name, s.value, true)
+          from unnest(${sql.param(names)}::text[], ${sql.param(values)}::text[]) as s(name, value)`,
+    );
   return db.transaction(async (tx) => {
-    const [before] = await tx.execute<{ seq: string; io: string }>(
-      sql`select current_setting('enable_seqscan') as seq,
-                 current_setting('effective_io_concurrency') as io`,
+    const before = await tx.execute<{ name: string; value: string }>(
+      sql`select s.name, current_setting(s.name) as value
+          from unnest(${sql.param(Object.keys(settings))}::text[]) as s(name)`,
       'objects',
     );
-    await tx.execute(
-      sql`select set_config('enable_seqscan', 'off', true),
-                 set_config('effective_io_concurrency', ${String(READS_AT_ONCE)}, true)`,
-    );
+    await set(tx, Object.keys(settings), Object.values(settings));
     const result = await read(tx);
-    if (before !== undefined) {
-      // Within a caller's transaction the settings would outlive this read.
-      await tx.execute(
-        sql`select set_config('enable_seqscan', ${before.seq}, true),
-                   set_config('effective_io_concurrency', ${before.io}, true)`,
-      );
-    }
+    // Within a caller's transaction the settings would outlive this read.
+    await set(
+      tx,
+      before.map((row) => row.name),
+      before.map((row) => row.value),
+    );
     return result;
   });
 }
 
-/** The least similarity `%` takes as near (pg_trgm.similarity_threshold). */
-const NEAR_MIN = 0.3;
-
-/**
- * The ranking of `nameOffices`. Each part scores its offices where it reads them. The place's
- * similarity comes from the near places, or with `everyPlace` from the row of each office's place.
- */
-function nameOfficesSql(
-  normalized: string,
-  most: { words: number; titles: number; places: number },
-  everyPlace: boolean,
-): SQL {
-  const columns = sql`o.id, o.title, o.search, o.jurisdiction_id`;
-  const places = everyPlace ? sql`jurisdictions` : sql`near`;
-  const score = sql`greatest(ts_rank_cd(h.search, q.tsq, 32), similarity(h.title, ${normalized}),
-                  ${everyPlace ? sql`similarity(p.name, ${normalized})` : sql`p.near`})`;
-  return sql`-- index: offices_search, offices_title_near, offices_pkey, jurisdictions_name_near, offices_jurisdiction
-with q as (select websearch_to_tsquery('english', ${normalized}) as tsq),
-near as materialized (
-  select j.id, j.retired_at, similarity(j.name, ${normalized}) as near
-  from jurisdictions j where j.name % ${normalized}                     -- jurisdictions_name_near
-),
-named as materialized (
-  select h.id, similarity(h.title, ${normalized}) as title_score, ${score} as score
-  from (
-    (select ${columns} from offices o
-      where o.search @@ websearch_to_tsquery('english', ${normalized}) and o.retired_at is null   -- offices_search
-      limit ${most.words})
-    union all
-    (select ${columns}
-     from (select o.id from offices o
-            where o.title % ${normalized} and o.retired_at is null        -- offices_title_near
-            order by similarity(o.title, ${normalized}) desc, o.id
-            limit ${most.titles}) t
-     join offices o on o.id = t.id)
-  ) h
-  cross join q
-  left join ${places} p on p.id = h.jurisdiction_id
-),
--- The 50th best so far: an office found by its place alone scores its place's similarity.
-edge as (
-  select (select max(n.score) from named n group by n.id
-          order by max(n.score) desc offset 49 limit 1) as score
-),
-scored as (
-  select n.id, n.title_score, n.score from named n
-  union all
-  select h.id, similarity(h.title, ${normalized}), ${score}
-  from (select ${columns}
-        from (select n.id, n.near from near n, edge
-               where n.retired_at is null and n.near >= coalesce(edge.score, 0)
-               order by n.near desc, n.id limit ${most.places}) j
-        cross join lateral (select ${columns} from offices o
-                             where o.jurisdiction_id = j.id and o.retired_at is null) o   -- offices_jurisdiction
-        order by j.near desc, j.id, o.id
-        limit ${most.places}) h
-  cross join q
-  left join ${places} p on p.id = h.jurisdiction_id
-)
-select s.id, max(s.score) as score
-from scored s
-group by s.id
-order by score desc, max(s.title_score) desc, s.id
-limit 50`;
-}
-
 /**
  * L-search-name-sql, offices: at most 50, best first; placeholders kept, retired offices and
- * jurisdictions left out; reads no power (D-292). A word may be in most offices, so the read is
- * bounded: when more than `most.words` hold it, those ranked are the titles and the places nearest
- * to the text and that many of the rest. With fewer, every match is ranked.
+ * jurisdictions left out; reads no power (D-292). Every read is bounded, because a word may be in
+ * most offices (`searchNames`).
  */
 export async function nameOffices(
   db: Db | Tx,
   normalized: string,
-  most: { words: number; titles: number; places: number } = SEARCH_HITS,
+  most: SearchHits = SEARCH_HITS,
 ): Promise<NameOfficeRow[]> {
-  type Row = { id: string; score: NumberText };
-  const rows = await withBoundedReads(db, async (tx) => {
-    const near = await tx.execute<Row>(nameOfficesSql(normalized, most, false), 'objects');
-    // A place that is not near scores below NEAR_MIN, so it can only change a page that does too.
-    return near.every((row) => toNumber(row.score) >= NEAR_MIN)
-      ? near
-      : tx.execute<Row>(nameOfficesSql(normalized, most, true), 'objects');
-  });
-  return rows.map((row) => ({ officeId: row.id, score: toNumber(row.score) }));
+  const rows = await withBoundedReads(db, (tx) => searchNames(tx, normalized, most), TEXT_READS);
+  return rows.map((row) => ({
+    officeId: row.id,
+    score: toNumber(row.score),
+    exact: normalizeQuery(row.title) === normalized,
+    guessed: row.guessed,
+  }));
 }
 
 /**

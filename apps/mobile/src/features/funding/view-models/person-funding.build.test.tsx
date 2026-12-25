@@ -56,6 +56,10 @@ const TREASURER: PersonDetail['seats'][number] = {
   since: '2019-01-01',
   until: null,
   termEnd: null,
+  timezone: 'America/New_York',
+  termEndedOn: null,
+  governmentEndedOn: null,
+  fieldMeta: {},
   current: true,
   partyLabel: PARTY,
 };
@@ -75,6 +79,7 @@ const CAROL: PersonDetail = {
   nameAsFiled: null,
   photoLicense: null,
   photoSourceUrl: null,
+  profilePhoto: null,
   photoSource: null,
   origin: 'bundle',
   website: null,
@@ -92,6 +97,10 @@ const CAROL: PersonDetail = {
   funding: { cycle: 2026 },
   record: null,
   positions: null,
+  trackRecord: {
+    votes: { status: 'not_known', bodies: [] },
+    funding: { status: 'not_known', period: null },
+  },
   viewer: {
     following: false,
     isOwner: false,
@@ -118,6 +127,7 @@ describe('buildPersonFunding', () => {
       slug: 'carol-wynn',
       photo: null,
       line: 'County Treasurer',
+      termEnded: false,
       href: '/c/carol-wynn',
     });
   });
@@ -195,6 +205,15 @@ describe('the person row', () => {
     expect(personLineOf(CAROL)).toBe('County Treasurer');
     const pastOnly = CAROL.seats.map((seat) => ({ ...seat, current: false }));
     expect(personLineOf({ ...CAROL, seats: pastOnly })).toBeNull();
+  });
+
+  it('the mark stands only beside the office of a seat whose term ended (D-1111)', () => {
+    const seats = CAROL.seats.map((seat) => ({ ...seat, termEndedOn: '2027-01-04' }));
+    expect(personFundingPerson(CAROL).termEnded).toBe(false);
+    expect(personFundingPerson({ ...CAROL, seats }).termEnded).toBe(true);
+    expect(
+      personFundingPerson({ ...CAROL, seats, candidacies: [candidacy('Fixture Mayor')] }).termEnded,
+    ).toBe(false);
   });
 
   it('the photo passes through', () => {

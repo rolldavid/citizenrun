@@ -134,6 +134,7 @@ describe('loadScoringBatch', () => {
       partisan: true,
       placeholder: false,
       seats: 3,
+      seatsKnown: true,
       bodySize: 7,
       seatsUpNext: 3,
       termYears: 2.5,
@@ -213,6 +214,13 @@ describe('loadScoringBatch', () => {
       state: 'ZZ',
       votesModels: null,
     });
+  });
+
+  it('an office whose number of seats is not known says so to scoring', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db, { seats: 1, seatsKnown: false });
+    const entry = entryOf(await load(null, 10), office.id);
+    expect(entry.input).toMatchObject({ seats: 1, seatsKnown: false, bodySize: null });
   });
 
   it("the deadline proof is the headline track's closes_on entry when stored", async () => {

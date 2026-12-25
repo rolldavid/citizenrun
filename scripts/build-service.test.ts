@@ -1,6 +1,7 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { build } from 'esbuild';
 import type { Metafile } from 'esbuild';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -144,5 +145,28 @@ describe('buildService', () => {
     expect(existsSync(join(dir, 'dist/a.js.map'))).toBe(true);
     const meta: unknown = JSON.parse(readFileSync(join(dir, 'dist/a.js.meta.json'), 'utf8'));
     expect(meta).toHaveProperty(['inputs', 'b.ts']);
+  });
+});
+
+describe('the entries of the database package', () => {
+  // The admin server has none of the native packages, and it is bundled from these two.
+  it.each(['.', './undo'])('%s imports no native package', async (entry) => {
+    const root = join(import.meta.dirname, '../packages/db');
+    const { exports } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+      exports: Record<string, string>;
+    };
+    const result = await build({
+      entryPoints: [exports[entry] ?? entry],
+      absWorkingDir: root,
+      bundle: true,
+      write: false,
+      outdir: 'out',
+      platform: 'node',
+      format: 'esm',
+      external: [...NATIVE_EXTERNALS, ...OPTIONAL_EXTERNALS],
+      metafile: true,
+      logLevel: 'silent',
+    });
+    expect(checkExternals(result.metafile, new Set(), true)).toEqual([]);
   });
 });

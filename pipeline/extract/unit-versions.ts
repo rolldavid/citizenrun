@@ -102,6 +102,29 @@ export async function promptVersionForEntry(
   return versions?.get(entry.text_sha256) ?? EXTRACT_PROMPT_VERSION;
 }
 
+/** Maximum attempts for a retryable failure status (`truncated` or `invalid`). */
+export const MAX_RETRYABLE_ATTEMPTS = 2;
+
+const RETRYABLE_STATUSES: ReadonlySet<string> = new Set(['truncated', 'invalid']);
+
+/** Minimal fields checked to decide whether a retryable status should be attempted again. */
+const RetryableFileSchema = z.object({
+  status: z.string(),
+  attempt: z.int().min(1).optional(),
+});
+
+/** True when a findings file ended with a retryable failure below the attempt cap. */
+export function retryableFindingsStale(file: unknown): boolean {
+  const parsed = RetryableFileSchema.safeParse(file);
+  if (!parsed.success) {
+    return false;
+  }
+  return (
+    RETRYABLE_STATUSES.has(parsed.data.status) &&
+    (parsed.data.attempt ?? 1) < MAX_RETRYABLE_ATTEMPTS
+  );
+}
+
 /** What the check reads of a pass A findings file; anything else in it is ignored. */
 const PassAFileSchema = z.object({
   text_sha256: z.string(),
@@ -109,6 +132,7 @@ const PassAFileSchema = z.object({
   status: z.string(),
   prompt_version: z.string(),
   findings: z.array(z.object({ field: z.string() })),
+  attempt: z.int().min(1).optional(),
 });
 
 /** The position of a recorded prompt version, or -1 for one this code does not know. */
@@ -130,6 +154,9 @@ export async function passAFindingsStale(bucket: DataBucket, file: unknown): Pro
     return false;
   }
   const a = parsed.data;
+  if (RETRYABLE_STATUSES.has(a.status)) {
+    return (a.attempt ?? 1) < MAX_RETRYABLE_ATTEMPTS;
+  }
   const recorded = versionIndex(a.prompt_version);
   if (recorded === -1 || (a.status !== 'ok' && a.status !== 'no_value')) {
     return false;

@@ -53,17 +53,23 @@ export function renderSupportItemKinds(
   return radios.join('\n');
 }
 
+/** The id of a field's error, which the field names with `aria-describedby`. */
+export function fieldErrorId(name: string): string {
+  return `${name}-error`;
+}
+
 function textField(
   name: 'itemUrl' | 'sourceUrl',
   label: string,
   value: string,
   error: string | null,
 ): string {
-  const invalid = error === null ? '' : ' aria-invalid="true"';
+  const invalid =
+    error === null ? '' : ` aria-invalid="true" aria-describedby="${fieldErrorId(name)}"`;
   return [
     `<label for="support-${name}">${escapeHtml(label)}</label>`,
     `<input type="text" id="support-${name}" name="${name}" maxlength="2000" value="${escapeHtml(value)}"${invalid}>`,
-    error === null ? '' : `<p role="alert">${escapeHtml(error)}</p>`,
+    error === null ? '' : `<p role="alert" id="${fieldErrorId(name)}">${escapeHtml(error)}</p>`,
   ].join('\n');
 }
 

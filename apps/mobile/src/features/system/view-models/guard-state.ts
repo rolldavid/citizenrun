@@ -30,6 +30,8 @@ export type GuardState = {
   routeClass: RouteClass;
   presence: SessionPresence;
   me: Me | null;
+  /** The server was asked who is here and could not say. */
+  checkFailed: boolean;
   boot: BootState;
   navigatorReady: boolean;
   input: GuardInput;
@@ -53,7 +55,7 @@ export function useGuardState(): GuardState {
   const next = firstString(params.next);
   const office = path === '/explore' ? mapOfficeSlug(params.office) : null;
   const presence = useSessionPresence();
-  const { me } = useMe();
+  const { me, checkFailed } = useMe();
   const boot = useBoot();
   const upgradeBlocked = useUpgradeBlocked();
   const { breakpoint } = useBreakpoint();
@@ -83,6 +85,7 @@ export function useGuardState(): GuardState {
     routeClass: routeClassOf(path),
     presence,
     me,
+    checkFailed,
     boot,
     navigatorReady,
     input,

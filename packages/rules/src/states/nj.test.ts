@@ -275,8 +275,10 @@ describe('New Jersey composed rules', () => {
       'nj_muni_nonpartisan',
       'nj_muni_local',
       'nj_school_annual',
+      'nj_school_november',
       'nj_district_fire',
       'nj_party_county_committee',
+      'nj_party_county_chair',
     ]);
     expect(njRules.trackSets).toEqual([
       'nj_partisan',
@@ -287,8 +289,10 @@ describe('New Jersey composed rules', () => {
       'nj_muni_nonpartisan',
       'nj_muni_local',
       'nj_school_petition',
+      'nj_school_november_petition',
       'nj_district_fire',
       'nj_party_county_committee',
+      'nj_party_no_filing',
     ]);
     expect(njRules.holidays(2026)).toEqual(njHolidays(2026));
   });

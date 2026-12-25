@@ -34,6 +34,7 @@ import {
   LOADER_SCHEMA_REVISION,
   NotifyEventSchema,
   civicId,
+  filingTrackKey,
   newId,
   stateJurisdictionKey,
   tigerDistrictKey,
@@ -130,6 +131,23 @@ async function statusOf(bundleId: string): Promise<string> {
   return (await row(bundleId)).status;
 }
 
+/** True when the bundle's rows were written: `loaded_at` is set in their transaction. */
+async function rowsInPlace(bundleId: string): Promise<boolean> {
+  const [found] = await getTestDb().execute<{ written: boolean }>(
+    sql`select loaded_at is not null as written from data_bundles where id = ${bundleId}::uuid`,
+    'objects',
+  );
+  return found?.written ?? false;
+}
+
+async function changeIds(bundleId: string): Promise<string[]> {
+  const rows = await getTestDb().execute<{ id: string }>(
+    sql`select id::text as id from bundle_changes where bundle_id = ${bundleId}::uuid order by bundle_changes.id`,
+    'objects',
+  );
+  return rows.map((change) => change.id);
+}
+
 async function setStatus(bundleId: string, status: string): Promise<void> {
   await getTestDb().execute(
     sql`update data_bundles set status = ${status} where id = ${bundleId}::uuid`,
@@ -207,6 +225,7 @@ async function expectGateRejects(fault: GateFault): Promise<void> {
   const stored = await row(bundleId);
   expect(stored.status).toBe('rejected');
   expect(stored.stats === null ? null : firstFailedGate(stored.stats)?.name).toBe(fault.gate);
+  expect(await rowsInPlace(bundleId)).toBe(false);
   const rejected = await alerts('bundle_rejected');
   expect(rejected).toEqual([
     { kind: 'bundle_rejected', values: { bundleId, version: base.version, gate: fault.gate } },
@@ -234,6 +253,7 @@ async function holdCase(label: string): Promise<void> {
   }
   expect(stored.status).toBe('held');
   expect(stored.stats?.holds).toEqual([fault.hold]);
+  expect(await rowsInPlace(bundleId)).toBe(false);
   expect(await alerts('bundle_held')).toEqual([
     { kind: 'bundle_held', values: { bundleId, version: version(1) } },
   ]);
@@ -434,6 +454,21 @@ describe('J-bundle.load', () => {
       .lines.map((line) => line.raw)
       .join('\n');
     expect(raw).not.toContain('fixture failure');
+  });
+
+  it('a load that fails after its rows were written is rejected and says they are in place', async () => {
+    const { bundleId } = await changingBundle(1);
+    // The record step sends this after the rows and their notices have committed.
+    const enqueue = await refusingEnqueue('score.offices');
+    const last = await runJob(
+      bundleLoad,
+      { bundleId, mode: 'new' },
+      { clock: new FakeClock(LATER), retryCount: 2, enqueue },
+    );
+    expect(last.outcome).toBe('failed');
+    expect(await statusOf(bundleId)).toBe('rejected');
+    expect(await noticeJobs()).toHaveLength(1);
+    expect(await rowsInPlace(bundleId)).toBe(true);
   });
 
   it('a last attempt that fails outside the core ends rejected with load_failed', async () => {
@@ -934,7 +969,15 @@ describe('J-bundle.load: forms and deadline notices', () => {
       officeId,
       electionId,
       bundleId,
-      changes: [{ field: 'closes_on', old, new: moved, formId: null }],
+      changes: [
+        {
+          field: 'closes_on',
+          old,
+          new: moved,
+          formId: null,
+          places: [{ at: 'nonpartisan', old, new: moved }],
+        },
+      ],
     });
     expect(jobs[0]?.delaySeconds).toBeGreaterThanOrEqual(FORM_DELAY_SECONDS);
     expect((await row(bundleId)).stats?.notices?.deadline_changed).toBe(1);
@@ -992,6 +1035,153 @@ describe('J-bundle.load: forms and deadline notices', () => {
     expect(await db.execute(sql`select 1 from notifications`, 'objects')).toEqual([]);
   });
 
+  // Load, approve, revert and load again, each of the 501 notices held for an admin.
+  it("a notice of a reverted load is not sent again beside the next bundle's", async () => {
+    const db = getTestDb();
+    const { bundleId, files } = await changingBundle(501);
+    await load(bundleId, 'new', LATER);
+    await setStatus(bundleId, 'loading');
+    await load(bundleId, 'approved', LATER);
+    const [early] = await noticeJobs();
+    const notice = NotifyEventSchema.parse(early?.data);
+    await db.execute(sql`delete from pgboss.job where name = 'notify.event'`);
+    await revertBundle(db, bundleId, LATER);
+    expect(await rowsInPlace(bundleId)).toBe(false);
+
+    await setStatus(bundleId, 'loading');
+    await load(bundleId, 'reload', LATER);
+    expect(await statusOf(bundleId)).toBe('held');
+    // Held before its rows were written: the first load's notice waits, and a rejection drops it.
+    const run = (data: unknown) =>
+      runJob(notifyEvent, data as never, { clock: new FakeClock(LATER) });
+    expect((await run(notice)).outcome).toBe('completed');
+    const [waiting] = await noticeJobs();
+    await db.execute(sql`delete from pgboss.job where name = 'notify.event'`);
+    await setStatus(bundleId, 'rejected');
+    await run(waiting?.data);
+    expect(await noticeJobs()).toEqual([]);
+
+    // Were its last look only after the next bundle, that one's own notice would still be the only one.
+    const next = await publishLoading(input(2, files));
+    await load(next, 'approved', LATER);
+    const told = (await noticeJobs()).map((job) => NotifyEventSchema.parse(job.data));
+    const own = told.find(
+      (each) =>
+        each.event === 'deadline_changed' &&
+        notice.event === 'deadline_changed' &&
+        each.declarationId === notice.declarationId,
+    );
+    expect(own).toBeDefined();
+    await run(waiting?.data);
+    await run(own);
+    const rows = await db.execute<{ bundle: string }>(
+      sql`select target ->> 'bundle_id' as bundle from notifications`,
+      'objects',
+    );
+    expect(rows).toEqual([{ bundle: next }]);
+  }, 60_000);
+
+  describe('what a runner is told when one place of the plan changes', () => {
+    type Rows = Record<string, unknown>[];
+
+    /** Seat 001 as a partisan seat, its general election with a party and an independent track. */
+    async function partisanSeat(ballotLine: string | null) {
+      const files = zzBundle({ today: TODAY });
+      const office = files.offices?.find((each) => each.slug === 'zz-fixture-seat-001');
+      const key = files.elections?.find(
+        (each) => each.office_key === 'zz-fixture-seat-001' && each.kind === 'general',
+      )?.source_key;
+      const track = files.filing_tracks?.find((each) => each.election_key === key);
+      if (office === undefined || typeof key !== 'string' || track === undefined) {
+        throw new Error('No such seat.');
+      }
+      office.partisan = true;
+      office.filing_fee_cents = 5000;
+      const tracks: Rows = (['party_primary', 'independent'] as const).map((kind) => ({
+        ...track,
+        source_key: filingTrackKey(key, kind),
+        track: kind,
+        fee_cents: 5000,
+      }));
+      const withTracks = (edited: Rows): FixtureRows => ({
+        ...files,
+        filing_tracks: [...(files.filing_tracks ?? []).filter((each) => each !== track), ...edited],
+      });
+      const editing = (kind: string, change: Record<string, unknown>): Rows =>
+        tracks.map((each) => (each.track === kind ? { ...each, ...change } : each));
+      await loadThroughJob(input(0, withTracks(tracks)));
+      const general = await generalOf('zz-fixture-seat-001');
+      await insertDeclaration(getTestDb(), {
+        officeId: general.officeId,
+        electionId: general.id,
+        ballotLine,
+      });
+      return { tracks, withTracks, editing };
+    }
+
+    /** Runs every queued notice; the fields, old and new values of each row it wrote. */
+    async function toldRows() {
+      for (const job of await noticeJobs()) {
+        const ran = await runJob(notifyEvent, job.data as never, { clock: new FakeClock(LATER) });
+        expect(ran.outcome, String(ran.error)).toBe('completed');
+      }
+      return getTestDb().execute<{ fields: string[]; old: unknown[]; new: unknown[] }>(
+        sql`select target -> 'fields' as fields, target -> 'old' as old, target -> 'new' as new
+            from notifications order by created_at, id`,
+        'objects',
+      );
+    }
+
+    it("the independent fee became unknown, the party's and the office's did not", async () => {
+      const seat = await partisanSeat('independent');
+      const files = seat.withTracks(seat.editing('independent', { fee_cents: null }));
+      await loadThroughJob(input(1, files), LATER);
+      expect(await toldRows()).toEqual([{ fields: ['fee_cents'], old: [5000], new: [null] }]);
+    });
+
+    it('one of two tracks that close on one day has no closing day any more', async () => {
+      const seat = await partisanSeat(null);
+      const old = seat.tracks[0]?.closes_on;
+      const files = seat.withTracks(seat.editing('independent', { closes_on: null }));
+      await loadThroughJob(input(1, files), LATER);
+      expect(await toldRows()).toEqual([{ fields: ['closes_on'], old: [old], new: [null] }]);
+    });
+
+    it.each([
+      ['a runner with no ballot line', null],
+      ['the independent runner', 'independent'],
+    ])('the independent track is gone, for %s', async (_, ballotLine) => {
+      const seat = await partisanSeat(ballotLine);
+      const files = seat.withTracks(seat.tracks.filter((each) => each.track !== 'independent'));
+      await loadThroughJob(input(1, files), LATER);
+      expect((await toldRows()).map((each) => each.fields)).toEqual([
+        ['opens_on', 'closes_on', 'fee_cents'],
+      ]);
+    });
+
+    it('two tracks moved and the next bundle put one back: the other is still told', async () => {
+      const seat = await partisanSeat(null);
+      const old = String(seat.tracks[0]?.closes_on);
+      const moved = datePlus(old, 5);
+      const both = seat.tracks.map((each) => ({ ...each, closes_on: moved }));
+      await loadThroughJob(input(1, seat.withTracks(both)), LATER);
+      const later = seat.withTracks(seat.editing('independent', { closes_on: moved }));
+      await loadThroughJob(input(2, later), LATER);
+      expect(await toldRows()).toEqual([
+        { fields: ['closes_on'], old: [old], new: [moved] },
+        { fields: ['closes_on'], old: [moved], new: [old] },
+      ]);
+    });
+
+    it('a value the next bundle put back is told once, by that bundle', async () => {
+      const seat = await partisanSeat('independent');
+      const gone = seat.withTracks(seat.editing('independent', { fee_cents: null }));
+      await loadThroughJob(input(1, gone), LATER);
+      await loadThroughJob(input(2, seat.withTracks(seat.tracks)), LATER);
+      expect(await toldRows()).toEqual([{ fields: ['fee_cents'], old: [null], new: [5000] }]);
+    });
+  });
+
   it('notices survive a retry after the upsert committed', async () => {
     const db = getTestDb();
     const files = zzBundle({ today: TODAY });
@@ -1023,8 +1213,12 @@ describe('J-bundle.load: forms and deadline notices', () => {
       expect(attempt.outcome).toBe('failed');
       expect(await statusOf(bundleId)).toBe('loading');
       expect(await noticeJobs()).toHaveLength(1);
+      // What the first attempt recorded is this load's own: the retry keeps it for a revert.
+      const recorded = await changeIds(bundleId);
+      expect(recorded).not.toEqual([]);
       const retry = await load(bundleId, 'new', LATER, 1);
       expect(retry.outcome).toBe('completed');
+      expect(await changeIds(bundleId)).toEqual(recorded);
     } finally {
       await db.execute(sql`drop trigger fixture_raise_once on districts`);
       await db.execute(sql`drop function fixture_raise_once()`);
@@ -1240,6 +1434,50 @@ describe('J-bundle.load: the order of loads and filing matches', () => {
     expect((await load(later.id)).outcome).toBe('completed');
     expect(await statusOf(later.id)).toBe('loaded');
   });
+
+  it('a filings bundle loaded again after the full one, held and approved, loads', async () => {
+    const at = (hour: number): Date => new Date(NOW.getTime() + hour * HOUR_MS);
+    const filings = await publishFilings('2027-01-15T07:00:00Z');
+    const full = fixtureVersion('2027-01-15T07:30:00Z', 'full');
+    await insertDataBundle(getTestDb(), { version: full, status: 'loaded', loadedAt: at(2) });
+    // An admin asks for it by hand; its match then holds it, and the admin approves it.
+    expect((await load(filings.id, 'reload', at(3))).outcome).toBe('completed');
+    expect(await statusOf(filings.id)).toBe('loaded');
+    await setStatus(filings.id, 'loading');
+    expect((await load(filings.id, 'approved', at(4))).outcome).toBe('completed');
+    expect(await statusOf(filings.id)).toBe('loaded');
+    expect((await peekQueue('filings.match')).map((job) => job.data)).toContainEqual({
+      bundleId: filings.id,
+      approved: true,
+    });
+  });
+
+  it.each([
+    ['full', 'full', '2027-01-15T07:30:00Z'],
+    ['newer filings', 'filings', '2027-01-15T07:15:00Z'],
+  ] as const)(
+    'an approved filings bundle is superseded when a %s bundle loaded after it',
+    async (_name, kind, publishedAt) => {
+      const at = (hour: number): Date => new Date(NOW.getTime() + hour * HOUR_MS);
+      const filings = await publishFilings('2027-01-15T07:00:00Z');
+      expect((await load(filings.id, 'new', at(2))).outcome).toBe('completed');
+      const newer = fixtureVersion(publishedAt, kind);
+      await insertDataBundle(getTestDb(), {
+        kind,
+        version: newer,
+        status: 'loaded',
+        loadedAt: at(3),
+      });
+      await setStatus(filings.id, 'loading');
+      expect((await load(filings.id, 'approved', at(4))).outcome).toBe('completed');
+      const stored = await row(filings.id);
+      expect(stored.status).toBe('rejected');
+      expect(stored.stats === null ? null : firstFailedGate(stored.stats)).toMatchObject({
+        name: 'superseded',
+        detail: newer,
+      });
+    },
+  );
 
   it('a loaded filings bundle queues its match', async () => {
     const filings = await publishFilings('2027-01-15T07:00:00Z');

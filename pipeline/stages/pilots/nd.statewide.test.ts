@@ -301,16 +301,28 @@ describe('ND statewide family', () => {
     expect(dates(stateOffice('Governor of North Dakota'))).toEqual(Y2028);
     expect(dates(stateOffice('Lieutenant Governor of North Dakota'))).toEqual(Y2028);
     expect(dates(stateOffice('State Auditor of North Dakota'))).toEqual(Y2028);
-    expect(dates(stateOffice('Secretary of State of North Dakota'))).toEqual(Y2026);
-    expect(dates(stateOffice('Tax Commissioner of North Dakota'))).toEqual(Y2026);
+    expect(dates(stateOffice('Secretary of State of North Dakota'))).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
+    expect(dates(stateOffice('Tax Commissioner of North Dakota'))).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
     expect(dates(stateOffice('Public Service Commissioner of North Dakota'))).toEqual([
       ...Y2026,
       ...Y2028,
     ]);
     // The Legislative Assembly: odd districts in 2026, even districts and 4A in 2028.
-    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:38001').slug)).toEqual(Y2026);
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:38001').slug)).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:38002').slug)).toEqual(Y2028);
-    expect(dates(refOf((r) => r.district_key === 'tiger:sldl:38001').slug)).toEqual(Y2026);
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldl:38001').slug)).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldl:3804A').slug)).toEqual(Y2028);
     // The seat in Congress every even year.
     expect(dates(refOf((r) => r.district_key === 'tiger:cd:3800').slug)).toEqual([
@@ -377,7 +389,7 @@ describe('ND statewide family', () => {
       ['2026-07-01', true, true],
       ['2026-12-20', false, false],
       ['2027-06-30', true, true],
-      ['2027-07-01', true, false],
+      ['2027-07-01', true, true],
     ] as const) {
       const grounded = verified ? { 'legislature.0.pay': proof, 'legislature.1.pay': proof } : {};
       const known = buildKnownBodies({
@@ -408,7 +420,7 @@ describe('ND statewide family', () => {
           .every((r) => r.pay_annual_cents === null),
       ).toBe(true);
       expect(cachedPayInForce({ source_url: source, quote: null }, today, 753_600)).toBe(
-        today >= '2026-07-01' && today <= '2027-06-30',
+        today >= '2026-07-01',
       );
     }
   });

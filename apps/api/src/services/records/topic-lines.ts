@@ -234,6 +234,7 @@ async function linesByIssue(
     kept: readonly TopicRow[];
     factsOf: (entityId: string) => ListedFacts | undefined;
     racePending: boolean;
+    noReport: boolean;
     window: readonly number[];
     loadedCycles: readonly number[];
     campaignLinkEveryCycle: boolean;
@@ -292,6 +293,7 @@ async function linesByIssue(
       financeLinkHeld,
       topicLineOverride,
       racePending: input.racePending,
+      noReport: input.noReport,
       window: input.window,
       loadedCycles: input.loadedCycles,
       campaignLinkEveryCycle: input.campaignLinkEveryCycle,
@@ -375,6 +377,7 @@ async function federalLines(
     kept,
     factsOf: (entityId) => facts.get(entityId),
     racePending: cycleRows.get(topicNewest)?.coverage === 'race_pending',
+    noReport: topicWin.some((cycle) => cycleRows.get(cycle)?.coverage === 'no_report'),
     window: topicWin,
     loadedCycles: ctx.moneyScopes.get(FEDERAL)?.loadedCycles ?? [],
     campaignLinkEveryCycle: topicWin.every((cycle) =>
@@ -443,6 +446,7 @@ async function stateLines(
     kept,
     factsOf: () => facts,
     racePending: cycleRows.get(newest)?.coverage === 'race_pending',
+    noReport: cycles.some((row) => row.coverage === 'no_report'),
     window,
     loadedCycles,
     campaignLinkEveryCycle: window.every((cycle) =>
@@ -465,18 +469,20 @@ async function stateLines(
 export async function topicLinesFor(
   tx: Db | Tx,
   ctx: TopicLineContext,
-  person: { id: string; key: string; recordScope: string },
+  person: { id: string; key: string; recordScope: string | null },
 ): Promise<{ lines: Map<string, TopicMoneyLine>; issuesWithListed: Set<string> }> {
   const empty = { lines: new Map<string, TopicMoneyLine>(), issuesWithListed: new Set<string>() };
+  const { recordScope } = person;
   if (
     !ctx.switches.fundingOn ||
     !ctx.switches.topicLinesOn ||
-    !recordShownForScope(ctx, person.recordScope)
+    recordScope === null ||
+    !recordShownForScope(ctx, recordScope)
   ) {
     return empty;
   }
-  const moneyScope = await topicLineMoneyScope(tx, ctx, person);
-  if (moneyScope === null || !topicLinesShown(ctx, person.recordScope, moneyScope)) {
+  const moneyScope = await topicLineMoneyScope(tx, ctx, { id: person.id, recordScope });
+  if (moneyScope === null || !topicLinesShown(ctx, recordScope, moneyScope)) {
     return empty;
   }
   // A "none" is never printed without a searched window: no person-cycle, no line (L-42).

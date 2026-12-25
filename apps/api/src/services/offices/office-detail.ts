@@ -5,6 +5,7 @@ import {
   EffortSchema,
   fieldFamily,
   fieldMetaEntries,
+  NOT_KNOWN_TRACK_RECORD,
   relevanceBasis,
   termPayCents,
   toFieldMeta,
@@ -14,6 +15,7 @@ import type {
   CandidacyView,
   Confidence,
   ElectionView,
+  EndedGovernment,
   FieldMeta,
   FinanceReportView,
   OfficeDetail,
@@ -22,7 +24,9 @@ import type {
   PersonPosition,
   PublicDeclarationView,
   ResultView,
+  TrackRecord,
 } from '@citizenrun/shared';
+import { mayLinkContact, provenLink } from './official-links.ts';
 import { buildWinPath } from './win-path.ts';
 import type { WinPathInput, WinPathRow } from './win-path.ts';
 
@@ -48,6 +52,8 @@ export type OfficeDetailRow = {
   meetingTimes: OfficeDetail['meetingTimes'];
   payChangeNote: string | null;
   whereToFile: string | null;
+  bodyPageUrl: string | null;
+  contactUrl: string | null;
   partySelection: OfficeDetail['partySelection'];
   eligibility: StoredEligibility[] | null;
   entrenched: boolean | null;
@@ -61,14 +67,16 @@ export type OfficeDetailRow = {
   budgetCents: number | null;
   budgetYear: number | null;
   jurisdictionFieldMeta: unknown;
+  /** The government that took the place of the office's own, with the office of it to go on to (D-1111). */
+  successor: EndedGovernment['successor'];
   lean: number | null;
   leanBasis: OfficeDetail['lean']['basis'];
 };
 
-/** One current officeholder as read, before its party is put in this office's context. */
+/** One officeholder the page names, as read, before its party is put in this office's context. */
 export type OfficeholderInput = Omit<
   OfficeDetail['officeholders'][number],
-  'partyLabel' | 'recordPointer' | 'fundingPointer' | 'positions'
+  'partyLabel' | 'recordPointer' | 'fundingPointer' | 'positions' | 'trackRecord'
 >;
 
 /** The one record line of a listed person (officeRecordPointers), or null. */
@@ -134,12 +142,18 @@ export type OfficeDetailInput = {
   officeholders: OfficeholderInput[];
   /** `people.party` of every current officeholder, for the party split. */
   holderParties: ReadonlyArray<string | null>;
+  /** The seats whose holder is not known, their last holder's term having ended too long ago (D-1111). */
+  holdersNotKnown: number;
   candidates: CandidacyView[];
   candidatesCount: number;
   /** Each listed person's record pointer by person id (officeRecordPointers); a person absent from it gets null. */
   recordPointers: ReadonlyMap<string, RecordPointer>;
   /** Each listed person's positions by person id (personPositions); a person absent from it gets null. */
   positions: ReadonlyMap<string, PersonPosition[] | null>;
+  /** Each listed person's track record by person id (loadTrackRecords); a person absent from it reads not known. */
+  trackRecords: ReadonlyMap<string, TrackRecord>;
+  /** Outside spending in the race of the candidates listed (officeRaceOutside). */
+  raceOutside: OfficeDetail['raceOutside'];
   /** The one Funding pointer of every person listed (officeFundingPointer). */
   fundingPointer: OfficeDetail['candidates'][number]['fundingPointer'];
   /** The first page of public declared runners (E-OFF-10's rule and order). */
@@ -181,13 +195,17 @@ function partySplitOf(
     .sort((a, b) => b.count - a.count || compareParty(a.party, b.party));
 }
 
-/** Board control: null for a single-person office. */
+/**
+ * Board control: null for a single-person office. Where the number of seats is not known, the body
+ * is known only by its size: `seats` is null, and the block is null with no size (D-1111).
+ */
 function boardControlOf(
   summary: OfficeSummary,
   parties: ReadonlyArray<string | null>,
 ): OfficeDetail['boardControl'] {
-  const { seats, bodySize, seatsUpNext, partisan } = summary;
-  if (seats === 1 && (bodySize === null || bodySize === 1)) {
+  const { bodySize, seatsUpNext, partisan } = summary;
+  const seats = summary.seatsKnown ? summary.seats : null;
+  if ((seats ?? 1) === 1 && (bodySize === null || bodySize === 1)) {
     return null;
   }
   return {
@@ -308,17 +326,43 @@ function effortOf(stored: unknown): OfficeDetail['effort'] {
   };
 }
 
-/** The proof of one officeholder's `since` and `termEnd` from its stored `field_meta` (a null date has none); `invalid` names the stored keys that did not parse. */
+/**
+ * The office's ended government as its page states it (D-1111): the day, the successor and the
+ * proof of each, stored under the bundle's own column names; null while the government stands.
+ */
+function endedOf(
+  summary: OfficeSummary,
+  row: OfficeDetailRow,
+  now: Date,
+  onInvalidProof: (column: string) => void,
+): OfficeDetail['ended'] {
+  if (summary.endedOn === null) {
+    return null;
+  }
+  const { entries, invalid } = fieldMetaEntries(
+    row.jurisdictionFieldMeta,
+    [
+      ['on', 'ended_on', summary.endedOn],
+      ['successor', 'successor_key', row.successor],
+    ],
+    { table: 'jurisdictions', now },
+  );
+  invalid.forEach(onInvalidProof);
+  return { on: summary.endedOn, successor: row.successor, fieldMeta: entries };
+}
+
+/** The proof of one officeholder's `since`, `termEnd` and `termEndedOn` from its stored `field_meta` (a null date has none); `invalid` names the stored keys that did not parse. */
 export function officeholderFieldMeta(
   stored: unknown,
-  dates: { since: string | null; termEnd: string | null },
+  dates: { since: string | null; termEnd: string | null; termEndedOn: string | null },
   read: { now: Date; windowOpen?: boolean },
-): { entries: Partial<Record<'since' | 'termEnd', FieldMeta>>; invalid: string[] } {
+): { entries: Partial<Record<'since' | 'termEnd' | 'termEndedOn', FieldMeta>>; invalid: string[] } {
   return fieldMetaEntries(
     stored,
     [
       ['since', 'since', dates.since],
       ['termEnd', 'term_end', dates.termEnd],
+      ['termEndedOn', 'term_ended_on', dates.termEndedOn],
     ],
     { table: 'officeholders', ...read },
   );
@@ -331,6 +375,14 @@ export function buildOfficeDetail(
 ): OfficeDetail {
   const { summary, row } = input;
   const read = { now: input.now, windowOpen: summary.filingStatus === 'open' };
+  // Withheld before its proof is read, so neither is sent for a judge or a prosecutor.
+  const contactUrl = mayLinkContact({
+    officeTypeId: summary.officeTypeId,
+    title: summary.title,
+    jurisdictionName: summary.jurisdiction.name,
+  })
+    ? row.contactUrl
+    : null;
   const { entries, invalid } = fieldMetaEntries(
     row.fieldMeta,
     [
@@ -342,6 +394,7 @@ export function buildOfficeDetail(
       ['payMaxCents', 'pay_max_cents', summary.payMaxCents],
       ['payMaxPeriod', 'pay_max_period', summary.payMaxPeriod],
       ['payMaxAnnualCents', 'pay_max_annual_cents', summary.payMaxAnnualCents],
+      ['payMinCents', 'pay_min_cents', summary.payMinCents],
       ['benefits', 'benefits', row.benefits],
       ['hoursPerWeek', 'hours_per_week', summary.hoursPerWeek],
       ['fullTime', 'full_time', summary.fullTime],
@@ -350,7 +403,9 @@ export function buildOfficeDetail(
       ['filingFeeCents', 'filing_fee_cents', summary.filingFeeCents],
       ['signaturesRequired', 'signatures_required', summary.signaturesRequired],
       ['whereToFile', 'where_to_file', row.whereToFile],
-      ['seats', 'seats', summary.seats],
+      ['bodyPageUrl', 'body_page_url', row.bodyPageUrl],
+      ['contactUrl', 'contact_url', contactUrl],
+      ['seats', 'seats', summary.seatsKnown ? summary.seats : null],
       ['bodySize', 'body_size', summary.bodySize],
       ['seatsUpNext', 'seats_up_next', summary.seatsUpNext],
       ['termYears', 'term_years', row.termYears],
@@ -367,6 +422,9 @@ export function buildOfficeDetail(
   if (summary.fieldMeta.filingDeadline !== undefined) {
     fieldMeta.filingDeadline = summary.fieldMeta.filingDeadline;
   }
+
+  const bodyPageUrl = provenLink(row.bodyPageUrl, fieldMeta.bodyPageUrl);
+  const contactLink = provenLink(contactUrl, fieldMeta.contactUrl);
 
   let budgetMeta = null;
   if (row.budgetCents !== null && isRecord(row.jurisdictionFieldMeta)) {
@@ -395,6 +453,8 @@ export function buildOfficeDetail(
     termPayCents: termPayCents(summary.payAnnualCents, row.termYears),
     effectiveHourlyCents: effectiveHourlyCents(summary.payAnnualCents, summary.hoursPerWeek),
     whereToFile: row.whereToFile,
+    bodyPageUrl,
+    contactUrl: contactLink,
     partySelection: row.partySelection,
     eligibility:
       row.eligibility === null
@@ -437,19 +497,26 @@ export function buildOfficeDetail(
       recordPointer: input.recordPointers.get(holder.person.id) ?? null,
       fundingPointer: input.fundingPointer,
       positions: input.positions.get(holder.person.id) ?? null,
+      trackRecord: input.trackRecords.get(holder.person.id) ?? NOT_KNOWN_TRACK_RECORD,
     })),
-    boardControl: boardControlOf(summary, input.holderParties),
+    holdersNotKnown: input.holdersNotKnown,
+    // The last holders of an ended government control nothing (D-1111).
+    boardControl: summary.endedOn === null ? boardControlOf(summary, input.holderParties) : null,
     candidates: input.candidates.map((candidacy) => ({
       ...candidacy,
       recordPointer: input.recordPointers.get(candidacy.person.id) ?? null,
       fundingPointer: input.fundingPointer,
       positions: input.positions.get(candidacy.person.id) ?? null,
+      trackRecord: input.trackRecords.get(candidacy.person.id) ?? NOT_KNOWN_TRACK_RECORD,
     })),
     candidatesCount: input.candidatesCount,
+    raceOutside: input.raceOutside,
     // No declaration exists yet, so no one is a declared runner.
-    declaredRunners: input.declaredRunners,
-    declaredRunnersCount: input.declaredRunnersCount,
-    financeReports: input.financeReports,
+    // Nobody runs for the office of an ended government, and no report of one is due (D-1111).
+    declaredRunners: summary.endedOn === null ? input.declaredRunners : [],
+    declaredRunnersCount: summary.endedOn === null ? input.declaredRunnersCount : 0,
+    financeReports: summary.endedOn === null ? input.financeReports : [],
+    ended: endedOf(summary, row, input.now, onInvalidProof),
     changedAt: row.changedAt,
     fieldMeta,
   };

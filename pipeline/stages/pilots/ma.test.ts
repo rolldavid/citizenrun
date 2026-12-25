@@ -187,7 +187,7 @@ describe('Massachusetts, the merged template', () => {
       'township',
       'school_district',
     ]);
-    expect(template.special_districts).toHaveLength(5);
+    expect(template.special_districts).toHaveLength(7);
     expect(template.legislature.map((c) => c.office_type)).toEqual(['state-senate', 'state-house']);
     expect(template.county_pay).toBe('mixed');
     expect(template.party_committee.offices.map((o) => o.key)).toEqual([
@@ -294,7 +294,13 @@ describe('Massachusetts, the merged template', () => {
       ],
     ]);
     expect(rows(districts, HYANNIS_FIRE)).toEqual([
-      ['Hyannis Fire District', 'special-district-other', 1, true, `county_approx:${HYANNIS_FIRE}`],
+      [
+        'Hyannis Fire District Board',
+        'fire-district-board',
+        1,
+        false,
+        `county_approx:${HYANNIS_FIRE}`,
+      ],
     ]);
     expect(rows(districts, WOBURN_GOLF)).toEqual([
       [
@@ -372,6 +378,7 @@ describe('Massachusetts, the merged template', () => {
       ['2026-09-01', 'primary', [['party_primary', '2026-05-05', '2026-06-02']]],
       ['2026-09-01', 'primary', [['party_primary', '2026-05-05', '2026-06-02']]],
       ['2026-11-03', 'general', [['independent', '2026-07-28', '2026-08-25']]],
+      ['2030-11-05', 'general', [['independent', '2030-07-30', '2030-08-27']]],
     ]);
     const counties = capture('counties');
     // A county office files by the last Tuesday in May, 26 May 2026, and with the registrars on
@@ -380,6 +387,7 @@ describe('Massachusetts, the merged template', () => {
       ['2026-09-01', 'primary', [['party_primary', '2026-04-28', '2026-05-26']]],
       ['2026-09-01', 'primary', [['party_primary', '2026-04-28', '2026-05-26']]],
       ['2026-11-03', 'general', [['independent', '2026-04-28', '2026-05-26']]],
+      ['2032-11-02', 'general', [['independent', '2032-04-27', '2032-05-25']]],
     ]);
     // Dukes County's sheriff: elected in 2028 (every sixth year).
     expect(datesOf(counties, STATE, 'Dukes County Sheriff')).toEqual(STATE_2028);

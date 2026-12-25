@@ -756,8 +756,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     },
   }));
 
-  // MAP-level-switch: a new level drops the hover and the ring. The selected place stays: it is
-  // drawn whatever level is chosen, so a person can look at a county's cities with the county chosen.
+  // MAP-level-switch: a new level drops the hover and the ring. The caller drops the selected place
+  // with the change it is told of; a place handed over together with its level is kept.
   useEffect(() => {
     if (seen.current === level) return;
     seen.current = level;

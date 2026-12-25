@@ -21,6 +21,7 @@ import {
   discoverBodies,
   discoverUnit,
   findBodyName,
+  findSiteContactPage,
   namesUnit,
   planBodyUnits,
   schoolSites,
@@ -241,6 +242,11 @@ describe('classifyPage', () => {
     expect(role('Board of Representatives', 'https://x.example.gov/reps')).toBe('home');
     expect(role('Board of School Trustees', 'https://x.example.gov/trustees')).toBe('members');
     expect(role('Borough Council', 'https://x.example.gov/borough-council')).toBe('home');
+    expect(role('Governing Body', 'https://x.example.gov/governing-body')).toBe('home');
+    expect(role('City Council Directory', 'https://x.example.gov/city_council_directory.php')).toBe(
+      'members',
+    );
+    expect(role('Board Bios', 'https://x.example.gov/board-of-education/bios')).toBe('members');
     expect(role('Meeting Packets', 'https://x.example.gov/packets')).toBe('meetings');
   });
 
@@ -256,7 +262,101 @@ describe('classifyPage', () => {
     expect(role('Contact Us', 'https://x.example.gov/Directory.aspx')).toBeNull();
     expect(role('Pay Online', 'https://x.example.gov/pay')).toBeNull();
     expect(role('Former Town Officials', 'https://x.example.gov/former-officials')).toBeNull();
+    expect(role('Past Board Members', 'https://x.example.gov/past-board-members')).not.toBe(
+      'members',
+    );
+    expect(
+      role('Former City Council Members', 'https://x.example.gov/former-council-members'),
+    ).not.toBe('members');
     expect(role('Staff Directory', 'https://x.example.gov/staff-directory')).toBeNull();
+  });
+
+  it('rejects side pages, news items, dated paths, and school boards on non-school units', () => {
+    expect(
+      role('Council approves road map', 'https://x.example.gov/CivicAlerts.aspx?AID=412'),
+    ).toBeNull();
+    expect(role('Youth Town Council', 'https://x.example.gov/youth-council')).toBeNull();
+    expect(role('Pension Board', 'https://x.example.gov/pension-board')).toBeNull();
+    expect(role('City Council News', 'https://x.example.gov/city-council-news')).toBeNull();
+    expect(role('City Council FAQ', 'https://x.example.gov/city-council/faq')).toBeNull();
+    expect(
+      role('City Council', 'https://x.example.gov/2025/04/city-council-resolution'),
+    ).toBeNull();
+    expect(
+      classifyPage(
+        {
+          anchor: 'School Board',
+          title: 'School Board',
+          url: 'https://x.example.gov/school-board',
+        },
+        'city',
+      ),
+    ).toBeNull();
+    expect(
+      classifyPage(
+        {
+          anchor: 'School Board',
+          title: 'School Board',
+          url: 'https://x.example.gov/school-board',
+        },
+        'school_district',
+      )?.role,
+    ).toBe('home');
+  });
+
+  it('selects a site-wide Contact Us link and writes a row even when no body page exists', async () => {
+    const H = 'https://www.contactonly.example.gov';
+    expect(
+      findSiteContactPage({
+        url: `${H}/`,
+        html: htmlPage('City of Contact Only', [
+          ['/police/contact', 'Contact Police'],
+          ['/cdn-cgi/l/email-protection', 'Contact Us'],
+          ['/directory.aspx', 'Contact Us'],
+          ['/contact-us', 'Contact Us'],
+        ]),
+      }),
+    ).toEqual({ url: `${H}/contact-us`, page_kind: 'site', role: 'contact' });
+
+    expect(
+      findSiteContactPage({
+        url: `${H}/`,
+        html: htmlPage('City of Contact Only', [
+          ['/police-contact', 'Contact Police Department'],
+          ['/health-contact', 'Contact Health Department'],
+          ['/directory.aspx', 'Contact Us'],
+        ]),
+      }),
+    ).toEqual({ url: `${H}/directory.aspx`, page_kind: 'site', role: 'contact' });
+
+    const { ctx } = harness(
+      {
+        [`${H}/`]: html(
+          htmlPage('City of Contact Only', [
+            ['/services', 'Services'],
+            ['/contact-us', 'Contact Us'],
+          ]),
+        ),
+      },
+      NOW,
+    );
+    const unit = only(
+      unitsOf([
+        fixtureUnit({
+          source_key: 'census:000199',
+          state: 'ZZ',
+          kind: 'city',
+          name: 'Contact Only city',
+          website: `${H}/`,
+        }),
+      ]),
+    );
+    const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(result.unit.outcome).toBe('body');
+    expect(result.body?.name).toBe('City Council');
+    expect(result.body?.pages).toEqual([
+      { url: `${H}/contact-us`, page_kind: 'site', role: 'contact' },
+    ]);
   });
 
   it('discovers municipal boards via Boards & Commissions hubs, Town/Village Officials pages, and page headings', async () => {
@@ -347,11 +447,12 @@ describe('findBodyName and choosePlatform', () => {
     expect(
       choosePlatform({ linkHosts: ['go.boarddocs.com', 'x.legistar.com'], homeHtml: home }),
     ).toBe('boarddocs');
-    for (const host of ['fixture.municodemeetings.com', 'meetings.municode.com']) {
-      expect(choosePlatform({ linkHosts: ['x.legistar.com', host], homeHtml: home })).toBe(
-        'municode',
-      );
-    }
+    expect(
+      choosePlatform({
+        linkHosts: ['x.legistar.com', 'fixture.portal.civicclerk.com'],
+        homeHtml: home,
+      }),
+    ).toBe('civicclerk');
     expect(choosePlatform({ linkHosts: ['x.legistar.com'], homeHtml: home })).toBe('legistar');
     expect(choosePlatform({ linkHosts: [], homeHtml: home })).toBe('wordpress');
     expect(choosePlatform({ linkHosts: [], homeHtml: '<p></p>' })).toBe('other');

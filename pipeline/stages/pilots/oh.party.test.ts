@@ -136,7 +136,9 @@ function committeeOffices(jurisdictionKey: string): [string, string, number, str
 }
 
 function electionDates(jurisdictionKey: string): [string, string, string | null][] {
-  const office = officesOf(run, jurisdictionKey)[0];
+  const office = officesOf(run, jurisdictionKey).find(
+    (o) => o.office_type_id === 'party-precinct-committee',
+  );
   return electionsOf(run, office?.slug ?? '').map((e): [string, string, string | null] => [
     e.election_date,
     e.kind,
@@ -163,6 +165,7 @@ describe('Ohio party family', () => {
     expect(moved.offices.map((o) => o.key)).toEqual([
       ...before.offices.map((o) => o.key),
       'franklin-democratic-county-central-committee-member',
+      'county-chair',
     ]);
     const [entry] = moved.offices;
     const [was] = before.offices;
@@ -230,6 +233,7 @@ describe('Ohio party family', () => {
           1,
           'primary_ballot',
         ],
+        [`${name ?? ''} County Chair`, 'party-committee', 1, 'primary_ballot'],
       ]);
     }
     const district = run.expand.districts.find(
@@ -255,7 +259,13 @@ describe('Ohio party family', () => {
   });
 
   it('a committee candidate files a declaration by the 90th day and a write-in by the 72nd', () => {
-    const office = officesOf(run, MERCER_DEMOCRATIC)[0];
+    const office = officesOf(run, MERCER_DEMOCRATIC).find(
+      (o) => o.office_type_id === 'party-precinct-committee',
+    );
+    const chair = officesOf(run, MERCER_DEMOCRATIC).find(
+      (o) => o.office_type_id === 'party-committee',
+    );
+    expect(electionsOf(run, chair?.slug ?? '')).toEqual([]);
     const primary = electionsOf(run, office?.slug ?? '').find(
       (e) => e.election_date === '2026-05-05',
     );
@@ -307,8 +317,9 @@ describe('Ohio statute pass, party', () => {
     expect(offices.map((o) => o.key)).toEqual([
       'county-central-committee-member',
       'franklin-democratic-county-central-committee-member',
+      'county-chair',
     ]);
-    for (const office of offices) {
+    for (const office of offices.filter((o) => o.key !== 'county-chair')) {
       // R.C. 3517.03's party membership (the wave's), then R.C. 3517.02's residence and elector rows.
       expect(office.eligibility, office.key).toEqual([PARTY_MEMBER, RESIDENT, ELECTOR]);
       // No section read (R.C. 3517.02, 3517.03, 3517.04) fixes the day a member's term begins:
@@ -333,8 +344,12 @@ describe('Ohio statute pass, party', () => {
       MERCER_DEMOCRATIC,
       MERCER_REPUBLICAN,
     ]) {
-      const [office, ...rest] = officesOf(merged, key);
-      expect(rest, key).toEqual([]);
+      const partyOffices = officesOf(merged, key);
+      expect(
+        partyOffices.map((o) => o.office_type_id),
+        key,
+      ).toEqual(['party-precinct-committee', 'party-committee']);
+      const office = partyOffices.find((o) => o.office_type_id === 'party-precinct-committee');
       const eligibility = office?.eligibility ?? [];
       // Ordered by kind (B-offices). The office's own rows override the state's common elector
       // row (Ohio Const. art. XV, sec. 4); the common age and citizenship rows stay.

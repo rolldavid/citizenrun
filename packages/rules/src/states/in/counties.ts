@@ -9,8 +9,10 @@
 // The Indiana Code's own site draws its text by script, so each rule is cited to the Election
 // Division's publications that state it and name the section.
 import { cycleOf, inCycle } from '../../cycles.ts';
+import { IN_COUNTY_OFFICER_FIRST_YEAR } from './cycle-data.ts';
 import { IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { inCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -193,10 +195,36 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     return [];
   }
   if (office.schedule === IN_COUNTY_CYCLE) {
-    // No cited source gives these years county by county: the result-derived cycle, else none.
-    const cycle = cycleOf(office, undefined);
-    if (cycle === undefined || !inCycle(cycle, year)) {
-      return [];
+    // Prosecuting attorneys are elected every four years on the 2026/2030 cycle (IC 3-10-2-12).
+    if (
+      office.officeTypeId === 'district-attorney' ||
+      office.templateKey.endsWith('prosecuting-attorney')
+    ) {
+      if ((year - 2026) % 4 !== 0) {
+        return [];
+      }
+    } else if (office.jurisdictionKey != null) {
+      const normalizedKey = office.templateKey.startsWith('marion-')
+        ? office.templateKey.slice('marion-'.length)
+        : office.templateKey;
+      const first =
+        IN_COUNTY_OFFICER_FIRST_YEAR.get(`${office.jurisdictionKey}|${office.templateKey}`) ??
+        IN_COUNTY_OFFICER_FIRST_YEAR.get(`${office.jurisdictionKey}|${normalizedKey}`);
+      if (first !== undefined) {
+        if ((year - first) % 4 !== 0) {
+          return [];
+        }
+      } else {
+        const cycle = cycleOf(office, undefined);
+        if (cycle === undefined || !inCycle(cycle, year)) {
+          return [];
+        }
+      }
+    } else {
+      const cycle = cycleOf(office, undefined);
+      if (cycle === undefined || !inCycle(cycle, year)) {
+        return [];
+      }
     }
   }
   const primary = inPrimaryDay(year);
@@ -418,7 +446,6 @@ export const inCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: IN_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // No canvass or certification section has been read, so no date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => inCertification(contest),
   runPlan,
 };

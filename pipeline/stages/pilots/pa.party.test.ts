@@ -226,7 +226,10 @@ describe('Pennsylvania party family', () => {
       expect(
         elections.map((e) => [e.election_date, e.kind, e.party]),
         key,
-      ).toEqual([['2026-05-19', 'primary', party]]);
+      ).toEqual([
+        ['2026-05-19', 'primary', party],
+        ['2030-05-21', 'primary', party],
+      ]);
       // The 2026 track: petitions from the 13th to the 10th Tuesday before 19 May (17 February to
       // 10 March), 5 p.m., with the Secretary of the Commonwealth (§§ 908, 913).
       expect(

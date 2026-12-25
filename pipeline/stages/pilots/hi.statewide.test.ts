@@ -367,13 +367,13 @@ describe('HI statewide family', () => {
     ).toBe(false);
   });
 
-  it('keeps the verified executive column through June only and never bases fees on it', async () => {
+  it('keeps the verified executive column in force past its review date and never bases fees on it', async () => {
     const { relevanceDefaults } = await knownInput({});
     for (const [today, verified, amounts] of [
       ['2026-12-20', false, [null, null]],
       ['2026-12-20', true, [22_662_000, 22_532_400]],
       ['2027-06-30', true, [22_662_000, 22_532_400]],
-      ['2027-07-01', true, [null, null]],
+      ['2027-07-01', true, [22_662_000, 22_532_400]],
     ] as const) {
       const grounded = verified
         ? { ...run.template.grounded, 'statewide.0.pay': GROUNDED, 'statewide.1.pay': GROUNDED }
@@ -420,8 +420,11 @@ describe('HI statewide family', () => {
       ['2026-08-08', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
     ];
-    expect(dates('Governor of Hawaii')).toEqual(partisan2026);
-    expect(dates('Lieutenant Governor of Hawaii')).toEqual(partisan2026);
+    expect(dates('Governor of Hawaii')).toEqual([...partisan2026, ['2030-11-05', 'general', null]]);
+    expect(dates('Lieutenant Governor of Hawaii')).toEqual([
+      ...partisan2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // Trustees: the nonpartisan primary and the general of their group's year.
     const trustees2026: [string, string, string | null][] = [
       ['2026-08-08', 'primary', null],
@@ -431,9 +434,18 @@ describe('HI statewide family', () => {
       ['2028-08-12', 'primary', null],
       ['2028-11-07', 'general', null],
     ];
-    expect(dates(`${TRUSTEE}, Maui Resident`)).toEqual(trustees2026);
-    expect(dates(`${TRUSTEE}, Oahu Resident`)).toEqual(trustees2026);
-    expect(dates(`${TRUSTEE}, At-Large`, 3)).toEqual(trustees2026);
+    expect(dates(`${TRUSTEE}, Maui Resident`)).toEqual([
+      ...trustees2026,
+      ['2030-08-10', 'primary', null],
+    ]);
+    expect(dates(`${TRUSTEE}, Oahu Resident`)).toEqual([
+      ...trustees2026,
+      ['2030-08-10', 'primary', null],
+    ]);
+    expect(dates(`${TRUSTEE}, At-Large`, 3)).toEqual([
+      ...trustees2026,
+      ['2030-08-10', 'primary', null],
+    ]);
     expect(dates(`${TRUSTEE}, Hawaii Resident`)).toEqual(trustees2028);
     expect(dates(`${TRUSTEE}, Kauai Resident`)).toEqual(trustees2028);
     expect(dates(`${TRUSTEE}, Molokai Resident`)).toEqual(trustees2028);

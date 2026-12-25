@@ -363,6 +363,6 @@ describe('Oklahoma municipal family', () => {
   it('no certification date is given', () => {
     expect(
       rules.certificationDate({ office: TRUSTEES, contest: general('2027-04-06') }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });

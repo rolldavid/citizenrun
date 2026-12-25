@@ -169,7 +169,12 @@ describe('renderPush', () => {
     );
     const push = at('2027-03-04T05:00:00Z');
     expect(push.title).toBe('Filing deadline');
-    expect(push.collapseId).toBe(`n:deadline:${ELECTION_ID}`);
+    expect(push.collapseId).toBe(`n:deadline:${ELECTION_ID}:2027-03-05`);
+    // Another track's day is another notification on the device; the store takes 64 bytes.
+    expect(renderPush([reminder({ closesOn: '2027-03-09' })], ctx).collapseId).toBe(
+      `n:deadline:${ELECTION_ID}:2027-03-09`,
+    );
+    expect(Buffer.byteLength(push.collapseId)).toBeLessThanOrEqual(64);
     expect(push.channelId).toBe('deadlines');
     expect(push.ttl).toBe(86_400);
     expect(push.priority).toBe('normal');

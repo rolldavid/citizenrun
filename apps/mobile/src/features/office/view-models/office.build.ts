@@ -1,3 +1,4 @@
+import { filingWindowState, sentOrNull } from '@citizenrun/shared';
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { officeDepthOf } from '@/lib/view-models/depth';
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
@@ -10,6 +11,7 @@ import type {
 } from '@/lib/view-models/win.types';
 import type {
   DealInput,
+  FilingWindowInput,
   MapMeta,
   OfficeCandidateView,
   Issue,
@@ -33,6 +35,8 @@ type OfficeReady = Extract<OfficeViewModel, { status: 'ready' }>['data'];
 export type OfficeBuildInput = {
   meta?: MapMeta | null;
   office: OfficeDetail;
+  /** The time the filing window is read at. */
+  now: Date;
   issues: readonly Issue[];
   signedIn: boolean;
   allCandidates: readonly OfficeCandidateView[] | null; // every E-OFF-02 item once "Show all" ran and the last page arrived, else null
@@ -222,11 +226,37 @@ export function dealDepthOf(depth: OfficeDepth): Required<Pick<DealInput, 'payMa
 }
 
 /**
+ * The window that takes Run away when it closes, in the office's own zone; null while Run is not on
+ * offer or the office has no deadline.
+ */
+export function runWindowOf(office: OfficeDetail): FilingWindowInput | null {
+  const due = office.filingDeadline;
+  if (due === null || runStateFor(office, true).runState !== 'idle') {
+    return null;
+  }
+  return {
+    opensOn: null,
+    closesOn: due.date,
+    closesTime: due.time,
+    zone: due.timezone ?? office.jurisdiction.timezone,
+  };
+}
+
+/** The office as it stands at `now`: an answer kept past the closing minute reads as closed. */
+export function officeAt(office: OfficeDetail, now: Date): OfficeDetail {
+  const window = runWindowOf(office);
+  return window !== null && filingWindowState(window, now).state === 'closed'
+    ? { ...office, filingStatus: 'closed' }
+    : office;
+}
+
+/**
  * The office page's ready data from its queries, without the social members the hook adds; the
- * office itself is passed through unchanged.
+ * office itself is passed through as it stands at `now`.
  */
 export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, OfficeSocialKey> {
-  const { office, callbacks, fieldReport, signedIn } = input;
+  const { callbacks, fieldReport, signedIn } = input;
+  const office = officeAt(input.office, input.now);
   const candidates = buildCandidates({
     office,
     allPages: input.allCandidates,
@@ -278,15 +308,18 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
       entry: personEntry(holder.person, signedIn, callbacks.onToggleFollowPerson),
     })),
     where: districtMapModel(office, input.meta ?? null, callbacks.onOpenMap),
-    fieldReport: signedIn
-      ? {
-          status: fieldReport.status,
-          errorCode: fieldReport.errorCode,
-          onSubmit: fieldReport.submit,
-          onReset: fieldReport.reset,
-        }
-      : null,
-    onSignInToReport: signedIn ? null : callbacks.onSignInToReport,
+    // A report about an ended government is refused, so none is offered (D-1111).
+    fieldReport:
+      signedIn && sentOrNull(office.endedOn) === null
+        ? {
+            status: fieldReport.status,
+            errorCode: fieldReport.errorCode,
+            onSubmit: fieldReport.submit,
+            onReset: fieldReport.reset,
+          }
+        : null,
+    onSignInToReport:
+      signedIn || sentOrNull(office.endedOn) !== null ? null : callbacks.onSignInToReport,
     onOpenSource: callbacks.onOpenSource,
     onRefresh: callbacks.onRefresh,
   };

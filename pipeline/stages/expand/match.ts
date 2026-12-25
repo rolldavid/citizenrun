@@ -119,10 +119,17 @@ export function texasWaterBlock(unit: ExpandUnit, template: StateTemplate, index
 export function matchUnit(unit: ExpandUnit, template: StateTemplate): UnitMatch {
   if (unit.kind === 'special_district') {
     const index = template.special_districts.findIndex((block, i) => {
+      if (block.classifier.extra_unit_keys?.includes(unit.key) === true) {
+        return true;
+      }
       if (
         unit.functionName === null ||
         !block.classifier.function_names.includes(unit.functionName)
       ) {
+        return false;
+      }
+      const unitKeys = block.classifier.unit_keys;
+      if (unitKeys !== undefined && !unitKeys.includes(unit.key)) {
         return false;
       }
       const patterns = block.classifier.name_patterns;
@@ -153,7 +160,13 @@ export function matchUnit(unit: ExpandUnit, template: StateTemplate): UnitMatch 
 
 /** Why a classifier did not take a unit; null when it matched. */
 export type ClassifierExclusion =
-  'kind' | 'unit_type_code' | 'school_level' | 'function_name' | 'name_pattern' | 'pattern_error';
+  | 'kind'
+  | 'unit_type_code'
+  | 'school_level'
+  | 'function_name'
+  | 'unit_key'
+  | 'name_pattern'
+  | 'pattern_error';
 
 /** One government type or special-district block considered for a unit. */
 export type ClassifierTrace = {
@@ -213,11 +226,20 @@ export function traceUnitMatch(unit: ExpandUnit, template: StateTemplate): UnitM
     template.special_districts.forEach((block, i) => {
       const path = `special_districts.${String(i)}`;
       const base = { kind: 'special_district' as const, index: i, key: block.key, path };
+      if (block.classifier.extra_unit_keys?.includes(unit.key) === true) {
+        considered.push({ ...base, matched: true, excludedBy: null, errorPath: null });
+        return;
+      }
       if (
         unit.functionName === null ||
         !block.classifier.function_names.includes(unit.functionName)
       ) {
         considered.push({ ...base, matched: false, excludedBy: 'function_name', errorPath: null });
+        return;
+      }
+      const unitKeys = block.classifier.unit_keys;
+      if (unitKeys !== undefined && !unitKeys.includes(unit.key)) {
+        considered.push({ ...base, matched: false, excludedBy: 'unit_key', errorPath: null });
         return;
       }
       const test = texasWaterBlock(unit, template, i)

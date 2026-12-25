@@ -9,6 +9,7 @@
 // so it has no contest (D-330), and its officers file no papers.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import { TUESDAY, addDays, daysBefore, nthWeekdayOfMonth, roll } from '../../dates.ts';
+import { ND_MAYOR_FIRST_YEAR } from './cycle-data.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -60,6 +61,16 @@ const CITY_ELECTION_DAY = cite(
   '40-21-02',
   'Biennial municipal elections must be held on the second Tuesday in June in each even-numbered year.',
 );
+const TOWNSHIP_MEETING_MONTH = cite(
+  't58c04',
+  '58-04-01',
+  'The electors of each township annually shall assemble and hold a township meeting in the month of March at such place in the township or in an adjacent township as the board of township supervisors thereof shall designate.',
+);
+const TOWNSHIP_OFFICER_EVEN_YEAR = cite(
+  't58c05',
+  '58-05-04',
+  'At the first township meeting after the organization of a township, the electors shall elect officers to serve until the annual township meeting in an even-numbered year.',
+);
 const PETITION = cite(
   't40c21',
   '40-21-07',
@@ -96,8 +107,43 @@ function cityElectionDate(year: number): IsoDate {
 
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
+  if (office.schedule === ND_MUNI_TOWNSHIP_MEETING) {
+    // Township assessors are largely county-assessed rather than elected; leave undated without county proof.
+    if (office.templateKey === 'township-assessor') {
+      return [];
+    }
+    const isEvenYearOfficer =
+      office.templateKey === 'township-clerk' || office.templateKey === 'township-treasurer';
+    if (isEvenYearOfficer && year % 2 !== 0) {
+      return [];
+    }
+    if (
+      office.templateKey === 'township-supervisors' ||
+      office.templateKey === 'township-clerk' ||
+      office.templateKey === 'township-treasurer'
+    ) {
+      return [
+        {
+          date: `${String(year)}-03-01`,
+          kind: 'general',
+          party: null,
+          dateCitation: isEvenYearOfficer ? TOWNSHIP_OFFICER_EVEN_YEAR : TOWNSHIP_MEETING_MONTH,
+          electsOutright: false,
+          datePrecision: 'month',
+          localDayNote: 'Exact day in March set by the township; contact the township clerk.',
+        },
+      ];
+    }
+    return [];
+  }
   if (office.schedule !== ND_MUNI_CITY || year % 2 !== 0) {
     return [];
+  }
+  if (office.templateKey === 'mayor' && office.jurisdictionKey != null) {
+    const first = ND_MAYOR_FIRST_YEAR.get(office.jurisdictionKey);
+    if (first !== undefined && (year - first) % 4 !== 0) {
+      return [];
+    }
   }
   return [
     {

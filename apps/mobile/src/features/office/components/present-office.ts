@@ -3,6 +3,7 @@ import type { CardContext } from '@citizenrun/cards';
 import {
   FIELD_REPORT_FIELDS,
   assertNever,
+  contactLinkLabel,
   daysUntil,
   filingWindowState,
   formatCompact,
@@ -11,8 +12,12 @@ import {
   formatMoney,
   formatNumber,
   isAbout,
+  officePlace,
   partyLabel,
+  payMinimum,
   roundDiv,
+  termHasRun,
+  sentOrNull,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -65,6 +70,7 @@ import {
   presentDeadlineBlock,
   presentFactMark,
   presentFieldProof,
+  presentOfficeToggles,
   presentPartyProof,
   presentPersonRow,
   presentRunSlot,
@@ -95,11 +101,13 @@ export type OfficeBlockId =
   | 'results'
   | 'lean'
   | 'holders'
+  | 'links'
   | 'board'
   | 'filing'
   | 'effort'
   | 'sources'
   | 'running'
+  | 'outside'
   | 'posts'
   | 'still';
 
@@ -153,6 +161,7 @@ const PAGE_FIELDS = [
   'payAmountCents',
   'payAnnualCents',
   'payMaxCents',
+  'payMinCents',
   'payKind',
   'payPeriod',
   'benefits',
@@ -183,6 +192,10 @@ const PAGE_FIELDS = [
 export function fieldLabel(field: string, t: TFunction): string {
   // One literal call per field, so the catalog check can read every key.
   switch (field) {
+    case 'endedOn':
+      return t('office:field.endedOn');
+    case 'successor':
+      return t('office:field.successor');
     case 'title':
       return t('office:field.title');
     case 'seats':
@@ -245,6 +258,8 @@ export function fieldLabel(field: string, t: TFunction): string {
       return t('office:field.electorateCount');
     case 'payMaxCents':
       return t('office:field.payMaxCents');
+    case 'payMinCents':
+      return t('office:field.payMinCents');
     case 'party':
       return t('office:field.party');
     case 'holder':
@@ -261,6 +276,10 @@ export function fieldLabel(field: string, t: TFunction): string {
 /** The name of a field a report can be about (L-field-report-fields). */
 export function reportFieldLabel(field: FieldReportField, t: TFunction): string {
   switch (field) {
+    case 'wrong_person':
+      return t('office:report.wrongPerson');
+    case 'no_longer_in_office':
+      return t('office:report.noLongerInOffice');
     case 'title':
       return fieldLabel('title', t);
     case 'seats':
@@ -316,13 +335,15 @@ export function reportFieldLabel(field: FieldReportField, t: TFunction): string 
 
 /**
  * Every proof of the page, by field: the office's own, the budget's and the election date's. A
- * value that is not known has no entry.
+ * value that is not known has no entry, nor has a legal minimum the page does not show.
  */
 export function pageFieldMeta(office: OfficeDetail): Proofs {
   const { budget, nextElectionDetail } = office;
   const electionDate = nextElectionDetail?.electionDateMeta ?? null;
+  const { payMinCents, ...own } = office.fieldMeta;
   return {
-    ...office.fieldMeta,
+    ...own,
+    ...(payMinCents === undefined || payMinimum(office) === null ? {} : { payMinCents }),
     ...(budget.cents === null || budget.meta === null ? {} : { budget: budget.meta }),
     ...(electionDate === null ? {} : { electionDate }),
   };
@@ -872,9 +893,11 @@ export function presentHero(
             kind: 'words',
             title: featured.name,
             line:
-              office.featuredHolderSince === null
-                ? t('office:holder.current')
-                : t('office:holder.since', { year: office.featuredHolderSince.slice(0, 4) }),
+              sentOrNull(office.featuredHolderTermEndedOn) !== null
+                ? t('common:termEnded')
+                : office.featuredHolderSince === null
+                  ? t('office:holder.current')
+                  : t('office:holder.since', { year: office.featuredHolderSince.slice(0, 4) }),
             testID: OFFICE_TEST_IDS.heroHolder,
           }
         : {
@@ -927,11 +950,59 @@ export function presentHero(
 // ---------------------------------------------------------------------------------------------------
 // Block 2: the standing notices
 
-export type OfficeNotice = NoticeProps & { key: string; testID: string };
+export type OfficeNotice = Omit<NoticeProps, 'below'> & { key: string; testID: string };
+
+export type EndedNotice = {
+  text: string;
+  /** The government that took its place, by name; null where no source gives one. */
+  successor: string | null;
+  /** The same office there; null where that government has none on file. */
+  link: { label: string; href: string } | null;
+  source: SourceLinkProps | null;
+};
+
+/**
+ * The first notice of an office whose government has ended (D-1111): the last day, the successor
+ * where a source gives one, and where both were read. Null for every other office.
+ */
+export function presentEndedNotice(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+  page: OfficePageActions,
+): EndedNotice | null {
+  const ended = sentOrNull(office.ended);
+  if (ended === null) {
+    return null;
+  }
+  const { successor, fieldMeta } = ended;
+  const proofs: Proofs = {
+    ...(fieldMeta.on === undefined ? {} : { endedOn: fieldMeta.on }),
+    ...(fieldMeta.successor === undefined ? {} : { successor: fieldMeta.successor }),
+  };
+  const source = combinedSource(entriesFor(proofs, ['endedOn', 'successor'], t, ctx), t, page);
+  const there = successor?.office ?? null;
+  return {
+    text: t('office:notice.ended', { date: formatDate(ended.on, ctx.locale, 'long') }),
+    successor:
+      successor === null
+        ? null
+        : t('office:notice.successor', { place: officePlace(successor.name, successor.state) }),
+    link:
+      there === null
+        ? null
+        : {
+            label: t('office:notice.successorOffice', { office: there.title }),
+            href: `/office/${there.slug}`,
+          },
+    source: source === null ? null : { ...source, testID: `${OFFICE_TEST_IDS.sourceLink}-ended` },
+  };
+}
 
 /**
  * The notices that stand under the hero, in their fixed order. A party's precinct seat says last
- * who elects it (D-942 O-F).
+ * who elects it (D-942 O-F). An office whose government has ended has none of them: its own notice
+ * says all of it.
  */
 export function presentNotices(
   office: OfficeDetail,
@@ -940,6 +1011,9 @@ export function presentNotices(
   partySeat: OfficeDepth['partySeat'] = officeDepthOf(office).partySeat,
 ): OfficeNotice[] {
   const notices: OfficeNotice[] = [];
+  if (sentOrNull(office.endedOn) !== null) {
+    return notices;
+  }
   const idOf = (kind: string): string => `${OFFICE_TEST_IDS.notice}-${kind}`;
   if (office.retiredAt !== null) {
     notices.push({
@@ -1131,16 +1205,21 @@ type PanelFooting = { mark: FactMark | null; proof: FieldProofProps | null; onPr
 
 /**
  * The pay of the section, stated large once on the wash: the figure, the word for an unpaid
- * office, or, where only the most the law allows is known, that figure as a wash tile with "up to"
- * before it. Each opens its footing where it has one.
+ * office, or, where only the most or the least the law allows is known, that figure as a wash tile
+ * with "up to" or "at least" before it. Each opens its footing where it has one.
  */
 export type PayFigure =
   | ({ kind: 'unpaid'; text: string; testID: string } & PanelFooting)
   | ({ kind: 'number'; number: BigNumberProps & { testID: string } } & PanelFooting)
-  | { kind: 'upTo'; tile: FactTileProps & { testID: string } };
+  | {
+      kind: 'limit';
+      tile: FactTileProps & { testID: string };
+      /** The law's own words, under the least it allows; null under a maximum. */
+      law: string | null;
+    };
 
 export type PayProps = {
-  /** Null where neither the pay nor its maximum is known. */
+  /** Null where neither the pay nor a legal limit of it is known. */
   figure: PayFigure | null;
   /** The facts that are known; one nobody knows is named under them and never drawn. */
   rows: Fact[];
@@ -1327,8 +1406,9 @@ function benefitsText(benefits: readonly Benefit[] | null, t: TFunction): string
 
 /**
  * Pay and time: the pay stated large once, then the facts, then the section's sources. Where only
- * the most the law allows is known the figure is that, with "up to" before it (D-317); where both
- * are known the maximum is a plain tile. Every value with a proof of its own opens it.
+ * the most the law allows is known the figure is that, with "up to" before it (D-317), and where
+ * only the least is, that with "at least" and the law's words (D-1111); where the pay and its
+ * maximum are known the maximum is a plain tile. Every value with a proof of its own opens it.
  */
 export function presentPay(
   office: OfficeDetail,
@@ -1341,6 +1421,7 @@ export function presentPay(
   const meta = office.fieldMeta;
   const pay = payOf(office);
   const max = payMaxOf(depth);
+  const min = payMinimum(office);
   const unpaid = office.payKind === 'none';
   const figureId = `${OFFICE_TEST_IDS.field}-payAmountCents`;
   const payLabel = t('office:pay.label');
@@ -1381,7 +1462,8 @@ export function presentPay(
     );
     const mark = footing?.mark ?? null;
     figure = {
-      kind: 'upTo',
+      kind: 'limit',
+      law: null,
       tile: {
         // The caption names the period; where a mark takes the caption's place, the label does.
         label: mark === null || max.period === null ? payLabel : payPeriodLabel(max.period, t),
@@ -1397,6 +1479,38 @@ export function presentPay(
         proof: footing?.proof ?? null,
         ...(footing === null ? {} : { onPress: footing.onPress }),
         testID: figureId,
+      },
+    };
+  } else if (min !== null) {
+    figureField = 'payMinCents';
+    const period = payPeriodLabel(min.period, t);
+    const footing = footingOf(
+      'payMinCents',
+      fieldLabel('payMinCents', t),
+      t('common:qualifier.atLeastValue', {
+        value: amountWithPeriod(min.cents, min.period, t, ctx),
+      }),
+      depth.proofs['payMinCents'],
+      t,
+      ctx,
+      page,
+      money,
+    );
+    const mark = footing?.mark ?? null;
+    figure = {
+      kind: 'limit',
+      law: meta.payMinCents?.quote ?? null,
+      tile: {
+        label: mark === null ? payLabel : period,
+        value: { text: formatPayFigure(min.cents, t, ctx), about: false },
+        valueRole: 'numeral',
+        form: 'wash',
+        qualifier: 'atLeast',
+        line: t('office:pay.atLeastCaption', { period }),
+        mark,
+        proof: footing?.proof ?? null,
+        ...(footing === null ? {} : { onPress: footing.onPress }),
+        testID: `${OFFICE_TEST_IDS.field}-payMinCents`,
       },
     };
   } else {
@@ -1807,6 +1921,10 @@ function shownTermEnd(each: HolderDepth | undefined): string | null {
   if (each === undefined) {
     return null;
   }
+  // The mark is the bundle's own statement, and says more than the date the term was to end.
+  if (each.termEndedOn.value !== null) {
+    return each.termEndedOn.value;
+  }
   const { value, proof } = each.termEndsOn;
   const meta = proof?.meta ?? null;
   if (value === null || proof === null || meta === null) {
@@ -1824,6 +1942,16 @@ function shownTermEnd(each: HolderDepth | undefined): string | null {
   return value;
 }
 
+/** The footing of the day `shownTermEnd` gives. */
+function termEndProof(each: HolderDepth): Proof | null {
+  return each.termEndedOn.value === null ? each.termEndsOn.proof : each.termEndedOn.proof;
+}
+
+/** Whether a stated term end is past by the office's own calendar: it is then never said as ahead (D-1111). */
+function termOver(office: OfficeDetail, termEnd: string | null, ctx: CardContext): boolean {
+  return termEnd !== null && termHasRun(termEnd, office.jurisdiction.timezone, ctx.now);
+}
+
 /** The first source of a proof says what it stands behind, where it does not say a value already. */
 function saying(part: FieldProofProps, said: string): FieldProofProps {
   const [own, ...others] = part.sources;
@@ -1838,6 +1966,7 @@ function saying(part: FieldProofProps, said: string): FieldProofProps {
  * least sure of them. Null where none of the three has a proof.
  */
 function holderProof(
+  office: OfficeDetail,
   name: string,
   each: HolderDepth,
   termEnd: string | null,
@@ -1867,11 +1996,14 @@ function holderProof(
       saying(presentFieldProof(holderName, said, each.since.proof, t, ctx, bind, day), said),
     );
   }
-  if (termEnd !== null && each.termEndsOn.proof !== null) {
-    const said = t('office:holder.until', { end: day(termEnd) });
-    parts.push(
-      saying(presentFieldProof(holderName, said, each.termEndsOn.proof, t, ctx, bind, day), said),
-    );
+  const endProof = termEndProof(each);
+  if (termEnd !== null && endProof !== null) {
+    const end = day(termEnd);
+    const said =
+      each.termEndedOn.value !== null || termOver(office, termEnd, ctx)
+        ? t('office:holder.ran', { end })
+        : t('office:holder.until', { end });
+    parts.push(saying(presentFieldProof(holderName, said, endProof, t, ctx, bind, day), said));
   }
   const [first] = parts;
   if (first === undefined) {
@@ -1920,7 +2052,7 @@ function holderSourceLine(
   if (since !== null) {
     metas['since'] = since;
   }
-  const term = termEnd === null ? null : (each.termEndsOn.proof?.meta ?? null);
+  const term = termEnd === null ? null : (termEndProof(each)?.meta ?? null);
   if (term !== null) {
     metas['termEnd'] = term;
   }
@@ -1954,8 +2086,8 @@ function holderSourceLine(
 
 /**
  * One holder as the page words them, in the hero and in "Who holds it" alike (D-944): the party as
- * tags, the year the holder took the seat and the day the term ends on one line, and one note where
- * the sources differ on the party or a date is worked out, disputed or past its target.
+ * tags, the year the holder took the seat and the day the term ends or ran to on one line, and one
+ * note where the sources differ on the party or a date is worked out, disputed or past its target.
  */
 function holderParts(
   office: OfficeDetail,
@@ -1979,32 +2111,60 @@ function holderParts(
     t,
     ctx,
   );
-  const termEnd = shownTermEnd(each);
+  // A seat that closed with its government states that day, not its term's.
+  const closedOn = sentOrNull(holder.until);
+  const termEnd = closedOn === null ? shownTermEnd(each) : null;
   const end = termEnd === null ? null : formatDate(termEnd, ctx.locale, 'medium');
+  const ended = sentOrNull(holder.termEndedOn) !== null;
+  // A term that ended by law is over on the API's word, whatever this clock says.
+  const over = ended || termOver(office, termEnd, ctx);
   const year = holder.since === null ? null : holder.since.slice(0, 4);
   let line: string;
-  if (holder.seatLabel !== null && holder.seatLabel !== '') {
+  if (closedOn !== null) {
+    // The seat closed with its government, whatever the term's own end was to be (D-1111).
+    const last = formatDate(closedOn, ctx.locale, 'medium');
+    line =
+      holder.seatLabel !== null && holder.seatLabel !== ''
+        ? t('office:holder.endedSeat', { seat: holder.seatLabel, end: last })
+        : year === null
+          ? t('office:holder.endedUntil', { end: last })
+          : t('office:holder.endedFrom', { since: year, end: last });
+  } else if (holder.seatLabel !== null && holder.seatLabel !== '') {
     const seat =
-      year === null
+      year === null || ended
         ? holder.seatLabel
         : t('office:holder.seatSince', {
             seat: holder.seatLabel,
             since: t('office:holder.since', { year }),
           });
-    line = end === null ? seat : t('office:holder.term', { holder: seat, date: end });
+    line =
+      end === null
+        ? seat
+        : over
+          ? t('office:holder.termRan', { holder: seat, date: end })
+          : t('office:holder.term', { holder: seat, date: end });
   } else if (year !== null) {
     line =
       end === null
         ? t('office:holder.since', { year })
-        : t('office:holder.sinceUntil', { since: year, end });
+        : ended
+          ? t('office:holder.tookRan', { since: year, end })
+          : over
+            ? t('office:holder.sinceRan', { since: year, end })
+            : t('office:holder.sinceUntil', { since: year, end });
   } else {
-    line = end === null ? t('office:holder.current') : t('office:holder.until', { end });
+    line =
+      end === null
+        ? t('office:holder.current')
+        : over
+          ? t('office:holder.ran', { end })
+          : t('office:holder.until', { end });
   }
   // One caption for the dates: the term's where the row states it, else the day the seat was taken.
   const mark =
-    presentFactMark(termEnd === null ? null : (each?.termEndsOn.proof ?? null), t, ctx) ??
+    presentFactMark(termEnd === null || each === undefined ? null : termEndProof(each), t, ctx) ??
     presentFactMark(holder.since === null ? null : (each?.since.proof ?? null), t, ctx);
-  const notes = [row.note ?? null, mark?.text ?? null].filter(
+  const notes = [ended ? t('common:termEnded') : null, row.note ?? null, mark?.text ?? null].filter(
     (text): text is string => text !== null,
   );
   return {
@@ -2034,7 +2194,9 @@ export function presentHolders(
       ctx,
     );
     const proof =
-      each === undefined ? null : holderProof(holder.person.name, each, termEnd, t, ctx, page);
+      each === undefined
+        ? null
+        : holderProof(office, holder.person.name, each, termEnd, t, ctx, page);
     const line = each === undefined ? null : holderSourceLine(each, termEnd, t, ctx);
     const retentionNext = each?.retentionNext ?? null;
     return {
@@ -2059,6 +2221,62 @@ export function presentHolders(
             }),
     };
   });
+}
+
+/** One official page of the governing body: its words, the site it opens and where it was read. */
+export type OfficialLink = {
+  key: 'bodyPage' | 'contact';
+  label: string;
+  href: string;
+  host: string;
+  /** "wrencounty.gov. Checked Nov 9."; null where the page sends no proof. */
+  source: string | null;
+  testID: string;
+};
+
+/**
+ * The official pages of the office's governing body (D-1110): its own page, then its contact page
+ * under words that name the government, never the person who holds the office. The API sends each
+ * with its proof only, and no contact page for a judge or a prosecutor. [] where it sends neither.
+ */
+export function presentOfficialLinks(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+): OfficialLink[] {
+  const links: OfficialLink[] = [];
+  const add = (
+    key: OfficialLink['key'],
+    href: string | null,
+    meta: FieldMeta | undefined,
+    label: string,
+  ): void => {
+    const host = sourceDomain(href);
+    if (href !== null && host !== null) {
+      links.push({
+        key,
+        label,
+        href,
+        host,
+        source: meta === undefined ? null : sourceLine(meta, t, ctx),
+        testID: `${OFFICE_TEST_IDS.officialLink}-${key}`,
+      });
+    }
+  };
+  const { fieldMeta } = office;
+  add(
+    'bodyPage',
+    sentOrNull(office.bodyPageUrl),
+    fieldMeta.bodyPageUrl,
+    t('office:links.bodyPage'),
+  );
+  add(
+    'contact',
+    sentOrNull(office.contactUrl),
+    fieldMeta.contactUrl,
+    contactLinkLabel(office.jurisdiction, t),
+  );
+  return links;
 }
 
 /** What is known of the board's seats, its majority and its split by party; null for an office that is no board. */
@@ -2849,11 +3067,8 @@ export function presentActions(
   return {
     kind: 'office',
     run: presentRunSlot(actions, t),
-    following: actions.following,
-    bookmarked: actions.bookmarked,
+    ...presentOfficeToggles(office, actions),
     onRun: actions.onRun,
-    onToggleFollow: actions.onToggleFollow,
-    onToggleBookmark: actions.onToggleBookmark,
     itemKey: `office:${office.id}`,
     partTestIDs: {
       run: OFFICE_TEST_IDS.runButton,
@@ -3008,6 +3223,10 @@ export function presentActionCard(
     filing = { days: null, head: closingLine, caution: null };
   }
   const meters: ActionCardProps['meters'] = [];
+  // Nobody can run once the government has ended, so how hard a run would be is not said (D-1111).
+  if (sentOrNull(office.endedOn) !== null) {
+    return { filing, meters };
+  }
   if (office.ease !== null) {
     meters.push({
       panel: 'ease',

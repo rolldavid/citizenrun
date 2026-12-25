@@ -5,6 +5,7 @@ import type {
   MoneyChannel,
   MoneyGroup,
   MoneyGroupName,
+  MoneyHistoryEntry,
   MoneyPeriod,
   MoneyRow,
   MoneyScopeView,
@@ -16,7 +17,7 @@ import type {
   StateLobbyingLine,
 } from '@citizenrun/shared';
 import {
-  SPENDING_CHANNELS,
+  OUTSIDE_CHANNELS,
   committeeLink as periodLink,
   entityKey,
   mayCountPeople,
@@ -510,11 +511,11 @@ export function spendingRow(
 const SHOW_ALL: Readonly<Record<MoneyGroupName, NonNullable<MoneyGroup['showAll']>>> = {
   campaign: { channels: ['direct'], recipientKind: 'campaign' },
   earmarked: { channels: ['earmarked_through'], recipientKind: 'campaign' },
-  others: { channels: [...SPENDING_CHANNELS], recipientKind: 'campaign' },
+  others: { channels: [...OUTSIDE_CHANNELS], recipientKind: 'campaign' },
   leadership: { channels: ['direct', 'earmarked_through'], recipientKind: 'leadership_pac' },
   jfc: { channels: ['via_jfc', 'jfc_transfer'], recipientKind: 'campaign' },
   bundled: { channels: ['bundled_3l'], recipientKind: 'campaign' },
-  state: { channels: ['state_direct', 'state_ie'], recipientKind: 'campaign' },
+  state: { channels: ['state_direct'], recipientKind: 'campaign' },
 };
 
 function headingOf(group: MoneyGroupName): RenderedLine | null {
@@ -580,14 +581,20 @@ export function moneyPeriod(over: Partial<MoneyPeriod> = {}): MoneyPeriod {
     heading: null,
     coverage: 'covered',
     coverageLine: null,
+    coverageUrl: null,
     role: 'officeholder',
     through: FIXTURE_THROUGH,
+    sourceUrl: null,
     raised: null,
     noCommitteeMoney: null,
     typeBreakdown: null,
     typeBreakdownRows: [],
     registrantTotal: null,
     individualsTotal: null,
+    gifts: null,
+    smallDonors: null,
+    outside: [],
+    outsideChecked: true,
     platformTotals: [],
     sources: null,
     sourceLines: null,
@@ -615,6 +622,34 @@ export function scopeView(
  * The person's Funding as E-FND-01 sends it: the fixed footer, and nothing else unless given. The
  * scopes' views follow `scopes` in its order unless given.
  */
+/** One period on record: a covered federal one with nothing known of it but what is given. */
+export function historyEntry(over: Partial<MoneyHistoryEntry> = {}): MoneyHistoryEntry {
+  return {
+    scope: 'federal',
+    level: 'federal',
+    scopeName: null,
+    cycle: FIXTURE_CYCLE,
+    from: '2025-01-01',
+    to: '2026-12-31',
+    through: FIXTURE_THROUGH,
+    role: 'candidate',
+    office: null,
+    coverage: 'covered',
+    coverageLine: null,
+    coverageUrl: null,
+    raisedCents: null,
+    raisedNotKnown: null,
+    totalsConflict: false,
+    smallDonors: null,
+    gifts: null,
+    outside: [],
+    outsideChecked: true,
+    outsideNone: null,
+    sourceUrl: null,
+    ...over,
+  };
+}
+
 export function personMoney(over: Partial<PersonMoney> = {}): PersonMoney {
   const scopes = over.scopes ?? ['federal'];
   return {
@@ -625,9 +660,11 @@ export function personMoney(over: Partial<PersonMoney> = {}): PersonMoney {
     scopeViews: scopes.map((scope) => scopeView(scope)),
     coverage: 'covered',
     coverageLine: null,
+    coverageUrl: null,
     seat: null,
     defaultCycle: FIXTURE_CYCLE,
     periods: [],
+    history: [],
     notShown: null,
     stateSummary: null,
     asFiled: false,

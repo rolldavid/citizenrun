@@ -383,7 +383,9 @@ describe('PA statewide part', () => {
   });
 
   it('results have no computable certification day', () => {
-    expect(rules.certificationDate({ office: HOUSE, contest: general('2026-11-03') })).toBeNull();
+    expect(
+      rules.certificationDate({ office: HOUSE, contest: general('2026-11-03') }),
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

@@ -239,12 +239,19 @@ function isPrimaryPartyLine(text: string): string | null {
   return PRIMARY_PARTY_HEADINGS[base.toLowerCase()] ?? null;
 }
 
+const SUBHEADING_DISTRICT = /^(?:\d+(?:st|nd|rd|th)\s+District|District\s+\d+)/iu;
+const SUBHEADING_POSITION = /^(?:Position|Zone|Subdistrict)\s+\d+/iu;
+
+function stripContinuation(text: string): string {
+  return text.replace(/\s*\(cont\.?\)\s*$/iu, '').trim();
+}
+
 function isSubheadingLine(line: TextLine, text: string): boolean {
   if ((line.items[0]?.x ?? 999) >= 110) return false;
-  const base = text.replace(/\s*\(cont\.?\)\s*$/iu, '').trim();
+  const base = stripContinuation(text);
   if (
-    /^\d+(?:st|nd|rd|th)\s+District/iu.test(base) ||
-    /^Position\s+\d+/iu.test(base) ||
+    SUBHEADING_DISTRICT.test(base) ||
+    SUBHEADING_POSITION.test(base) ||
     /^.+?\s+County$/iu.test(base) ||
     isPrimaryPartyLine(base) !== null ||
     /^Nonpartisan$/iu.test(base)
@@ -426,6 +433,7 @@ export function parseOrPages(pages: readonly (readonly PdfTextItem[])[]): readon
   let foundAbstractBanner = false;
   let electionLabel: string | null = null;
   let currentOffice: string | null = null;
+  let currentBaseDistrict: string | null = null;
   let currentDistrict: string | null = null;
   let currentCountySubheading: string | null = null;
   let currentParty: string | null = null;
@@ -457,6 +465,7 @@ export function parseOrPages(pages: readonly (readonly PdfTextItem[])[]): readon
 
       if (isOfficeHeading(line, text)) {
         currentOffice = normalizeOfficeName(text);
+        currentBaseDistrict = null;
         currentDistrict = null;
         currentCountySubheading = null;
         currentParty = null;
@@ -464,24 +473,37 @@ export function parseOrPages(pages: readonly (readonly PdfTextItem[])[]): readon
         continue;
       }
 
-      // Skip modifier lines like "(2 year term)" right below an office heading.
-      if (/^\(\d+\s+year\s+term\)$/iu.test(text)) {
+      // Skip modifier lines like "(2 year term)" or "(Unexpired Term)" right below an office heading.
+      if (/^\((?:(?:\d+[- ]year|unexpired|partial|full)\s+term)\)$/iu.test(text)) {
         i += 1;
         continue;
       }
 
       if (isSubheadingLine(line, text)) {
-        const party = isPrimaryPartyLine(text);
+        const cleanSub = stripContinuation(text);
+        const party = isPrimaryPartyLine(cleanSub);
         if (party !== null) {
           currentParty = party;
-        } else if (/^Nonpartisan$/iu.test(text)) {
+        } else if (/^Nonpartisan$/iu.test(cleanSub)) {
           currentParty = null;
-        } else if (/^.+?\s+County$/iu.test(text)) {
-          currentCountySubheading = text.replace(/\s+County$/iu, '').trim();
+        } else if (/^.+?\s+County$/iu.test(cleanSub)) {
+          currentCountySubheading = cleanSub.replace(/\s+County$/iu, '').trim();
+          currentBaseDistrict = null;
           currentDistrict = null;
           currentParty = null;
+        } else if (SUBHEADING_DISTRICT.test(cleanSub)) {
+          currentBaseDistrict = cleanSub;
+          currentDistrict = cleanSub;
+          currentCountySubheading = null;
+          currentParty = null;
+        } else if (SUBHEADING_POSITION.test(cleanSub)) {
+          currentDistrict =
+            currentBaseDistrict !== null ? `${currentBaseDistrict}, ${cleanSub}` : cleanSub;
+          currentCountySubheading = null;
+          currentParty = null;
         } else {
-          currentDistrict = text;
+          currentBaseDistrict = null;
+          currentDistrict = cleanSub;
           currentCountySubheading = null;
           currentParty = null;
         }
@@ -714,7 +736,8 @@ export const SOURCE: StateResultsSource = {
   status: 'export',
   resolver: 'inventory',
   certifiedLabel: null,
-  parserVersion: 1,
+  // 2: preserve Circuit Court judicial district across Position subheadings and strip (cont.).
+  parserVersion: 2,
 
   listDates(): Promise<readonly string[] | null> {
     return Promise.resolve(Object.keys(OR_ABSTRACT_URIS).sort());

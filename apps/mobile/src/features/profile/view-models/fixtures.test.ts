@@ -236,10 +236,14 @@ describe("a person's page fixtures", () => {
         'personSeatMapLoading',
         'personSeatMapApproximate',
         'personNoCurrentSeat',
+        'personGovernmentEnded',
+        'personTermEnded',
+        'personSeatNotKnown',
         'personStale',
         'personNotFound',
         'personNoPhoto',
         'personPhotoCredit',
+        'personWholePhoto',
         'personFromFilings',
         'personRetired',
         'personAllUnknown',
@@ -292,6 +296,13 @@ describe("a person's page fixtures", () => {
       expect(vm.data.menu.onBlock, name).toBeNull();
       expect(vm.data.share, name).not.toBeNull();
     }
+  });
+
+  it('a page made from a filing keeps the name as the filing writes it', () => {
+    const { person } = personData(personFixtures.personFromFilings);
+    expect(person.origin).toBe('filing');
+    expect(person.nameAsFiled).toBe('WYNN, CAROL');
+    expect(personData(personFixtures.personOfficeholder).person.nameAsFiled).toBeNull();
   });
 
   it('the posts that tag the person', () => {

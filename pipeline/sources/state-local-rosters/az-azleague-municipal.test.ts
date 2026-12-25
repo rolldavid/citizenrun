@@ -100,4 +100,21 @@ describe('az-azleague-municipal', () => {
       }),
     ).toBeNull();
   });
+
+  it('normalizes known source municipality typos (Builhead City -> Bullhead City)', () => {
+    const html = `
+      <div class="titleResults">
+        <div class="title">
+          <div class="name"><strong>Taylor Rivera</strong></div>
+          Mayor of Builhead City<br/>
+          Term Ends: 2028
+        </div>
+      </div>
+    `;
+    const parsed = parseAzLeaguePageHtml(html, {
+      sourceUrl: AZ_LGD_MAYORS_URL,
+      readOn: '2026-12-23',
+    });
+    expect(parsed?.rows[0]?.unit.name).toBe('Bullhead City');
+  });
 });

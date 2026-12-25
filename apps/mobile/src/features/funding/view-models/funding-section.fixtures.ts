@@ -1,8 +1,15 @@
 import type { MoneyRow, PersonMoney } from '@citizenrun/shared';
+import {
+  giftFigures,
+  giftLines,
+  giftsCoveredLine,
+  smallDonorLine,
+} from '@citizenrun/shared/funding';
 import { line } from '@citizenrun/shared/record';
 import type { RenderedLine } from '@citizenrun/shared/record';
 
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { outsideTotal } from '@/lib/view-models/__fixtures__/track-record';
 
 import type { FundingSectionModel, TopicRows, TopicRowsEntry } from './funding-section.types';
 import {
@@ -24,6 +31,7 @@ import {
   bundledRow,
   committeeLink,
   directRow,
+  historyEntry,
   lobbyingLine,
   moneyGroup,
   moneyPeriod,
@@ -658,7 +666,20 @@ export const fundingState = sectionReady(
     periods: [
       moneyPeriod({
         groups: [
-          moneyGroup('others', []),
+          moneyGroup('others', [
+            stateRow({
+              ...WA,
+              entity: 'Fixture Voters Alliance',
+              entitySlug: 'fixture-voters-alliance',
+              channel: 'state_ie',
+              position: 'support',
+              amountCents: 2_500_000,
+              count: null,
+              from: '2026-06-01',
+              to: '2026-08-31',
+              reportNumber: 'R-1005',
+            }),
+          ]),
           moneyGroup('state', [
             stateRow({
               ...WA,
@@ -691,18 +712,6 @@ export const fundingState = sectionReady(
               amountCents: 550_000,
               count: 5,
               reportNumber: 'R-1004',
-            }),
-            stateRow({
-              ...WA,
-              entity: 'Fixture Voters Alliance',
-              entitySlug: 'fixture-voters-alliance',
-              channel: 'state_ie',
-              position: 'support',
-              amountCents: 2_500_000,
-              count: null,
-              from: '2026-06-01',
-              to: '2026-08-31',
-              reportNumber: 'R-1005',
             }),
           ]),
         ],
@@ -1034,3 +1043,336 @@ export const fundingDepthTextScale = sectionReady({
   scopeViews: [FEDERAL_VIEW, WA_VIEW],
   lobbying: LOBBYING,
 });
+
+// Gift figures, small donors, outside totals and every period on record (D-1117).
+
+const GIFTS = giftFigures({
+  giftDonorCount: 6_120,
+  giftCount: 9_480,
+  giftCents: 184_220_000,
+  giftMedianCents: 10_000,
+  giftThrough: '2026-06-30',
+  itemisationThresholdCents: 20_000,
+});
+if (GIFTS === null) {
+  throw new RangeError('the fixture has five donors and more');
+}
+const GIFTS_SENT = {
+  ...GIFTS,
+  thresholdUrl: 'https://www.fec.gov/regulations/104-8/',
+  lines: giftLines(GIFTS),
+};
+const SMALL = { cents: 61_480_000, baseCents: 245_700_000, shareBp: 2502 };
+const OUTSIDE = [
+  outsideTotal('ie_support', 'support', 124_350_000, NAME),
+  outsideTotal('ie_oppose', 'oppose', 98_120_000, NAME),
+  outsideTotal('comm_cost_support', 'support', 4_210_000, NAME),
+  outsideTotal('ec', null, 12_600_000, NAME),
+];
+const FEC_PAGE = 'https://www.fec.gov/data/candidate/H6ZZ00001/';
+const STATE_PAGE = `https://${WA.host}/candidates/F-1001`;
+
+const HISTORY = [
+  historyEntry({
+    office: {
+      id: '01890000-0000-7000-8000-0000000000e1',
+      title: 'U.S. House, ZZ-06',
+      slug: 'zz-06',
+    },
+    raisedCents: 412_345_600,
+    smallDonors: SMALL,
+    gifts: {
+      giftCount: GIFTS.giftCount,
+      averageCents: GIFTS.averageCents,
+      covered: giftsCoveredLine(20_000),
+    },
+    outside: OUTSIDE.map(({ channel, position, cents }) => ({ channel, position, cents })),
+    outsideNone: null,
+    sourceUrl: FEC_PAGE,
+  }),
+  historyEntry({
+    cycle: 2024,
+    from: '2023-01-01',
+    to: '2024-12-31',
+    through: '2024-12-31',
+    office: {
+      id: '01890000-0000-7000-8000-0000000000e1',
+      title: 'U.S. House, ZZ-06',
+      slug: 'zz-06',
+    },
+    raisedCents: 287_610_900,
+    smallDonors: { cents: 30_020_000, baseCents: null, shareBp: null },
+    outsideNone: line('money.ie_none', { name: NAME, through: '2024-12-31' }),
+    sourceUrl: FEC_PAGE,
+  }),
+  historyEntry({
+    scope: WA.scope,
+    level: 'state',
+    scopeName: 'Washington',
+    cycle: 2022,
+    from: '2021-03-02',
+    to: '2022-11-20',
+    through: '2022-12-31',
+    office: null,
+    raisedCents: 18_450_000,
+    totalsConflict: true,
+    smallDonors: { cents: 5_535_000, baseCents: 11_070_000, shareBp: 5000 },
+    outside: [
+      { channel: 'state_ie', position: 'support', cents: 2_500_000 },
+      { channel: 'state_ie', position: 'oppose', cents: 940_000 },
+    ],
+    outsideNone: null,
+    sourceUrl: STATE_PAGE,
+  }),
+  historyEntry({
+    scope: WA.scope,
+    level: 'state',
+    scopeName: 'Washington',
+    cycle: 2020,
+    from: '2019-05-01',
+    to: '2020-11-30',
+    through: '2020-12-31',
+    raisedCents: null,
+    raisedNotKnown: line('money.total_not_known', {}),
+    outsideNone: line('money.ie_unchecked', {}),
+    sourceUrl: STATE_PAGE,
+  }),
+  historyEntry({
+    scope: FIXTURE_COUNTY_SCOPE,
+    level: 'local',
+    scopeName: 'Fixture County',
+    cycle: 2018,
+    from: null,
+    to: null,
+    through: null,
+    coverage: 'no_report',
+    coverageLine: line('money.no_report_declared', { thresholdCents: 100_000 }),
+    coverageUrl: `https://${WA.host}/declarations/F-1001`,
+    outsideNone: null,
+  }),
+];
+
+const DEEP_PERIOD = {
+  ...readyPeriod(),
+  gifts: GIFTS_SENT,
+  smallDonors: { ...SMALL, line: smallDonorLine(SMALL) },
+  outside: OUTSIDE,
+  sourceUrl: FEC_PAGE,
+};
+
+/** The period in depth: small donors, gifts, outside spending by kind, and every period on record. */
+export const fundingDepth: FundingSectionModel = sectionReady(
+  personMoney({ periods: [DEEP_PERIOD], history: HISTORY }),
+);
+
+/** Each form a period on record takes, with a period drawn over them that says little. */
+export const fundingHistory: FundingSectionModel = sectionReady(
+  personMoney({
+    periods: [moneyPeriod({ raised: raised(CYCLE, 412_345_600) })],
+    history: HISTORY.slice(0, 4),
+  }),
+);
+
+// Nothing was filed for the period, for each of the four reasons in turn: the declared one is drawn
+// with what others still spent.
+const noReport = (coverageLine: RenderedLine): PersonMoney =>
+  personMoney({
+    scope: WA.scope,
+    scopes: ['federal', WA.scope],
+    periods: [
+      moneyPeriod({
+        coverage: 'no_report',
+        coverageLine,
+        coverageUrl: `https://${WA.host}/declarations/F-1001`,
+        outside: [
+          outsideTotal('state_ie', 'support', 2_500_000, NAME, {
+            from: '2025-01-01',
+            to: '2026-12-31',
+          }),
+        ],
+        groups: [
+          moneyGroup('others', [
+            stateRow({
+              ...WA,
+              entity: 'Fixture Voters Alliance',
+              entitySlug: 'fixture-voters-alliance',
+              channel: 'state_ie',
+              position: 'support',
+              amountCents: 2_500_000,
+              count: null,
+              from: '2026-06-01',
+              to: '2026-08-31',
+              reportNumber: 'R-1005',
+            }),
+          ]),
+        ],
+      }),
+    ],
+    history: HISTORY.slice(1),
+  });
+
+export const fundingNoReport: FundingSectionModel = sectionReady(
+  noReport(line('money.no_report_declared', { thresholdCents: 100_000 })),
+);
+export const fundingNoReportExempt: FundingSectionModel = sectionReady(
+  noReport(line('money.no_report_exempt', {})),
+);
+
+/** A state's own periods, each of the days its elections set, newest first. */
+function statePeriods(
+  scope: string,
+  windows: readonly {
+    cycle: number;
+    from: string;
+    to: string;
+    raisedCents: number;
+    soFar?: boolean;
+    /** What the same reports' summary pages state, where it is another amount. */
+    statedCents?: number;
+  }[],
+): PersonMoney {
+  const [newest] = windows;
+  if (newest === undefined) throw new RangeError('a scope has a period');
+  const agency = 'the Fixture Ethics Board';
+  const sent = { ...LA, scope };
+  return personMoney({
+    scope,
+    scopes: [scope],
+    defaultCycle: newest.cycle,
+    periods: windows.map(({ cycle, from, to, raisedCents, soFar = false, statedCents }) => {
+      const spent = { from, to };
+      return moneyPeriod({
+        cycle,
+        soFar,
+        through: soFar ? FIXTURE_THROUGH : to,
+        outside: [outsideTotal('state_ie', 'support', 8_120_000, NAME, spent, cycle)],
+        sourceUrl: `https://${LA.host}/candidates/F-2001`,
+        totalsCheck: {
+          agreement: statedCents === undefined ? 'no_second_source' : 'conflict',
+          rowsCents: raisedCents,
+          secondSourceCents: statedCents ?? null,
+          secondSourceUrl:
+            statedCents === undefined ? null : `https://${LA.host}/candidates/F-2001/summary`,
+          line:
+            statedCents === undefined
+              ? null
+              : line('money.totals_conflict', {
+                  name: NAME,
+                  agency,
+                  rowsCents: raisedCents,
+                  secondSourceCents: statedCents,
+                  from,
+                  to,
+                }),
+        },
+        groups: [
+          moneyGroup('others', [
+            stateRow({
+              ...sent,
+              ...spent,
+              cycle,
+              personName: NAME,
+              entity: 'Fixture Voters Alliance',
+              entitySlug: 'fixture-voters-alliance',
+              channel: 'state_ie',
+              position: 'support',
+              amountCents: 8_120_000,
+              count: null,
+              reportNumber: `R-${String(cycle)}-1`,
+            }),
+          ]),
+          moneyGroup('state', [
+            stateRow({
+              ...sent,
+              ...spent,
+              cycle,
+              personName: NAME,
+              entity: 'Fixture Energy Council',
+              entitySlug: 'fixture-energy-council',
+              amountCents: 1_000_000,
+              count: 5,
+              reportNumber: `R-${String(cycle)}-2`,
+            }),
+          ]),
+        ],
+      });
+    }),
+    stateSummary: line('money.state_summary', {
+      from: newest.from,
+      to: newest.to,
+      name: NAME,
+      totalCents: newest.raisedCents,
+      agency,
+      orgBp: 5230,
+      partyBp: 870,
+      individualsBp: 3900,
+      floorCents: 100_000,
+    }),
+    stateSiteUrl: `https://${LA.host}/search`,
+    history: windows.map(({ cycle, from, to, raisedCents, soFar = false, statedCents }) =>
+      historyEntry({
+        scope,
+        level: 'state',
+        cycle,
+        from,
+        to,
+        through: soFar ? FIXTURE_THROUGH : to,
+        raisedCents,
+        totalsConflict: statedCents !== undefined,
+        outside: [{ channel: 'state_ie', position: 'support', cents: 8_120_000 }],
+        sourceUrl: `https://${LA.host}/candidates/F-2001`,
+      }),
+    ),
+  });
+}
+
+/** Periods of four years, as a state with four-year terms counts them. */
+export const fundingFourYears: FundingSectionModel = sectionReady(
+  statePeriods('LA', [
+    { cycle: 2024, from: '2021-01-01', to: '2024-12-31', raisedCents: 18_450_000 },
+    { cycle: 2020, from: '2017-01-01', to: '2020-12-31', raisedCents: 9_870_000 },
+  ]),
+);
+
+/** An earlier period of a state is chosen, and its reports state two totals. */
+export const fundingEarlierPeriod: FundingSectionModel = sectionReady(
+  statePeriods('LA', [
+    { cycle: 2024, from: '2021-01-01', to: '2024-12-31', raisedCents: 18_450_000 },
+    {
+      cycle: 2020,
+      from: '2017-01-01',
+      to: '2020-12-31',
+      raisedCents: 9_870_000,
+      statedCents: 9_990_000,
+    },
+  ]),
+  { selectedCycle: 2020 },
+);
+
+/** Periods that end in an odd year, the newest still open. */
+export const fundingOddYears: FundingSectionModel = sectionReady(
+  statePeriods('VA', [
+    { cycle: 2027, from: '2026-01-01', to: '2027-12-31', raisedCents: 4_210_000, soFar: true },
+    { cycle: 2023, from: '2022-01-01', to: '2023-12-31', raisedCents: 9_870_000 },
+  ]),
+);
+
+/** An answer from a server that sends none of the fields the depth reads. */
+export const fundingOlderServer: FundingSectionModel = (() => {
+  const { history: _history, coverageUrl: _url, ...money } = READY_MONEY;
+  const older = {
+    ...money,
+    periods: money.periods.map(
+      ({
+        gifts: _gifts,
+        smallDonors: _small,
+        outside: _outside,
+        coverageUrl: _coverageUrl,
+        sourceUrl: _sourceUrl,
+        ...period
+      }) => period,
+    ),
+  };
+  // The client's types name every field; an older server's answer has fewer.
+  return sectionReady(older as unknown as PersonMoney);
+})();

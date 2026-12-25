@@ -122,11 +122,11 @@ function unitOffices(key: string): Row[] {
     .sort(byTitle);
 }
 
-/** The offices every county gets: the placeholder commission, sheriff, circuit clerk and coroner. */
+/** The offices every county gets: the unsized statutory commission, sheriff, circuit clerk and coroner. */
 function everyCounty(county: string): Row[] {
   return [
     [`${county} Circuit Clerk`, 'county-row-other', 1, false],
-    [`${county} Commission`, 'county-commission', 1, true],
+    [`${county} Commission`, 'county-commission', 1, false],
     [`${county} Coroner`, 'county-row-other', 1, false],
     [`${county} Sheriff`, 'sheriff', 1, false],
   ];
@@ -209,27 +209,27 @@ describe('Alabama counties fragment', () => {
     }
   });
 
-  it('the placeholder commission entry carries no count', () => {
-    const entries = countyEntries().filter((o) => o.placeholder === true);
+  it('the unsized commission entry carries no count', () => {
+    const entries = countyEntries().filter((o) => o.seat_count_known === false);
     expect(entries.map((o) => o.key)).toEqual(['county-commission']);
-    const [placeholder] = entries;
-    expect(placeholder?.office_type).toBe('county-commission');
-    expect(placeholder?.applies_to).toBeNull();
-    expect(placeholder?.title).toBe('{jurisdiction} Commission');
-    expect(placeholder?.seats).toEqual({
+    const [commission] = entries;
+    expect(commission?.office_type).toBe('county-commission');
+    expect(commission?.applies_to).toBeNull();
+    expect(commission?.title).toBe('{jurisdiction} Commission');
+    expect(commission?.seats).toEqual({
       arrangement: 'at_large',
       count: null,
       district_count: null,
       label_pattern: null,
     });
     expect([
-      placeholder?.body_size,
-      placeholder?.term_years,
-      placeholder?.pay,
-      placeholder?.district,
+      commission?.body_size,
+      commission?.term_years,
+      commission?.pay,
+      commission?.district,
     ]).toEqual([null, null, { local: true }, null]);
-    expect(placeholder?.stagger).toEqual([]);
-    expect(placeholder?.schedule).toBe(AL_COUNTY_PARTISAN);
+    expect(commission?.stagger).toEqual([]);
+    expect(commission?.schedule).toBe(AL_COUNTY_PARTISAN);
   });
 
   it('expands every county to its offices', () => {
@@ -277,22 +277,22 @@ describe('Alabama counties fragment', () => {
     ).toHaveLength(1);
   });
 
-  it('a county without a sourced commission size gets the placeholder commission', () => {
+  it('a county without a sourced commission size gets the unsized statutory commission', () => {
     for (const [key, name] of [
       [BARBOUR, 'Barbour County'],
       [MOBILE, 'Mobile County'],
     ] as const) {
       const commission = officeByTitle(key, `${name} Commission`);
       expect(commission).toMatchObject({
-        placeholder: true,
+        placeholder: false,
+        seat_count_known: false,
         seats: 1,
         body_size: null,
         pay_annual_cents: null,
-        filing_fee_cents: null,
-        signatures_required: null,
-        where_to_file: null,
       });
-      expect(run.expand.officePowers.filter((p) => p.office_key === commission.slug)).toEqual([]);
+      expect(
+        run.expand.officePowers.filter((p) => p.office_key === commission.slug).length,
+      ).toBeGreaterThan(0);
       // With no term and no group, each election year of the schedule is the body's.
       expect(electionDates(key, `${name} Commission`)).toEqual([...ELECTED_2026, ...ELECTED_2028]);
     }
@@ -308,11 +308,15 @@ describe('Alabama counties fragment', () => {
       expect(electionDates(key, `${name} Sheriff`)).toEqual(ELECTED_2026);
       expect(electionDates(key, `${name} Coroner`)).toEqual(ELECTED_2026);
       expect(electionDates(key, `${name} Revenue Commissioner`)).toEqual(ELECTED_2026);
-      expect(electionDates(key, `${name} Circuit Clerk`)).toEqual([]);
+      expect(electionDates(key, `${name} Circuit Clerk`)).toEqual([
+        ['2030-11-05', 'general', null],
+      ]);
     }
     expect(electionDates(TUSCALOOSA, 'Tuscaloosa County Tax Assessor')).toEqual(ELECTED_2026);
     expect(electionDates(TUSCALOOSA, 'Tuscaloosa County Tax Collector')).toEqual(ELECTED_2026);
-    expect(electionDates(TUSCALOOSA, 'Tuscaloosa County License Commissioner')).toEqual([]);
+    expect(electionDates(TUSCALOOSA, 'Tuscaloosa County License Commissioner')).toEqual([
+      ['2030-11-05', 'general', null],
+    ]);
     // Mobile's license commissioner: a four-year term with no year read, so no election.
     expect(electionDates(MOBILE, 'Mobile County License Commissioner')).toEqual([]);
   });
@@ -414,7 +418,7 @@ describe('Alabama counties fragment', () => {
       for (const office of officesOf(run, key)) {
         for (const election of electionsOf(run, office.slug)) {
           expect(election.election_date >= '2024-12-11', office.title).toBe(true);
-          expect(election.election_date <= '2029-01-14', office.title).toBe(true);
+          expect(election.election_date <= '2032-11-02', office.title).toBe(true);
           expect(['primary', 'primary_runoff', 'general']).toContain(election.kind);
         }
       }
@@ -566,10 +570,12 @@ describe('Alabama statute pass, county', () => {
       expect(commissionDefaults, dropped).toContain(dropped);
       expect(written, dropped).not.toContain(dropped);
     }
-    // The commission entry is the placeholder: its offices have no powers until each county's size
-    // is read (PIPE-expand step 2).
-    expect(mergedOffice(BARBOUR, 'Barbour County Commission').placeholder).toBe(true);
-    expect(powersOf(BARBOUR, 'Barbour County Commission')).toEqual([]);
+    // The commission entry has `seat_count_known: false` and carries its statutory powers.
+    expect(mergedOffice(BARBOUR, 'Barbour County Commission').placeholder).toBe(false);
+    expect(mergedOffice(BARBOUR, 'Barbour County Commission').seat_count_known).toBe(false);
+    expect(powersOf(BARBOUR, 'Barbour County Commission').map((r) => r.power_id)).toEqual(
+      [...written].sort(),
+    );
     // A default the statute grants keeps its id and relevance, now with its quote.
     for (const [type, unit, title] of [
       ['sheriff', BARBOUR, 'Barbour County Sheriff'],
@@ -608,16 +614,27 @@ describe('Alabama statute pass, county', () => {
       expect(start?.source_url, key).toBe(`${CODE}${section}`);
       expect(start?.citation, key).toBe(`Code of Ala. 1975, § ${section}`);
     }
-    // The commission (the second Wednesday after the general election, 11-3-1(d)), and the sheriff
-    // and coroner (36-3-4(a)), circuit clerk (36-3-2) and district attorneys (36-3-3), whose terms
-    // run from the first Monday after the second Tuesday of January, begin on days the rule's shape
-    // cannot state; the revenue commissioner's and license commissioners' terms are set by local
-    // acts not read. None has a rule.
+    // Sheriff and coroner (36-3-4(a)) and circuit clerk (36-3-2) start on the first Monday after
+    // the second Tuesday in January (on or after January 14).
+    const firstMonAfterSecondTue = {
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 14,
+      weekday: 'mon',
+      year_offset: 1,
+    };
+    for (const [key, citation] of [
+      ['sheriff', 'Ala. Code 36-3-4(a)'],
+      ['coroner', 'Ala. Code 36-3-4(a)'],
+      ['circuit-clerk', 'Ala. Code 36-3-2'],
+    ] as const) {
+      const start = mergedEntry(key).term_start;
+      expect(start?.value, key).toEqual(firstMonAfterSecondTue);
+      expect(start?.citation, key).toBe(citation);
+    }
+    // The commission, district attorneys, and locally set revenue and license commissioners stay null.
     for (const key of [
       'county-commission',
-      'sheriff',
-      'coroner',
-      'circuit-clerk',
       'revenue-commissioner',
       'license-commissioner',
       'mobile-license-commissioner',

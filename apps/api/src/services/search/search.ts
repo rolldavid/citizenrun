@@ -1,11 +1,16 @@
 import {
+  electionStandsAloneSql,
+  endedTermSql,
+  governmentEndedOnSql,
   nameOffices,
+  officeTodaySql,
   powerHitsForOffices,
   powerNames,
   powerOffices,
   scorePowers,
   searchPeopleSql,
   searchUsersSql,
+  withBoundedReads,
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
@@ -98,22 +103,30 @@ async function userItems(
   return items;
 }
 
-/** The people the person branch finds, best first (L-search-name-sql, people). */
+/**
+ * The people the person branch finds, best first (L-search-name-sql, people). A common surname is on
+ * thousands of pages, which the bounded read asks for many at once.
+ */
 async function searchPersonIds(db: Db, normalized: string): Promise<string[]> {
-  const rows = await db.execute<{ id: string }>(searchPeopleSql(normalized), 'objects');
+  const rows = await withBoundedReads(db, (tx) =>
+    tx.execute<{ id: string }>(searchPeopleSql(normalized), 'objects'),
+  );
   return rows.map((row) => row.id);
 }
 
 /**
  * For each person, the OfficeRef of the office of their newest candidacy (latest election date,
- * then candidacy id), else of a current seat (`until` null, first by `since`, then id); a person
- * with neither is absent. One statement for every person of the page.
+ * then candidacy id), else of a current seat (`until` null, and the person still named as its holder,
+ * D-1111; one still in term first, D-1114, then by `since`, then id); a person with neither is absent.
+ * One statement for every person of the page.
  */
 async function personOffices(
   db: Db,
   personIds: readonly string[],
+  now: Date,
 ): Promise<Map<string, OfficeRef>> {
   const found = new Map<string, OfficeRef>();
+  const { shown, inTerm } = endedTermSql('oh', officeTodaySql(sql`hj.timezone`, now));
   if (personIds.length === 0) {
     return found;
   }
@@ -130,14 +143,17 @@ async function personOffices(
             (select e.office_id, 0 as tier
              from candidacies c
              join elections e on e.id = c.election_id
-             where c.person_id = pe.id
+             where c.person_id = pe.id and ${electionStandsAloneSql('e')}
              order by e.election_date desc, c.id
              limit 1)
             union all
             (select oh.office_id, 1 as tier
              from officeholders oh
-             where oh.person_id = pe.id and oh.until is null
-             order by oh.since asc nulls last, oh.id
+             join offices ho on ho.id = oh.office_id
+             join jurisdictions hj on hj.id = ho.jurisdiction_id
+             where oh.person_id = pe.id and oh.until is null and ${shown}
+               and (${governmentEndedOnSql('hj', officeTodaySql(sql`hj.timezone`, now))}) is null
+             order by ${inTerm} desc, oh.since asc nulls last, oh.id
              limit 1)
           ) pick
           order by pick.tier
@@ -169,7 +185,7 @@ async function personItems(
     now: input.now,
     ctx: deps.ctx,
   });
-  const offices = await personOffices(deps.db, ids);
+  const offices = await personOffices(deps.db, ids, input.now);
   for (const id of ids) {
     const person = people.get(id);
     if (person !== undefined) {
@@ -272,13 +288,16 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
   const groups = synonymGroups(normalized, await deps.synonyms(input.now));
   // No branch reads what another found, so they run side by side: a search waits for the slowest
   // one, not for their sum.
-  const [{ bestPowerScore, kept, keptIds, powerIds }, nameIds, personIds, userIds] =
+  const [{ bestPowerScore, kept, keptIds, powerIds }, nameRows, personIds, userIds] =
     await Promise.all([
       powerBranch(db, groups, normalized, viewerId),
-      nameOffices(db, normalized).then((rows) => rows.map((row) => row.officeId)),
+      nameOffices(db, normalized),
       input.type === 'all' ? searchPersonIds(db, normalized) : [],
       searchUsers && viewerId !== null ? searchUserIds(db, viewerId, prefix) : [],
     ]);
+  const nameIds = nameRows.map((row) => row.officeId);
+  const exactOffices = new Set(nameRows.flatMap((row) => (row.exact ? [row.officeId] : [])));
+  const guessedOffices = new Set(nameRows.flatMap((row) => (row.guessed ? [row.officeId] : [])));
   // L-search step 4: the order inside each office branch, and whether this search is logged.
   const ranked = await rerankBranchLists(
     { db, rerank: deps.rerank },
@@ -290,6 +309,8 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
       bestPowerScore,
       kept,
       lists: { powerOffices: powerIds, nameOffices: nameIds },
+      exactOffices,
+      guessedOffices,
       now: input.now,
     },
   );
@@ -299,6 +320,8 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
     bestPowerScore,
     powerOffices: ranked.powerOffices,
     nameOffices: ranked.nameOffices,
+    exactOffices,
+    guessedOffices,
     people: personIds,
     users: userIds,
   });

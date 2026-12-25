@@ -165,14 +165,27 @@ describe('Illinois special districts', () => {
       parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'il.yaml'),
     );
     const { template } = await fragmentTemplateForTest(FRAGMENT);
-    // The statute pass (D-942) fills only the moved offices' empty `powers`, `pay` and `term_start`;
-    // every other value stays as the single file wrote it.
+    // The statute pass fills only the moved offices' empty `powers`, `pay` and `term_start`, and
+    // verified unit keys may be added to `classifier.extra_unit_keys`; every other value stays as
+    // the single file wrote it.
     const withoutPass = (block: (typeof single.special_districts)[number] | undefined) =>
       block === undefined
         ? undefined
         : {
             ...block,
-            offices: block.offices.map((o) => ({ ...o, powers: [], pay: null, term_start: null })),
+            classifier: {
+              ...block.classifier,
+              extra_unit_keys: undefined,
+            },
+            offices: block.offices.map((o) => ({
+              ...o,
+              eligibility: [],
+              powers: [],
+              pay: null,
+              term_start: null,
+              partisan: null,
+              elected_in_part: undefined,
+            })),
           };
     for (const key of MOVED) {
       const before = single.special_districts.find((b) => b.key === key);
@@ -286,11 +299,13 @@ describe('Illinois special districts', () => {
     expect(office?.seats_up_next).toBe(3);
   });
 
-  it('a six-year board on a two-year cycle with no stagger has no known years', () => {
-    // Park commissioners and library trustees serve six years at a consolidated election held
-    // every two years, and no source says which seats are up when: not known yet.
-    expect(elections(SPRINGFIELD_PARK)).toEqual([]);
-    expect(elections(WINNETKA_LIBRARY)).toEqual([]);
+  it('park commissioners and library trustees receive odd-year consolidated elections in part', () => {
+    const expected = [
+      ['2027-04-06', 'general', null],
+      ['2029-04-03', 'general', null],
+    ];
+    expect(elections(SPRINGFIELD_PARK)).toEqual(expected);
+    expect(elections(WINNETKA_LIBRARY)).toEqual(expected);
   });
 });
 
@@ -420,16 +435,34 @@ describe('Illinois statute pass, special-district', () => {
       expect(termStartDate(exposition.term_start.value, 2027)).toBe('2027-05-03');
       expect(termStartDate(exposition.term_start.value, 2029)).toBe('2029-05-07');
     }
-    // The water reclamation district's "first Tuesday after the first Monday in the month following
-    // the month of their election" is not a rule the schema states; the park and library statutes
-    // fix no day.
-    for (const key of [
-      'metropolitan-water-reclamation-district',
-      'park-district',
-      'public-library-district',
-    ]) {
-      expect(entryOf(key).term_start, key).toBeNull();
+    // Library trustees start on the third Monday of May following the consolidated election
+    // (75 ILCS 16/30-10). The water reclamation district's "first Tuesday after the first Monday
+    // in the month following the month of their election" (2026-12-08, the second Tuesday when
+    // December 1 is Tuesday) is not a rule the schema states; park districts fix no day.
+    const library = entryOf('public-library-district');
+    expect(library.term_start?.value).toEqual({
+      month: 5,
+      day: null,
+      nth_weekday: { n: 3, weekday: 'mon' },
+      year_offset: 0,
+    });
+    if (library.term_start !== null) {
+      expect(termStartDate(library.term_start.value, 2027)).toBe('2027-05-17');
     }
+    // MWRD trustees start on the first Tuesday after the first Monday in December (on or after
+    // December 2, 70 ILCS 2605/3); park districts fix no day.
+    const mwrd = entryOf('metropolitan-water-reclamation-district');
+    expect(mwrd.term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 12,
+      from_day: 2,
+      weekday: 'tue',
+      year_offset: 0,
+    });
+    if (mwrd.term_start !== null) {
+      expect(termStartDate(mwrd.term_start.value, 2026)).toBe('2026-12-08');
+    }
+    expect(entryOf('park-district').term_start).toBeNull();
   });
 
   it('school and district pay and ceilings', () => {

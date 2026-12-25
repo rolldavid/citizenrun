@@ -5,6 +5,7 @@ import { push } from '@/platform/push';
 import type { PushData } from '@/platform/push';
 
 import { getI18n } from './i18n';
+import { closeRunPlanSheet } from './navigation';
 import { pushChannelNames } from './push-channels';
 import { markPushRead, pushTarget } from './push-open';
 import { usePushRegistration } from './push-registration';
@@ -85,6 +86,7 @@ async function openFromPush(
 ): Promise<void> {
   const target = pushTarget(data);
   assertRouterPath(target);
+  closeRunPlanSheet(target);
   router.push(target);
   if (data.nid === null) return;
   if (latest.current.signedIn) {

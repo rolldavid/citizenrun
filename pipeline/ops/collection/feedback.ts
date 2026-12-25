@@ -102,34 +102,84 @@ export async function collectAttempts(bucket: DataBucket, state: string) {
   return { rows, withoutWikidata: source === 'without-wikidata', capacity, localDiagnostics };
 }
 
+export type QuarantineReason = 'office' | 'seats' | 'date' | 'field' | 'outcome';
+
+export type ReconcileResult = {
+  readonly receipts: Receipt[];
+  readonly pending: number;
+  readonly quarantined?: number;
+  readonly quarantineReasons?: Readonly<Record<string, number>>;
+};
+
 // A digest can appear in several exports. Preserve its original scope, including
 // legacy receipts which cannot establish an exact office or the seat count then in force.
 function effectiveOutcome(r: Pick<Receipt, 'rejected' | 'outcome'>) {
   return r.outcome ?? (r.rejected ? 'rejected' : 'verified');
 }
 
-function remember(rows: Map<string, Receipt>, r: Receipt) {
+function conflictReason(
+  old: Pick<Receipt, 'rejected' | 'outcome' | 'date' | 'field' | 'office' | 'seats'>,
+  next: {
+    readonly rejected: boolean;
+    readonly outcome?: Receipt['outcome'] | undefined;
+    readonly date: string;
+    readonly field?: Receipt['field'] | undefined;
+    readonly office?: string | undefined;
+    readonly seats?: number | undefined;
+  },
+): QuarantineReason | null {
+  if (old.rejected !== next.rejected || effectiveOutcome(old) !== effectiveOutcome(next))
+    return 'outcome';
+  if (old.date !== next.date) return 'date';
+  if (old.field !== next.field) return 'field';
+  if (old.office !== undefined && next.office !== undefined) {
+    if (old.office !== next.office) return 'office';
+    if (next.seats !== undefined && old.seats !== next.seats) return 'seats';
+  }
+  return null;
+}
+
+function remember(
+  rows: Map<string, Receipt>,
+  r: Receipt,
+  quarantined?: Set<string>,
+  reasons?: Record<string, number>,
+) {
+  if (quarantined?.has(r.digest)) return;
   const old = rows.get(r.digest);
   if (!old) {
     rows.set(r.digest, r);
     return;
   }
-  if (
-    old.rejected !== r.rejected ||
-    effectiveOutcome(old) !== effectiveOutcome(r) ||
-    (old.cost ?? 0) !== (r.cost ?? 0) ||
-    old.method !== r.method ||
-    old.field !== r.field ||
-    old.unit !== r.unit ||
-    old.district !== r.district ||
-    old.type !== r.type ||
-    old.date !== r.date ||
-    (old.office !== undefined &&
-      r.office !== undefined &&
-      (old.office !== r.office || old.seats !== r.seats))
-  )
-    throw Error('Conflicting method evidence');
-  if (r.office === undefined) rows.set(r.digest, r);
+  const reason = conflictReason(old, r);
+  if (reason !== null) {
+    rows.delete(r.digest);
+    quarantined?.add(r.digest);
+    if (reasons) reasons[reason] = (reasons[reason] ?? 0) + 1;
+    return;
+  }
+  // Keep first method/unit/type/district, keep newer cost, and preserve legacy broad scope.
+  const base = r.office === undefined ? r : old;
+  const cost = r.cost !== undefined ? r.cost : old.cost;
+  const merged: Receipt = {
+    ...(base.office !== undefined ? { office: base.office } : {}),
+    ...(base.seats !== undefined ? { seats: base.seats } : {}),
+    unit: old.unit,
+    district: old.district,
+    type: old.type,
+    method: old.method,
+    ...(old.field !== undefined ? { field: old.field } : {}),
+    date: old.date,
+    digest: old.digest,
+    rejected: old.rejected,
+    ...(old.outcome !== undefined
+      ? { outcome: old.outcome }
+      : r.outcome !== undefined
+        ? { outcome: r.outcome }
+        : {}),
+    ...(cost !== undefined ? { cost } : {}),
+  };
+  rows.set(r.digest, merged);
 }
 
 // A local capacity rejection and a publication can arrive in either order. Exclude
@@ -169,44 +219,85 @@ export function reconcile(
   proofs: ReadonlySet<string>,
   day: string,
   rosterBit: number,
-) {
+): ReconcileResult {
   const rows = new Map<string, Receipt>();
+  const quarantined = new Set<string>();
+  const quarantineReasons: Record<string, number> = {};
   const cutoff = new Date(Date.parse(day) - 90 * 86400000).toISOString().slice(0, 10);
+  const quarantine = (digest: string, reason: QuarantineReason) => {
+    if (quarantined.has(digest)) return;
+    quarantined.add(digest);
+    rows.delete(digest);
+    pending.delete(digest);
+    quarantineReasons[reason] = (quarantineReasons[reason] ?? 0) + 1;
+  };
   const insert = (r: Receipt) => {
     if (r.date < cutoff || r.date > day) return;
-    remember(rows, r);
+    remember(rows, r, quarantined, quarantineReasons);
   };
-  for (const r of previous) insert(r);
   const pending = new Set<string>();
-  const seen = new Map<string, string>();
+  for (const r of previous) insert(r);
+  const seen = new Map<
+    string,
+    {
+      readonly office: string;
+      readonly date: string;
+      readonly field: Attempt['field'];
+      readonly rejected: boolean;
+      readonly outcome: Attempt['outcome'];
+    }
+  >();
   for (const attempt of attempts) {
     const office = offices.get(attempt.office);
     const date = attempt.checked.slice(0, 10);
     if (!office || date < cutoff || date > day) continue;
-    const signature = JSON.stringify([
-      attempt.office,
-      attempt.checked,
-      attempt.field,
-      attempt.method,
-      attempt.rejected,
-      attempt.outcome,
-      attempt.cost,
-    ]);
+    if (quarantined.has(attempt.digest)) continue;
     const earlier = seen.get(attempt.digest);
+    if (earlier !== undefined) {
+      const reason = conflictReason(
+        {
+          office: earlier.office,
+          date: earlier.date,
+          field: earlier.field,
+          rejected: earlier.rejected,
+          outcome: earlier.outcome,
+        },
+        {
+          office: attempt.office,
+          date,
+          field: attempt.field,
+          rejected: attempt.rejected,
+          outcome: attempt.outcome,
+        },
+      );
+      if (reason !== null) {
+        quarantine(attempt.digest, reason);
+        continue;
+      }
+    }
     const prior = rows.get(attempt.digest);
-    if (
-      (earlier && earlier !== signature) ||
-      (prior &&
-        ((prior.office !== undefined && prior.office !== attempt.office) ||
-          prior.date !== date ||
-          prior.method !== attempt.method ||
-          prior.field !== attempt.field ||
-          prior.rejected !== attempt.rejected ||
-          effectiveOutcome(prior) !== effectiveOutcome(attempt) ||
-          (prior.cost ?? 0) !== (attempt.cost ?? 0)))
-    )
-      throw Error('Conflicting method evidence');
-    seen.set(attempt.digest, signature);
+    if (prior !== undefined) {
+      const reason = conflictReason(prior, {
+        office: attempt.office,
+        date,
+        field: attempt.field,
+        rejected: attempt.rejected,
+        outcome: attempt.outcome,
+      });
+      if (reason !== null) {
+        quarantine(attempt.digest, reason);
+        continue;
+      }
+    }
+    if (earlier === undefined) {
+      seen.set(attempt.digest, {
+        office: attempt.office,
+        date,
+        field: attempt.field,
+        rejected: attempt.rejected,
+        outcome: attempt.outcome,
+      });
+    }
     if (attempt.rejected && (attempt.field || proofs.has(attempt.digest)))
       throw Error('Conflicting publication evidence');
     const isZeroYield = attempt.outcome === 'zero_yield';
@@ -239,6 +330,7 @@ export function reconcile(
   return {
     receipts: [...rows.values()].sort((a, b) => a.digest.localeCompare(b.digest)),
     pending: pending.size,
+    ...(quarantined.size > 0 ? { quarantined: quarantined.size, quarantineReasons } : {}),
   };
 }
 
@@ -247,7 +339,8 @@ export function reconcile(
 export function outcomes(state: string, receipts: readonly Receipt[]): Outcome[] {
   const map = new Map<string, Outcome>();
   const unique = new Map<string, Receipt>();
-  for (const r of receipts) remember(unique, r);
+  const quarantined = new Set<string>();
+  for (const r of receipts) remember(unique, r, quarantined);
   for (const {
     office,
     seats,

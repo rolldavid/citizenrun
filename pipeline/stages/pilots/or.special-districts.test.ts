@@ -207,25 +207,69 @@ describe('Oregon special districts', () => {
       ],
       ['irrigation-district', false, []],
       ['drainage-district', false, []],
-      ['sanitary-district', true, []],
-      ['water-control-district', true, []],
-      ['water-improvement-district', true, []],
-      ['joint-water-and-sanitary-authority', true, []],
+      [
+        'sanitary-district',
+        true,
+        [['water-district-board', null, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'water-control-district',
+        true,
+        [['water-district-board', null, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'water-improvement-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'joint-water-and-sanitary-authority',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
       [
         'sanitary-authority',
         true,
         [['water-district-board', 5, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
       ],
-      ['water-authority', true, []],
+      [
+        'water-authority',
+        true,
+        [['water-district-board', null, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
       [
         'health-district',
         true,
         [['hospital-district-board', 5, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
       ],
-      ['soil-and-water-conservation-district', true, []],
-      ['special-road-district', true, []],
-      ['cemetery-maintenance-district', true, []],
-      ['park-and-recreation-district', true, []],
+      [
+        'soil-and-water-conservation-district',
+        true,
+        [
+          [
+            'soil-water-conservation-board',
+            null,
+            4,
+            'or_district_may_odd',
+            'or_district_nonpartisan',
+          ],
+        ],
+      ],
+      [
+        'special-road-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'cemetery-maintenance-district',
+        true,
+        [['special-district-other', null, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'park-and-recreation-district',
+        true,
+        [['special-district-other', null, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
       [
         'library-district',
         true,
@@ -247,17 +291,34 @@ describe('Oregon special districts', () => {
         true,
         [['transit-board', 7, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
       ],
-      ['road-assessment-district', true, []],
+      [
+        'road-assessment-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
       ['county-service-district', false, []],
       ['mass-transit-district', false, []],
-      ['9-1-1-communications-district', true, []],
+      [
+        '9-1-1-communications-district',
+        true,
+        [['special-district-other', null, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
       ['port-of-portland', false, []],
+      ['intergovernmental-body', false, []],
+      ['district-improvement-company', false, []],
+      ['joint-dispatch-agency', false, []],
     ]);
-    // Each board is elected in parts with no split a source gives per district (D-993 item 1).
+    // Fixed-size boards are elected in parts with no split stated per district; unsized boards
+    // mark seat_count_known: false. None carries stagger groups.
     for (const block of template.special_districts) {
       for (const office of block.offices) {
+        if (office.placeholder === true) continue;
         expect(office.stagger, office.key).toEqual([]);
-        expect(office.elected_in_part?.value, office.key).toBe(true);
+        if (office.seat_count_known === false) {
+          expect(office.elected_in_part, office.key).toBeUndefined();
+        } else {
+          expect(office.elected_in_part?.value, office.key).toBe(true);
+        }
       }
     }
   });
@@ -275,15 +336,18 @@ describe('Oregon special districts', () => {
       '9-1-1-communications-district active': 3,
       'cemetery-maintenance-district active': 65,
       'county-service-district active': 3,
+      'district-improvement-company active': 14,
       'domestic-water-supply-district active': 109,
       'drainage-district active': 36,
       'health-district active': 30,
       'housing-authority active': 18,
+      'intergovernmental-body active': 49,
       'irrigation-district active': 57,
+      'joint-dispatch-agency active': 4,
       'joint-water-and-sanitary-authority active': 6,
       'library-district active': 26,
       'mass-transit-district active': 3,
-      'none active': 78,
+      'none active': 11,
       'park-and-recreation-district active': 54,
       'peoples-utility-district active': 11,
       'port active': 22,
@@ -360,28 +424,47 @@ describe('Oregon special districts', () => {
     );
   });
 
-  it('a district whose board size its formation sets gets the placeholder', () => {
-    // Sanitary districts (450.045: three or five), water control (553.210: five, seven or nine),
-    // water improvement (552.208), joint water and sanitary authorities (450.600: five or seven),
-    // water authorities (450.650), soil and water conservation (568.560: five or seven), special
-    // road districts (371.318: elected or appointed), cemetery (265.050), park and recreation
-    // (266.310), 9-1-1 communications (403.310) and road assessment districts (371.416).
-    const cases: readonly [string, string, PilotRun][] = [
-      ['239797', 'Glide-idleyld Sanitary District', run],
-      ['139691', 'Sutherlin Water Control District', run],
+  it('a district whose board size its formation sets gets an unsized board or placeholder', () => {
+    // Sanitary (450.045), water control (553.210), water authority (450.650), soil and water
+    // conservation (568.560), cemetery (265.050), park and recreation (266.310) and 9-1-1
+    // communications (403.310) districts now get an unsized board entry on the May odd-year
+    // schedule; water improvement, joint water and sanitary authority, special road and road
+    // assessment districts keep the placeholder.
+    const may: readonly (readonly [string, string])[] = [
+      ['2027-05-18', 'general'],
+      ['2029-05-15', 'general'],
+    ];
+    const unsized: readonly [string, string, string][] = [
+      ['239797', 'Glide-idleyld Sanitary District Board', 'water-district-board'],
+      ['139691', 'Sutherlin Water Control District Board', 'water-district-board'],
+      ['198513', 'Sunrise Water Authority Board', 'water-district-board'],
+      [
+        '154739',
+        'Umpqua Soil and Water Conservation District Board',
+        'soil-water-conservation-board',
+      ],
+      ['154750', 'Riddle Cemetery Maintenance District Board', 'special-district-other'],
+      ['219967', 'Redmond Area Park and Recreation District Board', 'special-district-other'],
+      [
+        '155030',
+        'Tillamook County Emergency Communications District Board',
+        'special-district-other',
+      ],
+    ];
+    for (const [pid6, title, type] of unsized) {
+      expect(unitOffices(pid6), pid6).toEqual(board(pid6, title, type, 1));
+      expect(officesOf(run, `census:${pid6}`)[0]?.seat_count_known, pid6).toBe(false);
+      expect(electionDates(pid6), pid6).toEqual(may);
+    }
+    const placeholders: readonly [string, string, PilotRun][] = [
       ['218173', 'Alsea Riviera Water Improvement District', run],
       ['154737', 'Tri City Water and Sanitary Authority', run],
-      ['198513', 'Sunrise Water Authority', run],
-      ['154739', 'Umpqua Soil and Water Conservation District', run],
       ['218185', 'Sunforest Estates Special Road District', run],
-      ['154750', 'Riddle Cemetery Maintenance District', run],
-      ['219967', 'Redmond Area Park and Recreation District', run],
-      ['155030', 'Tillamook County Emergency Communications District', run],
       ['154940', 'Nyssa Road Assessment District 2', malheur],
     ];
-    for (const [pid6, title, from] of cases) {
+    for (const [pid6, title, from] of placeholders) {
       expect(unitOffices(pid6, from), pid6).toEqual(placeholder(pid6, title));
-      expect(electionDates(pid6, from), pid6).toEqual([]);
+      expect(electionDates(pid6, from), pid6).toEqual(may);
     }
   });
 
@@ -608,11 +691,18 @@ describe('Oregon statute pass, special-district', () => {
         pid6,
       ).toBe(true);
     }
-    // A placeholder office (here a sanitary district and a soil and water conservation district)
-    // is typed `special-district-other`, which has no default, and takes no row.
+    // A placeholder office is typed `special-district-other`, which has no default, and takes no
+    // row; unsized statutory boards with no statute powers written carry their office type's
+    // unquoted national default.
     expect(defaults.get('special-district-other')).toBeUndefined();
-    expect(powersOf('239797')).toEqual([]);
-    expect(powersOf('154739')).toEqual([]);
+    expect(powersOf('154737')).toEqual([]);
+    expect(powersOf('252614')).toEqual([]);
+    expect(powersOf('239797').map((r) => [r.power_id, r.relevance, r.quote, r.confidence])).toEqual(
+      [['water-supply-rates', 3, null, 'low']],
+    );
+    expect(powersOf('154739').map((r) => [r.power_id, r.relevance, r.quote, r.confidence])).toEqual(
+      [['soil-water-conservation', 3, null, 'low']],
+    );
   });
 
   it('terms start as the law says', () => {
@@ -642,8 +732,7 @@ describe('Oregon statute pass, special-district', () => {
       expect(termStartDate(pud.value, 2028)).toBe('2029-01-01');
       expect(termStartDate(library.value, 2027)).toBe('2027-07-01');
     }
-    // The fire, water, sanitary authority, health, port and transportation acts state a term and
-    // the expiry of first terms on June 30, but no day a term begins.
+    // Regular district boards elected in May odd years commence July 1 following election (ORS 255.335(4)).
     for (const key of [
       'rural-fire-protection-district-directors',
       'domestic-water-supply-district-commissioners',
@@ -652,7 +741,12 @@ describe('Oregon statute pass, special-district', () => {
       'port-commissioners',
       'transportation-district-board',
     ]) {
-      expect(entry(key).term_start, key).toBeNull();
+      expect(entry(key).term_start?.value, key).toEqual({
+        month: 7,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 0,
+      });
     }
   });
 

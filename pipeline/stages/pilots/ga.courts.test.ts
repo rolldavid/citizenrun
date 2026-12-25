@@ -293,7 +293,7 @@ describe('Georgia courts family', () => {
         'district-attorney',
         1,
         4,
-        null,
+        true,
         'county_union:GA:court-alapaha-circuit',
       ],
       [
@@ -301,7 +301,7 @@ describe('Georgia courts family', () => {
         'district-attorney',
         1,
         4,
-        null,
+        true,
         'county_union:GA:court-atlanta-circuit',
       ],
       [
@@ -340,13 +340,13 @@ describe('Georgia courts family', () => {
     // Fulton County: its state court (ten judges, the Atlanta circuit's row of Table 5), its probate
     // judge and its chief magistrate.
     expect(familyOffices(FULTON)).toEqual([
-      ['Chief Magistrate of Fulton County', 'trial-judge', 1, 4, null, 'tiger:county:13121'],
+      ['Chief Magistrate of Fulton County', 'trial-judge', 1, 4, false, 'tiger:county:13121'],
       [
         'Judge of the Probate Court of Fulton County',
         'trial-judge',
         1,
         4,
-        null,
+        false,
         'tiger:county:13121',
       ],
       [
@@ -362,13 +362,13 @@ describe('Georgia courts family', () => {
     // state court judges (Bibb is the circuit's only county with a state court), and Bibb County's
     // probate judge and chief magistrate, on the city unit's own district.
     expect(familyOffices(MACON_BIBB)).toEqual([
-      ['Chief Magistrate of Bibb County', 'trial-judge', 1, 4, null, 'tiger:place:1349008'],
+      ['Chief Magistrate of Bibb County', 'trial-judge', 1, 4, false, 'tiger:place:1349008'],
       [
         'Judge of the Probate Court of Bibb County',
         'trial-judge',
         1,
         4,
-        null,
+        false,
         'tiger:place:1349008',
       ],
       [
@@ -382,13 +382,13 @@ describe('Georgia courts family', () => {
     ]);
     // Atkinson County: no state court entry names it; its probate judge and chief magistrate.
     expect(familyOffices(ATKINSON)).toEqual([
-      ['Chief Magistrate of Atkinson County', 'trial-judge', 1, 4, null, 'tiger:county:13003'],
+      ['Chief Magistrate of Atkinson County', 'trial-judge', 1, 4, false, 'tiger:county:13003'],
       [
         'Judge of the Probate Court of Atkinson County',
         'trial-judge',
         1,
         4,
-        null,
+        false,
         'tiger:county:13003',
       ],
     ]);
@@ -410,9 +410,12 @@ describe('Georgia courts family', () => {
     );
     expect(datesOf(FULTON, 'Judge of the State Court of Fulton County')).toEqual(NONPARTISAN);
     expect(datesOf(MACON_BIBB, 'Judge of the State Court of Bibb County')).toEqual(NONPARTISAN);
-    // No read source dates the district attorneys', probate judges' or chief magistrates' elections.
+    // Probate judges become nonpartisan under 2026 HR 251 effective 2027 (next primary: May 2028;
+    // the test window ends 31 May 2028 so the 20 June runoff is outside it).
     expect(datesOf('state:GA', 'District Attorney, Atlanta Judicial Circuit')).toEqual([]);
-    expect(datesOf(FULTON, 'Judge of the Probate Court of Fulton County')).toEqual([]);
+    expect(datesOf(FULTON, 'Judge of the Probate Court of Fulton County')).toEqual([
+      ['2028-05-23', 'general', null],
+    ]);
     expect(datesOf(ATKINSON, 'Chief Magistrate of Atkinson County')).toEqual([]);
   });
 

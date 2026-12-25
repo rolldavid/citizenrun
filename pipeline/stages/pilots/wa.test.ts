@@ -63,7 +63,10 @@ function officesByName(name: string) {
 
 /** The captured units whose block is appointed (`elected: false`): no office and no placeholder. */
 const NOT_ELECTED = [
+  'Chambers Lake Drainage District 3', // landowner-elected drainage district
+  'Hopkins Drainage District 2', // landowner-elected drainage district
   'Mason County Housing Authority', // housing-authority: RCW 35.82.040
+  'Thurston County (scott Lake) Drainage District 11', // landowner-elected drainage district
   'Thurston County Housing Authority', // housing-authority: RCW 35.82.040
   'Timberland Regional Library District', // library-district: RCW 27.12.190
 ];
@@ -79,28 +82,21 @@ const SPECIAL_DISTRICT_PLACEHOLDERS = [
   'Association of Washington Cities Employee Benefit Trust Health Care',
   'Association of Washington Cities Risk Management Service Agency',
   'Capital Area Regional Public Facilities District',
-  'Chambers Lake Drainage District 3',
   'Coalition for Clean Water',
-  'Hopkins Drainage District 2',
   'Intercity Transit Authority',
   'Law Enforcement Record Management System',
   'Lott Alliance',
-  'Mason County Public Hospital District 1',
-  'Mason County Public Hospital District No 2',
   'Mason County Public Transportation Benefit Authority',
   'North Mason Regional Fire Authority',
   'Olympic Region Clean Air Agency',
   'Pacific Mountain Workforce Development Council',
-  'South Thurston Fire & Ems',
   'Southeast Thurston Fire Authority',
   'Thurston 911 Communications (TCOMM911)',
-  'Thurston County (scott Lake) Drainage District 11',
   'Thurston County Narcotics Task Force',
   'Thurston-mason Behavioral Health Organization',
   'Washington Counties Insurance Fund',
   'Washington Counties Risk Pool',
   'Washington State Transit Insurance Pool',
-  'West Mason Fire',
   'West Thurston Regional Fire Protection Authority',
 ];
 
@@ -224,7 +220,7 @@ describe('WA pilot expansion', () => {
     expect(placeholderCount(run, 'county')).toBe(2);
     expect(placeholderCount(run, 'city')).toBe(9);
     expect(placeholderCount(run, 'school_district')).toBe(0);
-    expect(placeholderCount(run, 'special_district')).toBe(26);
+    expect(placeholderCount(run, 'special_district')).toBe(19);
     // The fire, water-sewer, port, park and cemetery blocks place their districts by function and name.
     expect(
       officesByName('Mason County Fire Protection District 5').map((o) => [o.title, o.seats]),
@@ -298,7 +294,7 @@ describe('WA pilot expansion', () => {
       for (const office of officesOf(run, key).filter(
         (o) => o.office_type_id !== 'county-commission',
       )) {
-        expect(generals(office.slug), office.title).toEqual(['2026-11-03']);
+        expect(generals(office.slug), office.title).toEqual(['2026-11-03', '2030-11-05']);
       }
     }
     for (const office of officesOf(run, 'state:WA')) {
@@ -314,7 +310,7 @@ describe('WA pilot expansion', () => {
       'county-commissioner': 3,
       'thurston-county-commissioner': 5,
       'school-director': 15,
-      'fire-commissioner': 16,
+      'fire-commissioner': 18,
       'water-sewer-commissioner': 5,
       'cemetery-commissioner': 3,
       'park-commissioner': 1,
@@ -340,7 +336,7 @@ describe('WA pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(92);
+    expect(run.expand.counts['election_years_unknown']).toBe(94);
     const [director] = officesByName('Olympia School District');
     expect(director?.title).toBe('Olympia School District Director');
     expect(electionsOf(run, director?.slug ?? '')).toEqual([]);
@@ -797,6 +793,7 @@ describe('WA statute powers and trial courts', () => {
       ).toEqual([
         ['2026-08-04', 'primary'],
         ['2026-11-03', 'general'],
+        ['2030-11-05', 'general'],
       ]);
       const general = elections.find((e) => e.kind === 'general');
       expect(

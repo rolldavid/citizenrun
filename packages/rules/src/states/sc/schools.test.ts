@@ -247,7 +247,7 @@ describe('SC school and education rules', () => {
     });
     expect(track?.closesOn.value).toBe('2032-08-16');
     expect(track?.closesTime?.value).toBe('12:00');
-    expect(track?.opensOn).toBeNull();
+    expect(track?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.withdrawalDeadline?.value).toBe('2032-10-03');
@@ -309,6 +309,6 @@ describe('SC school and education rules', () => {
         office: office(CHARLESTON_TRUSTEE),
         contest: { date: '2026-11-03', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });

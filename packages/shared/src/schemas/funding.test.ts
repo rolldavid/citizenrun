@@ -5,6 +5,7 @@ import * as funding from './funding.ts';
 import {
   CommitteeDetailSchema,
   CommitteeStateLobbyingSchema,
+  MoneyGiftsSchema,
   MoneyPeriodSchema,
   OwnSpendingSchema,
   PersonMoneyQuerySchema,
@@ -15,6 +16,7 @@ import {
   TopicMoneyListSchema,
   TotalsCheckSchema,
 } from './funding.ts';
+import { TrackRecordFundingSchema } from './race-money.ts';
 import type {
   CommitteeDetail,
   CommitteeStateLobbying,
@@ -122,6 +124,7 @@ const PERSON_MONEY: PersonMoney = {
   ],
   coverage: 'covered',
   coverageLine: null,
+  coverageUrl: null,
   seat: null,
   defaultCycle: 2026,
   periods: [
@@ -131,8 +134,10 @@ const PERSON_MONEY: PersonMoney = {
       heading: null,
       coverage: 'covered',
       coverageLine: null,
+      coverageUrl: null,
       role: 'officeholder',
       through: '2026-06-30',
+      sourceUrl: null,
       raised: {
         template: 'money.raised',
         values: { name: 'Fixture Person', totalCents: 120000000, cycle: 2026 },
@@ -142,6 +147,10 @@ const PERSON_MONEY: PersonMoney = {
       typeBreakdownRows: [],
       registrantTotal: null,
       individualsTotal: null,
+      gifts: null,
+      smallDonors: null,
+      outside: [],
+      outsideChecked: true,
       platformTotals: [],
       sources: null,
       sourceLines: null,
@@ -163,6 +172,7 @@ const PERSON_MONEY: PersonMoney = {
       noneReportTargets: { ie: null, committeeMoney: null },
     },
   ],
+  history: [],
   notShown: null,
   stateSummary: null,
   asFiled: false,
@@ -423,14 +433,20 @@ function period(
     heading: null,
     coverage: 'covered',
     coverageLine: null,
+    coverageUrl: null,
     role: 'officeholder',
     through: null,
+    sourceUrl: null,
     raised: null,
     noCommitteeMoney: null,
     typeBreakdown: null,
     typeBreakdownRows: [],
     registrantTotal: null,
     individualsTotal: null,
+    gifts: null,
+    smallDonors: null,
+    outside: [],
+    outsideChecked: true,
     platformTotals,
     sources: null,
     sourceLines: null,
@@ -931,5 +947,49 @@ describe('the money depth shapes', () => {
       expect(names.has('lobbyist')).toBe(false);
       expect(names.has('donor')).toBe(false);
     }
+  });
+});
+
+describe('the gift figures, small-donor money and history', () => {
+  const RENDERED = { template: 'money.gifts_covered_all' as const, values: {} };
+  const GIFTS = {
+    donorCount: 5,
+    giftCount: 7,
+    averageCents: 12_345,
+    medianCents: 10_000,
+    through: '2026-06-30',
+    thresholdCents: 0,
+    thresholdUrl: null,
+    lines: { donors: RENDERED, average: RENDERED, covered: RENDERED },
+  };
+
+  it('refuses a count of fewer than five', () => {
+    expect(MoneyGiftsSchema.parse(GIFTS)).toEqual(GIFTS);
+    expect(MoneyGiftsSchema.safeParse({ ...GIFTS, donorCount: 4 }).success).toBe(false);
+    expect(MoneyGiftsSchema.safeParse({ ...GIFTS, giftCount: 4 }).success).toBe(false);
+  });
+
+  it('a track record is known with a period and only then', () => {
+    const period = {
+      scope: 'federal',
+      level: 'federal' as const,
+      scopeName: null,
+      cycle: 2026,
+      from: null,
+      to: null,
+      through: '2026-06-30',
+      raisedCents: 100,
+      smallDonorShareBp: null,
+      giftCount: null,
+      averageGiftCents: null,
+    };
+    expect(TrackRecordFundingSchema.safeParse({ status: 'known', period }).success).toBe(true);
+    for (const status of ['not_known', 'off'] as const) {
+      expect(TrackRecordFundingSchema.safeParse({ status, period: null }).success).toBe(true);
+      expect(TrackRecordFundingSchema.safeParse({ status, period }).success).toBe(false);
+    }
+    expect(TrackRecordFundingSchema.safeParse({ status: 'known', period: null }).success).toBe(
+      false,
+    );
   });
 });

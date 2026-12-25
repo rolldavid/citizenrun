@@ -219,10 +219,13 @@ describe('Illinois pilot expansion', () => {
       .filter((f) => wardKeys.includes(f.district_key))
       .map((f) => f.via_district_key);
     expect(new Set(via)).toEqual(new Set(['tiger:place:1738934']));
-    // Each ward elects one of its two in each odd year and no source says which: no contest (D-923).
-    for (const office of council) {
-      expect(electionsOf(run, office.slug)).toEqual([]);
-    }
+    // Each ward elects one of its two staggered alderpersons every odd consolidated election
+    // (10 ILCS 5/2A-28): pair A on 2029-04-03, pair B on 2027-04-06.
+    const electionDates = council.map((office) =>
+      electionsOf(run, office.slug).map((e) => e.election_date),
+    );
+    expect(electionDates.filter((d) => d.length === 1 && d[0] === '2027-04-06')).toHaveLength(7);
+    expect(electionDates.filter((d) => d.length === 1 && d[0] === '2029-04-03')).toHaveLength(7);
   });
 
   it('a township gets its officers', () => {
@@ -282,30 +285,38 @@ describe('Illinois pilot expansion', () => {
       const party = key.split(':')[3];
       const offices = officesOf(run, key);
       expect(offices.map((o) => [o.office_type_id, o.party_selection])).toEqual([
+        ['party-committee', 'primary_ballot'],
         ['party-precinct-committee', 'primary_ballot'],
       ]);
       // 10 ILCS 5/7-8(b): every 2 years at the general primary, the third Tuesday in March.
-      const primary = electionsOf(run, offices[0]?.slug ?? '').find(
-        (e) => e.election_date === '2028-03-21',
-      );
+      const precinct = only(offices.filter((o) => o.office_type_id === 'party-precinct-committee'));
+      const primary = electionsOf(run, precinct.slug).find((e) => e.election_date === '2028-03-21');
       expect(primary).toMatchObject({ kind: 'primary', party });
     }
   });
 
   it('elections follow the schedules', () => {
     const governor = only(officesOf(run, STATE).filter((o) => o.office_type_id === 'governor'));
-    expect(datesOf(run, governor.slug)).toEqual(GENERAL_2026);
+    expect(datesOf(run, governor.slug)).toEqual([...GENERAL_2026, ['2030-11-05', 'general', null]]);
     const attorney = only(
       officesOf(run, DEKALB_COUNTY).filter((o) => o.office_type_id === 'district-attorney'),
     );
     // Ill. Const. art. VI, sec. 19: elected in 1972 and every fourth year: 2028 in the window.
     expect(datesOf(run, attorney.slug)).toEqual(GENERAL_2028);
-    // A congressional office with no general after today also gets its next regular general past
-    // the window (D-940): the class 2 Senate seat, elected on 2026-11-03, is next up in 2032.
+    // Offices whose next regular general falls past the window also get that next general:
+    // the class 2 Senate seat in 2032 and 2026-cycle four-year offices in 2030.
     const beyond = run.expand.elections.filter((e) => e.election_date > '2029-11-15');
-    expect(beyond.map((e) => [e.office_key, e.election_date, e.kind, e.party])).toEqual([
-      ['il-illinois-u-s-senator-class-2', '2032-11-02', 'general', null],
+    expect(beyond.map((e) => [e.office_key, e.election_date, e.kind, e.party])).toContainEqual([
+      'il-illinois-u-s-senator-class-2',
+      '2032-11-02',
+      'general',
+      null,
     ]);
+    for (const election of beyond) {
+      expect(['2030-11-05', '2032-11-02']).toContain(election.election_date);
+      expect(election.kind).toBe('general');
+      expect(election.party).toBeNull();
+    }
     for (const election of run.expand.elections) {
       expect(election.election_date >= '2025-10-12').toBe(true);
       if (beyond.includes(election)) continue;
@@ -358,7 +369,10 @@ describe('Illinois, every family', () => {
     ]);
     // Ill. Const. art. V, sec. 1: elected in 1978 and every four years.
     for (const office of officesOf(r, STATE).filter((o) => o.office_type_id !== 'pension-board')) {
-      expect(datesOf(r, office.slug), office.title).toEqual(GENERAL_2026);
+      expect(datesOf(r, office.slug), office.title).toEqual([
+        ...GENERAL_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     // 40 ILCS 5/16-163, 15-159, 14-134, 7-174, 2-127, 22B-115, 22C-115.
     const trustees = officesOf(r, STATE).filter((o) => o.office_type_id === 'pension-board');
@@ -426,12 +440,24 @@ describe('Illinois, every family', () => {
     );
     const years = (title: string) => datesOf(r, officeByTitle(r, COOK_COUNTY, title).slug);
     // 10 ILCS 5/2A-22: the board and its President in 1978 and every 4 years.
-    expect(years('President of the Cook County Board of Commissioners')).toEqual(GENERAL_2026);
-    expect(years('Cook County Board of Commissioners, District 9')).toEqual(GENERAL_2026);
+    expect(years('President of the Cook County Board of Commissioners')).toEqual([
+      ...GENERAL_2026,
+      ['2030-11-05', 'general', null],
+    ]);
+    expect(years('Cook County Board of Commissioners, District 9')).toEqual([
+      ...GENERAL_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // 35 ILCS 200/3-50: the assessor in 1994 and every fourth year.
-    expect(years('Cook County Assessor')).toEqual(GENERAL_2026);
+    expect(years('Cook County Assessor')).toEqual([
+      ...GENERAL_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // 35 ILCS 200/5-5(c): terms of 4-4-2, 4-2-4 and 2-4-4 after the years ending in 2.
-    expect(years('Cook County Board of Review, District 1')).toEqual(GENERAL_2026);
+    expect(years('Cook County Board of Review, District 1')).toEqual([
+      ...GENERAL_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(years('Cook County Board of Review, District 2')).toEqual([
       ...GENERAL_2026,
       ...GENERAL_2028,
@@ -485,9 +511,16 @@ describe('Illinois, every family', () => {
         'county_union:IL:il-roe-45',
       ],
     ]);
-    // Neither body has a term the sources state for every unit: no election year is guessed.
-    for (const office of [...regional, ...officesOf(r, KANKAKEE_COLLEGE)]) {
+    // Regional boards have no stated election year; community college trustees (elected in part)
+    // appear at each odd-year consolidated election.
+    for (const office of regional) {
       expect(datesOf(r, office.slug)).toEqual([]);
+    }
+    for (const office of officesOf(r, KANKAKEE_COLLEGE)) {
+      expect(datesOf(r, office.slug)).toEqual([
+        ['2027-04-06', 'general', null],
+        ['2029-04-03', 'general', null],
+      ]);
     }
   });
 
@@ -582,7 +615,11 @@ describe('Illinois, every family', () => {
     // 10 ILCS 5/7-8(b): Cook's township committeepersons in 2022, 2026 and 2030, its ward
     // committeepersons in 2024 and 2028; precinct committeepersons every 2 years outside Cook.
     for (const party of ['democratic', 'republican']) {
-      const cook = only(officesOf(r, `party:IL:17031:${party}`));
+      const cook = only(
+        officesOf(r, `party:IL:17031:${party}`).filter((o) =>
+          o.title.includes('Ward or Township Committeeperson'),
+        ),
+      );
       expect([cook.office_type_id, cook.title]).toEqual([
         'party-committee',
         `Cook County ${party === 'democratic' ? 'Democratic' : 'Republican'} Party Ward or Township Committeeperson`,
@@ -591,7 +628,11 @@ describe('Illinois, every family', () => {
         ['2026-03-17', 'primary', party],
         ['2028-03-21', 'primary', party],
       ]);
-      const dekalb = only(officesOf(r, `party:IL:17037:${party}`));
+      const dekalb = only(
+        officesOf(r, `party:IL:17037:${party}`).filter(
+          (o) => o.office_type_id === 'party-precinct-committee',
+        ),
+      );
       expect(dekalb.office_type_id).toBe('party-precinct-committee');
       expect(datesOf(r, dekalb.slug)).toEqual([
         ['2026-03-17', 'primary', party],
@@ -716,7 +757,11 @@ describe('Illinois statute pass, merged', () => {
   it('party: a precinct committeeperson is a primary voter of the party', () => {
     // 10 ILCS 5/7-10: the statement of candidacy.
     for (const party of ['democratic', 'republican']) {
-      const office = only(officesOf(run, `party:IL:17037:${party}`));
+      const office = only(
+        officesOf(run, `party:IL:17037:${party}`).filter(
+          (o) => o.office_type_id === 'party-precinct-committee',
+        ),
+      );
       expect(
         (office.eligibility ?? [])
           .filter((e) => e.kind === 'party_member')

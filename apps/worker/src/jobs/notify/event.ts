@@ -5,8 +5,10 @@ import {
   claimPromptRow,
   commentRow,
   deadlineChangedRow,
+  electionStandsSql,
   emitEvent,
   followRow,
+  governmentEndedOnSql,
   helpOfferRow,
   insertNotificationRows,
   likeRow,
@@ -14,25 +16,30 @@ import {
   newMoneyRow,
   newRegistrationRow,
   newVoteRow,
+  officeTodaySql,
   publicDeclarationRow,
   replyRow,
   reportOutcomeRow,
   repostRow,
   tagRow,
 } from '@citizenrun/db';
-import type { NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
+import type { Db, NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
 import { assertNever, newId, resolveNotificationSetting } from '@citizenrun/shared';
-import type { JobPayload } from '@citizenrun/shared';
+import type { DeadlineChange, JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
+import { lineElectionId } from './ballot-track.ts';
+import type { UpcomingElection } from './ballot-track.ts';
 import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
+import { bundleAllows } from './bundle-wait.ts';
 import { moneyFollowerBatch, readMoneyOffices } from './money-recipients.ts';
 import { readFilingSubject, readNewCandidacy } from './new-candidacy.ts';
 import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
 import type { Recipient as SocialRecipient } from './social-recipients.ts';
+import { stillChanged } from './still-changed.ts';
 import { planVote, readVoteOffices, voteFollowerBatch } from './vote-recipients.ts';
 
 type NotifyEventPayload = JobPayload<'notify.event'>;
@@ -61,8 +68,9 @@ type DropReason =
   | 'actor_inactive'
   | 'office_mismatch'
   | 'ended'
-  | 'bundle_not_loaded'
   | 'recipient_inactive'
+  | 'undone'
+  | 'contest_passed'
   | 'not_mine'
   | 'not_ready'
   | 'not_live'
@@ -111,6 +119,7 @@ type DeclarationSubject = {
   hidden_at: unknown;
   declarer_status: string;
   announced_before: boolean;
+  government_ended: boolean;
 };
 
 type Recipient = { user_id: string; notification_settings: unknown };
@@ -205,8 +214,13 @@ async function publicDeclaration(
                u.status as declarer_status,
                exists (select 1 from declarations d2
                        where d2.user_id = d.user_id and d2.office_id = d.office_id
-                         and d2.id < d.id and d2.announced_at is not null) as announced_before
-        from declarations d join users u on u.id = d.user_id
+                         and d2.id < d.id and d2.announced_at is not null) as announced_before,
+               (${governmentEndedOnSql('j', officeTodaySql(sql`j.timezone`, now))}) is not null
+                 as government_ended
+        from declarations d
+        join users u on u.id = d.user_id
+        join offices o on o.id = d.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
         where d.id = ${payload.declarationId}::uuid`,
     'objects',
   );
@@ -216,6 +230,11 @@ async function publicDeclaration(
   }
   if (!subject.is_public || subject.ended_at !== null || subject.hidden_at !== null) {
     drop(ctx, event, 'not_public');
+    return;
+  }
+  if (subject.government_ended) {
+    // Nobody can run for the office any more (D-1111).
+    drop(ctx, event, 'contest_passed');
     return;
   }
   if (subject.announced_before) {
@@ -273,8 +292,32 @@ type ChangedSubject = {
   status: string;
   notification_settings: unknown;
   next_election_id: string | null;
-  bundle_status: string | null;
+  ballot_line: string | null;
+  government_ended: boolean;
+  /** False for an election after the last day of its government (D-1111). */
+  stands: boolean;
 };
+
+// The election a ballot line selects among those the office will still hold: for a correction that
+// names none, to a run whose stored election comes after the last day of its government (D-1111).
+async function standingElection(
+  db: Db,
+  subject: ChangedSubject,
+  now: Date,
+): Promise<string | null> {
+  // index: elections_contest_key; offices_pkey; jurisdictions_pkey
+  const elections = await db.execute<UpcomingElection>(
+    sql`select e.id, e.kind, e.party, e.election_date::text as "electionDate"
+        from elections e
+        join offices o on o.id = e.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
+        where e.office_id = ${subject.office_id}::uuid and e.retired_at is null
+          and e.election_date >= ${officeTodaySql(sql`j.timezone`, now)}
+          and ${electionStandsSql('e', 'j')}`,
+    'objects',
+  );
+  return lineElectionId(subject.ballot_line, subject.next_election_id, elections);
+}
 
 async function deadlineChanged(
   payload: DeadlineChangedEvent,
@@ -284,11 +327,16 @@ async function deadlineChanged(
   const { event } = payload;
   const [subject] = await ctx.db.execute<ChangedSubject>(
     sql`select d.id, d.user_id, d.office_id, d.election_id, d.ended_at,
-               u.status, u.notification_settings, o.next_election_id,
-               (select b.status from data_bundles b where b.id = ${payload.bundleId}::uuid) as bundle_status
+               u.status, u.notification_settings, o.next_election_id, d.ballot_line,
+               (${governmentEndedOnSql('j', officeTodaySql(sql`j.timezone`, now))}) is not null
+                 as government_ended,
+               (e.id is null or ${electionStandsSql('e', 'j')}) as stands
         from declarations d
         join users u on u.id = d.user_id
         join offices o on o.id = d.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
+        left join elections e
+          on e.id = coalesce(${payload.electionId}::uuid, d.election_id, o.next_election_id)
         where d.id = ${payload.declarationId}::uuid`,
     'objects',
   );
@@ -304,19 +352,31 @@ async function deadlineChanged(
     drop(ctx, event, 'ended');
     return;
   }
-  // A reverted bundle cancels its notices.
-  if (payload.bundleId !== null && subject.bundle_status !== 'loaded') {
-    drop(ctx, event, 'bundle_not_loaded');
-    return;
-  }
   if (subject.status !== 'active') {
     drop(ctx, event, 'recipient_inactive');
     return;
   }
-
   // An admin correction names no election: the declaration's, else the office's next, else the
   // office itself (D-432).
-  const electionId = payload.electionId ?? subject.election_id ?? subject.next_election_id;
+  let electionId = payload.electionId ?? subject.election_id ?? subject.next_election_id;
+  if (!subject.government_ended && !subject.stands) {
+    electionId = payload.electionId === null ? await standingElection(ctx.db, subject, now) : null;
+  }
+  if (subject.government_ended || (!subject.stands && electionId === null)) {
+    drop(ctx, event, 'contest_passed');
+    return;
+  }
+  // A bundle's notice can be days old when it is sent, so it says what still holds (D-1115).
+  let changes: readonly DeadlineChange[] = payload.changes;
+  if (payload.bundleId !== null) {
+    const current = await stillChanged(ctx.db, { ...payload, now });
+    if ('dropped' in current) {
+      drop(ctx, event, current.dropped);
+      return;
+    }
+    changes = current.changes;
+  }
+
   const row: NotificationInsert = {
     id: newId(),
     userId: subject.user_id,
@@ -326,12 +386,12 @@ async function deadlineChanged(
       officeId: subject.office_id,
       declarationId: subject.id,
       bundleId: payload.bundleId,
-      changes: payload.changes,
+      changes,
       utcDate: utcDateOf(now),
     }),
   };
   // One sentence per field in the email, whichever tracks changed it.
-  const fields = [...new Set(payload.changes.map((change) => change.field))];
+  const fields = [...new Set(changes.map((change) => change.field))];
   const settings = subject.notification_settings;
   const inserted = await ctx.db.transaction(async (tx) => {
     const created = await insertNotificationRows(tx, [row]);
@@ -1065,7 +1125,7 @@ async function newCandidacy(payload: NewCandidacyEvent, ctx: JobContext): Promis
   const { event } = payload;
   const read = await readNewCandidacy(
     ctx.db,
-    { candidacyId: payload.candidacyId, bundleId: payload.bundleId, now: ctx.now() },
+    { candidacyId: payload.candidacyId, now: ctx.now() },
     ctx.flags,
   );
   if ('dropped' in read) {
@@ -1140,13 +1200,13 @@ async function heartbeat(ctx: JobContext): Promise<void> {
 
 // A candidacy that is only registered (D-945): `new_registration` to the office's followers and its
 // declarers, as `new_filing` tells them but with no "Is this you?" prompt. A candidacy that filed
-// before the job ran is told as `new_filing`; a withdrawn, disqualified or reported one, or one of a
-// reverted bundle, is told nothing. Pushes debounced 60 seconds per user, no email.
+// before the job ran is told as `new_filing`; a withdrawn, disqualified or reported one is told
+// nothing. Pushes debounced 60 seconds per user, no email.
 async function newRegistration(payload: NewRegistrationEvent, ctx: JobContext): Promise<void> {
   const { event } = payload;
   const found = await readFilingSubject(
     ctx.db,
-    { candidacyId: payload.candidacyId, bundleId: payload.bundleId, now: ctx.now() },
+    { candidacyId: payload.candidacyId, now: ctx.now() },
     event,
   );
   if ('dropped' in found) {
@@ -1179,26 +1239,12 @@ async function newRegistration(payload: NewRegistrationEvent, ctx: JobContext): 
   finish(ctx, event, totals);
 }
 
-// The bundle's status, or null when it is gone.
-async function bundleStatus(ctx: JobContext, bundleId: string): Promise<string | null> {
-  // index: data_bundles_pkey
-  const [row] = await ctx.db.execute<{ status: string }>(
-    sql`select status from data_bundles where id = ${bundleId}::uuid`,
-    'objects',
-  );
-  return row?.status ?? null;
-}
-
 // A holder's recorded votes in one records load (D-945 item 4, D-948): one `new_vote` row per
 // follower and office, carrying the count, the follower's matching issues and the headline vote.
-// Sent only while `records_on` is on and the bundle is loaded; each follower batch is written in its
-// own transaction, with its pushes debounced 15 minutes per user. No email.
+// Sent only while `records_on` is on; each follower batch is written in its own transaction, with its
+// pushes debounced 15 minutes per user. No email.
 async function newVotes(payload: NewVotesEvent, ctx: JobContext): Promise<void> {
   const { event } = payload;
-  if ((await bundleStatus(ctx, payload.bundleId)) !== 'loaded') {
-    drop(ctx, event, 'bundle_not_loaded');
-    return;
-  }
   if (!(await ctx.flags.isOn('records_on'))) {
     drop(ctx, event, 'switch_off');
     return;
@@ -1231,19 +1277,15 @@ async function newVotes(payload: NewVotesEvent, ctx: JobContext): Promise<void> 
 }
 
 // New money in one scope (D-948): one `new_money` row per follower, office and person whose covered
-// cycle total the load changed. Sent only while `funding_on` is on and the bundle is loaded; a scope
-// with no loaded cycle admits no person (fundingShown). Batches and pushes as `new_votes`; no email.
+// cycle total the load changed. Sent only while `funding_on` is on; a scope with no loaded cycle
+// admits no person (fundingShown). Batches and pushes as `new_votes`; no email.
 async function newMoney(payload: NewMoneyEvent, ctx: JobContext): Promise<void> {
   const { event } = payload;
-  if ((await bundleStatus(ctx, payload.bundleId)) !== 'loaded') {
-    drop(ctx, event, 'bundle_not_loaded');
-    return;
-  }
   if (!(await ctx.flags.isOn('funding_on'))) {
     drop(ctx, event, 'switch_off');
     return;
   }
-  const offices = await readMoneyOffices(ctx.db, payload);
+  const offices = await readMoneyOffices(ctx.db, { ...payload, now: ctx.now() });
   const totals: Counts = { recipients: 0, inserted: 0 };
   for (const office of offices) {
     const row = newMoneyRow({ ...office, bundleId: payload.bundleId, scope: payload.scope });
@@ -1280,6 +1322,9 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
   work: QUEUE_OPTIONS['notify.event'].work,
   async handle(payload, ctx) {
     const now = ctx.now();
+    if ('bundleId' in payload && !(await bundleAllows(ctx, payload, now))) {
+      return;
+    }
     switch (payload.event) {
       case 'public_declaration':
         return publicDeclaration(payload, ctx, now);

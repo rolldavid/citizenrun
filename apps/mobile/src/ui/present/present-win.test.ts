@@ -21,7 +21,7 @@ import type { WinPathBind } from './present-win';
 const t = createI18n().getFixedT('en') as unknown as TFunction;
 const ctx = { locale: 'en', now: new FakeClock('2026-11-15T17:00:00.000Z').now() };
 
-type WinOffice = Pick<OfficeDetail, 'winPath' | 'fieldMeta' | 'seats' | 'title'>;
+type WinOffice = Pick<OfficeDetail, 'winPath' | 'fieldMeta' | 'seats' | 'seatsKnown' | 'title'>;
 
 // Every page here is invented: the filing page of Fixture Wren County.
 const DEADLINE_PROOF: FieldMeta = {
@@ -41,6 +41,7 @@ function office(winPath: WinPath, deadline: FieldMeta = DEADLINE_PROOF): WinOffi
     winPath,
     fieldMeta: { filingDeadline: deadline },
     seats: 1,
+    seatsKnown: true,
     title: 'County Treasurer',
   };
 }
@@ -279,7 +280,7 @@ describe('presentWinPath', () => {
       present(fixtureWinPathAllKnown, {}, { ...DEADLINE_PROOF, stale: true }),
       'ballot',
     );
-    expect(stale.mark).toEqual({ kind: 'stale', text: 'Last checked Nov 9.' });
+    expect(stale.mark).toEqual({ kind: 'stale', text: 'Checked Nov 9.' });
     expect(stale.proof?.stale).toContain('Nov 9, 2026');
     // A second source disagrees on the deadline: each is named in the sheet.
     const disputed = partOf(

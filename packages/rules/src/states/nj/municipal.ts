@@ -11,6 +11,8 @@
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import { NJ_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
+import { njLocalCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   SUNDAY,
@@ -354,8 +356,7 @@ function partyTrack(office: OfficeRef, contest: ContestRef, holidays: StateHolid
   const declined = title19Day(addDays(date, 3), holidays);
   return {
     track: 'party_primary',
-    // No first day: a petition may be filed at any time before the deadline.
-    opensOn: null,
+    opensOn: openingNotSet(PRIMARY_PETITION_DUE, '2026-12-24', [PRIMARY_PETITION_DUE.citation]),
     closesOn: due,
     closesTime: computed(FOUR_PM, PRIMARY_PETITION_DUE),
     petitionOpens: null,
@@ -378,7 +379,7 @@ function directTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   const declined = title19Day(daysBefore(contest.date, 81), holidays);
   return {
     track: 'independent',
-    opensOn: null,
+    opensOn: openingNotSet(DIRECT_PETITION_DUE, '2026-12-24', [DIRECT_PETITION_DUE.citation]),
     closesOn: due,
     closesTime: computed(FOUR_PM, DIRECT_PETITION_DUE),
     petitionOpens: null,
@@ -412,7 +413,7 @@ function nonpartisanTrack(office: OfficeRef, contest: ContestRef): TrackOut {
   const due = computed(daysBefore(contest.date, days), citation);
   return {
     track: 'nonpartisan',
-    opensOn: null,
+    opensOn: openingNotSet(citation, '2026-12-24', [citation.citation]),
     closesOn: due,
     closesTime: null,
     petitionOpens: null,
@@ -492,7 +493,6 @@ export const njMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...NJ_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  // The canvass sections (19:20) were not read for a computable day: no date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => njLocalCertification(contest),
   runPlan,
 };

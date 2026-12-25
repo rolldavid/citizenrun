@@ -1,5 +1,3 @@
-# Maine: municipalities and townships (the municipal fragment, D-950). Cities, and the towns and
-# plantations the listing holds as township-kind units (UNIT_TYPE 3).
 schema_version: 1
 state: ME
 government_types:
@@ -11,11 +9,9 @@ government_types:
     elected:
       value: true
       source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2555.html
-      quote: 'In a city election, unless otherwise provided by municipal charter, the person who receives a plurality of the votes cast for election to any office is elected to that office.'
-      citation: '30-A M.R.S. 2555'
+      quote: In a city election, unless otherwise provided by municipal charter, the person who receives a plurality of the votes cast for election to any office is elected to that office.
+      citation: 30-A M.R.S. 2555
     offices:
-      # A city's council is set by its charter (30-A M.R.S. 2555 defers to it): each city takes the
-      # council's placeholder office (08 section 5.6 rule 2; PIPE-expand step 2).
       - key: city-council
         office_type: city-council
         applies_to: null
@@ -33,46 +29,56 @@ government_types:
         track_set: me_muni_local_filing
         partisan: null
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec4301.html'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec4301.html
             quote: '"Municipal reviewing authority" means the municipal planning board, agency or office, or if none, the municipal officers.'
-            citation: '30-A M.R.S. 4301(12); municipal officers of a city are the mayor and aldermen or councilors, 30-A M.R.S. 2001(10)'
-          - power: 'property-tax-levy'
+            citation: 30-A M.R.S. 4301(12); municipal officers of a city are the mayor and aldermen or councilors, 30-A M.R.S. 2001(10)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec5721.html'
-            quote: 'A municipality may raise or appropriate money for any public purpose, including, but not limited to, the purposes specified in sections 5722 to 5728.'
-            citation: '30-A M.R.S. 5721'
-          - power: 'police-jail-budget'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec5721.html
+            quote: A municipality may raise or appropriate money for any public purpose, including, but not limited to, the purposes specified in sections 5722 to 5728.
+            citation: 30-A M.R.S. 5721
+          - power: police-jail-budget
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html'
-            quote: 'Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.'
-            citation: '30-A M.R.S. 2671(1); municipal officers, 30-A M.R.S. 2001(10)'
-          - power: 'public-employee-bargaining'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html
+            quote: Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.
+            citation: 30-A M.R.S. 2671(1); municipal officers, 30-A M.R.S. 2001(10)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html'
-            quote: 'Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.'
-            citation: '30-A M.R.S. 2671(1); municipal officers, 30-A M.R.S. 2001(10)'
-          - power: 'poll-worker-appointments'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html
+            quote: Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.
+            citation: 30-A M.R.S. 2671(1); municipal officers, 30-A M.R.S. 2001(10)
+          - power: poll-worker-appointments
             relevance: 3
-            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec503-A.html'
-            quote: 'The municipal officers shall appoint election clerks by May 1st of each general election year to serve at each voting place during the time the polls are open and as counters after the polls close.'
-            citation: '21-A M.R.S. 503-A(3); municipal officers, 21-A M.R.S. 1(26)'
-          - power: 'election-administration'
+            source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec503-A.html
+            quote: The municipal officers shall appoint election clerks by May 1st of each general election year to serve at each voting place during the time the polls are open and as counters after the polls close.
+            citation: 21-A M.R.S. 503-A(3); municipal officers, 21-A M.R.S. 1(26)
+          - power: election-administration
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec631-A.html'
-            quote: 'The municipal officers may, after public notice and hearing held at least 90 days before an election, and subject to the approval of the Secretary of State, consolidate voting places so that more than one voting district votes in the same voting place.'
-            citation: '21-A M.R.S. 631-A(2); municipal officers, 21-A M.R.S. 1(26)'
-          - power: 'public-fund-investment'
+            source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec631-A.html
+            quote: The municipal officers may, after public notice and hearing held at least 90 days before an election, and subject to the approval of the Secretary of State, consolidate voting places so that more than one voting district votes in the same voting place.
+            citation: 21-A M.R.S. 631-A(2); municipal officers, 21-A M.R.S. 1(26)
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec5706.html'
-            quote: 'As directed by the municipal officers, the treasurer shall invest all municipal funds, including reserve funds and trust funds'
-            citation: '30-A M.R.S. 5706; municipal officers, 30-A M.R.S. 2001(10)'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec5706.html
+            quote: As directed by the municipal officers, the treasurer shall invest all municipal funds, including reserve funds and trust funds
+            citation: 30-A M.R.S. 5706; municipal officers, 30-A M.R.S. 2001(10)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: At least 18.
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. § 2526(3)
+          - kind: residency
+            value: Resident of Maine. US citizen. The charter may ask for more.
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. § 2526(3)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -87,7 +93,7 @@ government_types:
       value: true
       source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2525.html
       quote: 'Each town shall hold an annual meeting at which the following town officials shall be elected by ballot:'
-      citation: '30-A M.R.S. 2525(1)'
+      citation: 30-A M.R.S. 2525(1)
     offices:
       - key: town-select-board
         office_type: township-board
@@ -101,22 +107,34 @@ government_types:
           count:
             value: 3
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'If a town fails to fix the number, 3 must be elected. If a town fails to fix the term, it is for one year.'
-            citation: '30-A M.R.S. 2526(4)(A)(2)'
+            quote: If a town fails to fix the number, 3 must be elected. If a town fails to fix the term, it is for one year.
+            citation: 30-A M.R.S. 2526(4)(A)(2)
           district_count: null
           label_pattern: null
         body_size:
           value: 3
           source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-          quote: 'If a town fails to fix the number, 3 must be elected. If a town fails to fix the term, it is for one year.'
-          citation: '30-A M.R.S. 2526(4)(A)(2)'
+          quote: If a town fails to fix the number, 3 must be elected. If a town fails to fix the term, it is for one year.
+          citation: 30-A M.R.S. 2526(4)(A)(2)
         stagger: []
         term_years:
           value: 1
           source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-          quote: 'If a town fails to fix the number, 3 must be elected. If a town fails to fix the term, it is for one year.'
-          citation: '30-A M.R.S. 2526(4)(A)(2)'
+          quote: If a town fails to fix the number, 3 must be elected. If a town fails to fix the term, it is for one year.
+          citation: 30-A M.R.S. 2526(4)(A)(2)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 7
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+          quote: Before assuming the duties of office, a town official or deputy shall be sworn
+          citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
@@ -125,47 +143,47 @@ government_types:
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec4301.html
             quote: '"Municipal reviewing authority" means the municipal planning board, agency or office, or if none, the municipal officers.'
-            citation: '30-A M.R.S. 4301(12); subdivision review by the municipal reviewing authority, 4403(1)'
+            citation: 30-A M.R.S. 4301(12); subdivision review by the municipal reviewing authority, 4403(1)
           - power: property-assessment
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/36/title36sec703.html
-            quote: 'If any municipality does not choose assessors and is not a part of a primary assessing area, the members of the select board are the assessors, and each of them must be sworn as an assessor.'
-            citation: '36 M.R.S. 703; 30-A M.R.S. 2526(5)(C)'
+            quote: If any municipality does not choose assessors and is not a part of a primary assessing area, the members of the select board are the assessors, and each of them must be sworn as an assessor.
+            citation: 36 M.R.S. 703; 30-A M.R.S. 2526(5)(C)
           - power: assessment-appeals
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/36/title36sec841.html
-            quote: 'The municipal officers, either upon written application filed after one year but within 3 years from commitment stating the grounds for an abatement or on their own initiative within that time period, may make such reasonable abatement as they consider proper to correct any illegality, error or irregularity in assessment'
-            citation: '36 M.R.S. 841(1)'
+            quote: The municipal officers, either upon written application filed after one year but within 3 years from commitment stating the grounds for an abatement or on their own initiative within that time period, may make such reasonable abatement as they consider proper to correct any illegality, error or irregularity in assessment
+            citation: 36 M.R.S. 841(1)
           - power: police-jail-budget
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html
-            quote: 'Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.'
-            citation: '30-A M.R.S. 2671(1)'
+            quote: Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.
+            citation: 30-A M.R.S. 2671(1)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html
-            quote: 'Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.'
-            citation: '30-A M.R.S. 2671(1)'
+            quote: Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.
+            citation: 30-A M.R.S. 2671(1)
           - power: local-transport-funding
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/23/title23sec2701.html
-            quote: 'The road commissioner, under the direction of a majority of the members of the select board, has charge of the repairs of all highways and bridges within the towns and has authority to employ the necessary personnel and equipment and purchase material for the repair of highways and bridges.'
-            citation: '23 M.R.S. 2701'
+            quote: The road commissioner, under the direction of a majority of the members of the select board, has charge of the repairs of all highways and bridges within the towns and has authority to employ the necessary personnel and equipment and purchase material for the repair of highways and bridges.
+            citation: 23 M.R.S. 2701
           - power: poll-worker-appointments
             relevance: 3
             source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec503-A.html
-            quote: 'The municipal officers shall appoint election clerks by May 1st of each general election year to serve at each voting place during the time the polls are open and as counters after the polls close.'
-            citation: '21-A M.R.S. 503-A(3); municipal officers, 21-A M.R.S. 1(26)'
+            quote: The municipal officers shall appoint election clerks by May 1st of each general election year to serve at each voting place during the time the polls are open and as counters after the polls close.
+            citation: 21-A M.R.S. 503-A(3); municipal officers, 21-A M.R.S. 1(26)
           - power: election-administration
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec631-A.html
-            quote: 'The municipal officers may, after public notice and hearing held at least 90 days before an election, and subject to the approval of the Secretary of State, consolidate voting places so that more than one voting district votes in the same voting place.'
-            citation: '21-A M.R.S. 631-A(2)'
+            quote: The municipal officers may, after public notice and hearing held at least 90 days before an election, and subject to the approval of the Secretary of State, consolidate voting places so that more than one voting district votes in the same voting place.
+            citation: 21-A M.R.S. 631-A(2)
           - power: public-fund-investment
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec5706.html
-            quote: 'As directed by the municipal officers, the treasurer shall invest all municipal funds, including reserve funds and trust funds'
-            citation: '30-A M.R.S. 5706; municipal officers, 30-A M.R.S. 2001(10)'
+            quote: As directed by the municipal officers, the treasurer shall invest all municipal funds, including reserve funds and trust funds
+            citation: 30-A M.R.S. 5706; municipal officers, 30-A M.R.S. 2001(10)
         pay:
           local: true
         pay_range: null
@@ -174,23 +192,23 @@ government_types:
           - kind: min_age
             value: '18'
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3)
           - kind: residency
-            value: 'resident of the State'
+            value: resident of the State
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3)
           - kind: other
-            value: 'citizen of the United States'
+            value: citizen of the United States
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3)
           - kind: registered_voter
-            value: 'voter in the town'
+            value: voter in the town
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold office as a member of a select board, a person must be a voter in the town in which that person is elected.'
-            citation: '30-A M.R.S. 2526(3)(A)'
+            quote: In order to hold office as a member of a select board, a person must be a voter in the town in which that person is elected.
+            citation: 30-A M.R.S. 2526(3)(A)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -204,8 +222,8 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2524.html
-            quote: 'Calling for the election of a moderator by written ballot;'
-            citation: '30-A M.R.S. 2524(2)(A)'
+            quote: Calling for the election of a moderator by written ballot;
+            citation: 30-A M.R.S. 2524(2)(A)
           district_count: null
           label_pattern: null
         body_size: null
@@ -219,8 +237,8 @@ government_types:
           - power: election-administration
             relevance: 1
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2524.html
-            quote: 'As soon as the moderator has been elected and sworn, the moderator shall preside over and supervise the voting at the meeting and may appoint a deputy moderator to assist the moderator.'
-            citation: '30-A M.R.S. 2524(3), supervision of town meeting voting, including plantation meetings under 7006(1)(A) where applicable'
+            quote: As soon as the moderator has been elected and sworn, the moderator shall preside over and supervise the voting at the meeting and may appoint a deputy moderator to assist the moderator.
+            citation: 30-A M.R.S. 2524(3), supervision of town meeting voting, including plantation meetings under 7006(1)(A) where applicable
         pay:
           local: true
         pay_range: null
@@ -229,18 +247,18 @@ government_types:
           - kind: min_age
             value: '18'
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3)
           - kind: residency
-            value: 'resident of the State'
+            value: resident of the State
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3)
           - kind: other
-            value: 'citizen of the United States'
+            value: citizen of the United States
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -257,22 +275,34 @@ government_types:
           count:
             value: 3
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec7004.html
-            quote: 'Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.'
-            citation: '30-A M.R.S. 7004'
+            quote: Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.
+            citation: 30-A M.R.S. 7004
           district_count: null
           label_pattern: null
         body_size:
           value: 3
           source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec7004.html
-          quote: 'Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.'
-          citation: '30-A M.R.S. 7004'
+          quote: Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.
+          citation: 30-A M.R.S. 7004
         stagger: []
         term_years:
           value: 1
           source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-          quote: 'If a town fails to fix the number, 3 shall be elected. If a town fails to fix the term, it is for one year.'
-          citation: '30-A M.R.S. 2526(5)(A)(2), applied to plantations by 7004(1)'
+          quote: If a town fails to fix the number, 3 shall be elected. If a town fails to fix the term, it is for one year.
+          citation: 30-A M.R.S. 2526(5)(A)(2), applied to plantations by 7004(1)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 7
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+          quote: Before assuming the duties of office, a town official or deputy shall be sworn
+          citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
@@ -281,52 +311,52 @@ government_types:
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec4301.html
             quote: '"Municipal reviewing authority" means the municipal planning board, agency or office, or if none, the municipal officers.'
-            citation: '30-A M.R.S. 4301(12), applied to plantations by 7059 and to plantation assessors by 7007'
+            citation: 30-A M.R.S. 4301(12), applied to plantations by 7059 and to plantation assessors by 7007
           - power: property-assessment
             relevance: 3
             source_url: https://legislature.maine.gov/statutes/36/title36sec708.html
-            quote: 'The assessors and the chief assessor of a primary assessing area shall ascertain as nearly as may be the nature, amount and value as of the first day of each April of the real estate and personal property subject to be taxed'
-            citation: '36 M.R.S. 708, applied to plantations by 30-A M.R.S. 7007'
+            quote: The assessors and the chief assessor of a primary assessing area shall ascertain as nearly as may be the nature, amount and value as of the first day of each April of the real estate and personal property subject to be taxed
+            citation: 36 M.R.S. 708, applied to plantations by 30-A M.R.S. 7007
           - power: assessment-appeals
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/36/title36sec841.html
-            quote: 'The municipal officers, either upon written application filed after one year but within 3 years from commitment stating the grounds for an abatement or on their own initiative within that time period, may make such reasonable abatement as they consider proper to correct any illegality, error or irregularity in assessment'
-            citation: '36 M.R.S. 841(1), applied to plantation assessors by 30-A M.R.S. 7007'
+            quote: The municipal officers, either upon written application filed after one year but within 3 years from commitment stating the grounds for an abatement or on their own initiative within that time period, may make such reasonable abatement as they consider proper to correct any illegality, error or irregularity in assessment
+            citation: 36 M.R.S. 841(1), applied to plantation assessors by 30-A M.R.S. 7007
           - power: property-tax-levy
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/36/title36sec709.html
-            quote: 'The assessors shall assess upon the estates in their municipality all municipal taxes and their due proportion of any state or county tax payable during the municipal year for which municipal taxes are being raised'
-            citation: '36 M.R.S. 709, applied to plantations by 30-A M.R.S. 7007'
+            quote: The assessors shall assess upon the estates in their municipality all municipal taxes and their due proportion of any state or county tax payable during the municipal year for which municipal taxes are being raised
+            citation: 36 M.R.S. 709, applied to plantations by 30-A M.R.S. 7007
           - power: police-jail-budget
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html
-            quote: 'Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.'
-            citation: '30-A M.R.S. 2671(1), applied to plantation assessors by 30-A M.R.S. 7007'
+            quote: Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.
+            citation: 30-A M.R.S. 2671(1), applied to plantation assessors by 30-A M.R.S. 7007
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html
-            quote: 'Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.'
-            citation: '30-A M.R.S. 2671(1), applied to plantation assessors by 30-A M.R.S. 7007'
+            quote: Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.
+            citation: 30-A M.R.S. 2671(1), applied to plantation assessors by 30-A M.R.S. 7007
           - power: local-transport-funding
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/23/title23sec2701.html
-            quote: 'The road commissioner, under the direction of a majority of the members of the select board, has charge of the repairs of all highways and bridges within the towns and has authority to employ the necessary personnel and equipment and purchase material for the repair of highways and bridges.'
-            citation: '23 M.R.S. 2701, applied to plantation assessors by 30-A M.R.S. 7007'
+            quote: The road commissioner, under the direction of a majority of the members of the select board, has charge of the repairs of all highways and bridges within the towns and has authority to employ the necessary personnel and equipment and purchase material for the repair of highways and bridges.
+            citation: 23 M.R.S. 2701, applied to plantation assessors by 30-A M.R.S. 7007
           - power: poll-worker-appointments
             relevance: 3
             source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec503-A.html
-            quote: 'The municipal officers shall appoint election clerks by May 1st of each general election year to serve at each voting place during the time the polls are open and as counters after the polls close.'
-            citation: '21-A M.R.S. 503-A(3); municipal officers include the assessors of a plantation, 21-A M.R.S. 1(26)'
+            quote: The municipal officers shall appoint election clerks by May 1st of each general election year to serve at each voting place during the time the polls are open and as counters after the polls close.
+            citation: 21-A M.R.S. 503-A(3); municipal officers include the assessors of a plantation, 21-A M.R.S. 1(26)
           - power: election-administration
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec631-A.html
-            quote: 'The municipal officers may, after public notice and hearing held at least 90 days before an election, and subject to the approval of the Secretary of State, consolidate voting places so that more than one voting district votes in the same voting place.'
-            citation: '21-A M.R.S. 631-A(2); municipal officers include the assessors of a plantation, 21-A M.R.S. 1(26)'
+            quote: The municipal officers may, after public notice and hearing held at least 90 days before an election, and subject to the approval of the Secretary of State, consolidate voting places so that more than one voting district votes in the same voting place.
+            citation: 21-A M.R.S. 631-A(2); municipal officers include the assessors of a plantation, 21-A M.R.S. 1(26)
           - power: public-fund-investment
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec5706.html
-            quote: 'As directed by the municipal officers, the treasurer shall invest all municipal funds, including reserve funds and trust funds'
-            citation: '30-A M.R.S. 5706, applied to plantation assessors by 30-A M.R.S. 7007'
+            quote: As directed by the municipal officers, the treasurer shall invest all municipal funds, including reserve funds and trust funds
+            citation: 30-A M.R.S. 5706, applied to plantation assessors by 30-A M.R.S. 7007
         pay:
           local: true
         pay_range: null
@@ -335,18 +365,18 @@ government_types:
           - kind: min_age
             value: '18'
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)
           - kind: residency
-            value: 'resident of the State'
+            value: resident of the State
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)
           - kind: other
-            value: 'citizen of the United States'
+            value: citizen of the United States
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -363,8 +393,8 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec7004.html
-            quote: 'Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.'
-            citation: '30-A M.R.S. 7004'
+            quote: Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.
+            citation: 30-A M.R.S. 7004
           district_count: null
           label_pattern: null
         body_size: null
@@ -372,9 +402,21 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2601.html
-          quote: 'Unless otherwise specified, the term of all municipal officials is one year.'
-          citation: '30-A M.R.S. 2601(2), applied to plantations by 7006(1)(B)'
+          quote: Unless otherwise specified, the term of all municipal officials is one year.
+          citation: 30-A M.R.S. 2601(2), applied to plantations by 7006(1)(B)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 7
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+          quote: Before assuming the duties of office, a town official or deputy shall be sworn
+          citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
@@ -382,8 +424,8 @@ government_types:
           - power: election-administration
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec505.html
-            quote: 'The clerk of the municipality is the supervisor of all elections and is entitled to a reasonable compensation as determined by the municipal officers'
-            citation: '21-A M.R.S. 505; municipality includes a plantation, 21-A M.R.S. 1(27)'
+            quote: The clerk of the municipality is the supervisor of all elections and is entitled to a reasonable compensation as determined by the municipal officers
+            citation: 21-A M.R.S. 505; municipality includes a plantation, 21-A M.R.S. 1(27)
         pay:
           local: true
         pay_range: null
@@ -392,18 +434,18 @@ government_types:
           - kind: min_age
             value: '18'
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)
           - kind: residency
-            value: 'resident of the State'
+            value: resident of the State
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)
           - kind: other
-            value: 'citizen of the United States'
+            value: citizen of the United States
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -420,8 +462,8 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec7004.html
-            quote: 'Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.'
-            citation: '30-A M.R.S. 7004'
+            quote: Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.
+            citation: 30-A M.R.S. 7004
           district_count: null
           label_pattern: null
         body_size: null
@@ -429,9 +471,21 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2601.html
-          quote: 'Unless otherwise specified, the term of all municipal officials is one year.'
-          citation: '30-A M.R.S. 2601(2), applied to plantations by 7006(1)(B)'
+          quote: Unless otherwise specified, the term of all municipal officials is one year.
+          citation: 30-A M.R.S. 2601(2), applied to plantations by 7006(1)(B)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 7
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+          quote: Before assuming the duties of office, a town official or deputy shall be sworn
+          citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
@@ -439,8 +493,8 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec5603.html
-            quote: 'The treasurer shall deposit all cash receipts in the bank within 10 days.'
-            citation: '30-A M.R.S. 5603(2)(C), applied to plantations by 7006(1)(B)'
+            quote: The treasurer shall deposit all cash receipts in the bank within 10 days.
+            citation: 30-A M.R.S. 5603(2)(C), applied to plantations by 7006(1)(B)
         pay:
           local: true
         pay_range: null
@@ -449,18 +503,18 @@ government_types:
           - kind: min_age
             value: '18'
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)
           - kind: residency
-            value: 'resident of the State'
+            value: resident of the State
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)
           - kind: other
-            value: 'citizen of the United States'
+            value: citizen of the United States
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -477,8 +531,8 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec7004.html
-            quote: 'Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.'
-            citation: '30-A M.R.S. 7004'
+            quote: Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.
+            citation: 30-A M.R.S. 7004
           district_count: null
           label_pattern: null
         body_size: null
@@ -486,18 +540,30 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2601.html
-          quote: 'Unless otherwise specified, the term of all municipal officials is one year.'
-          citation: '30-A M.R.S. 2601(2), applied to plantations by 7006(1)(B)'
+          quote: Unless otherwise specified, the term of all municipal officials is one year.
+          citation: 30-A M.R.S. 2601(2), applied to plantations by 7006(1)(B)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 7
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+          quote: Before assuming the duties of office, a town official or deputy shall be sworn
+          citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 1
-            source_url: 'https://legislature.maine.gov/statutes/36/title36sec759.html'
-            quote: "Each tax collector shall, on the last day of each month, pay to the municipal treasurer all moneys collected by the tax collector, and once in 2 months at least shall exhibit to the municipal officers a just and true account of all moneys received on taxes committed to, and excise taxes collected by, the tax collector and produce the treasurer's receipt for money paid by the tax collector."
-            citation: '36 M.R.S. 759, applied to plantations by 30-A M.R.S. 7006(1)(B)'
+            source_url: https://legislature.maine.gov/statutes/36/title36sec759.html
+            quote: Each tax collector shall, on the last day of each month, pay to the municipal treasurer all moneys collected by the tax collector, and once in 2 months at least shall exhibit to the municipal officers a just and true account of all moneys received on taxes committed to, and excise taxes collected by, the tax collector and produce the treasurer's receipt for money paid by the tax collector.
+            citation: 36 M.R.S. 759, applied to plantations by 30-A M.R.S. 7006(1)(B)
         pay:
           local: true
         pay_range: null
@@ -506,18 +572,18 @@ government_types:
           - kind: min_age
             value: '18'
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)
           - kind: residency
-            value: 'resident of the State'
+            value: resident of the State
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)
           - kind: other
-            value: 'citizen of the United States'
+            value: citizen of the United States
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
-            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
-            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)
         job_restrictions: []
         district: null
         wikidata_position: null

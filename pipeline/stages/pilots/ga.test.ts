@@ -221,9 +221,14 @@ describe('Georgia, the merged template', () => {
     expect(placeholders).toEqual([
       ['county', 'county-commission-placeholder', 'county-commission'],
     ]);
-    // The soil and water conservation districts are the only elected special-district blocks.
-    expect(template.special_districts).toHaveLength(23);
-    expect(template.special_districts.every((s) => s.elected.value)).toBe(true);
+    // 24 soil and water conservation district blocks (elected) plus 3 appointed authority blocks
+    // (housing, hospital, development).
+    expect(template.special_districts).toHaveLength(27);
+    expect(template.special_districts.filter((s) => !s.elected.value).map((s) => s.key)).toEqual([
+      'housing-authority',
+      'hospital-authority',
+      'development-authority',
+    ]);
   });
 
   it('the registered module is the composed one', () => {
@@ -399,7 +404,7 @@ describe('Georgia, the merged template', () => {
     ]);
 
     // Special districts: one supervisor for each of Altamaha's five counties; a hospital
-    // authority no block classifies takes the placeholder.
+    // authority (O.C.G.A. 31-7-72) is appointed and has no elected office.
     const altamaha = `county_approx:${ALTAMAHA}`;
     expect(rows(capture('special-districts'), ALTAMAHA)).toEqual(
       ['Appling', 'Bacon', 'Coffee', 'Jeff Davis', 'Telfair'].map((county): Row => [
@@ -410,15 +415,7 @@ describe('Georgia, the merged template', () => {
         altamaha,
       ]),
     );
-    expect(rows(capture('special-districts'), DEKALB_HOSPITAL)).toEqual([
-      [
-        'Dekalb County Hospital Authority',
-        'special-district-other',
-        1,
-        true,
-        `county_approx:${DEKALB_HOSPITAL}`,
-      ],
-    ]);
+    expect(rows(capture('special-districts'), DEKALB_HOSPITAL)).toEqual([]);
 
     // Party: one county executive committee member placeholder per party and county
     // (PIPE-expand step 6).
@@ -513,8 +510,22 @@ describe('Georgia, the merged template', () => {
   });
 
   it('elections follow the schedules', () => {
+    const general2030 = (writeIn: boolean): ElectionRow => [
+      '2030-11-05',
+      'general',
+      null,
+      writeIn
+        ? [
+            ['independent', '2030-03-04', '2030-03-08'],
+            ['write_in', '2030-01-01', '2030-09-03'],
+          ]
+        : [['independent', '2030-03-04', '2030-03-08']],
+    ];
     // The Governor: 2026 (Const. art. V, § I, ¶ I; elected every fourth year from 2022).
-    expect(elections(capture('statewide'), STATE, 'Governor of Georgia')).toEqual(Y2026(true));
+    expect(elections(capture('statewide'), STATE, 'Governor of Georgia')).toEqual([
+      ...Y2026(true),
+      general2030(true),
+    ]);
     // The State School Superintendent: 2026 as the sample ballots list it, with no write-in track.
     expect(elections(capture('statewide'), STATE, 'State School Superintendent')).toEqual(
       Y2026(false),
@@ -527,7 +538,7 @@ describe('Georgia, the merged template', () => {
     // fourth year), its state court on the nonpartisan ballot.
     expect(
       elections(capture('counties'), FULTON, 'Fulton County Board of Commissioners, Chairman'),
-    ).toEqual(Y2026(true));
+    ).toEqual([...Y2026(true), general2030(true)]);
     expect(elections(capture('counties'), FULTON, 'Fulton County Sheriff')).toEqual(Y2028(true));
     expect(
       elections(capture('counties'), FULTON, 'Judge of the State Court of Fulton County'),

@@ -220,7 +220,7 @@ function toPersonEntry(
   return {
     person,
     href: person.rosterOnly ? null : `/c/${person.slug}`,
-    // Explore is class session: the viewer is always signed in.
+    // A visitor's press asks for an account.
     onToggleFollow: () => {
       onToggleFollowPerson(person);
     },
@@ -346,13 +346,14 @@ export function sheetPlaceOf(
 ): ExploreMapSheet['place'] {
   // A pin under a filter counts the offices that pass it.
   const matching = selection.kind === 'place' ? selection.matchCount : null;
-  // Under a filter the tile's own count is of every office: the list's total is the one that holds.
-  const whole = filtered ? null : selection.officeCount;
+  // Under a filter the list's total holds: a tile may be older than the list, and its own count is of
+  // every office.
+  const counted = filtered ? (listTotal ?? matching) : (matching ?? selection.officeCount);
   return {
     name: selection.kind === 'district' ? selection.name : null,
     officeCount: selection.officeCount,
     position: hoveredIndex === null ? 1 : hoveredIndex + 1,
-    of: matching ?? whole ?? listTotal ?? loadedCount,
+    of: counted ?? listTotal ?? loadedCount,
   };
 }
 

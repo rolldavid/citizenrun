@@ -236,3 +236,266 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+
+  # Borough Code (Act 131 of 2024): maximum annual compensation fixed by ordinance
+  # based on the latest official census population.
+  - key: 'pa-borough-council-to-4999'
+    office_types: ['city-council']
+    applies_to:
+      jurisdiction_kind: 'city'
+      template_key_pattern: '^borough-council$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: 4999
+    pay: null
+    pay_max:
+      amount_cents: 314500
+      period: 'year'
+      annual_cap_cents: 314500
+      source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true'
+      quote: '(1) In boroughs with a population of less than 5,000, a maximum of $3,145 per year.'
+      citation: '8 Pa.C.S. § 1001(e)(1), population less than 5,000'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Borough Code: council may fix compensation by ordinance up to this statutory annual maximum based on the latest official census population.'
+
+  - key: 'pa-borough-council-5000-to-9999'
+    office_types: ['city-council']
+    applies_to:
+      jurisdiction_kind: 'city'
+      template_key_pattern: '^borough-council$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 5000
+      population_max: 9999
+    pay: null
+    pay_max:
+      amount_cents: 419000
+      period: 'year'
+      annual_cap_cents: 419000
+      source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true'
+      quote: '(2) In boroughs with a population of 5,000 or more but less than 10,000, a maximum of $4,190 per year.'
+      citation: '8 Pa.C.S. § 1001(e)(2), population 5,000 to 9,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Borough Code: council may fix compensation by ordinance up to this statutory annual maximum based on the latest official census population.'
+
+  - key: 'pa-borough-council-10000-to-14999'
+    office_types: ['city-council']
+    applies_to:
+      jurisdiction_kind: 'city'
+      template_key_pattern: '^borough-council$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 10000
+      population_max: 14999
+    pay: null
+    pay_max:
+      amount_cents: 545000
+      period: 'year'
+      annual_cap_cents: 545000
+      source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true'
+      quote: '(3) In boroughs with a population of 10,000 or more but less than 15,000, a maximum of $5,450 per year.'
+      citation: '8 Pa.C.S. § 1001(e)(3), population 10,000 to 14,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Borough Code: council may fix compensation by ordinance up to this statutory annual maximum based on the latest official census population.'
+
+  - key: 'pa-borough-council-15000-to-24999'
+    office_types: ['city-council']
+    applies_to:
+      jurisdiction_kind: 'city'
+      template_key_pattern: '^borough-council$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 15000
+      population_max: 24999
+    pay: null
+    pay_max:
+      amount_cents: 691500
+      period: 'year'
+      annual_cap_cents: 691500
+      source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true'
+      quote: '(4) In boroughs with a population of 15,000 or more but less than 25,000, a maximum of $6,915 per year.'
+      citation: '8 Pa.C.S. § 1001(e)(4), population 15,000 to 24,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Borough Code: council may fix compensation by ordinance up to this statutory annual maximum based on the latest official census population.'
+
+  - key: 'pa-borough-council-25000-to-34999'
+    office_types: ['city-council']
+    applies_to:
+      jurisdiction_kind: 'city'
+      template_key_pattern: '^borough-council$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 25000
+      population_max: 34999
+    pay: null
+    pay_max:
+      amount_cents: 733500
+      period: 'year'
+      annual_cap_cents: 733500
+      source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true'
+      quote: '(5) In boroughs with a population of 25,000 or more but less than 35,000, a maximum of $7,335 per year.'
+      citation: '8 Pa.C.S. § 1001(e)(5), population 25,000 to 34,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Borough Code: council may fix compensation by ordinance up to this statutory annual maximum based on the latest official census population.'
+
+  - key: 'pa-borough-council-35000-up'
+    office_types: ['city-council']
+    applies_to:
+      jurisdiction_kind: 'city'
+      template_key_pattern: '^borough-council$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 35000
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 838500
+      period: 'year'
+      annual_cap_cents: 838500
+      source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true'
+      quote: '(6) In boroughs with a population of 35,000 or more, a maximum of $8,385 per year.'
+      citation: '8 Pa.C.S. § 1001(e)(6), population 35,000 or more'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Borough Code: council may fix compensation by ordinance up to this statutory annual maximum based on the latest official census population.'
+
+  - key: 'pa-borough-mayor-to-4999'
+    office_types: ['mayor']
+    applies_to:
+      jurisdiction_kind: 'city'
+      template_key_pattern: '^borough-mayor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: 4999
+    pay: null
+    pay_max:
+      amount_cents: 419000
+      period: 'year'
+      annual_cap_cents: 419000
+      source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true'
+      quote: '(1) In a borough with a population of less than 5,000, a maximum of $4,190 per year.'
+      citation: '8 Pa.C.S. § 10A04(a)(1), population less than 5,000'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Borough Code: council may fix the mayor salary by ordinance up to this statutory annual maximum; boroughs over 15,000 use a per-thousand-resident formula.'
+
+  - key: 'pa-borough-mayor-5000-to-9999'
+    office_types: ['mayor']
+    applies_to:
+      jurisdiction_kind: 'city'
+      template_key_pattern: '^borough-mayor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 5000
+      population_max: 9999
+    pay: null
+    pay_max:
+      amount_cents: 838500
+      period: 'year'
+      annual_cap_cents: 838500
+      source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true'
+      quote: '(2) In a borough with a population of 5,000 or more but less than 10,000, a maximum of $8,385 per year.'
+      citation: '8 Pa.C.S. § 10A04(a)(2), population 5,000 to 9,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Borough Code: council may fix the mayor salary by ordinance up to this statutory annual maximum; boroughs over 15,000 use a per-thousand-resident formula.'
+
+  - key: 'pa-borough-mayor-10000-to-14999'
+    office_types: ['mayor']
+    applies_to:
+      jurisdiction_kind: 'city'
+      template_key_pattern: '^borough-mayor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 10000
+      population_max: 14999
+    pay: null
+    pay_max:
+      amount_cents: 1257500
+      period: 'year'
+      annual_cap_cents: 1257500
+      source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true'
+      quote: '(3) In a borough with a population of 10,000 or more but less than 15,000, a maximum of $12,575 per year.'
+      citation: '8 Pa.C.S. § 10A04(a)(3), population 10,000 to 14,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Borough Code: council may fix the mayor salary by ordinance up to this statutory annual maximum; boroughs over 15,000 use a per-thousand-resident formula.'
+
+  - key: pa-second-class-township-auditors
+    office_types: ['township-officer']
+    applies_to:
+      jurisdiction_kind: township
+      template_key_pattern: '^township-auditors$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    service_schedule:
+      source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+      effective_from: '2024-01-01'
+      review_through: '2029-12-31'
+      base:
+        kind: entitlement
+        amount_cents: 1000
+        period: hour
+        condition: 'Statutory minimum of $10 per hour necessarily employed in the duties of the office.'
+        quote: 'Each auditor shall receive ten dollars ($10) for each hour necessarily employed in the duties of the office'
+        citation: '53 P.S. § 65902(a) (Second Class Township Code § 902(a))'
+      alternate:
+        kind: up_to
+        amount_cents: 1800
+        period: hour
+        condition: 'Board of supervisors may increase the hourly rate up to $18 per hour by resolution.'
+        quote: 'The board of supervisors may, by adoption of a resolution, increase the rate of compensation for each auditor under this subsection to an amount not greater than eighteen dollars ($18) for each hour necessarily employed in the duties of the office.'
+        citation: '53 P.S. § 65902(a) (Second Class Township Code § 902(a))'
+      effective:
+        quote: 'Each auditor shall receive ten dollars ($10) for each hour necessarily employed in the duties of the office'
+        citation: '53 P.S. § 65902(a) (as amended through 2024)'
+      eligibility:
+        quote: 'Each auditor shall receive ten dollars ($10) for each hour necessarily employed in the duties of the office'
+        citation: '53 P.S. § 65902(a)'
+      limits:
+        quote: 'No auditor in a township having a population of ten thousand or less is entitled to receive more than one thousand eight hundred dollars ($1,800) for completing the annual audit, settlement and adjustment. No auditor in a township having a population in excess of ten thousand is entitled to receive more than three thousand five hundred dollars ($3,500) for completing the annual audit, settlement and adjustment.'
+        citation: '53 P.S. § 65902(a); up to 50 additional hours may be allowed under § 65902(b) when an officer handling funds leaves office.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Hourly rate and annual audit cap for elected second-class township auditors.'
+
+  - key: 'pa-judges-full-time'
+    office_types: ['state-appellate-judge', 'trial-judge']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^(?:supreme-court|superior-court|commonwealth-court|common-pleas-court-\d+|philadelphia-municipal-court)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.005..HTM'
+      quote: 'Justices and judges shall devote full time to their judicial duties, and shall not engage in the practice of law'
+      citation: 'Pa. Const. art. V, § 17(a)'
+    hours_per_week: null
+    note: 'Applies to justices and judges of the Supreme, Superior, Commonwealth, Common Pleas, and Philadelphia Municipal Courts; excludes magisterial district judges.'

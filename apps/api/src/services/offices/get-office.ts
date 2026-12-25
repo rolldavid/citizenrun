@@ -1,3 +1,10 @@
+import {
+  electionStandsAloneSql,
+  endedTermSql,
+  governmentEndedOnSql,
+  officeTodaySql,
+  personTakenDown,
+} from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   FieldMetaRowSchema,
@@ -17,6 +24,8 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { resolveRecordContext } from '../records/context.ts';
+import { recordSectionsOf } from '../records/section-gate.ts';
+import { loadTrackRecords } from '../records/track-record.ts';
 import {
   civicReadContextOf,
   loadCandidacyViews,
@@ -39,6 +48,7 @@ import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts
 import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
+import { officeRaceOutside } from '../funding/office-race.ts';
 import { resolveOffice } from './resolve-office.ts';
 import { buildWinPathMoney } from './win-path-money.ts';
 import type { HolderUpNextRef } from './win-path-money.ts';
@@ -69,8 +79,12 @@ type DetailRead = OfficeDetailRow & {
   jurisdictionPopulationMeta: unknown;
 };
 
+/**
+ * The detail columns. The successor's office is one of the same office type, the page a reader of an
+ * ended office goes on to; a successor with none is named alone, never by another office (D-1111).
+ */
 async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | null> {
-  // index: offices_pkey, office_types_pkey, jurisdictions_pkey, districts_pkey
+  // index: offices_pkey, office_types_pkey, jurisdictions_pkey, districts_pkey, offices_jurisdiction
   const rows = await db.execute<DetailRead>(
     sql`select t.name as "officeTypeName",
                o.term_years::float8 as "termYears",
@@ -80,6 +94,8 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                o.meeting_times as "meetingTimes",
                o.pay_change_note as "payChangeNote",
                o.where_to_file as "whereToFile",
+               o.body_page_url as "bodyPageUrl",
+               o.contact_url as "contactUrl",
                o.party_selection as "partySelection",
                o.eligibility,
                o.entrenched,
@@ -91,6 +107,11 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                j.budget_cents::float8 as "budgetCents",
                j.budget_year as "budgetYear",
                j.field_meta as "jurisdictionFieldMeta",
+               case when s.id is not null then jsonb_build_object(
+                 'name', s.name, 'kind', s.kind, 'state', s.state::text,
+                 'office', case when so.slug is not null
+                                then jsonb_build_object('slug', so.slug, 'title', so.title) end)
+               end as successor,
                d.lean::float8 as lean,
                d.lean_basis as "leanBasis",
                o.scale::float8 as scale,
@@ -104,6 +125,15 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
         join office_types t on t.id = o.office_type_id
         join jurisdictions j on j.id = o.jurisdiction_id
         join districts d on d.id = o.district_id
+        left join jurisdictions s on s.id = j.successor_id
+        left join lateral (
+          select o2.slug, o2.title
+          from offices o2
+          where o2.jurisdiction_id = s.id and o2.office_type_id = o.office_type_id
+            and o2.retired_at is null and not o2.placeholder
+          order by o2.title, o2.slug
+          limit 1
+        ) so on true
         where o.id = ${officeId}::uuid`,
     'objects',
   );
@@ -198,6 +228,7 @@ async function readElections(
         where e.office_id = ${input.officeId}::uuid
           and e.retired_at is null
           and e.election_date >= ${input.today}::date
+          and ${electionStandsAloneSql('e')}
         order by e.election_date,
                  array_position(array['primary', 'primary_runoff', 'general', 'general_runoff',
                                       'special', 'retention']::text[], e.kind),
@@ -242,7 +273,12 @@ type HolderRow = {
   personId: string;
   seatLabel: string | null;
   since: string | null;
+  /** The day the office's government ended; null while it stands. */
+  until: string | null;
   termEnd: string | null;
+  termEndedOn: string | null;
+  /** False once a term that ended has no successor on file for longer than its holder is shown. */
+  shown: boolean;
   fieldMeta: unknown;
   seatUpNext: boolean | null;
   termLimited: boolean | null;
@@ -253,17 +289,32 @@ type HolderRow = {
   party: string | null;
 };
 
-/** Current officeholders, roster directors included (D-316), and the party of each holder. */
+/**
+ * Current officeholders, roster directors included (D-316) and those still in their term first
+ * (D-1114), the party of each holder, and how many seats have a last holder whose term ended too
+ * long ago to name them (D-1111). For an office whose government ended these are its last holders,
+ * each until that day: a holding said to have begun after it is not one of them.
+ */
 async function readOfficeholders(
   db: Db,
   input: { officeId: string; viewerId: string | null; now: Date; ctx: CivicReadContext },
-): Promise<{ officeholders: OfficeholderInput[]; parties: Array<string | null> }> {
-  // index: officeholders_office, people_pkey
-  const rows = await db.execute<HolderRow>(
+): Promise<{
+  officeholders: OfficeholderInput[];
+  parties: Array<string | null>;
+  notKnown: number;
+}> {
+  const today = officeTodaySql(sql`j.timezone`, input.now);
+  const ended = endedTermSql('oh', today);
+  const governmentEndedOn = governmentEndedOnSql('j', today);
+  // index: officeholders_office, people_pkey, offices_pkey, jurisdictions_pkey
+  const read = await db.execute<HolderRow>(
     sql`select oh.person_id as "personId",
                oh.seat_label as "seatLabel",
                oh.since::text as since,
+               g.ended_on::text as until,
                oh.term_end::text as "termEnd",
+               case when g.ended_on is null then (${ended.endedOn})::text end as "termEndedOn",
+               (g.ended_on is not null or ${ended.shown}) as shown,
                oh.field_meta as "fieldMeta",
                oh.seat_up_next as "seatUpNext",
                oh.term_limited as "termLimited",
@@ -274,11 +325,19 @@ async function readOfficeholders(
                p.party
         from officeholders oh
         join people p on p.id = oh.person_id
+        join offices o on o.id = oh.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
+        cross join lateral (select ${governmentEndedOn} as ended_on) g
         where oh.office_id = ${input.officeId}::uuid
-          and oh.until is null
-        order by oh.seat_up_next desc nulls last, oh.since asc nulls last, p.name`,
+          and case when g.ended_on is null then oh.until is null
+                   else oh.until = g.ended_on
+                        or (oh.until is null and (oh.since is null or oh.since <= g.ended_on)) end
+          and not ${personTakenDown(sql`oh.person_id`)}
+        order by ${ended.inTerm} desc, oh.seat_up_next desc nulls last, oh.since asc nulls last,
+                 p.name`,
     'objects',
   );
+  const rows = read.filter((row) => row.shown);
   const persons = await personSummaryRows(db, {
     ids: rows.map((row) => row.personId),
     viewerId: input.viewerId,
@@ -300,7 +359,9 @@ async function readOfficeholders(
         person,
         seatLabel: row.seatLabel,
         since: row.since,
+        until: row.until,
         termEnd: row.termEnd,
+        termEndedOn: row.termEndedOn,
         fieldMeta: proof.entries,
         seatUpNext: row.seatUpNext,
         termLimited: row.termLimited,
@@ -311,7 +372,11 @@ async function readOfficeholders(
       },
     ];
   });
-  return { officeholders, parties: rows.map((row) => row.party) };
+  return {
+    officeholders,
+    parties: rows.map((row) => row.party),
+    notKnown: read.length - rows.length,
+  };
 }
 
 /** The first candidacies of the upcoming elections in E-OFF-02's order, and how many there are. */
@@ -354,7 +419,7 @@ async function readCandidates(
 /** The current holders up next in L-holders-up-next order, at most WIN_MONEY_HOLDERS, as the win path builders take them. */
 export function winHoldersUpNext(
   officeholders: readonly OfficeholderInput[],
-  office: Pick<OfficeSummary, 'seats' | 'bodySize'>,
+  office: Pick<OfficeSummary, 'seats' | 'seatsKnown' | 'bodySize'>,
 ): HolderUpNextRef[] {
   const byPerson = new Map(officeholders.map((holder) => [holder.person.id, holder]));
   return holdersUpNext(
@@ -372,6 +437,7 @@ export function winHoldersUpNext(
     })),
     office.seats,
     office.bodySize,
+    office.seatsKnown,
   )
     .slice(0, WIN_MONEY_HOLDERS)
     .flatMap((scoring) => {
@@ -452,8 +518,9 @@ export async function loadOfficeDetail(
     readCandidates(db, { officeId, today, viewerId, now, ctx }),
   ]);
   const viewerIssuesRead = readViewerIssues(db, viewerId);
+  const detailRow = readDetailRow(db, officeId);
   // Parts (c) and (d) of the win path: one call of each builder once the holders and issues are read.
-  const winParts = Promise.all([people, viewerIssuesRead]).then(async ([[holderList], issues]) => {
+  const winParts = Promise.all([people, viewerIssuesRead]).then(([[holderList], issues]) => {
     const holders = winHoldersUpNext(holderList.officeholders, summary);
     return Promise.all([
       buildWinPathMoney(deps, {
@@ -474,14 +541,29 @@ export async function loadOfficeDetail(
       }),
     ]);
   });
+  // The Record sections of every person listed, read once for the pointers, the positions and the
+  // track records.
+  const listedRead = Promise.all([people, recordCtx]).then(
+    async ([[holderList, candidateList], context]) => {
+      const listed = [
+        ...holderList.officeholders.map((holder) => holder.person),
+        ...candidateList.candidates.map((candidacy) => candidacy.person),
+      ].map((person) => ({
+        personId: person.id,
+        slug: person.slug,
+        rosterOnly: person.rosterOnly,
+      }));
+      const personIds = [...new Set(listed.map((person) => person.personId))];
+      const sections = await recordSectionsOf(db, context, personIds);
+      return { context, listed, personIds, sections };
+    },
+  );
   // Every person listed gets positions on the viewer's issues, in one batch (D-949 item 4).
-  const positionsRead = Promise.all([people, viewerIssuesRead]).then(
-    ([[holderList, candidateList], issues]) =>
+  const positionsRead = Promise.all([listedRead, viewerIssuesRead]).then(
+    ([{ listed, sections }, issues]) =>
       personPositions(deps, {
-        people: [
-          ...holderList.officeholders.map((holder) => holder.person),
-          ...candidateList.candidates.map((candidacy) => candidacy.person),
-        ].map((person) => ({ personId: person.id, slug: person.slug })),
+        people: listed,
+        sections,
         viewerIssueIds: winIssueIds(summary, issues),
         fallbackIssueId: summary.impactIssueId,
         mode: 'row',
@@ -495,7 +577,10 @@ export async function loadOfficeDetail(
     issueRelevance,
     elections,
     results,
-    [holders, candidates, recordPointers],
+    [holders, candidates],
+    recordPointers,
+    trackRecords,
+    raceOutside,
     viewerIssues,
     runners,
     runnersCount,
@@ -505,22 +590,23 @@ export async function loadOfficeDetail(
     [winMoney, winRecord],
     positions,
   ] = await Promise.all([
-    readDetailRow(db, officeId),
+    detailRow,
     readPowers(db, officeId),
     readIssueRelevance(db, officeId),
     readElections(db, { officeId, today, nextId: summary.nextElection?.id ?? null, now, ctx }),
     readResults(db, officeId),
+    people,
     // Every person listed gets a record pointer, in one batch after both lists are read.
-    Promise.all([people, recordCtx]).then(async ([[holderList, candidateList], context]) => {
-      const pointers = await officeRecordPointers(db, context, {
-        personIds: [
-          ...holderList.officeholders.map((holder) => holder.person.id),
-          ...candidateList.candidates.map((candidacy) => candidacy.person.id),
-        ],
-        viewerId,
-      });
-      return [holderList, candidateList, pointers] as const;
-    }),
+    listedRead.then(({ context, personIds, sections }) =>
+      officeRecordPointers(db, context, { personIds, viewerId, sections }),
+    ),
+    listedRead.then(({ context, listed, sections }) =>
+      loadTrackRecords(db, context, { people: listed, sections }),
+    ),
+    // Outside spending in the race, of everyone in it, in the candidate list's order (D-1117).
+    recordCtx.then((context) =>
+      officeRaceOutside(db, context, { office: { ...summary, id: officeId }, today }),
+    ),
     viewerIssuesRead,
     listDeclaredRunners(db, {
       officeId,
@@ -575,9 +661,12 @@ export async function loadOfficeDetail(
       electorContests: electorContests.get(officeId) ?? [],
       officeholders: holders.officeholders,
       holderParties: holders.parties,
+      holdersNotKnown: holders.notKnown,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
       recordPointers,
+      trackRecords,
+      raceOutside,
       positions,
       fundingPointer,
       declaredRunners: runners.items,

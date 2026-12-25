@@ -109,8 +109,16 @@ export function previewDealSentences(
   };
 }
 
-/** The deal: the sentences that are known, one space apart; '' when none is. */
+/**
+ * The deal: the sentences that are known, one space apart; '' when none is. For an office whose
+ * government ended, that it ended (D-1111).
+ */
 function dealText(data: RunAgainstData, t: TFunction, ctx: CardContext): string {
+  if (data.office.endedOn !== null) {
+    return t('cards:preview.governmentEnded', {
+      date: formatDate(data.office.endedOn, ctx.locale, 'medium'),
+    });
+  }
   const { pay, votes, closes } = previewDealSentences(data, t, ctx);
   return [pay, votes, closes].filter((sentence) => sentence !== null).join(' ');
 }
@@ -129,6 +137,8 @@ function statusLine(status: PersonInput['status'], office: string | null, t: TFu
       return t('cards:preview.won', { office });
     case 'holds':
       return t('cards:preview.holds', { office });
+    case 'term_ended':
+      return t('cards:preview.held', { office });
     case 'none':
       return t('cards:preview.publicRecords');
     default:
@@ -182,27 +192,33 @@ function partsOf(
         title: canvas.top.title,
         second: { text: canvas.top.place, face: 'regular' },
         third: dealText(input.data, t, ctx),
-        caution: true,
+        caution: input.data.office.endedOn === null,
         alt: altText(input.data, t, ctx),
       };
     }
     case 'person': {
+      // The mark is wider than a line of the frame, so it takes two, each drawn whole as on the office
+      // canvas; the office held comes after it.
+      const ended = input.status === 'term_ended' && input.officeTitle !== null;
       const canvas =
         input.officeCard === null ? null : canvasOf(input.officeCard, input.photoDataUri, t, ctx);
+      const line = statusLine(input.status, drawnOffice(input, canvas), t);
       return {
         kind: 'candidate',
         left: canvas === null ? { kind: 'chair' } : { kind: 'canvas', canvas },
         title: foldForCanvas(input.name, TITLE_FACE),
-        second: {
-          text: statusLine(input.status, drawnOffice(input, canvas), t),
-          face: 'regular',
-        },
-        third: input.officeCard === null ? '' : dealText(input.officeCard, t, ctx),
-        caution: canvas !== null,
+        second: { text: ended ? t('cards:preview.ended') : line, face: 'regular' },
+        third: [
+          ...(ended ? [t('cards:preview.notConfirmed'), `${line}.`] : []),
+          ...(input.officeCard === null ? [] : [dealText(input.officeCard, t, ctx)]),
+        ].join(' '),
+        caution: canvas !== null && input.officeCard?.office.endedOn === null,
         // The name and the office as written, never folded (D-271).
         alt: t('cards:alt.previewPerson', {
           name: input.name,
-          line: statusLine(input.status, input.officeTitle, t),
+          line: ended
+            ? `${statusLine(input.status, input.officeTitle, t)}. ${t('cards:preview.termEnded')}`
+            : statusLine(input.status, input.officeTitle, t),
         }),
       };
     }

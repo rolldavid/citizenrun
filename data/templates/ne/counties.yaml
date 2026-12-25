@@ -52,6 +52,16 @@ government_types:
           quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -147,6 +157,16 @@ government_types:
           quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -247,6 +267,16 @@ government_types:
           quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -347,6 +377,16 @@ government_types:
           quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -447,6 +487,16 @@ government_types:
           quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -547,6 +597,16 @@ government_types:
           quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -647,6 +707,16 @@ government_types:
           quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -747,6 +817,16 @@ government_types:
           quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -847,6 +927,16 @@ government_types:
           quote: 'Except for supervisors first elected after the county has adopted township organization, the term of each county supervisor shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-529'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -937,6 +1027,16 @@ government_types:
             first: 1994
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -992,6 +1092,16 @@ government_types:
             first: 1996
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -1048,6 +1158,16 @@ government_types:
           quote: 'The term of the county treasurer shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-521'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -1104,6 +1224,16 @@ government_types:
           quote: 'The term of the county sheriff shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-520'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -1165,6 +1295,16 @@ government_types:
           quote: 'The term of the county attorney shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-522'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -1224,6 +1364,16 @@ government_types:
           quote: 'The county assessor shall serve for a term of four years.'
           citation: 'Neb. Rev. Stat. 32-519(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -1283,6 +1433,16 @@ government_types:
           quote: 'The term of the register of deeds shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-518'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -1347,6 +1507,16 @@ government_types:
           quote: 'The term of the register of deeds shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-518'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -1411,6 +1581,16 @@ government_types:
           quote: 'The term of the clerk of the district court shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-524(5)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -1470,6 +1650,16 @@ government_types:
           quote: 'The term of the county surveyor shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-525(5)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -1524,6 +1714,16 @@ government_types:
           quote: 'The term of the county engineer shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-526'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:
@@ -1574,6 +1774,16 @@ government_types:
           quote: 'The term of the public defender shall be four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-523'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_county_partisan'
         track_set: 'ne_county_partisan'
         partisan:

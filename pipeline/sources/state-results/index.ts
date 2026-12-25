@@ -35,7 +35,7 @@ import { SOURCE as akDoeResults } from './ak.ts';
 import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
-import { resultSourceKey, tallyToResult } from './aggregate.ts';
+import { resolveContestMagnitude, resultSourceKey, tallyToResult } from './aggregate.ts';
 import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-ceda.ts';
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
@@ -131,6 +131,10 @@ export const ENHANCED_VOTING_STATES = [
   'FL',
   'ID',
   'IL',
+  'MI',
+  'NY',
+  'OH',
+  'TN',
   'WA',
 ] as const satisfies readonly StateCode[];
 
@@ -498,25 +502,35 @@ function bumpYear(years: Map<string, YearTally>, date: string, field: keyof Year
 }
 
 /**
- * Whether a row is certified (PIPE-results-state step 3 with amendment A1): after the state's
- * certification date of its election; for an archived election with no certification row, when
- * its export states it is certified or official, or when the rules module serves that year and
- * the contest's certification date has passed. Otherwise false.
+ * Whether a result row is certified:
+ * 1. When a statutory certification date is known (`certifiedOn`), require both `today > certifiedOn`
+ *    and that the export itself was fetched after `certifiedOn` (blocking election-night files).
+ * 2. When no statutory certification date is recorded, accept an export whose source explicitly
+ *    marks it official/certified (`certifiedStated`) provided it was fetched more than two days
+ *    after election day.
+ * 3. For an archived election without a direct certification row, consult the state rules module
+ *    for the election year and require both `today` and the export's fetch date to be past it.
  */
-function certifiedOf(input: {
+export function certifiedOf(input: {
   readonly today: string;
   readonly contest: ResolvedResultContest;
   readonly date: string;
+  readonly fetchedAt: string;
   readonly certifiedStated: boolean;
   readonly certification: ReadonlyMap<string, string>;
   readonly archivedCertification: ((contest: ArchivedContest) => string | null) | null;
 }): boolean {
   const { contest, today } = input;
+  const fetchedDate = input.fetchedAt.slice(0, 10);
   const certifiedOn =
     contest.electionKey === null ? undefined : input.certification.get(contest.electionKey);
-  if (certifiedOn !== undefined) return today > certifiedOn;
+  if (certifiedOn !== undefined) {
+    return today > certifiedOn && fetchedDate > certifiedOn;
+  }
+  if (input.certifiedStated && fetchedDate > addDays(input.date, 2)) {
+    return true;
+  }
   if (!isArchivedDate(input.date, today)) return false;
-  if (input.certifiedStated) return true;
   const ruled =
     input.archivedCertification?.({
       officeSlug: contest.officeSlug,
@@ -524,7 +538,7 @@ function certifiedOf(input: {
       kind: contest.kind,
       party: contest.party,
     }) ?? null;
-  return ruled !== null && today > ruled;
+  return ruled !== null && today > ruled && fetchedDate > ruled;
 }
 
 // Count the resolved contests before ties, unknown magnitudes and turnout checks.
@@ -606,8 +620,11 @@ function rowsOfDate(input: {
       continue;
     }
     const office = input.offices.get(contest.officeSlug);
-    const magnitude =
-      tally.magnitude ?? input.facts.seatsUpNext.get(contest.officeSlug) ?? office?.seats ?? null;
+    const magnitude = resolveContestMagnitude({
+      tally,
+      seatsUpNext: input.facts.seatsUpNext.get(contest.officeSlug),
+      officeSeats: office?.seats,
+    });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.facts.turnout.get(contest.electionKey) ?? null);
     if (turnoutClass === null) {
@@ -623,9 +640,8 @@ function rowsOfDate(input: {
         if (!(error instanceof RangeError)) throw error;
       }
     }
-    if (magnitude === null || magnitude < 1 || turnoutClass === null) {
-      if (magnitude === null || magnitude < 1) counts.unplaced.magnitude++;
-      else counts.unplaced.turnout++;
+    if (turnoutClass === null) {
+      counts.unplaced.turnout++;
       counts.unmapped += 1;
       continue;
     }
@@ -645,6 +661,7 @@ function rowsOfDate(input: {
           today: ctx.today,
           contest,
           date,
+          fetchedAt: item.stored.fetchedAt,
           certifiedStated: item.certifiedStated,
           certification: input.certification,
           archivedCertification: input.archivedCertification,

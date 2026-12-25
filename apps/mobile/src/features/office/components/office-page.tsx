@@ -1,4 +1,5 @@
 import type { CardContext } from '@citizenrun/cards';
+import { seatsNotKnown, sentOrNull } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -16,6 +17,7 @@ import { OfficeElectoral } from '@/features/office/components/office-electoral';
 import { OfficeFiling } from '@/features/office/components/office-filing';
 import { OfficeFirstFacts, OfficeHero } from '@/features/office/components/office-hero';
 import { OfficeHolders } from '@/features/office/components/office-holders';
+import { OfficeLinks } from '@/features/office/components/office-links';
 import { OfficeLean } from '@/features/office/components/office-lean';
 import { StillCollecting } from '@/features/office/components/office-missing';
 import { OfficeNotices } from '@/features/office/components/office-notices';
@@ -39,7 +41,9 @@ import type { OfficeSectionId, OfficeViewModel } from '@/features/office/view-mo
 import { NudgeSlot } from '@/features/nudges';
 import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
+import { RaceOutsideBlock } from '@/features/track-record';
 import { useNow } from '@/lib/now';
+import { raceOutsideOf } from '@/lib/view-models/listed-money';
 import { ActionRow } from '@/ui/components/action-row';
 import { Screen, useHeroTop, useScreenScrollProps } from '@/ui/components/screen';
 import { focusTarget } from '@/ui/focus';
@@ -138,7 +142,7 @@ type PageScrollProps = {
 
 /** The page's scroll area. It tells the screen how far it has scrolled, for the hero at its top. */
 function PageScroll({ scrollRef, area, inside, pinned, children }: PageScrollProps): JSX.Element {
-  const told = useScreenScrollProps();
+  const told = useScreenScrollProps(scrollRef);
   return (
     <ScrollView
       ref={scrollRef}
@@ -221,6 +225,7 @@ export function OfficePage({
   /** A section is drawn where the page holds one of its facts. */
   const holds = (id: OfficeSectionId): boolean => byId[id].known.length > 0;
   const hasWin = holds('win');
+  const race = raceOutsideOf(office);
   // Nobody filed is a fact only once the filing window is known.
   const hasRunning =
     data.candidates.total > 0 ||
@@ -305,7 +310,7 @@ export function OfficePage({
               <OfficeFirstFacts {...block} />
             </Block>
             <Block id="notices" enter={2} onPlace={place}>
-              <OfficeNotices data={data} t={t} />
+              <OfficeNotices {...block} />
             </Block>
             {hasDeal(data, t) ? (
               <Block id="deal" enter={3} style={SECTION} onPlace={place}>
@@ -336,7 +341,7 @@ export function OfficePage({
                 <OfficeResults {...block} />
               </Block>
             ) : null}
-            {data.depth.electoral === null ? null : (
+            {data.depth.electoral === null || sentOrNull(office.endedOn) !== null ? null : (
               <Block id="electoral" style={SECTION} onPlace={place}>
                 <OfficeElectoral {...block} />
               </Block>
@@ -351,9 +356,29 @@ export function OfficePage({
                 <OfficeRunning {...block} stale={stale} />
               </Block>
             ) : null}
-            {data.officeholders.length === 0 ? null : (
+            {race === null || race.candidates.length === 0 ? null : (
+              <Block id="outside" style={SECTION} onPlace={place}>
+                <RaceOutsideBlock
+                  race={race}
+                  // The list stands above only where the page has it.
+                  listedAbove={data.candidates.total > 0 ? data.candidates.total : null}
+                  ctx={ctx}
+                  testID={OFFICE_TEST_IDS.raceOutside}
+                />
+              </Block>
+            )}
+            {data.officeholders.length === 0 &&
+            (sentOrNull(office.endedOn) !== null ||
+              ((sentOrNull(office.holdersNotKnown) ?? 0) === 0 &&
+                !seatsNotKnown(office))) ? null : (
               <Block id="holders" style={SECTION} onPlace={place}>
                 <OfficeHolders {...block} />
+              </Block>
+            )}
+            {sentOrNull(office.bodyPageUrl) === null &&
+            sentOrNull(office.contactUrl) === null ? null : (
+              <Block id="links" style={SECTION} onPlace={place}>
+                <OfficeLinks {...block} />
               </Block>
             )}
             {holds('controls') ? (

@@ -6,6 +6,7 @@ import {
   insertPerson,
   insertRateCounter,
   insertRecordBody,
+  insertRecordBodyMember,
   insertRecordOverride,
   insertUser,
 } from '@citizenrun/db/testing';
@@ -448,6 +449,19 @@ describe('GET /v1/people/:id/service', () => {
     await on();
     const person = await insertPerson(db);
     await expectEnvelope(await get(person.id), 'not_found');
+    // With an earlier office the Record shows, and the two current lists are empty.
+    await insertRecordBodyMember(db, {
+      body: { id: f.bodyId, sourceKey: f.bodyKey },
+      person: { id: person.id, sourceKey: person.sourceKey },
+      firstDay: '2019-01-03',
+      lastDay: '2021-01-03',
+      isCurrent: false,
+    });
+    expect(await service(person.id)).toEqual({
+      personId: person.id,
+      committees: [],
+      attendance: [],
+    });
   });
 });
 

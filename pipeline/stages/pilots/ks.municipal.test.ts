@@ -272,6 +272,7 @@ describe('Kansas municipal family', () => {
       ['2026-08-04', 'primary', 'democratic'],
       ['2026-08-04', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     // The party declaration by noon, June 1, 2026 (25-205(a)); the independent nomination petition
     // by noon on the Monday before the primary, August 3, 2026 (25-305(b)).
@@ -571,18 +572,24 @@ describe('Kansas statute pass, municipal', () => {
     // The clerk elected in 2026, the trustee and treasurer in 2028.
     expect(start('township-clerk', 2026)).toBe('2027-01-11');
     expect(start('township-trustee', 2028)).toBe('2029-01-08');
-    // 25-313(b) and 25-2120: each city sets its officers' start by resolution, from December 1 to
-    // the second Monday in January, so no city entry has one.
+    // 25-313(b) and 25-2120: cities start on a date set by resolution between December 1 and the
+    // second Monday in January (window Dec 1 to Jan 14); Kansas City's unified charter stays null.
+    const cityWindow = {
+      kind: 'window',
+      not_before: { kind: 'fixed', month: 12, day: 1, year_offset: 0 },
+      not_after: { kind: 'fixed', month: 1, day: 14, year_offset: 1 },
+    };
     for (const key of [
       'overland-park-mayor',
-      'kansas-city-mayor',
       'second-class-mayor',
       'second-class-city-treasurer',
       'third-class-mayor',
       'third-class-city-council',
     ]) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
+      expect(mergedEntry(key).term_start?.value, key).toEqual(cityWindow);
+      expect(mergedEntry(key).term_start?.citation, key).toBe('K.S.A. 25-2120, 25-313(b)');
     }
+    expect(mergedEntry('kansas-city-mayor').term_start).toBeNull();
   });
 
   it('elected superintendents, regents and township officers', () => {

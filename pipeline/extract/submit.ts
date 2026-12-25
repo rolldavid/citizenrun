@@ -17,14 +17,16 @@ import {
   shareMicroUsd,
   toMessageParams,
 } from '@citizenrun/ai';
-import type { AiBatchItem, AiClient, ExtractPromptVersion } from '@citizenrun/ai';
+import type { AiBatchItem, AiClient, AiRequest, ExtractPromptVersion } from '@citizenrun/ai';
 import { newId } from '@citizenrun/shared';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { NdjsonLineError } from '../lib/ndjson.ts';
+import { addRunCounts } from '../lib/run-record.ts';
 import { StageOutputMismatchError, StageOutputMissingError, readStageRows } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
-import { URGENT_PAGE_KINDS, changeEntriesSince } from './changes.ts';
+import { URGENT_PAGE_KINDS, readChangesWithCursor, writeChangeCursor } from './changes.ts';
+import type { ChangeEntriesCursorResult } from './changes.ts';
 import { writeManifest, writeOpenMarker } from './batch-files.ts';
 import type { Manifest } from './batch-files.ts';
 import {
@@ -37,6 +39,7 @@ import {
   writeStopped,
 } from './ledger.ts';
 import type { StopReason } from './ledger.ts';
+import { fileGroups } from './parallel-files.ts';
 import { PassANothingKept, TextMissing, customIdFor, requestForEntry } from './prompts.ts';
 import {
   compareQueue,
@@ -50,10 +53,14 @@ import type { QueueEntry, QueuePageKind } from './queue.ts';
 import { S06_CRAWL_FILES, UnitRowSchema } from './stage6-files.ts';
 import { appendAll } from '../lib/arrays.ts';
 
-/** At most this many requests in one batch (P8-42; the API allows 100,000). */
+/** At most this many requests in one batch (the API allows 100,000). */
 export const BATCH_MAX_REQUESTS = 10_000;
-/** At most this many bytes of requests in one batch (P8-42; the API allows 256 MB). */
+/** At most this many bytes of requests in one batch (the API allows 256 MB). */
 export const BATCH_MAX_BYTES = 200_000_000;
+/** Candidates prepared and submitted per incremental chunk. */
+export const SUBMIT_CHUNK_SIZE = 500;
+/** Bounded parallel bucket reads while building requests inside a chunk. */
+export const SUBMIT_READ_CONCURRENCY = 16;
 
 export type SubmitDeps = {
   readonly ai: AiClient;
@@ -64,9 +71,17 @@ export type SubmitDeps = {
   readonly urgent?: boolean;
   /**
    * The entries of the daily crawl's change events, merged with the incoming files; for an
-   * `extract` run `changeEntriesSince` unless a test gives them. A calibration reads none.
+   * `extract` run read via the change-events cursor unless a test gives them. A calibration reads none.
    */
   readonly changes?: (ctx: RunContext, urgent: boolean) => Promise<readonly QueueEntry[]>;
+  /** Entries processed per chunk; defaults to SUBMIT_CHUNK_SIZE (500). */
+  readonly chunkSize?: number;
+  /** Concurrent bucket reads while building requests in a chunk; defaults to 16. */
+  readonly readConcurrency?: number;
+  /** Wall-clock budget in minutes; stops before starting a new chunk once exceeded. */
+  readonly budgetMinutes?: number | null;
+  /** Clock in milliseconds for budget checks; defaults to Date.now. */
+  readonly clock?: () => number;
 };
 
 export type SubmitReport = {
@@ -125,8 +140,51 @@ function prompted(version: ExtractPromptVersion | undefined): {
   return version === undefined ? {} : { prompt_version: version };
 }
 
-function sum(items: readonly Reserved[]): number {
+function sum(items: readonly { readonly microUsd: number }[]): number {
   return items.reduce((total, item) => total + item.microUsd, 0);
+}
+
+/** Unique append-only ledger object run id for the Nth flushed batch of a run (first keeps `runId`). */
+function ledgerRunId(runId: string, seq: number): string {
+  if (seq === 1) {
+    return runId;
+  }
+  const suffix = `-b${String(seq)}`;
+  return `${runId.slice(0, 60 - suffix.length)}${suffix}`;
+}
+
+type PreparedItem = {
+  readonly entry: QueueEntry;
+  readonly customId: string;
+  readonly microUsd: number;
+  readonly bytes: number;
+  readonly request: AiRequest;
+  readonly promptVersion: ExtractPromptVersion | null;
+};
+
+type BuildOutcome =
+  | {
+      readonly kind: 'ok';
+      readonly request: AiRequest;
+      readonly estimatedTokens: number;
+      readonly promptVersion: ExtractPromptVersion | null;
+    }
+  | { readonly kind: 'too_large' }
+  | { readonly kind: 'missing' };
+
+async function buildEntryRequest(bucket: DataBucket, entry: QueueEntry): Promise<BuildOutcome> {
+  try {
+    const built = await requestForEntry(bucket, entry);
+    return { kind: 'ok', ...built };
+  } catch (error) {
+    if (error instanceof PromptTooLargeError) {
+      return { kind: 'too_large' };
+    }
+    if (error instanceof TextMissing || error instanceof PassANothingKept) {
+      return { kind: 'missing' };
+    }
+    throw error;
+  }
 }
 
 /** `<state>|<text_sha256>`: the key of `crawlPageKinds`. */
@@ -211,9 +269,12 @@ export function selectUrgent(
 }
 
 /**
- * Submit in PIPE-ai-runner's order: the stopped file, the merge, the month's state, the reservation walk, the
- * batches with their manifests and markers, the stopped file, the ledger object, the month total.
- * On a dry-run bucket it stops after the walk: no provider call and no write.
+ * Incremental submit: checks the stopped file, merges incoming and change entries (persisting the
+ * change cursor after the queue write), then processes queue candidates in bounded chunks. Inside
+ * each chunk, requests are built once in bounded parallel, reserved in queue order, and submitted
+ * with manifest-before-createBatch ordering, saving queue, ledger and month total after every
+ * batch. Stops cleanly with `'time_budget'` when the wall-clock budget is reached.
+ * On a dry-run bucket it walks chunks without provider calls or writes.
  */
 export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<SubmitReport> {
   const { bucket, log } = ctx;
@@ -230,217 +291,297 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
     };
   }
 
+  const clock = deps.clock ?? Date.now;
+  const startedAtMs = clock();
+  const deadline =
+    deps.budgetMinutes === undefined || deps.budgetMinutes === null
+      ? null
+      : startedAtMs + deps.budgetMinutes * 60_000;
+  const chunkSize = Math.max(1, deps.chunkSize ?? SUBMIT_CHUNK_SIZE);
+  const readConcurrency = Math.max(1, deps.readConcurrency ?? SUBMIT_READ_CONCURRENCY);
+
   const dryRun = bucket.dryRun;
   const urgent = deps.urgent === true;
-  const changes =
-    deps.changes !== undefined
-      ? await deps.changes(ctx, urgent)
-      : deps.purpose === 'extract'
-        ? await changeEntriesSince(ctx, { urgent })
-        : [];
+  let changeCursorResult: ChangeEntriesCursorResult | null = null;
+  let changes: readonly QueueEntry[];
+  if (deps.changes !== undefined) {
+    changes = await deps.changes(ctx, urgent);
+  } else if (deps.purpose === 'extract') {
+    changeCursorResult = await readChangesWithCursor(ctx, { urgent });
+    changes = changeCursorResult.entries;
+  } else {
+    changes = [];
+  }
+
   let queueEntries: QueueEntry[];
   if (dryRun) {
     queueEntries = (await mergedQueue(bucket, log, changes)).queue;
   } else {
     await mergeIncoming(bucket, log, changes);
+    if (changeCursorResult !== null && changeCursorResult.cursorChanged) {
+      await writeChangeCursor(bucket, urgent, changeCursorResult.cursor);
+    }
     queueEntries = await readQueue(bucket);
   }
   const queue = new Map(queueEntries.map((entry) => [queueKey(entry), entry]));
 
   const objects = await readLedgerObjects(bucket, month);
-  const session = new LedgerSession({
-    runId: ctx.runId,
-    workflow: deps.purpose === 'calibration' ? 'ai-calibrate' : 'ai-submit',
-    now: ctx.now,
-    capMicroUsd: shareMicroUsd(deps.budgetUsd),
-    state: monthState(objects),
-    labelsCapMicroUsd: null,
-    labelsState: monthState(objects, 'labels'),
-    newId,
-  });
+  const capMicroUsd = shareMicroUsd(deps.budgetUsd);
+  let currentState = monthState(objects);
+  const labelsState = monthState(objects, 'labels');
+  const workflow = deps.purpose === 'calibration' ? 'ai-calibrate' : 'ai-submit';
 
   const candidates = urgent
     ? selectUrgent(queueEntries, await crawlPageKinds(bucket, queueEntries))
     : deps.select
       ? deps.select(queueEntries)
       : [...queueEntries].sort(compareQueue);
-  const reserved: Reserved[] = [];
-  const removed: string[] = [];
+
+  const batches: string[] = [];
+  const kept: PreparedItem[] = [];
+  let dryRunBatches = 0;
   let droppedTooLarge = 0;
   let textMissing = 0;
   let stopped: StopReason | null = null;
-  for (const entry of candidates) {
-    if (entry.not_before !== undefined && entry.not_before > ctx.today) {
+  let exitCode: 0 | 1 = 0;
+  let batchSeq = 0;
+  let ledgerSeq = 0;
+
+  for (let offset = 0; offset < candidates.length; offset += chunkSize) {
+    if (deadline !== null && clock() >= deadline) {
+      stopped = 'time_budget';
+      break;
+    }
+    const chunk = candidates.slice(offset, offset + chunkSize);
+    const ready = chunk.filter(
+      (entry) => entry.not_before === undefined || entry.not_before <= ctx.today,
+    );
+    if (ready.length === 0) {
       continue;
     }
-    let built;
-    try {
-      built = await requestForEntry(bucket, entry);
-    } catch (error) {
-      if (error instanceof PromptTooLargeError) {
-        removed.push(queueKey(entry));
+
+    const builtOutcomes: { readonly entry: QueueEntry; readonly outcome: BuildOutcome }[] = [];
+    for await (const { row: entry, result: outcome } of fileGroups(
+      ready,
+      queueKey,
+      (entry) => buildEntryRequest(bucket, entry),
+      readConcurrency,
+    )) {
+      builtOutcomes.push({ entry, outcome });
+    }
+
+    const chunkReserved: PreparedItem[] = [];
+    const chunkRemoved: string[] = [];
+    let chunkReservedMicroUsd = 0;
+    for (const { entry, outcome } of builtOutcomes) {
+      if (outcome.kind === 'too_large') {
+        chunkRemoved.push(queueKey(entry));
         droppedTooLarge += 1;
         continue;
       }
-      if (error instanceof TextMissing || error instanceof PassANothingKept) {
-        removed.push(queueKey(entry));
+      if (outcome.kind === 'missing') {
+        chunkRemoved.push(queueKey(entry));
         textMissing += 1;
         continue;
       }
-      throw error;
+      const customId = customIdFor(entry);
+      const microUsd = reservationMicroUsd(
+        AI_MODEL,
+        'batch',
+        outcome.estimatedTokens,
+        reservedOutputTokens(EXTRACTION_MAX_TOKENS),
+      );
+      if (
+        currentState.settledMicroUsd +
+          currentState.reservedMicroUsd +
+          chunkReservedMicroUsd +
+          microUsd >
+        capMicroUsd
+      ) {
+        stopped = 'share_exhausted';
+        break;
+      }
+      const line = JSON.stringify({
+        custom_id: customId,
+        params: toMessageParams(AI_MODEL, outcome.request),
+      });
+      chunkReservedMicroUsd += microUsd;
+      chunkReserved.push({
+        entry,
+        customId,
+        microUsd,
+        bytes: Buffer.byteLength(line, 'utf8') + 1,
+        request: outcome.request,
+        promptVersion: outcome.promptVersion,
+      });
     }
-    const customId = customIdFor(entry);
-    const microUsd = reservationMicroUsd(
-      AI_MODEL,
-      'batch',
-      built.estimatedTokens,
-      reservedOutputTokens(EXTRACTION_MAX_TOKENS),
-    );
-    const reservation = session.reserve(customId, microUsd);
-    if (!reservation.ok) {
-      stopped = 'share_exhausted';
+
+    const groups = groupBatches(chunkReserved);
+    if (dryRun) {
+      dryRunBatches += groups.length;
+      appendAll(kept, chunkReserved);
+      currentState = {
+        settledMicroUsd: currentState.settledMicroUsd,
+        reservedMicroUsd: currentState.reservedMicroUsd + chunkReservedMicroUsd,
+      };
+      if (stopped !== null) {
+        break;
+      }
+      continue;
+    }
+
+    if (chunkRemoved.length > 0) {
+      for (const key of chunkRemoved) {
+        queue.delete(key);
+      }
+      await writeQueue(bucket, [...queue.values()]);
+    }
+
+    let aborted = false;
+    for (const group of groups) {
+      const batchSession = new LedgerSession({
+        runId: ledgerRunId(ctx.runId, ledgerSeq + 1),
+        workflow,
+        now: ctx.now,
+        capMicroUsd,
+        state: currentState,
+        labelsCapMicroUsd: null,
+        labelsState,
+        newId,
+      });
+      const reservationIds: string[] = [];
+      let groupMicroUsd = 0;
+      for (const item of group) {
+        const reservation = batchSession.reserve(item.customId, item.microUsd);
+        if (!reservation.ok) {
+          stopped = 'share_exhausted';
+          aborted = true;
+          break;
+        }
+        reservationIds.push(reservation.reservationId);
+        groupMicroUsd += item.microUsd;
+      }
+      if (aborted) {
+        break;
+      }
+      const items: AiBatchItem[] = group.map((item) => ({
+        customId: item.customId,
+        request: item.request,
+      }));
+      const manifest: Manifest = {
+        run_id: ctx.runId,
+        created_at: ctx.now.toISOString(),
+        purpose: deps.purpose,
+        model: AI_MODEL,
+        prompt_versions: { A: EXTRACT_PROMPT_VERSION, B: SECOND_PASS_PROMPT_VERSION },
+        batch_id: null,
+        items: group.map((item) => ({
+          custom_id: item.customId,
+          text_sha256: item.entry.text_sha256,
+          pass: item.entry.pass,
+          refs: item.entry.refs,
+          fields: item.entry.fields,
+          entry: item.entry,
+          reserved_micro_usd: item.microUsd,
+          ...prompted(item.promptVersion ?? undefined),
+        })),
+      };
+      batchSeq += 1;
+      const pendingKey = bucketKeys.aiBatchPendingManifest(ctx.runId, batchSeq);
+      // Manifest exists before the batch is created so a crash never loses track of it.
+      await writeManifest(bucket, pendingKey, manifest);
+      let batchId: string;
+      try {
+        ({ batchId } = await deps.ai.createBatch(items));
+      } catch (error) {
+        if (error instanceof UsageLimitError) {
+          await writeStopped(bucket, month, 'workspace_limit', ctx.now);
+          await bucket.delete([pendingKey]);
+          stopped = 'workspace_limit';
+          log.warn('ai_submit.workspace_limit', { scope: error.scope });
+          aborted = true;
+          break;
+        }
+        if (error instanceof ProviderError && !error.retryable) {
+          await bucket.delete([pendingKey]);
+          log.error('ai_submit.batch_rejected', {
+            status: error.status,
+            errorType: error.errorType,
+          });
+          exitCode = 1;
+          aborted = true;
+          break;
+        }
+        if (error instanceof ProviderError) {
+          // The batch may exist: keep the pending manifest for collect to adopt.
+          log.error('ai_submit.batch_unknown', {
+            status: error.status,
+            errorType: error.errorType,
+          });
+          exitCode = 1;
+          aborted = true;
+          break;
+        }
+        throw error;
+      }
+      await writeManifest(bucket, bucketKeys.aiBatchManifest(batchId), {
+        ...manifest,
+        batch_id: batchId,
+      });
+      await writeOpenMarker(bucket, {
+        batch_id: batchId,
+        created_at: ctx.now.toISOString(),
+        purpose: deps.purpose,
+        items: group.length,
+      });
+      await bucket.delete([pendingKey]);
+      batchSession.assignBatch(reservationIds, batchId);
+      for (const item of group) {
+        queue.delete(queueKey(item.entry));
+      }
+      await writeQueue(bucket, [...queue.values()]);
+      ledgerSeq += 1;
+      const object = batchSession.toObject();
+      if (object !== null) {
+        await writeLedgerObject(bucket, month, object);
+        await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log);
+      }
+      currentState = {
+        settledMicroUsd: currentState.settledMicroUsd,
+        reservedMicroUsd: currentState.reservedMicroUsd + groupMicroUsd,
+      };
+      batches.push(batchId);
+      appendAll(kept, group);
+    }
+
+    if (aborted || stopped !== null) {
       break;
     }
-    const line = JSON.stringify({
-      custom_id: customId,
-      params: toMessageParams(AI_MODEL, built.request),
-    });
-    reserved.push({
-      entry,
-      customId,
-      microUsd,
-      bytes: Buffer.byteLength(line, 'utf8') + 1,
-      reservationId: reservation.reservationId,
-    });
   }
-  const groups = groupBatches(reserved);
 
   if (dryRun) {
     log.info('ai_submit.dry_run', {
       urgent,
       entries: candidates.length,
-      reserved: reserved.length,
-      batches: groups.length,
-      reservedMicroUsd: sum(reserved),
+      reserved: kept.length,
+      batches: dryRunBatches,
+      reservedMicroUsd: sum(kept),
     });
-    return { reserved: reserved.length, batches: [], droppedTooLarge, stopped, exitCode: 0 };
+    return { reserved: kept.length, batches: [], droppedTooLarge, stopped, exitCode: 0 };
   }
 
-  if (removed.length > 0) {
-    for (const key of removed) {
-      queue.delete(key);
-    }
-    await writeQueue(bucket, [...queue.values()]);
-  }
-
-  const batches: string[] = [];
-  const kept: Reserved[] = [];
-  let exitCode: 0 | 1 = 0;
-  for (const [index, group] of groups.entries()) {
-    const dropLater = () => {
-      session.drop(groups.slice(index).flatMap((g) => g.map((item) => item.reservationId)));
-    };
-    const items: AiBatchItem[] = [];
-    const versions = new Map<string, ExtractPromptVersion>();
-    for (const item of group) {
-      const built = await requestForEntry(bucket, item.entry);
-      items.push({ customId: item.customId, request: built.request });
-      if (built.promptVersion !== null) {
-        versions.set(item.customId, built.promptVersion);
-      }
-    }
-    const manifest: Manifest = {
-      run_id: ctx.runId,
-      created_at: ctx.now.toISOString(),
-      purpose: deps.purpose,
-      model: AI_MODEL,
-      prompt_versions: { A: EXTRACT_PROMPT_VERSION, B: SECOND_PASS_PROMPT_VERSION },
-      batch_id: null,
-      items: group.map((item) => ({
-        custom_id: item.customId,
-        text_sha256: item.entry.text_sha256,
-        pass: item.entry.pass,
-        refs: item.entry.refs,
-        fields: item.entry.fields,
-        entry: item.entry,
-        reserved_micro_usd: item.microUsd,
-        ...prompted(versions.get(item.customId)),
-      })),
-    };
-    const pendingKey = bucketKeys.aiBatchPendingManifest(ctx.runId, index + 1);
-    // D-284: the manifest exists before the batch does.
-    await writeManifest(bucket, pendingKey, manifest);
-    let batchId: string;
-    try {
-      ({ batchId } = await deps.ai.createBatch(items));
-    } catch (error) {
-      if (error instanceof UsageLimitError) {
-        // D-283: the workspace limit stops submitting for the month; the batch was not created.
-        await writeStopped(bucket, month, 'workspace_limit', ctx.now);
-        await bucket.delete([pendingKey]);
-        dropLater();
-        stopped = 'workspace_limit';
-        log.warn('ai_submit.workspace_limit', { scope: error.scope });
-        break;
-      }
-      if (error instanceof ProviderError && !error.retryable) {
-        await bucket.delete([pendingKey]);
-        dropLater();
-        log.error('ai_submit.batch_rejected', {
-          status: error.status,
-          errorType: error.errorType,
-        });
-        exitCode = 1;
-        break;
-      }
-      if (error instanceof ProviderError) {
-        // The batch may exist: the pending manifest stays for collect to adopt.
-        dropLater();
-        log.error('ai_submit.batch_unknown', {
-          status: error.status,
-          errorType: error.errorType,
-        });
-        exitCode = 1;
-        break;
-      }
-      throw error;
-    }
-    await writeManifest(bucket, bucketKeys.aiBatchManifest(batchId), {
-      ...manifest,
-      batch_id: batchId,
-    });
-    await writeOpenMarker(bucket, {
-      batch_id: batchId,
-      created_at: ctx.now.toISOString(),
-      purpose: deps.purpose,
-      items: group.length,
-    });
-    await bucket.delete([pendingKey]);
-    session.assignBatch(
-      group.map((item) => item.reservationId),
-      batchId,
-    );
-    for (const item of group) {
-      queue.delete(queueKey(item.entry));
-    }
-    await writeQueue(bucket, [...queue.values()]);
-    batches.push(batchId);
-    appendAll(kept, group);
-  }
-
-  // A failed batch dropped the reservations the refusal was counted against, so the share is
-  // not spent and the month stays open.
+  // A failed batch did not commit the reservations the refusal was counted against.
   if (exitCode === 1 && stopped === 'share_exhausted') {
     stopped = null;
   }
   if (stopped === 'share_exhausted') {
     await writeStopped(bucket, month, 'share_exhausted', ctx.now);
   }
-  const object = session.toObject();
-  if (object !== null) {
-    await writeLedgerObject(bucket, month, object);
-    await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log);
-  }
+  addRunCounts({
+    urgent: urgent ? 1 : 0,
+    reserved: kept.length,
+    batches: batches.length,
+  });
   log.info('ai_submit.done', {
     urgent,
     entries: candidates.length,
@@ -450,6 +591,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
     droppedTooLarge,
     textMissing,
     stopped,
+    exitCode,
   });
   return { reserved: kept.length, batches, droppedTooLarge, stopped, exitCode };
 }

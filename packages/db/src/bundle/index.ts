@@ -10,6 +10,7 @@ export { GATE_ORDER } from './gates.ts';
 export type { AssetRef } from './gates.ts';
 export * from './prepare.ts';
 export * from './load.ts';
+export { NOTICE_WAIT_LIMIT_MS } from './notice-wait.ts';
 export { applyForms } from './forms.ts';
 export {
   DEADLINE_NOTICES_MAX,
@@ -26,6 +27,7 @@ export type {
   TrackKind,
   TrackValues,
 } from './change-diff.ts';
+export { retireEndedOffices } from './ended-offices.ts';
 export { refreshPowerSearch } from './power-search.ts';
 export {
   DISPLAY_BANDS,

@@ -3,6 +3,7 @@ import {
   insertCandidacy,
   insertDataBundle,
   insertElection,
+  insertFinanceFilerLink,
   insertFollow,
   insertJurisdiction,
   insertMoneyPersonCycle,
@@ -11,6 +12,7 @@ import {
   insertOfficeholder,
   insertPerson,
   insertRecordHold,
+  insertRecordOverride,
   insertUser,
 } from '@citizenrun/db/testing';
 import { sql } from 'drizzle-orm';
@@ -22,6 +24,7 @@ import { moneyRecipients, readMoneyOffices } from './money-recipients.ts';
 // their followers.
 
 const CYCLE = 2026;
+const NOW = new Date('2026-11-15T17:00:00.000Z');
 
 type Person = { id: string; sourceKey: string };
 
@@ -77,7 +80,9 @@ describe('moneyRecipients', () => {
     await follower(seat);
     const nobody = await person('Fixture Bystander');
     const bundleId = await bundleOf([nobody.id]);
-    expect(await moneyRecipients(getTestDb(), { bundleId, scope: 'federal' })).toEqual([]);
+    expect(await moneyRecipients(getTestDb(), { bundleId, scope: 'federal', now: NOW })).toEqual(
+      [],
+    );
   });
 
   it('a holder and a filed challenger of the same office each yield rows by the same rule', async () => {
@@ -90,7 +95,7 @@ describe('moneyRecipients', () => {
     await runsFor(seat, challenger.id);
     const fan = await follower(seat);
     const bundleId = await bundleOf([holder.id, challenger.id]);
-    const found = await moneyRecipients(db, { bundleId, scope: 'federal' });
+    const found = await moneyRecipients(db, { bundleId, scope: 'federal', now: NOW });
     expect(
       found
         .map((each) => ({
@@ -125,7 +130,28 @@ describe('moneyRecipients', () => {
     });
     await follower(seat);
     const bundleId = await bundleOf([withdrawn.id, past.id, later.id]);
-    expect(await readMoneyOffices(db, { bundleId, scope: 'federal' })).toEqual([]);
+    expect(await readMoneyOffices(db, { bundleId, scope: 'federal', now: NOW })).toEqual([]);
+  });
+
+  it('a holder yields rows through the last day of their term, then none; a candidate still does', async () => {
+    const db = getTestDb();
+    await insertMoneyScope(db);
+    const seat = await office();
+    const holder = await person('Fixture Holder');
+    const challenger = await person('Fixture Challenger');
+    await insertOfficeholder(db, {
+      personId: holder.id,
+      officeId: seat,
+      termEndedOn: '2026-11-15',
+    });
+    await runsFor(seat, challenger.id);
+    const bundleId = await bundleOf([holder.id, challenger.id]);
+    const peopleAt = async (at: string): Promise<string[]> =>
+      (await readMoneyOffices(db, { bundleId, scope: 'federal', now: new Date(at) }))
+        .map((each) => each.personId)
+        .sort();
+    expect(await peopleAt('2026-11-15T17:00:00.000Z')).toEqual([holder.id, challenger.id].sort());
+    expect(await peopleAt('2026-11-16T17:00:00.000Z')).toEqual([challenger.id]);
   });
 
   it('a held finance link, an uncovered period, no total or an unloaded scope yield nothing', async () => {
@@ -151,9 +177,38 @@ describe('moneyRecipients', () => {
     await follower(seat);
     const bundleId = await bundleOf([held.id, noTotal.id, uncovered.id]);
     // No money scope row yet: nothing is loaded.
-    expect(await readMoneyOffices(db, { bundleId, scope: 'federal' })).toEqual([]);
+    expect(await readMoneyOffices(db, { bundleId, scope: 'federal', now: NOW })).toEqual([]);
     await insertMoneyScope(db);
-    expect(await readMoneyOffices(db, { bundleId, scope: 'federal' })).toEqual([]);
+    expect(await readMoneyOffices(db, { bundleId, scope: 'federal', now: NOW })).toEqual([]);
+  });
+
+  it('a withdrawn finance link yields nothing, and no older period stands in', async () => {
+    const db = getTestDb();
+    await insertMoneyScope(db, { cycles: [2024, CYCLE] });
+    const seat = await office();
+    const holder = await person('Fixture Holder');
+    await insertMoneyPersonCycle(db, {
+      person: { id: holder.id, sourceKey: holder.sourceKey },
+      cycle: 2024,
+      coverage: 'covered',
+      totalReceiptsCents: 1_000,
+    });
+    await insertOfficeholder(db, { personId: holder.id, officeId: seat });
+    await follower(seat);
+    const bundleId = await bundleOf([holder.id]);
+    const link = await insertFinanceFilerLink(db, {
+      person: { id: holder.id, sourceKey: holder.sourceKey },
+      cycle: CYCLE,
+      fecCandidateId: 'H6ZZ00001',
+    });
+    const read = () => readMoneyOffices(db, { bundleId, scope: 'federal', now: NOW });
+    expect(await read()).toEqual([{ officeId: seat, personId: holder.id, cycle: CYCLE }]);
+    await insertRecordOverride(db, {
+      targetType: 'finance_link',
+      targetKey: link.sourceKey,
+      value: { target_type: 'finance_link', action: 'withdraw' },
+    });
+    expect(await read()).toEqual([]);
   });
 
   it("another scope's list reads nothing", async () => {
@@ -164,7 +219,7 @@ describe('moneyRecipients', () => {
     await insertOfficeholder(db, { personId: holder.id, officeId: seat });
     await follower(seat);
     const bundleId = await bundleOf([holder.id], 'NC');
-    expect(await readMoneyOffices(db, { bundleId, scope: 'federal' })).toEqual([]);
-    expect(await readMoneyOffices(db, { bundleId, scope: 'NC' })).toEqual([]);
+    expect(await readMoneyOffices(db, { bundleId, scope: 'federal', now: NOW })).toEqual([]);
+    expect(await readMoneyOffices(db, { bundleId, scope: 'NC', now: NOW })).toEqual([]);
   });
 });

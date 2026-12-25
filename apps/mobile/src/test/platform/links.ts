@@ -19,6 +19,7 @@ export type LinksFakeCall =
   | { op: 'openAppSettings' }
   | { op: 'openStoreListing' }
   | { op: 'reloadOnce'; reason: ReloadReason }
+  | { op: 'loadAgain'; path: string }
   | { op: 'subscribeKeyDown' }
   | { op: 'fontsReady'; faces: readonly PageFontFace[] }
   | { op: 'followAppTarget'; href: string }
@@ -36,6 +37,7 @@ type HistoryStepListener = (step: HistoryStep) => boolean;
 const calls: LinksFakeCall[] = [];
 const keyListeners = new Set<KeyListener>();
 const historyStepListeners = new Set<HistoryStepListener>();
+const backHolds: (() => void)[] = [];
 const reloaded = new Set<ReloadReason>();
 const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
@@ -48,6 +50,7 @@ const state: {
   appTarget: ScriptedAppTarget;
   publicPageData: PublicPageData | null;
   viewTransitionsSupported: boolean;
+  newestLink: string | null;
 } = {
   appSettingsSupported: true,
   storeListingSupported: false,
@@ -58,6 +61,7 @@ const state: {
   appTarget: null,
   publicPageData: null,
   viewTransitionsSupported: false,
+  newestLink: null,
 };
 
 export const links: Links = {
@@ -94,6 +98,11 @@ export const links: Links = {
       reloaded.add(reason);
     }
     return answer;
+  },
+  // As the phones answer; a test of the website mocks it.
+  loadAgain: (path) => {
+    calls.push({ op: 'loadAgain', path });
+    return false;
   },
   subscribeKeyDown: (listener) => {
     calls.push({ op: 'subscribeKeyDown' });
@@ -141,6 +150,14 @@ export const links: Links = {
       historyStepListeners.delete(listener);
     };
   },
+  holdBack: (onBack) => {
+    backHolds.push(onBack);
+    return () => {
+      const at = backHolds.indexOf(onBack);
+      if (at !== -1) backHolds.splice(at, 1);
+    };
+  },
+  newestLink: () => state.newestLink,
 };
 
 export const linksFake = {
@@ -160,6 +177,12 @@ export const linksFake = {
       if (listener(step)) return true;
     }
     return false;
+  },
+  /** The system's Back: runs the newest hold and answers whether one took it. */
+  pressBack: (): boolean => {
+    const onBack = backHolds.at(-1);
+    onBack?.();
+    return onBack !== undefined;
   },
   setAppSettingsSupported: (value: boolean): void => {
     state.appSettingsSupported = value;
@@ -200,6 +223,10 @@ export const linksFake = {
   setViewTransitionsSupported: (value: boolean): void => {
     state.viewTransitionsSupported = value;
   },
+  /** The link the system opened the app with last (default null). */
+  setNewestLink: (url: string | null): void => {
+    state.newestLink = url;
+  },
   scriptFontsReady: (answer: boolean): void => {
     state.fontsReady = answer;
   },
@@ -211,6 +238,7 @@ export const linksFake = {
     calls.length = 0;
     keyListeners.clear();
     historyStepListeners.clear();
+    backHolds.length = 0;
     reloaded.clear();
     scriptedReloads.clear();
     state.appSettingsSupported = true;
@@ -222,5 +250,6 @@ export const linksFake = {
     state.appTarget = null;
     state.publicPageData = null;
     state.viewTransitionsSupported = false;
+    state.newestLink = null;
   },
 };

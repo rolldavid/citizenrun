@@ -1,3 +1,4 @@
+import { electionStandsAloneSql, endedTermSql, personTakenDown } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { peopleCycles } from '@citizenrun/db/records';
 import type { MoneyPersonCycleRow } from '@citizenrun/db/records';
@@ -8,18 +9,21 @@ import { sql } from 'drizzle-orm';
 import { applyRaceRule } from '../funding/race.ts';
 import { shownCountsOf } from '../people/record-keys.ts';
 import { recordSectionsOf } from '../records/section-gate.ts';
+import type { RecordSection } from '../records/section-gate.ts';
 
 // The two pointers of an office page: the one Funding pointer every person listed shares
 // (CTL-112), and each person's Record pointer (PC12C-12). With the person keys, the only files of
 // the office and person services that read the feature's tables and logic (CTL-109).
 
-/** The people an office page lists: its current officeholders and every candidate not withdrawn in its upcoming elections. */
+/** The people an office page lists: the officeholders it still names (D-1111) and every candidate not withdrawn in its upcoming elections. */
 async function listedPeople(tx: Db | Tx, officeId: string, today: string): Promise<string[]> {
+  const { shown } = endedTermSql('oh', sql`${today}::date`);
   // index: officeholders_office, elections_contest_key, candidacies_election
   const rows = await tx.execute<{ person_id: string }>(
     sql`select oh.person_id
         from officeholders oh
-        where oh.office_id = ${officeId}::uuid and oh.until is null
+        where oh.office_id = ${officeId}::uuid and oh.until is null and ${shown}
+          and not ${personTakenDown(sql`oh.person_id`)}
         union
         select c.person_id
         from candidacies c
@@ -28,8 +32,10 @@ async function listedPeople(tx: Db | Tx, officeId: string, today: string): Promi
         where e.office_id = ${officeId}::uuid
           and e.retired_at is null
           and e.election_date >= ${today}::date
+          and ${electionStandsAloneSql('e')}
           and c.status <> 'withdrawn'
-          and not p.roster_only`,
+          and not p.roster_only
+          and not ${personTakenDown(sql`c.person_id`)}`,
     'objects',
   );
   return rows.map((row) => row.person_id);
@@ -112,17 +118,22 @@ async function viewerPicks(tx: Db | Tx, viewerId: string | null): Promise<Set<st
  * Each listed person's Record pointer, by person id (every id given has an entry). Non-null only
  * for a person whose current seat body is shown `directed`: the distinct roll calls counted, and
  * the number of the viewer's picked issues on which the person has a counted family, null when the
- * viewer has no pick. A fixed number of statements whatever the number of people.
+ * viewer has no pick. `sections` are the people's Record sections when the caller has read them. A
+ * fixed number of statements whatever the number of people.
  */
 export async function officeRecordPointers(
   tx: Db | Tx,
   ctx: RecordContext,
-  input: { personIds: readonly string[]; viewerId: string | null },
+  input: {
+    personIds: readonly string[];
+    viewerId: string | null;
+    sections?: ReadonlyMap<string, RecordSection>;
+  },
 ): Promise<Map<string, RecordPointerValue | null>> {
   const pointers = new Map<string, RecordPointerValue | null>(
     input.personIds.map((id) => [id, null]),
   );
-  const sections = await recordSectionsOf(tx, ctx, input.personIds);
+  const sections = input.sections ?? (await recordSectionsOf(tx, ctx, input.personIds));
   const counts = await shownCountsOf(tx, ctx, sections);
   if (counts.size === 0) {
     return pointers;

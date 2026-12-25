@@ -44,7 +44,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -141,7 +152,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -237,7 +259,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -333,7 +366,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -449,7 +493,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -574,7 +629,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -665,7 +731,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -727,6 +804,11 @@ special_districts:
         - '02 - CEMETERIES'
       name_patterns:
         - '\bcemetery dist'
+      extra_unit_keys:
+        - census:101513
+        - census:143599
+        - census:143646
+        - census:143647
     offices: []
   - key: 'library-district'
     enabling_statute:
@@ -789,7 +871,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -934,3 +1027,401 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+  - key: authority-created-by-contract-between-governments
+    enabling_statute:
+      value: C.R.S. 29-1-203; 29-1-204; 43-4-603 (authority created by contract between governments)
+      source_url: https://olls.info/crs/crs2026-title-29.htm
+      quote:
+        Governments may cooperate or contract with one another to provide any function, service, or facility lawfully authorized
+        to each of the cooperating or contracting units
+      citation: C.R.S. 29-1-203; 29-1-204; 43-4-603
+    elected:
+      value: false
+      source_url: https://olls.info/crs/crs2026-title-29.htm
+      quote:
+        Governments may cooperate or contract with one another to provide any function, service, or facility lawfully authorized
+        to each of the cooperating or contracting units
+      citation: C.R.S. 29-1-203; 29-1-204; 43-4-603
+    classifier:
+      function_names:
+        - 01 - AIR TRANSPORTATION
+        - 03 - MISCELLANEOUS COMMERCIAL ACTIVITIES
+        - 24 - LOCAL FIRE PROTECTION
+        - 41 - INDUSTRIAL DEVELOPMENT
+        - 44 - HIGHWAYS
+        - 45 - TOLL HIGHWAYS
+        - 50 - HOUSING AND COMMUNITY DEVELOPMENT
+        - 59 - OTHER NATURAL RESOURCES
+        - 61 - PARKS AND RECREATION
+        - 62 - POLICE PROTECTION
+        - 63 - FLOOD CONTROL
+        - 79 - OTHER PUBLIC WELFARE
+        - 80 - SEWERAGE
+        - 81 - SOLID WASTE MANAGEMENT
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+        - 91 - WATER SUPPLY UTILITY
+        - 92 - ELECTRIC POWER UTILITY
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:101519
+        - census:101599
+        - census:101650
+        - census:123785
+        - census:123865
+        - census:123869
+        - census:137691
+        - census:143421
+        - census:143425
+        - census:143515
+        - census:143590
+        - census:143591
+        - census:143601
+        - census:143637
+        - census:143890
+        - census:143920
+        - census:143982
+        - census:144025
+        - census:144035
+        - census:192428
+        - census:194444
+        - census:196217
+        - census:196647
+        - census:214562
+        - census:215700
+        - census:215814
+        - census:215873
+        - census:215918
+        - census:215935
+        - census:215938
+        - census:216090
+        - census:216123
+        - census:216135
+        - census:216212
+        - census:216309
+        - census:216359
+        - census:221279
+        - census:222302
+        - census:222357
+        - census:222537
+        - census:222879
+        - census:222880
+        - census:223282
+        - census:223326
+        - census:236573
+        - census:236577
+        - census:236592
+        - census:236594
+        - census:236602
+        - census:236619
+        - census:236630
+        - census:236639
+        - census:236643
+        - census:236660
+        - census:247922
+        - census:247941
+        - census:248001
+        - census:248007
+        - census:249029
+        - census:249135
+        - census:249193
+        - census:249506
+        - census:250151
+        - census:250229
+        - census:250230
+        - census:250231
+        - census:250232
+        - census:251062
+        - census:251063
+        - census:251073
+        - census:251074
+        - census:251077
+        - census:251084
+        - census:251094
+        - census:251095
+        - census:251096
+        - census:251102
+        - census:251103
+        - census:251105
+        - census:251122
+        - census:251123
+        - census:251125
+        - census:251131
+        - census:251132
+        - census:251140
+        - census:251141
+        - census:251159
+        - census:251163
+        - census:251165
+        - census:251199
+        - census:251200
+        - census:251201
+        - census:251202
+        - census:251205
+        - census:251208
+        - census:251216
+        - census:251223
+        - census:251229
+        - census:251432
+        - census:251548
+        - census:253360
+        - census:253415
+        - census:253483
+        - census:253524
+    offices: []
+  - key: housing-authority
+    enabling_statute:
+      value: C.R.S. 29-4-205; 29-1-204.5 for joint authorities (housing authority)
+      source_url: https://olls.info/crs/crs2026-title-29.htm
+      quote: The authority shall consist of commissioners selected by the council
+      citation: C.R.S. 29-4-205; 29-1-204.5 for joint authorities
+    elected:
+      value: false
+      source_url: https://olls.info/crs/crs2026-title-29.htm
+      quote: The authority shall consist of commissioners selected by the council
+      citation: C.R.S. 29-4-205; 29-1-204.5 for joint authorities
+    classifier:
+      function_names:
+        - 50 - HOUSING AND COMMUNITY DEVELOPMENT
+      name_patterns: []
+      unit_keys:
+        - census:101483
+        - census:101531
+        - census:101559
+        - census:101601
+        - census:101604
+        - census:101611
+        - census:101613
+        - census:101646
+        - census:101649
+        - census:123774
+        - census:123816
+        - census:123820
+        - census:123832
+        - census:123875
+        - census:123882
+        - census:123906
+        - census:123914
+        - census:123920
+        - census:123933
+        - census:123977
+        - census:124007
+        - census:124019
+        - census:124020
+        - census:137687
+        - census:137693
+        - census:137702
+        - census:143389
+        - census:143399
+        - census:143418
+        - census:143455
+        - census:143456
+        - census:143483
+        - census:143520
+        - census:143535
+        - census:143556
+        - census:143580
+        - census:143722
+        - census:143778
+        - census:143850
+        - census:143856
+        - census:143866
+        - census:143868
+        - census:143874
+        - census:143882
+        - census:143907
+        - census:143933
+        - census:143940
+        - census:143958
+        - census:143975
+        - census:143984
+        - census:143993
+        - census:144021
+        - census:144057
+        - census:144066
+        - census:144082
+        - census:144092
+        - census:184618
+        - census:184642
+        - census:189736
+        - census:189737
+        - census:189742
+        - census:189761
+        - census:189766
+        - census:201513
+        - census:204137
+        - census:204144
+        - census:204152
+        - census:204156
+        - census:206126
+        - census:206159
+        - census:206168
+        - census:206169
+        - census:206193
+        - census:206200
+        - census:206201
+        - census:206203
+        - census:211659
+        - census:214121
+        - census:215766
+        - census:216027
+        - census:216087
+        - census:216215
+        - census:216317
+        - census:216337
+        - census:222878
+        - census:223438
+        - census:223463
+        - census:247896
+        - census:250184
+        - census:251093
+        - census:251101
+        - census:251549
+    offices: []
+  - key: drainage-district
+    enabling_statute:
+      value: C.R.S. 37-20-112; 37-21-105 (drainage district)
+      source_url: https://olls.info/crs/crs2026-title-37.htm
+      quote: There shall be elected three directors who shall be owners of land within said district
+      citation: C.R.S. 37-20-112; 37-21-105
+    elected:
+      value: false
+      source_url: https://olls.info/crs/crs2026-title-37.htm
+      quote: There shall be elected three directors who shall be owners of land within said district
+      citation: C.R.S. 37-20-112; 37-21-105
+    classifier:
+      function_names:
+        - 51 - DRAINAGE
+      name_patterns: []
+      unit_keys:
+        - census:101446
+        - census:101587
+        - census:101614
+        - census:101615
+        - census:101625
+        - census:123822
+        - census:123976
+        - census:123990
+        - census:137681
+        - census:143402
+        - census:143501
+        - census:143502
+        - census:143503
+        - census:143552
+        - census:143562
+        - census:143563
+        - census:143878
+        - census:143880
+        - census:143973
+        - census:189767
+        - census:196141
+        - census:196142
+        - census:204151
+        - census:236646
+    offices: []
+  - key: irrigation-district
+    enabling_statute:
+      value: C.R.S. 37-42-108; 37-41-106 (irrigation district)
+      source_url: https://olls.info/crs/crs2026-title-37.htm
+      quote: The board of directors consists of three landowners of the district who are qualified to vote at district elections
+      citation: C.R.S. 37-42-108; 37-41-106
+    elected:
+      value: false
+      source_url: https://olls.info/crs/crs2026-title-37.htm
+      quote: The board of directors consists of three landowners of the district who are qualified to vote at district elections
+      citation: C.R.S. 37-42-108; 37-41-106
+    classifier:
+      function_names:
+        - 64 - IRRIGATION
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+      name_patterns: []
+      unit_keys:
+        - census:101590
+        - census:101600
+        - census:101642
+        - census:123941
+        - census:143579
+        - census:143827
+        - census:143871
+        - census:143873
+        - census:143879
+        - census:143930
+        - census:144030
+        - census:189764
+        - census:204149
+        - census:206170
+        - census:206190
+    offices: []
+  - key: groundwater-management-district
+    enabling_statute:
+      value: C.R.S. 37-90-121, 126, 127 (taxpaying electors vote) (groundwater management district)
+      source_url: https://olls.info/crs/crs2026-title-37.htm
+      quote:
+        the members shall be elected for terms of four years by the plurality vote of the taxpaying electors of the division
+        of the district
+      citation: C.R.S. 37-90-121, 126, 127 (taxpaying electors vote)
+    elected:
+      value: false
+      source_url: https://olls.info/crs/crs2026-title-37.htm
+      quote:
+        the members shall be elected for terms of four years by the plurality vote of the taxpaying electors of the division
+        of the district
+      citation: C.R.S. 37-90-121, 126, 127 (taxpaying electors vote)
+    classifier:
+      function_names:
+        - 59 - OTHER NATURAL RESOURCES
+        - 64 - IRRIGATION
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+      name_patterns: []
+      unit_keys:
+        - census:123867
+        - census:123970
+        - census:124028
+        - census:137694
+        - census:143544
+        - census:143689
+        - census:143821
+        - census:143929
+        - census:144075
+        - census:144089
+        - census:144093
+        - census:216240
+        - census:251217
+    offices: []
+  - key: conservancy-district-flood
+    enabling_statute:
+      value: C.R.S. 37-3-101; water conservancy 37-45-114 (conservancy district (flood))
+      source_url: https://olls.info/crs/crs2026-title-37.htm
+      quote: the court shall appoint as a board of directors of the district three persons
+      citation: C.R.S. 37-3-101; water conservancy 37-45-114
+    elected:
+      value: false
+      source_url: https://olls.info/crs/crs2026-title-37.htm
+      quote: the court shall appoint as a board of directors of the district three persons
+      citation: C.R.S. 37-3-101; water conservancy 37-45-114
+    classifier:
+      function_names:
+        - 63 - FLOOD CONTROL
+        - 64 - IRRIGATION
+        - 88 - SOIL AND WATER CONSERVATION
+        - 91 - WATER SUPPLY UTILITY
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:123779
+        - census:123806
+        - census:123819
+        - census:123830
+        - census:123982
+        - census:143403
+        - census:143828
+        - census:144034
+        - census:212912
+        - census:214823
+        - census:222481
+        - census:224630
+    offices: []

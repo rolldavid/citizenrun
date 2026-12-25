@@ -1,3 +1,4 @@
+import { payMinimum, sentOrNull } from '@citizenrun/shared';
 import type { OfficeDetail } from '@citizenrun/shared';
 
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
@@ -54,7 +55,10 @@ function section(id: OfficeSectionId, entries: readonly Entry[]): OfficeSection 
   };
 }
 
-/** Whether the page can state what the office pays: an amount, its maximum, or that it is unpaid. */
+/**
+ * Whether the page can state what the office pays: an amount, its maximum, or that it is unpaid. The
+ * least the law allows is not among them: the pay stays not known beside it (D-1111).
+ */
 function payHeld(office: OfficeDetail): boolean {
   return (
     office.payKind === 'none' ||
@@ -82,6 +86,7 @@ function paySection(office: OfficeDetail): OfficeSection {
       'payMaxCents',
       null,
     ),
+    entry(payMinimum(office) !== null, 'payMinCents', null),
     entry(hoursHeld(office), 'hoursPerWeek', 'hours'),
     entry(office.termYears !== null, 'termYears', 'term'),
     entry(office.benefits !== null, 'benefits', 'benefits'),
@@ -168,6 +173,18 @@ function holdersSection(office: OfficeDetail): OfficeSection {
   ]);
 }
 
+function resultsSection(office: OfficeDetail): OfficeSection {
+  return section('results', [entry(office.results.length > 0, 'results', 'results')]);
+}
+
+function controlsSection(office: OfficeDetail): OfficeSection {
+  return section('controls', [entry(office.powers.length > 0, 'powers', 'powers')]);
+}
+
+function budgetSection(office: OfficeDetail): OfficeSection {
+  return section('budget', [entry(office.budget.cents !== null, 'budget', 'budget')]);
+}
+
 /** How hard, how much. Impact depends on the viewer's issues, so its absence is not a gap. */
 function effortSection(office: OfficeDetail): OfficeSection {
   return section('effort', [
@@ -205,6 +222,33 @@ function dealPartsOf(office: OfficeDetail, depth: OfficeDepth): OfficeDealPart[]
   return parts.flatMap(([part, held]) => (held ? [part] : []));
 }
 
+/**
+ * An office whose government has ended keeps what is on record of it: who held it, its results, its
+ * pay, its powers and its budget. What speaks of running for it is not on the page, and nothing is
+ * named as still being collected (D-1111).
+ */
+function endedSectionsOf(office: OfficeDetail): OfficeSections {
+  const kept = ({ id, known }: OfficeSection): OfficeSection => ({ id, known, missing: [] });
+  const gone = (id: OfficeSectionId): OfficeSection => ({ id, known: [], missing: [] });
+  return {
+    lead: [],
+    deal: [],
+    byId: {
+      holders: kept(holdersSection(office)),
+      pay: kept(paySection(office)),
+      filing: gone('filing'),
+      lean: gone('lean'),
+      results: kept(resultsSection(office)),
+      win: gone('win'),
+      controls: kept(controlsSection(office)),
+      budget: kept(budgetSection(office)),
+      board: gone('board'),
+      effort: gone('effort'),
+    },
+    empty: [],
+  };
+}
+
 /** What the page holds and lacks, by section, with the sections it has nothing for. */
 export function officeSectionsOf(input: {
   office: OfficeDetail;
@@ -213,15 +257,18 @@ export function officeSectionsOf(input: {
   run: RunDepth;
 }): OfficeSections {
   const { office, depth, win, run } = input;
+  if (sentOrNull(office.endedOn) !== null) {
+    return endedSectionsOf(office);
+  }
   const byId: Readonly<Record<OfficeSectionId, OfficeSection>> = {
     holders: holdersSection(office),
     pay: paySection(office),
     filing: filingSection(office, run),
     lean: leanSection(office),
-    results: section('results', [entry(office.results.length > 0, 'results', 'results')]),
+    results: resultsSection(office),
     win: winSection(win),
-    controls: section('controls', [entry(office.powers.length > 0, 'powers', 'powers')]),
-    budget: section('budget', [entry(office.budget.cents !== null, 'budget', 'budget')]),
+    controls: controlsSection(office),
+    budget: budgetSection(office),
     board: boardSection(office),
     effort: effortSection(office),
   };

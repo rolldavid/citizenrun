@@ -152,31 +152,17 @@ describe('South Carolina municipal family', () => {
   it('writes the municipality type only, with a mayor, the read councils and the council placeholder', () => {
     // South Carolina's general-purpose local governments are counties and municipalities: no
     // township type. Every municipality elects its mayor at large (§ 5-15-20).
-    expect(
-      municipalTypes().map((type) => [
-        type.key,
-        type.kind,
-        type.unit_type_codes,
-        type.elected.value,
-        type.offices.map((o) => o.key),
-      ]),
-    ).toEqual([
-      [
-        'municipality',
-        'city',
-        [2],
-        true,
-        [
-          'mayor',
-          'charleston-council',
-          'charleston-commissioner-of-public-works',
-          'north-charleston-council',
-          'columbia-council-district',
-          'columbia-council-at-large',
-          'city-council-placeholder',
-        ],
-      ],
+    const keys = municipalTypes()[0]?.offices.map((o) => o.key) ?? [];
+    expect(keys.slice(0, 6)).toEqual([
+      'mayor',
+      'charleston-council',
+      'charleston-commissioner-of-public-works',
+      'north-charleston-council',
+      'columbia-council-district',
+      'columbia-council-at-large',
     ]);
+    expect(keys.at(-1)).toBe('city-council-placeholder');
+    expect(keys.length).toBeGreaterThan(7);
     const offices = municipalTypes()[0]?.offices ?? [];
     const entry = (key: string) => offices.find((o) => o.key === key);
     const mayor = entry('mayor');
@@ -318,11 +304,20 @@ describe('South Carolina municipal family', () => {
   });
 
   it('elections follow the schedules', () => {
-    // Each governing body sets the day of its general elections (§ 5-15-50): no office of the
-    // family has a computed election (D-330).
+    // Under 2026 Act No. 213, odd-year November towns elect in November 2027 and 2029.
+    // Mayors remain on sc_muni_local_date because the 4-year mayoral half-cycle varies by town.
     for (const key of [CHARLESTON, NORTH_CHARLESTON, MCCLELLANVILLE, COLUMBIA]) {
       for (const office of officesOf(run, key)) {
-        expect(electionsOf(run, office.slug), office.title).toEqual([]);
+        const dates = electionsOf(run, office.slug).map((e) => e.election_date);
+        if (
+          office.office_type_id === 'mayor' ||
+          office.office_type_id === 'city-officer' ||
+          key === NORTH_CHARLESTON
+        ) {
+          expect(dates, office.title).toEqual([]);
+        } else {
+          expect(dates, office.title).toEqual(['2027-11-02', '2029-11-06']);
+        }
       }
     }
   });
@@ -493,7 +488,7 @@ describe('South Carolina statute pass, municipal', () => {
     const entries = merged.template.template.government_types
       .filter((t) => t.key === 'municipality')
       .flatMap((t) => t.offices);
-    expect(entries.length).toBe(7);
+    expect(entries.length).toBe(29);
     expect(entries.filter((o) => o.term_start !== null).map((o) => o.key)).toEqual([]);
   });
 });

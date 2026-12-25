@@ -10,7 +10,7 @@ import {
 } from '../../sources/state-local-rosters/co-notices.ts';
 import { mergeRosterHolders, withoutContactData } from '../s09-local.ts';
 import { coloradoTargets, coloradoNotices, CO_NOTICE_BATCH } from './co-notices.ts';
-import { rosterStateKey } from './state.ts';
+import { rosterSnapshotKey, rosterStateKey } from './state.ts';
 
 const name = 'Example Metropolitan District No. 4';
 const link = { name, id: 'A'.repeat(18) };
@@ -336,7 +336,10 @@ describe('Colorado transparency notices', () => {
   it('reuses dated reads without refreshing their clock and drops withdrawn notices', async () => {
     const { ctx, bucket } = harness({}, new Date(at));
     await coloradoNotices(ctx, input, false, page(notice));
-    expect(bucket.keys()).toEqual([rosterStateKey('CO', 'co_notices')]);
+    expect(bucket.keys()).toEqual([
+      rosterSnapshotKey('2026-12', 'CO', 'co_notices'),
+      rosterStateKey('CO', 'co_notices'),
+    ]);
     const later = (day: string) => ({ ...ctx, today: day, now: new Date(day + 'T10:00:00.000Z') });
     const cached = await coloradoNotices(later('2026-12-26'), input, false, page(''));
     expect(cached.counts).toMatchObject({ attempted: 0, prior: 1, holders: 4 });

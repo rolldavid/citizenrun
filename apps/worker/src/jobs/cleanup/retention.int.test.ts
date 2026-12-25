@@ -3,6 +3,7 @@ import {
   authChallenges,
   bannedIdentities,
   bundleChanges,
+  dataBundles,
   dataExports,
   dataOpsRuns,
   dataOpsSnapshots,
@@ -206,6 +207,8 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   office_pay_years: { none: 'replaced by data loads, never by age' },
   filing_tracks: { none: 'replaced by data loads, never by age' },
   office_issues: { none: 'rebuilt from office powers by the scoring job' },
+  office_power_tops: { none: 'rebuilt from office powers by the scoring job' },
+  search_words: { none: 'the words of the office names, never by age' },
   bundle_changes: { rules: ['N8'] },
   field_reports: { rules: ['N12'] },
   search_log: { rules: ['N13'] },
@@ -1280,6 +1283,82 @@ describe('J-cleanup.retention', () => {
     }
     expect((await bundleChangeIds(loading.id)).length).toBe(1);
     expect(ruleRows()['N8']).toBe(3);
+  });
+
+  it('N8 marks a bundle whose rows are in place before it deletes its changes, and no other', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const now = clock.now();
+    const loadedAt = shift(now, -30 * DAY_MS);
+    const inPlace = await insertDataBundle(db, { status: 'rejected', loadedAt });
+    const loadedLong = await insertDataBundle(db, { status: 'loaded', loadedAt });
+    const unchanged = await insertDataBundle(db, { status: 'loaded', loadedAt });
+    const notInPlace = await insertDataBundle(db, { status: 'rejected', loadedAt: null });
+    const reverted = await insertDataBundle(db, { status: 'reverted', loadedAt: null });
+    for (const { id } of [inPlace, loadedLong, notInPlace, reverted]) {
+      await insertBundleChange(db, { bundleId: id });
+    }
+    const purged = async () =>
+      (
+        await db.execute<{ id: string }>(
+          sql`select id from data_bundles where changes_purged_at is not null order by id`,
+          'objects',
+        )
+      ).map((row) => row.id);
+    // Fewer than seven newer loads: the records of the rows in place stay.
+    await runScope('nightly', clock);
+    expect(await purged()).toEqual([]);
+    expect(await bundleChangeIds(inPlace.id)).toHaveLength(1);
+    expect(await bundleChangeIds(loadedLong.id)).toHaveLength(1);
+    expect(await bundleChangeIds(notInPlace.id)).toEqual([]);
+    expect(await bundleChangeIds(reverted.id)).toEqual([]);
+
+    for (let index = 0; index < 7; index += 1) {
+      await insertDataBundle(db, { status: 'loaded', loadedAt: shift(now, -index * HOUR_MS) });
+    }
+    await runScope('nightly', clock);
+    expect(await purged()).toEqual([inPlace.id, loadedLong.id].sort());
+    expect(await purged()).not.toContain(unchanged.id);
+    expect(await bundleChangeIds(inPlace.id)).toEqual([]);
+    expect(await bundleChangeIds(loadedLong.id)).toEqual([]);
+  });
+
+  it('N8 keeps the changes of a held bundle, and once it settles treats it like any other', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const now = clock.now();
+    // Seven newer loads of its kind: the held bundle is not among the newest seven.
+    const loaded: string[] = [];
+    for (let index = 0; index < 7; index += 1) {
+      const bundle = await insertDataBundle(db, {
+        status: 'loaded',
+        loadedAt: shift(now, -(7 - index) * DAY_MS),
+      });
+      loaded.push(bundle.id);
+      await insertBundleChange(db, { bundleId: bundle.id });
+    }
+    const heldAt = shift(now, -30 * DAY_MS);
+    const approved = await insertDataBundle(db, { status: 'held', loadedAt: heldAt });
+    const rejected = await insertDataBundle(db, { status: 'held', loadedAt: heldAt });
+    await insertBundleChange(db, { bundleId: approved.id });
+    await insertBundleChange(db, { bundleId: rejected.id });
+    await runScope('nightly', clock);
+    for (const id of [approved.id, rejected.id, ...loaded]) {
+      expect((await bundleChangeIds(id)).length, id).toBe(1);
+    }
+
+    await db
+      .update(dataBundles)
+      .set({ status: 'loaded', loadedAt: now })
+      .where(eq(dataBundles.id, approved.id));
+    await db.update(dataBundles).set({ status: 'rejected' }).where(eq(dataBundles.id, rejected.id));
+    await runScope('nightly', clock);
+    const [oldest, ...newest] = loaded;
+    for (const id of [approved.id, ...newest]) {
+      expect((await bundleChangeIds(id)).length, id).toBe(1);
+    }
+    expect(await bundleChangeIds(oldest ?? '')).toEqual([]);
+    expect(await bundleChangeIds(rejected.id)).toEqual([]);
   });
 
   it(RULE_CASES.N9, async () => {
@@ -2475,6 +2554,8 @@ describe('J-cleanup.retention', () => {
       completed: { object: true, failedReason: null },
       copied: { object: true, failedReason: null },
     });
+    // Deleted through the media trash (OPS-media-trash).
+    expect(await objectExists(`trash/${isoDay(now)}/${stale.mediaKey}`)).toBe(true);
     expect(ruleRows()['H10']).toBe(1);
   });
 

@@ -1,4 +1,3 @@
-# Pennsylvania: cities, boroughs, towns and townships (the municipal fragment, D-950).
 schema_version: 1
 state: PA
 calendar_pages:
@@ -23,7 +22,7 @@ government_types:
       - key: borough-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^(.* borough|South New Castle CDP)$'
+          name_pattern: ^(.* borough|South New Castle CDP)$
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -45,10 +44,16 @@ government_types:
           citation: 8 Pa.C.S. § 806(a)(1)
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-          quote: "The term of an elected officer under this section shall begin the first Monday of January succeeding the individual's election."
-          citation: '8 Pa.C.S. § 806(b)'
+          quote: The term of an elected officer under this section shall begin the first Monday of January succeeding the individual's election.
+          citation: 8 Pa.C.S. § 806(b)
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
@@ -60,31 +65,56 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: "Every ordinance enacted by council shall be presented to the mayor for the mayor's approval."
-            citation: '8 Pa.C.S. § 3301.3(a)(1)'
+            quote: Every ordinance enacted by council shall be presented to the mayor for the mayor's approval.
+            citation: 8 Pa.C.S. § 3301.3(a)(1)
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: "If council presents the mayor with the annual tax ordinance or resolution under section 1310.1 (relating to tax ordinance or resolution), the mayor shall, within ten days of receiving the tax ordinance or resolution, approve or return the tax ordinance or resolution to the borough secretary with a statement setting forth the mayor's objections."
-            citation: '8 Pa.C.S. § 3301.3(c)(1)'
+            quote: If council presents the mayor with the annual tax ordinance or resolution under section 1310.1 (relating to tax ordinance or resolution), the mayor shall, within ten days of receiving the tax ordinance or resolution, approve or return the tax ordinance or resolution to the borough secretary with a statement setting forth the mayor's objections.
+            citation: 8 Pa.C.S. § 3301.3(c)(1)
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'The mayor shall have full charge and control of the chief of police and the police force.'
-            citation: '8 Pa.C.S. § 1123.1(a)'
+            quote: The mayor shall have full charge and control of the chief of police and the police force.
+            citation: 8 Pa.C.S. § 1123.1(a)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: registered elector of the borough
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: Only registered electors of the borough shall be eligible to elective borough offices.
+            citation: 8 Pa.C.S. § 801(a)(1)
+          - kind: residency
+            value: resident of the borough continuously for at least one year immediately before the election (boroughs under 150 population may waive the one-year rule under 8 Pa.C.S. § 801(c); active military service counts as residence under 53 Pa.C.S. § 1142)
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: Except as provided under subsection (c) and 53 Pa.C.S. § 1142 (relating to residency during military service), before being sworn into office, each elected borough officer shall present a signed affidavit to the borough secretary that states that the officer resides in the borough, or within the ward in the case of a ward office, from which elected and has resided in the borough continuously for at least one year immediately prior to the officer's election.
+            citation: 8 Pa.C.S. § 801(a)(2), (c); 53 Pa.C.S. § 1142
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not be a school director or charter school trustee, and may not hold more than one elective borough office at the same time
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: A school director or a trustee of a charter school may not be elected to an elective borough office. No individual may hold more than one elective borough office at the same time.
+            citation: 8 Pa.C.S. § 801(b)
+          - kind: outside_employment_ban
+            value: may not hold the office of magisterial district judge at the same time
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: No person holding the office of magisterial district judge may at the same time hold any elected or appointed borough office.
+            citation: 8 Pa.C.S. § 1104(d)
+          - kind: outside_employment_ban
+            value: may not be a police officer or firefighter employed by the borough (or by a regional/contracted department serving the borough)
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: No police officer or firefighter may hold an elective office of the borough that employs the police officer or firefighter.
+            citation: 8 Pa.C.S. § 1104(f)
         district: null
         wikidata_position: null
         roster_url: null
       - key: borough-council
         office_type: city-council
         applies_to:
-          name_pattern: '^(.* borough|South New Castle CDP)$'
+          name_pattern: ^(.* borough|South New Castle CDP)$
           population_min: null
           population_max: null
         title: '{jurisdiction} Council'
@@ -110,10 +140,16 @@ government_types:
           citation: 8 Pa.C.S. § 811
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-          quote: "The term of an elected officer under this section shall begin the first Monday of January succeeding the individual's election."
-          citation: '8 Pa.C.S. § 806(b)'
+          quote: The term of an elected officer under this section shall begin the first Monday of January succeeding the individual's election.
+          citation: 8 Pa.C.S. § 806(b)
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
@@ -126,70 +162,100 @@ government_types:
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
             quote: 'To plan for and regulate the development of the borough by: (i) establishing and maintaining uniform building lines upon any or all borough streets under applicable law; and (ii) utilizing powers delegated by the Pennsylvania Municipalities Planning Code and other applicable laws by adopting zoning, subdivision and land use and development regulations.'
-            citation: '8 Pa.C.S. § 1202(21)'
+            citation: 8 Pa.C.S. § 1202(21)
           - power: building-energy-codes
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'To adopt and enforce a construction code, a property maintenance code and a fire prevention code and exercise any additional reserved powers pursuant to Chapter 32A (relating to uniform construction code, property maintenance code and reserved powers).'
-            citation: '8 Pa.C.S. § 1202(15)'
+            quote: To adopt and enforce a construction code, a property maintenance code and a fire prevention code and exercise any additional reserved powers pursuant to Chapter 32A (relating to uniform construction code, property maintenance code and reserved powers).
+            citation: 8 Pa.C.S. § 1202(15)
           - power: property-tax-levy
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'The council of the borough shall have power, by resolution for taxes levied at the same rate as or a rate lower than the previous fiscal year, and by ordinance if the tax rate increases from the previous fiscal year, to levy and collect annually a tax not exceeding 30 mills for general borough purposes'
-            citation: '8 Pa.C.S. § 1302(a)'
+            quote: The council of the borough shall have power, by resolution for taxes levied at the same rate as or a rate lower than the previous fiscal year, and by ordinance if the tax rate increases from the previous fiscal year, to levy and collect annually a tax not exceeding 30 mills for general borough purposes
+            citation: 8 Pa.C.S. § 1302(a)
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1977/0/0076..HTM
-            quote: 'Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.'
-            citation: '72 P.S. § 4724(a)'
+            quote: Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.
+            citation: 72 P.S. § 4724(a)
           - power: water-supply-rates
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'Council shall fix the rates to be charged for the water furnished to individuals, partnerships, associations or corporations and shall provide for the collection of water rents from users of water supplied by the borough.'
-            citation: '8 Pa.C.S. § 2401(c)'
+            quote: Council shall fix the rates to be charged for the water furnished to individuals, partnerships, associations or corporations and shall provide for the collection of water rents from users of water supplied by the borough.
+            citation: 8 Pa.C.S. § 2401(c)
           - power: public-power-governance
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'A borough may, either singly or jointly, manufacture or purchase electricity for the use of its inhabitants and own, construct, acquire by lease, purchase or otherwise gain an interest in, operate and manage or cause to be operated and managed an electric plant or project located within or without this Commonwealth.'
-            citation: '8 Pa.C.S. § 24A02(a)'
+            quote: A borough may, either singly or jointly, manufacture or purchase electricity for the use of its inhabitants and own, construct, acquire by lease, purchase or otherwise gain an interest in, operate and manage or cause to be operated and managed an electric plant or project located within or without this Commonwealth.
+            citation: 8 Pa.C.S. § 24A02(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'Council may, by ordinance, establish a police department.'
-            citation: '8 Pa.C.S. § 1121(a)'
+            quote: Council may, by ordinance, establish a police department.
+            citation: 8 Pa.C.S. § 1121(a)
           - power: public-health-programs
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'To appropriate money annually for the expense of community nurse services to any nonprofit associations or corporations that provide community nursing services for the elderly and other needy persons, the control of communicable disease, the immunization of children, the operation of child health centers (Well-Baby Clinics), instructive visits to parents of new babies, beginning in the prenatal period, and family health guidance, including nutrition, detection and correction of defects all of which relate to the responsibilities of local boards of health.'
-            citation: '8 Pa.C.S. § 1202(40)'
+            quote: To appropriate money annually for the expense of community nurse services to any nonprofit associations or corporations that provide community nursing services for the elderly and other needy persons, the control of communicable disease, the immunization of children, the operation of child health centers (Well-Baby Clinics), instructive visits to parents of new babies, beginning in the prenatal period, and family health guidance, including nutrition, detection and correction of defects all of which relate to the responsibilities of local boards of health.
+            citation: 8 Pa.C.S. § 1202(40)
           - power: local-transport-funding
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'Any borough shall be empowered, within its general power to levy taxes, to collect annually a tax upon all real property taxable for borough purposes, not to exceed five mills on the dollar in any one year, for the purpose of creating and maintaining a special fund to be used by its borough in making permanent street improvements and to pay contract prices for paving and other permanent street improvements'
-            citation: '8 Pa.C.S. § 1304(a)'
+            quote: Any borough shall be empowered, within its general power to levy taxes, to collect annually a tax upon all real property taxable for borough purposes, not to exceed five mills on the dollar in any one year, for the purpose of creating and maintaining a special fund to be used by its borough in making permanent street improvements and to pay contract prices for paving and other permanent street improvements
+            citation: 8 Pa.C.S. § 1304(a)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'Appointed officers and employees of the borough shall receive compensation for their services as the council shall prescribe.'
-            citation: '8 Pa.C.S. § 1101'
+            quote: Appointed officers and employees of the borough shall receive compensation for their services as the council shall prescribe.
+            citation: 8 Pa.C.S. § 1101
           - power: public-fund-investment
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'Council shall invest borough funds consistent with sound business practice.'
-            citation: '8 Pa.C.S. § 1316(a)'
+            quote: Council shall invest borough funds consistent with sound business practice.
+            citation: 8 Pa.C.S. § 1316(a)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: registered elector of the borough
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: Only registered electors of the borough shall be eligible to elective borough offices.
+            citation: 8 Pa.C.S. § 801(a)(1)
+          - kind: residency
+            value: resident of the borough continuously for at least one year immediately before the election, and currently residing in the ward if elected by ward (boroughs under 150 may waive the one-year rule under 8 Pa.C.S. § 801(c); active military service counts under 53 Pa.C.S. § 1142)
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: Except as provided under subsection (c) and 53 Pa.C.S. § 1142 (relating to residency during military service), before being sworn into office, each elected borough officer shall present a signed affidavit to the borough secretary that states that the officer resides in the borough, or within the ward in the case of a ward office, from which elected and has resided in the borough continuously for at least one year immediately prior to the officer's election.
+            citation: 8 Pa.C.S. § 801(a)(2), (c); 53 Pa.C.S. § 1142
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not be a school director or charter school trustee, and may not hold more than one elective borough office at the same time
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: A school director or a trustee of a charter school may not be elected to an elective borough office. No individual may hold more than one elective borough office at the same time.
+            citation: 8 Pa.C.S. § 801(b)
+          - kind: outside_employment_ban
+            value: may not hold the office of magisterial district judge at the same time
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: No person holding the office of magisterial district judge may at the same time hold any elected or appointed borough office.
+            citation: 8 Pa.C.S. § 1104(d)
+          - kind: outside_employment_ban
+            value: may not be a police officer or firefighter employed by the borough (or by a regional/contracted department serving the borough)
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: No police officer or firefighter may hold an elective office of the borough that employs the police officer or firefighter.
+            citation: 8 Pa.C.S. § 1104(f)
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+          quote: Biennially, at the municipal election, a sufficient number of members of council shall be elected to fill the places of members whose terms shall, under this part, expire on the first Monday of January following the election.
+          citation: 8 Pa.C.S. § 811
       - key: borough-tax-collector
         office_type: city-officer
         applies_to:
-          name_pattern: '^(.* borough|South New Castle CDP)$'
+          name_pattern: ^(.* borough|South New Castle CDP)$
           population_min: null
           population_max: null
         title: '{jurisdiction} Tax Collector'
@@ -211,10 +277,16 @@ government_types:
           citation: 8 Pa.C.S. § 806(a)(2)
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-          quote: "The term of an elected officer under this section shall begin the first Monday of January succeeding the individual's election."
-          citation: '8 Pa.C.S. § 806(b)'
+          quote: The term of an elected officer under this section shall begin the first Monday of January succeeding the individual's election.
+          citation: 8 Pa.C.S. § 806(b)
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
@@ -226,21 +298,56 @@ government_types:
           - power: public-fund-investment
             relevance: 1
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM
-            quote: "Within sixty days of the effective date of this section, a tax collector shall open an account which includes the name of an office, title or position and may include the name of the municipality for which the tax collector was elected or appointed. No payment of taxes shall be deposited into an account bearing only an individual's name."
-            citation: '72 P.S. § 5511.5b (Local Tax Collection Law § 5.2)'
+            quote: Within sixty days of the effective date of this section, a tax collector shall open an account which includes the name of an office, title or position and may include the name of the municipality for which the tax collector was elected or appointed. No payment of taxes shall be deposited into an account bearing only an individual's name.
+            citation: 72 P.S. § 5511.5b (Local Tax Collection Law § 5.2)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: registered elector of the borough
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: Only registered electors of the borough shall be eligible to elective borough offices.
+            citation: 8 Pa.C.S. § 801(a)(1)
+          - kind: residency
+            value: resident of the borough continuously for at least one year immediately before the election (boroughs under 150 population may waive the one-year rule under 8 Pa.C.S. § 801(c); active military service counts as residence under 53 Pa.C.S. § 1142)
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: Except as provided under subsection (c) and 53 Pa.C.S. § 1142 (relating to residency during military service), before being sworn into office, each elected borough officer shall present a signed affidavit to the borough secretary that states that the officer resides in the borough, or within the ward in the case of a ward office, from which elected and has resided in the borough continuously for at least one year immediately prior to the officer's election.
+            citation: 8 Pa.C.S. § 801(a)(2), (c); 53 Pa.C.S. § 1142
+          - kind: other
+            value: first-time candidate must file a PA State Police criminal history record report (obtained within one year) with the nomination petition; incumbents seeking re-election are exempt under § 4.5(g.1)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM
+            quote: An individual filing a nomination petition or papers for the office of tax collector to the county board of elections under the act of June 3, 1937 (P.L.1333, No.320), known as the "Pennsylvania Election Code," shall include the following information obtained within one year prior to filing the petition or papers
+            citation: Local Tax Collection Law (1945 Act 394) § 4.5(a), (d), (g.1)
+          - kind: other
+            value: must complete the state basic training program and pass the basic qualification examination before taking the oath of office
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM
+            quote: before taking the oath of office, an individual elected to the office of tax collector shall complete the basic training program provided by the department and pass the basic qualification examination
+            citation: Local Tax Collection Law (1945 Act 394) § 4.6(e)(1)
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not be a school director or charter school trustee, and may not hold more than one elective borough office at the same time
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: A school director or a trustee of a charter school may not be elected to an elective borough office. No individual may hold more than one elective borough office at the same time.
+            citation: 8 Pa.C.S. § 801(b)
+          - kind: outside_employment_ban
+            value: may not hold the office of magisterial district judge at the same time
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: No person holding the office of magisterial district judge may at the same time hold any elected or appointed borough office.
+            citation: 8 Pa.C.S. § 1104(d)
+          - kind: outside_employment_ban
+            value: may not be a police officer or firefighter employed by the borough (or by a regional/contracted department serving the borough)
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: No police officer or firefighter may hold an elective office of the borough that employs the police officer or firefighter.
+            citation: 8 Pa.C.S. § 1104(f)
         district: null
         wikidata_position: null
         roster_url: null
       - key: borough-auditors
         office_type: city-officer
         applies_to:
-          name_pattern: '^(.* borough|South New Castle CDP)$'
+          name_pattern: ^(.* borough|South New Castle CDP)$
           population_min: null
           population_max: null
         title: '{jurisdiction} Auditor'
@@ -258,19 +365,7 @@ government_types:
           source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
           quote: Unless the borough provides for one appointed auditor under section 1005(7) (relating to powers of council), three auditors or one controller.
           citation: 8 Pa.C.S. § 806(a)(3)
-        stagger:
-          - group: A
-            seats: 1
-            every: 6
-            first: 2021
-          - group: B
-            seats: 1
-            every: 6
-            first: 2023
-          - group: C
-            seats: 1
-            every: 6
-            first: 2025
+        stagger: []
         term_years:
           value: 6
           source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
@@ -278,10 +373,16 @@ government_types:
           citation: 8 Pa.C.S. § 806(a)(3)(i)
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-          quote: "The term of an elected officer under this section shall begin the first Monday of January succeeding the individual's election."
-          citation: '8 Pa.C.S. § 806(b)'
+          quote: The term of an elected officer under this section shall begin the first Monday of January succeeding the individual's election.
+          citation: 8 Pa.C.S. § 806(b)
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
@@ -294,18 +395,43 @@ government_types:
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.041.000..HTM
             quote: 'The auditors: (1) Shall audit, adjust and settle the accounts of the tax collectors, the magisterial district judge and all officers of the borough. (2) May audit, adjust and settle the accounts of any person, corporation, association, organization, committee or commission receiving or expending borough funds.'
-            citation: '8 Pa.C.S. § 1041(b)(1)-(2)'
+            citation: 8 Pa.C.S. § 1041(b)(1)-(2)
         pay:
           local: true
         pay_range:
           min_cents: 0
           max_cents: 200000
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.053.000..HTM
-          quote: 'No auditor in a borough having a population of 10,000 or less shall be entitled to receive more than $1,000 for completing the annual audit, settlement and adjustment. No auditor in a borough having a population in excess of 10,000 shall be entitled to receive more than $2,000 for completing the annual audit, settlement and adjustment.'
-          citation: '8 Pa.C.S. § 1053(b)'
+          quote: No auditor in a borough having a population of 10,000 or less shall be entitled to receive more than $1,000 for completing the annual audit, settlement and adjustment. No auditor in a borough having a population in excess of 10,000 shall be entitled to receive more than $2,000 for completing the annual audit, settlement and adjustment.
+          citation: 8 Pa.C.S. § 1053(b)
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: registered elector of the borough (applies only in boroughs electing three auditors rather than appointing an auditor under 8 Pa.C.S. § 1005(7))
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: Only registered electors of the borough shall be eligible to elective borough offices.
+            citation: 8 Pa.C.S. § 801(a)(1)
+          - kind: residency
+            value: resident of the borough continuously for at least one year immediately before the election (boroughs under 150 population may waive the one-year rule under 8 Pa.C.S. § 801(c); active military service counts as residence under 53 Pa.C.S. § 1142)
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: Except as provided under subsection (c) and 53 Pa.C.S. § 1142 (relating to residency during military service), before being sworn into office, each elected borough officer shall present a signed affidavit to the borough secretary that states that the officer resides in the borough, or within the ward in the case of a ward office, from which elected and has resided in the borough continuously for at least one year immediately prior to the officer's election.
+            citation: 8 Pa.C.S. § 801(a)(2), (c); 53 Pa.C.S. § 1142
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not be a school director or charter school trustee, and may not hold more than one elective borough office at the same time
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: A school director or a trustee of a charter school may not be elected to an elective borough office. No individual may hold more than one elective borough office at the same time.
+            citation: 8 Pa.C.S. § 801(b)
+          - kind: outside_employment_ban
+            value: may not hold the office of magisterial district judge at the same time
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: No person holding the office of magisterial district judge may at the same time hold any elected or appointed borough office.
+            citation: 8 Pa.C.S. § 1104(d)
+          - kind: outside_employment_ban
+            value: may not be a police officer or firefighter employed by the borough (or by a regional/contracted department serving the borough)
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: No police officer or firefighter may hold an elective office of the borough that employs the police officer or firefighter.
+            citation: 8 Pa.C.S. § 1104(f)
         district: null
         wikidata_position: null
         roster_url: null
@@ -334,10 +460,16 @@ government_types:
           citation: 11 Pa.C.S. § 10701(a)(2)
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-          quote: "each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election."
-          citation: '11 Pa.C.S. § 10701(a)(2)'
+          quote: each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election.
+          citation: 11 Pa.C.S. § 10701(a)(2)
         schedule: pa_muni_regular
         track_set: pa_muni_third_class_city
         partisan:
@@ -349,23 +481,33 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-            quote: 'The legislative power of every city shall be vested in a council composed of the mayor and council members.'
-            citation: '11 Pa.C.S. § 11002'
+            quote: The legislative power of every city shall be vested in a council composed of the mayor and council members.
+            citation: 11 Pa.C.S. § 11002
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-            quote: 'The legislative power of every city shall be vested in a council composed of the mayor and council members.'
-            citation: '11 Pa.C.S. § 11002'
+            quote: The legislative power of every city shall be vested in a council composed of the mayor and council members.
+            citation: 11 Pa.C.S. § 11002
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-            quote: 'The chief of police shall obey the orders of the mayor and make report to the mayor, which shall be presented monthly by the mayor to council.'
-            citation: '11 Pa.C.S. § 12007'
+            quote: The chief of police shall obey the orders of the mayor and make report to the mayor, which shall be presented monthly by the mayor to council.
+            citation: 11 Pa.C.S. § 12007
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: At least 18.
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM
+            quote: An individual must be at least 18 years of age.
+            citation: 11 Pa.C.S. § 11201(1)
+          - kind: residency
+            value: Resident of the city for at least one year before the election.
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM
+            quote: An individual must be a resident of the city where the individual was elected for not less than one year before the date of the individual's election.
+            citation: 11 Pa.C.S. § 11201(3)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -407,10 +549,16 @@ government_types:
           citation: 11 Pa.C.S. § 10701(a)(2)
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-          quote: "each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election."
-          citation: '11 Pa.C.S. § 10701(a)(2)'
+          quote: each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election.
+          citation: 11 Pa.C.S. § 10701(a)(2)
         schedule: pa_muni_regular
         track_set: pa_muni_third_class_city
         partisan:
@@ -422,64 +570,79 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1968/0/0247..HTM
-            quote: 'The governing body of each municipality, in accordance with the conditions and procedures set forth in this act, may enact, amend and repeal zoning ordinances to implement comprehensive plans and to accomplish any of the purposes of this act.'
-            citation: '53 P.S. § 10601'
+            quote: The governing body of each municipality, in accordance with the conditions and procedures set forth in this act, may enact, amend and repeal zoning ordinances to implement comprehensive plans and to accomplish any of the purposes of this act.
+            citation: 53 P.S. § 10601
           - power: building-energy-codes
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-            quote: 'A city may propose and enact an ordinance to equal or exceed the minimum requirements of the Uniform Construction Code in accordance with and subject to the requirements of section 503 of the Pennsylvania Construction Code Act.'
-            citation: '11 Pa.C.S. § 141A02'
+            quote: A city may propose and enact an ordinance to equal or exceed the minimum requirements of the Uniform Construction Code in accordance with and subject to the requirements of section 503 of the Pennsylvania Construction Code Act.
+            citation: 11 Pa.C.S. § 141A02
           - power: property-tax-levy
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-            quote: 'Council may, by resolution for taxes levied at the same rate as or a rate lower than the previous fiscal year, and by ordinance if the tax rate increases from the previous fiscal year, levy and, in accordance with this part, provide for the collection of taxes on all property within the city that is made taxable for city purposes'
-            citation: '11 Pa.C.S. § 12531(a)'
+            quote: Council may, by resolution for taxes levied at the same rate as or a rate lower than the previous fiscal year, and by ordinance if the tax rate increases from the previous fiscal year, levy and, in accordance with this part, provide for the collection of taxes on all property within the city that is made taxable for city purposes
+            citation: 11 Pa.C.S. § 12531(a)
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1977/0/0076..HTM
-            quote: 'Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.'
-            citation: '72 P.S. § 4724(a)'
+            quote: Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.
+            citation: 72 P.S. § 4724(a)
           - power: water-supply-rates
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-            quote: 'A city supplying water, lighting, electric, gas or other similar utility service may fix the rates and charges applicable to the service in accordance with section 13587 (relating to fixing rates).'
-            citation: '11 Pa.C.S. § 13501.1(b)'
+            quote: A city supplying water, lighting, electric, gas or other similar utility service may fix the rates and charges applicable to the service in accordance with section 13587 (relating to fixing rates).
+            citation: 11 Pa.C.S. § 13501.1(b)
           - power: public-power-governance
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-            quote: 'A city may supply water, lighting, electric, gas or other similar utility service for public and private uses within the city.'
-            citation: '11 Pa.C.S. § 13501.1(a)'
+            quote: A city may supply water, lighting, electric, gas or other similar utility service for public and private uses within the city.
+            citation: 11 Pa.C.S. § 13501.1(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-            quote: 'Council may establish and maintain a police force and define the duties of the force in accordance with Chapter 120 (relating to police force).'
-            citation: '11 Pa.C.S. § 12419(a)'
+            quote: Council may establish and maintain a police force and define the duties of the force in accordance with Chapter 120 (relating to police force).
+            citation: 11 Pa.C.S. § 12419(a)
           - power: public-health-programs
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-            quote: 'A city shall have a board of health. Council may, by ordinance, create a board of health or council shall be the board of health.'
-            citation: '11 Pa.C.S. § 12301'
+            quote: A city shall have a board of health. Council may, by ordinance, create a board of health or council shall be the board of health.
+            citation: 11 Pa.C.S. § 12301
           - power: local-transport-funding
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-            quote: 'Council may make appropriations for urban common carrier mass transportation from current revenues and make annual contributions to county departments of transportation or to urban common carrier mass transportation authorities to assist the departments or the authorities to meet costs of operation, maintenance, capital improvements and debt service and to enter into long-term agreements providing for the payment of the contributions.'
-            citation: '11 Pa.C.S. § 12441'
+            quote: Council may make appropriations for urban common carrier mass transportation from current revenues and make annual contributions to county departments of transportation or to urban common carrier mass transportation authorities to assist the departments or the authorities to meet costs of operation, maintenance, capital improvements and debt service and to enter into long-term agreements providing for the payment of the contributions.
+            citation: 11 Pa.C.S. § 12441
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-            quote: 'Council may provide for and regulate the manner of hiring and discharging employees and the fixing of their salaries or compensation, consistent with applicable Federal and State law.'
-            citation: '11 Pa.C.S. § 12405'
+            quote: Council may provide for and regulate the manner of hiring and discharging employees and the fixing of their salaries or compensation, consistent with applicable Federal and State law.
+            citation: 11 Pa.C.S. § 12405
           - power: public-fund-investment
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-            quote: 'Council shall invest city money consistent with sound business practices.'
-            citation: '11 Pa.C.S. § 11804.1(b)'
+            quote: Council shall invest city money consistent with sound business practices.
+            citation: 11 Pa.C.S. § 11804.1(b)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: At least 18.
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM
+            quote: 'A council member shall: (1) Be at least 18 years of age.'
+            citation: 11 Pa.C.S. § 11001(a)
+          - kind: residency
+            value: 'Lived in the city for at least one year before the election (ward seats: in the ward).'
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM
+            quote: A council member shall reside in the city from which elected and shall have resided in the city continuously for at least one year before election.
+            citation: 11 Pa.C.S. § 11001(b)
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: Must give up any US, state, county or city job or office, and any office in a school district in the city.
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM
+            quote: The following individuals may not serve as a council member while continuing to hold the incompatible office or employment
+            citation: 11 Pa.C.S. § 11001(c)
         district: null
         wikidata_position: null
         roster_url: null
@@ -508,10 +671,16 @@ government_types:
           citation: 11 Pa.C.S. § 10701(a)(2)
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-          quote: "each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election."
-          citation: '11 Pa.C.S. § 10701(a)(2)'
+          quote: each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election.
+          citation: 11 Pa.C.S. § 10701(a)(2)
         schedule: pa_muni_regular
         track_set: pa_muni_third_class_city
         partisan:
@@ -520,16 +689,31 @@ government_types:
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
         powers:
-          - power: 'pension-investment'
+          - power: pension-investment
             relevance: 2
-            source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true'
-            quote: 'Any city which creates a pension fund in accordance with this subchapter shall establish a pension board consisting of the mayor, the city controller, the superintendent of finance, two employees to be chosen by the employees contributing to the pension fund'
-            citation: '11 Pa.C.S. § 14341(a) (the pension board invests the pension fund, § 14347)'
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: Any city which creates a pension fund in accordance with this subchapter shall establish a pension board consisting of the mayor, the city controller, the superintendent of finance, two employees to be chosen by the employees contributing to the pension fund
+            citation: 11 Pa.C.S. § 14341(a) (the pension board invests the pension fund, § 14347)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: At least 21.
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM
+            quote: ndividual must be at least 21 years of age.
+            citation: 11 Pa.C.S. § 11701(a)
+          - kind: residency
+            value: Resident of the city for at least one year before the election.
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM
+            quote: The individual must be a resident of the city for at least one year before the individual's election to the position of city controller.
+            citation: 11 Pa.C.S. § 11701(a)
+          - kind: other
+            value: Must be an accountant.
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM
+            quote: The individual must be an accountant.
+            citation: 11 Pa.C.S. § 11701(a)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -559,10 +743,16 @@ government_types:
           citation: 11 Pa.C.S. § 10701(a)(2)
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-          quote: "each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election."
-          citation: '11 Pa.C.S. § 10701(a)(2)'
+          quote: each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election.
+          citation: 11 Pa.C.S. § 10701(a)(2)
         schedule: pa_muni_regular
         track_set: pa_muni_third_class_city
         partisan:
@@ -574,13 +764,28 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
-            quote: 'The city treasurer shall keep public funds in banks or financial depositories as directed by council and under the restrictions and safeguards as provided by council.'
-            citation: '11 Pa.C.S. § 11406(a)'
+            quote: The city treasurer shall keep public funds in banks or financial depositories as directed by council and under the restrictions and safeguards as provided by council.
+            citation: 11 Pa.C.S. § 11406(a)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: At least 21.
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM
+            quote: ndividual must be at least 21 years of age.
+            citation: 11 Pa.C.S. § 11401
+          - kind: residency
+            value: Resident of the city for at least one year before the election.
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM
+            quote: An individual must be a resident of the city for at least one year before the individual's election.
+            citation: 11 Pa.C.S. § 11401
+          - kind: other
+            value: Must be an accountant. Must also be a qualified tax collector.
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM
+            quote: An individual must be an accountant.
+            citation: 11 Pa.C.S. § 11401
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -606,7 +811,11 @@ government_types:
           source_url: https://phlcouncil.com/about-phl-council/
           quote: The 1951 Home Rule Charter established Council as the legislative arm of Philadelphia municipal government, consisting of seventeen members.
           citation: Philadelphia Home Rule Charter
-        stagger: []
+        stagger:
+          - group: A
+            seats: 17
+            every: 4
+            first: 1991
         term_years:
           value: 4
           source_url: https://phlcouncil.com/about-phl-council/
@@ -614,10 +823,16 @@ government_types:
           citation: Philadelphia Home Rule Charter
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
-          quote: 'The terms of councilmembers shall be four years from the first Monday of January following the year in which they were elected'
-          citation: 'Philadelphia Home Rule Charter § 2-100'
+          quote: The terms of councilmembers shall be four years from the first Monday of January following the year in which they were elected
+          citation: Philadelphia Home Rule Charter § 2-100
         schedule: pa_muni_regular
         track_set: pa_muni_first_class_city
         partisan:
@@ -629,44 +844,59 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263753
-            quote: 'The Council shall not enact any bill which shall in any manner affect any zoning ordinance, the Physical Development Plan of the City, plans of streets and revisions of such plans, and land subdivision plans or any bill which would authorize the acquisition or sale of City real estate without first receiving the recommendation thereon through the Mayor of the City Planning Commission.'
-            citation: 'Philadelphia Home Rule Charter § 2-307'
+            quote: The Council shall not enact any bill which shall in any manner affect any zoning ordinance, the Physical Development Plan of the City, plans of streets and revisions of such plans, and land subdivision plans or any bill which would authorize the acquisition or sale of City real estate without first receiving the recommendation thereon through the Mayor of the City Planning Commission.
+            citation: Philadelphia Home Rule Charter § 2-307
           - power: property-tax-levy
             relevance: 2
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263721
-            quote: 'Not later than the passage of the annual operating budget ordinance, the Council shall ordain such revenue measures as will, in the opinion of the Mayor, yield sufficient revenue to balance the budget.'
-            citation: 'Philadelphia Home Rule Charter § 2-302'
+            quote: Not later than the passage of the annual operating budget ordinance, the Council shall ordain such revenue measures as will, in the opinion of the Mayor, yield sufficient revenue to balance the budget.
+            citation: Philadelphia Home Rule Charter § 2-302
           - power: police-jail-budget
             relevance: 2
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263670
-            quote: 'The annual operating budget ordinance shall provide for discharging any deficit and shall make appropriations to the Council, the Mayor, and all officers, departments, boards and commissions which form a part of the executive or administrative branch of the City government'
-            citation: 'Philadelphia Home Rule Charter § 2-300(2)'
+            quote: The annual operating budget ordinance shall provide for discharging any deficit and shall make appropriations to the Council, the Mayor, and all officers, departments, boards and commissions which form a part of the executive or administrative branch of the City government
+            citation: Philadelphia Home Rule Charter § 2-300(2)
           - power: local-wage-labor-standards
             relevance: 2
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263764
-            quote: "Council's power to enact Minimum Wage and Benefits Ordinances is hereby confirmed"
-            citation: 'Philadelphia Home Rule Charter § 2-309(5)'
+            quote: Council's power to enact Minimum Wage and Benefits Ordinances is hereby confirmed
+            citation: Philadelphia Home Rule Charter § 2-309(5)
           - power: local-campaign-finance
             relevance: 2
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263764
-            quote: "Council shall have power by ordinance to address public confidence in the integrity of the City's contracting process by requiring certain disclosures by persons seeking City leases, contracts, concessions, or other agreements of any kind, and persons who have entered into such agreements, including, but not limited to, disclosure of campaign contributions"
-            citation: 'Philadelphia Home Rule Charter § 2-309(3)'
+            quote: Council shall have power by ordinance to address public confidence in the integrity of the City's contracting process by requiring certain disclosures by persons seeking City leases, contracts, concessions, or other agreements of any kind, and persons who have entered into such agreements, including, but not limited to, disclosure of campaign contributions
+            citation: Philadelphia Home Rule Charter § 2-309(3)
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-303620
-            quote: 'The Fair Housing Commission shall administer and enforce all statutes and ordinances concerning unfair rental practices, and such other statutes, ordinances, or other matters concerning the landlord and tenant relationship as determined by ordinance.'
-            citation: 'Philadelphia Home Rule Charter § 4-2600(a)'
+            quote: The Fair Housing Commission shall administer and enforce all statutes and ordinances concerning unfair rental practices, and such other statutes, ordinances, or other matters concerning the landlord and tenant relationship as determined by ordinance.
+            citation: Philadelphia Home Rule Charter § 4-2600(a)
           - power: water-supply-rates
             relevance: 2
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-265070
-            quote: 'City Council may by ordinance, establish an independent rate-making body to be responsible for fixing and regulating rates and charges for water and sewer services'
-            citation: 'Philadelphia Home Rule Charter § 5-801'
+            quote: City Council may by ordinance, establish an independent rate-making body to be responsible for fixing and regulating rates and charges for water and sewer services
+            citation: Philadelphia Home Rule Charter § 5-801
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: At least 25 when elected.
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
+            quote: A councilmember shall be a citizen of the United States, shall have been a resident of the City for at least one year prior to the councilmember's election, and shall be at least twenty-five years of age when elected to office.
+            citation: Philadelphia Home Rule Charter § 2-103
+          - kind: residency
+            value: 'US citizen. Resident of the city for at least one year before the election. District seats: one year in the district.'
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
+            quote: A councilmember shall be a citizen of the United States, shall have been a resident of the City for at least one year prior to the councilmember's election, and shall be at least twenty-five years of age when elected to office.
+            citation: Philadelphia Home Rule Charter § 2-103
+        job_restrictions:
+          - kind: resign_to_run
+            value: A city officer or employee must resign before running, unless seeking re-election.
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
+            quote: No officer or employee of the City, except elected officers running for re-election, shall be a candidate for nomination or election to any public office unless the officer or employee shall have first resigned from the officer's or employee's then office or employment.
+            citation: Philadelphia Home Rule Charter § 10-107(5)
         district: null
         wikidata_position: null
         roster_url: null
@@ -699,10 +929,16 @@ government_types:
           citation: Philadelphia Home Rule Charter
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
-          quote: 'The terms of councilmembers shall be four years from the first Monday of January following the year in which they were elected'
-          citation: 'Philadelphia Home Rule Charter § 2-100'
+          quote: The terms of councilmembers shall be four years from the first Monday of January following the year in which they were elected
+          citation: Philadelphia Home Rule Charter § 2-100
         schedule: pa_muni_regular
         track_set: pa_muni_first_class_city
         partisan:
@@ -714,44 +950,59 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263753
-            quote: 'The Council shall not enact any bill which shall in any manner affect any zoning ordinance, the Physical Development Plan of the City, plans of streets and revisions of such plans, and land subdivision plans or any bill which would authorize the acquisition or sale of City real estate without first receiving the recommendation thereon through the Mayor of the City Planning Commission.'
-            citation: 'Philadelphia Home Rule Charter § 2-307'
+            quote: The Council shall not enact any bill which shall in any manner affect any zoning ordinance, the Physical Development Plan of the City, plans of streets and revisions of such plans, and land subdivision plans or any bill which would authorize the acquisition or sale of City real estate without first receiving the recommendation thereon through the Mayor of the City Planning Commission.
+            citation: Philadelphia Home Rule Charter § 2-307
           - power: property-tax-levy
             relevance: 2
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263721
-            quote: 'Not later than the passage of the annual operating budget ordinance, the Council shall ordain such revenue measures as will, in the opinion of the Mayor, yield sufficient revenue to balance the budget.'
-            citation: 'Philadelphia Home Rule Charter § 2-302'
+            quote: Not later than the passage of the annual operating budget ordinance, the Council shall ordain such revenue measures as will, in the opinion of the Mayor, yield sufficient revenue to balance the budget.
+            citation: Philadelphia Home Rule Charter § 2-302
           - power: police-jail-budget
             relevance: 2
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263670
-            quote: 'The annual operating budget ordinance shall provide for discharging any deficit and shall make appropriations to the Council, the Mayor, and all officers, departments, boards and commissions which form a part of the executive or administrative branch of the City government'
-            citation: 'Philadelphia Home Rule Charter § 2-300(2)'
+            quote: The annual operating budget ordinance shall provide for discharging any deficit and shall make appropriations to the Council, the Mayor, and all officers, departments, boards and commissions which form a part of the executive or administrative branch of the City government
+            citation: Philadelphia Home Rule Charter § 2-300(2)
           - power: local-wage-labor-standards
             relevance: 2
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263764
-            quote: "Council's power to enact Minimum Wage and Benefits Ordinances is hereby confirmed"
-            citation: 'Philadelphia Home Rule Charter § 2-309(5)'
+            quote: Council's power to enact Minimum Wage and Benefits Ordinances is hereby confirmed
+            citation: Philadelphia Home Rule Charter § 2-309(5)
           - power: local-campaign-finance
             relevance: 2
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263764
-            quote: "Council shall have power by ordinance to address public confidence in the integrity of the City's contracting process by requiring certain disclosures by persons seeking City leases, contracts, concessions, or other agreements of any kind, and persons who have entered into such agreements, including, but not limited to, disclosure of campaign contributions"
-            citation: 'Philadelphia Home Rule Charter § 2-309(3)'
+            quote: Council shall have power by ordinance to address public confidence in the integrity of the City's contracting process by requiring certain disclosures by persons seeking City leases, contracts, concessions, or other agreements of any kind, and persons who have entered into such agreements, including, but not limited to, disclosure of campaign contributions
+            citation: Philadelphia Home Rule Charter § 2-309(3)
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-303620
-            quote: 'The Fair Housing Commission shall administer and enforce all statutes and ordinances concerning unfair rental practices, and such other statutes, ordinances, or other matters concerning the landlord and tenant relationship as determined by ordinance.'
-            citation: 'Philadelphia Home Rule Charter § 4-2600(a)'
+            quote: The Fair Housing Commission shall administer and enforce all statutes and ordinances concerning unfair rental practices, and such other statutes, ordinances, or other matters concerning the landlord and tenant relationship as determined by ordinance.
+            citation: Philadelphia Home Rule Charter § 4-2600(a)
           - power: water-supply-rates
             relevance: 2
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-265070
-            quote: 'City Council may by ordinance, establish an independent rate-making body to be responsible for fixing and regulating rates and charges for water and sewer services'
-            citation: 'Philadelphia Home Rule Charter § 5-801'
+            quote: City Council may by ordinance, establish an independent rate-making body to be responsible for fixing and regulating rates and charges for water and sewer services
+            citation: Philadelphia Home Rule Charter § 5-801
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: At least 25 when elected.
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
+            quote: A councilmember shall be a citizen of the United States, shall have been a resident of the City for at least one year prior to the councilmember's election, and shall be at least twenty-five years of age when elected to office.
+            citation: Philadelphia Home Rule Charter § 2-103
+          - kind: residency
+            value: 'US citizen. Resident of the city for at least one year before the election. District seats: one year in the district.'
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
+            quote: A councilmember shall be a citizen of the United States, shall have been a resident of the City for at least one year prior to the councilmember's election, and shall be at least twenty-five years of age when elected to office.
+            citation: Philadelphia Home Rule Charter § 2-103
+        job_restrictions:
+          - kind: resign_to_run
+            value: A city officer or employee must resign before running, unless seeking re-election.
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
+            quote: No officer or employee of the City, except elected officers running for re-election, shall be a candidate for nomination or election to any public office unless the officer or employee shall have first resigned from the officer's or employee's then office or employment.
+            citation: Philadelphia Home Rule Charter § 10-107(5)
         district: null
         wikidata_position: null
         roster_url: null
@@ -767,27 +1018,41 @@ government_types:
           count:
             value: 1
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-307221
-            quote: 'At the municipal election in the year 1951 and in every fourth year thereafter, a Mayor shall be elected.'
-            citation: 'Philadelphia Home Rule Charter § 3-200'
+            quote: At the municipal election in the year 1951 and in every fourth year thereafter, a Mayor shall be elected.
+            citation: Philadelphia Home Rule Charter § 3-200
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
+        body_size:
+          value: 1
+          source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-307221
+          quote: At the municipal election in the year 1951 and in every fourth year thereafter, a Mayor shall be elected.
+          citation: Philadelphia Home Rule Charter § 3-200
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 1991
         term_years:
           value: 4
           source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-264079
-          quote: "The Mayor shall serve for a term of four years beginning on the first Monday of January following the Mayor's election."
-          citation: 'Philadelphia Home Rule Charter § 3-400'
+          quote: The Mayor shall serve for a term of four years beginning on the first Monday of January following the Mayor's election.
+          citation: Philadelphia Home Rule Charter § 3-400
         term_limit_terms:
           value: 2
           source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-264079
-          quote: 'The Mayor shall not be eligible for election for more than two successive terms'
-          citation: 'Philadelphia Home Rule Charter § 3-400'
+          quote: The Mayor shall not be eligible for election for more than two successive terms
+          citation: Philadelphia Home Rule Charter § 3-400
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-264079
-          quote: "The Mayor shall serve for a term of four years beginning on the first Monday of January following the Mayor's election."
-          citation: 'Philadelphia Home Rule Charter § 3-400'
+          quote: The Mayor shall serve for a term of four years beginning on the first Monday of January following the Mayor's election.
+          citation: Philadelphia Home Rule Charter § 3-400
         schedule: pa_muni_regular
         track_set: pa_muni_first_class_city
         partisan:
@@ -799,19 +1064,34 @@ government_types:
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1919/0/0274..HTM
-            quote: 'That in each city of the the first class of this Commonwealth, the executive power shall be vested in the mayor and in the departments authorized by this act.'
-            citation: '53 P.S. § 12121'
+            quote: That in each city of the the first class of this Commonwealth, the executive power shall be vested in the mayor and in the departments authorized by this act.
+            citation: 53 P.S. § 12121
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1919/0/0274..HTM
-            quote: 'The mayor shall be the chief executive officer of the city.'
-            citation: '53 P.S. § 12122'
+            quote: The mayor shall be the chief executive officer of the city.
+            citation: 53 P.S. § 12122
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: At least 25 at the election.
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
+            quote: The Mayor shall have been a resident of the City for at least three years preceding the Mayor's election and shall be at least twenty-five years of age at the time of the Mayor's election.
+            citation: Philadelphia Home Rule Charter § 3-300
+          - kind: residency
+            value: Resident of the city for at least three years before the election.
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
+            quote: The Mayor shall have been a resident of the City for at least three years preceding the Mayor's election and shall be at least twenty-five years of age at the time of the Mayor's election.
+            citation: Philadelphia Home Rule Charter § 3-300
+        job_restrictions:
+          - kind: resign_to_run
+            value: A city officer or employee must resign before running, unless seeking re-election.
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
+            quote: No officer or employee of the City, except elected officers running for re-election, shall be a candidate for nomination or election to any public office unless the officer or employee shall have first resigned from the officer's or employee's then office or employment.
+            citation: Philadelphia Home Rule Charter § 10-107(5)
         district: null
         wikidata_position: null
         roster_url: null
@@ -839,18 +1119,18 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: "Every ordinance enacted by council shall be presented to the mayor for the mayor's approval."
-            citation: '8 Pa.C.S. § 3301.3(a)(1)'
+            quote: Every ordinance enacted by council shall be presented to the mayor for the mayor's approval.
+            citation: 8 Pa.C.S. § 3301.3(a)(1)
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: "If council presents the mayor with the annual tax ordinance or resolution under section 1310.1 (relating to tax ordinance or resolution), the mayor shall, within ten days of receiving the tax ordinance or resolution, approve or return the tax ordinance or resolution to the borough secretary with a statement setting forth the mayor's objections."
-            citation: '8 Pa.C.S. § 3301.3(c)(1)'
+            quote: If council presents the mayor with the annual tax ordinance or resolution under section 1310.1 (relating to tax ordinance or resolution), the mayor shall, within ten days of receiving the tax ordinance or resolution, approve or return the tax ordinance or resolution to the borough secretary with a statement setting forth the mayor's objections.
+            citation: 8 Pa.C.S. § 3301.3(c)(1)
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'The mayor shall have full charge and control of the chief of police and the police force.'
-            citation: '8 Pa.C.S. § 1123.1(a)'
+            quote: The mayor shall have full charge and control of the chief of police and the police force.
+            citation: 8 Pa.C.S. § 1123.1(a)
         pay:
           local: true
         pay_range: null
@@ -886,57 +1166,57 @@ government_types:
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
             quote: 'To plan for and regulate the development of the borough by: (i) establishing and maintaining uniform building lines upon any or all borough streets under applicable law; and (ii) utilizing powers delegated by the Pennsylvania Municipalities Planning Code and other applicable laws by adopting zoning, subdivision and land use and development regulations.'
-            citation: '8 Pa.C.S. § 1202(21)'
+            citation: 8 Pa.C.S. § 1202(21)
           - power: building-energy-codes
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'To adopt and enforce a construction code, a property maintenance code and a fire prevention code and exercise any additional reserved powers pursuant to Chapter 32A (relating to uniform construction code, property maintenance code and reserved powers).'
-            citation: '8 Pa.C.S. § 1202(15)'
+            quote: To adopt and enforce a construction code, a property maintenance code and a fire prevention code and exercise any additional reserved powers pursuant to Chapter 32A (relating to uniform construction code, property maintenance code and reserved powers).
+            citation: 8 Pa.C.S. § 1202(15)
           - power: property-tax-levy
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'The council of the borough shall have power, by resolution for taxes levied at the same rate as or a rate lower than the previous fiscal year, and by ordinance if the tax rate increases from the previous fiscal year, to levy and collect annually a tax not exceeding 30 mills for general borough purposes'
-            citation: '8 Pa.C.S. § 1302(a)'
+            quote: The council of the borough shall have power, by resolution for taxes levied at the same rate as or a rate lower than the previous fiscal year, and by ordinance if the tax rate increases from the previous fiscal year, to levy and collect annually a tax not exceeding 30 mills for general borough purposes
+            citation: 8 Pa.C.S. § 1302(a)
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1977/0/0076..HTM
-            quote: 'Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.'
-            citation: '72 P.S. § 4724(a)'
+            quote: Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.
+            citation: 72 P.S. § 4724(a)
           - power: water-supply-rates
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'Council shall fix the rates to be charged for the water furnished to individuals, partnerships, associations or corporations and shall provide for the collection of water rents from users of water supplied by the borough.'
-            citation: '8 Pa.C.S. § 2401(c)'
+            quote: Council shall fix the rates to be charged for the water furnished to individuals, partnerships, associations or corporations and shall provide for the collection of water rents from users of water supplied by the borough.
+            citation: 8 Pa.C.S. § 2401(c)
           - power: public-power-governance
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'A borough may, either singly or jointly, manufacture or purchase electricity for the use of its inhabitants and own, construct, acquire by lease, purchase or otherwise gain an interest in, operate and manage or cause to be operated and managed an electric plant or project located within or without this Commonwealth.'
-            citation: '8 Pa.C.S. § 24A02(a)'
+            quote: A borough may, either singly or jointly, manufacture or purchase electricity for the use of its inhabitants and own, construct, acquire by lease, purchase or otherwise gain an interest in, operate and manage or cause to be operated and managed an electric plant or project located within or without this Commonwealth.
+            citation: 8 Pa.C.S. § 24A02(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'Council may, by ordinance, establish a police department.'
-            citation: '8 Pa.C.S. § 1121(a)'
+            quote: Council may, by ordinance, establish a police department.
+            citation: 8 Pa.C.S. § 1121(a)
           - power: public-health-programs
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'To appropriate money annually for the expense of community nurse services to any nonprofit associations or corporations that provide community nursing services for the elderly and other needy persons, the control of communicable disease, the immunization of children, the operation of child health centers (Well-Baby Clinics), instructive visits to parents of new babies, beginning in the prenatal period, and family health guidance, including nutrition, detection and correction of defects all of which relate to the responsibilities of local boards of health.'
-            citation: '8 Pa.C.S. § 1202(40)'
+            quote: To appropriate money annually for the expense of community nurse services to any nonprofit associations or corporations that provide community nursing services for the elderly and other needy persons, the control of communicable disease, the immunization of children, the operation of child health centers (Well-Baby Clinics), instructive visits to parents of new babies, beginning in the prenatal period, and family health guidance, including nutrition, detection and correction of defects all of which relate to the responsibilities of local boards of health.
+            citation: 8 Pa.C.S. § 1202(40)
           - power: local-transport-funding
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'Any borough shall be empowered, within its general power to levy taxes, to collect annually a tax upon all real property taxable for borough purposes, not to exceed five mills on the dollar in any one year, for the purpose of creating and maintaining a special fund to be used by its borough in making permanent street improvements and to pay contract prices for paving and other permanent street improvements'
-            citation: '8 Pa.C.S. § 1304(a)'
+            quote: Any borough shall be empowered, within its general power to levy taxes, to collect annually a tax upon all real property taxable for borough purposes, not to exceed five mills on the dollar in any one year, for the purpose of creating and maintaining a special fund to be used by its borough in making permanent street improvements and to pay contract prices for paving and other permanent street improvements
+            citation: 8 Pa.C.S. § 1304(a)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'Appointed officers and employees of the borough shall receive compensation for their services as the council shall prescribe.'
-            citation: '8 Pa.C.S. § 1101'
+            quote: Appointed officers and employees of the borough shall receive compensation for their services as the council shall prescribe.
+            citation: 8 Pa.C.S. § 1101
           - power: public-fund-investment
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'Council shall invest borough funds consistent with sound business practice.'
-            citation: '8 Pa.C.S. § 1316(a)'
+            quote: Council shall invest borough funds consistent with sound business practice.
+            citation: 8 Pa.C.S. § 1316(a)
         pay:
           local: true
         pay_range: null
@@ -996,10 +1276,16 @@ government_types:
           citation: 53 P.S. § 65403(a)
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
-          quote: 'at each municipal election, the electors of each township shall elect one supervisor to serve for a term of six years from the first Monday of January after the election.'
-          citation: '53 P.S. § 65403(a)'
+          quote: at each municipal election, the electors of each township shall elect one supervisor to serve for a term of six years from the first Monday of January after the election.
+          citation: 53 P.S. § 65403(a)
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
@@ -1011,58 +1297,89 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
-            quote: 'The board of supervisors may plan for the development of the township through zoning, subdivision and land development regulations under the act of July 31, 1968 (P.L.805, No.247), known as the "Pennsylvania Municipalities Planning Code."'
-            citation: '53 P.S. § 66516'
+            quote: The board of supervisors may plan for the development of the township through zoning, subdivision and land development regulations under the act of July 31, 1968 (P.L.805, No.247), known as the "Pennsylvania Municipalities Planning Code."
+            citation: 53 P.S. § 66516
           - power: building-energy-codes
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
-            quote: 'The board of supervisors may enact and enforce codes and ordinances to govern and regulate the construction, alteration, repair, occupation, maintenance, sanitation, lighting, ventilation, water supply, toilet facilities, drainage, use and inspection of all buildings and housing constructed, erected, altered, designed or used for any use or occupancy and the sanitation and inspection of land in accordance with Article XVII-A.'
-            citation: '53 P.S. § 66517'
+            quote: The board of supervisors may enact and enforce codes and ordinances to govern and regulate the construction, alteration, repair, occupation, maintenance, sanitation, lighting, ventilation, water supply, toilet facilities, drainage, use and inspection of all buildings and housing constructed, erected, altered, designed or used for any use or occupancy and the sanitation and inspection of land in accordance with Article XVII-A.
+            citation: 53 P.S. § 66517
           - power: property-tax-levy
             relevance: 3
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
-            quote: 'The board of supervisors may by resolution levy taxes upon all real property within the township made taxable for township purposes, as ascertained by the last adjusted valuation for county purposes, for the purposes and at the rates specified in this section.'
-            citation: '53 P.S. § 68205(a)'
+            quote: The board of supervisors may by resolution levy taxes upon all real property within the township made taxable for township purposes, as ascertained by the last adjusted valuation for county purposes, for the purposes and at the rates specified in this section.
+            citation: 53 P.S. § 68205(a)
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1977/0/0076..HTM
-            quote: 'Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.'
-            citation: '72 P.S. § 4724(a)'
+            quote: Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.
+            citation: 72 P.S. § 4724(a)
           - power: water-supply-rates
             relevance: 3
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
-            quote: 'The board of supervisors may provide for the collection of water rents from users of water supplied by the township.'
-            citation: '53 P.S. § 67604'
+            quote: The board of supervisors may provide for the collection of water rents from users of water supplied by the township.
+            citation: 53 P.S. § 67604
           - power: police-jail-budget
             relevance: 3
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
-            quote: 'The board of supervisors may by resolution create or disband a police force within the township or, upon the petition of not less than twenty-five registered electors or taxpayers of the township, appoint police officers.'
-            citation: '53 P.S. § 66901'
+            quote: The board of supervisors may by resolution create or disband a police force within the township or, upon the petition of not less than twenty-five registered electors or taxpayers of the township, appoint police officers.
+            citation: 53 P.S. § 66901
           - power: public-health-programs
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
-            quote: 'The board of supervisors may appropriate moneys to nonprofit associations or corporations which provide community nursing services.'
-            citation: '53 P.S. § 66524'
+            quote: The board of supervisors may appropriate moneys to nonprofit associations or corporations which provide community nursing services.
+            citation: 53 P.S. § 66524
           - power: local-transport-funding
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
-            quote: 'The board of supervisors may construct, reconstruct and improve and contract for the construction, reconstruction and improvement of roads in the township.'
-            citation: '53 P.S. § 67301(c)'
+            quote: The board of supervisors may construct, reconstruct and improve and contract for the construction, reconstruction and improvement of roads in the township.
+            citation: 53 P.S. § 67301(c)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
-            quote: 'Employ persons as may be necessary for the general conduct of the business of the township and provide for the compensation, organization and supervision of the persons so employed.'
-            citation: '53 P.S. § 65607(3)'
+            quote: Employ persons as may be necessary for the general conduct of the business of the township and provide for the compensation, organization and supervision of the persons so employed.
+            citation: 53 P.S. § 65607(3)
           - power: public-fund-investment
             relevance: 3
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
-            quote: 'The board of supervisors shall invest township funds consistent with sound business practice.'
-            citation: '53 P.S. § 68204(b)'
-        pay: { local: true }
+            quote: The board of supervisors shall invest township funds consistent with sound business practice.
+            citation: 53 P.S. § 68204(b)
+        pay:
+          local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: elector of the township (Second Class Townships; non-home-rule First Class Townships require a registered elector under 73 Pa.C.S. § 1701(a)(1); check home rule charter if applicable)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: No person is eligible for the office of supervisor, auditor or tax collector in any township unless that person is an elector of the township.
+            citation: 53 P.S. § 65401
+          - kind: registered_voter
+            value: registered elector of the township (First Class Townships without a home rule charter)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
+            quote: Only a registered elector of a township may be eligible to an elective office in the township.
+            citation: 73 Pa.C.S. § 1701(a)(1)
+          - kind: residency
+            value: resident of the township continuously for at least one year before the election (Second Class Townships; active military service counts as residence under 53 Pa.C.S. § 1142)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: Supervisors shall reside in the township from which elected and shall have resided in that township continuously for at least one year before their election.
+            citation: 53 P.S. § 65403(c); 53 Pa.C.S. § 1142
+          - kind: residency
+            value: resident of the township (or of the ward, for a ward office) continuously for at least one year immediately before the election (First Class Townships without a home rule charter; active military service counts under 53 Pa.C.S. § 1142)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
+            quote: has resided in the township or ward continuously for at least one year immediately prior to the officer's election or appointment
+            citation: 73 Pa.C.S. § 1701(a)(2); 53 Pa.C.S. § 1142
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other elective township office at the same time
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: A supervisor may not at the same time hold any other elective township office.
+            citation: 53 P.S. §§ 65402(a), 65403(b)
+          - kind: outside_employment_ban
+            value: may not hold the position of township police officer (incompatible with supervisor, auditor, tax collector, and manager)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: The position of police officer is incompatible with the office of supervisor, auditor, tax collector and manager.
+            citation: 53 P.S. § 66902 (1933 Act 69 § 1902)
         district: null
         wikidata_position: null
         roster_url: null
@@ -1096,10 +1413,16 @@ government_types:
           citation: 53 P.S. § 65406(a)
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
-          quote: 'the electors of each township shall elect one tax collector to serve for a term of four years, except when vacancies create shorter terms, from the first Monday of January after the election.'
-          citation: '53 P.S. § 65406(a)'
+          quote: the electors of each township shall elect one tax collector to serve for a term of four years, except when vacancies create shorter terms, from the first Monday of January after the election.
+          citation: 53 P.S. § 65406(a)
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
@@ -1111,13 +1434,54 @@ government_types:
           - power: public-fund-investment
             relevance: 1
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM
-            quote: "Within sixty days of the effective date of this section, a tax collector shall open an account which includes the name of an office, title or position and may include the name of the municipality for which the tax collector was elected or appointed. No payment of taxes shall be deposited into an account bearing only an individual's name."
-            citation: '72 P.S. § 5511.5b (Local Tax Collection Law § 5.2)'
-        pay: { local: true }
+            quote: Within sixty days of the effective date of this section, a tax collector shall open an account which includes the name of an office, title or position and may include the name of the municipality for which the tax collector was elected or appointed. No payment of taxes shall be deposited into an account bearing only an individual's name.
+            citation: 72 P.S. § 5511.5b (Local Tax Collection Law § 5.2)
+        pay:
+          local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: elector of the township (Second Class Townships; non-home-rule First Class Townships require a registered elector under 73 Pa.C.S. § 1701(a)(1); check home rule charter if applicable)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: No person is eligible for the office of supervisor, auditor or tax collector in any township unless that person is an elector of the township.
+            citation: 53 P.S. § 65401
+          - kind: registered_voter
+            value: registered elector of the township (First Class Townships without a home rule charter)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
+            quote: Only a registered elector of a township may be eligible to an elective office in the township.
+            citation: 73 Pa.C.S. § 1701(a)(1)
+          - kind: residency
+            value: resident of the township continuously for at least one year immediately preceding the election (Second Class Townships; active military service counts as residence under 53 Pa.C.S. § 1142)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: Tax collectors shall reside in the township from which elected and shall have resided in that township continuously for at least one year immediately preceding their election.
+            citation: 53 P.S. § 65406(a); 53 Pa.C.S. § 1142
+          - kind: residency
+            value: resident of the township (or of the ward, for a ward office) continuously for at least one year immediately before the election (First Class Townships without a home rule charter; active military service counts under 53 Pa.C.S. § 1142)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
+            quote: has resided in the township or ward continuously for at least one year immediately prior to the officer's election or appointment
+            citation: 73 Pa.C.S. § 1701(a)(2); 53 Pa.C.S. § 1142
+          - kind: other
+            value: first-time candidate must file a PA State Police criminal history record report (obtained within one year) with the nomination petition; incumbents seeking re-election are exempt under § 4.5(g.1)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM
+            quote: An individual filing a nomination petition or papers for the office of tax collector to the county board of elections under the act of June 3, 1937 (P.L.1333, No.320), known as the "Pennsylvania Election Code," shall include the following information obtained within one year prior to filing the petition or papers
+            citation: Local Tax Collection Law (1945 Act 394) § 4.5(a), (d), (g.1)
+          - kind: other
+            value: must complete the state basic training program and pass the basic qualification examination before taking the oath of office
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM
+            quote: before taking the oath of office, an individual elected to the office of tax collector shall complete the basic training program provided by the department and pass the basic qualification examination
+            citation: Local Tax Collection Law (1945 Act 394) § 4.6(e)(1)
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold more than one elective township office at the same time
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: No person shall at the same time hold more than one elective township office.
+            citation: 53 P.S. § 65402(a)
+          - kind: outside_employment_ban
+            value: may not hold the position of township police officer (incompatible with supervisor, auditor, tax collector, and manager)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: The position of police officer is incompatible with the office of supervisor, auditor, tax collector and manager.
+            citation: 53 P.S. § 66902 (1933 Act 69 § 1902)
         district: null
         wikidata_position: null
         roster_url: null
@@ -1159,10 +1523,16 @@ government_types:
           citation: 53 P.S. § 65404(a)
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
-          quote: 'at each municipal election, the electors of each township shall elect one auditor to serve for a term of six years from the first Monday of January after the election.'
-          citation: '53 P.S. § 65404(a)'
+          quote: at each municipal election, the electors of each township shall elect one auditor to serve for a term of six years from the first Monday of January after the election.
+          citation: 53 P.S. § 65404(a)
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
@@ -1171,18 +1541,47 @@ government_types:
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
         powers:
-          # The board sets pay only for supervisors working as township employees (§ 606(a)).
           - power: public-employee-bargaining
             relevance: 1
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
-            quote: 'The board of auditors shall determine the compensations for the current year authorized in section 606 for supervisors employed by the township.'
-            citation: '53 P.S. § 65901(a), pay for supervisors employed by the township under § 65606(a)'
+            quote: The board of auditors shall determine the compensations for the current year authorized in section 606 for supervisors employed by the township.
+            citation: 53 P.S. § 65901(a), pay for supervisors employed by the township under § 65606(a)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: elector of the township (applies in Second Class Townships and the few First Class Townships without an appointed independent auditor under 73 Pa.C.S. § 1703(a)(3)(ii))
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: No person is eligible for the office of supervisor, auditor or tax collector in any township unless that person is an elector of the township.
+            citation: 53 P.S. § 65401
+          - kind: registered_voter
+            value: registered elector of the township (First Class Townships without a home rule charter or appointed independent auditor)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
+            quote: Only a registered elector of a township may be eligible to an elective office in the township.
+            citation: 73 Pa.C.S. § 1701(a)(1)
+          - kind: residency
+            value: resident of the township continuously for at least one year immediately preceding the election (Second Class Townships; active military service counts as residence under 53 Pa.C.S. § 1142)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: Auditors shall reside in the township from which elected and shall have resided in that township continuously for at least one year immediately preceding their election.
+            citation: 53 P.S. § 65404(a); 53 Pa.C.S. § 1142
+          - kind: residency
+            value: resident of the township (or of the ward, for a ward office) continuously for at least one year immediately before the election (First Class Townships without a home rule charter; active military service counts under 53 Pa.C.S. § 1142)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/73/73.HTM
+            quote: has resided in the township or ward continuously for at least one year immediately prior to the officer's election or appointment
+            citation: 73 Pa.C.S. § 1701(a)(2); 53 Pa.C.S. § 1142
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other elective or appointive township office or position, or be an employee of the township
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: No auditor shall at the same time hold any other elective or appointive township office or position or be an employe of the township for which he has been elected or appointed.
+            citation: 53 P.S. §§ 65402(a), 65404(b)
+          - kind: outside_employment_ban
+            value: may not hold the position of township police officer (incompatible with supervisor, auditor, tax collector, and manager)
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: The position of police officer is incompatible with the office of supervisor, auditor, tax collector and manager.
+            citation: 53 P.S. § 66902 (1933 Act 69 § 1902)
         district: null
         wikidata_position: null
         roster_url: null

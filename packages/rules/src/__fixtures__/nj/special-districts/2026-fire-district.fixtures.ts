@@ -26,7 +26,7 @@ export const fixture: RulesFixture = {
       office: FIRE_COMMISSIONER,
       contest: { date: '2026-02-21', kind: 'general', party: null },
       expect: [
-        { track: 'nonpartisan', opensOn: null, closesOn: '2026-01-23', closesTime: null },
+        { track: 'nonpartisan', opensOn: 'not_set_by_law', closesOn: '2026-01-23', closesTime: null },
       ],
       quote:
         'January 23 Nomination Petition Filing Deadline for Fire District Elections (29 days before election) N.J.S.A. 40A:14-71',

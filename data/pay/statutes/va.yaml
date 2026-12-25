@@ -24,3 +24,45 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+
+  - key: va-county-commonwealths-attorney-full-time
+    office_types:
+      - district-attorney
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-commonwealths-attorney$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 35001
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter16/section15.2-1628/
+      quote: 'In counties having a population of more than 35,000, attorneys for the Commonwealth and all assistant attorneys for the Commonwealth ... shall devote full time to their duties, and shall not engage in the private practice of law.'
+      citation: 'Va. Code § 15.2-1628(A)'
+    hours_per_week: null
+    note: null
+
+  - key: va-city-commonwealths-attorney-full-time
+    office_types:
+      - district-attorney
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^city-commonwealths-attorney$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 35001
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter16/section15.2-1630/
+      quote: 'In cities having a population of more than 35,000, attorneys for the Commonwealth and all assistant attorneys for the Commonwealth ... shall devote full time to their duties, and shall not engage in the private practice of law'
+      citation: 'Va. Code § 15.2-1630'
+    hours_per_week: null
+    note: null

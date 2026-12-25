@@ -1,0 +1,174 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "0a7cf780-f801-4932-860a-590f3600fa51",
+  "prevIds": [
+    "afa75eba-d2b1-4344-99b6-fd16961d45cf"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "pay_min_cents"
+      ],
+      "writes": [
+        "s|col|public.offices.pay_min_cents",
+        "n|col|public.offices.pay_min_cents",
+        "e|col|public.offices.pay_min_cents"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "pay_min_period"
+      ],
+      "writes": [
+        "s|col|public.offices.pay_min_period",
+        "n|col|public.offices.pay_min_period",
+        "e|col|public.offices.pay_min_period"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "pay_min_annual_cents"
+      ],
+      "writes": [
+        "s|col|public.offices.pay_min_annual_cents",
+        "n|col|public.offices.pay_min_annual_cents",
+        "e|col|public.offices.pay_min_annual_cents"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "offices"
+      ],
+      "writes": [
+        "s|ck|public.offices.offices_pay_min_period_check",
+        "n|ck|public.offices.offices_pay_min_period_check",
+        "e|ck|public.offices.offices_pay_min_period_check",
+        "n|con|public.offices.offices_pay_min_period_check"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.pay_min_period"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "offices"
+      ],
+      "writes": [
+        "s|ck|public.offices.offices_pay_min_cents_check",
+        "n|ck|public.offices.offices_pay_min_cents_check",
+        "e|ck|public.offices.offices_pay_min_cents_check",
+        "n|con|public.offices.offices_pay_min_cents_check"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.pay_min_cents",
+        "n|col|public.offices.pay_min_annual_cents"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "pay_min_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "pay_min_period",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "pay_min_annual_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_pay_min_period_check",
+        "value": "\"pay_min_period\" in ('meeting', 'day', 'month', 'year')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_pay_min_cents_check",
+        "value": "\"pay_min_cents\" >= 0 and \"pay_min_annual_cents\" >= 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

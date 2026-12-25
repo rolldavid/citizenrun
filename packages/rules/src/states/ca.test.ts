@@ -5,7 +5,7 @@ import { fixture as GENERAL_2022 } from '../__fixtures__/ca/2022-general.fixture
 import { fixture as GENERAL_2026 } from '../__fixtures__/ca/2026-general.fixtures.ts';
 import { CA_FAMILY_FIXTURES, CA_FIXTURES } from '../__fixtures__/ca/index.ts';
 import { COURT_OF_APPEAL } from '../__fixtures__/ca/offices.ts';
-import { WEDNESDAY, daysBefore, isBusinessDay, roll } from '../dates.ts';
+import { FRIDAY, daysBefore, isBusinessDay, roll } from '../dates.ts';
 import { fixtureOffice, runStateRulesSuite } from '../testing/check-fixtures.ts';
 import type { RuleDeclaration, StateSuiteInput } from '../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef, TrackOut } from '../types.ts';
@@ -35,11 +35,18 @@ const DECLARED_RULES: readonly RuleDeclaration[] = [
     id: 'ca.ca_voter_nominated.nonpartisan',
     trackSet: 'ca_voter_nominated',
     track: 'nonpartisan',
+    // From 2027 (SB 715), Elections Code § 8020(b) closes on the 95th day before a Tuesday
+    // primary, a Friday from 27 November to 3 December (March) or 27 February to 5 March (June).
+    // Before the presidential primary of Tuesday 2 March 2032, the 95th day is Friday 28 November
+    // 2031, the Friday after Thanksgiving (Elections Code § 15), so it rolls to Monday 1 December 2031.
     rolled: {
-      never: true,
-      fields: ['closesOn'],
+      published: false,
+      fields: [{ field: 'closesOn', weekday: FRIDAY }],
+      direction: 'next_business_day',
+      searchedYears: [2016, 2018, 2020, 2022, 2024, 2026],
+      rollCase: { year: 2032, field: 'closesOn', unrolled: '2031-11-28', expected: '2031-12-01' },
       reason:
-        'Elections Code 8020(b) closes on the 88th day before a Tuesday primary, a Friday from 4 to 11 December or 6 to 12 March, which no holiday of Government Code 6700 or 6701 reaches.',
+        'From 2027 Elections Code 8020(b) closes on the 95th day before a Tuesday primary, a Friday that hits the Friday after Thanksgiving before the 2 March 2032 presidential primary; pre-2027 calendars used day 88 and showed no roll.',
     },
   },
   {
@@ -58,10 +65,13 @@ const DECLARED_RULES: readonly RuleDeclaration[] = [
     trackSet: 'ca_party_committee',
     track: 'party_primary',
     rolled: {
-      never: true,
-      fields: ['closesOn'],
+      published: false,
+      fields: [{ field: 'closesOn', weekday: FRIDAY }],
+      direction: 'next_business_day',
+      searchedYears: [2016, 2020, 2024],
+      rollCase: { year: 2032, field: 'closesOn', unrolled: '2031-11-28', expected: '2031-12-01' },
       reason:
-        'Elections Code 8020(b) closes on the 88th day before the presidential primary, a Friday from 4 to 11 December or 6 to 12 March, which no holiday of Government Code 6700 or 6701 reaches.',
+        'From 2027 Elections Code 8020(b) closes on the 95th day before the presidential primary, a Friday that hits the Friday after Thanksgiving before the 2 March 2032 primary; pre-2027 calendars used day 88 and showed no roll.',
     },
   },
   {
@@ -85,19 +95,14 @@ const DECLARED_RULES: readonly RuleDeclaration[] = [
     id: 'ca.ca_superior_court.nonpartisan',
     trackSet: 'ca_superior_court',
     track: 'nonpartisan',
-    // The 118th day before a Tuesday primary is a Wednesday: 4 to 10 February before a June
-    // primary, 5 to 11 November before a March one. Veterans Day (Government Code § 6700) is that
-    // Wednesday when the primary falls on 8 March, first in 2044 after the searched years: the
-    // primary of Tuesday 8 March 2044 puts the 118th day on Wednesday 11 November 2043, and
-    // Elections Code § 15 moves it to Thursday 12 November 2043. Worked by hand, never a fixture.
+    // Pre-2027, day 118 fell in Nov 5–11 or Feb 4–10 (no holiday in 2016–2026). From 2027 (SB 715),
+    // day 125 before a Tuesday primary is a Wednesday from 28 October to 3 November (March) or
+    // 28 January to 3 February (June), which no holiday of Government Code §§ 6700–6701 reaches.
     rolled: {
-      published: false,
-      fields: [{ field: 'closesOn', weekday: WEDNESDAY }],
-      direction: 'next_business_day',
-      searchedYears: [2016, 2018, 2020, 2024, 2026],
-      rollCase: { year: 2044, field: 'closesOn', unrolled: '2043-11-11', expected: '2043-11-12' },
+      never: true,
+      fields: ['closesOn'],
       reason:
-        'Elections Code 8023 closes the declaration of intention on the 118th day, a Wednesday that Veterans Day reaches first before the primary of 8 March 2044; no county calendar of 2016 to 2026 shows it moved.',
+        'From 2027 Elections Code 8023(a) closes on the 125th day before a Tuesday primary, a Wednesday from 28 October to 3 November or 28 January to 3 February, which no California holiday reaches (and 2016 to 2026 primaries never landed day 118 on a holiday).',
     },
   },
 ];
@@ -214,8 +219,9 @@ describe('CA rules module', () => {
           caRules.filingTracks({ office: committee, contest }),
           'party_primary',
         );
-        expect(primary.opensOn?.value).toBe(daysBefore('2028-03-07', 158));
-        expect(primary.closesOn.value).toBe(daysBefore('2028-03-07', 88));
+        // From 2027 (SB 715): 165th day to 95th day (2027-09-24 to 2027-12-03).
+        expect(primary.opensOn?.value).toBe('2027-09-24');
+        expect(primary.closesOn.value).toBe('2027-12-03');
       }
       expect(caRules.contests({ office: committee, year: 2026 })).toEqual([]);
     });
@@ -316,8 +322,9 @@ describe('CA rules module', () => {
           caRules.filingTracks({ office: district, contest: general }),
           'nonpartisan',
         );
-        expect(declaration.opensOn?.value).toBe(daysBefore('2027-11-02', 113));
-        expect(declaration.closesOn.value).toBe(daysBefore('2027-11-02', 88));
+        // From 2027 (SB 715): 120th day to 95th day (2027-07-05 to 2027-07-30).
+        expect(declaration.opensOn?.value).toBe('2027-07-05');
+        expect(declaration.closesOn.value).toBe('2027-07-30');
       }
       const school = office({ ...district, jurisdictionKind: 'school_district' });
       expect(caRules.contests({ office: school, year: 2027 })[0]?.dateCitation.citation).toBe(
@@ -395,8 +402,8 @@ describe('CA rules module', () => {
       expect(intention2018.closesOn.value).toBe('2018-02-07');
       expect(intention2018.closesTime?.value).toBe('17:00');
       expect(intention2018.closesTime?.citation.quote).toContain('5:00 p.m.');
-      // Unfixtured: the primary of 4 June 2030; 127 days before is Monday 28 January, 118 days
-      // before Wednesday 6 February.
+      // Unfixtured (from 2027, SB 715): the primary of 4 June 2030; 134 days before is
+      // Monday 21 January, 125 days before Wednesday 30 January.
       const [primary2030, general2030] = caRules.contests({ office: judge, year: 2030 });
       expect(primary2030?.date).toBe('2030-06-04');
       if (primary2030 !== undefined) {
@@ -404,8 +411,8 @@ describe('CA rules module', () => {
           caRules.filingTracks({ office: judge, contest: primary2030 }),
           'nonpartisan',
         );
-        expect(intention2030.opensOn?.value).toBe('2030-01-28');
-        expect(intention2030.closesOn.value).toBe('2030-02-06');
+        expect(intention2030.opensOn?.value).toBe('2030-01-21');
+        expect(intention2030.closesOn.value).toBe('2030-01-30');
       }
       // The general files nothing, and a judge with no stated term has no contest (D-923).
       if (general2030 !== undefined) {
@@ -424,25 +431,16 @@ describe('CA rules module', () => {
     });
   });
 
-  it('the declaration of intention moves off Veterans Day', async () => {
+  it('the 2032 primary close rolls off the Friday after Thanksgiving under SB 715', async () => {
     await eachZone(() => {
-      const judge = office({
-        templateKey: 'superior-court-judge',
-        officeTypeId: 'trial-judge',
-        jurisdictionKind: 'county',
-        schedule: 'ca_judicial',
-        trackSet: 'ca_superior_court',
-        termYears: 6,
-      });
-      // Tuesday 8 March 2044: the 118th day before is Wednesday 11 November 2043, Veterans Day.
-      const primary2044: ContestRef = { date: '2044-03-08', kind: 'primary', party: null };
-      expect(caRules.contests({ office: judge, year: 2044 })[0]?.date).toBe('2044-03-08');
-      const intention = track(
-        caRules.filingTracks({ office: judge, contest: primary2044 }),
+      // Tuesday 2 March 2032: the 95th day before is Friday 28 November 2031 (day after Thanksgiving).
+      const primary2032: ContestRef = { date: '2032-03-02', kind: 'primary', party: null };
+      const main = track(
+        caRules.filingTracks({ office: office({}), contest: primary2032 }),
         'nonpartisan',
       );
-      expect(intention.opensOn?.value).toBe('2043-11-02');
-      expect(intention.closesOn.value).toBe('2043-11-12');
+      expect(main.opensOn?.value).toBe('2031-11-03');
+      expect(main.closesOn.value).toBe('2031-12-01');
     });
   });
 
@@ -1039,9 +1037,134 @@ describe('California statutory filing fees and district withdrawals', () => {
         contest: { date: '2027-11-02', kind: 'general', party: null },
       });
       const udelMain = track(udelTracks, 'nonpartisan');
-      expect(udelMain.withdrawalDeadline?.value).toBe('2027-08-06');
+      expect(udelMain.closesOn.value).toBe('2027-07-30');
+      expect(udelMain.withdrawalDeadline?.value).toBe('2027-07-30');
       expect(udelMain.withdrawalDeadline?.citation.citation).toBe('Cal. Elections Code § 10510(a)');
       expect(track(udelTracks, 'write_in').fee?.value).toEqual({ kind: 'none' });
+    });
+  });
+
+  it('applies 2027 SB 715, SB 1431, and SB 1394 rules while preserving pre-2027 dates', async () => {
+    await eachZone(() => {
+      // (a) November 2027 UDEL & school & city elections: 120–95 days (2027-07-05 to 2027-07-30).
+      const nov2027: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
+      const district = office({
+        templateKey: 'healthcare-district-director',
+        officeTypeId: 'hospital-district-board',
+        jurisdictionKind: 'special_district',
+        schedule: 'ca_udel_odd',
+        trackSet: 'ca_local_nonpartisan',
+        termYears: 4,
+      });
+      const districtTrack = track(
+        caRules.filingTracks({ office: district, contest: nov2027 }),
+        'nonpartisan',
+      );
+      expect(districtTrack.opensOn?.value).toBe('2027-07-05');
+      expect(districtTrack.closesOn.value).toBe('2027-07-30');
+      expect(districtTrack.withdrawalDeadline?.value).toBe('2027-07-30');
+      expect(districtTrack.closesOn.citation.citation).toBe('Cal. Elections Code § 10510(a)');
+
+      const school = office({
+        templateKey: 'school-board-member',
+        officeTypeId: 'school-board',
+        jurisdictionKind: 'school_district',
+        schedule: 'ca_udel_odd',
+        trackSet: 'ca_local_nonpartisan',
+        termYears: 4,
+      });
+      const schoolTrack = track(
+        caRules.filingTracks({ office: school, contest: nov2027 }),
+        'nonpartisan',
+      );
+      expect(schoolTrack.opensOn?.value).toBe('2027-07-05');
+      expect(schoolTrack.closesOn.value).toBe('2027-07-30');
+      expect(schoolTrack.closesOn.citation.citation).toBe('Cal. Elections Code § 10603(a)');
+
+      const city = office({
+        templateKey: 'city-council',
+        officeTypeId: 'city-council',
+        jurisdictionKind: 'city',
+        schedule: 'ca_local_general',
+        trackSet: 'ca_local_nonpartisan',
+        termYears: 4,
+      });
+      const cityTrack2027 = track(
+        caRules.filingTracks({ office: city, contest: nov2027 }),
+        'nonpartisan',
+      );
+      expect(cityTrack2027.opensOn?.value).toBe('2027-07-05');
+      expect(cityTrack2027.closesOn.value).toBe('2027-07-30');
+      expect(cityTrack2027.closesOn.citation.citation).toBe('Cal. Elections Code § 10220');
+      expect(cityTrack2027.whereToFile?.value).toBe('the city elections official');
+
+      // (b) March 2028 primary: 120–95 days (2027-11-08 to 2027-12-03) and fixed minimum signatures.
+      const primary2028: ContestRef = { date: '2028-03-07', kind: 'primary', party: null };
+      const assembly2028 = track(
+        caRules.filingTracks({ office: office({}), contest: primary2028 }),
+        'nonpartisan',
+      );
+      expect(assembly2028.opensOn?.value).toBe('2027-11-08');
+      expect(assembly2028.closesOn.value).toBe('2027-12-03');
+      expect(assembly2028.signatures?.value).toEqual({ kind: 'fixed', count: 40 });
+      expect(assembly2028.signatures?.citation.quote).toContain('at least 40');
+
+      // Superior court judge declaration of intention in 2028: 134–125 days (2027-10-25 to 2027-11-03).
+      const judge = office({
+        templateKey: 'superior-court-judge',
+        officeTypeId: 'trial-judge',
+        jurisdictionKind: 'county',
+        schedule: 'ca_judicial',
+        trackSet: 'ca_superior_court',
+        termYears: 6,
+      });
+      const judge2028 = track(
+        caRules.filingTracks({ office: judge, contest: primary2028 }),
+        'nonpartisan',
+      );
+      expect(judge2028.opensOn?.value).toBe('2027-10-25');
+      expect(judge2028.closesOn.value).toBe('2027-11-03');
+      expect(judge2028.signatures?.value).toEqual({ kind: 'fixed', count: 20 });
+
+      // (c) Pre-2027 (2026) elections preserve the old 113–88 / 127–118 windows and ranges.
+      const assembly2026 = track(
+        caRules.filingTracks({ office: office({}), contest: PRIMARY_2026 }),
+        'nonpartisan',
+      );
+      expect(assembly2026.opensOn?.value).toBe('2026-02-09');
+      expect(assembly2026.closesOn.value).toBe('2026-03-06');
+      expect(assembly2026.signatures?.value).toEqual({ kind: 'range', min: 40, max: 60 });
+
+      const nov2026: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+      const cityTrack2026 = track(
+        caRules.filingTracks({ office: city, contest: nov2026 }),
+        'nonpartisan',
+      );
+      expect(cityTrack2026.opensOn?.value).toBe('2026-07-13');
+      expect(cityTrack2026.closesOn.value).toBe('2026-08-07');
+
+      // 2027+ holidays move Farmworkers Day to April 10 and add Sylvia Mendez Day on April 14.
+      const dates2026 = caRules.holidays(2026).holidays.map((h) => h.date);
+      expect(dates2026).toContain('2026-03-31');
+      expect(dates2026).not.toContain('2026-04-10');
+      expect(dates2026).not.toContain('2026-04-14');
+
+      const dates2027 = caRules.holidays(2027).holidays.map((h) => h.date);
+      expect(dates2027).not.toContain('2027-03-31');
+      expect(dates2027).toContain('2027-04-10');
+      expect(dates2027).toContain('2027-04-14');
+
+      // 2027+ run plans reflect the 95th-day close.
+      const judgePlan2027 = caRules.runPlan('trial-judge', 'nonpartisan', '2027-10-25');
+      expect(judgePlan2027).not.toBeNull();
+      if (judgePlan2027 !== null) {
+        assertRunPlanTemplate(judgePlan2027, 'CA');
+        expect(judgePlan2027.steps.find((s) => s.id === 'file_paperwork')?.offsetDays).toBe(-95);
+      }
+      const statePlan2027 = caRules.runPlan('state-house', 'nonpartisan', '2027-11-08');
+      expect(
+        statePlan2027?.steps.find((s) => s.id === 'collect_signatures')?.note?.quote,
+      ).toContain('95th day');
     });
   });
 });

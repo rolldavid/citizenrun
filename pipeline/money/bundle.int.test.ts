@@ -322,7 +322,7 @@ describe('runMoneyBundle', () => {
       JSON.parse(Buffer.from((await inner.getBytes(manifestKey)) ?? []).toString('utf8')),
     );
     expect(manifest.schema_revision).toBe(BUNDLE_SCHEMA_REVISION);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(32);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(34);
     // The money kind's state lobbying file is a revision this build writes and loads (DL-S26).
     expect(STATE_LOBBYING_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
     const pointer = KindPointerSchema.parse(
@@ -1515,5 +1515,22 @@ describe('the winners benchmark', () => {
     expect(outcome.published).toBe(VERSION);
     expect(outcome.result.checks.some((check) => check.name === 'money_gate_17')).toBe(false);
     expect(await keysOf(bucket, `bundles/${VERSION}/money_win_benchmarks`)).toEqual([]);
+  });
+
+  it('skips categoryChecks when an earlier cheap gate fails', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket, {
+      files: {
+        money_receipts: buildFiles({ nn: '01', file: 'money_receipts' })['money_receipts'] ?? [],
+      },
+    });
+    await writeCategoryInputs(bucket);
+    const { outcome, events } = await runWithLog(bucket);
+    expect(outcome.published).toBeNull();
+    expect(failedNames(outcome)).toContain('money_gate_01');
+    const checkNames = outcome.result.checks.map((check) => check.name);
+    expect(checkNames).not.toContain('money_gate_16');
+    expect(checkNames).not.toContain('category_five_rule');
+    expect(events().some((line) => line['event'] === 'categories.federal_cells')).toBe(false);
   });
 });

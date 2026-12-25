@@ -7,6 +7,7 @@
 // only on the office's derived cycle (D-923, D-942). From 2026 an incumbent files seven days before
 // the other candidates (ORS 260.034).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { orLocalCertification } from '../statutory-certification.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import {
   SATURDAY,
@@ -383,8 +384,6 @@ export const orCourtsPart: StateRulesPart = {
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: contestRef }, holidays) =>
     filingTracks(office, contestRef, holidays),
-  // The Secretary of State canvasses and certifies "not later than the 37th day after any election"
-  // (ORS 254.555(1)); no section read fixes the day (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }, holidays) => orLocalCertification(contest, holidays),
   runPlan,
 };

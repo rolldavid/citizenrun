@@ -244,6 +244,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-733.26
             quote: He shall be an elector of the village.
             citation: R.C. 733.26
+          - kind: residency
+            value: resident of the municipality
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -300,6 +305,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-733.42
             quote: Each municipal treasurer shall be an elector of the municipal corporation.
             citation: R.C. 733.42
+          - kind: residency
+            value: resident of the municipality
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -523,6 +533,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-733.26
             quote: He shall be an elector of the village.
             citation: R.C. 733.26
+          - kind: residency
+            value: resident of the municipality
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -575,6 +590,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-733.42
             quote: Each municipal treasurer shall be an elector of the municipal corporation.
             citation: R.C. 733.42
+          - kind: residency
+            value: resident of the municipality
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -642,6 +662,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-733.02
             quote: He shall be an elector of the city.
             citation: R.C. 733.02
+          - kind: residency
+            value: resident of the municipality
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1876,6 +1901,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-733.09
             quote: The president of the legislative authority shall be an elector of the city,
             citation: R.C. 733.09(A)
+          - kind: residency
+            value: resident of the municipality
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1928,6 +1958,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-733.10
             quote: He shall be an elector of the city.
             citation: R.C. 733.10
+          - kind: residency
+            value: resident of the municipality
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1980,6 +2015,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-733.42
             quote: Each municipal treasurer shall be an elector of the municipal corporation.
             citation: R.C. 733.42
+          - kind: residency
+            value: resident of the municipality
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2032,6 +2072,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-733.49
             quote: He shall be an elector of the city.
             citation: R.C. 733.49
+          - kind: residency
+            value: resident of the municipality
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2141,6 +2186,11 @@ government_types:
             source_url: https://www.reynoldsburg.gov/305/Reynoldsburg-City-Charter
             quote: 'electors of the City at the time they file'
             citation: Reynoldsburg Charter sec. 3.03
+          - kind: residency
+            value: resident of the municipality
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2257,6 +2307,11 @@ government_types:
             source_url: https://www.reynoldsburg.gov/305/Reynoldsburg-City-Charter
             quote: 'electors of the City at the time they file'
             citation: Reynoldsburg Charter sec. 3.03 and 3.04(a)
+          - kind: residency
+            value: resident of the municipality
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -3195,7 +3250,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the city'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -3266,7 +3331,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the city'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -3338,7 +3413,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the city'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -3410,7 +3495,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the city'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -3489,7 +3584,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the city'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -3591,7 +3696,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the township'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the township'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -3655,7 +3770,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the township'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the township'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null

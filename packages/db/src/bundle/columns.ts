@@ -139,6 +139,8 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['government_employees_fte', 'int'],
     ['government_employees_year', 'int'],
     ['census_active', 'bool'],
+    ['ended_on', 'date'],
+    ['successor_id', 'uuid'],
     ['field_meta', 'jsonb'],
     ['retired_at', 'timestamptz'],
   ),
@@ -178,6 +180,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['title', 'text'],
     ['placeholder', 'bool'],
     ['seats', 'int'],
+    ['seats_known', 'bool'],
     ['body_size', 'int'],
     ['seats_up_next', 'int'],
     ['vacant_seats_up_next', 'int'],
@@ -194,6 +197,9 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['pay_max_cents', 'bigint'],
     ['pay_max_period', 'text'],
     ['pay_max_annual_cents', 'bigint'],
+    ['pay_min_cents', 'bigint'],
+    ['pay_min_period', 'text'],
+    ['pay_min_annual_cents', 'bigint'],
     ['benefits', 'text[]'],
     ['hours_per_week', 'numeric'],
     ['full_time', 'bool'],
@@ -295,6 +301,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['since', 'date'],
     ['until', 'date'],
     ['term_end', 'date'],
+    ['term_ended_on', 'date'],
     ['field_meta', 'jsonb'],
     ['seat_up_next', 'bool'],
     ['term_limited', 'bool'],
@@ -537,6 +544,25 @@ function buildObject(alias: string, names: readonly string[], asText: boolean): 
 export function beforeObject(table: LoaderTable, alias: string): SQL {
   const names = loaderColumnNames(table);
   return names.length === 0 ? sql`null::jsonb` : buildObject(alias, names, false);
+}
+
+/**
+ * `beforeObject` without the columns whose value stays: those equal to `incoming(name)`, the value the
+ * load is about to write, and those it gives as null (a key column, which never changes).
+ */
+export function changedBeforeObject(
+  table: LoaderTable,
+  alias: string,
+  incoming: (name: string) => SQL | null,
+): SQL {
+  const same = loaderColumnNames(table).map((name) => {
+    const next = incoming(name);
+    return next === null
+      ? nameLiteral(name)
+      : sql`case when ${sql.identifier(alias)}.${sql.identifier(name)} is not distinct from ${next}
+          then ${nameLiteral(name)} end`;
+  });
+  return sql`(${beforeObject(table, alias)} - array_remove(array[${sql.join(same, sql`, `)}]::text[], null))`;
 }
 
 /** jsonb_build_object over KEY_COLUMNS, values cast to text. */

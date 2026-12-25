@@ -5,6 +5,7 @@ import {
   IsoInstantSchema,
   RefIdSchema,
   StateCodeSchema,
+  effectiveOpeningDate,
 } from '@citizenrun/shared';
 import type { BResult, FreshnessFamily } from '@citizenrun/shared';
 import { BRecordBodySchema } from '@citizenrun/shared/kinds';
@@ -91,10 +92,23 @@ const ByOfficeTypeSchema = z.strictObject({
   confidence: z.strictObject({ high: n, medium: n, low: n }),
   // D-942: written by every bundle from the data lane; absent in a report written before it.
   pay_max_known: n.optional(),
+  pay_min_known: n.optional(),
   benefits_known: n.optional(),
   full_time_known: n.optional(),
   /** Offices whose pay proof is High. */
   pay_high: n.optional(),
+  /** Current holders whose party is known on a non-nonpartisan office. */
+  party_known: n.optional(),
+  /** Current holders on an office that is nonpartisan by law. */
+  party_nonpartisan_office: n.optional(),
+  /** Current holders without a party on a partisan or law-unknown office. */
+  party_unknown: n.optional(),
+  /** Current holders whose party proof names a second source. */
+  party_two_sources: n.optional(),
+  /** Current holders whose party proof records a conflicting source value. */
+  party_conflict: n.optional(),
+  /** Offices of this type with no statutory partisan answer recorded. */
+  partisan_law_missing: n.optional(),
 });
 
 /**
@@ -431,13 +445,15 @@ function freshnessCounts(
   const counts = Object.fromEntries(
     FRESHNESS_FAMILIES.map((family) => [family, { fields: 0, past_target: 0 }]),
   ) as Record<FreshnessFamily, { fields: number; past_target: number }>;
-  const windowOpen = rows.filing_tracks.some(
-    (track) =>
-      track.opens_on !== null &&
+  const windowOpen = rows.filing_tracks.some((track) => {
+    const opensOn = effectiveOpeningDate(track);
+    return (
+      opensOn !== null &&
       track.closes_on !== null &&
-      track.opens_on <= ctx.today &&
-      ctx.today <= track.closes_on,
-  );
+      opensOn <= ctx.today &&
+      ctx.today <= track.closes_on
+    );
+  });
   const fields: FreshnessRow[] = [];
   for (const table of FRESHNESS_TABLES) {
     for (const row of rows[table]) fields.push(freshnessRow(table, state, row));
@@ -513,6 +529,8 @@ export async function bundleWindows(
                 electionDate: election.election_date,
                 opensOn: track.opens_on,
                 closesOn: track.closes_on,
+                petitionOpens: track.petition_opens,
+                ...(track.opening_basis !== undefined ? { openingBasis: track.opening_basis } : {}),
               },
             ]
           : [];
@@ -852,6 +870,46 @@ export function partyCounts(
 }
 
 /**
+ * The party counters broken down by office type over a state's current holders (`until` null) and
+ * offices (`partisan_law_missing`).
+ */
+export function partyCountsByOfficeType(
+  rows: Pick<AssembledRows, 'offices' | 'people' | 'officeholders'>,
+): Record<string, Record<PartyCounter | 'partisan_law_missing', number>> {
+  const result: Record<string, Record<PartyCounter | 'partisan_law_missing', number>> = {};
+  const entryOf = (type: string): Record<PartyCounter | 'partisan_law_missing', number> =>
+    (result[type] ??= {
+      party_known: 0,
+      party_nonpartisan_office: 0,
+      party_two_sources: 0,
+      party_conflict: 0,
+      party_unknown: 0,
+      partisan_law_missing: 0,
+    });
+  const offices = new Map(rows.offices.map((office) => [office.source_key, office]));
+  for (const office of rows.offices) {
+    const entry = entryOf(office.office_type_id);
+    if (office.partisan === null) entry.partisan_law_missing += 1;
+  }
+  const people = new Map(rows.people.map((person) => [person.source_key, person]));
+  for (const holder of rows.officeholders) {
+    if (holder.until !== null) continue;
+    const office = offices.get(holder.office_key);
+    if (office === undefined) continue;
+    const entry = entryOf(office.office_type_id);
+    const person = people.get(holder.person_key);
+    const party = person?.party ?? null;
+    if (office.partisan === false) entry.party_nonpartisan_office += 1;
+    else if (party !== null) entry.party_known += 1;
+    else entry.party_unknown += 1;
+    const proof = party === null ? undefined : person?.field_meta?.party;
+    if (proof?.second_source_url !== undefined) entry.party_two_sources += 1;
+    if ((proof?.conflict?.length ?? 0) > 0) entry.party_conflict += 1;
+  }
+  return result;
+}
+
+/**
  * Stage 1's voting district counters (PIPE-precincts), reported under their own names as every
  * other stage 1 counter is; with them the bundle's own `precinct_offices`.
  */
@@ -965,12 +1023,14 @@ function stateStats(
     list.push(row);
     rowsByOffice.set(row.office_key, list);
   }
+  const partyByType = partyCountsByOfficeType(rows);
   const typeOffices = new Map<string, string[]>();
   const byType: StateStats['by_office_type'] = {};
   for (const office of rows.offices) {
     const slugs = typeOffices.get(office.office_type_id) ?? [];
     slugs.push(office.slug);
     typeOffices.set(office.office_type_id, slugs);
+    const typeParty = partyByType[office.office_type_id];
     const entry = (byType[office.office_type_id] ??= {
       offices: 0,
       pay_known: 0,
@@ -984,10 +1044,19 @@ function stateStats(
       benefits_known: 0,
       full_time_known: 0,
       pay_high: 0,
+      party_known: typeParty?.party_known ?? 0,
+      party_nonpartisan_office: typeParty?.party_nonpartisan_office ?? 0,
+      party_unknown: typeParty?.party_unknown ?? 0,
+      party_two_sources: typeParty?.party_two_sources ?? 0,
+      party_conflict: typeParty?.party_conflict ?? 0,
+      partisan_law_missing: typeParty?.partisan_law_missing ?? 0,
     });
     entry.offices += 1;
     if (office.pay_annual_cents !== null || office.pay_amount_cents !== null) entry.pay_known += 1;
     if (office.pay_max_cents !== null) entry.pay_max_known = (entry.pay_max_known ?? 0) + 1;
+    if ((office.pay_min_cents ?? null) !== null) {
+      entry.pay_min_known = (entry.pay_min_known ?? 0) + 1;
+    }
     if (office.benefits !== null) entry.benefits_known = (entry.benefits_known ?? 0) + 1;
     if (office.full_time !== null) entry.full_time_known = (entry.full_time_known ?? 0) + 1;
     if (office.field_meta['pay_amount_cents']?.confidence === 'high') {

@@ -1,21 +1,27 @@
 import { posts, users, visiblePost } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { LANDING_OFFICES_MAX, LANDING_STRIP_MAX, localDateTimeIn } from '@citizenrun/shared';
-import type { LandingHighlights, LandingStripItem } from '@citizenrun/shared';
+import type { LandingHighlights, LandingStripItem, OfficeSummary } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Deps } from '../../deps.ts';
+import { createLastGood } from '../../lib/last-good.ts';
+import type { LastGood } from '../../lib/last-good.ts';
 import { errorClassOf } from '../../lib/process-errors.ts';
+import { isDatabaseBusy } from '../../lib/sql-state.ts';
 import { civicReadContextOf, loadCandidacyViews, loadOfficeSummaries } from '../civic/loaders.ts';
 import { loadPostViews } from '../posts/post-view.ts';
+import { degradedReadsOf } from '../usage/degraded-reads.ts';
 import { candidateStreamPage } from './candidate-stream.ts';
 import { NO_HOME } from './home-districts.ts';
+import { officeToKeep } from './kept-office.ts';
 import { postStreamPage } from './post-stream.ts';
 
 // E-EXP-07 (D-1088): a few offices whose filing closes soon, and a strip of public posts, filled up
 // with candidates who are running. Only ids are kept between requests: what is public is asked again
 // for each answer, so a post that is held or removed, an author who is suspended or a candidacy that
-// is reported is gone from the next one.
+// is reported is gone from the next one. While the database is too busy to say so, the strip is empty
+// and the offices are the last ones read.
 
 export const LANDING_OFFICES_KEEP_MS = 3_600_000;
 export const LANDING_STRIP_KEEP_MS = 300_000;
@@ -50,6 +56,18 @@ export const LANDING_OFFICE_TYPES = [
   'water-district-board',
 ] as const;
 
+/** Kinds of office few visitors could run for: they need a law degree, or no filing fills them. */
+const LANDING_NEVER_TYPES = [
+  'attorney-general',
+  'district-attorney',
+  'party-committee',
+  'party-precinct-committee',
+  'state-appellate-judge',
+  'trial-judge',
+  'us-president',
+  'us-vice-president',
+] as const;
+
 /** A stored requirement that names a licence, a bar admission or a certificate leaves the office out. */
 const LICENCE_WORDS =
   '(licen[sc]|attorney|lawyer|admitted to (the )?(practice|bar)|state bar|certifi)';
@@ -78,6 +96,30 @@ async function nearDeadline(deps: Deps, now: Date): Promise<Pick[]> {
           limit ${PER_STATE}
         ) t
         order by t.next_filing_deadline, t.id`,
+    'objects',
+  );
+}
+
+/**
+ * The one office shown while nothing closes soon: of the deadlines still ahead, the first that leaves
+ * time to file, of a kind anyone can run for where there is one.
+ */
+async function laterDeadline(deps: Deps, now: Date): Promise<Pick[]> {
+  const today = localDateTimeIn(TODAY_ZONE, now).date;
+  const open = sql`o.office_type_id = any(${sql.param([...LANDING_OFFICE_TYPES])}::text[])`;
+  const inTime = sql`o.next_filing_deadline >= ${today}::date + ${LANDING_DEADLINE_MIN_DAYS}::int`;
+  // index: offices_state_deadline
+  return deps.db.execute<Pick>(
+    sql`select o.id, o.state::text as state, o.office_type_id as "officeTypeId"
+        from offices o
+        where o.state in (select s.state from state_rules s) and o.retired_at is null
+          and o.next_filing_deadline > ${today}::date
+          and not o.placeholder and o.retention_only is not true
+          and o.pay_annual_cents > 0
+          and o.office_type_id <> all(${sql.param([...LANDING_NEVER_TYPES])}::text[])
+          and (o.eligibility is null or o.eligibility::text !~* ${LICENCE_WORDS})
+        order by (${inTime}) desc, (${open}) desc, o.next_filing_deadline, o.id
+        limit 1`,
     'objects',
   );
 }
@@ -160,7 +202,14 @@ async function stillRunning(db: Db, ids: readonly string[]): Promise<Set<string>
   return new Set(rows.map((row) => row.id));
 }
 
-type Kept<T> = { get(now: Date): Promise<T> };
+function landingFailed(deps: Deps, part: 'offices' | 'strip', error: unknown, now: Date): void {
+  deps.logger.warn('explore.landing_failed', { part, errorClass: errorClassOf(error) });
+  degradedReadsOf(deps).note('landing_failed', now);
+}
+
+/** What was read, and the instant (epoch ms) from which it is read again. */
+type KeptValue<T> = { value: T; staleAt: number };
+type Kept<T> = { get(now: Date): Promise<KeptValue<T>> };
 
 /**
  * Keeps one read for `keepMs`; two requests that miss together share it. A read that fails answers
@@ -174,33 +223,35 @@ function kept<T>(
   read: (now: Date) => Promise<T>,
 ): Kept<T> {
   let last = empty;
-  let entry: { staleAt: number; value: Promise<T> } | null = null;
+  let entry: { staleAt: number; answer: Promise<KeptValue<T>> } | null = null;
+  const readAt = async (now: Date): Promise<KeptValue<T>> => {
+    try {
+      last = await read(now);
+      return { value: last, staleAt: now.getTime() + keepMs };
+    } catch (error) {
+      landingFailed(deps, part, error, now);
+      return { value: last, staleAt: now.getTime() + LANDING_IDS_RETRY_MS };
+    }
+  };
   return {
     get(now) {
       if (entry === null || now.getTime() >= entry.staleAt) {
-        const made: { staleAt: number; value: Promise<T> } = {
-          staleAt: now.getTime() + keepMs,
-          value: read(now),
-        };
-        made.value = made.value.then(
-          (value) => {
-            last = value;
-            return value;
-          },
-          (error: unknown) => {
-            deps.logger.warn('explore.landing_failed', { part, errorClass: errorClassOf(error) });
-            made.staleAt = now.getTime() + LANDING_IDS_RETRY_MS;
-            return last;
-          },
-        );
+        const made = { staleAt: now.getTime() + keepMs, answer: readAt(now) };
+        void made.answer.then(({ staleAt }) => {
+          made.staleAt = staleAt;
+        });
         entry = made;
       }
-      return entry.value;
+      return entry.answer;
     },
   };
 }
 
-type Source = { offices: Kept<string[]>; strip: Kept<StripIds> };
+type Source = {
+  offices: Kept<string[]>;
+  strip: Kept<StripIds>;
+  shownOffices: LastGood<OfficeSummary[]>;
+};
 
 // One source per deps object, so each app, and each test app, keeps its own ids.
 const sources = new WeakMap<Deps, Source>();
@@ -209,11 +260,22 @@ function sourceOf(deps: Deps): Source {
   let source = sources.get(deps);
   if (source === undefined) {
     source = {
-      offices: kept(deps, 'offices', LANDING_OFFICES_KEEP_MS, [], async (now) =>
-        variedPicks(await nearDeadline(deps, now), LANDING_OFFICES_MAX),
-      ),
+      offices: kept(deps, 'offices', LANDING_OFFICES_KEEP_MS, [], async (now) => {
+        const soon = await nearDeadline(deps, now);
+        return soon.length === 0
+          ? (await laterDeadline(deps, now)).map((row) => row.id)
+          : variedPicks(soon, LANDING_OFFICES_MAX);
+      }),
       strip: kept(deps, 'strip', LANDING_STRIP_KEEP_MS, { posts: [], candidates: [] }, (now) =>
         stripIds(deps, now),
+      ),
+      shownOffices: createLastGood(
+        deps,
+        'explore.landing',
+        (offices) => offices.map(officeToKeep),
+        (now) => {
+          degradedReadsOf(deps).note('last_good', now);
+        },
       ),
     };
     sources.set(deps, source);
@@ -221,11 +283,17 @@ function sourceOf(deps: Deps): Source {
   return source;
 }
 
-/** E-EXP-07: the same for every caller, signed in or not; nothing in it depends on who asks. */
-export async function landingHighlights(deps: Deps, now: Date): Promise<LandingHighlights> {
-  const source = sourceOf(deps);
-  const officeIds = await source.offices.get(now);
-  const strip = await source.strip.get(now);
+/**
+ * The ids of the landing page's offices, the soonest deadline first, and the instant from which they are
+ * chosen again. `GET /v1/landing` and the page the server writes both show these.
+ */
+export function landingOfficeIds(deps: Deps, now: Date): Promise<KeptValue<string[]>> {
+  return sourceOf(deps).offices.get(now);
+}
+
+/** The strip's posts and candidates that are public now, asked again for each answer. */
+async function stripItems(deps: Deps, now: Date): Promise<LandingStripItem[]> {
+  const { value: strip } = await sourceOf(deps).strip.get(now);
   const ctx = civicReadContextOf(deps);
   const viewerId = null;
   const publicPosts = await stillPublicPosts(deps.db, strip.posts);
@@ -250,25 +318,45 @@ export async function landingHighlights(deps: Deps, now: Date): Promise<LandingH
     ctx,
   });
   const offices = await loadOfficeSummaries(deps.db, {
-    ids: [...new Set([...officeIds, ...wanted.map((row) => row.officeId)])],
+    ids: [...new Set(wanted.map((row) => row.officeId))],
     viewerId,
     now,
     ctx,
   });
-  return {
-    offices: officeIds.flatMap((id) => {
-      const office = offices.get(id);
-      return office === undefined ? [] : [office];
+  return [
+    ...shownPosts,
+    ...wanted.flatMap((row): LandingStripItem[] => {
+      const candidacy = candidacies.get(row.id);
+      const office = offices.get(row.officeId);
+      return candidacy === undefined || office === undefined
+        ? []
+        : [{ kind: 'candidate', candidacy, office }];
     }),
-    strip: [
-      ...shownPosts,
-      ...wanted.flatMap((row): LandingStripItem[] => {
-        const candidacy = candidacies.get(row.id);
-        const office = offices.get(row.officeId);
-        return candidacy === undefined || office === undefined
-          ? []
-          : [{ kind: 'candidate', candidacy, office }];
-      }),
-    ],
-  };
+  ];
+}
+
+/** E-EXP-07: the same for every caller, signed in or not; nothing in it depends on who asks. */
+export async function landingHighlights(deps: Deps, now: Date): Promise<LandingHighlights> {
+  const { value: officeIds } = await landingOfficeIds(deps, now);
+  const offices = await sourceOf(deps).shownOffices.get('offices', now, async () => {
+    const found = await loadOfficeSummaries(deps.db, {
+      ids: officeIds,
+      viewerId: null,
+      now,
+      ctx: civicReadContextOf(deps),
+    });
+    return officeIds.flatMap((id) => {
+      const office = found.get(id);
+      return office === undefined ? [] : [office];
+    });
+  });
+  try {
+    return { offices, strip: await stripItems(deps, now) };
+  } catch (error) {
+    if (!isDatabaseBusy(error)) {
+      throw error;
+    }
+    landingFailed(deps, 'strip', error, now);
+    return { offices, strip: [] };
+  }
 }

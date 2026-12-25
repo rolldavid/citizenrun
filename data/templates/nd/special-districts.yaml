@@ -45,6 +45,8 @@ special_districts:
     classifier:
       function_names: ['91 - WATER SUPPLY UTILITY']
       name_patterns: ['water district$']
+      extra_unit_keys:
+        - census:237993
     offices: []
   - key: 'southwest-water-authority'
     enabling_statute:
@@ -1091,7 +1093,15 @@ special_districts:
           quote: 'At each general election, one district supervisor must be elected for a term of six years, or until the successor is duly elected and qualified, to each expiring or vacant term.'
           citation: 'N.D.C.C. § 4.1-20-18(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://ndlegis.gov/cencode/t44c01.pdf'
+          quote: 'all state and district officers shall qualify on the first day of January next succeeding their election and on said first day of January shall enter upon the discharge of the duties of their respective offices'
+          citation: 'N.D.C.C. § 44-01-03'
         schedule: 'nd_district_general'
         track_set: 'nd_district_soil_petition'
         partisan:
@@ -1181,7 +1191,11 @@ special_districts:
           citation: 'N.D.C.C. § 40-49-05(1)'
         schedule: 'nd_district_city'
         track_set: 'nd_district_city_petition'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+          quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
+          citation: 'N.D.C.C. §§ 40-49-07, 40-21-06'
         powers:
           - power: 'property-tax-levy'
             relevance: 3
@@ -1211,6 +1225,50 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t40c49.pdf'
           quote: 'Members of boards of park commissioners which existed before July 1, 1987, shall hold office on the staggered basis in effect on June 30, 1986.'
           citation: 'N.D.C.C. § 40-49-05(3)'
+      - key: park-district-board
+        office_type: special-district-other
+        applies_to:
+          name_pattern: ^(?!Fargo Park District$)
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ndlegis.gov/cencode/t40c49.pdf
+          quote:
+            The powers of a park district in a city must be exercised by a board of park commissioners consisting of five or
+            three members ... must be elected by the qualified electors of the park district
+          citation: N.D.C.C. 40-49-05, 40-49-07, 40-49-09
+        term_limit_terms: null
+        schedule: nd_district_city
+        track_set: nd_district_city_petition
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+            - 3
+            - 5
+          source_url: https://ndlegis.gov/cencode/t40c49.pdf
+          quote:
+            The powers of a park district in a city must be exercised by a board of park commissioners consisting of five or
+            three members ... must be elected by the qualified electors of the park district
+          citation: N.D.C.C. 40-49-05, 40-49-07, 40-49-09
   - key: 'housing-authority'
     enabling_statute:
       value: 'N.D.C.C. chapter 23-11 (housing authorities)'
@@ -1271,3 +1329,142 @@ special_districts:
       function_names: ['92 - ELECTRIC POWER UTILITY']
       name_patterns: []
     offices: []
+  - key: ambulance-district
+    enabling_statute:
+      value: N.D.C.C. 11-28.3-06 (ambulance district)
+      source_url: https://ndlegis.gov/cencode/t11c28-3.pdf
+      quote:
+        Permanent organization must be effected by the election of a board of directors consisting of not less than five
+        nor more than ten residents of the district
+      citation: N.D.C.C. 11-28.3-06
+    elected:
+      value: true
+      source_url: https://ndlegis.gov/cencode/t11c28-3.pdf
+      quote:
+        Permanent organization must be effected by the election of a board of directors consisting of not less than five
+        nor more than ten residents of the district
+      citation: N.D.C.C. 11-28.3-06
+    classifier:
+      function_names:
+        - 32 - HEALTH
+      name_patterns: []
+      unit_keys:
+        - census:110506
+        - census:110558
+        - census:132278
+        - census:139522
+        - census:139533
+        - census:139538
+        - census:153689
+        - census:153715
+        - census:153730
+        - census:153748
+        - census:153863
+        - census:153878
+        - census:153886
+        - census:153901
+        - census:153939
+        - census:153949
+        - census:154003
+        - census:186901
+        - census:195035
+        - census:195096
+        - census:195099
+        - census:195100
+        - census:206967
+        - census:214522
+        - census:237964
+        - census:237965
+        - census:237966
+        - census:237989
+        - census:237994
+        - census:237995
+        - census:237998
+        - census:237999
+        - census:238002
+        - census:248951
+    offices:
+      - key: ambulance-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://ndlegis.gov/cencode/t11c28-3.pdf
+          quote:
+            Permanent organization must be effected by the election of a board of directors consisting of not less than five
+            nor more than ten residents of the district
+          citation: N.D.C.C. 11-28.3-06
+        term_limit_terms: null
+        schedule: nd_district_general
+        track_set: nd_district_soil_petition
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+  - key: garrison-diversion-conservancy-district
+    enabling_statute:
+      value: N.D.C.C. 61-24-03 (Garrison Diversion Conservancy District)
+      source_url: https://ndlegis.gov/cencode/t61c24.pdf
+      quote: of the Garrison Diversion Conservancy District must be nominated and elected in each county in the district
+      citation: N.D.C.C. 61-24-03
+    elected:
+      value: true
+      source_url: https://ndlegis.gov/cencode/t61c24.pdf
+      quote: of the Garrison Diversion Conservancy District must be nominated and elected in each county in the district
+      citation: N.D.C.C. 61-24-03
+    classifier:
+      function_names:
+        - 32 - HEALTH
+        - 61 - PARKS AND RECREATION
+        - 91 - WATER SUPPLY UTILITY
+      name_patterns: []
+      unit_keys:
+        - census:132266
+        - census:153796
+        - census:186894
+    offices:
+      - key: garrison-diversion-conservancy-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ndlegis.gov/cencode/t61c24.pdf
+          quote: of the Garrison Diversion Conservancy District must be nominated and elected in each county in the district
+          citation: N.D.C.C. 61-24-03
+        term_limit_terms: null
+        schedule: nd_district_general
+        track_set: nd_district_soil_petition
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false

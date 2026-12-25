@@ -142,7 +142,22 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -209,7 +224,22 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -280,7 +310,22 @@ government_types:
           quote: 'Jolene Garty Term began: 2026 : Term expires: 2030 Nikkie Gullickson Term began: 2024 : Term expires: 2028'
           citation: 'Fargo Public Schools, FY2026-2027 Final Budget Book, p. 16; N.D.C.C. § 15.1-09-03'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -351,7 +396,22 @@ government_types:
           quote: 'Minot Public Schools has five school board members who are elected for four-year terms.'
           citation: 'Minot Public Schools, MPS School Board Information; N.D.C.C. § 15.1-09-03'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -406,19 +466,34 @@ government_types:
           count:
             value: 9
             source_url: 'https://resources.finalsite.net/images/v1720542115/gfschoolsorg/vsegr19dkfxlrkbs9sur/GrandForksSchoolBoardDirectory_2024-2025_Public_7-8-2024.pdf'
-            quote: '1. Dave Berger, President dberger100@mygfschools.org June 2026 2. Josh Anderson, Vice President janderson261@mygfschools.org June 2026 3. Amber Flynn aflynn180@mygfschools.org June 2028 4. Monte Gaukler mgaukler230@mygfschools.org June 2026 5. Jay Kleven jkleven030@mygfschools.org June 2028 6. Joel Larson jlarson170@mygfschools.org June 2026 7. Eric R. Lunn elunn040@mygfschools.org June 2028 8. Jeff Manley jmanley180@mygfschools.org June 2028 9. Bill Palmiscno bpalmiscno260@mygfschools.org June 2026'
+            quote: 'June 2028 9.'
             citation: 'Grand Forks Public Schools, Grand Forks School Board 2024-2025 Directory (9 elected members)'
           district_count: null
           label_pattern: null
         body_size:
           value: 9
           source_url: 'https://resources.finalsite.net/images/v1720542115/gfschoolsorg/vsegr19dkfxlrkbs9sur/GrandForksSchoolBoardDirectory_2024-2025_Public_7-8-2024.pdf'
-          quote: '1. Dave Berger, President dberger100@mygfschools.org June 2026 2. Josh Anderson, Vice President janderson261@mygfschools.org June 2026 3. Amber Flynn aflynn180@mygfschools.org June 2028 4. Monte Gaukler mgaukler230@mygfschools.org June 2026 5. Jay Kleven jkleven030@mygfschools.org June 2028 6. Joel Larson jlarson170@mygfschools.org June 2026 7. Eric R. Lunn elunn040@mygfschools.org June 2028 8. Jeff Manley jmanley180@mygfschools.org June 2028 9. Bill Palmiscno bpalmiscno260@mygfschools.org June 2026'
+          quote: 'June 2028 9.'
           citation: 'Grand Forks Public Schools, Grand Forks School Board 2024-2025 Directory (9 elected members)'
         stagger: []
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -490,7 +565,22 @@ government_types:
           quote: 'The term of each elected member of a school board is three years, except when the member is completing the unexpired term of another.'
           citation: 'N.D.C.C. § 15.1-09-02'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -561,7 +651,22 @@ government_types:
           quote: 'Dickinson Public Schools is governed by a school board of education, comprising five members who serve four-year terms.'
           citation: 'Dickinson Public Schools, DPS School Board; N.D.C.C. § 15.1-09-03'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -621,6 +726,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [5, 7, 9]
+          source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+          quote: 'must be composed of five, seven, or nine members'
+          citation: 'N.D.C.C. § 15.1-09-01'
         stagger: []
         term_years:
           value: 3
@@ -628,7 +738,22 @@ government_types:
           quote: 'The term of each elected member of a school board is three years, except when the member is completing the unexpired term of another.'
           citation: 'N.D.C.C. § 15.1-09-02'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -673,4 +798,4 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false

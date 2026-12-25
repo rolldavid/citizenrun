@@ -3,10 +3,10 @@ import { createElement, useRef } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { HostInstance } from 'react-native';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getI18n } from '@/lib/i18n';
-import { renderWithProviders } from '@/test/render';
+import type * as RenderModule from '@/test/render';
 import type * as QrCodeModule from '@/ui/components/qr-code';
 import type * as StoreBadgeArtModule from '@/ui/store-badge-art';
 import { size } from '@/ui/tokens';
@@ -15,7 +15,7 @@ import { nudgeQrOpen } from '../screens/__fixtures__/nudges.fixtures';
 import { QR_FIXTURE_ROWS } from '../screens/__fixtures__/qr-fixture-rows';
 import type { QrPopoverState } from '../view-models/public-page.types';
 
-import { GetAppQrPopover } from './get-app-qr-popover';
+import type * as PopoverModule from './get-app-qr-popover';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
@@ -29,17 +29,8 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-// Counts each request for the module that draws the code. The cases run in the order written:
-// nothing asks for it until a popover is open with its matrix.
-const drawer = vi.hoisted(() => {
-  const state: { loads: number } = { loads: 0 };
-  return state;
-});
-
-vi.mock('@/ui/components/qr-code', async (importOriginal) => {
-  drawer.loads += 1;
-  return importOriginal<typeof QrCodeModule>();
-});
+/** Counts each load of the module that draws the code, from zero in every case. */
+const drawer = { loads: 0 };
 
 // The artwork the badges read. No store's badge is in the repository, so the one case about a
 // badge's link stands a rectangle in for each, here and nowhere else.
@@ -74,6 +65,24 @@ function opened(): QrPopoverState {
   return state;
 }
 
+let renderWithProviders: typeof RenderModule.renderWithProviders;
+let GetAppQrPopover: typeof PopoverModule.GetAppQrPopover;
+
+// The popover keeps the drawing once it has loaded it, so every case gets a popover that has loaded
+// nothing. The providers come from the same fresh modules, because the two share React contexts.
+// The hook loads them, so it gets longer than the default on a slow machine.
+beforeEach(async () => {
+  vi.resetModules();
+  drawer.loads = 0;
+  // Registered again for each case: a mock that has been made once is not made again.
+  vi.doMock('@/ui/components/qr-code', async (importOriginal) => {
+    drawer.loads += 1;
+    return importOriginal<typeof QrCodeModule>();
+  });
+  ({ renderWithProviders } = await import('@/test/render'));
+  ({ GetAppQrPopover } = await import('./get-app-qr-popover'));
+}, 30_000);
+
 /** A popover and the button it stands by. */
 function Anchored({ state }: { state: QrPopoverState }): JSX.Element {
   const anchor = useRef<HostInstance>(null);
@@ -95,17 +104,18 @@ afterEach(() => {
 });
 
 describe('GetAppQrPopover', () => {
-  it('closed renders nothing', () => {
+  it('closed renders nothing', async () => {
     // Even with a matrix in hand, a closed popover mounts nothing.
     draw({ ...opened(), open: false });
     expect(screen.queryByTestId(TEST_ID)).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
+    await vi.dynamicImportSettled();
     expect(drawer.loads).toBe(0);
   });
 
-  it('open with no matrix shows the skeleton', () => {
+  it('open with no matrix shows the skeleton', async () => {
     draw({ ...opened(), matrix: null });
     const surface = screen.getByTestId(TEST_ID);
     const waiting = within(surface).getByRole('progressbar');
@@ -115,6 +125,7 @@ describe('GetAppQrPopover', () => {
     );
     expect(within(surface).queryByRole('img')).toBeNull();
     // The drawing is asked for only once there is a code to draw.
+    await vi.dynamicImportSettled();
     expect(drawer.loads).toBe(0);
   });
 

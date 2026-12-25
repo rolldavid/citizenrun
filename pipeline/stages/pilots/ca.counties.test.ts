@@ -256,6 +256,11 @@ describe('CA counties family', () => {
         'registered voter of the county when nomination papers are issued',
         'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001',
       ],
+      [
+        'other',
+        'holds a valid appraiser certificate issued by the State Board of Equalization',
+        'https://www.countyofmodoc.gov/DocumentCenter/View/1396/2026-Candidate-Guidelines-PDF',
+      ],
     ]);
     const sheriff = office('Colusa County Sheriff');
     expect(sheriff.eligibility?.map((e) => e.kind)).toEqual(['registered_voter', 'other']);
@@ -266,7 +271,11 @@ describe('CA counties family', () => {
     // primary (Elections Code § 1300(b)); the sheriff and district attorney at the presidential
     // primary from 2028 (§ 1300(a), (d)); the County Executive at the 2028 presidential primary
     // (§ 8140) and general (Charter art. III-B, § 11.2).
-    expect(dates('Colusa County Assessor')).toEqual(['2026-06-02 primary', '2026-11-03 general']);
+    expect(dates('Colusa County Assessor')).toEqual([
+      '2026-06-02 primary',
+      '2026-11-03 general',
+      '2030-06-04 primary',
+    ]);
     expect(dates('Los Angeles County Sheriff')).toEqual([
       '2028-03-07 primary',
       '2028-11-07 general',
@@ -478,8 +487,15 @@ describe('California statute pass, county', () => {
     });
     expect(rule === undefined ? null : termStartDate(rule, 2028)).toBe('2028-12-04');
     expect(rule === undefined ? null : termStartDate(rule, 2032)).toBe('2032-12-06');
-    // Gov. Code § 24200's "first Monday after the January 1 succeeding their election" has no
-    // form in the term-start rule, so the general-law officers carry none (held).
+    // Gov. Code § 24200 sets county officers to noon on the first Monday after January 1
+    // succeeding their election (on or after January 2: 2027-01-04 and 2029-01-08).
+    const firstMondayAfterJan1 = {
+      kind: 'on_or_after' as const,
+      month: 1,
+      from_day: 2,
+      weekday: 'mon' as const,
+      year_offset: 1,
+    };
     for (const key of [
       'board-of-supervisors',
       'county-sheriff',
@@ -493,7 +509,11 @@ describe('California statute pass, county', () => {
       'county-public-administrator',
       'county-coroner',
     ]) {
-      expect(countyEntry(key).term_start, key).toBeNull();
+      const start = countyEntry(key).term_start;
+      expect(start?.value, key).toEqual(firstMondayAfterJan1);
+      expect(start?.citation, key).toBe('Cal. Government Code § 24200');
+      expect(termStartDate(start?.value ?? firstMondayAfterJan1, 2026), key).toBe('2027-01-04');
+      expect(termStartDate(start?.value ?? firstMondayAfterJan1, 2028), key).toBe('2029-01-08');
     }
   });
 });

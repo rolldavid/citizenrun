@@ -166,14 +166,15 @@ export function ohSeats(input: Input): RosterHolding[] {
     { payload } = read,
     key = OH_COURTS.key;
   const at = payload.attempted_at?.[key] ?? read.read_at,
-    day = at.slice(0, 10);
+    day = at.slice(0, 10),
+    today = now.toISOString().slice(0, 10);
   if (
     read.state !== 'OH' ||
     read.source !== 'directories' ||
     payload.outcomes[key] !== 'ok' ||
     payload.retained_checks?.[key] !== undefined ||
     !ohCourtPeriod(day) ||
-    !ohCourtPeriod(now.toISOString().slice(0, 10)) ||
+    !ohCourtPeriod(today) ||
     !(Date.parse(at) <= Date.parse(read.read_at)) ||
     Date.parse(read.read_at) > now.getTime() ||
     now.getTime() - Date.parse(at) > 7 * 86400000
@@ -203,6 +204,7 @@ export function ohSeats(input: Input): RosterHolding[] {
     bad = new Set<string>();
   for (const row of payload.rows) {
     if (row.directory !== key || !row.office_title) continue;
+    if (!ohCourtPeriod(today, row.role ?? '')) continue;
     const id = verified(row, day);
     if (!id) bad.add(row.office_title);
     else if (seen.has(id)) return [];

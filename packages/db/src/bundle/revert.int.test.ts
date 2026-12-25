@@ -1,5 +1,7 @@
+import { STORED_CHECK_LAG_HOURS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { nameOffices, powerOffices, refreshOfficePowerTops } from '../sql/search.ts';
 import {
   HOLD_FAULTS,
   fixtureEnqueue,
@@ -14,6 +16,7 @@ import {
   zzGeometry,
 } from '../testing/index.ts';
 import type { FixtureRows } from '../testing/index.ts';
+import { captureStatements } from '../testing/statement-capture.ts';
 import { createMediaAssetWriter } from './assets.ts';
 import {
   KEY_COLUMNS,
@@ -122,6 +125,16 @@ beforeEach(async () => {
   await clearStaging(getTestDb());
 });
 
+/** The words of any office's search vector that `search_words` should hold and does not. */
+async function missingWords(): Promise<string[]> {
+  const rows = await getTestDb().execute<{ word: string }>(
+    sql`select distinct w.word from offices o cross join unnest(tsvector_to_array(o.search)) as w(word)
+        where w.word not in (select word from search_words)`,
+    'objects',
+  );
+  return rows.map((row) => row.word);
+}
+
 describe('revertBundle', () => {
   it('revert restores the earlier values', async () => {
     const db = getTestDb();
@@ -179,6 +192,84 @@ describe('revertBundle', () => {
       'objects',
     );
     expect(renamed?.hits).toBe(0);
+    expect(await missingWords()).toEqual([]);
+    // The first offices of each power are those of the restored offices.
+    expect(
+      await powerOffices(db, { keptPowerIds: ['zoning-land-use'], viewerId: null }),
+    ).toHaveLength(20);
+    expect(await refreshOfficePowerTops(db)).toBe(0);
+    // The title before the load is found again, misspelled too, and the reverted one is not.
+    const found = async (text: string): Promise<string[]> => {
+      const rows = await db.execute<{ slug: string }>(
+        sql`select slug from offices
+            where id = any(${sql.param((await nameOffices(db, text)).map((row) => row.officeId))}::uuid[])`,
+        'objects',
+      );
+      return rows.map((row) => row.slug);
+    };
+    expect(await found('fixtuer seat 001')).toContain('zz-fixture-seat-001');
+    expect(await found('fixtuer seat 021')).not.toContain('zz-fixture-seat-021');
+    expect(await found('renamd')).toEqual([]);
+  });
+
+  it('an edition whose check dates alone moved past the limit records them alone, and a revert puts them back', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY });
+    const proof = {
+      source_url: 'https://example.test/fixture-proof',
+      quote: 'Fixture proof quote',
+      confidence: 'high',
+      checked_at: '2027-01-10T00:00:00.000Z',
+    };
+    Object.assign(
+      find(files, 'offices', (row) => row.slug === 'zz-fixture-seat-001'),
+      { filing_fee_cents: 0, field_meta: { filing_fee_cents: proof } },
+    );
+    Object.assign(
+      find(files, 'elections', (row) => row.office_key === 'zz-fixture-seat-001'),
+      { field_meta: { election_date: proof } },
+    );
+    await loadFixture(db, input(0, files), { now: NOW });
+    const first = await loaderSnapshot();
+    const headlinesFirst = await headlines();
+    // The same facts, each check past the longest time a stored one may lag (D-1119).
+    const moved = STORED_CHECK_LAG_HOURS * 3_600_000;
+    const again = JSON.parse(
+      JSON.stringify(files).replace(
+        /"checked_at":"(\d{4}-\d{2}-\d{2})(T[^"]+)"/g,
+        (_text, day: string, time: string) => {
+          const next = new Date(Date.parse(`${day}T00:00:00.000Z`) + moved).toISOString();
+          return `"checked_at":"${next.slice(0, 10)}${time}"`;
+        },
+      ),
+    ) as FixtureRows;
+    const { result: load, statements } = await captureStatements(() =>
+      loadFixture(db, input(1, again), { now: LATER }),
+    );
+    expect(load.result.status).toBe('loaded');
+    expect(await loaderSnapshot()).not.toEqual(first);
+
+    // Only the proof columns stand in `before`, and every updated row has some.
+    const changes = await db.execute<{ table_name: string; op: string; columns: string[] }>(
+      sql`select table_name, op, array(select jsonb_object_keys(before) order by 1) as columns
+          from bundle_changes where bundle_id = ${load.bundleId}::uuid`,
+      'objects',
+    );
+    const tables = new Set(changes.map((change) => change.table_name));
+    expect([...tables]).toEqual(expect.arrayContaining(['offices', 'elections', 'filing_tracks']));
+    for (const { table_name: table, op, columns } of changes) {
+      expect(op, table).toBe('update');
+      expect(columns.length, table).toBeGreaterThan(0);
+      expect(['checked_at', 'field_meta'], table).toEqual(expect.arrayContaining(columns));
+    }
+    // No headline deadline and no search vector is worked out again for them.
+    expect(statements.filter((text) => text.includes('set filing_opens = h.opens'))).toEqual([]);
+    expect(statements.filter((text) => text.includes('set search = '))).toEqual([]);
+    expect(await headlines()).toEqual(headlinesFirst);
+
+    await revertBundle(db, load.bundleId, REVERTED_AT);
+    expect(await loaderSnapshot()).toEqual(first);
+    expect(await headlines()).toEqual(headlinesFirst);
   });
 
   it('revert keeps an admin or owner edit made after the load', async () => {

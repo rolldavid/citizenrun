@@ -38,6 +38,9 @@ function officeOf(vm: typeof officeReady): OfficeDetail {
 }
 
 const OFFICE = officeOf(officeReady);
+/** The fixture office's filing closes on November 27 at 5:00 pm in New York. */
+const CLOSING = new Date('2026-11-27T22:00:00.000Z');
+const BEFORE_CLOSING = new Date(CLOSING.getTime() - 1);
 const WITH_CANDIDATES = officeOf(officeCandidates);
 const [FIRST_CANDIDACY, SECOND_CANDIDACY] = WITH_CANDIDATES.candidates as [
   OfficeDetail['candidates'][number],
@@ -51,6 +54,7 @@ const REPORT: FieldReportState = { status: 'idle', errorCode: null, submit: noop
 function input(overrides: Partial<OfficeBuildInput> = {}): OfficeBuildInput {
   return {
     office: OFFICE,
+    now: BEFORE_CLOSING,
     issues: [],
     signedIn: true,
     allCandidates: null,
@@ -90,6 +94,21 @@ describe('buildOffice', () => {
       input({ office: { ...OFFICE, viewer: { ...OFFICE.viewer, running: true } } }),
     );
     expect(running.actions.runState).toBe('running');
+  });
+
+  it('Run leaves at the closing minute, whatever the answer said', () => {
+    expect(OFFICE.filingStatus).toBe('open');
+    const before = buildOffice(input({ now: BEFORE_CLOSING }));
+    expect(before.actions.runState).toBe('idle');
+    expect(before.office).toBe(OFFICE);
+    const after = buildOffice(input({ now: CLOSING }));
+    expect(after.actions).toMatchObject({ runState: 'unavailable', runUnavailable: 'closed' });
+    expect(after.office).toEqual({ ...OFFICE, filingStatus: 'closed' });
+    // A runner keeps the plan, and a deadline nobody has sourced closes nothing.
+    const running = { ...OFFICE, viewer: { ...OFFICE.viewer, running: true } };
+    expect(buildOffice(input({ now: CLOSING, office: running })).actions.runState).toBe('running');
+    const unsourced = { ...OFFICE, filingDeadline: null, filingStatus: 'dates_not_known' as const };
+    expect(buildOffice(input({ now: CLOSING, office: unsourced })).office).toBe(unsourced);
   });
 
   it('actions never hidden', () => {

@@ -57,6 +57,8 @@ export const people = pgTable(
     overrides: jsonb('overrides').$type<Record<string, unknown>>().notNull().default({}),
     mergedInto: uuid('merged_into'),
     retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
+    // Equal to retired_at while a bundle revert is what retired the row; never cleared.
+    revertedAt: timestamp('reverted_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -155,6 +157,7 @@ export const officeholders = pgTable(
     since: date('since', { mode: 'string' }),
     until: date('until', { mode: 'string' }),
     termEnd: date('term_end', { mode: 'string' }),
+    termEndedOn: date('term_ended_on', { mode: 'string' }), // D-1111: ended by law, no successor on file
     fieldMeta: jsonb('field_meta').$type<Record<string, unknown>>().notNull().default({}),
     seatUpNext: boolean('seat_up_next'),
     termLimited: boolean('term_limited'),

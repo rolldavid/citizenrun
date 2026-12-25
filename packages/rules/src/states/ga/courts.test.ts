@@ -6,7 +6,12 @@ import { fixtureOffice, runStateRulesSuite } from '../../testing/check-fixtures.
 import type { RuleDeclaration } from '../../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
-import { GA_COURT_NONPARTISAN, GA_COURT_UNSCHEDULED, gaCourtsPart } from './courts.ts';
+import {
+  GA_COURT_NONPARTISAN,
+  GA_COURT_PROBATE_NONPARTISAN,
+  GA_COURT_UNSCHEDULED,
+  gaCourtsPart,
+} from './courts.ts';
 
 /** The part alone, with the federal list as the state's holidays (D-951). */
 const rules = partRulesForTest('GA', gaCourtsPart);
@@ -91,7 +96,11 @@ describe('Georgia courts part', () => {
 
   it('ids carry the family prefix', () => {
     expect(gaCourtsPart.family).toBe('courts');
-    expect(gaCourtsPart.schedules).toEqual(['ga_court_nonpartisan', 'ga_court_unscheduled']);
+    expect(gaCourtsPart.schedules).toEqual([
+      'ga_court_nonpartisan',
+      'ga_court_probate_nonpartisan',
+      'ga_court_unscheduled',
+    ]);
     expect(gaCourtsPart.trackSets).toEqual(['ga_court_nonpartisan', 'ga_court_unscheduled']);
     for (const id of [...gaCourtsPart.schedules, ...gaCourtsPart.trackSets]) {
       expect(id).toMatch(/^ga_court_[a-z0-9_]+$/);
@@ -171,6 +180,34 @@ describe('Georgia courts part', () => {
       '2028-05-23',
       '2028-06-20',
     ]);
+  });
+
+  it('probate judges move to the nonpartisan primary ballot from 2027 under 2026 HR 251', () => {
+    const probate: OfficeRef = {
+      state: 'GA',
+      templateKey: 'probate-judge',
+      officeTypeId: 'trial-judge',
+      jurisdictionKind: 'county',
+      countyGeoid: '13121',
+      partisan: false,
+      schedule: GA_COURT_PROBATE_NONPARTISAN,
+      trackSet: GA_COURT_NONPARTISAN,
+      staggerGroup: null,
+      termYears: 4,
+      payAnnualCents: null,
+      population: null,
+      derivedCycle: null,
+    };
+    expect(rules.contests({ office: probate, year: 2026 })).toEqual([]);
+    expect(rules.contests({ office: probate, year: 2027 })).toEqual([]);
+    const out = rules.contests({ office: probate, year: 2028 });
+    expect(out.map((c) => [c.date, c.kind, c.party])).toEqual([
+      ['2028-05-23', 'general', null],
+      ['2028-06-20', 'general_runoff', null],
+    ]);
+    expect(out[0]?.dateCitation.citation).toContain('2026 HR 251');
+    const [track] = rules.filingTracks({ office: probate, contest: general('2028-05-23') });
+    expect(track?.track).toBe('nonpartisan');
   });
 
   it('a runoff takes no filing', () => {
@@ -268,6 +305,8 @@ describe('Georgia courts part', () => {
         federalHolidayCalendar('GA'),
       ),
     ).toThrow(RangeError);
-    expect(rules.certificationDate({ office: supreme, contest: general('2026-05-19') })).toBeNull();
+    expect(
+      rules.certificationDate({ office: supreme, contest: general('2026-05-19') }),
+    ).not.toBeNull();
   });
 });

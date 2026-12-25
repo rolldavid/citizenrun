@@ -1,4 +1,4 @@
-import { assertNever, formatDate, isIssueId, partyLabel } from '@citizenrun/shared';
+import { assertNever, formatDate, isIssueId, partyLabel, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSummary, PartyLabel, TFunction } from '@citizenrun/shared';
 import { hasOfficeType } from '../art/illustration.ts';
 import { CANVAS } from '../canvas.ts';
@@ -85,9 +85,14 @@ export function placeAltText(office: OfficeSummary, t: TFunction): string {
 /**
  * The election line: the next election by its kind with its date. With no election it says why
  * only where the office does: none is scheduled, or filing has closed. Every other office with no
- * election gets '', and the canvas draws no line: a reason with no source is never stated.
+ * election gets '', and the canvas draws no line: a reason with no source is never stated. An
+ * office whose government ended has the day it ended in this line's place (D-1111).
  */
 export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
+  const endedOn = sentOrNull(office.endedOn);
+  if (endedOn !== null) {
+    return t('cards:election.ended', { date: formatDate(endedOn, ctx.locale, 'medium') });
+  }
   const election = office.nextElection;
   if (election === null) {
     switch (office.filingStatus) {
@@ -194,7 +199,8 @@ export type HolderLine = { text: string; party: string | null };
  * The line under the holder's name (CARD-run-against): how long the holder has held the office,
  * after the party where it has room. A seat on a nonpartisan ballot says so, whatever the holder's
  * party. A line with a party that cannot be drawn whole gives way to the line without it: the year
- * is never dropped. Null with no person featured.
+ * is never dropped. A holder whose term ended by law with no successor on file has the words for that
+ * and nothing else (D-1111). Null with no person featured.
  */
 export function holderLine(
   data: Pick<RunAgainstData, 'office' | 'featuredPerson'>,
@@ -205,6 +211,9 @@ export function holderLine(
     return null;
   }
   const { office } = data;
+  if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
+    return { text: t('cards:holder.notConfirmed'), party: null };
+  }
   const year = office.featuredHolderSince === null ? null : office.featuredHolderSince.slice(0, 4);
   const plain: HolderLine = {
     text: year === null ? t('cards:holder.current') : t('cards:holder.since', { year }),
@@ -237,7 +246,9 @@ export function holderLine(
 
 /**
  * The holder block: an open seat and why it is open, else the holder's folded name over the holder
- * line; null when there is no holder, or nothing of the name can be drawn. The same two lines for
+ * line; null when there is no holder, or nothing of the name can be drawn. For a holder whose term
+ * ended by law with no successor on file, the two lines that say so: the column has no room for the
+ * name beside them, so the alt text alone names the person (D-1111). The same two lines for
  * every person: never initials, never a disc.
  */
 export function holderModel(
@@ -251,9 +262,19 @@ export function holderModel(
   if (featuredPerson === null) {
     return null;
   }
+  if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
+    return {
+      line1: t('cards:holder.ended'),
+      line2: t('cards:holder.notConfirmed'),
+      together: true,
+    };
+  }
   const name = foldForCanvas(featuredPerson.name, 'medium');
   if (name === '') {
     return null;
   }
-  return { line1: name, line2: holderLine(data, t)?.text ?? null };
+  return {
+    line1: name,
+    line2: holderLine(data, t)?.text ?? null,
+  };
 }

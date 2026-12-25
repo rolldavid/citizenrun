@@ -15,7 +15,10 @@ import {
   changeEntriesSince,
   changesSince,
   latestEvents,
+  readChangeCursor,
+  readChangesWithCursor,
   stateChangeEntries,
+  writeChangeCursor,
 } from './changes.ts';
 import type { ChangeInputs } from './changes.ts';
 import { writeFindings } from './findings-file.ts';
@@ -218,5 +221,87 @@ describe('change entries', () => {
       inputs: () => Promise.reject(new Error('no inputs are read')),
     });
     expect(result.entries).toEqual([]);
+  });
+
+  it('persisted change cursor skips already-processed shards, re-reads updated shards, and isolates daily from urgent', async () => {
+    let clock = new Date('2026-06-30T05:00:00.000Z');
+    const bucket = createMemoryBucket({ now: () => clock });
+    const ctx = fixtureContext(bucket, { now: NOW, runId: 'crawl-daily-1' });
+    const { newSha, siteSha, rows } = await world(bucket);
+    await writePageIndex(bucket, 'ZZ', rows);
+    await writeChangeEvents(ctx, 'ZZ', '2026-06-30', 'ZZ-0', [
+      event(NOTICE_URL, newSha),
+      event(SITE_URL, siteSha, { page_kind: 'site' }),
+    ]);
+    const reader = async (runCtx: typeof ctx, state: string): Promise<ChangeInputs> => ({
+      crawl: zzInputs({ previousIndex: await readPageIndex(runCtx.bucket, state) }),
+      bodies: [],
+    });
+
+    // Urgent run reads the shard, gets only the notice page, and saves the urgent cursor.
+    const urgentFirst = await readChangesWithCursor(ctx, {
+      urgent: true,
+      states: ['ZZ'],
+      inputs: reader,
+    });
+    expect(urgentFirst.entries.map((e) => e.url)).toEqual([NOTICE_URL]);
+    expect(urgentFirst.cursorChanged).toBe(true);
+    expect(urgentFirst.skippedFiles).toBe(0);
+    await writeChangeCursor(bucket, true, urgentFirst.cursor);
+    expect(await readChangeCursor(bucket, true)).not.toBeNull();
+    expect(await readChangeCursor(bucket, false)).toBeNull();
+
+    // A second urgent run skips the already-processed shard without streaming it.
+    let streamed = 0;
+    const watched: DataBucket = new Proxy(bucket, {
+      get(target, prop, receiver) {
+        if (prop === 'getStream') {
+          return (key: string) => {
+            if (key.startsWith('pipeline-state/changes/')) streamed += 1;
+            return target.getStream(key);
+          };
+        }
+        return Reflect.get(target, prop, receiver) as unknown;
+      },
+    });
+    const urgentSecond = await readChangesWithCursor(
+      fixtureContext(watched, { now: NOW, runId: 'urgent-2' }),
+      { urgent: true, states: ['ZZ'], inputs: reader },
+    );
+    expect(urgentSecond.entries).toEqual([]);
+    expect(urgentSecond.skippedFiles).toBe(1);
+    expect(urgentSecond.cursorChanged).toBe(false);
+    expect(streamed).toBe(0);
+
+    // Daily run has its own cursor, so it still reads both notice and site events from the shard.
+    const dailyFirst = await readChangesWithCursor(ctx, {
+      urgent: false,
+      states: ['ZZ'],
+      inputs: reader,
+    });
+    expect(dailyFirst.entries.map((e) => e.url)).toEqual([SITE_URL, NOTICE_URL]);
+    await writeChangeCursor(bucket, false, dailyFirst.cursor);
+
+    // Daily run again skips the unchanged shard.
+    const dailySecond = await readChangesWithCursor(
+      fixtureContext(watched, { now: NOW, runId: 'daily-2' }),
+      { urgent: false, states: ['ZZ'], inputs: reader },
+    );
+    expect(dailySecond.entries).toEqual([]);
+    expect(dailySecond.skippedFiles).toBe(1);
+    expect(streamed).toBe(0);
+
+    // Rewriting the shard with a newer timestamp invalidates the cursor entry and re-reads it.
+    clock = new Date('2026-06-30T08:00:00.000Z');
+    await writeChangeEvents(ctx, 'ZZ', '2026-06-30', 'ZZ-0', [
+      event(SITE_URL, siteSha, { page_kind: 'site' }),
+    ]);
+    const dailyThird = await readChangesWithCursor(
+      fixtureContext(watched, { now: NOW, runId: 'daily-3' }),
+      { urgent: false, states: ['ZZ'], inputs: reader },
+    );
+    expect(dailyThird.entries.map((e) => e.url)).toEqual([SITE_URL]);
+    expect(dailyThird.skippedFiles).toBe(0);
+    expect(streamed).toBe(1);
   });
 });

@@ -22,6 +22,7 @@ import {
   ENHANCED_VOTING_STATES,
   RESULTS_STATES,
   STATE_RESULTS_SOURCES,
+  certifiedOf,
   dueUntilCertified,
   runStateResults,
   withGeneralDate,
@@ -197,7 +198,7 @@ describe('runStateResults', () => {
     expect(lines.some((l) => l.parsed['event'] === 'results_export.election_night')).toBe(true);
   });
 
-  it('certified only after the certification date', async () => {
+  it('certified only after the certification date and when fetched after it', async () => {
     const bucket = await data();
     await storeFixtureAs(bucket, ELECTION, '2025-11-05');
     const certification = certificationMap();
@@ -211,8 +212,106 @@ describe('runStateResults', () => {
       });
       return outcome.rows.find((r) => r.source_key === MAYOR_KEY)?.certified;
     };
+    // Export fetched before certification stays uncertified even once certification day passes.
+    expect(await certifiedOn('2025-11-14T15:00:00.000Z')).toBe(false);
+    expect(await certifiedOn('2025-11-15T15:00:00.000Z')).toBe(false);
+    // Once a post-certification export is stored, it certifies after the statutory date.
+    await storeFixtureAs(bucket, ELECTION, '2025-11-15');
     expect(await certifiedOn('2025-11-14T15:00:00.000Z')).toBe(false);
     expect(await certifiedOn('2025-11-15T15:00:00.000Z')).toBe(true);
+  });
+
+  it('certifiedOf checks fetchedAt against certifiedOn and allows recent certifiedStated exports', () => {
+    const contest = {
+      officeSlug: 'zz-mayor',
+      kind: 'general' as const,
+      party: null,
+      electionKey: 'zz-mayor|2026-11-03|general|',
+    };
+    const withDate = new Map([[contest.electionKey, '2026-11-17']]);
+    // Pre-certification fetch is blocked even when today is past certifiedOn.
+    expect(
+      certifiedOf({
+        today: '2026-11-20',
+        contest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-04T04:00:00.000Z',
+        certifiedStated: true,
+        certification: withDate,
+        archivedCertification: null,
+      }),
+    ).toBe(false);
+    // Fetch on certification day itself is not strictly after certifiedOn.
+    expect(
+      certifiedOf({
+        today: '2026-11-20',
+        contest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-17T18:00:00.000Z',
+        certifiedStated: false,
+        certification: withDate,
+        archivedCertification: null,
+      }),
+    ).toBe(false);
+    // Fetch strictly after certifiedOn certifies once today is past certifiedOn.
+    expect(
+      certifiedOf({
+        today: '2026-11-20',
+        contest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-18T12:00:00.000Z',
+        certifiedStated: false,
+        certification: withDate,
+        archivedCertification: null,
+      }),
+    ).toBe(true);
+    // Without a statutory date, a recent (<400d) export with certifiedStated=true certifies
+    // only when fetched more than 2 days after election day.
+    expect(
+      certifiedOf({
+        today: '2026-11-20',
+        contest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-05T23:59:00.000Z',
+        certifiedStated: true,
+        certification: new Map(),
+        archivedCertification: null,
+      }),
+    ).toBe(false);
+    expect(
+      certifiedOf({
+        today: '2026-11-20',
+        contest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-06T08:00:00.000Z',
+        certifiedStated: true,
+        certification: new Map(),
+        archivedCertification: null,
+      }),
+    ).toBe(true);
+    // Archived fallback also requires fetchedAt > ruled.
+    expect(
+      certifiedOf({
+        today: '2026-12-24',
+        contest: { ...contest, electionKey: null },
+        date: '2024-11-05',
+        fetchedAt: '2024-11-06T12:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: () => '2024-11-20',
+      }),
+    ).toBe(false);
+    expect(
+      certifiedOf({
+        today: '2026-12-24',
+        contest: { ...contest, electionKey: null },
+        date: '2024-11-05',
+        fetchedAt: '2024-11-21T12:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: () => '2024-11-20',
+      }),
+    ).toBe(true);
   });
 
   it('history is fetched once', async () => {
@@ -531,7 +630,7 @@ describe('runStateResults', () => {
     expect(keepCertifiedRows([kept], [row('a', true)])[0]).not.toBe(kept);
   });
 
-  it('a date past 45 days stays due until its certification date and on it, then never again', () => {
+  it('a date past 60 days stays due until its certification date and on it, then never again', () => {
     const parse = {
       elections: [
         { key: 'fixture-office|2026-03-03|general|', date: '2026-03-03' },
@@ -539,19 +638,19 @@ describe('runStateResults', () => {
       ],
     } as unknown as Pick<ParseContext, 'elections'>;
     const certification = new Map([
-      ['fixture-office|2026-03-03|general|', '2026-05-01'],
+      ['fixture-office|2026-03-03|general|', '2026-05-15'],
       ['fixture-office|2026-01-06|general|', '2026-02-01'],
     ]);
     const electionDates = ['2026-01-06', '2026-03-03', '2026-04-20'];
     const due = (localToday: string) =>
       dueUntilCertified({ electionDates, localToday, parse, certification });
-    // 50 days after 2026-03-03, before its certification date: due; 2026-04-20 is inside the
-    // 45-day window (dueElectionDates gives it), and 2026-01-06 was certified long ago.
-    expect(due('2026-04-22')).toEqual(['2026-03-03']);
+    // 65 days after 2026-03-03, before its certification date: due; 2026-04-20 is inside the
+    // 60-day window (dueElectionDates gives it), and 2026-01-06 was certified long ago.
+    expect(due('2026-05-07')).toEqual(['2026-03-03']);
     // On the certification date: due once more.
-    expect(due('2026-05-01')).toEqual(['2026-03-03']);
+    expect(due('2026-05-15')).toEqual(['2026-03-03']);
     // After it: never again.
-    expect(due('2026-05-02')).toEqual([]);
+    expect(due('2026-05-16')).toEqual([]);
   });
 
   it('the county Clarity source is registered for every state data/clarity-elections.yaml lists, after the statewide one', async () => {

@@ -10,8 +10,15 @@ import { size, space } from '@/ui/tokens';
 import { errorSentence, useMethodWords } from './method-words';
 
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
-/** A link that stands on a line of its own keeps a target's height to itself. */
-export const LINK_ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+/**
+ * A link that stands on a line of its own keeps a target's height to itself, and one that takes
+ * two lines keeps clear of the link under it.
+ */
+export const LINK_ROW: ViewStyle = {
+  minHeight: size.target,
+  justifyContent: 'center',
+  paddingVertical: space.x1,
+};
 
 /** Out of a screen reader's way: the loading blocks after the first, which say nothing new. */
 export const QUIET = {

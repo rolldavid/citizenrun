@@ -351,6 +351,19 @@ describe('waitUntilLive', () => {
     await expect(unpaced).rejects.toThrow('429');
   });
 
+  it('the wait for the first read is no part of the time', async () => {
+    const clock = fakeClock(0);
+    const pace = readPacer(clock);
+    for (let i = 0; i < READ_BURST; i += 1) {
+      await pace();
+    }
+    // The bucket is empty: the caller waits for a turn, then makes the post and reads at once.
+    await pace();
+    const result = await waitUntilLive(reader(['live']), clock, PHOTO_CAP_MS, pace);
+    expect(result).toEqual({ ms: 0, finalStatus: 'live', polls: 1 });
+    expect(clock.sleeps).toEqual([READ_REFILL_MS]);
+  });
+
   it('the pacer lets a burst through and then one read a refill', async () => {
     const clock = fakeClock(0);
     const pace = readPacer(clock);

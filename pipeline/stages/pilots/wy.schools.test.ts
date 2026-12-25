@@ -208,7 +208,7 @@ describe('Wyoming school and education boards fragment', () => {
     // 21-6-215(a): five, seven or nine members and no default, so the board is the placeholder
     // entry of PIPE-expand step 2 for every district (D-772).
     const entries = schoolEntries();
-    expect(entries.filter((o) => o.placeholder === true).map((o) => o.key)).toEqual([
+    expect(entries.filter((o) => o.seat_count_known === false).map((o) => o.key)).toEqual([
       'school-board',
     ]);
     // Every board is on the nonpartisan ballot (22-6-125(a)).
@@ -220,10 +220,10 @@ describe('Wyoming school and education boards fragment', () => {
   it('each saved unit expands to its offices', () => {
     // The ten school districts: the placeholder entry's board.
     expect(own(LARAMIE_1)).toEqual([
-      ['Laramie County School District 1 Board of Trustees', 'school-board', 1, true],
+      ['Laramie County School District 1 Board of Trustees', 'school-board', 1, false],
     ]);
     expect(own(FREMONT_38)).toEqual([
-      ['Fremont County School District 38 Board of Trustees', 'school-board', 1, true],
+      ['Fremont County School District 38 Board of Trustees', 'school-board', 1, false],
     ]);
     // The two colleges: seven at large (21-18-308(a)).
     expect(own(LCCC)).toEqual([
@@ -244,13 +244,16 @@ describe('Wyoming school and education boards fragment', () => {
       [FREMONT_21, 'Fremont County School District 21 Board of Trustees'],
     ] as const) {
       const board = officeByTitle(key, title);
-      expect(board.placeholder, title).toBe(true);
+      expect(board.placeholder, title).toBe(false);
+      expect(board.seat_count_known, title).toBe(false);
       expect(board.office_type_id).toBe('school-board');
       expect(board.seats).toBe(1);
       expect(board.seats_up_next).toBeNull();
       expect(board.partisan).toBe(false);
-      expect(board.pay_annual_cents).toBeNull();
-      expect(run.expand.officePowers.filter((p) => p.office_key === board.slug)).toEqual([]);
+      expect(board.pay_annual_cents).toBe(0);
+      expect(
+        run.expand.officePowers.filter((p) => p.office_key === board.slug).length,
+      ).toBeGreaterThan(0);
       // The placeholder entry keeps its schedule: the general of every even year (22-22-102(a)).
       expect(electionRows(board.slug), title).toEqual([
         ['2026-11-03', 'general', null],
@@ -297,6 +300,7 @@ describe('Wyoming school and education boards fragment', () => {
       ['2026-08-18', 'primary', 'democratic'],
       ['2026-08-18', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
   });
 
@@ -461,14 +465,14 @@ describe('Wyoming statute pass, school', () => {
     for (const key of SCHOOL_DISTRICTS) {
       const boards = officesOf(merged, key).filter((o) => o.office_type_id === 'school-board');
       expect(
-        boards.map((o) => o.placeholder),
+        boards.map((o) => [o.placeholder, o.seat_count_known]),
         key,
-      ).toEqual([true]);
+      ).toEqual([[false, false]]);
       const slugs = new Set(boards.map((o) => o.slug));
       expect(
-        merged.expand.officePowers.filter((p) => slugs.has(p.office_key)),
+        merged.expand.officePowers.filter((p) => slugs.has(p.office_key)).length,
         key,
-      ).toEqual([]);
+      ).toBeGreaterThan(0);
     }
   });
 
@@ -565,6 +569,20 @@ describe('Wyoming statute pass, school', () => {
     for (const [unit, title] of [
       [LCCC, LCCC_BOARD],
       [CWC, CWC_BOARD],
+    ] as const) {
+      const office = mergedOffice(unit, title);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        title,
+      ).toEqual([null, null, null, null, null]);
+    }
+    for (const [unit, title] of [
       [LARAMIE_1, 'Laramie County School District 1 Board of Trustees'],
       [FREMONT_21, 'Fremont County School District 21 Board of Trustees'],
     ] as const) {
@@ -578,7 +596,7 @@ describe('Wyoming statute pass, school', () => {
           office.pay_max_period,
         ],
         title,
-      ).toEqual([null, null, null, null, null]);
+      ).toEqual(['none', 0, 'year', null, null]);
     }
   });
 

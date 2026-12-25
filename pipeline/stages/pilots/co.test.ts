@@ -130,6 +130,7 @@ describe('Colorado merged template', () => {
       '2026-06-30 primary republican',
       '2026-06-30 primary unity',
       '2026-11-03 general',
+      '2030-11-05 general',
     ]);
     expect(dates(run, STATE, 'Justice of the Colorado Supreme Court')).toEqual([]);
   });
@@ -160,7 +161,10 @@ describe('Colorado merged template', () => {
       ['Gilpin County Surveyor', 'county-row-other', 1, false, 'tiger:county:08047'],
       ['Gilpin County Treasurer', 'county-treasurer', 1, false, 'tiger:county:08047'],
     ]);
-    expect(dates(run, GILPIN_COUNTY, 'Gilpin County Sheriff')).toEqual(COUNTY_2026);
+    expect(dates(run, GILPIN_COUNTY, 'Gilpin County Sheriff')).toEqual([
+      ...COUNTY_2026,
+      '2030-11-05 general',
+    ]);
     // Jefferson's board, which the county sets above three: the placeholder entry's one office.
     const jefferson = rows(run, JEFFERSON_COUNTY).find((r) => r[1] === 'county-commission');
     expect(jefferson).toEqual([
@@ -232,7 +236,7 @@ describe('Colorado merged template', () => {
         'Greeley School District 6 Board of Education',
         'school-board',
         1,
-        true,
+        false,
         'tiger:unsd:0804410',
       ],
     ]);
@@ -266,10 +270,8 @@ describe('Colorado merged template', () => {
         `parent_fallback:census:143592:district-${letter.toLowerCase()}`,
       ]),
     );
-    // A housing authority no block classifies: the placeholder office.
-    expect(rows(run, EADS_HOUSING)).toEqual([
-      ['Eads Housing Authority', 'special-district-other', 1, true, 'county_approx:census:123914'],
-    ]);
+    // A housing authority (C.R.S. 29-4-205): appointed board, so no elected office.
+    expect(rows(run, EADS_HOUSING)).toEqual([]);
   });
 
   it('district attorneys, courts and caucus seats sit on their counties', () => {

@@ -12,6 +12,7 @@
 // early voting starts (§ 5-303(c)). The pension trustees are elected under the board's own
 // regulations, so their schedule gives no contest and their track set no filing.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { mdLocalCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -537,8 +538,6 @@ export const mdStatewidePart: StateRulesPart = {
   runPlanOfficeTypes: [...MD_STATEWIDE_RUN_PLAN_TYPES],
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: c }, holidays) => filingTracks(office, c, holidays),
-  // The Board of State Canvassers convenes "within 30 days after each election" (§ 11-503(a)), so no
-  // date is computable (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => mdLocalCertification(contest),
   runPlan,
 };

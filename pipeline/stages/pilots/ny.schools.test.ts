@@ -190,7 +190,7 @@ describe('NY school and education boards', () => {
     // (PIPE-expand step 2), so the three patterns must not overlap.
     const patterns = Object.fromEntries(
       ownEntries()
-        .filter((entry) => entry.placeholder === true)
+        .filter((entry) => entry.seat_count_known === false)
         .map((entry) => [entry.key, new RegExp(entry.applies_to?.name_pattern ?? '', 'i')]),
     );
     const names: Record<string, string> = {
@@ -230,7 +230,7 @@ describe('NY school and education boards', () => {
         'school-board',
         1,
         'tiger:unsd:3631830',
-        true,
+        false,
         null,
       ],
     ]);
@@ -240,7 +240,7 @@ describe('NY school and education boards', () => {
         'school-board',
         1,
         'tiger:unsd:3604710',
-        true,
+        false,
         null,
       ],
     ]);
@@ -250,7 +250,7 @@ describe('NY school and education boards', () => {
         'school-board',
         1,
         'tiger:unsd:3631410',
-        true,
+        false,
         null,
       ],
     ]);
@@ -260,7 +260,7 @@ describe('NY school and education boards', () => {
         'school-board',
         1,
         'tiger:unsd:3607980',
-        true,
+        false,
         null,
       ],
     ]);
@@ -474,10 +474,10 @@ describe('New York statute pass, school', () => {
     for (const unit of [WYNANTSKILL, BETHLEHEM, NORTH_GREENBUSH, COHOES]) {
       const offices = officesOf(merged, unit);
       expect(
-        offices.map((o) => o.placeholder),
+        offices.map((o) => [o.placeholder, o.seat_count_known]),
         unit,
-      ).toEqual([true]);
-      expect(powersOf(offices[0]?.slug ?? ''), unit).toEqual([]);
+      ).toEqual([[false, false]]);
+      expect(powersOf(offices[0]?.slug ?? '').length, unit).toBeGreaterThan(0);
     }
     // Article 52's districts are neither levy nor abatement bodies.
     expect(powersOf(buffalo[0]?.slug ?? '').map((p) => p[0])).toEqual([
@@ -491,6 +491,13 @@ describe('New York statute pass, school', () => {
     // Rochester, § 2553(9)(e): "commencing on the first day of January following his election".
     const july: TermStartRule = { month: 7, day: 1, nth_weekday: null, year_offset: 0 };
     const january: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const firstBusinessDayJan: TermStartRule = {
+      kind: 'roll',
+      month: 1,
+      day: 1,
+      skip: 'weekend_or_holiday',
+      year_offset: 1,
+    };
     const termStarts = merged.template.template.government_types
       .filter((g) => g.kind === 'school_district')
       .flatMap((g) => g.offices)
@@ -498,7 +505,10 @@ describe('New York statute pass, school', () => {
       .map((o) => [o.key, o.term_start?.value, o.term_start?.citation]);
     expect(termStarts).toEqual([
       ['rensselaer-board-of-education', july, 'N.Y. Educ. Law § 2502(9-a)(n)'],
+      ['buffalo-board-at-large', firstBusinessDayJan, 'Education Law 2553(10)(o)'],
+      ['buffalo-board-subdistrict', firstBusinessDayJan, 'Education Law 2553(10)(o)'],
       ['rochester-board-of-education', january, 'N.Y. Educ. Law § 2553(9)(e)'],
+      ['syracuse-board-of-education', january, 'N.Y. Public Officers Law § 4'],
     ]);
     // Members elected on 18 May 2027 take office on 1 July 2027; Rochester's members elected in
     // November 2025 took office on 1 January 2026.

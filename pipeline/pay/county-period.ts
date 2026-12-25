@@ -13,11 +13,21 @@ export const IA_ISAC_FY27 = { from: '2026-07-01', through: '2027-06-30' } as con
 // Preserve the check date and local run scope for current edition surveys.
 export const countySurveys = new Map<
   string,
-  { url: string; edition: string; year: number; from: string; through: string }
+  {
+    url: string;
+    edition: string;
+    year: number;
+    from: string;
+    through: string | null;
+    fetchThrough?: string;
+  }
 >([
   ...nhSurveys.map((issue) => [issue.id, issue] as const),
   [IA_ISAC_REGISTER, { url: IA_ISAC_URL, edition: 'FY2027', year: 2026, ...IA_ISAC_FY27 }],
-  [AR_REGISTER, { url: AR_URL, edition: '2026', year: 2026, ...AR_YEAR }],
+  [
+    AR_REGISTER,
+    { url: AR_URL, edition: '2026', year: 2026, ...AR_YEAR, fetchThrough: '2026-12-31' },
+  ],
 ]);
 
 const VA_ACT = 'https://budget.lis.virginia.gov/get/budget/5311/HB30/';
@@ -87,7 +97,7 @@ export function registerPayInForce(row: PayRegisterRow, today: string): boolean 
       row.source_url === survey.url &&
       row.year === survey.year &&
       today >= survey.from &&
-      today <= survey.through
+      (survey.through === null || today <= survey.through)
     );
   if (
     row.source_url === IA_ISAC_URL ||

@@ -177,7 +177,15 @@ describe('deadline-change detection', () => {
         declarationId: declaration.id,
         officeId: office.id,
         electionId: election.id,
-        changes: [{ field: 'closes_on', old: track.closesOn, new: '2027-04-07', formId: null }],
+        changes: [
+          {
+            field: 'closes_on',
+            old: track.closesOn,
+            new: '2027-04-07',
+            formId: null,
+            places: [{ at: 'nonpartisan', old: track.closesOn, new: '2027-04-07' }],
+          },
+        ],
       },
     ]);
     expect(lines).toEqual([['bundle.deadline_changes', { bundleId, declarations: 1, notices: 1 }]]);
@@ -198,7 +206,15 @@ describe('deadline-change detection', () => {
     );
     for (const notice of notices) {
       expect(notice.electionId).toBe(election.id);
-      expect(notice.changes).toEqual([{ field: 'signatures', old: null, new: 25, formId: null }]);
+      expect(notice.changes).toEqual([
+        {
+          field: 'signatures',
+          old: null,
+          new: 25,
+          formId: null,
+          places: [{ at: 'nonpartisan', old: null, new: 25 }],
+        },
+      ]);
     }
   });
 
@@ -264,13 +280,29 @@ describe('deadline-change detection', () => {
       declarationId: zz.id,
       officeId: office.id,
       electionId: primary.id,
-      changes: [{ field: 'closes_on', old: party.closesOn, new: '2027-04-06', formId: null }],
+      changes: [
+        {
+          field: 'closes_on',
+          old: party.closesOn,
+          new: '2027-04-06',
+          formId: null,
+          places: [{ at: 'party_primary', old: party.closesOn, new: '2027-04-06' }],
+        },
+      ],
     });
     expect(byDeclaration.get(alone.id)).toEqual({
       declarationId: alone.id,
       officeId: office.id,
       electionId: general.id,
-      changes: [{ field: 'petition_due', old: '2027-06-01', new: '2027-06-15', formId: null }],
+      changes: [
+        {
+          field: 'petition_due',
+          old: '2027-06-01',
+          new: '2027-06-15',
+          formId: null,
+          places: [{ at: 'independent', old: '2027-06-01', new: '2027-06-15' }],
+        },
+      ],
     });
     expect(notices).toHaveLength(2);
   });
@@ -319,7 +351,15 @@ describe('deadline-change detection', () => {
         declarationId: declaration.id,
         officeId: office.id,
         electionId: general.id,
-        changes: [{ field: 'petition_due', old: '2027-06-01', new: '2027-06-15', formId: null }],
+        changes: [
+          {
+            field: 'petition_due',
+            old: '2027-06-01',
+            new: '2027-06-15',
+            formId: null,
+            places: [{ at: 'independent', old: '2027-06-01', new: '2027-06-15' }],
+          },
+        ],
       },
     ]);
   });
@@ -353,7 +393,15 @@ describe('deadline-change detection', () => {
         declarationId: declaration.id,
         officeId: office.id,
         electionId: next.id,
-        changes: [{ field: 'closes_time', old: null, new: '17:00', formId: null }],
+        changes: [
+          {
+            field: 'closes_time',
+            old: null,
+            new: '17:00',
+            formId: null,
+            places: [{ at: 'nonpartisan', old: null, new: '17:00' }],
+          },
+        ],
       },
     ]);
   });
@@ -396,7 +444,15 @@ describe('deadline-change detection', () => {
         declarationId: declaration.id,
         officeId: office.id,
         electionId: current.id,
-        changes: [{ field: 'election_date', old: '2027-11-09', new: '2027-11-16', formId: null }],
+        changes: [
+          {
+            field: 'election_date',
+            old: '2027-11-09',
+            new: '2027-11-16',
+            formId: null,
+            places: [{ at: 'election', old: '2027-11-09', new: '2027-11-16' }],
+          },
+        ],
       },
     ]);
   });
@@ -429,7 +485,15 @@ describe('deadline-change detection', () => {
         declarationId: declaration.id,
         officeId: office.id,
         electionId: general.id,
-        changes: [{ field: 'closes_on', old: '2027-03-16', new: '2027-03-23', formId: null }],
+        changes: [
+          {
+            field: 'closes_on',
+            old: '2027-03-16',
+            new: '2027-03-23',
+            formId: null,
+            places: [{ at: 'nonpartisan', old: '2027-03-16', new: '2027-03-23' }],
+          },
+        ],
       },
     ]);
   });
@@ -531,6 +595,45 @@ describe('deadline-change detection', () => {
     expect(await detectDeadlineChanges(db, bundleId, FULL, NOW)).toEqual([]);
   });
 
+  /** A declared office of a government with its own row, live and staged, whose track the bundle moves. */
+  async function endingOffice(live: string | null, staged: string | null) {
+    const db = getTestDb();
+    const place = await insertJurisdiction(db, { endedOn: live });
+    const office = await insertOffice(db, { jurisdictionId: place.id });
+    const election = await insertElection(db, { officeId: office.id }, CTX);
+    const track = await insertFilingTrack(db, { electionId: election.id }, CTX);
+    await insertDeclaration(db, { officeId: office.id, electionId: election.id }, CTX);
+    const bundleId = newId();
+    await stageLive(bundleId);
+    await db.execute(
+      sql`insert into staging.bundle_rows (bundle_id, file, line, id, source_key, data)
+          values (${bundleId}::uuid, 'jurisdictions', 1, ${place.id}::uuid, ${place.sourceKey},
+                  ${JSON.stringify({ ended_on: staged })}::jsonb)`,
+    );
+    await move(bundleId, 'filing_tracks', track.sourceKey, 'closes_on', '2027-04-07');
+    return { bundleId, election };
+  }
+
+  it.each([
+    ['ended before and still in the edition', '2027-01-10', '2027-01-10'],
+    ['ended by the edition that is loading', null, '2027-01-14'],
+    ['ends before the election', null, '2027-03-01'],
+  ])('a government that %s raises no notice', async (_name, live, staged) => {
+    const { bundleId } = await endingOffice(live, staged);
+    expect(await detectDeadlineChanges(getTestDb(), bundleId, FULL, NOW)).toEqual([]);
+  });
+
+  it.each([
+    ['ends after the election', null, '2027-12-31'],
+    ['no longer ends', '2027-01-10', null],
+  ])('a government that %s raises its notice', async (_name, live, staged) => {
+    const { bundleId, election } = await endingOffice(live, staged);
+    const notices = await detectDeadlineChanges(getTestDb(), bundleId, FULL, NOW);
+    expect(notices).toMatchObject([
+      { electionId: election.id, changes: [{ field: 'closes_on', new: '2027-04-07' }] },
+    ]);
+  });
+
   it('a filings-only manifest returns nothing', async () => {
     const db = getTestDb();
     const { office, track } = await declaredOffice();
@@ -567,7 +670,13 @@ describe('deadline-change detection', () => {
     const notices = await detectDeadlineChanges(db, bundleId, FULL, NOW);
     expect(notices).toHaveLength(1);
     expect(notices[0]?.changes).toEqual([
-      { field: 'fee_cents', old: null, new: 12_500, formId: null },
+      {
+        field: 'fee_cents',
+        old: null,
+        new: 12_500,
+        formId: null,
+        places: [{ at: 'party_primary', old: null, new: 12_500 }],
+      },
     ]);
     expect(JSON.stringify(notices)).not.toContain('party:');
   });

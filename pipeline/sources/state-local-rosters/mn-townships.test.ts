@@ -119,7 +119,17 @@ describe('Minnesota county township registers', () => {
     expect(
       parseTownshipPages([table().filter((x) => x.str !== 'Name')], morrison, today).kind,
     ).toBe('format');
-    expect(parseTownshipPages([table()], morrison, '2027-01-01').kind).toBe('format');
+    expect(parseTownshipPages([table()], morrison, '2026-12-31')).toMatchObject({
+      kind: 'ok',
+      counts: { holders: 5 },
+    });
+    expect(parseTownshipPages([table()], morrison, '2027-01-02')).toMatchObject({
+      kind: 'ok',
+      counts: { holders: 5 },
+    });
+    const mar9 = parseTownshipPages([table()], morrison, '2027-03-09');
+    expect(mar9.kind === 'ok' && mar9.rows.map((r) => r.officeTitle)).toEqual(['Clerk']);
+    expect(parseTownshipPages([table()], morrison, '2029-01-01').kind).toBe('format');
   });
   it('requires the same source, scope, title, capacity, dates, checked quote and unique office', () => {
     const f = fixtures();
@@ -150,6 +160,36 @@ describe('Minnesota county township registers', () => {
       (r) => r.office_title !== 'Clerk' && r.office_title !== 'Treasurer',
     );
     expect(placeDirectoryRows({ ...f, rows: board.slice(1) }).holdings).toHaveLength(0);
+    const jan2Read = parseTownshipPages([table()], morrison, '2027-01-02');
+    if (jan2Read.kind !== 'ok') throw Error(jan2Read.kind);
+    const jan2Rows = jan2Read.rows.map(directoryHolderOf).filter((r) => r !== null);
+    expect(
+      placeDirectoryRows({
+        ...f,
+        rows: jan2Rows,
+        today: '2027-01-02',
+        checkedAt: '2027-01-02T03:00:00.000Z',
+      }).holdings,
+    ).toHaveLength(5);
+    const mar8Read = parseTownshipPages([table()], morrison, '2027-03-08');
+    if (mar8Read.kind !== 'ok') throw Error(mar8Read.kind);
+    const mar8Rows = mar8Read.rows.map(directoryHolderOf).filter((r) => r !== null);
+    expect(
+      placeDirectoryRows({
+        ...f,
+        rows: mar8Rows,
+        today: '2027-03-09',
+        checkedAt: '2027-03-09T03:00:00.000Z',
+      }).holdings.map((h) => h.officeKey),
+    ).toEqual(['mn-sample-1']);
+    expect(
+      placeDirectoryRows({
+        ...f,
+        rows: mar8Rows.map((r) => ({ ...r, read_on: '2028-03-13' })),
+        today: '2028-03-14',
+        checkedAt: '2028-03-14T03:00:00.000Z',
+      }).holdings,
+    ).toHaveLength(0);
   });
   it('stops at the Stevens city section and preserves township identity over a page break', () => {
     const head = [
@@ -325,7 +365,15 @@ describe('Becker County officials table', () => {
       table.replace('</table>', row('Supervisor', 'Drew Test', '2025-2028') + '</table>'),
     ])
       expect(readTable(text)).toEqual([]);
-    expect(beckerOfficers(table, '2027-01-01').kind).toBe('format');
+    expect(beckerOfficers(table, '2027-01-02')).toMatchObject({
+      kind: 'ok',
+      counts: { holders: 5 },
+    });
+    const beckerMar9 = beckerOfficers(table, '2027-03-09');
+    expect(beckerMar9.kind === 'ok' && beckerMar9.rows.map((r) => r.officeTitle)).toEqual([
+      'Clerk',
+    ]);
+    expect(beckerOfficers(table, '2028-03-14').kind).toBe('format');
   });
   it('streams the approved URL only without keeping the page', async () => {
     const bucket = createMemoryBucket();

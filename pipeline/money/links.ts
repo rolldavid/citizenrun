@@ -26,14 +26,17 @@ import { readFiling } from '../sources/fec-raw/reader.ts';
 import { leadershipSponsors } from '../sources/fec/openfec.ts';
 import {
   loadFederalElections,
+  loadFederalExecutives,
   loadFederalFilings,
   loadFederalOffices,
   loadLegislators,
+  loadPastLegislators,
   nameTokens,
   readStageRows,
   writeStageRows,
 } from './inputs.ts';
-import type { FederalFiling } from './inputs.ts';
+import type { FederalExecutive, FederalFiling } from './inputs.ts';
+import { bulkMetaCycles } from './bulk.ts';
 import { cycleOfDate } from './period.ts';
 import { continueCampaigns } from './window-links.ts';
 import { loadPublishedPeopleKeys } from '../records/inputs.ts';
@@ -78,13 +81,17 @@ const STORED_TYPES: ReadonlySet<string> = new Set(
 
 export type LinkInputs = {
   legislators: readonly Legislator[];
+  /** Past members of Congress (from `legislators-historical.yaml`) whose links stay preserved. */
+  pastLegislators?: readonly Legislator[];
+  /** Current President and Vice President (from `s02-known/US`). */
+  executives?: readonly FederalExecutive[];
   filedCandidates: readonly FiledCandidate[];
   cn: readonly CnRow[];
   ccl: readonly CclRow[];
   cm: readonly CmRow[];
   links: FundingFiles['links'];
   loadedCycles: readonly number[];
-  /** The last good output, for an id that left `cn`. */
+  /** The last good output, for an id that left `cn` or a departing member's closed cycles. */
   previous: readonly BFinanceFilerLink[];
 };
 
@@ -317,9 +324,20 @@ export function buildLinks(inputs: LinkInputs, checkedAt: string): LinkBuild {
       .map((entry) => `${entry.person}|${String(entry.cycle)}|${entry.fec_candidate_id ?? ''}`),
   );
 
-  // Step 1: members, from fec_ids.
+  // Step 1: members, past members (departing Congress), and federal executives, from fec_ids.
   const candidateLinks: CandidateLink[] = [];
-  const memberIds = new Set(inputs.legislators.flatMap((member) => member.fecIds));
+  const currentMemberKeys = new Set(inputs.legislators.map((member) => member.personKey));
+  const pastLegislators = (inputs.pastLegislators ?? []).filter(
+    (member) => !currentMemberKeys.has(member.personKey),
+  );
+  const executives = (inputs.executives ?? []).filter(
+    (executive) => !currentMemberKeys.has(executive.personKey),
+  );
+  const memberIds = new Set([
+    ...inputs.legislators.flatMap((member) => member.fecIds),
+    ...pastLegislators.flatMap((member) => member.fecIds),
+    ...executives.flatMap((executive) => executive.fecIds),
+  ]);
   for (const member of inputs.legislators) {
     if (member.fecIds.length === 0) {
       queue.add({
@@ -337,6 +355,38 @@ export function buildLinks(inputs: LinkInputs, checkedAt: string): LinkBuild {
         if (cnOf(cycle).has(candidateId) || cclOf.has(`${String(cycle)}|${candidateId}`)) {
           candidateLinks.push({
             personKey: member.personKey,
+            candidateId,
+            cycle,
+            method: 'congress_legislators',
+            reviewedOn: null,
+          });
+        }
+      }
+    }
+  }
+  // Departing / past members keep their historical links across loaded cycles without queueing new proposals.
+  for (const member of pastLegislators) {
+    for (const candidateId of member.fecIds) {
+      for (const cycle of inputs.loadedCycles) {
+        if (cnOf(cycle).has(candidateId) || cclOf.has(`${String(cycle)}|${candidateId}`)) {
+          candidateLinks.push({
+            personKey: member.personKey,
+            candidateId,
+            cycle,
+            method: 'congress_legislators',
+            reviewedOn: null,
+          });
+        }
+      }
+    }
+  }
+  // Federal executives (President and Vice President): link any known prior fec_ids.
+  for (const executive of executives) {
+    for (const candidateId of executive.fecIds) {
+      for (const cycle of inputs.loadedCycles) {
+        if (cnOf(cycle).has(candidateId) || cclOf.has(`${String(cycle)}|${candidateId}`)) {
+          candidateLinks.push({
+            personKey: executive.personKey,
             candidateId,
             cycle,
             method: 'congress_legislators',
@@ -693,6 +743,44 @@ export function buildLinks(inputs: LinkInputs, checkedAt: string): LinkBuild {
     }
   }
 
+  // Step 2b: presidential candidate ids for current President and Vice President, proposed only.
+  if (executives.length > 0) {
+    const presidentialCn: CnRow[] = [];
+    for (const map of cnByCycle.values()) {
+      for (const row of map.values()) {
+        if (row.office === 'P') {
+          presidentialCn.push(row);
+        }
+      }
+    }
+    for (const executive of executives) {
+      if (executive.nameTokens.length === 0) {
+        continue;
+      }
+      for (const row of presidentialCn) {
+        if (reviewedIds.has(`${executive.personKey}|${String(row.cycle)}|${row.candidateId}`)) {
+          continue;
+        }
+        const tokens = cnTokens(row);
+        if (executive.nameTokens.every((token) => tokens.has(token))) {
+          counts.proposals += 1;
+          queue.add({
+            kind: 'new_candidate_id',
+            personKey: executive.personKey,
+            cycle: row.cycle,
+            candidateId: row.candidateId,
+            committeeId: row.principalCommitteeId,
+            evidence: {
+              method: 'candidate_master_match',
+              office: row.office,
+              office_state: row.officeState,
+            },
+          });
+        }
+      }
+    }
+  }
+
   // Step 3: filed candidates. Every link of one waits for links.yaml (no method lets it skip review).
   for (const filed of inputs.filedCandidates) {
     const cycle = cycleOfElectionKey(filed.electionKey);
@@ -785,11 +873,34 @@ export function buildLinks(inputs: LinkInputs, checkedAt: string): LinkBuild {
     });
   }
   // An id absent from every loaded cn keeps its last reviewed rows from the previous output.
+  // Also preserve closed-cycle (< currentCycle) links of departing bioguide members when not
+  // refused by links.yaml, so turnover never erases historical campaigns before historical files update.
+  const refusedPersonCycle = (row: BFinanceFilerLink): boolean =>
+    refusals.some(
+      (entry) =>
+        entry.person === row.person_key &&
+        entry.cycle === row.cycle &&
+        ((entry.fec_committee_id !== null && entry.fec_committee_id === row.fec_committee_id) ||
+          (entry.fec_committee_id === null && entry.fec_candidate_id === row.fec_candidate_id)),
+    );
+  const pastMemberKeys = new Set(pastLegislators.map((member) => member.personKey));
   for (const row of inputs.previous) {
     if (
       row.fec_candidate_id !== null &&
       loaded.has(row.cycle) &&
       missing.has(`${row.person_key}|${row.fec_candidate_id}`)
+    ) {
+      put(row, 'rule');
+      continue;
+    }
+    if (
+      row.scope === 'federal' &&
+      loaded.has(row.cycle) &&
+      row.cycle < currentCycle &&
+      row.person_key.startsWith('bioguide:') &&
+      !currentMemberKeys.has(row.person_key) &&
+      !pastMemberKeys.has(row.person_key) &&
+      !refusedPersonCycle(row)
     ) {
       put(row, 'rule');
     }
@@ -1143,11 +1254,12 @@ export async function gatherSponsorEvidence(
   return { api, form1, lookupsSkipped: [...lookupsSkipped].sort(byText) };
 }
 
-/** The persons step 7 may propose: members with their ids, and filed candidates with their linked ids. */
+/** The persons step 7 may propose: members, executives, and filed candidates with their ids. */
 export function sponsorCoveredPersons(
   legislators: readonly Legislator[],
   filedCandidates: readonly FiledCandidate[],
   rows: readonly BFinanceFilerLink[],
+  executives: readonly FederalExecutive[] = [],
 ): SponsorCoveredPerson[] {
   const linkedIds = new Map<string, Set<string>>();
   for (const row of rows) {
@@ -1165,6 +1277,18 @@ export function sponsorCoveredPersons(
         ...new Set([...member.fecIds, ...(linkedIds.get(member.personKey) ?? [])]),
       ].sort(byText),
       nameTokens: member.nameTokens,
+    });
+  }
+  for (const executive of executives) {
+    if (out.has(executive.personKey)) {
+      continue;
+    }
+    out.set(executive.personKey, {
+      personKey: executive.personKey,
+      candidateIds: [
+        ...new Set([...executive.fecIds, ...(linkedIds.get(executive.personKey) ?? [])]),
+      ].sort(byText),
+      nameTokens: executive.nameTokens,
     });
   }
   for (const filed of filedCandidates) {
@@ -1304,23 +1428,43 @@ function failed(name: string, detail: string): StageResult {
  */
 export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promise<StageResult> {
   const files = loadFundingFiles(repoRoot());
-  const loadedCycles = federalCycles(files);
-  if (loadedCycles.length === 0) {
+  const configuredCycles = federalCycles(files).sort((a, b) => a - b);
+  if (configuredCycles.length === 0) {
     return failed('input:scopes', 'no federal cycles are loaded');
   }
   const legislators = await loadLegislators(ctx);
   if (legislators.length === 0) {
     return failed('input:congress-legislators', 'no complete edition');
   }
+  const currentCycle = cycleOfDate(ctx.today);
+  const bulkMeta = await readStageMeta(ctx.bucket, BULK_STAGE, SCOPE);
+  const publishedCycles = bulkMeta === null ? new Set<number>() : bulkMetaCycles(bulkMeta);
+  const previous =
+    (await completeStageRows(ctx, MONEY_LINKS_STAGE, 'links', BFinanceFilerLinkSchema)) ?? [];
+  const previousCycles = new Set(previous.map((row) => row.cycle));
+
+  const loadedCycles: number[] = [];
   const cn: CnRow[] = [];
   const ccl: CclRow[] = [];
   const cm: CmRow[] = [];
-  for (const cycle of loadedCycles) {
+  for (const cycle of configuredCycles) {
+    if (cycle > currentCycle && !publishedCycles.has(cycle)) {
+      continue;
+    }
     const read = {
       cn: await readBulkRows(ctx, 'fec-cn', cycle, CnRowSchema),
       ccl: await readBulkRows(ctx, 'fec-ccl', cycle, CclRowSchema),
       cm: await readBulkRows(ctx, 'fec-cm', cycle, CmRowSchema),
     };
+    const anyMissing = read.cn === null || read.ccl === null || read.cm === null;
+    if (anyMissing && cycle > currentCycle) {
+      continue;
+    }
+    if (anyMissing && cycle === currentCycle && !previousCycles.has(cycle)) {
+      ctx.log.info('money.cycle_bulk_unpublished', { cycle });
+      loadedCycles.push(cycle);
+      continue;
+    }
     for (const [dataset, rows] of Object.entries(read)) {
       if (rows === null) {
         return failed(
@@ -1329,6 +1473,7 @@ export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promis
         );
       }
     }
+    loadedCycles.push(cycle);
     appendAll(cn, read.cn ?? []);
     appendAll(ccl, read.ccl ?? []);
     appendAll(cm, read.cm ?? []);
@@ -1336,11 +1481,13 @@ export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promis
   const offices = await loadFederalOffices(ctx);
   const elections = await loadFederalElections(ctx, offices);
   const filedCandidates = filedCandidatesOf(await loadFederalFilings(ctx, offices), elections);
-  const previous =
-    (await completeStageRows(ctx, MONEY_LINKS_STAGE, 'links', BFinanceFilerLinkSchema)) ?? [];
+  const pastLegislators = await loadPastLegislators(ctx);
+  const executives = await loadFederalExecutives(ctx, pastLegislators);
 
   const inputs = {
     legislators,
+    pastLegislators,
+    executives,
     filedCandidates,
     cn,
     ccl,
@@ -1374,7 +1521,7 @@ export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promis
   }
 
   // Step 7: leadership PAC sponsors, proposed and queued, never written as rows.
-  const covered = sponsorCoveredPersons(legislators, filedCandidates, build.rows);
+  const covered = sponsorCoveredPersons(legislators, filedCandidates, build.rows, executives);
   const cmOfCycle = new Map<number, Map<string, CmRow>>();
   for (const row of cm) {
     const map = cmOfCycle.get(row.cycle) ?? new Map<string, CmRow>();

@@ -61,7 +61,7 @@ export const CLIENT_ERROR_KEEP_MS = CLIENT_ERRORS_RETENTION_DAYS * DAY_MS; // J-
 export const APP_EVENT_KEEP_DAYS = 180; // J-cleanup.retention N6
 /** Usage counters are kept 24 months. */
 export const USAGE_COUNTER_KEEP_MONTHS = 24; // J-cleanup.retention N7
-/** Bundle changes are kept for the newest seven loaded bundles of each kind. */
+/** Bundle changes are kept until seven bundles of the kind have loaded after the one that made them. */
 export const BUNDLE_CHANGES_KEEP_LOADS = 7; // J-cleanup.retention N8
 /** Bundle folders are kept thirty days after their version time. */
 export const BUNDLE_FILES_KEEP_DAYS = 30; // J-cleanup.retention N9
@@ -641,34 +641,56 @@ const N7: RetentionRule = {
     ),
 };
 
+/**
+ * The bundles `b` whose changes N8 deletes. The rows of a `loading` or `held` bundle stay, since its
+ * upsert may have committed them and a load that follows an approval writes them no second time. Of
+ * a bundle whose rows are in place (`loaded_at` is set), loaded or rejected, they stay while fewer
+ * than seven bundles of its kind have loaded since. A reverted bundle, and one that wrote no row,
+ * need none.
+ */
+function changesPastUse(): SQL {
+  // index: data_bundles_loaded. sample- versions are no load of the kind (D-458).
+  return sql`b.status not in ('loading', 'held')
+    and (b.status = 'reverted' or b.loaded_at is null
+         or (select count(*) from data_bundles n
+             where n.kind = b.kind and n.status = 'loaded' and n.version not like 'sample-%'
+               and n.loaded_at > b.loaded_at) >= ${BUNDLE_CHANGES_KEEP_LOADS}::int)`;
+}
+
 const N8: RetentionRule = {
   id: 'N8',
   scope: 'nightly',
   tables: ['bundle_changes'],
-  run: async (ctx) => {
-    // index: data_bundles_loaded. Every bundle but the newest seven loaded of its kind; the rows of
-    // a `loading` bundle stay, since its upsert may have committed them and a revert needs them.
+  run: async (ctx, now) => {
+    // Marked before the first row goes, so a revert never takes what is left for the whole of it.
+    // index: bundle_changes_bundle
+    await ctx.db.execute(
+      sql`update data_bundles b set changes_purged_at = ${instant(now)}
+          where b.changes_purged_at is null and b.status <> 'reverted' and b.loaded_at is not null
+            and ${changesPastUse()}
+            and exists (select 1 from bundle_changes c where c.bundle_id = b.id)`,
+    );
     const purge = await ctx.db.execute<{ id: string }>(
-      sql`select id::text as id from data_bundles
-          where status <> 'loading'
-            and id not in (
-              select id from (
-                select id, row_number() over (partition by kind order by loaded_at desc) as rn
-                from data_bundles where status = 'loaded') k
-              where rn <= ${BUNDLE_CHANGES_KEEP_LOADS})`,
+      sql`select b.id::text as id from data_bundles b where ${changesPastUse()}`,
       'objects',
     );
     if (purge.length === 0) {
       return 0;
     }
     const ids = sql.param(purge.map((row) => row.id));
-    // index: bundle_changes_bundle
+    // Asked again by each statement: an admin may have sent a bundle of the list to load again.
+    // index: bundle_changes_bundle; data_bundles_pkey
     return runBatches(
       () =>
         changed(
           ctx,
           sql`delete from bundle_changes where id in (
-                select id from bundle_changes where bundle_id = any(${ids}::uuid[])
+                select c.id from bundle_changes c
+                where c.bundle_id = any(${ids}::uuid[])
+                  and exists (select 1 from data_bundles b
+                              where b.id = c.bundle_id and b.status not in ('loading', 'held')
+                                and (b.status = 'reverted' or b.loaded_at is null
+                                     or b.changes_purged_at is not null))
                 limit ${RETENTION_BATCH_MAX})`,
         ),
       ctx,
@@ -1609,7 +1631,6 @@ const H10: RetentionRule = {
   tables: ['data_owner_uploads'],
   run: (ctx, now) => {
     const cutoff = before(now, OWNER_UPLOAD_ABANDON_MS);
-    // A batch is the most keys one DeleteObjects call takes.
     return runBatches(async () => {
       // index: data_owner_uploads_pending
       const rows = await ctx.db.execute<{ id: string; media_key: string }>(
@@ -1622,11 +1643,13 @@ const H10: RetentionRule = {
       if (rows.length === 0) {
         return 0;
       }
-      await deleteKeys(
+      await deleteMediaObjects(
         ctx.storage.media,
         rows.map((row) => row.media_key),
-        { signal: ctx.signal, afterBatch: () => ctx.touch() },
+        'cleanup',
+        mediaOptions(ctx, now),
       );
+      await ctx.touch();
       return changed(
         ctx,
         sql`update data_owner_uploads set failed_reason = 'abandoned'

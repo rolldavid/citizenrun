@@ -80,21 +80,39 @@ export function assertPathAllowed(host: string, pathname: string): void {
   throw new ForbiddenHostError(DOCQUERY_HOST);
 }
 
-/** A blocked host is tried again from CI once this long has passed. */
-export const BLOCKED_RETRY_MS = 30 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Tiered refusal cooldowns by consecutive block count: 3d -> 7d -> 14d -> 30d. */
+export const BLOCKED_RETRY_TIERS_MS: readonly number[] = [
+  3 * DAY_MS,
+  7 * DAY_MS,
+  14 * DAY_MS,
+  30 * DAY_MS,
+];
+
+/** Maximum cooldown before a repeatedly blocked host is tried again from CI (30 days). */
+export const BLOCKED_RETRY_MS = 30 * DAY_MS;
 
 /**
  * A host marked `blocked_from_ci` only for transient HTTP 429 rate limits (`repeated_429`) is
- * tried again from CI after a short cooldown rather than the 30-day refusal window.
+ * tried again from CI after a short cooldown rather than the refusal backoff window.
  */
 export const RATE_LIMIT_RETRY_MS = 6 * 60 * 60 * 1000;
 
 /**
  * Cooldown before a `blocked_from_ci` host is tried again from CI: 6 hours for transient rate
- * limits (`repeated_429`), 30 days for refusals (`challenge`, `first_request_403`).
+ * limits (`repeated_429`), and tiered backoff (3d -> 7d -> 14d -> 30d) by `consecutive_blocks`
+ * for refusals (`challenge`, `first_request_403`).
  */
-export function blockedRetryMs(reason: BlockReason | null): number {
-  return reason === 'repeated_429' ? RATE_LIMIT_RETRY_MS : BLOCKED_RETRY_MS;
+export function blockedRetryMs(reason: BlockReason | null, consecutiveBlocks = 1): number {
+  if (reason === 'repeated_429') {
+    return RATE_LIMIT_RETRY_MS;
+  }
+  const index = Math.min(
+    BLOCKED_RETRY_TIERS_MS.length - 1,
+    Math.max(0, Math.floor(consecutiveBlocks) - 1),
+  );
+  return BLOCKED_RETRY_TIERS_MS[index] ?? BLOCKED_RETRY_MS;
 }
 
 /**
@@ -234,17 +252,13 @@ export type ForbiddenPlatform = {
 };
 
 /**
- * BoardDocs, CivicWeb, Municode Meetings and CivicClerk's portal pages. The CivicClerk API tenants
- * (`<tenant>.api.civicclerk.com`) are not portal pages: the two the local vote readers use keep
- * their own entry (`civicclerk-votes`), and the others fall under the register's rules.
+ * BoardDocs and CivicClerk's portal pages (which serve hard anti-bot challenges). The CivicClerk
+ * API tenants (`<tenant>.api.civicclerk.com`) are not portal pages: the two the local vote readers
+ * use keep their own entry (`civicclerk-votes`), and the others fall under the register's rules.
  */
 export const FORBIDDEN_PLATFORMS: readonly ForbiddenPlatform[] = [
   { sourceId: 'boarddocs', domain: 'boarddocs.com', except: [] },
-  { sourceId: 'civicweb', domain: 'civicweb.net', except: [] },
   { sourceId: 'civicclerk-portal', domain: 'civicclerk.com', except: ['api.civicclerk.com'] },
-  // Only the meetings service. The code library and cities' public document storage stay separate.
-  { sourceId: 'municode-meetings', domain: 'municodemeetings.com', except: [] },
-  { sourceId: 'municode-meetings', domain: 'meetings.municode.com', except: [] },
 ];
 
 /** The register id of the forbidden platform `host` belongs to, or null. */
@@ -273,6 +287,7 @@ const HostEntrySchema = z.strictObject({
   last_status: z.int().min(0).max(999).nullable(),
   last_checked_at: IsoInstantSchema,
   reason: z.enum(['challenge', 'first_request_403', 'repeated_429']).nullable(),
+  consecutive_blocks: z.int().min(0).max(1_000_000).optional(),
 });
 export type HostEntry = z.infer<typeof HostEntrySchema>;
 export type BlockReason = NonNullable<HostEntry['reason']>;
@@ -309,26 +324,31 @@ export class HostRegistry {
   }
 
   /**
-   * Blocked and still within its cooldown: 30 days for refusals (`challenge`,
-   * `first_request_403`) and 6 hours for transient rate limits (`repeated_429`). After that one
-   * request is allowed and recorded.
+   * Blocked and still within its cooldown: tiered backoff (3d -> 7d -> 14d -> 30d) for refusals
+   * (`challenge`, `first_request_403`) and 6 hours for transient rate limits (`repeated_429`).
+   * After that one request is allowed and recorded.
    */
   isBlocked(host: string, nowMs: number): boolean {
     const found = this.entry(host);
     return (
       found !== null &&
       found.status === 'blocked_from_ci' &&
-      nowMs - Date.parse(found.since) < blockedRetryMs(found.reason)
+      nowMs - Date.parse(found.since) < blockedRetryMs(found.reason, found.consecutive_blocks)
     );
   }
 
   markBlocked(host: string, status: number, reason: BlockReason, nowIso: string): void {
+    const prev = this.entry(host);
+    const prevCount =
+      prev !== null && prev.status === 'blocked_from_ci' ? (prev.consecutive_blocks ?? 1) : 0;
+    const consecutive_blocks = reason === 'repeated_429' ? prevCount : prevCount + 1;
     this.#hosts[host.toLowerCase()] = {
       status: 'blocked_from_ci',
       since: nowIso,
       last_status: status,
       last_checked_at: nowIso,
       reason,
+      consecutive_blocks,
     };
   }
 

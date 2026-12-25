@@ -1,4 +1,4 @@
-import { filingTracks } from '@citizenrun/db';
+import { filingTracks, offices } from '@citizenrun/db';
 import {
   insertDeclaration,
   insertElection,
@@ -112,6 +112,17 @@ function lineOf(lines: readonly string[], name: string): string {
   return found;
 }
 
+const sequenceOf = (lines: readonly string[]): number =>
+  Number(lineOf(lines, 'SEQUENCE:').slice('SEQUENCE:'.length));
+
+/** Stamps the office row as a load or the scoring does when it changes. */
+async function changedAt(officeId: string, at: Date): Promise<void> {
+  await testApp.deps.db
+    .update(offices)
+    .set({ updatedAt: at, changedAt: at })
+    .where(eq(offices.id, officeId));
+}
+
 const compact = (date: string): string => date.replaceAll('-', '');
 
 describe('buildCalendarBody', () => {
@@ -153,19 +164,99 @@ describe('buildCalendarBody', () => {
   it('stable ids and sequence', async () => {
     const { declaration, trackId } = await nonpartisanDeclaration();
     const host = uidHost(testApp.deps.env.PUBLIC_URL);
-    const before = eventOf(await bodyOf([declaration]), declaration.id, 'deadline');
+    await changedAt(declaration.officeId, NOW);
+    const first = await bodyOf([declaration]);
+    const before = eventOf(first, declaration.id, 'deadline');
     expect(before).toContain(`UID:${declaration.id}-deadline@${host}`);
-    const sequence = Number(lineOf(before, 'SEQUENCE:').slice('SEQUENCE:'.length));
-    const modified = lineOf(before, 'LAST-MODIFIED');
+    expect(before).toContain('LAST-MODIFIED:20270110T150000Z');
 
+    // A new check of the same date changes nothing a calendar shows.
     await testApp.deps.db
       .update(filingTracks)
       .set({ checkedAt: sql`${filingTracks.checkedAt} + interval '60 seconds'` })
       .where(eq(filingTracks.id, trackId));
+    expect(await bodyOf([declaration])).toBe(first);
+
+    await changedAt(declaration.officeId, new Date(NOW.getTime() + MINUTE_MS));
     const after = eventOf(await bodyOf([declaration]), declaration.id, 'deadline');
     expect(after).toContain(`UID:${declaration.id}-deadline@${host}`);
-    expect(after).toContain(`SEQUENCE:${String(sequence + 1)}`);
-    expect(lineOf(after, 'LAST-MODIFIED')).not.toBe(modified);
+    expect(sequenceOf(after)).toBe(sequenceOf(before) + 1);
+    expect(after).toContain('LAST-MODIFIED:20270110T150100Z');
+  });
+
+  it('the sequence rises when the deadline passes to an election checked longer ago', async () => {
+    const { declaration, trackId } = await nonpartisanDeclaration({
+      opensOn: null,
+      closesOn: '2027-01-20',
+      petitionDue: null,
+    });
+    const { db } = testApp.deps;
+    const later = await insertElection(
+      db,
+      { officeId: declaration.officeId, kind: 'general', party: null, electionDate: '2099-12-01' },
+      { now: NOW },
+    );
+    await insertFilingTrack(
+      db,
+      {
+        electionId: later.id,
+        track: 'nonpartisan',
+        opensOn: null,
+        closesOn: '2027-04-20',
+        checkedAt: new Date('2027-01-08T00:00:00.000Z'),
+      },
+      { now: NOW },
+    );
+    await db
+      .update(filingTracks)
+      .set({ checkedAt: new Date('2027-01-20T11:00:00.000Z') })
+      .where(eq(filingTracks.id, trackId));
+    await changedAt(declaration.officeId, NOW);
+    const near = eventOf(await bodyOf([declaration]), declaration.id, 'deadline');
+    expect(near).toContain('DTSTART;VALUE=DATE:20270120');
+    // The nightly scoring moves the office to its next election and stamps the row.
+    const scoredAt = new Date('2027-01-21T11:10:00.000Z');
+    await db
+      .update(offices)
+      .set({ nextElectionId: later.id, updatedAt: scoredAt })
+      .where(eq(offices.id, declaration.officeId));
+    testApp.deps.clock.set(new Date('2027-01-21T12:00:00.000Z'));
+    const moved = eventOf(await bodyOf([declaration]), declaration.id, 'deadline');
+    expect(moved).toContain('DTSTART;VALUE=DATE:20270420');
+    expect(sequenceOf(moved)).toBeGreaterThan(sequenceOf(near));
+  });
+
+  it('the sequence rises at the midnight after an election day, when nothing is written', async () => {
+    const { declaration } = await nonpartisanDeclaration();
+    const { db } = testApp.deps;
+    await insertElection(
+      db,
+      { officeId: declaration.officeId, kind: 'special', party: null, electionDate: '2027-01-12' },
+      { now: NOW },
+    );
+    await changedAt(declaration.officeId, NOW);
+    const electionAt = async (instant: string) => {
+      testApp.deps.clock.set(new Date(instant));
+      return eventOf(await bodyOf([declaration]), declaration.id, 'election');
+    };
+    // New York: 04:59 UTC is the election day still, 05:00 UTC the day after.
+    const before = await electionAt('2027-01-13T04:59:00.000Z');
+    expect(before).toContain('DTSTART;VALUE=DATE:20270112');
+    const after = await electionAt('2027-01-13T05:00:00.000Z');
+    expect(after).toContain('DTSTART;VALUE=DATE:20991103');
+    expect(sequenceOf(after)).toBeGreaterThan(sequenceOf(before));
+    expect(after).toContain('LAST-MODIFIED:20270113T050000Z');
+    // It then stays until something changes.
+    expect(await electionAt('2027-01-25T00:00:00.000Z')).toEqual(after);
+  });
+
+  it('the sequence does not fall when the newest checked track is gone', async () => {
+    const { declaration, trackId } = await nonpartisanDeclaration();
+    await changedAt(declaration.officeId, NOW);
+    const before = eventOf(await bodyOf([declaration]), declaration.id, 'election');
+    await testApp.deps.db.delete(filingTracks).where(eq(filingTracks.id, trackId));
+    const after = eventOf(await bodyOf([declaration]), declaration.id, 'election');
+    expect(sequenceOf(after)).toBe(sequenceOf(before));
   });
 
   it('source and caution', async () => {

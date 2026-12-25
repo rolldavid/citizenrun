@@ -311,6 +311,7 @@ describe('ME statewide family', () => {
       '2026-06-09 primary libertarian',
       '2026-06-09 primary republican',
       '2026-11-03 general',
+      '2030-11-05 general',
     ]);
     const chambers = units.knownRefs.filter((ref) => ref.office_type_id.startsWith('state-'));
     expect(chambers).toHaveLength(186);

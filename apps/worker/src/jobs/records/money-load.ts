@@ -36,11 +36,17 @@ function rejectedStats(gate: RejectGate): KindBundleStats {
   } satisfies KindBundleStats);
 }
 
-/** Sets a row that is still `loading` to `rejected` with the whole stats object of one failed gate. */
+/**
+ * Sets a row that is still `loading` to `rejected` with the stats of one failed gate, keeping the
+ * ids the notices of an earlier load read (D-1115).
+ */
 async function markRejected(ctx: JobContext, bundleId: string, gate: RejectGate): Promise<void> {
   await ctx.db.execute(
     sql`update data_bundles
         set status = 'rejected', stats = ${JSON.stringify(rejectedStats(gate))}::jsonb
+              || case when stats ? 'new_money_people'
+                      then jsonb_build_object('new_money_people', stats -> 'new_money_people')
+                      else '{}'::jsonb end
         where id = ${bundleId}::uuid and status = 'loading'`,
   );
 }
@@ -150,6 +156,16 @@ async function loadUnderLock(ctx: JobContext, row: BundleRow, payload: Payload):
   const result = await runCore(ctx, row, payload);
   switch (result.status) {
     case 'rejected':
+      if (result.stopped !== null) {
+        // That check was too slow, which says nothing about the bundle. The alert names a gate that
+        // truly failed before it, if there is one.
+        ctx.log.error('bundle.gate_timeout', {
+          kind: 'money',
+          bundleId: row.id,
+          gate: result.stopped.gate,
+          limitSeconds: Math.round(result.stopped.limitMs / 1000),
+        });
+      }
       await alertBundleRejected(
         ctx,
         row,

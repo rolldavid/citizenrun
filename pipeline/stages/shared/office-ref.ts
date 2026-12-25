@@ -12,7 +12,7 @@ import {
   SourceKeySchema,
 } from '@citizenrun/shared';
 import { z } from 'zod';
-import { StaggerGroupSchema } from '../../templates/schema.ts';
+import { StaggerGroupSchema, TermStartRuleSchema } from '../../templates/schema.ts';
 
 /**
  * The cycle an office is elected on when no rule cites its years (D-923, D-942 O-A, D-1016 A2):
@@ -107,6 +107,12 @@ export const OfficeRefRowSchema = z.strictObject({
   // two forms, `precinct` on a voting district and `county` the stand-in it replaces; absent on
   // every other office. Never a bundle field.
   ramp: z.enum(['precinct', 'county']).optional(),
+  // Cited statutory or constitutional term-start rule; absent or null when not cited.
+  term_start: TermStartRuleSchema.nullable().optional(),
+  // False when office existence is established by statute but multi-seat count varies locally.
+  seat_count_known: z.boolean().optional(),
+  // Statutory list of lawful board sizes for ballot-based size resolution.
+  legal_sizes: z.array(z.int().min(1).max(50)).min(2).max(10).optional(),
 });
 export type OfficeRefRow = z.infer<typeof OfficeRefRowSchema>;
 
@@ -122,6 +128,8 @@ export class OfficeRefUnscheduled extends Error {
   }
 }
 
+const PLACE_KEYED_RULES_STATES: ReadonlySet<string> = new Set(['IL', 'IN', 'MN', 'OH', 'PA']);
+
 /**
  * The rules' OfficeRef of an office row; `templateKey` is the template key, else the office type.
  * Throws OfficeRefUnscheduled when the row has no schedule or no track set.
@@ -130,12 +138,15 @@ export function toRulesOfficeRef(row: OfficeRefRow, state: string): OfficeRef {
   if (row.schedule === null || row.track_set === null) {
     throw new OfficeRefUnscheduled();
   }
+  const passPlaceKeys = PLACE_KEYED_RULES_STATES.has(state);
   return {
     state,
     templateKey: row.template_key ?? row.office_type_id,
     officeTypeId: row.office_type_id,
     jurisdictionKind: row.jurisdiction_kind,
-    ...((state === 'WI' &&
+    ...(passPlaceKeys ? { jurisdictionKey: row.jurisdiction_key } : {}),
+    ...(passPlaceKeys ||
+    (state === 'WI' &&
       (row.template_key === 'school-board' || row.template_key === 'wi-muni-city-alderpersons')) ||
     (state === 'NY' &&
       row.track_set === 'ny_muni_village' &&

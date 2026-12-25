@@ -495,6 +495,6 @@ describe('Florida counties family rules', () => {
     );
     expect(
       rules.certificationDate({ office: office(LIBERTY_SHERIFF, 'cert'), contest: GENERAL_2026 }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });

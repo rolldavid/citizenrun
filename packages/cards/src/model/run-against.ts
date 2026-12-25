@@ -1,4 +1,12 @@
-import { FEED_CONSTANTS, assertNever, formatDate } from '@citizenrun/shared';
+import {
+  FEED_CONSTANTS,
+  assertNever,
+  formatDate,
+  payMinimum,
+  payMinimumSentence,
+  seatsNotKnown,
+  sentOrNull,
+} from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
 import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citizenrun/shared';
 import { illustrationFor } from '../art/illustration.ts';
@@ -82,13 +90,20 @@ const SOURCE_LINES_MAX = 2;
 
 /** The status of an office card, in the order the first that applies wins; null for none. */
 type Status =
-  { kind: 'openSeat' } | { kind: 'nobodyRan'; year: string } | { kind: 'wonBy'; count: number };
+  | { kind: 'openSeat' }
+  | { kind: 'nobodyRan'; year: string }
+  /** `oneSeat` false: the number of seats is not known, so the race was decided, not won (D-1111). */
+  | { kind: 'wonBy'; count: number; oneSeat: boolean };
 
 /**
  * The card's status: an open seat; else nobody ran in the last election; else it was won by a
  * margin under the sleeper ratio of the votes cast. A margin with no total of votes is no status.
  */
 function statusOf(data: RunAgainstData): Status | null {
+  // An invitation to run, whichever it is: none for an office whose government ended (D-1111).
+  if (sentOrNull(data.office.endedOn) !== null) {
+    return null;
+  }
   if (data.office.openSeat !== null) {
     return { kind: 'openSeat' };
   }
@@ -106,7 +121,7 @@ function statusOf(data: RunAgainstData): Status | null {
     totalVotes > 0 &&
     marginVotes / totalVotes < FEED_CONSTANTS.sources.sleeperMarginRatio
   ) {
-    return { kind: 'wonBy', count: marginVotes };
+    return { kind: 'wonBy', count: marginVotes, oneSeat: !seatsNotKnown(data.office) };
   }
   return null;
 }
@@ -119,7 +134,9 @@ function stickerText(status: Status, t: TFunction): string {
     case 'nobodyRan':
       return t('cards:sticker.nobodyRan', { year: status.year });
     case 'wonBy':
-      return t('cards:sticker.wonBy', { count: status.count });
+      return status.oneSeat
+        ? t('cards:sticker.wonBy', { count: status.count })
+        : t('cards:sticker.decidedBy', { count: status.count });
     default:
       return assertNever(status);
   }
@@ -133,18 +150,30 @@ function statusSentence(status: Status, t: TFunction): string | null {
     case 'nobodyRan':
       return t('cards:alt.nobodyRan', { year: status.year });
     case 'wonBy':
-      return t('cards:alt.wonBy', { count: status.count });
+      return status.oneSeat
+        ? t('cards:alt.wonBy', { count: status.count })
+        : t('cards:alt.decidedBy', { count: status.count });
     default:
       return assertNever(status);
   }
 }
 
-/** The source lines a canvas draws: pay, then filing, then votes only when one of the first two is missing. */
+/**
+ * The source lines a canvas draws: pay or the law that sets its least, then filing, then votes only
+ * when one of the first two is missing.
+ */
 function canvasSourceLines(office: OfficeSummary, t: TFunction, ctx: CardContext): SourceLines {
+  // The canvas of an office whose government ended draws none of the three figures (D-1111).
+  if (sentOrNull(office.endedOn) !== null) {
+    return [];
+  }
   const lines = officeSourceLines(office, t, ctx);
-  const lineOf = (field: 'pay' | 'filing' | 'votes'): string[] =>
+  const lineOf = (field: 'pay' | 'payLaw' | 'filing' | 'votes'): string[] =>
     lines.filter((entry) => entry.field === field).map((entry) => entry.line);
-  return [...lineOf('pay'), ...lineOf('filing'), ...lineOf('votes')].slice(0, SOURCE_LINES_MAX);
+  return [...lineOf('pay'), ...lineOf('payLaw'), ...lineOf('filing'), ...lineOf('votes')].slice(
+    0,
+    SOURCE_LINES_MAX,
+  );
 }
 
 /** The model of the canvas. Pure: the day count comes from `ctx.now`, the photo from `options`. */
@@ -166,13 +195,17 @@ export function buildRunAgainstModel(
       holder: holderModel(data, t),
       // Whether the sticker is drawn is the canvas's to decide; the model holds the text it may draw.
       sticker: options.stickerAllowed && status !== null ? stickerText(status, t) : null,
-      photoHref: featuredPerson === null ? null : options.photoHrefFor(featuredPerson),
+      // No photo of a person whose term ended: the canvas does not name them (D-1111).
+      photoHref:
+        featuredPerson === null || sentOrNull(office.featuredHolderTermEndedOn) !== null
+          ? null
+          : options.photoHrefFor(featuredPerson),
       illustrationId: illustrationFor(office.officeTypeId),
     },
     big,
     facts,
     sources: canvasSourceLines(office, t, ctx),
-    winLine: winLineOf(office, t, ctx),
+    winLine: sentOrNull(office.endedOn) === null ? winLineOf(office, t, ctx) : null,
   };
 }
 
@@ -202,6 +235,9 @@ export function holderSentence(data: RunAgainstData, t: TFunction): string | nul
     return null;
   }
   const { name } = featuredPerson;
+  if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
+    return t('cards:alt.holderTermEnded', { name });
+  }
   const party = holderLine(data, t)?.party ?? null;
   if (office.featuredHolderSince === null) {
     return party === null
@@ -243,11 +279,15 @@ export function payAltSentence(office: OfficeSummary, t: TFunction, ctx: CardCon
   }
 }
 
-/** The pay sentence of this canvas: a pay known only as its maximum is said "up to" (D-317). */
+/**
+ * The pay sentence of this canvas: a pay known only as its maximum is said "up to" (D-317), and one
+ * known only as its minimum "by law at least" (D-1111).
+ */
 function payOrMaximumSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const max = payUpTo(office, officePay(office));
   if (max === null) {
-    return payAltSentence(office, t, ctx);
+    const min = payMinimum(office);
+    return min === null ? payAltSentence(office, t, ctx) : payMinimumSentence(min, t, ctx.locale);
   }
   const amount = moneyText(max.cents, ctx);
   switch (max.period) {
@@ -309,13 +349,22 @@ export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: Ca
   }
 }
 
+/** The sentence of an office whose government ended: the day, and that nobody can run for it. */
+export function endedAltSentence(endedOn: string, t: TFunction, ctx: CardContext): string {
+  return t('cards:alt.governmentEnded', { date: formatDate(endedOn, ctx.locale, 'long') });
+}
+
 /**
  * The alt text of the canvas as sentences, in order: the title, the holder when there is one, the
  * status when there is one, the pay, the votes to win and the filing deadline. Each is one catalog
  * sentence, and names are as written, never folded. The status is said whether or not the sticker
- * is drawn.
+ * is drawn. An office whose government ended has the title and that alone.
  */
 export function altTextSentences(data: RunAgainstData, t: TFunction, ctx: CardContext): string[] {
+  const endedOn = sentOrNull(data.office.endedOn);
+  if (endedOn !== null) {
+    return [titleSentence(data, t), endedAltSentence(endedOn, t, ctx)];
+  }
   const holder = holderSentence(data, t);
   const status = statusOf(data);
   const statusLine = status === null ? null : statusSentence(status, t);

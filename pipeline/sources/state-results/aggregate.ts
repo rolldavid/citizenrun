@@ -5,6 +5,7 @@ import { BResultSchema } from '@citizenrun/shared';
 import type { BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
 import { filingParty } from '../../filings/status-map.ts';
 import { MAX_CANDIDATES, nameRole } from '../../stages/s07-results-aggregate.ts';
+import { parseSeatCountFromTitle } from './read.ts';
 import type { ContestTally } from './types.ts';
 
 /** A state export's own write-in lines with no person's name: `Write-In (Miscellaneous)`, `Miscellaneous (Write-In)`. */
@@ -39,20 +40,57 @@ export function resultSourceKey(
 /** The kinds whose results carry a party: a party primary and its runoff. */
 const PARTY_KINDS: ReadonlySet<ElectionKind> = new Set(['primary', 'primary_runoff']);
 
+/** Contest headings that identify one specific seat on a multi-member board (never board-wide). */
+const SINGLE_SEAT_CONTEST_TITLE =
+  /\b(?:term\s+commencing|unexpired\s+term|full\s+term\s+commencing)\b/iu;
+
+/**
+ * Resolves how many seats a contest fills, without guessing on multi-seat boards:
+ * 1. Positive `tally.magnitude` read from the export's vote-for field
+ * 2. Seat count embedded in the contest title
+ * 3. Explicit single-seat term qualifier in the contest title (`Term Commencing`, `Unexpired Term`)
+ * 4. `seatsUpNext` from expanded schedule metadata
+ * 5. Full office seat count ONLY when the office has exactly 1 seat
+ * Otherwise returns `null` so no candidate is falsely marked as a winner.
+ */
+export function resolveContestMagnitude(input: {
+  readonly tally: Pick<ContestTally, 'contestName' | 'magnitude'>;
+  readonly seatsUpNext: number | null | undefined;
+  readonly officeSeats: number | null | undefined;
+}): number | null {
+  if (input.tally.magnitude !== null && input.tally.magnitude >= 1) {
+    return input.tally.magnitude;
+  }
+  const fromTitle = parseSeatCountFromTitle(input.tally.contestName);
+  if (fromTitle !== null && fromTitle >= 1) {
+    return fromTitle;
+  }
+  if (SINGLE_SEAT_CONTEST_TITLE.test(input.tally.contestName)) {
+    return 1;
+  }
+  if (input.seatsUpNext !== null && input.seatsUpNext !== undefined && input.seatsUpNext >= 1) {
+    return input.seatsUpNext;
+  }
+  if (input.officeSeats === 1) {
+    return 1;
+  }
+  return null;
+}
+
 export function tallyToResult(input: {
   readonly tally: ContestTally;
   readonly officeSlug: string;
   readonly electionDate: string;
   readonly kind: ElectionKind;
   readonly party: string | null;
-  readonly magnitude: number;
+  readonly magnitude: number | null;
   readonly electionKey: string | null;
   readonly turnoutClass: TurnoutClass;
   readonly certified: boolean;
   readonly sourceUrl: string;
   readonly checkedAt: string;
 }): BResult | { readonly skipped: 'too_many_candidates' | 'tie' } {
-  const magnitude = input.magnitude;
+  const magnitude = input.magnitude !== null && input.magnitude >= 1 ? input.magnitude : null;
   const order = input.tally.candidates
     .map((candidate) => ({
       name: candidate.name,
@@ -61,6 +99,39 @@ export function tallyToResult(input: {
       writeIn: candidate.writeIn,
     }))
     .sort((a, b) => b.votes - a.votes || byteOrder(a.name, b.name));
+  const party = PARTY_KINDS.has(input.kind) ? input.party : null;
+  const total =
+    order.reduce((sum, candidate) => sum + candidate.votes, 0) + input.tally.writeInTotal;
+  if (magnitude === null) {
+    const listed = order
+      .filter((candidate) => !candidate.writeIn)
+      .map((candidate) => ({
+        name: candidate.name,
+        party: candidate.party,
+        votes: candidate.votes,
+        winner: false,
+      }));
+    if (listed.length > MAX_CANDIDATES) {
+      return { skipped: 'too_many_candidates' };
+    }
+    return BResultSchema.parse({
+      source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+      office_key: input.officeSlug,
+      election_key: input.electionKey,
+      election_date: input.electionDate,
+      kind: input.kind,
+      party,
+      turnout_class: input.turnoutClass,
+      total_votes: total,
+      winner_votes: null,
+      margin_votes: null,
+      contested: null,
+      candidates: listed,
+      certified: input.certified,
+      source_url: input.sourceUrl,
+      checked_at: input.checkedAt,
+    });
+  }
   const last = order[magnitude - 1];
   const next = order[magnitude];
   if (last !== undefined && next !== undefined && last.votes === next.votes) {
@@ -74,9 +145,6 @@ export function tallyToResult(input: {
   }
   const winners = order.slice(0, magnitude);
   const lowestWinner = winners[winners.length - 1];
-  const party = PARTY_KINDS.has(input.kind) ? input.party : null;
-  const total =
-    order.reduce((sum, candidate) => sum + candidate.votes, 0) + input.tally.writeInTotal;
   return BResultSchema.parse({
     source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
     office_key: input.officeSlug,

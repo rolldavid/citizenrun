@@ -5,6 +5,7 @@ export { evaluateFee, evaluateSignatures } from './evaluate.ts';
 export { federalNotices } from './federal.ts';
 export * from './run-plan.ts';
 export * from './dates.ts';
+export * from './opening.ts';
 export type * from './types.ts';
 export * from './cycles.ts';
 export { composeStateRules, RulesCompositionError } from './compose.ts';

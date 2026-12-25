@@ -5,6 +5,7 @@
 // election years the part does not date (D-923).
 import { addDays, novemberElectionDay } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { gaLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -18,11 +19,18 @@ import type {
 
 /** Every even year, with the general primary: the judges elected on the nonpartisan ballot. */
 export const GA_COURT_NONPARTISAN = 'ga_court_nonpartisan';
+/** Probate judges: nonpartisan on the general primary date from 2027 (2026 HR 251). */
+export const GA_COURT_PROBATE_NONPARTISAN = 'ga_court_probate_nonpartisan';
 /** No contest is dated: offices whose election years no read source gives (D-923). */
 export const GA_COURT_UNSCHEDULED = 'ga_court_unscheduled';
 
 /** The first contest year the part serves: the oldest published calendar read is the 2022 one. */
 export const FIRST_SERVED_DATE: IsoDate = '2022-01-01';
+/** 2026 HR 251 (ratified November 2026) makes probate judges nonpartisan from this day. */
+export const PROBATE_NONPARTISAN_FROM: IsoDate = '2027-01-01';
+
+/** 2026 HR 251 constitutional amendment making probate judges nonpartisan. */
+const HR251_2026 = 'https://gov.georgia.gov/document/2026-signed-legislation/hr-251/download';
 
 /** S.B. 202 (2021), the act that last revised the runoff sections, on the General Assembly's host. */
 const SB202_2021 = 'https://www.legis.ga.gov/api/legislation/document/20212022/201424';
@@ -50,6 +58,14 @@ const NONPARTISAN_DATE = cite(
   TITLE_21,
   'shall be placed on the ballot in a nonpartisan election to be held and conducted jointly with the general primary in each even-numbered year. … such primary shall be held on the Tuesday of the twenty-fourth week prior to the November general election in each even-numbered year',
 );
+const PROBATE_NONPARTISAN_DATE: Citation = {
+  citation: 'Ga. Const. Art. VI, Sec. VII, Para. I(a) (2026 HR 251); O.C.G.A. § 21-2-9(b)',
+  sourceUrl: HR251_2026,
+  quote:
+    'All probate judges shall be elected on a nonpartisan basis for terms as provided for in Article IX, Section I, Paragraph III.',
+  validFrom: PROBATE_NONPARTISAN_FROM,
+  validTo: null,
+};
 /** Superior court judges and the appellate courts qualify with the Secretary of State. */
 const QUALIFYING_STATE = cite(
   'O.C.G.A. § 21-2-132(c)(1)',
@@ -116,6 +132,28 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
           kind: 'general',
           party: null,
           dateCitation: NONPARTISAN_DATE,
+          electsOutright: false,
+        },
+        {
+          date: addDays(date, RUNOFF_DAYS),
+          kind: 'general_runoff',
+          party: null,
+          dateCitation: { ...RUNOFF, quote: `${RUNOFF.quote} … ${RUNOFF_DAY.quote}` },
+          electsOutright: false,
+        },
+      ];
+    }
+    case GA_COURT_PROBATE_NONPARTISAN: {
+      const date = nonpartisanElectionDay(year);
+      if (date === null || date < PROBATE_NONPARTISAN_FROM) {
+        return [];
+      }
+      return [
+        {
+          date,
+          kind: 'general',
+          party: null,
+          dateCitation: PROBATE_NONPARTISAN_DATE,
           electsOutright: false,
         },
         {
@@ -237,13 +275,11 @@ function runPlan(
 
 export const gaCourtsPart: StateRulesPart = {
   family: 'courts',
-  schedules: [GA_COURT_NONPARTISAN, GA_COURT_UNSCHEDULED],
+  schedules: [GA_COURT_NONPARTISAN, GA_COURT_PROBATE_NONPARTISAN, GA_COURT_UNSCHEDULED],
   trackSets: [GA_COURT_NONPARTISAN, GA_COURT_UNSCHEDULED],
   runPlanOfficeTypes: RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
-  // The certification sections (O.C.G.A. §§ 21-2-493, 21-2-499) were not read on an official page:
-  // no certification date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }, holidays) => gaLocalCertification(contest, holidays),
   runPlan,
 };

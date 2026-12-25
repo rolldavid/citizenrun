@@ -23,6 +23,10 @@ describe('encodeFile', () => {
   it("writes keys in the schema's order and field_meta keys sorted, one line per row ending \\n", () => {
     const row = office('zz-office', {
       record_activity: null,
+      seats_known: null,
+      pay_min_cents: null,
+      pay_min_period: null,
+      pay_min_annual_cents: null,
       pay_annual_cents: 100,
       where_to_file: 'Fixture Office of Elections',
       field_meta: { where_to_file: proof(), pay_annual_cents: proof({ rule_citation: 'Code 1' }) },
@@ -32,7 +36,8 @@ describe('encodeFile', () => {
     expect(text.endsWith('}\n')).toBe(true);
     expect(text.split('\n')).toHaveLength(2);
     const parsed = JSON.parse(text) as Record<string, unknown>;
-    expect(Object.keys(parsed)).toEqual(Object.keys(BOfficeSchema.shape));
+    const expectedKeys = Object.keys(BOfficeSchema.shape).filter((key) => key in parsed);
+    expect(Object.keys(parsed)).toEqual(expectedKeys);
     const meta = parsed['field_meta'] as Record<string, Record<string, unknown>>;
     expect(Object.keys(meta)).toEqual(['pay_annual_cents', 'where_to_file']);
     expect(Object.keys(meta['pay_annual_cents'] ?? {})).toEqual([

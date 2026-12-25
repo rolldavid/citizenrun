@@ -39,6 +39,16 @@ government_types:
           quote: In a city of the metropolitan class, the mayor and seven city council members shall be elected for terms of four years at the general election pursuant to section 14-201.
           citation: Neb. Rev. Stat. 32-536
         term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: null
+            nth_weekday:
+              n: 4
+              weekday: mon
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-201
+          quote: The terms of office of such elective officers shall commence on the fourth Monday after such election.
+          citation: Neb. Rev. Stat. 14-201
         schedule: ne_muni_omaha
         track_set: ne_muni_home_rule
         partisan:
@@ -99,6 +109,16 @@ government_types:
           quote: In a city of the metropolitan class, the mayor and seven city council members shall be elected for terms of four years at the general election pursuant to section 14-201.
           citation: Neb. Rev. Stat. 32-536
         term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: null
+            nth_weekday:
+              n: 4
+              weekday: mon
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-201
+          quote: The terms of office of such elective officers shall commence on the fourth Monday after such election.
+          citation: Neb. Rev. Stat. 14-201
         schedule: ne_muni_omaha
         track_set: ne_muni_home_rule
         partisan:
@@ -286,7 +306,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: first-class-mayor
         office_type: mayor
         applies_to:
@@ -311,6 +331,22 @@ government_types:
           quote: (2) All elected officers in a city of the first class shall serve for terms of four years or until their successors are elected and qualified.
           citation: Neb. Rev. Stat. 32-534(2)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-107
+          quote: on the date of the first regular meeting of the city council held in December following the statewide general election
+          citation: Neb. Rev. Stat. 17-107, 16-302.01
         schedule: ne_muni_city
         track_set: ne_muni_city_filing
         partisan:
@@ -436,7 +472,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: second-class-mayor
         office_type: mayor
         applies_to:
@@ -461,6 +497,22 @@ government_types:
           quote: All elected officers in a city of the second class shall serve for terms of four years or until their successors are elected and qualified.
           citation: Neb. Rev. Stat. 32-533
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-107
+          quote: on the date of the first regular meeting of the city council held in December following the statewide general election
+          citation: Neb. Rev. Stat. 17-107, 16-302.01
         schedule: ne_muni_city
         track_set: ne_muni_city_filing
         partisan:
@@ -591,7 +643,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: village-board-of-trustees
         office_type: city-council
         applies_to:
@@ -670,7 +722,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
   - key: township
     kind: township
     unit_type_codes: null
@@ -706,6 +758,16 @@ government_types:
           quote: Except for officers first appointed after the county has adopted township organization, the term of each officer shall be four years or until his or her successor is elected and qualified.
           citation: Neb. Rev. Stat. 32-530
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_muni_township
         track_set: ne_muni_general_filing
         partisan:
@@ -721,6 +783,10 @@ government_types:
             citation: Neb. Rev. Stat. 39-1523
         pay:
           local: true
+          set_by: town_board
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-260'
+          quote: 'The members of the town board shall be entitled to a per diem as fixed by the town board at its annual meeting'
+          citation: 'Neb. Rev. Stat. § 23-260'
         pay_range: null
         benefits: null
         eligibility:

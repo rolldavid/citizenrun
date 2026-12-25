@@ -185,8 +185,8 @@ describe('OK school and education boards', () => {
     // An independent district has five or seven members (70 O.S. § 5-107A(A)) and a technology
     // center district five to seven (§ 14-108(C)); no source read says which, so each gets one
     // placeholder office. An elementary district has three members elected at large.
-    expect(own(NORMAN)).toEqual([['school-board', NORMAN_BOARD, 1, true]]);
-    expect(own(MOORE_NORMAN_TECH)).toEqual([['school-board', TECH_BOARD, 1, true]]);
+    expect(own(NORMAN)).toEqual([['school-board', NORMAN_BOARD, 1, false]]);
+    expect(own(MOORE_NORMAN_TECH)).toEqual([['school-board', TECH_BOARD, 1, false]]);
     expect(own(ROBIN_HILL)).toEqual([['school-board', ROBIN_HILL_BOARD, 3, false]]);
     expect(own(STATE).filter(([type]) => type === 'state-education-board')).toEqual([
       ['state-education-board', SUPERINTENDENT, 1, false],
@@ -228,6 +228,7 @@ describe('OK school and education boards', () => {
       ['2026-08-25', 'primary_runoff', 'libertarian'],
       ['2026-08-25', 'primary_runoff', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
   });
 
@@ -387,9 +388,10 @@ describe('Oklahoma statute pass, school', () => {
       [NORMAN_BOARD, 'independent-board-of-education'],
       [TECH_BOARD, 'technology-center-board-of-education'],
     ] as const) {
-      expect(mergedEntry(key).placeholder, key).toBe(true);
-      expect(mergedOffice(title).placeholder, title).toBe(true);
-      expect(rowsOf(title), title).toEqual([]);
+      expect(mergedEntry(key).seat_count_known, key).toBe(false);
+      expect(mergedOffice(title).placeholder, title).toBe(false);
+      expect(mergedOffice(title).seat_count_known, title).toBe(false);
+      expect(rowsOf(title).length, title).toBeGreaterThan(0);
     }
   });
 

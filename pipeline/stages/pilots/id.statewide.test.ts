@@ -320,7 +320,7 @@ describe('ID statewide family', () => {
     // and every four years (34-607 to 34-612): the four parties' primaries on the third Tuesday in
     // May 2026 and the general of 3 November 2026 (34-601); the next in 2030, outside the window.
     for (const [, , title] of EXECUTIVES) {
-      expect(dates(stateOffice(title).slug), title).toEqual(Y2026);
+      expect(dates(stateOffice(title).slug), title).toEqual([...Y2026, '2030-11-05 general']);
     }
     // The Legislature and the House of Representatives of Congress every even year; 2028's
     // primary is May 16, its general November 7.
@@ -378,7 +378,7 @@ describe('ID statewide family', () => {
       ['2026-11-30', false],
       ['2026-12-01', true],
       ['2027-11-30', true],
-      ['2027-12-01', false],
+      ['2027-12-01', true],
     ] as const) {
       const known = buildKnownBodies({
         ...input,

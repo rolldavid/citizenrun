@@ -62,9 +62,22 @@ government_types:
           quote: 'In each parish a sheriff shall be elected for a term of four years.'
           citation: La. Const. art. V, §27
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=763267
+          quote: shall take office and begin his term on the first day of July following election
+          citation: La. R.S. 13:5538(B)
         schedule: la_gubernatorial
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: jail-and-patrol
             relevance: 3
@@ -115,9 +128,22 @@ government_types:
           quote: 'In each parish a clerk of the district court shall be elected for a term of four years.'
           citation: La. Const. art. V, §28(A)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=78078
+          quote: shall take office and begin his term on the first day of July following election
+          citation: La. R.S. 13:759
         schedule: la_gubernatorial
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: election-administration
             relevance: 2
@@ -174,9 +200,22 @@ government_types:
           quote: 'A tax assessor shall be elected by the electors of each parish. His term of office shall be four years.'
           citation: La. Const. art. VII, §24(A)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=101378
+          quote: who shall hold office for four years from and after the thirty-first day of December of the year in which he is elected
+          citation: La. R.S. 47:1901
         schedule: la_gubernatorial
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: property-assessment
             relevance: 3
@@ -227,9 +266,24 @@ government_types:
           quote: 'In each parish a coroner shall be elected for a term of four years.'
           citation: La. Const. art. V, §29
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 4
+              weekday: mon
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=763350
+          quote: shall take office and begin his term on the fourth Monday in March following election
+          citation: La. R.S. 13:5701
         schedule: la_gubernatorial
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: public-health-programs
             relevance: 2
@@ -274,7 +328,11 @@ government_types:
         term_limit_terms: null
         schedule: la_no_public_election
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers: []
         pay:
           local: true
@@ -333,9 +391,22 @@ government_types:
           source_url: https://www.brla.gov/1266/Chapter-4-Mayor-President
           quote: 'A person who has been elected to serve as Mayor-President of the Consolidated Government of the City of Baton Rouge and Parish of East Baton Rouge for three (3) consecutive full terms of office, such service being during a term of office that began on or after January 1, 1997, shall not be eligible for election as Mayor-President'
           citation: East Baton Rouge Plan of Government, §4.01
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.brla.gov/1266/Chapter-4-Mayor-President
+          quote: beginning on the first day of January following his election
+          citation: East Baton Rouge Plan of Government 4.01
         schedule: la_congressional
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: 'police-jail-budget'
             relevance: 2
@@ -391,9 +462,22 @@ government_types:
           source_url: https://www.brla.gov/1264/Chapter-2-Governing-Bodies
           quote: 'A person who has been elected to serve as a member of the Metropolitan Council of the Parish of East Baton Rouge and City of Baton Rouge, the governing authority of the Parish of East Baton Rouge and City of Baton Rouge, for three (3) consecutive full terms of office, such service being during a term of office that began on or after January 1, 1997, shall not be eligible for election to the Metropolitan Council'
           citation: East Baton Rouge Plan of Government, §2.02
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.brla.gov/1266/Chapter-4-Mayor-President
+          quote: beginning on the first day of January following his election
+          citation: East Baton Rouge Plan of Government 4.01
         schedule: la_congressional
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: 'local-transport-funding'
             relevance: 3
@@ -456,9 +540,22 @@ government_types:
           quote: 'In each parish a sheriff shall be elected for a term of four years.'
           citation: La. Const. art. V, §27
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=763267
+          quote: shall take office and begin his term on the first day of July following election
+          citation: La. R.S. 13:5538(B)
         schedule: la_gubernatorial
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: jail-and-patrol
             relevance: 3
@@ -510,9 +607,22 @@ government_types:
           quote: 'In each parish a clerk of the district court shall be elected for a term of four years.'
           citation: La. Const. art. V, §28(A)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=78078
+          quote: shall take office and begin his term on the first day of July following election
+          citation: La. R.S. 13:759
         schedule: la_gubernatorial
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: election-administration
             relevance: 2
@@ -570,9 +680,22 @@ government_types:
           quote: 'A tax assessor shall be elected by the electors of each parish. His term of office shall be four years.'
           citation: La. Const. art. VII, §24(A)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=101378
+          quote: who shall hold office for four years from and after the thirty-first day of December of the year in which he is elected
+          citation: La. R.S. 47:1901
         schedule: la_gubernatorial
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: property-assessment
             relevance: 3
@@ -624,9 +747,24 @@ government_types:
           quote: 'In each parish a coroner shall be elected for a term of four years.'
           citation: La. Const. art. V, §29
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 4
+              weekday: mon
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=763350
+          quote: shall take office and begin his term on the fourth Monday in March following election
+          citation: La. R.S. 13:5701
         schedule: la_gubernatorial
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: public-health-programs
             relevance: 2
@@ -678,9 +816,22 @@ government_types:
           quote: 'In each parish a sheriff shall be elected for a term of four years.'
           citation: La. Const. art. V, §27
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=763267
+          quote: shall take office and begin his term on the first day of July following election
+          citation: La. R.S. 13:5538(B)
         schedule: la_gubernatorial
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: jail-and-patrol
             relevance: 3
@@ -731,9 +882,22 @@ government_types:
           quote: 'In each parish a clerk of the district court shall be elected for a term of four years.'
           citation: La. Const. art. V, §28(A)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=78078
+          quote: shall take office and begin his term on the first day of July following election
+          citation: La. R.S. 13:759
         schedule: la_gubernatorial
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: election-administration
             relevance: 2
@@ -790,9 +954,22 @@ government_types:
           quote: 'A tax assessor shall be elected by the electors of each parish. His term of office shall be four years.'
           citation: La. Const. art. VII, §24(A)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=101378
+          quote: who shall hold office for four years from and after the thirty-first day of December of the year in which he is elected
+          citation: La. R.S. 47:1901
         schedule: la_gubernatorial
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: property-assessment
             relevance: 3
@@ -843,9 +1020,24 @@ government_types:
           quote: 'In each parish a coroner shall be elected for a term of four years.'
           citation: La. Const. art. V, §29
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 4
+              weekday: mon
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=763350
+          quote: shall take office and begin his term on the fourth Monday in March following election
+          citation: La. R.S. 13:5701
         schedule: la_gubernatorial
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: public-health-programs
             relevance: 2
@@ -890,7 +1082,11 @@ government_types:
         term_limit_terms: null
         schedule: la_no_public_election
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers: []
         pay:
           local: true
@@ -927,7 +1123,11 @@ government_types:
         term_limit_terms: null
         schedule: la_no_public_election
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers: []
         pay:
           local: true
@@ -958,7 +1158,38 @@ government_types:
       source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206581
       quote: 'The legislature shall create parish school boards and provide for the election of their members.'
       citation: La. Const. art. VIII, §9(A)
-    offices: []
+    offices:
+      - key: 'school-board-placeholder'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'la_no_public_election'
+        track_set: 'la_qualifying'
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
 
 statewide:
   - key: governor
@@ -989,7 +1220,11 @@ statewide:
       citation: 'La. Const. art. IV, §3(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: state-legislation
         relevance: 2
@@ -1073,7 +1308,11 @@ statewide:
       citation: 'La. Const. art. IV, §3(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: state-legislation
         relevance: 2
@@ -1152,7 +1391,11 @@ statewide:
       citation: 'La. Const. art. IV, §3(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: election-administration
         relevance: 3
@@ -1231,7 +1474,11 @@ statewide:
       citation: 'La. Const. art. IV, §3(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 1
@@ -1315,7 +1562,11 @@ statewide:
       citation: 'La. Const. art. IV, §3(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: public-fund-investment
         relevance: 3
@@ -1399,7 +1650,11 @@ statewide:
       citation: 'La. Const. art. IV, §3(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: insurance-rate-review
         relevance: 3
@@ -1698,7 +1953,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -1776,7 +2035,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -1854,7 +2117,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -1932,7 +2199,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -2010,7 +2281,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -2088,7 +2363,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -2166,7 +2445,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -2244,7 +2527,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -2322,7 +2609,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -2400,7 +2691,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -2478,7 +2773,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -2556,7 +2855,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -2634,7 +2937,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -2712,7 +3019,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -2791,7 +3102,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -2869,7 +3184,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -2947,7 +3266,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -3025,7 +3348,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -3103,7 +3430,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -3181,7 +3512,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -3259,7 +3594,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -3337,7 +3676,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -3415,7 +3758,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -3493,7 +3840,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -3571,7 +3922,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -3649,7 +4004,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -3727,7 +4086,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -3805,7 +4168,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -3883,7 +4250,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -3961,7 +4332,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -4039,7 +4414,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -4114,7 +4493,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 3
@@ -4194,7 +4577,11 @@ statewide:
       citation: 'R.S. 13:589(A)'
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: bail-and-sentencing
         relevance: 2
@@ -4269,7 +4656,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -4327,7 +4718,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -4385,7 +4780,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -4443,7 +4842,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -4501,7 +4904,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -4559,7 +4966,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -4617,7 +5028,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -4675,7 +5090,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -4733,7 +5152,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -4791,7 +5214,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -4849,7 +5276,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -4907,7 +5338,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -4965,7 +5400,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5023,7 +5462,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5081,7 +5524,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5139,7 +5586,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5197,7 +5648,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5255,7 +5710,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5313,7 +5772,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5371,7 +5834,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5429,7 +5896,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5487,7 +5958,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5545,7 +6020,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5603,7 +6082,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5661,7 +6144,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5719,7 +6206,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5777,7 +6268,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5835,7 +6330,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5893,7 +6392,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -5951,7 +6454,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -6009,7 +6516,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -6067,7 +6578,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -6125,7 +6640,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -6183,7 +6702,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -6241,7 +6764,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -6299,7 +6826,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -6357,7 +6888,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -6415,7 +6950,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -6473,7 +7012,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -6531,7 +7074,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -6589,7 +7136,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -6647,7 +7198,11 @@ statewide:
     term_limit_terms: null
     schedule: la_trial_court
     track_set: la_qualifying
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     powers:
       - power: charging-decisions
         relevance: 3
@@ -6700,7 +7255,11 @@ legislature:
       source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206420
       quote: 'Members of the legislature shall take office on the same day as the governor and other officials elected statewide.'
       citation: 'La. Const. art. III, §5(A)'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     pay:
       kind: salary
       amount_cents: 1680000
@@ -6764,7 +7323,11 @@ legislature:
       source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206420
       quote: 'Members of the legislature shall take office on the same day as the governor and other officials elected statewide.'
       citation: 'La. Const. art. III, §5(A)'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+      quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+      citation: 'La. R.S. 18:551(D)(1)'
     pay:
       kind: salary
       amount_cents: 1680000
@@ -7192,7 +7755,11 @@ special_districts:
         # state commission (R.S. 3:1206(A)); no statute fixes its day, so the schedule gives no contest.
         schedule: la_no_public_election
         track_set: la_qualifying
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81637'
+          quote: "shall be listed on the primary or general election ballot on the same line and immediately after or below the candidate's name"
+          citation: 'La. R.S. 18:551(D)(1)'
         powers:
           - power: soil-water-conservation
             relevance: 3
@@ -7224,6 +7791,63 @@ special_districts:
         wikidata_position: null
         roster_url: null
 
+  - key: crime-prevention-or-neighborhood-improvement-district
+    enabling_statute:
+      value: La. R.S. 33:9091.1 and after (one act each; 9091.5 read) (crime prevention or neighborhood improvement district)
+      source_url: https://legis.la.gov/legis/Law.aspx?d=91724
+      quote:
+        'The district shall be governed by a board of commissioners, referred to in this Section as the "board", consisting
+        of seven members as follows: (a) The board of directors of the Lake Vista Property Owners Association shall appoint
+        two members'
+      citation: La. R.S. 33:9091.1 and after (one act each; 9091.5 read)
+    elected:
+      value: false
+      source_url: https://legis.la.gov/legis/Law.aspx?d=91724
+      quote:
+        'The district shall be governed by a board of commissioners, referred to in this Section as the "board", consisting
+        of seven members as follows: (a) The board of directors of the Lake Vista Property Owners Association shall appoint
+        two members'
+      citation: La. R.S. 33:9091.1 and after (one act each; 9091.5 read)
+    classifier:
+      function_names:
+        - 62 - POLICE PROTECTION
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:219930
+        - census:222458
+        - census:251365
+        - census:251366
+        - census:251367
+        - census:251368
+        - census:251369
+        - census:251370
+        - census:251371
+        - census:251372
+        - census:251408
+        - census:251409
+        - census:251505
+        - census:251511
+        - census:252829
+    offices: []
+  - key: recreation-district
+    enabling_statute:
+      value: La. R.S. 33:4564 (recreation district)
+      source_url: https://legis.la.gov/legis/Law.aspx?d=90954
+      quote: The members of the board shall be appointed by the police jury of the parish or parishes involved
+      citation: La. R.S. 33:4564
+    elected:
+      value: false
+      source_url: https://legis.la.gov/legis/Law.aspx?d=90954
+      quote: The members of the board shall be appointed by the police jury of the parish or parishes involved
+      citation: La. R.S. 33:4564
+    classifier:
+      function_names:
+        - 61 - PARKS AND RECREATION
+      name_patterns: []
+      unit_keys:
+        - census:214816
+    offices: []
 party_committee:
   selection:
     value: primary_ballot

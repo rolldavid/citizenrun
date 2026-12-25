@@ -41,6 +41,18 @@ government_types:
           quote: 'Directors elected from each of the five director districts shall be voted on by the eligible electors residing within the director district only, but the two directors elected at large shall be voted on by the electors of the entire district. Directors shall be elected for four-year terms.'
           citation: 'C.R.S. 22-31-131(1.5)(b)(I)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 37
+          source_url: https://olls.info/crs/crs2026-title-22.htm
+          quote: A director shall take office no later than fifteen days following the date on which the school district receives the official abstract of votes
+          citation: C.R.S. 22-31-104(3)
         schedule: 'co_school_director_seat'
         track_set: 'co_school_director'
         partisan:
@@ -116,6 +128,18 @@ government_types:
           quote: 'Directors elected from each of the five director districts shall be voted on by the eligible electors residing within the director district only, but the two directors elected at large shall be voted on by the electors of the entire district. Directors shall be elected for four-year terms.'
           citation: 'C.R.S. 22-31-131(1.5)(b)(I)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 37
+          source_url: https://olls.info/crs/crs2026-title-22.htm
+          quote: A director shall take office no later than fifteen days following the date on which the school district receives the official abstract of votes
+          citation: C.R.S. 22-31-104(3)
         schedule: 'co_school_board'
         track_set: 'co_school_director'
         partisan:
@@ -168,6 +192,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [5, 6, 7]
+          source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+          quote: 'five, six, or seven school directors shall be elected'
+          citation: 'C.R.S. 22-31-105(1)(a)'
         stagger: []
         term_years:
           value: 4
@@ -175,6 +204,18 @@ government_types:
           quote: 'The school directors shall be elected at regular biennial school elections, each for a term of four years and until a successor has been elected and qualified;'
           citation: 'C.R.S. 22-31-105(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 37
+          source_url: https://olls.info/crs/crs2026-title-22.htm
+          quote: A director shall take office no later than fifteen days following the date on which the school district receives the official abstract of votes
+          citation: C.R.S. 22-31-104(3)
         schedule: 'co_school_board'
         track_set: 'co_school_director'
         partisan:
@@ -217,7 +258,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
   - key: 'local-college-district'
     kind: 'school_district'
     unit_type_codes: null
@@ -274,7 +315,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
 statewide:
   - key: 'cu-regent-district-1'
     office_type: 'university-regent'

@@ -9,6 +9,8 @@
 // exception (D-330): the state default is given.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { PA_MUNI_FIRST_YEAR } from './cycle-data.ts';
+import { paCountyCertification } from '../statutory-certification.ts';
 import {
   TUESDAY,
   addDays,
@@ -108,9 +110,18 @@ function contests(input: {
   if (input.office.schedule !== PA_MUNI_REGULAR) {
     throw new RangeError(`pa municipal: unknown schedule ${input.office.schedule}`);
   }
-  const { year } = input;
+  const { office, year } = input;
   if (!isMunicipalYear(year)) {
     return [];
+  }
+  if (office.templateKey === 'philadelphia-council-district' && (year - 1991) % 4 !== 0) {
+    return [];
+  }
+  if (office.jurisdictionKey != null) {
+    const first = PA_MUNI_FIRST_YEAR.get(`${office.jurisdictionKey}|${office.templateKey}`);
+    if (first !== undefined && (year - first) % 4 !== 0) {
+      return [];
+    }
   }
   const primary = municipalPrimaryDate(year);
   return [
@@ -443,8 +454,6 @@ export const paMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...PA_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  // The county board's computation and certification of the returns (25 P.S. § 3154) was not
-  // read for a computable day: no date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => paCountyCertification(contest),
   runPlan,
 };

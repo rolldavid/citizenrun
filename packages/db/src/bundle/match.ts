@@ -20,8 +20,11 @@ import {
   attachFiling,
   insertAliases,
   insertFilingPerson,
-  wholeRowSuppressed,
+  personAfterMoves,
+  reviveNamed,
+  ownPersonKeptOut,
 } from './match-candidacy.ts';
+import type { NamedPerson } from './match-candidacy.ts';
 import { changeRecorderFor } from './match-changes.ts';
 import type { ChangeRecorder } from './match-changes.ts';
 import { readActiveMatcher } from './match-model.ts';
@@ -33,6 +36,8 @@ import { readStagedFilings } from './match-staged.ts';
 import type { StagedFiling } from './match-staged.ts';
 import { candidacyStatusFromFilings } from './match-status.ts';
 import { closeFromResults } from './results-close.ts';
+import { applyTakedowns } from './takedown.ts';
+import { electionStandsSql } from '../sql/ended-government.ts';
 
 // PIPE-filing-match with J-filings.match's specifics (D-493): the bundle's filings become
 // candidacies, filings, unmatched rows and aliases, one transaction per state, every write recorded
@@ -53,6 +58,11 @@ export type MatchCounts = {
   queued: number;
   gone: number;
   results_closed: number;
+  /**
+   * Filings that became nothing: a takedown keeps the candidacy or its person down, or a stored
+   * decision (counted in `known` too) could not be applied again.
+   */
+  skipped: number;
 };
 export type MatchResult = {
   readonly status: 'matched' | 'held';
@@ -194,26 +204,6 @@ async function knownUnmatched(
   return new Map(rows.map((r) => [r.filing_key, r]));
 }
 
-// The end of a person's merged_into chain, or null when it is retired or missing.
-async function livePersonAtEnd(tx: Tx, personId: string): Promise<string | null> {
-  let id = personId;
-  const seen = new Set<string>();
-  for (;;) {
-    const [person] = await tx.execute<{ merged_into: string | null; retired: boolean }>(
-      sql`select merged_into, retired_at is not null as retired from people where id = ${id}::uuid`,
-      'objects',
-    );
-    if (person === undefined || seen.has(id)) {
-      return null;
-    }
-    if (person.merged_into === null) {
-      return person.retired ? null : id;
-    }
-    seen.add(id);
-    id = person.merged_into;
-  }
-}
-
 async function insertUnmatched(
   tx: Tx,
   row: StagedFiling,
@@ -253,17 +243,24 @@ type Caches = {
   elections: Map<string, { electionId: string } | { reason: 'no_election' }>;
 };
 
-async function officeFor(tx: Tx, row: StagedFiling, caches: Caches): Promise<OfficeResolution> {
+async function officeFor(
+  tx: Tx,
+  row: StagedFiling,
+  today: string,
+  caches: Caches,
+): Promise<OfficeResolution> {
   const key = JSON.stringify([
     row.state,
     row.office_hint,
     row.raw.jurisdiction_text,
     row.raw.office_text,
     row.raw.district_text,
+    row.raw.election_date,
+    row.election_kind,
   ]);
   let found = caches.offices.get(key);
   if (found === undefined) {
-    found = await resolveOffice(tx, row);
+    found = await resolveOffice(tx, row, today);
     caches.offices.set(key, found);
   }
   return found;
@@ -300,15 +297,20 @@ async function reapply(
     return;
   }
   if (known.person_id === null || known.office_id === null) {
-    return;
-  }
-  const personId = await livePersonAtEnd(tx, known.person_id);
-  if (personId === null) {
+    work.counts.skipped += 1;
     return;
   }
   const election = await electionFor(tx, known.office_id, row, caches);
   if (!('electionId' in election)) {
+    work.counts.skipped += 1;
     ctx.log?.info('filing.reapply_no_election', { state: row.state });
+    return;
+  }
+  // Last, so that nobody comes back for a filing that then becomes nothing.
+  const { id: personId } = await personAfterMoves(tx, known.person_id, row.filing_key, record);
+  if (personId === null) {
+    work.counts.skipped += 1;
+    ctx.log?.info('filing.reapply_no_person', { state: row.state });
     return;
   }
   try {
@@ -333,6 +335,7 @@ async function reapply(
     }
   } catch (error) {
     if (error instanceof FilingDecisionError) {
+      work.counts.skipped += 1;
       ctx.log?.info('filing.reapply_refused', { state: row.state, reason: error.code });
       return;
     }
@@ -386,7 +389,7 @@ async function matchNewKey(
   record: ChangeRecorder,
   caches: Caches,
 ): Promise<void> {
-  const office = await officeFor(tx, row, caches);
+  const office = await officeFor(tx, row, ctx.today, caches);
   if (!('officeId' in office)) {
     if (await insertUnmatched(tx, row, office.reason, null, record)) {
       work.counts.queued += 1;
@@ -400,11 +403,28 @@ async function matchNewKey(
     }
     return;
   }
+  // A filing of someone a takedown keeps out is nothing, whoever else has the name.
+  const keptOut = await ownPersonKeptOut(tx, row.filing_key);
+  if (keptOut === 'out') {
+    work.counts.skipped += 1;
+    return;
+  }
   const name = await filingName(tx, row);
+  if (keptOut === 'moved') {
+    const own = civicId('people', `filing:${row.filing_key}`);
+    const named = await personAfterMoves(tx, own, row.filing_key, record);
+    if (named.id !== null) {
+      await attach(tx, ctx, row, named.id, election.electionId, null, name.nickname, work, record);
+    } else if (await insertUnmatched(tx, row, 'person_retired', null, record)) {
+      work.counts.queued += 1;
+    }
+    return;
+  }
   const candidates = await poolCandidates(tx, {
     officeId: office.officeId,
     name,
     pairs: ctx.pairs,
+    filingKey: row.filing_key,
   });
   const decision = decideFilingMatch(candidates, ctx.matcher);
   if (decision.decision === 'queue') {
@@ -420,16 +440,11 @@ async function matchNewKey(
     }
     return;
   }
-  let personId: string;
-  let confidence: number | null;
+  let named: NamedPerson;
   if (decision.decision === 'match') {
-    personId = decision.personId;
-    confidence = decision.confidence;
+    named = await personAfterMoves(tx, decision.personId, row.filing_key, record);
   } else {
-    if (await wholeRowSuppressed(tx, 'people', `filing:${row.filing_key}`)) {
-      return;
-    }
-    const created = await insertFilingPerson(tx, {
+    named = await insertFilingPerson(tx, {
       filingKey: row.filing_key,
       name: row.raw.name,
       first: row.raw.first_name,
@@ -441,19 +456,37 @@ async function matchNewKey(
       record,
       ...(ctx.log === undefined ? {} : { log: ctx.log }),
     });
-    if (created === null) {
-      return;
+  }
+  if (named.id === null) {
+    if (named.why === 'takedown' && decision.decision === 'match') {
+      // The filing is not one of theirs, so it may be of someone else with the name: an admin says.
+      const suggested = [
+        {
+          person_id: decision.personId,
+          office_id: office.officeId,
+          election_id: election.electionId,
+          score: decision.confidence,
+          reasons: ['name_similar_in_jurisdiction'],
+        },
+      ];
+      if (await insertUnmatched(tx, row, 'queue', suggested, record)) {
+        work.counts.queued += 1;
+      }
+    } else if (named.why === 'takedown') {
+      work.counts.skipped += 1;
+    } else if (await insertUnmatched(tx, row, 'person_retired', null, record)) {
+      // Why the person is retired is not known, so an admin decides.
+      work.counts.queued += 1;
     }
-    personId = created;
-    confidence = null;
+    return;
   }
   await attach(
     tx,
     ctx,
     row,
-    personId,
+    named.id,
     election.electionId,
-    confidence,
+    decision.decision === 'match' ? decision.confidence : null,
     name.nickname,
     work,
     record,
@@ -690,6 +723,7 @@ async function enqueueNotices(
               join jurisdictions j on j.id = o.jurisdiction_id
              where c.id = any(${sql.param(ids)}::uuid[])
                and e.retired_at is null and o.retired_at is null and j.retired_at is null
+               and ${electionStandsSql('e', 'j')}
                and e.election_date >= (${ctx.now.toISOString()}::timestamptz
                     at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date
           ), changed as (
@@ -728,7 +762,7 @@ async function matchState(
   const record = changeRecorderFor(tx, ctx.bundleId);
   const caches: Caches = { offices: new Map(), elections: new Map() };
   const work: StateWork = {
-    counts: { known: 0, matched: 0, created: 0, queued: 0, gone: 0 },
+    counts: { known: 0, matched: 0, created: 0, queued: 0, gone: 0, skipped: 0 },
     touched: new Set(),
     created: new Set(),
     createdByMatch: 0,
@@ -739,6 +773,9 @@ async function matchState(
   for (const k of knownFilings) {
     knownKeys.add(k.filing_key);
     work.touched.add(k.candidacy_id);
+  }
+  for (const ids of chunk([...work.touched].sort(), ID_CHUNK)) {
+    await reviveNamed(tx, ids, record);
   }
   work.counts.known += knownFilings.length;
   const unmatched = await knownUnmatched(tx, ctx, state);
@@ -759,7 +796,11 @@ async function matchState(
       continue;
     }
     seen.add(row.filing_key);
-    if (suppressed.has(row.filing_key) || knownKeys.has(row.filing_key)) {
+    if (knownKeys.has(row.filing_key)) {
+      continue;
+    }
+    if (suppressed.has(row.filing_key)) {
+      work.counts.skipped += 1;
       continue;
     }
     const known = unmatched.get(row.filing_key);
@@ -848,10 +889,12 @@ export async function matchFilings(
     queued: 0,
     gone: 0,
     results_closed: 0,
+    skipped: 0,
   };
   const holds: string[] = [];
   const failedGates: string[] = [];
   let notified = 0;
+  await db.transaction((tx) => applyTakedowns(tx, { now: opts.now }));
   const baselines = await stateBaselines(db, ctx, states);
   for (const state of states) {
     try {
@@ -870,6 +913,7 @@ export async function matchFilings(
       totals.created += outcome.counts.created;
       totals.queued += outcome.counts.queued;
       totals.gone += outcome.counts.gone;
+      totals.skipped += outcome.counts.skipped;
       notified += outcome.notified;
     } catch (error) {
       if (!(error instanceof StateRollback)) {

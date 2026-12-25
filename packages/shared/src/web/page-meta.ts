@@ -7,6 +7,7 @@ import type { TFunction } from '../i18n/format/t-function.ts';
 import type { CandidacyStatus } from '../schemas/civic.ts';
 import { PAGE_DESCRIPTION_MAX } from '../schemas/web.ts';
 import type { PublicPageMeta } from '../schemas/web.ts';
+import { sentOrNull } from '../text/sent-or-null.ts';
 
 /** A preview image of a page: the hash of its drawn data and its alt text. */
 export type PageImage = { hash: string; alt: string };
@@ -29,6 +30,8 @@ export type OfficeMetaInput = {
   title: string;
   jurisdiction: { name: string; state: string };
   retiredAt: string | null;
+  /** The day the office's government ended, or null (D-1111). */
+  endedOn: string | null;
 };
 
 /** The office of a candidacy or a seat, as the person head names it. */
@@ -42,7 +45,11 @@ export type PersonMetaInput = {
   retiredAt: string | null;
   /** Newest election first, as the person read sends them. */
   candidacies: ReadonlyArray<{ status: CandidacyStatus; office: MetaOfficeRef }>;
-  seats: ReadonlyArray<{ current: boolean; office: MetaOfficeRef }>;
+  seats: ReadonlyArray<{
+    current: boolean;
+    termEndedOn: string | null;
+    office: MetaOfficeRef;
+  }>;
 };
 
 /** The user fields the user head reads; `UserProfile` satisfies it. */
@@ -142,7 +149,8 @@ function publicHead(parts: HeadParts, ctx: PageMetaContext): PublicPageMeta {
 
 /**
  * The head of `/office/:slug` (E-WEB-15): the description is the card's alt-text sentences after
- * the first (the first alone when there is no other), cut at a sentence end; noindex once retired.
+ * the first (the first alone when there is no other), cut at a sentence end; noindex once
+ * retired or its government ended.
  */
 export function officePageMeta(
   office: OfficeMetaInput,
@@ -159,7 +167,7 @@ export function officePageMeta(
       }),
       description: cutAtSentenceEnd(lines.join(' '), PAGE_DESCRIPTION_MAX),
       canonicalUrl: `${ctx.origin}/office/${office.slug}`,
-      robots: office.retiredAt === null ? 'index' : 'noindex',
+      robots: office.retiredAt === null && office.endedOn === null ? 'index' : 'noindex',
       ogType: 'website',
       imagePath: `/og/office/${office.id}.png`,
     },
@@ -199,7 +207,9 @@ function personDescription(person: PersonMetaInput, t: TFunction): string {
   }
   const seat = person.seats.find((entry) => entry.current);
   if (seat !== undefined) {
-    return t('profile:publicPage.personHolder', officeVars(person.name, seat.office));
+    return sentOrNull(seat.termEndedOn) === null
+      ? t('profile:publicPage.personHolder', officeVars(person.name, seat.office))
+      : t('profile:publicPage.personTermEnded', officeVars(person.name, seat.office));
   }
   return t('profile:publicPage.personOther', { name: person.name });
 }

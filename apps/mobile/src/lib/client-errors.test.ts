@@ -67,6 +67,8 @@ beforeEach(() => {
   vi.mocked(lastRequestId).mockReturnValue(null);
 });
 
+const CODE_FILE = 'https://app.example.test/_expo/static/js/web/_layout-0123456789abcdef.js';
+
 describe('buildClientErrorBody', () => {
   it('the body holds only the fixed fields', () => {
     const body = buildClientErrorBody(
@@ -302,6 +304,13 @@ describe('codes and names', () => {
       true,
     );
     expect(isChunkLoadError(new Error('Loading chunk 12 failed.'))).toBe(true);
+    // What the web build throws for a code file the server no longer has, word for word.
+    for (const kind of ['error', 'missing']) {
+      const missing = new Error(`Loading module ${CODE_FILE} failed.\n(${kind}: ${CODE_FILE})`);
+      missing.name = 'AsyncRequireError';
+      expect(isChunkLoadError(missing), kind).toBe(true);
+    }
+    expect(isChunkLoadError(new Error('Loading module failed'))).toBe(false);
     expect(isChunkLoadError(new TypeError('x is undefined'))).toBe(false);
     expect(isChunkLoadError('Loading chunk 12 failed.')).toBe(false);
   });

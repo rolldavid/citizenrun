@@ -24,7 +24,12 @@ export type RenderedDocument = {
   bodyHtml: string;
 };
 export type DocumentErrorReason =
-  'front_matter' | 'unknown_placeholder' | 'unsafe_link' | 'placeholder_in_link' | 'nested_list';
+  | 'front_matter'
+  | 'unknown_placeholder'
+  | 'unsafe_link'
+  | 'placeholder_in_link'
+  | 'contact_in_heading'
+  | 'nested_list';
 
 /** A document that breaks a rule of L-legal-docs. `detail` names the rule, never the document's text. */
 export class DocumentError extends Error {
@@ -61,6 +66,12 @@ const LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
 const BOLD = /\*\*([^*\n]+)\*\*/g;
 const PLACEHOLDER = /\{\{([A-Za-z]+)\}\}/g;
 const EXTERNAL_PREFIX = 'https://';
+/** The two placeholders that always have a value; every other one is a contact, which may be missing. */
+const NEVER_MISSING: readonly PlaceholderName[] = ['appName', 'publicUrl'];
+/** A list item that is a contact and nothing else, after a label or alone. */
+const CONTACT_LINE = /^(?:[^.:{}]+: )?\{\{[A-Za-z]+\}\}$/;
+/** Where one sentence of a paragraph ends and the next begins. */
+const SENTENCE_GAP = /(?<=[.!?]) +(?=[A-Z[{*])/;
 
 type Block =
   | { kind: 'heading'; level: 1 | 2 | 3; text: string }
@@ -85,8 +96,25 @@ function placeholderValue(name: string, input: RenderInput): string {
   return input.values[name] ?? input.pendingText;
 }
 
+// A title, a description or a heading cannot be left out, so none of them may need a contact.
+function refuseContact(text: string): void {
+  for (const [, name = ''] of text.matchAll(PLACEHOLDER)) {
+    if (isPlaceholderName(name) && !NEVER_MISSING.includes(name)) {
+      throw new DocumentError('contact_in_heading', name);
+    }
+  }
+}
+
+// True when the text holds a placeholder whose value is missing.
+function needsMissing(text: string, input: RenderInput): boolean {
+  return [...text.matchAll(PLACEHOLDER)].some(
+    ([, name = '']) => isPlaceholderName(name) && input.values[name] === null,
+  );
+}
+
 // Placeholders filled, nothing escaped: the title and description, which the page escapes.
 function fillPlain(text: string, input: RenderInput): string {
+  refuseContact(text);
   return text.replace(PLACEHOLDER, (_match, name: string) => placeholderValue(name, input));
 }
 
@@ -241,9 +269,57 @@ function parseBlocks(lines: readonly string[]): Block[] {
   return blocks;
 }
 
+// The block without the sentences and list items that need a missing contact; null when none is
+// left. A list item that is only the contact stays, and says that it is not published yet.
+function withoutMissing(block: Block, input: RenderInput): Block | null {
+  switch (block.kind) {
+    case 'heading':
+      return block;
+    case 'paragraph': {
+      const text = block.lines.join(' ');
+      if (!needsMissing(text, input)) {
+        return block;
+      }
+      const kept = text.split(SENTENCE_GAP).filter((sentence) => !needsMissing(sentence, input));
+      return kept.length === 0 ? null : { ...block, lines: kept };
+    }
+    case 'list': {
+      const items = block.items.filter(
+        (item) => CONTACT_LINE.test(item) || !needsMissing(item, input),
+      );
+      return items.length === 0 ? null : { ...block, items };
+    }
+  }
+}
+
+/**
+ * The blocks to write while some contacts are missing: no sentence is left half said, and a heading
+ * goes with its section when all the section said is gone.
+ */
+function keptBlocks(blocks: readonly Block[], input: RenderInput): Block[] {
+  const kept: Block[] = [];
+  blocks.forEach((block, index) => {
+    const rest = withoutMissing(block, input);
+    if (rest !== null) {
+      kept.push(rest);
+      return;
+    }
+    const heading = kept.at(-1);
+    const next = blocks.slice(index + 1).find((later) => withoutMissing(later, input) !== null);
+    const sectionEnds =
+      heading?.kind === 'heading' &&
+      (next === undefined || (next.kind === 'heading' && next.level <= heading.level));
+    if (sectionEnds) {
+      kept.pop();
+    }
+  });
+  return kept;
+}
+
 function renderBlock(block: Block, input: RenderInput): string {
   switch (block.kind) {
     case 'heading':
+      refuseContact(block.text);
       return `<h${String(block.level)}>${renderInline(block.text, input)}</h${String(block.level)}>`;
     case 'paragraph':
       return `<p>${renderInline(block.lines.join(' '), input)}</p>`;
@@ -257,8 +333,8 @@ function renderBlock(block: Block, input: RenderInput): string {
 
 /**
  * Renders one document of the Markdown subset of L-legal-docs. `title` and `description` come back
- * with placeholders filled and unescaped; `bodyHtml` is escaped HTML. A placeholder whose value is
- * null renders `pendingText`. Throws DocumentError on any rule the text breaks.
+ * with placeholders filled and unescaped; `bodyHtml` is escaped HTML. A list item that is only a
+ * contact whose value is null renders `pendingText`; a sentence that needs one is left out. Throws DocumentError on any rule the text breaks.
  */
 export function renderDocument(src: string, input: RenderInput): RenderedDocument {
   const lines = src.replace(/\r\n/g, '\n').split('\n');
@@ -268,6 +344,8 @@ export function renderDocument(src: string, input: RenderInput): RenderedDocumen
     version: fields.version,
     title: fillPlain(fields.title, input),
     description: fillPlain(fields.description, input),
-    bodyHtml: blocks.map((block) => renderBlock(block, input)).join('\n'),
+    bodyHtml: keptBlocks(blocks, input)
+      .map((block) => renderBlock(block, input))
+      .join('\n'),
   };
 }

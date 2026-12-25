@@ -5,16 +5,39 @@ import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/loaders.ts';
 import { loadPersonDetail } from '../../services/people/get-person.ts';
-import { escapeHtml } from '../escape.ts';
+import { escapeHtml, isSafeHref } from '../escape.ts';
 import { buildPublicPageData, publicPageResult } from '../inject.ts';
 import type { PublicPageResult } from '../inject.ts';
 import { previewImageMeta } from '../og.ts';
 import { hasUpperCase, pageContextOf } from './context.ts';
-import { heroImg, heroLink, personSubtitle, sourceDomain, timelineLine } from './hero-format.ts';
+import {
+  closedSeatLine,
+  heroImg,
+  heroLink,
+  personSubtitle,
+  sourceDomain,
+  timelineLine,
+} from './hero-format.ts';
 
 /** The office the subtitle names: the newest candidacy's, else the first current seat's. */
 function subtitleOffice(detail: PersonDetail): OfficeRef | null {
   return detail.candidacies[0]?.office ?? detail.seats.find((seat) => seat.current)?.office ?? null;
+}
+
+/** The seats a government's end closed that the subtitle speaks of: those of its office, or any where it names none. */
+function closedSeats(detail: PersonDetail, office: OfficeRef | null): PersonDetail['seats'] {
+  return office === null
+    ? detail.seats
+    : detail.seats.some((seat) => seat.current && seat.office.id === office.id)
+      ? []
+      : detail.seats.filter((seat) => seat.office.id === office.id);
+}
+
+/** True where the term of the person's seat in that office ended with no successor on file. */
+function termEndedIn(detail: PersonDetail, office: OfficeRef): boolean {
+  return detail.seats.some(
+    (seat) => seat.current && seat.termEndedOn !== null && seat.office.id === office.id,
+  );
 }
 
 // The photo with its credit under it (D-333); none without a photo of known size.
@@ -48,6 +71,36 @@ function photoFigure(detail: PersonDetail, t: TFunction): { html: string; src: s
     html: `<figure class="os-hero__media os-hero__media--photo">${img}${caption}</figure>`,
     src,
   };
+}
+
+// A photo whose licence keeps it off every crop and preview, whole and under the name (D-1111), with
+// its credit, its licence and its source. It is never the page's preload or its preview image.
+function wholePhotoFigure(detail: PersonDetail, t: TFunction): string {
+  const { profilePhoto } = detail;
+  if (
+    profilePhoto === null ||
+    profilePhoto.media.width === null ||
+    profilePhoto.media.height === null
+  ) {
+    return '';
+  }
+  const { media, credit, licenseName, licenseUrl, sourceUrl } = profilePhoto;
+  const src = `/m/${media.key}`;
+  if (!isSafeHref(src)) {
+    return '';
+  }
+  const alt = t('profile:publicPage.photoAlt', { name: detail.name });
+  const domain = sourceDomain(sourceUrl);
+  const caption = [
+    escapeHtml(t('profile:photo.creditNoLicense', { credit })),
+    heroLink(licenseUrl, licenseName, null),
+    ...(domain === null ? [] : [heroLink(sourceUrl, t('profile:photo.source', { domain }), null)]),
+  ].join(' ');
+  return (
+    '<figure class="os-hero__photo">' +
+    `<img src="${escapeHtml(src)}" width="${String(media.width)}" height="${String(media.height)}" alt="${escapeHtml(alt)}" decoding="async">` +
+    `<figcaption class="os-hero__credit os-hero__link">${caption}</figcaption></figure>`
+  );
 }
 
 /**
@@ -87,9 +140,12 @@ export async function personPage(
   });
   const figure = photoFigure(detail, t);
 
-  let subtitle = '';
   const office = subtitleOffice(detail);
-  if (office !== null) {
+  // A seat that closed with its government is said with its day, whether or not the race that won it
+  // is on file (D-1111); only a seat still held or a race for another office comes before it.
+  const closed = closedSeatLine(closedSeats(detail, office), t);
+  let subtitle = closed === '' ? '' : `<p class="os-hero__subtitle">${escapeHtml(closed)}</p>`;
+  if (office !== null && closed === '') {
     // OfficeRef carries no `partisan`: the office summary is its one reader.
     const summaries = await loadOfficeSummaries(deps.db, {
       ids: [office.id],
@@ -98,7 +154,12 @@ export async function personPage(
       ctx: civicReadContextOf(deps),
     });
     const partisan = summaries.get(office.id)?.partisan ?? null;
-    subtitle = `<p class="os-hero__subtitle">${escapeHtml(personSubtitle(office, detail.party, partisan, t))}</p>`;
+    const named = personSubtitle(office, detail.party, partisan, t);
+    // The mark stands beside the office here as it does in the app (D-1111).
+    const words = termEndedIn(detail, office)
+      ? t('profile:publicPage.subtitleTermEnded', { subtitle: named })
+      : named;
+    subtitle = `<p class="os-hero__subtitle">${escapeHtml(words)}</p>`;
   }
   const newest = detail.candidacies[0];
   const timeline =
@@ -117,6 +178,7 @@ export async function personPage(
     (figure?.html ?? '') +
     `<h1 class="os-hero__title">${escapeHtml(detail.name)}</h1>` +
     subtitle +
+    wholePhotoFigure(detail, t) +
     timeline +
     link +
     '</div>';

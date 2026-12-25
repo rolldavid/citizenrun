@@ -156,8 +156,8 @@ export function pennsylvaniaSeats(input: {
     if (!target || target.size !== e.seats) continue;
     if (
       e.role === 'Council' &&
-      (!e.council ||
-        e.council.unit !== target.unit ||
+      e.council !== null &&
+      (e.council.unit !== target.unit ||
         e.council.district !== target.district ||
         e.council.county !== target.county)
     )
@@ -170,6 +170,7 @@ export function pennsylvaniaSeats(input: {
     // Never reconstruct a group by joining fragments of different reports.
     if (
       new Set(group.map((g) => g.row.read_on)).size !== 1 ||
+      group.length > target.size ||
       !completePaGroup(group.map((g) => g.e))
     )
       continue;

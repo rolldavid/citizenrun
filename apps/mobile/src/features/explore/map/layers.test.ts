@@ -5,10 +5,12 @@ import {
   MAP_ANCHORS,
   MAP_SOURCE_IDS,
   OVERLAY_SOURCE_ID,
+  TILE_KEYS_READ,
   buildBaseStyle,
   contrastRatio,
   mapThemeTokens,
   portabilityProblems,
+  tileKeysReadFor,
 } from '@citizenrun/shared';
 import type { BaseStyle } from '@citizenrun/shared';
 import { seededRandom } from '@citizenrun/shared/testing';
@@ -105,6 +107,19 @@ function strings(value: unknown, out: string[] = []): string[] {
     for (const child of Object.values(value)) strings(child, out);
   }
   return out;
+}
+
+/** The property names a style value reads of a feature. */
+function propertiesRead(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    const [operator, name] = value as unknown[];
+    return (operator === 'get' || operator === 'has') && typeof name === 'string'
+      ? [name]
+      : (value as unknown[]).flatMap(propertiesRead);
+  }
+  return typeof value === 'object' && value !== null
+    ? Object.values(value).flatMap(propertiesRead)
+    : [];
 }
 
 /** Token names of every color value of a theme: `color.<key>`, `level.<id>.<part>` and the glyph on a pin. */
@@ -280,6 +295,20 @@ function randomState(random: () => number): MapLayerState {
 }
 
 describe('layers', () => {
+  it('every tile property a layer reads is one the tile test looks for', () => {
+    const known = new Set(tileKeysReadFor(ISSUE_IDS));
+    const read = everyOutput('light')
+      .filter((spec) => spec.source !== OVERLAY_SOURCE_ID)
+      .flatMap((spec) => propertiesRead([spec.filter, spec.layout, spec.paint]));
+    expect(read).toContain('kind');
+    expect(
+      [...new Set(read)].filter(
+        (name) =>
+          !known.has(name) && !TILE_KEYS_READ.filterPrefixes.some((p) => name.startsWith(p)),
+      ),
+    ).toEqual([]);
+  });
+
   it('layers validate', () => {
     for (const theme of THEMES) {
       const tokens = mapThemeTokens(theme);

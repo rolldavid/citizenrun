@@ -19,6 +19,7 @@ import {
   roll,
 } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
+import { mdLocalCertification } from '../statutory-certification.ts';
 import type {
   Citation,
   Computed,
@@ -607,9 +608,7 @@ export const mdCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: MD_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // The local boards of canvassers certify once the vote count is verified (Election Law § 11-308),
-  // on no date a section fixes (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => mdLocalCertification(contest),
   runPlan,
   countyPay: ({ office, year }) => countyPay(office, year),
 };

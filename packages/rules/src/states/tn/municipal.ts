@@ -7,6 +7,7 @@
 // a nominating petition for the general election.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
+import { tnLocalCertification } from '../statutory-certification.ts';
 import {
   THURSDAY,
   TUESDAY,
@@ -322,8 +323,6 @@ export const tnMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...TN_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  // The canvass and certification sections (Title 2, chapter 8) were not read in an official
-  // text: no date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => tnLocalCertification(contest),
   runPlan,
 };

@@ -943,6 +943,7 @@ describe('s07-results parts', () => {
       'medsl_years',
       'results_export:NC',
       'results_export_format:NC',
+      'results_shrink',
     ]);
     expect(Object.keys(meta?.datasets ?? {}).sort()).toEqual(['medsl-precinct-2024', 'nc-enrs']);
   });

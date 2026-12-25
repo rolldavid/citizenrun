@@ -185,7 +185,16 @@ describe('OH school and education boards', () => {
       expect(office.eligibility).toEqual([]);
       expect(office.powers).toEqual([]);
       expect(office.term_start).toBeUndefined();
-      expect({ ...moved, partisan: null, pay: null, eligibility: [], powers: [] }).toEqual({
+      expect({
+        ...moved,
+        partisan: null,
+        pay: null,
+        eligibility: [],
+        powers: [],
+        placeholder: office.placeholder,
+        seat_count_known: office.seat_count_known,
+        elected_in_part: office.elected_in_part,
+      }).toEqual({
         ...office,
         term_start: moved?.term_start,
       });
@@ -196,7 +205,10 @@ describe('OH school and education boards', () => {
     expect(after.offices[0]?.eligibility.map((e) => [e.kind, e.citation])).toEqual([
       ['residency', 'R.C. 3313.01'],
     ]);
-    expect(after.offices[1]?.eligibility).toEqual([]);
+    expect(after.offices[1]?.eligibility.map((e) => [e.kind, e.citation])).toEqual([
+      ['residency', 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'],
+      ['registered_voter', 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'],
+    ]);
     // No other entry of the single file has an office type of this family.
     const schoolTypes = new Set([
       'school-board',
@@ -247,7 +259,7 @@ describe('OH school and education boards', () => {
     ]);
     // A city board's size is a range by population (R.C. 3313.02): the board's placeholder.
     expect(own(CELINA)).toEqual([
-      ['school-board', 'Celina City School District Board of Education', 1, true],
+      ['school-board', 'Celina City School District Board of Education', 1, false],
     ]);
     // Joint vocational boards are appointed by the member boards (R.C. 3311.19(C)(2)), community
     // college trustees by the county commissioners and the governor (R.C. 3354.05(A)): no office.
@@ -272,17 +284,18 @@ describe('OH school and education boards', () => {
     expect(officeTitled('Cleveland Municipal School District').partisan).toBeNull();
   });
 
-  it('no election year is guessed', () => {
-    // Four-year terms on the odd-year schedule with no stated stagger (D-923), and the unit's
-    // placeholder of PIPE-expand step 3, which has no schedule: no contest.
+  it('elected school boards receive odd-year general elections while unscheduled appointed boards stay blank', () => {
     for (const title of [
       'Coldwater Exempted Village School District Board of Education',
       'Edison Local (formerly Berlin-Milan) School District Board of Education',
       'Middle Bass Local School District Board of Education',
-      'Cleveland Municipal School District',
     ]) {
-      expect(electionsOf(run, officeTitled(title).slug), title).toEqual([]);
+      expect(
+        electionsOf(run, officeTitled(title).slug).map((e) => e.election_date),
+        title,
+      ).toEqual(['2025-11-04', '2027-11-02', '2029-11-06']);
     }
+    expect(electionsOf(run, officeTitled('Cleveland Municipal School District').slug)).toEqual([]);
   });
 
   it('the city board placeholder is elected at each odd-year general', () => {
@@ -391,13 +404,12 @@ describe('Ohio statute pass, school', () => {
   it('a placeholder office carries no power rows though its entry quotes the statute', () => {
     // PIPE-expand step 2: the city board's placeholder (R.C. 3313.02 gives only ranges) has no
     // powers until its seats are known; nor has the unit placeholder of the appointed Cleveland board.
-    for (const title of [
-      'Celina City School District Board of Education',
-      'Cleveland Municipal School District',
-    ]) {
-      expect(mergedOffice(title).placeholder, title).toBe(true);
-      expect(powersOf(title), title).toEqual([]);
-    }
+    const celina = mergedOffice('Celina City School District Board of Education');
+    expect(celina.placeholder).toBe(false);
+    expect(celina.seat_count_known).toBe(false);
+    expect(powersOf('Celina City School District Board of Education').length).toBeGreaterThan(0);
+    expect(mergedOffice('Cleveland Municipal School District').placeholder).toBe(true);
+    expect(powersOf('Cleveland Municipal School District')).toEqual([]);
   });
 
   it('terms start as the law says', () => {

@@ -122,7 +122,7 @@ describe('the New Hampshire candidate lists', () => {
       ...Array<string>(3).fill('nh-governor-of-new-hampshire'),
       ...Array<string>(2).fill('nh-new-hampshire-state-house-district-rockingham-30'),
     ]);
-    expect(parsed.rows[10]?.row).toMatchObject({ party: 'dem_rep', status: 'advanced' });
+    expect(parsed.rows[10]?.row).toMatchObject({ party: null, status: 'advanced' });
     expect(fullCheck(bytes, nhParseContext)).toEqual({
       rows: 16,
       errors: 0,
@@ -296,9 +296,9 @@ describe('the New Hampshire candidate lists', () => {
     expect(parsed.partyLabels).toEqual(['CON', 'DEM', 'DEM/REP', 'LIB', 'REP']);
     expect([...new Set(parsed.rows.map((f) => f.row.party))].sort()).toEqual([
       'constitution',
-      'dem_rep',
       'democratic',
       'libertarian',
+      null,
       'republican',
     ]);
     expect(NH_LIST_STATUS).toEqual({
@@ -332,7 +332,7 @@ describe('the New Hampshire candidate lists', () => {
     const { rows, errors, partyLabels } = nhSos.parse(body, nhParseContext);
     expect(errors).toBe(0);
     expect(partyLabels).toEqual(['CLA', 'DEM', 'DEM/IND', 'DEM/UND', 'IND', 'UND']);
-    expect(rows.map(({ row }) => row.party)).toEqual(['cla', 'independent', 'dem_ind', 'dem_und']);
+    expect(rows.map(({ row }) => row.party)).toEqual(['cla', 'independent', null, 'dem_und']);
   });
 
   it('refuses a saved body stripped of its first part header and an HTML error page', () => {
@@ -421,7 +421,7 @@ describe('the New Hampshire candidate lists', () => {
     const result = parseNhLists(LIST);
     const major = result.rows.filter((filing) => filing.row.name === 'Kevin M. Major');
     expect(major).toHaveLength(1);
-    expect(major[0]?.row.party).toBe('dem_rep');
+    expect(major[0]?.row.party).toBeNull();
     expect(result.partyLabels).toContain('DEM/REP');
   });
 
@@ -441,7 +441,7 @@ describe('the New Hampshire candidate lists', () => {
     expect(ayotte?.electionKind).toBe('primary');
     expect(rows.find((filing) => filing.row.name === 'Shaun Fife')?.row.status).toBe('filed');
     const wright = rows.find((filing) => filing.row.name === 'BILL WRIGHT');
-    expect(wright?.row).toMatchObject({ status: 'advanced', party: 'dem_rep' });
+    expect(wright?.row).toMatchObject({ status: 'advanced', party: null });
   });
 
   it('counts a candidate under no office, an unknown heading or a list it cannot name', () => {

@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { directoryCheck, directoryDetail, directorySchedule } from './directory-access.ts';
-import type { RosterRead, StoredDirectories } from './state.ts';
+import { DirectoryHolderSchema } from './state.ts';
+import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts';
 
 function batch(
   outcomes: Record<string, string>,
@@ -63,10 +64,36 @@ it('applies a changed Pennsylvania reader once and never reopens a refusal', () 
   });
   for (const status of ['fetch_error', 'format', 'failed', 'not_found']) {
     expect(directorySchedule(prior(status), now, 7).retry).toEqual(new Set([key]));
-    const read = prior(status, { reader_checks: { [key]: { revision: 3, cloud: true } } });
+    const read = prior(status, { reader_checks: { [key]: { revision: 4, cloud: true } } });
     expect(directorySchedule(read, now, 7).due).toBe(false);
   }
-  for (const status of ['ok', 'ok_partly_refused', 'refused', 'terms_refused', 'deferred']) {
+  const populatedRow: DirectoryHolder = {
+    directory: key,
+    unit_name: 'Sample',
+    unit_kind: 'township',
+    office_title: 'Tax Collector',
+    body_name: null,
+    seat: null,
+    name: 'Riley Sample',
+    first: 'Riley',
+    middle: null,
+    last: 'Sample',
+    suffix: null,
+    role: null,
+    term_start: null,
+    term_end: '2030',
+    term_years: null,
+    body_size: null,
+    meeting_schedule: null,
+    unit_site: null,
+    body_page: null,
+    source_url:
+      'https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=LocalOfficial_Excel',
+    quote: 'Sample',
+    read_on: '2026-12-20',
+  };
+  expect(directorySchedule(prior('ok', { rows: [populatedRow] }), now, 7, false).due).toBe(false);
+  for (const status of ['ok_partly_refused', 'refused', 'terms_refused', 'deferred']) {
     expect(directorySchedule(prior(status), now, 7, false).due).toBe(false);
   }
   expect(directorySchedule(batch({ [key]: 'fetch_error' }), now, 7, false).due).toBe(false);
@@ -133,20 +160,94 @@ it('replays only the earlier successful statewide extract whose reader omitted c
     state,
   });
   const now = new Date('2026-12-21T04:00:00Z');
-  expect(directoryCheck(state, key, true)).toEqual({ revision: 3, cloud: true });
-  for (const revision of [1, 2]) {
+  expect(directoryCheck(state, key, true)).toEqual({ revision: 4, cloud: true });
+  for (const revision of [1, 2, 3]) {
     const next = directorySchedule(stored('ok', revision), now, 7);
     expect(next).toEqual({ due: true, retry: new Set([key]), skip: new Set(['other']) });
-    expect(directorySchedule(stored('ok', revision), new Date('2026-12-20T22:00:00Z'), 7).due).toBe(
-      false,
-    );
+    expect(
+      directorySchedule(
+        {
+          ...stored('ok', revision),
+          payload: {
+            ...stored('ok', revision).payload,
+            rows: [
+              {
+                directory: key,
+                unit_name: 'Sample',
+                unit_kind: 'township',
+                office_title: 'Tax Collector',
+                body_name: null,
+                seat: null,
+                name: 'Riley Sample',
+                first: 'Riley',
+                middle: null,
+                last: 'Sample',
+                suffix: null,
+                role: null,
+                term_start: null,
+                term_end: '2030',
+                term_years: null,
+                body_size: null,
+                meeting_schedule: null,
+                unit_site: null,
+                body_page: null,
+                source_url:
+                  'https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=LocalOfficial_Excel',
+                quote: 'Sample',
+                read_on: '2026-12-20',
+              },
+            ],
+          },
+        },
+        new Date('2026-12-20T22:00:00Z'),
+        7,
+      ).due,
+    ).toBe(false);
     for (const status of ['refused', 'terms_refused', 'ok_partly_refused'])
       expect(directorySchedule(stored(status, revision), now, 7).due).toBe(false);
   }
-  for (const revision of [0, 3, 4])
-    expect(directorySchedule(stored('ok', revision), now, 7).due).toBe(false);
+  for (const revision of [0, 4, 5])
+    expect(
+      directorySchedule(
+        {
+          ...stored('ok', revision),
+          payload: {
+            ...stored('ok', revision).payload,
+            rows: [
+              {
+                directory: key,
+                unit_name: 'Sample',
+                unit_kind: 'township',
+                office_title: 'Tax Collector',
+                body_name: null,
+                seat: null,
+                name: 'Riley Sample',
+                first: 'Riley',
+                middle: null,
+                last: 'Sample',
+                suffix: null,
+                role: null,
+                term_start: null,
+                term_end: '2030',
+                term_years: null,
+                body_size: null,
+                meeting_schedule: null,
+                unit_site: null,
+                body_page: null,
+                source_url:
+                  'https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=LocalOfficial_Excel',
+                quote: 'Sample',
+                read_on: '2026-12-20',
+              },
+            ],
+          },
+        },
+        now,
+        7,
+      ).due,
+    ).toBe(false);
   expect(directorySchedule({ ...stored('ok', 1), state: 'NJ' }, now, 7).due).toBe(false);
-  expect(directorySchedule(stored('ok', 2), new Date('2026-12-28T04:00:00Z'), 7).due).toBe(true);
+  expect(directorySchedule(stored('ok', 3), new Date('2026-12-28T04:00:00Z'), 7).due).toBe(true);
 });
 
 it('reopens an unsuccessful or empty-ok ca-roster read once under revision 1 without touching refusals', () => {
@@ -204,4 +305,117 @@ it('reopens an unsuccessful or empty-ok ca-roster read once under revision 1 wit
   for (const status of ['refused', 'terms_refused', 'ok_partly_refused']) {
     expect(directorySchedule(prior(status), now, 7, false).due).toBe(false);
   }
+});
+
+it('retries any ok-with-zero-rows directory on bounded backoff and immediately on a new recovery revision', () => {
+  const populatedRow: DirectoryHolder = {
+    directory: 'populated-dir',
+    unit_name: 'Sample County',
+    unit_kind: 'county',
+    office_title: 'Commissioner',
+    body_name: null,
+    seat: null,
+    name: 'Morgan Ellis',
+    first: 'Morgan',
+    middle: null,
+    last: 'Ellis',
+    suffix: null,
+    role: null,
+    term_start: null,
+    term_end: null,
+    term_years: null,
+    body_size: null,
+    meeting_schedule: null,
+    unit_site: null,
+    body_page: null,
+    source_url: 'https://example.gov/roster',
+    quote: 'Morgan Ellis',
+    read_on: '2026-12-20',
+  };
+  const stored = batch(
+    { 'empty-ok-dir': 'ok', 'populated-dir': 'ok', 'refused-dir': 'refused' },
+    { rows: [populatedRow] },
+  );
+  // Same day and next day stay skipped so an empty source never hammers a host.
+  expect(directorySchedule(stored, new Date('2026-12-20T12:00:00Z'), 7).due).toBe(false);
+  expect(directorySchedule(stored, new Date('2026-12-21T04:00:00Z'), 7).due).toBe(false);
+  // After 2 days, the ok-with-zero-rows directory is eligible to retry while populated and refused stay skipped.
+  expect(directorySchedule(stored, new Date('2026-12-22T04:00:00Z'), 7)).toEqual({
+    due: true,
+    retry: new Set(['empty-ok-dir']),
+    skip: new Set(['populated-dir', 'refused-dir']),
+  });
+  // Already retried today is not retried again.
+  expect(
+    directorySchedule(
+      batch(
+        { 'empty-ok-dir': 'ok', 'populated-dir': 'ok' },
+        { rows: [populatedRow], retried_on: { 'empty-ok-dir': '2026-12-22' } },
+      ),
+      new Date('2026-12-22T12:00:00Z'),
+      7,
+    ).due,
+  ).toBe(false);
+  // Registered zero-row recovery keys (e.g. CO commissioners and county party readers) reopen once on rev 1.
+  for (const [state, key] of [
+    ['CO', 'co-cci-commissioners'],
+    ['MI', 'mi-kent-precinct-delegates'],
+    ['KS', 'ks-johnson-precinct-committee'],
+  ] as const) {
+    const emptyPrior = { ...batch({ [key]: 'ok' }), state };
+    expect(directorySchedule(emptyPrior, new Date('2026-12-20T05:00:00Z'), 7)).toEqual({
+      due: true,
+      retry: new Set([key]),
+      skip: new Set(),
+    });
+    const checked = {
+      ...batch({ [key]: 'ok' }, { reader_checks: { [key]: { revision: 1, cloud: true } } }),
+      state,
+    };
+    expect(directorySchedule(checked, new Date('2026-12-20T05:00:00Z'), 7).due).toBe(false);
+  }
+});
+
+it('normalizes Democratic and Republican roster_party labels in any letter case', () => {
+  const base = {
+    directory: 'sample-party-dir',
+    unit_name: 'Kent County Democratic Party',
+    unit_kind: null,
+    office_title: 'Democratic Precinct Delegate',
+    body_name: 'Kent County Democratic Party County Convention',
+    seat: 'Ada Township, Precinct 1',
+    name: 'Alice Example',
+    first: 'Alice',
+    middle: null,
+    last: 'Example',
+    suffix: null,
+    role: null,
+    term_start: null,
+    term_end: null,
+    term_years: null,
+    body_size: null,
+    meeting_schedule: null,
+    unit_site: null,
+    body_page: null,
+    source_url: 'https://example.gov/party',
+    quote: 'Alice Example',
+    read_on: '2026-12-20',
+  };
+  for (const [raw, expected] of [
+    ['Democratic', 'democratic'],
+    ['DEMOCRATIC', 'democratic'],
+    ['democratic', 'democratic'],
+    ['Republican', 'republican'],
+    ['REPUBLICAN', 'republican'],
+    ['republican', 'republican'],
+    ['Independent', 'independent'],
+    ['Libertarian', 'libertarian'],
+  ] as const) {
+    const parsed = DirectoryHolderSchema.safeParse({ ...base, roster_party: raw });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(parsed.data.roster_party).toBe(expected);
+  }
+  expect(
+    DirectoryHolderSchema.safeParse({ ...base, roster_party: 'not a valid party!' }).success,
+  ).toBe(false);
 });

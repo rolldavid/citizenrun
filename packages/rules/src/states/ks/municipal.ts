@@ -10,6 +10,8 @@
 // 12-363, 12-184b), which this part gives no contest for.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
+import { ksCountyCertification } from '../statutory-certification.ts';
 import { TUESDAY, addDays, novemberElectionDay, nthWeekdayOfMonth, roll } from '../../dates.ts';
 import type { HolidayCalendar } from '../../dates.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
@@ -293,7 +295,7 @@ function baseTrack(
 ): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
-    opensOn: null,
+    opensOn: openingNotSet(closes.citation, '2026-12-24', [closes.citation.citation]),
     closesOn: closes,
     closesTime: computed(NOON, closes.citation),
     petitionOpens: null,
@@ -429,8 +431,6 @@ export const ksMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...KS_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  // The county board of canvassers meets on the Monday after the election, or on any business day
-  // the county election officer moves it to within 13 days (K.S.A. 25-3104): no fixed date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => ksCountyCertification(contest),
   runPlan,
 };

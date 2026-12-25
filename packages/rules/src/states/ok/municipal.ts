@@ -17,6 +17,7 @@
 // lists, so no roll is applied.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
+import { okLocalCertification } from '../statutory-certification.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import { MONDAY, TUESDAY, addDays, nthWeekdayOfMonth } from '../../dates.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
@@ -226,12 +227,8 @@ function filingTracks(input: {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Certification (D-322): the county election board certifies a municipal election "at the time
-// prescribed by law" (26 O.S. § 13-106), which gives no date to compute.
-
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
-}
+// Certification: the county election board certifies a municipal election "at the time
+// prescribed by law" (26 O.S. § 13-106), handled by the statutory certification schedule.
 
 // ---------------------------------------------------------------------------------------------
 // Run plan (PIPE-runplan-format, D-479): the generic steps, with where the declaration is filed.
@@ -240,6 +237,12 @@ const FILE_WITH_BOARD: NonNullable<RunPlanTemplate['steps'][number]['note']> = {
   quote: WINDOW.quote,
   sourceUrl: TITLE_11,
   ruleCitation: WINDOW.citation,
+};
+const TOWN_MEETING_NOTICE: NonNullable<RunPlanTemplate['steps'][number]['note']> = {
+  quote:
+    'Municipalities with a population under 2,000 not governed by charter nominate officers at the biennial town meeting on the first Tuesday in April, unless the town moved its election to the county election board by ordinance or resolution (11 O.S. §§ 16-302, 16-303).',
+  sourceUrl: TITLE_11,
+  ruleCitation: '11 O.S. §§ 16-302, 16-303',
 };
 
 /** The office types whose run plan this part answers: a town's trustees, clerk and treasurer. */
@@ -253,7 +256,12 @@ function runPlanTemplate(): RunPlanTemplate {
     steps: GENERIC_RUN_PLAN_STEPS.map((step) => ({
       ...step,
       formKinds: [...step.formKinds],
-      note: step.id === 'file_paperwork' ? FILE_WITH_BOARD : null,
+      note:
+        step.id === 'file_paperwork'
+          ? FILE_WITH_BOARD
+          : step.id === 'choose_ballot_line'
+            ? TOWN_MEETING_NOTICE
+            : null,
     })),
     notarizationCents: null,
     requiredAdsCents: null,
@@ -291,6 +299,6 @@ export const okMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...OK_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  certificationDate,
+  certificationDate: ({ contest }) => okLocalCertification(contest),
   runPlan,
 };

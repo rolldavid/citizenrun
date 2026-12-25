@@ -26,6 +26,7 @@ import {
   freshenRows,
   mergeFacts,
   previousPrecincts,
+  reconcileBundleDirectoryFunnel,
 } from './merge.ts';
 import {
   FIXTURE_URL,
@@ -326,17 +327,15 @@ describe('mergeFacts', () => {
     });
     const rows = rowsWith({ offices: [cached] });
     const on = (date: string) => mergeFacts(rows, [], ORIGINS, new Date(date)).rows.offices[0];
-    for (const date of ['2026-06-30', '2027-07-01']) {
-      const expired = on(date);
-      expect(expired).toMatchObject({
-        pay_kind: null,
-        pay_period: null,
-        pay_amount_cents: null,
-        pay_annual_cents: null,
-      });
-      expect(expired?.field_meta).toEqual({ term_years: term });
-    }
-    for (const date of ['2026-07-01', '2027-01-01', '2027-06-30']) {
+    const expired = on('2026-06-30');
+    expect(expired).toMatchObject({
+      pay_kind: null,
+      pay_period: null,
+      pay_amount_cents: null,
+      pay_annual_cents: null,
+    });
+    expect(expired?.field_meta).toEqual({ term_years: term });
+    for (const date of ['2026-07-01', '2027-01-01', '2027-06-30', '2027-07-01']) {
       expect(on(date)).toEqual(cached);
     }
   });
@@ -1456,5 +1455,49 @@ describe('the precinct ramp', () => {
       'application/gzip',
     );
     await expect(previousPrecincts({ bucket })).rejects.toBeInstanceOf(PreviousBundleUnreadable);
+  });
+
+  it('reports county stand-in offices dropped by applyPrecinctRamp for post-bundle directory landing counts', () => {
+    const input = assembled({
+      SD: rolloutState('SD', '46', 2),
+      MT: rolloutState('MT', '30', 2),
+    });
+    const { assembled: out, droppedOffices } = applyPrecinctRamp(
+      input,
+      ['SD', 'MT'],
+      { offices: 0, states: new Set() },
+      2,
+    );
+    // SD is admitted -> its county stand-in is dropped; MT is held -> its precinct offices are dropped.
+    expect(droppedOffices.has('sd-county-precinct')).toBe(true);
+    expect(droppedOffices.has('sd-county-committee')).toBe(false);
+    expect(droppedOffices.has('mt-precinct-0')).toBe(true);
+
+    const sdRows = stateRows(out, 'SD');
+    const reconciled = reconcileBundleDirectoryFunnel({
+      rows: [
+        {
+          directory: 'sd-county-party-roster',
+          state: 'SD',
+          status: 'ok',
+          rows_read: 5,
+          rows_matched: 5,
+          people_seated: 5,
+          sole_source: 5,
+          confirmed_source: 0,
+          loss_reasons: {},
+          seated_by_office: { 'sd-county-precinct': 5 },
+        },
+      ],
+      finalOffices: sdRows.offices,
+      finalOfficeholders: sdRows.officeholders,
+      rampDroppedOffices: droppedOffices,
+    });
+    expect(reconciled[0]).toMatchObject({
+      directory: 'sd-county-party-roster',
+      people_seated: 5,
+      people_landed: 0,
+      dropped_in_bundle: { precinct_ramp_dropped: 5 },
+    });
   });
 });

@@ -17,6 +17,7 @@ import {
 } from '../../dates.ts';
 import type { HolidayCalendar, Versioned } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { tnLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -309,7 +310,6 @@ export const tnSchoolsPart: StateRulesPart = {
     }
     return nonpartisanTracks(contest, holidays);
   },
-  // No canvass or certification section was read: no computable date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => tnLocalCertification(contest),
   runPlan: schoolRunPlan,
 };

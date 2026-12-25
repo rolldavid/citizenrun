@@ -438,18 +438,72 @@ function assembleState(
     );
   }
 
-  // PIPE-derived's holders (D-942 O-A): a derived holder of an office in the bundle that no other
-  // stage's current holder holds, and the person it names; a person key another stage already
-  // wrote keeps that row. Step 1 makes none beside a sourced holder; this only keeps it so.
+  // Derived holders from certified election results: fill open offices, and replace stale
+  // sourced holders only when the derived row carries a cited handover date (`since`), handover
+  // has arrived, the sourced term ended, and the sourced evidence predates handover.
   const derive = input.derive;
   let derivedSuperseded = 0;
   let derivedOverSeats = 0;
+  let derivedReplacedSourced = 0;
   if (derive !== undefined) {
+    const officeByKey = new Map(rows.offices.map((office) => [office.source_key, office]));
+    const currentSourcedByOffice = new Map<string, BOfficeholder[]>();
+    for (const holder of rows.officeholders) {
+      if (holder.until !== null) continue;
+      const list = currentSourcedByOffice.get(holder.office_key) ?? [];
+      list.push(holder);
+      currentSourcedByOffice.set(holder.office_key, list);
+    }
+    const inBundle = derive.officeholders.filter((holder) => officeKeys.has(holder.office_key));
+    counts.holder_office_missing += derive.officeholders.length - inBundle.length;
+    const derivedByOffice = new Map<string, BOfficeholder[]>();
+    for (const holder of inBundle) {
+      const list = derivedByOffice.get(holder.office_key) ?? [];
+      list.push(holder);
+      derivedByOffice.set(holder.office_key, list);
+    }
+    const effectiveToday = today ?? derive.meta?.finished_at.slice(0, 10) ?? null;
+    const replacedOffices = new Set<string>();
+    for (const [officeKey, derivedCohort] of derivedByOffice) {
+      const sourcedCohort = currentSourcedByOffice.get(officeKey);
+      if (sourcedCohort === undefined || sourcedCohort.length === 0) continue;
+      const office = officeByKey.get(officeKey);
+      if (office === undefined) continue;
+      const uniqueDerived = new Set(derivedCohort.map((h) => h.person_key)).size;
+      if (uniqueDerived > office.seats) continue;
+      // Only a cohort whose derived holders carry a cited statutory handover date (`since`)
+      // may replace stale sourced holders.
+      const claimFrom = derivedCohort[0]?.since ?? null;
+      if (claimFrom === null || derivedCohort.some((h) => h.since === null)) continue;
+      if (effectiveToday === null || effectiveToday < claimFrom) continue;
+      const allSourcedStale = sourcedCohort.every((holder) => {
+        const termEnded =
+          (holder.term_end !== null && holder.term_end <= claimFrom) ||
+          ((holder.since === null || holder.since < claimFrom) &&
+            (office.seats === 1 || holder.seat_up_next === true || uniqueDerived >= office.seats));
+        if (!termEnded) return false;
+        const checkedAt = holder.field_meta['person']?.checked_at ?? null;
+        return checkedAt !== null && checkedAt.slice(0, 10) < claimFrom;
+      });
+      if (allSourcedStale) {
+        replacedOffices.add(officeKey);
+      }
+    }
+    if (replacedOffices.size > 0) {
+      const removed: BOfficeholder[] = [];
+      rows.officeholders = rows.officeholders.filter((holder) => {
+        if (holder.until === null && replacedOffices.has(holder.office_key)) {
+          removed.push(holder);
+          return false;
+        }
+        return true;
+      });
+      derivedReplacedSourced = removed.length;
+      for (const holder of removed) origins.delete(`officeholders|${holder.source_key}`);
+    }
     const held = new Set(
       rows.officeholders.filter((holder) => holder.until === null).map((h) => h.office_key),
     );
-    const inBundle = derive.officeholders.filter((holder) => officeKeys.has(holder.office_key));
-    counts.holder_office_missing += derive.officeholders.length - inBundle.length;
     const candidates = inBundle.filter((holder) => !held.has(holder.office_key));
     derivedSuperseded = inBundle.length - candidates.length;
     // A cached result may describe more winners than the latest office has
@@ -498,11 +552,12 @@ function assembleState(
   }
   for (const holder of rows.officeholders) keys.add(`officeholders|${holder.source_key}`);
   for (const power of rows.office_powers) keys.add(`office_powers|${power.source_key}`);
+  for (const person of rows.people) keys.add(`people|${person.source_key}`);
   const facts: Fact[] = [];
   // Stage 6's office facts reach the merge as ordinary facts (PIPE-confidence ranks them).
   // Stage 7's cash facts on officeholders and stage 11's lean facts on districts likewise, and
   // stage 8's list facts on offices and officeholders (D-325), and stage 7's party electorates
-  // on party committee offices (R-037).
+  // on party committee offices.
   for (const fact of [
     ...coops.facts,
     ...deadlines.facts,
@@ -528,12 +583,31 @@ function assembleState(
       .map((fact) => factKey(fact)),
   );
   const holderAt = new Map(rows.officeholders.map((holder, at) => [holder.source_key, at]));
+  const personAt = new Map(rows.people.map((person, at) => [person.source_key, at]));
   for (const derived of derive?.facts ?? []) {
     if (!keys.has(`${derived.table}|${derived.key}`)) {
       counts.fact_row_missing += 1;
       continue;
     }
     const { meta, ...fact } = derived;
+    if (fact.table === 'people') {
+      const at = personAt.get(fact.key);
+      const person = at === undefined ? undefined : rows.people[at];
+      if (
+        at !== undefined &&
+        person !== undefined &&
+        fact.field === 'party' &&
+        typeof fact.value === 'string' &&
+        person.party === null
+      ) {
+        rows.people[at] = {
+          ...person,
+          party: fact.value,
+          field_meta: { ...person.field_meta, party: meta },
+        };
+      }
+      continue;
+    }
     if (fact.table !== 'officeholders') {
       facts.push({ ...fact, origin: 's10-derive' });
       continue;
@@ -599,6 +673,9 @@ function assembleState(
               ...joinedCounts,
               derived_holder_superseded: derivedSuperseded,
               derived_over_seats: derivedOverSeats,
+              ...(derivedReplacedSourced
+                ? { derived_replaced_sourced: derivedReplacedSourced }
+                : {}),
             },
     },
     geometry: [...base.geometry, ...(known.geometry ?? []), ...coops.geometry, ...expand.geometry],

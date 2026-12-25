@@ -10,6 +10,7 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import {
   MO_MANUAL,
+  inManualPeriod,
   manualOfficeTitle,
   readManualPages,
   missouriManualDue,
@@ -58,10 +59,16 @@ describe('Missouri county directory', () => {
   it('reads in column order and excludes appointments, contact details, conflicts and incomplete names', () => {
     const rows = saved();
     expect(rows.map((r) => r.quote)).toEqual([
-      'Sheriff, Taylor Sample',
+      'Sheriff, Taylor Sample, (D)',
       'Recorder of Deeds, Sam Sample, Jr.',
       'Commissioner, First District, Max Sample',
-      'Auditor, Alex Audit',
+      'Auditor, Alex Audit, (R)',
+    ]);
+    expect(rows.map((r) => r.roster_party)).toEqual([
+      'democratic',
+      undefined,
+      undefined,
+      'republican',
     ]);
     expect(rows[1]).toMatchObject({ name: 'Sam Sample, Jr.', suffix: 'jr' });
     expect(
@@ -78,11 +85,43 @@ describe('Missouri county directory', () => {
     );
   });
 
-  it('rejects an unknown layout or an outdated issue', () => {
+  it('rejects an unknown layout and stops each office at its statutory turnover date', () => {
     const incomplete = pages();
     incomplete[71] = [];
     expect(readManualPages(incomplete, day).kind).toBe('format');
-    expect(readManualPages(pages(), '2027-01-01').kind).toBe('format');
+    const dec31 = readManualPages(pages(), '2026-12-31');
+    expect(dec31.kind === 'ok' && dec31.rows.map((r) => r.officeTitle)).toEqual([
+      'Sheriff',
+      'Recorder of Deeds',
+      'Commissioner, First District',
+      'Auditor',
+    ]);
+    const jan2 = readManualPages(pages(), '2027-01-02');
+    expect(jan2.kind === 'ok' && jan2.rows.map((r) => r.officeTitle)).toEqual([
+      'Sheriff',
+      'Commissioner, First District',
+    ]);
+    expect(readManualPages(pages(), '2029-09-01').kind).toBe('format');
+    expect(inManualPeriod('2027-01-02', 'Sheriff', 'Fixture County')).toBe(true);
+    expect(inManualPeriod('2028-12-31', 'Sheriff', 'Fixture County')).toBe(true);
+    expect(inManualPeriod('2029-01-01', 'Sheriff', 'Fixture County')).toBe(false);
+    expect(inManualPeriod('2029-08-31', 'Assessor', 'Fixture County')).toBe(true);
+    expect(inManualPeriod('2029-09-01', 'Assessor', 'Fixture County')).toBe(false);
+    expect(inManualPeriod('2027-01-02', 'Treasurer', 'Boone County')).toBe(true);
+    expect(inManualPeriod('2027-01-02', 'Treasurer', 'Adair County')).toBe(false);
+    expect(inManualPeriod('2027-01-02', 'Prosecuting Attorney', 'Jackson County')).toBe(true);
+    expect(inManualPeriod('2027-01-02', 'Prosecuting Attorney', 'Adair County')).toBe(false);
+    for (const midterm of [
+      'Auditor',
+      'Clerk Circuit Court',
+      'Clerk County Commission',
+      'Collector of Revenue',
+      'Presiding Commissioner',
+      'Recorder of Deeds',
+    ]) {
+      expect(inManualPeriod('2026-12-31', midterm, 'Fixture County')).toBe(true);
+      expect(inManualPeriod('2027-01-02', midterm, 'Fixture County')).toBe(false);
+    }
   });
   it('requires one matching seat in the correct county and never falls back to a board seat', () => {
     const rows = saved();
@@ -141,8 +180,38 @@ describe('Missouri county directory', () => {
     expect(
       placeDirectoryRows({ ...input, rows: saved(day + 'T22:00:00.000Z') }).holdings,
     ).toHaveLength(0);
+    const recorder = {
+      slug: 'fixture-recorder',
+      jurisdictionKey: unit.source_key,
+      officeTypeId: 'county-row-other',
+      seats: 1,
+      label: null,
+    };
+    const recorderRecord = { title: 'Fixture County Recorder of Deeds', placeholder: false };
+    const both = {
+      ...input,
+      offices: [office, recorder],
+      records: new Map([
+        [office.slug, record],
+        [recorder.slug, recorderRecord],
+      ]),
+    };
+    expect(
+      placeDirectoryRows({
+        ...both,
+        today: '2026-12-31',
+        checkedAt: '2026-12-31T12:00:00.000Z',
+      }).holdings.map((h) => h.officeKey),
+    ).toEqual([office.slug, recorder.slug]);
+    expect(
+      placeDirectoryRows({
+        ...both,
+        today: '2027-01-02',
+        checkedAt: '2027-01-02T12:00:00.000Z',
+      }).holdings.map((h) => h.officeKey),
+    ).toEqual([office.slug]);
     for (const variant of [
-      { ...input, today: '2027-01-01' },
+      { ...input, today: '2029-01-01', checkedAt: '2029-01-01T12:00:00.000Z' },
       { ...input, units: [{ ...unit, state: 'KS' }] },
       { ...input, offices: [{ ...office, seats: 2 }] },
       { ...input, records: new Map([[office.slug, { ...record, placeholder: true }]]) },
@@ -238,7 +307,9 @@ describe('Missouri private manual intake', () => {
     }
     const future = await withSave({}, new Date('2026-12-18T02:29:00Z'));
     expect(await missouriManualDue(future.ctx, 'refused')).toBe(false);
-    const expired = await withSave({}, new Date('2027-01-01T00:00:00Z'));
+    const jan2027 = await withSave({}, new Date('2027-01-02T00:00:00Z'));
+    expect(await missouriManualDue(jan2027.ctx, 'refused')).toBe(true);
+    const expired = await withSave({}, new Date('2029-09-01T00:00:00Z'));
     expect(await missouriManualDue(expired.ctx, 'refused')).toBe(false);
     expect((await readMissouriManual(expired.ctx)).kind).toBe('not_found');
     expect(expired.fetcher.requests).toHaveLength(0);

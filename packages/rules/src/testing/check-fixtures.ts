@@ -4,6 +4,7 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { daysBefore, isBusinessDay, roll, toDayNumber, weekdayOf } from '../dates.ts';
 import type { HolidayCalendar, Weekday } from '../dates.ts';
+import { isOpeningDate, isOpeningNotSet } from '../opening.ts';
 import type {
   Citation,
   Computed,
@@ -179,6 +180,7 @@ const OFFICE_KEY_SET: Record<keyof OfficeRef, true> = {
   templateKey: true,
   officeTypeId: true,
   jurisdictionKind: true,
+  jurisdictionKey: true,
   districtKey: true,
   countyGeoid: true,
   partisan: true,
@@ -215,7 +217,7 @@ export function fixtureOffice(state: string, office: FixtureOffice, caseId: stri
       Object.defineProperty(result, key, { value: state, enumerable: true });
     } else if (Object.hasOwn(office, key)) {
       Object.defineProperty(result, key, { value: office[key], enumerable: true });
-    } else if (key === 'derivedCycle') {
+    } else if (key === 'derivedCycle' || key === 'jurisdictionKey') {
       Object.defineProperty(result, key, { value: null, enumerable: true });
     } else {
       Object.defineProperty(result, key, {
@@ -287,7 +289,7 @@ function citedOutputs(input: StateSuiteInput): readonly CitedOutput[] {
   for (const { fixtureCase, tracks, certification } of caseOutputs(input)) {
     const contestDate = fixtureCase.contest.date;
     for (const track of tracks) {
-      const fields: Record<string, Computed<unknown> | null> = {
+      const fields: Record<string, { readonly citation: Citation } | null> = {
         opensOn: track.opensOn,
         closesOn: track.closesOn,
         closesTime: track.closesTime,
@@ -476,7 +478,14 @@ export function checkMatchesCalendar(input: StateSuiteInput): readonly SuiteProb
           continue;
         }
         const want = expected[key] ?? null;
-        const got = key === 'closesOn' ? track.closesOn.value : (track[key]?.value ?? null);
+        const got =
+          key === 'closesOn'
+            ? track.closesOn.value
+            : key === 'opensOn'
+              ? isOpeningNotSet(track.opensOn)
+                ? 'not_set_by_law'
+                : (track.opensOn?.value ?? null)
+              : (track[key]?.value ?? null);
         if (got !== want) {
           problems.push({
             check: 'matches_calendar',
@@ -660,7 +669,7 @@ function mergedCalendar(rules: StateRules, state: string, year: number): Holiday
 function rollFieldValue(track: TrackOut, field: RollField): IsoDate | null {
   switch (field) {
     case 'opensOn':
-      return track.opensOn?.value ?? null;
+      return isOpeningDate(track.opensOn) ? track.opensOn.value : null;
     case 'closesOn':
       return track.closesOn.value;
     case 'petitionDue':

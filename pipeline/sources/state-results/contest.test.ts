@@ -8,8 +8,11 @@ import {
   CONTEST_MAPS,
   contestRow,
   inventoryGroup,
+  kindFromDate,
   kindFromLabel,
+  kindFromSource,
   resolveResultContest,
+  siteCountyFips,
 } from './contest.ts';
 import type { InventoryResolveContext } from './contest.ts';
 import { STATE_RESULTS_SOURCES } from './index.ts';
@@ -220,13 +223,214 @@ describe('kindFromLabel', () => {
     expect(kindFromLabel('General Election')).toBe('general');
     expect(kindFromLabel('Primary Election')).toBe('primary');
     expect(kindFromLabel('Special Election')).toBe('special');
+    expect(kindFromLabel('Statewide Gubernatorial Recall Election')).toBe('special');
+    expect(kindFromLabel('Senate District 1 Special Primary Election')).toBe('special');
+    expect(kindFromLabel('Senate District 1 Special General Election')).toBe('special');
     expect(kindFromLabel('Runoff')).toBe('general_runoff');
+    expect(kindFromLabel('Newark Run Off Election - June 12, 2018')).toBe('general_runoff');
     expect(kindFromLabel('Primary Runoff')).toBe('primary_runoff');
+    expect(kindFromLabel('Primary Run-Off')).toBe('primary_runoff');
+    expect(kindFromLabel('Republican Runoff Election: Election Returns')).toBe('primary_runoff');
     expect(kindFromLabel('Local Election')).toBe('general');
+    expect(kindFromLabel('Municipal')).toBe('general');
     expect(kindFromLabel('2023 Consolidated')).toBe('general');
     expect(kindFromLabel('Consolidated Election')).toBe('general');
     expect(kindFromLabel('Constitutional Amendment')).toBeNull();
+    expect(kindFromLabel('Joint Election')).toBeNull();
+    expect(kindFromLabel('2025 Coordinated')).toBeNull();
     expect(kindFromLabel(null)).toBeNull();
+  });
+
+  it('returns null on mixed labels so the election date calendar can resolve them', () => {
+    expect(kindFromLabel('General & Special Election')).toBeNull();
+    expect(kindFromLabel('General and Special Election')).toBeNull();
+    expect(kindFromLabel('Special & General Election')).toBeNull();
+    expect(kindFromLabel('Uniform & Special Election')).toBeNull();
+    expect(kindFromLabel('Constitutional Amendment, General & Special Election')).toBeNull();
+    expect(kindFromLabel('General & Primary')).toBeNull();
+  });
+});
+
+describe('kindFromDate and kindFromSource precedence', () => {
+  const emptyParse: ParseContext = {
+    state: 'TX',
+    today: '2026-12-24',
+    checkedAt: '2026-12-24T00:00:00.000Z',
+    jurisdictions: [],
+    districts: [],
+    offices: [],
+    elections: [],
+    tracks: [],
+    officeholders: [],
+  };
+
+  function makeTally(overrides: Partial<ContestTally> = {}): ContestTally {
+    return {
+      contestName: 'City Council, District 1',
+      jurisdictionText: null,
+      districtText: null,
+      partyText: null,
+      electionLabel: null,
+      magnitude: 1,
+      candidates: [{ name: 'Jane Candidate', partyText: null, votes: 100, writeIn: false }],
+      writeInTotal: 0,
+      ...overrides,
+    };
+  }
+
+  it('resolves national even-year general dates except Louisiana', () => {
+    expect(kindFromDate('FL', '2026-11-03')).toBe('general');
+    expect(kindFromDate('MN', '2024-11-05')).toBe('general');
+    expect(kindFromDate('NE', '2026-11-03')).toBe('general');
+    expect(kindFromDate('OK', '2024-11-05')).toBe('general');
+    expect(kindFromDate('LA', '2024-11-05')).toBeNull();
+    // Odd-year November is not a national rule.
+    expect(kindFromDate('OK', '2025-11-04')).toBeNull();
+  });
+
+  it('resolves state statutory calendars for TX, MI, CO, CT, MD, and FL', () => {
+    // Texas
+    expect(kindFromDate('TX', '2024-03-05')).toBe('primary');
+    expect(kindFromDate('TX', '2024-05-04')).toBe('general');
+    expect(kindFromDate('TX', '2025-05-03')).toBe('general');
+    expect(kindFromDate('TX', '2024-05-28')).toBe('primary_runoff');
+    expect(kindFromDate('TX', '2022-06-18')).toBe('general_runoff');
+    expect(kindFromDate('TX', '2025-11-04')).toBe('general');
+    // Michigan
+    expect(kindFromDate('MI', '2024-02-27')).toBe('primary');
+    expect(kindFromDate('MI', '2025-05-06')).toBe('special');
+    expect(kindFromDate('MI', '2025-08-05')).toBe('primary');
+    expect(kindFromDate('MI', '2025-11-04')).toBe('general');
+    // Colorado
+    expect(kindFromDate('CO', '2024-03-05')).toBe('primary');
+    expect(kindFromDate('CO', '2024-06-25')).toBe('primary');
+    expect(kindFromDate('CO', '2025-11-04')).toBe('general');
+    // Connecticut odd-year municipal dates
+    expect(kindFromDate('CT', '2025-11-04')).toBe('general');
+    expect(kindFromDate('CT', '2025-05-05')).toBe('general');
+    // Maryland statutory primary dates
+    expect(kindFromDate('MD', '2026-06-23')).toBe('primary');
+    expect(kindFromDate('MD', '2024-04-23')).toBe('primary');
+    // Florida primary (11 weeks before general)
+    expect(kindFromDate('FL', '2026-08-18')).toBe('primary');
+  });
+
+  it('applies precedence: title > source id > clear single label > date', () => {
+    // 1. Title beats date and source id
+    expect(
+      kindFromSource(
+        'OK',
+        makeTally({ contestName: 'County Assessor (UNEXPIRED TERM)' }),
+        '2024-11-05',
+        emptyParse,
+        'ok-sos-results',
+      ),
+    ).toBe('special');
+    expect(
+      kindFromSource(
+        'MI',
+        makeTally({ contestName: 'Trustee - PARTIAL TERM' }),
+        '2024-11-05',
+        emptyParse,
+        'mi-sos-results',
+      ),
+    ).toBe('special');
+    expect(
+      kindFromSource(
+        'MN',
+        makeTally({ contestName: 'Special Election for State Senator District 45' }),
+        '2024-11-05',
+        emptyParse,
+        'mn-sos-results',
+      ),
+    ).toBe('special');
+
+    // 2. Maryland source id beats date (even on legislature-moved 2024-05-14 primary)
+    expect(kindFromSource('MD', makeTally(), '2024-05-14', emptyParse, 'md-sbe-results-dem')).toBe(
+      'primary',
+    );
+    expect(kindFromSource('MD', makeTally(), '2024-11-05', emptyParse, 'md-sbe-results')).toBe(
+      'general',
+    );
+
+    // 3. Clear single-kind label beats date (TX special election on Nov or Dec 9 stays special)
+    expect(
+      kindFromSource(
+        'TX',
+        makeTally({ electionLabel: 'Special Election' }),
+        '2023-12-09',
+        emptyParse,
+        'clarity-enr',
+      ),
+    ).toBe('special');
+    expect(
+      kindFromSource(
+        'TX',
+        makeTally({ electionLabel: 'Constitutional Amendment & Special Election' }),
+        '2023-11-07',
+        emptyParse,
+        'clarity-enr',
+      ),
+    ).toBe('special');
+
+    // 4. Mixed or silent label falls back to state date calendar
+    expect(
+      kindFromSource(
+        'TX',
+        makeTally({ electionLabel: 'General & Special Election' }),
+        '2026-11-03',
+        emptyParse,
+        'clarity-enr',
+      ),
+    ).toBe('general');
+    expect(
+      kindFromSource(
+        'TX',
+        makeTally({ electionLabel: 'Uniform & Special Election' }),
+        '2024-05-04',
+        emptyParse,
+        'clarity-enr',
+      ),
+    ).toBe('general');
+    expect(
+      kindFromSource(
+        'ID',
+        makeTally({ electionLabel: 'General & Primary' }),
+        '2026-11-03',
+        emptyParse,
+        'clarity-enr',
+      ),
+    ).toBe('general');
+    expect(
+      kindFromSource(
+        'CO',
+        makeTally({ electionLabel: '2025 Coordinated' }),
+        '2025-11-04',
+        emptyParse,
+        'co-sos-results',
+      ),
+    ).toBe('general');
+
+    // Connecticut 2023-02-28 is special even though the archive labels it General
+    expect(
+      kindFromSource(
+        'CT',
+        makeTally({ electionLabel: 'General' }),
+        '2023-02-28',
+        emptyParse,
+        'ct-sots-results',
+      ),
+    ).toBe('special');
+    // Connecticut Municipal label resolves as general
+    expect(
+      kindFromSource(
+        'CT',
+        makeTally({ electionLabel: 'Municipal' }),
+        '2025-11-04',
+        emptyParse,
+        'ct-sots-results',
+      ),
+    ).toBe('general');
   });
 });
 
@@ -384,16 +588,14 @@ describe('resolveResultContest through the contest inventory', () => {
     ).toBeNull();
   });
 
-  it('the four pilot sources still resolve through their filing maps', async () => {
+  it('NC, WA, LA, and VA statewide sources use the inventory resolver and fall back to their contest maps', async () => {
     const list = await tallies('NC', 'results_pct_20251104.zip', '2025-11-04');
     const mayor = find(list, 'CITY OF CHARLOTTE MAYOR');
     const expected = resolveResultContest('NC', mayor, '2025-11-04', URL_OF, context('NC'));
     expect(expected?.officeSlug).toBe('nc-charlotte-city-mayor-of-charlotte');
-    // Each pilot's statewide source, listed first, reads its filing map; an archive source beside
-    // it (Washington's Enhanced Voting county sites) reads the inventory.
     for (const state of ['NC', 'WA', 'LA', 'VA'] as const) {
       const [first, ...others] = STATE_RESULTS_SOURCES[state] ?? [];
-      expect(first?.resolver ?? 'filing_map', state).toBe('filing_map');
+      expect(first?.resolver, state).toBe('inventory');
       expect(
         others.map((source) => source.resolver),
         state,
@@ -409,6 +611,63 @@ describe('resolveResultContest through the contest inventory', () => {
         resolver: 'filing_map',
       }),
     ).toEqual(expected);
+  });
+
+  it('resolves Virginia independent city officers even when jurisdictionText names the city', () => {
+    const vaParse: ParseContext = {
+      state: 'VA',
+      today: '2026-12-24',
+      checkedAt: '2026-12-24T12:00:00.000Z',
+      jurisdictions: [
+        { key: 'census:510710', kind: 'city', name: 'Norfolk city', parentKey: null },
+      ],
+      districts: [
+        { key: 'tiger:place:5157000', jurisdictionKey: 'census:510710', name: 'Norfolk city' },
+      ],
+      offices: [
+        {
+          slug: 'va-norfolk-city-treasurer',
+          jurisdictionKey: 'census:510710',
+          districtKey: 'tiger:place:5157000',
+          officeTypeId: 'county-treasurer',
+          title: 'Norfolk city Treasurer',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          key: 'va-norfolk-city-treasurer|2025-11-04|general|',
+          officeSlug: 'va-norfolk-city-treasurer',
+          date: '2025-11-04',
+          kind: 'general',
+          party: null,
+        },
+      ],
+      tracks: [],
+      officeholders: [],
+    };
+    const cityTreasurer: ContestTally = {
+      contestName: 'Treasurer',
+      jurisdictionText: 'Norfolk City',
+      districtText: 'Norfolk City',
+      partyText: null,
+      electionLabel: 'General',
+      magnitude: 1,
+      candidates: [
+        { name: 'Daun S. Hester', partyText: 'Democratic', votes: 42000, writeIn: false },
+      ],
+      writeInTotal: 150,
+    };
+    const [va] = STATE_RESULTS_SOURCES.VA ?? [];
+    expect(
+      resolveResultContest('VA', cityTreasurer, '2025-11-04', URL_OF, vaParse, va, null),
+    ).toEqual({
+      officeSlug: 'va-norfolk-city-treasurer',
+      kind: 'general',
+      party: null,
+      electionKey: 'va-norfolk-city-treasurer|2025-11-04|general|',
+    });
   });
 
   it('a filing-map source of a state with no contest map places nothing', () => {
@@ -432,5 +691,50 @@ describe('resolveResultContest through the contest inventory', () => {
       jurisdictionText: 'FIXTURE',
       countyFips: null,
     });
+  });
+
+  it('recognises municipal, town meeting, school, and regular election labels while keeping primary/special precedence', () => {
+    expect(kindFromLabel('2025 Municipal')).toBe('general');
+    expect(kindFromLabel('Town Meeting')).toBe('general');
+    expect(kindFromLabel('2025 School District Election')).toBe('general');
+    expect(kindFromLabel('Annual Election')).toBe('general');
+    expect(kindFromLabel('Regular Election')).toBe('general');
+    expect(kindFromLabel('2025 Municipal Primary')).toBe('primary');
+    expect(kindFromLabel('2025 Municipal Special')).toBe('special');
+    expect(kindFromLabel('Recall Election')).toBe('special');
+  });
+
+  it('resolves county FIPS across County, Parish, Borough, and County-of-X phrasings', () => {
+    const countyUnits = [
+      {
+        key: 'census:220001',
+        kind: 'county' as const,
+        name: 'Fixture Parish',
+        folded: 'fixture parish',
+        countyGeoids: ['22071'],
+        active: true,
+      },
+      {
+        key: 'census:020001',
+        kind: 'county' as const,
+        name: 'Northstar Borough',
+        folded: 'northstar borough',
+        countyGeoids: ['02090'],
+        active: true,
+      },
+      {
+        key: 'census:420001',
+        kind: 'county' as const,
+        name: 'Pine County',
+        folded: 'pine county',
+        countyGeoids: ['42003'],
+        active: true,
+      },
+    ];
+    expect(siteCountyFips('Fixture Parish', countyUnits)).toBe('22071');
+    expect(siteCountyFips('Parish of Fixture', countyUnits)).toBe('22071');
+    expect(siteCountyFips('Northstar', countyUnits)).toBe('02090');
+    expect(siteCountyFips('County of Pine', countyUnits)).toBe('42003');
+    expect(siteCountyFips('Unknown County', countyUnits)).toBeNull();
   });
 });

@@ -184,7 +184,7 @@ describe('Montana municipal family', () => {
       mayor?.term_years?.value,
       mayor?.schedule,
       mayor?.track_set,
-      mayor?.partisan,
+      mayor?.partisan?.value,
       mayor?.placeholder,
     ]).toEqual([
       'mayor',
@@ -194,7 +194,7 @@ describe('Montana municipal family', () => {
       4,
       MT_MUNI_UNANCHORED,
       MT_MUNI_NONPARTISAN,
-      null,
+      false,
       undefined,
     ]);
     expect(mayor?.eligibility.map((e) => [e.kind, e.value, e.citation])).toEqual([

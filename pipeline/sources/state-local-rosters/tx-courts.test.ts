@@ -6,6 +6,8 @@ import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts
 import {
   TX_COURTS,
   txCourtPeriod,
+  txDistrictCourtPeriod,
+  txStatutoryCourtPeriod,
   txCourtName,
   txElected,
   txPersonnel,
@@ -215,8 +217,15 @@ it('requires the active county, matching FIPS boundary, title, source and capaci
   expect(placeDirectoryRows({ ...m, today: '2026-12-28' }).holdings).toEqual([]);
   expect(placeDirectoryRows({ ...m, today: '2027-01-01' }).holdings).toEqual([]);
 });
-it('streams the reviewed edition only and makes no request after year end', async () => {
+it('streams the reviewed edition only and gives district and statutory courts their own stop dates', async () => {
   expect(txCourtPeriod('2026-12-31')).toBe(true);
+  expect(txCourtPeriod('2027-01-01')).toBe(false);
+  expect(txDistrictCourtPeriod('2027-01-01')).toBe(true);
+  expect(txDistrictCourtPeriod('2028-11-06')).toBe(true);
+  expect(txDistrictCourtPeriod('2028-11-07')).toBe(false);
+  expect(txStatutoryCourtPeriod('2027-01-01')).toBe(true);
+  expect(txStatutoryCourtPeriod('2028-11-06')).toBe(true);
+  expect(txStatutoryCourtPeriod('2028-11-07')).toBe(false);
   expect((await readTexasCountyCourts({ today: '2027-01-01' } as RunContext)).kind).toBe(
     'not_found',
   );

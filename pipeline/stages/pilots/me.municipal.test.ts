@@ -365,14 +365,29 @@ describe('Maine statute pass, municipal', () => {
     expect(powerRows(ROCKLAND_CITY, 'Rockland city City Council')).toEqual([]);
   });
 
-  it('terms start as the law says: no municipal start day is fixed', () => {
-    // 30-A M.R.S. 2526(9) swears a town official in "Before assuming the duties of office" and
-    // 2601(2) gives the one-year term; no section read names the day a term begins, and 21-A M.R.S.
-    // 725 fixes it only for county officials. So no entry of the family carries a term start.
+  it('terms start as the law says: town and plantation officers take office on oath within 7 days', () => {
+    // 30-A M.R.S. 2526(9), 7001-7004: town and plantation officers qualify by oath within 7 days
+    // of the meeting; charter cities and meeting-only moderators stay null.
+    const oathWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'days_after_election', days: 7 },
+    };
+    const datedKeys = new Set([
+      'town-select-board',
+      'plantation-assessors',
+      'plantation-clerk',
+      'plantation-treasurer',
+      'plantation-tax-collector',
+    ]);
     for (const key of fragment.template.government_types.flatMap((t) =>
       t.offices.map((o) => o.key),
     )) {
-      expect(entry(key).term_start, key).toBeNull();
+      if (datedKeys.has(key)) {
+        expect(entry(key).term_start?.value, key).toEqual(oathWindow);
+      } else {
+        expect(entry(key).term_start, key).toBeNull();
+      }
     }
   });
 

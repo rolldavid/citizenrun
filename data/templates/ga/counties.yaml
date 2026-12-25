@@ -62,7 +62,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -116,7 +126,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -170,7 +190,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -229,7 +259,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -288,7 +328,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -342,7 +392,22 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '25'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-2016-pdf.pdf'
+            quote: 'attained the age of 25 years'
+            citation: 'O.C.G.A. § 45-16-1'
+          - kind: 'residency'
+            value: 'resident of the county for at least two years'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-2016-pdf.pdf'
+            quote: 'for at least two years'
+            citation: 'O.C.G.A. § 45-16-1'
+          - kind: 'other'
+            value: 'high school diploma or its recognized equivalent'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-2016-pdf.pdf'
+            quote: 'high school diploma'
+            citation: 'O.C.G.A. § 45-16-1'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -381,7 +446,11 @@ government_types:
         term_limit_terms: null
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+          quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+          citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -472,7 +541,11 @@ government_types:
         term_limit_terms: null
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+          quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+          citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -548,7 +621,11 @@ government_types:
         term_limit_terms: null
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+          quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+          citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -594,7 +671,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -635,7 +722,11 @@ government_types:
           citation: 'Op. Att’y Gen. 2000-3, citing 1981 Ga. Laws 4304, secs. 3 and 5'
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+          quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+          citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
         powers:
           - power: police-jail-budget
             relevance: 2
@@ -646,7 +737,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -700,7 +801,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -754,7 +865,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -808,7 +929,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -862,7 +993,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -918,7 +1059,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -972,7 +1123,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1031,7 +1192,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: 'persons under the age of 21 years'
+            citation: 'O.C.G.A. § 45-2-1(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least 12 months'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+            quote: "12 months' residency within the county"
+            citation: 'O.C.G.A. § 45-2-1(1)'
         job_restrictions: []
         district: null
         wikidata_position: null

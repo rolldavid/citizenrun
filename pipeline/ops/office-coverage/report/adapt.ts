@@ -307,6 +307,7 @@ export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofConte
     [
       ['since', 'since', row.since],
       ['termEnd', 'term_end', row.term_end],
+      ['termEndedOn', 'term_ended_on', row.term_ended_on],
     ] as const,
     { table: 'officeholders', now: proof.now, windowOpen: proof.windowOpen },
   );
@@ -327,7 +328,9 @@ export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofConte
     partyLabel: UNKNOWN_PARTY,
     seatLabel: null,
     since: row.since,
+    until: null,
     termEnd: row.term_end,
+    termEndedOn: row.term_ended_on ?? null,
     fieldMeta: entries,
     seatUpNext: null,
     termLimited: null,
@@ -338,6 +341,10 @@ export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofConte
     recordPointer: null,
     fundingPointer: null,
     positions: null,
+    trackRecord: {
+      votes: { status: 'not_known', bodies: [] },
+      funding: { status: 'not_known', period: null },
+    },
   };
 }
 

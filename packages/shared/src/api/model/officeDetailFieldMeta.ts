@@ -11,6 +11,7 @@ export type OfficeDetailFieldMeta = {
   payMaxCents?: FieldMeta;
   payMaxPeriod?: FieldMeta;
   payMaxAnnualCents?: FieldMeta;
+  payMinCents?: FieldMeta;
   benefits?: FieldMeta;
   hoursPerWeek?: FieldMeta;
   fullTime?: FieldMeta;
@@ -19,6 +20,8 @@ export type OfficeDetailFieldMeta = {
   filingFeeCents?: FieldMeta;
   signaturesRequired?: FieldMeta;
   whereToFile?: FieldMeta;
+  bodyPageUrl?: FieldMeta;
+  contactUrl?: FieldMeta;
   seats?: FieldMeta;
   bodySize?: FieldMeta;
   seatsUpNext?: FieldMeta;

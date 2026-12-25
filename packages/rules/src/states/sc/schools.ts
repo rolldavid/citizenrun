@@ -6,6 +6,8 @@
 // primaries (§§ 7-13-40, 7-13-50); party candidates file in March (§ 7-11-15, whose window 2026
 // Act 137 changes from 1 January 2027) and petition candidates by noon on 15 July (§ 7-13-351).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
+import { scLocalCertification } from '../statutory-certification.ts';
 import {
   SATURDAY,
   SUNDAY,
@@ -216,8 +218,7 @@ function statementTracks(contest: ContestRef): readonly TrackOut[] {
   return [
     {
       track: 'nonpartisan',
-      // No section read dates the first day a statement may be filed; counties publish their own.
-      opensOn: null,
+      opensOn: openingNotSet(STATEMENT, '2026-12-24', [STATEMENT.citation]),
       closesOn: computed(followingMonday(onDay(year, 8, 15)), STATEMENT),
       closesTime: computed(NOON, STATEMENT),
       petitionOpens: null,
@@ -402,7 +403,7 @@ function independentTrack(office: OfficeRef, contest: ContestRef): TrackOut {
   const due = computed(followingMonday(onDay(yearOf(contest.date), 7, 15)), PETITION_DUE);
   return {
     track: 'independent',
-    opensOn: null,
+    opensOn: openingNotSet(PETITION_DUE, '2026-12-24', [PETITION_DUE.citation]),
     closesOn: due,
     closesTime: computed(NOON, PETITION_DUE),
     petitionOpens: null,
@@ -571,7 +572,6 @@ export const scSchoolsPart: StateRulesPart = {
     }
     throw new RangeError(`sc schools: unknown track set ${office.trackSet}`);
   },
-  // No canvass section was read for a computable certification date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => scLocalCertification(contest),
   runPlan: runPlanFor,
 };

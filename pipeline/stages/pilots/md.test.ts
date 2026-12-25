@@ -238,6 +238,7 @@ describe('Maryland, the merged template', () => {
       ['village-of-drummond', true],
       ['housing-authority', false],
       ['northeast-maryland-waste-disposal-authority', false],
+      ['drainage-or-benefit-association', false],
     ]);
     const ids = (entries: readonly { schedule: string; track_set: string }[]) =>
       entries.flatMap((e) => [e.schedule, e.track_set]);
@@ -266,7 +267,10 @@ describe('Maryland, the merged template', () => {
       1,
       STATE_DISTRICT,
     ]);
-    expect(datesOf(statewide, STATE, 'Governor of Maryland')).toEqual(GUBERNATORIAL_2026);
+    expect(datesOf(statewide, STATE, 'Governor of Maryland')).toEqual([
+      ...GUBERNATORIAL_2026,
+      ['2030-11-05', 'general', null],
+    ]);
 
     // Counties: Calvert County's commissioners (two at large, three by district), its elected
     // treasurer and row offices from the counties family, and the courts family's circuit court
@@ -521,6 +525,14 @@ describe('Maryland, the merged template', () => {
           ['write_in', '2026-10-15'],
         ],
       ],
+      [
+        '2030-11-05',
+        'general',
+        [
+          ['independent', '2030-08-05'],
+          ['write_in', '2030-10-17'],
+        ],
+      ],
     ]);
     // A circuit judge is elected at the first general election for Congress after the vacancy or
     // the end of the 15-year term (art. IV, § 5): no source gives the years of a seat, so none has
@@ -541,9 +553,10 @@ describe('Maryland, the merged template', () => {
     expect(tracksByElection(municipal, BALTIMORE_CITY, 'Baltimore city Mayor')[0]?.[2]).toEqual([
       ['party_primary', '2028-01-21'],
     ]);
-    expect(datesOf(municipal, BALTIMORE_CITY, 'Sheriff of Baltimore City')).toEqual(
-      GUBERNATORIAL_2026,
-    );
+    expect(datesOf(municipal, BALTIMORE_CITY, 'Sheriff of Baltimore City')).toEqual([
+      ...GUBERNATORIAL_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // A charter municipality's own election days are left to its charter (D-330): none.
     expect(datesOf(municipal, FREDERICK, 'Frederick city Mayor')).toEqual([]);
     // Montgomery's board of education, nonpartisan, at the 2026 and 2028 elections.
@@ -577,7 +590,10 @@ describe('Maryland, the merged template', () => {
         'party:MD:24013:republican',
         'Carroll County Republican Party Central Committee Member',
       ),
-    ).toEqual([['2026-06-23', 'primary', 'republican']]);
+    ).toEqual([
+      ['2026-06-23', 'primary', 'republican'],
+      ['2030-06-25', 'primary', 'republican'],
+    ]);
     // The pension trustees: elections under the board's own procedures, so none.
     for (const office of officesOf(capture('statewide'), STATE).filter(
       (o) => o.office_type_id === 'pension-board',

@@ -153,7 +153,16 @@ describe('Illinois school and education fragment', () => {
         expect(office.eligibility).toEqual([]);
         expect(office.powers).toEqual([]);
         expect(office.pay).toBeNull();
-        expect({ ...moved, eligibility: [], powers: [], pay: null }).toEqual(office);
+        expect({
+          ...moved,
+          eligibility: [],
+          powers: [],
+          pay: null,
+          term_start: null,
+          partisan: null,
+          term_years: office.term_years,
+          elected_in_part: office.elected_in_part,
+        }).toEqual(office);
       });
     }
     const board = fragment.get('school-district')?.offices[0];
@@ -272,17 +281,21 @@ describe('Illinois school and education fragment', () => {
       ['2026-03-17', 'primary', 'democratic'],
       ['2026-03-17', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
   });
 
-  it('no election year is guessed', () => {
-    // A board elected by staggered seats at every consolidated election with no stated stagger
-    // gets no year (D-923): the boards of education and the regional boards have no term written,
-    // and the trustees' 6-year term (110 ILCS 805/3-7(b)) is longer than the 2-year cycle.
-    for (const key of [KANKAKEE_111, KANKAKEE_COLLEGE, CHESTER_NON_HIGH_122]) {
+  it('boards elected in part receive odd-year consolidated elections while unscheduled boards stay blank', () => {
+    for (const key of [KANKAKEE_111, KANKAKEE_COLLEGE]) {
       for (const office of officesOf(run, key)) {
-        expect(electionsOf(run, office.slug), office.title).toEqual([]);
+        expect(
+          electionsOf(run, office.slug).map((e) => e.election_date),
+          office.title,
+        ).toEqual(['2027-04-06', '2029-04-03']);
       }
+    }
+    for (const office of officesOf(run, CHESTER_NON_HIGH_122)) {
+      expect(electionsOf(run, office.slug), office.title).toEqual([]);
     }
     for (const office of officesOf(run, STATE).filter((o) => o.office_type_id === 'school-board')) {
       expect(electionsOf(run, office.slug), office.title).toEqual([]);
@@ -459,11 +472,26 @@ describe('Illinois statute pass, school', () => {
         expect(entry.term_start?.value, entry.key).toEqual(trustees?.term_start?.value);
       }
     }
-    // A board of education organizes "within 40 days after the consolidated election" (105 ILCS
-    // 5/10-16) and the trustees "on or before the 28th day after the election" (110 ILCS 805/3-8):
-    // no fixed day, so no rule.
-    expect(entries.get('board-of-education')?.term_start).toBeNull();
-    expect(entries.get('community-college-trustees')?.term_start).toBeNull();
+    // A board of education organizes within 40 days after the consolidated election (105 ILCS
+    // 5/10-16) and the trustees within 28 days of the election (110 ILCS 805/3-8).
+    const boe = entries.get('board-of-education')?.term_start;
+    expect(boe?.value).toEqual({
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'days_after_election', days: 40 },
+    });
+    if (boe) {
+      expect(termStartDate(boe.value, 2027, { electionDate: '2027-04-06' })).toBe('2027-05-16');
+    }
+    const cc = entries.get('community-college-trustees')?.term_start;
+    expect(cc?.value).toEqual({
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'days_after_election', days: 28 },
+    });
+    if (cc) {
+      expect(termStartDate(cc.value, 2027, { electionDate: '2027-04-06' })).toBe('2027-05-04');
+    }
   });
 
   it('school and district pay and ceilings', () => {

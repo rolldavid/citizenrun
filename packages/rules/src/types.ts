@@ -42,6 +42,8 @@ export type OfficeRef = {
     | 'special_district'
     | 'coop'
     | 'party';
+  /** The office's jurisdiction key (e.g. `census:123456`) when supplied for place-keyed rules. */
+  readonly jurisdictionKey?: string | null;
   /** The office's district key when supplied. A unit boundary alone never establishes a subdistrict seat. */
   readonly districtKey?: string | null;
   readonly countyGeoid: string | null;
@@ -67,6 +69,9 @@ export type ContestRef = {
 export type ContestOut = ContestRef & {
   readonly dateCitation: Citation;
   readonly electsOutright: boolean; // a primary that can elect (Louisiana), D-329
+  /** Month-only precision when statute fixes the month and the local body sets the exact day. */
+  readonly datePrecision?: 'day' | 'month';
+  readonly localDayNote?: string;
 };
 
 export type FeeRule =
@@ -89,9 +94,19 @@ export type SignatureRule =
     }
   | { readonly kind: 'none' };
 
+/** Statute establishes a filing deadline without setting a first day to file. */
+export type OpeningNotSet = {
+  readonly kind: 'not_set_by_law';
+  readonly value: null;
+  readonly citation: Citation;
+  readonly readOn: IsoDate;
+  readonly sectionsRead: readonly string[];
+};
+export type OpeningOut = Computed<IsoDate> | OpeningNotSet;
+
 export type TrackOut = {
   readonly track: TrackKind;
-  readonly opensOn: Computed<IsoDate> | null;
+  readonly opensOn: OpeningOut | null;
   readonly closesOn: Computed<IsoDate>;
   readonly closesTime: Computed<LocalTime> | null; // only when the cited text states the hour (LR-2)
   readonly petitionOpens: Computed<IsoDate> | null;
@@ -104,6 +119,22 @@ export type TrackOut = {
   }[];
   readonly whereToFile: Computed<string> | null;
   readonly withdrawalDeadline: Computed<IsoDate> | null;
+};
+
+export type NoFilerOutcomeKind =
+  | 'incumbent_holds_over'
+  | 'incumbent_holds_over_until_filled'
+  | 'vacant_at_term_end'
+  | 'board_appoints';
+
+export type NoFilerRule = {
+  readonly outcome: NoFilerOutcomeKind;
+  /** False when the sitting incumbent continues in office rather than creating an open vacancy. */
+  readonly createsVacancy: boolean;
+  /** False when the statute cancels or lapses the election because nobody filed. */
+  readonly electionHeld: boolean;
+  /** Additional statutory citation when two sections jointly govern the outcome. */
+  readonly secondaryCitation?: Citation;
 };
 
 export interface StateRules {
@@ -142,6 +173,11 @@ export interface StateRules {
     readonly state: string;
     readonly electionDate: IsoDate;
   }): readonly TrackOut[];
+  /**
+   * Statutory outcome when no candidate files for an office (e.g. incumbent holds over with no
+   * vacancy vs. vacant at term end). Optional; returns null when no rule is encoded for the office.
+   */
+  noFilerOutcome?(input: { readonly office: OfficeRef }): Computed<NoFilerRule> | null;
 }
 
 export type RulesFixture = {
@@ -173,6 +209,7 @@ export type RulesFixture = {
 /** Only the keys present are compared; a key present with null must be null. */
 export type FixtureTrackExpect = {
   readonly track: TrackKind;
+  /** ISO date, `'not_set_by_law'` when statute sets no opening date, or null when unknown. */
   readonly opensOn?: IsoDate | null;
   readonly closesOn?: IsoDate | null;
   readonly closesTime?: LocalTime | null;

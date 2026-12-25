@@ -159,6 +159,32 @@ async function secondLoad(
   return (await loadFixture(db, input(1, next), { now: LATER })).result;
 }
 
+describe("the material change of an office's number of seats", { timeout: TWO_LOADS_MS }, () => {
+  it('losing it is', async () => {
+    const edit = (known: boolean) => (rows: FixtureRows) => {
+      for (const office of rows.offices ?? []) {
+        Object.assign(office, {
+          seats: 1,
+          body_size: null,
+          seats_up_next: null,
+          seats_known: known,
+        });
+      }
+    };
+    expect((await secondLoad(edit(false), edit(true))).stats.holds).toEqual(['offices_changed:ZZ']);
+  });
+
+  it('naming it as known is not', async () => {
+    const result = await secondLoad((rows) => {
+      for (const office of rows.offices ?? []) {
+        office.seats_known = true;
+      }
+    });
+    expect(result.status).toBe('loaded');
+    expect(result.stats.holds).toEqual([]);
+  });
+});
+
 describe('the material change of an officeholder', { timeout: TWO_LOADS_MS }, () => {
   it('filling since and term_end is not a material change', async () => {
     const result = await secondLoad((rows) => {

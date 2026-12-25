@@ -1,3 +1,4 @@
+import { personTakenDown } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { displayPersonName, fieldFamily, toFieldMeta, toPartyLabel } from '@citizenrun/shared';
 import type { FieldMeta, PartyLabel, PartyProof, PersonSummary } from '@citizenrun/shared';
@@ -21,10 +22,14 @@ type PersonDbRow = {
   photoWidth: number | null;
   photoHeight: number | null;
   photoCredit: string | null;
+  /** Decides whether the photo may be sent; never sent itself. */
+  photoLicense: string | null;
   claimedBy: string | null;
   rosterOnly: boolean;
   retiredAt: string | null;
   mergedInto: string | null;
+  /** A whole-row takedown keeps the person out: they have no summary (D-1124). */
+  takenDown: boolean;
 };
 
 // A walk from a requested id: the survivor, a row still to read, or a chain that cannot resolve.
@@ -40,9 +45,11 @@ async function readPeople(db: Db | Tx, ids: readonly string[]): Promise<PersonDb
                p.field_meta -> 'party' as "partyMeta", pa.name as "partyName",
                p.photo_key as "photoKey", p.photo_width as "photoWidth",
                p.photo_height as "photoHeight", p.photo_credit as "photoCredit",
+               p.photo_license as "photoLicense",
                p.claimed_by as "claimedBy", p.roster_only as "rosterOnly",
                to_char(p.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt",
-               p.merged_into as "mergedInto"
+               p.merged_into as "mergedInto",
+               ${personTakenDown(sql`p.id`)} as "takenDown"
         from people p
         left join parties pa on pa.key = p.party
         where p.id = any(${sql.param(ids)}::uuid[])`,
@@ -64,7 +71,7 @@ function walk(id: string, read: ReadonlyMap<string, PersonDbRow | null>): Walk {
       return { kind: 'unresolvable' };
     }
     if (row.mergedInto === null) {
-      return { kind: 'resolved', row };
+      return row.takenDown ? { kind: 'unresolvable' } : { kind: 'resolved', row };
     }
     seen.add(current);
     if (hops === MAX_MERGE_HOPS || seen.has(row.mergedInto)) {
@@ -74,22 +81,17 @@ function walk(id: string, read: ReadonlyMap<string, PersonDbRow | null>): Walk {
   }
 }
 
-/** PersonSummary of each id (merged people resolved to the survivor, at most five hops; a longer chain or a cycle is left out); roster-only people only when asked. Keyed by the requested id. */
-export async function personSummaryRows(
+/**
+ * The surviving person of each id: merged people followed at most five hops; a longer chain, a
+ * cycle, an unknown id, a survivor under a takedown and, unless asked for, a roster-only survivor
+ * are left out.
+ */
+async function survivorRows(
   db: Db | Tx,
-  input: {
-    ids: readonly string[];
-    viewerId: string | null;
-    includeRosterOnly: boolean;
-    now: Date;
-    ctx: CivicReadContext;
-  },
-): Promise<Map<string, PersonSummary>> {
+  input: { ids: readonly string[]; includeRosterOnly: boolean },
+): Promise<Map<string, PersonDbRow>> {
   const requested = [...new Set(input.ids)];
-  const result = new Map<string, PersonSummary>();
-  if (requested.length === 0) {
-    return result;
-  }
+  const survivors = new Map<string, PersonDbRow>();
   // A row read as absent is kept as null, so it is never read twice.
   const read = new Map<string, PersonDbRow | null>();
   let toRead = requested;
@@ -112,7 +114,6 @@ export async function personSummaryRows(
     toRead = [...missing];
   }
 
-  const survivors = new Map<string, PersonDbRow>();
   for (const id of requested) {
     const step = walk(id, read);
     if (step.kind !== 'resolved') {
@@ -123,20 +124,51 @@ export async function personSummaryRows(
     }
     survivors.set(id, step.row);
   }
+  return survivors;
+}
+
+/** The survivor's id, name and slug for each id, under the rules PersonSummary is read by. */
+export async function personNames(
+  db: Db | Tx,
+  ids: readonly string[],
+): Promise<Map<string, { id: string; name: string; slug: string }>> {
+  const survivors = await survivorRows(db, { ids, includeRosterOnly: false });
+  return new Map(
+    [...survivors].map(([id, row]) => [
+      id,
+      { id: row.id, name: displayPersonName(row.name), slug: row.slug },
+    ]),
+  );
+}
+
+/** PersonSummary of each id (merged people resolved to the survivor, at most five hops; a longer chain, a cycle and a person under a takedown are left out); roster-only people only when asked. Keyed by the requested id. */
+export async function personSummaryRows(
+  db: Db | Tx,
+  input: {
+    ids: readonly string[];
+    viewerId: string | null;
+    includeRosterOnly: boolean;
+    now: Date;
+    ctx: CivicReadContext;
+  },
+): Promise<Map<string, PersonSummary>> {
+  const result = new Map<string, PersonSummary>();
+  const survivors = await survivorRows(db, input);
   if (survivors.size === 0) {
     return result;
   }
 
   const following = await viewerFollows(db, input.viewerId, [...survivors.values()]);
   for (const [id, row] of survivors) {
+    const photo = await toPersonPhoto(row, input.ctx.media, input.now);
     result.set(id, {
       id: row.id,
       slug: row.slug,
       name: displayPersonName(row.name),
       party: row.party,
       partyLabel: ownPartyLabel(row, input.now, input.ctx),
-      photo: await toPersonPhoto(row, input.ctx.media, input.now),
-      photoCredit: row.photoCredit,
+      photo,
+      photoCredit: photo === null ? null : row.photoCredit,
       claimed: row.claimedBy !== null,
       rosterOnly: row.rosterOnly,
       retiredAt: row.retiredAt,

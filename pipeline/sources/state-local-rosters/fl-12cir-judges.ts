@@ -68,7 +68,19 @@ export function parseFl12CirHtml(
     const tierText = words(titleBox.find('.thumb-info-type').first().text());
 
     if (rawName === '' || tierText === '') continue;
-    if (!/^Circuit\s+Court\s+Judge$/iu.test(tierText)) continue;
+    const isCounty = /^County\s+Court\s+Judge$/iu.test(tierText);
+    if (!isCounty && !/^Circuit\s+Court\s+Judge$/iu.test(tierText)) continue;
+    const place = /\b(desoto|manatee|sarasota)\b/iu.exec(
+      titleBox.closest('li').attr('class') ?? '',
+    )?.[1];
+    if (isCounty && place === undefined) {
+      unread.push(`${tierText} | ${rawName}`);
+      continue;
+    }
+    const countyName =
+      place?.toLowerCase() === 'desoto'
+        ? 'DeSoto'
+        : `${place?.[0]?.toUpperCase() ?? ''}${place?.slice(1).toLowerCase() ?? ''}`;
     if (isBlockedJudgeText(rawName)) continue;
 
     const holder = parseJudgeName(rawName);
@@ -82,14 +94,16 @@ export function parseFl12CirHtml(
     seen.add(key);
 
     const role = /^Chief\s+Judge\b/iu.test(rawName) ? 'Chief Judge' : null;
-    const officeTitle = 'Circuit Judge, Judicial Circuit 12';
+    const officeTitle = isCounty ? 'County Court Judge' : 'Circuit Judge, Judicial Circuit 12';
 
     rows.push(
       directoryRow({
         directory: FL_12CIR_JUDGES.key,
-        unit: { state: 'FL', name: 'Florida', kind: null, county: null },
+        unit: isCounty
+          ? { state: 'FL', name: countyName, kind: 'county', county: countyName }
+          : { state: 'FL', name: 'Florida', kind: null, county: null },
         officeTitle,
-        bodyName: 'Twelfth Judicial Circuit Court of Florida',
+        bodyName: isCounty ? 'County Court' : 'Twelfth Judicial Circuit Court of Florida',
         holder,
         role,
         selection: 'elected',

@@ -4,6 +4,8 @@ import type { RenderedLine } from '@citizenrun/shared/record';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
+import { outsideTotal } from '@/lib/view-models/__fixtures__/track-record';
+
 import type { FundingFooterProps } from '@/ui/components/funding-footer';
 import type { FundingPeriodProps } from '@/ui/components/funding-period';
 import type { FundingPointerProps } from '@/ui/components/funding-pointer';
@@ -171,6 +173,8 @@ type Bind = Parameters<typeof presentFundingPeriod<MoneyRow, MoneyGroupName>>[3]
 function bind(over: Partial<Bind> = {}): Bind {
   return {
     testID: 'funding.period-body',
+    level: 'federal',
+    days: null,
     defaultCycle: 2026,
     stateSummary: null,
     asFiled: false,
@@ -228,9 +232,8 @@ describe('presentMoneyRow', () => {
           'Fixture for Congress reported refunding $1,000 to Fixture Committee A PAC in 2025-26.',
         ],
         receipt: {
-          label: 'Filings · reports through Wednesday, September 30, 2026',
-          accessibilityLabel:
-            'Filings · reports through Wednesday, September 30, 2026, for this row',
+          label: 'Filings · reports through Sep 30, 2026',
+          accessibilityLabel: 'Filings · reports through Sep 30, 2026, for this row',
           onPress: onOpenReceipt,
         },
         underReview: false,
@@ -582,6 +585,76 @@ describe('presentFundingPeriod', () => {
     });
   });
 
+  it('a group opens with three rows, those a link names and those under review', () => {
+    const rows = ['A', 'B', 'C', 'D', 'E', 'F'].map((letter, index) =>
+      direct(letter, 1_000_000 - index * 100_000, letter === 'E' ? { underReview: true } : {}),
+    );
+    const last = rows[5];
+    if (last === undefined) throw new Error('the group has six rows');
+    const money = period({ groups: [group('campaign', rows)] });
+    const drawn = (over: Partial<Bind> = {}) => {
+      const [first] = presentFundingPeriod(money, t, ctx, bind(over)).props.groups;
+      if (first === undefined) throw new Error('the group is drawn');
+      return first;
+    };
+    const names = (over?: Partial<Bind>) =>
+      drawn(over).rows.map((each) => each.line.replace(/.*Committee (.) PAC.*/u, '$1')[0]);
+    expect(drawn().rows).toHaveLength(4);
+    expect(drawn().showAll?.label).toBe('Show all 6 rows');
+    expect(drawn({ focusedRowKey: last.key }).rows).toHaveLength(5);
+    // A bar keeps its measure, the largest of every row sent.
+    expect(drawn().rows[1]?.figure?.share).toBe(0.9);
+    expect(drawn().barNote).toBe('Bars compare each committee with the largest.');
+    // Open, a group sent whole has every row and nothing more to ask for.
+    const open = drawn({ expanded: new Set(['campaign']) });
+    expect(open.rows).toHaveLength(6);
+    expect(open.showAll).toBeNull();
+    expect(open.more?.status).toBe('end');
+    expect(names()).toHaveLength(4);
+  });
+
+  it('what others spent stands apart, its rows under its totals and headed by them', () => {
+    const others = group('others', [
+      direct('D', 100_000, {
+        channel: 'state_ie',
+        line: line('money.state_ie_support_year', {
+          entity: 'Fixture Committee D PAC',
+          amountCents: 100_000,
+          name: 'Dana Fixture',
+          year: 2026,
+        }),
+      }),
+    ]);
+    const outside = [outsideTotal('ie_support', 'support', 100_000, 'Dana Fixture')];
+    const drawn = (over: Partial<MoneyPeriod>) =>
+      presentFundingPeriod(
+        period({ groups: [group('campaign', [direct('A', 1)]), others], ...over }),
+        t,
+        ctx,
+        bind(),
+      ).props;
+    const totals = drawn({
+      outside,
+      outsideChecked: true,
+      sourceUrl: 'https://www.fec.gov/data/candidate/H6ZZ00001/',
+    });
+    expect(totals.groups.map((each) => each.id)).toEqual(['campaign']);
+    expect(totals.outsideGroups?.map((each) => each.heading)).toEqual([
+      { text: 'Who spent it', sentence: false },
+    ]);
+    expect(totals.outside?.source?.text).toBe('Source: fec.gov');
+    expect(totals.outside?.kinds[0]?.sides[1]?.none).toBe(
+      'No spending against this person is listed',
+    );
+    // With no totals over them the rows keep the sentence that says whose money it is.
+    expect(drawn({}).outsideGroups?.[0]?.heading.sentence).toBe(true);
+    // A row under review may be the side with no total, and may be too small to be sent; an older
+    // answer does not say.
+    for (const period of [{ outside, outsideChecked: false }, { outside }]) {
+      expect(drawn(period).outside?.kinds[0]?.sides[1]).toMatchObject({ value: null, said: null });
+    }
+  });
+
   it('no none from an empty list', () => {
     // Spending by others with no row and no line sent: the group is not drawn at all.
     const empty = presentFundingPeriod(
@@ -592,6 +665,24 @@ describe('presentFundingPeriod', () => {
     );
     expect(empty.props.groups.map((each) => each.id)).toEqual(['campaign']);
     expect(JSON.stringify(empty.props)).not.toContain('No independent spending');
+
+    // Rows too small for the short list: the group stands, with the way to them.
+    const small = presentFundingPeriod(
+      period({
+        groups: [
+          group('others', [], {
+            rowCount: 2,
+            showAll: { channels: ['state_ie'], recipientKind: 'campaign' },
+          }),
+        ],
+      }),
+      t,
+      ctx,
+      bind(),
+    );
+    expect(small.props.outsideGroups?.map((each) => [each.id, each.showAll?.label])).toEqual([
+      ['others', 'Show all 2 rows'],
+    ]);
 
     // A check that could not be made: the unchecked line, no none line and no report control.
     const noneReport = vi.fn<(which: 'ie' | 'committeeMoney') => ReportControl>(() => ({
@@ -604,8 +695,9 @@ describe('presentFundingPeriod', () => {
       ctx,
       bind({ noneReport }),
     );
-    expect(unchecked.props.groups).toHaveLength(1);
-    expect(unchecked.props.groups[0]).toMatchObject({
+    expect(unchecked.props.groups).toEqual([]);
+    expect(unchecked.props.outsideGroups).toHaveLength(1);
+    expect(unchecked.props.outsideGroups?.[0]).toMatchObject({
       id: 'others',
       heading: {
         text: "Spending by others, for or against Dana Fixture. Not received by Dana Fixture's campaign.",
@@ -646,11 +738,11 @@ describe('presentFundingPeriod', () => {
       ctx,
       bind({ noneReport }),
     );
-    const none = props.groups[0]?.noneLine;
+    const none = props.outsideGroups?.[0]?.noneLine;
     expect(none?.report).toBe(ie);
     expect(none?.underReview).toBe(false);
     expect(none?.text).toContain('No independent spending naming Dana Fixture');
-    expect(props.groups[0]?.uncheckedLine).toBeNull();
+    expect(props.outsideGroups?.[0]?.uncheckedLine).toBeNull();
     const zero = props.totals.find((total) => total.id === 'noCommitteeMoney');
     expect(zero).toMatchObject({
       text: 'No committee money in 2025-26.',
@@ -674,7 +766,7 @@ describe('presentFundingPeriod', () => {
     );
     expect(dropped).toBe(0);
     // Each held line is the notice's words, held, with no report control.
-    expect(props.groups[0]?.noneLine).toEqual({
+    expect(props.outsideGroups?.[0]?.noneLine).toEqual({
       text: 'Under review',
       report: null,
       underReview: true,
@@ -718,7 +810,8 @@ describe('presentFundingPeriod', () => {
     // What is left keeps its order and its ids by position.
     expect(many.props.figures?.total?.testID).toBe('funding.raised');
     expect(many.props.totals.map((total) => total.testID)).toEqual(['funding.type-breakdown-0']);
-    expect(many.props.groups.map((each) => each.id)).toEqual(['campaign', 'others']);
+    expect(many.props.groups.map((each) => each.id)).toEqual(['campaign']);
+    expect(many.props.outsideGroups?.map((each) => each.id)).toEqual(['others']);
     expect(many.props.groups[0]?.rows.map((row) => row.testID)).toEqual([
       'funding.group-campaign-row-0',
     ]);
@@ -892,9 +985,9 @@ describe('presentFundingPeriod topic rows', () => {
     made.props.groups[0]?.showAll?.onPress();
     expect(calls).toEqual(['clear', 'showAll:campaign']);
     calls.length = 0;
-    // A group whose whole list fit in its short list clears the filter without requesting pages.
+    // A group sent whole opens too; the screen asks for no page of it.
     made.props.groups[1]?.showAll?.onPress();
-    expect(calls).toEqual(['clear']);
+    expect(calls).toEqual(['clear', 'showAll:earmarked']);
   });
 
   it('loading and failed topic rows', () => {
@@ -1043,7 +1136,11 @@ describe('funding scopes', () => {
     reportTestID: null,
   };
   const platform = (name: string): RenderedLine =>
-    line('money.platform_total', { platform: name, amountCents: 4_815_000, cycle: 2026 });
+    line('money.platform_total', {
+      platform: name,
+      amountCents: 4_815_000,
+      cycle: 2026,
+    });
   const stateSiteUrl = 'https://disclosure.example.org/search';
   const stateRow = (entity: string, amountCents: number): MoneyRow =>
     direct('A', amountCents, {
@@ -1136,6 +1233,85 @@ describe('funding scopes', () => {
       const older = render({ cycle: 2024 }, { stateSummary, ...options });
       expect(labelOf(older)).toBe('Raised, 2023-24');
     }
+  });
+
+  describe('the total its own check holds', () => {
+    const check = {
+      agreement: 'no_second_source',
+      rowsCents: 9_870_000,
+      secondSourceCents: null,
+      secondSourceUrl: null,
+      line: null,
+    } as const;
+    const conflict = {
+      ...check,
+      agreement: 'conflict',
+      secondSourceCents: 9_990_000,
+      line: line('money.totals_conflict', {
+        name: 'Dana Fixture',
+        agency: 'the Fixture Disclosure Commission',
+        rowsCents: 9_870_000,
+        secondSourceCents: 9_990_000,
+        from: '2023-01-01',
+        to: '2024-12-31',
+      }),
+    } as const;
+    const state = {
+      level: 'state',
+      days: { from: '2023-01-01', to: '2024-12-31' },
+      stateSummary,
+    } as const;
+    // A state's period is sent with no sentence of what was raised.
+    const ofState = (fields: Partial<MoneyPeriod>) => render({ raised: null, ...fields }, state);
+    const generic = "The reports' own summary pages state another total.";
+
+    it('leads a period the summary is not of', () => {
+      const older = ofState({ cycle: 2024, totalsCheck: check, through: '2024-12-31' });
+      expect(older.props.figures?.total).toEqual({
+        label: 'Contributions reported, Jan 1, 2023 to Dec 31, 2024',
+        value: '$98,700',
+        lines: ['Built from reports through Tuesday, December 31, 2024.'],
+        testID: 'funding.raised',
+      });
+      expect(older.total).toEqual({ cents: 9_870_000, conflict: false });
+      // Nothing is sent in its place where the period has no total.
+      const none = ofState({ cycle: 2024, totalsCheck: { ...check, rowsCents: null } });
+      expect(none.total).toEqual({ cents: null, conflict: false });
+      expect(ofState({ cycle: 2024 }).total).toEqual({ cents: null, conflict: false });
+    });
+
+    it('says a conflict under the amount, whichever sentence the amount came from', () => {
+      const older = ofState({ cycle: 2024, totalsCheck: conflict });
+      expect(older.props.figures?.total?.lines).toEqual([expect.stringContaining('$99,900')]);
+      expect(older.total).toEqual({ cents: 9_870_000, conflict: true });
+      const current = ofState({
+        cycle: 2026,
+        totalsCheck: { ...conflict, rowsCents: 18_450_000 },
+      });
+      expect(current.props.figures?.total?.value).toBe('$184,500');
+      expect(current.props.figures?.total?.lines).toEqual([
+        expect.stringContaining('$184,500 in contributions'),
+        expect.stringContaining('Both figures are shown as filed.'),
+      ]);
+      expect(current.total).toEqual({ cents: 18_450_000, conflict: true });
+    });
+
+    it('a conflict with no sentence, or none this build has words for, is still said', () => {
+      for (const sent of [null, newer()]) {
+        const older = ofState({ cycle: 2024, totalsCheck: { ...conflict, line: sent } });
+        expect(older.props.figures?.total?.lines).toEqual([generic]);
+        expect(older.total.conflict).toBe(true);
+      }
+      // With no amount to stand under it is a line of its own.
+      const alone = ofState({ cycle: 2024, totalsCheck: { ...conflict, rowsCents: null } });
+      expect(alone.props.totals.map((each) => each.text)).toEqual([
+        expect.stringContaining('$99,900'),
+      ]);
+    });
+
+    it('a federal period has its amount from the sentence sent', () => {
+      expect(render({}).total).toEqual({ cents: 125_000_000, conflict: false });
+    });
   });
 
   it('as filed under the summary', () => {
@@ -1245,6 +1421,24 @@ describe('funding scopes', () => {
     ).toEqual([sent]);
   });
 
+  it("a state's or a place's period is named by its days, never by two years", () => {
+    const window = { from: '2021-01-01', to: '2024-12-31' };
+    for (const level of ['state', 'local'] as const) {
+      // With no group sent the words are still a state's: contributions reported, not raised.
+      const over = { cycle: 2024, groups: [] };
+      const label = (days: Bind['days']) =>
+        render(over, { level, days }).props.figures?.total?.label;
+      expect(label(window)).toBe('Contributions reported, Jan 1, 2021 to Dec 31, 2024');
+      expect(label(null)).toBe('Contributions reported, 2024 election year');
+    }
+    // A period with no total says whose words it is too.
+    const bare = render(
+      { cycle: 2023, raised: null, groups: [group('others', [row])], sourceUrl: stateSiteUrl },
+      { level: 'state', days: null },
+    );
+    expect(JSON.stringify(bare.props)).not.toMatch(/2022-23|Raised, /u);
+  });
+
   it('one path for every row', () => {
     const federal = direct('A', 100_000, { line: row.line, sideLine: null });
     const result = presentMoneyRow(row, t, ctx, rowBind);
@@ -1268,6 +1462,19 @@ describe('funding scopes', () => {
       },
       null,
     ]);
+  });
+
+  it('a period with only spending by others still links the state site, once', () => {
+    const links = (names: MoneyGroupName[]) => {
+      const { groups, outsideGroups = [] } = render(
+        { groups: names.map((name) => group(name, [row])) },
+        { stateSiteUrl },
+      ).props;
+      return [...groups, ...outsideGroups].map((g) => g.siteLink?.url ?? null);
+    };
+    expect(links(['others'])).toEqual([stateSiteUrl]);
+    // What others spent stands under every other group.
+    expect(links(['others', 'state'])).toEqual([stateSiteUrl, null]);
   });
 
   it('the English labels for funding scopes and filings', () => {
@@ -1298,11 +1505,13 @@ describe('funding scopes', () => {
     });
     expect(props.groups.map((g) => g.heading)).toEqual([
       { text: 'Reported on FEC Form 3L', sentence: false },
+      { text: 'Organizations, as filed with the state', sentence: false },
+    ]);
+    expect(props.outsideGroups?.map((g) => g.heading)).toEqual([
       {
         text: "Spending by others, for or against Dana Fixture. Not received by Dana Fixture's campaign.",
         sentence: true,
       },
-      { text: 'Organizations, as filed with the state', sentence: false },
     ]);
   });
 
@@ -1311,7 +1520,7 @@ describe('funding scopes', () => {
     const { props } = render({
       groups: [group('bundled', [row]), group('others', [row]), group('state', rows)],
     });
-    expect(props.groups[2]?.rows.map((r) => r.line)).toEqual([
+    expect(props.groups[1]?.rows.map((r) => r.line)).toEqual([
       'Fixture B $3,000 (6 contributions)',
       'Fixture C $4,000 (6 contributions)',
       'Fixture Organization A $1,000 (6 contributions)',

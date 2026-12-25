@@ -40,13 +40,14 @@ const LAKE_PARK_ROAD = 'census:219369';
 const BEADLE_RAILROAD = 'census:223518';
 const FALL_RIVER_CUSTER_PREDATOR = 'census:195727';
 const CUSTER_FALL_RIVER_WASTE = 'census:156727';
-// And six that no block classifies.
+// Elected special-district blocks added with verified unit classifications.
 const HOT_SPRINGS_RURAL_FIRE = 'census:113194';
-const EAST_DAKOTA_WATER_DEVELOPMENT = 'census:134789';
 const LAKE_MADISON_SANITARY = 'census:156758';
 const HOT_SPRINGS_AMBULANCE = 'census:195134';
-const HEARTLAND_CONSUMERS_POWER = 'census:156759';
 const LAKE_POINSETT_WATER_PROJECT = 'census:113180';
+// And two that no block classifies.
+const EAST_DAKOTA_WATER_DEVELOPMENT = 'census:134789';
+const HEARTLAND_CONSUMERS_POWER = 'census:156759';
 
 const tmpDirs: string[] = [];
 let run: PilotRun;
@@ -153,6 +154,10 @@ describe('South Dakota special districts', () => {
       ['regional-railroad-authority', false],
       ['predator-control-district', false],
       ['regional-recycling-and-waste-management-district', false],
+      ['rural-fire-protection-district', true],
+      ['sanitary-district', true],
+      ['ambulance-or-emergency-services-district', true],
+      ['water-project-district', true],
     ]);
     const [supervisors] = template.special_districts[3]?.offices ?? [];
     expect(supervisors?.seats.count?.value).toBe(5);
@@ -170,6 +175,44 @@ describe('South Dakota special districts', () => {
         5,
         false,
         `county_approx:${FALL_RIVER_CONSERVATION}`,
+      ],
+    ]);
+    // Rural fire, ambulance and water project boards have unknown statutory seat counts; sanitary
+    // districts elect three trustees at large (SDCL 34A-5-16).
+    expect(offices(HOT_SPRINGS_RURAL_FIRE)).toEqual([
+      [
+        'Hot Springs Rural Fire District Board',
+        'fire-district-board',
+        1,
+        false,
+        `county_approx:${HOT_SPRINGS_RURAL_FIRE}`,
+      ],
+    ]);
+    expect(offices(LAKE_MADISON_SANITARY)).toEqual([
+      [
+        'Lake Madison Sanitary District Board',
+        'water-district-board',
+        3,
+        false,
+        `county_approx:${LAKE_MADISON_SANITARY}`,
+      ],
+    ]);
+    expect(offices(HOT_SPRINGS_AMBULANCE)).toEqual([
+      [
+        'Hot Springs Ambulance Service District Board',
+        'fire-district-board',
+        1,
+        false,
+        `county_approx:${HOT_SPRINGS_AMBULANCE}`,
+      ],
+    ]);
+    expect(offices(LAKE_POINSETT_WATER_PROJECT)).toEqual([
+      [
+        'Lake Poinsett Water Project District Board',
+        'soil-water-conservation-board',
+        1,
+        false,
+        `county_approx:${LAKE_POINSETT_WATER_PROJECT}`,
       ],
     ]);
   });
@@ -191,48 +234,45 @@ describe('South Dakota special districts', () => {
   });
 
   it('an unclassified special district gets a placeholder', () => {
-    // Fire (34-31A-13) and ambulance districts (34-11A-12) have "not less than five" directors,
-    // sanitary districts three to eleven trustees by order (34A-5-14.1), water development
-    // districts five, seven or nine by population (46A-3B-2), water project districts the number
-    // their petition names (46A-18-9), and a consumers power district the number its secretary
-    // certifies (49-36-3): no default count, so no block and the placeholder office.
+    // Water development districts (five, seven or nine by population, 46A-3B-2) and consumers
+    // power districts (the number the secretary certifies, 49-36-3) have no block and get the
+    // placeholder office.
     const placeholder = (key: string, title: string): Row[] => [
       [title, 'special-district-other', 1, true, `county_approx:${key}`],
     ];
-    expect(offices(HOT_SPRINGS_RURAL_FIRE)).toEqual(
-      placeholder(HOT_SPRINGS_RURAL_FIRE, 'Hot Springs Rural Fire District'),
-    );
     expect(offices(EAST_DAKOTA_WATER_DEVELOPMENT)).toEqual(
       placeholder(EAST_DAKOTA_WATER_DEVELOPMENT, 'East Dakota Water Development District'),
-    );
-    expect(offices(LAKE_MADISON_SANITARY)).toEqual(
-      placeholder(LAKE_MADISON_SANITARY, 'Lake Madison Sanitary District'),
-    );
-    expect(offices(HOT_SPRINGS_AMBULANCE)).toEqual(
-      placeholder(HOT_SPRINGS_AMBULANCE, 'Hot Springs Ambulance Service District'),
     );
     expect(offices(HEARTLAND_CONSUMERS_POWER)).toEqual(
       placeholder(HEARTLAND_CONSUMERS_POWER, 'Heartland Consumers Power District'),
     );
-    // Filed under '88 - SOIL AND WATER CONSERVATION', but not a conservation district by name.
-    expect(offices(LAKE_POINSETT_WATER_PROJECT)).toEqual(
-      placeholder(LAKE_POINSETT_WATER_PROJECT, 'Lake Poinsett Water Project District'),
-    );
   });
 
-  it('elections follow the schedules: no year is known for a staggered board', () => {
-    // Supervisors serve four years and part of the board is elected at every general election
-    // (38-8-42); no source gives a district's groups, so its years read "not known yet" (D-923).
-    // The placeholders have no election.
+  it('elections follow the schedules: no year is known for a fixed-size staggered board', () => {
+    // Supervisors (four-year terms) and sanitary trustees (three-year terms) are fixed-size boards
+    // on an even-year schedule with no stagger groups, so their election years are unknown.
+    // Placeholders have no schedule.
     for (const key of [
       FALL_RIVER_CONSERVATION,
-      HOT_SPRINGS_RURAL_FIRE,
+      LAKE_MADISON_SANITARY,
       EAST_DAKOTA_WATER_DEVELOPMENT,
       HEARTLAND_CONSUMERS_POWER,
     ]) {
       expect(elections(key), key).toEqual([]);
     }
-    expect(run.expand.elections.length).toBe(0);
+    // Unsized boards (seat_count_known: false) on sd_district_general keep each even-year general
+    // election in the window.
+    for (const key of [
+      HOT_SPRINGS_RURAL_FIRE,
+      HOT_SPRINGS_AMBULANCE,
+      LAKE_POINSETT_WATER_PROJECT,
+    ]) {
+      expect(elections(key), key).toEqual([
+        ['2026-11-03', 'general', null],
+        ['2028-11-07', 'general', null],
+      ]);
+    }
+    expect(run.expand.elections.length).toBe(6);
   });
 });
 
@@ -294,9 +334,11 @@ describe('South Dakota statute pass, special-district', () => {
     // carries (soil-water-conservation, 3) now with its quote. The district does not levy: the
     // counties fund it from their general funds (38-8-49.1), so property-tax-levy is not given.
     expect(powersOf(FALL_RIVER_CONSERVATION)).toEqual([SUPERVISOR_POWERS]);
-    // A placeholder of special-district-other, a type with no default, gets no power row.
+    // fire-district-board and special-district-other have no default power rows; sanitary
+    // districts use water-district-board, which inherits its unquoted default power.
     expect(powersOf(HOT_SPRINGS_RURAL_FIRE)).toEqual([[]]);
-    expect(powersOf(LAKE_MADISON_SANITARY)).toEqual([[]]);
+    expect(powersOf(EAST_DAKOTA_WATER_DEVELOPMENT)).toEqual([[]]);
+    expect(powersOf(LAKE_MADISON_SANITARY)).toEqual([[['water-supply-rates', 3, null, null]]]);
   });
 
   it('terms start as the law says', () => {

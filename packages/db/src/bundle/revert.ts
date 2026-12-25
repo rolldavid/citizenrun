@@ -4,6 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { recomputeHeadlineDeadlines } from '../sql/headline-deadline.ts';
 import { refreshOfficeSearch } from '../sql/office-search.ts';
+import { refreshChangedPowerTops } from '../sql/search.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
 import {
   KEY_COLUMNS,
@@ -17,8 +18,11 @@ import {
   rowKeyMatch,
 } from './columns.ts';
 import type { LoaderTable, RevertTable } from './columns.ts';
+import { BundleUndoLostError } from './errors.ts';
+import { seatsOverridden } from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
-import { columnSuppressed, rowSuppressed } from './suppressions.ts';
+import { columnSuppressed } from './suppressions.ts';
+import { applyTakedowns } from './takedown.ts';
 import { officesKept, peopleKept } from './upsert.ts';
 
 // revertBundle of PIPE-loader-hold-revert and J-bundle.revert: one transaction that
@@ -65,10 +69,21 @@ function undoUpdate(run: Run, now: SQL): SQL {
       keeps === null
         ? sql`c.before ? ${nameLiteral(name)}`
         : sql`c.before ? ${nameLiteral(name)} and not (${keeps})`;
-    return sql`${id(name)} = case when ${restore} then r.${id(name)} else t.${id(name)} end`;
+    // A person a revert had retired had no candidacy: one that names them now was kept (insertKept).
+    // index: candidacies_person_election_key
+    const stays =
+      run.table === 'people' && name === 'retired_at'
+        ? sql` and not (r.retired_at is not distinct from t.reverted_at and r.retired_at is not null
+                        and exists (select 1 from candidacies k where k.person_id = t.id))`
+        : sql``;
+    const value = sql`case when ${restore}${stays} then r.${id(name)} else t.${id(name)} end`;
+    // A number of seats an admin stated is known, whatever the load before said (D-1111).
+    return run.table === 'offices' && name === 'seats_known'
+      ? sql`${id(name)} = (${seatsOverridden('t')} or ${value})`
+      : sql`${id(name)} = ${value}`;
   });
   if (run.table === 'offices') {
-    items.push(sql`updated_at = ${now}`);
+    items.push(sql`updated_at = greatest(t.updated_at, ${now})`);
   }
   // index: bundle_changes_pkey; <table>_pkey
   return sql`update ${id(run.table)} t set ${sql.join(items, sql`, `)}
@@ -112,10 +127,19 @@ function undoInsert(run: Run<LoaderTable>, now: SQL): SQL {
   const kept = insertKept(run.table);
   const unlessKept = kept === null ? sql`` : sql` and not ${kept}`;
   if (RETIRING_TABLES.includes(run.table)) {
-    const alsoSet = run.table === 'offices' ? sql`, updated_at = ${now}` : sql``;
+    // The mark by which a filing that names the person again brings them back (livePersonFor). Someone
+    // already retired by a merge or a takedown keeps that and gets no mark.
+    const people = run.table === 'people';
+    const alsoSet =
+      run.table === 'offices'
+        ? sql`, updated_at = greatest(t.updated_at, ${now})`
+        : people
+          ? sql`, reverted_at = ${now}`
+          : sql``;
+    const stillLive = people ? sql` and t.retired_at is null` : sql``;
     return sql`update ${id(run.table)} t set retired_at = ${now}${alsoSet}
       from bundle_changes c
-      where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}${unlessKept}`;
+      where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}${stillLive}${unlessKept}`;
   }
   return sql`delete from ${id(run.table)} t using bundle_changes c
     where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}${unlessKept}`;
@@ -162,6 +186,14 @@ async function noteTouched(tx: Tx, run: Run): Promise<void> {
     await tx.execute(
       sql`insert into revert_elections (id)
           select (c.row_key ->> 'id')::uuid from bundle_changes c where c.id = any(${ids})
+          on conflict do nothing`,
+    );
+    // The office a moved election leaves; the one it goes back to is found from the election.
+    // index: bundle_changes_pkey; elections_pkey
+    await tx.execute(
+      sql`insert into revert_offices (id)
+          select e.office_id from bundle_changes c join elections e on e.id = (c.row_key ->> 'id')::uuid
+          where c.id = any(${ids}) and c.before ? 'office_id'
           on conflict do nothing`,
     );
   } else if (run.table === 'filing_tracks') {
@@ -248,15 +280,15 @@ function runsOf(changes: readonly Change[]): Run[] {
 }
 
 /**
- * After the walk, among the rows the bundle's changes name: writes null to every suppressed column,
- * retires every '*'-suppressed person and deletes every '*'-suppressed officeholder, so a revert
- * never brings back a removed photo, address or row (PIPE-loader-suppressions).
+ * After the walk: writes null to every suppressed column of the rows the bundles' changes name, and
+ * takes down every row a '*' suppression names, so a revert never brings back a removed photo,
+ * address or row (PIPE-loader-suppressions).
  */
-async function keepSuppressedDown(tx: Tx, b: SQL, at: SQL): Promise<void> {
+async function keepSuppressedDown(tx: Tx, bundles: SQL, now: Date): Promise<void> {
   // index: bundle_changes_bundle
-  const restored = (table: 'people' | 'offices' | 'officeholders'): SQL =>
+  const restored = (table: 'people' | 'offices'): SQL =>
     sql`select (c.row_key ->> 'id')::uuid from bundle_changes c
-        where c.bundle_id = ${b} and c.table_name = ${table}`;
+        where c.bundle_id = any(${bundles}) and c.table_name = ${table}`;
   for (const table of ['people', 'offices'] as const) {
     for (const field of SUPPRESSION_PAIRS[table] as readonly string[]) {
       if (field === '*') {
@@ -279,18 +311,7 @@ async function keepSuppressedDown(tx: Tx, b: SQL, at: SQL): Promise<void> {
       );
     }
   }
-  // index: people_pkey; suppressions_target_key
-  await tx.execute(
-    sql`update people t set retired_at = ${at}
-        where t.id in (${restored('people')}) and t.retired_at is null
-          and ${rowSuppressed('people', sql`t.source_key`)}`,
-  );
-  // index: officeholders_pkey; suppressions_target_key
-  await tx.execute(
-    sql`delete from officeholders t
-        where t.id in (${restored('officeholders')})
-          and ${rowSuppressed('officeholders', sql`t.source_key`)}`,
-  );
+  await applyTakedowns(tx, { now });
 }
 
 async function readIds(tx: Tx, table: 'revert_elections' | 'revert_offices'): Promise<string[]> {
@@ -307,23 +328,41 @@ export type RevertOutcome = { readonly keptCandidacies: number };
 /**
  * Restores a bundle's load, and the filing match recorded under it, from its bundle_changes in one
  * transaction, newest first, so children are undone before parents; then recomputes the headline
- * deadline and the search vector of what it touched, and marks the bundle `reverted`. A bundle
- * already `reverted` is left as it is.
+ * deadline and the search vector of what it touched, and marks the bundle `reverted`, with no
+ * `loaded_at`. A bundle already `reverted` is left as it is. One whose undo records were deleted is
+ * refused with BundleUndoLostError before anything is undone.
  */
 export async function revertBundle(db: Db, bundleId: string, now: Date): Promise<RevertOutcome> {
-  const b = sql`${bundleId}::uuid`;
+  return revertTogether(db, [bundleId], now);
+}
+
+/**
+ * revertBundle of several bundles in one transaction, their changes undone newest first whichever
+ * bundle made them, for bundles that took turns writing the same rows (`undoGroups`).
+ */
+export async function revertTogether(
+  db: Db,
+  bundleIds: readonly string[],
+  now: Date,
+): Promise<RevertOutcome> {
   const at = sql`${now.toISOString()}::timestamptz`;
   return db.transaction(async (tx) => {
-    const [bundle] = await tx.execute<{ status: string }>(
-      sql`select status from data_bundles where id = ${b} for update`,
+    const found = await tx.execute<{ id: string; status: string; lost: boolean }>(
+      sql`select id, status, changes_purged_at is not null as lost from data_bundles
+          where id = any(${sql.param([...bundleIds])}::uuid[]) order by id for update`,
       'objects',
     );
-    if (bundle === undefined) {
+    if (found.length !== new Set(bundleIds).size) {
       throw new Error('No such bundle.');
     }
-    if (bundle.status === 'reverted') {
+    const live = found.filter((bundle) => bundle.status !== 'reverted');
+    if (live.length === 0) {
       return { keptCandidacies: 0 };
     }
+    if (live.some((bundle) => bundle.lost)) {
+      throw new BundleUndoLostError();
+    }
+    const bundles = sql`${sql.param(live.map((bundle) => bundle.id))}::uuid[]`;
     await tx.execute(sql`create temp table revert_elections (id uuid primary key) on commit drop`);
     await tx.execute(sql`create temp table revert_offices (id uuid primary key) on commit drop`);
     let below: string | null = null;
@@ -334,7 +373,7 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
       // index: bundle_changes_bundle
       const page: Change[] = await tx.execute<Change>(
         sql`select c.id::text as id, c.table_name, c.op, c.row_key::text as row_key from bundle_changes c
-            where c.bundle_id = ${b} ${before}
+            where c.bundle_id = any(${bundles}) ${before}
             order by c.id desc
             limit ${PAGE_ROWS}`,
         'objects',
@@ -348,21 +387,35 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
       }
       below = page.at(-1)?.id ?? null;
     }
-    await keepSuppressedDown(tx, b, at);
+    await keepSuppressedDown(tx, bundles, now);
     for (const piece of chunk(await readIds(tx, 'revert_elections'), ID_CHUNK)) {
       await recomputeHeadlineDeadlines(tx, piece);
-    }
-    for (const piece of chunk(await readIds(tx, 'revert_offices'), ID_CHUNK)) {
-      await refreshOfficeSearch(tx, piece);
+      // The calendars of these offices take their sequence from the write time (L-ics).
+      // index: elections_pkey; offices_pkey
       await tx.execute(
-        sql`update offices set updated_at = ${at} where id = any(${sql.param(piece)}::uuid[])`,
+        sql`update offices o set updated_at = greatest(o.updated_at, ${at})
+            from elections e where e.id = any(${sql.param(piece)}::uuid[]) and o.id = e.office_id`,
+      );
+    }
+    const officeIds = await readIds(tx, 'revert_offices');
+    await refreshOfficeSearch(tx, officeIds);
+    await refreshChangedPowerTops(
+      tx,
+      live.map((bundle) => bundle.id),
+    );
+    for (const piece of chunk(officeIds, ID_CHUNK)) {
+      await tx.execute(
+        sql`update offices set updated_at = greatest(updated_at, ${at}) where id = any(${sql.param(piece)}::uuid[])`,
       );
     }
     if (phrasesRestored) {
       // powers.search is never left built from the reverted phrases.
       await refreshPowerSearch(tx);
     }
-    await tx.execute(sql`update data_bundles set status = 'reverted' where id = ${b}`);
+    // Their rows are no longer in place, also for the notices of a load that comes after (D-1115).
+    await tx.execute(
+      sql`update data_bundles set status = 'reverted', loaded_at = null where id = any(${bundles})`,
+    );
     return { keptCandidacies };
   });
 }

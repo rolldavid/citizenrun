@@ -10,6 +10,7 @@ import {
   ISSUE_IDS,
   IanaZoneSchema,
   IsoDateSchema,
+  LocalTimeSchema,
   PartySchema,
   RefIdSchema,
   SOURCE_URL_MAX,
@@ -17,6 +18,7 @@ import {
   SlugSchema,
   SourceKeySchema,
   StateCodeSchema,
+  TrackSchema,
   US_ZONE_NAMES,
   parseSafeUrl,
   text,
@@ -57,6 +59,7 @@ import { normaliseParty } from './party.ts';
 import { dataDir } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
 import { waveJurisdictions } from './waves.ts';
+import { WITHHOLDABLE } from '../bundle/load-status.ts';
 import { fragmentFileName } from '../templates/fragments.ts';
 import { isTemplateFolder, listTemplateFiles } from '../templates/load.ts';
 import { DataFileError, parseYamlWith, readYamlFile } from './yaml.ts';
@@ -655,19 +658,106 @@ export const PhotoTermsEntrySchema = z.strictObject({
 });
 export type PhotoTermsEntry = z.infer<typeof PhotoTermsEntrySchema>;
 
-export const BoundarySourceSchema = z.strictObject({
-  key: RegisterIdSchema,
-  place_geoid: z.string().regex(/^\d{7}$/, 'not a seven-digit place GEOID'),
-  url: SafeUrlSchema,
-  publisher: text(200),
-  licence_text: text(2000),
-  retrieved_on: IsoDateSchema,
-  label_field: text(100),
-  /** Written before each label when the layer holds only the number ('District ' + '3'), D-901. */
-  label_prefix: text(40).optional(),
-  format: z.literal('geojson'),
+export const StatewideWikidataEntrySchema = z.strictObject({
+  person_id: z.string().regex(/^ocd-person\/[0-9a-f-]{36}$/u, 'not an Open States person id'),
+  wikidata_qid: z.string().regex(/^Q\d+$/u, 'not a Wikidata Q-id'),
 });
+export const StatewideWikidataFileSchema = z.strictObject({
+  schema_version: z.literal(1),
+  entries: z.array(StatewideWikidataEntrySchema).max(2000),
+});
+export type StatewideWikidataFile = z.infer<typeof StatewideWikidataFileSchema>;
+
+export const BoundarySourceSchema = z
+  .strictObject({
+    key: RegisterIdSchema,
+    place_geoid: z
+      .string()
+      .regex(/^\d{7}$/, 'not a seven-digit place GEOID')
+      .optional(),
+    county_geoid: z
+      .string()
+      .regex(/^\d{5}$/, 'not a five-digit county GEOID')
+      .optional(),
+    school_geoid: z
+      .string()
+      .regex(/^\d{7}$/, 'not a seven-digit school district GEOID')
+      .optional(),
+    state_fips: z
+      .string()
+      .regex(/^\d{2}$/, 'not a two-digit state FIPS code')
+      .optional(),
+    /** Property carrying each feature's unit GEOID in a multi-unit state file. */
+    unit_field: text(100).optional(),
+    /** Property to dissolve split polygon parts by before deduplicating labels. */
+    dissolve_field: text(100).optional(),
+    /** Whether district voters elect the seat ('district') or the whole unit votes ('whole_unit'). */
+    voters: z.enum(['district', 'whole_unit']).optional(),
+    /** Unit GEOIDs omitted from a multi-unit layer (for example, superseded county lines). */
+    exclude_geoids: z
+      .array(z.string().regex(/^\d{5,7}$/, 'not a unit GEOID'))
+      .min(1)
+      .max(200)
+      .optional(),
+    url: SafeUrlSchema,
+    publisher: text(200),
+    licence_text: text(2000),
+    retrieved_on: IsoDateSchema,
+    label_field: text(100),
+    /** Written before each label when the layer holds only the number ('District ' + '3'). */
+    label_prefix: text(40).optional(),
+    format: z.enum(['geojson', 'tiger_cousub']),
+  })
+  .superRefine((entry, ctx) => {
+    const targets = [
+      entry.place_geoid,
+      entry.county_geoid,
+      entry.school_geoid,
+      entry.state_fips,
+    ].filter((value) => value !== undefined);
+    if (targets.length !== 1) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'set exactly one of place_geoid, county_geoid, school_geoid, or state_fips',
+        path: ['place_geoid'],
+      });
+    }
+    if (
+      entry.state_fips !== undefined &&
+      entry.format === 'geojson' &&
+      entry.unit_field === undefined
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'a state_fips geojson layer requires unit_field',
+        path: ['unit_field'],
+      });
+    }
+    if (entry.format === 'tiger_cousub' && entry.state_fips === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'a tiger_cousub layer requires state_fips',
+        path: ['state_fips'],
+      });
+    }
+  });
 export type BoundarySource = z.infer<typeof BoundarySourceSchema>;
+
+/** The single unit code a boundary entry targets, or null for a multi-unit state layer. */
+export function boundaryUnitGeoid(entry: BoundarySource): string | null {
+  return entry.place_geoid ?? entry.county_geoid ?? entry.school_geoid ?? null;
+}
+
+/** The two-digit state FIPS code a boundary entry belongs to. */
+export function boundaryStateFips(entry: BoundarySource): string {
+  return (
+    entry.state_fips ??
+    entry.place_geoid ??
+    entry.county_geoid ??
+    entry.school_geoid ??
+    ''
+  ).slice(0, 2);
+}
 
 /**
  * The boundary layer a registry row publishes, loaded by PIPE-registry-boundaries (D-321): the
@@ -1211,6 +1301,7 @@ export type TrainingLinkRow = z.infer<typeof TrainingLinkSchema>;
 export const REGISTER_FILES = Object.freeze({
   sources: { file: 'sources.yaml', schema: SourcesFileSchema },
   photoTerms: { file: 'photo_terms.yaml', schema: z.array(PhotoTermsEntrySchema).max(5000) },
+  statewideWikidata: { file: 'statewide-wikidata.yaml', schema: StatewideWikidataFileSchema },
   boundarySources: {
     file: 'boundary_sources.yaml',
     schema: z.array(BoundarySourceSchema).max(5000),
@@ -1320,6 +1411,10 @@ export async function loadSources(dir: string = dataDir()): Promise<readonly Sou
 
 export function loadPhotoTerms(dir: string = dataDir()): Promise<readonly PhotoTermsEntry[]> {
   return load(dir, REGISTER_FILES.photoTerms.file, REGISTER_FILES.photoTerms.schema);
+}
+
+export function loadStatewideWikidata(dir: string = dataDir()): Promise<StatewideWikidataFile> {
+  return load(dir, REGISTER_FILES.statewideWikidata.file, REGISTER_FILES.statewideWikidata.schema);
 }
 
 export function loadBoundarySources(dir: string = dataDir()): Promise<readonly BoundarySource[]> {
@@ -2048,6 +2143,202 @@ export async function checkStateDonorCategories(dir: string = dataDir()): Promis
   }
 }
 
+// --- data/bundle-withholds.yaml ---
+
+export const BUNDLE_WITHHOLDS_FILE = 'bundle-withholds.yaml';
+
+/** One temporary leaf-table file withhold with an automatic UTC expiry date. */
+export const BundleWithholdSchema = z.strictObject({
+  file: z.enum(WITHHOLDABLE),
+  reason: text(500),
+  expires_on: CalendarDateSchema,
+});
+export type BundleWithhold = z.infer<typeof BundleWithholdSchema>;
+
+export const BundleWithholdsFileSchema = z
+  .array(BundleWithholdSchema)
+  .max(WITHHOLDABLE.length)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.file)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'file'],
+          message: 'duplicate withheld file',
+        });
+      }
+      seen.add(row.file);
+    });
+  });
+export type BundleWithholdsFile = z.infer<typeof BundleWithholdsFileSchema>;
+
+/** Loads `<dir>/bundle-withholds.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadBundleWithholds(
+  dir: string = dataDir(),
+): Promise<readonly BundleWithhold[]> {
+  const path = join(dir, BUNDLE_WITHHOLDS_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, BundleWithholdsFileSchema);
+  return deepFreeze(rows);
+}
+
+/** Returns only entries whose `expires_on` is on or after `todayUtc` (`YYYY-MM-DD`). */
+export function activeBundleWithholds(
+  entries: readonly BundleWithhold[],
+  todayUtc: string,
+): readonly BundleWithhold[] {
+  return entries.filter((entry) => entry.expires_on >= todayUtc);
+}
+
+// --- data/special-elections.yaml ---
+
+export const SPECIAL_ELECTIONS_FILE = 'special-elections.yaml';
+
+export const SpecialElectionTargetSchema = z
+  .strictObject({
+    office_slug: SlugSchema.optional(),
+    office_type_id: RefIdSchema,
+    district_key: SourceKeySchema.optional(),
+    jurisdiction_name: text(200).optional(),
+    jurisdiction_kind: z
+      .enum(['state', 'county', 'city', 'township', 'school_district', 'special_district'])
+      .optional(),
+    seat_label: text(120).optional(),
+    template_key: z
+      .string()
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+      .optional(),
+  })
+  .refine(
+    (target) =>
+      target.office_slug !== undefined ||
+      target.district_key !== undefined ||
+      target.jurisdiction_name !== undefined ||
+      target.template_key !== undefined,
+    'target needs office_slug, district_key, jurisdiction_name, or template_key',
+  );
+export type SpecialElectionTarget = z.infer<typeof SpecialElectionTargetSchema>;
+
+export const SpecialElectionFilingSchema = z
+  .strictObject({
+    track: TrackSchema,
+    opens_on: CalendarDateSchema.nullable(),
+    closes_on: CalendarDateSchema.nullable(),
+    closes_time: LocalTimeSchema.nullable().default(null),
+    petition_opens: CalendarDateSchema.nullable().default(null),
+    petition_due: CalendarDateSchema.nullable().default(null),
+    fee_cents: z.int().min(0).nullable().default(null),
+    signatures: z.int().min(0).nullable().default(null),
+    where_to_file: text(500).nullable().default(null),
+    basis: z.enum(['scraped', 'computed', 'both']).default('scraped'),
+    rule_citation: text(300).nullable().default(null),
+  })
+  .refine(
+    (filing) =>
+      filing.opens_on === null || filing.closes_on === null || filing.opens_on <= filing.closes_on,
+    'opens_on must be on or before closes_on',
+  )
+  .refine(
+    (filing) => filing.closes_time === null || filing.closes_on !== null,
+    'closes_time requires closes_on',
+  )
+  .refine(
+    (filing) =>
+      filing.petition_opens === null ||
+      filing.petition_due === null ||
+      filing.petition_opens <= filing.petition_due,
+    'petition_opens must be on or before petition_due',
+  );
+export type SpecialElectionFiling = z.infer<typeof SpecialElectionFilingSchema>;
+
+export const SpecialElectionEntrySchema = z
+  .strictObject({
+    id: RegisterIdSchema,
+    state: StateCodeSchema,
+    election_date: CalendarDateSchema,
+    primary_date: CalendarDateSchema.nullable().default(null),
+    party: PartySchema.nullable().default(null),
+    elects_outright: z.boolean().default(true),
+    term_end: CalendarDateSchema.nullable().default(null),
+    seats: z.int().min(1).max(100).nullable().default(null),
+    target: SpecialElectionTargetSchema,
+    filing: z.array(SpecialElectionFilingSchema).min(1).max(5),
+    source_url: SafeUrlSchema,
+    quote: text(2000),
+    rule_citation: text(300).nullable().default(null),
+    verified_on: CalendarDateSchema,
+    notes: text(1000).nullable().default(null),
+  })
+  .superRefine((entry, ctx) => {
+    if (entry.primary_date !== null && entry.primary_date > entry.election_date) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['primary_date'],
+        message: 'primary_date must be on or before election_date',
+      });
+    }
+    const seenTracks = new Set<string>();
+    const earliestElection = entry.primary_date ?? entry.election_date;
+    entry.filing.forEach((filing, i) => {
+      if (seenTracks.has(filing.track)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['filing', i, 'track'],
+          message: 'duplicate filing track for special election',
+        });
+      }
+      seenTracks.add(filing.track);
+      if (filing.closes_on !== null && filing.closes_on > earliestElection) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['filing', i, 'closes_on'],
+          message: 'closes_on must be on or before election date',
+        });
+      }
+      if (filing.petition_due !== null && filing.petition_due > earliestElection) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['filing', i, 'petition_due'],
+          message: 'petition_due must be on or before election date',
+        });
+      }
+    });
+  });
+export type SpecialElectionEntry = z.infer<typeof SpecialElectionEntrySchema>;
+
+export const SpecialElectionsFileSchema = z
+  .array(SpecialElectionEntrySchema)
+  .max(5000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'id'],
+          message: 'duplicate special election id',
+        });
+      }
+      seen.add(row.id);
+    });
+  });
+export type SpecialElectionsFile = z.infer<typeof SpecialElectionsFileSchema>;
+
+/** Loads `<dir>/special-elections.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadSpecialElections(
+  dir: string = dataDir(),
+): Promise<readonly SpecialElectionEntry[]> {
+  const path = join(dir, SPECIAL_ELECTIONS_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, SpecialElectionsFileSchema);
+  return deepFreeze(rows);
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -2055,6 +2346,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
   Object.freeze({
     sources: loadSources,
     photoTerms: loadPhotoTerms,
+    statewideWikidata: loadStatewideWikidata,
     boundarySources: loadBoundarySources,
     registries: loadRegistries,
     coopEinOverrides: loadCoopEinOverrides,
@@ -2088,6 +2380,8 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     records: validateRecordsDir,
     // DATA-records-executive-action-issues: the rules that tie a kind of executive act to an issue.
     executiveActionIssues: loadExecutiveActionIssues,
+    bundleWithholds: loadBundleWithholds,
+    specialElections: loadSpecialElections,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

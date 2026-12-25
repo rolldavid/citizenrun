@@ -139,10 +139,10 @@ describe('CA expansion', () => {
     // Cities: no default council size (§ 36501: "at least five members"), so each gets the council
     // placeholder entry's office.
     expect(byName('Colusa city').map((o) => [o.office_type_id, o.title, o.placeholder])).toEqual([
-      ['city-council', 'Colusa city Council Member', true],
+      ['city-council', 'Colusa city Council Member', false],
     ]);
     expect(byName('Cerritos city').map((o) => [o.office_type_id, o.placeholder])).toEqual([
-      ['city-council', true],
+      ['city-council', false],
     ]);
     // A unified school district: five members at large (Educ. Code § 35012(a)).
     expect(
@@ -203,12 +203,14 @@ describe('CA expansion', () => {
 
   it('a landowner-voter district gets no office', () => {
     // Water storage (Water Code § 41001) and reclamation (§ 50704) districts vote by land; cemetery
-    // (Health & Safety Code § 9021) and mosquito abatement (§ 2022) boards are appointed.
+    // (Health & Safety Code § 9021), mosquito abatement (§ 2022), and county- or city-governed
+    // fire protection (Health & Safety Code §§ 13835-13848) boards are appointed.
     for (const name of [
       'Buena Vista Water Storage Dist',
       'Reclamation District 2047',
       'Colusa Cemetery District',
       'Colusa Mosquito Abatement District',
+      'Princeton Fire Protec Dist',
     ]) {
       expect(byName(name), name).toEqual([]);
     }
@@ -216,7 +218,6 @@ describe('CA expansion', () => {
 
   it('an unclassified special district gets a placeholder', () => {
     for (const name of [
-      'Princeton Fire Protec Dist',
       'Colusa Co Resource Conservation Dist',
       'Colusa County Transportation Commission',
     ]) {
@@ -267,8 +268,13 @@ describe('CA expansion', () => {
     expect(dates(office('Colusa County Assessor').slug)).toEqual([
       '2026-06-02 primary',
       '2026-11-03 general',
+      '2030-06-04 primary',
     ]);
-    expect(dates(office('Governor').slug)).toEqual(['2026-06-02 primary', '2026-11-03 general']);
+    expect(dates(office('Governor').slug)).toEqual([
+      '2026-06-02 primary',
+      '2026-11-03 general',
+      '2030-11-05 general',
+    ]);
     // The sheriff and district attorney elected in 2022 serve until the 2028 presidential primary (§ 1300(d)).
     expect(dates(office('Los Angeles County Sheriff').slug)).toEqual([
       '2028-03-07 primary',
@@ -276,7 +282,7 @@ describe('CA expansion', () => {
     ]);
     // A county officer's primary elects a majority winner (§ 8140); the voter-nominated one does not.
     const assessor = electionsOf(run, office('Colusa County Assessor').slug);
-    expect(assessor.map((e) => e.kind)).toEqual(['primary', 'general']);
+    expect(assessor.map((e) => e.kind)).toEqual(['primary', 'general', 'primary']);
     // Board members of four-year terms on a two-year cycle, and the placeholders: no source gives
     // their years, so they have no election (D-923).
     for (const title of [
@@ -386,6 +392,7 @@ describe('California, every family', () => {
     expect(datesIn(r, 'Insurance Commissioner')).toEqual([
       '2026-06-02 primary',
       '2026-11-03 general',
+      '2030-11-05 general',
     ]);
     for (const n of [1, 2, 3, 4]) {
       const title = `Member, State Board of Equalization, District ${String(n)}`;
@@ -393,7 +400,11 @@ describe('California, every family', () => {
         [titled(r, title).office_type_id, titled(r, title).seats, titled(r, title).district_key],
         title,
       ).toEqual(['statewide-executive-other', 1, `parent_fallback:state:CA:district-${String(n)}`]);
-      expect(datesIn(r, title), title).toEqual(['2026-06-02 primary', '2026-11-03 general']);
+      expect(datesIn(r, title), title).toEqual([
+        '2026-06-02 primary',
+        '2026-11-03 general',
+        '2030-11-05 general',
+      ]);
     }
     // Gov. Code § 20090: two members elected by all members; the boards run their own elections.
     const allMembers =
@@ -414,6 +425,7 @@ describe('California, every family', () => {
     expect(datesIn(r, 'Colusa County Assessor')).toEqual([
       '2026-06-02 primary',
       '2026-11-03 general',
+      '2030-06-04 primary',
     ]);
     expect(datesIn(r, 'Los Angeles County Executive')).toEqual([
       '2028-03-07 primary',
@@ -438,7 +450,7 @@ describe('California, every family', () => {
       ].sort((a, b) => ((a[1] ?? '') < (b[1] ?? '') ? -1 : 1)),
     );
     expect(rowsOf(r, unitNamed(r, 'Isleton city'))).toEqual([
-      ['city-council', 'Isleton city Council Member', 1, true],
+      ['city-council', 'Isleton city Council Member', 1, false],
     ]);
     // Elections Code § 1301 leaves each city its election date (D-330).
     expect(datesIn(r, 'Mayor of Los Angeles')).toEqual([]);
@@ -450,6 +462,7 @@ describe('California, every family', () => {
     expect(datesIn(r, 'Superintendent of Public Instruction')).toEqual([
       '2026-06-02 primary',
       '2026-11-03 general',
+      '2030-06-04 primary',
     ]);
     expect(rowsOf(r, unitNamed(r, 'Kern Community College District'))).toEqual([
       [
@@ -757,6 +770,8 @@ describe('California statute pass, merged', () => {
     // Elections Code § 8001, after the wave's § 7227 row.
     const member = office(run, 'Colusa County Green Party County Central Committee Member');
     expect(member.eligibility?.map((e) => [e.kind, e.source_url])).toEqual([
+      ['min_age', `${LEGINFO}?lawCode=GOV&sectionNum=1020.`],
+      ['registered_voter', `${LEGINFO}?lawCode=ELEC&sectionNum=201.`],
       ['party_member', `${LEGINFO}?lawCode=ELEC&sectionNum=8001`],
       ['other', `${LEGINFO}?lawCode=ELEC&sectionNum=7227`],
     ]);

@@ -1196,6 +1196,91 @@ describe('derived facts', () => {
     expect(state?.facts).toEqual([...(input.filings?.facts ?? []), vacancy]);
     expect(state?.counts['fact_row_missing']).toBe(1);
   });
+
+  it('replaces a stale sourced holder with a certified derived winner only when all four conditions hold', () => {
+    const slug = 'zz-fixture-sheriff';
+    const derivedKey = `result:${slug}:dana fox`;
+    const staleSourced = holder(slug, 'legistar:fixtureville:10', {
+      since: '2023-01-02',
+      term_end: '2027-01-04',
+      field_meta: { person: proof({ checked_at: '2026-12-20T06:00:00.000Z' }) },
+    });
+    const derivedWinner = holder(slug, derivedKey, {
+      since: '2027-01-04',
+      term_end: '2031-01-06',
+    });
+
+    const runWith = (
+      sourcedRow: typeof staleSourced,
+      derivedRow: typeof derivedWinner,
+      today: string,
+    ) =>
+      assemble(
+        inputs({
+          ...stateInputs({ expand: { offices: [office(slug, { seats: 1 })] } }),
+          local: {
+            meta: stageMeta('s09-local'),
+            people: [person('legistar:fixtureville:10')],
+            person_aliases: [],
+            officeholders: [sourcedRow],
+            facts: [],
+            assets: [],
+          },
+          derive: {
+            meta: stageMeta('s10-derive', 'ZZ', { finished_at: `${today}T06:00:00.000Z` }),
+            people: [person(derivedKey, { name: 'Dana Fox' })],
+            person_aliases: [],
+            officeholders: [derivedRow],
+            facts: [],
+          },
+        }),
+        today,
+      ).states[0];
+
+    // All 4 conditions hold: replaces stale sourced holder.
+    const replaced = runWith(staleSourced, derivedWinner, '2027-01-05');
+    expect(replaced?.rows.officeholders.map((h) => h.person_key)).toEqual([derivedKey]);
+    expect(replaced?.counts).toMatchObject({
+      derived_replaced_sourced: 1,
+      derived_holder_superseded: 0,
+    });
+
+    // (a) No cited handover date (since === null): sourced holder stays.
+    const noHandover = runWith(staleSourced, { ...derivedWinner, since: null }, '2027-01-05');
+    expect(noHandover?.rows.officeholders.map((h) => h.person_key)).toEqual([
+      'legistar:fixtureville:10',
+    ]);
+    expect(noHandover?.counts['derived_holder_superseded']).toBe(1);
+
+    // (b) Today before handover: sourced holder stays.
+    const beforeHandover = runWith(staleSourced, derivedWinner, '2027-01-03');
+    expect(beforeHandover?.rows.officeholders.map((h) => h.person_key)).toEqual([
+      'legistar:fixtureville:10',
+    ]);
+
+    // (c) Sourced term not ended (since >= handover, term_end > handover): sourced holder stays.
+    const activeTerm = runWith(
+      { ...staleSourced, since: '2027-01-04', term_end: '2031-01-06' },
+      derivedWinner,
+      '2027-01-05',
+    );
+    expect(activeTerm?.rows.officeholders.map((h) => h.person_key)).toEqual([
+      'legistar:fixtureville:10',
+    ]);
+
+    // (d) Newer official page checked on or after handover wins.
+    const newerPage = runWith(
+      {
+        ...staleSourced,
+        field_meta: { person: proof({ checked_at: '2027-01-04T08:00:00.000Z' }) },
+      },
+      derivedWinner,
+      '2027-01-05',
+    );
+    expect(newerPage?.rows.officeholders.map((h) => h.person_key)).toEqual([
+      'legistar:fixtureville:10',
+    ]);
+  });
 });
 
 describe('finance report deadlines and campaign links', () => {

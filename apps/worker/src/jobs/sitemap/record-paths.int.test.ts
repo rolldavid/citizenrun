@@ -10,7 +10,9 @@ import {
   insertMeasureVersion,
   insertMemberVote,
   insertMoneySurfaceFixture,
+  insertPerson,
   insertRecordBody,
+  insertRecordBodyMember,
   insertRollCall,
   setRecordScopeRule,
 } from '@citizenrun/db/testing';
@@ -164,6 +166,45 @@ describe('recordSitemapPaths', () => {
     ]);
     const paths = await listed();
     expect(paths).not.toContain(`/measures/${rows.offSlug}`);
+  });
+
+  it('a person with an earlier office alone has a page, and a topic for votes of that service', async () => {
+    const db = getTestDb();
+    const rows = await insertRecordRows(db);
+    const former = await insertPerson(db);
+    const [found] = await db.execute<{ body_id: string; roll_call_id: string }>(
+      sql`select rc.body_id, rc.id as roll_call_id
+          from roll_calls rc join measures m on m.id = rc.measure_id
+          where m.slug = ${rows.shownSlug}`,
+      'objects',
+    );
+    const person = { id: former.id, sourceKey: former.sourceKey };
+    await insertMemberVote(db, {
+      rollCall: { id: found?.roll_call_id ?? '', measureVersionId: null },
+      person,
+      option: 'yes',
+    });
+    await turnRecordsOn(db);
+    const page = `/c/${former.slug}/record`;
+    const topic = `${page}/${FIXTURE_RECORD_ISSUE_ID}`;
+    const own = async () => (await listed()).filter((path) => path.startsWith(page));
+    // Votes on file and no membership: no page.
+    expect(await own()).toEqual([]);
+    await insertRecordBodyMember(db, {
+      body: { id: found?.body_id ?? '', sourceKey: 'us-house' },
+      person,
+      firstDay: '2025-01-03',
+      lastDay: '2025-12-31',
+      isCurrent: false,
+    });
+    expect(await own()).toEqual([page, topic]);
+    // The vote falls outside the days served.
+    await db.execute(
+      sql`update record_body_members set first_day = '2025-06-01' where person_id = ${former.id}::uuid`,
+    );
+    expect(await own()).toEqual([page]);
+    await setRecordScopeRule(db, 'US', { lists: 'off' });
+    expect(await own()).toEqual([]);
   });
 
   it('none for a scope whose lists is off', async () => {

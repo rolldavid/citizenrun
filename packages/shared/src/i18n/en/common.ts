@@ -1,5 +1,7 @@
 export const common = {
   notKnownYet: 'not known yet',
+  /** Said of a holder whose term ended by law while no successor is on file (D-1111). */
+  termEnded: 'Term ended, successor not confirmed',
   about: 'about',
   aboutValue: 'about {{value}}',
   documentTitle: '{{title}} · {{appName}}',
@@ -304,6 +306,10 @@ export const common = {
     pr: 'Puerto Rico',
     vi: 'U.S. Virgin Islands',
   },
+  share: {
+    under: 'under {{share}}',
+    underStart: 'Under {{share}}',
+  },
   compact: {
     thousand: '{{value}}K',
     million: '{{value}}M',
@@ -394,8 +400,8 @@ export const common = {
       onPublication: 'Checked when the source publishes',
       yearly: 'Updated each year',
     },
-    stale: 'This was last checked {{date}}, longer ago than we aim for. {{cadence}}.',
-    staleNoCadence: 'This was last checked {{date}}, longer ago than we aim for.',
+    stale: 'Checked {{date}}, longer ago than we aim for. {{cadence}}.',
+    staleNoCadence: 'Checked {{date}}, longer ago than we aim for.',
     someStale: 'Some facts are out of date ·',
   },
   mark: {
@@ -407,7 +413,7 @@ export const common = {
       candidateListUndated: 'From the candidate list.',
     },
     disputed: 'Sources differ.',
-    stale: 'Last checked {{date}}.',
+    stale: 'Checked {{date}}.',
   },
   position: {
     quotes: 'What it is based on',
@@ -429,6 +435,8 @@ export const common = {
   qualifier: {
     upTo: 'up to',
     upToValue: 'up to {{value}}',
+    atLeast: 'at least',
+    atLeastValue: 'at least {{value}}',
   },
   ui: {
     loading: 'Loading',
@@ -492,6 +500,7 @@ export const common = {
       closed: 'closed {{date}}',
       unknown: 'filing deadline not known yet',
       none: 'no election scheduled yet',
+      ended: 'government ended {{date}}',
     },
     actions: {
       run: 'Run',
@@ -558,6 +567,7 @@ export const common = {
       like: 'Create an account to like this post',
       comment: 'Create an account to comment',
       message: 'Create an account to message {{name}}',
+      help: 'Create an account to help {{name}}',
       post: 'Create an account to post',
       runBody: 'It takes under a minute. We bring you back here and start your run plan.',
       followBody: 'It takes under a minute. We bring you back here and follow for you.',
@@ -565,6 +575,7 @@ export const common = {
       likeBody: 'It takes under a minute. We bring you back here and like it for you.',
       commentBody: 'It takes under a minute. We bring you back here to write your comment.',
       messageBody: 'It takes under a minute. Then you can write your message.',
+      helpBody: 'It takes under a minute. Then we tell them that you want to help.',
       postBody: 'It takes under a minute. Then you can make your post.',
       haveAccount: 'Have an account?',
     },
@@ -575,6 +586,7 @@ export const common = {
       saveOffice: 'Save {{office}}',
       followPerson: 'Follow {{name}}',
       message: 'Message {{name}}',
+      help: 'Offer to help {{name}}',
       like: 'Like this post',
       comment: 'Comment on this post',
       post: 'Make a post',
@@ -583,6 +595,7 @@ export const common = {
       saveOfficePlain: 'Save this office',
       followPersonPlain: 'Follow this person',
       messagePlain: 'Message this person',
+      helpPlain: 'Offer to help this person',
     },
     finished: {
       run: 'Run plan started for {{office}}. Only you can see it.',
@@ -591,6 +604,8 @@ export const common = {
       followOfficePlain: 'You follow this office.',
       followPersonPlain: 'You follow this person.',
       save: 'Saved to your bookmarks.',
+      help: 'You offered to help {{name}}.',
+      helpPlain: 'You offered to help this person.',
       gone: 'That is no longer listed, so nothing was done.',
       messageRefused: 'You cannot message this person.',
       messageFailed: 'The conversation did not open. Try again.',

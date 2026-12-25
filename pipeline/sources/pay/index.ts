@@ -8,6 +8,12 @@ import { nhSurveys } from '../../pay/new-hampshire-county.ts';
 import { nhRegister } from './nh-nhac.ts';
 import { iowaRegister } from './ia-isac.ts';
 import { SOURCE_IDS as IN_GATEWAY_IDS, inGatewayRegister } from './in-gateway.ts';
+import {
+  SOURCE_IDS as IN_GATEWAY_BUDGETS_IDS,
+  inGatewayBudgetsRegister,
+} from './in-gateway-budgets.ts';
+import { SOURCE_IDS as TRANSPARENT_UTAH_IDS, transparentUtahRegister } from './transparent-utah.ts';
+import { SOURCE_IDS as WA_FILING_FEE_IDS, waFilingFeeRegister } from './wa-filing-fee.ts';
 import { SOCRATA_PAYROLL_ENTRIES } from './socrata-payroll.ts';
 import { STATE_PAYROLL_ENTRIES } from '../state-payrolls.ts';
 
@@ -20,6 +26,9 @@ export type RegisteredPayRegister = {
 export const PAY_REGISTER_ENTRIES: readonly RegisteredPayRegister[] = Object.freeze([
   { register: caGccRegister, sourceIds: CA_GCC_IDS },
   { register: inGatewayRegister, sourceIds: IN_GATEWAY_IDS },
+  { register: inGatewayBudgetsRegister, sourceIds: IN_GATEWAY_BUDGETS_IDS },
+  { register: transparentUtahRegister, sourceIds: TRANSPARENT_UTAH_IDS },
+  { register: waFilingFeeRegister, sourceIds: WA_FILING_FEE_IDS },
   // One register per payroll dataset, each mapped by its own positions.
   ...SOCRATA_PAYROLL_ENTRIES,
   { register: flEdrRegister, sourceIds: FL_EDR_IDS },

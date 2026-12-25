@@ -13,8 +13,9 @@
 // - Mobile home park recreation district trustees are elected each year on the day the creating
 //   ordinance sets, which the Election Code does not give, so their schedule gives no contest.
 // No canvass section read gives a computable day for a district office's certification (D-322).
-import { chapter99Plan, writeInOfficer } from './chapter99.ts';
+import { chapter99Plan, with2026Oaths, writeInOfficer } from './chapter99.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { flCountyCertification } from '../statutory-certification.ts';
 import { daysBefore, novemberElectionDay } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -303,7 +304,11 @@ function runPlan(
   if (template === undefined) {
     return null;
   }
-  return { ...template, steps: template.steps.map((s) => ({ ...s, formKinds: [...s.formKinds] })) };
+  return with2026Oaths(
+    { ...template, steps: template.steps.map((s) => ({ ...s, formKinds: [...s.formKinds] })) },
+    on,
+    '99',
+  );
 }
 
 export const flSpecialDistrictsPart: StateRulesPart = {
@@ -314,6 +319,6 @@ export const flSpecialDistrictsPart: StateRulesPart = {
   contests: ({ office, year }) => contests(office, year),
   // No day is rolled, so the state's holidays are not read (D-330).
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => flCountyCertification(contest),
   runPlan,
 };

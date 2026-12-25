@@ -6,6 +6,8 @@
 // schedule gives every even year's days; which of those years an office is elected in follows
 // from its template's stagger group (PIPE-expand step 8).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
+import { ksCountyCertification } from '../statutory-certification.ts';
 import {
   TUESDAY,
   addDays,
@@ -219,7 +221,7 @@ function primaryTrack(
   const closes = computed(filingDeadline(year, holidays), da ? DA_FILING : DEADLINE);
   return {
     track: kind,
-    opensOn: null,
+    opensOn: openingNotSet(closes.citation, '2026-12-24', [closes.citation.citation]),
     closesOn: closes,
     closesTime: computed(NOON, da ? DA_FILING : DEADLINE),
     petitionOpens: null,
@@ -252,7 +254,7 @@ function independentTrack(office: OfficeRef, year: number): TrackOut {
   const closes = computed(addDays(primaryDate(year), -1), citation);
   return {
     track: 'independent',
-    opensOn: null,
+    opensOn: openingNotSet(closes.citation, '2026-12-24', [closes.citation.citation]),
     closesOn: closes,
     closesTime: computed(NOON, citation),
     petitionOpens: null,
@@ -272,7 +274,7 @@ function independentTrack(office: OfficeRef, year: number): TrackOut {
 function writeInTrack(contest: ContestRef): TrackOut {
   return {
     track: 'write_in',
-    opensOn: null,
+    opensOn: openingNotSet(WRITE_IN, '2026-12-24', [WRITE_IN.citation]),
     closesOn: computed(daysBefore(contest.date, FOURTH_MONDAY_BEFORE), WRITE_IN),
     closesTime: computed(NOON, WRITE_IN),
     petitionOpens: null,
@@ -317,8 +319,8 @@ function filingTracks(
  * election officer may move the canvass to any business day up to the thirteenth day (25-3104),
  * so the code gives no computable date (D-322).
  */
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
+function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  return ksCountyCertification(contest);
 }
 
 // The run plan (PIPE-runplan-format): the generic steps with their generic `when`, anchor and form
@@ -410,6 +412,6 @@ export const ksCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: KS_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  certificationDate: () => certificationDate(),
+  certificationDate: ({ contest }) => certificationDate(contest),
   runPlan,
 };

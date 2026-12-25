@@ -184,6 +184,100 @@ describe('unit-name and jurisdiction normalization', () => {
     expect(directoryUnit({ unit_name: 'Baltimore', unit_kind: null }, units)).toBeNull();
   });
 
+  it('enforces county boundaries when a row carries county and fails closed on missing towns', () => {
+    const units: readonly DirectoryUnitRef[] = [
+      { source_key: 'census:260001', kind: 'county', name: 'Allegan County', state: 'MI' },
+      { source_key: 'census:260002', kind: 'county', name: 'Barry County', state: 'MI' },
+      {
+        source_key: 'census:260101',
+        kind: 'township',
+        name: 'Salem township',
+        state: 'MI',
+        parent_key: 'census:260001',
+      },
+      {
+        source_key: 'census:260102',
+        kind: 'township',
+        name: 'Salem township',
+        state: 'MI',
+        parent_key: 'census:260002',
+      },
+      {
+        source_key: 'census:260201',
+        kind: 'township',
+        name: 'Orangeville township',
+        state: 'MI',
+        parent_key: 'census:260002',
+      },
+      {
+        source_key: 'census:260301',
+        kind: 'city',
+        name: 'Saugatuck city',
+        state: 'MI',
+        county: 'Allegan County',
+      },
+      {
+        source_key: 'census:260401',
+        kind: 'township',
+        name: 'Unlinked township',
+        state: 'MI',
+      },
+    ];
+
+    // Missing town in Allegan County must NEVER fall back to same-named town in Barry County.
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Orangeville', unit_kind: 'township', county: 'Allegan County' },
+        units,
+      ),
+    ).toBeNull();
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Orangeville Township', unit_kind: 'township', unit_county: 'Allegan' },
+        units,
+      ),
+    ).toBeNull();
+    // Same-named town in a different county resolves cleanly when its own county matches.
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Orangeville', unit_kind: 'township', county: 'Barry County' },
+        units,
+      ),
+    ).toBe('census:260201');
+    // Ambiguous statewide township resolves uniquely with matching county (full or short county name).
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Salem', unit_kind: 'township', county: 'Allegan County' },
+        units,
+      ),
+    ).toBe('census:260101');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Salem', unit_kind: 'township', unit_county: 'Barry' },
+        units,
+      ),
+    ).toBe('census:260102');
+    // Direct county metadata on a unit also obeys county boundaries.
+    expect(
+      matchDirectoryUnit({ unit_name: 'Saugatuck', unit_kind: 'city', county: 'Allegan' }, units),
+    ).toBe('census:260301');
+    expect(
+      matchDirectoryUnit({ unit_name: 'Saugatuck', unit_kind: 'city', county: 'Barry' }, units),
+    ).toBeNull();
+    // Unit without county/parent_key fails closed when the row specifies a county.
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Unlinked', unit_kind: 'township', county: 'Allegan County' },
+        units,
+      ),
+    ).toBeNull();
+    // Rows without a county still require a unique statewide match.
+    expect(matchDirectoryUnit({ unit_name: 'Orangeville', unit_kind: 'township' }, units)).toBe(
+      'census:260201',
+    );
+    expect(matchDirectoryUnit({ unit_name: 'Salem', unit_kind: 'township' }, units)).toBeNull();
+  });
+
   it('normalizes school districts and special districts while refusing ambiguous stems', () => {
     expect(schoolDistrictKey('Seattle SD 001')).toBe('seattle school district 1');
     expect(schoolDistrictKey('De Kalb CUSD No. 428')).toBe(
@@ -983,6 +1077,8 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       canonicalRowPlaced: 3,
       unmatchedHolders: 0,
       matchRate: 1,
+      partyPrinted: 0,
+      partyKept: 0,
       dropReasons: { unit_unmatched: 1 },
       topUnmatchedTitles: [],
       topUnmatchedUnits: [{ value: 'Nonexistent County', count: 1 }],
@@ -998,6 +1094,8 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       canonicalRowPlaced: 0,
       unmatchedHolders: 1,
       matchRate: 0.5,
+      partyPrinted: 0,
+      partyKept: 0,
       dropReasons: { seat_unknown: 1 },
       topUnmatchedTitles: [],
       topUnmatchedUnits: [],
@@ -2457,5 +2555,1009 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     expect(canonicalRowOfficerFamily('Marshal')).toBe('police_chief');
     expect(canonicalRowOfficerFamily('Deputy Marshal')).toBeNull();
     expect(canonicalRowOfficerFamily('Assistant Chief of Police')).toBeNull();
+  });
+
+  it('refuses cross-county unit matches when unit_county is present and disambiguates same-named units across counties', () => {
+    const units: BJurisdiction[] = [
+      rowJurisdiction('county:27001', { state: 'MN', kind: 'county', name: 'Aitkin County' }),
+      rowJurisdiction('county:27007', { state: 'MN', kind: 'county', name: 'Beltrami County' }),
+      rowJurisdiction('census:279001', {
+        state: 'MN',
+        kind: 'township',
+        name: 'Liberty Township',
+        parent_key: 'county:27007',
+      }),
+      rowJurisdiction('census:279002', {
+        state: 'MN',
+        kind: 'township',
+        name: 'Franklin Township',
+        parent_key: 'county:27001',
+      }),
+      rowJurisdiction('census:279003', {
+        state: 'MN',
+        kind: 'township',
+        name: 'Franklin Township',
+        parent_key: 'county:27007',
+      }),
+    ];
+
+    // Missing Liberty Township in Aitkin must NEVER match Beltrami's Liberty Township.
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Liberty', unit_kind: 'township', unit_county: 'Aitkin' },
+        units,
+      ),
+    ).toBeNull();
+    // Matching Beltrami County resolves Beltrami's Liberty Township cleanly.
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Liberty', unit_kind: 'township', unit_county: 'Beltrami' },
+        units,
+      ),
+    ).toBe('census:279001');
+    // Two Franklin Townships across counties are uniquely disambiguated by unit_county.
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Franklin', unit_kind: 'township', unit_county: 'Aitkin' },
+        units,
+      ),
+    ).toBe('census:279002');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Franklin', unit_kind: 'township', unit_county: 'Beltrami County' },
+        units,
+      ),
+    ).toBe('census:279003');
+  });
+
+  it('eliminates 51-state unit, party, named-seat, and graduated multi-seat placement drops fail-closed', () => {
+    const units: BJurisdiction[] = [
+      rowJurisdiction('census:539001', {
+        state: 'WA',
+        kind: 'special_district',
+        name: 'Skagit County Public Hospital District 1',
+      }),
+      rowJurisdiction('census:539002', {
+        state: 'WA',
+        kind: 'special_district',
+        name: 'Clallam County Public Hospital District 2',
+      }),
+      rowJurisdiction('census:539003', {
+        state: 'WA',
+        kind: 'special_district',
+        name: 'Whitman County Public Hospital District 1-A',
+      }),
+      rowJurisdiction('census:539004', {
+        state: 'WA',
+        kind: 'special_district',
+        name: 'King County Public Hospital District 2',
+      }),
+      rowJurisdiction('census:539005', {
+        state: 'WA',
+        kind: 'school_district',
+        name: 'Clarkston School District J 250 185',
+      }),
+      rowJurisdiction('census:089001', {
+        state: 'CO',
+        kind: 'school_district',
+        name: 'Brush School District RE-2J',
+      }),
+      rowJurisdiction('census:089002', {
+        state: 'CO',
+        kind: 'school_district',
+        name: 'Bennett School District 29-J',
+      }),
+      rowJurisdiction('census:499001', {
+        state: 'UT',
+        kind: 'school_district',
+        name: 'Logan School District',
+      }),
+      rowJurisdiction('census:499002', {
+        state: 'UT',
+        kind: 'school_district',
+        name: 'Salt Lake City School District',
+      }),
+      rowJurisdiction('census:150001', {
+        state: 'HI',
+        kind: 'city',
+        name: 'Honolulu City and County',
+      }),
+      rowJurisdiction('census:519001', {
+        state: 'VA',
+        kind: 'special_district',
+        name: 'Colonial Soil and Water Conservation District',
+      }),
+      rowJurisdiction('state:FL', { state: 'FL', kind: 'state', name: 'Florida' }),
+      rowJurisdiction('census:129999', { state: 'FL', kind: 'city', name: 'Florida City' }),
+      rowJurisdiction('state:MA', { state: 'MA', kind: 'state', name: 'Massachusetts' }),
+      rowJurisdiction('census:250001', { state: 'MA', kind: 'county', name: 'Barnstable County' }),
+      rowJurisdiction('census:360055', { state: 'NY', kind: 'county', name: 'Monroe County' }),
+      rowJurisdiction('census:470157', { state: 'TN', kind: 'city', name: 'Memphis city' }),
+      rowJurisdiction('census:510059', {
+        state: 'VA',
+        kind: 'school_district',
+        name: 'Fairfax County Public Schools',
+      }),
+      rowJurisdiction('party:IL:17031:democratic', {
+        state: 'IL',
+        kind: 'party',
+        name: 'Cook County Democratic Party',
+      }),
+      rowJurisdiction('party:ID:16001:democratic', {
+        state: 'ID',
+        kind: 'party',
+        name: 'Ada County Democratic Party',
+      }),
+      rowJurisdiction('party:MA:25025:democratic', {
+        state: 'MA',
+        kind: 'party',
+        name: 'Suffolk County Democratic Party',
+      }),
+    ];
+
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Skagit Hosp Dist 01', unit_kind: 'special_district' },
+        units,
+      ),
+    ).toBe('census:539001');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Clallam Publ Hosp Dist 02', unit_kind: 'special_district' },
+        units,
+      ),
+    ).toBe('census:539002');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Whitman Hosp Dist 1a', unit_kind: 'special_district' },
+        units,
+      ),
+    ).toBe('census:539003');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'King Co Hosp Dist 2 Kirkland', unit_kind: 'special_district' },
+        units,
+      ),
+    ).toBe('census:539004');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'King Co Hosp Dist 4 Snoqualmie', unit_kind: 'special_district' },
+        units,
+      ),
+    ).toBeNull();
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Clarkston SD J250-185', unit_kind: 'school_district' },
+        units,
+      ),
+    ).toBe('census:539005');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Brush RE-2(J) School District', unit_kind: 'school_district' },
+        units,
+      ),
+    ).toBe('census:089001');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Bennett 29J School District', unit_kind: 'school_district' },
+        units,
+      ),
+    ).toBe('census:089002');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Logan City School District', unit_kind: 'school_district' },
+        units,
+      ),
+    ).toBe('census:499001');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Salt Lake School District', unit_kind: 'school_district' },
+        units,
+      ),
+    ).toBe('census:499002');
+    expect(matchDirectoryUnit({ unit_name: 'Honolulu', unit_kind: 'city' }, units)).toBe(
+      'census:150001',
+    );
+
+    const officeRows: BOffice[] = [
+      rowOffice('fl-pd-1', {
+        jurisdiction_key: 'state:FL',
+        office_type_id: 'county-row-other',
+        title: 'Public Defender, Judicial Circuit 1',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('ma-berkshire-sheriff', {
+        jurisdiction_key: 'state:MA',
+        office_type_id: 'sheriff',
+        title: 'Berkshire County Sheriff',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('ma-barnstable-sheriff', {
+        jurisdiction_key: 'census:250001',
+        office_type_id: 'sheriff',
+        title: 'Barnstable County Sheriff',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('va-colonial-swcd', {
+        jurisdiction_key: 'census:519001',
+        office_type_id: 'soil-water-conservation-board',
+        title: 'Colonial Soil and Water Conservation District Directors',
+        seats: 5,
+        placeholder: false,
+      }),
+      rowOffice('ny-monroe-leg', {
+        jurisdiction_key: 'census:360055',
+        office_type_id: 'county-commission',
+        title: 'Monroe County Legislature',
+        seats: 29,
+        placeholder: false,
+      }),
+      rowOffice('tn-memphis-council', {
+        jurisdiction_key: 'census:470157',
+        office_type_id: 'city-council',
+        title: 'Memphis city Council',
+        seats: 13,
+        placeholder: false,
+      }),
+      rowOffice('va-fairfax-sb-braddock', {
+        jurisdiction_key: 'census:510059',
+        office_type_id: 'school-board',
+        title: 'Fairfax County Public Schools School Board, Braddock District',
+        seats: 1,
+        placeholder: false,
+      }),
+      rowOffice('va-fairfax-sb-atlarge', {
+        jurisdiction_key: 'census:510059',
+        office_type_id: 'school-board',
+        title: 'Fairfax County Public Schools School Board, At Large',
+        seats: 3,
+        placeholder: false,
+      }),
+      rowOffice('il-cook-ward-twp', {
+        jurisdiction_key: 'party:IL:17031:democratic',
+        office_type_id: 'party-committee',
+        title: 'Cook County Democratic Party Ward or Township Committeeperson',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('id-ada-officer', {
+        jurisdiction_key: 'party:ID:16001:democratic',
+        office_type_id: 'party-committee',
+        title: 'Ada County Democratic Party Officer',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('ma-suffolk-ward-town', {
+        jurisdiction_key: 'party:MA:25025:democratic',
+        office_type_id: 'party-precinct-committee',
+        title: 'Suffolk County Democratic Party Ward and Town Committee Member',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+    ];
+
+    const placed = placeDirectoryRows({
+      units,
+      offices: officeRows.map(bodyOfficeOf),
+      records: new Map(officeRows.map((o) => [o.slug, o])),
+      rows: [
+        holderFrom({
+          directory: 'fl-fpda-public-defenders',
+          unit: { state: 'FL', name: 'Florida', kind: null, county: null },
+          officeTitle: 'Public Defender, Judicial Circuit 1',
+          seat: 'Judicial Circuit 1',
+          holder: syntheticHolder('Morgan Gulf', 'Morgan', 'Gulf'),
+          sourceUrl: 'https://www.flpda.example.org/board-of-directors',
+          quote: 'Public Defender, Judicial Circuit 1 | Morgan Gulf',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ma-msa-sheriffs',
+          unit: { state: 'MA', name: 'Berkshire County', kind: 'county', county: null },
+          officeTitle: 'Sheriff',
+          holder: syntheticHolder('Casey Hills', 'Casey', 'Hills'),
+          sourceUrl: 'https://www.masssheriffs.example.org/berkshire',
+          quote: 'Berkshire County Sheriff Casey Hills',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ma-msa-sheriffs',
+          unit: { state: 'MA', name: 'Barnstable County', kind: 'county', county: null },
+          officeTitle: 'Sheriff',
+          holder: syntheticHolder('Riley Cape', 'Riley', 'Cape'),
+          sourceUrl: 'https://www.masssheriffs.example.org/barnstable',
+          quote: 'Barnstable County Sheriff Riley Cape',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'va-elect-local-schedules',
+          unit: { state: 'VA', name: 'Colonial', kind: 'special_district', county: null },
+          officeTitle: 'Soil and Water Conservation District Directors',
+          bodyName: 'Soil and Water Conservation District Directors',
+          termYears: 4,
+          sourceUrl: 'https://www.elections.virginia.example.gov/SWCD_27_39.pdf',
+          quote: 'Colonial 4 year term',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ny-monroe-legislature',
+          unit: { state: 'NY', name: 'Monroe County', kind: 'county', county: null },
+          officeTitle: 'County Legislator',
+          bodyName: 'County Legislature',
+          seat: 'District 29',
+          holder: syntheticHolder('Taylor Genesee', 'Taylor', 'Genesee'),
+          sourceUrl: 'https://www.monroecounty.example.gov/legislature',
+          quote: 'District 29 | Taylor Genesee',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ny-monroe-legislature',
+          unit: { state: 'NY', name: 'Monroe County', kind: 'county', county: null },
+          officeTitle: 'County Legislator',
+          bodyName: 'County Legislature',
+          seat: 'District 30',
+          holder: syntheticHolder('Drew Outbound', 'Drew', 'Outbound'),
+          sourceUrl: 'https://www.monroecounty.example.gov/legislature',
+          quote: 'District 30 | Drew Outbound',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'tn-memphis-council',
+          unit: { state: 'TN', name: 'Memphis', kind: 'city', county: 'Shelby' },
+          officeTitle: 'City Council Member',
+          bodyName: 'City Council',
+          seat: 'Super District 8, Position 2',
+          holder: syntheticHolder('Jordan Bluff', 'Jordan', 'Bluff'),
+          sourceUrl: 'https://memphistn.example.gov/city-council/',
+          quote: 'Super District 8, Position 2 | Jordan Bluff',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'va-fairfax-school-board',
+          unit: {
+            state: 'VA',
+            name: 'Fairfax County Public Schools',
+            kind: 'school_district',
+            county: 'Fairfax',
+          },
+          officeTitle: 'School Board Member',
+          bodyName: 'School Board',
+          seat: 'Braddock District',
+          holder: syntheticHolder('Avery Braddock', 'Avery', 'Braddock'),
+          sourceUrl: 'https://www.fcps.example.edu/school-board',
+          quote: 'Braddock District | Avery Braddock',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'il-cook-democratic-committeepersons',
+          unit: { state: 'IL', name: 'Cook County Democratic Party', kind: null, county: null },
+          officeTitle: 'Township Committeeperson, Barrington Township',
+          seat: 'Barrington Township',
+          holder: syntheticHolder('Quinn Cook', 'Quinn', 'Cook'),
+          sourceUrl: 'https://www.cookcountydems.example.com/committeepersons',
+          quote: 'Barrington Township | Quinn Cook',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ut-democratic-county-officers',
+          unit: {
+            state: 'ID',
+            name: 'Ada County Democratic Party',
+            kind: null,
+            county: null,
+          },
+          officeTitle: 'County Party Vice Chair',
+          seat: 'Ada County',
+          holder: syntheticHolder('Pat Wasatch', 'Pat', 'Wasatch'),
+          sourceUrl: 'https://utahdemocrats.example.org/county-parties',
+          quote: 'Ada County Vice Chair | Pat Wasatch',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ma-democratic-local-committee-chairs',
+          unit: { state: 'MA', name: 'Suffolk County Democratic Party', kind: null, county: null },
+          officeTitle: 'Democratic Town/Ward Committee Chair',
+          seat: 'Boston Ward 5',
+          holder: syntheticHolder('Sam Beacon', 'Sam', 'Beacon'),
+          sourceUrl: 'https://massdems.example.org/local-committees',
+          quote: 'Boston Ward 5 Chair | Sam Beacon',
+          readOn: TODAY,
+        }),
+      ],
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+
+    expect(placed.holdings.map((h) => [h.officeKey, h.name, h.seatLabel])).toEqual([
+      ['fl-pd-1', 'Morgan Gulf', 'Judicial Circuit 1'],
+      ['ma-berkshire-sheriff', 'Casey Hills', null],
+      ['ma-barnstable-sheriff', 'Riley Cape', null],
+      ['ny-monroe-leg', 'Taylor Genesee', 'District 29'],
+      ['tn-memphis-council', 'Jordan Bluff', 'Super District 8, Position 2'],
+      ['va-fairfax-sb-braddock', 'Avery Braddock', 'Braddock District'],
+      ['il-cook-ward-twp', 'Quinn Cook', 'Barrington Township'],
+      ['id-ada-officer', 'Pat Wasatch', 'Ada County'],
+      ['ma-suffolk-ward-town', 'Sam Beacon', 'Boston Ward 5'],
+    ]);
+    expect(placed.facts.some((f) => f.key === 'va-colonial-swcd' && f.field === 'term_years')).toBe(
+      true,
+    );
+    expect(placed.counts['seat_unknown']).toBe(1);
+    expect(placed.counts['unit_unmatched'] ?? 0).toBe(0);
+  });
+
+  it('disambiguates Midwest bare townships and Ohio school districts strictly by county and legal class', () => {
+    const ohUnits = [
+      { source_key: 'census:391030', kind: 'county' as const, name: 'Medina County', state: 'OH' },
+      { source_key: 'census:391510', kind: 'county' as const, name: 'Stark County', state: 'OH' },
+      {
+        source_key: 'census:391550',
+        kind: 'county' as const,
+        name: 'Trumbull County',
+        state: 'OH',
+      },
+      { source_key: 'census:391150', kind: 'county' as const, name: 'Morgan County', state: 'OH' },
+      {
+        source_key: 'census:390310',
+        kind: 'county' as const,
+        name: 'Coshocton County',
+        state: 'OH',
+      },
+      {
+        source_key: 'census:391170',
+        kind: 'county' as const,
+        name: 'Morrow County',
+        state: 'OH',
+      },
+      // Medina County townships & duplicate-named townships in other Ohio counties
+      {
+        source_key: 'census:391031',
+        kind: 'township' as const,
+        name: 'Homer township',
+        state: 'OH',
+        county: 'Medina County',
+      },
+      {
+        source_key: 'census:391151',
+        kind: 'township' as const,
+        name: 'Homer township',
+        state: 'OH',
+        county: 'Morgan County',
+      },
+      {
+        source_key: 'census:391032',
+        kind: 'township' as const,
+        name: 'Lafayette township',
+        state: 'OH',
+        county: 'Medina County',
+      },
+      {
+        source_key: 'census:390311',
+        kind: 'township' as const,
+        name: 'Lafayette township',
+        state: 'OH',
+        county: 'Coshocton County',
+      },
+      {
+        source_key: 'census:391033',
+        kind: 'township' as const,
+        name: 'Liverpool township',
+        state: 'OH',
+        county: 'Medina County',
+      },
+      {
+        source_key: 'census:390291',
+        kind: 'township' as const,
+        name: 'Liverpool township',
+        state: 'OH',
+        county: 'Columbiana County',
+      },
+      // Medina city + Medina township collision inside the same county
+      {
+        source_key: 'census:391034',
+        kind: 'city' as const,
+        name: 'Medina city',
+        state: 'OH',
+        county: 'Medina County',
+      },
+      {
+        source_key: 'census:391035',
+        kind: 'township' as const,
+        name: 'Medina township',
+        state: 'OH',
+        county: 'Medina County',
+      },
+      // Stark County townships + cross-county twins
+      {
+        source_key: 'census:391511',
+        kind: 'township' as const,
+        name: 'Bethlehem township',
+        state: 'OH',
+        county: 'Stark County',
+      },
+      {
+        source_key: 'census:390312',
+        kind: 'township' as const,
+        name: 'Bethlehem township',
+        state: 'OH',
+        county: 'Coshocton County',
+      },
+      {
+        source_key: 'census:391512',
+        kind: 'township' as const,
+        name: 'Jackson township',
+        state: 'OH',
+        county: 'Stark County',
+      },
+      {
+        source_key: 'census:390791',
+        kind: 'township' as const,
+        name: 'Jackson township',
+        state: 'OH',
+        county: 'Jackson County',
+      },
+      // Trumbull County townships + cross-county twins
+      {
+        source_key: 'census:391551',
+        kind: 'township' as const,
+        name: 'Bloomfield township',
+        state: 'OH',
+        county: 'Trumbull County',
+      },
+      {
+        source_key: 'census:390792',
+        kind: 'township' as const,
+        name: 'Bloomfield township',
+        state: 'OH',
+        county: 'Jackson County',
+      },
+      {
+        source_key: 'census:391552',
+        kind: 'township' as const,
+        name: 'Liberty township',
+        state: 'OH',
+        county: 'Trumbull County',
+      },
+      {
+        source_key: 'census:390411',
+        kind: 'township' as const,
+        name: 'Liberty township',
+        state: 'OH',
+        county: 'Delaware County',
+      },
+      {
+        source_key: 'census:391553',
+        kind: 'township' as const,
+        name: 'Newton township',
+        state: 'OH',
+        county: 'Trumbull County',
+      },
+      {
+        source_key: 'census:391091',
+        kind: 'township' as const,
+        name: 'Newton township',
+        state: 'OH',
+        county: 'Miami County',
+      },
+      {
+        source_key: 'census:391554',
+        kind: 'township' as const,
+        name: 'Vernon township',
+        state: 'OH',
+        county: 'Trumbull County',
+      },
+      {
+        source_key: 'census:390271',
+        kind: 'township' as const,
+        name: 'Vernon township',
+        state: 'OH',
+        county: 'Clinton County',
+      },
+      // Ohio school districts across Medina, Morrow, and Stark counties
+      {
+        source_key: 'census:391036',
+        kind: 'school_district' as const,
+        name: 'Highland Local School District',
+        state: 'OH',
+        county: 'Medina County',
+      },
+      {
+        source_key: 'census:391171',
+        kind: 'school_district' as const,
+        name: 'Highland Local School District',
+        state: 'OH',
+        county: 'Morrow County',
+      },
+      {
+        source_key: 'census:391513',
+        kind: 'school_district' as const,
+        name: 'Canton Local School District',
+        state: 'OH',
+        county: 'Stark County',
+      },
+      {
+        source_key: 'census:391514',
+        kind: 'school_district' as const,
+        name: 'Canton City School District',
+        state: 'OH',
+        county: 'Stark County',
+      },
+      {
+        source_key: 'census:391515',
+        kind: 'school_district' as const,
+        name: 'Jackson Local School District',
+        state: 'OH',
+        county: 'Stark County',
+      },
+      {
+        source_key: 'census:391071',
+        kind: 'school_district' as const,
+        name: 'Coldwater Exempted Village School District',
+        state: 'OH',
+        county: 'Mercer County',
+      },
+    ];
+
+    // Medina County bare townships
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Homer', unit_kind: 'township', unit_county: 'Medina' },
+        ohUnits,
+      ),
+    ).toBe('census:391031');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Lafayette', unit_kind: 'township', unit_county: 'Medina' },
+        ohUnits,
+      ),
+    ).toBe('census:391032');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Liverpool', unit_kind: 'township', unit_county: 'Medina' },
+        ohUnits,
+      ),
+    ).toBe('census:391033');
+
+    // Stark County bare townships
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Bethlehem', unit_kind: 'township', unit_county: 'Stark' },
+        ohUnits,
+      ),
+    ).toBe('census:391511');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Jackson', unit_kind: 'township', unit_county: 'Stark' },
+        ohUnits,
+      ),
+    ).toBe('census:391512');
+
+    // Trumbull County bare townships
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Bloomfield', unit_kind: 'township', unit_county: 'Trumbull' },
+        ohUnits,
+      ),
+    ).toBe('census:391551');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Liberty', unit_kind: 'township', unit_county: 'Trumbull' },
+        ohUnits,
+      ),
+    ).toBe('census:391552');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Newton', unit_kind: 'township', unit_county: 'Trumbull' },
+        ohUnits,
+      ),
+    ).toBe('census:391553');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Vernon', unit_kind: 'township', unit_county: 'Trumbull' },
+        ohUnits,
+      ),
+    ).toBe('census:391554');
+
+    // Bare township with unit_kind: null resolves when office_title clearly names a township office
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Medina',
+          unit_kind: null,
+          unit_county: 'Medina',
+          office_title: 'Township Trustee',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391035');
+
+    // Negative ambiguity guard: bare name with ambiguous unit_kind and non-township title NEVER
+    // collides with city/township/county in the same county
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Medina',
+          unit_kind: null,
+          unit_county: 'Medina',
+          office_title: 'Trustee',
+        },
+        ohUnits,
+      ),
+    ).toBeNull();
+
+    // Negative ambiguity guard: bare township without county fails closed across duplicate counties
+    expect(matchDirectoryUnit({ unit_name: 'Homer', unit_kind: 'township' }, ohUnits)).toBeNull();
+
+    // Negative cross-county guard: never match a township in a different county
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Homer', unit_kind: 'township', unit_county: 'Stark' },
+        ohUnits,
+      ),
+    ).toBeNull();
+
+    // Ohio Local, City, and Exempted Village School Districts with county + legal-class guards
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Highland Local School District',
+          unit_kind: 'school_district',
+          unit_county: 'Medina',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391036');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Highland LSD',
+          unit_kind: 'school_district',
+          unit_county: 'Medina',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391036');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Highland School District',
+          unit_kind: 'school_district',
+          unit_county: 'Medina',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391036');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Canton Local School District',
+          unit_kind: 'school_district',
+          unit_county: 'Stark',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391513');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Canton City School District',
+          unit_kind: 'school_district',
+          unit_county: 'Stark',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391514');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Coldwater EVSD',
+          unit_kind: 'school_district',
+          unit_county: 'Mercer',
+        },
+        ohUnits,
+      ),
+    ).toBe('census:391071');
+    // Explicit conflicting school legal classes (City vs Local) must never cross-match
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Jackson City School District',
+          unit_kind: 'school_district',
+          unit_county: 'Stark',
+        },
+        ohUnits,
+      ),
+    ).toBeNull();
+    // Ambiguous duplicate Local School District without county must fail closed
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Highland Local School District', unit_kind: 'school_district' },
+        ohUnits,
+      ),
+    ).toBeNull();
+  });
+
+  it('resolves California SDUSD and OCDE school districts without grade-level or cross-county collisions', () => {
+    const caSchoolUnits = [
+      {
+        source_key: 'census:060730',
+        kind: 'county' as const,
+        name: 'San Diego County',
+        state: 'CA',
+      },
+      { source_key: 'census:060590', kind: 'county' as const, name: 'Orange County', state: 'CA' },
+      {
+        source_key: 'census:060250',
+        kind: 'county' as const,
+        name: 'Imperial County',
+        state: 'CA',
+      },
+      {
+        source_key: 'census:061110',
+        kind: 'county' as const,
+        name: 'Ventura County',
+        state: 'CA',
+      },
+      {
+        source_key: 'census:060731',
+        kind: 'school_district' as const,
+        name: 'San Diego City Unified School District',
+        state: 'CA',
+        county: 'San Diego County',
+      },
+      {
+        source_key: 'census:060591',
+        kind: 'school_district' as const,
+        name: 'Fullerton Elementary School District',
+        state: 'CA',
+        county: 'Orange County',
+      },
+      {
+        source_key: 'census:060592',
+        kind: 'school_district' as const,
+        name: 'Fullerton Joint Union High School District',
+        state: 'CA',
+        county: 'Orange County',
+      },
+      {
+        source_key: 'census:060593',
+        kind: 'school_district' as const,
+        name: 'Magnolia Elementary School District',
+        state: 'CA',
+        county: 'Orange County',
+      },
+      {
+        source_key: 'census:060251',
+        kind: 'school_district' as const,
+        name: 'Magnolia Union Elementary School District',
+        state: 'CA',
+        county: 'Imperial County',
+      },
+      {
+        source_key: 'census:060594',
+        kind: 'school_district' as const,
+        name: 'Ocean View Elementary School District',
+        state: 'CA',
+        county: 'Orange County',
+      },
+      {
+        source_key: 'census:061111',
+        kind: 'school_district' as const,
+        name: 'Ocean View Elementary School District',
+        state: 'CA',
+        county: 'Ventura County',
+      },
+    ];
+
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'San Diego Unified School District',
+          unit_kind: 'school_district',
+          unit_county: 'San Diego',
+        },
+        caSchoolUnits,
+      ),
+    ).toBe('census:060731');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Fullerton School District',
+          unit_kind: 'school_district',
+          unit_county: 'Orange',
+        },
+        caSchoolUnits,
+      ),
+    ).toBe('census:060591');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Fullerton Joint Union High School District',
+          unit_kind: 'school_district',
+          unit_county: 'Orange',
+        },
+        caSchoolUnits,
+      ),
+    ).toBe('census:060592');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Magnolia School District',
+          unit_kind: 'school_district',
+          unit_county: 'Orange',
+        },
+        caSchoolUnits,
+      ),
+    ).toBe('census:060593');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Ocean View School District',
+          unit_kind: 'school_district',
+          unit_county: 'Orange',
+        },
+        caSchoolUnits,
+      ),
+    ).toBe('census:060594');
+    // Without county, Ocean View across Orange and Ventura stays ambiguous
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Ocean View School District', unit_kind: 'school_district' },
+        caSchoolUnits,
+      ),
+    ).toBeNull();
+  });
+
+  it('places Iowa County Party Chair rows onto the county party-committee office', () => {
+    const unitOffices = [
+      {
+        slug: 'ia-polk-dem-precinct-member',
+        jurisdictionKey: 'party:IA:19153:democratic',
+        officeTypeId: 'party-precinct-committee',
+        seats: 2,
+        label: null,
+      },
+      {
+        slug: 'ia-polk-dem-county-chair',
+        jurisdictionKey: 'party:IA:19153:democratic',
+        officeTypeId: 'party-committee',
+        seats: 1,
+        label: null,
+      },
+    ];
+    const records = new Map([
+      [
+        'ia-polk-dem-precinct-member',
+        {
+          title: 'Polk County Democratic Party Precinct Committee Member',
+          placeholder: false,
+          district_key: 'county_approx:party:IA:19153:democratic',
+        },
+      ],
+      [
+        'ia-polk-dem-county-chair',
+        {
+          title: 'Polk County Democratic Party County Chair',
+          placeholder: false,
+          district_key: 'county_approx:party:IA:19153:democratic',
+        },
+      ],
+    ]);
+
+    expect(
+      matchPartyOffice({
+        officeTitle: 'County Party Chair',
+        seat: 'Polk County',
+        unitName: 'Polk County Democratic Party',
+        unitOffices,
+        records,
+      }),
+    ).toEqual({ slug: 'ia-polk-dem-county-chair', seat: 'Polk County' });
   });
 });

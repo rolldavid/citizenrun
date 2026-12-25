@@ -15,6 +15,7 @@ import {
 } from '../../dates.ts';
 import type { HolidayCalendar } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { mdLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -418,7 +419,6 @@ export const mdSchoolsPart: StateRulesPart = {
     }
     return boardTracks(contest, holidays(yearOf(contest.date)));
   },
-  // The canvass sections were not read for a computable date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => mdLocalCertification(contest),
   runPlan: schoolRunPlan,
 };

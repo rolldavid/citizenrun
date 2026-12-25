@@ -2,6 +2,7 @@
 // escaped HTML fragments, or plain text the caller escapes.
 import {
   assertNever,
+  contactLinkLabel,
   dealLine,
   formatDate,
   formatLocalTime,
@@ -10,12 +11,16 @@ import {
   isAbout,
   officePlace,
   partyLabel,
+  payMinimum,
+  payMinimumSentence,
+  seatsNotKnown,
 } from '@citizenrun/shared';
 import type {
   CandidacyStatus,
   OfficeDetail,
   OfficeRef,
   OfficeSummary,
+  PersonDetail,
   TFunction,
 } from '@citizenrun/shared';
 import { escapeHtml, isSafeHref } from '../escape.ts';
@@ -66,7 +71,12 @@ export function heroImg(
   );
 }
 
+/**
+ * The pay sentence, "up to" where only the law's maximum is known. Where only its minimum is, the pay
+ * is not known, and the minimum follows as the law's, with its words and their source (D-1111).
+ */
 function payFact(detail: OfficeDetail, t: TFunction): string {
+  const { payMaxCents, payMaxPeriod } = detail;
   const [pay = ''] = dealLine(
     {
       pay: {
@@ -80,11 +90,30 @@ function payFact(detail: OfficeDetail, t: TFunction): string {
       hours: { perWeek: null, fullTime: null, about: false },
       impact: null,
       votes: { value: null, about: false },
+      payMax:
+        detail.payAnnualCents !== null || payMaxCents === null || payMaxPeriod === null
+          ? null
+          : { cents: payMaxCents, period: payMaxPeriod },
     },
     t,
     LOCALE,
   );
-  return escapeHtml(pay);
+  const minimum = payMinimum(detail);
+  if (minimum === null) {
+    return escapeHtml(pay);
+  }
+  const parts = [escapeHtml(pay), escapeHtml(payMinimumSentence(minimum, t, LOCALE))];
+  const proof = detail.fieldMeta.payMinCents;
+  if (proof !== undefined) {
+    if (proof.quote !== null) {
+      parts.push(escapeHtml(t('common:ui.sources.quote', { quote: proof.quote })));
+    }
+    const domain = proof.sourceUrl === null ? null : sourceDomain(proof.sourceUrl);
+    if (proof.sourceUrl !== null && domain !== null) {
+      parts.push(heroLink(proof.sourceUrl, domain, 'os-hero__source'));
+    }
+  }
+  return parts.join(' ');
 }
 
 function electionFact(detail: OfficeDetail, t: TFunction): string {
@@ -218,11 +247,104 @@ function candidateLine(name: string, status: CandidacyStatus, t: TFunction): str
 }
 
 /**
+ * The official pages of the office's governing body as one line of links, written as every source
+ * link of a hero is; '' where the office has neither (D-1110).
+ */
+export function officialLinks(detail: OfficeDetail, t: TFunction): string {
+  const links: string[] = [];
+  if (detail.bodyPageUrl !== null) {
+    links.push(heroLink(detail.bodyPageUrl, t('office:links.bodyPage'), 'os-hero__source'));
+  }
+  if (detail.contactUrl !== null) {
+    links.push(
+      heroLink(detail.contactUrl, contactLinkLabel(detail.jurisdiction, t), 'os-hero__source'),
+    );
+  }
+  return links.length === 0 ? '' : `<p class="os-hero__note">${links.join(' · ')}</p>`;
+}
+
+/**
+ * What the page of an office says first once its government has ended (D-1111): the last day, the
+ * successor where a source gives one, linked to the same office there, and the source of the day.
+ * '' for every other office.
+ */
+export function endedNotice(detail: OfficeDetail, t: TFunction): string {
+  const { ended } = detail;
+  if (ended === null) {
+    return '';
+  }
+  const { successor, fieldMeta } = ended;
+  const parts = [
+    escapeHtml(t('office:notice.ended', { date: formatDate(ended.on, LOCALE, 'long') })),
+  ];
+  if (successor !== null) {
+    const place = officePlace(successor.name, successor.state);
+    parts.push(escapeHtml(t('office:notice.successor', { place })));
+    if (successor.office !== null) {
+      const words = t('office:notice.successorOffice', { office: successor.office.title });
+      parts.push(`<a href="/office/${escapeHtml(successor.office.slug)}">${escapeHtml(words)}</a>`);
+    }
+  }
+  for (const url of new Set([fieldMeta.on?.sourceUrl, fieldMeta.successor?.sourceUrl])) {
+    const domain = url == null ? null : sourceDomain(url);
+    if (url != null && domain !== null) {
+      parts.push(heroLink(url, t('office:notice.source', { domain }), null));
+    }
+  }
+  return `<p class="os-hero__note os-hero__link">${parts.join(' ')}</p>`;
+}
+
+/**
+ * The holders as one line: the names, then how many seats have a holder nobody can name. Where the
+ * number of seats is not known, the sentence of the app's page that says so follows. Of an office
+ * whose government has ended nothing is said to be still looked for (D-1111).
+ */
+function holdersText(names: readonly string[], detail: OfficeDetail, t: TFunction): string {
+  const ended = detail.ended !== null;
+  const notKnown = ended ? 0 : detail.holdersNotKnown;
+  const parts = [...names];
+  if (names.length === 0) {
+    parts.push(
+      notKnown > 0 ? t('office:publicPage.holderNotKnown') : t('office:publicPage.noneListed'),
+    );
+  } else if (notKnown > 0) {
+    parts.push(t('office:publicPage.holdersNotKnown', { count: notKnown }));
+  }
+  const holders = parts.join(', ');
+  if (!seatsNotKnown(detail)) {
+    return holders;
+  }
+  // A name may end with the period of "Jr.".
+  const seats = ended ? t('office:holder.seatsNotKnownEnded') : t('office:holder.seatsNotKnown');
+  return `${holders}${holders.endsWith('.') ? '' : '.'} ${seats}`;
+}
+
+/**
  * The eight facts of the office hero, in 03e section 10.3's order. Officeholders and filed
- * candidates are people from public records; no user is ever named here (INV-56).
+ * candidates are people from public records; no user is ever named here (INV-56). An office whose
+ * government has ended has one: who held it last (D-1111).
  */
 export function officeFacts(detail: OfficeDetail, t: TFunction): OfficeFact[] {
-  const holders = detail.officeholders.map((holder) => holder.person.name);
+  if (detail.ended !== null) {
+    // Nothing of a run is offered for a government that has ended: who held the office is what stays.
+    return [
+      {
+        term: t('office:publicPage.factHoldersLast'),
+        definition: escapeHtml(
+          holdersText(
+            detail.officeholders.map(({ person }) => person.name),
+            detail,
+            t,
+          ),
+        ),
+      },
+    ];
+  }
+  const holders = detail.officeholders.map(({ person, termEndedOn }) =>
+    termEndedOn === null
+      ? person.name
+      : t('office:publicPage.holderTermEnded', { name: person.name }),
+  );
   const candidates = detail.candidates.map((candidacy) =>
     candidateLine(candidacy.person.name, candidacy.status, t),
   );
@@ -238,9 +360,7 @@ export function officeFacts(detail: OfficeDetail, t: TFunction): OfficeFact[] {
     },
     {
       term: t('office:publicPage.factHolders'),
-      definition: escapeHtml(
-        holders.length > 0 ? holders.join(', ') : t('office:publicPage.noneListed'),
-      ),
+      definition: escapeHtml(holdersText(holders, detail, t)),
     },
     {
       term: t('office:publicPage.factCandidates'),
@@ -290,4 +410,15 @@ export function personSubtitle(
 ): string {
   const base = `${office.title}, ${officePlace(office.jurisdictionName, office.state)}`;
   return party !== null && partisan === true ? `${base}, ${partyLabel(party, t)}` : base;
+}
+
+/** The seat that closed with its government, for a person who holds none now, or '' (D-1111). */
+export function closedSeatLine(seats: PersonDetail['seats'], t: TFunction): string {
+  const closed = seats.find((seat) => seat.governmentEndedOn !== null);
+  return closed === undefined || closed.governmentEndedOn === null
+    ? ''
+    : t('profile:publicPage.subtitleGovernmentEnded', {
+        office: personSubtitle(closed.office, null, null, t),
+        date: formatDate(closed.governmentEndedOn, LOCALE, 'long'),
+      });
 }

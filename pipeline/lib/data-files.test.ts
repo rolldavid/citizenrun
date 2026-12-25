@@ -43,6 +43,7 @@ import {
   loadRegistries,
   loadSnapshotSources,
   loadSources,
+  loadStatewideWikidata,
   loadTimezones,
   loadTraining,
   loadSearchSynonyms,
@@ -76,6 +77,13 @@ import {
   FinanceCalendarsFileSchema,
   financeCalendarProblems,
   loadFinanceCalendars,
+  BUNDLE_WITHHOLDS_FILE,
+  BundleWithholdsFileSchema,
+  activeBundleWithholds,
+  loadBundleWithholds,
+  SPECIAL_ELECTIONS_FILE,
+  SpecialElectionsFileSchema,
+  loadSpecialElections,
 } from './data-files.ts';
 import type {
   DataFileFinding,
@@ -158,9 +166,12 @@ describe('the register files', () => {
       loadParties(),
       loadWaveDates(),
       loadTraining(),
+      loadStatewideWikidata(),
     ]);
     expect(loaded).toHaveLength(Object.keys(REGISTER_FILES).length);
-    const [sources, , , , , , , nicknames, snapshots, timezones, parties] = loaded;
+    const [sources, , , , , , , nicknames, snapshots, timezones, parties, , , statewideWikidata] =
+      loaded;
+    expect(statewideWikidata.entries.length).toBeGreaterThanOrEqual(150);
     expect(sources.length).toBeGreaterThan(30);
     expect(Object.isFrozen(sources)).toBe(true);
     expect(Object.isFrozen(sources[0])).toBe(true);
@@ -245,14 +256,9 @@ describe('the register files', () => {
   it('records ci_status unknown everywhere and the state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
-    // The five hosts whose terms forbid reuse, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC
-    // and LegiScan (D-331), and the Colorado, Nebraska and Florida election offices, whose terms
-    // forbid automated collection and whose lists (the candidate lists and TRACER's candidate
-    // registrations) are read only from owner-saved copies (D-989, D-1005), and the Senate's eFD
-    // search, behind a terms gate (D-331 rule 2, D-942), and BoardDocs, CivicWeb, the CivicClerk
-    // portals and Municode Meetings, the meeting platforms that refuse collection (12b 1.8);
-    // robots.txt alone forbids none (D-982).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(19);
+    // Commercial/competitor directories, LDA hosts, Senate eFD search behind a terms gate,
+    // and meeting platforms that answer challenge pages (BoardDocs, CivicClerk portals).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(13);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -279,6 +285,7 @@ describe('the register files', () => {
       'ia-clarity-results',
       'ia-sos-results',
       'id-results',
+      'il-regional-enr',
       'il-sbe-results',
       'in-results',
       'ks-sos-results',
@@ -297,6 +304,7 @@ describe('the register files', () => {
       'nc-enrs',
       'nd-enr-results',
       'nd-results',
+      'ne-county-results',
       'ne-sos-results',
       'nh-sos-results',
       'nj-dos-results',
@@ -312,6 +320,7 @@ describe('the register files', () => {
       'sc-results',
       'sd-sos-results',
       'sd-sos-results-leg',
+      'smartresults',
       'tn-sos-results',
       'tx-sos-results',
       'tx-tlc-results',
@@ -698,12 +707,14 @@ describe('sourceHostRules', () => {
     expect(rules.forbiddenHosts).not.toContain('www2.census.gov');
     // The hosts of the state results exports, refused on election night (7.1 rule 6).
     expect([...rules.resultsHosts].sort()).toEqual([
+      'accessliberty.com',
       'acvote.alamedacountyca.gov',
       'alamedacountyca.gov',
       'api.resultsnd.sos.nd.gov',
       'app.enhancedvoting.com',
       'archive.sos.idaho.gov',
       'arkansas.tally-enr.com',
+      'countyelectionresults.nebraska.gov',
       'ct.elstats.civera.com',
       'ct.elstats3.civera.com',
       'data.capitol.texas.gov',
@@ -727,12 +738,15 @@ describe('sourceHostRules', () => {
       'enr.indianavoters.in.gov',
       'files.hawaii.gov',
       'historical.elections.virginia.gov',
+      'livevoterturnout.com',
       'miboecfr.nictusa.com',
       'nm.elstats.civera.com',
       'nm.elstats3.civera.com',
+      'platinumelectionresults.com',
       'records.sos.state.or.us',
       'results.elections.myflorida.com',
       'results.enr.clarityelections.com',
+      'results.gbsvote.com',
       'results.okelections.gov',
       'results.okelections.us',
       'results.saccounty.gov',
@@ -766,6 +780,7 @@ describe('sourceHostRules', () => {
       'www.elections.alaska.gov',
       'www.elections.il.gov',
       'www.enr-scvotes.org',
+      'www.livevoterturnout.com',
       'www.maine.gov',
       'www.michigan.gov',
       'www.nj.gov',
@@ -1516,6 +1531,7 @@ const DATA_FILE_LOADERS_FILES: Readonly<Record<string, true>> = Object.fromEntri
     'search-synonyms.yaml',
     'medsl-office-map.yaml',
     'office-types.yaml',
+    'bundle-withholds.yaml',
   ].map((file) => [file, true]),
 );
 
@@ -3312,5 +3328,114 @@ describe('crawl_host adapter primary URL uniqueness', () => {
   it('committed data/sources.yaml has no unallowlisted duplicate crawl_host adapter primary URLs', async () => {
     const sources = await loadSources();
     expect(findDuplicateAdapterUrls(sources)).toEqual([]);
+  });
+});
+
+describe('data/bundle-withholds.yaml', () => {
+  it('validates the committed bundle withholds file with no active withholds', async () => {
+    const entries = await loadBundleWithholds();
+    expect(entries).toEqual([]);
+    expect(activeBundleWithholds(entries, '2027-01-07')).toEqual([]);
+  });
+
+  it('rejects non-withholdable files, invalid calendar dates, extra fields and duplicate entries', () => {
+    const valid = [
+      '- file: results',
+      '  reason: Hold out results until upstream state recovery finishes.',
+      "  expires_on: '2027-01-07'",
+    ].join('\n');
+    expect(problemsOf(valid, BundleWithholdsFileSchema)).toEqual([]);
+    expect(problemsOf('[]\n', BundleWithholdsFileSchema)).toEqual([]);
+
+    for (const disallowed of ['people', 'forms', 'offices', 'jurisdictions', 'elections']) {
+      const yaml = [
+        `- file: ${disallowed}`,
+        '  reason: Should be refused.',
+        "  expires_on: '2027-01-07'",
+      ].join('\n');
+      expect(problemsOf(yaml, BundleWithholdsFileSchema), disallowed).not.toEqual([]);
+    }
+
+    // Invalid calendar date and unexpected field are refused.
+    expect(
+      problemsOf(
+        "- file: results\n  reason: Bad date.\n  expires_on: '2027-02-30'\n",
+        BundleWithholdsFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(problemsOf(`${valid}\n  extra: nope\n`, BundleWithholdsFileSchema)).not.toEqual([]);
+
+    // Duplicate file entries are refused.
+    expect(problemsOf(`${valid}\n${valid}\n`, BundleWithholdsFileSchema)).not.toEqual([]);
+  });
+
+  it('returns an empty list when bundle-withholds.yaml is absent and loads custom files', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-withholds-'));
+    try {
+      await expect(loadBundleWithholds(dir)).resolves.toEqual([]);
+      await writeFile(
+        join(dir, BUNDLE_WITHHOLDS_FILE),
+        "- file: results\n  reason: Temporary hold.\n  expires_on: '2027-01-07'\n",
+      );
+      const loaded = await loadBundleWithholds(dir);
+      expect(loaded).toEqual([
+        { file: 'results', reason: 'Temporary hold.', expires_on: '2027-01-07' },
+      ]);
+      expect(Object.isFrozen(loaded)).toBe(true);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/special-elections.yaml', () => {
+  it('validates the committed special elections file and returns frozen entries', async () => {
+    const entries = await loadSpecialElections();
+    expect(entries).toHaveLength(50);
+    expect(Object.isFrozen(entries)).toBe(true);
+    expect(Object.isFrozen(entries[0])).toBe(true);
+  });
+
+  it('rejects duplicate ids, filing closes after election, http urls, and missing target keys', () => {
+    const valid = [
+      '- id: zz-2027-sample-special',
+      '  state: ZZ',
+      "  election_date: '2027-04-06'",
+      '  target:',
+      '    office_type_id: state-senate',
+      "    district_key: 'tiger:sldu:99001'",
+      '  filing:',
+      '    - track: nonpartisan',
+      "      opens_on: '2027-01-05'",
+      "      closes_on: '2027-01-12'",
+      "      closes_time: '17:00'",
+      '  source_url: https://elections.example.gov/special-2027',
+      "  quote: 'Sample District 1 special election on April 6, 2027.'",
+      "  verified_on: '2026-12-24'",
+    ].join('\n');
+    expect(problemsOf(valid, SpecialElectionsFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, SpecialElectionsFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(valid.replace('2027-01-12', '2027-04-10'), SpecialElectionsFileSchema),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(valid.replace('https://', 'http://'), SpecialElectionsFileSchema),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("    district_key: 'tiger:sldu:99001'\n", ''),
+        SpecialElectionsFileSchema,
+      ),
+    ).not.toEqual([]);
+  });
+
+  it('returns an empty list when special-elections.yaml is absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-specials-'));
+    try {
+      await expect(loadSpecialElections(dir)).resolves.toEqual([]);
+      expect(SPECIAL_ELECTIONS_FILE).toBe('special-elections.yaml');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

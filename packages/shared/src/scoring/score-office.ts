@@ -35,6 +35,8 @@ export type OfficeScoringInput = {
   partisan: boolean | null;
   placeholder: boolean;
   seats: number;
+  /** offices.seats_known: false when `seats` states nothing (D-1111). */
+  seatsKnown: boolean;
   bodySize: number | null;
   seatsUpNext: number | null;
   termYears: number | null;
@@ -272,7 +274,7 @@ export function scoreOffice(
     }
     return scores;
   }
-  const holders = holdersUpNext(input.holders, input.seats, input.bodySize);
+  const holders = holdersUpNext(input.holders, input.seats, input.bodySize, input.seatsKnown);
   const measured = input.measuredTurnout ?? null;
   let window = filingWindowState(
     {

@@ -34,7 +34,7 @@ describe('or-sos-results', () => {
       status: 'export',
       resolver: 'inventory',
       certifiedLabel: null,
-      parserVersion: 1,
+      parserVersion: 2,
     });
   });
 
@@ -233,5 +233,59 @@ describe('or-sos-results', () => {
   it('rejects non-PDF bytes with ResultsFormatError', async () => {
     const raw = new TextEncoder().encode('not a pdf');
     await expect(SOURCE.parse(raw, '2024-11-05')).rejects.toThrow(ResultsFormatError);
+  });
+
+  it('preserves judicial districts across Position subheadings, merges (cont.) pages, and resets on new offices', () => {
+    const page1: PdfTextItem[] = [
+      item('November 5, 2024, General Election Abstract of Votes', 105, 739, 320),
+      item('Judge of the Circuit Court', 220, 701, 140),
+      item('4th District', 36, 682, 55),
+      item('Position 12', 36, 668, 55),
+      item('**Alpha', 140, 650, 35),
+      item('Misc.', 230, 650, 28),
+      item('County', 36, 636, 33),
+      item('Alex', 140, 636, 25),
+      item('Multnomah', 36, 622, 50),
+      item('1,000', 140, 622, 25),
+      item('10', 230, 622, 12),
+      item('Position 15', 36, 595, 55),
+      item('**Beta', 140, 577, 35),
+      item('Misc.', 230, 577, 28),
+      item('County', 36, 563, 33),
+      item('Blair', 140, 563, 25),
+      item('Multnomah', 36, 549, 50),
+      item('800', 140, 549, 20),
+      item('5', 230, 549, 10),
+    ];
+    const page2: PdfTextItem[] = [
+      item('November 5, 2024, General Election Abstract of Votes', 105, 739, 320),
+      item('Position 15 (cont.)', 36, 682, 95),
+      item('**Beta', 140, 664, 35),
+      item('Misc.', 230, 664, 28),
+      item('County', 36, 650, 33),
+      item('Blair', 140, 650, 25),
+      item('Clackamas', 36, 636, 50),
+      item('200', 140, 636, 20),
+      item('3', 230, 636, 10),
+    ];
+    const page3: PdfTextItem[] = [
+      item('November 5, 2024, General Election Abstract of Votes', 105, 739, 320),
+      // New office heading resets currentBaseDistrict so district does not leak.
+      item('Judge of the Supreme Court', 220, 701, 140),
+      item('Position 3', 36, 680, 55),
+      item('**Gamma', 140, 662, 35),
+      item('Misc.', 230, 662, 28),
+      item('County', 36, 648, 33),
+      item('Casey', 140, 648, 25),
+      item('Baker', 36, 634, 26),
+      item('400', 140, 634, 20),
+      item('2', 230, 634, 10),
+    ];
+    const tallies = parseOrPages([page1, page2, page3]);
+    expect(tallies.map((t) => [t.contestName, t.districtText, t.candidates[0]?.votes])).toEqual([
+      ['Judge of the Circuit Court', '4th District, Position 15', 1000],
+      ['Judge of the Circuit Court', '4th District, Position 12', 1000],
+      ['Judge of the Supreme Court', 'Position 3', 400],
+    ]);
   });
 });

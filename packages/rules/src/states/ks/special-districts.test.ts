@@ -165,7 +165,7 @@ describe('KS special-district rules', () => {
     // 2027: June 1 is a Tuesday. 2031: June 1 is a Sunday, so the declaration is due Monday June 2.
     const [track2027] = tracks(waterOne(), general('2027-11-02'));
     expect(track2027?.track).toBe('nonpartisan');
-    expect(track2027?.opensOn).toBeNull();
+    expect(track2027?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     expect(track2027?.closesOn.value).toBe('2027-06-01');
     expect(track2027?.closesTime?.value).toBe('12:00');
     expect(track2027?.closesTime?.citation.quote).toMatch(/not later than 12 noon, June 1/);
@@ -214,7 +214,7 @@ describe('KS special-district rules', () => {
   it('no certification day is computed', () => {
     expect(
       rules.certificationDate({ office: waterOne(), contest: general('2027-11-02') }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

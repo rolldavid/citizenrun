@@ -95,6 +95,11 @@ government_types:
             source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
             quote: 'be a citizen of the United States, a resident of the state'
             citation: 'N.Y. Public Officers Law § 3(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'holds no other city or county office'
@@ -173,6 +178,11 @@ government_types:
             value: 'a citizen of the United States and a resident of New York'
             source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
             quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
             citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions:
           - kind: 'outside_employment_ban'
@@ -258,6 +268,11 @@ government_types:
             source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
             quote: 'be a citizen of the United States, a resident of the state'
             citation: 'N.Y. Public Officers Law § 3(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'holds no other city or county office'
@@ -342,6 +357,11 @@ government_types:
             source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
             quote: 'be a citizen of the United States, a resident of the state'
             citation: 'N.Y. Public Officers Law § 3(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'not an employee of any city agency'
@@ -413,7 +433,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the village'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/VIL3-300/'
+            quote: 'and a resident of the village'
+            citation: 'N.Y. Village Law § 3-300(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -478,7 +503,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the village'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/VIL3-300/'
+            quote: 'and a resident of the village'
+            citation: 'N.Y. Village Law § 3-300(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -507,6 +537,15 @@ government_types:
           quote: 'At the general election in the year 2001 and each fourth year thereafter a mayor shall be elected by the electors of the city for a term of four years.'
           citation: 'Buffalo City Charter § 4-6'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -534,7 +573,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -563,6 +607,15 @@ government_types:
           quote: 'At the general election held in the year 2003 and every fourth year thereafter a comptroller shall be elected by the electors of the entire city for a term of four years.'
           citation: 'Buffalo City Charter § 7-2'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -580,7 +633,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -650,7 +708,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -720,7 +783,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -790,7 +858,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -860,7 +933,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -930,7 +1008,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1000,7 +1083,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1070,7 +1158,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1140,7 +1233,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1210,7 +1308,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1275,7 +1378,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1349,7 +1457,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1419,7 +1532,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1489,7 +1607,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1559,7 +1682,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1629,7 +1757,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1694,7 +1827,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1723,6 +1861,15 @@ government_types:
           quote: 'The city auditor shall be elected by the qualified electors of the city at the general election to be held on the first Tuesday following the first Monday in November in 1963 and each four (4) years thereafter.'
           citation: 'Syracuse City Charter § 5-504(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law'
+          citation: 'N.Y. Public Officers Law § 4'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1740,7 +1887,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1795,7 +1947,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1862,7 +2019,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1917,7 +2079,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1982,7 +2149,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2037,7 +2209,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2092,7 +2269,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2157,7 +2339,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2227,7 +2414,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2297,7 +2489,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2367,7 +2564,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2437,7 +2639,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2507,7 +2714,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2577,7 +2789,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2647,7 +2864,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2692,7 +2914,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2763,12 +2990,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
   - key: township
     kind: township
     unit_type_codes:
@@ -2832,7 +3064,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+          - kind: 'registered_voter'
+            value: 'elector of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN23/'
+            quote: 'Every elective officer of the town at the time of his election and throughout his term of office, shall be an elector of the town.'
+            citation: 'N.Y. Town Law § 23(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2885,7 +3127,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+          - kind: 'registered_voter'
+            value: 'elector of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN23/'
+            quote: 'Every elective officer of the town at the time of his election and throughout his term of office, shall be an elector of the town.'
+            citation: 'N.Y. Town Law § 23(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2937,7 +3189,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+          - kind: 'registered_voter'
+            value: 'elector of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN23/'
+            quote: 'Every elective officer of the town at the time of his election and throughout his term of office, shall be an elector of the town.'
+            citation: 'N.Y. Town Law § 23(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -3006,9 +3268,19 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+          - kind: 'registered_voter'
+            value: 'elector of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN23/'
+            quote: 'Every elective officer of the town at the time of his election and throughout his term of office, shall be an elector of the town.'
+            citation: 'N.Y. Town Law § 23(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false

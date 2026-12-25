@@ -31,7 +31,7 @@ const FINANCE_NOT_LISTED: Readonly<Record<string, string>> = {
   AK: 'challenge',
   AL: 'terms_unread',
   AZ: 'challenge',
-  CO: 'terms_forbid',
+  CO: 'unblocked_pending',
   HI: 'terms_unread',
   MA: 'terms_unread',
   ME: 'challenge',
@@ -39,7 +39,7 @@ const FINANCE_NOT_LISTED: Readonly<Record<string, string>> = {
   MO: 'terms_unread',
   MS: 'challenge',
   MT: 'unreachable',
-  NE: 'terms_forbid',
+  NE: 'unblocked_pending',
   NH: 'challenge',
   NJ: 'terms_unread',
   NV: 'challenge',
@@ -50,8 +50,8 @@ const FINANCE_NOT_LISTED: Readonly<Record<string, string>> = {
   TN: 'challenge',
 };
 
-/** The host of each finance agency named `terms_forbid` above, refused in the terms decisions. */
-const FINANCE_TERMS_FORBID_HOSTS: Readonly<Record<string, string>> = {
+/** Public government finance-agency hosts unblocked in the terms decisions file. */
+const FINANCE_UNBLOCKED_HOSTS: Readonly<Record<string, string>> = {
   CO: 'www.coloradosos.gov',
   NE: 'nadc.nebraska.gov',
 };
@@ -147,14 +147,14 @@ describe('the party, campaign-finance and other-public registries', () => {
     }
   });
 
-  it('refuse the hosts of the finance agencies whose terms forbid automated collection', async () => {
+  it('allow the unblocked public government finance agency hosts in the terms decisions', async () => {
     const rows = await readYamlFile(join(DIR, TERMS_DECISIONS_FILE), TermsDecisionsFileSchema);
-    const refused = new Set(
-      rows.filter((row) => row.decision === 'refuse').map((row) => row.host),
+    const allowed = new Set(
+      rows.filter((row) => row.decision === 'allow').map((row) => row.host),
     );
-    for (const [state, host] of Object.entries(FINANCE_TERMS_FORBID_HOSTS)) {
-      expect(FINANCE_NOT_LISTED[state], state).toBe('terms_forbid');
-      expect(refused.has(host), `${state} ${host}`).toBe(true);
+    for (const [state, host] of Object.entries(FINANCE_UNBLOCKED_HOSTS)) {
+      expect(FINANCE_NOT_LISTED[state], state).toBe('unblocked_pending');
+      expect(allowed.has(host), `${state} ${host}`).toBe(true);
     }
   });
 });

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { keepLinkOpener, resetStartLink, routeSystemLink } from '@/lib/start-link';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
@@ -13,6 +14,7 @@ import { resetRouterMock, routerCalls, setNavigatorReady, setRoute } from '@/tes
 import { resetSystemState, setBoot, setMinorEnded } from '../data/system-state';
 
 import { isCreateDialogOpen, resetCreateDialog } from './create-dialog-store';
+import { useGuardState } from './guard-state';
 import { useNavigationGuard } from './use-navigation-guard';
 
 // The window size jsdom starts with, restored after each test.
@@ -34,6 +36,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
+  resetStartLink();
   resetSessionPresence();
   resetSystemState();
   resetCreateDialog();
@@ -76,6 +79,38 @@ describe('useNavigationGuard', () => {
     await waitFor(() => {
       expect(routerCalls).toEqual([{ op: 'replace', path: '/welcome' }]);
     });
+  });
+
+  it('opens a link that came during the start over the screen the start ends on, once', async () => {
+    const opened: string[] = [];
+    keepLinkOpener((url) => {
+      opened.push(`${url} after ${String(routerCalls.length)}`);
+    });
+    routeSystemLink('fixture-scheme://messages', false);
+    setSessionPresence('absent');
+    renderHookWithClient(() => {
+      useNavigationGuard();
+    });
+    await settle();
+    expect(opened).toEqual([]);
+
+    act(() => {
+      setBoot('ready');
+    });
+    // The welcome screen takes Home's place first: a replace after the link would take the link's page.
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/welcome' }]);
+    });
+    await waitFor(() => {
+      expect(opened).toEqual(['fixture-scheme://messages after 1']);
+    });
+    act(() => {
+      setRoute('/messages');
+    });
+    await waitFor(() => {
+      expect(routerCalls.at(-1)).toEqual({ op: 'replace', path: '/sign-in?next=%2Fmessages' });
+    });
+    expect(opened).toHaveLength(1);
   });
 
   it('sends a visitor with no session from / to the welcome screen', async () => {
@@ -219,6 +254,37 @@ describe('useNavigationGuard', () => {
     await settle();
     expect(routerCalls).toEqual([]);
     expect(isCreateDialogOpen()).toBe(false);
+  });
+
+  it('turning a phone on its side keeps the create screen, and the next visit opens the dialog', async () => {
+    setViewport(400, 800);
+    setBoot('ready');
+    signedIn();
+    setRoute('/create');
+    const { result } = renderHookWithClient(() => {
+      useNavigationGuard();
+      return useGuardState();
+    });
+    await waitFor(() => {
+      expect(result.current.input.session.kind).toBe('ready');
+    });
+    act(() => {
+      setViewport(800, 400);
+    });
+    await waitFor(() => {
+      expect(result.current.input.breakpoint).toBe('medium');
+    });
+    expect(routerCalls).toEqual([]);
+    expect(isCreateDialogOpen()).toBe(false);
+
+    act(() => {
+      setRoute('/explore');
+    });
+    act(() => {
+      setRoute('/create');
+    });
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+    expect(isCreateDialogOpen()).toBe(true);
   });
 
   it('opens no dialog for a redirect to / from another path', async () => {

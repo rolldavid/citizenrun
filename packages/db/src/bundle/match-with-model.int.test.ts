@@ -391,7 +391,15 @@ describe('matchFilings with a filing matcher', () => {
       sent = [];
       const placed = await placeAll(rows);
       const { bundleId, result } = await run(placed.map((p) => p.filing));
-      const expected = { known: 0, matched: 0, created: 2, queued: 1, gone: 0, results_closed: 0 };
+      const expected = {
+        known: 0,
+        matched: 0,
+        created: 2,
+        queued: 1,
+        gone: 0,
+        results_closed: 0,
+        skipped: 0,
+      };
       expect(result.match).toEqual(expected);
       const [bundle] = await db.execute<{ match: unknown }>(
         sql`select stats -> 'match' as match from data_bundles where id = ${bundleId}::uuid`,

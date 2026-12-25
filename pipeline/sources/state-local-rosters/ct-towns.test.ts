@@ -101,9 +101,15 @@ describe('Connecticut municipal registers', () => {
       const cells = pages(book);
       const rows = ctPages(book, cells, day);
       expect(rows).toHaveLength(169 * book.size);
-      expect(JSON.stringify(rows)).not.toMatch(/@|\([DR]\)/);
+      expect(JSON.stringify(rows)).not.toMatch(/@/);
+      expect(rows?.[0]?.party).toBe('D');
       expect(rows?.[0]?.quote).toBe(
-        book.header + ' … ' + book.stamp + ' … Avery Example … Sample AA … ' + book.title + ' Re-e',
+        book.header +
+          ' … ' +
+          book.stamp +
+          ' … Avery Example … Sample AA (D) … ' +
+          book.title +
+          ' Re-e',
       );
       expect(ctPages(book, pages(book, 'Unkn'), day)).toEqual([]);
       expect(ctPages(book, pages(book, 'Appo'), day)).toEqual([]);
@@ -215,7 +221,12 @@ describe('Connecticut municipal registers', () => {
     for (const today of ['2026-12-19', '2026-12-28', '2027-01-06'])
       expect(ctHoldings({ ...f, today })).toEqual([]);
     expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-05')).not.toBeNull();
-    expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-06')).toBeNull();
+    expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-01')).not.toBeNull();
+    expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-06')).not.toBeNull();
+    expect(ctOfficer(clerk, 'Union', 'Avery Example', 'Elec', '2027-05-01')).toBeNull();
+    expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-11-01')).toBeNull();
+    expect(ctOfficer(registrar, 'Sample', 'Avery Example', 'Elec', '2027-01-05')).not.toBeNull();
+    expect(ctOfficer(registrar, 'Sample', 'Avery Example', 'Elec', '2027-01-06')).toBeNull();
     for (const change of [
       { quote: 'edited' },
       { as_of: '2026-12-20' },
@@ -285,6 +296,39 @@ describe('Connecticut municipal registers', () => {
       });
       expect((await readCtTown(ctx, book)).kind).toBe('format');
       expect((await readCtTown(ctx, { ...book })).kind).toBe('not_found');
+    }
+  });
+  it('keeps odd-year town clerks live past 2027-01-01 and 2027-01-06 while stopping registrars on 2027-01-06', () => {
+    for (const checkDay of ['2027-01-01', '2027-01-06'] as const) {
+      const f = fixture('Example');
+      const checkAt = checkDay + 'T09:00:00Z';
+      const rows = [
+        ctOfficer(clerk, 'Example', 'River Test', 'Re-e', checkDay),
+        ctOfficer(registrar, 'Example', 'Avery Example', 'Elec', checkDay),
+        ctOfficer(registrar, 'Example', 'Parker Fixture', 'Appo', checkDay),
+      ]
+        .filter((r) => r !== null)
+        .map(directoryHolderOf)
+        .filter((r) => r !== null);
+      const found = ctHoldings({
+        ...f,
+        today: checkDay,
+        read: {
+          ...f.read,
+          read_at: checkAt,
+          read_on: checkDay,
+          payload: { ...f.read.payload, rows },
+        },
+      });
+      if (checkDay === '2027-01-01') {
+        expect(found.map((h) => h.officeKey).sort()).toEqual([
+          registrar.key,
+          registrar.key,
+          clerk.key,
+        ]);
+      } else {
+        expect(found.map((h) => h.officeKey)).toEqual([clerk.key]);
+      }
     }
   });
 });
