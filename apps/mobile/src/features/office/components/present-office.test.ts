@@ -1602,7 +1602,7 @@ describe('the office in depth', () => {
     expect(
       presentHolders(fusion.office, fusion.officeholders, t, ctx, pageActions(), fusion.depth)[0]
         ?.person.tags,
-    ).toEqual([{ text: 'Democratic, working families', variant: 'neutral' }]);
+    ).toEqual([{ text: 'Democratic, Working families', variant: 'neutral' }]);
 
     const [each] = DEPTH.depth.holders;
     if (each === undefined) {

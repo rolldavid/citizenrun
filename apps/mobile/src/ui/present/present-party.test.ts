@@ -72,7 +72,7 @@ describe('presentPartyTags', () => {
   it('fusion', () => {
     // The main party, then each other line in the order sent, in one tag.
     expect(tagsOf({ party: 'democratic', fusion: ['working_families'], partisan: true })).toEqual({
-      tags: [{ text: 'Democratic, working families', variant: 'neutral' }],
+      tags: [{ text: 'Democratic, Working families', variant: 'neutral' }],
       note: null,
     });
     expect(
@@ -135,9 +135,9 @@ describe('presentPartyTags', () => {
   });
 
   it('minor party', () => {
-    // A key the catalog has no word for is stored data, shown as it is stored.
+    // A key the catalog has no word for is stored data, shown in its own words with a first capital.
     expect(tagsOf({ party: 'zz_harvest_party', partisan: true }).tags).toEqual([
-      { text: 'zz harvest party', variant: 'neutral' },
+      { text: 'Zz harvest party', variant: 'neutral' },
     ]);
   });
 });
@@ -152,7 +152,7 @@ describe('presentPartyFacts', () => {
       { text: 'Nonpartisan', variant: 'neutral' },
     ]);
     expect(presentPartyFacts({ ...FACTS, fusion: ['working_families'] }, t).tags).toEqual([
-      { text: 'Democratic, working families', variant: 'neutral' },
+      { text: 'Democratic, Working families', variant: 'neutral' },
     ]);
     expect(presentPartyFacts({ ...FACTS, party: null }, t).tags).toEqual([
       { text: 'Party not known yet', variant: 'unknown' },
