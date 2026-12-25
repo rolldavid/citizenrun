@@ -5,6 +5,7 @@
 import { aliasNameKey } from '../lib/data-files-records.ts';
 import type { RecordsAliasesFile } from '../lib/data-files.ts';
 import { localOption } from '../sources/legistar-model.ts';
+import { printedNameParts } from './minutes-people.ts';
 import { cutChars } from './openstates-build.ts';
 import { nameTokens } from './prior-office.ts';
 import { PersonMatchProposalRowSchema, RecordsMemberVoteRowSchema } from './rows.ts';
@@ -13,10 +14,70 @@ import type { z } from 'zod';
 
 export type MemberVoteRow = z.infer<typeof RecordsMemberVoteRowSchema>;
 
+/** A current holder of the local body eligible for unique-surname linking. */
+export type LocalVoteHolder = {
+  readonly person: string;
+  readonly name: string | null;
+  readonly lastName?: string | null;
+  readonly since?: string | null;
+};
+
 const CANDIDATES_MAX = 10;
 const SHARED_TOKENS_MAX = 10;
 const TOKEN_MAX = 40;
 const SOURCE_NAME_MAX = 200;
+
+const HOLDER_TITLE_WORDS: ReadonlySet<string> = new Set([
+  'MR',
+  'MRS',
+  'MS',
+  'MISS',
+  'DR',
+  'HON',
+  'HONORABLE',
+  'MAYOR',
+  'VICE',
+  'DEPUTY',
+  'PRO',
+  'TEM',
+  'TEMPORE',
+  'CHAIR',
+  'CHAIRMAN',
+  'CHAIRWOMAN',
+  'CHAIRPERSON',
+  'PRESIDENT',
+  'COUNCILMEMBER',
+  'COUNCILMAN',
+  'COUNCILWOMAN',
+  'COUNCILOR',
+  'COUNCILLOR',
+  'COUNCIL',
+  'MEMBER',
+  'MEMBERS',
+  'ALDERMAN',
+  'ALDERWOMAN',
+  'ALDERPERSON',
+  'ALDER',
+  'COMMISSIONER',
+  'SUPERVISOR',
+  'TRUSTEE',
+  'DIRECTOR',
+  'BOARDMEMBER',
+  'BOARD',
+  'SELECTMAN',
+  'SELECTWOMAN',
+  'SELECTPERSON',
+  'CLERK',
+  'TREASURER',
+  'SECRETARY',
+  'JUDGE',
+  'SQUIRE',
+  'JR',
+  'SR',
+  'II',
+  'III',
+  'IV',
+]);
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -26,12 +87,111 @@ function bump(counts: Record<string, number>, key: string, by = 1): void {
   counts[key] = (counts[key] ?? 0) + by;
 }
 
+function alphaTokens(name: string): string[] {
+  return name
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toUpperCase()
+    .replace(/[^A-Z ]/g, ' ')
+    .split(' ')
+    .filter((token) => token !== '');
+}
+
+type ParsedHolder = {
+  readonly person: string;
+  readonly given: readonly string[];
+  readonly family: string;
+  readonly since: string | null;
+};
+
+function parseHolderParts(holder: LocalVoteHolder): ParsedHolder | null {
+  const whole =
+    holder.name === null
+      ? []
+      : alphaTokens(holder.name).filter((token) => !HOLDER_TITLE_WORDS.has(token));
+  const lastTokens =
+    holder.lastName === null || holder.lastName === undefined ? [] : alphaTokens(holder.lastName);
+  const family = lastTokens.at(-1) ?? whole.at(-1);
+  if (family === undefined || family.length < 2) return null;
+  return {
+    person: holder.person,
+    given: whole.filter((token) => token !== family),
+    family,
+    since: holder.since ?? null,
+  };
+}
+
+/** Every printed given name or initial agrees with one of the holder's given names. */
+function givenNameAgrees(printed: readonly string[], holderGiven: readonly string[]): boolean {
+  return printed.every((token) =>
+    token.length === 1
+      ? holderGiven.some((given) => given.startsWith(token))
+      : holderGiven.some(
+          (given) => given === token || (given.length === 1 && token.startsWith(given)),
+        ),
+  );
+}
+
+function addDays(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+function holderActiveAt(
+  holder: ParsedHolder,
+  voteDate: string | null,
+  today: string | undefined,
+): boolean {
+  if (voteDate === null || today === undefined) return true;
+  if (holder.since !== null) return holder.since <= voteDate;
+  return voteDate >= addDays(today, -365) && voteDate <= today;
+}
+
 /**
- * The member votes of a local body: a vote row links when the alias table has an entry whose
- * `source_name` equals the row's name after trimming and collapsing spaces only (case and accents
- * kept; `aliasNameKey`) and that entry's person is in `allowed`; an alias whose person is not is
- * not used (`alias_not_in_body`, per name). A second row of one person on one roll call is
- * dropped (`duplicate_person_row`). A row whose item is not a kept roll call gives nothing.
+ * Resolves a voter name against current holders of the body using the unique-surname rule:
+ * - Accepts when exactly one eligible current holder shares the family name and every printed
+ *   given name or initial agrees.
+ * - When multiple current holders share the family name, refuses surname-only or ambiguous names
+ *   and accepts only when a full printed given name uniquely identifies one agreeing holder.
+ */
+function matchCurrentHolder(
+  rawName: string,
+  holders: readonly ParsedHolder[],
+  voteDate: string | null,
+  today: string | undefined,
+): string | null {
+  if (holders.length === 0) return null;
+  const printed = printedNameParts(rawName);
+  if (printed === null) return null;
+
+  const byFamily = new Map<string, ParsedHolder>();
+  for (const holder of holders) {
+    if (holder.family !== printed.family) continue;
+    if (!holderActiveAt(holder, voteDate, today)) continue;
+    byFamily.set(holder.person, holder);
+  }
+  if (byFamily.size === 0) return null;
+
+  if (byFamily.size === 1) {
+    const [sole] = [...byFamily.values()];
+    if (sole === undefined) return null;
+    return givenNameAgrees(printed.given, sole.given) ? sole.person : null;
+  }
+
+  // Shared family name: require at least one full given name token and a single agreeing holder.
+  if (!printed.given.some((token) => token.length > 1)) return null;
+  const agreeing = [...byFamily.values()].filter((holder) =>
+    givenNameAgrees(printed.given, holder.given),
+  );
+  return agreeing.length === 1 ? (agreeing[0]?.person ?? null) : null;
+}
+
+/**
+ * The member votes of a local body: a vote row links first through the state's alias table (when
+ * `source_name` equals `aliasNameKey(vote.person_name)` and that person is in `allowed`; an alias
+ * whose person is outside `allowed` is refused as `alias_not_in_body`), or automatically when
+ * exactly one eligible current holder of the body has the same family name and an agreeing given
+ * name (refusing ambiguous ties). A second row of one person on one roll call is dropped
+ * (`duplicate_person_row`). A row whose item is not a kept roll call gives nothing.
  * `linkedNames` maps each linked name (`aliasNameKey`) to its person.
  */
 export function linkLocalVotes(input: {
@@ -40,6 +200,9 @@ export function linkLocalVotes(input: {
   rollCallKeyOf: (itemId: string) => string | null;
   aliases: RecordsAliasesFile | null;
   allowed: ReadonlySet<string>;
+  holders?: readonly LocalVoteHolder[];
+  voteDateOf?: (itemId: string) => string | null;
+  today?: string;
 }): {
   memberVotes: MemberVoteRow[];
   linkedNames: ReadonlyMap<string, string>;
@@ -50,7 +213,15 @@ export function linkLocalVotes(input: {
   for (const entry of input.aliases ?? []) {
     aliasOf.set(aliasNameKey(entry.source_name), entry.person);
   }
+  const parsedHolders: ParsedHolder[] = [];
+  for (const holder of input.holders ?? []) {
+    if (!input.allowed.has(holder.person)) continue;
+    const parts = parseHolderParts(holder);
+    if (parts !== null) parsedHolders.push(parts);
+  }
+
   const linked = new Map<string, string>();
+  const linkedByUniqueSurname = new Set<string>();
   const notInBody = new Set<string>();
   const unlinked = new Set<string>();
   const rows = new Map<string, MemberVoteRow>();
@@ -59,16 +230,27 @@ export function linkLocalVotes(input: {
     const option = localOption(vote.value);
     if (rollCallKey === null || option === null) continue;
     const name = aliasNameKey(vote.person_name);
-    const person = aliasOf.get(name);
-    if (person === undefined) {
+    const aliasPerson = aliasOf.get(name);
+    let person: string | null = null;
+    if (aliasPerson !== undefined) {
+      if (!input.allowed.has(aliasPerson)) {
+        notInBody.add(name);
+        continue;
+      }
+      person = aliasPerson;
+    } else {
+      const voteDate = input.voteDateOf?.(vote.item_id) ?? null;
+      person = matchCurrentHolder(vote.person_name, parsedHolders, voteDate, input.today);
+      if (person !== null) {
+        linkedByUniqueSurname.add(name);
+      }
+    }
+    if (person === null) {
       unlinked.add(name);
       continue;
     }
-    if (!input.allowed.has(person)) {
-      notInBody.add(name);
-      continue;
-    }
     linked.set(name, person);
+    unlinked.delete(name);
     const key = `${rollCallKey}|${person}`;
     if (rows.has(key)) {
       bump(counts, 'duplicate_person_row');
@@ -85,6 +267,9 @@ export function linkLocalVotes(input: {
     );
   }
   bump(counts, 'names_linked', linked.size);
+  if (linkedByUniqueSurname.size > 0) {
+    bump(counts, 'names_linked_unique_surname', linkedByUniqueSurname.size);
+  }
   bump(counts, 'names_unlinked', unlinked.size + notInBody.size);
   bump(counts, 'alias_not_in_body', notInBody.size);
   bump(counts, 'member_votes', rows.size);
