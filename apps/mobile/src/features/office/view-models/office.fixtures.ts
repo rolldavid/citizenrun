@@ -751,6 +751,7 @@ const officeReadyData: OfficeReadyData = {
   where: { district: OFFICE.district, outline: OFFICE.outline, style: null, onOpen: noop },
   fieldReport: FIELD_REPORT_IDLE,
   onSignInToReport: null,
+  reportWaits: false,
   share: noop,
   shareMenu: fixtureShareMenu(),
   menu: fixtureItemMenu({ onShare: noop }),
@@ -1014,6 +1015,7 @@ export const officeSignedOut: OfficeViewModel = ready({
   signedIn: false,
   fieldReport: null,
   onSignInToReport: noop,
+  reportWaits: false,
   repostFlow: null,
 });
 
@@ -1836,6 +1838,7 @@ export const officeCandidatesSignedOut: OfficeViewModel = ready({
   signedIn: false,
   fieldReport: null,
   onSignInToReport: noop,
+  reportWaits: false,
   repostFlow: null,
 });
 
@@ -1922,6 +1925,7 @@ const loggedOutData: OfficeReadyData = {
   signedIn: false,
   fieldReport: null,
   onSignInToReport: noop,
+  reportWaits: false,
   repostFlow: null,
   declaredRunners: {
     entries: LOGGED_OUT_RUNNERS.map(declaredRunnerEntry),
