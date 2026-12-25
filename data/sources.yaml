@@ -39307,20 +39307,40 @@
   notes: 'refused on 2026-12-20: robots.txt of ricampaignfinance.com answered a Cloudflare captcha page (403) to the fetcher that day (state money survey); not requested again (D-087). The app links the page for people; no data is read. Rhode Island waits for an owner save (OI-local-fetches).'
 - id: sc-ethics-cf
   kind: dataset
-  name: 'South Carolina State Ethics Commission filing system'
+  name: 'South Carolina State Ethics Commission campaign finance JSON API'
   publisher: 'South Carolina State Ethics Commission'
-  url: https://ethicsfiling.sc.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Not read: the host sends visitors to a virtual waiting room; linked for people only.'
+  url: https://ethicsfiling.sc.gov/api/Candidate/Contribution/Search/
+  terms_url: https://ethics.sc.gov/
+  terms_read_on: 2026-12-24
+  basis: 'Public campaign finance disclosures served through the South Carolina State Ethics Commission JSON API with no commercial or reuse prohibition.'
   licence_spdx: null
   attribution: 'South Carolina State Ethics Commission'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: 2026-12-24
   ci_status: unknown
   state: SC
-  link_only: true
   hosts: [ethicsfiling.sc.gov]
-  notes: 'refused on 2026-12-20: https://ethicsfiling.sc.gov/ answered 302 to a queue-it virtual waiting room (nicsc.queue-it.net) that day (state money survey), a bot gate not waited out; not requested again (D-087). The app links the system for people; no data is read. South Carolina waits for an owner save (OI-local-fetches).'
+  fetch_class: api
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml.",
+    }
+  notes: 'Verified via plain HTTP POST on 2026-12-24: Candidate/Contribution/Search/, Candidate/Expenditure/Public/Get/All/Advanced/Campaign/Expenditures, Candidate/Report/Public/Campaign/Get/Reports (reportType=Any, electionType=Any), and Ethics/Get/Public/Candidate/Report/Details/Overview/<reportId> return JSON directly without a session or waiting room. Covers legislative, statewide, and local candidacies; contributor addresses are never stored.'
+  fields:
+    - contributionId
+    - officeRunId
+    - candidateId
+    - candidateName
+    - date
+    - amount
+    - officeName
+    - electionDate
+    - contributorName
+    - contributorOccupation
+    - group
+    - contributionDescription
+    - reportId
+    - lastUpdated
 - id: sd-sos-cf
   kind: dataset
   name: 'South Dakota campaign finance reporting system (committee search)'
@@ -62730,3 +62750,85 @@
     {
       none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived certified AllOfficeResults.csv packages.',
     }
+
+- id: mi-boe-cf
+  kind: dataset
+  name: 'Michigan Bureau of Elections campaign finance nightly exports'
+  publisher: 'Michigan Department of State, Bureau of Elections'
+  url: https://mi-boe.entellitrak.com/etk-mi-boe-prod/page.request.do?page=gov.mi.boe.component.cfrexport.page.cfrexportresults&pageSize=100&pageNumber=1&sortDirection=DESC&sortBy=year&type=
+  terms_url: https://www.michigan.gov/sos/elections/disclosure/cfr
+  terms_read_on: 2026-12-24
+  basis: 'Public campaign finance bulk ZIP exports published nightly by the Michigan Bureau of Elections on its Entellitrak export host.'
+  licence_spdx: null
+  attribution: 'Michigan Department of State, Bureau of Elections'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MI
+  hosts: [mi-boe.entellitrak.com]
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml.",
+    }
+  notes: 'Verified via plain HTTP on 2026-12-24: the Entellitrak export catalog returns JSON metadata (transactiontype, year, lastupdatedraw, download) for nightly cp1252 tab-separated ZIP archives. Candidate committees are filtered on com_type=Candidate with can_office_sought and can_district_sought; individual names and ZIP codes are hashed in memory and never stored.'
+  fields:
+    - cfr_com_id
+    - com_type
+    - com_legal_name
+    - doc_seq_no
+    - doc_type_desc
+    - contribution_id
+    - received_date
+    - amount
+    - contribtype
+    - f_name
+    - l_name
+    - employer
+    - occupation
+    - zip
+    - can_office_sought
+    - can_district_sought
+
+- id: tx-dallascf-transactions
+  kind: dataset
+  name: 'Dallas Campaign Finance Transactions (ndxz-gccx)'
+  publisher: 'City of Dallas'
+  url: https://www.dallasopendata.com/resource/ndxz-gccx.json
+  terms_url: https://www.dallasopendata.com/stories/s/ODP-Data-Policy/eswx-6mh7/
+  terms_read_on: 2026-12-24
+  basis: 'Open Data Commons Attribution License on the City of Dallas open data portal (www.dallasopendata.com). Queried strictly without contributor street, ZIP, or individual giver name.'
+  licence_spdx: null
+  attribution: 'City of Dallas'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: TX
+  robots_decisions:
+    - {
+        url: 'https://www.dallasopendata.com/resource/ndxz-gccx.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-24,
+      }
+  hosts: [www.dallasopendata.com]
+  fetch_class: api
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: 'Read by money-state for scope TX-DAL once the scope has a reviewed donor table: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml.',
+    }
+  notes: 'Socrata SoQL campaign finance transactions dataset on www.dallasopendata.com, updated daily. Queries select only candidate_name, record_type, transaction_date, amount, contact_type, entity_name, report_id, transaction_id, filing_date, office_sought, district, and election_date; street, ZIP, city, phone, and individual giver name columns are never requested.'
+  fields:
+    - candidate_name
+    - record_type
+    - transaction_date
+    - amount
+    - contact_type
+    - entity_name
+    - report_id
+    - transaction_id
+    - filing_date
+    - office_sought
+    - district
+    - election_date

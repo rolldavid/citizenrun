@@ -19,6 +19,7 @@ import { kyKrefEntry } from '../../sources/states/ky-kref.ts';
 import { laEthicsEntry } from '../../sources/states/la-ethics.ts';
 import { maOcpfEntry } from '../../sources/states/ma-ocpf.ts';
 import { mdSbeEntry } from '../../sources/states/md-sbe.ts';
+import { miBoeEntry } from '../../sources/states/mi-boe.ts';
 import { mnCfbEntry } from '../../sources/states/mn-cfb.ts';
 import { ncSbeCfEntry } from '../../sources/states/nc-sbe-cf.ts';
 import { ndSosEntry } from '../../sources/states/nd-sos.ts';
@@ -26,6 +27,7 @@ import { njElecEntry } from '../../sources/states/nj-elec.ts';
 import { nyBoeEntry } from '../../sources/states/ny-boe.ts';
 import { nyNyccfbEntry } from '../../sources/states/ny-nyccfb.ts';
 import { paDosEntry } from '../../sources/states/pa-dos.ts';
+import { scEthicsEntry } from '../../sources/states/sc-ethics.ts';
 import { txTecEntry } from '../../sources/states/tx-tec.ts';
 import { utLtgovEntry } from '../../sources/states/ut-ltgov.ts';
 import { vaElectEntry } from '../../sources/states/va-elect.ts';
@@ -34,7 +36,7 @@ import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
 import { wiEthicsEntry } from '../../sources/states/wi-ethics.ts';
 import { wvSosEntry } from '../../sources/states/wv-sos.ts';
 import { wySosEntry } from '../../sources/states/wy-sos.ts';
-import { austinCfEntry } from '../city-portals.ts';
+import { austinCfEntry, dallasCfEntry } from '../city-portals.ts';
 import { LOCAL_SCOPE_PATTERN } from './local.ts';
 import { STATE_ADAPTER_ID_PATTERN } from './types.ts';
 import type { StateAdapterEntry } from './types.ts';
@@ -124,11 +126,13 @@ export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   kyKrefEntry,
   maOcpfEntry,
   mdSbeEntry,
+  miBoeEntry,
   mnCfbEntry,
   ndSosEntry,
   njElecEntry,
   nyBoeEntry,
   paDosEntry,
+  scEthicsEntry,
   utLtgovEntry,
   vtSosEntry,
   wiEthicsEntry,
@@ -138,6 +142,7 @@ export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   caSfethicsEntry,
   nyNyccfbEntry,
   austinCfEntry,
+  dallasCfEntry,
 ];
 
 assertAdapterRegistry(STATE_ADAPTERS);
