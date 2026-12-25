@@ -238,6 +238,7 @@ describe('Maryland, the merged template', () => {
       ['village-of-drummond', true],
       ['housing-authority', false],
       ['northeast-maryland-waste-disposal-authority', false],
+      ['drainage-or-benefit-association', false],
     ]);
     const ids = (entries: readonly { schedule: string; track_set: string }[]) =>
       entries.flatMap((e) => [e.schedule, e.track_set]);

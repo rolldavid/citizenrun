@@ -1,7 +1,7 @@
 import type { FlagsAhead, Tx } from '@citizenrun/db';
 import { newId } from '@citizenrun/shared';
 import type { PersonReply } from '@citizenrun/shared';
-import { replyShown } from '@citizenrun/shared/record';
+import { recordShownForScope, replyShown } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { flagsOf } from '../../deps.ts';
@@ -10,7 +10,7 @@ import type { Viewer } from '../../middleware/session.ts';
 import { matchKeywordLists } from '../moderation/text-gate.ts';
 import { resolvePerson } from '../people/resolve-person.ts';
 import { resolveRecordContext } from './context.ts';
-import { resolveRecordSection } from './section-gate.ts';
+import { ownScopeOf, resolveRecordSection } from './section-gate.ts';
 
 // The right of reply (E-REC-09, E-REC-10; INV-85, INV-89): the claimed owner's plain-text reply on
 // one topic. A reply raises no notification, feed event or job, and no ranking, search or card
@@ -72,14 +72,19 @@ export async function putPersonReply(
 ): Promise<ReplyResult> {
   // L-person-resolve inside: unknown and roster-only are not found, a merged id is its survivor.
   const section = await resolveRecordSection(tx, ctx, input.personId);
-  if (section === 'not_found' || !(await issueExists(tx, input.issueId))) {
+  // The seat's or candidacy's own scope decides the reply; an earlier office opens none.
+  if (
+    section === 'not_found' ||
+    !recordShownForScope(ctx, ownScopeOf(section)) ||
+    !(await issueExists(tx, input.issueId))
+  ) {
     return NOT_FOUND;
   }
   if (section.person.claimedBy !== input.viewerId) {
     return FORBIDDEN;
   }
   const toolsOn = await candidateToolsOn(flags, section.person.toolsState);
-  if (!replyShown(ctx, section.scope.scope, toolsOn)) {
+  if (!replyShown(ctx, ownScopeOf(section), toolsOn)) {
     return { ok: false, status: 403, code: 'candidate_tools_off' };
   }
   // L-text-gate: a keyword hit refuses, and nothing is stored; no held state, no AI call (PC12C-41).

@@ -334,8 +334,8 @@ describe('Arkansas, the merged template', () => {
     ]);
 
     // Special districts: the conservation district's three elected directors; the regional water
-    // distribution district (elected, no sourced board size) on step 3's placeholder; a property
-    // owners' district with no office; a levee district no block classifies on its placeholder.
+    // distribution district's real board entry (seat_count_known: false); a property owners'
+    // district with no office; a levee district no block classifies on its placeholder.
     const districts = capture('special-districts');
     expect(rows(districts, CARROLL_CONSERVATION)).toEqual([
       [
@@ -348,10 +348,10 @@ describe('Arkansas, the merged template', () => {
     ]);
     expect(rows(districts, CONWAY_REGIONAL_WATER)).toEqual([
       [
-        'Conway County Regional Water Distribution District',
-        'special-district-other',
+        'Conway County Regional Water Distribution District Board',
+        'water-district-board',
         1,
-        true,
+        false,
         `county_approx:${CONWAY_REGIONAL_WATER}`,
       ],
     ]);

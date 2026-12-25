@@ -40,12 +40,16 @@ type Payload = JobPayload<'bundle.load'>;
 
 /**
  * Rejects the row with gate `superseded` when a newer bundle of its kind is loaded, or, for a new
- * or approved filings bundle, when a loaded full bundle is not older (step 4); true when it did.
+ * or approved filings bundle, when a loaded full bundle is not older (step 4); true when it did. An
+ * approval goes on with the load its match held, so only a full bundle that loaded after that one
+ * counts: an admin may have loaded the filings again over an earlier one.
  */
 async function supersede(ctx: JobContext, row: BundleRow, mode: Payload['mode']): Promise<boolean> {
   const newer =
     (await newerLoaded(ctx.db, row)) ??
-    (mode === 'reload' ? null : await fullCoversFilings(ctx.db, row));
+    (mode === 'reload'
+      ? null
+      : await fullCoversFilings(ctx.db, row, mode === 'approved' ? row.id : undefined));
   if (newer === null) {
     return false;
   }

@@ -200,7 +200,11 @@ government_types:
         term_start: null
         schedule: ks_muni_local_cycle
         track_set: ks_muni_city_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.kslegislature.gov/li/b2025_26/statute/025_000_0000_chapter/025_021_0000_article/025_021_0013_section/025_021_0013_k/'
+          quote: 'City elections shall be nonpartisan or partisan as determined by the governing body'
+          citation: 'K.S.A. § 25-2113; Kansas Election Standards (nonpartisan city elections)'
         powers: []
         pay: *id002
         pay_range: null
@@ -237,7 +241,11 @@ government_types:
         term_start: null
         schedule: ks_muni_local_cycle
         track_set: ks_muni_city_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.kslegislature.gov/li/b2025_26/statute/025_000_0000_chapter/025_021_0000_article/025_021_0013_section/025_021_0013_k/'
+          quote: 'City elections shall be nonpartisan or partisan as determined by the governing body'
+          citation: 'K.S.A. § 25-2113; Kansas Election Standards (nonpartisan city elections)'
         powers:
           - power: property-tax-levy
             relevance: 2
@@ -314,7 +322,11 @@ government_types:
         term_start: null
         schedule: ks_muni_local_cycle
         track_set: ks_muni_city_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.kslegislature.gov/li/b2025_26/statute/025_000_0000_chapter/025_021_0000_article/025_021_0013_section/025_021_0013_k/'
+          quote: 'City elections shall be nonpartisan or partisan as determined by the governing body'
+          citation: 'K.S.A. § 25-2113; Kansas Election Standards (nonpartisan city elections)'
         powers:
           - power: property-tax-levy
             relevance: 2

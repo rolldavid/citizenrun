@@ -7,6 +7,7 @@ import { isTransitionName, viewTransitionCss } from './view-transition';
 
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' }, Linking: {} }));
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+vi.mock('expo-linking', () => ({ getLinkingURL: () => null }));
 
 const TIMING: ViewTransitionRequest['timing'] = {
   moveMs: 280,

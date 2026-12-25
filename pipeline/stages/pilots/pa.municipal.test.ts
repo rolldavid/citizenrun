@@ -369,15 +369,28 @@ describe('Pennsylvania municipal family', () => {
     expect(dates(officeTitled(MCKEESPORT, 'McKeesport city Council').slug)).toEqual(all);
     // A placeholder office takes every contest its schedule gives.
     expect(dates(officeTitled(PITTSBURGH, 'Pittsburgh city Mayor').slug)).toEqual(all);
-    // A four-year office with no cited years (the borough mayor, the city's controller,
-    // Philadelphia's council) gets none rather than a guessed year.
-    for (const [key, title] of [
-      [SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Mayor'],
-      [MCKEESPORT, 'McKeesport city Controller'],
-      [PHILADELPHIA, 'Philadelphia city Council Member at Large'],
-    ] as const) {
-      expect(electionsOf(run, officeTitled(key, title).slug), title).toEqual([]);
-    }
+    // Verified borough, third-class city, and Philadelphia four-year offices now carry their exact cycles.
+    expect(
+      dates(officeTitled(MCKEESPORT, 'McKeesport city Controller').slug),
+      'McKeesport city Controller',
+    ).toEqual([
+      '2025-11-04 general',
+      '2029-05-15 primary democratic',
+      '2029-05-15 primary republican',
+      '2029-11-06 general',
+    ]);
+    expect(
+      dates(officeTitled(PHILADELPHIA, 'Philadelphia city Council Member at Large').slug),
+      'Philadelphia city Council Member at Large',
+    ).toEqual([
+      '2027-05-18 primary democratic',
+      '2027-05-18 primary republican',
+      '2027-11-02 general',
+    ]);
+    // Sewickley Heights borough mayor is unmapped in the verified cycle table and stays blank.
+    expect(
+      electionsOf(run, officeTitled(SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Mayor').slug),
+    ).toEqual([]);
   });
 
   it("the 2027 supervisors' tracks follow the petition and paper windows", () => {
@@ -503,10 +516,17 @@ describe('Pennsylvania municipal family', () => {
       expect(taxItems[1]?.value, title).toContain('qualification examination');
     }
 
+    // Third-class city council (11 Pa.C.S.) and Philadelphia Mayor (Home Rule Charter) carry
+    // grounded eligibility rules.
+    expect(
+      (officeTitled(MCKEESPORT, 'McKeesport city Council').eligibility ?? []).map((e) => e.kind),
+    ).toEqual(['min_age', 'residency', 'outside_employment_ban']);
+    expect(
+      (officeTitled(PHILADELPHIA, 'Philadelphia city Mayor').eligibility ?? []).map((e) => e.kind),
+    ).toEqual(['min_age', 'residency', 'resign_to_run']);
+
     // Offices without statutory rules in this fragment expand to null (never an empty list).
     for (const [unitKey, title] of [
-      [MCKEESPORT, 'McKeesport city Council'],
-      [PHILADELPHIA, 'Philadelphia city Mayor'],
       [PITTSBURGH, 'Pittsburgh city Council'],
       [MOUNT_LEBANON, 'Mount Lebanon municipality Council'],
     ] as const) {

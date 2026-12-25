@@ -1,3 +1,4 @@
+import { NOT_KNOWN_TRACK_RECORD } from '@citizenrun/shared';
 import type {
   CandidacyView,
   FinanceReportView,
@@ -226,7 +227,13 @@ function candidacy(
       checkedAt: CHECKED,
     })),
   };
-  return { ...view, recordPointer: null, fundingPointer: null, positions: null };
+  return {
+    ...view,
+    recordPointer: null,
+    fundingPointer: null,
+    positions: null,
+    trackRecord: NOT_KNOWN_TRACK_RECORD,
+  };
 }
 
 const REPORT: FinanceReportView = {

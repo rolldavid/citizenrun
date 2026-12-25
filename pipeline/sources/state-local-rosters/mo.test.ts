@@ -59,10 +59,16 @@ describe('Missouri county directory', () => {
   it('reads in column order and excludes appointments, contact details, conflicts and incomplete names', () => {
     const rows = saved();
     expect(rows.map((r) => r.quote)).toEqual([
-      'Sheriff, Taylor Sample',
+      'Sheriff, Taylor Sample, (D)',
       'Recorder of Deeds, Sam Sample, Jr.',
       'Commissioner, First District, Max Sample',
-      'Auditor, Alex Audit',
+      'Auditor, Alex Audit, (R)',
+    ]);
+    expect(rows.map((r) => r.roster_party)).toEqual([
+      'democratic',
+      undefined,
+      undefined,
+      'republican',
     ]);
     expect(rows[1]).toMatchObject({ name: 'Sam Sample, Jr.', suffix: 'jr' });
     expect(

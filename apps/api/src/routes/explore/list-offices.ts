@@ -13,6 +13,7 @@ import { countReadUnits } from '../../middleware/daily-reads.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
+import { degradedReadsOf } from '../../services/usage/degraded-reads.ts';
 import { listOffices } from '../../services/explore/list-offices.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
@@ -78,10 +79,14 @@ export function keptListKey(signedIn: boolean, query: OfficeListQuery): string |
  * answer, a visitor gets the list's last answer.
  */
 export function listOfficesHandler(deps: Deps): Handler<RouterEnv, string, ListOfficesInput> {
-  const lastGood = createLastGood<OfficeListPage>(deps, 'explore.offices', (page) => ({
-    ...page,
-    items: page.items.map(officeToKeep),
-  }));
+  const lastGood = createLastGood<OfficeListPage>(
+    deps,
+    'explore.offices',
+    (page) => ({ ...page, items: page.items.map(officeToKeep) }),
+    (now) => {
+      degradedReadsOf(deps).note('last_good', now);
+    },
+  );
   return async (c) => {
     const viewer = c.get('viewer');
     const query = parseOfficeListQuery(c.req.valid('query'));

@@ -92,8 +92,8 @@ describe('Idaho district and appellate bases', () => {
     const proof = meta['pay_annual_cents'];
     expect(columns.pay_annual_cents).not.toBeNull();
     expect(cachedPayInForce(proof, last, columns.pay_annual_cents, type)).toBe(true);
-    expect(cachedPayInForce(proof, next, columns.pay_annual_cents, type)).toBe(false);
-    expect(rate(key, type, next).columns.pay_kind).toBeNull();
+    expect(cachedPayInForce(proof, next, columns.pay_annual_cents, type)).toBe(true);
+    expect(rate(key, type, next).columns.pay_annual_cents).toBe(columns.pay_annual_cents);
     expect(rate(key, type, '2025-06-30').columns.pay_kind).toBeNull();
     expect(rate(key, type, last, { placeholder: true }).columns.pay_kind).toBeNull();
     expect(

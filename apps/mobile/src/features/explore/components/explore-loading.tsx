@@ -10,6 +10,7 @@ import { radius, size, space } from '@/ui/tokens';
 
 import { MapLoading } from '../map/controls/map-loading';
 
+import { useExploreAppBar } from './explore-app-bar';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { phoneGrid } from './phone-grid';
 
@@ -84,10 +85,11 @@ function Results({ columns }: { columns: 2 | 3 | 4 }): JSX.Element {
  */
 export function ExploreLoading(): JSX.Element {
   const layout = useBreakpoint();
+  const appBar = useExploreAppBar();
 
   if (layout.breakpoint === 'expanded') {
     return (
-      <Screen width="split" appBar={null} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
+      <Screen width="split" appBar={appBar} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
         <View style={FILL}>
           <View style={[CONTROL_ROW, { paddingHorizontal: layout.gutter }]}>
             <Skeleton shape="block" width={size.explore.fieldMax} height={size.input} />
@@ -119,7 +121,7 @@ export function ExploreLoading(): JSX.Element {
   const compact = layout.breakpoint === 'compact';
   const tiles = phoneGrid(layout);
   return (
-    <Screen width="full" appBar={null} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
+    <Screen width="full" appBar={appBar} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
       <View style={SEARCH_ROW}>
         <View style={FIELD}>
           <Skeleton shape="block" height={size.input} />

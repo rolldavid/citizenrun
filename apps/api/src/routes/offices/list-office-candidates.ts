@@ -12,6 +12,7 @@ import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { LOGGED_OUT_VIEWER_CACHE_CONTROL } from '../../services/civic/cache.ts';
 import { listOfficeCandidates } from '../../services/offices/list-candidates.ts';
+import { sendsRecord } from '../../services/records/track-record.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 const NO_STORE = 'no-store';
@@ -55,7 +56,7 @@ type ListOfficeCandidatesInput = {
 
 /**
  * The handler of E-OFF-02. A logged-out answer is private to the browser (L-cache-headers); one
- * that sends any person's positions is no-store (PC12C-01).
+ * that sends any person's positions or known votes is no-store (PC12C-01).
  */
 export function listOfficeCandidatesHandler(
   deps: Deps,
@@ -73,7 +74,7 @@ export function listOfficeCandidatesHandler(
       viewerId: viewer?.userId ?? null,
       now,
     });
-    if (page.items.some((item) => item.positions !== null)) {
+    if (page.items.some(sendsRecord)) {
       c.header('Cache-Control', NO_STORE);
     } else if (viewer === null) {
       c.header('Cache-Control', LOGGED_OUT_VIEWER_CACHE_CONTROL);

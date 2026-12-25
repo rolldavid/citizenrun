@@ -1144,6 +1144,17 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     dimensions: ['record'],
     note: 'Null while the person’s Record section does not show; a model summary only while every item it cites shows.',
   }),
+  entry('holder.track-record', 'derived', ['TrackRecord#**', 'TrackRecordBody#**'], {
+    owner: 'api/records',
+    grain: 'tenure',
+    upstream: ['records:roll-calls', 'records:bodies'],
+    freshness: 'votes_state',
+    applies: 'record_shown',
+    evidence: 'official_source',
+    missing: 'null_withheld',
+    dimensions: ['record'],
+    note: 'On every listed person and the person page: a status of its own says off or not known, and a count is null while the member’s vote data is not complete.',
+  }),
   entry(
     'holder.funding-pointer',
     'derived',

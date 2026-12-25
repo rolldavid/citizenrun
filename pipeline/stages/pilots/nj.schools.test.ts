@@ -40,7 +40,7 @@ const MERCER_COLLEGE = 'census:121358';
 const MERCER_VOCATIONAL = 'census:203429';
 
 /** This family's office keys. */
-const OWN_KEYS: ReadonlySet<string> = new Set(['board-of-education']);
+const OWN_KEYS: ReadonlySet<string> = new Set(['board-of-education-april', 'board-of-education']);
 
 let fragment: FragmentTemplate;
 let run: PilotRun;
@@ -151,27 +151,36 @@ describe('NJ school and education boards', () => {
           '03 - ELEMENTARY AND SECONDARY',
           '06 - NON-OPERATING',
         ],
-        1,
+        2,
       ],
     ]);
   });
 
   it('a school board of the elected type: nine members, three-year terms, nonpartisan', () => {
     // N.J.S.A. 18A:12-11: nine members elected at annual school elections for terms of three
-    // years; 19:60-1(b): no party designation on a school ballot.
-    const [board] = ownEntries();
-    expect(board?.office_type).toBe('school-board');
-    expect(board?.applies_to).toBeNull();
-    expect(board?.seats.arrangement).toBe('at_large');
-    expect(board?.seats.count?.value).toBe(9);
-    expect(board?.body_size?.value).toBe(9);
-    expect(board?.term_years?.value).toBe(3);
-    expect(board?.stagger).toEqual([]);
-    expect(board?.elected_in_part?.value).toBe(true);
-    expect(board?.partisan?.value).toBe(false);
-    // N.J.S.A. 18A:12-4: members receive no compensation.
-    const pay = board?.pay ?? null;
-    expect(pay !== null && 'kind' in pay ? [pay.kind, pay.amount_cents] : pay).toEqual(['none', 0]);
+    // years; 19:60-1(b): no party designation on a school ballot. The April-election districts
+    // use board-of-education-april and all other Type II districts use board-of-education
+    // (November, N.J.S.A. 19:60-1.1).
+    const [april, board] = ownEntries();
+    for (const entry of [april, board]) {
+      expect(entry?.office_type).toBe('school-board');
+      expect(entry?.applies_to?.name_pattern).not.toBeNull();
+      expect(entry?.seats.arrangement).toBe('at_large');
+      expect(entry?.seats.count?.value).toBe(9);
+      expect(entry?.body_size?.value).toBe(9);
+      expect(entry?.term_years?.value).toBe(3);
+      expect(entry?.stagger).toEqual([]);
+      expect(entry?.elected_in_part?.value).toBe(true);
+      expect(entry?.partisan?.value).toBe(false);
+      // N.J.S.A. 18A:12-4: members receive no compensation.
+      const pay = entry?.pay ?? null;
+      expect(pay !== null && 'kind' in pay ? [pay.kind, pay.amount_cents] : pay).toEqual([
+        'none',
+        0,
+      ]);
+    }
+    expect(april?.schedule).toBe('nj_school_annual');
+    expect(board?.schedule).toBe('nj_school_november');
   });
 
   it('each saved unit expands to its offices', () => {
@@ -270,21 +279,22 @@ describe('NJ school and education boards', () => {
   });
 
   it('elections follow the schedules', () => {
-    // The third Tuesday in April of each year (19:60-1(a)): 2026 April 21, 2027 April 20, 2028
-    // April 18, 2029 April 17; one nonpartisan general each year, no primary.
+    // Hamilton holds its school election in November with the general election (19:60-1.1):
+    // one nonpartisan general each year, no primary.
     expect(dates(HAMILTON)).toEqual([
-      '2026-04-21 general',
-      '2027-04-20 general',
-      '2028-04-18 general',
-      '2029-04-17 general',
+      '2025-11-04 general',
+      '2026-11-03 general',
+      '2027-11-02 general',
+      '2028-11-07 general',
+      '2029-11-06 general',
     ]);
   });
 
-  it('the 2027 petition is due on the 50th day before the election', () => {
-    // 50 days before Tuesday, April 20, 2027 is Monday, March 1, at four p.m.; 25 signatures
-    // (19:60-7 as amended by P.L.2025, c.20).
+  it('the 2027 petition is due on the last Monday in July for November school elections', () => {
+    // N.J.S.A. 19:60-7: last Monday in July 2027 is July 26, at 4 p.m.; 25 signatures
+    // (as amended by P.L.2025, c.20).
     const elections = electionsOf(run, officesOf(run, HAMILTON)[0]?.slug ?? '');
-    const annual = elections.find((e) => e.election_date === '2027-04-20');
+    const annual = elections.find((e) => e.election_date === '2027-11-02');
     expect(
       tracksOf(run, annual?.source_key ?? '').map((t) => [
         t.track,
@@ -292,7 +302,7 @@ describe('NJ school and education boards', () => {
         t.closes_on,
         t.signatures,
       ]),
-    ).toEqual([['nonpartisan', null, '2027-03-01', 25]]);
+    ).toEqual([['nonpartisan', null, '2027-07-26', 25]]);
   });
 });
 
@@ -380,15 +390,15 @@ describe('New Jersey statute pass, school', () => {
   });
 
   it('terms start as the law says', () => {
-    // 18A:10-3: "In all Type II districts with an April school election, member terms shall begin
-    // on May 1st and end on April 30th." The April election of 2026 (April 21) seats its members
-    // on May 1, 2026; that of 2027 on May 1, 2027.
+    // 18A:10-3: "In all Type II districts with a November school election, member terms shall
+    // begin on January 1st and end on December 31st." The November election of 2026 seats its
+    // members on January 1, 2027; that of 2027 on January 1, 2028.
     const rule = board.term_start;
     expect(rule?.source_url).toBe(TERM_URL);
     expect(rule?.citation).toBe('N.J.S.A. 18A:10-3 (as amended by P.L.2023, c.289)');
-    expect(rule?.value).toEqual({ month: 5, day: 1, nth_weekday: null, year_offset: 0 });
-    expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2026-05-01');
-    expect(rule === null ? null : termStartDate(rule.value, 2027)).toBe('2027-05-01');
+    expect(rule?.value).toEqual({ month: 1, day: 1, nth_weekday: null, year_offset: 1 });
+    expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2027-01-01');
+    expect(rule === null ? null : termStartDate(rule.value, 2027)).toBe('2028-01-01');
     const normalised = merged.template.template.government_types
       .flatMap((g) => g.offices)
       .find((o) => o.key === 'board-of-education');

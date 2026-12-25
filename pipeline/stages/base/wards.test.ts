@@ -182,4 +182,235 @@ describe('wards', () => {
     expect(kebab('District 1')).toBe('district-1');
     expect(kebab('  Ward  IV (North) ')).toBe('ward-iv-north');
   });
+
+  it('loads single-unit county and school layers with optional dissolve', async () => {
+    const splitGeojson = JSON.stringify({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { WARD_ID: '1' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.6, 34.4],
+                [-80.3, 34.4],
+                [-80.3, 34.7],
+                [-80.6, 34.7],
+                [-80.6, 34.4],
+              ],
+            ],
+          },
+        },
+        {
+          type: 'Feature',
+          properties: { WARD_ID: '1' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.3, 34.4],
+                [-80.0, 34.4],
+                [-80.0, 34.7],
+                [-80.3, 34.7],
+                [-80.3, 34.4],
+              ],
+            ],
+          },
+        },
+        {
+          type: 'Feature',
+          properties: { WARD_ID: '2' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.6, 34.7],
+                [-80.0, 34.7],
+                [-80.0, 35.0],
+                [-80.6, 35.0],
+                [-80.6, 34.7],
+              ],
+            ],
+          },
+        },
+      ],
+    });
+    const countyEntry: BoundarySource = {
+      key: 'zz-fixture-county-districts',
+      county_geoid: '99001',
+      dissolve_field: 'WARD_ID',
+      voters: 'district',
+      url: 'https://gis.example.gov/county/query?f=geojson',
+      publisher: 'Fixture County',
+      licence_text: 'Public domain.',
+      retrieved_on: '2026-12-24',
+      label_field: 'WARD_ID',
+      label_prefix: 'District ',
+      format: 'geojson',
+    };
+    const schoolEntry: BoundarySource = {
+      key: 'zz-fixture-school-zones',
+      school_geoid: '9900010',
+      dissolve_field: 'WARD_ID',
+      voters: 'whole_unit',
+      url: 'https://gis.example.gov/school/query?f=geojson',
+      publisher: 'Fixture School District',
+      licence_text: 'Public domain.',
+      retrieved_on: '2026-12-24',
+      label_field: 'WARD_ID',
+      label_prefix: 'Zone ',
+      format: 'geojson',
+    };
+    const { ctx } = scriptedRun((url) =>
+      url === countyEntry.url || url === schoolEntry.url
+        ? { kind: 'body', contentType: 'application/geo+json', body: splitGeojson }
+        : undefined,
+    );
+    const result = await buildWardDistricts(ctx, {
+      entries: [countyEntry, schoolEntry],
+      stateFips: '99',
+      placeOwners: new Map(),
+      countyOwners: new Map([['99001', 'census:990001']]),
+      schoolOwners: new Map([['9900010', 'census:990010']]),
+      mask: MASK,
+    });
+    expect(result.failures).toEqual([]);
+    expect(result.districts.map((d) => [d.key, d.name, d.jurisdictionKey])).toEqual([
+      ['ward:99001:district-1', 'District 1', 'census:990001'],
+      ['ward:99001:district-2', 'District 2', 'census:990001'],
+      ['ward:9900010:zone-1', 'Zone 1', 'census:990010'],
+      ['ward:9900010:zone-2', 'Zone 2', 'census:990010'],
+    ]);
+  });
+
+  it('loads multi-unit state files and Census cousub county districts while respecting exclude_geoids', async () => {
+    const multiGeojson = JSON.stringify({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { CNTY: '99001', DIST: '1' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.6, 34.4],
+                [-80.3, 34.4],
+                [-80.3, 34.7],
+                [-80.6, 34.7],
+                [-80.6, 34.4],
+              ],
+            ],
+          },
+        },
+        {
+          type: 'Feature',
+          properties: { CNTY: '99003', DIST: '1' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-80.3, 34.4],
+                [-80.0, 34.4],
+                [-80.0, 34.7],
+                [-80.3, 34.7],
+                [-80.3, 34.4],
+              ],
+            ],
+          },
+        },
+      ],
+    });
+    const stateGeoEntry: BoundarySource = {
+      key: 'zz-statewide-county-districts',
+      state_fips: '99',
+      unit_field: 'CNTY',
+      exclude_geoids: ['99003'],
+      url: 'https://gis.example.gov/statewide/query?f=geojson',
+      publisher: 'State GIS',
+      licence_text: 'Public domain.',
+      retrieved_on: '2026-12-24',
+      label_field: 'DIST',
+      label_prefix: 'District ',
+      format: 'geojson',
+    };
+    const cousubEntry: BoundarySource = {
+      key: 'zz-cousub-districts',
+      state_fips: '99',
+      exclude_geoids: ['99005'],
+      url: 'https://www2.census.gov/geo/tiger/TIGER2025/COUSUB/tl_2025_99_cousub.zip',
+      publisher: 'U.S. Census Bureau',
+      licence_text: 'Public domain.',
+      retrieved_on: '2026-12-24',
+      label_field: 'NAME',
+      label_prefix: 'District ',
+      format: 'tiger_cousub',
+    };
+    const poly: MultiPolygonCoords = [
+      [
+        [
+          [-80.5, 34.5],
+          [-80.1, 34.5],
+          [-80.1, 34.9],
+          [-80.5, 34.9],
+          [-80.5, 34.5],
+        ],
+      ],
+    ];
+    const { ctx, fetcher } = scriptedRun((url) =>
+      url === stateGeoEntry.url
+        ? { kind: 'body', contentType: 'application/geo+json', body: multiGeojson }
+        : undefined,
+    );
+    const result = await buildWardDistricts(ctx, {
+      entries: [stateGeoEntry, cousubEntry],
+      stateFips: '99',
+      placeOwners: new Map(),
+      countyOwners: new Map([
+        ['99001', 'census:990001'],
+        ['99003', 'census:990003'],
+        ['99005', 'census:990005'],
+        ['99007', 'census:990007'],
+      ]),
+      cousubFeatures: [
+        {
+          geoid: '9900700001',
+          namelsad: 'District 1',
+          properties: { STATEFP: '99', COUNTYFP: '007', LSAD: '27', NAME: '1' },
+          coords: poly,
+        },
+        {
+          geoid: '9900700002',
+          namelsad: 'District 2',
+          properties: { STATEFP: '99', COUNTYFP: '007', LSAD: '28', NAME: 'District 2' },
+          coords: poly,
+        },
+        // Non-district LSAD (e.g. township = 44) must be ignored.
+        {
+          geoid: '9900700003',
+          namelsad: 'Fixture Township',
+          properties: { STATEFP: '99', COUNTYFP: '007', LSAD: '44', NAME: 'Fixture' },
+          coords: poly,
+        },
+        // Excluded county must be skipped.
+        {
+          geoid: '9900500001',
+          namelsad: 'District 1',
+          properties: { STATEFP: '99', COUNTYFP: '005', LSAD: '27', NAME: '1' },
+          coords: poly,
+        },
+      ],
+      mask: MASK,
+    });
+    expect(result.failures).toEqual([]);
+    expect(result.districts.map((d) => [d.key, d.name, d.jurisdictionKey])).toEqual([
+      ['ward:99001:district-1', 'District 1', 'census:990001'],
+      ['ward:99007:district-1', 'District 1', 'census:990007'],
+      ['ward:99007:district-2', 'District 2', 'census:990007'],
+    ]);
+    // tiger_cousub makes zero network requests; only stateGeoEntry fetched once.
+    expect(fetcher.requests).toHaveLength(1);
+  });
 });

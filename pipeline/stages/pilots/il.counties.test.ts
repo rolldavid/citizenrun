@@ -129,11 +129,11 @@ const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   recorder: ['body_size', 'stagger', 'pay'],
   'cook-county-board': ['schedule', 'pay'],
   'county-board': ['pay'],
-  'township-assessor': ['pay'],
+  'township-assessor': ['applies_to', 'body_size', 'stagger', 'pay'],
 };
 
-/** The fields the statute pass fills on a moved entry, each empty or absent in the single file (D-942). */
-const STATUTE_PASS_FIELDS: readonly (keyof OfficeEntry)[] = ['powers', 'term_start'];
+/** The fields later passes fill on a moved entry, each empty or absent in the single file. */
+const STATUTE_PASS_FIELDS: readonly (keyof OfficeEntry)[] = ['powers', 'term_start', 'eligibility'];
 
 let single: StateTemplate;
 let fragmentText: string;
@@ -279,8 +279,9 @@ describe('Illinois counties fragment', () => {
         }
         expect(after[field], `${key}.${field}`).toEqual(before[field]);
       }
-      // A term start the statute pass added is a key the single file never wrote.
-      const added = (field: string) => field === 'term_start' && !(field in before);
+      // Fields added after the single-file split (term_start, elected_in_part) were not in `before`.
+      const added = (field: string) =>
+        (field === 'term_start' || field === 'elected_in_part') && !(field in before);
       expect(
         Object.keys(after)
           .filter((field) => !added(field))
@@ -290,7 +291,10 @@ describe('Illinois counties fragment', () => {
     }
     // The fragment's county type holds the moved entries, then the added ones, in that order.
     expect([...entries(fragment.government_types, 'county').keys()]).toEqual(COUNTY_KEYS);
-    expect([...entries(fragment.government_types, 'township').keys()]).toEqual(MOVED_TOWNSHIP_KEYS);
+    expect([...entries(fragment.government_types, 'township').keys()]).toEqual([
+      ...MOVED_TOWNSHIP_KEYS,
+      'township-assessor-small',
+    ]);
   });
 
   it('each saved unit expands to its offices', () => {

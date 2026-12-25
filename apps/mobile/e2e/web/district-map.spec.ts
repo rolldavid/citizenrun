@@ -10,7 +10,7 @@ import { waitForMapReady } from './helpers/map.ts';
 import { readCode } from './helpers/mailbox.ts';
 import { signedInState } from './helpers/session.ts';
 
-const { office, person, explore, auth } = SELECTORS;
+const { office, person, explore, auth, shell } = SELECTORS;
 const user = {
   handle: 'seed_user_01',
   email: 'seed_user_01@example.test',
@@ -85,6 +85,12 @@ test.describe('District maps', () => {
     await expect(card).toHaveAccessibleName(/ on the map$/);
     await card.click();
     await selected(page, districtHolder.office);
+    // The map stands over the page it was opened from, with a way back to it.
+    // The page under it has a back button of its own, out of reach of a reader and of Tab.
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toHaveCount(1);
+    await page.getByTestId(explore.screen).getByTestId(shell.appBarBack).click();
+    await expect(card).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe(`/c/${districtHolder.person}`);
   });
   test('a missing office leaves the whole map', async ({ page }) => {
     await page.goto('/explore?view=map&office=zz-no-such-office');

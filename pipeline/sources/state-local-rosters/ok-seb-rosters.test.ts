@@ -12,7 +12,7 @@ import {
 import { cleanRows } from './types.ts';
 
 describe('Oklahoma State Election Board rosters', () => {
-  it('maps county officer titles cleanly for commissioners, county clerks, and court clerks', () => {
+  it('maps county officer titles cleanly for commissioners, clerks, sheriffs, treasurers, and assessors', () => {
     expect(okSebCountyOfficerTitle('Adair County', 'County Commissioner', 'District 1')).toBe(
       'Adair County Commissioner, District 1',
     );
@@ -22,10 +22,17 @@ describe('Oklahoma State Election Board rosters', () => {
     expect(okSebCountyOfficerTitle('Adair County', 'Court Clerk', null)).toBe(
       'Adair County Court Clerk',
     );
-    expect(okSebCountyOfficerTitle('Adair County', 'Sheriff', null)).toBeNull();
+    expect(okSebCountyOfficerTitle('Adair County', 'Sheriff', null)).toBe('Adair County Sheriff');
+    expect(okSebCountyOfficerTitle('Adair County', 'County Treasurer', null)).toBe(
+      'Adair County Treasurer',
+    );
+    expect(okSebCountyOfficerTitle('Adair County', 'County Assessor', null)).toBe(
+      'Adair County Assessor',
+    );
+    expect(okSebCountyOfficerTitle('Adair County', 'Election Board Secretary', null)).toBeNull();
   });
 
-  it('parses sitting county commissioners, county clerks, and court clerks while skipping vacant rows', () => {
+  it('parses sitting county commissioners, clerks, sheriffs, treasurers, and assessors while skipping vacant rows', () => {
     const text = `
       Adair County
       County Seat: Stilwell
@@ -47,12 +54,13 @@ describe('Oklahoma State Election Board rosters', () => {
     expect(parsed).not.toBeNull();
     const cleaned = cleanRows(parsed?.rows ?? []);
     expect(cleaned.droppedContact).toBe(0);
-    expect(cleaned.rows).toHaveLength(5);
+    expect(cleaned.rows).toHaveLength(6);
     expect(cleaned.rows.map((r) => [r.unit.name, r.officeTitle, r.seat, r.holder?.full])).toEqual([
       ['Adair County', 'County Clerk', null, 'Morgan Avery'],
       ['Adair County', 'County Commissioner', 'District 1', 'Taylor Brooks'],
       ['Adair County', 'County Commissioner', 'District 3', 'Casey Vance'],
       ['Adair County', 'Court Clerk', null, 'Jordan Ellis'],
+      ['Adair County', 'Sheriff', null, 'Devon Quinn'],
       ['Le Flore County', 'County Clerk', null, 'Riley Mercer'],
     ]);
   });

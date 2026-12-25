@@ -31,7 +31,7 @@ export const WI_COUNTY_OFFICERS: DirectorySource = {
   form: 'html',
   cadence: 'weekly',
   terms: { decision: 'no_terms_found', url: members, sentence: null, readOn: '2026-12-21' },
-  fields: ['officeTitle', 'holder'],
+  fields: ['officeTitle', 'holder', 'party'],
   notes:
     'Only complete names with exact county and position, checked against Blue Book 2025–2026. Treasurers must also match the Current Treasurers directory. No contacts or inferred election status.',
 };
@@ -95,7 +95,7 @@ export function wiCountyScope(
 }
 
 // One-based PDF pages, county x, row band and office column. Only this
-// reviewed edition uses these coordinates. Ignore the printed party code.
+// reviewed edition uses these coordinates. Keep the printed party code (R, D, I); skip A (appointed).
 const tables: readonly [number, number, number, number, number, number, Title][] = [
   [17, 45, 40, 190, 177, 264, 'County Clerk'],
   [18, 54, 40, 540, 186, 273, 'County Clerk'],
@@ -104,8 +104,9 @@ const tables: readonly [number, number, number, number, number, number, Title][]
   [20, 54, 40, 239, 200, 293, 'Register of Deeds'],
   [21, 46, 40, 530, 191, 284, 'Register of Deeds'],
 ];
+type BlueBookEntry = { readonly name: string; readonly party: 'R' | 'D' | 'I' | null };
 function stateOfficials(pages: readonly (readonly PdfItem[])[], counties: ReadonlySet<string>) {
-  const names = new Map<string, string>();
+  const names = new Map<string, BlueBookEntry>();
   for (const [p, x, lo, hi, left, right, title] of tables) {
     const page = pages[p - 1] ?? [];
     for (const item of page) {
@@ -118,7 +119,13 @@ function stateOfficials(pages: readonly (readonly PdfItem[])[], counties: Readon
         .join(' ');
       const key = item.str + '|' + title;
       if (names.has(key)) return null;
-      names.set(key, / \([RID]\)$/.test(cell) ? cell.slice(0, -4) : '');
+      const match = / \(([RID])\)$/u.exec(cell);
+      names.set(
+        key,
+        match?.[1]
+          ? { name: cell.slice(0, -4), party: match[1] as 'R' | 'D' | 'I' }
+          : { name: '', party: null },
+      );
     }
   }
   return names;
@@ -191,7 +198,8 @@ export function parseWiCountyMembers(
     )
       continue;
     for (const role of titles) {
-      const printed = names.get(county + '|' + role);
+      const entry = names.get(county + '|' + role);
+      const printed = entry?.name ?? '';
       if (!printed || !wiCountyTitle(unit, role)) continue;
       const segments = text.split(role + ' ');
       const part = segments[1];
@@ -224,9 +232,10 @@ export function parseWiCountyMembers(
           unit: { state: 'WI', kind: 'county', name: unit, county: null },
           officeTitle: role,
           holder,
+          party: entry?.party ?? null,
           readOn: day,
           sourceUrl: members,
-          quote: unit + ' … ' + role + ' ' + name,
+          quote: unit + ' … ' + role + ' ' + name + (entry?.party ? ' (' + entry.party + ')' : ''),
         }),
       );
     }

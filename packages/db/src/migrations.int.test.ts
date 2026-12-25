@@ -5516,3 +5516,116 @@ describe('the gift figures migration', () => {
     },
   );
 });
+
+describe('the undo records migration', () => {
+  it(
+    'says which bundles have their rows in place, and marks those whose undo records are gone',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith('_add_bundle_changes_purged_at'));
+      expect(ours).toHaveLength(1);
+      const own = ours[0] ?? '';
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      for (const name of names.filter((other) => other >= own)) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      const day = (n: number): string => new Date(Date.UTC(2027, 0, n)).toISOString();
+      // A bundle as the previous code left it: `loaded` and `changed` are days, null for none.
+      const bundle = async (
+        name: string,
+        status: string,
+        loaded: number | null,
+        changed: number | null,
+        kind = 'full',
+        stats: Record<string, unknown> | null = null,
+      ): Promise<string> => {
+        const id = newId();
+        await client.query(
+          `insert into data_bundles (id, version, kind, status, loaded_at, stats)
+           values ($1, $2, $3, $4, $5, $6)`,
+          [id, name, kind, status, loaded === null ? null : day(loaded), stats],
+        );
+        if (changed !== null) {
+          await client.query(
+            `insert into bundle_changes (bundle_id, table_name, row_key, op, created_at)
+             values ($1, 'offices', '{}', 'insert', $2)`,
+            [id, day(changed)],
+          );
+        }
+        return id;
+      };
+      const admin = newId();
+      const action = (id: string, name: string, from: string, at: number) =>
+        client.query(
+          `insert into admin_actions (id, admin_id, action, target, created_at)
+           values ($1, $2, $3, $4, $5)`,
+          [newId(), admin, name, { type: 'data_bundle', id, from_status: from }, day(at)],
+        );
+      try {
+        await client.query(`insert into users (id) values ($1)`, [admin]);
+        await bundle('oldest', 'loaded', 1, null);
+        // Seven newer loads; the first two were rejected after a hold and then loaded again.
+        const again = await bundle('again', 'loaded', 10, 10);
+        const whole = await bundle('whole', 'loaded', 11, 8);
+        for (const id of [again, whole]) {
+          await action(id, 'bundle.reject', 'held', 8);
+          await action(id, 'bundle.reload', 'rejected', 9);
+        }
+        for (let n = 12; n <= 15; n += 1) {
+          await bundle(`recent-${String(n)}`, 'loaded', n, n);
+        }
+        await bundle('identical', 'loaded', 16, null);
+        await bundle('rejected-purged', 'rejected', 14, null);
+        await bundle('rejected-today', 'rejected', 16, 16);
+        await bundle('gate-failed', 'rejected', null, null);
+        await bundle('half-loaded', 'rejected', null, 13);
+        await bundle('reverted', 'reverted', 13, null);
+        await bundle('money', 'rejected', 2, null, 'money');
+        // Among the newest seven of their kind once later ones were reverted: what the load and the
+        // match counted says whether there were records. Parties never had any.
+        const counted = (table: string, updated: number) => ({
+          counts: { [table]: { rows: 9, inserted: 0, updated, retired: 0 } },
+        });
+        const matched = (created: number) => ({
+          match: { known: 4, matched: 0, created, queued: 0, gone: 0, results_closed: 0 },
+        });
+        await bundle('few-changed', 'loaded', 1, null, 'filings', counted('offices', 3));
+        await bundle('few-matched', 'loaded', 2, null, 'filings', matched(1));
+        await bundle('few-same', 'loaded', 3, null, 'filings', counted('offices', 0));
+        await bundle('few-parties', 'loaded', 4, null, 'filings', counted('parties', 3));
+        await bundle('few-whole', 'loaded', 5, 5, 'filings', counted('offices', 1));
+
+        cpSync(join(source, own), join(folder, own), { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        const namesWhere = async (where: string): Promise<string[]> =>
+          (
+            await client.query<{ version: string }>(
+              `select version from data_bundles where ${where} order by version`,
+            )
+          ).rows.map((row) => row.version);
+        expect(await namesWhere('changes_purged_at is not null')).toEqual([
+          'again',
+          'few-changed',
+          'few-matched',
+          'oldest',
+          'rejected-purged',
+        ]);
+        expect(await namesWhere('loaded_at is null')).toEqual(['gate-failed', 'reverted']);
+        // The previous code's insert, which does not name the new column.
+        await bundle('after', 'loading', null, null);
+        expect(await namesWhere(`version = 'after' and changes_purged_at is null`)).toHaveLength(1);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+});

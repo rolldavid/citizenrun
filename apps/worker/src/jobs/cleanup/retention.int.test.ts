@@ -1283,6 +1283,44 @@ describe('J-cleanup.retention', () => {
     expect(ruleRows()['N8']).toBe(3);
   });
 
+  it('N8 marks a bundle whose rows are in place before it deletes its changes, and no other', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const now = clock.now();
+    const loadedAt = shift(now, -30 * DAY_MS);
+    const inPlace = await insertDataBundle(db, { status: 'rejected', loadedAt });
+    const loadedLong = await insertDataBundle(db, { status: 'loaded', loadedAt });
+    const unchanged = await insertDataBundle(db, { status: 'loaded', loadedAt });
+    const notInPlace = await insertDataBundle(db, { status: 'rejected', loadedAt: null });
+    const reverted = await insertDataBundle(db, { status: 'reverted', loadedAt: null });
+    for (const { id } of [inPlace, loadedLong, notInPlace, reverted]) {
+      await insertBundleChange(db, { bundleId: id });
+    }
+    const purged = async () =>
+      (
+        await db.execute<{ id: string }>(
+          sql`select id from data_bundles where changes_purged_at is not null order by id`,
+          'objects',
+        )
+      ).map((row) => row.id);
+    // Fewer than seven newer loads: the records of the rows in place stay.
+    await runScope('nightly', clock);
+    expect(await purged()).toEqual([]);
+    expect(await bundleChangeIds(inPlace.id)).toHaveLength(1);
+    expect(await bundleChangeIds(loadedLong.id)).toHaveLength(1);
+    expect(await bundleChangeIds(notInPlace.id)).toEqual([]);
+    expect(await bundleChangeIds(reverted.id)).toEqual([]);
+
+    for (let index = 0; index < 7; index += 1) {
+      await insertDataBundle(db, { status: 'loaded', loadedAt: shift(now, -index * HOUR_MS) });
+    }
+    await runScope('nightly', clock);
+    expect(await purged()).toEqual([inPlace.id, loadedLong.id].sort());
+    expect(await purged()).not.toContain(unchanged.id);
+    expect(await bundleChangeIds(inPlace.id)).toEqual([]);
+    expect(await bundleChangeIds(loadedLong.id)).toEqual([]);
+  });
+
   it('N8 keeps the changes of a held bundle, and once it settles treats it like any other', async () => {
     const db = getTestDb();
     const clock = new FakeClock();

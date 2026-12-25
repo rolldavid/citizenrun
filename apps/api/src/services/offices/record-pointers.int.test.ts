@@ -19,7 +19,11 @@ import {
   insertFederalScope,
   turnFundingOn,
 } from '../funding/testing/worked-examples.ts';
-import { insertRecordFixture } from '../records/testing/record-fixture.ts';
+import {
+  insertFormerSenator,
+  insertM16RecordFixture,
+  insertRecordFixture,
+} from '../records/testing/record-fixture.ts';
 import { insertM16FundingFixture } from '../funding/testing/m16-funding-fixture.ts';
 import type { RecordFixture } from '../records/testing/record-fixture.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
@@ -344,5 +348,27 @@ describe('officeRecordPointers', () => {
     // A holder in the directed body with no counted vote points to none.
     expect(twenty.result.get(page[19] ?? '')).toEqual({ countedVotes: 0, issuesCounted: 0 });
     expect(twenty.statements).toHaveLength(one.statements.length);
+  });
+});
+
+describe('officeRecordPointers: earlier offices', () => {
+  it("an earlier office's votes give no pointer", async () => {
+    const db = testApp.deps.db;
+    const m = await insertM16RecordFixture(db);
+    const former = await insertFormerSenator(db, m, 'Former Senator');
+    const ctx: RecordContext = {
+      switches: { fundingOn: false, recordsOn: true, topicLinesOn: false },
+      scopeRules: new Map([
+        ['US', { lists: 'on', directions: 'on' }],
+        ['ZZ', { lists: 'on', directions: 'on' }],
+      ]),
+      moneyScopes: new Map(),
+    };
+    const pointers = await officeRecordPointers(db, ctx, {
+      personIds: [former.id, m.member.id],
+      viewerId: null,
+    });
+    expect(pointers.get(former.id)).toBeNull();
+    expect(pointers.get(m.member.id)).toEqual({ countedVotes: 6, issuesCounted: null });
   });
 });

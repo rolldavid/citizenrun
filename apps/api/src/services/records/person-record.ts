@@ -17,6 +17,7 @@ import {
   familyLines,
   line,
   ownWordsShown,
+  recordShownForScope,
   replyShown,
   sideRule,
   summaryLines,
@@ -32,7 +33,7 @@ import { loadShownClaims } from './claims.ts';
 import type { ShownClaim } from './claims.ts';
 import { personExecutiveBlock } from './executive-actions.ts';
 import { currentQuotes } from './quotes.ts';
-import { memberCoverageOf, resolveRecordSection } from './section-gate.ts';
+import { memberCoverageOf, ownScopeOf, resolveRecordSection } from './section-gate.ts';
 import type { RecordSection } from './section-gate.ts';
 import { NOT_LIVE_LINE, topicLinesFor } from './topic-lines.ts';
 import type { TopicLineContext } from './topic-lines.ts';
@@ -262,6 +263,10 @@ function familyClaimOut(
   prior: PriorMembershipRow | null,
 ): FamilyClaim | null {
   const { claim, family, recomputed } = shown;
+  if (claim.kind === 'sponsorship' && prior !== null) {
+    // An earlier office gives votes only.
+    return null;
+  }
   const { advances, reverses, kSide, mCounted, fastTrack, bodyPassed, years, category } =
     recomputed.counts;
   const priorOffice =
@@ -326,6 +331,8 @@ function coverageLineOf(section: RecordSection): RenderedLine | null {
       return line('record.no_vote_data', {
         reason: section.fixedBodies[0]?.coverageReason ?? null,
       });
+    case 'prior_office_only':
+      return line('record.prior_office_only', {});
     case 'no_covered_office':
       return line('record.no_covered_office', {});
     case 'documents_only':
@@ -378,7 +385,7 @@ export type PersonRecordInput = { id: string; viewerId: string | null; now: Date
 
 /**
  * E-REC-01: the person's Record section, or `not_found` when it does not show for the person
- * (unknown, roster-only, `records_on` off, the scope's lists rule off, or no record scope).
+ * (unknown, roster-only, `records_on` off, or no seat, candidacy or earlier office that shows).
  */
 export async function buildPersonRecord(
   tx: Db | Tx,
@@ -391,7 +398,7 @@ export async function buildPersonRecord(
     return 'not_found';
   }
   const { person } = section;
-  const recordScope = section.scope.scope;
+  const recordScope = ownScopeOf(section);
   const shownBodies: BodyShown[] = section.bodies.flatMap((body) => {
     const stage = bodyStageShown(ctx, body);
     return stage === 'off' ? [] : [{ body, stage, prior: null }];
@@ -590,8 +597,11 @@ export async function buildPersonRecord(
     });
   }
 
-  // The executive block: acts of the scopes whose record shows, as E-REC-12 lists them.
-  const executive = await personExecutiveBlock(tx, ctx, { id: person.id, slug: person.slug });
+  // The executive block: acts of the scopes whose record shows, as E-REC-12 lists them. A section
+  // of earlier offices alone holds their votes and nothing else.
+  const executive = recordShownForScope(ctx, recordScope)
+    ? await personExecutiveBlock(tx, ctx, { id: person.id, slug: person.slug })
+    : null;
 
   return {
     personId: person.id,

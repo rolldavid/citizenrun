@@ -187,7 +187,14 @@ describe('Arizona special districts', () => {
         ]),
       ]),
     ).toEqual([
-      ['fire-district', true, [['fire-district-board', 5, 4, 'az_district_fire', true]]],
+      [
+        'fire-district',
+        true,
+        [
+          ['fire-district-board', 5, 4, 'az_district_fire', true],
+          ['fire-district-board', null, 4, 'az_district_fire', false],
+        ],
+      ],
       ['irrigation-water-delivery-district', false, []],
       ['irrigation-district', false, []],
       [
@@ -207,6 +214,7 @@ describe('Arizona special districts', () => {
       ['regional-transportation-authority', false, []],
       ['agricultural-improvement-district', false, []],
       ['power-district', false, []],
+      ['flood-control-irrigation-or-drainage-district', false, []],
     ]);
     for (const block of template.special_districts) {
       for (const office of block.offices) {
@@ -228,11 +236,12 @@ describe('Arizona special districts', () => {
       'agricultural-improvement-district active': 1,
       'electrical-district active': 6,
       'fire-district active': 143,
+      'flood-control-irrigation-or-drainage-district active': 11,
       'hospital-district active': 10,
       'irrigation-district active': 36,
       'irrigation-district inactive': 1,
       'irrigation-water-delivery-district active': 87,
-      'none active': 57,
+      'none active': 46,
       'power-district active': 1,
       'regional-transportation-authority active': 1,
       'special-health-care-district active': 3,
@@ -286,9 +295,12 @@ describe('Arizona special districts', () => {
     );
   });
 
-  it('a fire district whose board size no source fixes gets a placeholder', () => {
-    // 48-803(A): three or five members by the board of supervisors' population estimate.
-    expect(unitOffices('100273')).toEqual(placeholder('100273', 'Daisy Mountain Fire District'));
+  it('a fire district whose board size no source fixes gets a board with unknown seat count', () => {
+    // 48-803(A): three, five or seven members depending on population estimate or board vote, so
+    // the general fire-district entry uses `seat_count_known: false` and expands to one seat.
+    expect(unitOffices('100273')).toEqual(
+      board('100273', 'Daisy Mountain Fire District Board', 'fire-district-board', 1),
+    );
   });
 
   it('a district whose board is not elected by its voters gets no office', () => {
@@ -317,11 +329,10 @@ describe('Arizona special districts', () => {
       ['2026-11-03', 'general'],
       ['2028-11-07', 'general'],
     ];
-    for (const pid6 of ['224345', '205803', '216109']) {
+    for (const pid6 of ['224345', '100273', '205803', '216109']) {
       expect(electionDates(pid6), pid6).toEqual(general);
     }
     expect(electionDates('122757')).toEqual([]);
-    expect(electionDates('100273')).toEqual([]);
     expect(electionDates('184349')).toEqual([]);
   });
 
@@ -340,7 +351,7 @@ describe('Arizona special districts', () => {
 const TEMPLATE = join(repoRoot(), 'data', 'templates', 'az');
 const ARS = 'https://www.azleg.gov/ars/';
 const ISLAND_FIRE = 'census:224345'; // Chandler (Maricopa) County Island Fire District
-const DAISY_MOUNTAIN = 'census:100273'; // Daisy Mountain Fire District (placeholder)
+const DAISY_MOUNTAIN = 'census:100273'; // Daisy Mountain Fire District (unknown seat count)
 const HOSPITAL = 'census:205803'; // Central Yavapai Hospital District
 const MARICOPA_HEALTH = 'census:216109'; // Maricopa County Special Health Care District
 const APACHE_HEALTH = 'census:122757'; // Northern Apache County Special Health Care District
@@ -447,9 +458,10 @@ describe('Arizona statute pass, special-district', () => {
     for (const [key, expected] of Object.entries(STATUTE_POWERS)) {
       expect(powersOf(key), key).toEqual([...expected].sort(byPowerId));
     }
-    // The fire district with no statutory board size keeps its placeholder, which takes no
-    // template powers, and special-district-other has no national default.
-    expect(onlyOffice(DAISY_MOUNTAIN).placeholder).toBe(true);
+    // The general fire district entry (`seat_count_known: false`) carries no statute powers, and
+    // fire-district-board has no national default.
+    expect(onlyOffice(DAISY_MOUNTAIN).placeholder).toBe(false);
+    expect(onlyOffice(DAISY_MOUNTAIN).office_type_id).toBe('fire-district-board');
     expect(powersOf(DAISY_MOUNTAIN)).toEqual([]);
   });
 

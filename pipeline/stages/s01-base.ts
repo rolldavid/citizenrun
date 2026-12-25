@@ -1053,20 +1053,27 @@ export async function runState(
     keys: geometry.unclippedDisplay.slice(0, UNCLIPPED_LOG_KEYS),
   });
 
-  // Wards of the registered layers.
+  // Wards and sub-districts of the registered layers.
   const placeOwners = new Map<string, string>();
+  const countyOwners = new Map<string, string>();
+  const schoolOwners = new Map<string, string>();
   for (const [pid6, ref] of joined.joins) {
-    if (
-      (ref.layer === 'place' || ref.layer === 'concity') &&
-      joined.owners.get(featureId(ref)) === pid6
-    ) {
+    if (joined.owners.get(featureId(ref)) !== pid6) continue;
+    if (ref.layer === 'place' || ref.layer === 'concity') {
       placeOwners.set(ref.geoid, unitKey(pid6));
+    } else if (ref.layer === 'county') {
+      countyOwners.set(ref.geoid, unitKey(pid6));
+    } else if (ref.layer === 'unsd' || ref.layer === 'elsd' || ref.layer === 'scsd') {
+      schoolOwners.set(ref.geoid, unitKey(pid6));
     }
   }
   const wards = await buildWardDistricts(ctx, {
     entries: boundaries,
     stateFips: fips,
     placeOwners,
+    countyOwners,
+    schoolOwners,
+    cousubFeatures: layers.features.get('cousub') ?? [],
     mask,
   });
   coverage.set('ward_layer_failed', wards.failures.length);

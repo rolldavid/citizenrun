@@ -14,10 +14,7 @@ export function louisianaSeats(input: {
     Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key' | 'partisan'>>
   >;
 }) {
-  const result = new Map<
-    DirectoryHolder,
-    { unit: string; slug: string; party?: 'republican' | 'democratic' }
-  >();
+  const result = new Map<DirectoryHolder, { unit: string; slug: string; party?: string }>();
   if (!input.refs || !input.records) return result;
   const units = new Map<string, string | null>();
   for (const unit of input.units) {
@@ -67,7 +64,6 @@ export function louisianaSeats(input: {
       row.unit_name !== fact.row.unit.name ||
       row.office_title !== source.title ||
       row.as_of !== undefined ||
-      row.roster_party !== undefined ||
       row.council_term !== undefined ||
       row.term_years !== null ||
       row.meeting_schedule !== null ||
@@ -121,8 +117,14 @@ export function louisianaSeats(input: {
           : county + ' ' + source.title) &&
       (!committee || office.partisan === true) &&
       office.district_key === boundary
-    )
-      result.set(row, { unit, slug: ref.slug, ...(committee ? { party: source.party } : {}) });
+    ) {
+      const party = committee
+        ? source.party
+        : office.partisan !== false
+          ? row.roster_party
+          : undefined;
+      result.set(row, { unit, slug: ref.slug, ...(party ? { party } : {}) });
+    }
   }
   return result;
 }

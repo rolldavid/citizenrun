@@ -454,14 +454,13 @@ describe('Florida statute pass, party', () => {
     // Political party offices are exempt from resign-to-run (s. 99.012(7)(a)).
     expect(merged.party_committee.offices.map((o) => o.job_restrictions)).toEqual([[], []]);
 
-    // Each saved county's party offices carry the entry's rows, which replace every common row of
-    // their kinds: the no-party-affiliation statement of s. 99.021(1)(c) and the nomination-only
-    // membership row are not carried to a party office. The harness grounds nothing, so each row
-    // is low.
-    const commonNoParty = merged.eligibility_common.find((row) =>
-      row.citation.startsWith('s. 99.021(1)(c)'),
-    );
-    expect(commonNoParty?.kind).toBe('other');
+    // The partisan-only s. 99.021(1)(b)2. and (1)(c) rows live on partisan office entries rather
+    // than eligibility_common, so neither is carried to a party office. Each saved county's party
+    // offices carry the entry's rows, which replace every common row of their kinds. The harness
+    // grounds nothing, so each row is low.
+    expect(
+      merged.eligibility_common.some((row) => row.citation.startsWith('s. 99.021(1)(c)')),
+    ).toBe(false);
     const precinctExpected = [RESIDENCY_ROW, OATH_ROWS.elector, OATH_ROWS.member, OATH_ROWS.oath];
     const stateExpected = [OATH_ROWS.elector, GOOD_STANDING_ROW, OATH_ROWS.member, OATH_ROWS.oath];
     for (const [geoid, county] of COUNTIES) {
@@ -492,7 +491,9 @@ describe('Florida statute pass, party', () => {
         }
         for (const office of offices) {
           expect(
-            (office.eligibility ?? []).some((row) => row.quote === commonNoParty?.quote),
+            (office.eligibility ?? []).some((row) =>
+              row.value.includes('with no party affiliation'),
+            ),
             office.title,
           ).toBe(false);
         }

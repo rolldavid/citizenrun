@@ -209,7 +209,7 @@ describe('Kentucky special districts', () => {
     ]);
     const [board] = officesOf(run, JEFFERSON_SWCD);
     expect(board?.body_size).toBe(7);
-    expect(board?.partisan).toBeNull();
+    expect(board?.partisan).toBe(false);
   });
 
   it('an appointed district gets no office', () => {

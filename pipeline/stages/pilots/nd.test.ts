@@ -392,7 +392,7 @@ describe('North Dakota, the merged template', () => {
     ]);
     expect(officesOf(districts, HARWOOD_FIRE)).toEqual([]);
     expect(shortRows(districts, DIVIDE_AMBULANCE, 'special-districts')).toEqual([
-      ['Divide County Rural Ambulance Service District', 'special-district-other', 1, true],
+      ['Divide County Rural Ambulance Service District Board', 'special-district-other', 1, false],
     ]);
 
     // Courts: the five justices statewide (Const. art. VI, § 2) and the judgeships of the two
@@ -497,8 +497,8 @@ describe('North Dakota, the merged template', () => {
     ]);
 
     // Municipal: half of each governing body at each June city election (40-09-04, 40-08-06);
-    // Fargo's mayor in 2026; a default mayor's years are not known (D-923); township officers at
-    // the March annual meeting the board sets (58-04-01): no election.
+    // Fargo's mayor in 2026; a default mayor's years are not known; township supervisors
+    // at the annual March township meeting (58-04-01, month precision).
     const municipal = capture('municipal');
     expect(datesOf(municipal, FARGO, 'Fargo city Mayor')).toEqual([
       '2026-06-09 general null',
@@ -506,9 +506,12 @@ describe('North Dakota, the merged template', () => {
     ]);
     expect(datesOf(municipal, MAPLETON, 'Mapleton city Governing Body')).toEqual(CITY_DAYS);
     expect(datesOf(municipal, MAPLETON, 'Mapleton city Mayor')).toEqual([]);
-    expect(datesOf(municipal, MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors')).toEqual(
-      [],
-    );
+    expect(datesOf(municipal, MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors')).toEqual([
+      '2026-03-01 general null',
+      '2027-03-01 general null',
+      '2028-03-01 general null',
+      '2029-03-01 general null',
+    ]);
 
     // Schools: the Superintendent from 2024 (2028); a board sets its own day (15.1-09-22).
     const schools = capture('schools');

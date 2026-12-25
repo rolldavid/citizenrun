@@ -214,6 +214,9 @@ describe('Indiana special districts', () => {
       ['regional-transportation-authority', false],
       ['kankakee-yellow-river-basin-commission', false],
       ['municipal-power-agency', false],
+      ['county-drain-maintenance-area', false],
+      ['conservancy-district-or-levee-association', false],
+      ['drainage-or-conservancy-district', false],
     ]);
   });
 

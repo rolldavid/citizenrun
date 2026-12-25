@@ -22,6 +22,7 @@
 // script shell, so every rule is cited to the Election Division's own publication that states it
 // and names the section.
 import { IN_NO_FEE } from './statewide.ts';
+import { IN_TRIAL_JUDGE_FIRST_YEAR } from './cycle-data.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import {
@@ -193,10 +194,14 @@ export function primaryDate(year: number): IsoDate {
   return firstWeekdayAfter(nthWeekdayOfMonth(year, MAY, MONDAY, 1), TUESDAY);
 }
 
-/** True when the office's cycle derived from certified results elects it in `year` (D-942). */
+/** True when the office's verified 6-year class or result-derived cycle elects it in `year`. */
 function derivedYear(office: OfficeRef, year: number): boolean {
   const cycle = cycleOf(office, undefined);
-  return cycle !== undefined && year % 2 === 0 && inCycle(cycle, year);
+  if (cycle !== undefined) {
+    return year % 2 === 0 && inCycle(cycle, year);
+  }
+  const first = IN_TRIAL_JUDGE_FIRST_YEAR.get(office.templateKey);
+  return first !== undefined && year % 2 === 0 && (year - first) % 6 === 0;
 }
 
 function general(year: number, kind: 'general' | 'retention', citation: Citation): ContestOut {

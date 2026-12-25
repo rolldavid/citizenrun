@@ -284,6 +284,7 @@ describe('VA pilot expansion', () => {
       'census:158754', // Richmond Eye and Ear Hospital Authority
       'census:195485', // Peumansend Creek Regional Jail Authority
       'census:207308', // Capital Region Airport Commission
+      'census:251599', // Central Virginia Transportation Authority
     ];
     for (const key of appointed) {
       expect(officesOf(run, key)).toEqual([]);
@@ -297,10 +298,10 @@ describe('VA pilot expansion', () => {
       expect(offices.length > 0 && (placeholders.length === 0 || offices.length === 1)).toBe(true);
     }
     expect(placeholderCount(run, 'school_district')).toBe(0);
-    expect(placeholderCount(run, 'special_district')).toBe(1);
+    expect(placeholderCount(run, 'special_district')).toBe(0);
     expect(placeholderCount(run, 'county')).toBe(0);
     expect(placeholderCount(run, 'city')).toBe(0);
-    expect(officesOf(run, 'census:251599').map((o) => o.placeholder)).toEqual([true]);
+    expect(officesOf(run, 'census:251599')).toEqual([]);
   });
 
   it('by-district boards are elected only in their schedule years (D-894)', () => {

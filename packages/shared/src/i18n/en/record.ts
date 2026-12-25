@@ -58,6 +58,7 @@ export const record = {
     no_votes_yet: 'No votes in this office yet.',
     no_vote_data: 'No vote data for this body yet: {{reason}}.',
     no_covered_office: 'No votes in an office we cover.',
+    prior_office_only: 'The votes here are from an earlier office, not a current one.',
     member_incomplete: "This member's vote data is incomplete.",
     as_of: 'Votes as of {{date, date}} ({{body}}).',
     lopsided: 'Lopsided vote',

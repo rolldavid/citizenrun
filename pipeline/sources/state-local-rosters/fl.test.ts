@@ -25,7 +25,7 @@ describe('readFloridaDos', () => {
     );
     expect(FL_DOS.terms.decision).toBe('allow');
     expect(decisions).toContain(
-      `host: dos.fl.gov\n  decision: allow\n  sentence: '${FL_DOS.terms.sentence ?? ''}'`,
+      `host: dos.fl.gov\n  decision: allow\n  sentence: ${FL_DOS.terms.sentence ?? ''}`,
     );
   });
 });

@@ -11,6 +11,7 @@ import type { OfficeRef } from './officeRef.ts';
 import type { PartyLabel } from './partyLabel.ts';
 import type { PersonPosition } from './personPosition.ts';
 import type { PersonSummary } from './personSummary.ts';
+import type { TrackRecord } from './trackRecord.ts';
 
 export interface OfficeCandidateView {
   id: string;
@@ -41,4 +42,5 @@ export interface OfficeCandidateView {
   fundingPointer: OfficeCandidateViewFundingPointer;
   /** @nullable */
   positions: PersonPosition[] | null;
+  trackRecord: TrackRecord;
 }

@@ -111,7 +111,9 @@ describe('Mississippi HB 1752 judicial pay', () => {
         'trial-judge',
       ),
     ).toBe(false);
-    for (const rows of [expand('2026-06-30'), expand('2027-01-01', false), expand('2028-01-01')])
+    for (const rows of [expand('2026-06-30'), expand('2027-01-01', false)])
       expect(rows.every(({ office }) => office.pay_amount_cents === null)).toBe(true);
+    // HB 1752 ("From and after January 1, 2027") carries no statutory end date.
+    expect(expand('2028-01-01').every(({ office }) => office.pay_amount_cents !== null)).toBe(true);
   });
 });

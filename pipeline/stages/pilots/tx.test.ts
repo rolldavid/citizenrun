@@ -54,6 +54,10 @@ const SPECIAL_DISTRICT_BLOCKS = [
   'emergency-communication-district',
   'housing-finance-corporation',
   'library-district',
+  'emergency-services-district-one-county',
+  'special-utility-district',
+  'emergency-services-district-elected-counties',
+  'emergency-services-district-more-than-one-county',
 ];
 // The uniform May dates of the even years (Election Code § 41.001(a)(1)) for the water boards.
 const MAY_EVEN = ['2026-05-02', '2028-05-06'];
@@ -184,23 +188,35 @@ describe('the Texas pilot expansion', () => {
       const shape = offices.map((o) => `${o.office_type_id}:${String(o.placeholder)}`).join(',');
       shapes.set(shape, (shapes.get(shape) ?? 0) + 1);
     }
-    // Counted by hand from the listing's names and functions: 108 water districts (MUDs, water
-    // control and improvement and fresh water supply districts) with five directors each, six
-    // library districts with five trustees, six units whose block says no board is elected (four
-    // housing authorities, the Hays County Conservation District and the Capital Area Housing
-    // Finance Corporation), and 41 units no block names, left to their placeholder.
+    // Counted by hand from the listing's names and functions: 108 MUD/WCID/FWSD water districts
+    // with five directors each plus 1 special utility district (seat_count_known: false), six
+    // library districts with five trustees, 26 units whose block says no board is elected (four
+    // housing authorities, the Hays County Conservation District, the Capital Area Housing
+    // Finance Corporation, and 20 single-county emergency services districts), and 20 units no
+    // block names, left to their placeholder.
     expect(Object.fromEntries(shapes)).toEqual({
-      'water-district-board:false': 108,
+      'water-district-board:false': 109,
       'special-district-other:false': 6,
-      '': 6,
-      'special-district-other:true': 41,
+      '': 26,
+      'special-district-other:true': 20,
     });
-    for (const o of run.expand.offices.filter((x) => x.office_type_id === 'water-district-board')) {
+    const waterBoards = run.expand.offices.filter(
+      (x) => x.office_type_id === 'water-district-board',
+    );
+    const sizedWater = waterBoards.filter((x) => x.seat_count_known !== false);
+    const unsizedWater = waterBoards.filter((x) => x.seat_count_known === false);
+    expect(sizedWater).toHaveLength(108);
+    expect(unsizedWater).toHaveLength(1);
+    for (const o of sizedWater) {
       expect([o.seats, o.term_years, o.partisan], o.title).toEqual([5, 4, false]);
       expect(
         electionsOf(run, o.slug).map((e) => [e.election_date, e.kind, e.party]),
         o.title,
       ).toEqual(MAY_EVEN.map((date) => [date, 'general', null]));
+    }
+    for (const o of unsizedWater) {
+      expect([o.seats, o.term_years, o.partisan], o.title).toEqual([1, null, null]);
+      expect(electionsOf(run, o.slug), o.title).toEqual([]);
     }
     // A library district's board picks its own date (Local Gov't Code § 326.031): no contest.
     for (const o of run.expand.offices.filter((x) =>
@@ -212,7 +228,7 @@ describe('the Texas pilot expansion', () => {
     for (const j of inactive) {
       expect(officesOf(run, j.source_key)).toEqual([]);
     }
-    expect(placeholderCount(run, 'special_district')).toBe(41);
+    expect(placeholderCount(run, 'special_district')).toBe(20);
   });
 
   it('the 2026 uniform elections carry the published windows', () => {
@@ -341,6 +357,10 @@ describe('the Texas pilot expansion', () => {
       (o) => o.office_type_id === 'mayor' && !o.title.startsWith('Mayor of '),
     );
     expect(defaultMayors).toHaveLength(28);
+    const specialUtilities = run.expand.offices.filter(
+      (o) => o.office_type_id === 'water-district-board' && o.seat_count_known === false,
+    );
+    expect(specialUtilities).toHaveLength(1);
     const noElection = run.expand.offices.filter((o) =>
       ['district-attorney', 'pension-board', 'school-board'].includes(o.office_type_id),
     );
@@ -350,6 +370,7 @@ describe('the Texas pilot expansion', () => {
         libraries.length +
         councils.length +
         defaultMayors.length +
+        specialUtilities.length +
         noElection.length,
     );
     // The same commissioner under a key the module's table does not hold has no contest.
@@ -634,8 +655,18 @@ describe('the Texas template beyond the pilot scope', () => {
         j.census_active !== false &&
         listing.get(j.census_id ?? '')?.function_name === '32 - HEALTH',
     );
+    // Of the four 32 - HEALTH units in Hays/Travis, three are single-county ESDs appointed by
+    // the county commissioners court (Health & Safety Code § 775.034 -> []), while the non-ESD
+    // health center keeps its placeholder.
     expect(health).toHaveLength(4);
-    for (const j of health) {
+    const esds = health.filter((j) => /emergency service/i.test(j.name));
+    const nonEsds = health.filter((j) => !/emergency service/i.test(j.name));
+    expect(esds).toHaveLength(3);
+    expect(nonEsds).toHaveLength(1);
+    for (const j of esds) {
+      expect(officesOf(run, j.source_key), j.name).toEqual([]);
+    }
+    for (const j of nonEsds) {
       expect(officesOf(run, j.source_key).map((o) => [o.office_type_id, o.placeholder])).toEqual([
         ['special-district-other', true],
       ]);
@@ -854,9 +885,9 @@ describe('the merged template expands each family unit', () => {
     ]) {
       expect(rows(family, key), key).toEqual([]);
     }
-    // No block names a water improvement district or an emergency services district.
+    // No block names a water improvement district (placeholder); a single-county ESD is appointed.
     expect(rows(family, 'census:135344').map((r) => r[3])).toEqual([true]);
-    expect(rows(family, 'census:247027').map((r) => r[3])).toEqual([true]);
+    expect(rows(family, 'census:247027')).toEqual([]);
   });
 
   it('the courts family: county courts on their unions and the justice placeholder', () => {

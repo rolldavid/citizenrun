@@ -127,7 +127,22 @@ export function ctHoldings(input: {
       if (names.has(null) || names.size !== size) continue;
       const group: RosterHolding[] = [];
       for (const r of rows) {
-        const proof = ctOfficer(book, town, r.name ?? '', r.quote.split(' ').at(-1) ?? '', day);
+        const partyCode =
+          r.roster_party === 'democratic'
+            ? 'D'
+            : r.roster_party === 'republican'
+              ? 'R'
+              : r.roster_party === 'independent'
+                ? 'U'
+                : null;
+        const proof = ctOfficer(
+          book,
+          town,
+          r.name ?? '',
+          r.quote.split(' ').at(-1) ?? '',
+          day,
+          partyCode,
+        );
         const p = proof?.holder;
         if (
           !proof ||
@@ -151,7 +166,6 @@ export function ctHoldings(input: {
           r.term_years ||
           r.role ||
           r.seat ||
-          r.roster_party ||
           r.council_term ||
           r.body_name ||
           r.body_size
@@ -159,12 +173,14 @@ export function ctHoldings(input: {
           break;
         group.push({
           kind: 'directory',
+          directory: r.directory,
           officeKey: ref.slug,
           name: p.full,
           first: p.first,
           last: p.last,
           middle: p.middle,
           suffix: p.suffix,
+          ...(r.roster_party && o.partisan !== false ? { rosterParty: r.roster_party } : {}),
           seatLabel: null,
           since: null,
           termEnd: null,

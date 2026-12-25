@@ -340,7 +340,6 @@ describe('Michigan, the merged template', () => {
     expect(rows(municipal, ROMEO, 'municipal').map((r) => r.slice(0, 4))).toEqual([
       ['Romeo village Clerk', 'city-officer', 1, false],
       ['Romeo village President', 'mayor', 1, false],
-      ['Romeo village Treasurer', 'city-officer', 1, false],
       ['Romeo village Trustee', 'city-council', 6, false],
     ]);
     expect(rows(municipal, STERLING_HEIGHTS, 'municipal').map((r) => r.slice(0, 4))).toEqual([

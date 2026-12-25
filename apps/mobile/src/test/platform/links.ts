@@ -50,6 +50,7 @@ const state: {
   appTarget: ScriptedAppTarget;
   publicPageData: PublicPageData | null;
   viewTransitionsSupported: boolean;
+  newestLink: string | null;
 } = {
   appSettingsSupported: true,
   storeListingSupported: false,
@@ -60,6 +61,7 @@ const state: {
   appTarget: null,
   publicPageData: null,
   viewTransitionsSupported: false,
+  newestLink: null,
 };
 
 export const links: Links = {
@@ -155,6 +157,7 @@ export const links: Links = {
       if (at !== -1) backHolds.splice(at, 1);
     };
   },
+  newestLink: () => state.newestLink,
 };
 
 export const linksFake = {
@@ -220,6 +223,10 @@ export const linksFake = {
   setViewTransitionsSupported: (value: boolean): void => {
     state.viewTransitionsSupported = value;
   },
+  /** The link the system opened the app with last (default null). */
+  setNewestLink: (url: string | null): void => {
+    state.newestLink = url;
+  },
   scriptFontsReady: (answer: boolean): void => {
     state.fontsReady = answer;
   },
@@ -243,5 +250,6 @@ export const linksFake = {
     state.appTarget = null;
     state.publicPageData = null;
     state.viewTransitionsSupported = false;
+    state.newestLink = null;
   },
 };

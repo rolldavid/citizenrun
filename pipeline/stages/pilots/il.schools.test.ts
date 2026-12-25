@@ -153,9 +153,16 @@ describe('Illinois school and education fragment', () => {
         expect(office.eligibility).toEqual([]);
         expect(office.powers).toEqual([]);
         expect(office.pay).toBeNull();
-        expect({ ...moved, eligibility: [], powers: [], pay: null, term_start: null }).toEqual(
-          office,
-        );
+        expect({
+          ...moved,
+          eligibility: [],
+          powers: [],
+          pay: null,
+          term_start: null,
+          partisan: null,
+          term_years: office.term_years,
+          elected_in_part: office.elected_in_part,
+        }).toEqual(office);
       });
     }
     const board = fragment.get('school-district')?.offices[0];
@@ -278,14 +285,17 @@ describe('Illinois school and education fragment', () => {
     ]);
   });
 
-  it('no election year is guessed', () => {
-    // A board elected by staggered seats at every consolidated election with no stated stagger
-    // gets no year (D-923): the boards of education and the regional boards have no term written,
-    // and the trustees' 6-year term (110 ILCS 805/3-7(b)) is longer than the 2-year cycle.
-    for (const key of [KANKAKEE_111, KANKAKEE_COLLEGE, CHESTER_NON_HIGH_122]) {
+  it('boards elected in part receive odd-year consolidated elections while unscheduled boards stay blank', () => {
+    for (const key of [KANKAKEE_111, KANKAKEE_COLLEGE]) {
       for (const office of officesOf(run, key)) {
-        expect(electionsOf(run, office.slug), office.title).toEqual([]);
+        expect(
+          electionsOf(run, office.slug).map((e) => e.election_date),
+          office.title,
+        ).toEqual(['2027-04-06', '2029-04-03']);
       }
+    }
+    for (const office of officesOf(run, CHESTER_NON_HIGH_122)) {
+      expect(electionsOf(run, office.slug), office.title).toEqual([]);
     }
     for (const office of officesOf(run, STATE).filter((o) => o.office_type_id === 'school-board')) {
       expect(electionsOf(run, office.slug), office.title).toEqual([]);

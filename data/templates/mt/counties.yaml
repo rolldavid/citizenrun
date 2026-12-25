@@ -19,7 +19,7 @@ government_types:
       - key: 'county-commissioners'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of County Commissioners'
@@ -149,7 +149,7 @@ government_types:
       - key: 'county-attorney'
         office_type: 'district-attorney'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} County Attorney'
@@ -214,7 +214,7 @@ government_types:
       - key: 'clerk-of-district-court'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Clerk of the District Court'
@@ -279,7 +279,7 @@ government_types:
       - key: 'clerk-and-recorder'
         office_type: 'county-clerk'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Clerk and Recorder'
@@ -344,7 +344,7 @@ government_types:
       - key: 'sheriff'
         office_type: 'sheriff'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Sheriff'
@@ -409,7 +409,7 @@ government_types:
       - key: 'treasurer'
         office_type: 'county-treasurer'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Treasurer'
@@ -474,7 +474,7 @@ government_types:
       - key: 'county-auditor'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: 15001
           population_max: null
         title: '{jurisdiction} Auditor'
@@ -539,7 +539,7 @@ government_types:
       - key: 'county-surveyor'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Surveyor'
@@ -604,7 +604,7 @@ government_types:
       - key: 'assessor'
         office_type: 'county-assessor'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Assessor'
@@ -669,7 +669,7 @@ government_types:
       - key: 'coroner'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Coroner'
@@ -734,7 +734,7 @@ government_types:
       - key: 'public-administrator'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow|Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Public Administrator'
@@ -796,6 +796,786 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'county-commissioners-nonpartisan'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0010/0070-0040-0210-0010.html'
+            quote: 'Each county may have a board of county commissioners consisting of three members or any other number provided for under any of the forms of government allowed under Title 7, chapter 3.'
+            citation: 'MCA 7-4-2101'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0010/0070-0040-0210-0010.html'
+          quote: 'Each county may have a board of county commissioners consisting of three members or any other number provided for under any of the forms of government allowed under Title 7, chapter 3.'
+          citation: 'MCA 7-4-2101'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0050/0070-0040-0210-0050.html'
+          quote: 'The term of office of county commissioners is 6 years unless otherwise provided for under a plan of government provided for in a county adopting an optional or alternative form of government.'
+          citation: 'MCA 7-4-2105(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0050/0070-0040-0210-0050.html'
+          quote: 'A county commissioner takes office at 12:01 a.m. on January 1 succeeding the date of the election at which the county commissioner was elected.'
+          citation: 'MCA 7-4-2105(1)'
+        retention: null
+        schedule: 'mt_county_commission'
+        track_set: 'mt_county_charter'
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'Big Horn, Broadwater, Carbon, Custer, Fergus, Garfield, Jefferson, Madison, Park, Roosevelt, and Valley counties conduct nonpartisan county elections under MCA 7-3-103(4).'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles; MCA 7-3-103(4)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0760/chapter_0020/part_0020/section_0010/0760-0020-0020-0010.html'
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a board of county commissioners that has adopted a growth policy pursuant to chapter 1 is authorized to adopt zoning regulations for all or parts of the jurisdictional area in accordance with the provisions of this part.'
+            citation: 'MCA 76-2-201(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0500/chapter_0600/part_0030/section_0010/0500-0600-0030-0010.html'
+            quote: 'The local legislative body of a county, city, or town may adopt a building code to apply to the county, city, or town by an ordinance or resolution, as appropriate:'
+            citation: 'MCA 50-60-301(1)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0150/chapter_0240/part_0140/section_0020/0150-0240-0140-0020.html'
+            quote: 'The governing body of the affected county or the incorporated city or town must have approved by separate resolution for each project, following due notice as provided in 7-1-2121 if a county or 7-1-4127 if an incorporated city or town and a public hearing, the use of the schedule provided for in subsection (1) for its respective jurisdiction.'
+            citation: 'MCA 15-24-1402(2)(a)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0150/chapter_0240/part_0140/section_0020/0150-0240-0140-0020.html'
+            quote: 'The tax benefit described in subsection (1) applies only to the number of mills levied and assessed for local high school district and elementary school district purposes and to the number of mills levied and assessed by the governing body approving the benefit over which the governing body has sole discretion.'
+            citation: 'MCA 15-24-1402(4)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0320/part_0220/section_0010/0070-0320-0220-0010.html'
+            quote: 'The board of county commissioners has jurisdiction and power, under limitations and restrictions that are prescribed by law, to cause a detention center to be erected, furnished, maintained, and operated. The costs must be paid for out of the county treasury.'
+            citation: 'MCA 7-32-2201(4)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0500/chapter_0020/part_0010/section_0040/0500-0020-0010-0040.html'
+            quote: 'There is a county board of health in each county consisting of: (a) the county commissioners and two members who are appointed by the county commissioners and serve at their pleasure; or'
+            citation: 'MCA 50-2-104(1)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0140/part_0210/section_0010/0070-0140-0210-0010.html'
+            quote: 'The board of county commissioners, under the limitations and restrictions that are prescribed by law, may: (a) (i) lay out, maintain, control, and manage county roads and bridges within the county;'
+            citation: 'MCA 7-14-2101(1)(a)(i)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0400/section_0360/0070-0060-0400-0360.html'
+            quote: 'The governing body shall fix the tax levy for each taxing jurisdiction within the county or municipality:'
+            citation: 'MCA 7-6-4036(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0250/section_0050/0070-0040-0250-0050.html'
+            quote: 'Subject to subsection (2), the boards of county commissioners in the several counties in the state shall fix the compensation allowed any deputy or assistant of the following officers:'
+            citation: 'MCA 7-4-2505(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0020/section_0020/0070-0060-0020-0020.html'
+            quote: 'A local governing body may invest public money not necessary for immediate use by the county, city, or town in the following eligible securities:'
+            citation: 'MCA 7-6-202(2)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0150/chapter_0150/part_0010/section_0010/0150-0150-0010-0010.html'
+            quote: 'The board of county commissioners of each county shall appoint a county tax appeal board, with a minimum of three members and with the members to serve staggered terms of 3 years each.'
+            citation: 'MCA 15-15-101(1)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0150/part_0040/section_0010/0130-0150-0040-0010.html'
+            quote: 'The governing body of a county or consolidated local government is ex officio a board of county canvassers and shall meet as the board of county canvassers at the usual meeting place of the governing body at a time determined by the board and within 14 days after each election to complete the canvass of returns.'
+            citation: 'MCA 13-15-401(1)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0040/part_0010/section_0010/0130-0040-0010-0010.html'
+            quote: 'At least 30 days before the primary election in even-numbered years, the county governing body shall appoint three or more election judges for each precinct, one of whom must be designated chief judge.'
+            citation: 'MCA 13-4-101'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+          - kind: 'residency'
+            value: 'resided in the county and the commissioner district for at least 2 years before the general election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0040/0070-0040-0210-0040.html'
+            quote: 'A person may not be elected as a member of a board of county commissioners unless the person has resided in the county and the district for at least 2 years immediately preceding the general election.'
+            citation: 'MCA 7-4-2104(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-attorney-nonpartisan'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} County Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(a) one county attorney;'
+            citation: 'MCA 7-4-2203(1)(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(a) one county attorney;'
+          citation: 'MCA 7-4-2203(1)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_charter'
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'Big Horn, Broadwater, Carbon, Custer, Fergus, Garfield, Jefferson, Madison, Park, Roosevelt, and Valley counties conduct nonpartisan county elections under MCA 7-3-103(4).'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles; MCA 7-3-103(4)'
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0270/section_0120/0070-0040-0270-0120.html'
+            quote: 'The county attorney is the public prosecutor and shall: (1) institute proceedings before magistrates for the arrest of persons charged with or reasonably suspected of public offenses when the county attorney has information that the offenses have been committed'
+            citation: 'MCA 7-4-2712(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clerk-of-district-court-nonpartisan'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk of the District Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(b) one clerk of the district court;'
+            citation: 'MCA 7-4-2203(1)(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(b) one clerk of the district court;'
+          citation: 'MCA 7-4-2203(1)(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_charter'
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'Big Horn, Broadwater, Carbon, Custer, Fergus, Garfield, Jefferson, Madison, Park, Roosevelt, and Valley counties conduct nonpartisan county elections under MCA 7-3-103(4).'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles; MCA 7-3-103(4)'
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0250/chapter_0080/part_0010/section_0030/0250-0080-0010-0030.html'
+            quote: "Whenever money is paid into or deposited in court, the money must be delivered to the clerk in person or to the clerk's deputies who are specially authorized by the deputy's appointment in writing to receive the money."
+            citation: 'MCA § 25-8-103(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clerk-and-recorder-nonpartisan'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk and Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(c) one county clerk;'
+            citation: 'MCA 7-4-2203(1)(c)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(c) one county clerk;'
+          citation: 'MCA 7-4-2203(1)(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_charter'
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'Big Horn, Broadwater, Carbon, Custer, Fergus, Garfield, Jefferson, Madison, Park, Roosevelt, and Valley counties conduct nonpartisan county elections under MCA 7-3-103(4).'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles; MCA 7-3-103(4)'
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0010/part_0030/section_0010/0130-0010-0030-0010.html'
+            quote: 'The county clerk and recorder of each county is the election administrator unless the governing body of the county appoints an election administrator.'
+            citation: 'MCA 13-1-301(1)(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff-nonpartisan'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(d) one sheriff;'
+            citation: 'MCA 7-4-2203(1)(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(d) one sheriff;'
+          citation: 'MCA 7-4-2203(1)(d)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_charter'
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'Big Horn, Broadwater, Carbon, Custer, Fergus, Garfield, Jefferson, Madison, Park, Roosevelt, and Valley counties conduct nonpartisan county elections under MCA 7-3-103(4).'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles; MCA 7-3-103(4)'
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0320/part_0210/section_0210/0070-0320-0210-0210.html'
+            quote: 'The sheriff shall: (1) preserve the peace; (2) arrest and take before the nearest magistrate for examination all persons who attempt to commit or have committed a public offense;'
+            citation: 'MCA 7-32-2121(1), (2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'treasurer-nonpartisan'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(e) one treasurer;'
+            citation: 'MCA 7-4-2203(1)(e)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(e) one treasurer;'
+          citation: 'MCA 7-4-2203(1)(e)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_charter'
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'Big Horn, Broadwater, Carbon, Custer, Fergus, Garfield, Jefferson, Madison, Park, Roosevelt, and Valley counties conduct nonpartisan county elections under MCA 7-3-103(4).'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles; MCA 7-3-103(4)'
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0020/section_0010/0070-0060-0020-0010.html'
+            quote: 'it is the duty of all county and city treasurers and town clerks to deposit all public money in their possession and under their control only in solvent banks, building and loan associations, savings and loan associations, or credit unions, subject to national supervision or state examination as the local governing body may designate.'
+            citation: 'MCA 7-6-201(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-auditor-nonpartisan'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          population_min: 15001
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0240/section_0010/0070-0060-0240-0010.html'
+            quote: '(1) The office of county auditor exists in all counties having a population in excess of 15,000.'
+            citation: 'MCA 7-6-2401(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0240/section_0010/0070-0060-0240-0010.html'
+          quote: '(1) The office of county auditor exists in all counties having a population in excess of 15,000.'
+          citation: 'MCA 7-6-2401(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_charter'
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'Big Horn, Broadwater, Carbon, Custer, Fergus, Garfield, Jefferson, Madison, Park, Roosevelt, and Valley counties conduct nonpartisan county elections under MCA 7-3-103(4).'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles; MCA 7-3-103(4)'
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0240/section_0090/0070-0060-0240-0090.html'
+            quote: 'It is the duty of the county auditor to examine the books and accounts of the county treasurer, the county clerk and recorder, the sheriff, the clerk of the district court, and all other county and township officers within 15 days prior to the first regular session of the board of county commissioners in March, June, September, and December of each year,'
+            citation: 'MCA § 7-6-2409(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-surveyor-nonpartisan'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(h) one county surveyor;'
+            citation: 'MCA 7-4-2203(1)(h)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(h) one county surveyor;'
+          citation: 'MCA 7-4-2203(1)(h)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_charter'
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'Big Horn, Broadwater, Carbon, Custer, Fergus, Garfield, Jefferson, Madison, Park, Roosevelt, and Valley counties conduct nonpartisan county elections under MCA 7-3-103(4).'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles; MCA 7-3-103(4)'
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0280/section_0120/0070-0040-0280-0120.html'
+            quote: 'The board of county commissioners may assign responsibility for the supervision and direction of all highways, bridges, and causeways within the county to a county surveyor or to a county road superintendent.'
+            citation: 'MCA § 7-4-2812(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'assessor-nonpartisan'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(i) one assessor;'
+            citation: 'MCA 7-4-2203(1)(i)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(i) one assessor;'
+          citation: 'MCA 7-4-2203(1)(i)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_charter'
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'Big Horn, Broadwater, Carbon, Custer, Fergus, Garfield, Jefferson, Madison, Park, Roosevelt, and Valley counties conduct nonpartisan county elections under MCA 7-3-103(4).'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles; MCA 7-3-103(4)'
+        powers:
+          - power: 'property-assessment'
+            relevance: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0300/section_0070/0070-0040-0300-0070.html'
+            quote: 'each assessor, before entering the duties of office, shall: (a) take and file with the county clerk the constitutional oath of office; and (b) certify to the county clerk that: (i) the assessor has satisfactorily completed the assessor certification training as provided in 15-7-106(4); or (ii) the assessor intends to take the assessor certification training'
+            citation: 'MCA 7-4-3007(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner-nonpartisan'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(j) one coroner;'
+            citation: 'MCA 7-4-2203(1)(j)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(j) one coroner;'
+          citation: 'MCA 7-4-2203(1)(j)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_charter'
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'Big Horn, Broadwater, Carbon, Custer, Fergus, Garfield, Jefferson, Madison, Park, Roosevelt, and Valley counties conduct nonpartisan county elections under MCA 7-3-103(4).'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles; MCA 7-3-103(4)'
+        powers:
+          - power: 'public-health-programs'
+            relevance: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0290/section_0110/0070-0040-0290-0110.html'
+            quote: 'The county coroner shall: (1) hold inquests as provided in Title 46, chapter 4, parts 1 and 2; (2) inquire into the cause, manner, and circumstances of all human deaths, as required in 46-4-122, and establish the identity of the deceased person;'
+            citation: 'MCA § 7-4-2911(1)-(2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'public-administrator-nonpartisan'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Big Horn|Broadwater|Carbon|Custer|Fergus|Garfield|Jefferson|Madison|Park|Roosevelt|Valley) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Public Administrator'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(k) one public administrator; and'
+            citation: 'MCA 7-4-2203(1)(k)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(k) one public administrator; and'
+          citation: 'MCA 7-4-2203(1)(k)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_charter'
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'Big Horn, Broadwater, Carbon, Custer, Fergus, Garfield, Jefferson, Madison, Park, Roosevelt, and Valley counties conduct nonpartisan county elections under MCA 7-3-103(4).'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles; MCA 7-3-103(4)'
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0720/chapter_0150/part_0020/section_0050/0720-0150-0020-0050.html'
+            quote: 'It is the duty of a public administrator, as soon as the public administrator receives money, to deposit with the county treasurer of the county in which probate proceedings are pending all money of the estate, and the money may be drawn upon the order of the personal representative, countersigned by a district judge when required for the purposes of administration.'
+            citation: 'MCA § 72-15-205(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: 'municipality'
     offices:
       - key: 'butte-silver-bow-chief-executive'
@@ -826,7 +1606,11 @@ government_types:
         retention: null
         schedule: 'mt_county_charter'
         track_set: 'mt_county_charter'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'Butte-Silver Bow consolidated city-county government conducts nonpartisan elections.'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles'
         powers:
           - power: 'public-employee-bargaining'
             relevance: 2
@@ -870,7 +1654,11 @@ government_types:
         retention: null
         schedule: 'mt_county_charter'
         track_set: 'mt_county_charter'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'Butte-Silver Bow consolidated city-county government conducts nonpartisan elections.'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles'
         powers:
           - power: 'building-energy-codes'
             relevance: 2

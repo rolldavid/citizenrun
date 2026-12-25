@@ -1,17 +1,20 @@
 import { assertNever } from '@citizenrun/shared';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { JSX, RefObject } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { useDailyLimit } from '@/lib/daily-limit';
-import { navigateTo, signInHref, useScreenFocused } from '@/lib/navigation';
+import { goBack, navigateTo, signInHref, useScreenFocused } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
 import { explorePathOf } from '@/lib/pending-action';
+import { useStackedTabs } from '@/lib/stacked-tabs';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen } from '@/ui/components/screen';
+import type { AppBarProps } from '@/ui/shells/app-bar';
 
+import { ExploreAppBarContext, useExploreAppBar } from '../components/explore-app-bar';
 import { ExploreLoading } from '../components/explore-loading';
 import { useExploreReady } from '../components/explore-ready-loader';
 import { EXPLORE_TEST_IDS } from '../components/explore-test-ids';
@@ -28,9 +31,10 @@ const STATE: ViewStyle = { flex: 1, justifyContent: 'center' };
 /** The day's reading was done before Explore had anything to show: an account goes on, or tomorrow does. */
 function ExploreUsedUp(): JSX.Element {
   const { t } = useExploreT();
+  const appBar = useExploreAppBar();
   const isVisitor = useDailyLimit()?.isVisitor ?? false;
   return (
-    <Screen width="full" appBar={null} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
+    <Screen width="full" appBar={appBar} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
       <View style={STATE}>
         <EmptyState
           headingLevel={1}
@@ -71,6 +75,7 @@ export function ExploreScreenView({
   mapRef?: RefObject<OfficeMapHandle | null>;
 }): JSX.Element {
   const { t } = useExploreT();
+  const appBar = useExploreAppBar();
   const ownMapRef = useRef<OfficeMapHandle | null>(null);
   const screenFocused = useScreenFocused();
   // What draws a ready Explore arrives on demand: the loading blocks keep its place until then.
@@ -86,7 +91,7 @@ export function ExploreScreenView({
     case 'error':
       if (shown.code === 'daily_limit_reached') return <ExploreUsedUp />;
       return (
-        <Screen width="full" appBar={null} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
+        <Screen width="full" appBar={appBar} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
           <View style={STATE}>
             <EmptyState
               kind="error"
@@ -105,7 +110,7 @@ export function ExploreScreenView({
       );
     case 'offline':
       return (
-        <Screen width="full" appBar={null} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
+        <Screen width="full" appBar={appBar} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
           <View style={STATE}>
             <EmptyState
               art="chair"
@@ -140,10 +145,25 @@ export function ExploreScreen({ view, office = null }: ExploreScreenProps): JSX.
   const { t } = useExploreT();
   const mapRef = useRef<OfficeMapHandle | null>(null);
   const vm = useExploreViewModel({ view, office, mapRef });
+  // The address lets go of the office once its place is closed; the way back to its page stays.
+  const [opened] = useState(office);
+  const stacked = useStackedTabs();
+  const appBar: AppBarProps | null =
+    stacked && opened !== null
+      ? {
+          variant: 'screen',
+          title: null,
+          onBack: () => {
+            goBack(`/office/${opened}`);
+          },
+        }
+      : null;
   return (
     <>
       <head.Title>{t('common:documentTitle', { title: t('explore:documentTitle') })}</head.Title>
-      <ExploreScreenView vm={vm} mapRef={mapRef} />
+      <ExploreAppBarContext value={appBar}>
+        <ExploreScreenView vm={vm} mapRef={mapRef} />
+      </ExploreAppBarContext>
     </>
   );
 }
