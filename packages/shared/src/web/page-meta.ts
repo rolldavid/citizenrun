@@ -3,6 +3,7 @@
 // variable (the brand module's display name). No clock, no environment.
 import { assertNever } from '../errors.ts';
 import { formatDate } from '../i18n/format/date.ts';
+import { formatMoney } from '../i18n/format/money.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
 import type { CandidacyStatus } from '../schemas/civic.ts';
 import { PAGE_DESCRIPTION_MAX } from '../schemas/web.ts';
@@ -147,15 +148,39 @@ function publicHead(parts: HeadParts, ctx: PageMetaContext): PublicPageMeta {
   };
 }
 
+// The civic sentences and the win line in the longest of its forms that fits after them; where none
+// fits, the last sentences give way to its shortest form, but never the first.
+function withWinLine(sentences: readonly string[], winLines: readonly string[]): string {
+  const civic = sentences.join(' ');
+  const shortest = winLines.at(-1);
+  if (civic === '' || shortest === undefined) {
+    return cutAtSentenceEnd(civic === '' ? (winLines[0] ?? '') : civic, PAGE_DESCRIPTION_MAX);
+  }
+  const fits = (head: string, line: string): boolean =>
+    head.length + 1 + line.length <= PAGE_DESCRIPTION_MAX;
+  const whole = winLines.find((line) => fits(civic, line));
+  if (whole !== undefined) {
+    return `${civic} ${whole}`;
+  }
+  for (let count = sentences.length - 1; count > 0; count -= 1) {
+    const head = sentences.slice(0, count).join(' ');
+    if (fits(head, shortest)) {
+      return `${head} ${shortest}`;
+    }
+  }
+  return cutAtSentenceEnd(civic, PAGE_DESCRIPTION_MAX);
+}
+
 /**
  * The head of `/office/:slug` (E-WEB-15): the description is the card's alt-text sentences after
- * the first (the first alone when there is no other), cut at a sentence end; noindex once
- * retired or its government ended.
+ * the first (the first alone when there is no other), then the office's win line (`winLines`: its
+ * forms, longest first), cut at a sentence end; noindex once retired or its government ended.
  */
 export function officePageMeta(
   office: OfficeMetaInput,
   altSentences: readonly string[],
   ctx: PageMetaContext,
+  winLines: readonly string[] = [],
 ): PublicPageMeta {
   const rest = altSentences.slice(1);
   const lines = rest.length > 0 ? rest : altSentences.slice(0, 1);
@@ -165,7 +190,7 @@ export function officePageMeta(
         office: office.title,
         place: officePlace(office.jurisdiction.name, office.jurisdiction.state),
       }),
-      description: cutAtSentenceEnd(lines.join(' '), PAGE_DESCRIPTION_MAX),
+      description: withWinLine(lines, winLines),
       canonicalUrl: `${ctx.origin}/office/${office.slug}`,
       robots: office.retiredAt === null && office.endedOn === null ? 'index' : 'noindex',
       ogType: 'website',
@@ -214,12 +239,25 @@ function personDescription(person: PersonMetaInput, t: TFunction): string {
   return t('profile:publicPage.personOther', { name: person.name });
 }
 
-/** The head of `/c/:slug` (E-WEB-16): one sentence from public records; noindex once retired. */
-export function personPageMeta(person: PersonMetaInput, ctx: PageMetaContext): PublicPageMeta {
+/**
+ * The head of `/c/:slug` (E-WEB-16): one sentence from public records, then each of `lines` (the
+ * person's funding and record lines, null when not known) that fits whole; noindex once retired.
+ */
+export function personPageMeta(
+  person: PersonMetaInput,
+  ctx: PageMetaContext,
+  lines: readonly (string | null)[] = [],
+): PublicPageMeta {
+  let description = cutAtSentenceEnd(personDescription(person, ctx.t), PAGE_DESCRIPTION_MAX);
+  for (const line of lines) {
+    if (line !== null && description.length + 1 + line.length <= PAGE_DESCRIPTION_MAX) {
+      description = `${description} ${line}`;
+    }
+  }
   return publicHead(
     {
       title: ctx.t('profile:publicPage.personTitle', { name: person.name }),
-      description: cutAtSentenceEnd(personDescription(person, ctx.t), PAGE_DESCRIPTION_MAX),
+      description,
       canonicalUrl: `${ctx.origin}/c/${person.slug}`,
       robots: person.retiredAt === null ? 'index' : 'noindex',
       ogType: 'profile',
@@ -325,7 +363,7 @@ function recordHead(title: string, description: string, canonicalUrl: string): P
 /**
  * The head of `/c/:slug/funding`, `/c/:slug/record` and `/c/:slug/record/:issueId` (E-RWEB-01,
  * E-RWEB-05, E-RWEB-06): `line` is the page's summary line (`personRecordLine`, `topicRecordLine`)
- * when its values are known, else the description is the plain word.
+ * when its values are known, else the page's own words for what is missing, else the plain word.
  */
 export function recordPageMeta(
   input: { name: string; path: string; line?: string | null },
@@ -334,9 +372,27 @@ export function recordPageMeta(
 ): PublicPageMeta {
   return recordHead(
     t('record:publicPage.title', { name: input.name }),
-    input.line ?? t('record:publicPage.description'),
+    input.line == null
+      ? t('record:publicPage.description')
+      : cutAtSentenceEnd(input.line, PAGE_DESCRIPTION_MAX),
     `${origin}${input.path}`,
   );
+}
+
+/** What a person's campaign took in: a two-year period's total, or a window as it was filed. */
+export type FundingFigure =
+  { cents: number; cycle: number } | { cents: number; from: string; to: string };
+
+/** A person's funding line: the total of the period their Funding opens on. */
+export function personFundingLine(figure: FundingFigure, t: TFunction): string {
+  const amount = formatMoney(figure.cents, 'en-US');
+  return 'cycle' in figure
+    ? t('record:publicPage.personFunding', { amount, cycle: figure.cycle })
+    : t('record:publicPage.personContributions', {
+        amount,
+        from: formatDate(figure.from, 'en-US', 'long'),
+        to: formatDate(figure.to, 'en-US', 'long'),
+      });
 }
 
 /** A person's record line: the number of recorded votes listed on the record page. */
@@ -375,15 +431,24 @@ export function measurePageMeta(
   );
 }
 
-/** The head of `/committees/:fecId` (E-RWEB-02). */
+/**
+ * The head of `/committees/:fecId` (E-RWEB-02): the committee's facts line when its receipts of a
+ * two-year period are known, else the plain word.
+ */
 export function committeePageMeta(
-  input: { name: string; path: string },
+  input: { name: string; path: string; receipts?: { cents: number; cycle: number } | null },
   t: TFunction,
   origin: string,
 ): PublicPageMeta {
   return recordHead(
     t('funding:publicPage.committeeTitle', { name: input.name }),
-    t('funding:publicPage.committeeDescription'),
+    input.receipts == null
+      ? t('funding:publicPage.committeeDescription')
+      : t('funding:publicPage.committeeFacts', {
+          name: input.name,
+          amount: formatMoney(input.receipts.cents, 'en-US'),
+          cycle: input.receipts.cycle,
+        }),
     `${origin}${input.path}`,
   );
 }

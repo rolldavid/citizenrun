@@ -10,6 +10,7 @@ import {
   declarations,
   elections,
   followRow,
+  governmentEndsRow,
   helpOfferRow,
   insertNotificationRows,
   likeRow,
@@ -48,7 +49,7 @@ import {
   newId,
 } from '@citizenrun/shared';
 import type { ErrorCode, NotificationView, NotificationsPage } from '@citizenrun/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
@@ -490,6 +491,63 @@ describe('GET /v1/notifications', () => {
       ...[...others].reverse().slice(0, 4),
     ]);
     expect(pinnedPage.items).toEqual([]);
+  });
+
+  it('the end of a government carries its day and source, also once its office is retired', async () => {
+    const viewer = await user();
+    const seat = await office({ title: 'Fixture Clerk' });
+    const own = await insertDeclaration(db(), { userId: viewer.id, officeId: seat.id });
+    const endOn = (day: string | null, sourceUrl: string | null) =>
+      db().execute(
+        sql`update jurisdictions set ended_on = ${day}::date,
+                   field_meta = ${JSON.stringify(sourceUrl === null ? {} : { ended_on: { source_url: sourceUrl } })}::jsonb
+            where id = ${seat.jurisdictionId}::uuid`,
+      );
+    const ends = await write(
+      viewer.id,
+      governmentEndsRow({ declarationId: own.id, officeId: seat.id, bundleId: newId() }),
+      dayAt(3),
+    );
+    // Newer pinned rows of another type do not hide it.
+    for (let index = 0; index < 5; index += 1) {
+      await write(viewer.id, { ...noticeRow(viewer.id), pinned: true }, dayAt(1, 8 + index));
+    }
+    await endOn('2027-12-31', 'https://laws.example.test/order');
+    await db()
+      .update(offices)
+      .set({ retiredAt: testApp.deps.clock.now() })
+      .where(eq(offices.id, seat.id));
+    const first = await page(viewer.auth);
+    expect(first.pinned[0]).toEqual({
+      id: ends,
+      createdAt: expect.any(String) as unknown,
+      type: 'government_ends',
+      read: false,
+      pinned: true,
+      count: 1,
+      actors: [],
+      actorCount: 0,
+      office: {
+        id: seat.id,
+        slug: seat.slug,
+        title: 'Fixture Clerk',
+        jurisdictionName: expect.any(String) as unknown,
+        officeTypeId: seat.officeTypeId,
+      },
+      declarationId: own.id,
+      endsOn: '2027-12-31',
+      timezone: 'America/Chicago',
+      sourceUrl: 'https://laws.example.test/order',
+    });
+    // A day no source states any more is not shown.
+    for (const [day, sourceUrl] of [
+      ['2027-12-31', null],
+      [null, null],
+    ] as const) {
+      await endOn(day, sourceUrl);
+      const later = await page(viewer.auth);
+      expect(ofType([...later.pinned, ...later.items], 'government_ends')).toEqual([]);
+    }
   });
 
   it('the export notice', async () => {

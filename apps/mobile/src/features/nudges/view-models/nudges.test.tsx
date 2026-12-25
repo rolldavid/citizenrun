@@ -350,7 +350,7 @@ describe('TEST-nudges', () => {
     linksFake.scriptAppTarget(iosTarget('/office/x'));
     renderWithProviders(<ChromeProbe path="/office/x" />);
     act(() => {
-      chromes.at(-1)?.onOpenInApp();
+      chromes.at(-1)?.onOpenInApp?.();
     });
     const handOver = linksFake.calls.filter(
       (call) => call.op === 'sendBeacon' || call.op === 'followAppTarget',
@@ -363,6 +363,25 @@ describe('TEST-nudges', () => {
     queueNudgeEvent('nudge_dismissed', 'messages_inbox');
     advance(2_000);
     expect(fetchSpy.mock.calls.length).toBe(before);
+  });
+
+  it('nothing offers the app on the web while no store has it', () => {
+    linksFake.appOffered = false;
+    setRoute('/messages');
+    renderWithProviders(
+      <>
+        <BarProbe />
+        <CardProbe />
+        <NudgeProbe slot="messages_inbox" />
+        <ChromeProbe path="/office/x" />
+      </>,
+    );
+    expect(barState()).toEqual({ showing: false, reserveSlot: false });
+    expect(cards.at(-1)?.show).toBe(false);
+    expect(shown('messages_inbox')).toBe(false);
+    // The rest of a public page's chrome stands: "Sign up" leads somewhere.
+    expect(chromes.at(-1)?.onOpenInApp).toBeNull();
+    expect(chromes.at(-1)?.signUpHref).toBe('/sign-in?next=%2Foffice%2Fx');
   });
 
   it('never in the apps', () => {

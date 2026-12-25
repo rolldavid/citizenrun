@@ -20,9 +20,9 @@ const WORDS: Readonly<Record<StateName, string>> = {
   high: 'High confidence',
   medium: 'Medium confidence',
   low: 'Low confidence',
-  complete: 'Complete record',
-  partial: 'Partial record',
-  minimal: 'Minimal record',
+  complete: 'Key facts known',
+  partial: 'Some key facts known',
+  minimal: 'Most key facts missing',
 };
 
 const LIT: Readonly<Record<StateName, number>> = {

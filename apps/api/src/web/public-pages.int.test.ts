@@ -37,7 +37,7 @@ const ZONE = 'America/Chicago';
 /** 09:00:05 in the fixtures' zone, five seconds into a minute. */
 const START = '2026-11-16T15:00:05Z';
 const DAY_MS = 24 * 60 * 60 * 1000;
-const IMMUTABLE = 'public, max-age=31536000, immutable';
+const HOURLY = 'public, max-age=3600, s-maxage=3600';
 const RENDER_TIMEOUT_MS = 120_000;
 const COOKIE_NAME = '__Host-os_session';
 const ORIGIN = 'https://app.example.test';
@@ -335,7 +335,7 @@ describe('the office page', () => {
         headers: { 'x-real-ip': freshIp() },
       });
       expect(served.status).toBe(200);
-      expect(served.headers.get('cache-control')).toBe(IMMUTABLE);
+      expect(served.headers.get('cache-control')).toBe(HOURLY);
     },
     RENDER_TIMEOUT_MS,
   );
@@ -371,7 +371,9 @@ describe('the office page', () => {
     if (image === null) {
       throw new Error('the office has image meta');
     }
-    expect(hero.startsWith('<div id="os-hero" class="os-hero os-hero--office">')).toBe(true);
+    expect(hero.startsWith('<div id="os-hero" data-app-bar class="os-hero os-hero--office">')).toBe(
+      true,
+    );
     expect(hero).toContain('<h1 class="os-hero__title">County Clerk</h1>');
     expect(hero).toContain('<p class="os-hero__subtitle">Fixture County, ZZ</p>');
     expect(hero).toContain(
@@ -676,9 +678,11 @@ describe('the user page', () => {
       new RegExp(`^${ORIGIN}/og/user/${user.id}\\.png\\?v=[0-9a-f]{16}$`),
     );
     const hero = heroOf(result.html);
-    expect(hero.startsWith('<div id="os-hero" class="os-hero os-hero--user" data-nosnippet>')).toBe(
-      true,
-    );
+    expect(
+      hero.startsWith(
+        '<div id="os-hero" data-app-bar class="os-hero os-hero--user" data-nosnippet>',
+      ),
+    ).toBe(true);
     expect(hero).toContain(
       `<img class="os-hero__avatar" src="/m/${avatarKey}" width="320" height="320" alt="Profile photo of @${user.handle ?? ''}" fetchpriority="high" decoding="async">`,
     );
@@ -892,7 +896,9 @@ describe('every page', () => {
     for (const [path, route] of paths) {
       const shown = await page(path);
       expect(shown.status, path).toBe(200);
-      expect(heroOf(shown.html), path).toMatch(/^<div id="os-hero" class="os-hero os-hero--/);
+      expect(heroOf(shown.html), path).toMatch(
+        /^<div id="os-hero" data-app-bar class="os-hero os-hero--/,
+      );
       expect(headOf(shown.html), path).toContain(`<style>${PUBLIC_HERO_CSS}</style>`);
       expect(headOf(shown.html), path).toContain('<link rel="preload" as="image"');
       expect(dataOf(shown.html).route, path).toBe(route);
@@ -939,6 +945,47 @@ describe('every page', () => {
       }
     }
     expect(checked).toBeGreaterThan(10);
+  });
+
+  it("the announcement bar's height is kept only where the page offers the app", async () => {
+    const db = testApp.deps.db;
+    const { office } = await liveOffice();
+    const { person } = await candidateOf('filed');
+    const author = await insertUser(db, {}, ctx());
+    const post = await insertPost(db, { authorId: author.id }, ctx());
+    const paths = [
+      '/',
+      `/office/${office.slug}`,
+      `/c/${person.slug}`,
+      `/u/${author.handle ?? ''}`,
+      `/p/${post.id}`,
+    ];
+    const deployed = (stores: Record<string, string>): Promise<TestApp> =>
+      createTestApp({
+        env: { APP_ENV: 'production', ...DEPLOYED_FIXTURE_VALUES, ...stores },
+        clock: testApp.fakes.clock,
+      });
+    const agents = { ios: 'iPhone', android: 'Android', desktop: 'Macintosh' };
+    const kept = async (app: TestApp, path: string): Promise<boolean[]> => {
+      const answers: boolean[] = [];
+      for (const agent of Object.values(agents)) {
+        const { status, html } = await page(path, { app, headers: { 'User-Agent': agent } });
+        expect(status, path).toBe(200);
+        expect(html, path).toMatch(/<div id="os-hero" (?:data-app-bar )?class="/);
+        answers.push(html.includes('<div id="os-hero" data-app-bar '));
+      }
+      return answers;
+    };
+    const none = await deployed({});
+    const apple = await deployed({
+      APP_STORE_URL: 'https://apps.apple.example.test/app/id1234567890',
+    });
+    for (const path of paths) {
+      expect(await kept(none, path), path).toEqual([false, false, false]);
+      expect(await kept(apple, path), path).toEqual([true, false, true]);
+      // The local stack, which has no domain, offers it to everyone.
+      expect(await kept(testApp, path), path).toEqual([true, true, true]);
+    }
   });
 
   it('indexing', async () => {

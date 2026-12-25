@@ -28,20 +28,21 @@ function useSteadyChrome(chrome: PublicPageChrome): PublicPageChrome {
     latest.current = chrome;
   });
   const onOpenInApp = useCallback((): void => {
-    latest.current.onOpenInApp();
+    latest.current.onOpenInApp?.();
   }, []);
   const onReady = useCallback((): void => {
     latest.current.onReady();
   }, []);
   const { signUpHref, qr } = chrome;
+  const offered = chrome.onOpenInApp !== null;
   const { open, matrix, appStoreUrl, playStoreUrl, onOpenStore, onClose } = qr;
   const steadyQr = useMemo<QrPopoverState>(
     () => ({ open, matrix, appStoreUrl, playStoreUrl, onOpenStore, onClose }),
     [open, matrix, appStoreUrl, playStoreUrl, onOpenStore, onClose],
   );
   return useMemo(
-    () => ({ signUpHref, onOpenInApp, qr: steadyQr, onReady }),
-    [signUpHref, onOpenInApp, steadyQr, onReady],
+    () => ({ signUpHref, onOpenInApp: offered ? onOpenInApp : null, qr: steadyQr, onReady }),
+    [signUpHref, offered, onOpenInApp, steadyQr, onReady],
   );
 }
 

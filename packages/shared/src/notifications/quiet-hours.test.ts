@@ -180,6 +180,7 @@ describe('quiet hours', () => {
 
   it('changed deadlines ignore quiet hours', () => {
     expect(ignoresQuietHours('deadline_changed')).toBe(true);
+    expect(ignoresQuietHours('government_ends')).toBe(true);
     expect(ignoresQuietHours('admin_alert')).toBe(true);
     expect(ignoresQuietHours('public_declaration')).toBe(false);
     expect(ignoresQuietHours('deadline_reminder')).toBe(false);

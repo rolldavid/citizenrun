@@ -71,7 +71,7 @@ function drawFactors(rng: Rng): Factors {
   const [type, bodySize, seatsUp] = pick(rng, PIVOT_ROWS);
   return {
     s: scale(pick(rng, POPULATIONS), null),
-    p: pivot(type, bodySize, seatsUp),
+    p: pivot(type, bodySize, seatsUp, null),
     t: termFactor(pick(rng, TERMS)),
   };
 }
@@ -147,7 +147,11 @@ describe('L-impact-sql', () => {
         const only = pick(rng, all);
         picks = [{ issueId: only, starred: true }];
         relevance = new Map([[only, 3]]);
-        factors = { s: scale(10_000_000, null), p: pivot('sheriff', null, null), t: termFactor(6) };
+        factors = {
+          s: scale(10_000_000, null),
+          p: pivot('sheriff', null, null, null),
+          t: termFactor(6),
+        };
       } else {
         const chosen = drawDistinct(rng, all, 1 + Math.floor(rng() * 10));
         const starred = Math.floor(rng() * 4);

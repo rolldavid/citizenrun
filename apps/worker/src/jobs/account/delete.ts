@@ -1,7 +1,6 @@
 import {
   appEvents,
   authIdentities,
-  bannedIdentities,
   clearSharedUserMessages,
   emailCodes,
   feedEvents,
@@ -9,8 +8,6 @@ import {
   follows,
   isHeldIdentity,
   isHeldIdentitySql,
-  legalHolds,
-  plainIdentity,
   postTags,
   posts,
   rateLimits,
@@ -41,6 +38,7 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError, RetryableJobError, errorClassOf } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { appleRevokeConfig, revokeAppleToken } from './apple-revoke.ts';
+import { banIdentities } from './ban-identities.ts';
 import { enqueueNextRun } from './next-run.ts';
 import { removedItems } from './removed-items.ts';
 import {
@@ -104,13 +102,9 @@ async function checkpoint(ctx: JobContext): Promise<void> {
 type DeletingUser = {
   /** Null also when the address is held: it is no longer theirs to write to (D-1079). */
   email: string | null;
-  /** The address as it was, held or not. */
-  plainEmail: string | null;
   emailStatus: string;
   handle: string | null;
   locale: string;
-  suspendedAt: Date | null;
-  suspendedReason: string | null;
   deletionRequestedAt: Date | null;
 };
 
@@ -124,8 +118,6 @@ async function loadDeletingUser(ctx: JobContext, userId: string): Promise<Deleti
       emailStatus: users.emailStatus,
       handle: users.handle,
       locale: users.locale,
-      suspendedAt: users.suspendedAt,
-      suspendedReason: users.suspendedReason,
       deletionRequestedAt: users.deletionRequestedAt,
     })
     .from(users)
@@ -140,12 +132,9 @@ async function loadDeletingUser(ctx: JobContext, userId: string): Promise<Deleti
   }
   return {
     email: user.email === null || isHeldIdentity(userId, user.email) ? null : user.email,
-    plainEmail: user.email === null ? null : plainIdentity(userId, user.email),
     emailStatus: user.emailStatus,
     handle: user.handle,
     locale: user.locale,
-    suspendedAt: user.suspendedAt,
-    suspendedReason: user.suspendedReason,
     deletionRequestedAt: user.deletionRequestedAt,
   };
 }
@@ -690,75 +679,6 @@ async function reserveHandle(ctx: JobContext, handle: string | null): Promise<nu
   return reserved.length;
 }
 
-function isIdentityProvider(provider: string): provider is 'email' | 'apple' | 'google' {
-  return provider === 'email' || provider === 'apple' || provider === 'google';
-}
-
-// Why the account's identity is banned; null when it is not. A suspension carries its reason, one
-// without is recorded as `other`. A legal hold suspends an active account for `legal`; it leaves a
-// `deleting` one to this job (D-407), so the hold itself bans here.
-async function banReasonOf(
-  ctx: JobContext,
-  userId: string,
-  user: DeletingUser,
-): Promise<string | null> {
-  if (user.suspendedAt !== null) {
-    return user.suspendedReason ?? 'other';
-  }
-  // index: legal_holds_user
-  const [hold] = await ctx.db
-    .select({ id: legalHolds.id })
-    .from(legalHolds)
-    .where(and(eq(legalHolds.userId, userId), eq(legalHolds.status, 'active')))
-    .limit(1);
-  return hold === undefined ? null : 'legal';
-}
-
-// Step 7: a suspended or legally held account leaves the keyed hashes of each sign-in identity and
-// of its email, so neither can sign up again; nothing is stored in clear.
-async function banIdentities(ctx: JobContext, userId: string, user: DeletingUser): Promise<number> {
-  const reason = await banReasonOf(ctx, userId, user);
-  if (reason === null) {
-    return 0;
-  }
-  // index: auth_identities_user
-  const identities = await ctx.db
-    .select({ provider: authIdentities.provider, subject: authIdentities.subject })
-    .from(authIdentities)
-    .where(eq(authIdentities.userId, userId));
-  const rows: { identityHash: string; kind: 'subject' | 'email'; reason: string }[] = [];
-  for (const identity of identities) {
-    if (!isIdentityProvider(identity.provider)) {
-      throw new PermanentJobError('An identity names an unknown provider.');
-    }
-    rows.push({
-      identityHash: keyedHash(ctx.keys, {
-        kind: 'subject',
-        provider: identity.provider,
-        subject: plainIdentity(userId, identity.subject),
-      }),
-      kind: 'subject',
-      reason,
-    });
-  }
-  if (user.plainEmail !== null) {
-    rows.push({
-      identityHash: keyedHash(ctx.keys, { kind: 'email', email: user.plainEmail }),
-      kind: 'email',
-      reason,
-    });
-  }
-  if (rows.length === 0) {
-    return 0;
-  }
-  const inserted = await ctx.db
-    .insert(bannedIdentities)
-    .values(rows)
-    .onConflictDoNothing({ target: bannedIdentities.identityHash })
-    .returning({ identityHash: bannedIdentities.identityHash });
-  return inserted.length;
-}
-
 // Step 8, after the replay entry: the confirmation to the former address (D-351). No cap counter
 // is written: the user's `u:` keys are already gone and the user goes next. The idempotency key is
 // the account's, not the job's, so two runs of one deletion send one email.
@@ -820,11 +740,12 @@ async function finishWithHold(
     // Before lowerCounters, which locks other people's posts.
     await lockHoldReports(tx, hold);
     const lowered = await lowerCounters(tx, userId);
+    const bans = await banIdentities(ctx, tx, userId);
     if (!(await deleteAllButHold(tx, userId, hold, now))) {
       return { skipped: 'gone' } as const;
     }
     await enqueueNextRun(ctx, tx, payload, startAfter);
-    return lowered;
+    return { ...lowered, ...bans };
   });
   if ('skipped' in counted) {
     ctx.log.info('account.delete.skipped', { reason: counted.skipped });
@@ -836,6 +757,8 @@ async function finishWithHold(
     likesCounted: counted.likes,
     commentsCounted: counted.comments,
     repostsCounted: counted.reposts,
+    banned: counted.banned,
+    bannedAccounts: counted.bannedAccounts,
     heldPosts: hold.postIds.length,
     heldComments: hold.commentIds.length,
     heldDeclarations: hold.declarationIds.length,
@@ -848,9 +771,9 @@ async function finishWithHold(
 /**
  * J-account.delete: deletes a user marked `deleting` so that no row and no object of theirs is
  * left (L-account-deletion). Revokes Apple refresh tokens first, deletes the rows no foreign key
- * reaches and the user's objects with every photo of their conversations, reserves the handle and,
- * for a suspended account, bans its identities, writes the replay entry, sends the confirmation,
- * and last lowers other people's counters and deletes the user in one transaction, so a failure
+ * reaches and the user's objects with every photo of their conversations, reserves the handle,
+ * writes the replay entry, sends the confirmation, and last lowers other people's counters, bans
+ * the identities of a suspended account and deletes the user in one transaction, so a failure
  * anywhere leaves a `deleting` account the retry finishes.
  *
  * While a report about the user's content is open, that content alone stays, under a user row that
@@ -899,7 +822,6 @@ export const accountDelete: JobDefinition<'account.delete'> = {
     await checkpoint(ctx);
 
     const handleReserved = await reserveHandle(ctx, user.handle);
-    const banned = await banIdentities(ctx, userId, user);
     await checkpoint(ctx);
 
     // INV-50: `at` is the job's creation time, so a retry writes the same key and bytes. The run
@@ -935,22 +857,22 @@ export const accountDelete: JobDefinition<'account.delete'> = {
       conversationObjectsDeleted,
       personObjectsDeleted,
       handleReserved,
-      banned,
     };
     if (hold !== null) {
       await finishWithHold(ctx, userId, user.deletionRequestedAt, hold, emptied, counts);
       return;
     }
 
-    // Step 3 runs before the cascades of step 9, in their transaction.
+    // Steps 3 and 7's bans run before the cascades of step 9, in their transaction.
     const counted = await ctx.db.transaction(async (tx) => {
       const stopped = await lockLastStep(tx, payload, emptied);
       if (stopped !== null) {
         return stopped;
       }
       const lowered = await lowerCounters(tx, userId);
+      const bans = await banIdentities(ctx, tx, userId);
       await tx.delete(users).where(eq(users.id, userId));
-      return lowered;
+      return { ...lowered, ...bans };
     });
     if ('skipped' in counted) {
       ctx.log.info('account.delete.skipped', { reason: counted.skipped });
@@ -962,6 +884,8 @@ export const accountDelete: JobDefinition<'account.delete'> = {
       likesCounted: counted.likes,
       commentsCounted: counted.comments,
       repostsCounted: counted.reposts,
+      banned: counted.banned,
+      bannedAccounts: counted.bannedAccounts,
     });
   },
 };

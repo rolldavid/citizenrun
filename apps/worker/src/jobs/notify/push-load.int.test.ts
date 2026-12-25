@@ -27,7 +27,7 @@ import {
 } from '@citizenrun/db/testing';
 import { createLogger, newId } from '@citizenrun/shared';
 import type * as Shared from '@citizenrun/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadPushRows } from './push-load.ts';
@@ -116,7 +116,61 @@ function changedRow(officeId: string, declarationId: string): StoredNotification
   };
 }
 
+function endsRow(officeId: string): StoredNotification {
+  return {
+    id: newId(),
+    type: 'government_ends',
+    actorId: null,
+    target: { type: 'declaration', id: newId(), office_id: officeId, bundle_id: newId() },
+    groupKey: null,
+  };
+}
+
 describe('loadPushRows', () => {
+  it('reads the last day of a government when sending, and only with its source', async () => {
+    const db = getTestDb();
+    const target = await office();
+    const recipient = await insertUser(db);
+    const declaration = await insertDeclaration(db, {
+      userId: recipient.id,
+      officeId: target.id,
+      nameInAlerts: true,
+    });
+    const row = endsRow(target.id);
+    const endOn = (day: string | null, meta: Record<string, unknown>) =>
+      db.execute(
+        sql`update jurisdictions set ended_on = ${day}::date, field_meta = ${JSON.stringify(meta)}::jsonb
+            where id = ${target.jurisdictionId}::uuid`,
+      );
+    const read = () => loadPushRows(db, recipient.id, [row], log, NOW);
+    const sourced = { ended_on: { source_url: 'https://laws.example.test/order' } };
+    await endOn('2027-12-31', sourced);
+    expect(await read()).toEqual([
+      {
+        type: 'government_ends',
+        id: row.id,
+        endsOn: '2027-12-31',
+        office: {
+          id: target.id,
+          slug: target.slug,
+          title: target.title,
+          timezone: 'America/Denver',
+        },
+        generic: false,
+      },
+    ]);
+    await endOn('2027-12-31', {});
+    expect(await read()).toEqual([]);
+    await endOn(null, {});
+    expect(await read()).toEqual([]);
+    await endOn('2027-12-31', sourced);
+    expect(await read()).toHaveLength(1);
+    await db.execute(
+      sql`update declarations set ended_at = now() where id = ${declaration.id}::uuid`,
+    );
+    expect(await read()).toEqual([]);
+  });
+
   it('loads facts in three statements', async () => {
     const db = getTestDb();
     const [first, second, third] = [await office(), await office(), await office()];

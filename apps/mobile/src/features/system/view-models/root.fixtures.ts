@@ -25,6 +25,7 @@ export const rootStarting = {
   },
   suspendedScreen: null,
   createDialogOpen: false,
+  createDialogBehind: false,
   onNavigate: noop,
   onReselect: noop,
   onHowWeCount: noop,

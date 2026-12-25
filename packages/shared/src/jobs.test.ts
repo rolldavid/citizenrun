@@ -521,6 +521,10 @@ describe('the job list', () => {
       }).success,
     ).toBe(false);
     expect(schema.safeParse({ template: 'deadline_reminder' }).success).toBe(false);
+    const ends = { template: 'government_ends', notificationId: SAMPLE_ID };
+    expect(schema.safeParse(ends).success).toBe(true);
+    // The day and the source are read when the email is built, never carried.
+    expect(schema.safeParse({ ...ends, endsOn: '2027-12-31' }).success).toBe(false);
   });
 
   it('the removal outcome email payload holds the request id only', () => {
@@ -865,6 +869,12 @@ describe('the job list', () => {
       { event: 'new_registration', candidacyId: SAMPLE_ID, bundleId: SAMPLE_ID },
       { event: 'new_votes', bundleId: SAMPLE_ID, bodyKey: 'us-house' },
       { event: 'new_money', bundleId: SAMPLE_ID, scope: 'federal' },
+      {
+        event: 'government_ends',
+        declarationId: SAMPLE_ID,
+        officeId: SAMPLE_ID,
+        bundleId: SAMPLE_ID,
+      },
     ];
     for (const event of events) {
       expect(NotifyEventSchema.parse(event), event.event).toEqual(event);
@@ -1219,6 +1229,7 @@ describe('the notification vocabularies', () => {
       'admin_alert',
       'new_votes',
       'new_money',
+      'government_ends',
     ]);
   });
 
@@ -1242,7 +1253,7 @@ describe('the notification vocabularies', () => {
       expect(NotifyPushSchema.safeParse({ ...group, type }).success, type).toBe(true);
     }
     // A single type is never batched.
-    for (const type of ['claim_decision', 'deadline_changed', 'admin_alert']) {
+    for (const type of ['claim_decision', 'deadline_changed', 'government_ends', 'admin_alert']) {
       expect(NotifyPushSchema.safeParse({ ...group, type }).success, type).toBe(false);
     }
     expect(NotifyPushSchema.safeParse({ ...group, sessionIds: [] }).success).toBe(false);

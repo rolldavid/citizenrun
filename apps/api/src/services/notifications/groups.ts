@@ -156,15 +156,15 @@ export async function selectGroupPage(
 }
 
 /**
- * The unread pinned rows, deadline_changed rows first and then the others, newest first within
- * each, at most PINNED_MAX, each its own group.
+ * The unread pinned rows, those of a changed deadline and of the end of a government first and then
+ * the others, newest first within each, at most PINNED_MAX, each its own group.
  */
 export async function selectPinned(db: Db | Tx, viewerId: string): Promise<GroupDescriptor[]> {
   // index: notifications_unread
   const rows = await db.execute<{ id: string }>(
     sql`select id from notifications
         where user_id = ${viewerId}::uuid and pinned and read_at is null and type <> 'admin_alert'
-        order by (type = 'deadline_changed') desc, id desc
+        order by (type in ('deadline_changed', 'government_ends')) desc, id desc
         limit ${PINNED_MAX}`,
     'objects',
   );

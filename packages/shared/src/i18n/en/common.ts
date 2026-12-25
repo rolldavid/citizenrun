@@ -126,7 +126,8 @@ export const common = {
     unsubscribeTitle: 'Unsubscribe from emails',
     unsubscribeAsk: 'Do you want to stop these emails?',
     unsubscribeTypeDeadlineReminder: 'This stops the filing deadline reminder emails.',
-    unsubscribeTypeDeadlineChanged: 'This stops the emails about changed filing details.',
+    unsubscribeTypeDeadlineChanged:
+      'This stops the emails about changed filing details and governments that end.',
     unsubscribeTypeAccountNotice: 'This stops the emails about your account.',
     unsubscribeTypeAll: 'This stops the deadline reminder, filing change and account emails.',
     unsubscribeButton: 'Unsubscribe',
@@ -474,7 +475,11 @@ export const common = {
     badge: { overflow: '99+' },
     issueGrid: { star: 'Star {{name}}' },
     confidence: { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' },
-    record: { complete: 'Complete record', partial: 'Partial record', minimal: 'Minimal record' },
+    record: {
+      complete: 'Key facts known',
+      partial: 'Some key facts known',
+      minimal: 'Most key facts missing',
+    },
     sourceLink: {
       high: 'High confidence. {{text}}',
       medium: 'Medium confidence. {{text}}',

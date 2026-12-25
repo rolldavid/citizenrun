@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { AUTH_NAMESPACES } from '@/features/auth/components/auth-translation';
-import { CodeControl } from '@/features/auth/components/code-control';
+import { CodeControl, verifyButton } from '@/features/auth/components/code-control';
 import { signInNoticeText } from '@/features/auth/components/notice-text';
 import { ProviderButtons } from '@/features/auth/components/provider-buttons';
 import { ProviderOptions } from '@/features/auth/components/provider-options';
@@ -17,9 +17,6 @@ import { Text } from '@/ui/components/text';
 import { size, space } from '@/ui/tokens';
 
 type Code = NonNullable<ReauthViewModel['code']>;
-
-/** A whole sign-in code. */
-const WHOLE_CODE = /^[0-9]{6}$/;
 
 const CONTROL: ViewStyle = { marginTop: space.x4 };
 const NOTICE: ViewStyle = { marginBottom: space.x4 };
@@ -53,8 +50,6 @@ export function ReauthSheet({ vm }: { vm: ReauthViewModel }): JSX.Element {
 
   const appleButton = vm.methods.includes('apple') ? vm.appleButton : null;
   const googleButton = vm.methods.includes('google') ? vm.googleButton : null;
-  const whole = WHOLE_CODE.test(digits);
-  const spent = code !== null && (code.status === 'locked' || code.status === 'expired');
 
   return (
     <Sheet
@@ -66,12 +61,7 @@ export function ReauthSheet({ vm }: { vm: ReauthViewModel }): JSX.Element {
           <Button
             variant="primary"
             fullWidth={true}
-            label={whole || spent ? t('auth:code.verify') : t('auth:code.needCode')}
-            onPress={() => {
-              code.onSubmit(digits);
-            }}
-            disabled={!whole || spent}
-            busy={code.status === 'checking'}
+            {...verifyButton(code, digits, t)}
             testID="auth.code-verify"
           />
         )

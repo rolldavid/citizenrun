@@ -36,7 +36,7 @@ export function nudgesAllowedOn(pathname: string): boolean {
 
 /** Rule 5: synchronous, no I/O; asks for a nudge that follows an action. */
 export function requestNudge(id: AfterNudgeId, path: string): void {
-  if (!links.appPromotionSupported) {
+  if (!links.appOffered) {
     return;
   }
   const state = visit();
@@ -68,7 +68,7 @@ export function canDisplayNudge(
 ): boolean {
   const state = visit();
   const ownsId = state.holders.get(id) === holder;
-  if (!links.appPromotionSupported || !nudgesAllowedOn(pathname)) {
+  if (!links.appOffered || !nudgesAllowedOn(pathname)) {
     return false;
   }
   // Rule 4: a request made while the bar shows stays pending and is not counted as shown.
@@ -157,7 +157,7 @@ export function dismissNudge(id: InlineNudgeId, pathname: string, holder: symbol
 /** Rule 4: the card shows once the bar is closed, except while Home shows its inline nudge. */
 export function isGetAppCardVisible(): boolean {
   return (
-    links.appPromotionSupported &&
+    links.appOffered &&
     !isAppBarShowing() &&
     ![...visit().displayedOnPath.values()].includes('after_post')
   );

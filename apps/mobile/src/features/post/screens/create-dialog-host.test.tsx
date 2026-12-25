@@ -1,8 +1,9 @@
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { JSX } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
+import { resetRouterMock, routerModule } from '@/test/router-mock';
 import { linksFake } from '@/test/platform/links';
 import { Dialog } from '@/ui/components/dialog';
 
@@ -56,14 +57,16 @@ vi.mock('@/lib/on-demand', async (importOriginal) => {
 // What the code draws: a dialog of the app in the same frame.
 vi.mock('./create-dialog', () => ({
   CreateDialog: ({
+    behind,
     onClose,
     takesOver,
   }: {
+    behind: boolean;
     onClose: () => void;
     takesOver: boolean;
   }): JSX.Element => (
     <Dialog
-      open={true}
+      open={!behind}
       takesOver={takesOver}
       size="media"
       title="Create"
@@ -76,6 +79,7 @@ vi.mock('./create-dialog', () => ({
 }));
 
 beforeEach(() => {
+  resetRouterMock();
   // Each case starts with none of the dialog's code loaded.
   code.forget();
   code.asked = [];
@@ -137,3 +141,67 @@ it('says that the code did not come, and tries again', async () => {
   });
   expect(await screen.findByTestId('probe.create')).toBeDefined();
 });
+
+it('steps behind another page while its code loads, and closes nothing', async () => {
+  const onClose = vi.fn<() => void>();
+  const { rerender } = renderWithProviders(<CreateDialogHost onClose={onClose} />);
+  rerender(<CreateDialogHost behind={true} onClose={onClose} />);
+  await waitFor(() => {
+    expect(screen.queryByTestId('post.create-dialog')).toBeNull();
+  });
+  rerender(<CreateDialogHost onClose={onClose} />);
+  expect(screen.getByTestId('post.create-dialog')).toBeDefined();
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+it.each(['waiting', 'open'] as const)(
+  'behind a page a link opened while it is %s, it leaves the focus there and takes it back',
+  async (stage) => {
+    function Pages(): JSX.Element {
+      const covered = routerModule.usePathname() !== '/';
+      return (
+        <>
+          <div style={covered ? { display: 'none' } : {}}>
+            <h1 tabIndex={-1}>Fixture home</h1>
+          </div>
+          {covered ? <h1 tabIndex={-1}>Fixture office</h1> : null}
+          <CreateDialogHost behind={covered} onClose={() => undefined} />
+        </>
+      );
+    }
+    const go = (path: string): void => {
+      act(() => {
+        routerModule.router.push(path);
+      });
+    };
+    const come = async (): Promise<void> => {
+      await act(async () => {
+        code.asked[0]?.come();
+        await Promise.resolve();
+      });
+    };
+    renderWithProviders(<Pages />);
+    if (stage === 'open') {
+      await come();
+      await screen.findByTestId('probe.create');
+    }
+    go('/office/fixture');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    await waitFor(() => {
+      expect(document.activeElement?.textContent).toBe('Fixture office');
+    });
+    // Its code may come while it waits there: nothing stands over the page, and nothing takes the focus.
+    if (stage === 'waiting') {
+      await come();
+    }
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement?.textContent).toBe('Fixture office');
+    go('/');
+    const back = await screen.findByTestId('probe.create');
+    await waitFor(() => {
+      expect(back.contains(document.activeElement)).toBe(true);
+    });
+  },
+);

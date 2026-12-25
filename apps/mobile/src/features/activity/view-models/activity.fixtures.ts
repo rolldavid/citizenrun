@@ -429,6 +429,35 @@ const PINNED_ITEMS: NotificationView[] = [
   claimPrompt(219, fixtureInstant(0, '11:40'), false),
 ];
 
+function governmentEnds(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  office: ActivityOfficeRef,
+  days: number,
+): NotificationView {
+  return {
+    ...common(n, createdAt, read),
+    pinned: true,
+    type: 'government_ends',
+    office,
+    declarationId: fixtureId(n + 100),
+    endsOn: fixtureDate(days),
+    timezone: 'America/Chicago',
+    sourceUrl: 'https://laws.example.test/fixture-order',
+  };
+}
+
+const GOVERNMENT_ENDS_PINNED: NotificationView[] = [
+  governmentEnds(240, fixtureInstant(0, '11:00'), false, TREASURER, 200),
+];
+
+const GOVERNMENT_ENDS_ITEMS: NotificationView[] = [
+  governmentEnds(241, fixtureInstant(-1, '10:00'), true, SCHOOL_BOARD, 90),
+  governmentEnds(242, fixtureInstant(-1, '09:00'), true, TREASURER, -5),
+  governmentEnds(243, fixtureInstant(-1, '08:00'), true, longOffice(TREASURER), 90),
+];
+
 const REMINDER_ITEMS: NotificationView[] = [
   reminder(20, fixtureInstant(0, '09:00'), {
     office: TREASURER,
@@ -489,6 +518,7 @@ function longRow(n: NotificationView): NotificationView {
     case 'public_declaration':
     case 'deadline_reminder':
     case 'deadline_changed':
+    case 'government_ends':
       return { ...row, office: longOffice(row.office) };
     case 'new_filing':
     case 'claim_prompt':
@@ -674,3 +704,7 @@ export const activityReposts = ready(page(REPOST_ITEMS)) satisfies ActivityViewM
 export const activityFollowBack = ready(page(FOLLOW_BACK_ITEMS)) satisfies ActivityViewModel;
 
 export const activityAccountNotices = ready(page(ACCOUNT_NOTICE_ITEMS)) satisfies ActivityViewModel;
+
+export const activityGovernmentEnds = ready(
+  page(GOVERNMENT_ENDS_ITEMS, GOVERNMENT_ENDS_PINNED),
+) satisfies ActivityViewModel;

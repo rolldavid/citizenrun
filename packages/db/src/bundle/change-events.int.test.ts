@@ -12,7 +12,7 @@ import {
   insertOffice,
   insertUser,
 } from '../testing/index.ts';
-import { detectDeadlineChanges } from './change-events.ts';
+import { detectDeadlineChanges, detectGovernmentEnds } from './change-events.ts';
 
 // PIPE-loader-change-events rule 1 against the database: factory rows (ZZ) as the live side, and
 // staged rows written straight into staging.bundle_rows, copied from the live rows and then moved.
@@ -22,7 +22,7 @@ const CTX = { now: NOW };
 const SHA_1 = '1'.repeat(64);
 const SHA_2 = '2'.repeat(64);
 
-type File = 'offices' | 'elections' | 'filing_tracks' | 'forms';
+type File = 'offices' | 'elections' | 'filing_tracks' | 'forms' | 'jurisdictions';
 
 function manifest(files: readonly File[], kind: BundleManifest['kind'] = 'full'): BundleManifest {
   return {
@@ -632,6 +632,72 @@ describe('deadline-change detection', () => {
     expect(notices).toMatchObject([
       { electionId: election.id, changes: [{ field: 'closes_on', new: '2027-04-07' }] },
     ]);
+  });
+
+  describe('a first last day of a government', () => {
+    const DAY = '2027-12-31';
+    const PLACES = manifest(['offices', 'jurisdictions']);
+
+    /** A run for an office of a government, live with `live` as its last day and staged with `staged`. */
+    async function run(options: {
+      live?: string | null;
+      staged: string | null;
+      sourceUrl?: string | null;
+      endedAt?: Date | null;
+    }) {
+      const db = getTestDb();
+      const place = await insertJurisdiction(db, { endedOn: options.live ?? null });
+      const office = await insertOffice(db, { jurisdictionId: place.id });
+      const declaration = await insertDeclaration(
+        db,
+        { officeId: office.id, endedAt: options.endedAt ?? null },
+        CTX,
+      );
+      const bundleId = newId();
+      const { sourceUrl = 'https://laws.example.test/order' } = options;
+      await db.execute(
+        sql`insert into staging.bundle_rows (bundle_id, file, line, id, source_key, data)
+            values (${bundleId}::uuid, 'jurisdictions', 1, ${place.id}::uuid, ${place.sourceKey},
+                    ${JSON.stringify({
+                      ended_on: options.staged,
+                      field_meta: sourceUrl === null ? {} : { ended_on: { source_url: sourceUrl } },
+                    })}::jsonb)`,
+      );
+      return { bundleId, office, declaration };
+    }
+
+    it('is found once per open run, whether or not the edition still lists the office', async () => {
+      const db = getTestDb();
+      const { bundleId, office, declaration } = await run({ staged: DAY });
+      const second = await insertDeclaration(db, { officeId: office.id }, CTX);
+      await insertDeclaration(db, {}, CTX); // for an office of another government
+      const { log, lines } = recordingLog();
+      const found = await detectGovernmentEnds(db, bundleId, PLACES, log);
+      expect(found).toEqual(
+        [declaration.id, second.id]
+          .sort()
+          .map((id) => ({ declarationId: id, officeId: office.id })),
+      );
+      expect(lines).toEqual([['bundle.government_ends', { bundleId, notices: 2 }]]);
+    });
+
+    it.each([
+      ['a day already on file', { live: '2027-12-01', staged: DAY }],
+      ['no day', { staged: null }],
+      ['a day without a source', { staged: DAY, sourceUrl: null }],
+      ['a day with an empty source', { staged: DAY, sourceUrl: '' }],
+      ['a run that ended', { staged: DAY, endedAt: NOW }],
+    ])('is not %s', async (_name, options) => {
+      const { bundleId } = await run(options);
+      expect(await detectGovernmentEnds(getTestDb(), bundleId, PLACES)).toEqual([]);
+    });
+
+    it('is read from a full edition that carries the governments only', async () => {
+      const { bundleId } = await run({ staged: DAY });
+      const db = getTestDb();
+      expect(await detectGovernmentEnds(db, bundleId, FULL)).toEqual([]);
+      expect(await detectGovernmentEnds(db, bundleId, manifest([], 'filings'))).toEqual([]);
+    });
   });
 
   it('a filings-only manifest returns nothing', async () => {

@@ -1,4 +1,5 @@
 import type { Db } from '@citizenrun/db';
+import { personLabelledVotes } from '@citizenrun/db/records';
 import {
   insertDonorEntity,
   insertEntityLink,
@@ -25,6 +26,8 @@ import {
   resolveRecordTarget,
   resolveTarget,
 } from './targets.ts';
+import { listPersonQuotes } from './quotes.ts';
+import { resolveRecordSection } from './section-gate.ts';
 import { insertRecordFixture } from './testing/record-fixture.ts';
 import { insertM16FundingFixture } from '../funding/testing/m16-funding-fixture.ts';
 import { turnFundingOn } from '../funding/testing/worked-examples.ts';
@@ -787,6 +790,59 @@ describe('resolveRecordTarget', () => {
           where person_id = ${f.member.id}::uuid`,
     );
     expect(await record('member_vote', key)).toMatchObject({ exists: true, shows: true });
+    expect(await record('person_quote', f.quoteKey)).toMatchObject({ exists: true, shows: false });
+  });
+
+  it('of an ended membership a vote shows on exactly the days the Record lists it', async () => {
+    const key = `${measure(0).rollCallKey}|${f.member.key}`;
+    await db.execute(
+      sql`update officeholders set until = '2026-01-03' where person_id = ${f.member.id}::uuid`,
+    );
+    await db.execute(
+      sql`update record_body_members set is_current = false, first_day = '2025-01-03',
+                                         last_day = '2026-01-03'
+          where person_id = ${f.member.id}::uuid`,
+    );
+    const shown: [string, boolean][] = [];
+    for (const day of ['2025-01-02', '2025-01-03', '2025-07-01', '2026-01-03', '2026-01-04']) {
+      await db.execute(
+        sql`update roll_calls set vote_date = ${day}::date
+            where source_key = ${measure(0).rollCallKey}`,
+      );
+      const listed = await personLabelledVotes(db, {
+        personId: f.member.id,
+        bodyIds: [f.bodyId],
+        issueId: null,
+      });
+      const target = await record('member_vote', key);
+      expect(target?.exists).toBe(true);
+      expect(target?.shows, day).toBe(
+        listed.some((vote) => vote.rollCallKey === measure(0).rollCallKey),
+      );
+      shown.push([day, target?.shows ?? false]);
+    }
+    expect(shown).toEqual([
+      ['2025-01-02', false],
+      ['2025-01-03', true],
+      ['2025-07-01', true],
+      ['2026-01-03', true],
+      ['2026-01-04', false],
+    ]);
+  });
+
+  it("a quote shows only while the Record lists it, not while its person's body is off", async () => {
+    const listed = () =>
+      listPersonQuotes(db, RECORD_ON, {
+        personId: f.member.id,
+        issueId: null,
+        cursor: null,
+        limit: 10,
+      });
+    expect(await listed()).toMatchObject({ items: [{ reportTarget: { targetKey: f.quoteKey } }] });
+    expect(await record('person_quote', f.quoteKey)).toMatchObject({ exists: true, shows: true });
+    await db.execute(sql`update record_bodies set stage = 'off' where id = ${f.bodyId}::uuid`);
+    expect(await resolveRecordSection(db, RECORD_ON, f.member.id)).toBe('not_found');
+    expect(await listed()).toBe('not_found');
     expect(await record('person_quote', f.quoteKey)).toMatchObject({ exists: true, shows: false });
   });
 

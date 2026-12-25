@@ -14,7 +14,7 @@ export type QrPopoverState = {
 
 export type PublicPageChrome = {
   signUpHref: Href; // '/sign-in?next=<this page's path>'
-  onOpenInApp: () => void;
+  onOpenInApp: (() => void) | null; // null while no store has the app for this visitor
   qr: QrPopoverState;
   onReady: () => void; // a no-op on a record_page screen: it has no hero to remove
 };

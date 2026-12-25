@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { usePathname } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import type { ViewInstance } from 'react-native';
 
-import { inReach, isElement, isLost } from './focus-rest';
+import { inReach, isElement, isLost, restFocus } from './focus-rest';
 
 // How the keyboard's focus stays inside a dialog's frame on the web (DS-focus). The modal under the
 // frame keeps the focus in its window, and takes for "the first" and "the last" any element a
@@ -245,12 +246,24 @@ export type DialogFocus = readonly [
   onScrimFocus: (focused: boolean) => void,
 ];
 
-/** Keeps the keyboard's focus in the frame of a dialog or a sheet, for the life of its window. */
+/**
+ * Keeps the keyboard's focus in the frame of a dialog or a sheet, for the life of its window. A
+ * window that leaves because another page opened held the focus while that page's heading asked for
+ * it, and what opened the window is covered: the focus then goes to the page in view.
+ */
 export function useDialogFocus(): DialogFocus {
+  const pathname = usePathname();
+  const inView = useRef(pathname);
+  useEffect(() => {
+    inView.current = pathname;
+  }, [pathname]);
   const [focus] = useState<DialogFocus>(() => {
     let held: HTMLElement | null = null;
+    // The web's views call a ref with null as they leave, and do not run what it gave back.
+    let letGo = (): void => undefined;
     return [
       (root) => {
+        letGo();
         const host: unknown = root;
         if (!isElement(host)) {
           return () => undefined;
@@ -259,11 +272,22 @@ export function useDialogFocus(): DialogFocus {
         const release = keepTabInWindow(host);
         const leave = takeFocusFromModal(host);
         const unwatch = keepFocusThroughArrivals(host);
-        return () => {
+        const openedOn = inView.current;
+        letGo = () => {
+          letGo = () => undefined;
           release();
           leave();
           unwatch();
           held = null;
+          if (inView.current === openedOn) return;
+          const page = host.ownerDocument;
+          // After the modal has let go of the focus.
+          setTimeout(() => {
+            restFocus(page);
+          }, 0);
+        };
+        return () => {
+          letGo();
         };
       },
       (focused) => {

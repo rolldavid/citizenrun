@@ -39,7 +39,10 @@ export async function insertAdminAction(
   return id;
 }
 
-/** The one writer of public code: accepts only `SYSTEM_ADMIN_ACTIONS`, then inserts the row. */
+/**
+ * The writer of public code: accepts only `SYSTEM_ADMIN_ACTIONS`, then inserts the row. The one row
+ * it does not write is the `user.suspend` of a late ban (J-account.delete step 7).
+ */
 export async function recordSystemAdminAction(
   tx: Tx,
   input: { adminId: string; action: SystemAdminAction; target: AdminActionTarget },

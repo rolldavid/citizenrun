@@ -2930,10 +2930,10 @@ describe('the record mark', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeRecordComplete);
     const mark = screen.getByTestId('office.record-mark');
-    expect(mark.textContent).toBe('Complete record');
+    expect(mark.textContent).toBe('Key facts known');
     // It stands on the line of the section's head, and nowhere else on the page.
     expect(sourcesHead().contains(mark)).toBe(true);
-    expect(sourcesHead().textContent).toBe('SourcesComplete record');
+    expect(sourcesHead().textContent).toBe('SourcesKey facts known');
     expect(screen.getAllByTestId('office.record-mark')).toHaveLength(1);
     expect(screen.queryByTestId(/^office\.notice-/u)).toBeNull();
   });
@@ -2941,7 +2941,7 @@ describe('the record mark', () => {
   it('record mark, partial', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeRecordPartial);
-    expect(screen.getByTestId('office.record-mark').textContent).toBe('Partial record');
+    expect(screen.getByTestId('office.record-mark').textContent).toBe('Some key facts known');
     // A section of it is empty, so the mark stands with the list that says so.
     expect(sourcesHead().textContent).toBe('Sources');
     expect(
@@ -2957,7 +2957,7 @@ describe('the record mark', () => {
       draw(fixtures.officeMinimal);
       // The mark is drawn once: with the list where a section is empty, not in the sources' head.
       const mark = screen.getByTestId('office.record-mark');
-      expect(mark.textContent).toBe('Minimal record');
+      expect(mark.textContent).toBe('Most key facts missing');
       expect(screen.getAllByTestId('office.record-mark')).toHaveLength(1);
       expect(screen.getByTestId('office.still-collecting').contains(mark)).toBe(true);
       expect(sourcesHead().textContent).toBe('Sources');
@@ -2972,8 +2972,8 @@ describe('the record mark', () => {
     draw(fixtures.officeReady);
     expect(screen.queryByTestId('office.record-mark')).toBeNull();
     expect(sourcesHead().textContent).toBe('Sources');
-    expect(sectionOf(sourcesHead()).textContent).not.toMatch(/\brecord\b/iu);
-    expect(screen.queryByText(/(Complete|Partial|Minimal) record/u)).toBeNull();
+    expect(sectionOf(sourcesHead()).textContent).not.toMatch(/key facts/iu);
+    expect(screen.queryByText(/key facts/iu)).toBeNull();
   });
 
   it('a placeholder keeps its own notice', () => {
@@ -2982,7 +2982,7 @@ describe('the record mark', () => {
     expect(screen.getByTestId('office.notice-placeholder').textContent).toContain(
       'We know this office exists, but not its details yet.',
     );
-    expect(screen.getByTestId('office.record-mark').textContent).toBe('Minimal record');
+    expect(screen.getByTestId('office.record-mark').textContent).toBe('Most key facts missing');
   });
 
   it('notice order', () => {
@@ -3008,7 +3008,7 @@ describe('the record mark', () => {
     for (const part of hidden) {
       expect(part.textContent).toBe('');
     }
-    expect(spokenText(mark)).toBe('Partial record');
+    expect(spokenText(mark)).toBe('Some key facts known');
     // The heading is read first, then the record's words.
     const heading = screen.getByRole('heading', { level: 2, name: 'Sources' });
     expect(follows(heading, mark)).toBe(true);

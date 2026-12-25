@@ -2323,6 +2323,7 @@ describe('the run and notification tables', () => {
       'new_registration',
       'new_vote',
       'new_money',
+      'government_ends',
     ];
     for (const type of types) {
       const row = await insertNotification(db, {

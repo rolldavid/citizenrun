@@ -97,6 +97,7 @@ describe('loadDeadlineEmailFacts', () => {
       office: { title: office.title, slug: office.slug, timezone: 'America/New_York' },
       declaration: { isOpen: true, isPublic: false, nameInAlerts: true },
       reminder: { electionId: election.id, closesOn: CLOSES_ON, closesTime: '17:00' },
+      governmentEnd: null,
       track: { confidence: 'low', sourceUrl: null },
     });
 
