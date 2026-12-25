@@ -27,7 +27,10 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  r32 the money kind's local scopes `<ST>-<LOCAL>` in its scope and state key fields (D-942),
  *  r33 the officeholder's term_ended_on, the jurisdiction's ended_on and successor_key,
  *  the office's seats_known, pay_min_cents, pay_min_period and pay_min_annual_cents,
- *  and the share-alike and released photo licences (D-1111). */
+ *  and the share-alike and released photo licences (D-1111),
+ *  r34 the money kind's person cycle gift figures, small_donor_cents, itemisation_threshold_cents, the
+ *  no_report coverage with its reason, threshold and url, money_scopes.itemisation_rule_url and the
+ *  auto_link method of a finance link (D-1110, D-1117). */
 export const STATE_LOBBYING_REVISION = 20;
 export const DONOR_CATEGORIES_REVISION = 26;
 export const WIN_BENCHMARKS_REVISION = 28;
@@ -36,7 +39,8 @@ export const TOTALS_CHECK_REVISION = 30;
 export const SPENDING_LINES_REVISION = 31;
 export const LOCAL_SCOPES_REVISION = 32;
 export const APPROVED_FACTS_REVISION = 33;
-export const BUNDLE_SCHEMA_REVISION = APPROVED_FACTS_REVISION;
+export const GIFT_FIGURES_REVISION = 34;
+export const BUNDLE_SCHEMA_REVISION = GIFT_FIGURES_REVISION;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
 

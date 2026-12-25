@@ -390,6 +390,19 @@ describe('topic lines (TEST-topic-lines)', () => {
     expect(await lines()).toEqual(['race_pending', 'race_pending']);
   });
 
+  it('a campaign that files no report by law has no line, never a none line', async () => {
+    const person = await member('Fixture Exempt', 'fixture-exempt');
+    await on();
+    const status = async () => lineOf(await record(person.person.id), issue(ISSUE_A)).status;
+    expect(await status()).toBe('none');
+    await db.execute(
+      sql`update money_person_cycles set coverage = 'no_report', no_report_reason = 'office_exempt',
+                 no_report_url = 'https://law.example.test/exempt'
+          where id = ${person.cycle.id}::uuid`,
+    );
+    expect(await status()).toBe('not_live');
+  });
+
   it('unchecked candidate ids read under review and log funding.ids_unchecked', async () => {
     const g = await gottheimer(false);
     await on();
