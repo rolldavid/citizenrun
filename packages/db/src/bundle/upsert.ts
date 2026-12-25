@@ -363,8 +363,9 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
 
 /**
  * The offices whose children a full child file replaces: staged, retired by this load, named by a
- * staged child row, or retired earlier with a government whose passed last day this load took back.
- * The last are offices merely absent from the edition again, so nothing kept for the end stays.
+ * staged child row, or retired earlier with a government whose passed last day this load took back
+ * or moved to a day later than today. The last are offices merely absent from the edition again, so
+ * nothing kept for the end stays.
  */
 function officeParents(
   bound: Bound,
@@ -378,7 +379,8 @@ function officeParents(
     union select o.id from staging.bundle_rows s join offices o on o.source_key = s.data ->> 'office_key'
           where s.bundle_id = ${b} and s.file = ${nameLiteral(child)}
     union select o.id from bundle_changes c
-          join jurisdictions j on j.id = (c.row_key ->> 'id')::uuid and j.ended_on is null
+          join jurisdictions j on j.id = (c.row_key ->> 'id')::uuid
+            and (j.ended_on is null or j.ended_on > ${today})
           join offices o on o.jurisdiction_id = j.id and o.retired_at is not null
           where c.bundle_id = ${b} and c.table_name = 'jurisdictions' and c.op = 'update'
             and (c.before ->> 'ended_on')::date <= ${today}`;
