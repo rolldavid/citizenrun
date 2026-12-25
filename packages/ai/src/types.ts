@@ -19,6 +19,8 @@ export type AiRequest = {
   /** JSON schema for output_config.format, or null. */
   readonly outputSchema: Readonly<Record<string, unknown>> | null;
   readonly estimatedPromptTokens: number;
+  /** Optional model override; absent uses AI_MODEL. */
+  readonly model?: string;
   /** False sends the system block without CACHE_CONTROL; absent or true caches it. */
   readonly cacheSystem?: boolean;
   /** 'disabled' turns thinking off; absent leaves the model's adaptive default. */

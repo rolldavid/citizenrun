@@ -1,8 +1,15 @@
 /** The extraction and screening model (D-282). */
 export const AI_MODEL = 'claude-haiku-5-5' as const; // D-282
-/** The escalation model; off, and turning it on is the owner's decision (D-282). */
-export const ESCALATION_MODEL = 'claude-sonnet-5-5' as const; // D-282
-export const ESCALATION_ON = false as const; // D-282
+/** The escalation model for hard extraction pages. */
+export const ESCALATION_MODEL = 'claude-opus-5-6' as const;
+/** Whether hard extraction pages escalate to ESCALATION_MODEL within its spend caps. */
+export const ESCALATION_ON = true as const;
+/** Strict monthly spend ceiling in US dollars for escalated extraction pages. */
+export const ESCALATION_MONTHLY_BUDGET_USD = 150 as const;
+/** Rolling daily spend ceiling in US dollars for escalated extraction pages. */
+export const ESCALATION_DAILY_BUDGET_USD = 5 as const;
+/** Output token limit for escalated extraction requests so dense boards do not truncate. */
+export const ESCALATION_MAX_TOKENS = 4096 as const;
 /** Output effort for every request; the calibration fallback is 'medium' (D-282). */
 export const AI_EFFORT = 'low' as const; // D-282
 export const EXTRACTION_MAX_TOKENS = 2500; // D-282

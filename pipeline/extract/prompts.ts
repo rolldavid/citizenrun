@@ -93,17 +93,20 @@ async function secondPassLines(bucket: DataBucket, entry: QueueEntry): Promise<s
 export async function requestForEntry(
   bucket: DataBucket,
   entry: QueueEntry,
+  opts?: { readonly model?: string; readonly maxTokens?: number },
 ): Promise<{
   readonly request: AiRequest;
   readonly estimatedTokens: number;
   readonly promptVersion: ExtractPromptVersion | null;
+  readonly pageText: string | null;
 }> {
   const page = await pageForEntry(bucket, entry);
+  const pageText = page.content.kind === 'text' ? page.content.text : null;
   let request: AiRequest;
   let promptVersion: ExtractPromptVersion | null = null;
   if (entry.pass === 'A') {
     promptVersion = await promptVersionForEntry(bucket, entry);
-    request = buildExtractionRequest({ ...page, promptVersion });
+    request = buildExtractionRequest({ ...page, promptVersion }, opts);
   } else {
     const content = page.content;
     const lines = await secondPassLines(bucket, entry);
@@ -113,5 +116,5 @@ export async function requestForEntry(
     }
     request = buildSecondPassRequest({ ...page, content }, lines);
   }
-  return { request, estimatedTokens: request.estimatedPromptTokens, promptVersion };
+  return { request, estimatedTokens: request.estimatedPromptTokens, promptVersion, pageText };
 }

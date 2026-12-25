@@ -135,6 +135,26 @@ describe('text units', () => {
       kind: 'skip',
       reason: 'scanned_too_long',
     });
+    // A mixed 12-page PDF with 1 text cover (2,100 chars) and 11 blank scanned pages is caught
+    // per-page instead of passing on its >174 chars/page file average.
+    const coverText = Array.from({ length: 35 }, () => 'A'.repeat(60)).join('\n');
+    const mixedLong = await cacheRaw(
+      bucket,
+      fixturePdf([coverText, ...Array.from({ length: 11 }, () => '')]),
+      'pdf',
+    );
+    expect(await pageText(bucket, kept(mixedLong, { kind: 'pdf' }))).toEqual({
+      kind: 'skip',
+      reason: 'scanned_too_long',
+    });
+    // A mixed 3-page PDF with 1 text cover and 2 scanned pages routes as native PDF.
+    const shortCover = Array.from({ length: 10 }, () => 'A'.repeat(60)).join('\n');
+    const mixedShort = await cacheRaw(bucket, fixturePdf([shortCover, '', '']), 'pdf');
+    expect(await pageText(bucket, kept(mixedShort, { kind: 'pdf' }))).toEqual({
+      kind: 'pdf_native',
+      pages: 3,
+      rawSha256: mixedShort,
+    });
     const broken = await cacheRaw(bucket, 'not a pdf at all', 'pdf');
     expect(await pageText(bucket, kept(broken, { kind: 'pdf' }))).toEqual({
       kind: 'skip',

@@ -1,14 +1,19 @@
-// PIPE-text-extract step 2: a PDF's text layer, page by page.
+// PDF text-layer extraction and per-page scan detection.
 import { extractText, extractTextItems, getDocumentProxy } from 'unpdf';
+import { PDF_COLUMN_GAP_PTS, pdfItemPages } from '../records/daily/parsers/native/pdf-lines.ts';
 import { actLayout, actPages } from './act-margins.ts';
 
-/** Average characters a page needs for the PDF to count as having a text layer (P8-41). */
-const TEXT_LAYER_CHARS_PER_PAGE = 100;
+/** Characters a single page needs to count as having its own text layer. */
+export const TEXT_LAYER_CHARS_PER_PAGE = 100;
 
 export type PdfText = {
   readonly text: string;
   readonly pages: number;
   readonly hasTextLayer: boolean;
+  /** 1-based page numbers whose own trimmed text fell below TEXT_LAYER_CHARS_PER_PAGE. */
+  readonly scannedPages: readonly number[];
+  /** Trimmed character count of each page in 1-based page order. */
+  readonly pageCharCounts: readonly number[];
 };
 
 /** A body that the PDF reader cannot open. */
@@ -20,12 +25,75 @@ export class PdfUnreadable extends Error {
   }
 }
 
-/** True when the text averages at least 100 characters a page; false for a PDF of no pages. */
-export function hasTextLayer(text: string, pages: number): boolean {
-  return pages > 0 && text.length / pages >= TEXT_LAYER_CHARS_PER_PAGE;
+/** True when a single page holds at least TEXT_LAYER_CHARS_PER_PAGE trimmed characters. */
+export function pageHasTextLayer(pageText: string): boolean {
+  return pageText.trim().length >= TEXT_LAYER_CHARS_PER_PAGE;
 }
 
-/** The text of each page joined with a form feed, the page count and whether it has a text layer. */
+/** 1-based page numbers whose own text falls below TEXT_LAYER_CHARS_PER_PAGE. */
+export function scannedPageNumbers(pageTexts: readonly string[]): readonly number[] {
+  const scanned: number[] = [];
+  for (let i = 0; i < pageTexts.length; i += 1) {
+    if (!pageHasTextLayer(pageTexts[i] ?? '')) {
+      scanned.push(i + 1);
+    }
+  }
+  return scanned;
+}
+
+/**
+ * Per-page text layer check: strictly more than half of the PDF's pages must individually carry
+ * at least TEXT_LAYER_CHARS_PER_PAGE characters. Catches mixed text+scan PDFs where a single dense
+ * cover page would otherwise inflate the whole-file average above 100 chars/page.
+ * When passed a plain string without form-feed page breaks and pages > 1, falls back to the
+ * average-per-page check.
+ */
+export function hasTextLayer(textOrPages: string | readonly string[], pages?: number): boolean {
+  if (typeof textOrPages !== 'string') {
+    const total = pages ?? textOrPages.length;
+    if (total <= 0) return false;
+    let withText = 0;
+    for (let i = 0; i < total; i += 1) {
+      if (pageHasTextLayer(textOrPages[i] ?? '')) {
+        withText += 1;
+      }
+    }
+    return withText * 2 > total;
+  }
+  const text = textOrPages;
+  const total = pages ?? 1;
+  if (total <= 0) return false;
+  if (total === 1) {
+    return pageHasTextLayer(text);
+  }
+  if (text.includes('\f')) {
+    const split = text.split('\f');
+    let withText = 0;
+    for (let i = 0; i < total; i += 1) {
+      if (pageHasTextLayer(split[i] ?? '')) {
+        withText += 1;
+      }
+    }
+    return withText * 2 > total;
+  }
+  return text.length / total >= TEXT_LAYER_CHARS_PER_PAGE;
+}
+
+function buildPdfResult(pageTexts: readonly string[], totalPages: number): PdfText {
+  const normalized =
+    pageTexts.length < totalPages
+      ? [...pageTexts, ...Array.from({ length: totalPages - pageTexts.length }, () => '')]
+      : pageTexts.slice(0, totalPages);
+  return {
+    text: normalized.join('\f'),
+    pages: totalPages,
+    hasTextLayer: hasTextLayer(normalized, totalPages),
+    scannedPages: scannedPageNumbers(normalized),
+    pageCharCounts: normalized.map((page) => page.trim().length),
+  };
+}
+
+/** The text of each page joined with a form feed, the page count and per-page text layer status. */
 export async function extractPdfText(bytes: Uint8Array, url?: string): Promise<PdfText> {
   let result: { totalPages: number; text: string[] };
   try {
@@ -44,6 +112,23 @@ export async function extractPdfText(bytes: Uint8Array, url?: string): Promise<P
   } catch {
     throw new PdfUnreadable();
   }
-  const text = result.text.join('\f');
-  return { text, pages: result.totalPages, hasTextLayer: hasTextLayer(text, result.totalPages) };
+  return buildPdfResult(result.text, result.totalPages);
+}
+
+/**
+ * Extracts a PDF's pages with rows rebuilt from item positions via `pdfItemPages` (tab between
+ * columns, space between items closer than `joinGapPts`), joined by form feeds with per-page
+ * text-layer detection.
+ */
+export async function extractPdfLines(
+  bytes: Uint8Array,
+  opts: { readonly joinGapPts?: number } = {},
+): Promise<PdfText> {
+  let result: { readonly pages: number; readonly pageTexts: readonly string[] };
+  try {
+    result = await pdfItemPages(bytes, { joinGapPts: opts.joinGapPts ?? PDF_COLUMN_GAP_PTS });
+  } catch {
+    throw new PdfUnreadable();
+  }
+  return buildPdfResult(result.pageTexts, result.pages);
 }

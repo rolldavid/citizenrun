@@ -408,6 +408,52 @@ describe('OnBoardGOV board HTML parser', () => {
     ]);
     expect(parsed.rows.some((r) => r.holder?.full === 'Retired Member')).toBe(false);
   });
+
+  it('strips inherited-seat notes before personal-data checks and drops multi-row Actual End tables', () => {
+    const html = `<!doctype html><html><body>
+      <h1>Board of Selectmen</h1>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Title</th><th>Appointed By</th><th>Seat Name</th><th>Status</th><th>Calculated Term</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Hannah Brooks This seat is inherited by Finance Committee (contact clerk@town.example)</td>
+            <td>Selectman</td>
+            <td>Elected</td>
+            <td>Seat 1</td>
+            <td>Active</td>
+            <td>01/01/2025 - 12/31/2028</td>
+          </tr>
+        </tbody>
+      </table>
+      <table>
+        <thead>
+          <tr><th colspan="6">Appointment History</th></tr>
+          <tr><th>Name</th><th>Appointed By</th><th>Seat Name</th><th>Status</th><th>End Date</th><th>Actual End</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Past Holder</td>
+            <td>Elected</td>
+            <td>Seat 2</td>
+            <td>Active</td>
+            <td>12/31/2028</td>
+            <td>03/01/2024</td>
+          </tr>
+        </tbody>
+      </table>
+    </body></html>`;
+
+    const parsed = parseOnBoardGovBoardHtml(html, {
+      sourceUrl: 'https://onboard.example.gov/board/501',
+      readOn: '2026-12-24',
+      unit: UNIT,
+    });
+    expect(parsed.droppedContact).toBe(0);
+    expect(parsed.rows.map((r) => [r.holder?.full, r.seat])).toEqual([['Hannah Brooks', 'Seat 1']]);
+    expectNoContactLeak(parsed.rows);
+  });
 });
 
 describe('OnBoardGOV index discovery and tenant reader', () => {
