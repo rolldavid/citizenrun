@@ -3,10 +3,12 @@ import {
   WA_FILING_FEE_STATUTE,
   WA_SCHEDULED_RACES_URL,
   WaFilingFeeHeaderError,
+  classifyWaFilingFeeOffice,
   parseFilingFeeCents,
   parseWaFilingFeeCsv,
   parseWaFilingFeeHtml,
   toWaRegisterRecords,
+  waScheduledRacesUrl,
 } from './wa-filing-fee.ts';
 
 const SAMPLE_CSV = [
@@ -149,5 +151,66 @@ describe('parseWaFilingFeeHtml', () => {
       statute: WA_FILING_FEE_STATUTE,
     });
     expect(JSON.stringify(result.records)).not.toContain('John Doe');
+  });
+
+  it('classifies county offices labeled COUNTY via Lead County, cleans city ward labels, and routes special districts', () => {
+    expect(waScheduledRacesUrl(2027)).toBe('https://voter.votewa.gov/ScheduledRaces.aspx?y=2027');
+
+    const countySheriff = classifyWaFilingFeeOffice({
+      jurisdiction: 'COUNTY',
+      jurisdictionKind: 'county',
+      county: 'Spokane',
+      leadCounty: 'Spokane',
+      office: 'Sheriff',
+    });
+    expect(countySheriff).toEqual({
+      canonicalPosition: 'Sheriff',
+      unitName: 'Spokane',
+      unitKind: 'county',
+    });
+
+    const countyCouncil = classifyWaFilingFeeOffice({
+      jurisdiction: 'Council District 2 County',
+      jurisdictionKind: 'county',
+      county: 'King',
+      leadCounty: 'King',
+      office: 'Councilmember District 2',
+    });
+    expect(countyCouncil).toEqual({
+      canonicalPosition: 'County Councilmember',
+      unitName: 'King',
+      unitKind: 'county',
+    });
+
+    const cityCouncil = classifyWaFilingFeeOffice({
+      jurisdiction: 'City of Tacoma, Council Position 1',
+      jurisdictionKind: 'city',
+      county: 'Pierce',
+      leadCounty: 'Pierce',
+      office: 'Council Position No. 1',
+    });
+    expect(cityCouncil).toEqual({
+      canonicalPosition: 'Councilmember',
+      unitName: 'City of Tacoma',
+      unitKind: 'city',
+    });
+
+    const pud = classifyWaFilingFeeOffice({
+      jurisdiction: 'Public Utility District No. 1 of Chelan County',
+      jurisdictionKind: 'special_district',
+      county: 'Chelan',
+      leadCounty: 'Chelan',
+      office: 'Commissioner District 1',
+    });
+    expect(pud?.canonicalPosition).toBe('PUD Commissioner');
+
+    const judicial = classifyWaFilingFeeOffice({
+      jurisdiction: 'Grant Superior Court',
+      jurisdictionKind: 'county',
+      county: 'Grant',
+      leadCounty: 'Grant',
+      office: 'Judge Position #03',
+    });
+    expect(judicial).toBeNull();
   });
 });

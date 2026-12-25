@@ -62730,3 +62730,143 @@
     {
       none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived certified AllOfficeResults.csv packages.',
     }
+
+- id: socrata-pay-datacityofchicagoorg-xzkq-xp2w
+  kind: dataset
+  name: 'City of Chicago, Current Employee Names, Salaries, and Position Titles'
+  publisher: 'City of Chicago, Illinois'
+  url: https://data.cityofchicago.org/resource/xzkq-xp2w.json
+  terms_url: https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html
+  terms_read_on: 2026-12-24
+  basis: 'Published by the City of Chicago on its official open data portal; SoQL requests select strictly job_titles and annual_salary filtered to elected municipal executive and officer titles so no employee name is ever requested.'
+  licence_spdx: null
+  attribution: 'City of Chicago'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: IL
+  hosts: [data.cityofchicago.org]
+  fetch_class: api
+  credit: false
+  notes: 'Queries strictly job_titles and annual_salary for MAYOR, CITY CLERK, and CITY TREASURER; council alderperson rows vary across seats and are omitted.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datacincinnati-ohgov-wmj4-ygbf
+  kind: dataset
+  name: 'City of Cincinnati, City Employee Salaries'
+  publisher: 'City of Cincinnati, Ohio'
+  url: https://data.cincinnati-oh.gov/resource/wmj4-ygbf.json
+  terms_url: https://data.cincinnati-oh.gov/stories/s/Open-Data-Cincinnati-Terms-of-Use/
+  terms_read_on: 2026-12-24
+  basis: 'Published by the City of Cincinnati on its official open data portal; SoQL requests select strictly jobtitle and annual_rt filtered to Mayor and Council Member so no employee name is ever requested.'
+  licence_spdx: null
+  attribution: 'City of Cincinnati'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: OH
+  hosts: [data.cincinnati-oh.gov]
+  fetch_class: api
+  credit: false
+  notes: 'Queries strictly jobtitle and annual_rt for Mayor and Council Member.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datanorfolkgov-4fsk-z8s8
+  kind: dataset
+  name: 'City of Norfolk, Employee Salaries'
+  publisher: 'City of Norfolk, Virginia'
+  url: https://data.norfolk.gov/resource/4fsk-z8s8.json
+  terms_url: https://www.norfolk.gov/DocumentCenter/View/15355
+  terms_read_on: 2026-12-24
+  basis: 'Published by the City of Norfolk on its official open data portal; SoQL requests select strictly job_title and annual_base_rate filtered to elected council and constitutional officer titles so no employee name is ever requested.'
+  licence_spdx: null
+  attribution: 'City of Norfolk'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: VA
+  hosts: [data.norfolk.gov]
+  fetch_class: api
+  credit: false
+  notes: 'Queries strictly job_title and annual_base_rate for elected city council, mayor (President Of Council), and Virginia constitutional officers; rounds annual base rates to whole dollars before grouping.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: sc-masc-compensation
+  kind: dataset
+  name: 'South Carolina Municipal Association Compensation Survey'
+  publisher: 'Municipal Association of South Carolina'
+  url: https://apps.masc.sc/CompensationSurvey/Reports/
+  terms_url: https://www.masc.sc/about/privacy-policy
+  terms_read_on: 2026-12-24
+  basis: 'Public annual municipal elected-official compensation survey report published by the Municipal Association of South Carolina; extracts Mayor and Council Member annual pay only and matches uniquely to Census municipalities.'
+  licence_spdx: null
+  attribution: 'Municipal Association of South Carolina'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: SC
+  hosts: [apps.masc.sc]
+  fetch_class: dataset
+  credit: false
+  notes: 'Reads stored annual survey HTML tables for Mayor and Council Member; skips appointed Municipal Judge rows and blank salary entries.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ga-open-pay-school-boards
+  kind: dataset
+  name: 'Open Georgia Salary and Travel Export — Board of Education Members'
+  publisher: 'Georgia Department of Audits and Accounts'
+  url: https://open.ga.gov/export/SalaryTravelDataExport2025.zip
+  terms_url: https://open.ga.gov/
+  terms_read_on: 2026-12-24
+  basis: 'Official public fiscal-year salary export published by the State of Georgia under O.C.G.A. 50-6-27; employee names are discarded immediately during parsing and only consensus school board member pay is emitted.'
+  licence_spdx: null
+  attribution: 'Georgia Department of Audits and Accounts'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: GA
+  hosts: [open.ga.gov]
+  fetch_class: dataset
+  credit: false
+  notes: 'Extracts strictly MEMBER, BOARD OF EDUCATION rows, discards employee names immediately, and publishes district pay only when at least 3 members and a strict majority share one amount.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: phl-carto-earnings
+  kind: dataset
+  name: 'City of Philadelphia Employee Earnings (Grouped Elected Official Base Salaries)'
+  publisher: 'City of Philadelphia, Pennsylvania'
+  url: https://phl.carto.com/api/v2/sql
+  terms_url: https://www.opendataphilly.org/terms-of-use
+  terms_read_on: 2026-12-24
+  basis: 'Official City of Philadelphia open data API; queries strictly grouped title, base_salary, calendar_year, quarter, and row counts for elected titles so no employee name or id is ever requested.'
+  licence_spdx: null
+  attribution: 'City of Philadelphia'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: PA
+  hosts: [phl.carto.com]
+  fetch_class: api
+  credit: false
+  notes: 'Queries grouped elected office rates for Mayor, Council Member, City Commissioner, Register of Wills, Sheriff, and District Attorney; excludes appointed deputies.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: pa-wprdc-allegheny-salaries
+  kind: dataset
+  name: 'Allegheny County Employee Salaries (Elected Officials)'
+  publisher: 'Allegheny County / Western Pennsylvania Regional Data Center'
+  url: https://data.wprdc.org/api/3/action/package_show?id=allegheny-county-employee-salaries
+  terms_url: https://www.wprdc.org/terms-of-use/
+  terms_read_on: 2026-12-24
+  basis: 'Official Allegheny County payroll dataset published through the Western Pennsylvania Regional Data Center; filters strictly to ELECTED_OFFICIAL=1 rows and discards all employee name and demographic columns immediately.'
+  licence_spdx: null
+  attribution: 'Allegheny County / WPRDC'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: PA
+  hosts: [data.wprdc.org]
+  fetch_class: dataset
+  credit: false
+  notes: 'Reads elected county row office annual salaries (County Executive, County Treasurer, Sheriff, County Controller, District Attorney) from the newest CSV resource.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }

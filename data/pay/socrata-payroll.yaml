@@ -66,3 +66,52 @@ datasets:
     positions:
       - { position: 'MAYOR-PRESIDENT', office_type_id: mayor, title_contains: null }
       - { position: 'COUNCIL MEMBER', office_type_id: city-council, title_contains: null }
+
+  - id: socrata-pay-datacityofchicagoorg-xzkq-xp2w
+    domain: data.cityofchicago.org
+    dataset_id: xzkq-xp2w
+    jurisdiction_key: 'census:162236'
+    title_column: job_titles
+    amount_column: annual_salary
+    rate_kind: rate
+    period: year
+    year_column: null
+    year_values: null
+    positions:
+      - { position: 'MAYOR', office_type_id: mayor, title_contains: null }
+      - { position: 'CITY CLERK', office_type_id: city-officer, title_contains: 'clerk' }
+      - { position: 'CITY TREASURER', office_type_id: city-officer, title_contains: 'treasurer' }
+
+  - id: socrata-pay-datacincinnati-ohgov-wmj4-ygbf
+    domain: data.cincinnati-oh.gov
+    dataset_id: wmj4-ygbf
+    jurisdiction_key: 'census:191166'
+    title_column: jobtitle
+    amount_column: annual_rt
+    rate_kind: rate
+    period: year
+    year_column: null
+    year_values: null
+    positions:
+      - { position: 'Mayor', office_type_id: mayor, title_contains: null }
+      - { position: 'Council Member', office_type_id: city-council, title_contains: null }
+
+  - id: socrata-pay-datanorfolkgov-4fsk-z8s8
+    domain: data.norfolk.gov
+    dataset_id: 4fsk-z8s8
+    jurisdiction_key: 'census:136057'
+    title_column: job_title
+    amount_column: annual_base_rate
+    rate_kind: rate
+    period: year
+    year_column: null
+    year_values: null
+    round_to_dollar: true
+    positions:
+      - { position: 'Member Of Council', office_type_id: city-council, title_contains: null }
+      - { position: 'President Of Council', office_type_id: mayor, title_contains: null }
+      - { position: 'Sheriff', office_type_id: sheriff, title_contains: null }
+      - { position: 'City Treasurer - TR', office_type_id: county-treasurer, title_contains: null }
+      - { position: 'Commissioner of the Revenue', office_type_id: county-assessor, title_contains: null }
+      - { position: "Commonwealth's Attorney", office_type_id: district-attorney, title_contains: null }
+      - { position: 'Clerk of the Circuit Court', office_type_id: county-row-other, title_contains: 'clerk of the circuit court' }

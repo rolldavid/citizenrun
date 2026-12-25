@@ -92,3 +92,46 @@ export function stateByCode(code: string): PipelineState {
 export function stateByFips(fips: string): PipelineState | null {
   return BY_FIPS.get(fips) ?? null;
 }
+
+/**
+ * The five permanently inhabited U.S. territories, ordered by two-digit FIPS code from the Census
+ * Bureau ANSI list. Kept separate from `PIPELINE_STATES` (which stays at 50 states + DC) so
+ * presidency, electoral-vote, national-population, and national-geometry checks are never affected.
+ */
+export const PIPELINE_TERRITORIES: readonly PipelineState[] = Object.freeze(
+  [
+    { code: 'AS', fips: '60', name: 'American Samoa' },
+    { code: 'GU', fips: '66', name: 'Guam' },
+    { code: 'MP', fips: '69', name: 'Northern Mariana Islands' },
+    { code: 'PR', fips: '72', name: 'Puerto Rico' },
+    { code: 'VI', fips: '78', name: 'U.S. Virgin Islands' },
+  ].map((row) => Object.freeze(row)),
+);
+
+/** All 50 states, DC, and the 5 permanently inhabited territories, for opt-in readers only. */
+export const PIPELINE_STATES_AND_TERRITORIES: readonly PipelineState[] = Object.freeze([
+  ...PIPELINE_STATES,
+  ...PIPELINE_TERRITORIES,
+]);
+
+const TERRITORY_BY_CODE: ReadonlyMap<string, PipelineState> = new Map(
+  PIPELINE_TERRITORIES.map((row) => [row.code, row]),
+);
+const TERRITORY_BY_FIPS: ReadonlyMap<string, PipelineState> = new Map(
+  PIPELINE_TERRITORIES.map((row) => [row.fips, row]),
+);
+
+/** Returns the territory entry for a postal code, or null if not one of the five territories. */
+export function territoryByCode(code: string): PipelineState | null {
+  return TERRITORY_BY_CODE.get(code) ?? null;
+}
+
+/** Returns the territory entry for a two-digit FIPS code, or null. */
+export function territoryByFips(fips: string): PipelineState | null {
+  return TERRITORY_BY_FIPS.get(fips) ?? null;
+}
+
+/** True when `code` is one of the five U.S. territories (`AS`, `GU`, `MP`, `PR`, `VI`). */
+export function isTerritoryCode(code: string): boolean {
+  return TERRITORY_BY_CODE.has(code);
+}

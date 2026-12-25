@@ -1192,7 +1192,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Legal voter of the township.
+            source_url: https://www.elections.il.gov/NewDocDisplay.aspx?%2fM0cs48zOKVZyk9eAbpEoxjoGz9b5YaGE%2bEuf7JVd2Tlx2Mybp2RbacEJVh848tnFOLoTd3G4cRsCxSj%2bcrL1MmhG9QsYgJ9OQfN8tD1Kkl5u8jIdz1cbvnNn5t4aFBwM7a2YEBidlh7x%2brz9OeSWw%3d%3d
+            quote: Legal voter of the township and one-year residency in the township. (60 ILCS 1/55-5)
+            citation: 60 ILCS 1/55-5, as given in the 2025 Candidate's Guide, State Board of Elections, p. 39
+          - kind: residency
+            value: Resident of the township for one year.
+            source_url: https://www.elections.il.gov/NewDocDisplay.aspx?%2fM0cs48zOKVZyk9eAbpEoxjoGz9b5YaGE%2bEuf7JVd2Tlx2Mybp2RbacEJVh848tnFOLoTd3G4cRsCxSj%2bcrL1MmhG9QsYgJ9OQfN8tD1Kkl5u8jIdz1cbvnNn5t4aFBwM7a2YEBidlh7x%2brz9OeSWw%3d%3d
+            quote: Legal voter of the township and one-year residency in the township. (60 ILCS 1/55-5)
+            citation: 60 ILCS 1/55-5, as given in the 2025 Candidate's Guide, State Board of Elections, p. 39
         job_restrictions: []
         district: null
         wikidata_position: null

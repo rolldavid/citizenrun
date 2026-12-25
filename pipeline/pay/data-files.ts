@@ -167,6 +167,8 @@ export const SocrataPayrollFileSchema = z.strictObject({
         // The years read, each its own request and edition: from PAY_FIRST_YEAR to the
         // newest the dataset holds. A year left out of the list is not read.
         year_values: z.array(z.int().min(PAY_FIRST_YEAR).max(2100)).min(1).max(100).nullable(),
+        /** Round extracted salary amounts to the nearest whole dollar before grouping. */
+        round_to_dollar: z.boolean().optional(),
         positions: z.array(PositionMapRowSchema).min(1).max(40),
       }),
     )

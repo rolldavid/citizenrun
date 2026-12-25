@@ -32,10 +32,25 @@ const PARTY_TAIL =
 const SPECIAL_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)?\s*(?:special(?: election)?|unexpired term|to fill (?:a )?vacancy))+$/u;
 
+const WARD_WORDS: Readonly<Record<string, string>> = {
+  one: '1',
+  two: '2',
+  three: '3',
+  four: '4',
+  five: '5',
+  six: '6',
+  seven: '7',
+  eight: '8',
+};
+
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
     .replace(/\bd\.?\s*c\.?\s+/gu, 'dc ')
+    .replace(
+      /\bward\s+(one|two|three|four|five|six|seven|eight)\b/gu,
+      (_match, word: string) => `ward ${WARD_WORDS[word] ?? word}`,
+    )
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
@@ -138,7 +153,7 @@ function resolveSmd(rawSmd: string, row: AllowedFilingRow, parse: ParseContext):
 export const DC_RESULTS_CONTEST_RULES: readonly DcResultsContestRule[] = [
   {
     id: 'delegate',
-    test: rx('delegate to the (?:us )?house of representatives'),
+    test: rx('delegate to the (?:us )?house of representatives(?: from the district of columbia)?'),
     resolve: (_m, row, parse) =>
       pickOne(
         parse.offices.filter(
