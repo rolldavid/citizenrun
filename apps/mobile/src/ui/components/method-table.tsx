@@ -8,7 +8,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
 
-import { FactRow } from './fact-row';
+import { FactRow, WordSpace } from './fact-row';
 import { Link } from './link';
 import { Rule } from './rule';
 import { Table } from './table';
@@ -19,7 +19,13 @@ import { Text } from './text';
 export type MethodTableProps = {
   /** Names the table for a screen reader. */
   caption: string;
-  columns: readonly { id: string; header: string; numeric?: boolean }[];
+  columns: readonly {
+    id: string;
+    header: string;
+    numeric?: boolean;
+    /** A column of sentences or phrases: in a block its words are drawn as text to read. */
+    prose?: boolean;
+  }[];
   rows: readonly {
     id: string;
     /** By column id. A column the row leaves out is a value nobody knows. */
@@ -48,11 +54,28 @@ const BLOCK: ViewStyle = { paddingVertical: space.x3 };
 const NAME_LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 // Words that wrap keep room over and under them, so two rows of sentences never touch.
 const WORDS: ViewStyle = { paddingVertical: space.x2 };
+const FACT_WORDS: ViewStyle = { paddingVertical: space.x2, gap: space.x1 };
 const EMPTY_IN_TABLE: ViewStyle = { paddingHorizontal: space.x2, paddingVertical: space.x3 };
 
 /** A value as it is worded: "about" before an estimate, and null for one nobody knows. */
 function wordsOf(value: DisplayValue, about: (value: string) => string): string | null {
   return value.text === null ? null : value.about ? about(value.text) : value.text;
+}
+
+/**
+ * A label and the sentence that belongs to it, one under the other and both from the left: the
+ * form of a fact row for words that are read and not looked up. Its room is the fact row's.
+ */
+export function FactWords({ label, words }: { label: string; words: string }): JSX.Element {
+  return (
+    <View style={FACT_WORDS}>
+      <Text role="body" tone="secondary">
+        {label}
+      </Text>
+      <WordSpace />
+      <Text role="body">{words}</Text>
+    </View>
+  );
 }
 
 /**
@@ -158,9 +181,15 @@ export function MethodTable({
       </View>
     );
   };
-  const factOf = (row: Row, column: Column): JSX.Element => (
-    <FactRow key={column.id} label={column.header} value={row.cells[column.id] ?? UNKNOWN} />
-  );
+  const factOf = (row: Row, column: Column): JSX.Element => {
+    const value = row.cells[column.id] ?? UNKNOWN;
+    const words = column.prose === true ? wordsOf(value, about) : null;
+    return words === null ? (
+      <FactRow key={column.id} label={column.header} value={value} />
+    ) : (
+      <FactWords key={column.id} label={column.header} words={words} />
+    );
+  };
 
   return (
     <View role="list" aria-label={caption} testID={testID}>
