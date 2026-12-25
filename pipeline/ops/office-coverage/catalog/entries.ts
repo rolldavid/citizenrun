@@ -1188,18 +1188,29 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
   entry(
     'person.keys',
     'internal',
-    ['PersonSummary#id', 'PersonSummary#slug', 'PersonSummary#retiredAt'],
+    [
+      'PersonSummary#id',
+      'PersonSummary#slug',
+      'PersonSummary#retiredAt',
+      'RaceOutsideMoney#candidates[].personId',
+      'RaceOutsideMoney#candidates[].slug',
+    ],
     {
       ...PERSON,
       upstream: ['people.source_key', 'people.slug'],
     },
   ),
-  entry('person.name', 'collected', ['PersonSummary#name', 'PersonSummary#rosterOnly'], {
-    ...PERSON,
-    upstream: ['people.name', 'people.roster_only'],
-    missing: 'always_present',
-    dimensions: ['holder'],
-  }),
+  entry(
+    'person.name',
+    'collected',
+    ['PersonSummary#name', 'PersonSummary#rosterOnly', 'RaceOutsideMoney#candidates[].name'],
+    {
+      ...PERSON,
+      upstream: ['people.name', 'people.roster_only'],
+      missing: 'always_present',
+      dimensions: ['holder'],
+    },
+  ),
   entry('person.party', 'collected', ['PersonSummary#party'], {
     ...PERSON,
     upstream: ['people.party'],
@@ -1933,7 +1944,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['money:periods', 'money:rows', 'money:coverage'],
     freshness: 'money',
     dimensions: ['funding'],
-    note: 'Outside spending about the candidates an office page lists; for and against stand apart, a line says how many candidates they count, and a status says off or not known.',
+    note: 'Outside spending about everyone in the race, whether or not the page lists them; for and against stand apart, a line says how many of the race they count, and a status says off or not known.',
   }),
   entry('funding.history', 'derived', ['MoneyHistoryEntry#**'], {
     ...MONEY,

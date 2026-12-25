@@ -15691,6 +15691,15 @@
                   "type": "string",
                   "format": "uuid"
                 },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "cycle": {
                   "type": [
                     "integer",
@@ -15726,6 +15735,8 @@
               },
               "required": [
                 "personId",
+                "name",
+                "slug",
                 "cycle",
                 "through",
                 "totals",

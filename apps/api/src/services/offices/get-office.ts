@@ -20,7 +20,6 @@ import type { Deps } from '../../deps.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { recordSectionsOf } from '../records/section-gate.ts';
 import { loadTrackRecords } from '../records/track-record.ts';
-import { officeRaceOutside } from '../funding/race-outside.ts';
 import {
   civicReadContextOf,
   loadCandidacyViews,
@@ -43,6 +42,7 @@ import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts
 import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
+import { officeRaceOutside } from '../funding/office-race.ts';
 import { resolveOffice } from './resolve-office.ts';
 import { buildWinPathMoney } from './win-path-money.ts';
 import type { HolderUpNextRef } from './win-path-money.ts';
@@ -569,9 +569,9 @@ export async function loadOfficeDetail(
     listedRead.then(({ context, listed, sections }) =>
       loadTrackRecords(db, context, { people: listed, sections }),
     ),
-    // Outside spending in the race, for the candidates listed, in their order (D-1117).
-    Promise.all([people, recordCtx]).then(([[, candidateList], context]) =>
-      officeRaceOutside(db, context, { ...summary, id: officeId }, candidateList.candidates),
+    // Outside spending in the race, of everyone in it, in the candidate list's order (D-1117).
+    recordCtx.then((context) =>
+      officeRaceOutside(db, context, { office: { ...summary, id: officeId }, today }),
     ),
     viewerIssuesRead,
     listDeclaredRunners(db, {

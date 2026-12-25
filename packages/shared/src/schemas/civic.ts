@@ -1434,7 +1434,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     .nullable(),
   candidates: z.array(OfficeCandidateViewSchema),
   candidatesCount: z.number().int().min(0),
-  /** Outside spending in the race of the candidates listed, in their order (D-1117). */
+  /** Outside spending in the race, of everyone in it, in the candidate list's order (D-1117). */
   raceOutside: RaceOutsideMoneySchema,
   declaredRunners: z.array(PublicDeclarationViewSchema),
   declaredRunnersCount: z.number().int().min(0),

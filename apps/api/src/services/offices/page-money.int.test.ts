@@ -1,5 +1,6 @@
 import {
   insertCandidacy,
+  insertElection,
   insertFinanceFilerLink,
   insertMoneyPersonCycle,
   insertOfficeholder,
@@ -17,10 +18,16 @@ import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { insertWorkedExamples, turnFundingOn } from '../funding/testing/worked-examples.ts';
+import {
+  insertCandidateLink,
+  insertSpending,
+  insertWorkedExamples,
+  turnFundingOn,
+} from '../funding/testing/worked-examples.ts';
 import type { WorkedExamples } from '../funding/testing/worked-examples.ts';
 import { earlyInMinute } from '../funding/testing/routes.ts';
 import { resetRecordContextCache } from '../records/context.ts';
+import { listRaceCandidates } from './list-candidates.ts';
 
 // The campaign money of the people an office lists, and outside spending in their race (D-1117), as
 // the office page, the candidate list and the person page answer it: one read for everyone, and an
@@ -46,7 +53,7 @@ async function office(): Promise<{ detail: OfficeDetail; cache: string | null }>
 }
 
 async function candidates() {
-  const response = await testApp.request.get(`/v1/offices/${w.offices.ky4.id}/candidates`);
+  const response = await testApp.request.get(`/v1/offices/${w.offices.ky4.id}/candidates?limit=50`);
   return {
     items: CandidacyViewPageSchema.parse(await response.json()).items,
     cache: response.headers.get('cache-control'),
@@ -207,5 +214,153 @@ describe('money on the office, candidate list and person answers', () => {
     expect(await count()).toBe(few);
     const { detail } = await office();
     expect(RaceOutsideMoneySchema.parse(detail.raceOutside).candidates).toHaveLength(10);
+  });
+});
+
+describe('the race on the office page', () => {
+  /** A person whose period and spending file prove what was spent, filed for each election given. */
+  async function filed(n: number, name: string, elections: readonly string[]) {
+    const { db } = testApp.deps;
+    const row = await insertPerson(db, { name });
+    const person = { id: row.id, sourceKey: row.sourceKey };
+    const fecId = `H6ZZ0${String(100 + n)}0`;
+    await insertMoneyPersonCycle(db, {
+      person,
+      cycle: 2026,
+      officeId: w.offices.ky4.id,
+      coverage: 'covered',
+      campaignReportFiled: true,
+      candidateIds: [fecId],
+    });
+    await insertCandidateLink(db, person, fecId);
+    for (const electionId of elections) {
+      await insertCandidacy(db, { personId: person.id, electionId });
+    }
+    return { ...person, slug: row.slug, fecId };
+  }
+  const OPPOSED = 360_000_000;
+  /** The worked example's spending against the first candidate. */
+  const MASSIE_OPPOSED = 357_696_600;
+
+  beforeEach(async () => {
+    // Before the primary of the money's own year.
+    testApp.deps.clock.set(new Date('2026-03-02T17:00:05Z'));
+    await testApp.deps.db.execute(sql`update elections set election_date = '2026-05-19'
+                                      where id = ${w.offices.primary.id}::uuid`);
+  });
+
+  it('counts everyone in the race, the last by name of more than the page lists too', async () => {
+    await turnFundingOn(testApp);
+    const { db } = testApp.deps;
+    for (let n = 0; n < 20; n += 1) {
+      await filed(n, `Fixture ${String(n).padStart(2, '0')}`, [w.offices.primary.id]);
+    }
+    const last = await filed(20, 'Zz Fixture Last', [w.offices.primary.id]);
+    await insertSpending(db, w.committees.udp, last.fecId, 'ie_oppose', OPPOSED);
+    const { detail } = await office();
+    expect(detail.candidates).toHaveLength(20);
+    expect(detail.candidates.map((c) => c.person.id)).not.toContain(last.id);
+    const race = detail.raceOutside;
+    expect(race.oppose?.cents).toBe(MASSIE_OPPOSED + OPPOSED);
+    // The whole race, in the order of the whole list, each with a name and a page.
+    const { items } = await candidates();
+    expect(items).toHaveLength(23);
+    expect(race.candidates.map((c) => [c.personId, c.name, c.slug])).toEqual(
+      items.map((item) => [item.person.id, item.person.name, item.person.slug]),
+    );
+    expect(race.counted).toBeNull();
+  });
+
+  it('counts a person in the primary and the general election once, and one in either', async () => {
+    await turnFundingOn(testApp);
+    const { db } = testApp.deps;
+    const general = await insertElection(db, {
+      officeId: w.offices.ky4.id,
+      kind: 'general',
+      electionDate: '2026-11-03',
+    });
+    const both = [];
+    for (let n = 0; n < 12; n += 1) {
+      const name = `Fixture ${String(n).padStart(2, '0')}`;
+      both.push(await filed(n, name, [w.offices.primary.id, general.id]));
+    }
+    const only = await filed(12, 'Zz Fixture Independent', [general.id]);
+    await insertSpending(db, w.committees.udp, both[0]?.fecId ?? '', 'ie_oppose', 1_000);
+    await insertSpending(db, w.committees.udp, only.fecId, 'ie_oppose', OPPOSED);
+    const { raceOutside } = (await office()).detail;
+    const ids = raceOutside.candidates.map((c) => c.personId);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toHaveLength(15);
+    expect(ids.at(-1)).toBe(only.id);
+    expect(raceOutside.oppose?.cents).toBe(MASSIE_OPPOSED + 1_000 + OPPOSED);
+    expect(raceOutside.counted).toBeNull();
+  });
+
+  it("leaves a later year's candidate on the page out of the race, and names the year", async () => {
+    await turnFundingOn(testApp);
+    const { db } = testApp.deps;
+    const later = await insertElection(db, {
+      officeId: w.offices.ky4.id,
+      kind: 'primary',
+      electionDate: '2028-05-16',
+    });
+    const next = await filed(0, 'Fixture Later', [later.id]);
+    await insertSpending(db, w.committees.udp, next.fecId, 'ie_oppose', OPPOSED);
+    const { detail } = await office();
+    expect(detail.candidates.map((c) => c.person.id)).toContain(next.id);
+    expect(detail.raceOutside.candidates.map((c) => c.personId)).not.toContain(next.id);
+    expect(detail.raceOutside.oppose).toEqual({
+      cents: MASSIE_OPPOSED,
+      line: {
+        template: 'money.race_outside_oppose',
+        values: { amountCents: MASSIE_OPPOSED, year: 2026, cycle: 2026 },
+      },
+    });
+  });
+
+  it('shows whom the candidate list shows: a merged person as one, no roster-only person', async () => {
+    await turnFundingOn(testApp);
+    const { db } = testApp.deps;
+    const primary = w.offices.primary.id;
+    for (let n = 0; n < 20; n += 1) {
+      await filed(n, `Fixture ${String(n).padStart(2, '0')}`, [primary]);
+    }
+    const kept = await filed(20, 'Zz Fixture Kept', [primary]);
+    const merged = await filed(21, 'Zz Fixture Merged', [primary]);
+    const hidden = await filed(22, 'Zz Fixture Hidden', [primary]);
+    await db.execute(sql`update people set merged_into = ${kept.id}::uuid
+                         where id = ${merged.id}::uuid`);
+    await db.execute(sql`update people set roster_only = true where id = ${hidden.id}::uuid`);
+    const { raceOutside } = (await office()).detail;
+    const shown = (await candidates()).items.map((item) => item.person.id);
+    expect(raceOutside.candidates.map((c) => c.personId)).toEqual([...new Set(shown)]);
+    expect(raceOutside.candidates.at(-1)).toMatchObject({
+      personId: kept.id,
+      name: 'Zz Fixture Kept',
+      slug: kept.slug,
+    });
+  });
+
+  it('says how many people of a race are past those it reads, and is empty with none', async () => {
+    const { db } = testApp.deps;
+    const race = (officeId: string, limit: number) =>
+      listRaceCandidates(db, { officeId, today: '2026-01-01', limit });
+    const all = await race(w.offices.ky4.id, 200);
+    expect(all.unread).toBe(0);
+    expect(all.election?.id).toBe(w.offices.primary.id);
+    expect(all.candidates.map((c) => c.name)).toEqual(['Ed Gallrein', 'Thomas Massie']);
+    expect(await race(w.offices.ky4.id, 1)).toEqual({
+      ...all,
+      candidates: all.candidates.slice(0, 1),
+      unread: 1,
+    });
+    await db.execute(
+      sql`delete from candidacies where election_id = ${w.offices.primary.id}::uuid`,
+    );
+    expect(await race(w.offices.ky4.id, 200)).toEqual({
+      election: null,
+      candidates: [],
+      unread: 0,
+    });
   });
 });

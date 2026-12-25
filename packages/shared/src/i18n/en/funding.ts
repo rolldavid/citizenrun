@@ -235,25 +235,25 @@ export const funding = {
     no_report_none_on_file:
       'None on file; the law asks for one only above {{thresholdCents, money}}.',
     race_outside_support:
-      'Independent spending supporting the candidates listed here in {{cycle, cycle}}: {{amountCents, money}}.',
+      'Independent spending supporting the candidates in this race, {{year}} election year, in {{cycle, cycle}}: {{amountCents, money}}.',
     race_outside_oppose:
-      'Independent spending opposing the candidates listed here in {{cycle, cycle}}: {{amountCents, money}}.',
+      'Independent spending opposing the candidates in this race, {{year}} election year, in {{cycle, cycle}}: {{amountCents, money}}.',
     race_outside_state_support:
-      'Independent spending supporting the candidates listed here, {{from, date}} to {{to, date}}: {{amountCents, money}}, from the spenders identified so far.',
+      'Independent spending supporting the candidates in this race, {{year}} election year, {{from, date}} to {{to, date}}: {{amountCents, money}}, from the spenders identified so far.',
     race_outside_state_oppose:
-      'Independent spending opposing the candidates listed here, {{from, date}} to {{to, date}}: {{amountCents, money}}, from the spenders identified so far.',
+      'Independent spending opposing the candidates in this race, {{year}} election year, {{from, date}} to {{to, date}}: {{amountCents, money}}, from the spenders identified so far.',
     outside_state_support_year:
       'Independent spending supporting {{name}}, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
     outside_state_oppose_year:
       'Independent spending opposing {{name}}, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
     race_outside_state_support_year:
-      'Independent spending supporting the candidates listed here, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
+      'Independent spending supporting the candidates in this race, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
     race_outside_state_oppose_year:
-      'Independent spending opposing the candidates listed here, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
+      'Independent spending opposing the candidates in this race, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
     race_outside_counted:
-      'Counted for {{counted, number}} of {{listed, number}} candidates. The rest are not known yet.',
+      'Counted for {{counted, number}} of {{listed, number}} candidates in this race, {{year}} election year. The rest are not known yet.',
     race_outside_counted_review:
-      'Counted in full for {{counted, number}} of {{listed, number}} candidates. At least one entry about the others is under review.',
+      'Counted in full for {{counted, number}} of {{listed, number}} candidates in this race, {{year}} election year. At least one entry about the others is under review.',
     race_outside_none:
       "No independent spending naming {{name}} as a candidate for this office appears in the FEC's processed data or its 24- and 48-hour notices through {{through, date}}. Reports the FEC has not yet processed are not included.",
   },
