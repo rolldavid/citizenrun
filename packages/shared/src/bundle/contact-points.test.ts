@@ -4,6 +4,7 @@ import { hoursText } from './contact-hours.ts';
 import { siteOf, sourceOf } from './contact-hosts.ts';
 import {
   BContactPointSchema,
+  OWN_UNIT,
   contactBodyKey,
   contactPointKey,
   contactPointSet,
@@ -138,6 +139,23 @@ describe('what is stored of a contact point', () => {
     ).toBe('https://x.com/FixtureTown');
   });
 
+  it('is a street with the marks of its number and its name in full', () => {
+    const at = (street: string): string =>
+      value(address(`${street}, Fixture, NC 27000`, `Town Hall, ${street}, Fixture`));
+    for (const [given, shown] of [
+      ['100 Court Street', '100 Court St'],
+      ['1 Plaza Drive', '1 Plaza Dr'],
+      ['14 - 16 Elm Street', '14-16 Elm St'],
+      ['14 1/2 Elm Street', '14 1/2 Elm St'],
+      ['12500 N 400 E', '12500 N 400 E'],
+      ['14 Elm Court', '14 Elm Ct'],
+    ] as const) {
+      expect(at(given), given).toBe(`${shown}, Fixture, NC 27000`);
+      // What is stored reads the same again.
+      expect(at(shown), shown).toBe(`${shown}, Fixture, NC 27000`);
+    }
+  });
+
   it('is hours with every day and time spelled the same way', () => {
     expect(hoursText('Mon. - Fri. 8:00am-4:30 p.m.; closed 12-1 for lunch')).toBe(
       'Monday - Friday 8:00 AM - 4:30 PM; closed 12:00 - 1:00 for lunch',
@@ -255,6 +273,56 @@ describe('the source of a contact point', () => {
     expect(pageOf(website, { website })).toBe('source_not_official');
   });
 
+  it('is no page of who runs, however its address joins the words', () => {
+    for (const path of [
+      '2026primary.pdf',
+      'primary2026',
+      'docs/2026PrimaryList.pdf',
+      'clerk/who-is-running',
+      'clerk/whos-running',
+      'clerk/cand-list',
+      'clerk/cand2026',
+      'clerk/slate',
+      'clerk/petitions-2026',
+      'clerk/petition',
+      'clerk/voter-guide',
+      'clerk/voterguide2026',
+    ]) {
+      const source_url = `https://town.example.test/${path}`;
+      expect(read({ source_url }), path).toBe('campaign');
+      const elections = { source_url, label: 'elections', quote: 'Elections 336-555-2368' };
+      expect(read(elections), path).toBe('campaign');
+    }
+    for (const path of ['primary-school/contact', 'primarycare2', 'departments/town-clerk']) {
+      expect(pageOf(`https://town.example.test/${path}`), path).toContain('https://');
+    }
+  });
+
+  it('proves no office by the heading of a post', () => {
+    const county = { countyWebsite: 'https://www.county.example.test/' };
+    const from = (quote: string): PointChange => ({
+      source_url: 'https://www.county.example.test/towns',
+      label: 'clerk',
+      quote,
+    });
+    for (const quote of [
+      'Office: Town Clerk 336-555-2368',
+      'Office name: Town Clerk 336-555-2368',
+      'Office Title - Town Clerk 336-555-2368',
+      'Office (Town Clerk) 336-555-2368',
+      'Office [Clerk] 336-555-2368',
+      'Office / Clerk: 336-555-2368',
+      'Office title: "Town Clerk" 336-555-2368',
+      'Office... Clerk 336-555-2368',
+    ]) {
+      expect(typeof read(from(quote), county), quote).toBe('string');
+      expect(['office_not_named', 'words_beside_value'], quote).toContain(
+        read(from(quote), county),
+      );
+    }
+    expect(value(from('Town Clerk’s Office: 336-555-2368'), county)).toBe('(336) 555-2368');
+  });
+
   it('is no page of an election, but for the elections desk', () => {
     const source_url = 'https://town.example.test/elections/office';
     expect(read({ source_url })).toBe('campaign');
@@ -312,9 +380,11 @@ describe('the keys of a takedown', () => {
   it('are the row’s own and one for each part of its value, in its unit', () => {
     const [own, ...parts] = keys(address('PO Box 88, Town Hall, 201 S Main St, Fixture, NC 27000'));
     expect(own).toMatch(/^unit\|census:123456\|postal_address\|[0-9a-f]{32}$/);
-    expect(parts).toHaveLength(2);
-    expect(parts).toContain(keys(address(HALL))[1]);
-    expect(parts).toContain(keys(address('PO Box 88, Fixture, NC 27000'))[1]);
+    // The street and the box each by the town and by the ZIP code, and both for the unit alone.
+    expect(parts).toHaveLength(6);
+    const street = keys(address(HALL)).slice(1);
+    const box = keys(address('PO Box 88, Fixture, NC 27000')).slice(1);
+    expect(new Set(parts)).toEqual(new Set([...street, ...box]));
     expect(parts.join()).not.toContain('Main');
   });
 });
@@ -331,8 +401,11 @@ describe('one contact in its many spellings', () => {
       value_keys: stored.value_keys,
     }).slice(1);
   };
-  const at = (street: string): PointChange =>
-    address(`${street}, Fixture, NC 27000`, `Town Hall, ${street}, Fixture`);
+  /** The keys that hold in other units too. */
+  const wideKeysOf = (change: PointChange): string[] =>
+    keysOf(change).filter((key) => !key.includes(OWN_UNIT));
+  const at = (street: string, place = 'Fixture, NC 27000'): PointChange =>
+    address(`${street}, ${place}`, `Town Hall, ${street}, Fixture`);
   const link =
     (kind: 'contact_page' | 'meeting_link' | 'social_account') =>
     (text: string): PointChange => ({ kind, value: text, label: 'website', quote: 'Contact' });
@@ -420,10 +493,12 @@ describe('one contact in its many spellings', () => {
   ];
   for (const [what, change, spellings] of cases) {
     it(`is taken down once for all: ${what}`, () => {
-      const [first = [], ...others] = spellings.map((text) => keysOf(change(text)));
-      for (const [index, keys] of others.entries()) {
+      // Hours hold in their own unit alone; every other value is one wherever it holds.
+      const keys = what === 'hours' ? keysOf : wideKeysOf;
+      const [first = [], ...others] = spellings.map((text) => keys(change(text)));
+      for (const [index, own] of others.entries()) {
         expect(
-          keys.some((key) => first.includes(key)),
+          own.some((key) => first.includes(key)),
           spellings[index + 1],
         ).toBe(true);
       }
@@ -436,8 +511,31 @@ describe('one contact in its many spellings', () => {
     );
     expect(keysOf(link('meeting_link')(`${page}/meetings`))).toEqual(meetings);
     expect(contact).not.toEqual(meetings);
-    expect(keysOf(at('14 Oak St'))).not.toEqual(keysOf(at('14 Elm St')));
-    expect(keysOf(at('15 Elm St'))).not.toEqual(keysOf(at('14 Elm St')));
+    expect(wideKeysOf(at('14 Oak St'))).not.toEqual(wideKeysOf(at('14 Elm St')));
+    expect(wideKeysOf(at('15 Elm St'))).not.toEqual(wideKeysOf(at('14 Elm St')));
+  });
+
+  it('is any street of its own unit, however it is written, and no box', () => {
+    const own = (change: PointChange): string[] =>
+      keysOf(change).filter((key) => key.includes(OWN_UNIT));
+    const street = own(at('14 Elm St'));
+    expect(street).toHaveLength(1);
+    for (const text of ['14-16 Elm St', '16 Elm St', '14 Elmwood Ave', '9 Oak Ct', '4410 CR 12']) {
+      expect(own(at(text)), text).toEqual(street);
+    }
+    expect(own(at('PO Box 12'))).not.toEqual(street);
+    expect(own(at('PO Box 12', 'Raleigh, NC 27600'))).toEqual(own(at('PO Box 12')));
+  });
+
+  it('is an address of one town in other units, by its name or its ZIP code', () => {
+    for (const text of ['PO Box 1', '14 Elm St']) {
+      const here = wideKeysOf(at(text));
+      const shares = (place: string): boolean =>
+        wideKeysOf(at(text, place)).some((key) => here.includes(key));
+      expect(shares('Fixture, NC'), text).toBe(true);
+      expect(shares('Raleigh, NC 27000'), text).toBe(true);
+      expect(shares('Raleigh, NC 27600'), text).toBe(false);
+    }
   });
 });
 

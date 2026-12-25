@@ -1,4 +1,4 @@
-import { contactTakedownKeys } from '@citizenrun/shared';
+import { OWN_UNIT, contactTakedownKeys } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
@@ -6,8 +6,8 @@ import type { Tx } from '../client.ts';
 // The takedown of a contact point (T-suppressions, D-1125): `*` suppressions under
 // contactTakedownKeys, which are its own key, and its unit and kind with each part of its value. They
 // hold for every row with that value of the unit, of a unit that took its place, and of the units of
-// its county, whoever the owner is and whatever the desk. Hours are the exception: a takedown takes all
-// of the unit's, and nobody else's.
+// its county, whoever the owner is and whatever the desk. A key that starts with OWN_UNIT holds in the
+// unit itself alone: all its hours, all its streets, and a box without its town.
 
 /** The keys an admin's takedown of this contact point is written under; null when it is not on file. */
 export async function contactTakedownKeysOf(
@@ -40,43 +40,44 @@ const siteOf = (website: SQL): SQL =>
 const SAME_PLACE_M = 2000;
 
 /**
- * SQL: `named` (kind, hash, unit) for each takedown of a value, a row for each unit it holds in: the
- * one it was written for, its successor, one of its name and kind, its county and the units of that
- * county. A unit that is gone may have a new key and a new name: its takedowns hold for a unit of its
- * kind with its website or at its place, and, as nothing may lead from one to the other, for every unit
- * of its state unless both are known to lie in a county that is still there. Hours hold only for the
- * unit itself in all its forms, because they are taken whole.
+ * SQL: `named` (kind, hash, unit) for each takedown of a value, a row for each unit it holds in.
+ * `itself` is the unit in all its forms: the one the takedown was written for, its successor, the one of
+ * its name and kind in its county, and, when it is gone, one of its kind with its website or at its
+ * place. The others are its county and the units of that county, one of its name when it is gone, and,
+ * as nothing may lead from a unit that is gone to the one with a new key and a new name, every unit of
+ * its state unless both are known to lie in a county that is still there.
  */
 const NAMED: SQL = sql`named as (
     select split_part(x.target_key, '|', 2) as kind, split_part(x.target_key, '|', 3) as hash,
            u.id as unit, u.source_key as unit_key
     from suppressions x
     join jurisdictions a on a.source_key = split_part(x.target_key, '|', 1)
+    left join jurisdictions ac on ac.id = a.parent_id and ac.kind = 'county'
     cross join lateral (
-      select a.id, a.source_key
+      select a.id, a.source_key, true as itself
       union
-      select n.id, n.source_key from jurisdictions n where n.id = a.successor_id
+      select n.id, n.source_key, true from jurisdictions n where n.id = a.successor_id
       union
-      select n.id, n.source_key from jurisdictions n
+      select n.id, n.source_key, true from jurisdictions n
       where n.state = a.state and n.kind = a.kind
-        and (n.name = a.name
+        and ((n.name = a.name and n.parent_id = ac.id)
              or (a.retired_at is not null
                  and (${siteOf(sql`n.website`)} = ${siteOf(sql`a.website`)}
                       or st_dwithin(n.label_point::geography, a.label_point::geography, ${SAME_PLACE_M}))))
       union
-      select n.id, n.source_key from jurisdictions c
-      join jurisdictions n on n.id = c.id or n.parent_id = c.id
-      where c.kind = 'county' and (c.id = a.id or c.id = a.parent_id)
-        and split_part(x.target_key, '|', 2) <> 'hours'
+      select n.id, n.source_key, false from jurisdictions n
+      where a.retired_at is not null and n.state = a.state and n.kind = a.kind and n.name = a.name
       union
-      select n.id, n.source_key from jurisdictions n
+      select n.id, n.source_key, false from jurisdictions c
+      join jurisdictions n on n.id = c.id or n.parent_id = c.id
+      where c.kind = 'county' and (c.id = a.id or c.id = ac.id)
+      union
+      select n.id, n.source_key, false from jurisdictions n
       left join jurisdictions c on c.id = n.parent_id and c.kind = 'county' and c.retired_at is null
-      left join jurisdictions ac
-        on ac.id = a.parent_id and ac.kind = 'county' and ac.retired_at is null
       where a.retired_at is not null and a.successor_id is null and n.state = a.state
-        and split_part(x.target_key, '|', 2) <> 'hours'
-        and (c.id is null or ac.id is null)) u
-    where x.target_table = 'contact_points' and x.field = '*')`;
+        and (c.id is null or ac.id is null or ac.retired_at is not null)) u
+    where x.target_table = 'contact_points' and x.field = '*'
+      and (u.itself or split_part(x.target_key, '|', 3) not like ${`${OWN_UNIT}%`}))`;
 
 /**
  * Takes the staged contact points a takedown names out of the file, before they are written. It runs

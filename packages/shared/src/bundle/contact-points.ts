@@ -9,6 +9,7 @@ import { formatUsPhone, normaliseUsPhone } from '../text/us-phone.ts';
 import { IsoDateSchema, SafeUrlSchema, SourceKeySchema, text as line } from './common.ts';
 import {
   addressKeys,
+  boxKey,
   addressText,
   buildingBeside,
   contactPlaceKey,
@@ -140,6 +141,15 @@ function comparable(kind: KeyFields['kind'], value: string): string {
 /** The page kinds: one page is one, whichever of them a file calls it. */
 const PAGE_KINDS = ['meeting_link', 'contact_page'] as const;
 
+/**
+ * Starts a key that holds in the value's own unit alone, not in its county or its state: the unit's
+ * hours and its streets, which a takedown takes whole because both are written in too many ways to
+ * compare, and a box without its town.
+ */
+export const OWN_UNIT = 'own:';
+const ANY_HOURS = `${OWN_UNIT}hours`;
+const ANY_STREET = `${OWN_UNIT}street`;
+
 /** The parts of a value that a takedown names, in the one form all their spellings share. */
 function takedownParts(
   kind: KeyFields['kind'],
@@ -154,10 +164,15 @@ function takedownParts(
       return [`${name.replace(/[._-]/g, '')}@${host.replace(/^www\d?\./, '')}`];
     }
     case 'postal_address':
-      return parts === null ? [] : addressKeys(parts);
+      return parts === null
+        ? []
+        : [
+            ...(parts.street === null ? [] : [ANY_STREET]),
+            ...(parts.box === null ? [] : [`${OWN_UNIT}${boxKey(parts.box)}`]),
+            ...addressKeys(parts),
+          ];
     case 'hours':
-      // Hours are said in too many ways to compare: a takedown takes all of the unit's.
-      return ['hours'];
+      return [ANY_HOURS];
     case 'social_account':
     case 'meeting_link':
     case 'contact_page':
@@ -166,6 +181,9 @@ function takedownParts(
 }
 
 const hashOf = (text: string): string => sha256Hex(text).slice(0, 32);
+/** A part as it is stored: a hash, which still says when it holds in its own unit alone. */
+const partKey = (part: string): string =>
+  `${part.startsWith(OWN_UNIT) ? OWN_UNIT : ''}${hashOf(part)}`;
 
 /**
  * The natural key of a contact point: owner, kind and a hash of the value. A new label keeps the
@@ -306,9 +324,9 @@ function deskOf(row: BContactPoint, unit: UnitWords): ContactDesk | null {
   return role !== null && (label === 'main_office' || DESK_KINDS.has(label)) ? role : label;
 }
 
-/** "Office: Town clerk": the heading of a post, which a list of candidates has too. */
+/** "Office: Town clerk", "Office title (Town clerk)": the heading of a post, which a list of candidates has too. */
 const POST_HEADING =
-  /\boffices?\b(?! of\b)[\s:|,-]*(?=(?:(?:town|city|village|borough|township|county|municipal|deputy|tax)\s+){0,2}(?:clerk|mayor|treasurer|supervisor|assessor|collector|auditor|secretary|trustee|manager|administrator|sheriff|coroner|controller|comptroller|superintendent|recorder|registrar)\b(?!['’]?s?\s+office\b))/gi;
+  /\boffices?\b(?! of\b)(?:\s+(?:name|title)\b)?[^\p{L}\p{N}]*(?=(?:(?:town|city|village|borough|township|county|municipal|deputy|tax)\s+){0,2}(?:clerk|mayor|treasurer|supervisor|assessor|collector|auditor|secretary|trustee|manager|administrator|sheriff|coroner|controller|comptroller|superintendent|recorder|registrar)\b(?!['’]?s?\s+office\b))/giu;
 
 /** The quote says that a number is an office's: "Clerk's office". */
 const OFFICE_IN_QUOTE = /\b(?:offices?|hall|courthouse|department|dept|switchboard|front desk)\b/i;
@@ -554,7 +572,7 @@ function streetOf(row: BContactPoint, unit: ContactUnit, rules: ContactRules): s
  */
 const TAINTING: ReadonlySet<ContactPointProblem> = new Set(['home_line', 'campaign']);
 
-/** The parts of a value that a refused row shows to be private; hours are nobody's own. */
+/** The parts of a value that a refused row shows to be private: never all hours or all streets of a unit. */
 function privateParts(row: BContactPoint, unit: ContactUnit, rules: ContactRules): string[] {
   return row.kind === 'hours'
     ? []
@@ -562,7 +580,7 @@ function privateParts(row: BContactPoint, unit: ContactUnit, rules: ContactRules
         row.kind,
         row.value,
         row.kind === 'postal_address' ? partsOf(row.value, unit, rules) : null,
-      );
+      ).filter((part) => part !== ANY_STREET);
 }
 
 /**
@@ -618,7 +636,7 @@ export function contactPointSet<Ref>(rules: ContactRules): ContactPointSet<Ref> 
         if (TAINTING.has(read.problem)) {
           const parts = privateParts(row, unit, rules);
           parts.forEach((part) => tainted.set(taintKey(unit.key, row, part), read.problem));
-          privateKeys.set(ref, parts.map(hashOf));
+          privateKeys.set(ref, parts.map(partKey));
         }
         return;
       }
@@ -647,7 +665,7 @@ export function contactPointSet<Ref>(rules: ContactRules): ContactPointSet<Ref> 
           point: {
             desk: read.desk,
             value: read.value,
-            value_keys: read.keys.map(hashOf),
+            value_keys: read.keys.map(partKey),
             source_page: read.page,
           },
         }));

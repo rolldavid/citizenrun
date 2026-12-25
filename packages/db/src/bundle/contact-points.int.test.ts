@@ -303,7 +303,8 @@ describe('a contact point taken down', () => {
       for (const targetKey of keys ?? []) {
         await tx.execute(
           sql`insert into suppressions (id, target_table, target_key, field, reason)
-              values (gen_random_uuid(), 'contact_points', ${targetKey}, '*', 'address_removal')`,
+              values (gen_random_uuid(), 'contact_points', ${targetKey}, '*', 'address_removal')
+              on conflict do nothing`,
         );
       }
       return takeDown(tx, { table: 'contact_points', keys: keys ?? [], now });
@@ -409,7 +410,27 @@ describe('a contact point taken down', () => {
     expect(await live()).toEqual(['main_office: https://unit.example.test/contact']);
   });
 
-  it('holds for a numbered road, a long name and a box however they are written', async () => {
+  /** The bundle's towns: Fixture Falls and Fixture Ford, in one county, and a unit of each. */
+  const twoTowns = (files: FixtureRows): void => {
+    withTown(files);
+    const county = files.jurisdictions?.find((row) => row.source_key === REAL);
+    for (const [source_key, name] of [
+      [FALLS, 'Fixture Falls'],
+      [FORD, 'Fixture Ford'],
+    ] as const) {
+      const old = files.jurisdictions?.find((row) => row.source_key === source_key);
+      const unit = { ...county, source_key, name, kind: 'city', parent_key: REAL };
+      if (old === undefined) {
+        files.jurisdictions?.push(unit);
+      } else {
+        Object.assign(old, unit);
+      }
+    }
+  };
+  const FALLS = 'census:3700001';
+  const FORD = 'census:3700002';
+
+  it('holds in the county for a numbered road, a long name and a box however they are written', async () => {
     const db = getTestDb();
     const pairs = [
       ['4410 County Road 12', '4410 CR 12'],
@@ -418,17 +439,96 @@ describe('a contact point taken down', () => {
       ['14 E Elm St', '14 Elm Ave'],
       ['PO Box 12', 'P.O. Box 012'],
     ] as const;
-    const at = (index: 0 | 1) =>
-      pairs.map((pair) => street(`${pair[index]}, Fixture Falls, NC 27000`));
-    const first = await loadFixture(db, input(0, at(0), withTown), { now: NOW });
+    const at = (index: 0 | 1, owner_key = REAL) =>
+      pairs.map((pair) => street(`${pair[index]}, Fixture Falls, NC 27000`, { owner_key }));
+    const first = await loadFixture(db, input(0, at(0), twoTowns), { now: NOW });
     expect(first.result.stats.refused_rows).toEqual({ contact_points: {} });
     expect(await live()).toHaveLength(pairs.length);
     for (const point of at(0)) {
       await decide(point);
     }
-    const { result } = await loadFixture(db, input(1, at(1), withTown), { now: LATER });
+    const { result } = await loadFixture(db, input(1, at(1, FALLS), twoTowns), { now: LATER });
     expect(result.stats.refused_rows).toEqual({ contact_points: {} });
     expect(await live()).toEqual([]);
+  });
+
+  it('takes every street of the unit and a respelled one of its county, never the box of another town', async () => {
+    const db = getTestDb();
+    const box = (town: string, owner_key: string) =>
+      street(`PO Box 1, ${town}, NC 27000`.replace('Ford, NC 27000', 'Ford, NC 27001'), {
+        owner_key,
+        quote: `PO Box 1, ${town}`,
+      });
+    const falls = street('PO Box 1, 14 Elm St, Fixture Falls, NC 27000', {
+      owner_key: FALLS,
+      quote: 'Town Hall, PO Box 1, 14 Elm St, Fixture Falls',
+    });
+    const fordBox = box('Fixture Ford', FORD);
+    const first = await loadFixture(db, input(0, [falls, fordBox], twoTowns), { now: NOW });
+    expect(first.result.stats.refused_rows).toEqual({ contact_points: {} });
+    expect(await live()).toHaveLength(2);
+    await decide(falls);
+    expect(await live()).toEqual(['mailing_address: PO Box 1, Fixture Ford, NC 27001']);
+    const rows = [
+      // The same unit: any street, whatever its number, and its box under another town.
+      street('16 Oak Ct, Fixture Falls, NC 27000', { owner_key: FALLS }),
+      street('PO Box 1, Fixture Ford, NC 27001', {
+        owner_key: FALLS,
+        quote: 'PO Box 1, Fixture Ford',
+      }),
+      // Its county: the same street of the same town, and another street, which stays.
+      street('14 E Elm Street, Fixture Falls, NC', { owner_key: REAL }),
+      street('20 Oak Ct, Fixture Falls, NC 27000', { owner_key: REAL }),
+      fordBox,
+    ];
+    const { result } = await loadFixture(db, input(1, rows, twoTowns), { now: LATER });
+    expect(result.stats.refused_rows).toEqual({ contact_points: {} });
+    expect((await live()).sort()).toEqual([
+      'mailing_address: 20 Oak Ct, Fixture Falls, NC 27000',
+      'mailing_address: PO Box 1, Fixture Ford, NC 27001',
+    ]);
+  });
+
+  it('holds in a unit of the same name only in one county, or once the old unit is gone', async () => {
+    const db = getTestDb();
+    const TWIN = 'census:3700003';
+    const twins =
+      (parent: string) =>
+      (files: FixtureRows): void => {
+        twoTowns(files);
+        const falls = files.jurisdictions?.find((row) => row.source_key === FALLS);
+        files.jurisdictions?.push({ ...falls, source_key: TWIN, parent_key: parent });
+      };
+    const phone = zzContactPoint({ owner_key: FALLS });
+    const hours = hoursOf(FALLS, 'Mon-Fri 8-5');
+    const twinPhone = zzContactPoint({ owner_key: TWIN });
+    const twinHours = hoursOf(TWIN, 'By appointment only');
+    await loadFixture(db, input(0, [phone, hours, twinPhone, twinHours], twins(OTHER_REAL)), {
+      now: NOW,
+    });
+    await decide(phone);
+    await decide(hours);
+    expect((await live()).sort()).toEqual([
+      'main_office: (336) 555-2368',
+      'main_office: By appointment only',
+    ]);
+    // The first town goes: its value holds by the name alone, its hours do not.
+    const gone = (files: FixtureRows): void => {
+      twins(OTHER_REAL)(files);
+      const falls = files.jurisdictions?.find((row) => row.source_key === FALLS);
+      Object.assign(falls ?? {}, { source_key: 'census:3700004', name: 'Fixture Glen' });
+      const twin = files.jurisdictions?.find((row) => row.source_key === TWIN);
+      Object.assign(twin ?? {}, { website: 'https://new.example.test/' });
+    };
+    const from = { source_url: 'https://new.example.test/' };
+    const rows = [
+      { ...twinPhone, ...from },
+      { ...twinHours, ...from },
+    ];
+    const { result } = await loadFixture(db, input(1, rows, gone), { now: LATEST, approved: true });
+    expect(result.stats.refused_rows).toEqual({ contact_points: {} });
+    expect(result.status).toBe('loaded');
+    expect(await live()).toEqual(['main_office: By appointment only']);
   });
 
   const hoursOf = (owner_key: string, value: string): BContactPoint =>

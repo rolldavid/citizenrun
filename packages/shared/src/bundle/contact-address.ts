@@ -321,9 +321,28 @@ function streetAndRoom(
   return null;
 }
 
+/** Types of a street that are its name when another type follows: "100 Court St", "1 Plaza Dr". */
+const NAME_IN_FULL: Readonly<Record<string, string>> = {
+  Ct: 'Court',
+  Ln: 'Lane',
+  Plz: 'Plaza',
+  Sq: 'Square',
+};
+
+/** A street as it is shown: with the marks of its number, "14-16" and "14 1/2", and its name in full. */
+const shownStreet = (street: string): string =>
+  street
+    .replace(/^(\d+) 1 2 (?=[A-Z])/, '$1 1/2 ')
+    .replace(/^(\d+) (\d+) (?=[A-Z])/, '$1-$2 ')
+    .replace(
+      /\b(Ct|Ln|Plz|Sq)(?= (?:St|Ave|Rd|Dr|Sq|Pl|Ln|Blvd|Way)\b)/,
+      (type) => NAME_IN_FULL[type] ?? type,
+    );
+
 /** An address as it is stored and shown, rebuilt from its parts. */
 export function addressText(parts: AddressParts): string {
-  const line = [parts.street, parts.room, parts.box].filter((part) => part !== null);
+  const street = parts.street === null ? null : shownStreet(parts.street);
+  const line = [street, parts.room, parts.box].filter((part) => part !== null);
   return `${[...line, parts.town].join(', ')}, ${parts.state}${parts.zip === null ? '' : ` ${parts.zip}`}`;
 }
 
@@ -357,21 +376,29 @@ function streetKey(street: string): string {
   return `street ${number} ${name}`;
 }
 
-/**
- * The street and the box as takedowns and other rows know them: no room, no town, no ZIP code, and none
- * of the ways to write a street. Two streets that differ only in those are one: a takedown may hold too
- * much, and never too little.
- */
-export function addressKeys(parts: AddressParts): string[] {
-  const box = parts.box
-    ?.toLowerCase()
+/** The number of a box as takedowns compare it: "PO Box 012-A" is box 12. */
+export function boxKey(box: string): string {
+  const number = box
+    .toLowerCase()
     .replace(/^po box /, '')
     .replace(/^0+(?=\d)/, '')
     .replace(/(?<=\d) ?[a-z]$/, '');
+  return `po box ${number}`;
+}
+
+/**
+ * The street and the box as takedowns and other rows know them outside their own unit: with the town,
+ * and again with the ZIP code, so that box 1 of one town is not box 1 of the next. No room, and none of
+ * the ways to write a street: two streets of a town that differ only in those are one.
+ */
+export function addressKeys(parts: AddressParts): string[] {
+  const places = [contactPlaceKey(parts.town, parts.state), parts.zip].filter(
+    (place) => place !== null,
+  );
   return [
     ...(parts.street === null ? [] : [streetKey(parts.street)]),
-    ...(box === undefined ? [] : [`po box ${box}`]),
-  ];
+    ...(parts.box === null ? [] : [boxKey(parts.box)]),
+  ].flatMap((part) => places.map((place) => `${part} ${place}`));
 }
 
 /** One word of a quote with what stands before it. */

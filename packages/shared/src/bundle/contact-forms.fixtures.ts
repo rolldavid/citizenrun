@@ -1319,6 +1319,9 @@ export const PRIVATE_FORMS: readonly RowCase[] = [
     'https://{dot:roe nc gov}/clerk',
     'https://{dot:filings nc gov}/x',
   ]),
+  ...rows('a private sense outside the near window', [
+    { label: 'Clerk', quote: 'Clerk 336-555-2368 town office phone of the Roe place' },
+  ]),
 ];
 
 /**
@@ -1373,7 +1376,6 @@ export const PUBLISHED_FORMS: readonly RowCase[] = [
   ...like('private sense outside the near window', { label: 'Clerk' }, 'quote', [
     'Clerk 336-555-2368 is the number to use, evenings are best',
     'Clerk 336-555-2368 for the town office Jane Roe answers',
-    'Clerk 336-555-2368 town office phone of the Roe place',
   ]),
   ...like('a staff name outside the near window', { label: 'Clerk' }, 'quote', [
     'Jane Roe, Clerk of the Town of Fixture, phone 336-555-2368',
@@ -1702,6 +1704,49 @@ export const PUBLISHED_FORMS: readonly RowCase[] = [
       'Jane Roe Enterprises LLC, PO Box 12, Fixture, NC 27000',
     ],
   ),
+  ...like('accounts', { kind: 'social_account', label: 'facebook', quote: 'Follow us' }, 'value', [
+    '{facebook}/fixture',
+    '{facebook}/fixturetown',
+    '{facebook}/fixturepublicworks',
+    '{facebook}/fixturepark',
+    '{facebook}/fixtureparkshall',
+    '{facebook}/fixturehall',
+    '{facebook}/fixturefd',
+    '{facebook}/fixturerescue',
+    '{facebook}/fixtureschools',
+    '{facebook}/fixturewaterpark',
+    '{facebook}/fixtureofficial',
+  ]),
+  ...like(
+    'pages and services',
+    { kind: 'contact_page', label: 'contact page', quote: 'Contact us' },
+    'value',
+    ['https://town.example.test/clerk/pool', 'https://town.example.test/sexton/power'],
+  ),
+  ...rows('judges and prosecutors', [
+    { label: 'Court office', quote: 'Court office 336-555-2368' },
+    { label: 'Circuit court clerk', quote: 'Circuit court clerk 336-555-2368' },
+  ]),
+  ...rows('hours', [
+    {
+      kind: 'hours',
+      label: 'office hours',
+      value: 'Sun, Mon 3:36-5:55',
+      quote: 'Hours: Sun, Mon 3:36-5:55',
+    },
+    { kind: 'hours', label: 'office hours', value: 'M W 9-5 & Wed', quote: 'Hours: M W 9-5 & Wed' },
+  ]),
+  ...rows('a second number of ten digits', [
+    { label: 'Clerk', quote: 'Office 3365557000 Clerk 336-555-2368' },
+  ]),
+];
+
+/**
+ * Rows of a unit whose website on file is somebody else's. A host with a campaign's words is refused
+ * (PRIVATE_FORMS); one like these says nothing by its name, so the rows pass and the file of units must
+ * have the right website.
+ */
+export const WRONG_WEBSITE_FORMS: readonly RowCase[] = [
   ...rows(
     'the unit’s website on file is a wrong one',
     [{ quote: 'Clerk: 336-555-2368', label: 'Clerk', source_url: 'https://janeroe.example.test/' }],
@@ -1782,41 +1827,6 @@ export const PUBLISHED_FORMS: readonly RowCase[] = [
     ],
     { website: 'https://roe-law.example.test/' },
   ),
-  ...like('accounts', { kind: 'social_account', label: 'facebook', quote: 'Follow us' }, 'value', [
-    '{facebook}/fixture',
-    '{facebook}/fixturetown',
-    '{facebook}/fixturepublicworks',
-    '{facebook}/fixturepark',
-    '{facebook}/fixtureparkshall',
-    '{facebook}/fixturehall',
-    '{facebook}/fixturefd',
-    '{facebook}/fixturerescue',
-    '{facebook}/fixtureschools',
-    '{facebook}/fixturewaterpark',
-    '{facebook}/fixtureofficial',
-  ]),
-  ...like(
-    'pages and services',
-    { kind: 'contact_page', label: 'contact page', quote: 'Contact us' },
-    'value',
-    ['https://town.example.test/clerk/pool', 'https://town.example.test/sexton/power'],
-  ),
-  ...rows('judges and prosecutors', [
-    { label: 'Court office', quote: 'Court office 336-555-2368' },
-    { label: 'Circuit court clerk', quote: 'Circuit court clerk 336-555-2368' },
-  ]),
-  ...rows('hours', [
-    {
-      kind: 'hours',
-      label: 'office hours',
-      value: 'Sun, Mon 3:36-5:55',
-      quote: 'Hours: Sun, Mon 3:36-5:55',
-    },
-    { kind: 'hours', label: 'office hours', value: 'M W 9-5 & Wed', quote: 'Hours: M W 9-5 & Wed' },
-  ]),
-  ...rows('a second number of ten digits', [
-    { label: 'Clerk', quote: 'Office 3365557000 Clerk 336-555-2368' },
-  ]),
 ];
 
 /** Sources whose address says something of a person: the contact is taken, and the address is not shown. */
