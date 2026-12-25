@@ -281,12 +281,12 @@ describe('Kansas special districts', () => {
     const cemetery = officeTitled(CEMETERY_TITLE);
     expect([cemetery.body_size, cemetery.term_years, cemetery.partisan]).toEqual([5, 4, false]);
     const drainage = officeTitled('Merriam Drainage District Board');
-    expect([drainage.body_size, drainage.term_years, drainage.partisan]).toEqual([3, 4, false]);
+    expect([drainage.body_size, drainage.term_years, drainage.partisan]).toEqual([3, 4, null]);
     const improvement = officeTitled('Sherwood Improvement District Board');
     expect([improvement.body_size, improvement.term_years, improvement.partisan]).toEqual([
       3,
       2,
-      false,
+      null,
     ]);
   });
 

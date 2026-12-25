@@ -701,7 +701,7 @@ describe('resolveResultContest through the contest inventory', () => {
     expect(kindFromLabel('Regular Election')).toBe('general');
     expect(kindFromLabel('2025 Municipal Primary')).toBe('primary');
     expect(kindFromLabel('2025 Municipal Special')).toBe('special');
-    expect(kindFromLabel('Recall Election')).toBeNull();
+    expect(kindFromLabel('Recall Election')).toBe('special');
   });
 
   it('resolves county FIPS across County, Parish, Borough, and County-of-X phrasings', () => {

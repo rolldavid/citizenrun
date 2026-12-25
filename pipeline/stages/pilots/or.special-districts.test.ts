@@ -217,8 +217,16 @@ describe('Oregon special districts', () => {
         true,
         [['water-district-board', null, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
       ],
-      ['water-improvement-district', true, []],
-      ['joint-water-and-sanitary-authority', true, []],
+      [
+        'water-improvement-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'joint-water-and-sanitary-authority',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
       [
         'sanitary-authority',
         true,
@@ -247,7 +255,11 @@ describe('Oregon special districts', () => {
           ],
         ],
       ],
-      ['special-road-district', true, []],
+      [
+        'special-road-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
       [
         'cemetery-maintenance-district',
         true,
@@ -279,7 +291,11 @@ describe('Oregon special districts', () => {
         true,
         [['transit-board', 7, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
       ],
-      ['road-assessment-district', true, []],
+      [
+        'road-assessment-district',
+        true,
+        [['special-district-other', null, null, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
       ['county-service-district', false, []],
       ['mass-transit-district', false, []],
       [
@@ -296,6 +312,7 @@ describe('Oregon special districts', () => {
     // mark seat_count_known: false. None carries stagger groups.
     for (const block of template.special_districts) {
       for (const office of block.offices) {
+        if (office.placeholder === true) continue;
         expect(office.stagger, office.key).toEqual([]);
         if (office.seat_count_known === false) {
           expect(office.elected_in_part, office.key).toBeUndefined();
@@ -447,7 +464,7 @@ describe('Oregon special districts', () => {
     ];
     for (const [pid6, title, from] of placeholders) {
       expect(unitOffices(pid6, from), pid6).toEqual(placeholder(pid6, title));
-      expect(electionDates(pid6, from), pid6).toEqual([]);
+      expect(electionDates(pid6, from), pid6).toEqual(may);
     }
   });
 
@@ -715,8 +732,7 @@ describe('Oregon statute pass, special-district', () => {
       expect(termStartDate(pud.value, 2028)).toBe('2029-01-01');
       expect(termStartDate(library.value, 2027)).toBe('2027-07-01');
     }
-    // The fire, water, sanitary authority, health, port and transportation acts state a term and
-    // the expiry of first terms on June 30, but no day a term begins.
+    // Regular district boards elected in May odd years commence July 1 following election (ORS 255.335(4)).
     for (const key of [
       'rural-fire-protection-district-directors',
       'domestic-water-supply-district-commissioners',
@@ -725,7 +741,12 @@ describe('Oregon statute pass, special-district', () => {
       'port-commissioners',
       'transportation-district-board',
     ]) {
-      expect(entry(key).term_start, key).toBeNull();
+      expect(entry(key).term_start?.value, key).toEqual({
+        month: 7,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 0,
+      });
     }
   });
 

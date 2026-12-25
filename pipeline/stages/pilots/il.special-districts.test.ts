@@ -179,6 +179,7 @@ describe('Illinois special districts', () => {
             },
             offices: block.offices.map((o) => ({
               ...o,
+              eligibility: [],
               powers: [],
               pay: null,
               term_start: null,
