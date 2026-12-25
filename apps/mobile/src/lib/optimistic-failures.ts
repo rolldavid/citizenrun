@@ -10,7 +10,8 @@ export type OptimisticAction =
   | 'run'
   | 'repost' // E-POST-07
   | 'unrepost' // E-POST-08
-  | 'metricsRefresh';
+  | 'metricsRefresh'
+  | 'discardPost'; // E-POST-03 for a discarded post that may have been made
 export type OptimisticFailure = {
   readonly seq: number;
   readonly action: OptimisticAction;
