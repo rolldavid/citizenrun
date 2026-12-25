@@ -430,7 +430,7 @@ describe('New Jersey, the merged template', () => {
       ['Kearny town Mayor', 'mayor', 1, false, 'tiger:place:3436510'],
     ]);
     for (const [key, name, place, wards] of [
-      [JERSEY_CITY, 'Jersey City city', 'tiger:place:3436000', ['a', 'b', 'c', 'd', 'e', 'f']],
+      [JERSEY_CITY, 'Jersey City', 'tiger:place:3436000', ['a', 'b', 'c', 'd', 'e', 'f']],
       [PATERSON, 'Paterson city', 'tiger:place:3457000', ['1', '2', '3', '4', '5', '6']],
     ] as const) {
       expect(rows(capture('municipal'), key)).toEqual([
