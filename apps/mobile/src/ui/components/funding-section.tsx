@@ -11,11 +11,15 @@ import { FundingFooter } from './funding-footer';
 import { FundingGroup, FundingPeriod } from './funding-period';
 import type { FundingPeriodProps } from './funding-period';
 import { Link } from './link';
+import { MoneyHistory } from './money-history';
+import type { MoneyHistoryProps } from './money-history';
 import { Rule } from './rule';
 import { SectionHeader } from './section-header';
 import { SegmentedControl } from './segmented-control';
 import { Select } from './select';
 import { Skeleton } from './skeleton';
+import { SourceLine } from './source-line';
+import type { SourceLineProps } from './source-line';
 import { Text } from './text';
 
 export type FundingSectionProps = {
@@ -40,6 +44,8 @@ export type FundingSectionProps = {
   periodLoading: boolean;
   /** The one line of a person with no covered period; then no period is drawn. */
   coverageLine: string | null;
+  /** The page behind that line. */
+  coverageLink?: SourceLineProps | null;
   /** The line that says when the seat is next elected. */
   seatLine: string | null;
   /** The periods, newest first, each with its label. */
@@ -50,6 +56,8 @@ export type FundingSectionProps = {
   onSelectCycle: (cycle: number) => void;
   /** The selected period. */
   period: FundingPeriodProps | null;
+  /** Every period on record, of every scope: it does not change with the scope or the period. */
+  history?: MoneyHistoryProps | null;
   notShown: { text: string; href: string } | null;
   /** The fixed footer line. */
   footer: string;
@@ -69,6 +77,7 @@ const CONTROL_LABEL_MAX = 14; // 06a C-SegmentedControl
 const SECTION: ViewStyle = { alignSelf: 'stretch', width: '100%', maxWidth: size.longForm };
 const AFTER_HEADER: ViewStyle = { marginTop: space.x3 };
 const BLOCK: ViewStyle = { marginTop: space.x4 };
+const HISTORY: ViewStyle = { marginTop: space.x6 };
 // At its own width, at the start of the column.
 const CONTROL: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
 const SELECT: ViewStyle = { alignSelf: 'stretch', maxWidth: size.rightColumn };
@@ -85,8 +94,8 @@ const SAID: ViewStyle = {
 /**
  * C-FundingSection: the frame of a person's Funding section. The heading with the link to how it is
  * counted, the scope with the system it is filed with, the coverage or seat line, the period
- * control, the selected period, the scope's own group, the not-shown line and the fixed footer, in
- * one column. The period control is nothing for one period,
+ * control, the selected period, the scope's own group, every period on record, the not-shown line
+ * and the fixed footer, in one column. The period control is nothing for one period,
  * cells side by side for two to four, and a list for five or more. Choosing a period moves no focus
  * and is said as a status. The section has no total of its own and never picks a period.
  */
@@ -97,12 +106,14 @@ export function FundingSection({
   lobbying,
   periodLoading,
   coverageLine,
+  coverageLink = null,
   seatLine,
   periods,
   periodsLabel,
   selectedCycle,
   onSelectCycle,
   period,
+  history = null,
   notShown,
   footer,
   newerLines,
@@ -201,6 +212,7 @@ export function FundingSection({
               <Text role="body" selectable={true}>
                 {coverageLine}
               </Text>
+              {coverageLink === null ? null : <SourceLine {...coverageLink} />}
             </View>
           ) : seatLine !== null ? (
             <View style={AFTER_HEADER}>
@@ -249,6 +261,11 @@ export function FundingSection({
           ) : lobbying === null || lobbying === undefined ? null : (
             <View style={BLOCK}>
               <FundingGroup group={lobbying} />
+            </View>
+          )}
+          {history === null ? null : (
+            <View style={HISTORY}>
+              <MoneyHistory {...history} />
             </View>
           )}
           {notShown === null ? null : (

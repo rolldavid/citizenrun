@@ -11,6 +11,8 @@ import { Button } from './button';
 import { FactTile } from './fact-tile';
 import { FactTiles } from './fact-tiles';
 import { WordSpace } from './fact-row';
+import { GiftFigures } from './gift-figures';
+import type { GiftFiguresProps } from './gift-figures';
 import { GradientFill } from './gradient-fill';
 import { GroupCard } from './group-card';
 import { Link } from './link';
@@ -18,9 +20,13 @@ import { MoneyGroupHeading } from './money-group-heading';
 import { MoneyRow } from './money-row';
 import type { MoneyRowProps } from './money-row';
 import { Notice } from './notice';
+import { OutsideTotals } from './outside-totals';
+import type { OutsideTotalsProps } from './outside-totals';
 import { ProfileDisclosure } from './profile-details';
 import { Rule } from './rule';
 import { Skeleton } from './skeleton';
+import { SourceLine } from './source-line';
+import type { SourceLineProps } from './source-line';
 import { Tag } from './tag';
 import { Text } from './text';
 import { UnderReview } from './under-review';
@@ -66,6 +72,16 @@ export type FundingPeriodProps = {
   }[];
   /** The one line of a period that is not covered; then no group of the period is drawn. */
   coverageLine: string | null;
+  /** The page behind that line. */
+  coverageLink?: SourceLineProps | null;
+  /** Small donors, gifts, the average and the median. */
+  gifts?: GiftFiguresProps | null;
+  /** What others spent for and against the person: never part of the figures above it. */
+  outside?: OutsideTotalsProps | null;
+  /** The rows of what others spent in a period with a coverage line, which does not speak for them. */
+  outsideGroups?: FundingPeriodProps['groups'];
+  /** The filings the period's figures were read from. */
+  source?: SourceLineProps | null;
   /** Where the period's money comes from, drawn as given under the totals; nothing without it. */
   sources?: ReactElement | null;
   /**
@@ -446,22 +462,28 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
  * C-FundingPeriod: one two-year period of a person's funding. It leads with what was raised and
  * where it came from, each amount in number type with its sentence; then the other totals as
  * sentences in the order given, then its groups: a heading, a card for each row, the one line a
- * group may carry, and "Show all" with its paging. A period that is not covered draws its one line and no
- * group of its own. Where the money comes from stands under the totals, as it is given. The groups
- * of the scope follow the period's own. Nothing is summed, sorted or moved between groups, and a
+ * group may carry, and "Show all" with its paging. A period that is not covered draws its one line
+ * with its page, then what others spent, and no other group of its own. Where the money comes from
+ * stands under the totals, as it is given. The groups of the scope follow the period's own. Nothing is summed, sorted or moved between groups, and a
  * group has no total.
  */
 export function FundingPeriod({
   figures = null,
   totals,
   coverageLine,
+  coverageLink = null,
+  gifts = null,
+  outside = null,
+  outsideGroups = [],
+  source = null,
   sources,
   scopeGroups,
   groups,
   testID,
 }: FundingPeriodProps): JSX.Element {
-  // A period that is not covered draws no group of its own; the scope's groups do not depend on it.
-  const shown = [...(coverageLine === null ? groups : []), ...(scopeGroups ?? [])];
+  // A period that is not covered draws no group of its own but what others spent; the scope's groups
+  // do not depend on it.
+  const shown = [...(coverageLine === null ? groups : outsideGroups), ...(scopeGroups ?? [])];
   // Keep direct links and held filings visible. Only summarize a period with totals.
   const preview =
     (figures !== null || totals.length > 0) &&
@@ -475,7 +497,13 @@ export function FundingPeriod({
   const details = shown.map((group) => <FundingGroup key={group.id} group={group} />);
   return (
     <View style={PERIOD} testID={testID}>
-      {figures === null ? null : <Figures figures={figures} />}
+      {figures === null && gifts === null ? null : (
+        <View style={FIGURES}>
+          {figures === null ? null : <Figures figures={figures} />}
+          {gifts === null ? null : <GiftFigures {...gifts} />}
+          {source === null ? null : <SourceLine {...source} />}
+        </View>
+      )}
       {totals.length === 0 ? null : (
         <GroupCard>
           <View style={TOTALS}>
@@ -490,11 +518,15 @@ export function FundingPeriod({
         </GroupCard>
       )}
       {coverageLine === null ? null : (
-        <Text role="body" selectable={true}>
-          {coverageLine}
-        </Text>
+        <View>
+          <Text role="body" selectable={true}>
+            {coverageLine}
+          </Text>
+          {coverageLink === null ? null : <SourceLine {...coverageLink} />}
+        </View>
       )}
       {coverageLine !== null || sources === undefined ? null : sources}
+      {outside === null ? null : <OutsideTotals {...outside} />}
       {preview ? (
         <ProfileDisclosure kind="funding">
           <View style={PERIOD}>{details}</View>

@@ -2,7 +2,7 @@ import type { OfficeDetail, RaceOutsideMoney } from '@citizenrun/shared';
 import { NOT_KNOWN_TRACK_RECORD } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
-import { raceOutsideOf, trackFundingOf } from './listed-money';
+import { raceOutsideOf, trackFundingOf, trackRecordOf } from './listed-money';
 
 const RACE: RaceOutsideMoney = {
   status: 'not_known',
@@ -37,5 +37,29 @@ describe('money of the people an office lists', () => {
       ...office.candidates.map(trackFundingOf),
     ];
     expect(read({ raceOutside: RACE, officeholders: [], candidates: [] } as never)).toEqual([RACE]);
+  });
+});
+
+describe('the track record of a listed person', () => {
+  it('an answer from before the field, or with both halves off, has none', () => {
+    expect(trackRecordOf({})).toBeNull();
+    expect(trackRecordOf({ trackRecord: {} })).toBeNull();
+    expect(
+      trackRecordOf({
+        trackRecord: {
+          votes: { status: 'off', bodies: [] },
+          funding: { status: 'off', period: null },
+        },
+      }),
+    ).toBeNull();
+  });
+
+  it('gives each half as answered, and null for one that is off', () => {
+    expect(trackRecordOf({ trackRecord: NOT_KNOWN_TRACK_RECORD })).toEqual(NOT_KNOWN_TRACK_RECORD);
+    expect(
+      trackRecordOf({
+        trackRecord: { ...NOT_KNOWN_TRACK_RECORD, votes: { status: 'off', bodies: [] } },
+      }),
+    ).toEqual({ votes: null, funding: NOT_KNOWN_TRACK_RECORD.funding });
   });
 });

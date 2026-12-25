@@ -10,6 +10,8 @@ import type { MoneyRowProps } from '@/ui/components/money-row';
 import type { MoneyRowDetailProps } from '@/ui/components/money-row-detail';
 
 import { presentLine, presentLines } from './present-line';
+import { presentGiftFigures, presentOutsideTotals, presentSourceLine } from './present-money-depth';
+import type { GiftsShape, OutsideTotalShape } from './present-money-depth';
 
 /** What a presenter is told about the reader: the language and the moment. */
 export type PresentCtx = CardContext;
@@ -98,6 +100,12 @@ export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
   /** The calendar date the period's reports run through. */
   through: string | null;
   coverageLine: RenderedLine | null;
+  /** The page behind the coverage line; an older server sends none. */
+  coverageUrl?: string | null;
+  /** The filings behind the period's figures. */
+  sourceUrl?: string | null;
+  /** What others spent, one total for each kind and side. */
+  outside?: readonly OutsideTotalShape[];
   raised: RenderedLine | null;
   noCommitteeMoney: RenderedLine | null;
   typeBreakdown: RenderedLine | null;
@@ -111,7 +119,7 @@ export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
   sourceLines?: Pick<MoneySourcesShape, 'lines'> | null;
   /** How the campaign spent in the period, as filed; null or absent with nothing sent. */
   spending?: MoneySpendingShape | null;
-};
+} & GiftsShape;
 
 /** What these presenters read of a link a filed row carries. */
 export type FiledLinkShape = { label: RenderedLine; url: string; host: string };
@@ -198,6 +206,12 @@ const UNDER_REVIEW = 'money.under_review';
 const IE_NONE = 'money.ie_none';
 const IE_UNCHECKED = 'money.ie_unchecked';
 const SOURCES_INDIVIDUALS = 'money.sources_individuals';
+
+/** The ids of a period's parts that are no group. */
+const GIFTS_ID = 'funding.gifts';
+const OUTSIDE_ID = 'funding.outside';
+const SOURCE_ID = 'funding.period-source';
+export const COVERAGE_LINK_ID = 'funding.coverage-link';
 
 /** The bases of the ids a period derives for its groups, their rows and controls, and its breakdown. */
 const GROUP_ID = 'funding.group';
@@ -460,21 +474,19 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     return rendered;
   };
 
-  if (period.coverageLine !== null) {
-    return {
-      props: {
-        totals: [],
-        coverageLine: text(period.coverageLine),
-        groups: [],
-        testID: bind.testID,
-      },
-      dropped,
-    };
-  }
+  // A period no report covers keeps its one line, with its page, and what others spent.
+  const covered = period.coverageLine === null;
+  const coverageLine = text(period.coverageLine);
+  const gifts = covered
+    ? presentGiftFigures(period, t, ctx, GIFTS_ID)
+    : { props: null, dropped: 0 };
+  const outside = presentOutsideTotals(period.outside, t, ctx, OUTSIDE_ID);
+  dropped += gifts.dropped + outside.dropped;
 
   const totals: Total[] = [];
   const total = (id: Total['id'], rendered: string | null, over: Partial<Total> = {}): void => {
-    if (rendered !== null) {
+    // A period no report covers has no total of its own, whatever came with it.
+    if (covered && rendered !== null) {
       totals.push({
         id,
         text: rendered,
@@ -487,14 +499,15 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
       });
     }
   };
-  const summaryLine = period.cycle === bind.defaultCycle ? bind.stateSummary : null;
+  const summaryLine = covered && period.cycle === bind.defaultCycle ? bind.stateSummary : null;
   const summary = text(summaryLine);
   const raised = summary === null ? text(period.raised) : null;
-  const figures = figuresOf(period, t, ctx, {
+  const lead = figuresOf(period, t, ctx, {
     summary: summaryLine === null || summary === null ? null : { line: summaryLine, text: summary },
     raised:
       period.raised === null || raised === null ? null : { line: period.raised, text: raised },
   });
+  const figures = covered ? lead : null;
   // A total that leads as a figure carries its sentence there, and is not said twice.
   const leads = figures?.total?.value != null;
   if (!leads) total('stateSummary', summary);
@@ -697,7 +710,14 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
   }
 
   // A period sent with nothing in it says that its total is not known, and is never a bare heading.
-  const bare = figures === null && totals.length === 0 && groups.length === 0 && dropped === 0;
+  const bare =
+    covered &&
+    figures === null &&
+    totals.length === 0 &&
+    groups.length === 0 &&
+    gifts.props === null &&
+    outside.props === null &&
+    dropped === 0;
   const unknown: FundingPeriodProps['figures'] = {
     total: {
       label: period.groups.some((group) => group.group === 'state')
@@ -714,8 +734,13 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     props: {
       figures: bare ? unknown : figures,
       totals,
-      coverageLine: null,
-      groups,
+      coverageLine,
+      coverageLink: covered ? null : presentSourceLine(period.coverageUrl, t, COVERAGE_LINK_ID),
+      gifts: gifts.props,
+      outside: outside.props,
+      source: covered ? presentSourceLine(period.sourceUrl, t, SOURCE_ID) : null,
+      groups: covered ? groups : [],
+      outsideGroups: covered ? [] : groups.filter((group) => group.id === 'others'),
       testID: bind.testID,
     },
     dropped,
