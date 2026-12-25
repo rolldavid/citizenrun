@@ -21,6 +21,7 @@ import { DatasetUnavailableError, datasetTempFile, requireDatasetFile } from './
 import type { CensusUnitSummary } from './hud-housing-authorities.ts';
 
 export const IMLS_PLS_SOURCE_ID = 'imls-library-districts';
+export const SOURCE_IDS = ['imls-library-districts'] as const;
 
 export const IMLS_PLS = Object.freeze({
   dataset: IMLS_PLS_SOURCE_ID,

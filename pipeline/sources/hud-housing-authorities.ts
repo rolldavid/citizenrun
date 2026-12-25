@@ -15,6 +15,7 @@ import type { ContactPoint } from '../contacts/schema.ts';
 import type { RunContext } from '../lib/runner.ts';
 
 export const HUD_PHA_SOURCE_ID = 'hud-housing-authorities';
+export const SOURCE_IDS = ['hud-housing-authorities'] as const;
 
 export const HUD_PHA_QUERY_ENDPOINT =
   'https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/Public_Housing_Authorities/FeatureServer/0/query';

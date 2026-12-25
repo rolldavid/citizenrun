@@ -346,8 +346,8 @@ describe('packFromBucket and promoteFromDir across all 4 bundle kinds', () => {
   }
 
   it('packs and promotes full, filings, money and records bundles from home to production, with second run uploading 0', async () => {
-    const home = createMemoryBucket('home');
-    const prod = createMemoryBucket('production');
+    const home = createMemoryBucket({ name: 'home' });
+    const prod = createMemoryBucket({ name: 'production' });
     await prod.putJson(
       bucketKeys.loaderInfo(),
       { schema_version: 1, schema_revision: 6, updated_at: NOW.toISOString() },

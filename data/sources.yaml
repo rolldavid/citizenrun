@@ -62960,3 +62960,58 @@
   notes: 'Parses tribal council official pages and regional directories (Oklahoma, Arizona ITCA, Oregon CIS) with federal BIA leader agreement checks, stale-election holds, and personal-data stripping.'
   cadence: weekly
   schedule: { none: 'Shared tribal council roster parser invoked by tribal leadership readers.' }
+
+- id: hud-housing-authorities
+  kind: dataset
+  name: 'HUD Public Housing Authorities Official Office Directory'
+  publisher: 'U.S. Department of Housing and Urban Development'
+  url: https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/Public_Housing_Authorities/FeatureServer/0/query
+  terms_url: https://www.hud.gov/website_policies
+  terms_read_on: 2026-12-25
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105). Queries office-level agency columns only and omits executive-director fields.'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: 'U.S. Department of Housing and Urban Development'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: US
+  fetch_class: api
+  notes: 'Queries HUD Public Housing Authorities ArcGIS FeatureServer in 2,000-row pages using an explicit office-only outFields allowlist (PARTICIPANT_CODE, FORMAL_PARTICIPANT_NAME, HA_PHN_NUM, STD_ADDR, STD_CITY, STD_ST, STD_ZIP5); executive-director fields are never requested.'
+  cadence: monthly
+  schedule: { none: 'Official contact-points collector for HUD public housing authorities.' }
+
+- id: imls-library-districts
+  kind: dataset
+  name: 'IMLS Public Libraries Survey FY2024 Administrative Entities'
+  publisher: 'Institute of Museum and Library Services'
+  url: https://www.imls.gov/sites/default/files/2026-06/pls_fy2024_csv.zip
+  terms_url: https://www.imls.gov/about/policies-notices/privacy-terms-use
+  terms_read_on: 2026-12-25
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105). Reads LIBNAME, STABR, ZIP, and PHONE for active Census library special districts only.'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: 'Institute of Museum and Library Services'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: US
+  fetch_class: dataset
+  notes: 'Streams PLS_FY24_AE CSV from the official IMLS FY2024 Public Libraries Survey zip archive, reading LIBNAME, STABR, ZIP, and PHONE and matching strictly against active Census library special districts.'
+  cadence: yearly
+  schedule: { none: 'Official contact-points collector for IMLS library special districts.' }
+
+- id: unit-homepage
+  kind: crawl_host
+  name: 'Official Government Unit Home Pages'
+  publisher: 'Local and State Government Units'
+  url: https://www.usa.gov/local-governments
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official government unit websites already stored by the pipeline crawl; extracts main-office contact points with zero additional HTTP requests.'
+  licence_spdx: null
+  attribution: 'Official government unit websites'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: US
+  fetch_class: crawl
+  notes: 'Extracts official-office contact points from already-stored unit home page HTML under each unit site robots and terms policy, rejecting personal and campaign contacts and withheld roles.'
+  cadence: monthly
+  schedule:
+    { none: 'Zero-request official contact-points parser over already-stored unit home pages.' }

@@ -840,8 +840,8 @@ export function extractUnitHomePageContacts(input: UnitHomePageInput): UnitHomeP
         unitHasOfficialSite: true,
         unitOfficialHost: siteHost,
         unitName: input.unitName,
-        unitState: input.unitState,
-        people: input.people,
+        unitState: input.unitState ?? null,
+        ...(input.people !== undefined ? { people: input.people } : {}),
       });
       if (checked.status === 'accept') {
         contactPoints.push(checked.point);
