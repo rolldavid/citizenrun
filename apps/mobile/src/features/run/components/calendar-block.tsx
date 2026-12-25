@@ -1,3 +1,4 @@
+import { sentOrNull } from '@citizenrun/shared';
 import { useEffect, useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -19,30 +20,39 @@ import type { BlockProps } from './run-plan-parts';
 const FOOTER: ViewStyle = { gap: space.x2, alignItems: 'flex-start' };
 
 /**
+ * Says that the dates are in the calendar, once each time they are added and once for a plan that
+ * opens with them added. The plan calls it and not the block, which has another place at the widest
+ * size and is mounted anew when it moves there.
+ */
+export function useCalendarAddedToast({ data, t }: Pick<BlockProps, 'data' | 't'>): void {
+  const { calendar, declaration } = data;
+  const count = calendar.events.length;
+  // A plan with no dates draws no calendar, nor does one whose government has ended.
+  const drawn = count > 0 && sentOrNull(declaration.office.endedOn) === null;
+  const added = drawn && calendar.status === 'added';
+  const text = t('common:device.calendar.added', { count });
+  // The words of the latest render, so the toast never says what an earlier render held.
+  const latest = useRef(text);
+  const was = useRef(false);
+  useEffect(() => {
+    latest.current = text;
+  });
+  useEffect(() => {
+    if (added && !was.current) {
+      showToast({ kind: 'success', text: latest.current, testID: 'run.calendar-added' });
+    }
+    was.current = added;
+  }, [added]);
+}
+
+/**
  * Block 8: the plan's dates by month, and the way to carry them: one press into the phone's
  * calendar, or a calendar file and a feed on the web. At the widest size the screen draws this
  * block in the right column beside the steps.
  */
 export function CalendarBlock({ data, t, ctx }: BlockProps): JSX.Element | null {
   const { calendar, declaration, push } = data;
-  const count = calendar.events.length;
-  const added = calendar.status === 'added';
-  const addedText = t('common:device.calendar.added', { count });
-  // The words of the latest render, so the toast never says what an earlier render held.
-  const latest = useRef(addedText);
-  const was = useRef(false);
-  useEffect(() => {
-    latest.current = addedText;
-  });
-  useEffect(() => {
-    // Once each time the dates are added, and once for a plan that opens with them added.
-    if (added && !was.current) {
-      showToast({ kind: 'success', text: latest.current, testID: 'run.calendar-added' });
-    }
-    was.current = added;
-  }, [added]);
-
-  if (count === 0) {
+  if (calendar.events.length === 0) {
     return null;
   }
   const add = (): void => {
