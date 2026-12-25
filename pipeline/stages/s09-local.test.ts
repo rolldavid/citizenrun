@@ -7155,7 +7155,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
         async stream(
           req: FetchRequest,
           consume: (
-            body: AsyncIterable<Uint8Array>,
+            body: Readable,
             meta: {
               status: number;
               contentType: string | null;
@@ -7229,7 +7229,12 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       },
       txWaterReports: async (ctx, targets, opts) => {
         // Verify non-TCEQ Texas lists were ALREADY saved to bucket before TCEQ starts.
-        const saved = await readRosterState(ctx, 'TX', 'directories', StoredDirectoriesSchema);
+        const saved = await readRosterState(
+          ctxNight1,
+          'TX',
+          'directories',
+          StoredDirectoriesSchema,
+        );
         checkpointSeenBeforeTceq =
           saved === null
             ? null
@@ -7298,7 +7303,12 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
         txWaterMaxDistricts: 2,
         directories: () => Promise.resolve([dallasRead('2026-12-27', 'Avery Quill')]),
         txWaterReports: async (ctx, targets, opts) => {
-          const saved = await readRosterState(ctx, 'TX', 'directories', StoredDirectoriesSchema);
+          const saved = await readRosterState(
+            ctxNight2,
+            'TX',
+            'directories',
+            StoredDirectoriesSchema,
+          );
           night2CheckpointTceqRows =
             saved?.payload.rows.filter((r) => r.directory === TX_TCEQ_WATER_REPORTS.key).length ??
             0;
