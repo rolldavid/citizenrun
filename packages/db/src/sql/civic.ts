@@ -30,6 +30,7 @@ import type { elections, FormRow } from '../schema/civic.ts';
 import type { districts, jurisdictions } from '../schema/geo.ts';
 import type { people } from '../schema/people.ts';
 import { declarations } from '../schema/social.ts';
+import { electionStandsSql, governmentEndedOnSql } from './ended-government.ts';
 import { endedTermSql, officeTodaySql } from './ended-term.ts';
 import { opportunitySql, overallSql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
 import { recordsLiveOfficeIds } from './record-surface.ts';
@@ -143,6 +144,8 @@ export type OfficeSummaryRow = {
   /** offices.field_meta as stored. */
   fieldMeta: unknown;
   retiredAt: string | null;
+  /** The last day of the office's government, once it has ended (D-1111); else null. */
+  endedOn: string | null;
   nextElectionId: string | null;
   jurisdictionId: string;
   jurisdictionName: string;
@@ -555,11 +558,17 @@ export async function officeSummaryRows(
   // D-1111: a holder whose term ended is featured with the mark, after every holder in their term
   // (D-1114), and then no longer; what such a holder said of the race for the next term no longer
   // opens the seat.
-  const ended = endedTermSql('oh', officeTodaySql(sql`j.timezone`, input.now));
+  const officeToday = officeTodaySql(sql`j.timezone`, input.now);
+  const ended = endedTermSql('oh', officeToday);
+  // D-1111: a government that ended has no holder to feature and no seat to call open, and no
+  // election after its last day is one of its own.
+  const governmentEndedOn = governmentEndedOnSql('j', officeToday);
+  const stands = sql`(${governmentEndedOn}) is null`;
   // The Pago Pago date keeps every deadline still open somewhere; the exact test is
   // pickNextElection's, in the jurisdiction's zone. A runoff or a retention is never fileable
   // (L-target-election rule 1).
   const stillOpen = sql`e.kind not in ('primary_runoff', 'general_runoff', 'retention')
+      and ${electionStandsSql('e', 'j')}
       and (e.filing_deadline >= ${today} or (e.filing_deadline is null and e.election_date > ${today}))`;
   // L-office-summary step 4: the viewer's open declaration gives running and declarationId.
   // index: declarations_one_open
@@ -626,6 +635,7 @@ export async function officeSummaryRows(
           o.votes_estimated as "votesEstimated",
           o.field_meta as "fieldMeta",
           ${isoInstant(sql`o.retired_at`)} as "retiredAt",
+          (${governmentEndedOn})::text as "endedOn",
           o.next_election_id as "nextElectionId",
           j.id as "jurisdictionId",
           j.name as "jurisdictionName",
@@ -657,7 +667,8 @@ export async function officeSummaryRows(
           case when vi.has_issues then null else oi1.issue_id end as "singleIssueHeadlineId",
           coalesce(nx.candidates, '[]'::jsonb) as "electionCandidates",
           (select max(e3.election_date) from elections e3
-            where e3.office_id = o.id and e3.retired_at is null)::text as "lastElectionDate",
+            where e3.office_id = o.id and e3.retired_at is null
+              and ${electionStandsSql('e3', 'j')})::text as "lastElectionDate",
           exists (select 1 from follows f
             where f.follower_id = ${viewer} and f.target_type = 'office' and f.target_id = o.id) as "following",
           exists (select 1 from bookmarks b
@@ -727,6 +738,7 @@ export async function officeSummaryRows(
                    e.filing_deadline_time
             from elections e
             where o.next_election_id is not null and e.id = o.next_election_id
+              and ${electionStandsSql('e', 'j')}
             union all
             select e.id, e.election_date, e.kind, e.party, e.filing_opens, e.filing_deadline,
                    e.filing_deadline_time
@@ -813,7 +825,7 @@ export async function officeSummaryRows(
                  oh.field_meta, oh.cash_on_hand_cents, oh.cash_as_of
           from officeholders oh
           join people p on p.id = oh.person_id
-          where oh.office_id = o.id and oh.until is null and ${ended.shown}
+          where oh.office_id = o.id and oh.until is null and ${ended.shown} and ${stands}
             and (${singleSeat} or oh.seat_up_next = true)
           order by ${ended.inTerm} desc, oh.seat_up_next desc nulls last, oh.since nulls last,
                    p.name
@@ -822,7 +834,7 @@ export async function officeSummaryRows(
         left join lateral (
           select bool_or(oh.term_limited) as term_limited, bool_or(oh.not_running) as not_running
           from officeholders oh
-          where oh.office_id = o.id and oh.until is null and ${ended.inTerm}
+          where oh.office_id = o.id and oh.until is null and ${ended.inTerm} and ${stands}
             and (${singleSeat} or oh.seat_up_next = true)
         ) os on true
         left join lateral (
@@ -2092,6 +2104,7 @@ function declaredRunnerScope(officeId: string, declarerTest: SQL, todayPagoPago:
         where dc.office_id = ${officeId}::uuid
           and dc.is_public and dc.ended_at is null and dc.hidden_at is null and dc.candidacy_id is null
           and dc.announced_at is not null
+          and (${governmentEndedOnSql('j', sql`${todayPagoPago}::date`)}) is null
           and ${declarerTest}
           and not (e.filing_deadline is not null and e.filing_deadline + 14 < ${todayPagoPago}::date)`;
 }

@@ -496,6 +496,7 @@ export const common = {
       closed: 'closed {{date}}',
       unknown: 'filing deadline not known yet',
       none: 'no election scheduled yet',
+      ended: 'government ended {{date}}',
     },
     actions: {
       run: 'Run',

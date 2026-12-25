@@ -1,4 +1,5 @@
 import type { Tx } from '@citizenrun/db';
+import { retireEndedOffices } from '@citizenrun/db/bundle';
 import {
   EASE_WEIGHTS,
   EaseInputsSchema,
@@ -18,13 +19,22 @@ import type { ScoringBatch } from './offices-inputs.ts';
 import { loadActiveVotesModels } from './votes-models.ts';
 
 // J-score.offices: recomputes every live office's stored scores with scoreOffice, in id order and
-// one transaction per batch, under the civic lock. It writes only the values that changed, never
-// `search` or `changed_at` (D-459), and snapshots Ease as it stood when filing closed.
+// one transaction per batch, under the civic lock. First it retires the offices of the governments
+// that have ended, so nothing scored or listed after it offers one (D-1111). It writes only the
+// values that changed, never `search` or `changed_at` (D-459), and snapshots Ease as it stood when
+// filing closed.
 
 /** Offices per batch (J-score.offices). */
 export const SCORE_BATCH_SIZE = 2_000;
 
-type RunCounts = { offices: number; updated: number; snapshots: number; batches: number };
+type RunCounts = {
+  offices: number;
+  updated: number;
+  snapshots: number;
+  batches: number;
+  /** The offices retired because their government ended (D-1111). */
+  ended: number;
+};
 
 /** One office's new score columns, snake_case, as the update's jsonb_to_recordset reads them. */
 function scoreRecord(id: string, scores: OfficeScores): Record<string, unknown> {
@@ -158,7 +168,13 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
       // One instant for every batch, so a run that crosses midnight scores one date.
       const now = ctx.now();
       const run = async (): Promise<RunCounts> => {
-        const counts: RunCounts = { offices: 0, updated: 0, snapshots: 0, batches: 0 };
+        const counts: RunCounts = {
+          offices: 0,
+          updated: 0,
+          snapshots: 0,
+          batches: 0,
+          ended: await retireEndedOffices(ctx.db, now),
+        };
         // One read and one compile per run, under the lock and before the first batch (D-638):
         // every batch scores with this set, and the next run reads again.
         const votes = await loadActiveVotesModels(ctx.db, ctx.log);
@@ -217,6 +233,7 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
         updated: locked.value.updated,
         snapshots: locked.value.snapshots,
         batches: locked.value.batches,
+        ended: locked.value.ended,
         prewarm: queued !== null,
       });
     },

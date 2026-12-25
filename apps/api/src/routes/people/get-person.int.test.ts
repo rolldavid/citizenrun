@@ -131,6 +131,7 @@ describe('GET /v1/people/:idOrSlug', () => {
         until: null,
         termEnd: null,
         termEndedOn: null,
+        governmentEndedOn: null,
         fieldMeta: {},
         timezone: null,
         current: true,

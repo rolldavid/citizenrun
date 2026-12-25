@@ -214,6 +214,7 @@ describe('loadOfficeSummaries', () => {
       featuredHolderSince: '2023-01-02',
       openSeat: null,
       retiredAt: null,
+      endedOn: null,
       viewer: { following: false, bookmarked: false, running: false, declarationId: null },
     });
     expect(summary.outline?.svg).toEqual(expect.any(String));

@@ -117,6 +117,7 @@ export const LANDING_OFFICE_BASE: OfficeSummary = {
     ),
   },
   retiredAt: null,
+  endedOn: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },
 };
 

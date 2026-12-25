@@ -24,6 +24,7 @@ import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
 import { setViewerPresence } from '@/lib/viewer';
 import { fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
+import { officeDepthOf } from '@/lib/view-models/depth';
 import { resetNudgeVisitForTests } from '@/test/nudges';
 import { headFake } from '@/test/platform/head';
 import { linksFake } from '@/test/platform/links';
@@ -395,6 +396,7 @@ describe('OfficeScreenView', () => {
       ['officeNoElection', 'No election scheduled'],
       ['officePlaceholder', 'No filing details yet'],
       ['officeRetired', 'No longer listed'],
+      ['officeEnded', 'Government ended'],
     ] as const satisfies readonly (readonly [keyof typeof fixtures, string])[];
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
@@ -419,12 +421,17 @@ describe('OfficeScreenView', () => {
         expect(nameOf(run), where).toBe(`${reason}. Run for this office`);
         fireEvent.click(run);
         expect(onRun, where).not.toHaveBeenCalled();
-        // Its neighbours keep their places beside it.
-        expect(within(screen.getByTestId('office.actions')).getAllByRole('button'), where).toEqual([
-          run,
-          screen.getByTestId('office.follow-button'),
-          screen.getByTestId('office.bookmark-button'),
-        ]);
+        // Its neighbours keep their places beside it, but for an office whose government has ended.
+        const buttons = within(screen.getByTestId('office.actions')).getAllByRole('button');
+        expect(buttons, where).toEqual(
+          name === 'officeEnded'
+            ? [run]
+            : [
+                run,
+                screen.getByTestId('office.follow-button'),
+                screen.getByTestId('office.bookmark-button'),
+              ],
+        );
       }
     }
     setViewport(...COMPACT);
@@ -2099,6 +2106,77 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId(/^office\.notice-/u)).toBeNull();
   });
 
+  it('a government that ended: the day, the successor and the source, and no run', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeEnded);
+      const notice = screen.getByTestId('office.notice-ended');
+      expect(notice.textContent).toContain(
+        'This government ended on June 30, 2026. No one can run for this office.',
+      );
+      expect(notice.textContent).toContain('Its successor is Fixture Wren town, ZZ.');
+      const successor = screen.getByTestId('office.notice-successor');
+      expect(successor.textContent).toBe('See Select Board Member');
+      expect(successor.getAttribute('href')).toBe('/office/select-board-member-wren-zz');
+      expect(screen.getByTestId('office.source-link-ended').textContent).toContain(
+        'wrentown.example',
+      );
+      // One notice says it all: not that the office is unlisted, nor that no election is scheduled.
+      expect(screen.getAllByTestId(/^office\.notice-(ended|retired|no-election)$/u)).toHaveLength(
+        1,
+      );
+      // The last holder and the results stay; what speaks of running does not.
+      expect(screen.getByText('Who held it last')).toBeTruthy();
+      expect(screen.queryByText('Who holds it')).toBeNull();
+      expect(screen.getByText('Held the seat from 2019 until Jun 30, 2026')).toBeTruthy();
+      expect(screen.getByText('Results')).toBeTruthy();
+      for (const gone of ['The deal', 'Filing', 'What it takes to win', 'How hard, how much']) {
+        expect(screen.queryByText(gone), gone).toBeNull();
+      }
+      // Neither follow nor bookmark is offered, and no report of a mistake.
+      expect(screen.queryByTestId('office.follow-button')).toBeNull();
+      expect(screen.queryByTestId('office.bookmark-button')).toBeNull();
+      expect(screen.queryByTestId('office.report-open')).toBeNull();
+    }
+  });
+
+  it('a government that ended: whoever follows, saved or runs can still undo it', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeEndedFollowed);
+    expect(screen.getByTestId('office.run-button').textContent).toBe('Running');
+    expect(screen.getByTestId('office.follow-button').textContent).toBe('Following');
+    expect(screen.getByTestId('office.bookmark-button')).toBeTruthy();
+  });
+
+  it('an ended office with seats not known says so in the past, beside when the seat closed', () => {
+    setViewport(...COMPACT);
+    const base = fixtures.officeEnded;
+    if (base.status !== 'ready') throw new Error('the fixture is ready');
+    const office = { ...base.data.office, seatsKnown: false, holdersNotKnown: 2 };
+    draw({ ...base, data: { ...base.data, office } });
+    const block = screen.getByTestId('office.seats-not-known');
+    expect(block.textContent).toBe('How many people held this office is not known.');
+    expect(document.body.textContent).toContain('Held the seat from 2019 until Jun 30, 2026');
+    expect(document.body.textContent).not.toContain('hold this office');
+    expect(screen.queryByTestId('office.holders-not-known')).toBeNull();
+    // With nobody on record there is no one to name last, so the block is not there.
+    draw({
+      ...base,
+      data: { ...base.data, office: { ...office, officeholders: [] }, officeholders: [] },
+    });
+    expect(document.body.textContent).not.toContain('Who held it last');
+    expect(screen.queryByTestId('office.seats-not-known')).toBeNull();
+  });
+
+  it('a government that ended with no successor on record names none', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeEndedNoSuccessor);
+    const notice = screen.getByTestId('office.notice-ended');
+    expect(notice.textContent).toContain('This government ended on June 30, 2026.');
+    expect(notice.textContent).not.toContain('successor');
+    expect(screen.queryByTestId('office.notice-successor')).toBeNull();
+  });
+
   it('a party seat filled at a caucus has no deadline', () => {
     setViewport(...COMPACT);
     draw(fixtures.officePartySelection);
@@ -2403,6 +2481,68 @@ describe('the office in depth', () => {
     expect(screen.getAllByTestId(/^office\.run/u).length).toBeGreaterThan(0);
     draw(fixtures.officeReady);
     expect(screen.queryByTestId('office.seats-not-known')).toBeNull();
+  });
+
+  it('an answer without the end of a term, the links and the open seats says nothing of them', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.officeReady;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    const office: typeof vm.data.office = {
+      ...structuredClone(vm.data.office),
+      holdersNotKnown: 0,
+      bodyPageUrl: null,
+      contactUrl: null,
+    };
+    const show = (listed: boolean): string => {
+      const officeholders = listed
+        ? vm.data.officeholders.flatMap(({ entry }, index) => {
+            const holder = office.officeholders[index];
+            return holder === undefined ? [] : [{ holder, entry }];
+          })
+        : [];
+      const depth = officeDepthOf(office);
+      draw({ ...vm, data: { ...vm.data, office, officeholders, depth } });
+      return document.body.textContent;
+    };
+    const named = show(true);
+    const alone = show(false);
+    for (const field of [
+      'featuredHolderTermEndedOn',
+      'holdersNotKnown',
+      'bodyPageUrl',
+      'contactUrl',
+    ]) {
+      Reflect.deleteProperty(office, field);
+    }
+    for (const holder of office.officeholders) {
+      Reflect.deleteProperty(holder, 'termEndedOn');
+    }
+    expect(show(true)).toBe(named);
+    expect(screen.queryByTestId('office.holders-not-known')).toBeNull();
+    expect(show(false)).toBe(alone);
+    expect(document.body.textContent).not.toContain('Term ended');
+  });
+
+  it('an answer without the fields of an ended government draws the page of an office that stands', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.officeReady;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    draw(vm);
+    const before = document.body.textContent;
+    const office = structuredClone(vm.data.office);
+    Reflect.deleteProperty(office, 'endedOn');
+    Reflect.deleteProperty(office, 'ended');
+    const officeholders = structuredClone(vm.data.officeholders.map(({ holder }) => holder)).map(
+      (holder, index) => {
+        Reflect.deleteProperty(holder, 'until');
+        const entry = vm.data.officeholders[index]?.entry;
+        if (entry === undefined) throw new Error('each holder has an entry');
+        return { holder, entry };
+      },
+    );
+    draw({ ...vm, data: { ...vm.data, office, officeholders } });
+    expect(document.body.textContent).toBe(before);
+    expect(screen.queryByTestId('office.notice-ended')).toBeNull();
   });
 
   it('an answer without the minimum and seat fields draws the page as it was drawn before them', () => {

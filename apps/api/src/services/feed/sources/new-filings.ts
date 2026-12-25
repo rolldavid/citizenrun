@@ -2,6 +2,7 @@ import {
   activeElections,
   activeOffices,
   activePeople,
+  electionStandsSql,
   elections,
   offices,
   people,
@@ -20,7 +21,8 @@ import type { ViewerContext } from './viewer-context.ts';
 // ones), leaving out committee registrations, withdrawn and disqualified candidacies,
 // candidacies with an open report (D-356) and people that activePeople leaves out. The election is
 // one still to come: its date is today or later in the office's jurisdiction, so a first load or a
-// backfill that creates rows for contests already held makes no card. Nothing here is logged.
+// backfill that creates rows for contests already held makes no card, and one its government will
+// not live to hold makes none (D-1111). Nothing here is logged.
 
 const R = FEED_CONSTANTS.relationship;
 const CAPS = FEED_CONSTANTS.sources;
@@ -50,6 +52,7 @@ export async function newFilingCards(
         join ${elections} ${ne} on ${ne.officeId} = ${no.id} and ${activeElections(ne)}
              and ${ne.electionDate} >= (${now.toISOString()}::timestamptz
                  at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date
+             and ${electionStandsSql('e', 'j')}
         join candidacies c on c.election_id = ${ne.id}
         join ${people} ${np} on ${np.id} = c.person_id
         where (${no.districtId} = any(${sql.param(districtIds)}::uuid[])

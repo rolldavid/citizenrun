@@ -12,10 +12,12 @@ import {
   formatMoney,
   formatNumber,
   isAbout,
+  officePlace,
   partyLabel,
   payMinimum,
   roundDiv,
   termHasRun,
+  sentOrNull,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -68,6 +70,7 @@ import {
   presentDeadlineBlock,
   presentFactMark,
   presentFieldProof,
+  presentOfficeToggles,
   presentPartyProof,
   presentPersonRow,
   presentRunSlot,
@@ -188,6 +191,10 @@ const PAGE_FIELDS = [
 export function fieldLabel(field: string, t: TFunction): string {
   // One literal call per field, so the catalog check can read every key.
   switch (field) {
+    case 'endedOn':
+      return t('office:field.endedOn');
+    case 'successor':
+      return t('office:field.successor');
     case 'title':
       return t('office:field.title');
     case 'seats':
@@ -885,7 +892,7 @@ export function presentHero(
             kind: 'words',
             title: featured.name,
             line:
-              office.featuredHolderTermEndedOn !== null
+              sentOrNull(office.featuredHolderTermEndedOn) !== null
                 ? t('common:termEnded')
                 : office.featuredHolderSince === null
                   ? t('office:holder.current')
@@ -942,11 +949,59 @@ export function presentHero(
 // ---------------------------------------------------------------------------------------------------
 // Block 2: the standing notices
 
-export type OfficeNotice = NoticeProps & { key: string; testID: string };
+export type OfficeNotice = Omit<NoticeProps, 'below'> & { key: string; testID: string };
+
+export type EndedNotice = {
+  text: string;
+  /** The government that took its place, by name; null where no source gives one. */
+  successor: string | null;
+  /** The same office there; null where that government has none on file. */
+  link: { label: string; href: string } | null;
+  source: SourceLinkProps | null;
+};
+
+/**
+ * The first notice of an office whose government has ended (D-1111): the last day, the successor
+ * where a source gives one, and where both were read. Null for every other office.
+ */
+export function presentEndedNotice(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+  page: OfficePageActions,
+): EndedNotice | null {
+  const ended = sentOrNull(office.ended);
+  if (ended === null) {
+    return null;
+  }
+  const { successor, fieldMeta } = ended;
+  const proofs: Proofs = {
+    ...(fieldMeta.on === undefined ? {} : { endedOn: fieldMeta.on }),
+    ...(fieldMeta.successor === undefined ? {} : { successor: fieldMeta.successor }),
+  };
+  const source = combinedSource(entriesFor(proofs, ['endedOn', 'successor'], t, ctx), t, page);
+  const there = successor?.office ?? null;
+  return {
+    text: t('office:notice.ended', { date: formatDate(ended.on, ctx.locale, 'long') }),
+    successor:
+      successor === null
+        ? null
+        : t('office:notice.successor', { place: officePlace(successor.name, successor.state) }),
+    link:
+      there === null
+        ? null
+        : {
+            label: t('office:notice.successorOffice', { office: there.title }),
+            href: `/office/${there.slug}`,
+          },
+    source: source === null ? null : { ...source, testID: `${OFFICE_TEST_IDS.sourceLink}-ended` },
+  };
+}
 
 /**
  * The notices that stand under the hero, in their fixed order. A party's precinct seat says last
- * who elects it (D-942 O-F).
+ * who elects it (D-942 O-F). An office whose government has ended has none of them: its own notice
+ * says all of it.
  */
 export function presentNotices(
   office: OfficeDetail,
@@ -955,6 +1010,9 @@ export function presentNotices(
   partySeat: OfficeDepth['partySeat'] = officeDepthOf(office).partySeat,
 ): OfficeNotice[] {
   const notices: OfficeNotice[] = [];
+  if (sentOrNull(office.endedOn) !== null) {
+    return notices;
+  }
   const idOf = (kind: string): string => `${OFFICE_TEST_IDS.notice}-${kind}`;
   if (office.retiredAt !== null) {
     notices.push({
@@ -2052,14 +2110,25 @@ function holderParts(
     t,
     ctx,
   );
-  const termEnd = shownTermEnd(each);
+  // A seat that closed with its government states that day, not its term's.
+  const closedOn = sentOrNull(holder.until);
+  const termEnd = closedOn === null ? shownTermEnd(each) : null;
   const end = termEnd === null ? null : formatDate(termEnd, ctx.locale, 'medium');
-  const ended = holder.termEndedOn !== null;
+  const ended = sentOrNull(holder.termEndedOn) !== null;
   // A term that ended by law is over on the API's word, whatever this clock says.
   const over = ended || termOver(office, termEnd, ctx);
   const year = holder.since === null ? null : holder.since.slice(0, 4);
   let line: string;
-  if (holder.seatLabel !== null && holder.seatLabel !== '') {
+  if (closedOn !== null) {
+    // The seat closed with its government, whatever the term's own end was to be (D-1111).
+    const last = formatDate(closedOn, ctx.locale, 'medium');
+    line =
+      holder.seatLabel !== null && holder.seatLabel !== ''
+        ? t('office:holder.endedSeat', { seat: holder.seatLabel, end: last })
+        : year === null
+          ? t('office:holder.endedUntil', { end: last })
+          : t('office:holder.endedFrom', { since: year, end: last });
+  } else if (holder.seatLabel !== null && holder.seatLabel !== '') {
     const seat =
       year === null || ended
         ? holder.seatLabel
@@ -2193,9 +2262,19 @@ export function presentOfficialLinks(
       });
     }
   };
-  const { bodyPageUrl, contactUrl, fieldMeta } = office;
-  add('bodyPage', bodyPageUrl, fieldMeta.bodyPageUrl, t('office:links.bodyPage'));
-  add('contact', contactUrl, fieldMeta.contactUrl, contactLinkLabel(office.jurisdiction, t));
+  const { fieldMeta } = office;
+  add(
+    'bodyPage',
+    sentOrNull(office.bodyPageUrl),
+    fieldMeta.bodyPageUrl,
+    t('office:links.bodyPage'),
+  );
+  add(
+    'contact',
+    sentOrNull(office.contactUrl),
+    fieldMeta.contactUrl,
+    contactLinkLabel(office.jurisdiction, t),
+  );
   return links;
 }
 
@@ -2987,11 +3066,8 @@ export function presentActions(
   return {
     kind: 'office',
     run: presentRunSlot(actions, t),
-    following: actions.following,
-    bookmarked: actions.bookmarked,
+    ...presentOfficeToggles(office, actions),
     onRun: actions.onRun,
-    onToggleFollow: actions.onToggleFollow,
-    onToggleBookmark: actions.onToggleBookmark,
     itemKey: `office:${office.id}`,
     partTestIDs: {
       run: OFFICE_TEST_IDS.runButton,
@@ -3146,6 +3222,10 @@ export function presentActionCard(
     filing = { days: null, head: closingLine, caution: null };
   }
   const meters: ActionCardProps['meters'] = [];
+  // Nobody can run once the government has ended, so how hard a run would be is not said (D-1111).
+  if (sentOrNull(office.endedOn) !== null) {
+    return { filing, meters };
+  }
   if (office.ease !== null) {
     meters.push({
       panel: 'ease',

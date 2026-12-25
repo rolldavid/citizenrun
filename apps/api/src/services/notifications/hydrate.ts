@@ -8,6 +8,7 @@ import {
   visibleComment,
   visiblePost,
   visibleTo,
+  periodLinkWithdrawnSql,
 } from '@citizenrun/db';
 import type { Db, FlagReader, Tx } from '@citizenrun/db';
 import type {
@@ -248,7 +249,8 @@ async function readVotes(
 
 /**
  * Each cycle total still shown, as the Funding section shows it (fundingShown): `funding_on`, the
- * scope with a loaded cycle, the period covered, no finance link of the person held. The as-of date
+ * scope with a loaded cycle, the period covered, no finance link of the person held and none of the
+ * period withdrawn. The as-of date
  * is the period's `through`, else the day it was checked; the link is the FEC candidate page of the
  * period, or the state's search page.
  */
@@ -260,7 +262,8 @@ async function readMoney(
   if (refs.length === 0 || !(await flags.isOn('funding_on'))) {
     return new Map();
   }
-  // index: money_person_cycles_person_key, money_scopes_scope_key, record_holds_active_person
+  // index: money_person_cycles_person_key, money_scopes_scope_key, record_holds_active_person,
+  // finance_filer_links_person, record_overrides_one_target
   const rows = await db.execute<{
     person_id: string;
     scope: string;
@@ -284,7 +287,8 @@ async function readMoney(
         where not exists (
           select 1 from record_holds h
           where h.status = 'active' and h.target_type = 'finance_link'
-            and h.person_id = pc.person_id)`,
+            and h.person_id = pc.person_id)
+          and not ${periodLinkWithdrawnSql('pc')}`,
     'objects',
   );
   const values = new Map<string, MoneyValues>();

@@ -162,6 +162,7 @@ describe('a term that ended with no successor on file', () => {
       current: true,
       until: null,
       termEndedOn: ENDED_ON,
+      governmentEndedOn: null,
       fieldMeta: { termEndedOn: { sourceUrl: PROOF.source_url, quote: PROOF.quote } },
     });
     expect(read.featured).toBe(held.personId);
@@ -186,6 +187,7 @@ describe('a term that ended with no successor on file', () => {
       current: false,
       until: null,
       termEndedOn: ENDED_ON,
+      governmentEndedOn: null,
       fieldMeta: { termEndedOn: { sourceUrl: PROOF.source_url } },
     });
     expect(read.featured).toBeNull();

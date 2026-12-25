@@ -1,6 +1,7 @@
 import {
   activePeople,
   endedTermSql,
+  governmentEndedOnSql,
   officesWithLiveRecords,
   officeTodaySql,
   people,
@@ -19,17 +20,16 @@ type FeaturedHolder = { personId: string; termEndedOn: string | null };
 
 /**
  * D-485: the officeholder a run-against card features, or null, read for the whole set at once.
- *
  * For a single-seat office, the current officeholder. For a multi-seat body, and an office whose
- * number of seats is not known (D-1111), the current officeholder whose seat is up next. When there
- * are several, a holder still in their term comes before one whose term ended (D-1114), then the
- * earliest start date; ties after that go to
- * the smaller person id. "Current" means the holding has no end date on both branches: a holder
- * who has left never stands for the seat, nor does one whose term ended longer ago than the office
- * page names them (D-1111). Only people who are not retired, not merged and not roster-only are
- * featured, and nobody for an office whose body's records are live (L-22). Every requested id is a
- * key of the result; an office with no such holder maps to null. It reads nothing of a viewer, so a
- * caller with no viewer may use it.
+ * number of seats is not known (D-1111), the current officeholder whose seat is up next. When
+ * there are several, a holder still in their term comes before one whose term ended (D-1114), then
+ * the earliest start date; ties after that go to the smaller person id. "Current" means the
+ * holding has no end date on both branches: a holder who has left never stands for the seat, nor
+ * does one whose term ended longer ago than the office page names them, nor anyone once the
+ * office's government has ended (D-1111). Only people who are not retired, not merged and not
+ * roster-only are featured, and nobody for an office whose body's records are live (L-22). Every
+ * requested id is a key of the result; an office with no such holder maps to null. It reads
+ * nothing of a viewer, so a caller with no viewer may use it.
  */
 async function featuredHolders(
   tx: Tx | Db,
@@ -41,7 +41,8 @@ async function featuredHolders(
   if (ids.length === 0) {
     return featured;
   }
-  const { endedOn, shown, inTerm } = endedTermSql('oh', officeTodaySql(sql`j.timezone`, now));
+  const today = officeTodaySql(sql`j.timezone`, now);
+  const { endedOn, shown, inTerm } = endedTermSql('oh', today);
   // index: officeholders_office, offices_pkey, jurisdictions_pkey
   const rows = await tx.execute<{
     office_id: string;
@@ -57,6 +58,7 @@ async function featuredHolders(
         where oh.office_id = any(${sql.param(ids)}::uuid[])
           and ${activePeople(fp)}
           and oh.until is null and ${shown}
+          and (${governmentEndedOnSql('j', today)}) is null
           and ((o.seats_known and o.seats = 1) or oh.seat_up_next is true)
         order by oh.office_id, ${inTerm} desc, oh.since asc nulls last, oh.person_id`,
     'objects',

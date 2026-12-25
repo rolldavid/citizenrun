@@ -21,7 +21,7 @@ import { issueShortName } from './issue-short-name';
 import { officePayMaximum } from './office-row-parts';
 import { officeWinLine, WIN_LINE_BUDGET } from './office-win-line';
 import { deadlineDate } from './present-deadline-block';
-import { presentRunSlot } from './present-run-slot';
+import { presentOfficeToggles, presentRunSlot } from './present-run-slot';
 
 /** What a card's caller knows that the office entry does not hold. */
 export type OfficeCardContext = {
@@ -257,11 +257,8 @@ export function presentOfficeCard(
       kind: 'office',
       layout: 'row',
       run: presentRunSlot(actions, t),
-      following: actions.following,
-      bookmarked: actions.bookmarked,
+      ...presentOfficeToggles(office, actions),
       onRun: actions.onRun,
-      onToggleFollow: actions.onToggleFollow,
-      onToggleBookmark: actions.onToggleBookmark,
       itemKey,
       testID: `${card.testID}-actions`,
     },

@@ -95,17 +95,20 @@ export async function toDeclarationViews(
       petition: state.petition,
       filed: state.filed,
       // No block rule applies yet; the owner sees whether the listing shows now (L-declaration-visibility).
-      publicListed: isListedPublicly(
-        {
-          isPublic: row.isPublic,
-          endedAt: row.endedAt,
-          hiddenAt: row.hiddenAt,
-          candidacyId: row.candidacyId,
-        },
-        election,
-        { status: viewer.status, blockedWithViewer: false },
-        now,
-      ),
+      publicListed:
+        // Nobody is listed as running for an office whose government ended (D-1111).
+        office.endedOn === null &&
+        isListedPublicly(
+          {
+            isPublic: row.isPublic,
+            endedAt: row.endedAt,
+            hiddenAt: row.hiddenAt,
+            candidacyId: row.candidacyId,
+          },
+          election,
+          { status: viewer.status, blockedWithViewer: false },
+          now,
+        ),
     };
   });
 }

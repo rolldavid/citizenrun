@@ -33,6 +33,7 @@ import { readStagedFilings } from './match-staged.ts';
 import type { StagedFiling } from './match-staged.ts';
 import { candidacyStatusFromFilings } from './match-status.ts';
 import { closeFromResults } from './results-close.ts';
+import { electionStandsSql } from '../sql/ended-government.ts';
 
 // PIPE-filing-match with J-filings.match's specifics (D-493): the bundle's filings become
 // candidacies, filings, unmatched rows and aliases, one transaction per state, every write recorded
@@ -253,17 +254,24 @@ type Caches = {
   elections: Map<string, { electionId: string } | { reason: 'no_election' }>;
 };
 
-async function officeFor(tx: Tx, row: StagedFiling, caches: Caches): Promise<OfficeResolution> {
+async function officeFor(
+  tx: Tx,
+  row: StagedFiling,
+  today: string,
+  caches: Caches,
+): Promise<OfficeResolution> {
   const key = JSON.stringify([
     row.state,
     row.office_hint,
     row.raw.jurisdiction_text,
     row.raw.office_text,
     row.raw.district_text,
+    row.raw.election_date,
+    row.election_kind,
   ]);
   let found = caches.offices.get(key);
   if (found === undefined) {
-    found = await resolveOffice(tx, row);
+    found = await resolveOffice(tx, row, today);
     caches.offices.set(key, found);
   }
   return found;
@@ -386,7 +394,7 @@ async function matchNewKey(
   record: ChangeRecorder,
   caches: Caches,
 ): Promise<void> {
-  const office = await officeFor(tx, row, caches);
+  const office = await officeFor(tx, row, ctx.today, caches);
   if (!('officeId' in office)) {
     if (await insertUnmatched(tx, row, office.reason, null, record)) {
       work.counts.queued += 1;
@@ -690,6 +698,7 @@ async function enqueueNotices(
               join jurisdictions j on j.id = o.jurisdiction_id
              where c.id = any(${sql.param(ids)}::uuid[])
                and e.retired_at is null and o.retired_at is null and j.retired_at is null
+               and ${electionStandsSql('e', 'j')}
                and e.election_date >= (${ctx.now.toISOString()}::timestamptz
                     at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date
           ), changed as (

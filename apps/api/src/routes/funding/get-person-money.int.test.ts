@@ -415,7 +415,7 @@ describe('GET /v1/people/:id/money', () => {
     }
   });
 
-  it('a person with a known reason for no report reads as not covered, never as covered', async () => {
+  it('a known reason for no report is said with its page, in the period, the section and the history', async () => {
     await turnFundingOn(testApp);
     const person = await fundedPerson({
       coverage: 'no_report',
@@ -423,12 +423,24 @@ describe('GET /v1/people/:id/money', () => {
       noReportUrl: 'https://www.example.test/law/1',
     });
     const money = await moneyOf(person.person.id);
-    expect(money).toMatchObject({
-      coverage: 'not_covered',
-      coverageLine: { template: 'money.not_covered', values: {} },
+    const said = {
+      coverage: 'no_report',
+      coverageLine: { template: 'money.no_report_exempt', values: {} },
+      coverageUrl: 'https://www.example.test/law/1',
+    };
+    expect(money).toMatchObject(said);
+    expect(money.history).toHaveLength(1);
+    expect(money.history[0]).toMatchObject({
+      ...said,
+      raisedCents: null,
+      raisedNotKnown: null,
+      gifts: null,
+      smallDonors: null,
+      outside: [],
+      outsideNone: null,
     });
     expect(periodOf(money)).toMatchObject({
-      coverage: 'not_covered',
+      ...said,
       groups: [],
       raised: null,
       ieNone: null,
@@ -571,9 +583,11 @@ describe('GET /v1/people/:id/money', () => {
       ],
       coverage: 'not_covered',
       coverageLine: { template: 'money.not_covered', values: {} },
+      coverageUrl: null,
       seat: null,
       defaultCycle: null,
       periods: [],
+      history: [],
       notShown: null,
       stateSummary: null,
       asFiled: false,
@@ -726,9 +740,17 @@ describe('GET /v1/people/:id/money, state scopes, Form 3L rows and platform tota
     const state = groupOf(periodOf(money), 'state');
     expect(state?.heading).toBeNull();
     expect(state?.showAll).toBeNull();
-    expect(state?.rowCount).toBe(3);
-    const rows = state?.rows ?? [];
-    expect(rows.map((r) => r.key)).toEqual([m.keys.waGuild, m.keys.waBuilders, m.keys.waCouncil]);
+    expect(state?.rowCount).toBe(2);
+    expect(state?.rows.map((r) => r.key)).toEqual([m.keys.waGuild, m.keys.waBuilders]);
+    // Independent spending stands with spending by others, under the same heading as a federal row.
+    const others = groupOf(periodOf(money), 'others');
+    expect(others?.heading).toEqual({
+      template: 'money.others_heading',
+      values: { name: 'Fixture WA Legislator' },
+    });
+    expect(others?.rowCount).toBe(1);
+    expect(others?.rows.map((r) => r.key)).toEqual([m.keys.waCouncil]);
+    const rows = [...(state?.rows ?? []), ...(others?.rows ?? [])];
     expect(rows.map((r) => r.line)).toEqual([
       {
         template: 'money.state_row',
@@ -739,13 +761,13 @@ describe('GET /v1/people/:id/money, state scopes, Form 3L rows and platform tota
         values: { entity: 'Fixture Builders Association', amountCents: 250_000, count: 3 },
       },
       {
-        template: 'money.state_ie_oppose',
+        // The window stored is the campaign's own; the spending is kept by election year.
+        template: 'money.state_ie_oppose_year',
         values: {
           entity: 'Fixture Voters Council',
-          amountCents: 500_000,
+          amountCents: 1_500_000,
           name: 'Fixture WA Legislator',
-          from: '2025-01-01',
-          to: '2026-06-30',
+          year: 2026,
         },
       },
     ]);
@@ -774,9 +796,18 @@ describe('GET /v1/people/:id/money, state scopes, Form 3L rows and platform tota
     expect(rows.map((r) => [r.key, r.matchedByName])).toEqual([[m.keys.laRow, true]]);
   });
 
-  it('a scope whose state files no party category sends no summary', async () => {
+  it('a scope whose state files no party category sends its plain total', async () => {
     const money = await moneyOf(m.laLegislator.id);
-    expect(money.stateSummary).toBeNull();
+    expect(money.stateSummary).toEqual({
+      template: 'money.state_total',
+      values: {
+        from: '2021-01-01',
+        to: '2024-12-31',
+        name: 'Fixture LA Legislator',
+        totalCents: 800_000,
+        agency: m.laAgency,
+      },
+    });
     expect(money.asFiled).toBe(true);
     expect(money.stateSiteUrl).toBe('https://www.ethics.la.gov/');
     const rows = groupOf(periodOf(money, 2024), 'state')?.rows ?? [];
@@ -826,11 +857,10 @@ describe('GET /v1/people/:id/money, state scopes, Form 3L rows and platform tota
         noneReportTargets: { ie: null, committeeMoney: null },
       });
       const others = groupOf(period, 'others');
-      expect(others).toEqual({
+      expect(others).toMatchObject({
         group: 'others',
         heading: { template: 'money.others_heading', values: { name: 'Fixture WA Legislator' } },
-        rows: [],
-        rowCount: 0,
+        rowCount: period.cycle === 2026 ? 1 : 0,
         showAll: null,
       });
     }
@@ -877,7 +907,7 @@ describe('GET /v1/people/:id/money, state scopes, Form 3L rows and platform tota
       targetId: civicId('money_receipts', m.keys.waBuilders),
     });
     const rows = groupOf(periodOf(await moneyOf(m.waLegislator.id)), 'state')?.rows ?? [];
-    expect(rows.map((r) => r.key)).toEqual([m.keys.waGuild, m.keys.waBuilders, m.keys.waCouncil]);
+    expect(rows.map((r) => r.key)).toEqual([m.keys.waGuild, m.keys.waBuilders]);
     expect(rows[1]).toMatchObject({
       underReview: true,
       amountCents: null,
@@ -906,8 +936,8 @@ describe('GET /v1/people/:id/money, state scopes, Form 3L rows and platform tota
       targetId: civicId('money_receipts', m.keys.waGuild),
     });
     const state = groupOf(periodOf(await moneyOf(m.waLegislator.id)), 'state');
-    expect(state?.rows.map((r) => r.key)).toEqual([m.keys.waBuilders, m.keys.waCouncil]);
-    expect(state?.rowCount).toBe(2);
+    expect(state?.rows.map((r) => r.key)).toEqual([m.keys.waBuilders]);
+    expect(state?.rowCount).toBe(1);
   });
 
   it('Form 3L rows stand in the bundled group with the period and threshold', async () => {
@@ -958,11 +988,19 @@ describe('GET /v1/people/:id/money, state scopes, Form 3L rows and platform tota
     expect(period.platformTotals).toEqual([
       {
         template: 'money.platform_total',
-        values: { platform: 'Fixture Platform One', amountCents: 1_250_000, cycle: 2026 },
+        values: {
+          platform: 'Fixture Platform One',
+          amountCents: 1_250_000,
+          cycle: 2026,
+        },
       },
       {
         template: 'money.platform_total',
-        values: { platform: 'FIXTURE PLATFORM TWO', amountCents: 300_000, cycle: 2026 },
+        values: {
+          platform: 'FIXTURE PLATFORM TWO',
+          amountCents: 300_000,
+          cycle: 2026,
+        },
       },
     ]);
     const groups = JSON.stringify(period.groups);

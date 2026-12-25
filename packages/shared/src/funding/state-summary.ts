@@ -1,5 +1,6 @@
 // L-money-lines: money.state_summary, the shares of a state period's receipts by the categories
-// the campaign filed. The total comes from the person-cycle row, never from summing state rows.
+// the campaign filed, and money.state_total, the total alone where those shares cannot be said. The
+// total comes from the person-cycle row, never from summing state rows.
 import { roundHalfAwayFromZero } from '../num/rounding.ts';
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
@@ -17,6 +18,12 @@ export type StateSummaryInput = {
 };
 
 const PARTY_KIND = 'party';
+
+/** What the plain total sentence reads. */
+export type StateTotalInput = Pick<
+  StateSummaryInput,
+  'personName' | 'agency' | 'windowFrom' | 'windowTo' | 'totalReceiptsCents'
+>;
 
 function share(part: number, total: number): number {
   return roundHalfAwayFromZero((part * 10_000) / total);
@@ -62,5 +69,26 @@ export function stateSummaryLine(i: StateSummaryInput): RenderedLine | null {
     partyBp: share(partyCents, totalReceiptsCents),
     individualsBp: share(individualCents, totalReceiptsCents),
     floorCents: ROW_FLOOR_CENTS,
+  });
+}
+
+/** money.state_total: the total a campaign reported, with no share; null without any fact it prints. */
+export function stateTotalLine(i: StateTotalInput): RenderedLine | null {
+  const { agency, windowFrom, windowTo, totalReceiptsCents } = i;
+  if (
+    agency === null ||
+    windowFrom === null ||
+    windowTo === null ||
+    totalReceiptsCents === null ||
+    totalReceiptsCents <= 0
+  ) {
+    return null;
+  }
+  return line('money.state_total', {
+    from: windowFrom,
+    to: windowTo,
+    name: i.personName,
+    totalCents: totalReceiptsCents,
+    agency,
   });
 }
