@@ -17,7 +17,7 @@ export type ConfidenceBadgeProps =
 type Level = ConfidenceBadgeProps['level'];
 
 const LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
-const PIPS: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.pip };
+const PIPS: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.dotGap };
 const PIP: ViewStyle = {
   width: size.confidenceDot,
   height: size.confidenceDot,
@@ -62,8 +62,8 @@ function wordsOf(level: Level, t: TFunction): string {
 }
 
 /**
- * The three round dots of a level, lit from the left in the brand text color with the rest in
- * outline: decoration, hidden from a screen reader. C-SourceLink sets them in its line of text, before words that already say the level.
+ * The three round dots of a level, lit from the left in the blue the ring starts with and the rest
+ * in outline: decoration, hidden from a screen reader. C-SourceLink sets them in its line of text, before words that already say the level.
  */
 export function ConfidencePips({ level }: { level: Level }): JSX.Element {
   const theme = useTheme();
@@ -81,7 +81,7 @@ export function ConfidencePips({ level }: { level: Level }): JSX.Element {
           style={[
             PIP,
             index < lit
-              ? { backgroundColor: theme.color.brandText }
+              ? { backgroundColor: theme.color.ringStart }
               : { borderWidth: rule.control, borderColor: theme.color.rule },
           ]}
         />
