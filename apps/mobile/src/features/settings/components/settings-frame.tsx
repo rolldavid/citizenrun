@@ -39,6 +39,8 @@ export type SettingsFrameProps<T> = {
   width?: 'column' | 'longForm';
   /** The label drawn above the loading rows; null where the screen starts with no group. */
   firstGroup: string | null;
+  /** True where the rows have a mark at their start, a person's picture or an icon; default false. */
+  marked?: boolean;
   /** The ready content is one list that scrolls itself and fills the screen. Default false. */
   list?: boolean;
   /** The page holds a change that is not saved: the list beside it asks before it opens another. */
@@ -139,6 +141,7 @@ export function SettingsFrame<T>({
   parentHref,
   width = 'column',
   firstGroup,
+  marked = false,
   list = false,
   unsaved = false,
   testID,
@@ -161,7 +164,7 @@ export function SettingsFrame<T>({
             {firstGroup === null ? null : <SectionHeader label={firstGroup} level={2} />}
             {Array.from({ length: LOADING_ROWS }, (_row, row) => (
               <View key={row} {...(row === 0 ? {} : QUIET)}>
-                <Skeleton shape="row" />
+                <Skeleton shape={marked ? 'row' : 'plainRow'} />
               </View>
             ))}
           </>

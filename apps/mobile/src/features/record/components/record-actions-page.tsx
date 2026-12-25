@@ -112,7 +112,7 @@ export function RecordActionsPage({ vm }: { vm: ReadyActions }): JSX.Element {
           header={header}
           // The person is already in view: more rows load below them.
           status={items.status === 'loading' ? 'loadingMore' : items.status}
-          loadingShape="row"
+          loadingShape="plainRow"
           inset={REACH}
           end={end}
           onEndReached={items.onEndReached}

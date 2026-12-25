@@ -109,9 +109,9 @@ export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
   if (forms === 'loading') {
     body = (
       <View testID="run.forms-loading">
-        <Skeleton shape="row" />
-        <Skeleton shape="row" />
-        <Skeleton shape="row" />
+        <Skeleton shape="plainRow" />
+        <Skeleton shape="plainRow" />
+        <Skeleton shape="plainRow" />
       </View>
     );
   } else if (forms === 'error') {

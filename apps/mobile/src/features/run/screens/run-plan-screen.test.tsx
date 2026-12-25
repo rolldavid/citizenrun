@@ -871,7 +871,10 @@ describe('RunPlanScreenView', () => {
     expect(screen.getByText(english('run:forms.none'))).toBeTruthy();
 
     draw(fixtures.runPlanFormsLoading);
-    expect(screen.getByTestId('run.forms-loading').children).toHaveLength(3);
+    const waiting = screen.getByTestId('run.forms-loading');
+    expect(waiting.children).toHaveLength(3);
+    // A form's row has no mark at its start, and neither has the row that stands for it.
+    expect(waiting.querySelectorAll('[style*="border-radius: 9999px"]')).toHaveLength(0);
 
     const onRetryForms = vi.fn();
     draw(planWith(fixtures.runPlanFormsError, { onRetryForms }));

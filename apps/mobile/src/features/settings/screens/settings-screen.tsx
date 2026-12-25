@@ -20,6 +20,7 @@ export function SettingsScreenView({ vm }: { vm: SettingsViewModel }): JSX.Eleme
       title={t('settings:title')}
       parentHref="/"
       firstGroup={t('settings:group.account')}
+      marked={true}
       testID="settings"
     >
       {(data) => <SettingsList data={data} path={null} />}

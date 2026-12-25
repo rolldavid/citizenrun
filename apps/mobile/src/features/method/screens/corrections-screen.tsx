@@ -109,7 +109,7 @@ function Log({ vm }: LogProps): JSX.Element {
         )}
         header={header}
         separator="soft"
-        loadingShape="row"
+        loadingShape="plainRow"
         status={vm === null ? 'loading' : vm.data.items.status}
         {...(header === null ? {} : { empty: header })}
         end={none}

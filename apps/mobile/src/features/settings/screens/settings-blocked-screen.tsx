@@ -165,6 +165,7 @@ export function SettingsBlockedScreenView({ vm }: { vm: SettingsBlockedViewModel
       title={t('settings:blocked.title')}
       parentHref="/settings"
       firstGroup={null}
+      marked={true}
       list={!(inPane && vm.status === 'ready' && isShort(vm.data))}
       testID="settings.blocked"
     >
