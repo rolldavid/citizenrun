@@ -1,4 +1,5 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import type { JSX } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -81,5 +82,31 @@ describe('an overlay and the page under it', () => {
     renderWithProviders(fixtureDialog(props, onClose));
     openPage('/office/fixture');
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('the focus goes to the page that opened, and not to what opened the dialog', async () => {
+    function App(): JSX.Element {
+      const [open, setOpen] = useState(true);
+      const covered = routerModule.usePathname() !== '/';
+      return (
+        <>
+          <div style={covered ? { display: 'none' } : {}}>
+            <h1 tabIndex={-1}>Fixture home</h1>
+          </div>
+          {covered ? <h1 tabIndex={-1}>Fixture office</h1> : null}
+          {fixtureDialog({ open }, () => {
+            setOpen(false);
+          })}
+        </>
+      );
+    }
+    renderWithProviders(<App />);
+    openPage('/office/fixture');
+    await waitFor(() => {
+      expect(screen.queryByTestId('fixture.dialog')).toBeNull();
+    });
+    await waitFor(() => {
+      expect(document.activeElement?.textContent).toBe('Fixture office');
+    });
   });
 });
