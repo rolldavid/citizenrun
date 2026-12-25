@@ -1,17 +1,107 @@
 // Minnesota Secretary of State official election results parser (`mn-sos-results`):
-// parses the official 16-column semicolon-delimited static media files (`allracesbycounty.txt`
-// and `local.txt`) into `ContestTally` rows, mapping all 87 county codes (`01`..`87`) to official
-// county names and splitting partisan contests by party on August primary dates.
+// parses the official 16-column semicolon-delimited static media files (`allracesbycounty.txt`,
+// `local.txt`, `cntyRaces.txt`, and `SDRace.txt`) into `ContestTally` rows, plus the 11-column
+// precinct turnout file (`PctStats.txt`), mapping all 87 county codes (`01`..`87`) to official
+// county names, extracting `(Elect N)` seat counts, placing municipal/school contests by unit
+// code, and splitting partisan contests by party on August primary dates.
 // The Secretary of State's website terms forbid automated data collection, so the source stays
 // `terms`, makes zero live network requests, and reads only verified saved files.
 import { parse as parseCsv } from 'csv-parse/sync';
-import { ContestAccumulator, cleanCell, countCell, decodeText, sortTallies } from './read.ts';
+import {
+  ContestAccumulator,
+  cleanCell,
+  countCell,
+  decodeText,
+  parseSeatCountFromTitle,
+  sortTallies,
+} from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
 export const SOURCE_IDS = ['mn-sos-results'] as const;
 
 const SOURCE_ID = 'mn-sos-results';
+
+/** Official static media files published in each Minnesota election date folder (`YYYYMMDD/`). */
+export const MN_MEDIA_FILES = ['local.txt', 'cntyRaces.txt', 'SDRace.txt', 'PctStats.txt'] as const;
+
+/** Base host for Minnesota Secretary of State static election results folders. */
+export const MN_FILES_BASE_URL = 'https://electionresultsfiles.sos.mn.gov';
+
+/** Which Minnesota static media file a payload comes from. */
+export type MnResultsFileKind = 'allracesbycounty' | 'local' | 'cntyRaces' | 'SDRace';
+
+/** Options for parsing one Minnesota semicolon-delimited media results file. */
+export type MnMediaParseOptions = {
+  readonly date?: string;
+  readonly fileKind?: MnResultsFileKind;
+  /**
+   * Optional unit-code lookup for placing local/school contests: keyed by `<countyId>:<unitCode>`,
+   * `<unitCode>` (5-digit city/town MCD code or 4-digit school district number), to official name.
+   */
+  readonly unitNames?: ReadonlyMap<string, string>;
+};
+
+/** One precinct row from Minnesota's `PctStats.txt` turnout file. */
+export type MnPrecinctTurnout = {
+  readonly countyCode: string;
+  readonly countyName: string;
+  readonly precinctCode: string;
+  readonly precinctName: string;
+  readonly registered7am: number;
+  readonly electionDayRegistrations: number;
+  readonly totalRegistered: number;
+  readonly pollingPlaceSignatures: number;
+  readonly acceptedAbsentee: number;
+  readonly federalOnlyAbsentee: number;
+  readonly presidentialOnlyAbsentee: number;
+  readonly totalBallotsCast: number;
+  readonly turnoutPercent: number | null;
+};
+
+/** Aggregated turnout summary for a county or statewide across `PctStats.txt` rows. */
+export type MnTurnoutSummary = {
+  readonly precincts: number;
+  readonly registered7am: number;
+  readonly electionDayRegistrations: number;
+  readonly totalRegistered: number;
+  readonly pollingPlaceSignatures: number;
+  readonly acceptedAbsentee: number;
+  readonly totalBallotsCast: number;
+  readonly turnoutPercent: number | null;
+};
+
+/** Resolved winners for one Minnesota contest tally, guarding against write-in-led seats and ties. */
+export type MnContestWinners = {
+  readonly winners: readonly {
+    readonly name: string;
+    readonly partyText: string | null;
+    readonly votes: number;
+    readonly writeIn: boolean;
+  }[];
+  readonly openWriteInSeats: number;
+  readonly tieAtCutoff: boolean;
+  readonly writeInLead: boolean;
+};
+
+/** Builds the four official Minnesota media file URLs for an ISO election date (`YYYY-MM-DD`). */
+export function mnDateFolderUrls(date: string): {
+  readonly local: string;
+  readonly cntyRaces: string;
+  readonly sdRace: string;
+  readonly pctStats: string;
+} {
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) {
+    throw new ResultsFormatError(SOURCE_ID, 'election date must be YYYY-MM-DD');
+  }
+  const folder = date.replaceAll('-', '');
+  return {
+    local: `${MN_FILES_BASE_URL}/${folder}/local.txt`,
+    cntyRaces: `${MN_FILES_BASE_URL}/${folder}/cntyRaces.txt`,
+    sdRace: `${MN_FILES_BASE_URL}/${folder}/SDRace.txt`,
+    pctStats: `${MN_FILES_BASE_URL}/${folder}/PctStats.txt`,
+  };
+}
 
 /** Official Minnesota 2-digit county codes (`01`..`87`) in alphabetical order. */
 const MN_COUNTIES: readonly string[] = Object.freeze([
@@ -139,10 +229,37 @@ export type MnResultsLayout = {
 export const MN_RESULTS_LAYOUTS: readonly MnResultsLayout[] = [];
 
 const MN_MEDIA_COLUMNS = 16;
-const ELECT_COUNT = /\(Elect\s+([1-9]\d*)\)/iu;
+const MN_PCT_STATS_MIN_COLUMNS = 11;
+const ELECT_COUNT = /\(Elect\s+(?:up\s+to\s+)?([1-9]\d*)\)/iu;
+const LOCALITY_PAREN = /\(((?:City|Town|Village)\s+of\s+[^()]+|[^()]+\s+(?:Twp\.?|Township))\)/iu;
 const SPECIAL_ELECTION_OFFICE = /\bspecial\s+election\b/iu;
 const MN_AGGREGATE_WRITEIN = /^write[- ]?ins?\**$/iu;
 const MN_QUESTION_CHOICES: ReadonlySet<string> = new Set(['YES', 'NO']);
+
+/**
+ * Extracts a positive seat count from a Minnesota contest title: `(Elect N)`, `(Elect up to N)`,
+ * or standard vote-for/seat-count wording via `parseSeatCountFromTitle`. Returns null for
+ * single-seat contests that state no explicit count (and never mistakes district or ward numbers).
+ */
+export function extractMnMagnitude(officeName: string): number | null {
+  const direct = ELECT_COUNT.exec(officeName);
+  if (direct?.[1] !== undefined) {
+    const count = Number(direct[1]);
+    return Number.isInteger(count) && count >= 1 ? count : null;
+  }
+  return parseSeatCountFromTitle(officeName);
+}
+
+/**
+ * Extracts an explicit city or town locality name from a Minnesota local office title such as
+ * `Mayor (City of Duluth)` or `Town Supervisor Seat A (Oak Grove Twp)`. Returns null when absent.
+ */
+export function extractMnLocalityFromTitle(officeName: string): string | null {
+  const match = LOCALITY_PAREN.exec(officeName);
+  if (match?.[1] === undefined) return null;
+  const cleaned = cleanCell(match[1]).replace(/\s+/gu, ' ');
+  return cleaned === '' ? null : cleaned;
+}
 
 function isMnMediaRow(cells: readonly string[]): boolean {
   if (cells.length !== MN_MEDIA_COLUMNS) return false;
@@ -153,10 +270,19 @@ function isMnMediaRow(cells: readonly string[]): boolean {
   );
 }
 
+function isMnLocalOfficeId(officeId: string): boolean {
+  return /^5\d{3}$/u.test(officeId);
+}
+
+function isMnSchoolOfficeId(officeId: string): boolean {
+  return /^6\d{3}$/u.test(officeId);
+}
+
 function isCountyOnlyRace(officeId: string, officeName: string): boolean {
   return (
     /^039\d$/u.test(officeId) ||
     /^04\d\d$/u.test(officeId) ||
+    /^05\d\d$/u.test(officeId) ||
     /\bcounty\b/iu.test(officeName) ||
     /\bsoil and water\b/iu.test(officeName)
   );
@@ -166,7 +292,32 @@ function isPrimaryDate(date: string | undefined): boolean {
   return date !== undefined && /^\d{4}-08-\d{2}$/u.test(date);
 }
 
-function parseMnMediaLines(lines: readonly string[], date?: string): readonly ContestTally[] {
+/** Normalizes a Minnesota unit code from column 5 (e.g. `43000-01` -> `43000`, `0625` -> `0625`). */
+function baseUnitCode(district: string | null): string | null {
+  if (district === null || district === '') return null;
+  const head = district.split('-')[0]?.trim() ?? '';
+  return /^\d{4,5}$/u.test(head) ? head : null;
+}
+
+function lookupUnitName(
+  unitNames: ReadonlyMap<string, string> | undefined,
+  countyId: string,
+  district: string | null,
+): string | null {
+  if (unitNames === undefined || district === null) return null;
+  const code = baseUnitCode(district) ?? district;
+  const scoped =
+    countyId !== '' ? unitNames.get(`${countyId.padStart(2, '0')}:${code}`) : undefined;
+  if (scoped !== undefined && scoped.trim() !== '') return scoped.trim();
+  const direct = unitNames.get(code) ?? unitNames.get(district);
+  return direct !== undefined && direct.trim() !== '' ? direct.trim() : null;
+}
+
+function parseMnMediaLines(
+  lines: readonly string[],
+  options: MnMediaParseOptions = {},
+): readonly ContestTally[] {
+  const { date, fileKind, unitNames } = options;
   const primary = isPrimaryDate(date);
   const defaultElectionLabel =
     date === undefined ? null : primary ? 'State Primary' : 'General Election';
@@ -208,9 +359,29 @@ function parseMnMediaLines(lines: readonly string[], date?: string): readonly Co
     const partyText = party === '' || party.toUpperCase() === 'NP' || isWriteInParty ? null : party;
     const contestParty = primary ? partyText : null;
 
-    const countyUnit =
-      countyName !== null && isCountyOnlyRace(officeId, officeName) ? countyName : null;
-    const key = `${officeId}\u0000${officeName}\u0000${district ?? ''}\u0000${countyUnit ?? ''}\u0000${contestParty ?? ''}`;
+    const isLocalRow = fileKind === 'local' || isMnLocalOfficeId(officeId);
+    const isSchoolRow = fileKind === 'SDRace' || isMnSchoolOfficeId(officeId);
+    const isCountyRow =
+      fileKind === 'cntyRaces' ||
+      (!isLocalRow && !isSchoolRow && isCountyOnlyRace(officeId, officeName));
+
+    let explicitUnit: string | null = null;
+    if (isLocalRow) {
+      explicitUnit =
+        lookupUnitName(unitNames, countyId, district) ?? extractMnLocalityFromTitle(officeName);
+    } else if (isSchoolRow) {
+      explicitUnit = lookupUnitName(unitNames, countyId, district);
+    } else if (isCountyRow) {
+      explicitUnit = countyName;
+    }
+
+    const scopeKey =
+      explicitUnit !== null
+        ? explicitUnit
+        : isLocalRow && district === null
+          ? (countyName ?? '')
+          : '';
+    const key = `${officeId}\u0000${officeName}\u0000${district ?? ''}\u0000${scopeKey}\u0000${contestParty ?? ''}`;
     let entry = contests.get(key);
     if (entry === undefined) {
       const electionLabel = SPECIAL_ELECTION_OFFICE.test(officeName)
@@ -224,14 +395,15 @@ function parseMnMediaLines(lines: readonly string[], date?: string): readonly Co
           partyText: contestParty,
           electionLabel,
         }),
-        unit: countyUnit,
+        unit: explicitUnit,
         choices: new Set<string>(),
       };
       contests.set(key, entry);
+    } else if (entry.unit === null && explicitUnit !== null) {
+      entry.unit = explicitUnit;
     }
 
-    const electMatch = ELECT_COUNT.exec(officeName);
-    const magnitude = electMatch?.[1] !== undefined ? Number(electMatch[1]) : null;
+    const magnitude = extractMnMagnitude(officeName);
     const fullName =
       suffix !== '' && !rawCandidate.toLowerCase().endsWith(suffix.toLowerCase())
         ? `${rawCandidate} ${suffix}`
@@ -258,6 +430,269 @@ function parseMnMediaLines(lines: readonly string[], date?: string): readonly Co
     tallies.push(contest.tally(SOURCE_ID, unit ?? undefined));
   }
   return sortTallies(tallies);
+}
+
+/**
+ * Parses one Minnesota 16-column semicolon-delimited static media file (`local.txt`,
+ * `cntyRaces.txt`, `SDRace.txt`, or `allracesbycounty.txt`) with optional file-kind scoping and
+ * city/town/school unit-code placement.
+ */
+export function parseMnMediaFile(
+  text: string,
+  options: MnMediaParseOptions = {},
+): readonly ContestTally[] {
+  const stripped = text.startsWith('\uFEFF') ? text.slice(1) : text;
+  const trimmed = stripped.trimStart();
+  if (trimmed === '' || trimmed.startsWith('<')) {
+    throw new ResultsFormatError(SOURCE_ID, 'the media file is empty or HTML');
+  }
+  const lines = stripped.split(/\r?\n/u).filter((line) => line.trim() !== '');
+  const first = lines[0];
+  if (first === undefined || !isMnMediaRow(first.split(';'))) {
+    throw new ResultsFormatError(SOURCE_ID, 'the file does not match Minnesota media row format');
+  }
+  return parseMnMediaLines(lines, options);
+}
+
+/**
+ * Parses Minnesota's semicolon-delimited `PctStats.txt` precinct statistics file into structured
+ * per-precinct registration and ballot turnout rows.
+ */
+export function parseMnPrecinctStats(text: string): readonly MnPrecinctTurnout[] {
+  const stripped = text.startsWith('\uFEFF') ? text.slice(1) : text;
+  const trimmed = stripped.trimStart();
+  if (trimmed === '' || trimmed.startsWith('<')) {
+    throw new ResultsFormatError(SOURCE_ID, 'the precinct stats file is empty or HTML');
+  }
+  const lines = stripped.split(/\r?\n/u).filter((line) => line.trim() !== '');
+  const rows: MnPrecinctTurnout[] = [];
+  for (const line of lines) {
+    const rawCells = line.split(';');
+    const cells =
+      rawCells.length > MN_PCT_STATS_MIN_COLUMNS && cleanCell(rawCells.at(-1)) === ''
+        ? rawCells.slice(0, -1)
+        : rawCells;
+    if (cells.length < MN_PCT_STATS_MIN_COLUMNS || cells.length > MN_PCT_STATS_MIN_COLUMNS + 1) {
+      throw new ResultsFormatError(
+        SOURCE_ID,
+        'a precinct stats row does not have the expected semicolon columns',
+      );
+    }
+    const state = cleanCell(cells[0]);
+    if (state !== 'MN') {
+      throw new ResultsFormatError(SOURCE_ID, 'a precinct stats row does not belong to MN');
+    }
+    const countyCode = cleanCell(cells[1]).padStart(2, '0');
+    const countyName = mnCountyName(countyCode);
+    if (countyName === null) {
+      throw new ResultsFormatError(SOURCE_ID, 'a precinct stats row has an invalid county code');
+    }
+    const precinctCode = cleanCell(cells[2]);
+    const precinctName = cleanCell(cells[3]);
+    if (precinctCode === '' || precinctName === '') {
+      throw new ResultsFormatError(SOURCE_ID, 'a precinct stats row is missing precinct identity');
+    }
+    const readNonNeg = (cellValue: string | undefined): number => {
+      const value = countCell(SOURCE_ID, cellValue);
+      if (value === null || value < 0) {
+        throw new ResultsFormatError(
+          SOURCE_ID,
+          'a precinct stats count cell is missing or negative',
+        );
+      }
+      return value;
+    };
+    const registered7am = readNonNeg(cells[4]);
+    const electionDayRegistrations = readNonNeg(cells[5]);
+    const pollingPlaceSignatures = readNonNeg(cells[6]);
+    const acceptedAbsentee = readNonNeg(cells[7]);
+    const federalOnlyAbsentee = readNonNeg(cells[8]);
+    const presidentialOnlyAbsentee = readNonNeg(cells[9]);
+    const totalBallotsCast = readNonNeg(cells[10]);
+    const totalRegistered = registered7am + electionDayRegistrations;
+    const turnoutPercent =
+      totalRegistered > 0 ? Math.round((totalBallotsCast / totalRegistered) * 10_000) / 100 : null;
+    rows.push({
+      countyCode,
+      countyName,
+      precinctCode,
+      precinctName,
+      registered7am,
+      electionDayRegistrations,
+      totalRegistered,
+      pollingPlaceSignatures,
+      acceptedAbsentee,
+      federalOnlyAbsentee,
+      presidentialOnlyAbsentee,
+      totalBallotsCast,
+      turnoutPercent,
+    });
+  }
+  return rows;
+}
+
+/** Summarizes parsed `PctStats.txt` rows by official county name and statewide. */
+export function summarizeMnTurnout(rows: readonly MnPrecinctTurnout[]): {
+  readonly byCounty: ReadonlyMap<string, MnTurnoutSummary>;
+  readonly statewide: MnTurnoutSummary;
+} {
+  type MutableSummary = {
+    precincts: number;
+    registered7am: number;
+    electionDayRegistrations: number;
+    totalRegistered: number;
+    pollingPlaceSignatures: number;
+    acceptedAbsentee: number;
+    totalBallotsCast: number;
+  };
+  const empty = (): MutableSummary => ({
+    precincts: 0,
+    registered7am: 0,
+    electionDayRegistrations: 0,
+    totalRegistered: 0,
+    pollingPlaceSignatures: 0,
+    acceptedAbsentee: 0,
+    totalBallotsCast: 0,
+  });
+  const add = (target: MutableSummary, row: MnPrecinctTurnout): void => {
+    target.precincts += 1;
+    target.registered7am += row.registered7am;
+    target.electionDayRegistrations += row.electionDayRegistrations;
+    target.totalRegistered += row.totalRegistered;
+    target.pollingPlaceSignatures += row.pollingPlaceSignatures;
+    target.acceptedAbsentee += row.acceptedAbsentee;
+    target.totalBallotsCast += row.totalBallotsCast;
+  };
+  const finalize = (target: MutableSummary): MnTurnoutSummary => ({
+    ...target,
+    turnoutPercent:
+      target.totalRegistered > 0
+        ? Math.round((target.totalBallotsCast / target.totalRegistered) * 10_000) / 100
+        : null,
+  });
+
+  const countyBuckets = new Map<string, MutableSummary>();
+  const statewideAcc = empty();
+  for (const row of rows) {
+    let bucket = countyBuckets.get(row.countyName);
+    if (bucket === undefined) {
+      bucket = empty();
+      countyBuckets.set(row.countyName, bucket);
+    }
+    add(bucket, row);
+    add(statewideAcc, row);
+  }
+  const byCounty = new Map<string, MnTurnoutSummary>();
+  for (const [county, bucket] of [...countyBuckets.entries()].sort(([a], [b]) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  )) {
+    byCounty.set(county, finalize(bucket));
+  }
+  return { byCounty, statewide: finalize(statewideAcc) };
+}
+
+/**
+ * Resolves winners for a Minnesota contest tally while respecting unnamed write-in leaders and
+ * ties at the last seat. When aggregate write-in votes rank in the top `k` places (common in
+ * Minnesota town races), those seats stay open instead of promoting a lower-vote named candidate.
+ */
+export function mnContestWinners(
+  tally: ContestTally,
+  magnitudeOverride?: number | null,
+): MnContestWinners {
+  const seats = magnitudeOverride ?? tally.magnitude ?? 1;
+  if (!Number.isInteger(seats) || seats < 1) {
+    return { winners: [], openWriteInSeats: 0, tieAtCutoff: false, writeInLead: false };
+  }
+  type RankedEntry =
+    | {
+        readonly kind: 'candidate';
+        readonly votes: number;
+        readonly candidate: ContestTally['candidates'][number];
+      }
+    | { readonly kind: 'aggregate_writein'; readonly votes: number };
+
+  const ranked: RankedEntry[] = tally.candidates
+    .filter((candidate) => candidate.votes > 0)
+    .map((candidate) => ({ kind: 'candidate', votes: candidate.votes, candidate }));
+  if (tally.writeInTotal > 0) {
+    ranked.push({ kind: 'aggregate_writein', votes: tally.writeInTotal });
+  }
+  ranked.sort((a, b) => {
+    if (b.votes !== a.votes) return b.votes - a.votes;
+    if (a.kind === 'aggregate_writein' && b.kind !== 'aggregate_writein') return -1;
+    if (b.kind === 'aggregate_writein' && a.kind !== 'aggregate_writein') return 1;
+    if (a.kind === 'candidate' && b.kind === 'candidate') {
+      return a.candidate.name < b.candidate.name ? -1 : a.candidate.name > b.candidate.name ? 1 : 0;
+    }
+    return 0;
+  });
+
+  const cutoffEntry = ranked[seats - 1];
+  const nextEntry = ranked[seats];
+  const tieAtCutoff =
+    cutoffEntry !== undefined && nextEntry !== undefined && cutoffEntry.votes === nextEntry.votes;
+  const eligible = tieAtCutoff
+    ? ranked.filter((entry) => entry.votes > cutoffEntry.votes)
+    : ranked.slice(0, seats);
+
+  const winners: ContestTally['candidates'][number][] = [];
+  let openWriteInSeats = 0;
+  for (const entry of eligible) {
+    if (entry.kind === 'aggregate_writein') {
+      openWriteInSeats += 1;
+    } else {
+      winners.push(entry.candidate);
+    }
+  }
+  const top = ranked[0];
+  const writeInLead = top?.kind === 'aggregate_writein';
+  return { winners, openWriteInSeats, tieAtCutoff, writeInLead };
+}
+
+/**
+ * Parses all four files of a Minnesota election date folder (`local.txt`, `cntyRaces.txt`,
+ * `SDRace.txt`, and `PctStats.txt`), returning deduplicated contest tallies and turnout summaries.
+ */
+export function parseMnElectionFolder(input: {
+  readonly date?: string;
+  readonly local?: string;
+  readonly cntyRaces?: string;
+  readonly sdRace?: string;
+  readonly pctStats?: string;
+  readonly unitNames?: ReadonlyMap<string, string>;
+}): {
+  readonly tallies: readonly ContestTally[];
+  readonly precinctStats: readonly MnPrecinctTurnout[];
+  readonly countyTurnout: ReadonlyMap<string, MnTurnoutSummary>;
+  readonly statewideTurnout: MnTurnoutSummary;
+} {
+  const byKey = new Map<string, ContestTally>();
+  const ingest = (fileKind: MnResultsFileKind, content: string | undefined): void => {
+    if (content === undefined) return;
+    for (const tally of parseMnMediaFile(content, {
+      ...(input.date === undefined ? {} : { date: input.date }),
+      fileKind,
+      ...(input.unitNames === undefined ? {} : { unitNames: input.unitNames }),
+    })) {
+      const key = `${tally.contestName}\u0000${tally.jurisdictionText ?? ''}\u0000${tally.districtText ?? ''}\u0000${tally.partyText ?? ''}`;
+      if (!byKey.has(key)) {
+        byKey.set(key, tally);
+      }
+    }
+  };
+  ingest('local', input.local);
+  ingest('cntyRaces', input.cntyRaces);
+  ingest('SDRace', input.sdRace);
+
+  const precinctStats = input.pctStats === undefined ? [] : parseMnPrecinctStats(input.pctStats);
+  const { byCounty, statewide } = summarizeMnTurnout(precinctStats);
+  return {
+    tallies: sortTallies([...byKey.values()]),
+    precinctStats,
+    countyTurnout: byCounty,
+    statewideTurnout: statewide,
+  };
 }
 
 function records(text: string, delimiter: string): string[][] {
@@ -322,7 +757,7 @@ export function parseMnText(
     const lines = stripped.split(/\r?\n/u).filter((line) => line.trim() !== '');
     const first = lines[0];
     if (first !== undefined && isMnMediaRow(first.split(';'))) {
-      return parseMnMediaLines(lines, date);
+      return parseMnMediaLines(lines, date === undefined ? {} : { date });
     }
     throw new ResultsFormatError(SOURCE_ID, 'the data file has a header no known layout has');
   }
