@@ -40,15 +40,17 @@ export type IncomingResult = {
 
 /**
  * Whether the one winner of a single seat has more than half of all votes, after which no runoff can
- * follow. A number that is not known, or a total below the votes of the named candidates, says no.
+ * follow. A number that is not known, a total below the votes of the named candidates, or a number
+ * stated for the winner that is not the winner's own, says no.
  */
 function wonByMajority(result: IncomingResult, seats: number, seatsKnown: boolean): boolean {
   const { totalVotes, winnerVotes } = result;
   const candidates = result.candidates ?? [];
-  if (!seatsKnown || seats !== 1 || candidates.filter(({ winner }) => winner).length !== 1) {
+  const winners = candidates.filter(({ winner }) => winner);
+  if (!seatsKnown || seats !== 1 || winners.length !== 1) {
     return false;
   }
-  if (totalVotes === null || winnerVotes === null || totalVotes <= 0) {
+  if (totalVotes === null || winnerVotes === null || winners[0]?.votes !== winnerVotes) {
     return false;
   }
   let named = 0;
