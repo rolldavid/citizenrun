@@ -23,6 +23,11 @@ export type Drawn = {
 
 type AnyElement = ReactElement<{ children?: ReactNode } & Record<string, unknown>>;
 
+/** The component itself: a memoised one (CardCanvas) is an object that holds its component as `type`. */
+function componentOf(type: unknown): unknown {
+  return typeof type === 'object' && type !== null && 'type' in type ? type.type : type;
+}
+
 /** The primitives under `node`, in drawing order, with fragments and components resolved. */
 export function draw(node: ReactNode): Drawn[] {
   return inRender(() => resolve(node));
@@ -37,10 +42,11 @@ function resolve(node: ReactNode): Drawn[] {
     if (element.type === Fragment) {
       return resolve(element.props.children);
     }
-    if (typeof element.type !== 'function') {
+    const type = componentOf(element.type);
+    if (typeof type !== 'function') {
       throw new Error('A canvas holds only primitives and components.');
     }
-    const component = element.type as (props: unknown) => ReactNode;
+    const component = type as (props: unknown) => ReactNode;
     const made = component(element.props);
     // A primitive is the one kind of component that returns its SVG element itself.
     if (isValidElement(made) && typeof made.type === 'string') {
