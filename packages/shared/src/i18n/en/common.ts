@@ -396,8 +396,8 @@ export const common = {
       onPublication: 'Checked when the source publishes',
       yearly: 'Updated each year',
     },
-    stale: 'This was last checked {{date}}, longer ago than we aim for. {{cadence}}.',
-    staleNoCadence: 'This was last checked {{date}}, longer ago than we aim for.',
+    stale: 'Checked {{date}}, longer ago than we aim for. {{cadence}}.',
+    staleNoCadence: 'Checked {{date}}, longer ago than we aim for.',
     someStale: 'Some facts are out of date ·',
   },
   mark: {
@@ -409,7 +409,7 @@ export const common = {
       candidateListUndated: 'From the candidate list.',
     },
     disputed: 'Sources differ.',
-    stale: 'Last checked {{date}}.',
+    stale: 'Checked {{date}}.',
   },
   position: {
     quotes: 'What it is based on',
