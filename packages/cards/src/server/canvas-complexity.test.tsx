@@ -4,16 +4,16 @@ import { join } from 'node:path';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FIXTURE_CTX, RUN_AGAINST_FIXTURES } from './__fixtures__/office.fixtures.ts';
-import type { CanvasPage } from './feed.ts';
-import { altText } from './model/run-against.ts';
-import { COLORS, modelOf, t } from './regions/testing/support.ts';
-import { scanTags } from './server/testing/golden.ts';
-import { CardCanvas } from './templates/card-canvas.tsx';
+import { FIXTURE_CTX, RUN_AGAINST_FIXTURES } from '../__fixtures__/office.fixtures.ts';
+import type { CanvasPage } from '../feed.ts';
+import { altText } from '../model/run-against.ts';
+import { COLORS, modelOf, t } from '../regions/testing/support.ts';
+import { scanTags } from './testing/golden.ts';
+import { CardCanvas } from '../templates/card-canvas.tsx';
 
 // What a feed canvas costs a phone: how many elements it draws, and how often it is drawn.
 
-const GOLDEN_DIR = join(import.meta.dirname, '__golden__');
+const GOLDEN_DIR = join(import.meta.dirname, '../__golden__');
 
 /**
  * The most elements a feed canvas of each template draws, over all its fixtures. A template that
