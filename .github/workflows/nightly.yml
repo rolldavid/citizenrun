@@ -181,6 +181,9 @@ jobs:
           APP_VARIANT: development
           EXPO_PUBLIC_API_ORIGIN: http://10.0.2.2:8080
       - run: pnpm build:web && pnpm build:api && pnpm build:worker
+      # The stack's worker reads videos with ffmpeg and ffprobe, which the runner does not carry.
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Start the seeded stack
         shell: bash
         run: |
