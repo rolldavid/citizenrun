@@ -99,14 +99,16 @@ function countsOf(claims: readonly ShownClaim[]): ShownCounts {
 /**
  * `PersonDetail.record`: null when the Record section does not show for the person. The counts
  * are null unless a current seat body is shown `directed`; then the distinct roll calls counted and
- * the issues with a family of at least three counted votes, after holds.
+ * the issues with a family of at least three counted votes, after holds. `given` are the person's
+ * sections when the caller has read them.
  */
 export async function personRecordKey(
   tx: Db | Tx,
   ctx: RecordContext,
   personId: string,
+  given?: ReadonlyMap<string, RecordSection>,
 ): Promise<PersonDetail['record']> {
-  const sections = await recordSectionsOf(tx, ctx, [personId]);
+  const sections = given ?? (await recordSectionsOf(tx, ctx, [personId]));
   const section = sections.get(personId);
   if (section === undefined) {
     return null;

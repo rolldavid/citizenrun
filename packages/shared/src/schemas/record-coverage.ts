@@ -10,6 +10,7 @@ export const PersonRecordCoverageSchema = z
     'no_vote_data',
     'documents_only',
     'no_recorded_votes',
+    'prior_office_only',
     'no_covered_office',
   ])
   .meta({ id: 'PersonRecordCoverage' });

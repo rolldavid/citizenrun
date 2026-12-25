@@ -4,7 +4,7 @@ import type { BodyMemberRow, PriorMembershipRow, RecordBodyRow } from '@citizenr
 import { displayPersonName } from '@citizenrun/shared';
 import type { PersonRecordCoverage } from '@citizenrun/shared';
 import { bodyStageShown, personCoverage, recordShownForScope } from '@citizenrun/shared/record';
-import type { RecordContext } from '@citizenrun/shared/record';
+import type { ClaimKind, RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
 import { recordScopesWithBodiesOf } from './record-scope.ts';
@@ -23,7 +23,17 @@ export type RecordSection = {
     claimedBy: string | null;
     toolsState: string | null;
   };
-  scope: PersonRecordScope;
+  /**
+   * The scope of the person's seat or candidacy, shown or not (`ownScopeOf` is the scope that
+   * shows); null for a person with neither. An earlier office never gives it.
+   */
+  scope: PersonRecordScope | null;
+  /**
+   * True when the person has a seat or candidacy whose own record does not show, so that only the
+   * earlier offices' votes do: nothing here says a word about the current one, and own words,
+   * replies, topic lines and executive acts do not show.
+   */
+  currentWithheld: boolean;
   /** Current seat bodies with coverage `votes` shown `listed` or `directed`, in body order. */
   bodies: RecordBodyRow[];
   /** Current seat bodies whose coverage is not `votes`. */
@@ -61,7 +71,10 @@ export function memberCoverageOf(
   return row.complete ? 'covered' : 'incomplete';
 }
 
-/** The people's own facts and the state whose candidate tools apply to each (L-person-resolve rule 4). */
+/**
+ * The people's own facts and the state whose candidate tools apply to each (L-person-resolve rule
+ * 4). A roster-only person has no profile (D-316), so none is returned.
+ */
 async function peopleFacts(tx: Db | Tx, ids: readonly string[]): Promise<Map<string, PersonDbRow>> {
   // PB-13, as toolsStateOf: the latest candidacy's office, else a current seat's, first by `since`.
   // index: people_pkey, candidacies_person_election_key (person prefix), officeholders_person
@@ -82,7 +95,7 @@ async function peopleFacts(tx: Db | Tx, ids: readonly string[]): Promise<Map<str
                   order by oh.since nulls last, oh.id
                   limit 1)) as tools_state
         from people p
-        where p.id = any(${sql.param([...ids])}::uuid[])`,
+        where p.id = any(${sql.param([...ids])}::uuid[]) and not p.roster_only`,
     'objects',
   );
   return new Map(rows.map((row) => [row.id, row]));
@@ -92,10 +105,60 @@ function shownVotesBody(ctx: RecordContext, body: RecordBodyRow | undefined): bo
   return body !== undefined && body.coverage === 'votes' && bodyStageShown(ctx, body) !== 'off';
 }
 
+/** Whether the section shows the person's seat or candidacy, not an earlier office alone. */
+export function currentOfficeShown(section: RecordSection): boolean {
+  return section.scope !== null && !section.currentWithheld;
+}
+
 /**
- * The Record sections of the people who have one. A person is absent with no record scope, while
- * the scope's record does not show, or when nothing leaves a coverage (a sitting member whose
- * `votes` bodies are all shown `off`). No statement while `records_on` is off.
+ * The scope own words, replies, topic lines and executive acts follow: the seat's or candidacy's
+ * while the section shows it, else null. An earlier office gives votes and nothing else.
+ */
+export function ownScopeOf(section: RecordSection): string | null {
+  return currentOfficeShown(section) ? (section.scope?.scope ?? null) : null;
+}
+
+/**
+ * Whether the section's lists hold a vote of the person: one in a current body or an earlier
+ * office's, inside the days of a membership that has ended (as `personLabelledVotes` reads them).
+ */
+export function voteInSection(
+  section: RecordSection,
+  vote: { bodyId: string; voteDate: string },
+): boolean {
+  const prior = section.priorBodies.find(({ body }) => body.id === vote.bodyId);
+  if (prior === undefined && !section.bodies.some((body) => body.id === vote.bodyId)) {
+    return false;
+  }
+  const member = prior?.member ?? section.members.get(vote.bodyId);
+  return (
+    member === undefined ||
+    member.isCurrent ||
+    (member.lastDay !== null && vote.voteDate >= member.firstDay && vote.voteDate <= member.lastDay)
+  );
+}
+
+/**
+ * Whether a claim's body is one the section shows for its kind: a current body, or an earlier
+ * office's for a claim on votes. Sponsored measures of an earlier office are not shown.
+ */
+export function claimInSection(
+  section: RecordSection,
+  claim: { bodyKey: string; kind: ClaimKind },
+): boolean {
+  return (
+    section.bodies.some((body) => body.sourceKey === claim.bodyKey) ||
+    (claim.kind !== 'sponsorship' &&
+      section.priorBodies.some(({ body }) => body.sourceKey === claim.bodyKey))
+  );
+}
+
+/**
+ * The Record sections of the people who have one. A person has a section by a current seat or a
+ * candidacy whose scope's record shows and that leaves a coverage (a sitting member whose `votes`
+ * bodies are all shown `off` has none), or by an earlier office's body, which shows by its own
+ * scope and stage whatever the person does now. A roster-only person has none, as their Record
+ * is not found. No statement while `records_on` is off.
  */
 export async function recordSectionsOf(
   tx: Db | Tx,
@@ -106,26 +169,14 @@ export async function recordSectionsOf(
   if (!ctx.switches.recordsOn || personIds.length === 0) {
     return sections;
   }
-  const { scopes, bodies: scopeBodies } = await recordScopesWithBodiesOf(tx, [
-    ...new Set(personIds),
-  ]);
-  const shown = [...scopes].filter(([, scope]) => recordShownForScope(ctx, scope.scope));
-  if (shown.length === 0) {
-    return sections;
-  }
+  const uniqueIds = [...new Set(personIds)];
+  const { scopes, bodies: scopeBodies } = await recordScopesWithBodiesOf(tx, uniqueIds);
   // The scope read returns every body a scope names, so the seat bodies need no read of their own.
   const bodyById = new Map(scopeBodies.map((body) => [body.id, body]));
-  const votesBodyIds = new Set<string>();
-  for (const [, scope] of shown) {
-    if (scope.via === 'seat') {
-      scope.bodyIds
-        .filter((id) => shownVotesBody(ctx, bodyById.get(id)))
-        .forEach((id) => votesBodyIds.add(id));
-    }
-  }
-  const ids = shown.map(([id]) => id);
+  // The seats and candidacies that show, by their own scope's lists rule.
+  const current = new Map([...scopes].filter(([, scope]) => recordShownForScope(ctx, scope.scope)));
   // Earlier offices: ended memberships, less those in a body of one of the person's current seats.
-  const priorRows = (await priorMembershipsOf(tx, ids)).filter((row) => {
+  const priorRows = (await priorMembershipsOf(tx, uniqueIds)).filter((row) => {
     const scope = scopes.get(row.personId);
     return !(scope?.via === 'seat' && scope.bodyIds.includes(row.bodyId));
   });
@@ -135,50 +186,66 @@ export async function recordSectionsOf(
   for (const body of await recordBodies(tx, { ids: unreadBodyIds })) {
     bodyById.set(body.id, body);
   }
+  const priorOf = new Map<string, RecordSection['priorBodies']>();
+  for (const member of priorRows) {
+    const body = bodyById.get(member.bodyId);
+    if (body !== undefined && shownVotesBody(ctx, body)) {
+      priorOf.set(member.personId, [...(priorOf.get(member.personId) ?? []), { body, member }]);
+    }
+  }
+  const ids = uniqueIds.filter((id) => current.has(id) || priorOf.has(id));
+  if (ids.length === 0) {
+    return sections;
+  }
+  const votesBodyIds = new Set<string>();
+  for (const scope of current.values()) {
+    if (scope.via === 'seat') {
+      scope.bodyIds
+        .filter((id) => shownVotesBody(ctx, bodyById.get(id)))
+        .forEach((id) => votesBodyIds.add(id));
+    }
+  }
   const memberRows = await bodyMembers(tx, ids, [...votesBodyIds]);
   const people = await peopleFacts(tx, ids);
-  for (const [personId, scope] of shown) {
+  for (const personId of ids) {
     const person = people.get(personId);
+    const priorBodies = priorOf.get(personId) ?? [];
     if (person === undefined) {
       continue;
     }
+    // Nothing of a seat or candidacy whose scope does not show is read, a fixed state included.
+    const shown = current.get(personId);
     const seatBodies =
-      scope.via === 'seat'
-        ? scope.bodyIds.flatMap((id) => {
+      shown?.via === 'seat'
+        ? shown.bodyIds.flatMap((id) => {
             const body = bodyById.get(id);
             return body === undefined ? [] : [body];
           })
         : [];
     const shownBodies = seatBodies.filter((body) => shownVotesBody(ctx, body));
     const fixedBodies = seatBodies.filter((body) => body.coverage !== 'votes');
+    const fixedOffices = shown?.fixedOffices ?? [];
     const members = new Map(
       memberRows.filter((row) => row.personId === personId).map((row) => [row.bodyId, row]),
     );
+    const currentBodies = [
+      ...fixedBodies.map((body) => ({ coverage: body.coverage, memberCoverage: null })),
+      ...fixedOffices.map((office) => ({ coverage: office.coverage, memberCoverage: null })),
+      ...shownBodies.map((body) => ({
+        coverage: body.coverage,
+        memberCoverage: memberCoverageOf(members.get(body.id)),
+      })),
+    ];
     // The first that applies: a votes body's member coverage, then a fixed body (by sort) or a
-    // fixed office (by office type id), then a candidacy.
+    // fixed office (by office type id), then an earlier office, then a candidacy.
     const coverage = personCoverage({
-      currentBodies: [
-        ...fixedBodies.map((body) => ({ coverage: body.coverage, memberCoverage: null })),
-        ...scope.fixedOffices.map((office) => ({
-          coverage: office.coverage,
-          memberCoverage: null,
-        })),
-        ...shownBodies.map((body) => ({
-          coverage: body.coverage,
-          memberCoverage: memberCoverageOf(members.get(body.id)),
-        })),
-      ],
-      hasCandidacyInCoveredScope: scope.via === 'candidacy',
+      currentBodies,
+      hasShownPriorBody: priorBodies.length > 0,
+      hasCandidacyInCoveredScope: shown?.via === 'candidacy',
     });
     if (coverage === null) {
       continue;
     }
-    const priorBodies = priorRows
-      .filter((row) => row.personId === personId)
-      .flatMap((member) => {
-        const body = bodyById.get(member.bodyId);
-        return body !== undefined && shownVotesBody(ctx, body) ? [{ body, member }] : [];
-      });
     sections.set(personId, {
       person: {
         id: person.id,
@@ -188,11 +255,13 @@ export async function recordSectionsOf(
         claimedBy: person.claimed_by,
         toolsState: person.tools_state,
       },
-      scope,
+      scope: scopes.get(personId) ?? null,
+      currentWithheld:
+        scopes.has(personId) && shown?.via !== 'candidacy' && currentBodies.length === 0,
       bodies: shownBodies,
       fixedBodies,
       members,
-      fixedOffices: scope.fixedOffices,
+      fixedOffices,
       priorBodies,
       // A fixed office type has no body and so no link.
       minutesUrl:

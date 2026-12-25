@@ -11,6 +11,7 @@ type PersonRecordCoverage =
   | 'no_vote_data'
   | 'documents_only'
   | 'no_recorded_votes'
+  | 'prior_office_only'
   | 'no_covered_office';
 
 /** The switches, scope rules and money scopes a request reads once (the record context). */
@@ -105,14 +106,15 @@ export function fixedStateOf(officeTypeId: string): 'no_recorded_votes' | 'docum
 /**
  * The record state of a person: the first current `votes` body's member coverage (`no_votes_yet`
  * without a member row), else the first current body's own coverage (a fixed office joins as a
- * body of its fixed state), else `no_covered_office` for a candidate in a covered scope, else null
- * (no Record section).
+ * body of its fixed state), else `prior_office_only` when an earlier office's body is shown, else
+ * `no_covered_office` for a candidate in a covered scope, else null (no Record section).
  */
 export function personCoverage(i: {
   currentBodies: Array<{
     coverage: RecordBodyCoverage;
     memberCoverage: 'covered' | 'no_votes_yet' | 'incomplete' | null;
   }>;
+  hasShownPriorBody: boolean;
   hasCandidacyInCoveredScope: boolean;
 }): PersonRecordCoverage | null {
   const votes = i.currentBodies.find((body) => body.coverage === 'votes');
@@ -122,6 +124,9 @@ export function personCoverage(i: {
   const first = i.currentBodies[0];
   if (first !== undefined && first.coverage !== 'votes') {
     return first.coverage;
+  }
+  if (i.hasShownPriorBody) {
+    return 'prior_office_only';
   }
   return i.hasCandidacyInCoveredScope ? 'no_covered_office' : null;
 }
