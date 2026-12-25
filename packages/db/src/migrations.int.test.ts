@@ -4233,6 +4233,18 @@ describe('the approved facts migrations', () => {
     ).toEqual(['offices_pay_min_cents_check', 'offices_pay_min_period_check']);
   });
 
+  it('a result has a nullable first day and its basis with their validated checks', async () => {
+    expect(await columnsOf('results', ['takes_office_on', 'takes_office_basis'])).toEqual([
+      { name: 'takes_office_basis', type: 'text', nullable: 'YES', default: null },
+      { name: 'takes_office_on', type: 'date', nullable: 'YES', default: null },
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.results'::regclass and contype = 'c' and convalidated
+          and conname in ('results_takes_office_on_check', 'results_takes_office_basis_check')`),
+    ).toEqual(['results_takes_office_basis_check', 'results_takes_office_on_check']);
+  });
+
   it('the seats of an office are known unless a row says otherwise', async () => {
     expect(await columnsOf('offices', ['seats_known'])).toEqual([
       { name: 'seats_known', type: 'boolean', nullable: 'NO', default: 'true' },

@@ -242,6 +242,8 @@ describe('the loader columns', () => {
         ['yes_votes', 'int'],
         ['no_votes', 'int'],
         ['retained', 'bool'],
+        ['takes_office_on', 'date'],
+        ['takes_office_basis', 'text'],
       ]),
     );
   });

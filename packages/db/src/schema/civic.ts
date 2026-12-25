@@ -693,6 +693,8 @@ export const results = pgTable(
     certified: boolean('certified').notNull().default(false),
     sourceUrl: text('source_url'),
     checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }),
+    takesOfficeOn: date('takes_office_on', { mode: 'string' }),
+    takesOfficeBasis: text('takes_office_basis'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -724,6 +726,14 @@ export const results = pgTable(
       sql`${table.kind} = 'retention' or (${table.yesVotes} is null and ${table.noVotes} is null and ${table.retained} is null)`,
     ),
     check('results_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+    check(
+      'results_takes_office_basis_check',
+      sql`${table.takesOfficeBasis} in ('cited_term_start', 'window_start', 'unknown_start')`,
+    ),
+    check(
+      'results_takes_office_on_check',
+      sql`(${table.takesOfficeOn} is not null) = (${table.takesOfficeBasis} is not distinct from 'cited_term_start')`,
+    ),
     index('results_date').on(table.electionDate.desc().nullsFirst()),
     index('results_election')
       .on(table.electionId)
