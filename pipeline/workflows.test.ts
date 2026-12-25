@@ -942,10 +942,7 @@ describe('pipeline-bundle.yml', () => {
     const write = steps.findIndex(
       (step) => step.run?.includes('pnpm run pipeline bundle ') === true,
     );
-    expect(steps.slice(write + 1).map((step) => step.id ?? step.uses)).toEqual([
-      'artifact',
-      UPLOAD_ARTIFACT,
-    ]);
+    expect(steps.slice(write + 1).map((step) => step.id ?? step.uses)).toEqual(['artifact']);
     expect(rules).toBeGreaterThan(-1);
     expect(write).toBeGreaterThan(rules);
     expect(steps[write]).toEqual({
@@ -967,9 +964,6 @@ describe('pipeline-bundle.yml', () => {
     });
   });
 });
-
-/** The pin every workflow of the repository uses for actions/download-artifact. */
-const DOWNLOAD_ARTIFACT = 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333';
 
 /** Runs an `artifact` step's script in bash with the folder it reads; returns what it outputs. */
 function runArtifactStep(script: string, folder: string, promoteJson: string | null): string {
@@ -1028,7 +1022,7 @@ describe('the promotion of a published bundle (PIPE-promote)', () => {
       publisher: 'bundle',
       minutes: 120,
       folder: 'bundle-artifact',
-      path: '${{ runner.temp }}/bundle-artifact',
+      hasPromoteAll: true,
     },
     {
       file: 'pipeline-filings.yml',
@@ -1036,12 +1030,12 @@ describe('the promotion of a published bundle (PIPE-promote)', () => {
       publisher: 'publish',
       minutes: 30,
       folder: 'filings-artifact',
-      path: 'filings-artifact',
+      hasPromoteAll: false,
     },
   ] as const;
 
-  for (const { file, flow, publisher, minutes, folder, path } of cases) {
-    it(`${file} has a promote job in production`, () => {
+  for (const { file, flow, publisher, minutes, folder, hasPromoteAll } of cases) {
+    it(`${file} has a promote job in production that packs from home and promotes to production`, () => {
       const promote = job(flow, PROMOTE);
       expect(promote.needs).toEqual([publisher]);
       expect(promote.environment).toBe('production');
@@ -1052,43 +1046,51 @@ describe('the promotion of a published bundle (PIPE-promote)', () => {
       expect(promote.if).toBe(
         `\${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && needs.${publisher}.result == 'success' && needs.${publisher}.outputs.version != '' }}`,
       );
-      const download = promote.steps.find((step) => step.uses === DOWNLOAD_ARTIFACT);
-      expect(download?.['with']).toEqual({
-        name: `bundle-\${{ needs.${publisher}.outputs.version }}`,
-        path: '${{ runner.temp }}/promote',
-      });
+      expect(promote.steps.some((step) => (step.uses ?? '').includes('artifact'))).toBe(false);
+      const homeEnv = {
+        VERSION: `\${{ needs.${publisher}.outputs.version }}`,
+        ...(hasPromoteAll ? { PROMOTE_ALL: '${{ inputs.promote_all }}' } : {}),
+        DATA_BUCKET: '${{ vars.HOME_DATA_BUCKET }}',
+        DATA_ENDPOINT: '${{ vars.HOME_DATA_ENDPOINT }}',
+        DATA_REGION: '${{ vars.HOME_DATA_REGION }}',
+        DATA_ACCESS_KEY_ID: '${{ secrets.HOME_DATA_ACCESS_KEY_ID }}',
+        DATA_SECRET_ACCESS_KEY: '${{ secrets.HOME_DATA_SECRET_ACCESS_KEY }}',
+        PIPELINE_RUN_ID: '${{ github.run_id }}-${{ github.run_attempt }}',
+      };
+      const prodEnv = {
+        VERSION: `\${{ needs.${publisher}.outputs.version }}`,
+        DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
+        DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
+        DATA_REGION: '${{ vars.DATA_REGION }}',
+        DATA_ACCESS_KEY_ID: '${{ secrets.DATA_ACCESS_KEY_ID }}',
+        DATA_SECRET_ACCESS_KEY: '${{ secrets.DATA_SECRET_ACCESS_KEY }}',
+        PIPELINE_RUN_ID: '${{ github.run_id }}-${{ github.run_attempt }}',
+      };
+      const expectedPackRun = hasPromoteAll
+        ? [
+            'args=(--version "$VERSION" --pack "$RUNNER_TEMP/promote")',
+            'if [ "$PROMOTE_ALL" = \'true\' ]; then args+=(--all); fi',
+            'pnpm run pipeline promote "${args[@]}"',
+            '',
+          ].join('\n')
+        : 'pnpm run pipeline promote --version "$VERSION" --pack "$RUNNER_TEMP/promote"';
       expect(promote.steps.filter((step) => step.run !== undefined)).toEqual([
+        { run: expectedPackRun, env: homeEnv },
         {
           run: 'pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/promote"',
-          env: {
-            VERSION: `\${{ needs.${publisher}.outputs.version }}`,
-            DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
-            DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
-            DATA_REGION: '${{ vars.DATA_REGION }}',
-            DATA_ACCESS_KEY_ID: '${{ secrets.DATA_ACCESS_KEY_ID }}',
-            DATA_SECRET_ACCESS_KEY: '${{ secrets.DATA_SECRET_ACCESS_KEY }}',
-            PIPELINE_RUN_ID: '${{ github.run_id }}-${{ github.run_attempt }}',
-          },
+          env: prodEnv,
         },
       ]);
     });
 
-    it(`the ${publisher} job of ${file} uploads the artifact for a day, once production exists`, () => {
+    it(`the ${publisher} job of ${file} outputs its version without uploading a workflow artifact`, () => {
       const entry = job(flow, publisher);
       expect(entry.environment).toBe('staging');
       expect(entry.if).toContain(READY);
       expect(entry.if).not.toContain('RAILWAY_PRODUCTION_READY');
       expect(entry['outputs']).toEqual({ version: '${{ steps.artifact.outputs.version }}' });
-      expect(entry.steps.at(-1)).toEqual({
-        if: "steps.artifact.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true'",
-        uses: UPLOAD_ARTIFACT,
-        with: {
-          name: 'bundle-${{ steps.artifact.outputs.version }}',
-          path,
-          'retention-days': 1,
-          'if-no-files-found': 'error',
-        },
-      });
+      expect(entry.steps.some((step) => (step.uses ?? '').includes('artifact'))).toBe(false);
+      expect(entry.steps.at(-1)?.id).toBe('artifact');
       const script = entry.steps.find((step) => step.id === 'artifact')?.run ?? '';
       expect(runArtifactStep(script, folder, JSON.stringify({ version: FULL_VERSION }))).toBe(
         `version=${FULL_VERSION}\n`,
@@ -1096,8 +1098,8 @@ describe('the promotion of a published bundle (PIPE-promote)', () => {
       expect(runArtifactStep(script, folder, null)).toBe('');
     });
 
-    it(`the production condition of ${file} is on the promote job and the upload step only`, () => {
-      expect(text(file).split('RAILWAY_PRODUCTION_READY')).toHaveLength(3);
+    it(`the production condition of ${file} is on the promote job only`, () => {
+      expect(text(file).split('RAILWAY_PRODUCTION_READY')).toHaveLength(2);
     });
 
     it(`no run step of ${file} interpolates an expression`, () => {
@@ -1183,6 +1185,68 @@ describe('every pipeline workflow', () => {
       }
     }
   });
+
+  it('never uploads bundles or exports as workflow artifacts (only the 3 safe small uploads are allowed)', () => {
+    const files = readdirSync(join(repoRoot(), '.github', 'workflows'))
+      .filter((file) => /^pipeline-.*\.yml$/.test(file))
+      .sort();
+    expect(files.length).toBeGreaterThan(0);
+    const SafeUploadSchema = z.looseObject({
+      jobs: z.record(
+        z.string(),
+        z.looseObject({
+          steps: z.array(StepSchema).optional(),
+        }),
+      ),
+    });
+    const uploads: { file: string; job: string; name: string }[] = [];
+    const downloads: { file: string; job: string; target: string }[] = [];
+    for (const file of files) {
+      const flow = SafeUploadSchema.parse(parse(text(file)));
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        for (const step of entry.steps ?? []) {
+          const uses = step.uses ?? '';
+          const stepWith =
+            typeof step['with'] === 'object' && step['with'] !== null
+              ? (step['with'] as Record<string, unknown>)
+              : {};
+          const artifactName = typeof stepWith['name'] === 'string' ? stepWith['name'] : '';
+          const artifactPattern =
+            typeof stepWith['pattern'] === 'string' ? stepWith['pattern'] : '';
+          if (uses.includes('upload-artifact')) {
+            uploads.push({ file, job: id, name: artifactName });
+          }
+          if (uses.includes('download-artifact')) {
+            downloads.push({
+              file,
+              job: id,
+              target: artifactName !== '' ? artifactName : artifactPattern,
+            });
+          }
+        }
+      }
+    }
+    expect(uploads).toEqual([
+      { file: 'pipeline-ai-submit.yml', job: 'phrases-draft', name: 'phrases-draft' },
+      {
+        file: 'pipeline-records.yml',
+        job: 'documents',
+        name: 'documents-changed-${{ matrix.scope }}',
+      },
+      {
+        file: 'pipeline-snapshots.yml',
+        job: 'snapshots',
+        name: 'reachability-${{ github.run_id }}',
+      },
+    ]);
+    expect(downloads).toEqual([
+      {
+        file: 'pipeline-records.yml',
+        job: 'documents-bundle',
+        target: 'documents-changed-*',
+      },
+    ]);
+  });
 });
 
 describe('both pipeline workflows', () => {
@@ -1220,9 +1284,9 @@ describe('both pipeline workflows', () => {
           .filter((run) => (PG_CLIENT as readonly string[]).includes(run));
         expect(client.length === 0 || entry.services !== undefined, `${file} ${id}`).toBe(true);
         for (const step of steps) {
-          // The promotion artifact's steps have their own cases.
-          if (step.id === 'artifact' || /\/(up|down)load-artifact@/.test(step.uses ?? '')) {
-            expect(['bundle', PROMOTE], `${file} ${id}`).toContain(id);
+          // The version-output step has its own case.
+          if (step.id === 'artifact') {
+            expect(id, `${file} ${id}`).toBe('bundle');
             continue;
           }
           expect(step.uses, `${file} ${id}`).toBeUndefined();
@@ -1232,7 +1296,7 @@ describe('both pipeline workflows', () => {
             file === 'pipeline-base.yml' && id === 'housekeeping' && run === WEEKDAY_STEP;
           if (!(PG_CLIENT as readonly string[]).includes(run) && !weekday) {
             expect(step.run, `${file} ${id}`).toMatch(
-              id === 'bundle' ? /^(pnpm |args=)/ : /^pnpm /,
+              id === 'bundle' || id === PROMOTE ? /^(pnpm |args=)/ : /^pnpm /,
             );
           }
         }
@@ -1244,7 +1308,12 @@ describe('both pipeline workflows', () => {
     for (const [file, flow] of BOTH) {
       for (const [id, entry] of Object.entries(flow.jobs)) {
         const env =
-          id === PROMOTE ? { ...entry.env, ...entry.steps.find((s) => s.run)?.env } : entry.env;
+          id === PROMOTE
+            ? {
+                ...entry.env,
+                ...entry.steps.find((s) => s.run?.includes('--from ') === true)?.env,
+              }
+            : entry.env;
         expect(env, `${file} ${id}`).toMatchObject({
           DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
           DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
@@ -1293,10 +1362,9 @@ describe('both pipeline workflows', () => {
     }
   });
 
-  it('no job uploads an artifact but the bundle job, and promote alone downloads it', () => {
+  it('no job uploads or downloads a workflow artifact', () => {
     for (const [file, flow] of BOTH) {
       for (const [id, entry] of Object.entries(flow.jobs)) {
-        if (file === 'pipeline-bundle.yml' && (id === 'bundle' || id === PROMOTE)) continue;
         for (const step of entry.steps) {
           expect(step.uses ?? '', `${file} ${id}`).not.toMatch(/artifact/);
         }
@@ -1821,10 +1889,10 @@ describe('the stage 6 workflows', () => {
     }
   });
 
-  it('no job but phrases-draft and the field-report pull uploads an artifact', () => {
+  it('no job but phrases-draft uploads an artifact', () => {
     expect(text('pipeline-ai-collect.yml')).not.toMatch(/upload-artifact|actions\/\w*artifact/);
     for (const [label, entry] of stage6Jobs()) {
-      if (label === PHRASES_JOB || label === PULL_JOB || label === LOOP_JOB) {
+      if (label === PHRASES_JOB) {
         continue;
       }
       for (const step of entry.steps) {
@@ -1833,19 +1901,27 @@ describe('the stage 6 workflows', () => {
     }
   });
 
-  it('pipeline-crawl.yml pulls field reports from production', () => {
+  it('pipeline-crawl.yml pulls field reports from production into the home bucket', () => {
     const pull = job(crawl, 'field-reports-pull');
     expect(pull.environment).toBe('production');
     expect(pull.if).toBe("vars.RAILWAY_PRODUCTION_READY == 'true'");
     expect(pull.needs).toBeUndefined();
     expect(pull.env).toEqual({ PIPELINE_HOST_DAILY_CAP: '0' });
-    // The step's env is the promote job's production block.
+    // Pull reads production's bucket; push writes validated exports to the home bucket.
     const data = {
       DATA_BUCKET: DATA_ENV.DATA_BUCKET,
       DATA_ENDPOINT: DATA_ENV.DATA_ENDPOINT,
       DATA_REGION: DATA_ENV.DATA_REGION,
       DATA_ACCESS_KEY_ID: DATA_ENV.DATA_ACCESS_KEY_ID,
       DATA_SECRET_ACCESS_KEY: DATA_ENV.DATA_SECRET_ACCESS_KEY,
+      PIPELINE_RUN_ID: DATA_ENV.PIPELINE_RUN_ID,
+    };
+    const homeData = {
+      DATA_BUCKET: '${{ vars.HOME_DATA_BUCKET }}',
+      DATA_ENDPOINT: '${{ vars.HOME_DATA_ENDPOINT }}',
+      DATA_REGION: '${{ vars.HOME_DATA_REGION }}',
+      DATA_ACCESS_KEY_ID: '${{ secrets.HOME_DATA_ACCESS_KEY_ID }}',
+      DATA_SECRET_ACCESS_KEY: '${{ secrets.HOME_DATA_SECRET_ACCESS_KEY }}',
       PIPELINE_RUN_ID: DATA_ENV.PIPELINE_RUN_ID,
     };
     expect(pull.steps).toEqual([
@@ -1856,30 +1932,21 @@ describe('the stage 6 workflows', () => {
         env: data,
       },
       {
-        uses: UPLOAD_ARTIFACT,
-        with: {
-          name: 'field-reports-${{ github.run_id }}',
-          path: '${{ runner.temp }}/field-reports-production',
-          'retention-days': 1,
-          'if-no-files-found': 'error',
-        },
+        run: 'pnpm run pipeline field-reports push --from "$RUNNER_TEMP/field-reports-production"',
+        env: homeData,
       },
     ]);
     // The condition is on that job and nowhere else.
     expect(text('pipeline-crawl.yml').split('RAILWAY_PRODUCTION_READY')).toHaveLength(2);
 
-    // The loop downloads the folder only when the pull succeeded, and reads it only when it exists.
+    // The loop fetches from the home bucket only when the pull succeeded, and reads it only when present.
     const steps = job(crawl, 'field-reports').steps;
     expect(steps).toHaveLength(4);
     expect(steps[0]?.uses).toBe(CHECKOUT);
     expect(steps[1]?.uses).toBe('./.github/actions/setup');
     expect(steps[2]).toEqual({
       if: "needs.field-reports-pull.result == 'success'",
-      uses: DOWNLOAD_ARTIFACT,
-      with: {
-        name: 'field-reports-${{ github.run_id }}',
-        path: '${{ runner.temp }}/field-reports-production',
-      },
+      run: 'pnpm run pipeline field-reports fetch --out "$RUNNER_TEMP/field-reports-production"',
     });
     const home = ['run', 'pipeline', 'field-reports'];
     expect(runFieldReportsStep(false).args).toEqual(home);
@@ -4091,11 +4158,12 @@ describe('the records workflow', () => {
     expect(runChangedStep(['NY'])).toBe('changed=true\n');
     expect(runChangedStep([])).toBe('changed=false\n');
     expect(runChangedStep(null)).toBe('changed=false\n');
-    // The exports and the bundle wait for a mark; the exports also wait for a reports-pull that
-    // ran, since until production exists no exports artifact is uploaded.
+    // The exports fetch and the bundle wait for a mark; the exports fetch also waits for a
+    // reports-pull that ran.
     const gated = "${{ !cancelled() && steps.changed.outputs.changed == 'true' }}";
-    const exports = steps.findIndex((step) =>
-      JSON.stringify(step['with'] ?? {}).includes('"name":"records-exports"'),
+    const exports = steps.findIndex(
+      (step) =>
+        step.run?.includes('money-exports fetch --out "$RUNNER_TEMP/records-exports"') === true,
     );
     const write = steps.findIndex((step) => step.run?.includes('records-bundle') === true);
     expect(exports).toBeGreaterThan(changed);
@@ -4528,12 +4596,15 @@ describe('the money workflow', () => {
     const failed = runLobbyingStep(['changed=true'], { STUB_EXIT: '1' });
     expect(failed.status).toBe(1);
     expect(failed.output).toBe('changed=true\n');
-    // Every step that builds or downloads waits for changed=true.
+    // Every step that bundles or fetches exports waits for changed=true.
     const steps = lobbying.steps as { id?: string; if?: string; run?: string; uses?: string }[];
     const at = steps.findIndex((step) => step.id === 'lobbying');
     const after = steps.slice(at + 1);
     for (const step of after) {
-      if (step.run?.includes('money-bundle') === true || (step.uses ?? '').includes('download')) {
+      if (
+        step.run?.includes('money-bundle') === true ||
+        step.run?.includes('money-exports fetch') === true
+      ) {
         expect(step.if).toBe("${{ !cancelled() && steps.lobbying.outputs.changed == 'true' }}");
       }
     }

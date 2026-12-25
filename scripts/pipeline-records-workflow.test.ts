@@ -261,17 +261,13 @@ describe('pipeline-records workflow', () => {
     expect(asMap(body?.env, 'env').BODY).toBe('${{ inputs.body }}');
   });
 
-  it('no step uploads a path under raw/, funding-private/ or notices-private/', () => {
+  it('no step uploads bundles, exports, or paths under raw/, funding-private/ or notices-private/', () => {
     const allowed = new Set([
-      '${{ runner.temp }}/records-exports',
-      '${{ runner.temp }}/records-artifact',
-      '${{ runner.temp }}/money-exports',
-      '${{ runner.temp }}/money-artifact',
       // A changed documents scope's mark: a file named by the scope's code, holding that code.
       '${{ runner.temp }}/documents-changed',
     ]);
     let uploads = 0;
-    for (const file of BOTH) {
+    for (const file of [...BOTH, DAILY]) {
       for (const value of Object.values(jobs(file))) {
         for (const step of steps(value)) {
           if (!usesAction(step, 'actions/upload-artifact')) {
@@ -284,7 +280,7 @@ describe('pipeline-records workflow', () => {
         }
       }
     }
-    expect(uploads).toBe(15);
+    expect(uploads).toBe(1);
   });
 
   it('no run script interpolates an input', () => {
@@ -430,7 +426,7 @@ describe('pipeline-records workflow', () => {
     }
   });
 
-  it('the bundle jobs pass --artifact-dir and the promote job runs promote --from the folder it downloaded into', () => {
+  it('the bundle jobs output their version without uploading artifacts, and promote packs from home and promotes to production', () => {
     for (const id of [
       'congress-build',
       'states-build',
@@ -454,20 +450,28 @@ describe('pipeline-records workflow', () => {
       );
       expect(read).toContain("'^[0-9]{8}T[0-9]{6}Z-records$'");
       expect(read).toContain('echo "version=" >> "$GITHUB_OUTPUT"');
-      const upload = list.findIndex((step) => usesAction(step, 'actions/upload-artifact'));
-      expect(upload, id).toBeGreaterThan(published);
-      const uploadStep = list[upload] ?? {};
-      expect(condition(uploadStep)).toContain("steps.published.outputs.version != ''");
-      expect(condition(uploadStep)).toContain(PRODUCTION_READY);
-      expect(withOf(uploadStep)).toMatchObject({
-        name: 'records-${{ steps.published.outputs.version }}',
-        path: '${{ runner.temp }}/records-artifact',
-        'retention-days': 1,
-      });
+      expect(
+        list.some((step) => usesAction(step, 'actions/upload-artifact')),
+        id,
+      ).toBe(false);
       expect(asMap(value.outputs, 'outputs').version).toBe(
         '${{ steps.published.outputs.version }}',
       );
     }
+    const pullSteps = steps(job(RECORDS, 'reports-pull'));
+    expect(pullSteps.some((step) => usesAction(step, 'actions/upload-artifact'))).toBe(false);
+    const pushStep = pullSteps.find((step) => runOf(step).includes('money-exports push')) ?? {};
+    expect(runOf(pushStep)).toBe(
+      'pnpm run pipeline money-exports push --from "$RUNNER_TEMP/records-exports"',
+    );
+    expect(asMap(pushStep.env, 'push env')).toEqual({
+      DATA_BUCKET: '${{ vars.HOME_DATA_BUCKET }}',
+      DATA_ENDPOINT: '${{ vars.HOME_DATA_ENDPOINT }}',
+      DATA_REGION: '${{ vars.HOME_DATA_REGION }}',
+      DATA_ACCESS_KEY_ID: '${{ secrets.HOME_DATA_ACCESS_KEY_ID }}',
+      DATA_SECRET_ACCESS_KEY: '${{ secrets.HOME_DATA_SECRET_ACCESS_KEY }}',
+    });
+
     const promote = job(RECORDS, 'promote');
     expect(condition(promote)).toBe(
       `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.congress-build.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents-bundle.outputs.version != '' || needs.executive-checks.outputs.version != '' || needs.local.outputs.version != '' || needs.minutes.outputs.version != '') }}`,
@@ -476,19 +480,49 @@ describe('pipeline-records workflow', () => {
     const version =
       '${{ needs.congress-build.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version || needs.minutes.outputs.version }}';
     const check = list.findIndex((step) => runOf(step).includes('not a records version'));
-    const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
-    const run = list.findIndex((step) =>
-      runOf(step).includes(`promote --version "$VERSION" --from ${ARTIFACT_DIR}`),
+    const pack = list.findIndex((step) =>
+      runOf(step).includes('promote --version "$VERSION" --pack "$RUNNER_TEMP/promote"'),
     );
+    const run = list.findIndex((step) =>
+      runOf(step).includes('promote --version "$VERSION" --from "$RUNNER_TEMP/promote"'),
+    );
+    expect(list.some((step) => usesAction(step, 'actions/download-artifact'))).toBe(false);
     expect(check).toBeGreaterThan(-1);
-    expect(download).toBeGreaterThan(check);
-    expect(run).toBeGreaterThan(download);
-    expect(withOf(list[download] ?? {})).toEqual({
-      name: `records-${version}`,
-      path: '${{ runner.temp }}/records-artifact',
-    });
+    expect(pack).toBeGreaterThan(check);
+    expect(run).toBeGreaterThan(pack);
     expect(asMap(list[check]?.env, 'env').VERSION).toBe(version);
+    expect(asMap(list[pack]?.env, 'pack env')).toEqual({
+      VERSION: version,
+      DATA_BUCKET: '${{ vars.HOME_DATA_BUCKET }}',
+      DATA_ENDPOINT: '${{ vars.HOME_DATA_ENDPOINT }}',
+      DATA_REGION: '${{ vars.HOME_DATA_REGION }}',
+      DATA_ACCESS_KEY_ID: '${{ secrets.HOME_DATA_ACCESS_KEY_ID }}',
+      DATA_SECRET_ACCESS_KEY: '${{ secrets.HOME_DATA_SECRET_ACCESS_KEY }}',
+    });
     expect(asMap(list[run]?.env, 'env').VERSION).toBe(version);
+
+    // Same pattern in pipeline-records-daily.yml: no bundle uploads, pack from home, promote to production.
+    const dailyPromoteSteps = steps(job(DAILY, 'promote'));
+    const dailyVersion =
+      '${{ needs.local.outputs.version || needs.states-build.outputs.version || needs.congress.outputs.version }}';
+    expect(dailyPromoteSteps.some((step) => usesAction(step, 'actions/download-artifact'))).toBe(
+      false,
+    );
+    const dailyPack = dailyPromoteSteps.find((step) =>
+      runOf(step).includes('promote --version "$VERSION" --pack "$RUNNER_TEMP/promote"'),
+    );
+    const dailyRun = dailyPromoteSteps.find((step) =>
+      runOf(step).includes('promote --version "$VERSION" --from "$RUNNER_TEMP/promote"'),
+    );
+    expect(asMap(dailyPack?.env, 'daily pack env')).toEqual({
+      VERSION: dailyVersion,
+      DATA_BUCKET: '${{ vars.HOME_DATA_BUCKET }}',
+      DATA_ENDPOINT: '${{ vars.HOME_DATA_ENDPOINT }}',
+      DATA_REGION: '${{ vars.HOME_DATA_REGION }}',
+      DATA_ACCESS_KEY_ID: '${{ secrets.HOME_DATA_ACCESS_KEY_ID }}',
+      DATA_SECRET_ACCESS_KEY: '${{ secrets.HOME_DATA_SECRET_ACCESS_KEY }}',
+    });
+    expect(asMap(dailyRun?.env, 'daily promote env').VERSION).toBe(dailyVersion);
   });
 
   it('the dispatch job checks every input against its pattern before it builds the arguments', () => {
@@ -705,14 +739,16 @@ describe('pipeline-records workflow', () => {
     const changed = bundleSteps.findIndex((step) => step.id === 'changed');
     const gated = "${{ !cancelled() && steps.changed.outputs.changed == 'true' }}";
     const gatedExports = `\${{ !cancelled() && steps.changed.outputs.changed == 'true' && ${PULLED} }}`;
-    const exports = bundleSteps.findIndex((step) => withOf(step).name === 'records-exports');
+    const exports = bundleSteps.findIndex((step) =>
+      runOf(step).includes('money-exports fetch --out "$RUNNER_TEMP/records-exports"'),
+    );
     const bundle = bundleSteps.findIndex((step) => runOf(step).includes('records-bundle'));
     expect(marks).toBeGreaterThan(-1);
     expect(changed).toBeGreaterThan(marks);
     expect(exports).toBeGreaterThan(changed);
     expect(bundle).toBeGreaterThan(exports);
-    // Until production exists no exports artifact is uploaded: the download waits on a pull that
-    // ran, and the bundle still runs on a mark.
+    // Until production exists no exports are pushed: the fetch waits on a pull that ran, and the
+    // bundle still runs on a mark.
     expect(condition(bundleSteps[exports] ?? {})).toBe(gatedExports);
     expect(condition(bundleSteps[bundle] ?? {})).toBe(gated);
     const scripts = bundleSteps.map(runOf).join('\n');
@@ -749,8 +785,10 @@ describe('pipeline-records workflow', () => {
     expect(condition(at(buildSteps, 'pnpm run pipeline records-bundle'))).toBe(
       "${{ !cancelled() && steps.build.outcome == 'success' }}",
     );
-    const upload = buildSteps.find((step) => usesAction(step, 'actions/upload-artifact')) ?? {};
-    expect(condition(upload).startsWith('${{ !cancelled() && ')).toBe(true);
+    expect(buildSteps.some((step) => usesAction(step, 'actions/upload-artifact'))).toBe(false);
+    expect(condition(buildSteps.find((step) => step.id === 'published') ?? {})).toBe(
+      '${{ !cancelled() }}',
+    );
     // The congress ingest job neither builds nor bundles.
     const ingestScripts = ingestSteps.map(runOf).join('\n');
     expect(ingestScripts).not.toContain('records-build');
@@ -822,16 +860,18 @@ describe('pipeline-records workflow', () => {
       'pnpm -s run pipeline records-executive --scope all --checks-only | while IFS= read -r line; do printf \'%s\\n\' "$line" >&2; printf \'%s\\n\' "$line"; done | grep -E \'^(changed=(true|false)|build=\\[.*\\])$\' >> "$GITHUB_OUTPUT"',
     );
     const gated = "${{ !cancelled() && steps.checks.outputs.changed == 'true' }}";
-    const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
+    const fetchStep = list.findIndex((step) =>
+      runOf(step).includes('money-exports fetch --out "$RUNNER_TEMP/records-exports"'),
+    );
     const rebuild = list.findIndex((step) => runOf(step).includes('records-build'));
     const bundle = list.findIndex((step) => runOf(step).includes('records-bundle'));
-    expect(download).toBeGreaterThan(check);
-    expect(rebuild).toBeGreaterThan(download);
+    expect(fetchStep).toBeGreaterThan(check);
+    expect(rebuild).toBeGreaterThan(fetchStep);
     expect(bundle).toBeGreaterThan(rebuild);
     for (const index of [rebuild, bundle]) {
       expect(condition(list[index] ?? {}), String(index)).toBe(gated);
     }
-    expect(condition(list[download] ?? {})).toBe(
+    expect(condition(list[fetchStep] ?? {})).toBe(
       `\${{ !cancelled() && steps.checks.outputs.changed == 'true' && ${PULLED} }}`,
     );
     expect(asMap(list[rebuild]?.env, 'env').BUILD).toBe('${{ steps.checks.outputs.build }}');
@@ -878,19 +918,17 @@ describe('pipeline-records workflow', () => {
   it('the local job runs records-local --state all --with-discovery once, then records-local --plan, then records-build for the planned scopes, then records-bundle', () => {
     const list = steps(job(RECORDS, 'local'));
     const at = (needle: string): number => list.findIndex((step) => runOf(step).includes(needle));
-    const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
+    const fetchStep = list.findIndex((step) =>
+      runOf(step).includes('money-exports fetch --out "$RUNNER_TEMP/records-exports"'),
+    );
     const ingest = at('records-local --state all');
     const plan = list.findIndex((step) => step.id === 'plan');
     const build = at('records-build --scope "$(IFS=,; echo "${scopes[*]}")"');
     const bundle = at('records-bundle');
-    expect(download).toBeGreaterThan(-1);
-    expect(list[download]?.['continue-on-error']).toBe(true);
-    expect(condition(list[download] ?? {})).toBe(`\${{ ${PULLED} }}`);
-    expect(withOf(list[download] ?? {})).toEqual({
-      name: 'records-exports',
-      path: '${{ runner.temp }}/records-exports',
-    });
-    expect(ingest).toBeGreaterThan(download);
+    expect(fetchStep).toBeGreaterThan(-1);
+    expect(list[fetchStep]?.['continue-on-error']).toBe(true);
+    expect(condition(list[fetchStep] ?? {})).toBe(`\${{ ${PULLED} }}`);
+    expect(ingest).toBeGreaterThan(fetchStep);
     expect(runOf(list[ingest] ?? {})).toBe(
       'pnpm run pipeline records-local --state all --with-discovery',
     );
@@ -945,9 +983,7 @@ describe('pipeline-records workflow', () => {
       if (typeof env.VERSION === 'string') {
         expect(env.VERSION).toContain('needs.local.outputs.version');
       }
-      if (usesAction(step, 'actions/download-artifact')) {
-        expect(String(withOf(step).name)).toContain('needs.local.outputs.version');
-      }
+      expect(usesAction(step, 'actions/download-artifact')).toBe(false);
     }
   });
 
@@ -1179,19 +1215,20 @@ describe('pipeline-records workflow', () => {
     }
   });
 
-  it('every records-exports download waits on a reports-pull that ran and never fails its job', () => {
-    let downloads = 0;
+  it('every records-exports fetch waits on a reports-pull that ran and never fails its job', () => {
+    let fetches = 0;
     for (const [id, value] of Object.entries(jobs(RECORDS))) {
       for (const step of steps(value)) {
-        if (!usesAction(step, 'actions/download-artifact')) continue;
-        if (withOf(step).name !== 'records-exports') continue;
-        downloads += 1;
+        if (!runOf(step).includes('money-exports fetch --out "$RUNNER_TEMP/records-exports"')) {
+          continue;
+        }
+        fetches += 1;
         expect([value.needs].flat(), id).toContain('reports-pull');
         expect(condition(step), id).toContain(PULLED);
         expect(step['continue-on-error'], id).toBe(true);
       }
     }
-    expect(downloads).toBe(6);
+    expect(fetches).toBe(6);
   });
 
   it('the daily ai-submit job sends the minutes passes after the labels, with the minutes sub-cap', () => {

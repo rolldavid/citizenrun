@@ -26,6 +26,7 @@ import type { RunContext } from '../lib/runner.ts';
 import {
   ArtifactKeyError,
   ArtifactPathError,
+  ArtifactVersionError,
   PROMOTE_FILE,
   PromoteArtifactShapeSchema,
   filingsArtifactKeys,
@@ -688,9 +689,27 @@ export type PackResult =
     }
   | { readonly status: 'refused'; readonly reason: 'not_published' | 'artifact_invalid' };
 
-/** The manifest of a published version; null when it is absent. */
+/** The manifest of a published full or filings version; null when it is absent. */
 async function publishedManifest(ctx: RunContext, version: string): Promise<BundleManifest | null> {
   return ctx.bucket.getJson(bucketKeys.bundleFile(version, 'manifest.json'), BundleManifestSchema);
+}
+
+/** The manifest of a published money or records version; null when it is absent. */
+async function publishedKindManifest(
+  ctx: RunContext,
+  version: string,
+): Promise<KindManifest | null> {
+  return ctx.bucket.getJson(bucketKeys.bundleFile(version, 'manifest.json'), KindManifestSchema);
+}
+
+/** Every bucket key a money or records bundle artifact holds, including records document texts. */
+function kindArtifactKeys(version: string, manifest: KindManifest): string[] {
+  return [
+    ...new Set([
+      ...requiredKindKeys(version, manifest),
+      ...(manifest.document_texts ?? []).map((text) => resolveBundlePath(version, text.path)),
+    ]),
+  ].sort(byteOrder);
 }
 
 /** The newest published full manifest of a lower version, or null. */
@@ -719,9 +738,10 @@ async function previousFull(ctx: RunContext, version: string): Promise<BundleMan
 }
 
 /**
- * `promote --pack`: writes the artifact of a full or filings version already published in the
- * `DATA_*` bucket, incremental against the newest published full manifest of a lower version, or
- * complete with `all`. A dry run counts the objects and writes nothing.
+ * `promote --pack`: writes the artifact of a full, filings, money or records version already
+ * published in the `DATA_*` bucket. Full versions are incremental against the newest published
+ * full manifest of a lower version, or complete with `all`; filings, money and records versions
+ * are always complete. A dry run counts the objects and writes nothing.
  */
 export async function packFromBucket(
   ctx: RunContext,
@@ -737,31 +757,44 @@ export async function packFromBucket(
     return { status: 'refused', reason };
   };
   try {
-    const manifest = await publishedManifest(ctx, opts.version);
-    if (manifest === null) {
-      return refuse('not_published');
-    }
-    const { kind } = manifest;
-    if (kind === 'geometry' || manifest.version !== opts.version) {
-      return refuse('artifact_invalid');
-    }
+    let kind: ArtifactKind;
     let packed: { keys: string[]; complete: boolean };
-    if (kind === 'filings') {
-      packed = { keys: filingsArtifactKeys(manifest), complete: true };
-    } else {
-      const geometry =
-        manifest.geometry_version === null
-          ? null
-          : await publishedManifest(ctx, manifest.geometry_version);
-      if (geometry === null) {
+    if (opts.version.endsWith('-money') || opts.version.endsWith('-records')) {
+      const manifest = await publishedKindManifest(ctx, opts.version);
+      if (manifest === null) {
+        return refuse('not_published');
+      }
+      if (manifest.version !== opts.version || !opts.version.endsWith(`-${manifest.kind}`)) {
         return refuse('artifact_invalid');
       }
-      packed = fullArtifactKeys({
-        manifest,
-        geometry,
-        previous: opts.all ? null : await previousFull(ctx, opts.version),
-        all: opts.all,
-      });
+      kind = manifest.kind;
+      packed = { keys: kindArtifactKeys(opts.version, manifest), complete: true };
+    } else {
+      const manifest = await publishedManifest(ctx, opts.version);
+      if (manifest === null) {
+        return refuse('not_published');
+      }
+      if (manifest.kind === 'geometry' || manifest.version !== opts.version) {
+        return refuse('artifact_invalid');
+      }
+      kind = manifest.kind;
+      if (kind === 'filings') {
+        packed = { keys: filingsArtifactKeys(manifest), complete: true };
+      } else {
+        const geometry =
+          manifest.geometry_version === null
+            ? null
+            : await publishedManifest(ctx, manifest.geometry_version);
+        if (geometry === null) {
+          return refuse('artifact_invalid');
+        }
+        packed = fullArtifactKeys({
+          manifest,
+          geometry,
+          previous: opts.all ? null : await previousFull(ctx, opts.version),
+          all: opts.all,
+        });
+      }
     }
     const { keys, complete } = packed;
     if (opts.dryRun === true) {
@@ -789,7 +822,8 @@ export async function packFromBucket(
       error instanceof BucketJsonError ||
       error instanceof BucketMissingError ||
       error instanceof ArtifactKeyError ||
-      error instanceof ArtifactPathError
+      error instanceof ArtifactPathError ||
+      error instanceof ArtifactVersionError
     ) {
       return refuse('artifact_invalid');
     }

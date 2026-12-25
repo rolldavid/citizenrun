@@ -314,6 +314,8 @@ describe('the command line', () => {
         'money-state-due',
         'money-spending-purposes',
         'money-exports pull',
+        'money-exports push',
+        'money-exports fetch',
         'money-state',
         'money-categories',
         'promote',
@@ -336,6 +338,8 @@ describe('the command line', () => {
         'second-pass',
         'field-reports',
         'field-reports pull',
+        'field-reports push',
+        'field-reports fetch',
         'legistar-discover',
         'owner-saves load',
         'owner-saves list',
@@ -1849,6 +1853,44 @@ describe('field-reports pull', () => {
     expect(await main(args, deps)).toBe(2);
     expect(printed).toEqual([]);
     expect(existsSync(join(dir, 'pull.json'))).toBe(false);
+  });
+
+  it('field-reports push and fetch validate arguments and round-trip through the home bucket', async () => {
+    const { deps: noEnv } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+    });
+    expect(await main(['field-reports', 'push'], noEnv)).toBe(2);
+    expect(await main(['field-reports', 'fetch'], noEnv)).toBe(2);
+    expect(await main(['money-exports', 'push'], noEnv)).toBe(2);
+    expect(await main(['money-exports', 'fetch'], noEnv)).toBe(2);
+
+    // Pull from an empty deployed bucket, push to home, then fetch back.
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps();
+    expect(await main(['field-reports', 'pull', '--since-days', '2', '--out', dir], deps)).toBe(0);
+    const homeBucket = newMemoryBucket();
+    bucketCalls.preset = homeBucket;
+    expect(await main(['field-reports', 'push', '--from', dir], deps)).toBe(0);
+    expect(printed.at(-1)).toBe('field-reports push: 0 exports, 0 rows, 0 invalid, 0 deleted');
+    const fetched = join(dir, 'fetched');
+    expect(await main(['field-reports', 'fetch', '--out', fetched], deps)).toBe(0);
+    expect(printed.at(-1)).toBe('field-reports fetch: present=true exports=0');
+    expect(existsSync(join(fetched, 'pull.json'))).toBe(true);
+
+    // money-exports pull leaves no run record in the source bucket; push/fetch round-trip cleanly.
+    const prodBucket = newMemoryBucket();
+    bucketCalls.preset = prodBucket;
+    bucketCalls.records.length = 0;
+    const exportsDir = join(dir, 'money-exports');
+    expect(await main(['money-exports', 'pull', '--out', exportsDir], deps)).toBe(0);
+    expect(bucketCalls.records).toEqual([]);
+    bucketCalls.preset = homeBucket;
+    expect(await main(['money-exports', 'push', '--from', exportsDir], deps)).toBe(0);
+    expect(await main(['money-exports', 'fetch', '--out', join(dir, 'money-fetched')], deps)).toBe(
+      0,
+    );
   });
 });
 

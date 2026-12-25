@@ -12,7 +12,14 @@ import { NO_FETCHER, createRunContext } from '../lib/runner.ts';
 import { RAW_ENV } from '../money/raw-testing.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
-import { PullSourceError, pullFieldReports } from './field-reports-pull.ts';
+import { FieldReportsFromError } from './field-reports.ts';
+import {
+  PULLED_FIELD_REPORTS_PREFIX,
+  PullSourceError,
+  fetchFieldReports,
+  pullFieldReports,
+  pushFieldReports,
+} from './field-reports-pull.ts';
 
 const NOW = new Date('2027-06-14T12:00:00.000Z');
 const dirs: string[] = [];
@@ -148,5 +155,77 @@ describe('field-reports pull', () => {
     const { result } = await pull(bucket, out, true);
     expect(result).toEqual({ exports: 2, rows: 3, invalidRows: 1, since: '2027-06-13' });
     expect(await filesUnder(out)).toEqual([]);
+  });
+});
+
+describe('field-reports push and fetch', () => {
+  it('round-trips pulled exports through the home bucket and prunes stale files', async () => {
+    const prod = await setup();
+    const { bucket: home } = await getTestBucket('data');
+    const pulled = await tempDir();
+    await pull(prod, pulled);
+
+    // Pre-seed a stale export under the pulled-exports prefix to verify pruning.
+    const staleKey = `${PULLED_FIELD_REPORTS_PREFIX}2027-06-01/old.ndjson.gz`;
+    await home.putBytes(staleKey, encodeNdjsonGz([row(9, '2027-06-01')]), 'application/gzip');
+
+    const { log, lines } = captureLogger();
+    const homeCtx = createRunContext({
+      env: RAW_ENV,
+      now: NOW,
+      bucket: home,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    const pushed = await pushFieldReports(homeCtx, { from: pulled, dryRun: false });
+    expect(pushed).toEqual({ exports: 2, rows: 3, invalidRows: 0, deleted: 1 });
+    expect(await home.head(staleKey)).toBeNull();
+    expect(await home.head(`${PULLED_FIELD_REPORTS_PREFIX}pull.json`)).not.toBeNull();
+
+    const fetchedDir = await tempDir();
+    const fetched = await fetchFieldReports(homeCtx, { out: fetchedDir, dryRun: false });
+    expect(fetched).toEqual({ present: true, exports: 2 });
+    expect(await filesUnder(fetchedDir)).toEqual([YESTERDAY, TODAY, 'pull.json']);
+    expect(await linesOf(join(fetchedDir, TODAY))).toEqual([row(1, '2027-06-14')]);
+    expect(await linesOf(join(fetchedDir, YESTERDAY))).toEqual([
+      row(2, '2027-06-13'),
+      row(4, '2027-06-13'),
+    ]);
+
+    for (const line of lines) {
+      expect(line.raw).not.toMatch(/https?:|example\.gov|fixture-office-a|00000000-0000|MARKER/);
+    }
+  });
+
+  it('fetch writes nothing and returns present=false when nothing was pushed', async () => {
+    const { bucket: home } = await getTestBucket('data');
+    const { log } = captureLogger();
+    const homeCtx = createRunContext({
+      env: RAW_ENV,
+      now: NOW,
+      bucket: home,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    const out = join(await tempDir(), 'absent');
+    const fetched = await fetchFieldReports(homeCtx, { out, dryRun: false });
+    expect(fetched).toEqual({ present: false, exports: 0 });
+    await expect(readdir(out)).rejects.toThrow();
+  });
+
+  it('push rejects a folder without a valid pull.json', async () => {
+    const { bucket: home } = await getTestBucket('data');
+    const { log } = captureLogger();
+    const homeCtx = createRunContext({
+      env: RAW_ENV,
+      now: NOW,
+      bucket: home,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    const empty = await tempDir();
+    await expect(pushFieldReports(homeCtx, { from: empty, dryRun: false })).rejects.toBeInstanceOf(
+      FieldReportsFromError,
+    );
   });
 });

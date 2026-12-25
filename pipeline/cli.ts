@@ -96,7 +96,12 @@ import {
   runFieldReports,
 } from './extract/field-reports.ts';
 import type { FieldReportRunResult } from './extract/field-reports.ts';
-import { PullSourceError, pullFieldReports } from './extract/field-reports-pull.ts';
+import {
+  PullSourceError,
+  fetchFieldReports,
+  pullFieldReports,
+  pushFieldReports,
+} from './extract/field-reports-pull.ts';
 import { LocalSecondPassError, runLocalSecondPass } from './extract/second-pass-local.ts';
 import type { BakeoffScore, LocalSecondPassResult } from './extract/second-pass-local.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
@@ -394,7 +399,7 @@ import { runOwnSpendingRaw } from './money/raw-own-spending.ts';
 import { runNoticesRaw } from './money/fec-notices.ts';
 import { runSpendingPurposesDraft } from './money/spending-purposes-draft.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
-import { pullMoneyExports } from './money/exports-pull.ts';
+import { fetchMoneyExports, pullMoneyExports, pushMoneyExports } from './money/exports-pull.ts';
 import { moneyWindowCommand } from './money/window-check.ts';
 import { runMoneyStateDraft } from './money/state/draft.ts';
 import { moneyStateCommand } from './money/state/run.ts';
@@ -3381,6 +3386,88 @@ const fieldReportsPullCommand: Command = {
       }
       throw error;
     }
+  },
+};
+
+const FIELD_REPORTS_PUSH_USAGE = 'field-reports push --from <dir> [--dry-run]';
+
+/**
+ * `field-reports push`: uploads a folder written by `field-reports pull` into the pipeline's home
+ * bucket so staging jobs can fetch it without holding production credentials or public artifacts.
+ */
+const fieldReportsPushCommand: Command = {
+  name: 'field-reports push',
+  usage: FIELD_REPORTS_PUSH_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    const usageError = (message: string): Promise<number> => {
+      console.error(message);
+      console.error(`usage: pnpm run pipeline ${FIELD_REPORTS_PUSH_USAGE}`);
+      return Promise.resolve(2);
+    };
+    if (args.states !== null || [...args.flags.keys()].some((flag) => flag !== 'from')) {
+      return usageError('field-reports push takes --from and --dry-run only');
+    }
+    if (typeof folderFlag(args, 'from') !== 'string') {
+      return usageError('field-reports push needs --from <dir>');
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const from = folderFlag(args, 'from');
+    if (typeof from !== 'string') {
+      return 2;
+    }
+    try {
+      const result = await pushFieldReports(ctx, { from, dryRun: args.dryRun });
+      console.log(
+        `field-reports push: ${String(result.exports)} exports, ${String(result.rows)} rows, ${String(result.invalidRows)} invalid, ${String(result.deleted)} deleted`,
+      );
+      return 0;
+    } catch (error) {
+      if (error instanceof FieldReportsFromError) {
+        console.error(`field-reports push: ${error.name}, --from holds no pull.json of a pull`);
+        return 2;
+      }
+      throw error;
+    }
+  },
+};
+
+const FIELD_REPORTS_FETCH_USAGE = 'field-reports fetch --out <dir> [--dry-run]';
+
+/**
+ * `field-reports fetch`: downloads pushed field-report exports from the home bucket into `--out`
+ * for `field-reports --from`.
+ */
+const fieldReportsFetchCommand: Command = {
+  name: 'field-reports fetch',
+  usage: FIELD_REPORTS_FETCH_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    const usageError = (message: string): Promise<number> => {
+      console.error(message);
+      console.error(`usage: pnpm run pipeline ${FIELD_REPORTS_FETCH_USAGE}`);
+      return Promise.resolve(2);
+    };
+    if (args.states !== null || [...args.flags.keys()].some((flag) => flag !== 'out')) {
+      return usageError('field-reports fetch takes --out and --dry-run only');
+    }
+    if (typeof folderFlag(args, 'out') !== 'string') {
+      return usageError('field-reports fetch needs --out <dir>');
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const out = folderFlag(args, 'out');
+    if (typeof out !== 'string') {
+      return 2;
+    }
+    const result = await fetchFieldReports(ctx, { out, dryRun: args.dryRun });
+    console.log(
+      `field-reports fetch: present=${String(result.present)} exports=${String(result.exports)}`,
+    );
+    return 0;
   },
 };
 
@@ -6603,6 +6690,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     secondPassCommand,
     fieldReportsCommand,
     fieldReportsPullCommand,
+    fieldReportsPushCommand,
+    fieldReportsFetchCommand,
     legistarDiscoverCommand(),
     ownerSavesLoadCommand,
     ownerSavesListCommand,
@@ -6630,6 +6719,8 @@ const MONEY_BUNDLE_USAGE =
   'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--form-recovery backfill] [--dry-run]';
 const MONEY_WINDOW_USAGE = 'money-window --days <n>';
 const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
+const MONEY_EXPORTS_PUSH_USAGE = 'money-exports push --from <dir>';
+const MONEY_EXPORTS_FETCH_USAGE = 'money-exports fetch --out <dir>';
 // `<ST>` is a state code or a local scope `<ST>-<LOCAL>` (money-state reads either).
 const MONEY_STATE_USAGE = 'money-state --state <ST|all>';
 const MONEY_STATE_DRAFT_USAGE = 'money-state --state <ST> --draft --out <dir>';
@@ -7013,6 +7104,7 @@ function moneyCommands(): Command[] {
       name: 'money-exports pull',
       usage: MONEY_EXPORTS_USAGE,
       needsFetcher: () => false,
+      leavesNoRecord: () => true,
       beforeEnv: (args) =>
         moneyUsage(
           args,
@@ -7026,6 +7118,46 @@ function moneyCommands(): Command[] {
           return 2;
         }
         await pullMoneyExports(ctx, { out });
+        return 0;
+      },
+    },
+    {
+      name: 'money-exports push',
+      usage: MONEY_EXPORTS_PUSH_USAGE,
+      needsFetcher: () => false,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_EXPORTS_PUSH_USAGE,
+          ['from'],
+          () => typeof folderFlag(args, 'from') === 'string',
+        ),
+      async run(ctx, args) {
+        const from = folderFlag(args, 'from');
+        if (typeof from !== 'string') {
+          return 2;
+        }
+        await pushMoneyExports(ctx, { from });
+        return 0;
+      },
+    },
+    {
+      name: 'money-exports fetch',
+      usage: MONEY_EXPORTS_FETCH_USAGE,
+      needsFetcher: () => false,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_EXPORTS_FETCH_USAGE,
+          ['out'],
+          () => typeof folderFlag(args, 'out') === 'string',
+        ),
+      async run(ctx, args) {
+        const out = folderFlag(args, 'out');
+        if (typeof out !== 'string') {
+          return 2;
+        }
+        await fetchMoneyExports(ctx, { out });
         return 0;
       },
     },
@@ -7207,11 +7339,11 @@ function packSummary(version: string, result: PackResult): string {
 const PACK_ALL = 'all';
 
 /**
- * `promote --version <v> (--from <dir> | --pack <dir> [--all])` (PIPE-promote): exactly one of
+ * `promote --version <v> (--from <dir> | --pack <dir> [--all])`: exactly one of
  * `--from` and `--pack`. `--from` promotes an artifact of any kind to the `DATA_*` bucket, leaving
- * no run record in it; `--pack` writes the artifact of a published full or filings version.
- * `--dry-run` runs steps 1 to 7 and prints the keys step 8 would upload, or counts what `--pack`
- * would write.
+ * no run record in it; `--pack` writes the artifact of a published full, filings, money or records
+ * version. `--dry-run` runs steps 1 to 7 and prints the keys step 8 would upload, or counts what
+ * `--pack` would write.
  */
 function promoteCommand(): Command {
   const usageError = (message: string): Promise<number> => {
@@ -7239,9 +7371,6 @@ function promoteCommand(): Command {
       }
       if ((from === undefined) === (pack === undefined)) {
         return usageError('promote needs exactly one of --from <dir> and --pack <dir>');
-      }
-      if (pack !== undefined && !/-(full|filings)$/.test(version)) {
-        return usageError('a version of this kind is promoted with --from only');
       }
       const all = args.flags.get(PACK_ALL);
       if (all !== undefined && (all !== SWITCH_ON || pack === undefined)) {

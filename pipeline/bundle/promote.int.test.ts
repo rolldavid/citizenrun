@@ -1164,4 +1164,137 @@ describe('promote --pack', () => {
       files: (dry.status === 'packed' ? dry.files : 0) + 1,
     });
   });
+
+  it('packs and promotes a money version from home to production, and a second run uploads 0', async () => {
+    const { home, target } = await setup();
+    const dir = await tempDir();
+    const dry = await packFromBucket(contextFor(home).ctx, {
+      version: VERSION,
+      dir,
+      all: false,
+      dryRun: true,
+    });
+    expect(dry).toMatchObject({ status: 'packed', complete: true });
+    expect(await readdir(dir)).toEqual([]);
+
+    const packed = await packFromBucket(contextFor(home).ctx, {
+      version: VERSION,
+      dir,
+      all: false,
+    });
+    expect(packed).toMatchObject({
+      status: 'packed',
+      complete: true,
+      // Written artifact adds pipeline-total.json and labels-total.json.
+      files: (dry.status === 'packed' ? dry.files : 0) + 2,
+    });
+
+    const first = await promote(target, VERSION, dir);
+    expect(first).toMatchObject({
+      status: 'promoted',
+      pointers: ['money.json'],
+      totalCopied: true,
+    });
+    expect(await target.getJson(POINTER, KindPointerSchema)).toMatchObject({
+      kind: 'money',
+      version: VERSION,
+    });
+    const second = await promote(target, VERSION, dir);
+    expect(second).toMatchObject({ status: 'promoted', uploaded: 0, pointers: [] });
+  });
+
+  it('packs and promotes a records version (including document texts) from home to production, and a second run uploads 0', async () => {
+    const { home, target, manifest } = await setupRecords();
+    const docTextPath = 'document_texts/US.ndjson.gz';
+    const docBytes = encodeNdjsonGz([{ document_key: 'us-doc-1', text: 'fixture text' }]);
+    await home.putBytes(
+      bucketKeys.bundleFile(RECORDS_VERSION, docTextPath),
+      docBytes,
+      'application/gzip',
+    );
+    const updatedManifest: KindManifest = {
+      ...manifest,
+      document_texts: [
+        {
+          path: docTextPath,
+          sha256: sha256Of(docBytes),
+          bytes: docBytes.byteLength,
+        },
+      ],
+    };
+    await home.putJson(RECORDS_MANIFEST_KEY, updatedManifest, KindManifestSchema);
+
+    const dir = await tempDir();
+    const dry = await packFromBucket(contextFor(home).ctx, {
+      version: RECORDS_VERSION,
+      dir,
+      all: false,
+      dryRun: true,
+    });
+    expect(dry).toMatchObject({ status: 'packed', complete: true });
+    expect(await readdir(dir)).toEqual([]);
+
+    const packed = await packFromBucket(contextFor(home).ctx, {
+      version: RECORDS_VERSION,
+      dir,
+      all: false,
+    });
+    expect(packed).toMatchObject({
+      status: 'packed',
+      complete: true,
+      files: (dry.status === 'packed' ? dry.files : 0) + 2,
+    });
+
+    const first = await promote(target, RECORDS_VERSION, dir);
+    expect(first).toMatchObject({
+      status: 'promoted',
+      pointers: ['records.json'],
+      totalCopied: true,
+    });
+    expect(await target.getJson(RECORDS_POINTER, KindPointerSchema)).toMatchObject({
+      kind: 'records',
+      version: RECORDS_VERSION,
+    });
+    expect(await target.head(bucketKeys.bundleFile(RECORDS_VERSION, docTextPath))).not.toBeNull();
+    const second = await promote(target, RECORDS_VERSION, dir);
+    expect(second).toMatchObject({ status: 'promoted', uploaded: 0, pointers: [] });
+  });
+
+  it('packs and promotes a filings version from home to production, and a second run uploads 0', async () => {
+    const { home, production } = await promotedHome();
+    const unused = await tempDir();
+    await publishFilings(home, unused);
+    const dir = await tempDir();
+    const packed = await packFromBucket(contextFor(home).ctx, {
+      version: FILINGS_VERSION,
+      dir,
+      all: false,
+    });
+    expect(packed).toMatchObject({ status: 'packed', complete: true });
+    const first = await promote(production, FILINGS_VERSION, dir);
+    expect(first).toMatchObject({
+      status: 'promoted',
+      uploaded: 2,
+      pointers: ['filings.json'],
+    });
+    const second = await promote(production, FILINGS_VERSION, dir);
+    expect(second).toMatchObject({ status: 'promoted', uploaded: 0, pointers: [] });
+  });
+
+  it('refuses an absent or broken money or records version', async () => {
+    const { home } = await setup();
+    const { ctx } = contextFor(home);
+    const dir = await tempDir();
+    expect(
+      await packFromBucket(ctx, { version: '20261211T120000Z-money', dir, all: false }),
+    ).toEqual({ status: 'refused', reason: 'not_published' });
+    expect(
+      await packFromBucket(ctx, { version: '20261211T120000Z-records', dir, all: false }),
+    ).toEqual({ status: 'refused', reason: 'not_published' });
+    await home.delete([ATTRIBUTION_KEY]);
+    expect(await packFromBucket(ctx, { version: VERSION, dir, all: false })).toEqual({
+      status: 'refused',
+      reason: 'artifact_invalid',
+    });
+  });
 });
