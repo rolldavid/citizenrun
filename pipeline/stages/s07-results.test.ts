@@ -421,15 +421,82 @@ describe('results shrink guard and failed-year retention', () => {
     expect(checkResultsShrink('ZZ', 950, 1_000).passed).toBe(true);
   });
 
-  it('credits rows withheld by the winner guard separately in the shrink check', () => {
+  it('credits only refused or bad-label rows held by the previous output, and blocks later real drops', () => {
+    const cleanRow = (key: string): Pick<BResult, 'source_key' | 'candidates'> => ({
+      source_key: key,
+      candidates: [{ name: 'Fixture Candidate', party: null, votes: 100, winner: true }],
+    });
+    const badLabelRow = (key: string): Pick<BResult, 'source_key' | 'candidates'> => ({
+      source_key: key,
+      candidates: [{ name: 'Rejected write-ins', party: null, votes: 12, winner: true }],
+    });
+
+    const cleanKeys = Array.from(
+      { length: 822 },
+      (_, i) => `mi-clean-${String(i)}|2026-11-03|general|`,
+    );
+    const badKeys = Array.from({ length: 83 }, (_, i) => `mi-bad-${String(i)}|2026-11-03|general|`);
+    const guardKeys = Array.from(
+      { length: 83 },
+      (_, i) => `mi-guard-${String(i)}|2026-11-03|general|`,
+    );
+
+    // Without credit, dropping 905 -> 822 fails.
     expect(resultsShrinkCheck('MI', 822, 905).passed).toBe(false);
-    const credited = resultsShrinkCheck('MI', 822, 905, 83);
-    expect(credited.passed).toBe(true);
-    expect(credited.detail).toBe('state=MI rows=822 refused_by_guard=83 previous=905 drop=0');
-    // Genuine shrink beyond guard-refused rows still blocks.
-    const realDrop = resultsShrinkCheck('MI', 700, 905, 83);
-    expect(realDrop.passed).toBe(false);
-    expect(realDrop.detail).toBe('state=MI rows=700 refused_by_guard=83 previous=905 drop=122');
+
+    // First run after filtering previously-stored "Rejected write-ins" rows: previous output held
+    // all 83 bad-label rows, so crediting them passes the shrink check.
+    const previousWithBadLabels = [...cleanKeys.map(cleanRow), ...badKeys.map(badLabelRow)];
+    const firstFilterRun = resultsShrinkCheck('MI', 822, 905, {
+      refusedKeys: [],
+      currentKeys: new Set(cleanKeys),
+      previousRows: previousWithBadLabels,
+    });
+    expect(firstFilterRun.passed).toBe(true);
+    expect(firstFilterRun.detail).toBe('state=MI rows=822 refused_by_guard=83 previous=905 drop=0');
+
+    // First run after guard refuses 83 rows that the previous output actually held: passes.
+    const previousWithGuardRows = [...cleanKeys.map(cleanRow), ...guardKeys.map(cleanRow)];
+    const firstGuardRun = resultsShrinkCheck('MI', 822, 905, {
+      refusedKeys: guardKeys,
+      currentKeys: new Set(cleanKeys),
+      previousRows: previousWithGuardRows,
+    });
+    expect(firstGuardRun.passed).toBe(true);
+    expect(firstGuardRun.detail).toBe('state=MI rows=822 refused_by_guard=83 previous=905 drop=0');
+
+    // Genuine drop alongside previously-held refused rows still blocks.
+    const realDropWithCredit = resultsShrinkCheck('MI', 700, 905, {
+      refusedKeys: guardKeys,
+      currentKeys: new Set(cleanKeys.slice(0, 700)),
+      previousRows: previousWithGuardRows,
+    });
+    expect(realDropWithCredit.passed).toBe(false);
+    expect(realDropWithCredit.detail).toBe(
+      'state=MI rows=700 refused_by_guard=83 previous=905 drop=122',
+    );
+
+    // Subsequent run: previous output now holds only the 822 clean rows (no bad labels or refused
+    // keys). When 82 real rows vanish (822 -> 740) while the same 83 bad keys are refused again,
+    // zero rows are credited and the shrink check MUST block.
+    const previousCleanOnly = cleanKeys.map(cleanRow);
+    const secondRunRealDrop = resultsShrinkCheck('MI', 740, 822, {
+      refusedKeys: [...guardKeys, ...badKeys],
+      currentKeys: new Set(cleanKeys.slice(0, 740)),
+      previousRows: previousCleanOnly,
+    });
+    expect(secondRunRealDrop.passed).toBe(false);
+    expect(secondRunRealDrop.detail).toBe('state=MI rows=740 previous=822 drop=82');
+
+    // A refused key that still exists in the new output (e.g. kept from another source) is never
+    // double-credited.
+    const doubleCreditAttempt = resultsShrinkCheck('MI', 740, 822, {
+      refusedKeys: cleanKeys.slice(0, 83),
+      currentKeys: new Set(cleanKeys.slice(0, 740)),
+      previousRows: previousCleanOnly,
+    });
+    expect(doubleCreditAttempt.passed).toBe(false);
+    expect(doubleCreditAttempt.detail).toBe('state=MI rows=740 previous=822 drop=82');
   });
 
   function stageWriter(

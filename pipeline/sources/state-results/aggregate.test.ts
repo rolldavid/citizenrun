@@ -369,25 +369,135 @@ describe('resolveContestMagnitude', () => {
 });
 
 describe('choiceRole', () => {
-  it('knows the exports’ write-in lines and count lines', () => {
-    expect(choiceRole('Write-In (Miscellaneous)')).toBe('aggregate_writein');
-    expect(choiceRole('Miscellaneous (Write-In)')).toBe('aggregate_writein');
-    expect(choiceRole('Unassigned write-ins')).toBe('aggregate_writein');
-    expect(choiceRole('Unassigned Write-In')).toBe('aggregate_writein');
-    expect(choiceRole('WRITE-IN')).toBe('aggregate_writein');
-    expect(choiceRole('Write-in')).toBe('aggregate_writein');
-    expect(choiceRole('Write-Ins')).toBe('aggregate_writein');
-    expect(choiceRole('Write-in Votes')).toBe('aggregate_writein');
-    expect(choiceRole('Write-In Vote')).toBe('aggregate_writein');
-    expect(choiceRole('Rejected write-ins')).toBe('non_vote');
-    expect(choiceRole('Rejected Write-In')).toBe('non_vote');
-    expect(choiceRole('Invalid write-ins')).toBe('non_vote');
-    expect(choiceRole('Invalid Write-In')).toBe('non_vote');
-    expect(choiceRole('Total Votes Cast')).toBe('non_vote');
-    expect(choiceRole('Total Ballots Cast')).toBe('non_vote');
-    expect(choiceRole('Vi Lyles')).toBe('candidate');
-    expect(choiceRole('Jane Doe (Write-in)')).toBe('candidate');
-    expect(choiceRole('Write-In: Jane Doe')).toBe('candidate');
+  it('knows the exports’ write-in lines, non-vote lines, and count lines without touching real names', () => {
+    // Aggregate write-in lines (excluded from candidates, counted in writeInTotal / total_votes)
+    for (const label of [
+      'Write-In (Miscellaneous)',
+      'Miscellaneous (Write-In)',
+      'Unassigned write-ins',
+      'Unassigned Write-In',
+      'Unresolved Write-In',
+      'Unresolved Write-Ins',
+      'WRITE-IN',
+      'Write-in',
+      'Write-Ins',
+      'Write-in Votes',
+      'Write-In Vote',
+      'Total Write-Ins',
+      'Write-In Totals',
+      'Other Write-Ins',
+      'All Write-Ins',
+      'Qualified Write-Ins',
+      'Certified Write-Ins',
+      'Official Write-In',
+      'Write-In Candidates',
+      'Write-In Names',
+      'Write-In Lines',
+      'Write-In Scattered',
+      'Write-In Not Assigned',
+      'Write-In Nonpartisan',
+      'Write-In 1',
+      'Write-In W',
+      '*Write-In*',
+      'Scatter',
+      'Scattered',
+      'Scattering',
+      'Scatterings',
+      'Misc.',
+      'Miscellaneous',
+      'Other',
+      'Others',
+      'All Others',
+    ]) {
+      expect(choiceRole(label), label).toBe('aggregate_writein');
+    }
+
+    // Non-vote lines (excluded from winner selection AND excluded from vote totals)
+    for (const label of [
+      'Rejected write-ins',
+      'Rejected Write-In',
+      'Invalid write-ins',
+      'Invalid Write-In',
+      'Write-In Invalid',
+      'Write-in Invalid/Fictitious',
+      'Write-In Invalid/Ficticious',
+      'Write-In Nonsense',
+      'Write-In Blank',
+      'Write-In (Invalid)',
+      'Write-In (Rejected)',
+      'Unqualified Write-In',
+      'Unqualified Write-Ins',
+      'Uncertified Write-In',
+      'Uncertified Write-Ins',
+      'No Write-In',
+      'No Write-Ins',
+      'Overvote',
+      'Overvotes',
+      'Over-Votes',
+      'Undervote',
+      'Undervotes',
+      'Under Votes',
+      'Blank',
+      'Blanks',
+      'Blank Votes',
+      'Blank Ballots',
+      'Spoiled',
+      'Void',
+      'None of the Above',
+      'None of These Candidates',
+      'No Vote',
+      'No Votes',
+      'No Preference',
+      'No Nomination',
+      'No Candidate',
+      'No Candidates Filed',
+      'No Valid Petitions Filed',
+      'No Other Valid Candidates Filed',
+      'Invalid',
+      'Invalid 1',
+      'Not Valid',
+      'Not Qualified',
+      'Not Qualified 2',
+      'Not Assigned',
+      'Uncommitted',
+      'Withdrawn',
+      'Disqualified',
+      'Candidate',
+      'Unknown Candidate',
+      'Unresolved',
+      'Polling Place Total',
+      'Machine/Polling Place Total',
+      'Total',
+      'Totals',
+      'Total Votes',
+      'Total Votes Cast',
+      'Total Ballots Cast',
+      'Same Day Registration',
+      'Same Day Registration (SDR)',
+      'Contest Total',
+      'Affidavit',
+      'Public Counter',
+    ]) {
+      expect(choiceRole(label), label).toBe('non_vote');
+    }
+
+    // Real person names (including surname traps and named write-ins) stay candidates
+    for (const name of [
+      'Vi Lyles',
+      'Jane Doe (Write-in)',
+      'Write-In: Jane Doe',
+      'John Blank',
+      'Rebecca Blanks',
+      'Sarah Early',
+      'David Levy',
+      'James Bond',
+      'Una Smith',
+      'Totalia Perez',
+      'Mary Other',
+      'Robert Void',
+    ]) {
+      expect(choiceRole(name), name).toBe('candidate');
+    }
   });
 });
 

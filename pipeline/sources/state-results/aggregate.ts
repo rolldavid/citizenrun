@@ -20,14 +20,18 @@ const EXPORT_WRITEIN_LINE =
  * line (counted in the total only, never a candidate), or a candidate.
  */
 export function choiceRole(choice: string): 'candidate' | 'non_vote' | 'aggregate_writein' {
-  const trimmed = choice.trim().replace(/\s+/gu, ' ');
+  const trimmed = choice.normalize('NFKC').trim().replace(/\s+/gu, ' ');
   if (EXPORT_NON_VOTE_LINE.test(trimmed)) {
     return 'non_vote';
+  }
+  const base = nameRole(trimmed);
+  if (base !== 'candidate') {
+    return base;
   }
   if (EXPORT_WRITEIN_LINE.test(trimmed)) {
     return 'aggregate_writein';
   }
-  return nameRole(trimmed);
+  return 'candidate';
 }
 
 function byteOrder(a: string, b: string): number {

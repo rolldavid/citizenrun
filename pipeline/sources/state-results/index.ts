@@ -319,6 +319,8 @@ export type StateResultsOutcome = {
   readonly coverage: Coverage;
   /** Export rows withheld by the suspicious-winner guard in this run. */
   readonly refusedByGuard?: number;
+  /** Source keys of export rows withheld by the suspicious-winner guard in this run. */
+  readonly refusedByGuardKeys?: readonly string[];
 };
 
 /** A source's election-night reading (data/sources.yaml `election_night_reads`, D-945): its poll-closing hour, or null. */
@@ -513,6 +515,7 @@ type Counts = {
   tooMany: number;
   tie: number;
   refusedByGuard: number;
+  refusedByGuardKeys: Set<string>;
 };
 
 /** One year's counts of a state's results exports (A1, history mode). */
@@ -892,6 +895,7 @@ function rowsOfDate(input: {
       if (badEntries.length > 0) {
         refusedSuspicious += 1;
         counts.refusedByGuard += 1;
+        counts.refusedByGuardKeys.add(row.source_key);
         counts.mapped -= 1;
         counts.unplaced.unresolved += 1;
         counts.unmapped += 1;
@@ -1018,6 +1022,7 @@ async function runSource(
     tooMany: 0,
     tie: 0,
     refusedByGuard: 0,
+    refusedByGuardKeys: new Set<string>(),
   };
   const years = new Map<string, YearTally>();
   const done = (
@@ -1422,6 +1427,11 @@ export async function runStateResults(
   }
   const total = checkOf(`results_export:${state}`, runs);
   const refusedByGuard = runs.reduce((sum, run) => sum + run.counts.refusedByGuard, 0);
+  const refusedByGuardKeys = [
+    ...new Set(
+      runs.flatMap((run) => [...run.counts.refusedByGuardKeys]).filter((key) => !rows.has(key)),
+    ),
+  ].sort(byteOrder);
   return {
     rows: sorted,
     datasets,
@@ -1437,5 +1447,6 @@ export async function runStateResults(
     })),
     coverage: total.coverage,
     refusedByGuard,
+    refusedByGuardKeys,
   };
 }

@@ -1287,6 +1287,7 @@ describe('results stage winner guard and shared-district guard', () => {
     });
     expect(outcome.rows).toEqual([]);
     expect(outcome.refusedByGuard).toBe(1);
+    expect(outcome.refusedByGuardKeys).toEqual(['pa-fixtureville-city-mayor|2023-11-07|general|']);
     const warn = lines.find((line) => line.parsed['event'] === 'results_export.suspicious_winner');
     expect(warn?.parsed).toMatchObject({
       event: 'results_export.suspicious_winner',
