@@ -5,6 +5,7 @@ import {
   clipText,
   fitNumber,
   fitOneLine,
+  fitTitle,
   fitWrapped,
   layoutText,
   measureText,
@@ -62,6 +63,78 @@ describe('layout text', () => {
       lines: ['Soil and Water', 'Conservation', 'District', 'Supervisor'],
       cut: false,
     });
+  });
+
+  it('takes a smaller size before it cuts a word of a common title', () => {
+    const fit = (title: string): ReturnType<typeof fitWrapped> =>
+      fitWrapped(title, 'title', CANVAS.type.title, 484);
+    // "Representative," and "Commissioners," are wider than the column at 64.
+    expect(fit('State Representative, District 22')).toEqual({
+      size: 60,
+      lines: ['State', 'Representative,', 'District 22'],
+      cut: false,
+    });
+    expect(fit('U.S. Representative, Congressional District 1')).toEqual({
+      size: 60,
+      lines: ['U.S.', 'Representative,', 'Congressional', 'District 1'],
+      cut: false,
+    });
+    expect(fit('Board of County Commissioners, District 2')).toMatchObject({
+      size: 60,
+      cut: false,
+    });
+    // Words still wider than that, and titles that need a fifth line.
+    for (const title of [
+      "Fixture County Commonwealth's Attorney",
+      'Fixture County Tax Assessor-Collector',
+      'Fixture County Republican Party Precinct Committeeperson',
+      'Fixture Regional Water and Sanitation District Board Members',
+      'Fixture Wren County School District Board of Education, District 4',
+    ]) {
+      expect(fit(title), title).toMatchObject({ size: 50, cut: false });
+    }
+  });
+
+  it('ends a title too long for its steps after a whole word, and keeps its seat', () => {
+    const steps = [
+      [64, 2],
+      [50, 3],
+    ] as const;
+    expect(fitTitle('County Treasurer', steps, 484)).toEqual({
+      size: 64,
+      lines: ['County', 'Treasurer'],
+      cut: false,
+    });
+    expect(
+      fitTitle('Fixture County School District Board of Education, District 4', steps, 484),
+    ).toEqual({ size: 50, lines: ['Fixture County', 'School District…', 'District 4'], cut: true });
+    // A seat with no comma before it is one too.
+    expect(
+      fitTitle('Fixture County School District Board of Education Seat 4B', steps, 484).lines.at(
+        -1,
+      ),
+    ).toBe('Seat 4B');
+    // No comma or dash stands before the ellipsis.
+    expect(
+      fitTitle('Fixture County School District, Board of Education of the Whole County', steps, 484)
+        .lines,
+    ).toEqual(['Fixture County', 'School District,', 'Board of…']);
+  });
+
+  it('breaks a title at a hyphen only where a word is wider than the line', () => {
+    const steps = [[50, 3]] as const;
+    expect(fitTitle('Fixture-Riverbend-Northern Schools', steps, 484)).toEqual({
+      size: 50,
+      lines: ['Fixture-Riverbend-', 'Northern Schools'],
+      cut: false,
+    });
+    expect(fitTitle('Clerk-Treasurer', steps, 484).lines).toEqual(['Clerk-Treasurer']);
+    // A single word with no place to break is still cut, and its line fits.
+    const { lines, cut } = fitTitle('W'.repeat(40), steps, 484);
+    expect(cut).toBe(true);
+    expect(lines).toHaveLength(1);
+    expect(measureText(lines[0] ?? '', { face: 'title', size: 50 })).toBeLessThanOrEqual(484);
+    expect(fitTitle('', steps, 484)).toEqual({ size: 50, lines: [], cut: false });
   });
 
   it('takes the first step that fits', () => {

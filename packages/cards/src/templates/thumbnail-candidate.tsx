@@ -28,7 +28,7 @@ const PHOTO_HEIGHT = 842;
 export function CandidateThumbnailCanvas(props: CandidateThumbnailCanvasProps): JSX.Element {
   const { model, colors, width } = props;
   const { words, initials } = CANVAS.type.gridTile;
-  const name = layoutTileTitle(model.name, PHOTO_HEIGHT);
+  const name = layoutTileTitle(model.name, PHOTO_HEIGHT, CANVAS.type.gridTile.name);
   return (
     <Frame width={width}>
       <Rect x={0} y={0} width={CANVAS.width} height={CANVAS.height} fill={colors.surface} />
@@ -63,7 +63,7 @@ export function CandidateThumbnailCanvas(props: CandidateThumbnailCanvasProps): 
           ink={colors.onTintBlue}
         />
       )}
-      <TileTitle lines={name.lines} fill={colors.text} />
+      <TileTitle title={name} fill={colors.text} />
       <CanvasText
         x={TILE_MARGIN}
         y={name.under}
