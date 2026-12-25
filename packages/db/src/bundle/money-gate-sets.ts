@@ -40,7 +40,7 @@ export class MoneyGateTimeoutError extends Error {
   /** The gate's detail in the bundle's stats, in plain words. */
   get detail(): string {
     const minutes = Math.round((this.limitMs / 60_000) * 100) / 100;
-    return `not judged: the check was stopped after ${String(minutes)} minutes; reload this edition once the check is faster`;
+    return `not judged: the check was stopped after ${String(minutes)} minutes`;
   }
 }
 
@@ -80,8 +80,9 @@ export async function withGateLimit<T>(
       return answer;
     });
   } catch (error) {
-    // Canceled before the limit is someone's cancel request, which is not a slow check.
-    if (isCanceled(error) && performance.now() - startedAt >= limitMs) {
+    // Canceled before the limit is someone's cancel request, which is not a slow check. The database
+    // times the limit on its own clock, which can differ from this one by a few milliseconds.
+    if (isCanceled(error) && performance.now() - startedAt >= limitMs * 0.99) {
       throw new MoneyGateTimeoutError(gate, limitMs);
     }
     throw error;
