@@ -58,7 +58,7 @@ statewide:
       max_cents: 24725000
       source_url: 'https://le.utah.gov/xcode/Title67/Chapter8/C67-8-S2_2026031320260313.pdf'
       quote: 'a judicial salary for a judge of a court of record shall be based on the following percentage of the salary for a district court judge: (a) 100% for a juvenile court judge; (b) 100% for a Business and Chancery Court judge; (c) 105% for a Constitutional Court judge if Title 78A, Chapter 5b, Constitutional Court, takes effect as described in Section 78A-5b-102; (d) 105% for a Court of Appeals judge; and (e) 110% for a Supreme Court justice.'
-      citation: 'Utah Code § 67-8-2(2)(e) and 2026 S.B. 8, item 175 (110% of ,750 district court judge salary = ,225, rounded to nearest )'
+      citation: 'Utah Code § 67-8-2(2)(e) and 2026 S.B. 8, item 175 (110% of $224,750 district court judge salary = $247,225, rounded to nearest $50)'
     benefits: null
     eligibility:
       - kind: 'min_age'

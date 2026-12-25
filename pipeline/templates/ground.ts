@@ -15,11 +15,18 @@ import { templateTransport } from './transport.ts';
 import { statuteHtml } from './il-law.ts';
 import { assertNever } from '@citizenrun/shared';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
+import { DocxUnreadable, extractDocxText } from '../crawlers/text-docx.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
 import { extractRtfText } from '../crawlers/text-rtf.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
+import {
+  loadSecondPublisherCorpus,
+  matchSecondPublisherQuote,
+  SECOND_PUBLISHER_STATES,
+} from './second-publisher.ts';
+import type { SecondPublisherCorpus, SecondPublisherLookup } from './second-publisher.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
@@ -232,6 +239,14 @@ function isIncompleteBrowserHtml(
   return group.every(({ node }) => !isQuoteGrounded(node.quote, keys));
 }
 
+function isDocxUrl(raw: string): boolean {
+  try {
+    return new URL(raw).pathname.toLowerCase().endsWith('.docx');
+  } catch {
+    return false;
+  }
+}
+
 async function pageText(
   ctx: RunContext,
   result: Extract<FetchResult, { kind: 'ok' }>,
@@ -240,7 +255,25 @@ async function pageText(
   if (body === null) {
     return { kind: 'none', reason: 'fetch_error' };
   }
-  switch (mediaType(result.contentType)) {
+  const media = mediaType(result.contentType);
+  if (
+    media === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+    ((media === 'application/zip' || media === 'application/octet-stream' || media === '') &&
+      isDocxUrl(result.finalUrl))
+  ) {
+    try {
+      const text = await extractDocxText(body);
+      return text.trim().length > 0
+        ? { kind: 'text', text }
+        : { kind: 'none', reason: 'unsupported_type' };
+    } catch (error) {
+      if (error instanceof DocxUnreadable) {
+        return { kind: 'none', reason: 'unsupported_type' };
+      }
+      throw error;
+    }
+  }
+  switch (media) {
     case 'text/html':
     case 'application/xhtml+xml':
       return {
@@ -337,6 +370,8 @@ export async function groundCited(
     readonly browserRules?: Map<GroundItem, GroundedMark>;
     /** A policy refusal, redirect, missing page or unreadable response never qualifies. */
     readonly outages?: Set<string>;
+    /** Optional second law publisher corpus loader for the 9 covered states when primary fetch fails. */
+    readonly secondPublisher?: SecondPublisherLookup;
   },
 ): Promise<Record<string, GroundedMark>> {
   const byUrl = new Map<string, GroundItem[]>();
@@ -358,6 +393,18 @@ export async function groundCited(
       ? await readHawaiiSalaryPages(ctx)
       : null;
   let njStatutesCache: Promise<NjStatutesFetch> | null = null;
+  let secondCorpusLoaded = false;
+  let secondCorpus: SecondPublisherCorpus | null = null;
+  const getSecondCorpus = async (): Promise<SecondPublisherCorpus | null> => {
+    if (secondCorpusLoaded) return secondCorpus;
+    secondCorpusLoaded = true;
+    if (opts.state === null || !SECOND_PUBLISHER_STATES.has(opts.state.toUpperCase())) {
+      return null;
+    }
+    const loader = opts.secondPublisher ?? loadSecondPublisherCorpus;
+    secondCorpus = await loader(ctx, opts.state);
+    return secondCorpus;
+  };
   for (const [url, group] of byUrl) {
     if (isHawaiiReport(url)) {
       const text = report?.get(url);
@@ -622,6 +669,7 @@ export async function groundCited(
         marks[path] = { grounded: false, checked_at: null, text_sha256: null, reason: page.reason };
       }
     } else {
+      const corpus = await getSecondCorpus();
       for (const { path, node } of group) {
         const earlier = opts.previous?.[path];
         // Keep a negative check across outages so a second refusal cannot revive an older issue.
@@ -641,6 +689,38 @@ export async function groundCited(
             reason: earlier.reason,
           };
           continue;
+        }
+        // When the primary official host could not be opened, check the verified second law
+        // publisher inside the cited in-force section (never for strict calendar rulePaths, and
+        // never overwriting a newer official checked_at date with an older edition date).
+        if (corpus !== null && !opts.rulePaths?.has(path)) {
+          const fallbackMatch = matchSecondPublisherQuote(corpus, node);
+          if (fallbackMatch !== null) {
+            const hasNewerEarlier =
+              earlier !== undefined &&
+              earlier.grounded &&
+              earlier.source_url === node.source_url &&
+              earlier.quote === node.quote &&
+              earlier.checked_at !== null &&
+              earlier.checked_at > fallbackMatch.editionAt;
+            if (hasNewerEarlier) {
+              marks[path] = {
+                grounded: true,
+                checked_at: earlier.checked_at,
+                text_sha256: earlier.text_sha256,
+                reason: 'carried',
+              };
+            } else {
+              const sha = await storeText(ctx.bucket, fallbackMatch.sectionText);
+              marks[path] = {
+                grounded: true,
+                checked_at: fallbackMatch.editionAt,
+                text_sha256: sha,
+                reason: 'grounded',
+              };
+            }
+            continue;
+          }
         }
         marks[path] =
           earlier !== undefined &&

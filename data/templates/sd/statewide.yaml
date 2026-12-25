@@ -166,7 +166,7 @@ statewide:
       amount_cents: 14400000
       period: 'year'
       source_url: 'https://open.sd.gov/executive_salaries.aspx'
-      quote: 'Lt. Governor ,000.00'
+      quote: 'Lt. Governor $144,000.00'
       citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1'
     pay_range: null
     benefits: null

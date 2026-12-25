@@ -60,7 +60,7 @@ export const ElectRowSchema = z.strictObject({
   result_key: SourceKeySchema,
   election_date: IsoDateSchema,
   takes_office_on: IsoDateSchema.nullable(),
-  basis: z.enum(['cited_term_start', 'unknown_start']),
+  basis: z.enum(['cited_term_start', 'window_start', 'unknown_start']),
   source_url: SafeUrlSchema.nullable(),
   checked_at: IsoInstantSchema,
 });

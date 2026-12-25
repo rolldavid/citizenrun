@@ -104,19 +104,29 @@ function dayNumber(date: string): number {
   return Date.parse(`${date}T00:00:00.000Z`) / MS_PER_DAY;
 }
 
-function byStart(a: LegislatorRole, b: LegislatorRole): number {
-  const left = a.startDate ?? '';
-  const right = b.startDate ?? '';
-  return left < right ? -1 : left > right ? 1 : 0;
+function byChronology(a: LegislatorRole, b: LegislatorRole): number {
+  const leftEnd = a.endDate ?? '9999-12-31';
+  const rightEnd = b.endDate ?? '9999-12-31';
+  if (a.startDate !== null && b.startDate !== null && a.startDate !== b.startDate) {
+    return a.startDate < b.startDate ? -1 : 1;
+  }
+  if (leftEnd !== rightEnd) {
+    return leftEnd < rightEnd ? -1 : 1;
+  }
+  const leftStart = a.startDate ?? '';
+  const rightStart = b.startDate ?? '';
+  return leftStart < rightStart ? -1 : leftStart > rightStart ? 1 : 0;
 }
 
 /**
- * The legislator's current holding of the seat (PIPE-known-bodies step 5): the current role of
- * that chamber (`upper`, `lower` or `legislature`) and district on `today`, `since` the earliest
- * `start_date` of the unbroken run of roles in that chamber and district that ends with it, and
- * `termEnd` the current role's `end_date`. A role in another chamber or district, or a gap of more
- * than 31 days, breaks the run; a role in the run with no `start_date` leaves `since` null. Null
- * when no role of that chamber and district is current.
+ * The legislator's current holding of the seat: the current role of that chamber (`upper`,
+ * `lower` or `legislature`) and district on `today`, `since` the earliest `start_date` of the
+ * unbroken run of roles in that chamber (including prior district numbers after redistricting)
+ * that ends with it, and `termEnd` / `currentStart` from the current role. A role in another
+ * chamber or a gap of more than 31 days breaks the run; an unbroken earlier same-chamber role
+ * with no `start_date` leaves `since` null rather than misreporting the post-redistricting
+ * district date as the start of chamber service. Null when no role of that chamber and district
+ * is current.
  */
 export function legislatorTerms(
   person: LegislatorRoles,
@@ -124,26 +134,27 @@ export function legislatorTerms(
   district: string,
   today: string,
 ): { since: string | null; termEnd: string | null; currentStart: string | null } | null {
-  const seat = (role: LegislatorRole): boolean =>
-    role.type === chamber && role.district === district.trim();
-  const ordered = [...person.roles].sort(byStart);
+  const targetDistrict = district.trim();
+  const sameChamber = (role: LegislatorRole): boolean => role.type === chamber;
+  const sameSeat = (role: LegislatorRole): boolean =>
+    sameChamber(role) && role.district === targetDistrict;
+  const chamberRoles = person.roles.filter(sameChamber).sort(byChronology);
   let at = -1;
-  for (let i = 0; i < ordered.length; i += 1) {
-    const role = ordered[i];
-    if (role !== undefined && seat(role) && isCurrentRole(role, today)) {
+  for (let i = 0; i < chamberRoles.length; i += 1) {
+    const role = chamberRoles[i];
+    if (role !== undefined && sameSeat(role) && isCurrentRole(role, today)) {
       at = i;
     }
   }
-  const current = ordered[at];
+  const current = chamberRoles[at];
   if (current === undefined) {
     return null;
   }
   let first = current;
   for (let i = at - 1; i >= 0; i -= 1) {
-    const previous = ordered[i];
+    const previous = chamberRoles[i];
     if (
       previous === undefined ||
-      !seat(previous) ||
       previous.endDate === null ||
       first.startDate === null ||
       dayNumber(first.startDate) - dayNumber(previous.endDate) > ROLE_GAP_DAYS
