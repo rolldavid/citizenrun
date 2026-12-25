@@ -121,7 +121,9 @@ export function isPublicPartyReader(directory: string): boolean {
     trimmed !== '' &&
     trimmed !== 'unverified' &&
     trimmed !== MD_MANUAL.key &&
-    trimmed !== PA_DCED_OFFICIALS.key
+    trimmed !== PA_DCED_OFFICIALS.key &&
+    trimmed !== 'la-sos-dpec' &&
+    trimmed !== 'la-sos-rpec'
   );
 }
 
@@ -149,6 +151,7 @@ export function officialPartyLabel(row: DirectoryRow): Party | null {
     return null;
   }
   if (row.party === null) return null;
+  if (!isPublicPartyReader(row.directory)) return null;
   const rule = publicPartyRule(row.directory) ?? 'standard';
   return mapReaderParty(row.party, rule);
 }

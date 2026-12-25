@@ -211,7 +211,7 @@ export const SEARCH_FIXTURE_POWER_MAP: Readonly<Record<string, readonly FixtureL
   'public-power-governance': links(['public-power-board', 3], ['coop-board', 3]),
 };
 
-/** The 49 terms of the starting synonym list (L-search-synonyms). */
+/** The 36 terms of the starting synonym list (L-search-synonyms). */
 export const STARTING_SYNONYM_TERMS: readonly string[] = [
   'light',
   'power',
@@ -249,17 +249,4 @@ export const STARTING_SYNONYM_TERMS: readonly string[] = [
   'datacenter',
   'bike lanes',
   'potholes',
-  'marijuana',
-  'weed',
-  'cannabis',
-  'guns',
-  'gun control',
-  'firearms',
-  'abortion',
-  'reproductive rights',
-  'birth control',
-  'ice',
-  'border',
-  'deportation',
-  'immigrants',
 ];
