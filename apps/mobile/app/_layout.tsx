@@ -15,6 +15,7 @@ import { I18nextProvider, useTranslation } from 'react-i18next';
 
 import { FinishedActionSlot } from '@/features/auth/root';
 import { GetAppBarSlot } from '@/features/nudges/root';
+import { CreateDialogHost } from '@/features/post/root';
 import {
   AdultsOnlyScreen,
   AgreementsScreen,
@@ -56,11 +57,6 @@ import type { HeroKind } from '@/ui/transition';
 // The native splash stays up until the first screen has something to show. The root view-model lets it
 // go, or Home does where Home is that screen (D-195).
 void SplashScreen.preventAutoHideAsync();
-
-// SCR-create's dialog loads on demand, so nothing of the post feature enters the entry chunk (D-164).
-const CreateDialog = lazy(() =>
-  import('@/features/post').then((m) => ({ default: m.CreateDialog })),
-);
 
 // The list `?` opens loads the first time it is asked for, so its rows stay off every route's first
 // load (D-1076).
@@ -154,9 +150,7 @@ export default function RootLayout() {
                       <NavigationGuard />
                       <RootStack />
                       {vm.createDialogOpen ? (
-                        <Suspense fallback={null}>
-                          <CreateDialog onClose={vm.onCloseCreateDialog} />
-                        </Suspense>
+                        <CreateDialogHost onClose={vm.onCloseCreateDialog} />
                       ) : null}
                       <SignUpHost onPost={openPost} />
                       <FinishedActionSlot />
