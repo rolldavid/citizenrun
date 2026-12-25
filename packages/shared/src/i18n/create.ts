@@ -2,9 +2,9 @@ import { createInstance } from 'i18next';
 import type { i18n, Resource } from 'i18next';
 import { BRAND } from '../brand.ts';
 import { cycleLabel } from '../funding/window.ts';
-import { roundHalfAwayFromZero } from '../num/rounding.ts';
 import { formatDate } from './format/date.ts';
 import { formatMoney } from './format/money.ts';
+import { formatPercent } from './format/percent.ts';
 
 // The one place an i18next instance is made: the full root's createI18n (the API, the worker and
 // the tests) and the app entry's (whose record, funding and method catalogs load on demand) both
@@ -41,19 +41,11 @@ function cycleFormat(value: unknown): string {
     : '';
 }
 
-/** Basis points as a percentage with one decimal place, rounded half away from zero (L-rounding). */
+/** Basis points through formatPercent. */
 function percentFormat(value: unknown, lng: string | undefined): string {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    return '';
-  }
-  // Basis points / 10 are tenths of a percent; rounding those whole keeps 2665 from 26.649999.
-  const percent = roundHalfAwayFromZero(value / 10) / 10;
-  const number = new Intl.NumberFormat(lng ?? 'en', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-    useGrouping: true,
-  }).format(percent);
-  return `${number}%`;
+  return typeof value === 'number' && Number.isFinite(value)
+    ? formatPercent(value, lng ?? 'en')
+    : '';
 }
 
 /** What a caller may set on a new instance. */
