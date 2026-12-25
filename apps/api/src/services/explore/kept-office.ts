@@ -6,11 +6,6 @@ import type { OfficeSummary } from '@citizenrun/shared';
  * off, before the answer is given again; that holds from the next request on.
  */
 export function officeToKeep(office: OfficeSummary): OfficeSummary {
-  const {
-    featuredHolderSince: _since,
-    featuredHolderTermEnd: _termEnd,
-    ...fieldMeta
-  } = office.fieldMeta;
   return {
     ...office,
     featuredOfficeholder: null,
@@ -19,6 +14,10 @@ export function officeToKeep(office: OfficeSummary): OfficeSummary {
     featuredHolderTermEndedOn: null,
     featuredHolderParty: null,
     winLine: { ...office.winLine, money: null, record: null },
-    fieldMeta,
+    fieldMeta: {
+      ...office.fieldMeta,
+      featuredHolderSince: undefined,
+      featuredHolderTermEnd: undefined,
+    },
   };
 }
