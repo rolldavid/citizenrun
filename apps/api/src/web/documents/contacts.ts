@@ -5,7 +5,7 @@ import type { PlaceholderValues } from './render.ts';
 /**
  * The placeholder values with the fallbacks of L-legal-docs: the DMCA agent and the child-safety
  * contact fall back to the app name, the postal address and the support email. A value still null
- * renders the pending sentence.
+ * renders the pending sentence on a line of its own, and leaves out a sentence that needs it.
  */
 export function placeholderValues(input: {
   appName: string;

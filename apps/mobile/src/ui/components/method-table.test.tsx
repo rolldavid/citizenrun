@@ -370,6 +370,36 @@ describe('MethodTable', () => {
     expect(within(wide).getAllByRole('row')).toHaveLength(STATES.ready.rows.length + 1);
   });
 
+  it('a column of sentences reads from the left in a block', () => {
+    setViewport(...COMPACT);
+    const worded: MethodTableProps = {
+      ...STATES.unknown,
+      columns: STATES.unknown.columns.map((column) =>
+        column.id === 'kind' ? { ...column, prose: true } : column,
+      ),
+    };
+    for (const scale of [1, 1.3]) {
+      const root = draw(worded, { textScale: scale });
+      const block = within(root).getByTestId(`${worded.testID}-2026-direct`);
+      const words = within(block).getByText("A committee's own contribution");
+      // The words are read, so they take the weight and the edge of the page's other sentences.
+      expect(words.style.fontFamily, String(scale)).toBe('PlusJakartaSans-Regular');
+      expect(words.style.textAlign, String(scale)).not.toBe('right');
+      expect(words.style.textAlign, String(scale)).not.toBe('end');
+      expect(words.style.color).toBe(written(color.light.text));
+      expect(within(block).getByText('Kind').style.color).toBe(written(color.light.textSecondary));
+      // The column's name and the words stay apart where the page's text is read as one.
+      expect(block.textContent).toContain("Kind A committee's own contribution");
+      // A number keeps its weight, and a sentence nobody knows is still the tag.
+      expect(within(block).getByText('61').style.fontFamily).toBe('PlusJakartaSans-Bold');
+      expect(within(root).getAllByText(UNKNOWN)).toHaveLength(2);
+    }
+    // Where the columns fit, the table is the one it was.
+    setViewport(...EXPANDED);
+    const table = draw(worded).outerHTML;
+    expect(draw(STATES.unknown).outerHTML).toBe(table);
+  });
+
   it('no sort control', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
