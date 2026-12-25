@@ -284,7 +284,7 @@ describe('pipeline-records workflow', () => {
         }
       }
     }
-    expect(uploads).toBe(16);
+    expect(uploads).toBe(15);
   });
 
   it('no run script interpolates an input', () => {
@@ -1110,9 +1110,9 @@ describe('pipeline-records workflow', () => {
     expect(list[discover]?.['continue-on-error']).toBe(true);
     expect(check).toBeGreaterThan(discover);
     expect(runOf(list[check] ?? {})).toBe(
-      `pnpm -s run pipeline records-minutes --state all | grep -E '^states=\\[.*\\]$' >> "$GITHUB_OUTPUT"`,
+      `set -o pipefail\npnpm -s run pipeline records-minutes --state all | grep -E '^states=\\[.*\\]$' >> "$GITHUB_OUTPUT"\n`,
     );
-    expect(list[check]?.['continue-on-error']).toBe(true);
+    expect(list[check]?.['continue-on-error']).toBeUndefined();
     expect(plan).toBeGreaterThan(check);
     expect(runOf(list[plan] ?? {})).toBe(
       `pnpm -s run pipeline records-local --plan | grep -E '^states=\\[.*\\]$' >> "$GITHUB_OUTPUT"`,

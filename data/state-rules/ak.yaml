@@ -1,59 +1,59 @@
 schema_version: 1
 state: AK
 rules:
-- field: recall_signatures
-  applies_to: city and borough
-  value: 25% of votes cast for the office at the last regular election
-  citation: 29.26.280
-  source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.26.280&secEnd=29.26.280
-  quote: If a petition seeks to recall an official who represents the municipality at large, the petition shall be signed by a number of voters equal to 25 percent of the number of votes cast for that office at the last regular election held before the date written notice is given to the contact person that the petition is available.
-  valid_from: null
-  valid_to: null
-- field: recall_signatures
-  applies_to: governor, lieutenant governor, legislature
-  value: 25% of those who voted in the last general election there
-  citation: 15.45.610
-  source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.45.610&secEnd=15.45.610
-  quote: The sponsor may file the petition only if signed by qualified voters equal in number to 25 percent of those who voted in the preceding general election in the state or in the senate or house district of the official sought to be recalled.
-  valid_from: null
-  valid_to: null
-- field: recount_rule
-  applies_to: state
-  value: on request within 5 days, by candidate or 10 voters
-  citation: 15.20.430
-  source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.20.430&secEnd=15.20.430
-  quote: (a) A defeated candidate or 10 qualified voters who believe there has been a mistake made by an election official or by the counting board in counting the votes in an election, may file an application within five days after the completion of the state review to the director for a recount of the votes from any particular precinct or any house district and for any particular offi
-  valid_from: null
-  valid_to: null
-- field: tie_rule
-  applies_to: state
-  value: by lot
-  citation: 15.20.530
-  source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.20.530&secEnd=15.20.530
-  quote: The director shall notify the candidates of a reasonably suitable time and place to determine the successful candidate by lot.
-  valid_from: null
-  valid_to: null
-- field: vacancy_city
-  applies_to: city council
-  value: remaining members appoint within 30 days
-  citation: 29.20.180
-  source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.180&secEnd=29.20.180
-  quote: (a) If a vacancy occurs in a governing body, the remaining members shall, within 30 days unless a different period is provided by ordinance, appoint a qualified person to fill the vacancy.
-  valid_from: null
-  valid_to: null
-- field: vacancy_county
-  applies_to: borough assembly
-  value: remaining members appoint within 30 days
-  citation: 29.20.180
-  source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.180&secEnd=29.20.180
-  quote: (a) If a vacancy occurs in a governing body, the remaining members shall, within 30 days unless a different period is provided by ordinance, appoint a qualified person to fill the vacancy.
-  valid_from: null
-  valid_to: null
-- field: vacancy_school
-  applies_to: all
-  value: remaining members appoint within 30 days
-  citation: 14.12.070
-  source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.070&secEnd=14.12.070
-  quote: If a vacancy occurs on the school board, the remaining members shall within 30 days fill the vacancy.
-  valid_from: null
-  valid_to: null
+  - field: recall_signatures
+    applies_to: city and borough
+    value: 25% of votes cast for the office at the last regular election
+    citation: 29.26.280
+    source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.26.280&secEnd=29.26.280
+    quote: If a petition seeks to recall an official who represents the municipality at large, the petition shall be signed by a number of voters equal to 25 percent of the number of votes cast for that office at the last regular election held before the date written notice is given to the contact person that the petition is available.
+    valid_from: null
+    valid_to: null
+  - field: recall_signatures
+    applies_to: governor, lieutenant governor, legislature
+    value: 25% of those who voted in the last general election there
+    citation: 15.45.610
+    source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.45.610&secEnd=15.45.610
+    quote: The sponsor may file the petition only if signed by qualified voters equal in number to 25 percent of those who voted in the preceding general election in the state or in the senate or house district of the official sought to be recalled.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: state
+    value: on request within 5 days, by candidate or 10 voters
+    citation: 15.20.430
+    source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.20.430&secEnd=15.20.430
+    quote: (a) A defeated candidate or 10 qualified voters who believe there has been a mistake made by an election official or by the counting board in counting the votes in an election, may file an application within five days after the completion of the state review to the director for a recount of the votes from any particular precinct or any house district and for any particular offi
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: state
+    value: by lot
+    citation: 15.20.530
+    source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.20.530&secEnd=15.20.530
+    quote: The director shall notify the candidates of a reasonably suitable time and place to determine the successful candidate by lot.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: city council
+    value: remaining members appoint within 30 days
+    citation: 29.20.180
+    source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.180&secEnd=29.20.180
+    quote: (a) If a vacancy occurs in a governing body, the remaining members shall, within 30 days unless a different period is provided by ordinance, appoint a qualified person to fill the vacancy.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: borough assembly
+    value: remaining members appoint within 30 days
+    citation: 29.20.180
+    source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.180&secEnd=29.20.180
+    quote: (a) If a vacancy occurs in a governing body, the remaining members shall, within 30 days unless a different period is provided by ordinance, appoint a qualified person to fill the vacancy.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: remaining members appoint within 30 days
+    citation: 14.12.070
+    source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.070&secEnd=14.12.070
+    quote: If a vacancy occurs on the school board, the remaining members shall within 30 days fill the vacancy.
+    valid_from: null
+    valid_to: null

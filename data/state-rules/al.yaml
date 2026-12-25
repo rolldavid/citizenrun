@@ -1,11 +1,11 @@
 schema_version: 1
 state: AL
 rules:
-- field: childcare_from_campaign_funds
-  applies_to: state and local
-  value: allowed when it is a direct result of the campaign
-  citation: Ethics Commission Advisory Opinion 2018-04
-  source_url: https://ethics.alabama.gov/docs/pdf/AO%202018-04%20Gray,%20Jennifer.pdf
-  quote: may use campaign funds to pay for the childcare expenses described in the request to the extent such expenses are incurred as a direct result of campaign activity and are tied to specific campaign events.
-  valid_from: null
-  valid_to: null
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed when it is a direct result of the campaign
+    citation: Ethics Commission Advisory Opinion 2018-04
+    source_url: https://ethics.alabama.gov/docs/pdf/AO%202018-04%20Gray,%20Jennifer.pdf
+    quote: may use campaign funds to pay for the childcare expenses described in the request to the extent such expenses are incurred as a direct result of campaign activity and are tied to specific campaign events.
+    valid_from: null
+    valid_to: null

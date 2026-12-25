@@ -260,11 +260,11 @@ describe('NV statewide family', () => {
       ['state-controller', 11699400],
       ['attorney-general', 16041200],
     ]);
-    // Art. 5, § 3 and § 19(2): no one is elected Governor, or to the four other offices, more
-    // than twice; the Lieutenant Governor's limit is left null.
+    // Art. 5, §§ 3, 17 and 19(2): no one is elected to any of the six statewide executive offices
+    // more than twice.
     expect(EXECUTIVES.map(([key]) => [key, entry(key).term_limit_terms?.value ?? null])).toEqual([
       ['governor', 2],
-      ['lieutenant-governor', null],
+      ['lieutenant-governor', 2],
       ['secretary-of-state', 2],
       ['state-treasurer', 2],
       ['state-controller', 2],

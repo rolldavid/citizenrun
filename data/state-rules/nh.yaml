@@ -1,43 +1,43 @@
 schema_version: 1
 state: NH
 rules:
-- field: recount_rule
-  applies_to: state
-  value: on request under 20%
-  citation: '660:1'
-  source_url: https://gc.nh.gov/rsa/html/LXIII/660/660-1.htm
-  quote: – Any candidate for whom a vote was cast for any office at a state general election may apply for a recount, provided that the difference between the votes cast for the applying candidate and a candidate declared elected is less than 20 percent of the total ballots cast in the towns which comprise the office to be recounted.
-  valid_from: null
-  valid_to: null
-- field: tie_rule
-  applies_to: primaries and county offices
-  value: by lot
-  citation: '660:23'
-  source_url: https://gc.nh.gov/rsa/html/LXIII/660/660-23.htm
-  quote: If the candidates having the highest number of votes for any nomination made at a state or presidential primary or for election to county office made at a state general election shall have an equal number, the secretary of state shall determine the nomination by lot in the presence of the candidates who are tied if, after notice from him, they elect to be present.
-  valid_from: null
-  valid_to: null
-- field: vacancy_city
-  applies_to: selectmen
-  value: remaining selectmen appoint
-  citation: 669:63
-  source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-63.htm
-  quote: – Vacancies in the board of selectmen shall be filled by appointment made by the remaining selectmen.
-  valid_from: null
-  valid_to: null
-- field: vacancy_county
-  applies_to: county commissioners
-  value: county convention fills
-  citation: '661:9'
-  source_url: https://gc.nh.gov/rsa/html/LXIII/661/661-9.htm
-  quote: 'If a vacancy occurs in the office of a county commissioner, the members of the county convention shall fill the vacancy as follows:'
-  valid_from: null
-  valid_to: null
-- field: vacancy_school
-  applies_to: all
-  value: school board fills
-  citation: '671:33'
-  source_url: https://gc.nh.gov/rsa/html/LXIII/671/671-33.htm
-  quote: (a) The school board shall fill vacancies occurring on the school board, except as provided in subparagraph (b), and in all other district offices for which no other method of filling a vacancy is provided.
-  valid_from: null
-  valid_to: null
+  - field: recount_rule
+    applies_to: state
+    value: on request under 20%
+    citation: '660:1'
+    source_url: https://gc.nh.gov/rsa/html/LXIII/660/660-1.htm
+    quote: – Any candidate for whom a vote was cast for any office at a state general election may apply for a recount, provided that the difference between the votes cast for the applying candidate and a candidate declared elected is less than 20 percent of the total ballots cast in the towns which comprise the office to be recounted.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: primaries and county offices
+    value: by lot
+    citation: '660:23'
+    source_url: https://gc.nh.gov/rsa/html/LXIII/660/660-23.htm
+    quote: If the candidates having the highest number of votes for any nomination made at a state or presidential primary or for election to county office made at a state general election shall have an equal number, the secretary of state shall determine the nomination by lot in the presence of the candidates who are tied if, after notice from him, they elect to be present.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: selectmen
+    value: remaining selectmen appoint
+    citation: 669:63
+    source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-63.htm
+    quote: – Vacancies in the board of selectmen shall be filled by appointment made by the remaining selectmen.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county commissioners
+    value: county convention fills
+    citation: '661:9'
+    source_url: https://gc.nh.gov/rsa/html/LXIII/661/661-9.htm
+    quote: 'If a vacancy occurs in the office of a county commissioner, the members of the county convention shall fill the vacancy as follows:'
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: school board fills
+    citation: '671:33'
+    source_url: https://gc.nh.gov/rsa/html/LXIII/671/671-33.htm
+    quote: (a) The school board shall fill vacancies occurring on the school board, except as provided in subparagraph (b), and in all other district offices for which no other method of filling a vacancy is provided.
+    valid_from: null
+    valid_to: null

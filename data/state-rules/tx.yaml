@@ -1,67 +1,67 @@
 schema_version: 1
 state: TX
 rules:
-- field: childcare_from_campaign_funds
-  applies_to: state and local
-  value: allowed when it is a direct result of the campaign
-  citation: Ethics Advisory Opinion 547
-  source_url: https://www.ethics.texas.gov/wp-content/uploads/2025/08/EAO-547.pdf
-  quote: Under the facts presented, a candidate may use political contributions to pay childcare expenses to facilitate the candidate’s participation in campaign activities.
-  valid_from: null
-  valid_to: null
-- field: recount_rule
-  applies_to: all
-  value: on request under 10%
-  citation: EL:212.022
-  source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.212.htm
-  quote: the office who is shown by the election returns to be nominated, elected, or entitled to a place on a runoff ballot or tied for nomination, election, or entitlement to a place on a runoff ballot is less than 10 percent of that candidate's number of votes;
-  valid_from: null
-  valid_to: null
-- field: sore_loser_rule
-  applies_to: state and county
-  value: a primary candidate or voter may not be an independent or another party's nominee
-  citation: EL:162.015
-  source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.162.htm
-  quote: '(a) A person who voted at a primary election or who was a candidate for nomination in a primary is ineligible for a place on the ballot for the succeeding general election for state and county officers as: (1) an independent candidate for an office for which a candidate was nominated in the primary;'
-  valid_from: null
-  valid_to: null
-- field: tie_rule
-  applies_to: all
-  value: second election, or by lot if both agree
-  citation: EL:2.002
-  source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.2.htm
-  quote: (f) The tying candidates may agree to cast lots to resolve the tie.
-  valid_from: null
-  valid_to: null
-- field: vacancy_city
-  applies_to: type A cities
-  value: remaining members may appoint one vacancy
-  citation: LG:22.010
-  source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.22.htm
-  quote: (a) If for any reason a single vacancy exists on the governing body of the municipality, a majority of the remaining members who are present and voting, excluding the mayor, may fill the vacancy by appointment unless an election to fill the vacancy is required by Section 11, Article XI, Texas Constitution.
-  valid_from: null
-  valid_to: null
-- field: vacancy_county
-  applies_to: county offices
-  value: commissioners court appoints
-  citation: LG:87.041
-  source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.87.htm
-  quote: '(a) The commissioners court of a county may fill a vacancy in the office of: (1) county judge;'
-  valid_from: null
-  valid_to: null
-- field: vacancy_school
-  applies_to: all
-  value: remaining trustees appoint or an election
-  citation: ED:11.060
-  source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
-  quote: (a) If a vacancy occurs on the board of trustees of an independent school district, the remaining trustees may fill the vacancy by appointment until the next trustee election.
-  valid_from: null
-  valid_to: null
-- field: write_in_filing
-  applies_to: state and county
-  value: must file, by 5 p.m. on day 78 before the election
-  citation: EL:146.025
-  source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.146.htm
-  quote: (1) must be filed not later than 5 p.m. of the 78th day before general election day;
-  valid_from: null
-  valid_to: null
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed when it is a direct result of the campaign
+    citation: Ethics Advisory Opinion 547
+    source_url: https://www.ethics.texas.gov/wp-content/uploads/2025/08/EAO-547.pdf
+    quote: Under the facts presented, a candidate may use political contributions to pay childcare expenses to facilitate the candidate’s participation in campaign activities.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: on request under 10%
+    citation: EL:212.022
+    source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.212.htm
+    quote: the office who is shown by the election returns to be nominated, elected, or entitled to a place on a runoff ballot or tied for nomination, election, or entitlement to a place on a runoff ballot is less than 10 percent of that candidate's number of votes;
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: state and county
+    value: a primary candidate or voter may not be an independent or another party's nominee
+    citation: EL:162.015
+    source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.162.htm
+    quote: '(a) A person who voted at a primary election or who was a candidate for nomination in a primary is ineligible for a place on the ballot for the succeeding general election for state and county officers as: (1) an independent candidate for an office for which a candidate was nominated in the primary;'
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: second election, or by lot if both agree
+    citation: EL:2.002
+    source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.2.htm
+    quote: (f) The tying candidates may agree to cast lots to resolve the tie.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: type A cities
+    value: remaining members may appoint one vacancy
+    citation: LG:22.010
+    source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.22.htm
+    quote: (a) If for any reason a single vacancy exists on the governing body of the municipality, a majority of the remaining members who are present and voting, excluding the mayor, may fill the vacancy by appointment unless an election to fill the vacancy is required by Section 11, Article XI, Texas Constitution.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county offices
+    value: commissioners court appoints
+    citation: LG:87.041
+    source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.87.htm
+    quote: '(a) The commissioners court of a county may fill a vacancy in the office of: (1) county judge;'
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: remaining trustees appoint or an election
+    citation: ED:11.060
+    source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+    quote: (a) If a vacancy occurs on the board of trustees of an independent school district, the remaining trustees may fill the vacancy by appointment until the next trustee election.
+    valid_from: null
+    valid_to: null
+  - field: write_in_filing
+    applies_to: state and county
+    value: must file, by 5 p.m. on day 78 before the election
+    citation: EL:146.025
+    source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.146.htm
+    quote: (1) must be filed not later than 5 p.m. of the 78th day before general election day;
+    valid_from: null
+    valid_to: null

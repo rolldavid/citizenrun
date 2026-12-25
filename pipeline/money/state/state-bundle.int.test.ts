@@ -337,71 +337,96 @@ describe('money-bundle with state scopes', { timeout: 120_000 }, () => {
     expect(scopeRow('ZZ')?.totals_as_filed).toBe(false);
   });
 
-  it('a name_match row with matched_by_name false stops the publish with money_gate_01', async () => {
+  it('a name_match row with matched_by_name false holds back that state with money_gate_01 and publishes the clean scopes', async () => {
     const { bucket } = await getTestBucket('data');
     await setUp(bucket);
     await applyVariant(bucket, variant('gate01-name-match-unflagged'));
-    const { outcome } = await bundle(bucket);
-    expect(outcome.published).toBeNull();
-    expect(failedNames(outcome)).toEqual(['money_gate_01']);
+    const { outcome, events } = await bundle(bucket);
+    expect(outcome.published).toBe(VERSION);
+    expect(failedNames(outcome)).toEqual([]);
+    expect((await manifest(bucket)).scopes).toEqual(['federal', 'ZZ']);
+    expect(events('money.state_scope_held_back')).toEqual([
+      expect.objectContaining({ state: 'LA', gates: ['money_gate_01'] }),
+    ]);
   });
 
-  it('a state_rule row with matched_by_name true stops it with money_gate_01', async () => {
+  it('a state_rule row with matched_by_name true holds back that state with money_gate_01 and publishes the clean scopes', async () => {
     const { bucket } = await getTestBucket('data');
     await setUp(bucket);
     await applyVariant(bucket, variant('gate01-state-rule-flagged'));
-    const { outcome } = await bundle(bucket);
-    expect(outcome.published).toBeNull();
-    expect(failedNames(outcome)).toEqual(['money_gate_01']);
+    const { outcome, events } = await bundle(bucket);
+    expect(outcome.published).toBe(VERSION);
+    expect(failedNames(outcome)).toEqual([]);
+    expect((await manifest(bucket)).scopes).toEqual(['federal', 'ZZ']);
+    expect(events('money.state_scope_held_back')).toEqual([
+      expect.objectContaining({ state: 'LA', gates: ['money_gate_01'] }),
+    ]);
   });
 
-  it("a state row whose source_url host is not in its scope's official_hosts stops the publish with money_gate_01", async () => {
+  it("a state row whose source_url host is not in its scope's official_hosts holds back that state with money_gate_01", async () => {
     const { bucket } = await getTestBucket('data');
     await setUp(bucket);
     await applyVariant(bucket, variant('gate01-off-host'));
-    const { outcome } = await bundle(bucket);
-    expect(outcome.published).toBeNull();
-    expect(failedNames(outcome)).toEqual(['money_gate_01']);
+    const { outcome, events } = await bundle(bucket);
+    expect(outcome.published).toBe(VERSION);
+    expect(failedNames(outcome)).toEqual([]);
+    expect((await manifest(bucket)).scopes).toEqual(['federal', 'LA']);
+    expect(events('money.state_scope_held_back')).toEqual([
+      expect.objectContaining({ state: 'ZZ', gates: ['money_gate_01'] }),
+    ]);
   });
 
-  it('a state row with filer_status partial stops the publish with money_gate_02', async () => {
+  it('a state row with filer_status partial holds back that state with money_gate_02', async () => {
     const { bucket } = await getTestBucket('data');
     await setUp(bucket);
     await applyVariant(bucket, variant('gate02-partial'));
-    const { outcome } = await bundle(bucket);
-    expect(outcome.published).toBeNull();
-    expect(failedNames(outcome)).toEqual(['money_gate_02']);
+    const { outcome, events } = await bundle(bucket);
+    expect(outcome.published).toBe(VERSION);
+    expect(failedNames(outcome)).toEqual([]);
+    expect((await manifest(bucket)).scopes).toEqual(['federal', 'LA']);
+    expect(events('money.state_scope_held_back')).toEqual([
+      expect.objectContaining({ state: 'ZZ', gates: ['money_gate_02'] }),
+    ]);
   });
 
-  it('a state receipt whose person has no person cycle of its scope and cycle stops the publish with money_gate_12', async () => {
+  it('a state receipt whose person has no person cycle of its scope and cycle holds back that state with money_gate_12', async () => {
     const { bucket } = await getTestBucket('data');
     await setUp(bucket);
     await applyVariant(bucket, variant('gate12-no-person-cycle'));
-    const { outcome } = await bundle(bucket);
-    expect(outcome.published).toBeNull();
-    expect(failedNames(outcome)).toEqual(['money_gate_12']);
-    const detail = outcome.result.checks.find((c) => c.name === 'money_gate_12')?.detail ?? '';
-    expect(detail).toContain(ZZ_2024_ROW);
+    const { outcome, events } = await bundle(bucket);
+    expect(outcome.published).toBe(VERSION);
+    expect(failedNames(outcome)).toEqual([]);
+    expect((await manifest(bucket)).scopes).toEqual(['federal', 'LA']);
+    expect(events('money.state_scope_held_back')).toEqual([
+      expect.objectContaining({ state: 'ZZ', gates: ['money_gate_12'] }),
+    ]);
   });
 
-  it('a state scope with topic_lines_live true and no topics_matched_on stops the publish with money_gate_11, and so does one with topics_matched_on while the federal scope is not live', async () => {
+  it('a state scope with topic_lines_live true and no topics_matched_on holds back that state with money_gate_11, and so does one with topics_matched_on while the federal scope is not live', async () => {
     const live = await getTestBucket('data');
     await setUp(live.bucket, { federalLive: true, closedLists: true });
     expect((await bundle(live.bucket)).outcome.published).toBe(VERSION);
     await resetStorage();
     await setUp(live.bucket, { federalLive: true, closedLists: true });
     await applyVariant(live.bucket, variant('gate11-live-unmatched'));
-    const unmatched = (await bundle(live.bucket)).outcome;
-    expect(unmatched.published).toBeNull();
-    expect(failedNames(unmatched)).toEqual(['money_gate_11']);
-    expect(unmatched.result.checks.find((c) => c.name === 'money_gate_11')?.detail).toContain('ZZ');
+    const unmatched = await bundle(live.bucket);
+    expect(unmatched.outcome.published).toBe(VERSION);
+    expect(failedNames(unmatched.outcome)).toEqual([]);
+    expect((await manifest(live.bucket)).scopes).toEqual(['federal', 'LA']);
+    expect(unmatched.events('money.state_scope_held_back')).toEqual([
+      expect.objectContaining({ state: 'ZZ', gates: ['money_gate_11'] }),
+    ]);
 
     await resetStorage();
     await setUp(live.bucket, { federalLive: false, closedLists: true });
     await applyVariant(live.bucket, variant('gate11-live-federal-off'));
-    const federalOff = (await bundle(live.bucket)).outcome;
-    expect(federalOff.published).toBeNull();
-    expect(failedNames(federalOff)).toEqual(['money_gate_11']);
+    const federalOff = await bundle(live.bucket);
+    expect(federalOff.outcome.published).toBe(VERSION);
+    expect(failedNames(federalOff.outcome)).toEqual([]);
+    expect((await manifest(live.bucket)).scopes).toEqual(['federal', 'LA']);
+    expect(federalOff.events('money.state_scope_held_back')).toEqual([
+      expect.objectContaining({ state: 'ZZ', gates: ['money_gate_11'] }),
+    ]);
   });
 
   it('a state whose table has lost reviewed_on is left out, and one whose table changed since its run is left out with state_stale_table', async () => {
@@ -454,12 +479,15 @@ describe('money-bundle with state scopes', { timeout: 120_000 }, () => {
     expect(attribution).toContain('- Federal Election Commission');
   });
 
-  it('the state queue and report are copied to reports/funding/<version>/queues/state-links-ZZ.json and state-ZZ.json even when a gate fails', async () => {
+  it('the state queue and report are copied to reports/funding/<version>/queues/state-links-ZZ.json and state-ZZ.json even when a state scope is held back', async () => {
     const { bucket } = await getTestBucket('data');
     await setUp(bucket);
     await applyVariant(bucket, variant('gate02-partial'));
-    const { outcome } = await bundle(bucket);
-    expect(outcome.published).toBeNull();
+    const { outcome, events } = await bundle(bucket);
+    expect(outcome.published).toBe(VERSION);
+    expect(events('money.state_scope_held_back')).toEqual([
+      expect.objectContaining({ state: 'ZZ', gates: ['money_gate_02'] }),
+    ]);
     for (const state of ['ZZ', 'LA']) {
       for (const [path, file] of [
         [`queues/state-links-${state}.json`, 'queue-state-links.json'],

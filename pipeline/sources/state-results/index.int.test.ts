@@ -462,11 +462,11 @@ describe('runStateResults', () => {
 
   it('a result older than the window stays uncertified', async () => {
     const bucket = await data();
-    // 500 days before the run's date; no election of the context and no certification row.
+    // More than 400 days after `old` and past the 120-day uncertified window for ELECTION.
     const old = '2024-09-02';
     await storeFixtureAs(bucket, old, '2024-09-10');
     const fetcher = fakeFetcher(bucket);
-    const { ctx } = runOf(bucket, fetcher, '2026-01-15T15:00:00.000Z');
+    const { ctx } = runOf(bucket, fetcher, '2026-04-15T15:00:00.000Z');
     await writeListing(ctx, 'NC', [old]);
     const outcome = await runStateResults(ctx, 'NC', {
       parseContext: parseContext(),
