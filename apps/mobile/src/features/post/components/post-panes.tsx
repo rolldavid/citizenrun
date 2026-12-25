@@ -1,5 +1,5 @@
 import { relativeAge } from '@citizenrun/shared';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactElement, RefObject } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
@@ -82,6 +82,10 @@ function Panes({
   const more = useRef<HostInstance | null>(null);
   const actionRow = useRef<HostInstance | null>(null);
   const active = focused && !isOverlayOpen(data, menu);
+  // A question that is open as the panes arrive in a dialog, as when the window grew under it, comes
+  // after the dialog: of two that open at once the one behind would keep the focus.
+  const [drawn, setDrawn] = useState<HostInstance | null>(null);
+  const isStanding = form === 'page' || drawn !== null;
 
   const { entry } = data;
   const { post } = entry;
@@ -183,7 +187,7 @@ function Panes({
                 testID="post.author"
               />
             </View>
-            <View style={LIST}>
+            <View ref={setDrawn} style={LIST} collapsable={false}>
               <List<CommentItem>
                 items={items}
                 renderItem={renderItem}
@@ -209,13 +213,15 @@ function Panes({
           </>
         }
       />
-      <PostOverlays
-        data={data}
-        menu={menu}
-        onCloseMenu={close}
-        // The share menu opens by the row that holds Share, or by the three-dot button without one.
-        shareAnchor={actions === null ? more : actionRow}
-      />
+      {isStanding ? (
+        <PostOverlays
+          data={data}
+          menu={menu}
+          onCloseMenu={close}
+          // The share menu opens by the row that holds Share, or by the three-dot button without one.
+          shareAnchor={actions === null ? more : actionRow}
+        />
+      ) : null}
     </>
   );
 }
