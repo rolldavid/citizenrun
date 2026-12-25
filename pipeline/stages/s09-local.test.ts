@@ -78,6 +78,7 @@ import {
   directoryUnit,
   discoveryCandidates,
   districtHoldings,
+  withoutMoSosCountyRows,
   evaluateLocalTermHold,
   LOCAL_REQUEST_BUDGET,
   listingEdition,
@@ -6897,5 +6898,97 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     expect(out).toEqual(items.map((item) => item.id));
     expect(maxActiveTotal).toBe(8);
     expect(maxPerHost).toBe(1);
+  });
+
+  it('withoutMoSosCountyRows omits Missouri SOS county rows while keeping statewide and judicial rows', () => {
+    const read: DirectoryRead = {
+      kind: 'ok',
+      directory: 'mo-sos-roster',
+      rows: [
+        makeDirectoryRow({
+          directory: 'mo-sos-roster',
+          unit: { state: 'MO', name: 'Adair County', kind: 'county', county: null },
+          officeTitle: 'Sheriff',
+          holder: {
+            full: 'Avery Quill',
+            first: 'Avery',
+            middle: null,
+            last: 'Quill',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
+          quote: 'Adair County | Sheriff | Avery Quill',
+          readOn: '2026-12-25',
+        }),
+        makeDirectoryRow({
+          directory: 'mo-sos-roster',
+          unit: { state: 'MO', name: 'St. Louis', kind: 'city', county: null },
+          officeTitle: 'Sheriff',
+          holder: {
+            full: 'Blake Marrow',
+            first: 'Blake',
+            middle: null,
+            last: 'Marrow',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
+          quote: 'St. Louis | Sheriff | Blake Marrow',
+          readOn: '2026-12-25',
+        }),
+        makeDirectoryRow({
+          directory: 'mo-sos-roster',
+          unit: { state: 'MO', name: 'Adair County', kind: 'county', county: null },
+          officeTitle: 'Associate Circuit Judge, Adair County',
+          role: 'Associate Circuit Judge',
+          holder: {
+            full: 'Casey Birch',
+            first: 'Casey',
+            middle: null,
+            last: 'Birch',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
+          quote: 'Associate Circuit Judge, Adair County | Casey Birch',
+          readOn: '2026-12-25',
+        }),
+        makeDirectoryRow({
+          directory: 'mo-sos-roster',
+          unit: { state: 'MO', name: 'Missouri', kind: null, county: null },
+          officeTitle: 'Governor',
+          role: 'Governor',
+          holder: {
+            full: 'Devon Alder',
+            first: 'Devon',
+            middle: null,
+            last: 'Alder',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
+          quote: 'Governor | Devon Alder',
+          readOn: '2026-12-25',
+        }),
+      ],
+      counts: {
+        documents: 1,
+        rows: 4,
+        holders: 4,
+        droppedContact: 0,
+        unread: 0,
+      },
+      refused: [],
+      failed: [],
+      unreadLines: [],
+    };
+    const filtered = withoutMoSosCountyRows(read);
+    expect(filtered.kind).toBe('ok');
+    if (filtered.kind !== 'ok') return;
+    expect(filtered.rows.map((r) => r.officeTitle)).toEqual([
+      'Associate Circuit Judge, Adair County',
+      'Governor',
+    ]);
   });
 });

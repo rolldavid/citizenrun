@@ -793,7 +793,8 @@ describe('pipeline-bundle.yml', () => {
       expect(holds(offices.if, event)).toBe(false);
       expect(holds(job(bundle, 'bundle').if, event)).toBe(true);
       expect(holds(job(bundle, 'freshness').if, event)).toBe(true);
-      expect(holds(job(bundle, 'bundle').if, { ...event, stagesResult: 'failure' })).toBe(false);
+      expect(holds(job(bundle, 'bundle').if, { ...event, stagesResult: 'failure' })).toBe(true);
+      expect(holds(job(bundle, 'bundle').if, { ...event, stagesResult: 'cancelled' })).toBe(false);
     }
     expect(bundle.concurrency).toMatchObject({
       group: 'pipeline-bundle',
@@ -859,12 +860,8 @@ describe('pipeline-bundle.yml', () => {
     ]);
     const bundleJob = job(bundle, 'bundle');
     expect(bundleJob.needs).toEqual(['plan', 'stages']);
-    for (const result of [
-      "needs.stages.result != 'failure'",
-      "needs.stages.result != 'cancelled'",
-    ]) {
-      expect(bundleJob.if).toContain(result);
-    }
+    expect(bundleJob.if).toContain("needs.stages.result != 'cancelled'");
+    expect(bundleJob.if).not.toContain("needs.stages.result != 'failure'");
     // The stage jobs carry the bundle job's settings (with the browser on) but not its larger heap.
     const { NODE_OPTIONS: heap, ...bundleEnv } = bundleJob.env ?? {};
     expect(heap).toBeDefined();

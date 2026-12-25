@@ -566,4 +566,110 @@ describe('settleDeadlineNotices', () => {
     expect(trackOf(out, `${GENERAL}|nonpartisan`)).toBeUndefined();
     expect(out.counts['rule_implausible']).toBe(1);
   });
+
+  it('clears opening_basis not_set_by_law when a filing_opens notice supplies an opening date', () => {
+    const openNotSet = computed(GENERAL, {
+      opens_on: null,
+      opening_basis: 'not_set_by_law',
+      closes_on: '2026-08-14',
+      field_meta: {
+        opens_on: {
+          source_url: STATUTE_URL,
+          quote: 'The statute sets no filing opening date.',
+          confidence: 'medium',
+          checked_at: COMPUTED_AT,
+          rule_citation: 'Fixture Code 1-1',
+        },
+      },
+    });
+    const out = settle({
+      tracks: [openNotSet],
+      notices: [
+        notice({
+          field: 'filing_opens',
+          value: '2026-07-20',
+          quote: 'Filing opens July 20, 2026.',
+        }),
+      ],
+    });
+    const settled = trackOf(out, `${GENERAL}|nonpartisan`);
+    expect(settled?.opens_on).toBe('2026-07-20');
+    expect(settled?.opening_basis).toBeUndefined();
+    expect(settled?.closes_on).toBe('2026-08-14');
+    expect(out.heldRows).toEqual([]);
+    expect(out.counts['notice_filled']).toBe(1);
+
+    // Without a filing_opens notice, opening_basis stays not_set_by_law.
+    const closeOnly = settle({
+      tracks: [openNotSet],
+      notices: [notice({ field: 'filing_closes', value: '2026-08-14' })],
+    });
+    expect(trackOf(closeOnly, `${GENERAL}|nonpartisan`)?.opening_basis).toBe('not_set_by_law');
+    expect(trackOf(closeOnly, `${GENERAL}|nonpartisan`)?.opens_on).toBeNull();
+  });
+
+  it('preserves a valid computed window when a scraped closing notice falls before opens_on', () => {
+    const lawful = computed(GENERAL, { opens_on: '2026-08-03', closes_on: '2026-08-14' });
+    const out = settle({
+      tracks: [lawful],
+      notices: [notice({ field: 'filing_closes', value: '2026-07-15' })],
+    });
+    expect(trackOf(out, `${GENERAL}|nonpartisan`)).toEqual(lawful);
+    expect(electionOf(out, GENERAL)?.deadline_conflict).toBeNull();
+    expect(out.counts['rule_implausible']).toBe(1);
+    expect(out.heldRows).toEqual([]);
+  });
+
+  it('drops an inverted window on a newly created notice election without throwing', () => {
+    const out = settle({
+      notices: [
+        notice({
+          ref_key: CITY,
+          field: 'election_date',
+          value: '2027-04-06',
+          election_date: '2027-04-06',
+        }),
+        notice({
+          ref_key: CITY,
+          field: 'filing_opens',
+          value: '2027-02-10',
+          election_date: '2027-04-06',
+          quote: 'Filing opens February 10, 2027.',
+        }),
+        notice({
+          ref_key: CITY,
+          field: 'filing_closes',
+          value: '2027-01-29',
+          election_date: '2027-04-06',
+          quote: 'Filing closes January 29, 2027.',
+        }),
+      ],
+    });
+    expect(out.createdElections).toEqual([]);
+    expect(out.createdTracks).toEqual([]);
+    expect(out.counts['rule_implausible']).toBe(1);
+  });
+
+  it('holds back a schema-invalid settled track without throwing and restores the original track', () => {
+    const validOriginal = computed(GENERAL, { opens_on: '2026-08-03', closes_on: '2026-08-14' });
+    const out = settle({
+      tracks: [validOriginal],
+      notices: [
+        notice({
+          field: 'filing_closes',
+          value: '2026-08-10',
+          url: 'http://insecure.example.test/clerk',
+        }),
+      ],
+    });
+    expect(trackOf(out, `${GENERAL}|nonpartisan`)).toEqual(validOriginal);
+    expect(out.counts['row_held']).toBe(1);
+    expect(out.heldRows).toEqual([
+      expect.objectContaining({
+        file: 'filing_tracks',
+        state: 'ZZ',
+        source_key: `${GENERAL}|nonpartisan`,
+      }),
+    ]);
+  });
 });

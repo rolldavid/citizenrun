@@ -453,6 +453,146 @@ describe('mergeFacts', () => {
       rows.offices,
     );
   });
+
+  it('ignores candidate-list seats facts on unsized offices so vote_for never breaks seats_known', () => {
+    const unsized = office(SLUG, {
+      placeholder: false,
+      seats: 1,
+      seats_known: false,
+      seat_count_known: false,
+    });
+    const voteForTwo: Fact = {
+      table: 'offices',
+      key: SLUG,
+      field: 'seats',
+      value: 2,
+      origin: 's08-filings',
+      evidence: {
+        kind: 'dataset',
+        value: 2,
+        source_url: 'https://example.test/nc/candidate-list',
+        quote: 'FIRST CRAVEN SANITARY DISTRICT; vote_for=2',
+        rule_citation: null,
+        checked_at: ago(1),
+      },
+    };
+    const voteForThree: Fact = {
+      ...voteForTwo,
+      value: 3,
+      evidence: {
+        ...voteForTwo.evidence,
+        value: 3,
+        quote: 'HARKERS ISLAND SANITARY DISTRICT; vote_for=3',
+      },
+    };
+    for (const badFact of [voteForTwo, voteForThree]) {
+      const merged = mergeFacts(rowsWith({ offices: [unsized] }), [badFact], ORIGINS, NOW);
+      const row = merged.rows.offices[0];
+      expect(row?.seats).toBe(1);
+      expect(row?.seats_known).toBe(false);
+      expect(row?.seat_count_known).toBe(false);
+      expect(merged.dropped['filings_seats_ignored']).toBe(1);
+      expect(BOfficeSchema.safeParse(row).success).toBe(true);
+    }
+  });
+
+  it('clears seats_known and seat_count_known when a valid page or statute seats fact resolves', () => {
+    const unsized = office(SLUG, {
+      placeholder: false,
+      seats: 1,
+      seats_known: false,
+      seat_count_known: false,
+    });
+    const pageSeats: Fact = {
+      table: 'offices',
+      key: SLUG,
+      field: 'seats',
+      value: 5,
+      origin: 's06-extract',
+      evidence: {
+        kind: 'page',
+        value: 5,
+        source_url: 'https://example.test/zz/board',
+        quote: 'The board consists of five elected members.',
+        rule_citation: null,
+        checked_at: ago(2),
+      },
+    };
+    const fromPage = mergeFacts(rowsWith({ offices: [unsized] }), [pageSeats], ORIGINS, NOW);
+    const pageRow = fromPage.rows.offices[0];
+    expect(pageRow?.seats).toBe(5);
+    expect(pageRow?.seats_known).toBeUndefined();
+    expect(pageRow?.seat_count_known).toBeUndefined();
+    expect(BOfficeSchema.safeParse(pageRow).success).toBe(true);
+
+    const statuteSeats: Fact = {
+      table: 'offices',
+      key: SLUG,
+      field: 'seats',
+      value: 3,
+      origin: 's04-expand',
+      evidence: {
+        kind: 'statute',
+        value: 3,
+        source_url: 'https://example.test/zz/statute',
+        quote: 'Each district board shall have three members.',
+        rule_citation: 'Fixture Stat. 10-1',
+        checked_at: ago(2),
+      },
+    };
+    const fromLaw = mergeFacts(rowsWith({ offices: [unsized] }), [statuteSeats], ORIGINS, NOW);
+    const lawRow = fromLaw.rows.offices[0];
+    expect(lawRow?.seats).toBe(3);
+    expect(lawRow?.seats_known).toBeUndefined();
+    expect(lawRow?.seat_count_known).toBeUndefined();
+    expect(BOfficeSchema.safeParse(lawRow).success).toBe(true);
+  });
+
+  it('leaves seats and seats_known untouched when multiple page seats facts disagree', () => {
+    const unsized = office(SLUG, {
+      placeholder: false,
+      seats: 1,
+      seats_known: false,
+      seat_count_known: false,
+    });
+    const pageA: Fact = {
+      table: 'offices',
+      key: SLUG,
+      field: 'seats',
+      value: 3,
+      origin: 's06-extract',
+      evidence: {
+        kind: 'page',
+        value: 3,
+        source_url: 'https://example.test/zz/board-a',
+        quote: 'The board has three members.',
+        rule_citation: null,
+        checked_at: ago(2),
+      },
+    };
+    const pageB: Fact = {
+      table: 'offices',
+      key: SLUG,
+      field: 'seats',
+      value: 5,
+      origin: 's06-extract',
+      evidence: {
+        kind: 'page',
+        value: 5,
+        source_url: 'https://example.test/zz/board-b',
+        quote: 'The board has five members.',
+        rule_citation: null,
+        checked_at: ago(1),
+      },
+    };
+    const merged = mergeFacts(rowsWith({ offices: [unsized] }), [pageA, pageB], ORIGINS, NOW);
+    const row = merged.rows.offices[0];
+    expect(row?.seats).toBe(1);
+    expect(row?.seats_known).toBe(false);
+    expect(row?.seat_count_known).toBe(false);
+    expect(merged.dropped['seats_page_conflict']).toBe(1);
+    expect(BOfficeSchema.safeParse(row).success).toBe(true);
+  });
 });
 
 describe('stage 6 facts', () => {
