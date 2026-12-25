@@ -352,6 +352,15 @@ describe('the public page heads', () => {
     [person(null), 'Fixture Person, from public records.'],
   ];
 
+  it('a seat with no word on the end of its term is held', () => {
+    const seat = { current: true, termEndedOn: null, office: HOLDER_OFFICE };
+    const older = structuredClone(seat);
+    Reflect.deleteProperty(older, 'termEndedOn');
+    expect(personPageMeta(person(null, [older]), ctx())).toEqual(
+      personPageMeta(person(null, [seat]), ctx()),
+    );
+  });
+
   it('person descriptions follow the newest candidacy', () => {
     for (const [input, expected] of PERSON_CASES) {
       const meta = personPageMeta(input, ctx());

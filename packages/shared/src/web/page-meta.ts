@@ -7,6 +7,7 @@ import type { TFunction } from '../i18n/format/t-function.ts';
 import type { CandidacyStatus } from '../schemas/civic.ts';
 import { PAGE_DESCRIPTION_MAX } from '../schemas/web.ts';
 import type { PublicPageMeta } from '../schemas/web.ts';
+import { sentOrNull } from '../text/sent-or-null.ts';
 
 /** A preview image of a page: the hash of its drawn data and its alt text. */
 export type PageImage = { hash: string; alt: string };
@@ -206,7 +207,7 @@ function personDescription(person: PersonMetaInput, t: TFunction): string {
   }
   const seat = person.seats.find((entry) => entry.current);
   if (seat !== undefined) {
-    return seat.termEndedOn === null
+    return sentOrNull(seat.termEndedOn) === null
       ? t('profile:publicPage.personHolder', officeVars(person.name, seat.office))
       : t('profile:publicPage.personTermEnded', officeVars(person.name, seat.office));
   }

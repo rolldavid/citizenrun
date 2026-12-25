@@ -41,6 +41,7 @@ const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
 export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
   const ended = sentOrNull(data.office.endedOn) !== null;
+  const notKnown = sentOrNull(data.office.holdersNotKnown) ?? 0;
   const holders = presentHolders(data.office, data.officeholders, t, ctx, page, data.depth);
   // In the order of the rows: a holder's cash, or null for a holder with none on record.
   const cash = data.officeholders.map(({ holder }): Fact | null => {
@@ -107,10 +108,10 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           </Text>
         </View>
       ) : null}
-      {ended || data.office.holdersNotKnown === 0 ? null : (
+      {ended || notKnown === 0 ? null : (
         <View style={ENTRENCHED}>
           <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.holdersNotKnown}>
-            {t('office:holder.notKnown', { count: data.office.holdersNotKnown })}
+            {t('office:holder.notKnown', { count: notKnown })}
           </Text>
         </View>
       )}

@@ -212,7 +212,7 @@ function tagOf(data: PersonReadyData, t: TFunction, now: Date): CandidacyTag | n
   if (race !== null) {
     return candidacyTagFor(race.status, t);
   }
-  if (data.seats.some((each) => each.seat.current && each.seat.termEndedOn === null)) {
+  if (data.seats.some((each) => each.seat.current && sentOrNull(each.seat.termEndedOn) === null)) {
     return { label: t('profile:person.inOffice'), variant: 'solid' };
   }
   if (data.seats.some((each) => each.seat.current)) {
@@ -379,13 +379,15 @@ export function presentSeat(
   const office = seat.office.title;
   const since = seat.since === null ? null : yearOf(seat.since);
   const end = seat.termEnd === null ? null : formatDate(seat.termEnd, ctx.locale, 'medium');
-  const over = seat.termEnd !== null && termHasRun(seat.termEnd, seat.timezone, ctx.now);
+  const over =
+    seat.termEnd !== null && termHasRun(seat.termEnd, sentOrNull(seat.timezone), ctx.now);
+  const endedOn = sentOrNull(seat.termEndedOn);
   const closedOn = sentOrNull(seat.governmentEndedOn);
   let subtitle: string;
   let line: string | null = null;
-  if (seat.termEndedOn !== null) {
+  if (endedOn !== null) {
     // Within the days a holder is still shown the mark stands; after them nobody is named (D-1111).
-    const day = formatDate(seat.termEndedOn, ctx.locale, 'medium');
+    const day = formatDate(endedOn, ctx.locale, 'medium');
     subtitle = seat.current ? t('common:termEnded') : t('profile:seat.endedNotKnown', { end: day });
     line = seat.current ? t('profile:seat.ended', { office }) : null;
   } else if (seat.current && since !== null && end !== null) {
@@ -417,8 +419,8 @@ export function presentSeat(
   const note =
     line === null
       ? null
-      : seat.termEndedOn !== null
-        ? t('profile:seat.ran', { end: formatDate(seat.termEndedOn, ctx.locale, 'medium') })
+      : endedOn !== null
+        ? t('profile:seat.ran', { end: formatDate(endedOn, ctx.locale, 'medium') })
         : (dateNote(end === null ? null : (facts?.termEndsOn.proof ?? null), t, ctx) ??
           dateNote(since === null ? null : (facts?.since.proof ?? null), t, ctx));
   return {
@@ -501,7 +503,7 @@ export function presentPersonOfficeRow(
   if (seat !== undefined) {
     const presented = presentSeat(seat, data.depth.seats[held] ?? null, t, ctx);
     subtitle = presented.row.subtitle;
-    note = seat.seat.termEndedOn === null ? null : presented.note;
+    note = sentOrNull(seat.seat.termEndedOn) === null ? null : presented.note;
   } else {
     subtitle =
       newest === undefined

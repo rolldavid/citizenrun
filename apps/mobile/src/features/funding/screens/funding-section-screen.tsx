@@ -1,4 +1,4 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, sentOrNull } from '@citizenrun/shared';
 import type { ErrorCode, MoneyGroupName, MoneyRow } from '@citizenrun/shared';
 import { cycleLabel } from '@citizenrun/shared/funding';
 import type { RenderedLine } from '@citizenrun/shared/record';
@@ -216,7 +216,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
   const sources =
     period === null || period.coverageLine !== null
       ? { props: null, dropped: 0 }
-      : presentMoneySources(period.sourceLines, funding, ctx, {
+      : presentMoneySources(sentOrNull(period.sourceLines), funding, ctx, {
           methodHref: SOURCES_METHOD_HREF,
           receipt: period.sources,
           testID: FUNDING_DEPTH_TEST_IDS.sources,

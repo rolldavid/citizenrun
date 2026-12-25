@@ -197,7 +197,7 @@ export function buildRunAgainstModel(
       sticker: options.stickerAllowed && status !== null ? stickerText(status, t) : null,
       // No photo of a person whose term ended: the canvas does not name them (D-1111).
       photoHref:
-        featuredPerson === null || office.featuredHolderTermEndedOn !== null
+        featuredPerson === null || sentOrNull(office.featuredHolderTermEndedOn) !== null
           ? null
           : options.photoHrefFor(featuredPerson),
       illustrationId: illustrationFor(office.officeTypeId),
@@ -235,7 +235,7 @@ export function holderSentence(data: RunAgainstData, t: TFunction): string | nul
     return null;
   }
   const { name } = featuredPerson;
-  if (office.featuredHolderTermEndedOn !== null) {
+  if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
     return t('cards:alt.holderTermEnded', { name });
   }
   const party = holderLine(data, t)?.party ?? null;

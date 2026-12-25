@@ -24,6 +24,7 @@ import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
 import { setViewerPresence } from '@/lib/viewer';
 import { fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
+import { officeDepthOf } from '@/lib/view-models/depth';
 import { resetNudgeVisitForTests } from '@/test/nudges';
 import { headFake } from '@/test/platform/head';
 import { linksFake } from '@/test/platform/links';
@@ -2480,6 +2481,46 @@ describe('the office in depth', () => {
     expect(screen.getAllByTestId(/^office\.run/u).length).toBeGreaterThan(0);
     draw(fixtures.officeReady);
     expect(screen.queryByTestId('office.seats-not-known')).toBeNull();
+  });
+
+  it('an answer without the end of a term, the links and the open seats says nothing of them', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.officeReady;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    const office: typeof vm.data.office = {
+      ...structuredClone(vm.data.office),
+      holdersNotKnown: 0,
+      bodyPageUrl: null,
+      contactUrl: null,
+    };
+    const show = (listed: boolean): string => {
+      const officeholders = listed
+        ? vm.data.officeholders.flatMap(({ entry }, index) => {
+            const holder = office.officeholders[index];
+            return holder === undefined ? [] : [{ holder, entry }];
+          })
+        : [];
+      const depth = officeDepthOf(office);
+      draw({ ...vm, data: { ...vm.data, office, officeholders, depth } });
+      return document.body.textContent;
+    };
+    const named = show(true);
+    const alone = show(false);
+    for (const field of [
+      'featuredHolderTermEndedOn',
+      'holdersNotKnown',
+      'bodyPageUrl',
+      'contactUrl',
+    ]) {
+      Reflect.deleteProperty(office, field);
+    }
+    for (const holder of office.officeholders) {
+      Reflect.deleteProperty(holder, 'termEndedOn');
+    }
+    expect(show(true)).toBe(named);
+    expect(screen.queryByTestId('office.holders-not-known')).toBeNull();
+    expect(show(false)).toBe(alone);
+    expect(document.body.textContent).not.toContain('Term ended');
   });
 
   it('an answer without the fields of an ended government draws the page of an office that stands', () => {

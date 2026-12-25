@@ -892,7 +892,7 @@ export function presentHero(
             kind: 'words',
             title: featured.name,
             line:
-              office.featuredHolderTermEndedOn !== null
+              sentOrNull(office.featuredHolderTermEndedOn) !== null
                 ? t('common:termEnded')
                 : office.featuredHolderSince === null
                   ? t('office:holder.current')
@@ -2114,7 +2114,7 @@ function holderParts(
   const closedOn = sentOrNull(holder.until);
   const termEnd = closedOn === null ? shownTermEnd(each) : null;
   const end = termEnd === null ? null : formatDate(termEnd, ctx.locale, 'medium');
-  const ended = holder.termEndedOn !== null;
+  const ended = sentOrNull(holder.termEndedOn) !== null;
   // A term that ended by law is over on the API's word, whatever this clock says.
   const over = ended || termOver(office, termEnd, ctx);
   const year = holder.since === null ? null : holder.since.slice(0, 4);
@@ -2262,9 +2262,19 @@ export function presentOfficialLinks(
       });
     }
   };
-  const { bodyPageUrl, contactUrl, fieldMeta } = office;
-  add('bodyPage', bodyPageUrl, fieldMeta.bodyPageUrl, t('office:links.bodyPage'));
-  add('contact', contactUrl, fieldMeta.contactUrl, contactLinkLabel(office.jurisdiction, t));
+  const { fieldMeta } = office;
+  add(
+    'bodyPage',
+    sentOrNull(office.bodyPageUrl),
+    fieldMeta.bodyPageUrl,
+    t('office:links.bodyPage'),
+  );
+  add(
+    'contact',
+    sentOrNull(office.contactUrl),
+    fieldMeta.contactUrl,
+    contactLinkLabel(office.jurisdiction, t),
+  );
   return links;
 }
 

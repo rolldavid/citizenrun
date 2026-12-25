@@ -355,12 +355,14 @@ export function OfficePage({
             ) : null}
             {data.officeholders.length === 0 &&
             (sentOrNull(office.endedOn) !== null ||
-              (office.holdersNotKnown === 0 && !seatsNotKnown(office))) ? null : (
+              ((sentOrNull(office.holdersNotKnown) ?? 0) === 0 &&
+                !seatsNotKnown(office))) ? null : (
               <Block id="holders" style={SECTION} onPlace={place}>
                 <OfficeHolders {...block} />
               </Block>
             )}
-            {office.bodyPageUrl === null && office.contactUrl === null ? null : (
+            {sentOrNull(office.bodyPageUrl) === null &&
+            sentOrNull(office.contactUrl) === null ? null : (
               <Block id="links" style={SECTION} onPlace={place}>
                 <OfficeLinks {...block} />
               </Block>

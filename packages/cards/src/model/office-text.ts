@@ -211,7 +211,7 @@ export function holderLine(
     return null;
   }
   const { office } = data;
-  if (office.featuredHolderTermEndedOn !== null) {
+  if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
     return { text: t('cards:holder.notConfirmed'), party: null };
   }
   const year = office.featuredHolderSince === null ? null : office.featuredHolderSince.slice(0, 4);
@@ -262,7 +262,7 @@ export function holderModel(
   if (featuredPerson === null) {
     return null;
   }
-  if (office.featuredHolderTermEndedOn !== null) {
+  if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
     return {
       line1: t('cards:holder.ended'),
       line2: t('cards:holder.notConfirmed'),

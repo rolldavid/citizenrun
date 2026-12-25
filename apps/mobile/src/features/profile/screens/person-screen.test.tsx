@@ -844,6 +844,44 @@ describe('PersonScreenView', () => {
     expect(screen.queryByTestId('person.photo')).toBeNull();
   });
 
+  it('an answer without the end of a term, its sources and the name as filed says nothing of them', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.personOfficeholder;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    const person = { ...structuredClone(vm.data.person), nameAsFiled: null };
+    for (const seat of person.seats) {
+      seat.timezone = null;
+      seat.fieldMeta = {};
+    }
+    const read = (): string => {
+      draw({
+        ...vm,
+        data: {
+          ...vm.data,
+          person,
+          seats: vm.data.seats.flatMap((each, index) => {
+            const seat = person.seats[index];
+            return seat === undefined ? [] : [{ ...each, seat }];
+          }),
+          depth: personDepthOf(person),
+        },
+      });
+      const words = document.body.textContent;
+      openTab('filings');
+      return words + document.body.textContent;
+    };
+    const before = read();
+    Reflect.deleteProperty(person, 'nameAsFiled');
+    for (const seat of person.seats) {
+      Reflect.deleteProperty(seat, 'termEndedOn');
+      Reflect.deleteProperty(seat, 'timezone');
+      Reflect.deleteProperty(seat, 'fieldMeta');
+    }
+    expect(read()).toBe(before);
+    expect(screen.queryByTestId('person.name-as-filed')).toBeNull();
+    expect(before).not.toContain('Term ended');
+  });
+
   it('an answer without the whole photo and the end of a government draws the page without them', () => {
     setViewport(...COMPACT);
     const vm = fixtures.personOfficeholder;
