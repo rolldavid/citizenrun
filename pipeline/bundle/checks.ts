@@ -1,9 +1,15 @@
 // Steps 5 to 8 of the bundle writer: the blocking checks. A detail names files, kinds, counts and
 // keys, never a matched value.
-import { filingRowLooksPersonal, looksPersonal } from '@citizenrun/shared';
-import type { BFiling, BGeometry, BPerson } from '@citizenrun/shared';
-import { loadSlugRegistry, saveSlugRegistry } from '../lib/slug.ts';
-import type { SlugKind } from '../lib/slug.ts';
+import { filingRowLooksPersonal, looksPersonal, officeSlugBase } from '@citizenrun/shared';
+import type { BFiling, BGeometry, BJurisdiction, BOffice, BPerson } from '@citizenrun/shared';
+import {
+  applyOfficeSlugTransfers,
+  loadPublishedOffices,
+  loadSlugRegistry,
+  planOfficeSlugTransfers,
+  saveSlugRegistry,
+} from '../lib/slug.ts';
+import type { OfficeSlugRequest, PriorOfficeMeta, SlugKind } from '../lib/slug.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import { FULL_FILES } from './assemble.ts';
@@ -324,18 +330,27 @@ export function copyStage1Checks(inputs: BundleInputs): readonly CheckResult[] {
   return [...national, ...geometry];
 }
 
+export type UpdateSlugRegistriesOptions = {
+  readonly offices?: readonly Pick<BOffice, 'slug' | 'title'>[];
+  readonly jurisdictions?: readonly Pick<BJurisdiction, 'source_key' | 'name' | 'state'>[];
+  readonly priorOffices?: ReadonlyMap<string, PriorOfficeMeta> | null;
+};
+
 /**
  * PIPE-slugs, step 8: a registered identity keeps its slug, and a new identity's slug is held by no
- * registry entry (retired ones included) and by no other identity of the bundle; people by
- * `source_key` the same way. On a pass, and unless `dryRun`, both registries are written. A failure
- * counts each slug kind (`offices`, `people`) by why it failed: `changed`, a registered identity
- * whose slug differs from its registry entry; `taken`, a new identity whose slug another holds.
+ * registry entry (retired ones included) and by no other identity of the bundle — except when a
+ * unit replaces exactly one office with one compatible office on the same land, which transfers
+ * the old slug and retires the old identity's claim; people by `source_key` the same way. On a
+ * pass, and unless `dryRun`, both registries are written. A failure counts each slug kind
+ * (`offices`, `people`) by why it failed: `changed`, a registered identity whose slug differs from
+ * its registry entry; `taken`, a new identity whose slug another holds.
  */
 export async function updateSlugRegistries(
   ctx: RunContext,
   refs: ReadonlyMap<string, OfficeRefRow>,
   people: readonly BPerson[],
   dryRun: boolean,
+  options: UpdateSlugRegistriesOptions = {},
 ): Promise<CheckResult> {
   const collisions = new Set<string>();
   const kinds: Record<string, number> = {};
@@ -367,10 +382,41 @@ export async function updateSlugRegistries(
     }
     return next;
   };
+  const officeRegistry = await loadSlugRegistry(ctx.bucket, 'offices');
+  const priorOffices =
+    options.priorOffices !== undefined
+      ? options.priorOffices
+      : await loadPublishedOffices(ctx.bucket);
+  const officeBySlug = new Map((options.offices ?? []).map((office) => [office.slug, office]));
+  const jurisdictionByKey = new Map(
+    (options.jurisdictions ?? []).map((unit) => [unit.source_key, unit]),
+  );
+  const refList = [...refs.values()];
+  const refByIdentity = new Map(refList.map((ref) => [ref.identity, ref]));
+  const officeRequests: OfficeSlugRequest[] = refList.map((ref) => {
+    const office = officeBySlug.get(ref.slug);
+    const unit = jurisdictionByKey.get(ref.jurisdiction_key);
+    const base =
+      office !== undefined && unit !== undefined
+        ? officeSlugBase(unit.state, unit.name, office.title)
+        : '';
+    return {
+      identity: ref.identity,
+      base,
+      officeTypeId: ref.office_type_id,
+      jurisdictionKey: ref.jurisdiction_key,
+      jurisdictionKind: ref.jurisdiction_kind,
+      districtKey: ref.district_key,
+    };
+  });
+  const acceptedTransfers = planOfficeSlugTransfers(officeRegistry, officeRequests, {
+    priorOffices,
+  }).filter((transfer) => refByIdentity.get(transfer.toIdentity)?.slug === transfer.slug);
+  const effectiveOfficeRegistry = applyOfficeSlugTransfers(officeRegistry, acceptedTransfers);
   const offices = check(
     'offices',
-    await loadSlugRegistry(ctx.bucket, 'offices'),
-    [...refs.values()].map((ref) => ({ identity: ref.identity, slug: ref.slug })),
+    effectiveOfficeRegistry,
+    refList.map((ref) => ({ identity: ref.identity, slug: ref.slug })),
   );
   const persons = check(
     'people',

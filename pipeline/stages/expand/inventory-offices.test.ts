@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assignSlugs } from '../../lib/slug.ts';
+import { assignOfficeSlugs, assignSlugs } from '../../lib/slug.ts';
 import type { InventoryRow } from '../contests/inventory.ts';
 import { inventoryOffices } from './inventory-offices.ts';
 import type { InventoryOfficesInput, InventoryUnitOffice } from './inventory-offices.ts';
@@ -351,5 +351,37 @@ describe('inventoryOffices', () => {
     const out = plan({ rows: [MAYOR], assignSlugs: () => new Map() });
     expect(out.offices).toEqual([]);
     expect(out.unassigned).toEqual(['contest:ZZ|census:990002|mayor|all']);
+  });
+
+  it('passes retired placeholder identity and land metadata so 1-to-1 replacement keeps its registered slug', () => {
+    const placeholderIdentity = `${SCHOOL.key}|placeholder|${SCHOOL.ownDistrictKey}`;
+    const registry = new Map([[placeholderIdentity, 'zz-fixture-school-district']]);
+    const out = plan({
+      rows: [row(SCHOOL.key, 'school-board', null, 'Fixture School District Board of Education')],
+      unitOffices: new Map([
+        [
+          SCHOOL.key,
+          [
+            {
+              officeTypeId: 'school-board',
+              placeholder: true,
+              fromPlaceholderEntry: false,
+              slug: 'zz-fixture-school-district',
+              identity: placeholderIdentity,
+            },
+          ],
+        ],
+      ]),
+      assignSlugs: (requests, options) =>
+        assignOfficeSlugs(
+          registry,
+          requests,
+          options?.retiredIdentities !== undefined
+            ? { retiredIdentities: options.retiredIdentities }
+            : undefined,
+        ).assigned,
+    });
+    expect(out.replacedPlaceholders).toEqual(['zz-fixture-school-district']);
+    expect(out.offices.map((o) => o.slug)).toEqual(['zz-fixture-school-district']);
   });
 });

@@ -136,6 +136,40 @@ describe('ca-sos-results parse', () => {
     expect(() => parseCaRows(renamed, '2021-09-14')).toThrow(ResultsFormatError);
   });
 
+  it('reads whole-number scientific notation vote totals and rejects fractional ones', () => {
+    const baseRow = [
+      '11/03/2026',
+      'November 3, 2026, General Election',
+      '19',
+      'Los Angeles',
+      '1',
+      'Governor',
+      '101',
+      'Alex Rivera',
+      'N',
+      'N',
+      '1',
+      'Democratic',
+      '2.280413e6',
+    ];
+    const tallies = parseCaRows(
+      [
+        CA_RESULTS_COLUMNS,
+        baseRow,
+        [...baseRow.slice(0, 6), '102', 'Jordan Lee', 'N', 'N', '2', 'Republican', '1.5E+6'],
+      ],
+      '2026-11-03',
+    );
+    const gov = contest(tallies, 'Governor');
+    expect(gov.candidates.find((c) => c.name === 'Alex Rivera')?.votes).toBe(2_280_413);
+    expect(gov.candidates.find((c) => c.name === 'Jordan Lee')?.votes).toBe(1_500_000);
+
+    const fractionalRow = [...baseRow.slice(0, 12), '2.280413e3'];
+    expect(() => parseCaRows([CA_RESULTS_COLUMNS, fractionalRow], '2026-11-03')).toThrow(
+      ResultsFormatError,
+    );
+  });
+
   it('a truncated workbook is refused', async () => {
     await expect(SOURCE.parse(bytes(GENERAL).subarray(0, 2000), '2024-11-05')).rejects.toThrow(
       ResultsFormatError,

@@ -658,7 +658,7 @@ describe('North Dakota statute pass, statewide', () => {
       ],
     ]);
     expect([...(defaults.get('state-senate') ?? [])]).toEqual([
-      ['state-legislation', 2],
+      ['state-legislation', 3],
       ['state-health-law', 2],
     ]);
   });

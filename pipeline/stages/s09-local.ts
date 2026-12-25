@@ -258,8 +258,11 @@ import {
   checkIllinois,
   illinoisTargets,
   illinoisHoldings,
+  isIllinoisTownshipSupervisorRef,
+  isIllinoisTownshipYearbookDirectory,
   pendingIllinois,
   inIllinoisPeriod,
+  reconcileIllinoisSupervisors,
 } from './local/illinois.ts';
 import { pennsylvaniaSeats } from './local/pennsylvania.ts';
 import { townshipSeats } from './local/minnesota.ts';
@@ -2828,8 +2831,12 @@ import {
   readFlSpecialDistrictNotices,
 } from '../sources/state-local-rosters/fl-special-district-notices.ts';
 import {
+  DEFAULT_TX_TCEQ_WATER_MAX_DISTRICTS,
   TX_TCEQ_WATER_REPORTS,
+  mergeTxTceqWaterRows,
   readTxTceqWaterReports,
+  tceqDistrictNumberOfRow,
+  txTceqDistrictLastChecked,
 } from '../sources/state-local-rosters/tx-tceq-water-reports.ts';
 import type { TxTceqWaterDistrictTarget } from '../sources/state-local-rosters/tx-tceq-water-reports.ts';
 export { schoolBoardLinesToDirectoryRows } from '../sources/state-local-rosters/school-board-lines.ts';
@@ -4003,6 +4010,8 @@ export type ElectionInputs = {
  */
 export type LocalRosterDeps = {
   readonly texasWater?: typeof loadTexasWater;
+  readonly txWaterReports?: typeof readTxTceqWaterReports;
+  readonly txWaterMaxDistricts?: number;
   readonly colorado?: typeof coloradoNotices;
   readonly illinois?: typeof checkIllinois;
   readonly iasb?: typeof checkIasb;
@@ -5001,7 +5010,11 @@ export function placeDirectoryRows(input: {
     } else if (carried) {
       if (!original) {
         retainedDropDetail = 'missing_retained_check';
-      } else if (checkedAt.slice(0, 10) !== row.read_on) {
+      } else if (
+        row.directory === TX_TCEQ_WATER_REPORTS.key
+          ? row.read_on > checkedAt.slice(0, 10)
+          : checkedAt.slice(0, 10) !== row.read_on
+      ) {
         retainedDropDetail = 'read_date_mismatch';
       } else if (!(
         Date.parse(checkedAt) <= Date.parse(original) &&
@@ -7441,6 +7454,7 @@ type RosterInputs = {
   readonly officeRows: readonly BOffice[];
   readonly people: readonly BPerson[];
   readonly officeholders: readonly BOfficeholder[];
+  readonly previousHolderNames?: ReadonlyMap<string, string>;
 };
 
 type RosterOutputs = {
@@ -8075,6 +8089,16 @@ async function runRosters(
     }
   }
   const idleWa = state === 'WA' ? waInactiveReports(input.refs) : new Set<string>();
+  const txWaterDailyDue = (stored: RosterRead<StoredDirectories> | null): boolean => {
+    if (state !== 'TX' || txWaterTargets.length === 0 || deps.txWaterReports === undefined) {
+      return false;
+    }
+    const status = stored?.payload.outcomes[TX_TCEQ_WATER_REPORTS.key];
+    if (status === undefined) return true;
+    if (status === 'refused' || status === 'terms_refused') return false;
+    const checked = stored?.payload.attempted_at?.[TX_TCEQ_WATER_REPORTS.key] ?? stored?.read_at;
+    return checked === undefined || rosterDue(checked.slice(0, 10), ctx.today, 1);
+  };
   const directories = await refreshed(
     ctx,
     state,
@@ -8475,6 +8499,7 @@ async function runRosters(
           [TN_COMPTROLLER, TN_SHERIFFS].some(
             (s) => stored?.payload.outcomes[s.key] === undefined,
           )) ||
+        txWaterDailyDue(stored) ||
         (() => {
           const registered = DIRECTORY_READERS[state] ?? [];
           const tracksRegistered =
@@ -8493,6 +8518,7 @@ async function runRosters(
     async (stored) => {
       const { skip, retry } = directorySchedule(stored, ctx.now, days, ctx.isCi);
       if (manualAvailable) skip.delete(MO_MANUAL.key);
+      if (txWaterDailyDue(stored)) skip.delete(TX_TCEQ_WATER_REPORTS.key);
       for (const key of [...idleWa, ...idleTx]) {
         skip.add(key);
         retry.delete(key);
@@ -8511,6 +8537,20 @@ async function runRosters(
         skip.add(key);
         retry.delete(key);
       }
+      if (
+        state === 'TX' &&
+        txWaterTargets.length === 0 &&
+        stored?.payload.outcomes[TX_TCEQ_WATER_REPORTS.key] !== undefined
+      ) {
+        skip.add(TX_TCEQ_WATER_REPORTS.key);
+        retry.delete(TX_TCEQ_WATER_REPORTS.key);
+      }
+      const txWaterReader = deps.txWaterReports;
+      const runTxWater =
+        state === 'TX' &&
+        txWaterReader !== undefined &&
+        txWaterTargets.length > 0 &&
+        !skip.has(TX_TCEQ_WATER_REPORTS.key);
       const reads = await deps.directories(
         ctx,
         state,
@@ -8521,7 +8561,7 @@ async function runRosters(
         state === 'IA' || state === 'SC'
           ? municipalMayorTargets({ units, refs: input.refs, records: titles }, state)
           : [],
-        state === 'TX' ? txWaterTargets : [],
+        state === 'TX' && !runTxWater ? txWaterTargets : [],
       );
       // A host stop may leave some groups unread. Keep their old receipts,
       // including the original dates, without marking them attempted today.
@@ -8536,6 +8576,9 @@ async function runRosters(
       const rows: DirectoryHolder[] = [];
       const outcomes: Record<string, string> = {};
       const retainedChecks: Record<string, string> = {};
+      const txWaterCheckedOn: Record<string, string> = stored?.payload.tx_water_checked_on
+        ? { ...stored.payload.tx_water_checked_on }
+        : {};
       const prior = new Map<string, DirectoryHolder[]>();
       for (const row of stored?.payload.rows ?? []) {
         if (idleTx.has(row.directory)) continue;
@@ -8561,9 +8604,12 @@ async function runRosters(
         }
       }
       let dropped = 0;
-      for (const read of reads) {
+      const ingestDirectoryRead = async (
+        read: DirectoryRead,
+        txWaterSucceeded?: ReadonlySet<string>,
+      ): Promise<void> => {
         const key = read.directory;
-        if (skip.has(key)) continue;
+        if (skip.has(key)) return;
         if (retry.has(key)) retriedOn[key] = ctx.today;
         const check = directoryCheck(state, key, ctx.isCi);
         if (check) readerChecks[key] = check;
@@ -8598,7 +8644,7 @@ async function runRosters(
               previousRows: previous.length,
               cachedRows: keep ? previous.length : 0,
             });
-          continue;
+          return;
         }
         const terms =
           read.directory === NYC_COUNCIL.key
@@ -8647,6 +8693,7 @@ async function runRosters(
         const start = rows.length;
         let readerPartyPrinted = 0;
         let readerPartyKept = 0;
+        const freshHolders: DirectoryHolder[] = [];
         for (const [rowIndex, row] of cleanedRows.entries()) {
           if (blockedIndices.has(rowIndex)) {
             dropped += 1;
@@ -8658,11 +8705,22 @@ async function runRosters(
           const term = row.seat ? terms?.get(row.seat) : undefined;
           if (kept === null) dropped += 1;
           else if (term)
-            rows.push({
+            freshHolders.push({
               ...kept,
               council_term: { termEnd: term.termEnd, sourceUrl: term.sourceUrl, quote: term.quote },
             });
-          else rows.push(kept);
+          else freshHolders.push(kept);
+        }
+        let mergedSucceeded: Set<string> | null = null;
+        if (key === TX_TCEQ_WATER_REPORTS.key) {
+          mergedSucceeded = new Set<string>(txWaterSucceeded ?? []);
+          for (const row of read.rows) {
+            const districtNumber = tceqDistrictNumberOfRow(row);
+            if (districtNumber !== null) mergedSucceeded.add(districtNumber);
+          }
+          appendAll(rows, mergeTxTceqWaterRows(previous, freshHolders, mergedSucceeded));
+        } else {
+          appendAll(rows, freshHolders);
         }
         if (readerPartyPrinted > 0) {
           counts['directory_party_printed'] =
@@ -8702,16 +8760,105 @@ async function runRosters(
             previousRows: previous.length,
             currentRows: accepted,
           });
-        } else if (accepted < previous.length) {
-          ctx.log.warn('local.directory_rows_reduced', {
-            state,
-            directory: key,
-            previousRows: previous.length,
-            currentRows: accepted,
-            refusedPages: read.refused.length,
-            failedPages: read.failed.length,
-          });
+        } else {
+          if (mergedSucceeded !== null) {
+            for (const districtNumber of mergedSucceeded) {
+              txWaterCheckedOn[districtNumber] = ctx.today;
+            }
+          }
+          if (accepted < previous.length) {
+            ctx.log.warn('local.directory_rows_reduced', {
+              state,
+              directory: key,
+              previousRows: previous.length,
+              currentRows: accepted,
+              refusedPages: read.refused.length,
+              failedPages: read.failed.length,
+            });
+          }
         }
+      };
+      for (const read of reads) {
+        await ingestDirectoryRead(read);
+      }
+      if (runTxWater) {
+        // Persist all non-TCEQ Texas directories (and any prior water district rows) before
+        // starting the per-district water report batch, so an interruption never loses them.
+        if (!dryRun) {
+          const checkpointRows: DirectoryHolder[] = [];
+          appendAll(checkpointRows, rows);
+          const checkpointOutcomes: Record<string, string> = { ...outcomes };
+          const checkpointAttemptedAt: Record<string, string> = { ...attemptedAt };
+          const checkpointRetriedOn: Record<string, string> = { ...retriedOn };
+          const checkpointReaderChecks: NonNullable<StoredDirectories['reader_checks']> = {
+            ...readerChecks,
+          };
+          const checkpointRetainedChecks: Record<string, string> = { ...retainedChecks };
+          const priorTxWaterStatus = stored?.payload.outcomes[TX_TCEQ_WATER_REPORTS.key];
+          if (stored && priorTxWaterStatus !== undefined) {
+            checkpointOutcomes[TX_TCEQ_WATER_REPORTS.key] = priorTxWaterStatus;
+            const priorCheck = stored.payload.reader_checks?.[TX_TCEQ_WATER_REPORTS.key];
+            if (priorCheck) checkpointReaderChecks[TX_TCEQ_WATER_REPORTS.key] = priorCheck;
+            checkpointAttemptedAt[TX_TCEQ_WATER_REPORTS.key] =
+              stored.payload.attempted_at?.[TX_TCEQ_WATER_REPORTS.key] ?? stored.read_at;
+            const priorRetained = stored.payload.retained_checks?.[TX_TCEQ_WATER_REPORTS.key];
+            if (priorRetained) checkpointRetainedChecks[TX_TCEQ_WATER_REPORTS.key] = priorRetained;
+            if (stored.payload.retried_on?.[TX_TCEQ_WATER_REPORTS.key] === ctx.today) {
+              checkpointRetriedOn[TX_TCEQ_WATER_REPORTS.key] = ctx.today;
+            }
+            appendAll(checkpointRows, prior.get(TX_TCEQ_WATER_REPORTS.key) ?? []);
+          }
+          await writeRosterState(
+            ctx,
+            {
+              state,
+              source: 'directories',
+              read_on: ctx.today,
+              read_at: ctx.now.toISOString(),
+              payload: {
+                rows: checkpointRows,
+                outcomes: checkpointOutcomes,
+                ...(Object.keys(checkpointAttemptedAt).length
+                  ? { attempted_at: checkpointAttemptedAt }
+                  : {}),
+                ...(Object.keys(checkpointRetriedOn).length
+                  ? { retried_on: checkpointRetriedOn }
+                  : {}),
+                ...(Object.keys(checkpointReaderChecks).length
+                  ? { reader_checks: checkpointReaderChecks }
+                  : {}),
+                ...(Object.keys(checkpointRetainedChecks).length
+                  ? { retained_checks: checkpointRetainedChecks }
+                  : {}),
+                ...(Object.keys(txWaterCheckedOn).length
+                  ? { tx_water_checked_on: txWaterCheckedOn }
+                  : {}),
+              },
+            },
+            StoredDirectoriesSchema,
+          );
+        }
+        const priorTxWaterRows = prior.get(TX_TCEQ_WATER_REPORTS.key) ?? [];
+        const checkedByDistrict = txTceqDistrictLastChecked(priorTxWaterRows, txWaterCheckedOn);
+        const succeededDistricts = new Set<string>();
+        let txWaterRead: DirectoryRead;
+        try {
+          txWaterRead = await txWaterReader(ctx, txWaterTargets, {
+            maxDistricts: deps.txWaterMaxDistricts ?? DEFAULT_TX_TCEQ_WATER_MAX_DISTRICTS,
+            checkedByDistrict,
+            onDistrictChecked: (districtNumber) => {
+              succeededDistricts.add(districtNumber);
+            },
+          });
+        } catch (error) {
+          ctx.log.warn('local.directory_failed', {
+            state,
+            directory: TX_TCEQ_WATER_REPORTS.key,
+            errorClass: errorClassOf(error),
+          });
+          txWaterRead = { kind: 'failed', directory: TX_TCEQ_WATER_REPORTS.key };
+        }
+        await ingestDirectoryRead(txWaterRead, succeededDistricts);
       }
       counts['directory_rows_unkept'] = dropped;
       counts['directory_retries'] = retry.size;
@@ -8723,6 +8870,7 @@ async function runRosters(
         ...(Object.keys(retriedOn).length ? { retried_on: retriedOn } : {}),
         ...(Object.keys(readerChecks).length ? { reader_checks: readerChecks } : {}),
         ...(Object.keys(retainedChecks).length ? { retained_checks: retainedChecks } : {}),
+        ...(Object.keys(txWaterCheckedOn).length ? { tx_water_checked_on: txWaterCheckedOn } : {}),
       };
     },
     dryRun,
@@ -8962,10 +9110,29 @@ async function runRosters(
   const verifyIllinois = deps.illinois;
   if (state === 'IL' && verifyIllinois && inIllinoisPeriod(ctx.today)) {
     const target = illinoisTargets({ units, refs: input.refs, records: titles });
+    const yearbookOnlySupervisors = new Set<string>();
+    const holdingsByOffice = new Map<string, RosterHolding[]>();
+    for (const h of holdings) {
+      const list = holdingsByOffice.get(h.officeKey);
+      if (list === undefined) holdingsByOffice.set(h.officeKey, [h]);
+      else list.push(h);
+    }
+    for (const [officeKey, officeHoldings] of holdingsByOffice) {
+      if (
+        isIllinoisTownshipSupervisorRef(refBySlug.get(officeKey)) &&
+        officeHoldings.every(
+          (h) => h.kind === 'directory' && isIllinoisTownshipYearbookDirectory(h.directory),
+        )
+      ) {
+        yearbookOnlySupervisors.add(officeKey);
+      }
+    }
     const blocked = new Set([
       ...input.vacancies.map((v) => v.office_key),
       ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
-      ...holdings.map((h) => h.officeKey),
+      ...holdings
+        .map((h) => h.officeKey)
+        .filter((officeKey) => !yearbookOnlySupervisors.has(officeKey)),
     ]);
     const register = await refreshed(
       ctx,
@@ -9000,14 +9167,26 @@ async function runRosters(
     if (register.read) {
       const { payload, read_at: checkedAt } = register.read;
       const found = illinoisHoldings(payload, target, checkedAt, ctx.now.toISOString(), blocked);
-      appendAll(holdings, found);
+      const reconciled = reconcileIllinoisSupervisors({
+        holdings,
+        stateHoldings: found,
+        refs: refBySlug,
+        ...(input.previousHolderNames === undefined
+          ? {}
+          : { shownToday: input.previousHolderNames }),
+      });
+      holdings.length = 0;
+      appendAll(holdings, reconciled.holdings);
       counts['il_comptroller_leads'] = payload.leads.length;
       counts['il_comptroller_requested_today'] =
         payload.progress?.day === ctx.today ? payload.progress.requested : 0;
       counts['il_comptroller_unfinished'] = Number(pendingIllinois(ctx.today, payload));
       counts['il_comptroller_failed'] = Number(payload.progress?.status === 'failed');
-      counts['il_comptroller_placed'] = found.length;
+      counts['il_comptroller_placed'] = reconciled.addedStateCount;
       counts['il_comptroller_unconfirmed'] = payload.leads.filter((l) => !l.evidence).length;
+      if (reconciled.conflicts > 0) {
+        counts['il_supervisor_yearbook_conflict'] = reconciled.conflicts;
+      }
       record('il-comptroller-local-officers', register.read, IL_UNITS);
     }
   }
@@ -11021,6 +11200,7 @@ function siteHostKey(url: string, fallback: string): string {
 /** The roster readers of the command line, each scoped to one state. */
 export const LOCAL_ROSTERS: LocalRosterDeps = {
   texasWater: loadTexasWater,
+  txWaterReports: readTxTceqWaterReports,
   colorado: coloradoNotices,
   illinois: checkIllinois,
   iasb: checkIasb,
@@ -11091,18 +11271,6 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
       appendAll(reads, await readMtaGroups(ctx, michigan, skip));
     if (state === 'TX' && taxTargets.length)
       appendAll(reads, await readTexasTaxGroups(ctx, taxTargets, skip));
-    if (state === 'TX' && txWaterTargets.length > 0 && !skip.has(TX_TCEQ_WATER_REPORTS.key)) {
-      try {
-        reads.push(await readTxTceqWaterReports(ctx, txWaterTargets));
-      } catch (error) {
-        ctx.log.warn('local.directory_failed', {
-          state,
-          directory: TX_TCEQ_WATER_REPORTS.key,
-          errorClass: errorClassOf(error),
-        });
-        reads.push({ kind: 'failed', directory: TX_TCEQ_WATER_REPORTS.key });
-      }
-    }
     if (sitesFor(state).length && units.length) {
       const rules = await loadBodiesRegisters();
       const due = siteDay(state, ctx.today);
@@ -11125,6 +11293,18 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     appendAll(reads, registered.reads);
     const shared = await readSharedSystemDirectories(ctx, state, units, skip);
     appendAll(reads, shared);
+    if (state === 'TX' && txWaterTargets.length > 0 && !skip.has(TX_TCEQ_WATER_REPORTS.key)) {
+      try {
+        reads.push(await readTxTceqWaterReports(ctx, txWaterTargets));
+      } catch (error) {
+        ctx.log.warn('local.directory_failed', {
+          state,
+          directory: TX_TCEQ_WATER_REPORTS.key,
+          errorClass: errorClassOf(error),
+        });
+        reads.push({ kind: 'failed', directory: TX_TCEQ_WATER_REPORTS.key });
+      }
+    }
     return reads;
   },
   async specialDistricts(ctx, state) {
@@ -11280,6 +11460,24 @@ async function runState(
     S09_LOCAL_FILES.people,
     BPersonSchema,
   );
+  const previousOfficeholders = await rowsOf(
+    ctx,
+    's09-local',
+    state,
+    S09_LOCAL_FILES.officeholders,
+    BOfficeholderSchema,
+  );
+  const previousPeopleByKey = new Map(previousPeople.map((p) => [p.source_key, p]));
+  const previousHolderNames = new Map<string, string>();
+  for (const row of previousOfficeholders) {
+    if (row.until !== null) continue;
+    const person = previousPeopleByKey.get(row.person_key);
+    if (person === undefined) continue;
+    const key = holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
+    if (key !== null && !previousHolderNames.has(row.office_key)) {
+      previousHolderNames.set(row.office_key, key);
+    }
+  }
 
   // Legistar, oldest client first, inside the process's budget.
   const stored = new Map<string, LegistarClientState>();
@@ -11525,6 +11723,7 @@ async function runState(
         vacancies,
         people: [...people.values()],
         officeholders: [...officeholders.values()],
+        previousHolderNames,
       },
       opts.dryRun,
     );

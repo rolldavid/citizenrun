@@ -16,7 +16,7 @@ on:
         type: string
         default: all
       period:
-        description: Optional YYYY-MM-DD period for snapshot-rosters (defaults to current UTC year's 12-31)
+        description: Optional YYYY-MM-DD period for snapshot-rosters (defaults to 12-31 of the UTC year 12 hours earlier)
         type: string
         default: ''
       reuse_charters:
@@ -163,5 +163,5 @@ jobs:
           STATES: ${{ inputs.states || 'all' }}
           PERIOD: ${{ inputs.period || '' }}
         run: |
-          period="${PERIOD:-$(date -u +%Y)-12-31}"
+          period="${PERIOD:-$(date -u -d '12 hours ago' +%Y)-12-31}"
           pnpm run pipeline snapshot-rosters --period "$period" --state "$STATES"

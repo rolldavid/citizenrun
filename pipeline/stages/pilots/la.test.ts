@@ -265,6 +265,7 @@ describe('Louisiana pilot expansion', () => {
           jurisdiction.name,
         ).toEqual([
           ['city-council', true],
+          ['city-officer', false],
           ['mayor', true],
         ]);
       }
@@ -337,6 +338,7 @@ describe('Louisiana pilot expansion', () => {
       'ebr-metropolitan-council': 12,
       'municipal-mayor': 2,
       'municipal-governing-body': 3,
+      'municipal-chief-of-police': 7,
       'public-service-commission': 5,
       'supreme-court': 7,
       'district-court-18': 1,
@@ -355,7 +357,7 @@ describe('Louisiana pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(39);
+    expect(run.expand.counts['election_years_unknown']).toBe(46);
     // West Baton Rouge Parish governing body now votes on 9 October 2027 (general 20 November).
     const wbrBoard = byTitle(
       WEST_BATON_ROUGE_PARISH,

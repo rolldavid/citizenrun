@@ -23,6 +23,7 @@ import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { patternMatches } from '../expand/match.ts';
+import { appliesTo } from '../expand/offices.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -80,6 +81,7 @@ const ROW_OFFICE_KEYS = [
   'county-attorney-8',
   'county-attorney-civil',
   'county-surveyor',
+  'constable',
 ];
 
 /**
@@ -318,18 +320,65 @@ describe('Texas counties fragment', () => {
     // (art. V, § 21); every county elects a surveyor (art. XVI, § 44(a)).
     expect(titlesFor('Galveston County', 367_407)).toEqual(
       titles('Galveston County', [
+        'Constable',
         'Criminal District Attorney',
         'Surveyor',
         'Tax Assessor-Collector',
       ]),
     );
     expect(titlesFor('Hopkins County', 38_784)).toEqual(
-      titles('Hopkins County', ['Attorney', 'Surveyor', 'Tax Assessor-Collector', 'Treasurer']),
+      titles('Hopkins County', [
+        'Attorney',
+        'Constable',
+        'Surveyor',
+        'Tax Assessor-Collector',
+        'Treasurer',
+      ]),
     );
     // Under 10,000 the sheriff is the assessor-collector (art. VIII, § 14(b)).
     expect(titlesFor('Delta County', 5_647)).toEqual(
-      titles('Delta County', ['Attorney', 'Surveyor', 'Treasurer']),
+      titles('Delta County', ['Attorney', 'Constable', 'Surveyor', 'Treasurer']),
     );
+    // Mills, Reagan, and Roberts counties abolished the office of Constable (Tex. Const. art. 5, § 18(e)).
+    for (const abolished of ['Mills County', 'Reagan County', 'Roberts County']) {
+      expect(titlesFor(abolished, 5_000), abolished).not.toContain(`${abolished} Constable`);
+    }
+  });
+
+  it('omits county surveyor in the 14 Texas counties that constitutionally abolished the office', () => {
+    const surveyor = countyType().offices.find((o) => o.key === 'county-surveyor');
+    expect(surveyor).toBeDefined();
+    if (surveyor === undefined) return;
+    const abolished: readonly [string, string][] = [
+      ['census:135035', 'Collin County'],
+      ['census:175871', 'Dallas County'],
+      ['census:175874', 'Denton County'],
+      ['census:175879', 'El Paso County'],
+      ['census:183772', 'Henderson County'],
+      ['census:135067', 'Randall County'],
+      ['census:175853', 'Bexar County'],
+      ['census:175860', 'Cass County'],
+      ['census:194114', 'Ector County'],
+      ['census:113485', 'Garza County'],
+      ['census:175891', 'Harris County'],
+      ['census:183774', 'Smith County'],
+      ['census:175958', 'Webb County'],
+      ['census:175919', 'McLennan County'],
+    ];
+    for (const [unitKey, countyName] of abolished) {
+      expect(titlesFor(countyName, 500_000), countyName).not.toContain(`${countyName} Surveyor`);
+      expect(appliesTo(surveyor, 'county-surveyor', countyName, 500_000, unitKey), unitKey).toBe(
+        false,
+      );
+      expect(
+        appliesTo(surveyor, 'county-surveyor', 'Other County', 500_000, unitKey),
+        unitKey,
+      ).toBe(false);
+    }
+    expect(appliesTo(surveyor, 'county-surveyor', 'Galveston County', 367_407, GALVESTON)).toBe(
+      true,
+    );
+    expect(appliesTo(surveyor, 'county-surveyor', 'Hopkins County', 38_784, HOPKINS)).toBe(true);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -343,6 +392,7 @@ describe('Texas counties fragment', () => {
       ['Galveston County Commissioner, Precinct 2', 'county-commission', 1, precinct(2), false],
       ['Galveston County Commissioner, Precinct 3', 'county-commission', 1, precinct(3), false],
       ['Galveston County Commissioner, Precinct 4', 'county-commission', 1, precinct(4), false],
+      ['Galveston County Constable', 'county-row-other', 1, galveston, false],
       ['Galveston County Criminal District Attorney', 'district-attorney', 1, galveston, false],
       ['Galveston County District Clerk', 'county-row-other', 1, galveston, false],
       ['Galveston County Judge', 'county-executive', 1, galveston, false],
@@ -553,7 +603,7 @@ describe('Texas statute pass, county', () => {
       'Wharton',
     ]);
     expect(countyEntry('county-attorney-civil').powers).toEqual([]);
-    for (const key of ROW_OFFICE_KEYS.filter((k) => k !== 'county-surveyor')) {
+    for (const key of ROW_OFFICE_KEYS.filter((k) => k !== 'county-surveyor' && k !== 'constable')) {
       const entry = countyEntry(key);
       expect([entry.office_type, entry.schedule, entry.track_set], key).toEqual([
         'district-attorney',
@@ -561,12 +611,31 @@ describe('Texas statute pass, county', () => {
         'tx_partisan',
       ]);
     }
-    // Art. XVI, § 44(a): a surveyor in each county, elected with the treasurer.
+    // Art. XVI, § 44(a): a surveyor in each county except the 14 that constitutionally abolished it.
     const surveyor = countyEntry('county-surveyor');
-    expect([surveyor.office_type, surveyor.applies_to, surveyor.schedule]).toEqual([
+    expect([
+      surveyor.office_type,
+      surveyor.applies_to?.name_pattern,
+      surveyor.applies_to?.exclude_unit_keys?.length,
+      surveyor.schedule,
+    ]).toEqual([
       'county-row-other',
-      null,
+      '^(?!(?:Bexar|Cass|Collin|Dallas|Denton|Ector|El Paso|Garza|Harris|Henderson|McLennan|Randall|Smith|Webb) County$)',
+      14,
       'tx_county_general',
+    ]);
+    // Art. V, § 18(a), (e): a constable in each justice precinct, abolished in Mills, Reagan, and Roberts.
+    const constable = countyEntry('constable');
+    expect([
+      constable.office_type,
+      constable.applies_to?.name_pattern,
+      constable.schedule,
+      constable.seat_count_known,
+    ]).toEqual([
+      'county-row-other',
+      '^(?!(?:Mills|Reagan|Roberts) County$)',
+      'tx_county_general',
+      false,
     ]);
   });
 

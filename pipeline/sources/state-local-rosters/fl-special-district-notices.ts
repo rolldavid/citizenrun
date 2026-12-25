@@ -387,6 +387,7 @@ export function buildFlSpecialDistrictSeatPlan(
     countyCode: string;
     countyName: string;
     seatKind: string;
+    years: Set<number>;
     seatYear: Map<number, number>;
     countByYear: Map<number, number>;
     sourceUrls: Set<string>;
@@ -406,6 +407,7 @@ export function buildFlSpecialDistrictSeatPlan(
         countyCode: entry.countyCode,
         countyName: entry.countyName,
         seatKind: entry.seatKind,
+        years: new Set<number>(),
         seatYear: new Map<number, number>(),
         countByYear: new Map<number, number>(),
         sourceUrls: new Set<string>(),
@@ -432,6 +434,7 @@ export function buildFlSpecialDistrictSeatPlan(
       }
     }
 
+    acc.years.add(entry.electionYear);
     acc.sourceUrls.add(entry.sourceUrl);
     acc.quotes.push(`${String(entry.electionYear)}: ${entry.districtName}: ${entry.rawSeatSpec}`);
   }
@@ -506,7 +509,7 @@ export function buildFlSpecialDistrictSeatPlan(
             electionMonth: 11,
             electionYears: [lastYear, nextYear],
             seatsByYear: { [String(lastYear)]: 1, [String(nextYear)]: 1 },
-            bodySize: seatNumbers.length >= 3 ? seatNumbers.length : null,
+            bodySize: acc.years.size >= 2 && seatNumbers.length >= 3 ? seatNumbers.length : null,
             sourceUrl: primaryUrl,
             quote: words(
               `${countyLabel} | ${acc.districtName} | ${seatLabel} | voter-elected (${String(lastYear)}, next ${String(nextYear)})`,
@@ -544,7 +547,7 @@ export function buildFlSpecialDistrictSeatPlan(
           electionMonth: 11,
           electionYears: allYears,
           seatsByYear,
-          bodySize: countSum >= 3 ? countSum : null,
+          bodySize: acc.years.size >= 2 && countSum >= 3 ? countSum : null,
           sourceUrl: primaryUrl,
           quote: words(`${countyLabel} | ${acc.districtName} | ${acc.quotes.join(' ; ')}`),
           readOn: opts.readOn,

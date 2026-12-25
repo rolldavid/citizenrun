@@ -425,6 +425,8 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
     const chunkDeferred: QueueEntry[] = [];
     let chunkReservedMicroUsd = 0;
     let chunkEscalationReservedMicroUsd = 0;
+    let shareSkipped = false;
+    let reservedAfterShareSkip = false;
     for (const { entry, outcome } of builtOutcomes) {
       if (outcome.kind === 'too_large') {
         chunkRemoved.push(queueKey(entry));
@@ -495,8 +497,17 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
           microUsd >
         capMicroUsd
       ) {
-        stopped = 'share_exhausted';
-        break;
+        if (escalated) {
+          chunkDeferred.push({
+            ...entry,
+            escalate: escalationReason,
+            not_before: firstOfNextMonthUtc(ctx.now),
+          });
+          deferredEscalation += 1;
+          continue;
+        }
+        shareSkipped = true;
+        continue;
       }
       const serialized = JSON.stringify({
         custom_id: customId,
@@ -505,6 +516,8 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
       chunkReservedMicroUsd += microUsd;
       if (escalated) {
         chunkEscalationReservedMicroUsd += microUsd;
+      } else if (shareSkipped) {
+        reservedAfterShareSkip = true;
       }
       chunkReserved.push({
         entry,
@@ -516,6 +529,9 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
         model,
         line,
       });
+    }
+    if (shareSkipped && !reservedAfterShareSkip) {
+      stopped = 'share_exhausted';
     }
 
     const groups = groupBatchesByModel(chunkReserved);
