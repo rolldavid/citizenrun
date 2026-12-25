@@ -10,6 +10,7 @@ import { ChecklistStep } from '@/ui/components/checklist-step';
 import type { ChecklistStepProps } from '@/ui/components/checklist-step';
 import { DeadlineLine } from '@/ui/components/deadline-line';
 import { GroupCard } from '@/ui/components/group-card';
+import { useLineTarget } from '@/ui/components/line-target';
 import { Link } from '@/ui/components/link';
 import { ListRow } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
@@ -35,6 +36,10 @@ const CHECKLIST_PROGRESS: ViewStyle = { marginBottom: space.x3 };
 const FILTER: ViewStyle = { alignSelf: 'flex-end', marginTop: space.x1 };
 const SUMMARY: ViewStyle = { gap: space.x2, marginBottom: space.x3 };
 const NOTE: ViewStyle = { marginTop: space.x4, gap: space.x1, alignItems: 'flex-start' };
+// The room of the note's link up to the words next to it: those under it would take a press first on a
+// phone, so its target reaches over the quote only where a citation follows.
+const OVER_CITATION = { bottom: space.x1 };
+const UNDER_QUOTE = { top: space.x1 };
 const FORMS: ViewStyle = { marginTop: space.x6 };
 const CAUTION: ViewStyle = { marginTop: space.x6 };
 
@@ -158,6 +163,7 @@ export function StepsBlock(props: StepsProps): JSX.Element {
       : (deadlineConflictText([disputed], shown?.deadline?.timezone ?? null, t, ctx, 'step') ??
         t('run:steps.conflicting'));
   const forms = stepForms(data, shown);
+  const noteLine = useLineTarget('body');
   const noteDomain = shown?.note == null ? null : sourceDomain(shown.note.sourceUrl);
 
   return (
@@ -280,6 +286,8 @@ export function StepsBlock(props: StepsProps): JSX.Element {
                     href={shown.note.sourceUrl}
                     external={true}
                     label={noteDomain}
+                    drawn={noteLine}
+                    room={shown.note.ruleCitation === null ? UNDER_QUOTE : OVER_CITATION}
                     testID="run.step-note-link"
                   >
                     {noteDomain}

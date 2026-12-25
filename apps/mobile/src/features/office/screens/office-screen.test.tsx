@@ -2564,6 +2564,38 @@ describe('the office in depth', () => {
     expect(screen.queryByTestId('office.electoral')).toBeNull();
   });
 
+  it("the way to the ticket's other office is a line of words, and 44 to press", () => {
+    const vice = fixtures.officeVicePresident;
+    if (vice.status !== 'ready' || vice.data.depth.electoral === null) {
+      throw new Error('the fixture is won by electoral votes');
+    }
+    const { depth, office } = vice.data;
+    draw({
+      ...vice,
+      data: {
+        ...vice.data,
+        depth: {
+          ...depth,
+          electoral: {
+            ...vice.data.depth.electoral,
+            jointTicketWith: {
+              id: office.id,
+              slug: 'fixture-president',
+              title: 'President',
+              state: 'US',
+              jurisdictionName: 'Fixture Nation',
+              retiredAt: null,
+            },
+          },
+        },
+      },
+    });
+    const link = screen.getByTestId('office.electoral-ticket');
+    expect(link.getAttribute('href')).toBe('/office/fixture-president');
+    const reach = link.firstElementChild as HTMLElement;
+    expect([reach.style.top, reach.style.bottom]).toEqual(['-10px', '-10px']);
+  });
+
   it('the holder carries the party and the term, and one row opens their footing', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeDepthReady);

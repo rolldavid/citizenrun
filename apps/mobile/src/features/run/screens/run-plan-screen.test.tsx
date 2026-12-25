@@ -495,6 +495,27 @@ describe('RunPlanScreenView', () => {
     expect(onToggleStep).toHaveBeenLastCalledWith('check_eligibility', false);
   });
 
+  it("a note's source is 44 to press and never reaches under the words next to it", () => {
+    const { plan } = planOf(fixtures.runPlanSoon);
+    const quote = 'File in person at the fixture office.';
+    for (const [ruleCitation, reached] of [
+      ['Fixture Code 1.2', ['-16px', '-4px']],
+      [null, ['-4px', '-16px']],
+    ] as const) {
+      const steps = plan.steps.map((step) =>
+        step.id === 'file_paperwork'
+          ? { ...step, note: { quote, sourceUrl: 'https://example.test/note', ruleCitation } }
+          : step,
+      );
+      draw(planWith(fixtures.runPlanSoon, { plan: { ...plan, steps } }));
+      fireEvent.click(screen.getByTestId('run.step-file-paperwork'));
+      const link = screen.getByTestId('run.step-note-link');
+      expect(link.getAttribute('href')).toBe('https://example.test/note');
+      const reach = link.firstElementChild as HTMLElement;
+      expect([reach.style.top, reach.style.bottom], String(ruleCitation)).toEqual(reached);
+    }
+  });
+
   it("a step's forms open the form sheet after the step sheet closes", () => {
     const onOpenForm = vi.fn();
     draw(planWith(fixtures.runPlanOpen, { onOpenForm }));
