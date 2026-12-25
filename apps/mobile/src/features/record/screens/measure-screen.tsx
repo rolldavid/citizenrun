@@ -10,6 +10,7 @@ import { Button } from '@/ui/components/button';
 import { ConfidenceBadge } from '@/ui/components/confidence-badge';
 import { EmptyState } from '@/ui/components/empty-state';
 import { LabelChangeRow } from '@/ui/components/label-change-row';
+import { useLineTarget } from '@/ui/components/line-target';
 import { Link } from '@/ui/components/link';
 import { Notice } from '@/ui/components/notice';
 import { Rule } from '@/ui/components/rule';
@@ -74,11 +75,8 @@ const LOADING_GROUP: ViewStyle = { paddingVertical: space.x3 };
 const UNDER: ViewStyle = { marginTop: space.x1 };
 const APART: ViewStyle = { marginTop: space.x2 };
 const ITEM: ViewStyle = { paddingVertical: space.x3 };
-const SOURCE_ROW: ViewStyle = {
-  minHeight: size.target,
-  justifyContent: 'center',
-  marginTop: space.x1,
-};
+const SOURCE_ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const SOURCE_LINE = { role: 'meta', tone: 'secondary' } as const;
 const CONFIDENCE: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -104,6 +102,7 @@ const VERSION_WIDTHS: Readonly<Record<'version' | 'date' | 'basis' | 'text', num
   text: size.officeContent - VERSION_WIDTH - DATE_WIDTH - BASIS_WIDTH,
 };
 const CELL_WORDS: ViewStyle = { alignSelf: 'stretch', paddingVertical: space.x2 };
+const VERSION_LINE = { role: 'body' } as const;
 const LANDING = { tabIndex: -1 } as const;
 const LANDING_STYLE: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 
@@ -333,6 +332,7 @@ function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   const textGrowth = theme.textScale * layout.fontScale;
+  const versionTarget = useLineTarget('body', 'text');
   const labelsFrame = useRef<ViewInstance>(null);
   const landsOnLabels = focus?.param === 'label';
   useLandOnce(labelsFrame, landsOnLabels);
@@ -370,17 +370,16 @@ function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
             </View>
           )}
           {p.header.source === null ? null : (
-            <View style={SOURCE_ROW}>
-              <Text role="meta" tone="secondary">
-                <Link
-                  external={true}
-                  variant="inline"
-                  href={p.header.source.url}
-                  testID={MEASURE_TEST_IDS.source}
-                >
-                  {p.header.source.label}
-                </Link>
-              </Text>
+            <View style={UNDER}>
+              <Link
+                external={true}
+                href={p.header.source.url}
+                row={SOURCE_ROW}
+                line={SOURCE_LINE}
+                testID={MEASURE_TEST_IDS.source}
+              >
+                {p.header.source.label}
+              </Link>
             </View>
           )}
         </View>
@@ -418,16 +417,15 @@ function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
                     { text: null, about: false }
                   ) : (
                     <View style={CELL_WORDS}>
-                      <Text role="body">
-                        <Link
-                          external={true}
-                          variant="inline"
-                          href={row.text.url}
-                          testID={`${MEASURE_TEST_IDS.versionText}-${row.id}`}
-                        >
-                          {row.text.label}
-                        </Link>
-                      </Text>
+                      <Link
+                        external={true}
+                        href={row.text.url}
+                        line={VERSION_LINE}
+                        drawn={versionTarget}
+                        testID={`${MEASURE_TEST_IDS.versionText}-${row.id}`}
+                      >
+                        {row.text.label}
+                      </Link>
                     </View>
                   );
                 return {

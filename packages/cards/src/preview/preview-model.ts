@@ -2,7 +2,7 @@ import { assertNever, formatDate } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
-import { clipText, fitWrapped, layoutText } from '../layout-text.ts';
+import { clipText, fitTitle, layoutText } from '../layout-text.ts';
 import { filingCount, officePay } from '../model/office-facts.ts';
 import { altText, buildRunAgainstModel, payAltSentence } from '../model/run-against.ts';
 import type { RunAgainstData, RunAgainstModel } from '../model/run-against.ts';
@@ -282,7 +282,7 @@ function placeTitle(text: string): {
       lastBaseline: round1(titleCapTop + CAP_HEIGHT * firstSize),
     };
   }
-  const fit = fitWrapped(text, TITLE_FACE, CANVAS.type.preview.title, measure);
+  const fit = fitTitle(text, CANVAS.type.preview.title, measure);
   const lines = fit.lines.map((line, index) => ({
     text: line,
     baseline: round1(titleCapTop + CAP_HEIGHT * fit.size + index * (fit.size + titleLineGap)),

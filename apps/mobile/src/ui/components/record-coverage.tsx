@@ -16,8 +16,7 @@ export type RecordCoverageProps = {
 };
 
 const COVERAGE: ViewStyle = { gap: space.x1 };
-// Keep the full target inside the link so its whole height responds to a press.
-const LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const LINK_ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 
 /**
  * C-RecordCoverage: the fixed state of a person whose record cannot be shown in full. One sentence
@@ -36,12 +35,10 @@ export function RecordCoverage({ text, link, testID }: RecordCoverageProps): JSX
           external={true}
           variant="inline"
           href={link.url}
-          label={link.label}
+          row={LINK_ROW}
           testID={`${testID}-link`}
         >
-          <View style={LINK}>
-            <Text role="body">{link.label}</Text>
-          </View>
+          {link.label}
         </Link>
       )}
     </View>

@@ -4,6 +4,7 @@ import type { ViewStyle } from 'react-native';
 
 import { size, space } from '@/ui/tokens';
 
+import { useLineTarget } from './line-target';
 import { Link } from './link';
 import { Rule } from './rule';
 import { Text } from './text';
@@ -31,6 +32,8 @@ const ITEM: ViewStyle = {
   justifyContent: 'center',
   paddingVertical: space.x3,
 };
+const LINK_LINE = { role: 'body' } as const;
+// The site's name stands right under the link and is part of its target: a press on it falls through.
 const HOST: ViewStyle = { marginTop: space.x1 };
 
 /**
@@ -39,6 +42,7 @@ const HOST: ViewStyle = { marginTop: space.x1 };
  * a link and no page is previewed; a label is never shortened. No link draws nothing.
  */
 export function ReceiptLinks({ links, testID }: ReceiptLinksProps): JSX.Element | null {
+  const linkTarget = useLineTarget('body', 'text');
   if (links.length === 0) {
     return null;
   }
@@ -48,12 +52,16 @@ export function ReceiptLinks({ links, testID }: ReceiptLinksProps): JSX.Element 
         <View key={link.id} role="listitem">
           {index === 0 ? null : <Rule variant="soft" />}
           <View style={ITEM}>
-            <Text role="body">
-              <Link external={true} href={link.url} testID={`${testID}-${String(index)}`}>
-                {link.label}
-              </Link>
-            </Text>
-            <View style={HOST}>
+            <Link
+              external={true}
+              href={link.url}
+              line={LINK_LINE}
+              drawn={linkTarget}
+              testID={`${testID}-${String(index)}`}
+            >
+              {link.label}
+            </Link>
+            <View style={HOST} pointerEvents="none">
               <Text role="meta" tone="secondary" selectable={true}>
                 {link.host}
               </Text>

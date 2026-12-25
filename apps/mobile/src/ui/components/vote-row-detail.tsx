@@ -6,6 +6,7 @@ import { size, space } from '@/ui/tokens';
 
 import { Button } from './button';
 import { ConfidenceBadge } from './confidence-badge';
+import { useLineTarget } from './line-target';
 import { Link } from './link';
 import { ListRow } from './list-row';
 import { Rule } from './rule';
@@ -78,6 +79,7 @@ const ITEM: ViewStyle = {
   justifyContent: 'center',
   paddingVertical: space.x3,
 };
+const LINK_LINE = { role: 'body' } as const;
 const FOOT: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
 
 /** One report control as a quiet small button, in the form it arrives in. */
@@ -137,6 +139,7 @@ export function VoteRowDetail({
   share,
   testID,
 }: VoteRowDetailProps): JSX.Element {
+  const linkTarget = useLineTarget('body', 'text');
   // A link opens an official page outside the app, or a page of the app; one with neither is left out.
   const drawn = links.flatMap((link): DrawnLink[] => {
     if (link.url !== null) {
@@ -235,18 +238,18 @@ export function VoteRowDetail({
                   />
                 ) : (
                   <View style={ITEM}>
-                    <Text role="body">
-                      <Link
-                        external={true}
-                        variant="inline"
-                        href={link.url}
-                        testID={`${testID}-${link.id}`}
-                      >
-                        {link.label}
-                      </Link>
-                    </Text>
+                    <Link
+                      external={true}
+                      href={link.url}
+                      line={LINK_LINE}
+                      drawn={linkTarget}
+                      testID={`${testID}-${link.id}`}
+                    >
+                      {link.label}
+                    </Link>
                     {link.host === null ? null : (
-                      <View style={UNDER}>
+                      // The site's name is part of the link's target: a press on it falls through.
+                      <View style={UNDER} pointerEvents="none">
                         <Text role="meta" tone="secondary" selectable={true}>
                           {link.host}
                         </Text>

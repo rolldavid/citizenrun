@@ -158,6 +158,18 @@ describe('RecordActionsScreenView', () => {
     });
     // An order's own document is a second link, named as the document.
     expect(screen.getByTestId('actions.row-3-link-1').textContent).toBe('Open the document');
+    // A page with no site name under it is its whole row, however its words wrap.
+    const alone = screen.getByTestId('actions.row-0-link-0');
+    expect(alone.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe('44px');
+    // 18 high, and 44 to press inside its own row: over the site's name, which lets a press through. The
+    // small button under the row takes what it lacks on its other side.
+    const first = screen.getByTestId('actions.row-3-link-1');
+    const reach = first.firstElementChild as HTMLElement;
+    expect([reach.style.top, reach.style.bottom]).toEqual(['-3px', '-23px']);
+    const host = first.parentElement?.nextElementSibling as HTMLElement;
+    expect(window.getComputedStyle(host).pointerEvents).toBe('none');
+    const under = screen.getByTestId('actions.row-0-report').firstElementChild as HTMLElement;
+    expect([under.style.top, under.style.bottom]).toEqual(['0px', '-8px']);
     // Every act is drawn alike: one type for a signature and a veto, and no mark on either.
     const [signed, vetoed] = rows.map((row) => words(row)[0]);
     expect(signed?.style.cssText).toBe(vetoed?.style.cssText);

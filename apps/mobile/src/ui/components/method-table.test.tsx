@@ -195,7 +195,7 @@ describe('MethodTable', () => {
       const link = within(blocks).getByTestId(`${linked.testID}-${row.id}`);
       expect(link.getAttribute('role')).toBe('link');
       expect(link.getAttribute('href')).toBe(row.href);
-      const room = link.closest<HTMLElement>('[style*="min-height"]');
+      const room = link.querySelector<HTMLElement>('[style*="min-height"]');
       expect(room?.style.minHeight).toBe(`${String(size.target)}px`);
     }
     expect(size.target).toBeGreaterThanOrEqual(44);

@@ -1,3 +1,4 @@
+import { typeRoles } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -12,6 +13,10 @@ import { head } from '@/platform/head';
 import { Dialog } from '@/ui/components/dialog';
 import { Link } from '@/ui/components/link';
 import { Prose } from '@/ui/components/prose';
+import { size } from '@/ui/tokens';
+
+// The link stands alone on the page's last line.
+const LINK_DRAWN = { width: size.target, height: typeRoles.body.lineHeight };
 
 /**
  * SCR-settings-delete-account: what deleting the account removes, what is kept and for how long
@@ -82,7 +87,11 @@ export function SettingsDeleteAccountScreenView({
               {
                 kind: 'paragraph',
                 text: (
-                  <Link href={data.exportHref} testID="settings.delete-export-first">
+                  <Link
+                    href={data.exportHref}
+                    drawn={LINK_DRAWN}
+                    testID="settings.delete-export-first"
+                  >
                     {t('settings:delete.exportFirst')}
                   </Link>
                 ),

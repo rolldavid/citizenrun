@@ -1,5 +1,6 @@
 import type { UploadTicket } from '@citizenrun/shared';
 
+import { UPLOAD_STALL_MS } from './constants';
 import type { PreparedFile, SendOutcome, SendProgress } from './types';
 
 // Sends one prepared file straight to the bucket under its ticket (PM-upload, D-248). One
@@ -27,7 +28,8 @@ function outcomeOf(status: number, expiresAt: number, key: string): SendOutcome 
 
 /**
  * Sends `file` under `ticket`. `filePart` is the platform's FormData file value: `{ uri, name, type }`
- * on phones, a `Blob` on the web.
+ * on phones, a `Blob` on the web. A request that moves nothing for `UPLOAD_STALL_MS` is ended: no
+ * platform gives one a time limit of its own.
  */
 export function sendWithXhr(
   file: PreparedFile,
@@ -50,12 +52,15 @@ export function sendWithXhr(
   return new Promise<SendOutcome>((resolve) => {
     const xhr = new XMLHttpRequest();
     let settled = false;
+    let sentBytes = 0;
+    let stall = setTimeout(onStall, UPLOAD_STALL_MS);
 
     function finish(outcome: SendOutcome): void {
       if (settled) {
         return;
       }
       settled = true;
+      clearTimeout(stall);
       signal.removeEventListener('abort', onAbort);
       resolve(outcome);
     }
@@ -65,10 +70,21 @@ export function sendWithXhr(
       xhr.abort();
     }
 
+    function onStall(): void {
+      finish(NETWORK_FAILURE);
+      xhr.abort();
+    }
+
     xhr.upload.onprogress = (event: ProgressEvent) => {
-      if (!settled) {
-        onProgress({ sentBytes: event.loaded, totalBytes: event.total });
+      if (settled) {
+        return;
       }
+      if (event.loaded > sentBytes) {
+        sentBytes = event.loaded;
+        clearTimeout(stall);
+        stall = setTimeout(onStall, UPLOAD_STALL_MS);
+      }
+      onProgress({ sentBytes: event.loaded, totalBytes: event.total });
     };
     xhr.onload = () => {
       finish(outcomeOf(xhr.status, expiresAt, ticket.key));

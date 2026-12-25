@@ -33,12 +33,11 @@ const STEPS: ViewStyle = { paddingTop: space.x3 };
 // The source is a target of its own: its row is as high as one. The room the row keeps under its
 // words reaches into the card's own padding, so the card ends as far under it as under a step.
 const SOURCE: ViewStyle = {
-  minHeight: size.target,
   marginTop: space.x2,
   marginBottom: -space.x3,
-  justifyContent: 'center',
   alignItems: 'flex-start',
 };
+const SOURCE_ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 
 type GroupProps = {
   candidacy: CandidacyView;
@@ -95,6 +94,7 @@ function CandidacyGroup({ candidacy, onReport, t, ctx }: GroupProps): JSX.Elemen
             href={shown.source.href}
             external={true}
             label={t('profile:timeline.source', { domain: shown.source.domain })}
+            row={SOURCE_ROW}
             testID={PERSON_TEST_IDS.timelineSource}
           >
             <Text role="caption">

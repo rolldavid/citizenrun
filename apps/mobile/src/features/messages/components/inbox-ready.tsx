@@ -10,6 +10,7 @@ import { ConversationRow } from '@/ui/components/conversation-row';
 import { EmptyState } from '@/ui/components/empty-state';
 import { List } from '@/ui/components/list';
 import { Notice } from '@/ui/components/notice';
+import { TABS_OVERHANG } from '@/ui/components/tabs';
 import { Text } from '@/ui/components/text';
 import { useShell } from '@/ui/shells/app-shell';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -28,9 +29,13 @@ import type { PresentCtx } from './present-conversation-row';
 // new one. Both the screen and the list pane load it on demand, by './inbox-ready-loader' (D-448).
 
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
-const NOTE: ViewStyle = { paddingTop: space.x3 };
+const NOTE: ViewStyle = { paddingTop: space.x3 - TABS_OVERHANG };
+// The room the row of tabs reaches into, so that its box ends where the list's begins and a screen
+// reader comes to the tabs first. What stands under them gives it up, and nothing moves.
+const CLEAR_OF_TABS: ViewStyle = { paddingBottom: TABS_OVERHANG };
 // The rows start a step under the tabs, inside the list, so the first row's shadow is drawn whole.
 const HEAD: ViewStyle = { paddingTop: space.x3 };
+const HEAD_UNDER_TABS: ViewStyle = { paddingTop: space.x3 - TABS_OVERHANG };
 const UNDER_BANNER: ViewStyle = { paddingBottom: space.x3 };
 // The nudge is a row card over the first conversation, the row gap between them. The gap stands
 // only between what is drawn, so the stack keeps no height while there is no nudge.
@@ -70,7 +75,7 @@ export function ReadyBox({ data, box, variant, refreshing, stale }: ReadyProps):
   // Messages are paused. One banner stands on a screen: the shell's comes first.
   const paused = !dmsOpen.enabled && shell.banner === null;
   const top = (
-    <View style={HEAD}>
+    <View style={box === 'requests' ? HEAD : HEAD_UNDER_TABS}>
       {paused ? (
         <View style={UNDER_BANNER}>
           <Banner
@@ -132,7 +137,7 @@ export function ReadyBox({ data, box, variant, refreshing, stale }: ReadyProps):
           />
         </View>
       ) : null}
-      <View style={[TABS, pad]}>
+      <View style={[TABS, CLEAR_OF_TABS, pad]}>
         <BoxTabs
           box={box}
           requests={data.counts.requests}

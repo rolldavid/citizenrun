@@ -41,6 +41,7 @@ export type CreateEvent =
   | { type: 'prepared' }
   | { type: 'prepareRefused'; reason: 'photo_too_large' | 'unsupported_format' | 'prepare_failed' }
   | { type: 'back' }
+  | { type: 'askDiscard' } // a refused post is to take the place of this one
   | { type: 'keepEditing' }
   | { type: 'failure'; failure: CreateFailure }
   | { type: 'clearFailure' };
@@ -174,6 +175,8 @@ export function createReducer(state: CreateState, event: CreateEvent): CreateSta
       return { ...state, stage: 'crop', failure: event.reason };
     case 'back':
       return back(state);
+    case 'askDiscard':
+      return { ...state, confirmDiscard: true };
     case 'keepEditing':
       return { ...state, confirmDiscard: false };
     case 'failure':

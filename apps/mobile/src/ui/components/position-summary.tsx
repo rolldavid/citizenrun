@@ -11,6 +11,7 @@ import { radius, space } from '@/ui/tokens';
 import { Button } from './button';
 import { IssueTile } from './issue-tile';
 import type { IssueTileProps } from './issue-tile';
+import { useLineTarget } from './line-target';
 import { Link } from './link';
 import { Text } from './text';
 
@@ -43,6 +44,8 @@ const NAME: ViewStyle = { flex: 1, minWidth: 0 };
 const ACTION: ViewStyle = { alignItems: 'flex-start' };
 const QUOTES: ViewStyle = { gap: space.x2 };
 const QUOTE: ViewStyle = { borderRadius: radius.control, padding: space.x3, gap: space.x1 };
+// The link ends its block: what its target lacks is taken from the block's own edge, not the words over it.
+const HOST_ROOM = { top: space.x1 };
 
 /**
  * C-PositionSummary: where a person stands on one issue, in one sentence (D-943, D-948). The
@@ -64,6 +67,7 @@ export function PositionSummary({
 }: PositionSummaryProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
+  const hostLine = useLineTarget('body');
   const firstQuote = useRef<ViewInstance>(null);
   const wasOpen = useRef(open);
   // Opening the quotes moves focus to the first, so what appeared is read next.
@@ -121,6 +125,8 @@ export function PositionSummary({
               <Link
                 href={quote.url}
                 external={true}
+                drawn={hostLine}
+                room={HOST_ROOM}
                 testID={`${testID}-quote-${String(index + 1)}`}
               >
                 {quote.host}

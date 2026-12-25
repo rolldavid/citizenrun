@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 import { NudgeSlot } from '@/features/nudges';
-import { useScreenFocused } from '@/lib/navigation';
+import { movesByKeys, useScreenFocused } from '@/lib/navigation';
 import { nextFilingChange } from '@/lib/filing-clock';
 import { useNow } from '@/lib/now';
 import { head } from '@/platform/head';
@@ -335,8 +335,9 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
             }}
             separator="dotted"
             loadingShape="card"
-            // J and K move between the items while Home is the screen in front.
-            keyboardItems={true}
+            // J and K move between the items while Home is the screen in front. A phone has no such
+            // keys: there an item's own box would be one more stop, "Item 1", before every post.
+            keyboardItems={movesByKeys()}
             keyboardActive={focused}
             status={listStatus}
             header={upload}

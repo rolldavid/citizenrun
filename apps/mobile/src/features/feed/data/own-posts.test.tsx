@@ -60,6 +60,15 @@ async function createPost(): Promise<string> {
         ],
       },
       picked: [],
+      making: {
+        media: [],
+        ratio: 'portrait',
+        slideId: null,
+        tags: [],
+        caption: '',
+        picked: new Map(),
+        serial: 0,
+      },
     },
     queryClient.get(),
   );

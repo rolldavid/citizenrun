@@ -18,7 +18,7 @@ import { Text } from '@/ui/components/text';
 import type { DisplayValue } from '@/ui/display-value';
 import { presentCommittee, presentCommitteeTopics } from '@/ui/present/present-committee';
 import { reportControl } from '@/ui/present/present-report-sheet';
-import { space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import type { CommitteeViewModel } from '../view-models/committee.types';
 import { COMMITTEE_TEST_IDS as TOPIC_TEST_IDS } from '../view-models/test-ids';
@@ -37,6 +37,8 @@ type ReadyCommittee = Extract<CommitteeViewModel, { status: 'ready' }>;
 
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
 const BLOCK: ViewStyle = { marginTop: space.x8 };
+const CELL_LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const CELL_LINE = { role: 'body' } as const;
 const UNDER_ROW: ViewStyle = { paddingBottom: space.x2 };
 const ENTRY: ViewStyle = { paddingVertical: space.x3 };
 const ENTRY_LINE: ViewStyle = { marginTop: space.x1 };
@@ -167,14 +169,14 @@ export function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
                   href === null ? (
                     <Text role="body">{row.to.label}</Text>
                   ) : (
-                    <Text role="body">
-                      <Link
-                        href={href}
-                        testID={`${COMMITTEE_TEST_IDS.transferLink}-${String(index)}`}
-                      >
-                        {row.to.label}
-                      </Link>
-                    </Text>
+                    <Link
+                      href={href}
+                      row={CELL_LINK}
+                      line={CELL_LINE}
+                      testID={`${COMMITTEE_TEST_IDS.transferLink}-${String(index)}`}
+                    >
+                      {row.to.label}
+                    </Link>
                   );
                 return { id: row.id, cells: { period, to, amount } };
               })}

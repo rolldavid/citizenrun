@@ -67,8 +67,7 @@ describe('UploadRow', () => {
     expect(bar.getAttribute('aria-valuenow')).toBe('0.4');
     expect(bar.getAttribute('aria-valuemax')).toBe('1');
     expect(row.textContent).toContain('Preparing your video…');
-    // It takes no press.
-    expect(within(row).queryByRole('button')).toBeNull();
+    expect(within(row).getAllByRole('button').map(nameOf)).toEqual(['Discard post']);
   });
 
   it('uploadProgress reads how many files have gone, and moves by the bytes sent', () => {
@@ -79,7 +78,21 @@ describe('UploadRow', () => {
     expect(bar.getAttribute('aria-valuemax')).toBe('3000000');
     // No percentage is drawn.
     expect(row.textContent).not.toContain('%');
-    expect(within(row).queryByRole('button')).toBeNull();
+    expect(within(row).getAllByRole('button').map(nameOf)).toEqual(['Discard post']);
+  });
+
+  it('a post on its way can be discarded at every width', () => {
+    const onDiscard = vi.fn();
+    for (const vm of [fixtures.uploadPreparing, fixtures.uploadProgress]) {
+      const upload = uploadOf(vm);
+      if (upload === null) throw new Error('the fixture has no upload');
+      for (const width of [360, 430, 820, 1440]) {
+        onDiscard.mockClear();
+        draw({ ...upload, onDiscard }, width);
+        fireEvent.click(screen.getByTestId('feed.upload-discard'));
+        expect(onDiscard).toHaveBeenCalledTimes(1);
+      }
+    }
   });
 
   it('uploadFailed offers another try and a way out', () => {
@@ -98,9 +111,26 @@ describe('UploadRow', () => {
     expect(onDiscard).toHaveBeenCalledTimes(1);
   });
 
-  it('uploadRefused offers only the way out', () => {
+  it('uploadRefused offers to edit the post beside the way out', () => {
+    const onEdit = vi.fn();
     const onDiscard = vi.fn();
-    draw({ ...failedOf(fixtures.uploadRefused), onDiscard });
+    draw({ ...failedOf(fixtures.uploadRefused), onEdit, onDiscard });
+    const row = screen.getByTestId('feed.upload');
+    expect(screen.queryByTestId('feed.upload-retry')).toBeNull();
+    expect(within(row).getAllByRole('button').map(nameOf)).toEqual(['Edit', 'Discard post']);
+    fireEvent.click(screen.getByTestId('feed.upload-edit'));
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onDiscard).not.toHaveBeenCalled();
+  });
+
+  it('a refusal that no change of the post can help offers only the way out', () => {
+    const onDiscard = vi.fn();
+    draw({
+      ...failedOf(fixtures.uploadRefused),
+      failure: 'uploads_paused',
+      onEdit: null,
+      onDiscard,
+    });
     const row = screen.getByTestId('feed.upload');
     expect(within(row).getByRole('alert').textContent).not.toBe('');
     expect(screen.queryByTestId('feed.upload-retry')).toBeNull();

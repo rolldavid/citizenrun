@@ -218,7 +218,11 @@ describe('FundingSection', () => {
           if (fixture.notShown !== null) {
             const link = inside.getByTestId(fixture.partTestIDs.notShown);
             expect(follows(last, link), name).toBe(true);
-            expect(link.parentElement?.style.fontSize, name).toBe('13px');
+            const line = link.querySelector<HTMLElement>('[dir="auto"]');
+            expect(line?.style.fontSize, name).toBe('13px');
+            // Nothing is pressed near it: what its line lacks is taken over and under it alike.
+            const reach = link.firstElementChild as HTMLElement;
+            expect([reach.style.top, reach.style.bottom], name).toEqual(['-13px', '-13px']);
             last = link;
           }
           const footer = inside.getByTestId(fixture.partTestIDs.footer);

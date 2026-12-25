@@ -13,6 +13,11 @@ import { size, space } from '@/ui/tokens';
 
 import { errorSentence, usePostT } from './use-post-t';
 
+/** What the frame reads of Create: its form, whether it stands at its start, and the way out. */
+export type ArrivalModel = Pick<PostStudioViewModel, 'presentation' | 'onBack'> & {
+  studio: Pick<PostStudioViewModel['studio'], 'stage'>;
+};
+
 const HEADER: ViewStyle = { alignItems: 'center', justifyContent: 'center' };
 const WAY_OUT: ViewStyle = {
   position: 'absolute',
@@ -52,7 +57,7 @@ function Arrival({
   children,
   testID,
 }: {
-  vm: PostStudioViewModel;
+  vm: ArrivalModel;
   body?: ViewStyle;
   stage: (height: number) => ReactNode;
   children: ReactNode;
@@ -114,7 +119,7 @@ function Arrival({
 }
 
 /** Create while the studio loads: blocks where the card and the words to start from will stand. */
-export function StudioWaiting({ vm }: { vm: PostStudioViewModel }): JSX.Element {
+export function StudioWaiting({ vm }: { vm: ArrivalModel }): JSX.Element {
   return (
     <Arrival
       vm={vm}
@@ -137,7 +142,7 @@ export function StudioFailed({
   vm,
   onRetry,
 }: {
-  vm: PostStudioViewModel;
+  vm: ArrivalModel;
   onRetry: () => void;
 }): JSX.Element {
   const { t } = usePostT();

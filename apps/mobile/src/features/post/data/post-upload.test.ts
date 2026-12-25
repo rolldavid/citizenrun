@@ -7,12 +7,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
+import { upload } from '@/platform/upload';
 import type { PickedPhoto, PickedVideo, PreparedFile } from '@/platform/upload';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { hapticsFake } from '@/test/platform/haptics';
 import { storageFake } from '@/test/platform/storage';
 import { uploadFake } from '@/test/platform/upload';
+
+import type { PostInMaking } from '../view-models/create.types';
 
 import { nextPostDraft, postUpload } from './post-upload';
 import type { PostUploadJob } from './post-upload';
@@ -72,6 +75,18 @@ const VIDEO: PickedVideo = {
   fileSize: 3_000_000,
 };
 
+const MAKING: PostInMaking = {
+  media: [],
+  ratio: 'portrait',
+  slideId: null,
+  tags: [],
+  caption: CAPTION,
+  picked: new Map(),
+  serial: 0,
+};
+/** The way out that every state of a post on its way carries. */
+const onDiscard: unknown = expect.any(Function);
+
 function photoJob(sizes: readonly number[], overrides: Partial<PostUploadJob> = {}): PostUploadJob {
   return {
     postId: newId(),
@@ -79,6 +94,7 @@ function photoJob(sizes: readonly number[], overrides: Partial<PostUploadJob> = 
     tags: [],
     media: { kind: 'photos', files: sizes.map((size) => prepared(size)) },
     picked: sizes.map((_, index) => pickedPhoto(index)),
+    making: MAKING,
     ...overrides,
   };
 }
@@ -124,6 +140,13 @@ function sends(): (number | null)[] {
 
 function releases() {
   return uploadFake.calls.filter((call) => call.op === 'release');
+}
+
+/** The path of each DELETE, in order. */
+function deletes(): string[] {
+  return stub.requests
+    .filter((request) => request.method === 'DELETE')
+    .map((request) => request.path);
 }
 
 async function untilFailed() {
@@ -219,6 +242,7 @@ describe('the post upload', () => {
       total: 3,
       sentBytes: 50,
       totalBytes: 600,
+      onDiscard,
     });
     expect(seen).toContainEqual({
       status: 'uploading',
@@ -226,6 +250,7 @@ describe('the post upload', () => {
       total: 3,
       sentBytes: 150,
       totalBytes: 600,
+      onDiscard,
     });
     expect(seen).toContainEqual({
       status: 'uploading',
@@ -233,6 +258,7 @@ describe('the post upload', () => {
       total: 3,
       sentBytes: 350,
       totalBytes: 600,
+      onDiscard,
     });
     expect(seen.at(-1)).toBeNull();
   });
@@ -249,6 +275,7 @@ describe('the post upload', () => {
         tags: [],
         media: { kind: 'video', item: VIDEO },
         picked: [VIDEO],
+        making: MAKING,
       },
       client,
     );
@@ -258,9 +285,9 @@ describe('the post upload', () => {
       (state) => (state as { status?: string } | null)?.status === 'preparing',
     );
     expect(preparing).toEqual([
-      { status: 'preparing', fraction: 0 },
-      { status: 'preparing', fraction: 0.5 },
-      { status: 'preparing', fraction: 1 },
+      { status: 'preparing', fraction: 0, onDiscard },
+      { status: 'preparing', fraction: 0.5, onDiscard },
+      { status: 'preparing', fraction: 1, onDiscard },
     ]);
     const firstUploading = seen.findIndex(
       (state) => (state as { status?: string } | null)?.status === 'uploading',
@@ -285,6 +312,7 @@ describe('the post upload', () => {
         tags: [],
         media: { kind: 'video', item: VIDEO },
         picked: [VIDEO],
+        making: MAKING,
       },
       client,
     );
@@ -525,6 +553,175 @@ describe('the post upload', () => {
     expect(sends()).toHaveLength(1);
     expect(requests('/v1/posts')).toHaveLength(0);
     expect(postUpload.start(photoJob([100]), client)).toBe(true);
+  });
+
+  it('a post can be discarded while it is prepared and while it is sent', async () => {
+    routes({ tickets: () => ({ kind: 'hang' }) });
+    postUpload.start(photoJob([100, 200]), client);
+    await vi.waitFor(() => {
+      expect(requests('/v1/uploads')).toHaveLength(1);
+    });
+    const sending = postUpload.getState();
+    if (sending?.status !== 'uploading') throw new Error('expected a post on its way');
+    sending.onDiscard();
+    expect(postUpload.getState()).toBeNull();
+    expect(releases()).toHaveLength(1);
+    // Nothing reached the server, so there is nothing to take back there.
+    expect(deletes()).toEqual([]);
+
+    postUpload.start(
+      photoJob([100], { media: { kind: 'video', item: VIDEO }, picked: [VIDEO] }),
+      client,
+    );
+    const preparing = postUpload.getState();
+    if (preparing?.status !== 'preparing') throw new Error('expected a video being prepared');
+    preparing.onDiscard();
+    expect(postUpload.getState()).toBeNull();
+    expect(postUpload.start(photoJob([100]), client)).toBe(true);
+  });
+
+  it('a post discarded while it is being created is deleted once the answer is there', async () => {
+    let answered: (() => void) | null = null;
+    const job = photoJob([100]);
+    const answer = new Promise<void>((resolve) => {
+      answered = resolve;
+    });
+    const fetchNow = globalThis.fetch;
+    vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+      const response = await fetchNow(input, init);
+      if (input.endsWith('/v1/posts')) await answer;
+      return response;
+    });
+    postUpload.start(job, client);
+    await vi.waitFor(() => {
+      expect(requests('/v1/posts')).toHaveLength(1);
+    });
+    const sending = postUpload.getState();
+    if (sending?.status !== 'uploading') throw new Error('expected a post on its way');
+    sending.onDiscard();
+    expect(postUpload.getState()).toBeNull();
+    expect(deletes()).toEqual([]);
+    (answered as (() => void) | null)?.();
+    await vi.waitFor(() => {
+      expect(deletes()).toEqual([`/v1/posts/${job.postId}`]);
+    });
+    expect(postUpload.recentPostIds()).toEqual([]);
+    expect(hapticsFake.calls).toEqual([]);
+  });
+
+  it('a discard after a lost answer deletes the post that may have been made', async () => {
+    routes({ posts: () => ({ kind: 'network_error' }) });
+    const lost = photoJob([100]);
+    postUpload.start(lost, client);
+    (await untilFailed()).onDiscard();
+    expect(deletes()).toEqual([`/v1/posts/${lost.postId}`]);
+
+    // Nor does a refusal of the retry say that the first request made none.
+    routes({
+      posts: (_body, index) =>
+        index === 0 ? { kind: 'network_error' } : apiError(429, 'rate_limited'),
+    });
+    const doubted = photoJob([100]);
+    postUpload.start(doubted, client);
+    (await untilFailed()).onRetry?.();
+    await vi.waitFor(() => {
+      expect(postUpload.getState()).toMatchObject({ failure: 'rate_limited' });
+    });
+    (await untilFailed()).onDiscard();
+    expect(deletes()).toEqual([`/v1/posts/${lost.postId}`, `/v1/posts/${doubted.postId}`]);
+
+    // A refusal made no post.
+    routes({ posts: () => apiError(422, 'links_not_allowed') });
+    postUpload.start(photoJob([100]), client);
+    (await untilFailed()).onDiscard();
+    expect(deletes()).toHaveLength(2);
+  });
+
+  it('a request to the API with no answer for a minute can be tried again', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: new Date(NOW) });
+    routes({ tickets: (index) => (index === 0 ? { kind: 'hang' } : json(201, ticket(index))) });
+    postUpload.start(photoJob([100]), client);
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(postUpload.getState()?.status).toBe('uploading');
+    await vi.advanceTimersByTimeAsync(1);
+    const failed = postUpload.getState();
+    if (failed?.status !== 'failed') throw new Error('expected a failed upload');
+    expect(failed.failure).toBe('upload_failed');
+
+    const posts = [{ kind: 'hang' as const }];
+    routes({ posts: (body) => posts.pop() ?? json(200, postOf(body.id)) });
+    failed.onRetry?.();
+    await vi.advanceTimersByTimeAsync(60_000);
+    const unanswered = postUpload.getState();
+    if (unanswered?.status !== 'failed') throw new Error('expected a failed upload');
+    expect(unanswered.failure).toBe('generic');
+    unanswered.onRetry?.();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(postUpload.postedSeq()).toBe(1);
+  });
+
+  it('a post refused for a link, a tag or the limit of the day can be edited, and no other', async () => {
+    const answers: readonly [number, ErrorCode, boolean][] = [
+      [429, 'daily_limit_reached', true],
+      [422, 'tag_not_allowed', true],
+      [422, 'tag_target_not_found', true],
+      [422, 'links_not_allowed', true],
+      [503, 'posting_paused', false],
+      [403, 'account_suspended', false],
+      [503, 'unavailable', false],
+    ];
+    for (const [status, code, editable] of answers) {
+      routes({ posts: () => apiError(status, code) });
+      postUpload.start(photoJob([100]), client);
+      const failed = await untilFailed();
+      expect([code, failed.onEdit !== null]).toEqual([code, editable]);
+      failed.onDiscard();
+    }
+  });
+
+  it('gives a refused post back whole to be edited, and only when it was asked for', async () => {
+    routes({ posts: () => apiError(422, 'links_not_allowed') });
+    const job = photoJob([100]);
+    postUpload.start(job, client);
+    const failed = await untilFailed();
+    expect(postUpload.isWantedBack()).toBe(false);
+    expect(postUpload.takeBack()).toBeNull();
+
+    failed.onEdit?.();
+    expect(postUpload.isWantedBack()).toBe(true);
+    // Asked for and not taken yet, it still stands in the row.
+    expect(postUpload.getState()?.status).toBe('failed');
+    postUpload.leaveIt();
+    expect(postUpload.isWantedBack()).toBe(false);
+
+    failed.onEdit?.();
+    expect(postUpload.takeBack()).toBe(job);
+    expect(postUpload.getState()).toBeNull();
+    expect(postUpload.isWantedBack()).toBe(false);
+    expect(releases()).toEqual([]);
+    expect(deletes()).toEqual([]);
+  });
+
+  it('a video given back keeps the file that was picked and frees the smaller copy', async () => {
+    const released = vi.spyOn(upload, 'release');
+    routes({ tickets: () => apiError(429, 'daily_limit_reached') });
+    const copy: PreparedFile = { ...prepared(300, 'video'), previewUri: 'blob:fixture-smaller' };
+    for (const [file, freed] of [
+      [copy, [copy]],
+      // The web sends the picked file itself.
+      [{ ...copy, previewUri: VIDEO.previewUri }, []],
+    ] as const) {
+      released.mockClear();
+      uploadFake.scriptPrepare({ kind: 'ready', file });
+      postUpload.start(
+        photoJob([], { media: { kind: 'video', item: VIDEO }, picked: [VIDEO] }),
+        client,
+      );
+      (await untilFailed()).onEdit?.();
+      expect(postUpload.takeBack()).not.toBeNull();
+      expect(released.mock.calls.flatMap(([items]) => items)).toEqual(freed);
+    }
+    released.mockRestore();
   });
 
   it('only one post at a time', async () => {

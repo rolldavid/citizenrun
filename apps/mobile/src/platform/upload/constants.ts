@@ -21,3 +21,5 @@ export const VIDEO_COMPRESS_OPTIONS = {
 export const VIDEO_METADATA_TIMEOUT_MS = 5000;
 /** Video types the web sends as they are (PM-upload-post-media). */
 export const WEB_VIDEO_TYPES = ['video/mp4', 'video/quicktime', 'video/webm'] as const;
+/** A send that moves no byte for this long, or gets no answer after the last one, has failed (PM-upload). */
+export const UPLOAD_STALL_MS = 60_000;

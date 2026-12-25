@@ -1,6 +1,7 @@
 import type { UploadTicket } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { UPLOAD_STALL_MS } from './constants';
 import { sendWithXhr } from './send';
 import type * as NativeIndex from './index.native';
 import type * as WebIndex from './index.web';
@@ -244,6 +245,39 @@ describe('sendWithXhr', () => {
     const slow = sendWithXhr(PREPARED, TICKET, BLOB, options());
     only().ontimeout?.();
     await expect(slow).resolves.toEqual({ kind: 'failed', code: 'upload.network' });
+  });
+
+  it('a store that stops taking bytes, or never answers, ends the request after a minute', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: T0 });
+    const opts = options();
+    const settled = vi.fn();
+    const pending = sendWithXhr(PREPARED, TICKET, BLOB, opts);
+    void pending.then(settled);
+    const xhr = only();
+    await vi.advanceTimersByTimeAsync(UPLOAD_STALL_MS - 1);
+    // Bytes that go start the minute again; an event that brings none does not.
+    xhr.upload.onprogress?.({ loaded: 200_000, total: 500_000 });
+    await vi.advanceTimersByTimeAsync(UPLOAD_STALL_MS - 1);
+    xhr.upload.onprogress?.({ loaded: 200_000, total: 500_000 });
+    expect(settled).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(xhr.aborted).toBe(true);
+    await expect(pending).resolves.toEqual({ kind: 'failed', code: 'upload.network' });
+  });
+
+  it('an answered or cancelled request leaves no clock behind', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: T0 });
+    const sent = sendWithXhr(PREPARED, TICKET, BLOB, options());
+    only().respond(204);
+    await sent;
+    expect(vi.getTimerCount()).toBe(0);
+
+    FakeXhr.made = [];
+    const controller = new AbortController();
+    const cancelled = sendWithXhr(PREPARED, TICKET, BLOB, options(controller.signal));
+    controller.abort();
+    await cancelled;
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('expired before sending', async () => {

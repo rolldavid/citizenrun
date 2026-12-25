@@ -1,4 +1,4 @@
-import type { SearchResult } from '@citizenrun/shared';
+import type { ErrorCode, SearchResult } from '@citizenrun/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { createElement } from 'react';
@@ -12,8 +12,8 @@ import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import type { PickedPhoto } from '@/platform/upload';
-import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
-import type { ApiStub } from '@/test/api-stub';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, StubReply } from '@/test/api-stub';
 import { linksFake } from '@/test/platform/links';
 import { uploadFake } from '@/test/platform/upload';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -58,6 +58,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 }));
 
 let stub: ApiStub;
+let refusal: StubReply | null = null;
 
 function photo(n: number): PickedPhoto {
   return {
@@ -121,12 +122,28 @@ const posts = () =>
     .filter((request) => request.method === 'POST' && request.path === '/v1/posts')
     .map((request) => request.body);
 
+/** Makes E-POST-01 refuse the first post, and take every later one. */
+function refuseFirst(status: number, code: ErrorCode): void {
+  refusal = apiError(status, code);
+}
+
+/** The upload once it has failed. */
+async function untilRefused() {
+  await vi.waitFor(() => {
+    expect(postUpload.getState()?.status).toBe('failed');
+  });
+  const state = postUpload.getState();
+  if (state?.status !== 'failed') throw new Error('expected a refused post');
+  return state;
+}
+
 beforeAll(async () => {
   await loadStudio();
 }, 60_000);
 
 beforeEach(() => {
   setViewport(390, 844);
+  refusal = null;
   stub = installApiStub([
     {
       method: 'POST',
@@ -147,6 +164,9 @@ beforeEach(() => {
       method: 'POST',
       path: '/v1/posts',
       reply: (request) => {
+        const refused = refusal;
+        refusal = null;
+        if (refused !== null) return refused;
         const body = request.body as { id: string }; // the stub hands the parsed JSON body
         return json(201, fixturePost({ id: body.id, status: 'processing' }));
       },
@@ -230,6 +250,81 @@ describe('Create on a phone, over a session', () => {
     await vi.waitFor(() => {
       expect(posts()).toMatchObject([{ caption: null, tags: [] }]);
     });
+  });
+
+  it('a refused post is edited from the row with everything as it was, and sent again', async () => {
+    await open();
+    refuseFirst(422, 'links_not_allowed');
+    await toDetails(1);
+    fireEvent.change(caption(), { target: { value: 'See example.org' } });
+    press('post.tag-row');
+    fireEvent.change(await screen.findByTestId('post.tag-office-search'), {
+      target: { value: 'fixture' },
+    });
+    fireEvent.click(await screen.findByTestId('post.tag-office-office'));
+    press('post.tag-sheet-grabber');
+    press('post.submit');
+    front(false);
+    (await untilRefused()).onEdit?.();
+
+    front(true);
+    expect(caption().value).toBe('See example.org');
+    expect(has('post.tags-chosen')).toBe(true);
+    // The row is gone, and the post can be sent.
+    expect(postUpload.getState()).toBeNull();
+    // The slide can still be worked on, and nothing it needs was freed.
+    press('post.back');
+    await screen.findByTestId('post.crop-confirm');
+    expect(document.querySelectorAll('[data-photo]').length).toBeGreaterThan(0);
+    press('post.crop-confirm');
+    await screen.findByTestId('post.caption-field');
+    fireEvent.change(caption(), { target: { value: 'See the page' } });
+    press('post.submit');
+    await vi.waitFor(() => {
+      expect(postUpload.postedSeq()).toBe(1);
+    });
+    const [refused, sent] = posts() as { id: string; caption: string; tags: unknown[] }[];
+    expect(sent).toMatchObject({ caption: 'See the page', tags: refused?.tags });
+    expect(sent?.id).toBe(refused?.id);
+  });
+
+  it('asks before a refused post takes the place of one that is being made', async () => {
+    await open();
+    refuseFirst(422, 'links_not_allowed');
+    await toDetails(1);
+    fireEvent.change(caption(), { target: { value: 'The refused one' } });
+    press('post.submit');
+    front(false);
+    const refused = await untilRefused();
+    front(true);
+    await toDetails(2);
+    fireEvent.change(caption(), { target: { value: 'The next one' } });
+    front(false);
+
+    act(() => refused.onEdit?.());
+    front(true);
+    expect(has('post.discard-dialog')).toBe(true);
+    // Kept: the refused post stays where it was, in the row.
+    press('post.keep');
+    await vi.waitFor(() => {
+      expect(has('post.discard-dialog')).toBe(false);
+    });
+    expect(caption().value).toBe('The next one');
+    expect(postUpload.getState()?.status).toBe('failed');
+    front(false);
+    front(true);
+    expect(has('post.discard-dialog')).toBe(false);
+    front(false);
+
+    act(() => refused.onEdit?.());
+    front(true);
+    const before = routerCalls.length;
+    press('post.discard');
+    // Discarded: the refused post is there at once, and nobody is sent Home.
+    await screen.findByTestId('post.caption-field');
+    expect(caption().value).toBe('The refused one');
+    expect(routerCalls).toHaveLength(before);
+    expect(postUpload.getState()).toBeNull();
   });
 
   it('gives the tab bar back while it is behind, and keeps what is being made', async () => {

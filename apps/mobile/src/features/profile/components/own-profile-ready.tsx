@@ -19,7 +19,7 @@ import { Text } from '@/ui/components/text';
 import { useFontsReady } from '@/ui/fonts';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { color, issue, space } from '@/ui/tokens';
+import { color, issue, size, space } from '@/ui/tokens';
 
 import type { OwnProfileViewModel, RunningEntry } from '../view-models/own-profile.types';
 import type { PostCell } from '../view-models/user-profile.types';
@@ -48,7 +48,9 @@ const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 // What stands under the app bar starts a step below it.
 const TOP: ViewStyle = { paddingTop: space.x4 };
 // The way to the viewer's public page stands in the middle over the tabs, close under the header.
-const CLAIMED_LINK: ViewStyle = { paddingTop: space.x3, alignItems: 'center' };
+const CLAIMED_LINK: ViewStyle = { alignItems: 'center' };
+// The tabs begin their own targets right under it, so the row is a target high.
+const CLAIMED_ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 const END_ROOM: ViewStyle = { height: space.x6 };
 // The grid stands half its gap outside its cells at each side: what stands above them is set in by
 // as much, so the header keeps its place when the tab changes.
@@ -308,7 +310,7 @@ export function ProfileReady({ vm }: { vm: ReadyProfile }): JSX.Element {
       />
       {claimed === null ? null : (
         <View style={CLAIMED_LINK}>
-          <Link href={claimed.href} testID="profile.claimed-link">
+          <Link href={claimed.href} row={CLAIMED_ROW} testID="profile.claimed-link">
             <Text role="caption">{t('profile:own.publicPage')}</Text>
           </Link>
         </View>

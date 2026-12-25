@@ -19,6 +19,8 @@ const AT = '@';
 // The avatar and the name stand right after the back button, from the start of the bar.
 const PERSON: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+// The link is at least as high as the avatar, and the bar has the room its target needs beyond it.
+const DRAWN = { width: size.target, height: size.avatar.sm };
 const AVATAR_ROOM: ViewStyle = { width: size.avatar.sm, height: size.avatar.sm };
 
 /**
@@ -49,6 +51,7 @@ function ThreadPerson({ other }: { other: UserEntry }): JSX.Element {
       href={other.href}
       variant="bare"
       label={user.name === null ? written : `${user.name}. ${written}`}
+      drawn={DRAWN}
       testID="messages.thread-profile"
     >
       <View style={PERSON}>

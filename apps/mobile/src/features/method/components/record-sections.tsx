@@ -294,10 +294,11 @@ export function CoverageSection({
             <FactList label={group.caption} rows={group.reasons} />
           )}
           {group.minutes.map((link, index) => (
-            <View key={index} style={LINK_ROW}>
+            <View key={index}>
               <Link
                 href={link.url}
                 external={true}
+                row={LINK_ROW}
                 testID={`${group.table.testID}-minutes-${String(index)}`}
               >
                 {link.label}

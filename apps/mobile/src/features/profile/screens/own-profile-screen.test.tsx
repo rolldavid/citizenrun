@@ -958,6 +958,8 @@ describe('The claimed state and the people who offered to help', () => {
     expect(link.getAttribute('role')).toBe('link');
     expect(link.textContent).toBe('See your public page');
     expect(link.getAttribute('href')).toBe('/c/dana-okafor');
+    // The tabs begin right under it, so the link's own row is a target high.
+    expect(link.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe('44px');
     // Directly under the header, over the tabs.
     expect(before(header, link)).toBe(true);
     expect(before(link, screen.getByRole('tablist'))).toBe(true);
