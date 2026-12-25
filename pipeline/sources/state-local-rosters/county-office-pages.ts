@@ -781,3 +781,58 @@ export async function readVerifiedCountyPage(
     alarm: null,
   };
 }
+
+/**
+ * Reads all curated official county officeholder pages for one state and merges their surviving
+ * rows into a single `DirectoryRead` under `COUNTY_OFFICE_PAGES.key`.
+ */
+export async function readCountyOfficePagesForState(
+  ctx: RunContext,
+  state: VerifiedCountyPageTarget['state'],
+): Promise<DirectoryRead> {
+  const directory = COUNTY_OFFICE_PAGES.key;
+  const targets = VERIFIED_COUNTY_PAGE_TARGETS.filter((target) => target.state === state);
+  const rows: DirectoryRow[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+  let firstRefusedStatus: number | null = null;
+  let pages = 0;
+
+  for (const target of targets) {
+    const result = await readVerifiedCountyPage(ctx, target);
+    if (result.read.kind === 'ok') {
+      rows.push(...result.read.rows);
+      pages += result.read.counts.documents;
+      refused.push(...result.read.refused);
+      failed.push(...result.read.failed);
+    } else if (result.read.kind === 'refused') {
+      refused.push(target.url);
+      firstRefusedStatus ??= result.read.status;
+    } else if (result.read.kind !== 'deferred') {
+      failed.push(target.url);
+    }
+  }
+
+  const cleaned = cleanRows(rows);
+  if (cleaned.rows.length === 0) {
+    if (refused.length > 0 && failed.length === 0) {
+      return {
+        kind: 'refused',
+        directory,
+        url: refused[0] ?? COUNTY_OFFICE_PAGES.url,
+        status: firstRefusedStatus,
+      };
+    }
+    return { kind: 'fetch_error', directory, url: targets[0]?.url ?? COUNTY_OFFICE_PAGES.url };
+  }
+
+  return {
+    kind: 'ok',
+    directory,
+    rows: cleaned.rows,
+    counts: countsOf(cleaned.rows, pages, cleaned.droppedContact, 0),
+    refused,
+    failed,
+    unreadLines: [],
+  };
+}

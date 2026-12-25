@@ -241,6 +241,7 @@ function specialDistrictNumberlessStem(name: string): string {
 const SCHOOL_TOKENS: Readonly<Record<string, string>> = {
   sd: 'school district',
   isd: 'independent school district',
+  cisd: 'consolidated independent school district',
   usd: 'unified school district',
   cusd: 'community unit school district',
   ccsd: 'community consolidated school district',

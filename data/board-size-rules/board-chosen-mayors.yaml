@@ -1,8 +1,28 @@
 # Municipalities where statute or form of government provides that the governing board selects
 # the mayor or chairman from among its own members rather than holding a separate mayoral election.
 schema_version: 1
-sources: []
-sizes: []
+sources:
+  - url: https://results.vote.wa.gov/results/20231107/export/20231107_allcounties.csv
+  - url: https://results.vote.wa.gov/results/20251104/export/20251104_allcounties.csv
+sizes:
+  - state: WA
+    unit_key: census:176884
+    office_type_id: city-council
+    seats: 6
+    basis: charter_or_official_record
+    source: 0
+    derived_from: Seven-member city council includes the directly elected mayor; six non-mayor council seats remain.
+    grade: A
+    adjust_for_elected_mayor: true
+  - state: WA
+    unit_key: census:187881
+    office_type_id: city-council
+    seats: 6
+    basis: charter_or_official_record
+    source: 1
+    derived_from: Seven-member city council includes the directly elected mayor (Council Position No. 1); six non-mayor council seats remain.
+    grade: A
+    adjust_for_elected_mayor: true
 removals:
   - state: MO
     unit_key: census:107610
@@ -150,11 +170,6 @@ removals:
     reason: chosen_by_the_board
     source_url: https://mrsc.org/research-tools/washington-city-and-town-profiles
   - state: WA
-    unit_key: census:176816
-    office_type_id: mayor
-    reason: chosen_by_the_board
-    source_url: https://mrsc.org/research-tools/washington-city-and-town-profiles
-  - state: WA
     unit_key: census:176834
     office_type_id: mayor
     reason: chosen_by_the_board
@@ -220,11 +235,6 @@ removals:
     reason: chosen_by_the_board
     source_url: https://mrsc.org/research-tools/washington-city-and-town-profiles
   - state: WA
-    unit_key: census:176884
-    office_type_id: mayor
-    reason: chosen_by_the_board
-    source_url: https://mrsc.org/research-tools/washington-city-and-town-profiles
-  - state: WA
     unit_key: census:176890
     office_type_id: mayor
     reason: chosen_by_the_board
@@ -261,11 +271,6 @@ removals:
     source_url: https://mrsc.org/research-tools/washington-city-and-town-profiles
   - state: WA
     unit_key: census:184261
-    office_type_id: mayor
-    reason: chosen_by_the_board
-    source_url: https://mrsc.org/research-tools/washington-city-and-town-profiles
-  - state: WA
-    unit_key: census:187881
     office_type_id: mayor
     reason: chosen_by_the_board
     source_url: https://mrsc.org/research-tools/washington-city-and-town-profiles

@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { payCommand } from '../cli.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { isReadSource, loadSources } from '../lib/data-files.ts';
 import type { FetchRequest, FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import { NO_FETCHER, readStageMeta, runStage } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
@@ -23,6 +24,7 @@ import {
 import type { StatutePayRow } from '../pay/schema.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { writeDatasetRows } from '../sources/dataset.ts';
+import { PAY_REGISTER_ENTRIES } from '../sources/pay/index.ts';
 import { SOCRATA_PAYROLL_ENTRIES, payrollUrl } from '../sources/pay/socrata-payroll.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -719,5 +721,30 @@ describe('the payroll datasets of data/pay/socrata-payroll.yaml', () => {
       [`register_failed:${CAMBRIDGE}`]: 0,
     });
     expect(rows).toEqual([]);
+  });
+
+  it('wires SC MASC, GA Open Pay, PHL Earnings, WPRDC Allegheny, and GA DCA registers into PAY_REGISTER_ENTRIES as readable sources with title maps', async () => {
+    const sources = await loadSources();
+    const expectedIds = [
+      'sc-masc-compensation',
+      'ga-open-pay-school-boards',
+      'phl-carto-earnings',
+      'pa-wprdc-allegheny-salaries',
+      'ga-dca-county-salaries-2022',
+      'ga-dca-municipal-salaries-2022',
+    ];
+    for (const id of expectedIds) {
+      const entry = PAY_REGISTER_ENTRIES.find((item) => item.register.id === id);
+      expect(entry, id).toBeDefined();
+      if (entry === undefined) continue;
+      const readable = entry.sourceIds.some((sourceId) => {
+        const row = sources.find((s) => s.id === sourceId);
+        return row !== undefined && isReadSource(row);
+      });
+      expect(readable, `${id} readable in data/sources.yaml`).toBe(true);
+      expect(typeof entry.register.titleMap, `${id} defines titleMap`).toBe('function');
+      const map = await entry.register.titleMap?.();
+      expect((map ?? []).length, `${id} non-empty titleMap`).toBeGreaterThan(0);
+    }
   });
 });

@@ -13,7 +13,7 @@ import {
   BOfficeSchema,
   BResultSchema,
 } from '@citizenrun/shared';
-import type { BDistrict, BGeometry, BOffice, BOfficePayYear } from '@citizenrun/shared';
+import type { BDistrict, BGeometry, BOffice, BOfficePayYear, BResult } from '@citizenrun/shared';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
@@ -593,6 +593,7 @@ async function applyDerivedCycles(
     readonly knownRefs: readonly OfficeRefRow[];
     readonly rules: StateRules | null;
     readonly newestRetrievedOn: string | null;
+    readonly results?: readonly BResult[] | null;
   },
 ): Promise<{
   readonly output: ExpandOutput;
@@ -606,13 +607,10 @@ async function applyDerivedCycles(
     derived_cycle_date_unknown: 0,
     results_absent: 0,
   };
-  const results = await loadStageRows(
-    ctx,
-    's07-results',
-    state,
-    S07_RESULTS_FILES.results,
-    BResultSchema,
-  );
+  const results =
+    frame.results !== undefined
+      ? frame.results
+      : await loadStageRows(ctx, 's07-results', state, S07_RESULTS_FILES.results, BResultSchema);
   if (results === null) {
     counts.results_absent = 1;
   }
@@ -850,6 +848,34 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       });
       // Graduate placeholders and enrich offices from hydrated charters and body-page facts.
       const chartered = await applyCharters(ctx, state, inventory.output, units);
+      // Load certified election results once to guard mayor removals and derive election cycles.
+      const stateResults = await loadStageRows(
+        ctx,
+        's07-results',
+        state,
+        S07_RESULTS_FILES.results,
+        BResultSchema,
+      );
+      const mayorUnitByOfficeKey = new Map<string, string>();
+      const electedMayorUnits = new Set<string>();
+      for (const office of chartered.output.offices) {
+        if (office.office_type_id !== 'mayor') continue;
+        mayorUnitByOfficeKey.set(office.slug, office.jurisdiction_key);
+        mayorUnitByOfficeKey.set(office.source_key, office.jurisdiction_key);
+      }
+      for (const ref of chartered.output.officeRefs) {
+        if (ref.office_type_id !== 'mayor') continue;
+        mayorUnitByOfficeKey.set(ref.slug, ref.jurisdiction_key);
+        if (ref.origin === 's03-contests') {
+          electedMayorUnits.add(ref.jurisdiction_key);
+        }
+      }
+      for (const result of stateResults ?? []) {
+        const unitKey = mayorUnitByOfficeKey.get(result.office_key);
+        if (unitKey !== undefined) {
+          electedMayorUnits.add(unitKey);
+        }
+      }
       // Apply verified board sizes and obsolete blank removals after ballot and charter overrides.
       const verifiedBoardSizes = verifiedBoardSizesForState(await loadVerifiedBoardSizes(), state);
       const boardSized = applyVerifiedBoardSizes({
@@ -858,6 +884,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         officeRefs: chartered.output.officeRefs,
         officePowers: chartered.output.officePowers,
         checkedAt: ctx.now.toISOString(),
+        electedMayorUnits,
       });
       const afterBoardSizes: ExpandOutput =
         boardSized.sized === 0 && boardSized.removed === 0
@@ -904,6 +931,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         knownRefs,
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,
+        results: stateResults,
       });
       const specialEntries = await loadSpecialElections();
       const specials = buildSpecialElections({

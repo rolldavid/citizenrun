@@ -9976,6 +9976,23 @@
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
 
+- id: nd-roll-calls
+  kind: crawl_host
+  name: North Dakota Legislative Assembly bulk roll-call votes
+  publisher: North Dakota Legislative Branch
+  url: https://ndlegis.gov/api/assembly/69-2025/data/roll_call.json
+  terms_url: null
+  terms_read_on: null
+  basis: Official North Dakota Legislative Assembly bulk roll-call JSON publishing House and Senate recorded votes and tallies.
+  licence_spdx: null
+  attribution: North Dakota Legislative Branch
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  notes: 'Read by the native roll-call parser nd-rollcalls. Publishes all House and Senate recorded roll-call votes, stated totals, and member choices for the biennium in one JSON file.'
+  hosts: [ndlegis.gov]
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
 - id: mo-house-journals
   kind: crawl_host
   name: Missouri House Journal
