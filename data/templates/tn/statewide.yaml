@@ -38,6 +38,16 @@ statewide:
       source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
       quote: 'no person presently serving or elected hereafter shall be eligible for election to more than two terms consecutively'
       citation: 'Tenn. Const. art. III, § 4'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 15
+        weekday: 'sat'
+        year_offset: 1
+      source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+      quote: 'The governor shall take the oath of office on the first Saturday following the fourteenth day of January next following the governor''s election, after the commencement of the organizational session of the general assembly as established by the Constitution of Tennessee, Article II, § 8.'
+      citation: 'Tenn. Code Ann. § 8-1-101'
     schedule: 'tn_state_federal'
     track_set: 'tn_partisan'
     partisan:
@@ -89,7 +99,7 @@ statewide:
         citation: 'Tenn. Const. art. III, § 13'
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://www.tn.gov/governor.html'
 legislature:
   - office_type: 'state-senate'
     title: 'State Senator, District {label}'

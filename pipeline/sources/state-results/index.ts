@@ -60,6 +60,7 @@ import {
   repeatedScopedWinners,
   suspiciousWinnerReason,
 } from './winner-guard.ts';
+import { expandJointGovernorTallies } from './ticket-split.ts';
 import { SOURCE as flDosResults } from './fl.ts';
 import { SOURCE as gaSosResults } from './ga.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
@@ -644,7 +645,18 @@ function rowsOfDate(input: {
   const seen = emptyDateOffices();
   seen.president = isPresidentialDate(date);
   for (const item of input.exports) {
-    for (const tally of item.tallies) {
+    const expanded = expandJointGovernorTallies(item.tallies);
+    if (expanded.refused > 0) {
+      counts.contests += expanded.refused;
+      counts.unplaced.unresolved += expanded.refused;
+      counts.unmapped += expanded.refused;
+      ctx.log.warn('results_export.unsplit_ticket', {
+        state,
+        source: input.source.id,
+        refused: expanded.refused,
+      });
+    }
+    for (const tally of expanded.tallies) {
       counts.contests += 1;
       bumpYear(input.years, date, 'contests');
       const contest = resolveResultContest(
@@ -785,7 +797,12 @@ function rowsOfDate(input: {
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
-      else counts.tooMany += 1;
+      else if (built.skipped === 'too_many_candidates') counts.tooMany += 1;
+      else {
+        counts.mapped -= 1;
+        counts.unplaced.unresolved += 1;
+        counts.unmapped += 1;
+      }
       bumpYear(input.years, date, 'skipped');
       return;
     }

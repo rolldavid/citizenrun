@@ -550,9 +550,17 @@ describe('Iowa statute pass, statewide', () => {
     // the Secretary of Agriculture, are neither a fixed day nor an nth weekday. The trustees'
     // statute states no start.
     expect(senate?.term_start).toBeNull();
+    for (const key of ['governor', 'lieutenant-governor']) {
+      expect(entry(key).term_start?.value, key).toEqual({
+        kind: 'on_or_after',
+        month: 1,
+        from_day: 9,
+        weekday: 'tue',
+        year_offset: 1,
+      });
+    }
+    expect(entry('governor').roster_url).toBe('https://governor.iowa.gov/');
     for (const key of [
-      'governor',
-      'lieutenant-governor',
       'attorney-general',
       'secretary-of-agriculture',
       'pors-active-member-trustee',

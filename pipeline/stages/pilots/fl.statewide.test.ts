@@ -700,22 +700,22 @@ describe('Florida statute pass, statewide', () => {
     // Art. III, s. 15(d): "Members of the legislature shall take office upon election", a day the
     // term-start rule (a fixed day or the nth weekday of a month) cannot state: none written.
     expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
-    // Art. IV, s. 5(a): the Governor's and Cabinet's terms begin "on the first Tuesday after the
-    // first Monday in January of the succeeding year". The nearest rule the schema allows, the
-    // first Tuesday of January, gives that day after the 2026 election (5 January 2027, the
-    // Tuesday after Monday the 4th) but not after the 2046 election: 1 January 2047 is a Tuesday,
-    // and the term begins on the 8th, the Tuesday after Monday the 7th. So none is written.
-    const firstTuesday = {
+    const gov = mergedEntry('governor');
+    expect(gov.term_start?.value).toEqual({
+      kind: 'on_or_after',
       month: 1,
-      day: null,
-      nth_weekday: { n: 1, weekday: 'tue' as const },
+      from_day: 2,
+      weekday: 'tue',
       year_offset: 1,
-    };
-    expect(termStartDate(firstTuesday, 2026)).toBe('2027-01-05');
-    expect(termStartDate(firstTuesday, 2046)).toBe('2047-01-01');
+    });
+    expect(gov.term_start ? termStartDate(gov.term_start.value, 2026) : null).toBe('2027-01-05');
+    expect(gov.term_start ? termStartDate(gov.term_start.value, 2046) : null).toBe('2047-01-08');
+    expect(gov.roster_url).toBe('https://www.flgov.com/');
     for (const own of fragment.template.statewide) {
       const entry = mergedEntry(own.key);
-      expect(entry.term_start, own.key).toBeNull();
+      if (own.key !== 'governor') {
+        expect(entry.term_start, own.key).toBeNull();
+      }
       expect(entry.term_years?.quote, own.key).toContain(
         'beginning on the first Tuesday after the first Monday in January of the succeeding year',
       );

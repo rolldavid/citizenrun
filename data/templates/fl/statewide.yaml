@@ -44,7 +44,16 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Constitution'
       quote: 'No person who has, or but for resignation would have, served as governor or acting governor for more than six years in two consecutive terms shall be elected governor for the succeeding term.'
       citation: 'Art. IV, s. 5(b), Fla. Const.'
-    term_start: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: tue
+        year_offset: 1
+      source_url: https://www.flsenate.gov/Laws/Constitution
+      quote: At a state-wide general election in each calendar year the number of which is even but not a multiple of four, the electors shall choose a governor and a lieutenant governor and members of the cabinet each for a term of four years beginning on the first Tuesday after the first Monday in January of the succeeding year.
+      citation: Art. IV, s. 5(a), Fla. Const.
     schedule: fl_cabinet
     track_set: fl_state
     partisan:
@@ -156,7 +165,7 @@ statewide:
         citation: s. 99.012(4), F.S.
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: https://www.flgov.com/
   - key: lieutenant-governor
     office_type: statewide-executive-other
     applies_to: null

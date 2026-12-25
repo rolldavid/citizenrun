@@ -48,6 +48,16 @@ statewide:
       source_url: 'https://legislature.maine.gov/doc/10674'
       quote: 'The person who has served 2 consecutive popular elective 4-year terms of office as Governor shall be ineligible to succeed himself or herself.'
       citation: 'Me. Const. art. V, pt. 1, § 2'
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 2
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://legislature.maine.gov/doc/10674'
+      quote: 'The Governor shall be elected by the qualified electors, and shall hold the office for 4 years from the first Wednesday after the first Tuesday of January next following the election'
+      citation: 'Me. Const. art. V, pt. 1, § 2'
     schedule: 'me_primary_general'
     track_set: 'me_nomination'
     partisan:
@@ -141,7 +151,7 @@ statewide:
         citation: 'Me. Const. art. V, pt. 1, § 5'
     district: null
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://www.maine.gov/governor/'
 legislature:
   - office_type: 'state-senate'
     title: 'State Senator, District {label}'

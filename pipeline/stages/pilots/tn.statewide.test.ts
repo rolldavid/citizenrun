@@ -421,7 +421,15 @@ describe('Tennessee statute pass, statewide', () => {
     // inaugurated during the organizational session, "at which session, if in order" (art. II,
     // § 8), which opens on the second Tuesday in January and lasts up to fifteen days, so no day
     // is fixed.
-    expect(governorEntry().term_start).toBeNull();
+    expect(governorEntry().term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 15,
+      weekday: 'sat',
+      year_offset: 1,
+    });
+    expect(governorEntry().term_start?.citation).toBe('Tenn. Code Ann. § 8-1-101');
+    expect(governorEntry().roster_url).toBe('https://www.tn.gov/governor.html');
     for (const type of CHAMBERS) {
       expect(chamber(type).term_start, type).toBeNull();
     }

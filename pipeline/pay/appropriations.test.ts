@@ -201,4 +201,80 @@ describe('annual state pay columns on reused templates and bundles', () => {
     expect(cachedPayInForce(ohAuditorMeta, '2027-03-07', 7_978_300, 'county-clerk')).toBe(true);
     expect(cachedPayInForce(ohAuditorMeta, '2027-03-08', 7_978_300, 'county-clerk')).toBe(false);
   });
+
+  it('ends statutory Nevada and Idaho salaries on January 3, 2027 and never carries DC emergency pay past March 16', () => {
+    const idExecUrl =
+      'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/';
+    expect(payInForce(idExecUrl, '2027-01-03')).toBe(true);
+    expect(payInForce(idExecUrl, '2027-01-04')).toBe(false);
+    expect(payInForce(idExecUrl, '2027-01-04', undefined, { allowCarryForward: true })).toBe(false);
+    expect(payStaleAfter(idExecUrl, '2027-01-04')).toBeNull();
+
+    for (const nvUrl of [
+      'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-2',
+      'https://www.leg.state.nv.us/NRS/NRS-003.html',
+    ]) {
+      expect(payInForce(nvUrl, '2027-01-03'), nvUrl).toBe(true);
+      expect(payInForce(nvUrl, '2027-01-04'), nvUrl).toBe(false);
+      expect(payInForce(nvUrl, '2027-01-04', undefined, { allowCarryForward: true }), nvUrl).toBe(
+        false,
+      );
+      expect(payStaleAfter(nvUrl, '2027-01-04'), nvUrl).toBeNull();
+    }
+
+    for (const dcUrl of [
+      'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09#a-1-2027',
+      'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03#d-2027',
+    ]) {
+      expect(payInForce(dcUrl, '2027-03-16'), dcUrl).toBe(true);
+      expect(payInForce(dcUrl, '2027-03-17'), dcUrl).toBe(false);
+      expect(payInForce(dcUrl, '2027-03-17', undefined, { allowCarryForward: true }), dcUrl).toBe(
+        false,
+      );
+      expect(payStaleAfter(dcUrl, '2027-03-17'), dcUrl).toBeNull();
+    }
+  });
+
+  it('carries forward rolling annual schedules with their covered period without reviving superseded series entries', () => {
+    const ksLcc =
+      'https://www.ksrevisor.gov/docs/LCC_Packet20260817/Item%201%20PROPOSED%20MINUTES%20July%2030,%202026.pdf';
+    const co2027 =
+      'https://content.leg.colorado.gov/sites/default/files/2026-05/r26-190-update-legislator-and-statewide-elected-official-salary-information-on-ga-website-accessible_0.pdf';
+    const ri2027 =
+      'https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20January%201%2C%202027.pdf';
+    const mdJudges = 'https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_2_sj0002f.pdf';
+
+    for (const [url, afterDay, coveredFrom, coveredThrough] of [
+      [ksLcc, '2027-04-01', '2026-07-30', '2026-12-31'],
+      [mdJudges, '2027-07-01', '2026-07-01', '2027-06-30'],
+      [co2027, '2028-01-01', '2027-01-01', '2027-12-31'],
+      [ri2027, '2028-01-01', '2027-01-05', '2027-12-31'],
+    ] as const) {
+      expect(payInForce(url, afterDay), `${url} strict`).toBe(false);
+      expect(
+        payInForce(url, afterDay, undefined, { allowCarryForward: true }),
+        `${url} carry`,
+      ).toBe(true);
+      expect(payStaleAfter(url, afterDay), `${url} stale`).toEqual({
+        coveredFrom,
+        coveredThrough,
+      });
+    }
+
+    // Utah daily legislative rate carries forward past its hold window with covered period.
+    const utDaily = 'https://le.utah.gov/interim/2026/pdf/00000488.pdf';
+    expect(payInForce(utDaily, '2027-04-01', 'state-house')).toBe(false);
+    expect(payInForce(utDaily, '2027-04-01', 'state-house', { allowCarryForward: true })).toBe(
+      true,
+    );
+    expect(payStaleAfter(utDaily, '2027-04-01')).toEqual({
+      coveredFrom: '2026-01-01',
+      coveredThrough: '2026-12-31',
+    });
+
+    // Superseded series predecessor (RI 2026) never carries past RI 2027 start.
+    const ri2026 =
+      'https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf';
+    expect(payInForce(ri2026, '2027-01-05', undefined, { allowCarryForward: true })).toBe(false);
+  });
 });
