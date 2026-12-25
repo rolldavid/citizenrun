@@ -775,6 +775,21 @@ describe('resolveRecordTarget', () => {
     expect(await record('person_quote', f.quoteKey)).toMatchObject({ exists: true, shows: false });
   });
 
+  it('of a person whose Record is an earlier office alone a vote shows and a quote does not', async () => {
+    const key = `${measure(0).rollCallKey}|${f.member.key}`;
+    await db.execute(
+      sql`update officeholders set until = '2026-01-03' where person_id = ${f.member.id}::uuid`,
+    );
+    expect(await record('member_vote', key)).toMatchObject({ exists: true, shows: false });
+    expect(await record('person_quote', f.quoteKey)).toMatchObject({ exists: true, shows: false });
+    await db.execute(
+      sql`update record_body_members set is_current = false, last_day = '2026-01-03'
+          where person_id = ${f.member.id}::uuid`,
+    );
+    expect(await record('member_vote', key)).toMatchObject({ exists: true, shows: true });
+    expect(await record('person_quote', f.quoteKey)).toMatchObject({ exists: true, shows: false });
+  });
+
   it('a placement while the lists are not published does not show', async () => {
     const committee = await insertDonorEntity(db, MAJOR);
     await insertEntityTopicLink(db, { entity: committee, issueId: f.issueId });
@@ -827,6 +842,32 @@ describe('resolveRecordTarget', () => {
       ORIGIN,
     );
     expect(line?.targetKey).toBe(topicLineKey(f.member.key, f.issueId));
+  });
+
+  it('a sponsorship claim shows in a current body and not in an earlier one', async () => {
+    const [family] = await db.execute<{ id: string }>(
+      sql`select id from issue_families where source_key = ${f.familyKey}`,
+      'objects',
+    );
+    const sponsored = await insertPositionClaim(db, {
+      person: { id: f.member.id, sourceKey: f.member.key },
+      body: { id: f.bodyId, sourceKey: 'us-house' },
+      family: { id: family?.id ?? '', sourceKey: f.familyKey, issueId: f.issueId },
+      kind: 'sponsorship',
+    });
+    expect((await record('claim', sponsored.sourceKey))?.shows).toBe(true);
+    await db.execute(
+      sql`update officeholders set until = '2026-01-03' where person_id = ${f.member.id}::uuid`,
+    );
+    await db.execute(
+      sql`update record_body_members set is_current = false, last_day = '2026-01-03'
+          where person_id = ${f.member.id}::uuid`,
+    );
+    expect(await record('claim', sponsored.sourceKey)).toMatchObject({
+      exists: true,
+      shows: false,
+    });
+    expect((await record('claim', f.claimKeys.member))?.shows).toBe(true);
   });
 
   it('an item link of a claim finds the votes claim, then the sponsorship claim', async () => {
