@@ -13,7 +13,7 @@ export function emailCapKey(userId: string): string {
 
 /**
  * Adds 1 to the user's email count for the UTC day of `now` and returns the new count
- * (D-246). The caller decides whether the count stops the send.
+ * (D-246), for an email the cap never stops.
  */
 export async function countUserEmail(db: Db, userId: string, now: Date): Promise<number> {
   const windowStart = emailCapWindowStart(now).toISOString();
@@ -32,7 +32,29 @@ export async function countUserEmail(db: Db, userId: string, now: Date): Promise
 }
 
 /**
- * Takes back the count `countUserEmail` added at `now`, for an email the provider did not take: the
+ * Counts one email of the user for the UTC day of `now` where the day's count is below `limit`, and
+ * says whether it did. One statement: an email the cap stops never adds to the count, so it cannot
+ * stop another email that is tried again at that moment.
+ */
+export async function countUserEmailBelow(
+  db: Db,
+  userId: string,
+  now: Date,
+  limit: number,
+): Promise<boolean> {
+  const rows = await db.execute<{ count: number }>(
+    sql`insert into rate_limits (key, window_start, count)
+        values (${emailCapKey(userId)}, ${emailCapWindowStart(now).toISOString()}::timestamptz, 1)
+        on conflict (key, window_start) do update set count = rate_limits.count + 1
+          where rate_limits.count < ${limit}
+        returning count`,
+    'objects',
+  );
+  return rows.length > 0;
+}
+
+/**
+ * Takes back the count one of the two above added at `now`, for an email the provider did not take: the
  * job's next try counts it again, so one email uses one of the day's five however often it is tried.
  */
 export async function uncountUserEmail(db: Db, userId: string, now: Date): Promise<void> {
