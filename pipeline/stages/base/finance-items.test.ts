@@ -6,10 +6,13 @@ import { readItemLines, sumUnitFile } from '../../sources/gov-finance.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   FINANCE_MANUAL_URL,
+  GOV_FINANCE_FUNCTIONS,
   GOV_FINANCE_ITEMS,
   TOTAL_EXPENDITURE_CITATION,
   UnknownFinanceItemError,
+  financeFunctionCode,
   financeGroup,
+  isFunctionExpenditureCode,
 } from './finance-items.ts';
 
 const FIXTURE = join(
@@ -102,5 +105,28 @@ describe('the finance item codes', () => {
     expect(FINANCE_MANUAL_URL).toMatch(
       /^https:\/\/www2\.census\.gov\/govs\/pubs\/classification\//,
     );
+  });
+
+  it('extracts 2-digit function codes and classifies E, F and G expenditure items', () => {
+    expect(financeFunctionCode('E62')).toBe('62');
+    expect(financeFunctionCode('F24')).toBe('24');
+    expect(financeFunctionCode('G44')).toBe('44');
+    expect(financeFunctionCode('M62')).toBe('62');
+    expect(financeFunctionCode('19U')).toBeNull();
+    expect(financeFunctionCode('64V')).toBeNull();
+    expect(financeFunctionCode('E6')).toBeNull();
+
+    expect(isFunctionExpenditureCode('E62')).toBe(true);
+    expect(isFunctionExpenditureCode('F80')).toBe(true);
+    expect(isFunctionExpenditureCode('G91')).toBe(true);
+    expect(isFunctionExpenditureCode('M62')).toBe(false);
+    expect(isFunctionExpenditureCode('I89')).toBe(false);
+    expect(isFunctionExpenditureCode('T01')).toBe(false);
+    expect(isFunctionExpenditureCode('E89')).toBe(false);
+    expect(isFunctionExpenditureCode('19U')).toBe(false);
+
+    expect(GOV_FINANCE_FUNCTIONS['62']?.label).toBe('police protection');
+    expect(GOV_FINANCE_FUNCTIONS['25']?.label).toBe('courts and legal');
+    expect(Object.keys(GOV_FINANCE_FUNCTIONS).length).toBeGreaterThanOrEqual(24);
   });
 });

@@ -21,6 +21,7 @@ export type LabelChangeRowProps = {
 const ROW: ViewStyle = { paddingVertical: space.x3 };
 // The subject's link keeps a target's height to itself.
 const SUBJECT: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const SUBJECT_LINE = { role: 'label' } as const;
 const LINE: ViewStyle = { marginTop: space.x1 };
 
 /**
@@ -36,13 +37,9 @@ export function LabelChangeRow({ date, subject, line, testID }: LabelChangeRowPr
           {date}
         </Text>
         {subject === null ? null : (
-          <View style={SUBJECT}>
-            <Text role="label">
-              <Link href={subject.href} testID={`${testID}-subject`}>
-                {subject.label}
-              </Link>
-            </Text>
-          </View>
+          <Link href={subject.href} row={SUBJECT} line={SUBJECT_LINE} testID={`${testID}-subject`}>
+            {subject.label}
+          </Link>
         )}
         <View style={subject === null ? LINE : null}>
           <Text role="body" selectable={true}>

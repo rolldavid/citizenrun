@@ -42,7 +42,8 @@ const MAX_FUTURE_MS = 60_000;
 export type LoadStatusReason = 'missing' | 'invalid' | 'stale' | 'future';
 export type LoadStatusResult =
   | { readonly status: 'ok'; readonly report: BundleLoadStatus }
-  | { readonly status: LoadStatusReason; readonly report: null };
+  | { readonly status: 'stale'; readonly report: BundleLoadStatus | null }
+  | { readonly status: 'missing' | 'invalid' | 'future'; readonly report: null };
 
 export async function currentLoads(
   bucket: DataBucket,
@@ -56,11 +57,11 @@ export async function currentLoads(
     if (!Number.isFinite(checked) || !Number.isFinite(age)) {
       return { status: 'invalid', report: null };
     }
-    if (age > MAX_AGE_MS) return { status: 'stale', report: null };
     if (age < -MAX_FUTURE_MS) return { status: 'future', report: null };
     if (receipt.loads.some((r) => r.active && !(Date.parse(r.active.loaded_at) <= checked))) {
       return { status: 'invalid', report: null };
     }
+    if (age > MAX_AGE_MS) return { status: 'stale', report: receipt };
     return { status: 'ok', report: receipt };
   } catch (error) {
     if (error instanceof BucketJsonError) {

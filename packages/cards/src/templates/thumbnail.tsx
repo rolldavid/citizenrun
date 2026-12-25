@@ -9,8 +9,7 @@ import { OfficeArt } from '../art/office-art.tsx';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import { artRoles } from '../colors.ts';
 import type { CanvasColors } from '../colors.ts';
-import { clipText, layoutText, measureText } from '../layout-text.ts';
-import type { TextStyle } from '../layout-text.ts';
+import { clipText, fitTitle, measureText } from '../layout-text.ts';
 import {
   FIGURE_GAP,
   figureSize,
@@ -42,12 +41,13 @@ const ISSUE = { size: 130, icon: 82 } as const;
 /** The pill at the picture's top right: its height, and the room inside its ends. */
 const PILL = { height: 130, padding: 39 } as const;
 /**
- * The words under the picture: the title's first baseline from the picture's foot, and the step
- * from its last line to the line under it. A title of two lines is set closer, so the figure at the
- * foot keeps its air.
+ * The words under the picture: the title's cap top from the picture's foot, what its line step adds
+ * to its size, and the step from its last line to the line under it. The more lines, the closer they
+ * are set, so the figure at the foot keeps its air.
  */
-const ONE_LINE = { baseline: 141, under: 114 } as const;
-const TWO_LINES = { baseline: 129, step: 106, under: 102 } as const;
+const ONE_LINE = { capTop: 72, gap: 0, under: 114 } as const;
+const TWO_LINES = { capTop: 60, gap: 13, under: 102 } as const;
+const THREE_LINES = { capTop: 46, gap: 5, under: 98 } as const;
 /** The most characters of a last line that is not left alone under the first. */
 const ORPHAN = 3;
 /** The level's mark: its side, its glyph's, and the room before the place. */
@@ -116,67 +116,59 @@ export function CornerPill(props: {
 }
 
 export type TileTitleLayout = {
+  size: number;
   lines: { text: string; baseline: number }[];
   /** The baseline of the line under the title. */
   under: number;
 };
 
-/**
- * The two lines of a title. A last line of a number or a letter takes the word before it, "District
- * 41". A title too long for two lines is cut before a last part with a number, which tells two
- * seats of one body apart: "Fixture County Com…", "District 4".
- */
-function titleLines(title: string, style: TextStyle): readonly string[] {
-  const { lines, cut } = layoutText(title, style, TILE_MEASURE, 2);
-  const [first, last] = lines;
-  if (first === undefined || last === undefined) {
+/** A last line of a number or a letter takes the word before it: "District 41". */
+function withoutOrphan(lines: readonly string[], size: number): readonly string[] {
+  const last = lines.at(-1) ?? '';
+  const before = lines.at(-2) ?? '';
+  const at = before.lastIndexOf(' ');
+  if (Array.from(last).length > ORPHAN || at <= 0) {
     return lines;
   }
-  if (cut) {
-    const comma = title.lastIndexOf(', ');
-    const part = title.slice(comma + 2);
-    return comma <= 0 || !/\d/.test(part) || measureText(part, style) > TILE_MEASURE
-      ? lines
-      : [clipText(title.slice(0, comma), style, TILE_MEASURE), part];
-  }
-  const at = first.lastIndexOf(' ');
-  return Array.from(last).length > ORPHAN || at <= 0
+  const joined = `${before.slice(at + 1)} ${last}`;
+  return measureText(joined, { face: 'title', size }) > TILE_MEASURE
     ? lines
-    : [first.slice(0, at), `${first.slice(at + 1)} ${last}`];
+    : [...lines.slice(0, -2), before.slice(0, at), joined];
 }
 
-/** A tile's title from the foot of its picture, two lines at most, and where the next line stands. */
-export function layoutTileTitle(title: string, pictureHeight: number): TileTitleLayout {
-  const style = { face: 'title', size: CANVAS.type.gridTile.title } as const;
-  const lines = titleLines(title, style);
-  if (lines.length < 2) {
-    const baseline = pictureHeight + ONE_LINE.baseline;
-    return {
-      lines: lines.map((text) => ({ text, baseline })),
-      under: baseline + ONE_LINE.under,
-    };
-  }
-  const first = pictureHeight + TWO_LINES.baseline;
+/**
+ * A tile's title from the foot of its picture, and where the next line stands. No word of it is cut
+ * and the part that names its seat stays, at the steps of an office's title, or at the two-line
+ * steps of a person's name, whose picture is taller.
+ */
+export function layoutTileTitle(
+  title: string,
+  pictureHeight: number,
+  steps: readonly (readonly [number, number])[] = CANVAS.type.gridTile.title,
+): TileTitleLayout {
+  const { size, lines: fitted } = fitTitle(title, steps, TILE_MEASURE);
+  const lines = withoutOrphan(fitted, size);
+  const room = lines.length < 2 ? ONE_LINE : lines.length === 2 ? TWO_LINES : THREE_LINES;
+  const first = pictureHeight + Math.round(room.capTop + CAP_HEIGHT * size);
+  const step = size + room.gap;
   return {
-    lines: lines.map((text, index) => ({
-      text,
-      baseline: first + index * TWO_LINES.step,
-    })),
-    under: first + TWO_LINES.step + TWO_LINES.under,
+    size,
+    lines: lines.map((text, index) => ({ text, baseline: first + index * step })),
+    under: first + Math.max(0, lines.length - 1) * step + room.under,
   };
 }
 
 /** The title's lines. */
-export function TileTitle(props: { lines: TileTitleLayout['lines']; fill: string }): JSX.Element {
+export function TileTitle(props: { title: TileTitleLayout; fill: string }): JSX.Element {
   return (
     <>
-      {props.lines.map((line) => (
+      {props.title.lines.map((line) => (
         <CanvasText
           key={String(line.baseline)}
           x={TILE_MARGIN}
           y={line.baseline}
           face="title"
-          size={CANVAS.type.gridTile.title}
+          size={props.title.size}
           tracking={CANVAS.track.title}
           fill={props.fill}
         >
@@ -345,7 +337,7 @@ export function OfficeThumb(props: KindProps<'office'>): JSX.Element {
           ink={model.date.soon ? colors.onHighlight : colors.text}
         />
       )}
-      <TileTitle lines={title.lines} fill={colors.text} />
+      <TileTitle title={title} fill={colors.text} />
       <Place model={model} baseline={title.under} colors={colors} />
       {model.figure === null ? null : <Figure figure={model.figure} colors={colors} />}
     </Frame>

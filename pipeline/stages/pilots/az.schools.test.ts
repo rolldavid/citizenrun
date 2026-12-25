@@ -558,6 +558,13 @@ describe('AZ school and education boards', () => {
       ['party_primary', '2026-02-23', '2026-03-23', '17:00', '2026-03-23'],
       ['write_in', '2026-02-23', '2026-05-22', '17:00', null],
     ];
+    const primary2030 = (party: string) => [
+      '2030-07-23',
+      'primary',
+      party,
+      ['party_primary', '2030-02-25', '2030-03-25', '17:00', '2030-03-25'],
+      ['write_in', '2030-02-25', '2030-05-24', '17:00', null],
+    ];
     expect(elections('state:AZ')).toEqual([
       primary2026('democratic'),
       primary2026('green'),
@@ -571,6 +578,11 @@ describe('AZ school and education boards', () => {
         ['independent', '2026-02-23', '2026-03-23', '17:00', '2026-03-23'],
         ['write_in', '2026-06-08', '2026-09-04', '17:00', null],
       ],
+      primary2030('democratic'),
+      primary2030('green'),
+      primary2030('libertarian'),
+      primary2030('no_labels'),
+      primary2030('republican'),
       [
         '2030-11-05',
         'general',

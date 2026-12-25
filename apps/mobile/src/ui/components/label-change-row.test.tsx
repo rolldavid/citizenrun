@@ -63,7 +63,8 @@ describe('LabelChangeRow', () => {
         expect(subject === null, name).toBe(fixture.subject === null);
         if (subject !== null && fixture.subject !== null) {
           expect(subject.textContent, name).toBe(fixture.subject.label);
-          expect(subject.parentElement?.style.fontSize, name).toBe('14px');
+          const words = subject.querySelector<HTMLElement>('[dir="auto"]');
+          expect(words?.style.fontSize, name).toBe('14px');
           expect(follows(date, subject), name).toBe(true);
           expect(follows(subject, line), name).toBe(true);
         }
@@ -141,10 +142,10 @@ describe('LabelChangeRow', () => {
         expect(root.querySelectorAll(PRESSABLE), state).toHaveLength(0);
         continue;
       }
-      // The link keeps a target's height to itself.
-      const room = subject.closest<HTMLElement>('[style*="min-height"]');
+      // The link is a target high, and nothing else in the row can be pressed.
+      const room = subject.querySelector<HTMLElement>('[style*="min-height"]');
       expect(room?.style.minHeight, state).toBe(`${String(size.target)}px`);
-      expect(room?.querySelectorAll(PRESSABLE), state).toHaveLength(1);
+      expect(root.querySelectorAll(PRESSABLE), state).toHaveLength(1);
     }
     expect(size.target).toBeGreaterThanOrEqual(44);
   });

@@ -881,6 +881,49 @@ const SUFFIX_TOKENS: ReadonlySet<string> = new Set([
   'vi',
 ]);
 
+/**
+ * Trailing office/role suffix appended after a person's full name in local directories
+ * (e.g. "Jane Doe Chairperson", "John Smith Vice Chairperson", "Alice Brown, Chair").
+ */
+const TRAILING_ROLE_RE =
+  /(?:(?:\s*[,–—-]\s*|\s*\(\s*|\s+)(?:(?:vice|deputy|assistant|acting|interim|co[\s-]?)\s+)?(?:chair(?:person|man|woman)?|president(?:\s+pro\s+tem(?:pore)?)?|mayor(?:\s+pro\s+tem(?:pore)?)?|secretary\s*[/&-]\s*treasurer|clerk\s*[/&-]\s*treasurer|secretary|treasurer|clerk|commissioner|council\s*member|councilmember|councilperson|councilman|councilwoman|trustee|supervisor|alder(?:man|woman|person)|select(?:man|woman|person)|member|pro\s+tem(?:pore)?)\s*\)?)+$/iu;
+
+/**
+ * Strips a trailing office or board role suffix from a holder string (such as `"Chairperson"` or
+ * `"Vice Chairperson"`) when a valid multi-token person name remains. Leaves pure role labels
+ * (e.g. `"Vice Chair"`, `"County Clerk"`) and leading titles (e.g. `"Judge Mary Smith"`) untouched.
+ */
+export function stripTrailingOfficeRole(fullName: string): {
+  readonly name: string;
+  readonly role: string | null;
+} {
+  const normalized = normalizeText(fullName);
+  if (normalized === '') return { name: normalized, role: null };
+  const match = TRAILING_ROLE_RE.exec(normalized);
+  if (match === null || match.index === 0) {
+    return { name: normalized, role: null };
+  }
+  const candidate = normalizeText(normalized.slice(0, match.index).replace(/[\s,;–—-]+$/u, ''));
+  const candidateTokens = nameTokens(candidate);
+  // Require at least two non-suffix tokens (first + last) and no embedded office word in the
+  // remaining person name so pure role strings like "County Clerk" or "Vice Chair" are never kept.
+  let end = candidateTokens.length - 1;
+  while (end > 0 && SUFFIX_TOKENS.has(candidateTokens[end] ?? '')) {
+    end -= 1;
+  }
+  if (end < 1) {
+    return { name: normalized, role: null };
+  }
+  for (let i = 0; i <= end; i += 1) {
+    const token = candidateTokens[i];
+    if (token === undefined || !OFFICE_WORD_SET.has(token)) continue;
+    if (i === end && ALLOWED_SURNAME_WORDS.has(token)) continue;
+    return { name: normalized, role: null };
+  }
+  const role = normalizeText(match[0].replace(/^[\s,;–—(-]+|[\s)]+$/gu, ''));
+  return { name: candidate, role: role !== '' ? role : null };
+}
+
 /** Escapes a literal string for use inside a regular expression. */
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -921,10 +964,15 @@ function nameTokens(fullName: string): string[] {
 
 /**
  * Guard 3 helper: returns the offending office word if a holder name embeds a title or office
- * word, while permitting genuine surnames such as `Ward` and `Judge` in the surname position.
+ * word, while permitting genuine surnames such as `Ward` and `Judge` in the surname position and
+ * stripping trailing board/office role suffixes (e.g. `"Jane Doe Chairperson"`) when a full person
+ * name remains.
  */
 export function findOfficeWordInName(fullName: string, parsedLast?: string | null): string | null {
-  const tokens = nameTokens(fullName);
+  const stripped = stripTrailingOfficeRole(fullName);
+  const effectiveName = stripped.role !== null ? stripped.name : fullName;
+  const effectiveLast = stripped.role !== null ? undefined : parsedLast;
+  const tokens = nameTokens(effectiveName);
   if (tokens.length === 0) return null;
 
   // Strip trailing generational suffix tokens to locate the surname token cleanly.
@@ -934,8 +982,8 @@ export function findOfficeWordInName(fullName: string, parsedLast?: string | nul
   }
 
   const surnameToken =
-    parsedLast !== undefined && parsedLast !== null
-      ? (nameTokens(parsedLast).at(-1) ?? tokens[end] ?? '')
+    effectiveLast !== undefined && effectiveLast !== null
+      ? (nameTokens(effectiveLast).at(-1) ?? tokens[end] ?? '')
       : (tokens[end] ?? '');
 
   for (let i = 0; i <= end; i += 1) {

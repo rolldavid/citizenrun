@@ -140,6 +140,7 @@ describe('pipeline-records workflow', () => {
     }
     for (const id of [
       'congress',
+      'congress-build',
       'states-plan',
       'states-ingest',
       'states-build',
@@ -161,7 +162,7 @@ describe('pipeline-records workflow', () => {
 
   it('jobs that need a job that may be skipped start their condition with !cancelled()', () => {
     for (const id of [
-      'congress',
+      'congress-build',
       'states-build',
       'weekly-words',
       'weekly-words-states',
@@ -185,13 +186,14 @@ describe('pipeline-records workflow', () => {
         }
       }
     }
+    expect(job(RECORDS, 'congress-build').needs).toEqual(['congress', 'reports-pull']);
     expect(job(RECORDS, 'states-build').needs).toEqual([
       'states-plan',
       'states-ingest',
       'reports-pull',
     ]);
     expect(job(RECORDS, 'promote').needs).toEqual([
-      'congress',
+      'congress-build',
       'states-build',
       'documents-bundle',
       'executive-checks',
@@ -430,7 +432,7 @@ describe('pipeline-records workflow', () => {
 
   it('the bundle jobs pass --artifact-dir and the promote job runs promote --from the folder it downloaded into', () => {
     for (const id of [
-      'congress',
+      'congress-build',
       'states-build',
       'documents-bundle',
       'executive-checks',
@@ -468,11 +470,11 @@ describe('pipeline-records workflow', () => {
     }
     const promote = job(RECORDS, 'promote');
     expect(condition(promote)).toBe(
-      `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents-bundle.outputs.version != '' || needs.executive-checks.outputs.version != '' || needs.local.outputs.version != '' || needs.minutes.outputs.version != '') }}`,
+      `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.congress-build.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents-bundle.outputs.version != '' || needs.executive-checks.outputs.version != '' || needs.local.outputs.version != '' || needs.minutes.outputs.version != '') }}`,
     );
     const list = steps(promote);
     const version =
-      '${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version || needs.minutes.outputs.version }}';
+      '${{ needs.congress-build.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version || needs.minutes.outputs.version }}';
     const check = list.findIndex((step) => runOf(step).includes('not a records version'));
     const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
     const run = list.findIndex((step) =>
@@ -725,44 +727,57 @@ describe('pipeline-records workflow', () => {
   });
 
   it('a failed records-congress holds back neither the executive actions, the US build nor the bundle', () => {
-    const list = steps(job(RECORDS, 'congress'));
-    const at = (run: string) => list.find((step) => runOf(step).startsWith(run)) ?? {};
-    // The ingest itself is not excused: its failure still fails the job.
-    const ingest = at('pnpm run pipeline records-congress');
+    const ingestSteps = steps(job(RECORDS, 'congress'));
+    const buildJob = job(RECORDS, 'congress-build');
+    const buildSteps = steps(buildJob);
+    const at = (list: readonly YamlMap[], run: string) =>
+      list.find((step) => runOf(step).startsWith(run)) ?? {};
+    // The ingest itself is not excused: its failure still fails the congress job.
+    const ingest = at(ingestSteps, 'pnpm run pipeline records-congress');
     expect(ingest['continue-on-error']).toBeUndefined();
     expect(ingest.if).toBeUndefined();
-    // Each later step runs after it unless the run was cancelled; the bundle waits on the build.
-    expect(condition(at('pnpm run pipeline records-executive --scope US'))).toBe(
+    expect(condition(at(ingestSteps, 'pnpm run pipeline records-executive --scope US'))).toBe(
       '${{ !cancelled() }}',
     );
-    const build = at('pnpm run pipeline records-build --scope US');
+    // The US build runs in its own job with its own timeout and does not gate on congress success.
+    expect(buildJob.needs).toEqual(['congress', 'reports-pull']);
+    expect(condition(buildJob)).not.toContain('needs.congress.result');
+    expect(buildJob['timeout-minutes']).toBe(120);
+    expect(job(RECORDS, 'congress')['timeout-minutes']).toBe(180);
+    const build = at(buildSteps, 'pnpm run pipeline records-build --scope US');
     expect(build.id).toBe('build');
-    expect(condition(build)).toBe('${{ !cancelled() }}');
-    expect(condition(at('pnpm run pipeline records-bundle'))).toBe(
+    expect(condition(at(buildSteps, 'pnpm run pipeline records-bundle'))).toBe(
       "${{ !cancelled() && steps.build.outcome == 'success' }}",
     );
-    const upload = list.find((step) => usesAction(step, 'actions/upload-artifact')) ?? {};
+    const upload = buildSteps.find((step) => usesAction(step, 'actions/upload-artifact')) ?? {};
     expect(condition(upload).startsWith('${{ !cancelled() && ')).toBe(true);
+    // The congress ingest job neither builds nor bundles.
+    const ingestScripts = ingestSteps.map(runOf).join('\n');
+    expect(ingestScripts).not.toContain('records-build');
+    expect(ingestScripts).not.toContain('records-bundle');
   });
 
   it('records-executive runs in the Congress job, the states chain and the daily checks job', () => {
-    // The Congress job: --scope US after records-congress and before records-build, never
-    // holding the Congress records back.
+    // The Congress job: --scope US after records-congress, followed by the separate US build job.
     const congress = steps(job(RECORDS, 'congress'));
+    const congressBuild = steps(job(RECORDS, 'congress-build'));
     const ingest = congress.findIndex(
       (step) => runOf(step) === 'pnpm run pipeline records-congress',
     );
     const executive = congress.findIndex(
       (step) => runOf(step) === 'pnpm run pipeline records-executive --scope US',
     );
-    const build = congress.findIndex(
+    const build = congressBuild.findIndex(
       (step) => runOf(step) === 'pnpm run pipeline records-build --scope US',
     );
     expect(ingest).toBeGreaterThan(-1);
     expect(executive).toBeGreaterThan(ingest);
-    expect(build).toBeGreaterThan(executive);
+    expect(build).toBeGreaterThan(-1);
     expect(congress[executive]?.['continue-on-error']).toBe(true);
     expect(condition(job(RECORDS, 'congress'))).toContain("github.event.schedule == '11 7 * * *'");
+    expect(condition(job(RECORDS, 'congress-build'))).toContain(
+      "github.event.schedule == '11 7 * * *'",
+    );
 
     // The monthly dump chain: each matrix state after its ingest, then the states with no records
     // body in one run before the builds.
@@ -848,7 +863,7 @@ describe('pipeline-records workflow', () => {
       'PIPELINE_HOST_DAILY_CAP',
       'PIPELINE_RUN_ID',
     ]);
-    expect(env).toEqual(asMap(job(RECORDS, 'congress').env, 'congress env'));
+    expect(env).toEqual(asMap(job(RECORDS, 'congress-build').env, 'congress-build env'));
     expect(JSON.stringify(local)).not.toMatch(/ANTHROPIC|AI_LABELS/);
     // No other job answers its cron: the day's one process on the Legistar host (PIPE-records-legistar step 7).
     for (const [id, value] of Object.entries(jobs(RECORDS))) {
@@ -1097,7 +1112,7 @@ describe('pipeline-records workflow', () => {
     expect(runOf(list[check] ?? {})).toBe(
       `set -o pipefail\npnpm -s run pipeline records-minutes --state all | grep -E '^states=\\[.*\\]$' >> "$GITHUB_OUTPUT"\n`,
     );
-    expect(list[check]?.['continue-on-error']).toBeUndefined();
+    expect(list[check]?.['continue-on-error']).toBe(true);
     expect(plan).toBeGreaterThan(check);
     expect(runOf(list[plan] ?? {})).toBe(
       `pnpm -s run pipeline records-local --plan | grep -E '^states=\\[.*\\]$' >> "$GITHUB_OUTPUT"`,

@@ -470,7 +470,11 @@ describe('Kentucky, the merged template', () => {
     // Elected in 2024 for six years (Ky. Const. sec. 97): next regular election is 2030.
     expect(
       elections(capture('counties'), STATE, "Commonwealth's Attorney, Eighth Judicial Circuit"),
-    ).toEqual([['2030-11-05', 'general', null, [['independent', '2029-11-07', '2030-04-01']]]]);
+    ).toEqual([
+      ['2030-05-21', 'primary', 'democratic', [['party_primary', '2029-11-07', '2030-01-11']]],
+      ['2030-05-21', 'primary', 'republican', [['party_primary', '2029-11-07', '2030-01-11']]],
+      ['2030-11-05', 'general', null, [['independent', '2029-11-07', '2030-04-01']]],
+    ]);
   });
 
   it('elections follow the schedules', () => {
@@ -496,6 +500,8 @@ describe('Kentucky, the merged template', () => {
     }
     // The circuit court clerk, elected in 2024 for six years: next regular election is 2030.
     expect(elections(capture('counties'), WARREN, 'Warren County Circuit Court Clerk')).toEqual([
+      ['2030-05-21', 'primary', 'democratic', [['party_primary', '2029-11-07', '2030-01-11']]],
+      ['2030-05-21', 'primary', 'republican', [['party_primary', '2029-11-07', '2030-01-11']]],
       ['2030-11-05', 'general', null, [['independent', '2029-11-07', '2030-04-01']]],
     ]);
     // A general-form city's two-year legislative body (partisan status is set per city by

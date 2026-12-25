@@ -691,6 +691,15 @@ describe('Arizona, the merged template', () => {
     // The executive officers every fourth year from 1970: 2026 in the window. The Lieutenant
     // Governor runs with the Governor at the general election and files nothing of its own.
     const statewide = capture('statewide');
+    const statePrimaries2030: ElectionRow[] = PARTIES.map((party) => [
+      '2030-07-23',
+      'primary',
+      party,
+      [
+        ['party_primary', '2030-02-25', '2030-03-25'],
+        ['write_in', '2030-02-23', '2030-05-24'],
+      ],
+    ]);
     const stateGeneral2030: ElectionRow = [
       '2030-11-05',
       'general',
@@ -702,6 +711,7 @@ describe('Arizona, the merged template', () => {
     ];
     expect(elections(statewide, STATE, 'Governor of Arizona')).toEqual([
       ...STATE_2026,
+      ...statePrimaries2030,
       stateGeneral2030,
     ]);
     expect(elections(statewide, STATE, 'Lieutenant Governor of Arizona')).toEqual([
@@ -746,15 +756,13 @@ describe('Arizona, the merged template', () => {
         ['2026-02-23', '2026-03-23'],
         ['2026-05-22', '2026-06-08', '2026-09-04'],
       ),
-      [
+      ...countyYear(
+        PARTIES,
+        '2030-07-23',
         '2030-11-05',
-        'general',
-        null,
-        [
-          ['independent', '2030-02-25', '2030-03-25'],
-          ['write_in', '2030-06-10', '2030-09-06'],
-        ],
-      ],
+        ['2030-02-25', '2030-03-25'],
+        ['2030-05-24', '2030-06-10', '2030-09-06'],
+      ),
     ]);
     expect(elections(counties, MARICOPA, 'Judge of the Superior Court, Maricopa County')).toEqual(
       [],

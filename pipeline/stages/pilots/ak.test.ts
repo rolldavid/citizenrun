@@ -434,6 +434,7 @@ describe('Alaska, the merged template', () => {
     for (const title of ['Governor of Alaska', 'Lieutenant Governor of Alaska']) {
       expect(datesOf(statewide, STATE, title), title).toEqual([
         ...Y2026,
+        '2030-08-20 primary null',
         '2030-11-05 general null',
       ]);
     }
@@ -441,6 +442,7 @@ describe('Alaska, the merged template', () => {
     // U.S. House every even year.
     expect(dates(statewide, refOf('tiger:sldu:0200A').slug)).toEqual([
       ...Y2026,
+      '2030-08-20 primary null',
       '2030-11-05 general null',
     ]);
     expect(dates(statewide, refOf('tiger:sldu:0200T').slug)).toEqual(Y2028);

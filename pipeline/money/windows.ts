@@ -4,6 +4,8 @@
 import { BMoneyPersonCycleSchema } from '@citizenrun/shared/kinds';
 import { personCycleKey } from '@citizenrun/shared/funding';
 import type { FundingFiles } from '../lib/data-files-funding.ts';
+import { EMPTY_GIFT_FIGURES, GiftFiguresSchema } from './categories/gift-figures.ts';
+import type { GiftFigures } from './categories/gift-figures.ts';
 import { cycleEnd, cycleOfDate, cycleStart } from './period.ts';
 import type { FederalExecutive } from './inputs.ts';
 import type {
@@ -50,6 +52,10 @@ export type WindowInputs = {
   /** `${cycle}|${committeeId}`. */
   cm: ReadonlyMap<string, CmRow>;
   rows: readonly BMoneyReceipt[];
+  /** Statutory individual itemisation threshold in cents (only set when scope has itemisation_rule_url). */
+  itemisationThresholdCents?: number | null;
+  /** Optional per-person-cycle itemised individual gift figures from the bulk pass. */
+  giftFiguresOf?: (personKey: string, cycle: number) => GiftFigures | null;
   now: string;
 };
 
@@ -669,6 +675,18 @@ export function buildWindows(inputs: WindowInputs): WindowBuild {
       form3l_lobbyist_count: null,
       form3l_lobbyist_cents: null,
       platform_totals: [],
+      ...(() => {
+        const raw =
+          coverage === 'covered' ? (inputs.giftFiguresOf?.(plan.personKey, cycle) ?? null) : null;
+        if (raw === null) return EMPTY_GIFT_FIGURES;
+        const parsed = GiftFiguresSchema.safeParse(raw);
+        return parsed.success ? parsed.data : EMPTY_GIFT_FIGURES;
+      })(),
+      small_donor_cents: null,
+      itemisation_threshold_cents: inputs.itemisationThresholdCents ?? null,
+      no_report_reason: null,
+      no_report_threshold_cents: null,
+      no_report_url: null,
       coverage,
       through,
       checked_at: inputs.now,
@@ -703,6 +721,9 @@ export function buildWindows(inputs: WindowInputs): WindowBuild {
       racePending.push(election);
       for (const row of members) {
         row.coverage = 'race_pending';
+        row.no_report_reason = null;
+        row.no_report_threshold_cents = null;
+        row.no_report_url = null;
       }
     }
   }

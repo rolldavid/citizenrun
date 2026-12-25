@@ -140,6 +140,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - City of Bloomington: https://data.bloomington.in.gov/
 - City of Baton Rouge and Parish of East Baton Rouge: https://data.brla.gov/
 - New York State Board of Elections: https://publicreporting.elections.ny.gov/
+- Georgia Department of Community Affairs: https://dca.georgia.gov/
 
 ## Sources
 
@@ -271,6 +272,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [City of Bloomington](https://data.bloomington.in.gov/)
 - [City of Baton Rouge and Parish of East Baton Rouge](https://data.brla.gov/)
 - [New York State Board of Elections](https://publicreporting.elections.ny.gov/)
+- [Georgia Department of Community Affairs](https://dca.georgia.gov/)
 
 ## Government websites
 
@@ -353,6 +355,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [City of Bloomington](https://data.bloomington.in.gov/)
 - [City of Baton Rouge and Parish of East Baton Rouge](https://data.brla.gov/)
 - [New York State Board of Elections](https://publicreporting.elections.ny.gov/)
+- [Georgia Department of Community Affairs](https://dca.georgia.gov/)
 
 ## Maps
 

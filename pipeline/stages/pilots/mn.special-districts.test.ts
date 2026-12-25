@@ -237,16 +237,19 @@ describe('Minnesota special districts', () => {
     expect(elections(THREE_RIVERS)).toEqual([
       ['Three Rivers Park District Commissioner, District 1', '2026-08-11', 'primary', null],
       ['Three Rivers Park District Commissioner, District 1', '2026-11-03', 'general', null],
+      ['Three Rivers Park District Commissioner, District 1', '2030-08-13', 'primary', null],
       ['Three Rivers Park District Commissioner, District 1', '2030-11-05', 'general', null],
       ['Three Rivers Park District Commissioner, District 2', '2028-08-08', 'primary', null],
       ['Three Rivers Park District Commissioner, District 2', '2028-11-07', 'general', null],
       ['Three Rivers Park District Commissioner, District 3', '2026-08-11', 'primary', null],
       ['Three Rivers Park District Commissioner, District 3', '2026-11-03', 'general', null],
+      ['Three Rivers Park District Commissioner, District 3', '2030-08-13', 'primary', null],
       ['Three Rivers Park District Commissioner, District 3', '2030-11-05', 'general', null],
       ['Three Rivers Park District Commissioner, District 4', '2028-08-08', 'primary', null],
       ['Three Rivers Park District Commissioner, District 4', '2028-11-07', 'general', null],
       ['Three Rivers Park District Commissioner, District 5', '2026-08-11', 'primary', null],
       ['Three Rivers Park District Commissioner, District 5', '2026-11-03', 'general', null],
+      ['Three Rivers Park District Commissioner, District 5', '2030-08-13', 'primary', null],
       ['Three Rivers Park District Commissioner, District 5', '2030-11-05', 'general', null],
     ]);
   });

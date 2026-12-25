@@ -5,6 +5,7 @@ import type { SpendingPurpose } from '@citizenrun/shared/funding';
 import type { FundingFiles } from '../../lib/data-files.ts';
 import type { RunContext, StageResult, StateCode } from '../../lib/runner.ts';
 import type { CategoryResult, ContributorHash, ContributorText } from '../categories/classify.ts';
+import type { StateGiftFigures, StateGiftFiguresOptions } from './rows-individuals.ts';
 
 /** One contribution row as the adapter yields it. */
 export type StateContributionRow = {
@@ -158,6 +159,8 @@ export interface StateMoneyAdapter {
   expenditures?(ctx: RunContext, window: StateWindow): AsyncIterable<StateExpenditureRow>;
   /** The reports' own expenditure totals of the window's filers, each report's latest amendment last. */
   expenditureTotals?(ctx: RunContext, window: StateWindow): AsyncIterable<StateExpenditureTotal>;
+  /** Optional per-window gift figures and small-donor totals across linked filers. */
+  giftFiguresFor?(filerIds: readonly string[], opts?: StateGiftFiguresOptions): StateGiftFigures;
 }
 
 /**

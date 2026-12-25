@@ -7,7 +7,6 @@ import {
   buildCiveraV2SearchUrl,
   classifyCiveraChoice,
   createCiveraArchiveSource,
-  hasCiveraV2OfficialWinners,
   isCiveraJunkCandidate,
   isStagingCiveraHost,
   parseCiveraV1Html,
@@ -17,6 +16,7 @@ import {
   parseCiveraVendorCsv,
 } from './civera-archives.ts';
 import type { CiveraArchiveConfig } from './civera-archives.ts';
+import { statesCertified } from './store.ts';
 import { ResultsFormatError } from './types.ts';
 
 const MARIN_V2: CiveraArchiveConfig = {
@@ -332,7 +332,7 @@ describe('civera-archives', () => {
       ]);
     });
 
-    it('parses v2 CSV, strips junk rows, avoids precinct double-counting, drops suppressed counts, and checks official winners', () => {
+    it('parses v2 CSV, strips junk rows, avoids precinct double-counting, and drops suppressed counts', () => {
       const tallies = parseCiveraV2Csv(MARIN_V2, SYNTHETIC_V2_CSV, { date: '2026-11-03' });
       expect(tallies).toHaveLength(1);
       expect(tallies[0]).toEqual({
@@ -349,9 +349,6 @@ describe('civera-archives', () => {
         ],
         writeInTotal: 100,
       });
-
-      expect(hasCiveraV2OfficialWinners(SYNTHETIC_V2_CSV, '2026-11-03')).toBe(true);
-      expect(hasCiveraV2OfficialWinners(SYNTHETIC_V2_CSV, '2024-11-05')).toBe(false);
     });
   });
 
@@ -419,11 +416,21 @@ describe('civera-archives', () => {
       const v2Source = createCiveraArchiveSource(MARIN_V2);
       expect(v2Source.state).toBe('CA');
       expect(v2Source.status).toBe('export');
-      const v2Parsed = await v2Source.parse(
-        new TextEncoder().encode(SYNTHETIC_V2_CSV),
-        '2026-11-03',
-      );
+      expect(v2Source).not.toHaveProperty('certifiedStored');
+      const v2Bytes = new TextEncoder().encode(SYNTHETIC_V2_CSV);
+      const v2Parsed = await v2Source.parse(v2Bytes, '2026-11-03');
       expect(v2Parsed).toHaveLength(1);
+      const stored = {
+        date: '2026-11-03',
+        objectKey: 'k',
+        url: 'https://pastelections.marincounty.gov/api/download_search.csv',
+        sha256: '0'.repeat(64),
+        etag: null,
+        lastModified: null,
+        fetchedAt: '2026-11-06T00:00:00Z',
+      };
+      // CSV rows with is_winner === 'true' alone must not mark certifiedStated true.
+      expect(await statesCertified(v2Source, stored, v2Bytes)).toBe(false);
 
       const v1Source = createCiveraArchiveSource(PEORIA_V1);
       expect(v1Source.state).toBe('IL');

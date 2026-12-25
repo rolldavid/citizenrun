@@ -208,6 +208,10 @@ describe('Maine, the merged template', () => {
     ] as Row[]);
     expect(datesOf(r, STATE, 'Governor of Maine')).toEqual([
       ...ELECTED_2026,
+      ['2030-06-11', 'primary', 'democratic'],
+      ['2030-06-11', 'primary', 'green_independent'],
+      ['2030-06-11', 'primary', 'libertarian'],
+      ['2030-06-11', 'primary', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     // 2026: 15 March is a Sunday, so the primary petition is filed by Monday 16 March; the 70th
@@ -375,9 +379,16 @@ describe('Maine, the merged template', () => {
   it('elections follow the schedules', () => {
     const counties = family('counties');
     // 30-A M.R.S. 67(3): Cumberland's districts 3 to 5 in 2026, 1 and 2 in 2028.
+    const elected2030 = [
+      ['2030-06-11', 'primary', 'democratic'],
+      ['2030-06-11', 'primary', 'green_independent'],
+      ['2030-06-11', 'primary', 'libertarian'],
+      ['2030-06-11', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     expect(
       datesOf(counties, CUMBERLAND_COUNTY, 'Cumberland County Commissioner, District 3'),
-    ).toEqual([...ELECTED_2026, ['2030-11-05', 'general', null]]);
+    ).toEqual([...ELECTED_2026, ...elected2030]);
     expect(
       datesOf(counties, CUMBERLAND_COUNTY, 'Cumberland County Commissioner, District 1'),
     ).toEqual(ELECTED_2028);
@@ -393,7 +404,7 @@ describe('Maine, the merged template', () => {
     const courts = family('courts');
     expect(datesOf(courts, CUMBERLAND_COUNTY, 'Cumberland County Judge of Probate')).toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
     expect(datesOf(courts, YORK_COUNTY, 'York County Judge of Probate')).toEqual(ELECTED_2028);
     expect(datesOf(courts, SOMERSET_COUNTY, 'Somerset County Judge of Probate')).toEqual([

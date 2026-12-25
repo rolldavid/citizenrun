@@ -338,10 +338,12 @@ describe('Idaho courts family', () => {
     expect(datesOf('Idaho District Judge, Fourth Judicial District')).toEqual([
       ...elected2026,
       primary2030,
+      ['2030-11-05', 'general', null],
     ]);
     expect(datesOf('Idaho District Judge, Seventh Judicial District')).toEqual([
       ...elected2026,
       primary2030,
+      ['2030-11-05', 'general', null],
     ]);
     // Part of each appellate body is elected at every even-year primary: 2026 and 2028.
     for (const title of [

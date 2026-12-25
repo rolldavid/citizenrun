@@ -50,6 +50,11 @@ type ButtonBase = {
   /** Sets the selected state: Run while running, Follow while following. */
   selected?: boolean;
   haptic?: HapticName;
+  /**
+   * With `size="sm"`, whose target reaches past what is drawn: the free room over and under the button,
+   * up to the next target.
+   */
+  room?: PressableProps['room'];
   /** Reaches the press target, so a screen can start the focus on its action. */
   ref?: PressableProps['ref'];
   testID: string;
@@ -258,6 +263,7 @@ export function Button({
   accessibilityHint,
   selected,
   haptic,
+  room: targetRoom,
   ref,
   testID,
 }: ButtonProps): JSX.Element {
@@ -371,6 +377,7 @@ export function Button({
         feedback={look.feedback}
         hover={look.hover}
         {...(small ? { drawn: { width: size.target, height: size.buttonSmall } } : {})}
+        {...(small && targetRoom !== undefined ? { room: targetRoom } : {})}
         {...(busy || onPress === undefined ? {} : { onPress })}
         {...(busy || href === undefined ? {} : { href })}
         {...(external ? { external: true } : {})}

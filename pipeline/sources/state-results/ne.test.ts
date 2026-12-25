@@ -163,7 +163,7 @@ describe('ne-sos-results parse', () => {
 });
 
 describe('ne-sos-results source', () => {
-  it('a terms source makes no request', async () => {
+  it('stays disabled under terms status while listDates and fetchDate remain stubs', async () => {
     const fetcher = countingFetcher();
     const ctx = createRunContext({
       env: ENV,

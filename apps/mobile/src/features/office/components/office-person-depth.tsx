@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
 import { Icon } from '@/ui/components/icon';
+import { useLineTarget } from '@/ui/components/line-target';
 import { Link } from '@/ui/components/link';
 import { PositionSummary } from '@/ui/components/position-summary';
 import { Pressable } from '@/ui/components/pressable';
@@ -46,10 +47,19 @@ const PANEL: ViewStyle = {
 const POSITIONS: ViewStyle = { gap: space.x6 };
 const GROUP: ViewStyle = { gap: space.x3 };
 const LINKS: ViewStyle = { gap: space.x3 };
+const LINK_LINE = { role: 'label' } as const;
+// The site's name under a link is part of its target: a press on it falls through. Over the first link
+// the row that opens the panel ends its own.
+const LINK_ROOM = { top: space.x1 };
+// The last position's button ends its target in the gap over the link to all of them, and the next
+// person's row begins right under the panel: with these 4 points its own target fits between the two.
+const ALL: ViewStyle = { paddingVertical: space.x1 };
+const ALL_ROOM = { top: space.x3 };
 const SOURCES: ViewStyle = { gap: space.x1 };
 
 /** A campaign's own pages, each with its host, then where the links were read. */
 function Support({ support }: { support: SupportProps }): JSX.Element {
+  const linkTarget = useLineTarget('label', 'text');
   return (
     <View style={GROUP} testID={support.testID}>
       {support.head === null ? null : (
@@ -60,14 +70,21 @@ function Support({ support }: { support: SupportProps }): JSX.Element {
       <View style={LINKS}>
         {support.links.map((link) => (
           <View key={link.key}>
-            <Text role="label">
-              <Link href={link.url} external={true} testID={link.testID}>
-                {link.label}
-              </Link>
-            </Text>
-            <Text role="meta" tone="secondary" selectable={true}>
-              {link.host}
-            </Text>
+            <Link
+              href={link.url}
+              external={true}
+              line={LINK_LINE}
+              drawn={linkTarget}
+              room={LINK_ROOM}
+              testID={link.testID}
+            >
+              {link.label}
+            </Link>
+            <View pointerEvents="none">
+              <Text role="meta" tone="secondary" selectable={true}>
+                {link.host}
+              </Text>
+            </View>
           </View>
         ))}
       </View>
@@ -108,6 +125,7 @@ export function OfficePersonDepth({
   href,
   candidacyId,
 }: OfficePersonDepthProps): JSX.Element | null {
+  const linkTarget = useLineTarget('label', 'text');
   // The issue whose quotes are open; a row shows them only while it is open itself.
   const [openQuotes, setOpenQuotes] = useState<string | null>(null);
   const depth = presentPersonDepth(
@@ -184,11 +202,17 @@ export function OfficePersonDepth({
                 ))}
               </View>
               {allPositions === null ? null : (
-                <Text role="label">
-                  <Link href={allPositions.href} testID={allPositions.testID}>
+                <View style={ALL}>
+                  <Link
+                    href={allPositions.href}
+                    line={LINK_LINE}
+                    drawn={linkTarget}
+                    room={ALL_ROOM}
+                    testID={allPositions.testID}
+                  >
                     {allPositions.label}
                   </Link>
-                </Text>
+                </View>
               )}
             </View>
           )}

@@ -389,6 +389,7 @@ describe('Oregon counties fragment', () => {
         ['2026-05-19', 'primary', null],
         ['2026-11-03', 'general', null],
         ['2030-05-21', 'primary', null],
+        ['2030-11-05', 'general', null],
       ]);
     }
     for (const [key, title] of [

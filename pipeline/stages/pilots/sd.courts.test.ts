@@ -345,7 +345,10 @@ describe('South Dakota courts family', () => {
       'South Dakota Circuit Court Judge, Second Circuit',
       'South Dakota Circuit Court Judge, Seventh Circuit',
     ]) {
-      expect(electionView(officeSlug(title)), title).toEqual([['2030-11-05', 'general', null]]);
+      expect(electionView(officeSlug(title)), title).toEqual([
+        ['2030-06-04', 'primary', null],
+        ['2030-11-05', 'general', null],
+      ]);
     }
   });
 

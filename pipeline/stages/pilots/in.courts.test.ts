@@ -346,9 +346,13 @@ describe('Indiana courts family', () => {
       ['2026-05-05', 'primary', 'democratic'],
       ['2026-05-05', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2032-05-04', 'primary', 'democratic'],
+      ['2032-05-04', 'primary', 'republican'],
       ['2032-11-02', 'general', null],
     ]);
     expect(electionView(officeSlug(STATE_KEY, 'Judge, Dearborn Superior Court No. 2'))).toEqual([
+      ['2030-05-07', 'primary', 'democratic'],
+      ['2030-05-07', 'primary', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     // No other court has an election year in the window.

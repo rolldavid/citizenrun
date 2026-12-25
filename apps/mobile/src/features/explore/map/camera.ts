@@ -1,13 +1,21 @@
 // MAP-camera, MAP-coverage-bounds: where the camera may go and how it moves. Pure: no clock, no
 // surface. Longitudes are never folded into -180 to 180, because Alaska's max box is written with a
 // west edge of -188 (D-208).
-import { ALASKA_MAX_CLAMPED, REGIONS, coveredRegions, regionOf } from '@citizenrun/shared';
+import {
+  ALASKA_MAX_CLAMPED,
+  REGIONS,
+  WEB_MERCATOR_WORLD_M,
+  coveredRegions,
+  lngLatToMercator,
+  mercatorToLngLat,
+  regionOf,
+} from '@citizenrun/shared';
 import type { MapArea } from '@citizenrun/shared';
 
 import type { LngLat, LngLatBounds, MapPadding } from '@/platform/map';
 import { mapStyle, size, space } from '@/ui/tokens';
 
-import { SELECT_MAX_ZOOM } from './map-constants';
+import { MIN_ZOOM, SELECT_MAX_ZOOM } from './map-constants';
 import type { MapCameraRequest, MapViewport } from './office-map.types';
 
 /** The measured controls over the map, and what the sheet covers. */
@@ -19,6 +27,8 @@ export type MapLayout = {
 };
 
 const FULL_TURN = 360;
+/** Web Mercator's tile size in pixels, which the map libraries' zoom is measured against. */
+export const TILE_SIZE = 512;
 
 /** The east edge of a box on the same turn as its west edge: a box whose west edge lies east of its east edge crosses the antimeridian. */
 function eastOf(bounds: LngLatBounds): number {
@@ -29,9 +39,26 @@ function eastOf(bounds: LngLatBounds): number {
 /**
  * MAP-coverage-bounds: the box the surface holds the camera in. Alaska's is cut at 180 degrees west on
  * every platform, because MapLibre Native does not hold a box that crosses the antimeridian (PC7B-29, D-823).
+ * The library zooms in until the map is inside the box, so for the lower 48 a map of `mapHeight` taller
+ * than the box at the least zoom has a taller box: the opening view then shows the country's width.
  */
-export function regionMaxBounds(area: MapArea): LngLatBounds {
-  return area === 'alaska' ? ALASKA_MAX_CLAMPED : REGIONS[area].max;
+export function regionMaxBounds(area: MapArea, mapHeight = 0): LngLatBounds {
+  if (area === 'alaska') return ALASKA_MAX_CLAMPED;
+  const { max } = REGIONS[area];
+  return area === 'lower48' ? asTallAs(max, mapHeight) : max;
+}
+
+/** The box made as tall as a map of this height at MIN_ZOOM, about its own middle; its sides stay. */
+function asTallAs(box: LngLatBounds, height: number): LngLatBounds {
+  const [west, south, east, north] = box;
+  const [, bottom] = lngLatToMercator([west, south]);
+  const [, top] = lngLatToMercator([west, north]);
+  const half = ((height / (TILE_SIZE * 2 ** MIN_ZOOM)) * WEB_MERCATOR_WORLD_M) / 2;
+  const middle = (top + bottom) / 2;
+  if (half <= (top - bottom) / 2) return box;
+  const [, lower] = mercatorToLngLat([0, middle - half]);
+  const [, upper] = mercatorToLngLat([0, middle + half]);
+  return [west, lower, east, upper];
 }
 
 /** MAP-camera's padding: every camera move keeps the selected place clear of the controls. */

@@ -241,7 +241,12 @@ describe('WV statewide family', () => {
     // The seat elected in 2026 also shows its next regular general, 2 November 2032 (D-940).
     expect(
       dates(refOf((r) => r.office_type_id === 'us-senate' && r.stagger[0]?.first === 2026).slug),
-    ).toEqual([...Y2026, '2032-11-02 general']);
+    ).toEqual([
+      ...Y2026,
+      '2032-05-11 primary democratic',
+      '2032-05-11 primary republican',
+      '2032-11-02 general',
+    ]);
   });
 
   it('the 2026 papers of a member of the House of Delegates', () => {

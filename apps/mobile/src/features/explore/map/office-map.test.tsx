@@ -24,6 +24,7 @@ import {
   FIXTURE_MAP_META_OLD,
   officeMapProps,
 } from './__fixtures__/office-map.fixtures';
+import { regionMaxBounds } from './camera';
 import { boundsAtMaxZoom } from './home-bounds';
 import { dataLayerIds, interactiveLayerIds } from './layers';
 import { OfficeMap } from './office-map';
@@ -245,7 +246,7 @@ describe('OfficeMap', () => {
     expect(Object.keys(props.geojson)).toEqual(['cr-overlay']);
     expect(props.layerIds).toEqual(dataLayerIds(true));
     expect(props.interactiveLayerIds).toEqual(interactiveLayerIds('federal'));
-    expect(props.maxBounds).toEqual(REGIONS.lower48.max);
+    expect(props.maxBounds).toEqual(regionMaxBounds('lower48', PHONE[1]));
     expect(props.initialBounds).toEqual(REGIONS.lower48.fit);
     expect(props.minZoom).toBe(3);
     expect(props.maxZoom).toBe(16);

@@ -271,6 +271,8 @@ describe('KY statewide family', () => {
     // Senate district 2 (even) is elected in 2026, district 1 (odd) in 2028.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:21002').slug)).toEqual([
       ...Y2026,
+      '2030-05-21 primary democratic',
+      '2030-05-21 primary republican',
       '2030-11-05 general',
     ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:21001').slug)).toEqual(Y2028);
@@ -286,7 +288,12 @@ describe('KY statewide family', () => {
     // The seat elected in 2026 also shows its next regular general, 2 November 2032 (D-940).
     expect(
       dates(refOf((r) => r.office_type_id === 'us-senate' && r.stagger[0]?.first === 2026).slug),
-    ).toEqual([...Y2026, '2032-11-02 general']);
+    ).toEqual([
+      ...Y2026,
+      '2032-05-18 primary democratic',
+      '2032-05-18 primary republican',
+      '2032-11-02 general',
+    ]);
     // Pension trustees: each board runs its own election, so no public election.
     for (const title of TRUSTEES) {
       expect(dates(stateOffice(title).slug), title).toEqual([]);

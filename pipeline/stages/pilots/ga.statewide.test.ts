@@ -265,18 +265,20 @@ describe('GA statewide family', () => {
   it('elections follow the schedules', () => {
     // The executive officers are elected in 1986 and every fourth year (Const. art. V, §§ I, III):
     // 2026 only in the window.
+    const y2030 = cycle('2030-05-21', '2030-06-18', '2030-11-05', '2030-12-03');
+    const y2032 = cycle('2032-05-18', '2032-06-15', '2032-11-02', '2032-11-30');
     for (const [, title] of EXECUTIVES) {
-      expect(dates(stateOffice(title)), title).toEqual([...Y2026, '2030-11-05 general']);
+      expect(dates(stateOffice(title)), title).toEqual([...Y2026, ...y2030]);
     }
     // The commission seats follow § 46-2-1.1(b): seats 1 and 4 in 2028, seat 5 in 2026, seats 2
     // and 3 at the 2025 special, seat 3 again in 2026; seat 2 next in 2030, past the window.
     const seat = (n: number) =>
       dates(stateOffice(`Public Service Commissioner, District ${String(n)}`));
     expect(seat(1)).toEqual(Y2028);
-    expect(seat(2)).toEqual([...SPECIAL_2025, '2030-11-05 general']);
-    expect(seat(3)).toEqual([...SPECIAL_2025, ...Y2026, '2032-11-02 general']);
+    expect(seat(2)).toEqual([...SPECIAL_2025, ...y2030]);
+    expect(seat(3)).toEqual([...SPECIAL_2025, ...Y2026, ...y2032]);
     expect(seat(4)).toEqual(Y2028);
-    expect(seat(5)).toEqual([...Y2026, '2032-11-02 general']);
+    expect(seat(5)).toEqual([...Y2026, ...y2032]);
     // The General Assembly and the seats in Congress: every even year.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:13001').slug)).toEqual([
       ...Y2026,
@@ -293,7 +295,7 @@ describe('GA statewide family', () => {
     // The seat elected in 2026 also shows its next regular general, 2 November 2032 (D-940).
     expect(
       dates(refOf((r) => r.office_type_id === 'us-senate' && r.stagger[0]?.first === 2026).slug),
-    ).toEqual([...Y2026, '2032-11-02 general']);
+    ).toEqual([...Y2026, ...y2032]);
   });
 
   it('the 2026 papers of a state senator', () => {

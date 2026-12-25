@@ -75,6 +75,7 @@ import {
   ProfileInvalidError,
   assertStatewideProfile,
   buildStatePersonCycles,
+  scopeItemisationRule,
   seatGroupOf,
   stateFinanceLinks,
   stateScopeRow,
@@ -770,6 +771,7 @@ async function buildState(
   }
   // Independent-expenditure reads fail on their own: a failed spending read keeps the receipts,
   // writes no state_ie row for the state and fails the non-blocking `ie_error` check.
+  let spendingRead = false;
   if (adapter.spending !== undefined) {
     const ieRows: StateSpendingRow[] = [];
     try {
@@ -777,6 +779,7 @@ async function buildState(
         ieRows.push(...(await collect(adapter.spending(ctx, window))));
       }
       spendingRows.push(...ieRows);
+      spendingRead = true;
     } catch (error) {
       ctx.log.warn('money_state.spending_failed', { state, errorClass: errorClass(error) });
       checks.push(
@@ -904,6 +907,21 @@ async function buildState(
             scopeEntry.state_site_url,
         };
   };
+  const itemisation = scopeItemisationRule(scopeEntry);
+  const unitemisedCentsOf = (personKey: string, cycle: number): number | null =>
+    secondOf(personKey, cycle)?.unitemisedCents ?? null;
+  const giftFiguresOf =
+    adapter.giftFiguresFor === undefined
+      ? undefined
+      : (personKey: string, cycle: number) => {
+          const { filerIds } = personWindow(personKey, cycle);
+          return (
+            adapter.giftFiguresFor?.(filerIds, {
+              unitemisedCents: unitemisedCentsOf(personKey, cycle),
+              itemisationThresholdCents: itemisation.itemisation_threshold_cents,
+            }) ?? null
+          );
+        };
   const partyClassFiled = Object.values(profile.classes).includes('party_caucus');
   const { personCycles, racesPending } = buildStatePersonCycles({
     state,
@@ -915,6 +933,9 @@ async function buildState(
     totalsOf,
     partyClassFiled,
     secondSourceOf,
+    unitemisedCentsOf,
+    ...(giftFiguresOf === undefined ? {} : { giftFiguresOf }),
+    itemisationThresholdCents: itemisation.itemisation_threshold_cents,
     now,
   });
   const agreementQueue: StateAgreementQueueFile = personCycles
@@ -968,6 +989,9 @@ async function buildState(
       ) {
         period.spendingThrough = row.date;
       }
+    }
+    if (spendingRead && period.spendingThrough === null) {
+      period.spendingThrough = window.to < ctx.today ? window.to : ctx.today;
     }
     periods.set(window.cycle, period);
   }
@@ -1141,7 +1165,7 @@ async function buildState(
       (item) => item.kind,
       USED_LINK_COUNTS.filter((k) => k.startsWith('state_')),
     ),
-    links_used: countBy(links, (link) => link.method, ['state_rule', 'name_match']),
+    links_used: countBy(links, (link) => link.method, ['state_rule', 'name_match', 'auto_link']),
     link_cycle_invalid: used.counts['link_cycle_invalid'] ?? 0,
     link_cycle_missing: used.counts['link_cycle_missing'] ?? 0,
     link_person_absent: linkPersonAbsent,
@@ -1163,7 +1187,11 @@ async function buildState(
     below_floor: built.belowFloor,
     negative_total: negativeTotal,
     receipts: countBy(built.receipts, (row) => row.channel, ['state_direct', 'state_ie']),
-    person_cycles: countBy(personCycles, (row) => row.coverage, ['covered', 'race_pending']),
+    person_cycles: countBy(personCycles, (row) => row.coverage, [
+      'covered',
+      'no_report',
+      'race_pending',
+    ]),
     races_pending: racesPending.length,
     requests: adapterReport.requests,
     category_breakdowns: breakdownCounts,

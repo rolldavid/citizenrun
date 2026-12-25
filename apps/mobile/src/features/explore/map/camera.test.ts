@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { ALASKA_MAX_CLAMPED, REGIONS, REGION_ORDER } from '@citizenrun/shared';
+import {
+  ALASKA_MAX_CLAMPED,
+  lngLatToMercator,
+  REGIONS,
+  REGION_ORDER,
+  WEB_MERCATOR_WORLD_M,
+} from '@citizenrun/shared';
 
 import type { LngLat, LngLatBounds } from '@/platform/map';
 import { motion } from '@/ui/motion';
@@ -18,6 +24,7 @@ import {
   selectionMove,
   unionBounds,
 } from './camera';
+import { MIN_ZOOM } from './map-constants';
 
 // The motion entry loads Reanimated, which a test without a DOM cannot import; these modules read
 // only its tokens, so the entry is replaced by them.
@@ -210,6 +217,23 @@ describe('regionMaxBounds', () => {
     expect(REGIONS.alaska.max[0]).toBe(-188.0);
     for (const area of REGION_ORDER) {
       if (area !== 'alaska') expect(regionMaxBounds(area)).toEqual(REGIONS[area].max);
+      // Only the lower 48 depend on the map's height.
+      if (area !== 'lower48') expect(regionMaxBounds(area, 824)).toEqual(regionMaxBounds(area));
+    }
+  });
+
+  it('the box of the lower 48 is as tall as the map at the least zoom, about the same middle', () => {
+    const { max } = REGIONS.lower48;
+    // A low map: the box as written is taller already.
+    expect(regionMaxBounds('lower48', 460)).toEqual(max);
+    const world = 512 * 2 ** MIN_ZOOM;
+    const y = (lat: number): number =>
+      (lngLatToMercator([0, lat])[1] / WEB_MERCATOR_WORLD_M) * world;
+    for (const height of [560, 780, 1100]) {
+      const [west, south, east, north] = regionMaxBounds('lower48', height);
+      expect([west, east], String(height)).toEqual([max[0], max[2]]);
+      expect(y(north) - y(south), String(height)).toBeCloseTo(height, 6);
+      expect(y(north) + y(south), String(height)).toBeCloseTo(y(max[3]) + y(max[1]), 6);
     }
   });
 });

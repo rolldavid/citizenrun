@@ -49,6 +49,8 @@ export const CANVAS = {
       [76, 3],
       [64, 3],
       [64, 4],
+      [60, 4],
+      [50, 5],
     ],
     // line step round(size x 0.96)
     statement: [
@@ -119,13 +121,31 @@ export const CANVAS = {
     },
     // A picture-led tile of the grid: its title, the figure at its foot, every other word, and the
     // initials that stand where a person has no photo.
-    gridTile: { title: 93, figure: { min: 96, max: 134 }, words: 72, initials: 238 },
+    // The last step of its title is the size of its other words, the smallest a cell can show.
+    gridTile: {
+      title: [
+        [93, 2],
+        [88, 2],
+        [79, 3],
+        [72, 3],
+      ],
+      name: [
+        [93, 2],
+        [79, 2],
+      ],
+      figure: { min: 96, max: 134 },
+      words: 72,
+      initials: 238,
+    },
     share: { caution: 42, wordmarkCap: 44, link: 40 },
     preview: {
       wordmarkCap: 30,
       title: [
         [64, 3],
         [52, 3],
+        [46, 3],
+        [42, 3],
+        [38, 4],
       ],
       place: 34,
       handle: 30,

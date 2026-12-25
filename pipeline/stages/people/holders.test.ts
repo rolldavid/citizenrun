@@ -654,6 +654,78 @@ describe('Open States municipalities, committees, and aliases', () => {
         role: 'chair',
       },
     ]);
+    expect(out.counts.committee_members_total).toBe(2);
+    expect(out.counts.committee_members_skipped).toBe(1);
+    expect(out.committeeUnknownMemberAlarm).toEqual({
+      state: 'ZZ',
+      total: 2,
+      skipped: 1,
+      skippedPercent: 50,
+      thresholdPercent: 2,
+      missingPersonKeys: ['openstates:ocd-person/00000000-0000-4000-8000-000000000888'],
+    });
+  });
+
+  it('emits a structured unknown-member alarm only when more than 2% of committee members are skipped', () => {
+    const known = Array.from({ length: 100 }, (_, i) => {
+      const id = `ocd-person/00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`;
+      return {
+        id,
+        row: person(
+          `openstates:${id}`,
+          `Fixture Member ${String(i + 1)}`,
+          'Fixture',
+          `Member${String(i + 1)}`,
+        ),
+      };
+    });
+    const makeCommittee = (skippedCount: number) => ({
+      id: 'ocd-organization/00000000-0000-4000-8000-000000000201',
+      state: 'ZZ',
+      chamber: 'lower' as const,
+      name: 'Ways and Means',
+      parentId: null,
+      website: null,
+      sourceUrl: null,
+      members: [
+        ...known.slice(0, 100 - skippedCount).map((k) => ({ personId: k.id, role: 'member' })),
+        ...Array.from({ length: skippedCount }, (_, i) => ({
+          personId: `ocd-person/00000000-0000-4000-9999-${String(i + 1).padStart(12, '0')}`,
+          role: 'member',
+        })),
+      ],
+    });
+
+    const atThreshold = buildHolders(
+      input({
+        knownPeople: known.map((k) => k.row),
+        committees: [makeCommittee(2)],
+      }),
+    );
+    expect(atThreshold.counts.committee_members_total).toBe(100);
+    expect(atThreshold.counts.committee_members_skipped).toBe(2);
+    expect(atThreshold.committeeUnknownMemberAlarm).toBeNull();
+
+    const overThreshold = buildHolders(
+      input({
+        knownPeople: known.map((k) => k.row),
+        committees: [makeCommittee(3)],
+      }),
+    );
+    expect(overThreshold.counts.committee_members_total).toBe(100);
+    expect(overThreshold.counts.committee_members_skipped).toBe(3);
+    expect(overThreshold.committeeUnknownMemberAlarm).toEqual({
+      state: 'ZZ',
+      total: 100,
+      skipped: 3,
+      skippedPercent: 3,
+      thresholdPercent: 2,
+      missingPersonKeys: [
+        'openstates:ocd-person/00000000-0000-4000-9999-000000000001',
+        'openstates:ocd-person/00000000-0000-4000-9999-000000000002',
+        'openstates:ocd-person/00000000-0000-4000-9999-000000000003',
+      ],
+    });
   });
 
   it('holds statewide executives past archive end date and prefers cited template term_start', async () => {
@@ -910,9 +982,9 @@ describe('past holders since 2017', () => {
       past_us_senate: 1,
       past_state_house: 2,
       past_state_senate: 0,
-      // Z000101's 2015 term was elected on the 2014 map, and Z000201's 2019 term's district does
-      // not overlap today's.
-      past_no_office: 2,
+      // Z000101's 2015 term, Z000201's 2019 term, and the retired legislator's 2011 term have no
+      // district overlap in today's computed map years.
+      past_no_office: 3,
       past_no_start: 0,
       past_person_unknown: 0,
     });
@@ -976,7 +1048,7 @@ describe('past holders since 2017', () => {
     );
     expect(out.officeholders.filter((row) => row.person_key === 'bioguide:Z000101')).toEqual([]);
     expect(out.people.some((p) => p.source_key === 'bioguide:Z000101')).toBe(true);
-    expect(out.counts.past_no_office).toBe(3);
+    expect(out.counts.past_no_office).toBe(4);
     // A map year the overlap was not computed for matches nothing, whatever the overlap holds.
     const unchecked = buildHolders(pastInput(await history({ overlapYears: [2018, 2020] })));
     expect(
@@ -1010,7 +1082,7 @@ describe('past holders since 2017', () => {
     );
     expect(out.people.some((p) => p.source_key === `openstates:${RETIRED_ID}`)).toBe(true);
     expect(out.officeholders.some((row) => row.person_key === MOVER.source_key)).toBe(false);
-    expect(out.counts).toMatchObject({ past_no_start: 2, past_person_unknown: 1 });
+    expect(out.counts).toMatchObject({ past_no_start: 3, past_person_unknown: 1 });
   });
 });
 
@@ -1087,5 +1159,113 @@ describe('past service admission', () => {
       wikipediaTitles: ['Fixture Governor Person'],
       commonsFiles: ['Fixture Governor Official.jpg'],
     });
+  });
+
+  it('applies the cited Ohio Attorney General correction before the archive and expires on 2027-01-11', () => {
+    const baseAg = template.template.statewide.find((e) => e.office_type === 'governor');
+    if (baseAg === undefined) throw new Error('missing statewide fixture entry');
+    const ohTemplate: TemplateOutput = {
+      ...template,
+      template: {
+        ...template.template,
+        state: 'OH',
+        statewide: [
+          {
+            ...baseAg,
+            key: 'attorney-general',
+            office_type: 'attorney-general',
+            title: 'Ohio Attorney General',
+          },
+        ],
+      },
+    };
+    const ohAgRef = OfficeRefRowSchema.parse({
+      ...zzStatewideRef('governor', 'governor'),
+      slug: 'oh-attorney-general',
+      jurisdiction_key: 'state:OH',
+      district_key: 'tiger:state:OH',
+      office_type_id: 'attorney-general',
+      template_key: 'attorney-general',
+      schedule: null,
+      track_set: null,
+    });
+    const staleArchiveAg: ExecutivePerson = {
+      id: 'ocd-person/00000000-0000-4000-8000-000000000099',
+      state: 'OH',
+      name: 'Dave Yost',
+      givenName: 'Dave',
+      familyName: 'Yost',
+      party: 'Republican',
+      roles: [{ type: 'attorney general', startDate: '2019-01-14', endDate: '2027-01-11' }],
+      links: [],
+      sources: [],
+    };
+    const incomingArchiveAg: ExecutivePerson = {
+      id: 'ocd-person/00000000-0000-4000-8000-000000000100',
+      state: 'OH',
+      name: 'Incoming Elected AG',
+      givenName: 'Incoming',
+      familyName: 'AG',
+      party: 'Republican',
+      roles: [{ type: 'attorney general', startDate: '2027-01-11', endDate: '2031-01-13' }],
+      links: [],
+      sources: [],
+    };
+
+    const duringCorrection = buildHolders({
+      ...input({
+        state: 'OH',
+        today: '2026-12-25',
+        template: ohTemplate,
+        officeRefs: [ohAgRef],
+        executives: [staleArchiveAg, incomingArchiveAg],
+        knownPeople: [],
+        knownSources: [],
+        coopPeople: [],
+      }),
+    });
+    const agHolder = duringCorrection.officeholders.find(
+      (h) => h.office_key === 'oh-attorney-general',
+    );
+    expect(agHolder).toBeDefined();
+    expect(agHolder?.person_key).toBe('state:OH:attorney-general:andy-wilson');
+    expect(agHolder?.since).toBe('2026-06-07');
+    expect(agHolder?.term_end).toBe('2027-01-11');
+    const agPerson = duringCorrection.people.find(
+      (p) => p.source_key === 'state:OH:attorney-general:andy-wilson',
+    );
+    expect(agPerson).toMatchObject({
+      name: 'Andy Wilson',
+      first_name: 'Andy',
+      last_name: 'Wilson',
+      party: 'republican',
+    });
+    expect(
+      duringCorrection.partyEvidence.get('state:OH:attorney-general:andy-wilson'),
+    ).toMatchObject([
+      {
+        family: 'state',
+        partyKey: 'republican',
+        sourceUrl: 'https://www.ohioattorneygeneral.gov/About-AG',
+      },
+    ]);
+
+    // Once the next elected officer's term begins on 2027-01-11, the correction expires so it never
+    // hides the newly elected Attorney General.
+    const afterTermEnd = buildHolders({
+      ...input({
+        state: 'OH',
+        today: '2027-01-11',
+        template: ohTemplate,
+        officeRefs: [ohAgRef],
+        executives: [incomingArchiveAg],
+        knownPeople: [],
+        knownSources: [],
+        coopPeople: [],
+      }),
+    });
+    expect(
+      afterTermEnd.officeholders.find((h) => h.office_key === 'oh-attorney-general')?.person_key,
+    ).toBe(`openstates:${incomingArchiveAg.id}`);
   });
 });

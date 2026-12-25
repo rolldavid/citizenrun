@@ -276,14 +276,15 @@ describe('FL statewide family', () => {
 
   it('elections follow the schedules', () => {
     // Art. IV, s. 5(a): the Governor and Cabinet in 2026 (2030 is past the window).
+    const y2030 = cycle('2030-08-20', '2030-11-05');
     for (const [, title] of EXECUTIVES) {
-      expect(dates(stateOffice(title)), title).toEqual([...Y2026, '2030-11-05 general']);
+      expect(dates(stateOffice(title)), title).toEqual([...Y2026, ...y2030]);
     }
     // Art. III, s. 15: odd Senate districts in 2028, even ones in 2026; the House every even year.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:12001').slug)).toEqual(Y2028);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:12002').slug)).toEqual([
       ...Y2026,
-      '2030-11-05 general',
+      ...y2030,
     ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldl:12001').slug)).toEqual([
       ...Y2026,
@@ -300,7 +301,7 @@ describe('FL statewide family', () => {
     ).toEqual(Y2028);
     expect(
       dates(refOf((r) => r.office_type_id === 'us-senate' && r.stagger[0]?.first === 2024).slug),
-    ).toEqual(['2030-11-05 general']);
+    ).toEqual(y2030);
   });
 
   it('the 2026 papers of a representative and of a congressional candidate', () => {

@@ -1,6 +1,7 @@
 import { load } from 'cheerio';
 import { decodeHtml } from '../../crawlers/text-decode.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { stripTrailingOfficeRole } from './straighten.ts';
 import {
   cleanRows,
   countsOf,
@@ -103,19 +104,21 @@ export function inAncScope(
     readonly read_on: string;
   },
   today: string,
+  opts: { readonly held?: boolean } = {},
 ): boolean {
-  const age = Date.parse(today) - Date.parse(row.read_on);
   const seat = row.seat;
-  return (
+  const validShape =
     seat !== null &&
     row.unit_kind === 'city' &&
     row.office_title === ancTitle(seat) &&
     ancProfiles.some((p) => p.seats.includes(seat) && row.source_url === urlOf(p.id)) &&
-    inAncPeriod(today) &&
-    inAncPeriod(row.read_on) &&
-    age >= 0 &&
-    age <= 7 * 86400000
-  );
+    inAncPeriod(row.read_on);
+  if (!validShape) return false;
+  if (opts.held === true) {
+    return today >= row.read_on;
+  }
+  const age = Date.parse(today) - Date.parse(row.read_on);
+  return inAncPeriod(today) && age >= 0 && age <= 7 * 86400000;
 }
 
 function uniqueNames(rows: readonly DirectoryRow[]): DirectoryRow[] {
@@ -157,7 +160,9 @@ export function readAncProfile(
     const cells = $(entry).children('td');
     const seat = words(cells.eq(0).text());
     if (cells.length !== 5 || !seats.delete(seat)) return null;
-    const name = words(cells.eq(1).text());
+    const rawName = words(cells.eq(1).text());
+    const stripped = stripTrailingOfficeRole(rawName);
+    const name = stripped.name;
     if (
       /\b(vacant|vacancy|unknown|office|interim|acting|commissioner|pending|unfilled|appointment|unavailable|election|and|street|avenue|road|resigned|deceased)\b/iu.test(
         name,
@@ -173,8 +178,9 @@ export function readAncProfile(
         officeTitle: ancTitle(seat),
         seat,
         holder,
+        ...(stripped.role !== null ? { role: stripped.role } : {}),
         sourceUrl: urlOf(profile.id),
-        quote: seat + ' ' + name,
+        quote: seat + ' ' + rawName,
         readOn: today,
       }),
     );
@@ -184,7 +190,9 @@ export function readAncProfile(
 
 export async function readAncDirectory(ctx: RunContext): Promise<DirectoryRead> {
   const { key: directory, url } = DC_ANC;
-  if (!inAncPeriod(ctx.today)) return { kind: 'not_found', directory, url };
+  // After the term boundary, defer rather than returning not_found so saved ANC rows stay
+  // retained under the term hold until the incoming term's profiles are verified.
+  if (!inAncPeriod(ctx.today)) return { kind: 'deferred', directory };
   const all: DirectoryRow[] = [],
     failed: string[] = [];
   let documents = 0,
