@@ -585,11 +585,11 @@ describe('New Jersey, the merged template', () => {
     ]);
     expect(electionsOfSlug(statewide, refSlug(STATE_DISTRICT, 'us-senate', 2026))).toEqual([
       ...Y2026,
-      ['2032-11-02', 'general', null, [['independent', null, '2032-06-08']]],
+      ...partisanYear('2032-06-08', '2032-11-02', '2032-03-29'),
     ]);
-    expect(electionsOfSlug(statewide, refSlug(STATE_DISTRICT, 'us-senate', 2024))).toEqual([
-      ['2030-11-05', 'general', null, [['independent', null, '2030-06-04']]],
-    ]);
+    expect(electionsOfSlug(statewide, refSlug(STATE_DISTRICT, 'us-senate', 2024))).toEqual(
+      partisanYear('2030-06-04', '2030-11-05', '2030-03-25'),
+    );
 
     // Bergen's commissioners: staggered three-year terms, so some seats every year from the 2025
     // general on; the borough council and the township committee the same at the November general.

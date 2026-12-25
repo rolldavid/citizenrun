@@ -9,6 +9,7 @@ import { radius, space } from '@/ui/tokens';
 
 import { Button } from './button';
 import { ConfidencePips } from './confidence-badge';
+import { useLineTarget } from './line-target';
 import { Link } from './link';
 import { Notice } from './notice';
 import { Sheet } from './sheet';
@@ -64,6 +65,9 @@ const VALUE: ViewStyle = { marginTop: space.x1 };
 const PART: ViewStyle = { marginTop: space.x3 };
 const SOURCES: ViewStyle = { marginTop: space.x4, gap: space.x2 };
 const SOURCE: ViewStyle = { borderRadius: radius.control, padding: space.x3, gap: space.x1 };
+// The publisher heads its block: its target takes what it lacks over it, where nothing is written. On a
+// phone the words under it would take a press there first.
+const PUBLISHER_ROOM = { bottom: space.x1 };
 // The marks and the words share a row while both fit; how often it is checked goes under them.
 const STANDING: ViewStyle = { marginTop: space.x4, gap: space.x1 };
 const CONFIDENCE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
@@ -80,6 +84,7 @@ const REPORT: ViewStyle = { marginTop: space.x4, alignItems: 'flex-start' };
 export function FieldProofSheet({ proof, testID }: FieldProofSheetProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
+  const publisherLine = useLineTarget('label');
   // The proof last shown stays drawn while the sheet leaves.
   const [last, setLast] = useState(proof);
   if (proof !== null && proof !== last) {
@@ -132,6 +137,8 @@ export function FieldProofSheet({ proof, testID }: FieldProofSheetProps): JSX.El
                       href={source.url}
                       external={true}
                       label={source.publisher}
+                      drawn={publisherLine}
+                      room={PUBLISHER_ROOM}
                       testID={`${testID}-link-${String(index + 1)}`}
                     >
                       <Text role="label">{source.publisher}</Text>

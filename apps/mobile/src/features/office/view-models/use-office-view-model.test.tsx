@@ -265,6 +265,23 @@ describe('useOfficeViewModel', () => {
     expect(readyOf(hook.result.current).onSignInToReport).toBeNull();
   });
 
+  it('a report waits only while it is not known who is here', async () => {
+    stub.use([ISSUES, detailRoute(json(200, OFFICE))]);
+    const hook = await loaded();
+    expect(readyOf(hook.result.current).reportWaits).toBe(true);
+    expect(readyOf(hook.result.current).fieldReport).toBeNull();
+    act(() => {
+      setSessionPresence('present');
+    });
+    expect(readyOf(hook.result.current).reportWaits).toBe(false);
+    expect(readyOf(hook.result.current).fieldReport).not.toBeNull();
+    act(() => {
+      setSessionPresence('absent');
+    });
+    expect(readyOf(hook.result.current).reportWaits).toBe(false);
+    expect(readyOf(hook.result.current).onSignInToReport).not.toBeNull();
+  });
+
   it('follow is optimistic and rolls back', async () => {
     setSessionPresence('present');
     stub.use([

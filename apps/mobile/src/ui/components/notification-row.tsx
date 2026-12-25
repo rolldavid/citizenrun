@@ -39,6 +39,8 @@ export type NotificationRowProps = {
   text: ReactNode;
   /** The same sentence as plain text: the accessible name, and the words of the pinned form. */
   accessibleText: string;
+  /** A line under the sentence that is never cut: its source, and what the sentence leaves out. */
+  note?: string | null;
   ageLabel: string;
   unread: boolean;
   /** Draws the row as a notice with the pin icon, with no age and no dot. */
@@ -209,8 +211,8 @@ function Thumb({ thumb, testID }: { thumb: { key: string; url: string }; testID:
 
 /**
  * C-NotificationRow: one row of Activity. A row card with what the notification is about at its
- * start, one sentence of at most three lines with the names in the strong face, and its age under
- * it; unread adds a round brand dot at the end and says so in the name. A row about a post ends in
+ * start, one sentence of at most three lines with the names in the strong face, a note such as its
+ * source where it has one, and its age under it; unread adds a round brand dot at the end and says so in the name. A row about a post ends in
  * the post's picture, which is part of the row. With an address the row
  * is a link, and an action stands beside it as a target of its own, so a press on one never
  * reaches the other. A press is reported once before the address is followed, and a row with a
@@ -222,6 +224,7 @@ export function NotificationRow({
   leading,
   text,
   accessibleText,
+  note = null,
   ageLabel,
   unread,
   pinned = false,
@@ -298,6 +301,11 @@ export function NotificationRow({
         <Text role="body" {...lines}>
           {text}
         </Text>
+        {note === null || note === '' ? null : (
+          <Text role="caption" tone="secondary">
+            {note}
+          </Text>
+        )}
         <Text role="caption" tone="secondary">
           {ageLabel}
         </Text>

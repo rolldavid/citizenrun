@@ -4113,7 +4113,14 @@ describe('the records workflow', () => {
       'records-minutes': 'minutes',
       'records-socrata-catalog': 'socrata-catalog',
     };
-    const chains = ['reports-pull', 'congress', 'states-plan', 'documents-plan', 'committees'];
+    const chains = [
+      'reports-pull',
+      'congress',
+      'congress-build',
+      'states-plan',
+      'documents-plan',
+      'committees',
+    ];
     for (const [command, owner] of Object.entries(owners)) {
       const dispatch = { schedule: '', name: 'workflow_dispatch', command };
       expect(holds(records.jobs[owner]?.if ?? '', dispatch), command).toBe(true);
@@ -4137,6 +4144,7 @@ describe('the records workflow', () => {
     for (const id of [
       'reports-pull',
       'congress',
+      'congress-build',
       'states-plan',
       'weekly-words',
       'weekly-words-states',
@@ -4325,6 +4333,7 @@ describe('the records workflow', () => {
       'weekly-words',
       'weekly-words-states',
       'congress',
+      'congress-build',
       'documents-plan',
       'documents',
       'documents-bundle',
@@ -4370,6 +4379,7 @@ describe('the records workflow', () => {
     for (const job of [
       'reports-pull',
       'congress',
+      'congress-build',
       'states-plan',
       'weekly-words',
       'weekly-words-states',

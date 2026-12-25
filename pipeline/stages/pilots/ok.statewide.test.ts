@@ -355,8 +355,9 @@ describe('OK statewide family', () => {
   it('elections follow the schedules', () => {
     // The executive officers: four-year terms from 2022 (Const. art. VI, §§ 4 and 23; the State
     // Election Board's Terms of Office list each on the 2026 ballot), so 2026 only in the window.
+    const y2030 = cycle('2030-06-18', '2030-08-27', '2030-11-05');
     for (const [, title] of EXECUTIVES) {
-      expect(dates(stateOffice(title)), title).toEqual([...Y2026, '2030-11-05 general']);
+      expect(dates(stateOffice(title)), title).toEqual([...Y2026, ...y2030]);
     }
     // The Corporation Commission: one seat at each even year's general (seats next on the ballot
     // in 2026, 2028 and 2030), so both cycles of the window.
@@ -364,7 +365,7 @@ describe('OK statewide family', () => {
     // The Senate: the even-numbered districts in 2026, the odd in 2028 (14 O.S. § 80.35.14).
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:40048').slug)).toEqual([
       ...Y2026,
-      '2030-11-05 general',
+      ...y2030,
     ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:40001').slug)).toEqual(Y2028);
     // The House and the seats in Congress: every even year.
@@ -379,7 +380,7 @@ describe('OK statewide family', () => {
     // The seat elected in 2026 also shows its next regular general, 2 November 2032 (D-940).
     expect(
       dates(refOf((r) => r.office_type_id === 'us-senate' && r.stagger[0]?.first === 2026).slug),
-    ).toEqual([...Y2026, '2032-11-02 general']);
+    ).toEqual([...Y2026, ...cycle('2032-06-15', '2032-08-24', '2032-11-02')]);
   });
 
   it('the 2026 papers of a state senator', () => {

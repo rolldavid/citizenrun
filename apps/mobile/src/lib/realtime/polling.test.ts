@@ -109,6 +109,30 @@ describe('createPoller', () => {
     expect(c2.calls()).toBe(1);
   });
 
+  it('a read slower than an interval is left to finish', async () => {
+    let asked = 0;
+    const observer = new QueryObserver(client, {
+      queryKey: liveKeys.conversation('c1'),
+      queryFn: () => {
+        asked += 1;
+        const read = asked;
+        return new Promise<number>((resolve) => setTimeout(resolve, read === 1 ? 0 : 7_000, read));
+      },
+    });
+    probes.push({
+      calls: () => asked,
+      reset: () => undefined,
+      unsubscribe: observer.subscribe(() => undefined),
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    liveThread.set('c1');
+    poller.start();
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(client.getQueryData(liveKeys.conversation('c1'))).toBe(2);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(client.getQueryData(liveKeys.conversation('c1'))).toBe(3);
+  });
+
   it('start twice keeps one set of timers and does not reset them', async () => {
     const q = await mountAll();
     liveThread.set('c1');

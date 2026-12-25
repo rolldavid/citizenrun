@@ -108,8 +108,9 @@ export function SourceLink({ confidence, text, onPress, testID }: SourceLinkProp
         <View style={ROW}>
           <View style={LINE}>
             <View style={WORDS}>
-              {/* No line limit: a source line never loses the date at its end. */}
-              <Text role="meta" tone="secondary" selectable={true}>
+              {/* No line limit: a source line never loses the date at its end. It is not marked as
+                  selectable: Android would stop at the words again, after the row they are in. */}
+              <Text role="meta" tone="secondary">
                 {confidence === null ? null : (
                   <View style={MARK}>
                     <ConfidencePips level={confidence} />

@@ -96,6 +96,18 @@ export function buildPublicPageData(source: PublicPageSource): PublicPageData {
   }
 }
 
+/** How the block of a page's first view starts, whichever page it is. */
+const HERO_OPEN = '<div id="os-hero" ';
+
+/**
+ * A page's body whose first view leaves the announcement bar its height, which `data-app-bar` asks
+ * the hero's stylesheet for: written only for a visitor whom the app will show the bar. A body with
+ * no hero stays as it is (the data block holds no `<`).
+ */
+export function withAppBarPlace(body: string): string {
+  return body.replace(HERO_OPEN, `${HERO_OPEN}data-app-bar `);
+}
+
 /** A path to a WebP file, with or without a query. */
 const WEBP_PATH = /^[^?#]*\.webp(?:[?#]|$)/;
 

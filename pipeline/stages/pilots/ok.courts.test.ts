@@ -369,6 +369,7 @@ describe('Oklahoma courts fragment', () => {
     expect(office14.district_key).toBe('county_union:OK:court-district-14');
     expect(electionDates(STATE, 'District Judge, District 14, Office 1')).toEqual([
       ...DISTRICT_2026,
+      ['2030-06-18', 'primary', null],
       ['2030-11-05', 'general', null],
     ]);
     for (const o of [2, 4, 6, 8, 11]) {
@@ -381,10 +382,12 @@ describe('Oklahoma courts fragment', () => {
     expect(electionDates(STATE, 'District Judge, District 21, Office 2')).toEqual([
       ...DISTRICT_2026,
       ['2030-06-18', 'primary', null],
+      ['2030-11-05', 'general', null],
     ]);
     expect(electionDates(STATE, 'District Judge, District 1, Office 1')).toEqual([
       ...DISTRICT_2026,
       ['2030-06-18', 'primary', null],
+      ['2030-11-05', 'general', null],
     ]);
   });
 
@@ -396,6 +399,7 @@ describe('Oklahoma courts fragment', () => {
       expect(electionDates(OKLAHOMA_COUNTY, title), title).toEqual([
         ...DISTRICT_2026,
         ['2030-06-18', 'primary', null],
+        ['2030-11-05', 'general', null],
       ]);
     }
     // District No. 7's electoral-division offices (20 O.S. § 92.8a) are held, not expanded.

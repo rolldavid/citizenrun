@@ -1,5 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentRef, JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, View } from 'react-native';
@@ -12,7 +12,7 @@ import { elevationStyle } from '@/ui/elevation';
 import { focusRingStyle } from '@/ui/focus';
 import { useKeyboardCover } from '@/ui/keyboard';
 import { motion, useFade, useSheetRise } from '@/ui/motion';
-import { useWindowTopInset } from '@/ui/shells/top-chrome';
+import { TopInsetTaken, useWindowTopInset } from '@/ui/shells/top-chrome';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
@@ -24,6 +24,7 @@ import { useOverlay } from './overlay-registry';
 import { Pressable } from './pressable';
 import { Text } from './text';
 import { ToastOutlet } from './toast';
+import { usePageOverlay } from './use-page-overlay';
 
 export type SheetProps = {
   open: boolean;
@@ -43,6 +44,7 @@ export type SheetProps = {
 type Detent = NonNullable<SheetProps['detents']>[number];
 
 const CONTENT_ONLY: readonly Detent[] = ['content'];
+const FULL_ONLY: readonly Detent[] = ['full'];
 
 // The window, with the sheet at its bottom edge. The frame comes first, so focus starts inside it.
 const ROOT: ViewStyle = { flex: 1, justifyContent: 'flex-end' };
@@ -63,6 +65,10 @@ const FRAME: ViewStyle = {
   borderTopLeftRadius: radius.card,
   borderTopRightRadius: radius.card,
 };
+// The screen inside a route's sheet paints its own ground to the frame's edges, so the corners cut it.
+const HOLDS_SCREEN: ViewStyle = { overflow: 'hidden' };
+// Out of sight and of reach, with all it holds kept as it was.
+const COVERED: ViewStyle = { display: 'none' };
 const GRABBER_ROW: ViewStyle = {
   alignItems: 'center',
   paddingTop: space.x2,
@@ -117,6 +123,10 @@ function heightOf(detent: Detent, windowHeight: number, covered: number): ViewSt
 type CompactSheetProps = Omit<SheetProps, 'detents' | 'dismissible' | 'dialogWidth'> & {
   detents: readonly Detent[];
   dismissible: boolean;
+  /** It holds a whole screen, which has its own ground, gutters and insets. */
+  holdsScreen?: boolean;
+  /** Another screen stands over the one it belongs to: it is not drawn, and it keeps its content. */
+  covered?: boolean;
 };
 
 /**
@@ -133,6 +143,8 @@ function CompactSheet({
   detents,
   dismissible,
   footer,
+  holdsScreen = false,
+  covered: hidden = false,
   testID,
   children,
 }: CompactSheetProps): JSX.Element {
@@ -148,7 +160,7 @@ function CompactSheet({
   const [outletTop, setOutletTop] = useState(0);
   const rise = useSheetRise(shown);
   const fade = useFade(shown);
-  const layer = useShortcutLayer(open);
+  const layer = useShortcutLayer(open && !hidden);
   const [holdWindow, onScrimFocus] = useDialogFocus();
   const { covered, onLayout } = useKeyboardCover(mounted);
   // A frame that holds no control holds the focus itself, and shows it as any stop does (DS-focus).
@@ -172,7 +184,7 @@ function CompactSheet({
         navigationBarTranslucent={true}
         visible={mounted}
         onRequestClose={() => {
-          if (dismissible) onClose();
+          if (dismissible && !hidden) onClose();
         }}
       >
         <View
@@ -182,6 +194,7 @@ function CompactSheet({
             ROOT,
             { paddingTop: windowTop },
             covered === 0 ? null : { paddingBottom: covered },
+            hidden ? COVERED : null,
           ]}
         >
           <Animated.View
@@ -207,18 +220,25 @@ function CompactSheet({
               FRAME,
               heightOf(detent, layout.height, covered),
               elevationStyle(theme.name, 'overlay'),
-              {
-                backgroundColor: theme.color.surface,
-                paddingLeft: layout.gutter + insets.left,
-                paddingRight: layout.gutter + insets.right,
-                // The keyboard stands where the bottom inset was.
-                paddingBottom: space.x6 + (covered === 0 ? insets.bottom : 0),
-              },
+              holdsScreen
+                ? { ...HOLDS_SCREEN, backgroundColor: theme.color.bg }
+                : {
+                    backgroundColor: theme.color.surface,
+                    paddingLeft: layout.gutter + insets.left,
+                    paddingRight: layout.gutter + insets.right,
+                    // The keyboard stands where the bottom inset was.
+                    paddingBottom: space.x6 + (covered === 0 ? insets.bottom : 0),
+                  },
               rise,
             ]}
           >
             {/* Centered on the frame, which is as wide as the window, not on the safe area. */}
-            <View style={[GRABBER_ROW, { marginLeft: -insets.left, marginRight: -insets.right }]}>
+            <View
+              style={[
+                GRABBER_ROW,
+                holdsScreen ? null : { marginLeft: -insets.left, marginRight: -insets.right },
+              ]}
+            >
               {dismissible ? (
                 <Pressable
                   role="button"
@@ -250,7 +270,7 @@ function CompactSheet({
                 setOutletTop(event.nativeEvent.layout.y);
               }}
             >
-              <ToastOutlet place="sheet" active={open} lift={toastLift} />
+              <ToastOutlet place="sheet" active={open && !hidden} lift={toastLift} />
             </View>
             {hasContent(footer) ? (
               <View style={FOOTER}>
@@ -282,6 +302,7 @@ function CompactSheet({
       {/* While it leaves, the focus belongs to what opened over it or under it: the modal, which keeps
           the focus in its window for as long as it is mounted, can no longer take it back. */}
       {mounted && !open ? <head.CoveredView target={modal} /> : null}
+      {mounted && hidden ? <head.HiddenLayer target={modal} /> : null}
     </>
   );
 }
@@ -312,6 +333,7 @@ export function Sheet({
     setInSheet(compact);
   }
   useOverlay('sheet', open, onClose);
+  usePageOverlay(open, onClose, dismissible);
 
   if (inSheet) {
     return (
@@ -344,5 +366,63 @@ export function Sheet({
       {children}
       {hasContent(footer) ? <View style={DIALOG_FOOTER}>{footer}</View> : null}
     </DialogFrame>
+  );
+}
+
+export type RouteSheetProps = {
+  /** The accessible name: the screen inside draws its own bar and heading. */
+  label: string;
+  /** False while another route stands over this one: the sheet is out of sight and keeps its place. */
+  inFront: boolean;
+  /** Leaves the route. Called once, when the sheet has gone down. */
+  onLeave: () => void;
+  testID: string;
+  /** The screen, given what its own close control calls. */
+  children: (close: () => void) => ReactNode;
+};
+
+/**
+ * The sheet of a route that is one at compact, where the navigator draws none (D-972): C-Sheet's
+ * frame, grabber and scrim at full height over the page the route was opened from. It stands for as
+ * long as its route does, so the sheets of the screen inside open over it and do not close it.
+ */
+export function RouteSheet({
+  label,
+  inFront,
+  onLeave,
+  testID,
+  children,
+}: RouteSheetProps): JSX.Element {
+  const [open, setOpen] = useState(true);
+  const leave = useRef(onLeave);
+  useEffect(() => {
+    leave.current = onLeave;
+  }, [onLeave]);
+  useEffect(() => {
+    if (open) return undefined;
+    const timer = setTimeout(() => {
+      leave.current();
+    }, motion.duration.sheet);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [open]);
+  const close = (): void => {
+    setOpen(false);
+  };
+  return (
+    <CompactSheet
+      open={open}
+      covered={!inFront}
+      onClose={close}
+      label={label}
+      detents={FULL_ONLY}
+      dismissible={true}
+      holdsScreen={true}
+      testID={testID}
+    >
+      {/* The sheet starts under the window's top inset, so the screen inside keeps none of its own. */}
+      <TopInsetTaken taken={true}>{children(close)}</TopInsetTaken>
+    </CompactSheet>
   );
 }

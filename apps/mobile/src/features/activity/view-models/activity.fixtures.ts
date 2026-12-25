@@ -429,6 +429,123 @@ const PINNED_ITEMS: NotificationView[] = [
   claimPrompt(219, fixtureInstant(0, '11:40'), false),
 ];
 
+function governmentEnds(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  office: ActivityOfficeRef,
+  days: number,
+): NotificationView {
+  return {
+    ...common(n, createdAt, read),
+    pinned: true,
+    type: 'government_ends',
+    office,
+    declarationId: fixtureId(n + 100),
+    endsOn: fixtureDate(days),
+    timezone: 'America/Chicago',
+    sourceUrl: 'https://laws.example.test/fixture-order',
+  };
+}
+
+const GOVERNMENT_ENDS_PINNED: NotificationView[] = [
+  governmentEnds(240, fixtureInstant(0, '11:00'), false, TREASURER, 200),
+];
+
+const GOVERNMENT_ENDS_ITEMS: NotificationView[] = [
+  governmentEnds(241, fixtureInstant(-1, '10:00'), true, SCHOOL_BOARD, 90),
+  governmentEnds(242, fixtureInstant(-1, '09:00'), true, TREASURER, -5),
+  governmentEnds(243, fixtureInstant(-1, '08:00'), true, longOffice(TREASURER), 90),
+];
+
+const REPRESENTATIVE: ActivityOfficeRef = {
+  id: fixtureId(62),
+  slug: 'fixture-us-house-district-7',
+  title: 'U.S. Representative, Fixture District 7',
+  jurisdictionName: 'Fixture State',
+  officeTypeId: 'us-house',
+};
+
+function newVote(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  fields: { person: PersonSummary; option: string; rollCallCount?: number },
+): NotificationView {
+  return {
+    ...common(n, createdAt, read),
+    type: 'new_vote',
+    office: REPRESENTATIVE,
+    person: fields.person,
+    voteDate: fixtureDate(-3),
+    rollCallCount: fields.rollCallCount ?? 1,
+    issueIds: [],
+    vote: {
+      measureNumber: 'H.R. 7001',
+      measureTitle: 'Fixture Housing Supply Act',
+      option: fields.option,
+      itemUrl: 'https://rolls.example.test/fixture/7001',
+    },
+  };
+}
+
+function newMoney(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  fields: { person: PersonSummary; cents: number; people?: number },
+): NotificationView {
+  return {
+    ...common(n, createdAt, read),
+    count: fields.people ?? 1,
+    type: 'new_money',
+    office: REPRESENTATIVE,
+    person: fields.person,
+    scope: 'federal',
+    cycle: 2026,
+    totalReceiptsCents: fields.cents,
+    asOf: fixtureDate(-20),
+    sourceUrl: 'https://filings.example.test/fixture/6',
+  };
+}
+
+function registered(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  person: PersonSummary,
+): NotificationView {
+  return {
+    ...common(n, createdAt, read),
+    type: 'new_registration',
+    office: REPRESENTATIVE,
+    person,
+    candidacyId: fixtureId(n + 100),
+  };
+}
+
+// The news of an office the viewer follows, one unread row of each kind today; yesterday a holder
+// who missed a vote, and each kind at its longest.
+const ALERT_ITEMS: NotificationView[] = [
+  newVote(250, fixtureInstant(0, '11:00'), false, { person: LEE, option: 'no' }),
+  newMoney(251, fixtureInstant(0, '10:30'), false, { person: ORTIZ, cents: 15_200_000 }),
+  registered(252, fixtureInstant(0, '10:00'), false, ORTIZ),
+  newVote(253, fixtureInstant(-1, '12:00'), true, { person: LEE, option: 'not_voting' }),
+  ...[
+    newVote(254, fixtureInstant(-1, '11:00'), true, {
+      person: LEE,
+      option: 'yes',
+      rollCallCount: 4,
+    }),
+    newMoney(255, fixtureInstant(-1, '10:00'), true, {
+      person: ORTIZ,
+      cents: LONG_NUMBERS.moneyCents,
+      people: 3,
+    }),
+    registered(256, fixtureInstant(-1, '09:00'), true, ORTIZ),
+  ].map(longRow),
+];
+
 const REMINDER_ITEMS: NotificationView[] = [
   reminder(20, fixtureInstant(0, '09:00'), {
     office: TREASURER,
@@ -489,9 +606,19 @@ function longRow(n: NotificationView): NotificationView {
     case 'public_declaration':
     case 'deadline_reminder':
     case 'deadline_changed':
+    case 'government_ends':
       return { ...row, office: longOffice(row.office) };
+    case 'new_vote':
+      return {
+        ...row,
+        office: longOffice(row.office),
+        person: { ...row.person, name: LONG_TEXT.personName },
+        vote: row.vote === null ? null : { ...row.vote, measureTitle: LONG_TEXT.caption },
+      };
     case 'new_filing':
     case 'claim_prompt':
+    case 'new_registration':
+    case 'new_money':
       return {
         ...row,
         office: longOffice(row.office),
@@ -506,9 +633,6 @@ function longRow(n: NotificationView): NotificationView {
     case 'help_offer':
     case 'report_outcome':
     case 'account_notice':
-    case 'new_registration':
-    case 'new_vote':
-    case 'new_money':
       return row;
   }
 }
@@ -674,3 +798,9 @@ export const activityReposts = ready(page(REPOST_ITEMS)) satisfies ActivityViewM
 export const activityFollowBack = ready(page(FOLLOW_BACK_ITEMS)) satisfies ActivityViewModel;
 
 export const activityAccountNotices = ready(page(ACCOUNT_NOTICE_ITEMS)) satisfies ActivityViewModel;
+
+export const activityAlerts = ready(page(ALERT_ITEMS)) satisfies ActivityViewModel;
+
+export const activityGovernmentEnds = ready(
+  page(GOVERNMENT_ENDS_ITEMS, GOVERNMENT_ENDS_PINNED),
+) satisfies ActivityViewModel;

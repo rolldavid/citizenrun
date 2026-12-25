@@ -29,7 +29,10 @@ import type { AccountNoticeEmailFacts, DeadlineEmailFacts } from './email-data.t
 
 type EmailPayload = JobPayload<'notify.email'>;
 type SigninMethodAdded = Extract<EmailPayload, { template: 'signin_method_added' }>;
-type DeadlineEmail = Extract<EmailPayload, { template: 'deadline_reminder' | 'deadline_changed' }>;
+type DeadlineEmail = Extract<
+  EmailPayload,
+  { template: 'deadline_reminder' | 'deadline_changed' | 'government_ends' }
+>;
 type AdminAlertEmail = Extract<EmailPayload, { template: 'admin_alert' }>;
 type AccountNoticeEmail = Extract<EmailPayload, { template: 'account_notice' }>;
 type RemovalOutcomeEmail = Extract<EmailPayload, { template: 'removal_outcome' }>;
@@ -46,6 +49,7 @@ type SkipReason =
   | 'not_declared'
   | 'deadline_passed'
   | 'deadline_unknown'
+  | 'end_day_unknown'
   | 'declaration_ended'
   | 'cap'
   | 'no_support_email'
@@ -200,6 +204,14 @@ function checkDeadlineEmail(
       ? { skip: null, to: user.email, days: 0 }
       : { skip: 'declaration_ended' };
   }
+  if (template === 'government_ends') {
+    if (facts.declaration?.isOpen !== true) {
+      return { skip: 'declaration_ended' };
+    }
+    return facts.governmentEnd === null
+      ? { skip: 'end_day_unknown' }
+      : { skip: null, to: user.email, days: 0 };
+  }
   // Email is for declared offices only.
   if (facts.declaration?.isOpen !== true) {
     return { skip: 'not_declared' };
@@ -220,7 +232,7 @@ function renderDeadlineEmail(
   base: { locale: string; contacts: EmailContacts; publicUrl: string; unsubscribeUrl: string },
   days: number,
 ): RenderedUserEmail {
-  const { declaration, office, reminder } = facts;
+  const { declaration, office, reminder, governmentEnd } = facts;
   const generic = usesGenericAlert(
     declaration === null
       ? null
@@ -234,6 +246,19 @@ function renderDeadlineEmail(
         ...base,
         named: generic ? null : { office: office.title, slug: office.slug },
         fields: payload.fields,
+      },
+      t,
+    );
+  }
+  if (payload.template === 'government_ends') {
+    return renderEmail(
+      'government_ends',
+      {
+        ...base,
+        named:
+          generic || governmentEnd === null
+            ? null
+            : { office: office.title, slug: office.slug, ...governmentEnd },
       },
       t,
     );
@@ -292,7 +317,14 @@ async function sendDeadlineEmail(payload: DeadlineEmail, ctx: JobContext): Promi
       locale: facts.user.locale,
       contacts,
       publicUrl: ctx.env.PUBLIC_URL,
-      unsubscribeUrl: unsubscribeUrl(ctx.keys, ctx.env.PUBLIC_URL, facts.userId, template, now),
+      // The end of a government is turned off with the changed deadlines: it has no switch of its own.
+      unsubscribeUrl: unsubscribeUrl(
+        ctx.keys,
+        ctx.env.PUBLIC_URL,
+        facts.userId,
+        template === 'government_ends' ? 'deadline_changed' : template,
+        now,
+      ),
     },
     check.days,
   );
@@ -481,6 +513,7 @@ export const notifyEmail: JobDefinition<'notify.email'> = {
         return sendSigninMethodAdded(payload, ctx);
       case 'deadline_reminder':
       case 'deadline_changed':
+      case 'government_ends':
         return sendDeadlineEmail(payload, ctx);
       case 'admin_alert':
         return sendAdminAlert(payload, ctx);

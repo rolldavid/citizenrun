@@ -2,7 +2,7 @@ import { assertNever, formatDate } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
-import { clipText, fitWrapped, layoutText } from '../layout-text.ts';
+import { clipText, fitTitle, layoutText, measureText } from '../layout-text.ts';
 import { filingCount, officePay } from '../model/office-facts.ts';
 import { altText, buildRunAgainstModel, payAltSentence } from '../model/run-against.ts';
 import type { RunAgainstData, RunAgainstModel } from '../model/run-against.ts';
@@ -20,25 +20,30 @@ export const PREVIEW_LAYOUT = {
   // The right column: from x 560, 584 wide.
   x: 560,
   measure: 584,
+  // The card at the left: 4:5, 36 from the frame's edges, its corners round.
+  card: { x: 36, y: 36, width: 446, height: 558, radius: 36 },
   wordmarkTop: 56,
   // The title: cap top at 176, lines one size and 4 apart.
   titleCapTop: 176,
   titleLineGap: 4,
-  // The second line's baseline under the title's last baseline.
+  // The second line: its first baseline under the title's last, its step, and the lines it may take.
   secondGap: 58,
-  // The third block: its first baseline under the title's last, its step, and the last baseline
-  // it may reach, so it stays clear of the rule.
-  thirdGap: 138,
+  secondStep: 42,
+  secondMaxLines: 2,
+  // The third block: its first baseline under the second line's last, its step, and the last
+  // baseline it may reach, so it stays clear of the link's pill.
+  thirdGap: 72,
   thirdStep: 48,
   thirdMaxLines: 3,
-  thirdLastBaseline: 470,
-  ruleY: 498,
-  linkBaseline: 542,
+  thirdLastBaseline: 464,
+  // The link in its pill, as round as it is high.
+  pill: { y: 478, height: 56, padding: 28 },
+  linkBaseline: 516,
   cautionBaseline: 580,
   cautionStep: 34,
   cautionMaxLines: 2,
-  // The empty chair, centred in the left box.
-  chairX: 52,
+  // The empty chair, centred in the card.
+  chairX: 59,
   chairY: 115,
 } as const;
 
@@ -57,9 +62,10 @@ export type PreviewFrameModel = {
   kind: PreviewKind;
   left: PreviewLeft;
   title: { size: number; lines: readonly PreviewTextLine[] };
-  second: { text: string; face: 'regular' | 'medium'; size: number; baseline: number } | null;
+  second: { face: 'regular' | 'medium'; size: number; lines: readonly PreviewTextLine[] } | null;
   third: readonly PreviewTextLine[];
-  link: PreviewTextLine;
+  /** The link, and the width of the pill it stands in. */
+  link: PreviewTextLine & { pillWidth: number };
   caution: readonly PreviewTextLine[];
   alt: string;
 };
@@ -110,17 +116,19 @@ export function previewDealSentences(
 }
 
 /**
- * The deal: the sentences that are known, one space apart; '' when none is. For an office whose
- * government ended, that it ended (D-1111).
+ * The deal: the sentences that are known. For an office whose government ended, that it ended
+ * (D-1111).
  */
-function dealText(data: RunAgainstData, t: TFunction, ctx: CardContext): string {
+function dealSentences(data: RunAgainstData, t: TFunction, ctx: CardContext): readonly string[] {
   if (data.office.endedOn !== null) {
-    return t('cards:preview.governmentEnded', {
-      date: formatDate(data.office.endedOn, ctx.locale, 'medium'),
-    });
+    return [
+      t('cards:preview.governmentEnded', {
+        date: formatDate(data.office.endedOn, ctx.locale, 'medium'),
+      }),
+    ];
   }
   const { pay, votes, closes } = previewDealSentences(data, t, ctx);
-  return [pay, votes, closes].filter((sentence) => sentence !== null).join(' ');
+  return [pay, votes, closes].filter((sentence) => sentence !== null);
 }
 
 /** A person's line by the status of the newest candidacy, around the office as given. */
@@ -171,7 +179,8 @@ type Parts = {
   left: PreviewLeft;
   title: string;
   second: { text: string; face: 'regular' | 'medium' } | null;
-  third: string;
+  /** The third block's sentences, each drawn whole or left out; one that stands alone may be cut. */
+  third: readonly string[];
   caution: boolean;
   alt: string;
 };
@@ -191,7 +200,7 @@ function partsOf(
         left: { kind: 'canvas', canvas },
         title: canvas.top.title,
         second: { text: canvas.top.place, face: 'regular' },
-        third: dealText(input.data, t, ctx),
+        third: dealSentences(input.data, t, ctx),
         caution: input.data.office.endedOn === null,
         alt: altText(input.data, t, ctx),
       };
@@ -210,8 +219,8 @@ function partsOf(
         second: { text: ended ? t('cards:preview.ended') : line, face: 'regular' },
         third: [
           ...(ended ? [t('cards:preview.notConfirmed'), `${line}.`] : []),
-          ...(input.officeCard === null ? [] : [dealText(input.officeCard, t, ctx)]),
-        ].join(' '),
+          ...(input.officeCard === null ? [] : dealSentences(input.officeCard, t, ctx)),
+        ],
         caution: canvas !== null && input.officeCard?.office.endedOn === null,
         // The name and the office as written, never folded (D-271).
         alt: t('cards:alt.previewPerson', {
@@ -228,7 +237,7 @@ function partsOf(
         left: { kind: 'chair' },
         title: userTitle(input.name, input.handle),
         second: { text: `@${input.handle}`, face: 'medium' },
-        third: '',
+        third: [],
         caution: false,
         alt: t('cards:alt.previewUser', {
           name: userAltName(input.name, input.handle),
@@ -244,7 +253,7 @@ function partsOf(
             : { kind: 'image', href: input.imageDataUri },
         title: userTitle(input.name, input.handle),
         second: { text: `@${input.handle}`, face: 'medium' },
-        third: input.caption === null ? '' : foldForCanvas(input.caption, STRONG_FACE),
+        third: input.caption === null ? [] : [foldForCanvas(input.caption, STRONG_FACE)],
         caution: false,
         alt: t('cards:alt.previewPost', {
           name: userAltName(input.name, input.handle),
@@ -258,7 +267,7 @@ function partsOf(
         left: { kind: 'hero' },
         title,
         second: null,
-        third: '',
+        third: [],
         caution: false,
         alt: title,
       };
@@ -282,7 +291,7 @@ function placeTitle(text: string): {
       lastBaseline: round1(titleCapTop + CAP_HEIGHT * firstSize),
     };
   }
-  const fit = fitWrapped(text, TITLE_FACE, CANVAS.type.preview.title, measure);
+  const fit = fitTitle(text, CANVAS.type.preview.title, measure);
   const lines = fit.lines.map((line, index) => ({
     text: line,
     baseline: round1(titleCapTop + CAP_HEIGHT * fit.size + index * (fit.size + titleLineGap)),
@@ -293,25 +302,68 @@ function placeTitle(text: string): {
   };
 }
 
-/** The third block: the lines whose baseline is at or above the last one allowed, the last kept line cut when the text needed more. */
-function placeThird(text: string, lastBaseline: number): PreviewTextLine[] {
-  const { thirdGap, thirdStep, thirdMaxLines, thirdLastBaseline, measure } = PREVIEW_LAYOUT;
-  if (text === '') {
-    return [];
+/** The second line, on two lines when it needs them, and the last baseline it takes. */
+function placeSecond(
+  second: Parts['second'],
+  titleBaseline: number,
+): { second: PreviewFrameModel['second']; lastBaseline: number } {
+  const { secondGap, secondStep, secondMaxLines, measure } = PREVIEW_LAYOUT;
+  const first = round1(titleBaseline + secondGap);
+  if (second === null) {
+    return { second: null, lastBaseline: first };
   }
+  const { face, text } = second;
+  const size = CANVAS.type.preview[face === 'medium' ? 'handle' : 'place'];
+  const lines = layoutText(text, { face, size }, measure, secondMaxLines).lines.map(
+    (line, index) => ({ text: line, baseline: round1(first + secondStep * index) }),
+  );
+  return lines.length === 0
+    ? { second: null, lastBaseline: first }
+    : { second: { face, size, lines }, lastBaseline: lines.at(-1)?.baseline ?? first };
+}
+
+/**
+ * The third block: the sentences that fit whole on the lines there is room for, in their order.
+ * A first sentence that does not fit is drawn all the same and ends in an ellipsis.
+ */
+function placeThird(sentences: readonly string[], lastBaseline: number): PreviewTextLine[] {
+  const { thirdGap, thirdStep, thirdMaxLines, thirdLastBaseline, measure } = PREVIEW_LAYOUT;
   const first = round1(lastBaseline + thirdGap);
-  const maxLines =
-    first > thirdLastBaseline
-      ? 0
-      : Math.min(thirdMaxLines, Math.floor((thirdLastBaseline - first) / thirdStep) + 1);
-  if (maxLines === 0) {
+  const maxLines = Math.min(thirdMaxLines, Math.floor((thirdLastBaseline - first) / thirdStep) + 1);
+  if (maxLines < 1) {
     return [];
   }
   const style = { face: STRONG_FACE, size: CANVAS.type.preview.deal } as const;
-  return layoutText(text, style, measure, maxLines).lines.map((line, index) => ({
+  let kept = layoutText(sentences[0] ?? '', style, measure, maxLines);
+  let text = sentences[0] ?? '';
+  for (const sentence of kept.cut ? [] : sentences.slice(1)) {
+    const longer = layoutText(`${text} ${sentence}`, style, measure, maxLines);
+    if (!longer.cut) {
+      kept = longer;
+      text = `${text} ${sentence}`;
+    }
+  }
+  return kept.lines.map((line, index) => ({
     text: line,
     baseline: round1(first + thirdStep * index),
   }));
+}
+
+/** The link in its pill: whole, or the site's own address alone when the pill has no room for it. */
+function placeLink(link: PreviewFrameInput['link'], brand: BrandNames): PreviewFrameModel['link'] {
+  const { pill, measure, linkBaseline } = PREVIEW_LAYOUT;
+  const style = { face: STRONG_FACE, size: CANVAS.type.preview.link } as const;
+  const room = measure - 2 * pill.padding;
+  const whole = displayLink(link.host, link.path, brand);
+  const text =
+    measureText(whole, style) <= room
+      ? whole
+      : clipText(displayLink(link.host, '/', brand), style, room);
+  return {
+    text,
+    baseline: linkBaseline,
+    pillWidth: round1(measureText(text, style) + 2 * pill.padding),
+  };
 }
 
 /** The preview frame's content and positions for one input. Pure; never reads the clock. */
@@ -321,17 +373,11 @@ export function buildPreviewFrameModel(
   ctx: CardContext,
   brand: { displayName: string; slug: string },
 ): PreviewFrameModel {
-  const { measure, secondGap, linkBaseline, cautionBaseline, cautionStep, cautionMaxLines } =
-    PREVIEW_LAYOUT;
+  const { measure, cautionBaseline, cautionStep, cautionMaxLines } = PREVIEW_LAYOUT;
   const sizes = CANVAS.type.preview;
   const parts = partsOf(input, t, ctx, brand);
   const { title, lastBaseline } = placeTitle(parts.title);
-
-  const secondSize = parts.second?.face === 'medium' ? sizes.handle : sizes.place;
-  const secondText =
-    parts.second === null
-      ? ''
-      : clipText(parts.second.text, { face: parts.second.face, size: secondSize }, measure);
+  const under = placeSecond(parts.second, lastBaseline);
 
   const cautionLines = parts.caution
     ? layoutText(
@@ -346,24 +392,9 @@ export function buildPreviewFrameModel(
     kind: parts.kind,
     left: parts.left,
     title,
-    second:
-      parts.second === null || secondText === ''
-        ? null
-        : {
-            text: secondText,
-            face: parts.second.face,
-            size: secondSize,
-            baseline: round1(lastBaseline + secondGap),
-          },
-    third: placeThird(parts.third, lastBaseline),
-    link: {
-      text: clipText(
-        displayLink(input.link.host, input.link.path, brand),
-        { face: STRONG_FACE, size: sizes.link },
-        measure,
-      ),
-      baseline: linkBaseline,
-    },
+    second: under.second,
+    third: placeThird(parts.third, under.lastBaseline),
+    link: placeLink(input.link, brand),
     caution: cautionLines.map((line, index) => ({
       text: line,
       baseline: cautionBaseline + cautionStep * index,

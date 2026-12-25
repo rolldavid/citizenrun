@@ -1,6 +1,7 @@
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
+import type { RunContext } from '../../lib/runner.ts';
 import { describe, expect, it } from 'vitest';
-import { ancProfiles, ancTitle, readAncProfile } from './dc-anc.ts';
+import { ancProfiles, ancTitle, readAncDirectory, readAncProfile } from './dc-anc.ts';
 
 const today = '2026-12-18';
 const title = 'Advisory Neighborhood Commissioner, Single Member District ';
@@ -212,5 +213,40 @@ describe('DC Advisory Neighborhood Commissioners', () => {
       { ...input, today: '2027-01-04', rows: [{ ...row, read_on: '2027-01-03' }] },
     ])
       expect(placeDirectoryRows(changed).holdings).toHaveLength(0);
+
+    // Past 1 January, saved rows read during the 2025-2026 term stay held cleanly (even when
+    // read more than 7 days before 1 January) until the incoming term's roster arrives.
+    const heldAfterJan1 = placeDirectoryRows({
+      ...input,
+      today: '2027-01-05',
+      checkedAt: '2027-01-05T12:00:00.000Z',
+    });
+    expect(heldAfterJan1.holdings).toHaveLength(1);
+    expect(heldAfterJan1.holdings[0]).toMatchObject({
+      officeKey: 'anc-seat',
+      seatLabel: '1A01',
+      termEndedOn: '2027-01-01',
+    });
+  });
+
+  it('strips trailing Chairperson / Vice Chairperson roles and defers instead of returning not_found after 1 January', async () => {
+    const p = profile('1a');
+    const html = roster('1A', p.seats, [
+      'Avery Sample Chairperson',
+      'Jordan Fixture Vice Chairperson',
+    ]);
+    const rows = readAncProfile(html, p, today);
+    expect(rows?.find((r) => r.seat === '1A01')).toMatchObject({
+      holder: { full: 'Avery Sample', first: 'Avery', last: 'Sample' },
+      role: 'Chairperson',
+    });
+    expect(rows?.find((r) => r.seat === '1A02')).toMatchObject({
+      holder: { full: 'Jordan Fixture', first: 'Jordan', last: 'Fixture' },
+      role: 'Vice Chairperson',
+    });
+
+    const ctx = { today: '2027-01-02' } as RunContext;
+    const read = await readAncDirectory(ctx);
+    expect(read).toEqual({ kind: 'deferred', directory: 'dc-oanc' });
   });
 });

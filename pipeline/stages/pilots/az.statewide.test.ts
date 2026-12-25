@@ -264,7 +264,15 @@ describe('AZ statewide family', () => {
       'Arizona State Treasurer',
       'Arizona State Mine Inspector',
     ]) {
-      expect(dates(title), title).toEqual([...PARTISAN_2026, '2030-11-05 general']);
+      expect(dates(title), title).toEqual([
+        ...PARTISAN_2026,
+        '2030-07-23 primary democratic',
+        '2030-07-23 primary green',
+        '2030-07-23 primary libertarian',
+        '2030-07-23 primary no_labels',
+        '2030-07-23 primary republican',
+        '2030-11-05 general',
+      ]);
     }
     // The Lieutenant Governor runs on the governor nominee's ticket (art. 5, sec. 1(C)).
     expect(dates('Lieutenant Governor of Arizona')).toEqual([

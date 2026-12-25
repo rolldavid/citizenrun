@@ -43,6 +43,10 @@ export const COLORS: CanvasColors = {
   onHeroSecondary: 'c-on-hero-secondary',
   heroInk: 'c-hero-ink',
   posterBg: 'c-poster-bg',
+  posterStops: [
+    ['c-poster-start', 0],
+    ['c-poster-end', 1],
+  ],
   posterText: 'c-poster-text',
   posterTextSecondary: 'c-poster-text-secondary',
   lightText: 'c-light-text',

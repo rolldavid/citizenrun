@@ -1,6 +1,6 @@
 import type { CardContext } from '@citizenrun/cards';
 import type { FieldReportField, TFunction } from '@citizenrun/shared';
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
 import type { OfficeReadyData } from '@/features/office/view-models/office.types';
@@ -45,6 +45,14 @@ export function useOfficeSheets(): OfficePageActions {
   return actions;
 }
 
+type OpenSheet = 'sources' | 'proof' | 'steps' | 'report' | null;
+
+/** The sheet asked for takes the place of the one open; a footing that closes takes no other with it. */
+function nextSheet(now: OpenSheet, next: OpenSheet | 'proofClosed'): OpenSheet {
+  if (next === 'proofClosed') return now === 'proof' ? null : now;
+  return next;
+}
+
 /**
  * The four sheets of the office page and the way to them: the footing of one value (the page's one
  * C-FieldProofSheet, which every tile, row and result opens), the sources of a section, the filing
@@ -58,13 +66,13 @@ export function OfficeSheets({
   onScrollToBlock,
   children,
 }: OfficeSheetsProps): JSX.Element {
-  const [open, setOpen] = useState<'sources' | 'proof' | 'steps' | 'report' | null>(null);
+  const [open, setOpen] = useReducer(nextSheet, null);
   // Kept after the sheet closes, so its words stay while it leaves.
   const [shown, setShown] = useState<Shown>(NOTHING_SHOWN);
   const [proof, setProof] = useState<FieldProofProps | null>(null);
   // The field a report opened from a value's footing starts on.
   const [reportField, setReportField] = useState<FieldReportField | null>(null);
-  const { office, fieldReport, onOpenSource, onSignInToReport } = vm.data;
+  const { office, fieldReport, reportWaits, onOpenSource, onSignInToReport } = vm.data;
   // A report cannot be sent by a visitor, nor without a connection: the footing then offers none.
   const canReport = fieldReport !== null && !vm.stale;
 
@@ -87,7 +95,7 @@ export function OfficeSheets({
             }
           : null,
         onClose: () => {
-          setOpen((now) => (now === 'proof' ? null : now));
+          setOpen('proofClosed');
         },
       }),
       openSteps: () => {
@@ -98,15 +106,25 @@ export function OfficeSheets({
         setOpen('report');
       },
       scrollToBlock: onScrollToBlock,
-      tellSource: canReport
-        ? () => {
-            setReportField(null);
-            setOpen('report');
-          }
-        : onSignInToReport,
+      tellSource:
+        canReport || (reportWaits && onSignInToReport !== null)
+          ? () => {
+              setReportField(null);
+              setOpen('report');
+            }
+          : onSignInToReport,
     }),
-    [onScrollToBlock, onOpenSource, onSignInToReport, canReport],
+    [onScrollToBlock, onOpenSource, onSignInToReport, canReport, reportWaits],
   );
+
+  // A report asked for before it was known who is here is drawn once there is an account to send it
+  // from; where nobody is here, the press leads to sign-in.
+  const nobodyToReport = open === 'report' && fieldReport === null && !reportWaits;
+  useEffect(() => {
+    if (!nobodyToReport) return;
+    setOpen(null);
+    onSignInToReport?.();
+  }, [nobodyToReport, onSignInToReport]);
 
   const close = (): void => {
     setOpen(null);

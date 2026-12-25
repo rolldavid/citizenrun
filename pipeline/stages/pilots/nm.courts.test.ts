@@ -528,11 +528,15 @@ describe('New Mexico courts family', () => {
     ]) {
       expect(dates(officeTitled(LOS_ALAMOS, title).slug), title).toEqual([
         ...county,
+        '2030-06-04 primary democratic',
+        '2030-06-04 primary republican',
         '2030-11-05 general',
       ]);
     }
     expect(dates(officeTitled(LEA, 'Lea County Probate Judge').slug)).toEqual([
       ...county,
+      '2030-06-04 primary democratic',
+      '2030-06-04 primary republican',
       '2030-11-05 general',
     ]);
     // The district courts' 2028 seats follow § 1-26-5(B): divisions 2, 5, 8 … (the Fifth: 2, 5, 8,

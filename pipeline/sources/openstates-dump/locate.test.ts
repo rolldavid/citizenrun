@@ -9,6 +9,7 @@ import { createRecordsOpenstatesStage } from '../../records/openstates.ts';
 import { FIXTURE_BODIES, stubRecordsMethod } from '../../records/openstates.fixtures.ts';
 import type * as DataFilesModule from '../../lib/data-files.ts';
 import { DumpCursorSchema } from '../../records/rows.ts';
+import type { DumpCursor } from '../../records/rows.ts';
 import type { MemoryBucket } from '../../testing/memory-bucket.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { DumpNotFound, locateDump, previousMonth } from './locate.ts';
@@ -70,7 +71,7 @@ describe('the new dump and the cursor', () => {
 
   it('cursor not newer means nothing to do', async () => {
     const { ctx, transport, bucket } = await context(['2026-11']);
-    const cursor = {
+    const cursor: DumpCursor = {
       states: {
         NC: {
           dump_month: '2026-11',

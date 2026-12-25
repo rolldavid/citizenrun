@@ -19,16 +19,24 @@ export function stepOut({ studio, onBack }: PostStudioViewModel): void {
   else onBack();
 }
 
-type FrameProps = { vm: PostStudioViewModel; children: ReactNode };
+type FrameProps = {
+  vm: PostStudioViewModel;
+  /** The dialog waits behind another page (CreateDialogHost). */
+  behind?: boolean;
+  /** The dialog that stood while the code loaded gives its place to this one. */
+  takesOver?: boolean;
+  children: ReactNode;
+};
 
-function DialogFrame({ vm, children }: FrameProps): JSX.Element {
+function DialogFrame({ vm, behind = false, takesOver = false, children }: FrameProps): JSX.Element {
   const { t } = usePostT();
   const onClose = useGuardedClose(vm.confirmDiscard, () => {
     stepOut(vm);
   });
   return (
     <Dialog
-      open={true}
+      open={!behind}
+      takesOver={takesOver}
       size="media"
       title={t('post:create.title')}
       onClose={onClose}

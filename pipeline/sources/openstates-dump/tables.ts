@@ -380,7 +380,12 @@ export const DUMP_TABLES: readonly DumpTableSpec[] = [
     columns: ['vote_event_id', 'option', 'voter_name', 'voter_id'],
     readsRows: true,
   },
-  { table: 'opencivicdata_person', columns: ['id'], readsRows: true },
+  {
+    table: 'opencivicdata_person',
+    columns: ['id'],
+    optionalColumns: ['name', 'given_name', 'family_name'],
+    readsRows: true,
+  },
   { table: 'opencivicdata_personidentifier', columns: [], readsRows: false },
   {
     table: 'opencivicdata_votesource',

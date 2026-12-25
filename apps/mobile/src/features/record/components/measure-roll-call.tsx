@@ -16,11 +16,8 @@ export type MeasureRollCallProps = MeasureRollCallPresentation & {
 const ROW: ViewStyle = { paddingVertical: space.x3 };
 const UNDER: ViewStyle = { marginTop: space.x1 };
 const APART: ViewStyle = { marginTop: space.x2, alignItems: 'flex-start' };
-const LINK_ROW: ViewStyle = {
-  minHeight: size.target,
-  justifyContent: 'center',
-  marginTop: space.x1,
-};
+const LINK_ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const SOURCE_LINE = { role: 'meta', tone: 'secondary' } as const;
 
 /**
  * One roll call on a measure page: what the roll call says of itself, laid out with C-VoteRow's
@@ -90,12 +87,16 @@ export function MeasureRollCall({
         </View>
       )}
       {link === null ? null : (
-        <View style={LINK_ROW}>
-          <Text role="meta" tone="secondary">
-            <Link external={true} variant="inline" href={link.url} testID={`${testID}-link`}>
-              {link.label}
-            </Link>
-          </Text>
+        <View style={UNDER}>
+          <Link
+            external={true}
+            href={link.url}
+            row={LINK_ROW}
+            line={SOURCE_LINE}
+            testID={`${testID}-link`}
+          >
+            {link.label}
+          </Link>
         </View>
       )}
     </View>

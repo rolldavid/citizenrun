@@ -257,18 +257,14 @@ describe('Iowa counties fragment', () => {
     ] as const) {
       expect(electionDates(key, `${name} Auditor`)).toEqual(ELECTED_2028);
       expect(electionDates(key, `${name} Sheriff`)).toEqual(ELECTED_2028);
-      expect(electionDates(key, `${name} Treasurer`)).toEqual([
-        ...ELECTED_2026,
+      const elected2030 = [
+        ['2030-06-04', 'primary', 'democratic'],
+        ['2030-06-04', 'primary', 'republican'],
         ['2030-11-05', 'general', null],
-      ]);
-      expect(electionDates(key, `${name} Recorder`)).toEqual([
-        ...ELECTED_2026,
-        ['2030-11-05', 'general', null],
-      ]);
-      expect(electionDates(key, `${name} Attorney`)).toEqual([
-        ...ELECTED_2026,
-        ['2030-11-05', 'general', null],
-      ]);
+      ];
+      expect(electionDates(key, `${name} Treasurer`)).toEqual([...ELECTED_2026, ...elected2030]);
+      expect(electionDates(key, `${name} Recorder`)).toEqual([...ELECTED_2026, ...elected2030]);
+      expect(electionDates(key, `${name} Attorney`)).toEqual([...ELECTED_2026, ...elected2030]);
     }
   });
 
@@ -278,14 +274,19 @@ describe('Iowa counties fragment', () => {
     const story = (n: number) =>
       electionDates(STORY_COUNTY, `Story County Board of Supervisors, District ${String(n)}`);
     // Johnson County: every district in 2026; districts 2, 3 and 4 again in 2028.
-    expect(johnson(1)).toEqual([...ELECTED_2026, ['2030-11-05', 'general', null]]);
+    const elected2030 = [
+      ['2030-06-04', 'primary', 'democratic'],
+      ['2030-06-04', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
+    expect(johnson(1)).toEqual([...ELECTED_2026, ...elected2030]);
     expect(johnson(2)).toEqual([...ELECTED_2026, ...ELECTED_2028]);
     expect(johnson(4)).toEqual([...ELECTED_2026, ...ELECTED_2028]);
-    expect(johnson(5)).toEqual([...ELECTED_2026, ['2030-11-05', 'general', null]]);
+    expect(johnson(5)).toEqual([...ELECTED_2026, ...elected2030]);
     // Story County: every district in 2026; district 1 again in 2028 (the presidential cycle).
     expect(story(1)).toEqual([...ELECTED_2026, ...ELECTED_2028]);
-    expect(story(2)).toEqual([...ELECTED_2026, ['2030-11-05', 'general', null]]);
-    expect(story(3)).toEqual([...ELECTED_2026, ['2030-11-05', 'general', null]]);
+    expect(story(2)).toEqual([...ELECTED_2026, ...elected2030]);
+    expect(story(3)).toEqual([...ELECTED_2026, ...elected2030]);
     // Polk County's districts: no read source gives each district's years (D-923).
     for (let n = 1; n <= 5; n++) {
       expect(

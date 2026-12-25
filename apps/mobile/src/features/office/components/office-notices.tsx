@@ -46,11 +46,9 @@ function EndedNotice({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
             </View>
           )}
           {link === null ? null : (
-            <View style={SUCCESSOR_LINK}>
-              <Link href={link.href} testID={OFFICE_TEST_IDS.noticeSuccessor}>
-                <Text role="label">{link.label}</Text>
-              </Link>
-            </View>
+            <Link href={link.href} row={SUCCESSOR_LINK} testID={OFFICE_TEST_IDS.noticeSuccessor}>
+              <Text role="label">{link.label}</Text>
+            </Link>
           )}
           {source === null ? null : <SourceLink {...source} />}
         </>

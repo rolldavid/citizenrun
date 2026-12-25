@@ -59,6 +59,9 @@ export type HistoryStep = {
   proceed: () => void;
 };
 
+/** How a route that is a sheet at compact is presented to the navigator. */
+export type RouteSheetPresentation = 'formSheet' | 'transparentModal';
+
 export interface Links {
   // PM-links
   /** Opens an https URL outside the app: the system browser on phones, a new tab on the web.
@@ -89,6 +92,8 @@ export interface Links {
    *  true; for a press of the person's own, since nothing limits it. `path` is one safeInternalPath
    *  answered. Phones: returns false and does nothing. */
   loadAgain(path: string): boolean;
+  /** True on the web, where `subscribeKeyDown` hears the page's keys; false on phones. */
+  readonly keysSupported: boolean;
   /** Web: adds one `keydown` listener on `document`; the returned function removes it. Phones: never calls the
    *  listener and returns a function that does nothing. */
   subscribeKeyDown(listener: (event: PageKeyEvent) => void): Unsubscribe;
@@ -100,6 +105,10 @@ export interface Links {
   /** True on the web, where the visitor is not in the app; false in the phone apps, where the announcement bar
    *  and the app nudges never render. */
   readonly appPromotionSupported: boolean;
+  /** True on the web while this visitor can get the app: a phone whose own store has it, a desktop when either
+   *  store does; always in a build with no domain of its own. False in the phone apps. Nothing offers the app
+   *  where it is false. */
+  readonly appOffered: boolean;
   /** The target for a path of this app ('/office/x'); null in the phone apps. */
   appTarget(path: string): AppTarget | null;
   /** Web: navigates the page to a 'link' target, or to a server page of this origin by its path (a full page load).
@@ -138,6 +147,11 @@ export interface Links {
   /** Phones: the newest link the system opened the app with since its process began, one that came before any of
    *  the app's code ran included; null without one. Web: null, the page's address is its link. */
   readonly newestLink: () => string | null;
+
+  // ---- PM-links: the sheet of a route (D-972) ----
+  /** Phones: 'formSheet', the system's own sheet. Web: 'transparentModal', which leaves the page under the route
+   *  in place; the navigator draws no sheet there, so the route draws its own (06a RouteSheet). */
+  readonly routeSheet: { readonly presentation: RouteSheetPresentation };
 
   // ---- PM-links: the screen that starts again ----
   /** Android: keeps the page the app shows, in memory only, for a screen the system's view layer has given up

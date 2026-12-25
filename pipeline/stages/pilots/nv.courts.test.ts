@@ -382,24 +382,29 @@ describe('Nevada courts family', () => {
       ['2026-06-09', 'primary', null, ['nonpartisan', '2026-01-05', '2026-01-16', '17:00']],
       ['2026-11-03', 'general', null],
     ];
+    const elected2032 = [
+      ['2032-06-08', 'primary', null, ['nonpartisan', '2032-01-05', '2032-01-16', '17:00']],
+      ['2032-11-02', 'general', null],
+    ];
     expect(datesOf('Justice of the Nevada Supreme Court, Seat B')).toEqual([
       ...elected2026,
-      ['2032-11-02', 'general', null],
+      ...elected2032,
     ]);
     expect(datesOf('Justice of the Nevada Supreme Court, Seat D')).toEqual([
       ...elected2026,
-      ['2032-11-02', 'general', null],
+      ...elected2032,
     ]);
     expect(datesOf('Nevada District Court Judge, Eighth Judicial District, Department 32')).toEqual(
-      [...elected2026, ['2032-11-02', 'general', null]],
+      [...elected2026, ...elected2032],
     );
     expect(
       datesOf(
         'Nevada District Court Judge, Eighth Judicial District, Family Division, Department Z',
       ),
-    ).toEqual([...elected2026, ['2032-11-02', 'general', null]]);
+    ).toEqual([...elected2026, ...elected2032]);
     // Seats C, F and G were elected in 2024 for six years: next regular election is 2030.
     expect(datesOf('Justice of the Nevada Supreme Court, Seat C')).toEqual([
+      ['2030-06-11', 'primary', null, ['nonpartisan', '2030-01-07', '2030-01-18', '17:00']],
       ['2030-11-05', 'general', null],
     ]);
     // Seats A and E and the Court of Appeals, elected in 2022, are next up six years later.

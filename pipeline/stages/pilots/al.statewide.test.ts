@@ -321,9 +321,9 @@ describe('AL statewide family', () => {
     // The Seventh District elects first in November 2028 (§ 37-1-3(b)(3)b.); the Second in 2030,
     // after the window; the Act names no year for the others.
     expect(dates(stateOffice('Public Service Commissioner, District 7'))).toEqual(Y2028);
-    expect(dates(stateOffice('Public Service Commissioner, District 2'))).toEqual([
-      '2030-11-05 general',
-    ]);
+    expect(dates(stateOffice('Public Service Commissioner, District 2'))).toEqual(
+      cycle('2030-05-21', '2030-06-18', '2030-11-05'),
+    );
     for (const n of [1, 3, 4, 5, 6]) {
       expect(dates(stateOffice(`Public Service Commissioner, District ${String(n)}`))).toEqual([]);
     }
@@ -332,8 +332,9 @@ describe('AL statewide family', () => {
   it('elections follow the schedules', () => {
     // The executive officers are elected in 1902 and every fourth year (Const. § 114): 2026 only
     // in the window.
+    const y2030 = cycle('2030-05-21', '2030-06-18', '2030-11-05');
     for (const [, title] of EXECUTIVES) {
-      expect(dates(stateOffice(title)), title).toEqual([...Y2026, '2030-11-05 general']);
+      expect(dates(stateOffice(title)), title).toEqual([...Y2026, ...y2030]);
     }
     // The president was last elected statewide in 2024, before the window (§ 37-1-3(a)(2) as
     // amended: every four years from 1940 until 2028); the associates in 2022 and 2026.
@@ -343,11 +344,11 @@ describe('AL statewide family', () => {
     // The Legislature: 1906 and every fourth year (Const. § 46(a)), so 2026 only.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:01001').slug)).toEqual([
       ...Y2026,
-      '2030-11-05 general',
+      ...y2030,
     ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldl:01001').slug)).toEqual([
       ...Y2026,
-      '2030-11-05 general',
+      ...y2030,
     ]);
     // The seats in Congress: every even year.
     expect(dates(refOf((r) => r.district_key === 'tiger:cd:0101').slug)).toEqual([
@@ -357,7 +358,7 @@ describe('AL statewide family', () => {
     // The seat elected in 2026 also shows its next regular general, 2 November 2032 (D-940).
     expect(
       dates(refOf((r) => r.office_type_id === 'us-senate' && r.stagger[0]?.first === 2026).slug),
-    ).toEqual([...Y2026, '2032-11-02 general']);
+    ).toEqual([...Y2026, ...cycle('2032-03-02', '2032-03-30', '2032-11-02')]);
   });
 
   it('the 2026 papers of a state senator', () => {

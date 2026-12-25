@@ -551,6 +551,8 @@ export function latestSummaries(rows: Iterable<StateSummaryRow>): Map<string, St
 export type SecondSource = {
   /** The summaries' contributions less their unitemised lines, as filed. */
   readonly cents: number;
+  /** Sum of summary unitemised lines when at least one report states a non-negative unitemised figure, else null. */
+  readonly unitemisedCents: number | null;
   /** The latest summed report (by `periodTo`; ties: the greater report id in byte order). */
   readonly latest: StateSummaryRow;
   /** Every summed report, ascending. */
@@ -558,7 +560,7 @@ export type SecondSource = {
 };
 
 /**
- * The second source of a person's window (PIPE-money-state step 4, Totals check): over the summary
+ * The second source of a person's window (Totals check): over the summary
  * rows of `filerIds` whose `periodTo` lies in the window (as `inStateWindow` reads a row's date),
  * `contributionsCents` minus `unitemisedCents` (0 when the summary states none; never estimated).
  * Each report counts once, so two filers sharing a report add it once. Null with no such row.
@@ -570,6 +572,8 @@ export function secondSourceSum(
 ): SecondSource | null {
   const filers = new Set(filerIds);
   let cents = 0;
+  let unitemisedSum = 0;
+  let hasUnitemised = false;
   let latest: StateSummaryRow | null = null;
   const reportIds: string[] = [];
   for (const [reportId, row] of summaries) {
@@ -577,6 +581,10 @@ export function secondSourceSum(
       continue;
     }
     cents += row.contributionsCents - (row.unitemisedCents ?? 0);
+    if (row.unitemisedCents !== null) {
+      unitemisedSum += row.unitemisedCents;
+      hasUnitemised = true;
+    }
     reportIds.push(reportId);
     if (
       latest === null ||
@@ -586,7 +594,14 @@ export function secondSourceSum(
       latest = row;
     }
   }
-  return latest === null ? null : { cents, latest, reportIds: reportIds.sort(byteOrder) };
+  return latest === null
+    ? null
+    : {
+        cents,
+        unitemisedCents: hasUnitemised && unitemisedSum >= 0 ? unitemisedSum : null,
+        latest,
+        reportIds: reportIds.sort(byteOrder),
+      };
 }
 
 /** One `state_donor` entity per reviewed donor, with one name row per filed spelling. */

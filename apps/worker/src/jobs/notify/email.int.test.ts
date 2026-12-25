@@ -3,6 +3,7 @@ import {
   adminAlertRow,
   deadlineChangedRow,
   deadlineReminderRow,
+  governmentEndsRow,
   filingTracks,
   declarations,
   rateLimits,
@@ -808,6 +809,86 @@ describe('J-notify.email deadline emails', () => {
     expect(mailer.sent).toHaveLength(1);
     expect(skipsOf('deadline_reminder')).toEqual(['deadline_passed', 'not_declared']);
     expect(skipsOf('deadline_changed')).toEqual(['declaration_ended']);
+  });
+
+  describe('the end of a government', () => {
+    const LAW = 'https://laws.example.test/order';
+
+    async function endsScenario(options: ScenarioOptions = {}) {
+      brand.contacts = { ...FIXTURE_CONTACTS };
+      const db = getTestDb();
+      const { user, office, declaration } = await deadlineOffice(options);
+      const endOn = (day: string | null, sourceUrl: string | null = LAW) =>
+        db.execute(
+          sql`update jurisdictions set ended_on = ${day}::date,
+                     field_meta = ${JSON.stringify(sourceUrl === null ? {} : { ended_on: { source_url: sourceUrl } })}::jsonb
+              where id = ${office.jurisdictionId}::uuid`,
+        );
+      await endOn('2027-12-31');
+      const notification = await insertNotification(db, {
+        userId: user.id,
+        ...governmentEndsRow({
+          declarationId: declaration?.id ?? newId(),
+          officeId: office.id,
+          bundleId: newId(),
+        }),
+      });
+      const payload = { template: 'government_ends', notificationId: notification.id } as const;
+      return { user, office, declaration, endOn, payload };
+    }
+
+    it('is sent with its day, its source and the unsubscribe link of a changed deadline', async () => {
+      const { user, office, payload } = await endsScenario();
+      const { outcome, mailer } = await runJob(notifyEmail, payload, deadlineRun());
+      expect(outcome).toBe('completed');
+      const message = mailer.last(user.email ?? '');
+      expect(message?.subject).toBe(`The government of ${OFFICE_TITLE} ends on December 31, 2027`);
+      expect(message?.text).toContain(`Source: ${LAW}`);
+      expect(message?.text).toContain(`/office/${office.slug}/run`);
+      const token = UNSUBSCRIBE_HEADER.exec(message?.headers['List-Unsubscribe'] ?? '')?.[1];
+      const read = verifyToken(
+        testKeys(),
+        'unsubscribe',
+        decodeURIComponent(token ?? ''),
+        new Date(DEADLINE_NOW),
+      );
+      expect(read).toEqual({ u: user.id, t: 'deadline_changed' });
+      expect(lines('email.sent')).toEqual([
+        expect.objectContaining({ template: 'government_ends' }),
+      ]);
+    });
+
+    it('names nothing of a private run', async () => {
+      const { user, payload } = await endsScenario({ nameInAlerts: false });
+      const { mailer } = await runJob(notifyEmail, payload, deadlineRun());
+      const message = mailer.last(user.email ?? '');
+      expect(message?.subject).toBe(
+        "The government of an office you're running for has an end date",
+      );
+      expect(message?.text).not.toContain(OFFICE_TITLE);
+      expect(message?.text).not.toContain(LAW);
+    });
+
+    it('is not sent once the switch is off, the day is gone or the run is withdrawn', async () => {
+      const { user, declaration, endOn, payload } = await endsScenario();
+      const send = async () => (await runJob(notifyEmail, payload, deadlineRun())).mailer.sent;
+      await setSettings(user.id, { deadline_changed: { push: true, email: false } });
+      expect(await send()).toEqual([]);
+      await setSettings(user.id, {});
+      await endOn('2027-12-31', null);
+      expect(await send()).toEqual([]);
+      await endOn(null, null);
+      expect(await send()).toEqual([]);
+      await endOn('2027-12-31');
+      await endDeclaration(declaration?.id ?? null);
+      expect(await send()).toEqual([]);
+      expect(skipsOf('government_ends')).toEqual([
+        'opted_out',
+        'end_day_unknown',
+        'end_day_unknown',
+        'declaration_ended',
+      ]);
+    });
   });
 
   it('a reminder whose deadline no row states any more is not emailed', async () => {

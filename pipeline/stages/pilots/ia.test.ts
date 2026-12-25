@@ -442,10 +442,15 @@ describe('Iowa, the merged template', () => {
       null,
       [['independent', '2030-02-25', '2030-06-04']],
     ];
+    const state2030: ElectionRow[] = [
+      ['2030-06-04', 'primary', 'democratic', [['party_primary', '2030-02-25', '2030-03-15']]],
+      ['2030-06-04', 'primary', 'republican', [['party_primary', '2030-02-25', '2030-03-15']]],
+      general2030,
+    ];
     // The Governor: 2026 (every fourth year from 2022, Iowa Code 39.9).
     expect(elections(capture('statewide'), STATE, 'Governor of Iowa')).toEqual([
       ...STATE_2026,
-      general2030,
+      ...state2030,
     ]);
     // The Lieutenant Governor is nominated at the party's state convention (43.123): the general
     // only, with the petition track.
@@ -470,13 +475,18 @@ describe('Iowa, the merged template', () => {
       null,
       [['independent', '2030-03-04', '2030-06-04']],
     ];
+    const county2030: ElectionRow[] = [
+      ['2030-06-04', 'primary', 'democratic', [['party_primary', '2030-03-04', '2030-03-22']]],
+      ['2030-06-04', 'primary', 'republican', [['party_primary', '2030-03-04', '2030-03-22']]],
+      countyGeneral2030,
+    ];
     expect(elections(counties, POLK, 'Polk County Treasurer')).toEqual([
       ...COUNTY_2026,
-      countyGeneral2030,
+      ...county2030,
     ]);
     expect(elections(counties, POLK, 'Polk County Attorney')).toEqual([
       ...COUNTY_2026,
-      countyGeneral2030,
+      ...county2030,
     ]);
     expect(elections(counties, POLK, 'Polk County Sheriff')).toEqual(COUNTY_2028);
     expect(elections(counties, POLK, 'Polk County Auditor')).toEqual(COUNTY_2028);

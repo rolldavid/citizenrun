@@ -144,7 +144,12 @@ describe('Rhode Island merged template', () => {
     expect(run.expand.jurisdictions.filter((j) => j.kind === 'county')).toEqual([]);
     // The eighth Tuesday falls the day after Labor Day in 2026, so the primary
     // moves to Wednesday under § 17-15-1. The Governor has a four-year term.
-    expect(datesOf(run, STATE, GOVERNOR)).toEqual([...PRIMARY_AND_GENERAL, '2030-11-05 general']);
+    expect(datesOf(run, STATE, GOVERNOR)).toEqual([
+      ...PRIMARY_AND_GENERAL,
+      '2030-09-10 primary democratic',
+      '2030-09-10 primary republican',
+      '2030-11-05 general',
+    ]);
     expect(tracksOn(run, STATE, GOVERNOR, '2026-09-09', 'primary')).toEqual([
       ['party_primary', '2026-06-22', '2026-07-10', '2026-06-24', '16:00'],
     ]);
@@ -163,7 +168,12 @@ describe('Rhode Island merged template', () => {
       false,
       'parent_fallback:census:112811:ward-1',
     ]);
-    expect(datesOf(city, PROVIDENCE, ward)).toEqual([...PRIMARY_AND_GENERAL, '2030-11-05 general']);
+    expect(datesOf(city, PROVIDENCE, ward)).toEqual([
+      ...PRIMARY_AND_GENERAL,
+      '2030-09-10 primary democratic',
+      '2030-09-10 primary republican',
+      '2030-11-05 general',
+    ]);
     const courts = family('courts');
     expect(rows(courts, TIVERTON)).toContainEqual([
       JUDGE,

@@ -17,7 +17,7 @@ import {
 } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
 import { askForAccount } from '@/lib/pending-action';
-import { useSessionPresence } from '@/lib/session-state';
+import { useAssumedPresence, useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { useViewerPresence } from '@/lib/viewer';
@@ -104,6 +104,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
   const issues = useIssues();
   // 'absent' and 'unknown' (before the session is read) both count as signed out here.
   const signedIn = useSessionPresence() === 'present';
+  const reportWaits = useAssumedPresence() === 'unknown';
   const toggles = useOfficeToggles();
   const { run, pendingOfficeId } = useRunOffice();
   const officeId = office.data?.id ?? null;
@@ -300,6 +301,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
           meta: mapStyle.data,
           issues: issues.data,
           signedIn,
+          reportWaits,
           allCandidates: candidates.items,
           fieldReport: report,
           open: { part: openPart, person: openPerson },

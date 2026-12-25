@@ -268,6 +268,12 @@ describe('South Dakota, the merged template', () => {
       ['2026-07-28', 'primary_runoff', 'libertarian'],
       ['2026-07-28', 'primary_runoff', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-06-04', 'primary', 'democratic'],
+      ['2030-06-04', 'primary', 'libertarian'],
+      ['2030-06-04', 'primary', 'republican'],
+      ['2030-07-30', 'primary_runoff', 'democratic'],
+      ['2030-07-30', 'primary_runoff', 'libertarian'],
+      ['2030-07-30', 'primary_runoff', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     // The 2026 calendar: petitions by March 31; independent certificates by April 28.
@@ -388,6 +394,7 @@ describe('South Dakota, the merged template', () => {
     ]);
     // The circuits are elected in 2022 and 2030, outside the window.
     expect(datesOf(r, STATE, 'South Dakota Circuit Court Judge, Second Circuit')).toEqual([
+      ['2030-06-04', 'primary', null],
       ['2030-11-05', 'general', null],
     ]);
   });
@@ -446,6 +453,9 @@ describe('South Dakota, the merged template', () => {
     for (const office of ['Sheriff', 'Auditor', 'Register of Deeds']) {
       expect(datesOf(counties, MINNEHAHA_COUNTY, `Minnehaha County ${office}`), office).toEqual([
         ...ELECTED_2026,
+        ['2030-06-04', 'primary', 'democratic'],
+        ['2030-06-04', 'primary', 'libertarian'],
+        ['2030-06-04', 'primary', 'republican'],
         ['2030-11-05', 'general', null],
       ]);
     }

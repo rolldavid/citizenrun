@@ -7,6 +7,7 @@ import { groundFinding, isQuoteGrounded, textKeys } from '../../../extract/groun
 import type { CanonicalValue } from '../../../extract/canonical.ts';
 import type { GoverningBodyRole } from '../../../crawl/registry-schema.ts';
 import { holderName } from '../../../sources/state-local-rosters/types.ts';
+import { parseSchoolBoardLines } from '../../../sources/state-local-rosters/school-board-lines.ts';
 import { looksPersonal } from '@citizenrun/shared';
 import { cmsFamilyToken, detectCmsFamily } from './cms.ts';
 import type { CmsFamily } from './cms.ts';
@@ -270,7 +271,70 @@ export function readBodyPage(page: {
       }
     }
   }
-  const resolvedMembers = winnerKeyMembers.length > 0 ? winnerKeyMembers : primaryMembers;
+  const schoolLineMembers: BodyMember[] = [];
+  if (
+    primaryMembers.length === 0 &&
+    winnerKeyMembers.length === 0 &&
+    !list.tooMany &&
+    (page.role === 'members' || page.role === 'home') &&
+    page.schoolBoard !== undefined &&
+    !/<th\b/iu.test(page.html) &&
+    !/\b(?:term(?:\s+of\s+office)?\s*(?::|\b(?:ends?|expires?|expiration|through|thru)\b)|expires?\b)/iu.test(
+      text,
+    )
+  ) {
+    const parsedLines = parseSchoolBoardLines(page.html, { today: page.today });
+    const hasExplicitMemberHeading =
+      /\b(?:(?:school |governing )?board(?: of (?:education|trustees|directors))?|school committee)\s+(?:members|roster)\b|\bboard members\b/iu.test(
+        text,
+      );
+    const hasStaffOfficerRole = parsedLines.members.some((m) =>
+      /\b(?:secretary|treasurer|clerk)\b/iu.test(m.roleLine),
+    );
+    const offsetCardsValid =
+      parsedLines.mode !== 'offset' ||
+      hasExplicitMemberHeading ||
+      (/\b(?:school board|governing board|school committee|board of (?:education|school directors|school trustees|trustees|directors)|boe|board members|school district|trustees?)\b/iu.test(
+        text,
+      ) &&
+        parsedLines.members.every(
+          (m) => m.seat === null && /\b(?:board|trustee|director|committee)\b/iu.test(m.roleLine),
+        ));
+    if (
+      parsedLines.status === 'ok' &&
+      parsedLines.members.length === page.schoolBoard.seats &&
+      (!hasStaffOfficerRole || hasExplicitMemberHeading) &&
+      offsetCardsValid
+    ) {
+      for (const member of parsedLines.members) {
+        const quoteCandidate = isQuoteGrounded(`${member.name} ${member.roleLine}`, keys)
+          ? `${member.name} ${member.roleLine}`
+          : member.name;
+        if (looksPersonal(quoteCandidate) || !isQuoteGrounded(quoteCandidate, keys)) continue;
+        schoolLineMembers.push({
+          family: 'school_board',
+          name: member.holder,
+          role: roleOfTitle(member.roleLine, member.seat) ?? 'member',
+          title: member.roleLine,
+          seat: member.seat,
+          termStart: null,
+          termEnd: null,
+          memberPage: null,
+          quote: quoteCandidate,
+          termQuote: null,
+        });
+      }
+      if (schoolLineMembers.length !== parsedLines.members.length) {
+        schoolLineMembers.length = 0;
+      }
+    }
+  }
+  const resolvedMembers =
+    winnerKeyMembers.length > 0
+      ? winnerKeyMembers
+      : schoolLineMembers.length > 0
+        ? schoolLineMembers
+        : primaryMembers;
   if (page.role === 'members' && resolvedMembers.length === 0 && !list.tooMany) {
     bump('body_no_members');
     bumpCms('body_no_members');
@@ -307,7 +371,11 @@ export function readBodyPage(page: {
     role: page.role,
     cmsFamily,
     family:
-      winnerKeyMembers.length > 0 ? 'winner_key' : school.length ? 'school_board' : list.family,
+      winnerKeyMembers.length > 0
+        ? 'winner_key'
+        : school.length > 0 || schoolLineMembers.length > 0
+          ? 'school_board'
+          : list.family,
     members: resolvedMembers,
     findings: kept.filter((f) => f.group === null || !failedGroups.has(f.group)),
     counts,

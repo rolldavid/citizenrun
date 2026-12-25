@@ -28,7 +28,11 @@ import {
 } from './apple.ts';
 import type { AppleIdClaims } from './apple.ts';
 import { consumeNonce } from './nonces.ts';
-import { applyExistingIdentity, resolveIdentity } from './resolve-identity.ts';
+import {
+  applyExistingIdentity,
+  resolveIdentity,
+  resolveIdentityForWrite,
+} from './resolve-identity.ts';
 import { checkCreationPreconditions, createUserWithIdentity, creationFlagsOf } from './sign-up.ts';
 
 // The app's return path; the scheme in front of it comes from the brand module only (E-AUTH-05).
@@ -198,7 +202,7 @@ export async function appleCallback(
         throw new ApiError('nonce_invalid');
       }
       for (let attempt = 1; attempt <= MAX_RESOLUTIONS; attempt += 1) {
-        const current = await resolveIdentity(tx, identity, deps.keyRing);
+        const current = await resolveIdentityForWrite(tx, identity, deps.keyRing);
         if (current.kind === 'refused') {
           throw new ApiError(current.code);
         }

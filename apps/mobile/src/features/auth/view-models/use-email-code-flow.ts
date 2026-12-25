@@ -100,7 +100,8 @@ export function useEmailCodeFlow(options: {
         dispatch({ type: 'codeRefused', code: refused });
         return;
       }
-      if (intent === 'add_email' && refused === 'email_in_use') {
+      // The address cannot be added; another one can.
+      if (intent === 'add_email' && (refused === 'email_in_use' || refused === 'account_banned')) {
         dispatch({ type: 'changeEmail' });
         dispatch({ type: 'emailFailed', code: refused, retryAfterSeconds: null });
         return;

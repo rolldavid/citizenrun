@@ -376,21 +376,41 @@ describe('thumbnail checks', () => {
     expect(placedGroups(root)[0]?.props.transform).toBe('translate(313 237) scale(0.454)');
   });
 
-  it('a title takes two lines at most, and never leaves a number alone', () => {
+  it('a title cuts no word, and never leaves a number alone', () => {
     const lines = (title: string): string[] =>
       layoutTileTitle(title, 756).lines.map((line) => line.text);
     expect(lines('County Treasurer')).toEqual(['County Treasurer']);
     expect(lines('State House, District 41')).toEqual(['State House,', 'District 41']);
     const long = lines('Fixture Regional Water and Sanitation District Board Members');
-    expect(long).toHaveLength(2);
-    expect(long[1]?.endsWith('…')).toBe(true);
-    // Two seats of one body are told apart: the cut falls before the last part.
-    expect(lines('Fixture Riverbend County Commission, District 4')[1]).toBe('District 4');
+    expect(long).toEqual(['Fixture Regional Water', 'and Sanitation District', 'Board Members']);
+    expect(lines('State Representative, District 30')).toEqual([
+      'State Representative,',
+      'District 30',
+    ]);
+    expect(lines('U.S. Representative, District 4')).toEqual([
+      'U.S. Representative,',
+      'District 4',
+    ]);
+    expect(lines('U.S. Representative, Congressional District 12')).toEqual([
+      'U.S. Representative,',
+      'Congressional District 12',
+    ]);
+    // Two seats of one body are told apart: the cut falls before the last part, after a whole word.
+    expect(
+      lines(
+        'Fixture Riverbend and Upper Valley Consolidated School District Board of Education, District 4',
+      ),
+    ).toEqual(['Fixture Riverbend and', 'Upper Valley…', 'District 4']);
     // One word too long for the line is cut and stays one line.
     expect(lines('W'.repeat(40))).toHaveLength(1);
-    // Two lines leave the figure its air: the place ends over the figure's capitals.
-    const { under } = layoutTileTitle('State House, District 41', 756);
-    expect(under).toBeLessThan(1285 - CAP_HEIGHT * CANVAS.type.gridTile.figure.max - 40);
+    // Two lines and three leave the figure its air: the place ends over the figure's capitals.
+    for (const title of [
+      'State House, District 41',
+      'Fixture Regional Water and Sanitation District Board Members',
+    ]) {
+      const { under } = layoutTileTitle(title, 756);
+      expect(under, title).toBeLessThan(1285 - CAP_HEIGHT * CANVAS.type.gridTile.figure.max - 40);
+    }
   });
 
   it('every word keeps to the margins', () => {
@@ -713,7 +733,18 @@ describe('checks of the other kinds', () => {
     const model = { ...ofKind(kindModelOf('poster'), 'poster'), issueId: TILE_ISSUE };
     const root = canvasOf(model);
     const rects = elementsOf([root], Rect).map((rect) => rect.props);
-    expect(rects[0]).toEqual({ x: 0, y: 0, width: 1080, height: 1350, fill: 'c-poster-bg' });
+    const [ground] = elementsOf([root], 'linearGradient');
+    expect(rects[0]).toEqual({
+      x: 0,
+      y: 0,
+      width: 1080,
+      height: 1350,
+      fill: `url(#${String(ground?.props.id)})`,
+    });
+    expect(elementsOf(ground?.children ?? [], 'stop').map((stop) => stop.props.stopColor)).toEqual([
+      'c-poster-start',
+      'c-poster-end',
+    ]);
     expect(rects[1]).toMatchObject({ x: 760, y: 0, width: 320, height: 320 });
     expect(String(rects[1]?.fill)).toMatch(/^url\(#/);
     // The plate, then the tile with the light theme's pair in both themes.
@@ -757,8 +788,8 @@ describe('checks of the other kinds', () => {
     ]);
     const [district] = elementsOf([placedGroups(root)[1] ?? root], 'path');
     expect(district?.props).toMatchObject({ fill: 'c-poster-text' });
-    // A poster's thumbnail draws no gradient but its glow.
-    expect(elementsOf([root], 'linearGradient')).toEqual([]);
+    // A poster's thumbnail draws its ground's gradient and its glow, and no other.
+    expect(elementsOf([root], 'linearGradient')).toHaveLength(1);
   });
 
   it('a poster is the same in both themes', () => {
@@ -798,9 +829,12 @@ describe('checks of the other kinds', () => {
     expect(placedGroups(root).map((group) => group.props.transform)).toEqual([
       `translate(668 728) scale(${String(Math.round(((374 - 56) / 96) * 1000) / 1000)})`,
     ]);
-    expect(elementsOf([root], 'linearGradient')).toEqual([]);
+    // The ground's gradient alone: the drawing's body is flat.
+    expect(elementsOf([root], 'linearGradient')).toHaveLength(1);
     const markup = markupOfModel(model, 'dark');
-    expect(markup).toContain(CARD_COLORS.dark.posterBg);
+    for (const [stop] of CARD_COLORS.dark.posterStops) {
+      expect(markup).toContain(`stop-color="${stop}"`);
+    }
     expect(markup).not.toContain(CARD_COLORS.dark.surface);
   });
 

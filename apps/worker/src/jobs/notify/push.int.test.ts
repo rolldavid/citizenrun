@@ -20,6 +20,7 @@ import {
   captureLogs,
   getTestDb,
   insertBlock,
+  insertComment,
   insertConversation,
   insertDeclaration,
   insertElection,
@@ -30,6 +31,7 @@ import {
   insertNotification,
   insertOffice,
   insertPerson,
+  insertPost,
   insertPushToken,
   insertUser,
 } from '@citizenrun/db/testing';
@@ -124,8 +126,10 @@ function reminderTarget(officeId: string, closesOn = '2027-03-16') {
   };
 }
 
-function declarationTarget(officeId: string) {
-  return { type: 'declaration', id: newId(), office_id: officeId };
+/** The target of a public run, which Activity lists while the run stands. */
+async function declarationTarget(officeId: string) {
+  const run = await insertDeclaration(getTestDb(), { officeId, public: true });
+  return { type: 'declaration', id: run.id, office_id: officeId };
 }
 
 async function row(
@@ -295,7 +299,7 @@ describe('J-notify.push', () => {
     const notification = await row(
       user.id,
       'public_declaration',
-      declarationTarget(target.id),
+      await declarationTarget(target.id),
       GROUP_NIGHT,
       {
         actorId: actor.id,
@@ -319,7 +323,7 @@ describe('J-notify.push', () => {
     const notification = await row(
       user.id,
       'public_declaration',
-      declarationTarget(target.id),
+      await declarationTarget(target.id),
       GROUP_NIGHT,
       {
         actorId: actor.id,
@@ -350,7 +354,7 @@ describe('J-notify.push', () => {
     const notification = await row(
       user.id,
       'public_declaration',
-      declarationTarget(target.id),
+      await declarationTarget(target.id),
       GROUP_NIGHT,
       {
         actorId: actor.id,
@@ -402,7 +406,7 @@ describe('J-notify.push', () => {
     const declared = await row(
       user.id,
       'public_declaration',
-      declarationTarget(target.id),
+      await declarationTarget(target.id),
       GROUP_NIGHT,
       {
         actorId: actor.id,
@@ -426,7 +430,7 @@ describe('J-notify.push', () => {
       await token(user.id, 'America/Los_Angeles');
       const push = new FakePush();
 
-      await row(user.id, 'public_declaration', declarationTarget(target.id), GROUP_NIGHT, {
+      await row(user.id, 'public_declaration', await declarationTarget(target.id), GROUP_NIGHT, {
         actorId: actor.id,
       });
       await run(group(user.id), GROUP_NIGHT, push);
@@ -561,7 +565,7 @@ describe('J-notify.push', () => {
     const declared = await row(
       user.id,
       'public_declaration',
-      declarationTarget(target.id),
+      await declarationTarget(target.id),
       GROUP_NIGHT,
       {
         actorId: actor.id,
@@ -705,6 +709,11 @@ function groupOf(userId: string, type: 'like' | 'comment' | 'reply' | 'follow' |
   return { kind: 'group', userId, type, sessionIds: null } as const;
 }
 
+/** A live post of the user, by id. */
+async function postOf(authorId: string): Promise<string> {
+  return (await insertPost(getTestDb(), { authorId })).id;
+}
+
 const SOCIAL_DAY = GROUP_NIGHT.slice(0, 10);
 
 // An instant shortly before the group clock, so rows of one case have ordered ids.
@@ -719,7 +728,7 @@ describe('J-notify.push, the social and account notice types', () => {
     await token(user.id, 'America/Los_Angeles');
     const blocked = await recipient({ handle: 'fixture_blocked' });
     const other = await recipient({ handle: 'fixture_other' });
-    const postId = newId();
+    const postId = await postOf(user.id);
     const blockedLike = await stored(
       user.id,
       likeRow({ postId, actorId: blocked.id, utcDate: SOCIAL_DAY }),
@@ -762,7 +771,7 @@ describe('J-notify.push, the social and account notice types', () => {
     await token(user.id, 'America/Los_Angeles');
     const a = await recipient({ handle: 'fixture_a' });
     const b = await recipient({ handle: 'fixture_b' });
-    const postId = newId();
+    const postId = await postOf(user.id);
     const day = '2026-03-01';
     // Three likes by two actors on one post (A's on two days), B's the newest.
     await stored(user.id, likeRow({ postId, actorId: a.id, utcDate: day }), minutesBefore(3));
@@ -799,7 +808,7 @@ describe('J-notify.push, the social and account notice types', () => {
     );
     await stored(
       other.id,
-      likeRow({ postId: newId(), actorId: b.id, utcDate: SOCIAL_DAY }),
+      likeRow({ postId: await postOf(other.id), actorId: b.id, utcDate: SOCIAL_DAY }),
       minutesBefore(1),
     );
     await run(groupOf(other.id, 'like'), GROUP_NIGHT, push);
@@ -927,14 +936,17 @@ describe('J-notify.push, the social and account notice types', () => {
     const user = await recipient();
     await token(user.id, 'America/Los_Angeles');
     const actor = await recipient({ handle: 'fixture_actor' });
-    const postId = newId();
-    const commentId = newId();
+    const postId = await postOf(user.id);
+    const comment = { postId, authorId: actor.id };
+    const commentId = (await insertComment(getTestDb(), comment)).id;
+    const answer = { ...comment, parentId: commentId };
+    const replyId = (await insertComment(getTestDb(), answer)).id;
     const push = new FakePush();
     const singles = [
       likeRow({ postId, actorId: actor.id, utcDate: SOCIAL_DAY }),
       commentRow({ commentId, postId, actorId: actor.id, utcDate: SOCIAL_DAY }),
       replyRow({
-        replyId: newId(),
+        replyId,
         postId,
         parentId: commentId,
         actorId: actor.id,
@@ -977,7 +989,7 @@ describe('J-notify.push, the social and account notice types', () => {
     const actor = await recipient({ handle: 'fixture_actor' });
     await stored(
       user.id,
-      likeRow({ postId: newId(), actorId: actor.id, utcDate: SOCIAL_DAY }),
+      likeRow({ postId: await postOf(user.id), actorId: actor.id, utcDate: SOCIAL_DAY }),
       GROUP_NIGHT,
     );
     const capture = createCapturePushClient();

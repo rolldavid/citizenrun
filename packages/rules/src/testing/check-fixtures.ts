@@ -208,7 +208,7 @@ const SHA256 = /^[0-9a-f]{64}$/;
 
 /**
  * A fixture's partial office as an OfficeRef: reading a key the fixture did not state throws, naming
- * the case and the key, except `derivedCycle`, which is null when the fixture does not state it.
+ * the case and the key, except `derivedCycle` and `jurisdictionKey`, which are null when omitted.
  */
 export function fixtureOffice(state: string, office: FixtureOffice, caseId: string): OfficeRef {
   const result: Record<string, unknown> = {};

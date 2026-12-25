@@ -793,6 +793,7 @@ describe('WA statute powers and trial courts', () => {
       ).toEqual([
         ['2026-08-04', 'primary'],
         ['2026-11-03', 'general'],
+        ['2030-08-06', 'primary'],
         ['2030-11-05', 'general'],
       ]);
       const general = elections.find((e) => e.kind === 'general');

@@ -10,14 +10,14 @@ export const CANVAS = {
   margin: 66,
   measure: 948, // 1080 - 2 x 66
   heroMinHeight: 640, // office page hero
-  preview: { width: 1200, height: 630, canvasWidth: 504 }, // D-274; 504 = 630 x 1080 / 1350
+  preview: { width: 1200, height: 630 }, // D-274
   minType: 40,
   thumbnailMinType: 72, // smallest type on a feed canvas and on a thumbnail
   // False only when a phone draws tracked text unlike the server.
   trackingEnabled: false, // D-837: Android shifts tracked text by half its spacing
   photoSlotEnabled: false, // the photo variant: off until the ten-portrait test passes
   track: { number: -0.03, title: -0.02, statement: -0.025, headline: -0.02, caps: 0.04 }, // em
-  stroke: { keyline: 3, pager: 4, thumbRule: 5, previewRule: 2 },
+  stroke: { keyline: 3, pager: 4, thumbRule: 5 },
   // The rx of each rounded rectangle; a pill of another height takes half its height.
   radius: {
     tile: 18,
@@ -49,6 +49,8 @@ export const CANVAS = {
       [76, 3],
       [64, 3],
       [64, 4],
+      [60, 4],
+      [50, 5],
     ],
     // line step round(size x 0.96)
     statement: [
@@ -119,13 +121,31 @@ export const CANVAS = {
     },
     // A picture-led tile of the grid: its title, the figure at its foot, every other word, and the
     // initials that stand where a person has no photo.
-    gridTile: { title: 93, figure: { min: 96, max: 134 }, words: 72, initials: 238 },
+    // The last step of its title is the size of its other words, the smallest a cell can show.
+    gridTile: {
+      title: [
+        [93, 2],
+        [88, 2],
+        [79, 3],
+        [72, 3],
+      ],
+      name: [
+        [93, 2],
+        [79, 2],
+      ],
+      figure: { min: 96, max: 134 },
+      words: 72,
+      initials: 238,
+    },
     share: { caution: 42, wordmarkCap: 44, link: 40 },
     preview: {
       wordmarkCap: 30,
       title: [
         [64, 3],
         [52, 3],
+        [46, 3],
+        [42, 3],
+        [38, 4],
       ],
       place: 34,
       handle: 30,

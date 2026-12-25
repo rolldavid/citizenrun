@@ -40,6 +40,8 @@ export type OfficeBuildInput = {
   now: Date;
   issues: readonly Issue[];
   signedIn: boolean;
+  /** Who is here is not known yet. */
+  reportWaits?: boolean;
   allCandidates: readonly OfficeCandidateView[] | null; // every E-OFF-02 item once "Show all" ran and the last page arrived, else null
   fieldReport: FieldReportState;
   /** The win part and the person row the viewer has open. */
@@ -323,6 +325,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
         : null,
     onSignInToReport:
       signedIn || sentOrNull(office.endedOn) !== null ? null : callbacks.onSignInToReport,
+    reportWaits: input.reportWaits ?? false,
     onOpenSource: callbacks.onOpenSource,
     onOpenContact: callbacks.onOpenContact,
     onRefresh: callbacks.onRefresh,

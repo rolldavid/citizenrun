@@ -253,4 +253,61 @@ describe('verified board sizes', () => {
     expect(out.offices[0]?.seats).toBe(1);
     expect(out.offices[0]?.field_meta.seats?.quote).toBeNull();
   });
+
+  it('clears seats_known when graduating an unsized office to multiple seats', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.gov/board' }],
+        sizes: [
+          {
+            state: 'AL',
+            unit_key: 'census:010001',
+            office_type_id: 'city-council',
+            seats: 5,
+            basis: 'statute_fixed',
+            source: 0,
+            derived_from: 'The council consists of five members.',
+            arrangement: 'at_large',
+            grade: 'A',
+          },
+        ],
+        removals: [],
+      },
+      'AL',
+    );
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-25T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'al-fixture-city-council',
+          slug: 'al-fixture-city-council',
+          jurisdiction_key: 'census:010001',
+          office_type_id: 'city-council',
+          placeholder: false,
+          seats: 1,
+          body_size: null,
+          seats_known: false,
+          seat_count_known: false,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'al-fixture-city-council',
+          jurisdiction_key: 'census:010001',
+          office_type_id: 'city-council',
+          seats: 1,
+          body_size: null,
+          seat_count_known: false,
+        }),
+      ],
+      officePowers: [],
+    });
+    expect(out.sized).toBe(1);
+    expect(out.offices[0]?.seats).toBe(5);
+    expect(out.offices[0]?.body_size).toBe(5);
+    expect(out.offices[0]?.seats_known).toBeUndefined();
+    expect(out.offices[0]?.seat_count_known).toBeUndefined();
+  });
 });

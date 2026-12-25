@@ -1,7 +1,7 @@
-import type { SearchResult } from '@citizenrun/shared';
+import type { ErrorCode, SearchResult } from '@citizenrun/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, screen } from '@testing-library/react';
-import { createElement } from 'react';
+import { createElement, useSyncExternalStore } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,8 +12,8 @@ import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import type { PickedPhoto } from '@/platform/upload';
-import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
-import type { ApiStub } from '@/test/api-stub';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, StubReply } from '@/test/api-stub';
 import { linksFake } from '@/test/platform/links';
 import { uploadFake } from '@/test/platform/upload';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -23,9 +23,11 @@ import { useFullScreen } from '@/ui/shells/full-screen';
 
 import { loadStudio } from '../components/studio-loader';
 import { postUpload } from '../data/post-upload';
+import { CreateDialog } from '../screens/create-dialog';
 import { CreateScreen } from '../screens/create-screen';
 
-// Create as a phone holds it: one screen, mounted once, that every post of a session is made on.
+// Create over a session. A phone holds one screen, mounted once, that every post is made on; a wider
+// window holds a dialog, which waits behind the page it was not opened on.
 
 // The image library does not load in this environment: this stands in for the view a photo is
 // drawn with.
@@ -58,6 +60,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 }));
 
 let stub: ApiStub;
+let refusal: StubReply | null = null;
 
 function photo(n: number): PickedPhoto {
   return {
@@ -121,12 +124,28 @@ const posts = () =>
     .filter((request) => request.method === 'POST' && request.path === '/v1/posts')
     .map((request) => request.body);
 
+/** Makes E-POST-01 refuse the first post, and take every later one. */
+function refuseFirst(status: number, code: ErrorCode): void {
+  refusal = apiError(status, code);
+}
+
+/** The upload once it has failed. */
+async function untilRefused() {
+  await vi.waitFor(() => {
+    expect(postUpload.getState()?.status).toBe('failed');
+  });
+  const state = postUpload.getState();
+  if (state?.status !== 'failed') throw new Error('expected a refused post');
+  return state;
+}
+
 beforeAll(async () => {
   await loadStudio();
 }, 60_000);
 
 beforeEach(() => {
   setViewport(390, 844);
+  refusal = null;
   stub = installApiStub([
     {
       method: 'POST',
@@ -147,6 +166,9 @@ beforeEach(() => {
       method: 'POST',
       path: '/v1/posts',
       reply: (request) => {
+        const refused = refusal;
+        refusal = null;
+        if (refused !== null) return refused;
         const body = request.body as { id: string }; // the stub hands the parsed JSON body
         return json(201, fixturePost({ id: body.id, status: 'processing' }));
       },
@@ -232,6 +254,81 @@ describe('Create on a phone, over a session', () => {
     });
   });
 
+  it('a refused post is edited from the row with everything as it was, and sent again', async () => {
+    await open();
+    refuseFirst(422, 'links_not_allowed');
+    await toDetails(1);
+    fireEvent.change(caption(), { target: { value: 'See example.org' } });
+    press('post.tag-row');
+    fireEvent.change(await screen.findByTestId('post.tag-office-search'), {
+      target: { value: 'fixture' },
+    });
+    fireEvent.click(await screen.findByTestId('post.tag-office-office'));
+    press('post.tag-sheet-grabber');
+    press('post.submit');
+    front(false);
+    (await untilRefused()).onEdit?.();
+
+    front(true);
+    expect(caption().value).toBe('See example.org');
+    expect(has('post.tags-chosen')).toBe(true);
+    // The row is gone, and the post can be sent.
+    expect(postUpload.getState()).toBeNull();
+    // The slide can still be worked on, and nothing it needs was freed.
+    press('post.back');
+    await screen.findByTestId('post.crop-confirm');
+    expect(document.querySelectorAll('[data-photo]').length).toBeGreaterThan(0);
+    press('post.crop-confirm');
+    await screen.findByTestId('post.caption-field');
+    fireEvent.change(caption(), { target: { value: 'See the page' } });
+    press('post.submit');
+    await vi.waitFor(() => {
+      expect(postUpload.postedSeq()).toBe(1);
+    });
+    const [refused, sent] = posts() as { id: string; caption: string; tags: unknown[] }[];
+    expect(sent).toMatchObject({ caption: 'See the page', tags: refused?.tags });
+    expect(sent?.id).toBe(refused?.id);
+  });
+
+  it('asks before a refused post takes the place of one that is being made', async () => {
+    await open();
+    refuseFirst(422, 'links_not_allowed');
+    await toDetails(1);
+    fireEvent.change(caption(), { target: { value: 'The refused one' } });
+    press('post.submit');
+    front(false);
+    const refused = await untilRefused();
+    front(true);
+    await toDetails(2);
+    fireEvent.change(caption(), { target: { value: 'The next one' } });
+    front(false);
+
+    act(() => refused.onEdit?.());
+    front(true);
+    expect(has('post.discard-dialog')).toBe(true);
+    // Kept: the refused post stays where it was, in the row.
+    press('post.keep');
+    await vi.waitFor(() => {
+      expect(has('post.discard-dialog')).toBe(false);
+    });
+    expect(caption().value).toBe('The next one');
+    expect(postUpload.getState()?.status).toBe('failed');
+    front(false);
+    front(true);
+    expect(has('post.discard-dialog')).toBe(false);
+    front(false);
+
+    act(() => refused.onEdit?.());
+    front(true);
+    const before = routerCalls.length;
+    press('post.discard');
+    // Discarded: the refused post is there at once, and nobody is sent Home.
+    await screen.findByTestId('post.caption-field');
+    expect(caption().value).toBe('The refused one');
+    expect(routerCalls).toHaveLength(before);
+    expect(postUpload.getState()).toBeNull();
+  });
+
   it('gives the tab bar back while it is behind, and keeps what is being made', async () => {
     await open();
     await choosePhoto(1);
@@ -265,5 +362,115 @@ describe('Create on a phone, over a session', () => {
     // Behind another tab it is not Create's.
     front(false);
     expect(linksFake.pressBack()).toBe(false);
+  });
+});
+
+describe('Create in its dialog, over a session', () => {
+  type Shown = { open: boolean; behind: boolean };
+  let shown: Shown = { open: true, behind: false };
+  let closed = 0;
+  const owners = new Set<() => void>();
+  const setShown = (next: Shown): void => {
+    shown = next;
+    for (const owner of owners) owner();
+  };
+  const show = (next: Shown): void => {
+    act(() => {
+      setShown(next);
+    });
+  };
+  const subscribe = (owner: () => void) => {
+    owners.add(owner);
+    return () => {
+      owners.delete(owner);
+    };
+  };
+  const onClose = (): void => {
+    closed += 1;
+    setShown({ open: false, behind: false });
+  };
+
+  /** The dialog's owner: it draws the dialog while it is open, and closing takes it away. */
+  function Owner(): JSX.Element | null {
+    const { open: isOpen, behind } = useSyncExternalStore(subscribe, () => shown);
+    return isOpen ? <CreateDialog behind={behind} onClose={onClose} /> : null;
+  }
+
+  /** Sends a post that is refused, then opens the dialog again for the next one. */
+  async function refusedThenNext() {
+    renderWithProviders(
+      <QueryClientProvider client={queryClient.get()}>
+        <ToastHost>
+          <Owner />
+        </ToastHost>
+      </QueryClientProvider>,
+    );
+    await screen.findByTestId('post.studio');
+    refuseFirst(422, 'links_not_allowed');
+    await toDetails(1);
+    fireEvent.change(caption(), { target: { value: 'The refused one' } });
+    press('post.submit');
+    // Sent: the dialog is gone, and no new one stands in its place.
+    expect(has('post.create-dialog')).toBe(false);
+    expect(closed).toBe(1);
+    const refused = await untilRefused();
+    expect(has('post.create-dialog')).toBe(false);
+    show({ open: true, behind: false });
+    await screen.findByTestId('post.studio');
+    return refused;
+  }
+
+  async function expectTheRefusedOne(): Promise<void> {
+    await screen.findByTestId('post.caption-field');
+    expect(caption().value).toBe('The refused one');
+    expect(postUpload.getState()).toBeNull();
+    // It opened in the dialog that stood, which has the focus.
+    expect(closed).toBe(1);
+    const dialog = screen.getByTestId('post.create-dialog');
+    await vi.waitFor(() => {
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    });
+  }
+
+  beforeEach(() => {
+    setViewport(1440, 900);
+    shown = { open: true, behind: false };
+    closed = 0;
+  });
+
+  it('opens the refused post once the one being made is discarded', async () => {
+    const refused = await refusedThenNext();
+    await toDetails(2);
+    show({ open: true, behind: true });
+    act(() => refused.onEdit?.());
+    show({ open: true, behind: false });
+    await screen.findByTestId('post.discard-dialog');
+    press('post.discard');
+    await expectTheRefusedOne();
+  });
+
+  it('opens the refused post where what was being made was taken away again', async () => {
+    const refused = await refusedThenNext();
+    await choosePhoto(2);
+    press('post.back');
+    press('post.keep');
+    fireEvent.click(await screen.findByTestId('post.strip-remove'));
+    await screen.findByTestId('post.file-input');
+    show({ open: true, behind: true });
+    act(() => refused.onEdit?.());
+    show({ open: true, behind: false });
+    await expectTheRefusedOne();
+  });
+
+  it('closes for good when the post being made is discarded and no other waits', async () => {
+    await refusedThenNext();
+    await toDetails(2);
+    press('post.back');
+    await screen.findByTestId('post.crop-confirm');
+    press('post.back');
+    press('post.discard');
+    expect(closed).toBe(2);
+    expect(has('post.create-dialog')).toBe(false);
+    expect(postUpload.getState()?.status).toBe('failed');
   });
 });

@@ -1,5 +1,7 @@
 // E-WEB-15 GET /office/:slug: the office page's head, its visible hero and its placeholder data.
 import { officePageMeta, officePlace } from '@citizenrun/shared';
+import type { OfficeDetail, TFunction } from '@citizenrun/shared';
+import { winLineText } from '@citizenrun/shared/win-path';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { loadOfficeDetail } from '../../services/offices/get-office.ts';
@@ -11,6 +13,7 @@ import type { OfficeImageMeta } from '../og.ts';
 import { hasUpperCase, pageContextOf } from './context.ts';
 import { endedNotice, heroImg, officeFacts, officialLinks } from './hero-format.ts';
 
+const LOCALE = 'en-US';
 const SHARE_WIDTH = 1080;
 const SHARE_HEIGHT = 1350;
 
@@ -53,6 +56,31 @@ function cardParts(id: string, image: OfficeImageMeta, ended: boolean): string {
 }
 
 /**
+ * The office's win line for the page's description (D-949), longest form first: the last result,
+ * turnout, money and record, then without the turnout, without the result, and the money or the
+ * record alone. The votes to win and the filing facts are in the card's sentences already.
+ */
+function winLineForms(detail: OfficeDetail, t: TFunction): string[] {
+  if (detail.ended !== null) {
+    return [];
+  }
+  const line = { ...detail.winLine, votes: null, ballot: null };
+  const bare = { ...line, turnout: null };
+  const forms = [line, bare];
+  if (line.money !== null || line.record !== null) {
+    forms.push({ ...bare, result: null });
+  }
+  if (line.money !== null) {
+    forms.push({ ...bare, result: null, record: null });
+  }
+  if (line.record !== null) {
+    forms.push({ ...bare, result: null, money: null });
+  }
+  const texts = forms.flatMap((form) => winLineText(form, detail.seats, t, LOCALE) ?? []);
+  return [...new Set(texts)].sort((a, b) => b.length - a.length);
+}
+
+/**
  * E-WEB-15: a slug with an upper-case letter answers 301 to its lower case; the office is read
  * through E-OFF-01's service with no viewer; an id answers 301 to the slug. The page names
  * officeholders and filed candidates, people from public records, and never a user (INV-56).
@@ -82,12 +110,17 @@ export async function officePage(
   const ctx = pageContextOf(env);
   const { t } = ctx;
   const image = await officeImageMeta(deps, { id: detail.id, now });
-  const meta = officePageMeta(detail, image?.altSentences ?? [], {
-    t,
-    origin: ctx.origin,
-    appStoreId: ctx.appStoreId,
-    image: image === null ? null : { hash: image.previewHash, alt: image.alt },
-  });
+  const meta = officePageMeta(
+    detail,
+    image?.altSentences ?? [],
+    {
+      t,
+      origin: ctx.origin,
+      appStoreId: ctx.appStoreId,
+      image: image === null ? null : { hash: image.previewHash, alt: image.alt },
+    },
+    winLineForms(detail, t),
+  );
   const facts = officeFacts(detail, t)
     .map((fact) => `<dt>${escapeHtml(fact.term)}</dt><dd>${fact.definition}</dd>`)
     .join('');

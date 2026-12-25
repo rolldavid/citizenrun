@@ -387,6 +387,13 @@ describe('AddressField', () => {
       written(color.light.textSecondary),
     );
 
+    // Each is 44 high inside the list, which cuts what leaves it.
+    for (const credit of [provider, atlas]) {
+      const row = credit.querySelector<HTMLElement>('[style*="min-height"]');
+      expect(row?.style.minHeight).toBe('44px');
+      expect(credit.querySelectorAll('[style*="position: absolute"]')).toHaveLength(0);
+    }
+
     // No rows, no credit.
     for (const state of ['loading', 'unavailable'] as const) {
       draw({ ...ALL[state], credits: STATES.ready.credits });

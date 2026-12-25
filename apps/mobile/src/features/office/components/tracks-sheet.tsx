@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { FactRow } from '@/ui/components/fact-row';
+import { useLineTarget } from '@/ui/components/line-target';
 import { Link } from '@/ui/components/link';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Sheet } from '@/ui/components/sheet';
@@ -32,6 +33,9 @@ export type TracksSheetProps = {
 const DETENTS = ['content', 'full'] as const;
 const TRACK: ViewStyle = { marginTop: space.x4 };
 const STEP_HEAD: ViewStyle = { gap: space.x1, paddingBottom: space.x1 };
+const FORM_LINE = { role: 'label' } as const;
+// A row may end its target right over the link. The site's name under it is part of the link's own.
+const FORM_ROOM = { top: 0 };
 const NONE: ViewStyle = { paddingVertical: space.x3 };
 const CAUTION: ViewStyle = { marginTop: space.x6 };
 const RUN_HINT: ViewStyle = { marginTop: space.x2 };
@@ -51,6 +55,7 @@ export function TracksSheet({
   ctx,
   onOpenSources,
 }: TracksSheetProps): JSX.Element {
+  const formTarget = useLineTarget('label', 'text');
   const scroller = useSheetScroll();
   const steps = presentTracks(election, t, ctx, { openSources: onOpenSources });
   return (
@@ -83,14 +88,21 @@ export function TracksSheet({
             ))}
             {step.form === null ? null : (
               <View>
-                <Text role="label">
-                  <Link href={step.form.url} external={true} testID={step.form.testID}>
-                    {step.form.label}
-                  </Link>
-                </Text>
-                <Text role="meta" tone="secondary" selectable={true}>
-                  {step.form.host}
-                </Text>
+                <Link
+                  href={step.form.url}
+                  external={true}
+                  line={FORM_LINE}
+                  drawn={formTarget}
+                  room={FORM_ROOM}
+                  testID={step.form.testID}
+                >
+                  {step.form.label}
+                </Link>
+                <View pointerEvents="none">
+                  <Text role="meta" tone="secondary" selectable={true}>
+                    {step.form.host}
+                  </Text>
+                </View>
               </View>
             )}
             {step.source === null ? null : <SourceLink {...step.source} />}

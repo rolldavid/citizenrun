@@ -1,4 +1,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { createElement } from 'react';
+import type { ReactElement } from 'react';
+import type * as ReactNative from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -22,6 +25,23 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('an interface icon loads no asset');
   },
 }));
+
+// The props each native Text is given: the page does not say which text a phone makes selectable.
+const texts = vi.hoisted(() => {
+  const state: { props: Record<string, unknown>[] } = { props: [] };
+  return state;
+});
+
+vi.mock('react-native', async (importOriginal) => {
+  const actual = await importOriginal<typeof ReactNative>();
+  return {
+    ...actual,
+    Text: (props: ReactNative.TextProps): ReactElement => {
+      texts.props.push({ ...props });
+      return createElement(actual.Text, props);
+    },
+  };
+});
 
 type StateName = keyof typeof STATES;
 
@@ -296,6 +316,19 @@ describe('SourceLink', () => {
     fireEvent.click(within(target).getByText(`Medium confidence. ${LINE}`));
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(target.getAttribute('href')).toBeNull();
+  });
+
+  it('the words are no stop of their own on a phone', () => {
+    // Android gives a selectable text the focus of the screen reader, inside a row that already said it.
+    for (const state of STATE_NAMES) {
+      texts.props = [];
+      draw(ALL[state]);
+      expect(texts.props.length, state).toBeGreaterThan(0);
+      expect(
+        texts.props.filter((props) => props['selectable'] === true),
+        state,
+      ).toEqual([]);
+    }
   });
 
   it('underline under a pointer and on focus', () => {

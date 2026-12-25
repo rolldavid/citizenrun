@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { FIXTURE_CTX } from '../__fixtures__/office.fixtures.ts';
 import { POSTER_FIXTURES } from '../__fixtures__/poster.fixtures.ts';
 import { CANVAS, glowClear } from '../canvas.ts';
+import { gradientLine } from '../primitives/gradients.tsx';
 import type { CanvasColors, CardTheme } from '../colors.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
 import type { PosterModel } from '../model/poster-parts.ts';
@@ -116,11 +117,22 @@ describe('poster checks', () => {
     }
   });
 
-  it('the ground is the poster blue under one coral glow in the top right corner', () => {
+  it('the ground is the featured gradient under one coral glow in the top right corner', () => {
     const colors = CARD_COLORS.light;
     const markup = markupOf('sleeperUncontested', 'light');
+    // Across the whole canvas at 120 degrees, in the canvas's own units.
+    const line = gradientLine(CANVAS.gradient.featured, { x: 0, y: 0, width: 1080, height: 1350 });
+    const ground = new RegExp(
+      `<linearGradient id="([^"]+)" gradientUnits="userSpaceOnUse" x1="${String(line.x1)}" y1="${String(line.y1)}" x2="${String(line.x2)}" y2="${String(line.y2)}">`,
+    ).exec(markup);
+    expect(ground).not.toBeNull();
     expect(markup).toContain(
-      `<rect x="0" y="0" width="1080" height="1350" fill="${colors.posterBg}"></rect>`,
+      colors.posterStops
+        .map(([color, offset]) => `<stop offset="${String(offset)}" stop-color="${color}"></stop>`)
+        .join(''),
+    );
+    expect(markup).toContain(
+      `<rect x="0" y="0" width="1080" height="1350" fill="url(#${ground?.[1] ?? ''})"></rect>`,
     );
     const glow =
       /<radialGradient id="([^"]+)" gradientUnits="userSpaceOnUse" cx="1080" cy="0" r="320">/.exec(
@@ -319,7 +331,8 @@ describe('poster checks', () => {
     expect(markup).toContain('<g transform="translate(622 510) scale(3.792)">');
     expect(markup).not.toContain('M150 90 L610 0');
     // Its roles are the poster's own, the same in both themes: a flat body in the poster blue.
-    expect(markup).not.toContain('<linearGradient');
+    // The one linear gradient is the ground's.
+    expect(markup.split('<linearGradient').length - 1).toBe(1);
     // The other posters draw the outline and no plate.
     expect(markupOf('sleeperUncontested', 'light')).toContain('M150 90 L610 0');
     expect(markupOf('sleeperUncontested', 'light')).not.toContain('scale(3.792)');

@@ -163,7 +163,12 @@ const VIEWS: {
     voteDate: '2027-01-20',
     rollCallCount: 1,
     issueIds: [],
-    vote: null,
+    vote: {
+      measureNumber: 'H.R. 7',
+      measureTitle: 'A fixture measure',
+      option: 'no',
+      itemUrl: 'https://rolls.example.test/7',
+    },
   },
   new_money: {
     ...COMMON,
@@ -172,9 +177,19 @@ const VIEWS: {
     person: PERSON,
     scope: 'federal',
     cycle: 2026,
-    totalReceiptsCents: null,
-    asOf: null,
-    sourceUrl: null,
+    totalReceiptsCents: 4_321_000,
+    asOf: '2026-09-30',
+    sourceUrl: 'https://filings.example.test/6',
+  },
+  government_ends: {
+    ...COMMON,
+    pinned: true,
+    type: 'government_ends',
+    office: OFFICE,
+    declarationId: DECLARATION_ID,
+    endsOn: '2027-12-31',
+    timezone: 'America/Chicago',
+    sourceUrl: 'https://laws.example.test/order',
   },
   report_outcome: { ...COMMON, type: 'report_outcome', reportId: OTHER_ID, outcome: 'actioned' },
   account_notice: {
@@ -224,6 +239,10 @@ describe('isShownInActivity', () => {
       'deadline_reminder',
       'deadline_changed',
       'claim_decision',
+      'new_registration',
+      'new_vote',
+      'new_money',
+      'government_ends',
       'report_outcome',
       'account_notice',
     ]);
@@ -254,9 +273,10 @@ describe('isShownInActivity', () => {
     ] as const) {
       expect(isShownInActivity({ ...VIEWS.account_notice, notice }), notice).toBe(true);
     }
-    expect(isShownInActivity(VIEWS.new_registration)).toBe(false);
-    expect(isShownInActivity(VIEWS.new_vote)).toBe(false);
-    expect(isShownInActivity(VIEWS.new_money)).toBe(false);
+    // A vote or a total an earlier answer left out has nothing to say.
+    expect(isShownInActivity({ ...VIEWS.new_vote, vote: null })).toBe(false);
+    expect(isShownInActivity({ ...VIEWS.new_money, totalReceiptsCents: null })).toBe(false);
+    expect(isShownInActivity({ ...VIEWS.new_money, asOf: null })).toBe(false);
     // E-NOTIF-01 never lists it (D-801); were it sent, it is dropped like an unknown type.
     const adminAlert = { ...COMMON, type: 'admin_alert' } as unknown as NotificationView;
     expect(isShownInActivity(adminAlert)).toBe(false);
@@ -338,6 +358,7 @@ describe('activityHref', () => {
     );
     expect(activityHref(VIEWS.deadline_reminder)).toBe('/office/fixture-county-treasurer/run');
     expect(activityHref(VIEWS.deadline_changed)).toBe('/office/fixture-county-treasurer/run');
+    expect(activityHref(VIEWS.government_ends)).toBe('/office/fixture-county-treasurer/run');
     expect(activityHref(VIEWS.account_notice)).toBe('/settings');
   });
 
@@ -349,9 +370,8 @@ describe('activityHref', () => {
   });
 
   it('has no link for a kind it does not draw', () => {
-    expect(activityHref(VIEWS.new_registration)).toBeNull();
-    expect(activityHref(VIEWS.new_vote)).toBeNull();
-    expect(activityHref(VIEWS.new_money)).toBeNull();
+    expect(activityHref({ ...VIEWS.new_vote, vote: null })).toBeNull();
+    expect(activityHref({ ...VIEWS.new_money, totalReceiptsCents: null })).toBeNull();
     // A links notice whose subject is not a person has no page to open.
     expect(
       activityHref({ ...VIEWS.account_notice, notice: 'links_approved', subjectType: 'user' }),
@@ -371,6 +391,9 @@ describe('activityHref', () => {
       '/u/test_bell',
     );
     expect(activityHref({ ...VIEWS.follow, actors: [], actorCount: 0 })).toBeNull();
+    expect(activityHref(VIEWS.new_registration)).toBe('/c/fixture-person');
+    expect(activityHref(VIEWS.new_vote)).toBe('/c/fixture-person/record');
+    expect(activityHref(VIEWS.new_money)).toBe('/c/fixture-person/funding');
     expect(activityHref(VIEWS.report_outcome)).toBe('/activity');
     expect(activityHref({ ...VIEWS.report_outcome, outcome: 'dismissed' })).toBe('/activity');
     const notices = {

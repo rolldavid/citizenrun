@@ -185,6 +185,8 @@ describe('Minnesota, the merged template', () => {
       ['2026-08-11', 'primary', 'democratic_farmer_labor'],
       ['2026-08-11', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-08-13', 'primary', 'democratic_farmer_labor'],
+      ['2030-08-13', 'primary', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     // 204B.09, subd. 1(a): the 84th to the 70th day before 11 August 2026.
@@ -231,6 +233,7 @@ describe('Minnesota, the merged template', () => {
     expect(datesOf(r, TRAVERSE_COUNTY, 'Traverse County Sheriff')).toEqual([
       ['2026-08-11', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2030-08-13', 'primary', null],
       ['2030-11-05', 'general', null],
     ]);
     expect(datesOf(r, TRAVERSE_COUNTY, 'Traverse County Commissioner, District 1')).toEqual([]);
@@ -259,16 +262,16 @@ describe('Minnesota, the merged template', () => {
     expect(
       tracksOf(r, general2026?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
     ).toEqual([['nonpartisan', '2026-07-14', '2026-07-28']]);
-    // A town: three supervisors, a clerk and a treasurer (367.03); the second Tuesday in March
-    // (205.075), the clerk in even years.
+    // A town: three supervisors, a clerk and a treasurer (367.03); White Bear township elects in
+    // November of even years (205.075, subd. 2).
     expect(rows(r, WHITE_BEAR_TOWNSHIP).map((row) => [row[0], row[2]])).toEqual([
       ['White Bear township Board of Supervisors', 3],
       ['White Bear township Clerk', 1],
       ['White Bear township Treasurer', 1],
     ]);
     expect(datesOf(r, WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([
-      ['2026-03-10', 'general', null],
-      ['2028-03-14', 'general', null],
+      ['2026-11-03', 'general', null],
+      ['2028-11-07', 'general', null],
     ]);
   });
 
@@ -310,6 +313,7 @@ describe('Minnesota, the merged template', () => {
       [
         ['2026-08-11', 'primary', null],
         ['2026-11-03', 'general', null],
+        ['2030-08-13', 'primary', null],
         ['2030-11-05', 'general', null],
       ],
     );

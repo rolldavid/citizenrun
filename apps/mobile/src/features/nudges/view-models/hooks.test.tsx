@@ -340,7 +340,18 @@ describe('the nudge hooks', () => {
     expect(reserveSlot()).toBe(false);
     second.unmount();
 
-    // The landing page has no hero.
+    // No store has the app: the server's page keeps no place for a bar, and neither does the app's.
+    resetNudgeVisitForTests();
+    resetPublicPageDataForTests();
+    linksFake.scriptPublicPageData(OFFICE_PAGE);
+    linksFake.appOffered = false;
+    setRoute('/office/x');
+    const third = renderWithProviders(<BarProbe />);
+    expect(barState()).toEqual({ showing: false, reserveSlot: false });
+    third.unmount();
+    linksFake.appOffered = true;
+
+    // The landing page keeps no slot.
     resetNudgeVisitForTests();
     resetPublicPageDataForTests();
     linksFake.scriptPublicPageData(LANDING_PAGE);

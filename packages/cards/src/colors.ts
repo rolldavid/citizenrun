@@ -1,8 +1,9 @@
-import { level, LEVEL_IDS } from '@citizenrun/shared';
+import { gradient, level, LEVEL_IDS } from '@citizenrun/shared';
 import type { LevelColor, LevelId } from '@citizenrun/shared';
 
 // CARD-colors (D-270): a canvas reads no theme and no token module. Its caller builds these colors
-// from the token values and passes them in; the colors of the levels are the shared table's.
+// from the token values and passes them in; the colors of the levels and the stops of a poster's
+// ground, the same in both themes, are the shared tables' own.
 
 export type CardTheme = 'light' | 'dark';
 
@@ -50,7 +51,10 @@ export type CanvasColors = {
   onHero: string;
   onHeroSecondary: string;
   heroInk: string;
+  /** The flat blue a drawing takes on a poster's white plate. */
   posterBg: string;
+  /** The stops of a poster's ground: each a color and its offset from 0 to 1. */
+  posterStops: readonly (readonly [color: string, offset: number])[];
   posterText: string;
   posterTextSecondary: string;
   /** The light theme's text pair: a poster's white tiles take it in both themes. */
@@ -62,7 +66,7 @@ export type CanvasColors = {
 
 type CoreColorName = Exclude<
   keyof CanvasColors,
-  'theme' | 'issue' | 'level' | 'lightText' | 'lightTextSecondary'
+  'theme' | 'issue' | 'level' | 'posterStops' | 'lightText' | 'lightTextSecondary'
 >;
 
 function levelColorsOf(theme: CardTheme, value: LevelColor): LevelCanvasColors {
@@ -126,6 +130,7 @@ export function canvasColorsFrom(
     onHeroSecondary: core.onHeroSecondary,
     heroInk: core.heroInk,
     posterBg: core.posterBg,
+    posterStops: gradient[theme].featured.stops,
     posterText: core.posterText,
     posterTextSecondary: core.posterTextSecondary,
     lightText: light.text,

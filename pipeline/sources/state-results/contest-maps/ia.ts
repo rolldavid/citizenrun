@@ -146,20 +146,26 @@ function iaCity(raw: string, parse: ParseContext): ContestJurisdiction | null {
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
+const IA_SCHOOL_SPELLING_ALIASES: Readonly<Record<string, string>> = {
+  'belle plain': 'belle plaine',
+};
+
 /** The one Iowa school district matching `raw` (`Des Moines`, `Des Moines CSD`, `Des Moines Community School District`). */
 function iaSchoolDistrict(raw: string, parse: ParseContext): ContestJurisdiction | null {
-  const norm = normaliseOfficeText(raw)
+  const stripped = normaliseOfficeText(raw)
     .replace(
       /\s+(?:community school district|independent school district|school district|csd|isd)$/u,
       '',
     )
     .trim();
+  const norm = IA_SCHOOL_SPELLING_ALIASES[stripped] ?? stripped;
   if (norm === '') return null;
   const names = new Set([
     norm,
     `${norm} community school district`,
     `${norm} school district`,
     `${norm} independent school district`,
+    `${norm} independent community school district`,
   ]);
   const found = parse.jurisdictions.filter(
     (unit) => unit.kind === 'school_district' && names.has(normaliseOfficeText(unit.name)),
@@ -402,6 +408,41 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
         row,
         parse,
       );
+    },
+  },
+  {
+    id: 'school-director',
+    test: rx(
+      `(?<district>.+?) school director (?:(?<atlarge>at[- ]large)|district 0*(?<n>\\d{1,2})(?: ?[a-z])?(?: at[- ]large)?|(?<area>.+?))${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const district = iaSchoolDistrict(group(m, 'district'), parse);
+      if (district === null) return null;
+      const districtNum = readNumber(m, row);
+      const base = normaliseOfficeText(district.name);
+      const offices = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === district.key &&
+          office.officeTypeId === 'school-board',
+      );
+      if (districtNum !== null) {
+        const expectedTitle = `${base} board of directors, district ${String(districtNum)}`;
+        const exact = pickOne(
+          offices.filter((office) => normaliseOfficeText(office.title) === expectedTitle),
+          row,
+          parse,
+        );
+        if (exact !== null) return exact;
+      }
+      const boardWide = pickOne(
+        offices.filter(
+          (office) => normaliseOfficeText(office.title) === `${base} board of directors`,
+        ),
+        row,
+        parse,
+      );
+      return boardWide ?? pickOne(offices, row, parse);
     },
   },
   {

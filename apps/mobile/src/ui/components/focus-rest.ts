@@ -64,7 +64,7 @@ export function linkTo(page: Document, href: string): HTMLElement | null {
 }
 
 /** True while the focus rests on nothing: on the page itself, where a control that left put it. */
-function isLost(page: Document): boolean {
+export function isLost(page: Document): boolean {
   const active = page.activeElement;
   return active === null || active === page.body || active === page.documentElement;
 }

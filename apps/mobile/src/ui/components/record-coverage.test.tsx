@@ -202,6 +202,10 @@ describe('RecordCoverage', () => {
       expect(parseFloat(row?.style.minHeight ?? '0'), String(scale)).toBeGreaterThanOrEqual(
         size.target,
       );
+      // The underline stands under the words, not at the foot of the row.
+      expect(row?.querySelectorAll('[style*="border-bottom-width"]'), String(scale)).toHaveLength(
+        1,
+      );
     }
     expect(size.target).toBeGreaterThanOrEqual(44);
   });

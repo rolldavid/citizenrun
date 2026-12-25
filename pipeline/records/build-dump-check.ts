@@ -8,7 +8,12 @@ import { repoRoot } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { DumpNotFound, locateDump } from '../sources/openstates-dump/locate.ts';
 import type { LocatedDump } from '../sources/openstates-dump/locate.ts';
-import { isReaderScope, needsReaderReplay } from './dump-reader.ts';
+import {
+  isReaderScope,
+  isWindowExpanded,
+  needsReaderReplay,
+  stateWindowFrom,
+} from './dump-reader.ts';
 import { DumpCursorSchema } from './rows.ts';
 
 export type DumpCheckOptions = {
@@ -37,15 +42,17 @@ export function openstatesStates(bodies: readonly RecordsBodyEntry[], scope?: st
 }
 
 /**
- * `isNew` when the cursor entry of at least one listed state is missing or differs from the
- * located dump in `dump_month` or `last_modified`, or an explicit scope needs a reviewed reader or alias correction.
+ * `isNew` when the cursor entry of at least one listed state is missing, differs from the located
+ * dump in `dump_month` or `last_modified`, or covers a narrower window than configured, or when an
+ * explicit scope needs a reviewed reader or alias correction.
  */
 export async function runDumpCheck(
   ctx: RunContext,
   opts: DumpCheckOptions = {},
 ): Promise<{ isNew: boolean; states: string[] }> {
   const files = opts.bodies ? undefined : loadRecordsFiles(repoRoot());
-  const states = openstatesStates(opts.bodies ?? files?.bodies ?? [], opts.scope);
+  const allBodies = opts.bodies ?? files?.bodies ?? [];
+  const states = openstatesStates(allBodies, opts.scope);
   let located: LocatedDump;
   try {
     located = await (opts.locate ?? locateDump)(ctx);
@@ -66,7 +73,8 @@ export async function runDumpCheck(
     return (
       entry === undefined ||
       entry.dump_month !== located.month ||
-      entry.last_modified !== located.lastModified
+      entry.last_modified !== located.lastModified ||
+      isWindowExpanded(entry, stateWindowFrom(allBodies, state))
     );
   });
   // Only explicit selections comprised entirely of reviewed readers can

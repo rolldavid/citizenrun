@@ -11,6 +11,7 @@ import type {
   PageFontFace,
   PageKeyEvent,
   ReloadReason,
+  RouteSheetPresentation,
   ScreenRestart,
 } from '@/platform/links/types';
 
@@ -48,9 +49,12 @@ const backHolds: (() => void)[] = [];
 const reloaded = new Set<ReloadReason>();
 const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
+  keysSupported: boolean;
   appSettingsSupported: boolean;
+  routeSheet: RouteSheetPresentation;
   storeListingSupported: boolean;
   appPromotionSupported: boolean;
+  appOffered: boolean | null;
   open: OpenOutcome;
   issuedUrl: OpenOutcome;
   fontsReady: boolean;
@@ -60,9 +64,12 @@ const state: {
   newestLink: string | null;
   restart: ScreenRestart | null;
 } = {
+  keysSupported: true,
   appSettingsSupported: true,
+  routeSheet: 'formSheet',
   storeListingSupported: false,
   appPromotionSupported: false,
+  appOffered: null,
   open: 'opened',
   issuedUrl: 'opened',
   fontsReady: true,
@@ -97,6 +104,9 @@ export const links: Links = {
     calls.push({ op: 'openAppSettings' });
     return Promise.resolve(true);
   },
+  get routeSheet() {
+    return { presentation: state.routeSheet };
+  },
   get appSettingsSupported() {
     return state.appSettingsSupported;
   },
@@ -120,6 +130,9 @@ export const links: Links = {
     calls.push({ op: 'loadAgain', path });
     return false;
   },
+  get keysSupported() {
+    return state.keysSupported;
+  },
   subscribeKeyDown: (listener) => {
     calls.push({ op: 'subscribeKeyDown' });
     keyListeners.add(listener);
@@ -133,6 +146,9 @@ export const links: Links = {
   },
   get appPromotionSupported() {
     return state.appPromotionSupported;
+  },
+  get appOffered() {
+    return state.appOffered ?? state.appPromotionSupported;
   },
   appTarget: (path) =>
     typeof state.appTarget === 'function' ? state.appTarget(path) : state.appTarget,
@@ -192,6 +208,10 @@ export const links: Links = {
 
 export const linksFake = {
   calls: calls as readonly LinksFakeCall[],
+  /** False is a phone, which has no keys to move through a list. */
+  setKeysSupported: (value: boolean): void => {
+    state.keysSupported = value;
+  },
   /** Calls every listener subscribed through subscribeKeyDown. */
   emitKey: (event: PageKeyEvent): void => {
     for (const listener of [...keyListeners]) {
@@ -217,6 +237,10 @@ export const linksFake = {
   setAppSettingsSupported: (value: boolean): void => {
     state.appSettingsSupported = value;
   },
+  /** 'formSheet' by default (the phone apps); a test of the web's sheet sets 'transparentModal'. */
+  setRouteSheet: (presentation: RouteSheetPresentation): void => {
+    state.routeSheet = presentation;
+  },
   setStoreListingSupported: (value: boolean): void => {
     state.storeListingSupported = value;
   },
@@ -226,6 +250,10 @@ export const linksFake = {
   },
   set appPromotionSupported(value: boolean) {
     state.appPromotionSupported = value;
+  },
+  /** True by default on the web, as where the stores have the app; false says that none has it yet. */
+  set appOffered(value: boolean) {
+    state.appOffered = value;
   },
   get storeListingSupported(): boolean {
     return state.storeListingSupported;
@@ -276,8 +304,11 @@ export const linksFake = {
     reloaded.clear();
     scriptedReloads.clear();
     state.appSettingsSupported = true;
+    state.routeSheet = 'formSheet';
     state.storeListingSupported = false;
+    state.keysSupported = true;
     state.appPromotionSupported = false;
+    state.appOffered = null;
     state.open = 'opened';
     state.issuedUrl = 'opened';
     state.fontsReady = true;

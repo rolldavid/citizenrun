@@ -12,6 +12,7 @@ import type {
 } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { noteOpener } from '@/lib/opener';
 import { assertRouterPath } from '@/lib/router-path';
 import { focusRingStyle } from '@/ui/focus';
 import { playHaptic } from '@/ui/haptic';
@@ -19,6 +20,9 @@ import type { HapticName } from '@/ui/haptic';
 import { usePressMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { gesture, radius, size } from '@/ui/tokens';
+
+/** The free room over and under a drawing, up to the next target. A side left out has enough. */
+export type TargetRoom = { top?: number; bottom?: number };
 
 export type PressableProps = {
   /** Called with nothing: a caller's own function is never handed the press event. */
@@ -43,8 +47,15 @@ export type PressableProps = {
   hover?: 'fill' | 'none';
   /** Look only. True: as tall as the box it stands in, beside a taller neighbour. Default false. */
   stretch?: boolean;
+  /** Look only. True: never wider than its box, so one long word in it breaks. Default false. */
+  within?: boolean;
   /** The visible size, from which the hit slop up to the smallest target is worked out. */
   drawn?: { width: number; height: number };
+  /**
+   * With `drawn`: how far the target may reach above and below the drawing before it meets the next
+   * target. What one side has no room for is taken on the other. Without it both sides reach alike.
+   */
+  room?: TargetRoom;
   /** Played on press. */
   haptic?: HapticName;
   /** Default radius.control: the corner radius of the control's box; the focus ring and the fills follow it. */
@@ -127,16 +138,23 @@ export function useOnGradientSurface(): boolean {
   return useContext(GradientSurfaceContext);
 }
 
-/** The hit slop that brings a drawing smaller than the smallest target up to it, on each axis. */
+/**
+ * The hit slop that brings a drawing smaller than the smallest target up to it, on each axis. It
+ * never reaches past the room it is given, so two targets one over the other do not overlap.
+ */
 export function hitSlopFor(
   drawn: { width: number; height: number } | undefined,
+  room: TargetRoom = {},
 ): Insets | undefined {
   if (drawn === undefined) {
     return undefined;
   }
-  const vertical = Math.max(0, (size.target - drawn.height) / 2);
+  const { top: over = Infinity, bottom: under = Infinity } = room;
+  const missing = Math.max(0, size.target - drawn.height);
+  const top = Math.min(over, Math.max(missing / 2, missing - under));
+  const bottom = Math.min(under, missing - top);
   const horizontal = Math.max(0, (size.target - drawn.width) / 2);
-  return { top: vertical, bottom: vertical, left: horizontal, right: horizontal };
+  return { top, bottom, left: horizontal, right: horizontal };
 }
 
 /**
@@ -214,6 +232,7 @@ function toggledState(
 }
 
 const STRETCH: ViewStyle = { flexGrow: 1 };
+const WITHIN: ViewStyle = { maxWidth: '100%' };
 /** The target's place over its picture. */
 const OVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -237,7 +256,9 @@ export function Pressable({
   pressScale = 'control',
   hover = 'none',
   stretch = false,
+  within = false,
   drawn,
+  room,
   haptic,
   radius: corner = radius.control,
   current = false,
@@ -306,6 +327,10 @@ export function Pressable({
     if (haptic !== undefined) {
       playHaptic(haptic);
     }
+    // The router's own link asks for its route after this.
+    if (href !== undefined) {
+      noteOpener();
+    }
     onPressEvent?.(event);
     onPress?.();
   };
@@ -366,6 +391,7 @@ export function Pressable({
   const style: ViewStyle = {
     borderRadius: corner,
     ...(stretch || picture !== undefined ? STRETCH : {}),
+    ...(within ? WITHIN : {}),
     ...(disabled ? {} : { cursor: 'pointer' }),
     ...(moves ? {} : painted),
     ...(focused ? ring : {}),
@@ -375,7 +401,7 @@ export function Pressable({
     typeof children === 'function'
       ? children({ pressed, hovered, focused, swapsFill: motion.swapsFill })
       : children;
-  const slop = hitSlopFor(drawn);
+  const slop = hitSlopFor(drawn, room);
   const reach = reachFor(slop);
   // A phone lets `aria-selected` win over the selected state, so the current item never sends it.
   const selected = current ? undefined : state?.selected;

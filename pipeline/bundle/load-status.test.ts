@@ -118,13 +118,10 @@ describe('currentLoads clock and reason checks', () => {
     );
     expect(await currentLoads(bucket, readAt)).toEqual({ status: 'invalid', report: null });
 
-    // 61 minutes old -> stale.
-    await bucket.putJson(
-      BUNDLE_LOAD_STATUS_KEY,
-      statusReceipt('2026-12-21T17:47:00.000Z'),
-      BundleLoadStatusSchema,
-    );
-    expect(await currentLoads(bucket, readAt)).toEqual({ status: 'stale', report: null });
+    // 61 minutes old -> stale, but keeps the last known accepted receipt for fallback.
+    const staleReceipt = statusReceipt('2026-12-21T17:47:00.000Z');
+    await bucket.putJson(BUNDLE_LOAD_STATUS_KEY, staleReceipt, BundleLoadStatusSchema);
+    expect(await currentLoads(bucket, readAt)).toEqual({ status: 'stale', report: staleReceipt });
 
     // 5 minutes ahead of real clock -> future.
     await bucket.putJson(

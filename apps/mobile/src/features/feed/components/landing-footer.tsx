@@ -123,13 +123,15 @@ export function LandingFooter({
           external={true}
           testID="landing.footer-privacy"
         />
-        <View ref={getApp}>
-          <FooterLink
-            label={t('nudges:button')}
-            onPress={chrome.onOpenInApp}
-            testID="landing.get-app"
-          />
-        </View>
+        {chrome.onOpenInApp === null ? null : (
+          <View ref={getApp}>
+            <FooterLink
+              label={t('nudges:button')}
+              onPress={chrome.onOpenInApp}
+              testID="landing.get-app"
+            />
+          </View>
+        )}
       </View>
       <GetAppQrPopover state={chrome.qr} anchor={getApp} testID="landing.qr" />
     </View>

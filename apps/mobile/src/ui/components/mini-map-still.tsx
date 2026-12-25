@@ -19,6 +19,8 @@ import { Text } from './text';
 export type MiniMapStillProps = {
   map?: ReactNode;
   credit?: ReactNode;
+  /** Holds the credit's place until the map is shown, so what stands under the card never moves. */
+  creditRoom?: ReactNode;
   mapReady?: boolean;
   mapAlt?: string;
   /** Without an outline the card only shows its words. */
@@ -99,6 +101,7 @@ export function MiniMapStill({
   map = null,
   mapReady = false,
   credit = null,
+  creditRoom = null,
 }: MiniMapStillProps): JSX.Element {
   const theme = useTheme();
   const [height, setHeight] = useState(size.miniMap as number);
@@ -168,7 +171,7 @@ export function MiniMapStill({
     return (
       <View style={{ gap: space.x2 }}>
         <View testID={testID}>{rowOn(null)}</View>
-        {drawn ? credit : null}
+        {drawn ? credit : creditRoom}
       </View>
     );
   }
@@ -191,7 +194,7 @@ export function MiniMapStill({
         {/* MO-press: the row scales under a finger. Where nothing may scale, it fills instead. */}
         {({ swapsFill }) => rowOn(swapsFill ? theme.color.pressedBg : null)}
       </Pressable>
-      {drawn ? credit : null}
+      {drawn ? credit : creditRoom}
     </View>
   );
 }

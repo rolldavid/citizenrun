@@ -41,9 +41,7 @@ export function NudgesSpecimenScreenView({ vm }: { vm: NudgesSpecimen }): JSX.El
         width="feed"
         appBar={null}
         testID="nudges.specimen"
-        footer={
-          vm.footer === null ? null : <PublicFooter chrome={vm.footer} testID="public.footer" />
-        }
+        footer={vm.footer === null ? null : <PublicFooter chrome={vm.footer} />}
       >
         <View style={PIECES}>
           <NudgeSlotView vm={vm.nudge} />

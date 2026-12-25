@@ -38,7 +38,33 @@ export const SINGLE_PERSON_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'county-row-other',
   'mayor',
   'city-officer',
+  'us-president',
+  'us-vice-president',
+  'justice-of-the-peace',
+  'school-superintendent',
+  'township-officer',
 ]);
+
+/**
+ * The types of that list that need a known number of seats (D-1132): a template leaves size and seats
+ * empty when it knows neither, and several seats of a type marked `one` are a board of unknown size.
+ * Each judge of a court decides alone, so `any` known number does.
+ */
+const KNOWN_SEATS_TYPES: ReadonlyMap<string, 'one' | 'any'> = new Map([
+  ['us-president', 'one'],
+  ['us-vice-president', 'one'],
+  ['justice-of-the-peace', 'any'],
+  ['school-superintendent', 'one'],
+  ['township-officer', 'one'],
+]);
+
+function isOnePerson(officeTypeId: string, knownSeats: number | null): boolean {
+  if (!SINGLE_PERSON_OFFICE_TYPES.has(officeTypeId)) {
+    return false;
+  }
+  const needed = KNOWN_SEATS_TYPES.get(officeTypeId);
+  return needed === undefined || knownSeats === 1 || (needed === 'any' && knownSeats !== null);
+}
 
 function assertPopulation(population: number | null): void {
   if (population !== null && !(population >= 0)) {
@@ -62,13 +88,14 @@ export function scale(
   return SCALE_MIN + SCALE_MIN * span;
 }
 
-/** P: how much one seat moves control of its body, 0.5 to 1.0; a null size or seat count takes the middle value 0.75 unless the office is one person. */
+/** P: how much one seat moves control of its body, 0.5 to 1.0; a null size or seat count takes the middle value 0.75 unless the office is one person. `knownSeats` is null when the number of seats is not known. */
 export function pivot(
   officeTypeId: string,
   bodySize: number | null,
   seatsUpNext: number | null,
+  knownSeats: number | null,
 ): number {
-  if (bodySize === 1 || (bodySize === null && SINGLE_PERSON_OFFICE_TYPES.has(officeTypeId))) {
+  if (bodySize === 1 || (bodySize === null && isOnePerson(officeTypeId, knownSeats))) {
     return PIVOT_SINGLE;
   }
   if (bodySize === null || seatsUpNext === null) {

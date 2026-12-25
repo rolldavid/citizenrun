@@ -234,6 +234,7 @@ vi.mock('expo-router', async () => {
     },
     useRouter: (): typeof routerModule.router => routerModule.router,
     useLocalSearchParams: (): Record<string, string> => query.params,
+    usePathname: (): string => routerModule.usePathname(),
   };
 });
 

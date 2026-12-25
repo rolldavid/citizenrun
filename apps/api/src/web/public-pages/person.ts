@@ -4,7 +4,9 @@ import type { OfficeRef, PersonDetail, TFunction } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/loaders.ts';
+import { personFundingHeadLine } from '../../services/funding/web-status.ts';
 import { loadPersonDetail } from '../../services/people/get-person.ts';
+import { personRecordHeadLine } from '../../services/records/web-status.ts';
 import { escapeHtml, isSafeHref } from '../escape.ts';
 import { buildPublicPageData, publicPageResult } from '../inject.ts';
 import type { PublicPageResult } from '../inject.ts';
@@ -131,13 +133,17 @@ export async function personPage(
   }
   const ctx = pageContextOf(env);
   const { t } = ctx;
-  const image = await previewImageMeta(deps, { type: 'person', id: detail.id, now });
-  const meta = personPageMeta(detail, {
-    t,
-    origin: ctx.origin,
-    appStoreId: ctx.appStoreId,
-    image,
-  });
+  // The lines of the sections the page's data carries (D-949), under the same switches and holds.
+  const [image, funding, record] = await Promise.all([
+    previewImageMeta(deps, { type: 'person', id: detail.id, now }),
+    detail.funding === null ? null : personFundingHeadLine(deps, now, detail.id, t),
+    detail.record === null ? null : personRecordHeadLine(deps, now, detail.id, t),
+  ]);
+  const meta = personPageMeta(
+    detail,
+    { t, origin: ctx.origin, appStoreId: ctx.appStoreId, image },
+    [funding, record],
+  );
   const figure = photoFigure(detail, t);
 
   const office = subtitleOffice(detail);

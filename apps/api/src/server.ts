@@ -5,7 +5,7 @@ import { assertFontFiles } from '@citizenrun/cards/server';
 import { EnvError, createLogger } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { createApp } from './app.ts';
-import { createDeps } from './deps.ts';
+import { createDeps, flagsOf } from './deps.ts';
 import { loadEnv, logLinkInputsPending, logMissingOwnerInputs } from './env.ts';
 import type { ApiEnv } from './env.ts';
 import { API_HARD_STOP_MS, drainServer, outlastProxy } from './lib/lifecycle.ts';
@@ -78,6 +78,7 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     logger,
     now: () => runtime.clock.now(),
     random: Math.random,
+    flags: flagsOf(runtime),
   });
   // A running service strips undeclared response keys; the mailbox exists only locally (E-AUTH-11).
   const appDeps = { ...runtime, realtime: { hub: realtime.hub } };

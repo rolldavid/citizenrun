@@ -95,7 +95,7 @@ function RecordIssueLoading(): JSX.Element {
         <View {...QUIET}>
           {Array.from({ length: LOADING_ROWS }, (_each, index) => (
             <View key={index} style={PART}>
-              <Skeleton shape="row" />
+              <Skeleton shape="plainRow" />
             </View>
           ))}
         </View>

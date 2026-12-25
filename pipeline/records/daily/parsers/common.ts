@@ -37,8 +37,38 @@ export type DumpNameLink = {
   readonly personId: string;
 };
 
-/** An entry of DATA-records-aliases. */
-export type AliasEntry = { readonly source_name: string; readonly person: string };
+/** An entry of DATA-records-aliases, optionally scoped to a chamber and inclusive date range. */
+export type AliasEntry = {
+  readonly source_name: string;
+  readonly person: string;
+  /** Optional chamber organization id (`ocd-organization/...`); unscoped when absent. */
+  readonly chamber?: string | null;
+  /** Optional inclusive start date (`YYYY-MM-DD`); open-ended when absent. */
+  readonly from?: string | null;
+  /** Optional inclusive end date (`YYYY-MM-DD`); open-ended when absent. */
+  readonly to?: string | null;
+  /** True for presiding-officer title entries resolved by chamber and date range. */
+  readonly presiding?: boolean;
+};
+
+/** Optional roster profile for structured surname/given-name matching across chambers. */
+export type RosterMember = {
+  readonly personId: string;
+  readonly name: string;
+  readonly givenName?: string | null;
+  readonly familyName?: string | null;
+  readonly otherNames?: readonly string[];
+  readonly district?: string | null;
+  readonly party?: string | null;
+  readonly town?: string | null;
+};
+
+/** Optional qualifiers supplied alongside a printed voter name to break ties. */
+export type NameResolveHint = {
+  readonly district?: string | null;
+  readonly party?: string | null;
+  readonly town?: string | null;
+};
 
 /**
  * The names Open States linked in the dump: each person vote with a voter id and a voter name, on
@@ -96,50 +126,413 @@ export function servesOn(
 export type NameMatch =
   { readonly personId: string } | { readonly miss: 'unmatched' | 'ambiguous' };
 
+const NAME_SUFFIXES: ReadonlySet<string> = new Set(['jr', 'sr', 'ii', 'iii', 'iv', 'v']);
+const LEADING_TITLE =
+  /^(?:Rep(?:resentative)?|Sen(?:ator)?|Speaker|Mr|Mrs|Ms|Miss|Dr|Del(?:egate)?|President|Assemblym\w+|Assemblyw\w+|HON|Hon)\.?\s+(?=\S)/u;
+const QUOTED_NICKNAME = /"([^"]+)"|“([^”]+)”/gu;
+const DISTRICT_QUALIFIER = /\((\d+)(?:st|nd|rd|th)?\)|\bDistrict\s+(\d+)\b/i;
+const PARTY_QUALIFIER = /\(([DRI])\)|[-,]\s*([DRI])$/i;
+const TRAILING_INITIAL = /\(([A-Z])\)$/u;
+const TOWN_QUALIFIER = /\s+of\s+(?:the\s+)?([A-Z][^,()]+)$/u;
+
+function tokenizeName(raw: string): string[] {
+  const withoutQuotes = raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/gu, '')
+    .toLowerCase()
+    .replace(/['’‘]/gu, '')
+    .replace(QUOTED_NICKNAME, ' ');
+  return withoutQuotes
+    .replace(/[^a-z]+/gu, ' ')
+    .trim()
+    .split(/\s+/u)
+    .filter((token) => token !== '' && !NAME_SUFFIXES.has(token));
+}
+
+function extractNicknames(raw: string): string[] {
+  const out: string[] = [];
+  for (const match of raw.matchAll(QUOTED_NICKNAME)) {
+    const inner = match[1] ?? match[2] ?? '';
+    const [first] = tokenizeName(inner);
+    if (first !== undefined) out.push(first);
+  }
+  return out;
+}
+
+function normaliseTitleKey(name: string): string {
+  return normaliseName(name).replace(/\./gu, '').replace(/\s+/gu, ' ').toLowerCase();
+}
+
+function stripLeadingTitles(raw: string): string {
+  let out = raw.trim();
+  while (LEADING_TITLE.test(out)) {
+    out = out.replace(LEADING_TITLE, '').trim();
+  }
+  return out;
+}
+
+function sameTokens(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((token, i) => token === b[i]);
+}
+
+function normalizeDistrict(value: string | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  const trimmed = value.trim().replace(/[A-Za-z]+$/u, '');
+  const digits = /^0*(\d+)$/u.exec(trimmed)?.[1];
+  return digits ?? (trimmed === '' ? null : trimmed.toLowerCase());
+}
+
+function normalizePartyCode(value: string | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  const first = value.trim().toLowerCase().slice(0, 1);
+  return first === '' ? null : first;
+}
+
+function normalizeTown(value: string | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  const cleaned = tokenizeName(value).join(' ');
+  return cleaned === '' ? null : cleaned;
+}
+
+type IndexedAlias = {
+  readonly exact: string;
+  readonly titleKey: string;
+  readonly personId: string;
+  readonly orgId: string | null;
+  readonly from: string | null;
+  readonly to: string | null;
+  readonly presiding: boolean;
+};
+
+type IndexedMember = {
+  readonly personId: string;
+  fam: string[];
+  hasExplicitFamily: boolean;
+  readonly full: string[][];
+  readonly given: Set<string>;
+  readonly all: Set<string>;
+  district: string | null;
+  party: string | null;
+  town: string | null;
+};
+
+function addFullForm(member: IndexedMember, tokens: readonly string[]): void {
+  if (tokens.length === 0) return;
+  if (!member.full.some((existing) => sameTokens(existing, tokens))) {
+    member.full.push([...tokens]);
+  }
+  for (const token of tokens) member.all.add(token);
+}
+
+function famMatches(member: IndexedMember, fam: readonly string[]): boolean {
+  if (fam.length === 0 || member.fam.length === 0) return false;
+  const mf = member.fam.join('');
+  const qf = fam.join('');
+  if (mf === qf) return true;
+  if (member.fam.length > 1) {
+    const first = member.fam[0];
+    const last = member.fam.at(-1);
+    if (fam.length === 1 && (fam[0] === first || fam[0] === last)) return true;
+  }
+  return false;
+}
+
+function givenMatches(member: IndexedMember, giv: readonly string[]): boolean {
+  if (giv.length === 0) return true;
+  const [g0, ...rest] = giv;
+  if (g0 === undefined) return true;
+  const famSet = new Set(member.fam);
+  const nonFam = [...member.all].filter((token) => !famSet.has(token));
+  let firstOk = false;
+  if (g0.length === 1) {
+    firstOk =
+      [...member.given].some((x) => x.startsWith(g0)) || nonFam.some((x) => x.startsWith(g0));
+  } else if (giv.length === 1 && g0.length <= 3) {
+    firstOk =
+      [...member.given].some((x) => x.startsWith(g0)) ||
+      member.all.has(g0) ||
+      member.full.some((form) =>
+        form
+          .map((tok) => tok[0] ?? '')
+          .join('')
+          .startsWith(g0),
+      );
+  } else {
+    firstOk =
+      [...member.given].some((x) =>
+        x.length >= 3 ? x.slice(0, 3) === g0.slice(0, 3) : x === g0,
+      ) || member.all.has(g0);
+  }
+  if (!firstOk) return false;
+  for (const token of rest) {
+    const ok =
+      token.length === 1
+        ? [...member.all].some((x) => x.startsWith(token))
+        : [...member.all].some((x) => x.startsWith(token) || token.startsWith(x));
+    if (!ok) return false;
+  }
+  return true;
+}
+
 /**
- * Links a name on a chamber's roll call to one person. The candidates are the people the dump
- * links that name to on that chamber and the person of the state's alias entry for the name; only
- * a candidate with a membership of the chamber holding the vote date counts. One candidate links;
- * none leaves the name unmatched; two or more leave it ambiguous. No new person is made, and an
- * option word is never a name.
+ * Links a name on a chamber's roll call to one person serving on that chamber on the vote date.
+ * Checks chamber/date-scoped aliases (including presiding-officer titles), exact dump links, and
+ * structured surname + initial/given-name + qualifier matching across known member names. One
+ * candidate links; none leaves the name unmatched; two or more leave it ambiguous.
  */
 export class NameIndex {
   readonly #dump = new Map<string, Set<string>>();
-  readonly #alias = new Map<string, string>();
+  readonly #aliases: IndexedAlias[] = [];
   readonly #memberships: ReadonlyMap<string, readonly RawMembership[]>;
+  readonly #members = new Map<string, IndexedMember>();
 
   constructor(input: {
     readonly dumpLinks: readonly DumpNameLink[];
     readonly aliases: readonly AliasEntry[];
     /** Person id (`ocd-person/<uuid>`) to their memberships, as the dump extract gives them. */
     readonly memberships: ReadonlyMap<string, readonly RawMembership[]>;
+    /** Optional roster entries providing full, given, and family names plus qualifiers. */
+    readonly roster?: readonly RosterMember[];
   }) {
+    const getOrCreate = (personId: string): IndexedMember => {
+      let member = this.#members.get(personId);
+      if (member === undefined) {
+        member = {
+          personId,
+          fam: [],
+          hasExplicitFamily: false,
+          full: [],
+          given: new Set<string>(),
+          all: new Set<string>(),
+          district: null,
+          party: null,
+          town: null,
+        };
+        this.#members.set(personId, member);
+      }
+      return member;
+    };
+
+    for (const row of input.roster ?? []) {
+      const member = getOrCreate(row.personId);
+      const nameTokens = tokenizeName(row.name);
+      const explicitFam = row.familyName ? tokenizeName(row.familyName) : [];
+      if (explicitFam.length > 0) {
+        member.fam = explicitFam;
+        member.hasExplicitFamily = true;
+      } else if (!member.hasExplicitFamily && nameTokens.length > 0) {
+        member.fam = [nameTokens[nameTokens.length - 1] ?? ''];
+      }
+      addFullForm(member, nameTokens);
+      if (row.givenName) {
+        const [g] = tokenizeName(row.givenName);
+        if (g !== undefined) {
+          member.given.add(g);
+          member.all.add(g);
+        }
+      }
+      if (nameTokens.length > 1 && nameTokens[0] !== undefined) {
+        member.given.add(nameTokens[0]);
+      }
+      for (const nick of extractNicknames(row.name)) {
+        member.given.add(nick);
+        member.all.add(nick);
+      }
+      for (const other of row.otherNames ?? []) {
+        addFullForm(member, tokenizeName(other));
+        for (const nick of extractNicknames(other)) {
+          member.given.add(nick);
+          member.all.add(nick);
+        }
+      }
+      if (row.district !== undefined && row.district !== null) {
+        member.district = normalizeDistrict(row.district);
+      }
+      if (row.party !== undefined && row.party !== null) {
+        member.party = normalizePartyCode(row.party);
+      }
+      if (row.town !== undefined && row.town !== null) {
+        member.town = normalizeTown(row.town);
+      }
+    }
+
     for (const link of input.dumpLinks) {
       const key = `${link.orgId}\u0000${compactName(link.name)}`;
       const set = this.#dump.get(key) ?? new Set<string>();
       set.add(link.personId);
       this.#dump.set(key, set);
+
+      const member = getOrCreate(link.personId);
+      const base = stripLeadingTitles(
+        link.name.replace(/\([^)]*\)/gu, ' ').replace(TOWN_QUALIFIER, ''),
+      );
+      if (base.includes(',')) {
+        const [rawFam = '', rawGiv = ''] = base.split(',', 2);
+        const famTokens = tokenizeName(rawFam);
+        const givTokens = tokenizeName(rawGiv);
+        if (!member.hasExplicitFamily && famTokens.length > 0 && member.fam.length === 0) {
+          member.fam = famTokens;
+        }
+        if (givTokens[0] !== undefined) member.given.add(givTokens[0]);
+        addFullForm(member, [...givTokens, ...famTokens]);
+      } else {
+        const tokens = tokenizeName(base);
+        if (!member.hasExplicitFamily && tokens.length > 0 && member.fam.length === 0) {
+          member.fam = [tokens[tokens.length - 1] ?? ''];
+        }
+        if (tokens.length > 1 && tokens[0] !== undefined) {
+          member.given.add(tokens[0]);
+        }
+        addFullForm(member, tokens);
+      }
+      for (const nick of extractNicknames(link.name)) {
+        member.given.add(nick);
+        member.all.add(nick);
+      }
     }
+
     for (const entry of input.aliases) {
       if (!entry.person.startsWith('openstates:')) continue;
-      this.#alias.set(normaliseName(entry.source_name), entry.person.slice('openstates:'.length));
+      const exact = normaliseName(entry.source_name);
+      if (exact === '') continue;
+      this.#aliases.push({
+        exact,
+        titleKey: normaliseTitleKey(exact),
+        personId: entry.person.slice('openstates:'.length),
+        orgId: entry.chamber ?? null,
+        from: boundary(entry.from ?? null, false),
+        to: boundary(entry.to ?? null, true),
+        presiding: entry.presiding === true,
+      });
     }
     this.#memberships = input.memberships;
   }
 
-  resolve(orgId: string, name: string, date: string): NameMatch {
+  resolve(orgId: string, name: string, date: string, hint?: NameResolveHint): NameMatch {
     const clean = normaliseName(name);
     if (clean === '' || ARTEFACT_VOTER_NAMES.has(clean.toLowerCase())) {
       return { miss: 'unmatched' };
     }
-    const candidates = new Set(this.#dump.get(`${orgId}\u0000${compactName(clean)}`) ?? []);
-    const alias = this.#alias.get(clean);
-    if (alias !== undefined) candidates.add(alias);
-    const serving = [...candidates].filter((person) =>
-      servesOn(this.#memberships.get(person), orgId, date),
-    );
-    if (serving.length === 1) return { personId: serving[0] ?? '' };
-    return { miss: serving.length === 0 ? 'unmatched' : 'ambiguous' };
+
+    // 1. Exact chamber dump link + date/chamber-scoped aliases (including presiding-officer titles).
+    const regularCandidates = new Set(this.#dump.get(`${orgId}\u0000${compactName(clean)}`) ?? []);
+    const presidingCandidates = new Set<string>();
+    const titleKey = normaliseTitleKey(clean);
+    for (const alias of this.#aliases) {
+      if (alias.orgId !== null && alias.orgId !== orgId) continue;
+      if (alias.from !== null && date < alias.from) continue;
+      if (alias.to !== null && date > alias.to) continue;
+      const matched = alias.presiding ? alias.titleKey === titleKey : alias.exact === clean;
+      if (!matched) continue;
+      if (alias.presiding) presidingCandidates.add(alias.personId);
+      else regularCandidates.add(alias.personId);
+    }
+
+    const exactServing = new Set<string>();
+    for (const person of regularCandidates) {
+      if (servesOn(this.#memberships.get(person), orgId, date)) exactServing.add(person);
+    }
+    for (const person of presidingCandidates) {
+      exactServing.add(person);
+    }
+    if (exactServing.size === 1) {
+      return { personId: [...exactServing][0] ?? '' };
+    }
+    if (exactServing.size > 1) {
+      return { miss: 'ambiguous' };
+    }
+
+    // 2. Structured matching across members serving in this chamber on the vote date.
+    const servingMembers: IndexedMember[] = [];
+    for (const member of this.#members.values()) {
+      if (servesOn(this.#memberships.get(member.personId), orgId, date)) {
+        servingMembers.push(member);
+      }
+    }
+    if (servingMembers.length === 0) return { miss: 'unmatched' };
+
+    const districtMatch = DISTRICT_QUALIFIER.exec(clean);
+    const district = normalizeDistrict(hint?.district ?? districtMatch?.[1] ?? districtMatch?.[2]);
+    const partyMatch = PARTY_QUALIFIER.exec(clean);
+    const party = normalizePartyCode(hint?.party ?? partyMatch?.[1] ?? partyMatch?.[2]);
+    const townMatch = TOWN_QUALIFIER.exec(clean);
+    const town = normalizeTown(hint?.town ?? townMatch?.[1]);
+    const initialMatch = TRAILING_INITIAL.exec(clean);
+    const parenInitial = initialMatch?.[1]?.toLowerCase() ?? null;
+
+    const base = stripLeadingTitles(clean.replace(/\([^)]*\)/gu, ' ').replace(TOWN_QUALIFIER, ''));
+    const tokens = tokenizeName(base);
+    if (tokens.length === 0) return { miss: 'unmatched' };
+
+    // Exact normalized full-name match among serving members.
+    const exactFull = servingMembers.filter((m) => m.full.some((form) => sameTokens(form, tokens)));
+    if (exactFull.length === 1) {
+      return { personId: exactFull[0]?.personId ?? '' };
+    }
+
+    const forms: [string[], string[]][] = [];
+    if (base.includes(',')) {
+      const [rawFam = '', rawGiv = ''] = base.split(',', 2);
+      forms.push([tokenizeName(rawFam), tokenizeName(rawGiv)]);
+    } else {
+      forms.push([tokens, []]);
+      for (let i = 1; i < tokens.length; i += 1) {
+        forms.push([tokens.slice(i), tokens.slice(0, i)]);
+        forms.push([tokens.slice(0, i), tokens.slice(i)]);
+      }
+    }
+
+    let ambiguous = false;
+    for (const [fam, giv] of forms) {
+      if (fam.length === 0) continue;
+      let candidates = servingMembers.filter((m) => famMatches(m, fam) && givenMatches(m, giv));
+      if (candidates.length > 1) {
+        const exactFam = candidates.filter((m) => m.fam.join('') === fam.join(''));
+        if (exactFam.length > 0) candidates = exactFam;
+      }
+      if (candidates.length > 1 && district !== null) {
+        const byDistrict = candidates.filter((m) => m.district === district);
+        if (byDistrict.length > 0) candidates = byDistrict;
+      }
+      if (candidates.length > 1 && party !== null) {
+        const byParty = candidates.filter((m) => m.party === party);
+        if (byParty.length > 0) candidates = byParty;
+      }
+      if (candidates.length > 1 && town !== null) {
+        const byTown = candidates.filter((m) => m.town === town);
+        if (byTown.length > 0) candidates = byTown;
+      }
+      if (candidates.length > 1 && parenInitial !== null) {
+        const byInitial = candidates.filter((m) =>
+          [...m.given].some((g) => g.startsWith(parenInitial)),
+        );
+        if (byInitial.length > 0) candidates = byInitial;
+      }
+      if (candidates.length === 1) {
+        return { personId: candidates[0]?.personId ?? '' };
+      }
+      if (candidates.length > 1) {
+        ambiguous = true;
+      }
+    }
+    if (ambiguous) return { miss: 'ambiguous' };
+
+    if (tokens.length > 1) {
+      const lastTok = tokens[tokens.length - 1] ?? '';
+      const subset = servingMembers.filter((m) =>
+        m.full.some((form) => {
+          const formSet = new Set(form);
+          return tokens.every((tok) => formSet.has(tok)) && form.join('').includes(lastTok);
+        }),
+      );
+      if (subset.length === 1) {
+        return { personId: subset[0]?.personId ?? '' };
+      }
+      if (subset.length > 1) {
+        return { miss: 'ambiguous' };
+      }
+    }
+    return { miss: 'unmatched' };
   }
 }
 
@@ -191,6 +584,9 @@ export type OwnSiteRollCallSummary = {
   readonly sourceUrl: string;
   /** The dump's `dedupe_key` for this roll call where its scraper writes one, else null. */
   readonly dedupeKey: string | null;
+  /** True when the roll call is stored for review/retry but held back from publication. */
+  readonly heldBack?: boolean;
+  readonly heldBackReason?: 'tally_mismatch' | null;
 };
 
 /** A roll call written but reported: a stated tally differs from the names listed under it. */
@@ -332,8 +728,10 @@ export function assembleRows(
       });
     }
     const off = rc.tallies.filter((tally) => tally.stated !== tally.listed);
-    if (off.length > 0) {
+    const heldBack = off.length > 0;
+    if (heldBack) {
       bump(counts, 'tally_mismatch');
+      bump(counts, 'roll_calls_held_back');
       reports.push({
         voteEventId,
         sourceUrl: rc.sourceUrl,
@@ -352,6 +750,7 @@ export function assembleRows(
       motionText: rc.motionText,
       sourceUrl: rc.sourceUrl,
       dedupeKey: rc.dedupeKey,
+      ...(heldBack ? { heldBack: true, heldBackReason: 'tally_mismatch' as const } : {}),
     });
   }
   return { rows, rollCalls, counts, reports };

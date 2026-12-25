@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { FIXTURE_CTX, RUN_AGAINST_FIXTURES } from '../__fixtures__/office.fixtures.ts';
 import { PREVIEW_FIXTURE_NAMES, previewFixtures } from '../__fixtures__/preview.fixtures.ts';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
-import { clipText, measureText, setStrictGlyphs } from '../layout-text.ts';
+import { measureText, setStrictGlyphs } from '../layout-text.ts';
 import { altText, altTextSentences, buildRunAgainstModel } from '../model/run-against.ts';
 import type { RunAgainstData } from '../model/run-against.ts';
 import { dataOf, deadlineOn, officeWith, t } from '../regions/testing/support.ts';
@@ -29,6 +29,11 @@ type Office = Extract<PreviewFrameInput, { type: 'office' }>;
 type Person = Extract<PreviewFrameInput, { type: 'person' }>;
 type User = Extract<PreviewFrameInput, { type: 'user' }>;
 type Post = Extract<PreviewFrameInput, { type: 'post' }>;
+
+/** The second line as it reads, its lines joined. */
+function secondOf(model: PreviewFrameModel): string {
+  return (model.second?.lines ?? []).map((line) => line.text).join(' ');
+}
 
 function build(input: PreviewFrameInput): PreviewFrameModel {
   return buildPreviewFrameModel(input, t, ctx, brand);
@@ -120,12 +125,11 @@ describe('preview frame model', () => {
     expect(titleOf(model)).toBe(canvas.top.title);
     expect(titleOf(model)).toBe('County Treasurer');
     expect(model.second).toEqual({
-      text: canvas.top.place,
       face: 'regular',
       size: 34,
-      baseline: round1(titleBaseline(64, 0) + 58),
+      lines: [{ text: canvas.top.place, baseline: round1(titleBaseline(64, 0) + 58) }],
     });
-    expect(model.second?.text).toBe('Fixture Wren County, ZZ');
+    expect(secondOf(model)).toBe('Fixture Wren County, ZZ');
     expect([1, 2]).toContain(model.caution.length);
     expect(model.caution[0]).toEqual({
       text: 'Check filing details with your election office.',
@@ -150,7 +154,7 @@ describe('preview frame model', () => {
         { text: 'Lee', baseline: 291.7 },
       ],
     });
-    expect(two.second?.baseline).toBe(349.7);
+    expect(two.second?.lines[0]?.baseline).toBe(349.7);
   });
 
   it('a title too long for 64 steps down to 52, and is cut after three lines', () => {
@@ -167,6 +171,26 @@ describe('preview frame model', () => {
     }
   });
 
+  it('a title too long for 52 steps down until no word is cut, and leaves the deal its line', () => {
+    const titled = (title: string): PreviewFrameModel =>
+      build(officeInput({ ...known, office: { ...known.office, title } }));
+    const seat = titled('Fixture Northern Unified School District Board of Education, District 4');
+    expect(seat.title.size).toBe(46);
+    expect(seat.title.lines.map((line) => line.text)).toEqual([
+      'Fixture Northern Unified',
+      'School District Board of',
+      'Education, District 4',
+    ]);
+    const longest = titled(
+      'Fixture Northern County Democratic Party Precinct Committeeman and Committeewoman, District 4',
+    );
+    expect(longest.title.size).toBe(38);
+    expect(longest.title.lines).toHaveLength(4);
+    expect(longest.title.lines.some((line) => line.text.endsWith('…'))).toBe(false);
+    // Four lines at the smallest size still leave the first line of the deal its room.
+    expect(longest.third).toHaveLength(1);
+  });
+
   it('the deal joins the known sentences', () => {
     const deal = previewDealSentences(known, t, ctx);
     expect(deal).toEqual({
@@ -176,7 +200,7 @@ describe('preview frame model', () => {
     });
     const model = build(FIXTURES.office);
     expect(thirdOf(model)).toBe([deal.pay, deal.votes, deal.closes].join(' '));
-    expect(model.third.map((line) => line.baseline)).toEqual([361.7, 409.7, 457.7]);
+    expect(model.third.map((line) => line.baseline)).toEqual([353.7, 401.7, 449.7]);
   });
 
   it('unknown parts are left out of the deal', () => {
@@ -247,44 +271,40 @@ describe('preview frame model', () => {
     );
   });
 
-  it('the third block stops at y 470', () => {
+  it('the third block stops at y 464, and keeps the sentences that fit whole', () => {
     const data = dataOf(officeWith({ title: 'Fixture County Treasurer' }));
     const model = build(officeInput(data));
     expect(model.title.size).toBe(64);
     expect(model.title.lines.map((line) => line.baseline)).toEqual([223.7, 291.7]);
-    // The first line of the deal stands at 429.7; a second would stand at 477.7, under 470.
-    expect(model.third).toHaveLength(1);
-    expect(model.third[0]?.baseline).toBe(429.7);
-    expect(model.third[0]?.text.endsWith('…')).toBe(true);
-    expect(model.third[0]?.text.startsWith('Pays $52,900 a year.')).toBe(true);
-    expect(
-      measureText(model.third[0]?.text ?? '', { face: 'medium', size: 38 }),
-    ).toBeLessThanOrEqual(584);
+    // The first line of the deal stands at 421.7; a second would stand at 469.7, under 464. The
+    // pay is the one sentence with room, and the others are left out, not cut.
+    expect(model.third).toEqual([{ text: 'Pays $52,900 a year.', baseline: 421.7 }]);
   });
 
-  it('a third block that starts below 470 is left off', () => {
+  it('a third block that starts below 464 is left off', () => {
     const data = dataOf(officeWith({ title: 'Fixture County Board of Supervisors Seat' }));
     const model = build(officeInput(data));
     expect(model.title.size).toBe(64);
     expect(model.title.lines.map((line) => line.baseline)).toEqual([223.7, 291.7, 359.7]);
-    expect(model.second?.baseline).toBe(417.7);
-    // The first line of the deal would stand at 497.7.
+    expect(model.second?.lines[0]?.baseline).toBe(417.7);
+    // The first line of the deal would stand at 489.7.
     expect(model.third).toEqual([]);
     expect(model.caution).toHaveLength(1);
   });
 
   it('candidate second line by status', () => {
-    const lineOf = (status: Person['status']): string | undefined =>
-      build(personInput({ status })).second?.text;
-    // The longest of the lines is wider than the measure with this office, and is cut.
+    const lineOf = (status: Person['status']): string => secondOf(build(personInput({ status })));
+    // The longest of the lines is wider than the measure with this office: it takes two lines.
     const committee = 'Registered a committee for County Treasurer';
     expect(measureText(committee, { face: 'regular', size: 34 })).toBeGreaterThan(584);
-    expect(lineOf('committee')).toBe(clipText(committee, { face: 'regular', size: 34 }, 584));
-    expect(lineOf('committee')?.startsWith('Registered a committee for ')).toBe(true);
-    expect(
-      build(personInput({ status: 'committee', officeCard: null, officeTitle: 'Mayor' })).second
-        ?.text,
-    ).toBe('Registered a committee for Mayor');
+    expect(lineOf('committee')).toBe(committee);
+    expect(build(personInput({ status: 'committee', name: 'Fixture Lee' })).second?.lines).toEqual([
+      { text: 'Registered a committee for County', baseline: 281.7 },
+      { text: 'Treasurer', baseline: 323.7 },
+    ]);
+    const mayor = personInput({ status: 'committee', officeCard: null, officeTitle: 'Mayor' });
+    expect(build(mayor).second?.lines).toHaveLength(1);
+    expect(secondOf(build(mayor))).toBe('Registered a committee for Mayor');
     expect(lineOf('filed')).toBe('Filed for County Treasurer');
     expect(lineOf('won')).toBe('Won County Treasurer');
     expect(lineOf('holds')).toBe('Holds County Treasurer');
@@ -311,7 +331,7 @@ describe('preview frame model', () => {
       'Carolina Wynn-Abernathy Featherstonehaugh de las Montgomerie',
     ]) {
       const long = build(personInput({ name, status: 'term_ended' }));
-      expect(long.second?.text, name).toBe('Term ended');
+      expect(secondOf(long), name).toBe('Term ended');
       expect(long.third[0]?.text, name).toMatch(/^Successor not confirmed\./);
     }
     const ended = build(personInput({ name: 'Fixture Lee', status: 'term_ended' }));
@@ -320,19 +340,19 @@ describe('preview frame model', () => {
     const alone = build(
       personInput({ name: 'Fixture Lee', status: 'term_ended', officeCard: null }),
     );
-    expect(alone.second?.text).toBe('Term ended');
+    expect(secondOf(alone)).toBe('Term ended');
     expect(thirdOf(alone)).toBe('Successor not confirmed. Held County Treasurer.');
   });
 
   it('a candidate with no office card stands on the empty chair', () => {
     const titled = build(personInput({ officeCard: null }));
     expect(titled.left).toEqual({ kind: 'chair' });
-    expect(titled.second?.text).toBe('Filed for County Treasurer');
+    expect(secondOf(titled)).toBe('Filed for County Treasurer');
     expect(titled.third).toEqual([]);
     expect(titled.caution).toEqual([]);
     // With no office to name, the line is the one that claims nothing.
     const untitled = build(personInput({ officeCard: null, officeTitle: null, status: 'won' }));
-    expect(untitled.second?.text).toBe('From public records');
+    expect(secondOf(untitled)).toBe('From public records');
     expect(untitled.alt).toBe('Fixture Candidate Lee. From public records');
     expect(build(FIXTURES.candidateNoOffice)).toMatchObject({
       kind: 'candidate',
@@ -357,35 +377,37 @@ describe('preview frame model', () => {
     const model = build(personInput({ officeTitle: title, officeCard: card }));
     const shortName = t('cards:officeType.countyTreasurer');
     expect(shortName).not.toBe('');
-    expect(model.second?.text).toBe(`Filed for ${shortName}`);
-    expect(model.second?.text).not.toContain('李');
+    expect(secondOf(model)).toBe(`Filed for ${shortName}`);
+    expect(secondOf(model)).not.toContain('李');
     expect(model.alt).toBe(`Fixture Candidate Lee. Filed for ${title}`);
     // With no card to take a short name from, the line claims nothing; the alt text keeps the title.
     const bare = build(personInput({ officeTitle: title, officeCard: null }));
-    expect(bare.second?.text).toBe('From public records');
+    expect(secondOf(bare)).toBe('From public records');
     expect(bare.alt).toBe(`Fixture Candidate Lee. Filed for ${title}`);
   });
 
   it('a name that folds to nothing leaves the title off', () => {
     const model = build(personInput({ name: '李明' }));
     expect(model.title.lines).toEqual([]);
-    expect(model.second?.baseline).toBe(281.7);
-    expect(model.second?.baseline).toBe(round1(round1(176 + CAP_HEIGHT * 64) + 58));
+    expect(model.second?.lines[0]?.baseline).toBe(281.7);
+    expect(model.second?.lines[0]?.baseline).toBe(round1(round1(176 + CAP_HEIGHT * 64) + 58));
     expect(model.alt.startsWith('李明. ')).toBe(true);
   });
 
-  it('a long second line is cut at the measure', () => {
+  it('a second line too long for two lines ends in an ellipsis', () => {
     const model = build(
       personInput({
         status: 'committee',
         officeCard: null,
-        officeTitle: 'Fixture Regional Water and Sanitation District Board Members',
+        officeTitle:
+          'Fixture Regional Water and Sanitation District Board Members of the Northern Division',
       }),
     );
-    expect(model.second?.text.endsWith('…')).toBe(true);
-    expect(
-      measureText(model.second?.text ?? '', { face: 'regular', size: 34 }),
-    ).toBeLessThanOrEqual(584);
+    expect(model.second?.lines).toHaveLength(2);
+    expect(secondOf(model).endsWith('…')).toBe(true);
+    for (const line of model.second?.lines ?? []) {
+      expect(measureText(line.text, { face: 'regular', size: 34 })).toBeLessThanOrEqual(584);
+    }
   });
 
   it('user title is the name when it can be drawn', () => {
@@ -393,10 +415,9 @@ describe('preview frame model', () => {
     expect(model.kind).toBe('user');
     expect(titleOf(model)).toBe('Wren Fixture');
     expect(model.second).toEqual({
-      text: '@test_wren',
       face: 'medium',
       size: 30,
-      baseline: 281.7,
+      lines: [{ text: '@test_wren', baseline: 281.7 }],
     });
     expect(model.third).toEqual([]);
     expect(model.caution).toEqual([]);
@@ -408,7 +429,7 @@ describe('preview frame model', () => {
     const model = build(FIXTURES.userNameNotDrawable);
     expect(titleOf(model)).toBe('@test_li');
     // The second line shows the handle too.
-    expect(model.second?.text).toBe('@test_li');
+    expect(secondOf(model)).toBe('@test_li');
     expect(model.alt).toBe(`李 Fixture on ${brand.displayName}.`);
   });
 
@@ -419,16 +440,17 @@ describe('preview frame model', () => {
     expect(titleOf(build(userInput({ name: '  ' })))).toBe('@test_wren');
   });
 
-  it('post caption is folded and cut above the rule', () => {
+  it('post caption is folded and cut above the pill', () => {
     const model = build(FIXTURES.post);
     expect(model.kind).toBe('post');
     expect(model.left).toEqual({ kind: 'image', href: POST_IMAGE });
     expect(titleOf(model)).toBe('Wren Fixture');
-    expect(model.second).toMatchObject({ text: '@test_wren', face: 'medium', size: 30 });
+    expect(model.second).toMatchObject({ face: 'medium', size: 30 });
+    expect(secondOf(model)).toBe('@test_wren');
     expect(model.third.length).toBeGreaterThan(0);
     expect(model.third.length).toBeLessThanOrEqual(3);
     for (const line of model.third) {
-      expect(line.baseline).toBeLessThanOrEqual(470);
+      expect(line.baseline).toBeLessThanOrEqual(464);
     }
     expect(model.third[0]?.text.startsWith('Fixture caption:')).toBe(true);
     // The fixture's caption needs more than three lines: the last one ends in an ellipsis.
@@ -465,22 +487,24 @@ describe('preview frame model', () => {
     expect(model.link.text).toBe(`${brand.displayName}.test/`);
   });
 
-  it('the link is the display link, cut at the measure', () => {
+  it("the link is whole in its pill, or the site's own address alone", () => {
     const style = { face: 'medium', size: CANVAS.type.preview.link } as const;
-    let cut = 0;
+    let short = 0;
     for (const name of PREVIEW_FIXTURE_NAMES) {
       const input = FIXTURES[name];
-      const model = build(input);
+      const { link } = build(input);
       const whole = displayLink(input.link.host, input.link.path, brand);
-      expect(model.link.baseline, name).toBe(542);
-      expect(model.link.text, name).toBe(clipText(whole, style, 584));
-      expect(measureText(model.link.text, style), name).toBeLessThanOrEqual(584);
-      expect(model.link.text.startsWith(`${brand.displayName}.test/`), name).toBe(true);
-      cut += model.link.text === whole ? 0 : 1;
+      const fits = measureText(whole, style) <= 584 - 2 * 28;
+      expect(link.baseline, name).toBe(516);
+      expect(link.text, name).toBe(fits ? whole : `${brand.displayName}.test/`);
+      // The pill holds the link and its padding, inside the column.
+      expect(link.pillWidth, name).toBe(round1(measureText(link.text, style) + 56));
+      expect(link.pillWidth, name).toBeLessThanOrEqual(584);
+      short += fits ? 0 : 1;
     }
-    // Some fixture links fit whole and some are cut: both paths are drawn.
-    expect(cut).toBeGreaterThan(0);
-    expect(cut).toBeLessThan(PREVIEW_FIXTURE_NAMES.length);
+    // Some fixture links fit whole and some do not: both paths are drawn.
+    expect(short).toBeGreaterThan(0);
+    expect(short).toBeLessThan(PREVIEW_FIXTURE_NAMES.length);
   });
 
   it('an office preview ignores the dark theme', () => {
@@ -503,12 +527,25 @@ describe('preview frame model', () => {
     });
   });
 
-  it('the layout keeps the third block clear of the rule and the foot inside the frame', () => {
-    const { thirdLastBaseline, ruleY, linkBaseline, cautionBaseline, cautionStep } = PREVIEW_LAYOUT;
-    expect(thirdLastBaseline).toBeLessThan(ruleY);
-    expect(ruleY).toBeLessThan(linkBaseline - CAP_HEIGHT * CANVAS.type.preview.link);
+  it('the layout keeps the third block clear of the pill and the foot inside the frame', () => {
+    const { card, pill, thirdLastBaseline, linkBaseline, cautionBaseline, cautionStep } =
+      PREVIEW_LAYOUT;
+    expect(thirdLastBaseline).toBeLessThan(pill.y);
+    expect(linkBaseline).toBeGreaterThan(pill.y);
+    expect(linkBaseline).toBeLessThan(pill.y + pill.height);
+    expect(pill.y + pill.height).toBeLessThan(
+      cautionBaseline - CAP_HEIGHT * CANVAS.type.preview.caution,
+    );
     expect(cautionBaseline + cautionStep).toBeLessThan(CANVAS.preview.height);
     expect(PREVIEW_LAYOUT.x + PREVIEW_LAYOUT.measure).toBeLessThan(CANVAS.preview.width);
-    expect(PREVIEW_LAYOUT.x).toBeGreaterThan(CANVAS.preview.canvasWidth);
+    // The card is a canvas at 558 high, to the whole unit, as far from the frame's top and foot as from its left edge.
+    expect(card.width).toBe(Math.round((CANVAS.width * card.height) / CANVAS.height));
+    expect(card.y * 2 + card.height).toBe(CANVAS.preview.height);
+    expect(card.x).toBe(card.y);
+    expect(PREVIEW_LAYOUT.x).toBeGreaterThan(card.x + card.width);
+    // The chair stands in its middle.
+    const { chairX, chairY } = PREVIEW_LAYOUT;
+    expect(2 * (chairX - card.x) + CANVAS.art.chairPreview).toBeCloseTo(card.width, 9);
+    expect(2 * (chairY - card.y) + CANVAS.art.chairPreview).toBeCloseTo(card.height, 9);
   });
 });

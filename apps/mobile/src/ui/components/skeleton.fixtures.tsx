@@ -12,6 +12,7 @@ export const STATES = {
   canvas: { shape: 'canvas' },
   card: { shape: 'card' },
   row: { shape: 'row' },
+  plainRow: { shape: 'plainRow' },
   // One cell of a two-column grid at its narrowest.
   cell: { shape: 'cell', width: size.canvasMinCell },
 } as const satisfies Readonly<Record<string, SkeletonProps>>;

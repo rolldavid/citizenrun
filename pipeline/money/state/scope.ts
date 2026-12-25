@@ -1,5 +1,6 @@
 // The windows of a state funding run (PIPE-money-state step 3), and its person cycles with the
 // race rule, finance links and scope row (steps 5 and 7). Pure: no clock, bucket or request.
+import type { NoReportReason } from '@citizenrun/shared/kinds';
 import {
   financeLinkKey,
   moneyAgreement,
@@ -7,11 +8,15 @@ import {
   personCycleKey,
 } from '@citizenrun/shared/funding';
 import type { TotalsAgreement } from '@citizenrun/shared/funding';
+import { CLEARED_GIFT_FIGURE_FIELDS, CLEARED_NO_REPORT_FIELDS } from '../bundle-overrides.ts';
+import { EMPTY_GIFT_FIGURES, GiftFiguresSchema } from '../categories/gift-figures.ts';
 import { cycleOfYear } from '../period.ts';
 import type { BFinanceFilerLink, BMoneyPersonCycle, BMoneyScope } from '../types.ts';
 import type { StatePerson } from './inputs.ts';
 import type { UsedLink } from './join.ts';
 import type { PersonTotals } from './rows.ts';
+import { EMPTY_STATE_GIFT_FIGURES } from './rows-individuals.ts';
+import type { StateGiftFigures } from './rows-individuals.ts';
 import type {
   Chamber,
   SeatGroup,
@@ -231,8 +236,36 @@ function personWindow(
   );
 }
 
-/** The agency's own summary figure of a person window and the page it links to (D-944). */
+/** The agency's own summary figure of a person window and the page it links to. */
 export type StateSecondSource = { readonly cents: number; readonly url: string };
+
+/** Explanation for a person cycle whose coverage is `no_report`. */
+export type StateNoReport = {
+  readonly reason: NoReportReason;
+  readonly thresholdCents: number | null;
+  readonly url: string;
+};
+
+function sanitizeStateGiftFigures(raw: StateGiftFigures | null | undefined): StateGiftFigures {
+  if (raw === null || raw === undefined) {
+    return EMPTY_STATE_GIFT_FIGURES;
+  }
+  const parsed = GiftFiguresSchema.safeParse({
+    gift_donor_count: raw.gift_donor_count,
+    gift_count: raw.gift_count,
+    gift_cents: raw.gift_cents,
+    gift_median_cents: raw.gift_median_cents,
+    gift_through: raw.gift_through,
+  });
+  const gifts = parsed.success ? parsed.data : EMPTY_GIFT_FIGURES;
+  const smallDonorCents =
+    raw.small_donor_cents !== null &&
+    Number.isSafeInteger(raw.small_donor_cents) &&
+    raw.small_donor_cents >= 0
+      ? raw.small_donor_cents
+      : null;
+  return { ...gifts, small_donor_cents: smallDonorCents };
+}
 
 type TotalsCheckFields = {
   second_source_cents: number | null;
@@ -284,6 +317,14 @@ export function buildStatePersonCycles(input: {
   totalsOf: (personKey: string, cycle: number) => PersonTotals;
   partyClassFiled: boolean;
   secondSourceOf?: (personKey: string, cycle: number) => StateSecondSource | null;
+  /** Optional per-window unitemised individual contributions published by state summaries. */
+  unitemisedCentsOf?: (personKey: string, cycle: number) => number | null;
+  /** Optional per-window gift figures and small-donor totals across linked filers. */
+  giftFiguresOf?: (personKey: string, cycle: number) => StateGiftFigures | null;
+  /** Statutory itemisation threshold in cents (only set when the scope also sets itemisation_rule_url). */
+  itemisationThresholdCents?: number | null;
+  /** Optional no-report explanation for an unlinked person cycle. */
+  noReportOf?: (personKey: string, cycle: number) => StateNoReport | null;
   now: string;
 }): { personCycles: BMoneyPersonCycle[]; racesPending: string[] } {
   const { state, rule, termYears, now } = input;
@@ -354,7 +395,7 @@ export function buildStatePersonCycles(input: {
           : [{ fec_kind: 'party', cents: totals.partyCaucusCents ?? 0 }],
       lobbyist_pac_cents: null,
       individual_itemised_cents: shares ? totals.individualCents : null,
-      individual_unitemised_cents: null,
+      individual_unitemised_cents: input.unitemisedCentsOf?.(personKey, cycle) ?? null,
       form3l_lobbyist_count: null,
       form3l_lobbyist_cents: null,
       platform_totals: [],
@@ -362,10 +403,71 @@ export function buildStatePersonCycles(input: {
         totals.totalCents,
         known ? (input.secondSourceOf?.(personKey, cycle) ?? null) : null,
       ),
+      ...sanitizeStateGiftFigures(input.giftFiguresOf?.(personKey, cycle)),
+      itemisation_threshold_cents: input.itemisationThresholdCents ?? null,
+      ...CLEARED_NO_REPORT_FIELDS,
       coverage: 'covered',
       through: totals.lastDate,
       checked_at: now,
     });
+  }
+
+  // Persons with an explicit no-report ruling for their cycle (not linked to a filer).
+  if (input.noReportOf !== undefined) {
+    for (const person of input.persons) {
+      if (person.electionYear === null) {
+        continue;
+      }
+      const cycle = raceCycle(rule, person.electionYear);
+      const filerKey = JSON.stringify([person.personKey, cycle]);
+      if (filersOf.has(filerKey)) {
+        continue;
+      }
+      const noReport = input.noReportOf(person.personKey, cycle);
+      if (noReport === null) {
+        continue;
+      }
+      const sourceKey = personCycleKey({ personKey: person.personKey, scope: state, cycle });
+      const dated = personWindow(rule, cycle, person, termYears, statewideTermYears);
+      cycles.set(sourceKey, {
+        source_key: sourceKey,
+        person_key: person.personKey,
+        scope: state,
+        cycle,
+        office_key: person.officeKey,
+        election_key: electionKeyOf(person, cycle),
+        role: person.role,
+        seat_class: null,
+        seat_up_in_cycle: null,
+        next_election_year: null,
+        window_first_cycle: cycle,
+        window_from: dated.from,
+        window_to: dated.to,
+        linked_committees: [],
+        candidate_ids: [],
+        candidate_ids_checked: true,
+        campaign_report_filed: false,
+        elections_in_cycle: null,
+        total_receipts_cents: null,
+        committee_money_cents: null,
+        type_breakdown: null,
+        lobbyist_pac_cents: null,
+        individual_itemised_cents: null,
+        individual_unitemised_cents: null,
+        form3l_lobbyist_count: null,
+        form3l_lobbyist_cents: null,
+        platform_totals: [],
+        ...totalsCheckFields(null, null),
+        ...CLEARED_GIFT_FIGURE_FIELDS,
+        itemisation_threshold_cents: input.itemisationThresholdCents ?? null,
+        no_report_reason: noReport.reason,
+        no_report_threshold_cents: noReport.thresholdCents,
+        no_report_url: noReport.url,
+        coverage: 'no_report',
+        through: null,
+        checked_at: now,
+      });
+    }
   }
 
   // The race rule over the filed candidates, by race.
@@ -380,10 +482,15 @@ export function buildStatePersonCycles(input: {
   }
   const racesPending: string[] = [];
   for (const [raceKey, candidates] of races) {
-    const linked = candidates.every((person) =>
-      filersOf.has(JSON.stringify([person.personKey, raceCycle(rule, person.electionYear ?? 0)])),
-    );
-    if (linked) {
+    const settled = candidates.every((person) => {
+      const cycle = raceCycle(rule, person.electionYear ?? 0);
+      if (filersOf.has(JSON.stringify([person.personKey, cycle]))) {
+        return true;
+      }
+      const sourceKey = personCycleKey({ personKey: person.personKey, scope: state, cycle });
+      return cycles.get(sourceKey)?.coverage === 'no_report';
+    });
+    if (settled) {
       continue;
     }
     racesPending.push(raceKey);
@@ -392,7 +499,13 @@ export function buildStatePersonCycles(input: {
       const sourceKey = personCycleKey({ personKey: person.personKey, scope: state, cycle });
       const existing = cycles.get(sourceKey);
       if (existing !== undefined) {
-        cycles.set(sourceKey, { ...existing, coverage: 'race_pending' });
+        cycles.set(sourceKey, {
+          ...existing,
+          ...CLEARED_NO_REPORT_FIELDS,
+          ...CLEARED_GIFT_FIGURE_FIELDS,
+          individual_unitemised_cents: null,
+          coverage: 'race_pending',
+        });
         continue;
       }
       const dated = personWindow(rule, cycle, person, termYears, statewideTermYears);
@@ -425,6 +538,9 @@ export function buildStatePersonCycles(input: {
         form3l_lobbyist_cents: null,
         platform_totals: [],
         ...totalsCheckFields(null, null),
+        ...CLEARED_GIFT_FIGURE_FIELDS,
+        itemisation_threshold_cents: input.itemisationThresholdCents ?? null,
+        ...CLEARED_NO_REPORT_FIELDS,
         coverage: 'race_pending',
         through: null,
         checked_at: now,
@@ -518,6 +634,7 @@ export function stateScopeRow(input: {
     }
   }
   const { entry } = input;
+  const itemisation = scopeItemisationRule(entry);
   return {
     source_key: moneyScopeKey(input.state),
     scope: input.state,
@@ -532,6 +649,7 @@ export function stateScopeRow(input: {
     official_hosts: [...entry.official_hosts],
     totals_as_filed: entry.totals_as_filed,
     state_site_url: entry.state_site_url,
+    itemisation_rule_url: itemisation.itemisation_rule_url,
     checked_at: input.now,
   };
 }

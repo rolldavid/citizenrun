@@ -283,6 +283,12 @@ describe('SD statewide family', () => {
       '2026-07-28 primary_runoff libertarian',
       '2026-07-28 primary_runoff republican',
       '2026-11-03 general',
+      '2030-06-04 primary democratic',
+      '2030-06-04 primary libertarian',
+      '2030-06-04 primary republican',
+      '2030-07-30 primary_runoff democratic',
+      '2030-07-30 primary_runoff libertarian',
+      '2030-07-30 primary_runoff republican',
       '2030-11-05 general',
     ]);
     // The lieutenant governor with the Governor (art. IV, § 2), the convention officers at the

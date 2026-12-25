@@ -124,6 +124,10 @@ const gl = vi.hoisted(() => {
     setMinZoom(): void {}
     setMaxZoom(): void {}
 
+    refreshTiles(id: string, tiles: unknown): void {
+      this.calls.push(['refreshTiles', id, tiles]);
+    }
+
     jumpTo(options: unknown): void {
       this.calls.push(['jumpTo', options]);
     }
@@ -543,6 +547,32 @@ describe('the web map surface', () => {
     expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 1 });
     expect(root().getAttribute('data-map-state')).toBe('ready');
     expect(root().getAttribute('data-map-style-errors')).toBe('1');
+  });
+
+  it('a tile the server could not answer is asked for again, until the map is gone', async () => {
+    const map = await load();
+    const { glMap, unmount } = await mount(map, surfaceProps());
+    fire(glMap, 'style.load');
+    const tile = { z: 7, x: 35, y: 50 };
+    const error = {
+      error: { status: 503, url: 'https://api.example.test/7/35/50' },
+      sourceId: 'cr-offices',
+      tile: { tileID: { canonical: tile } },
+    };
+    const asked = (): unknown[] => glMap.calls.filter(([name]) => name === 'refreshTiles');
+    vi.useFakeTimers();
+    try {
+      fire(glMap, 'error', error);
+      expect(asked()).toEqual([]);
+      vi.advanceTimersByTime(3_000);
+      expect(asked()).toEqual([['refreshTiles', 'cr-offices', [tile]]]);
+      fire(glMap, 'error', error);
+      unmount();
+      vi.runAllTimers();
+      expect(asked()).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("after the load step the container carries the state and the caller's layers", async () => {

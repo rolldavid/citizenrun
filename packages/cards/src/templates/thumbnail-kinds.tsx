@@ -17,13 +17,13 @@ import {
 } from '../layout-text.ts';
 import type { ThumbModel } from '../model/thumbnail.ts';
 import {
-  GlowDef,
   gradientLine,
   LinearGradientDef,
   paintOf,
   twoStops,
   useCanvasId,
 } from '../primitives/gradients.tsx';
+import { PosterGround } from '../primitives/poster-ground.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
 import { IssueTile } from '../regions/kicker.tsx';
 import { Frame, OfficeThumb, tileIssue } from './thumbnail.tsx';
@@ -163,22 +163,10 @@ function PosterThumb(props: KindProps<'poster'>): JSX.Element {
   const issue = issueId === null ? undefined : colors.issue[issueId];
   const tiled = issueId !== null && issue !== undefined;
   const { statement, district, office } = layoutPosterThumb(model, tiled);
-  const glowId = `${id}o`;
-  const radius = CANVAS.glow.radius;
   const plate = CANVAS.type.thumb.tile + 2 * POSTER.plateOutset;
   return (
     <Frame width={width}>
-      <Rect x={0} y={0} width={CANVAS.width} height={CANVAS.height} fill={colors.posterBg} />
-      <GlowDef
-        id={glowId}
-        cx={CANVAS.width}
-        cy={0}
-        r={radius}
-        color={colors.highlight}
-        peak={CANVAS.glow.peak}
-        fadeAt={CANVAS.glow.fadeAt}
-      />
-      <Rect x={CANVAS.width - radius} y={0} width={radius} height={radius} fill={paintOf(glowId)} />
+      <PosterGround colors={colors} id={id} />
       {tiled ? (
         <>
           <Rect

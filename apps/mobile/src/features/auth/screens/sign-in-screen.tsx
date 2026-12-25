@@ -13,6 +13,7 @@ import {
   NoEmailLine,
   RESEND_TEST_ID,
   useResend,
+  verifyButton,
 } from '@/features/auth/components/code-control';
 import { EmailField, isEmailAddress } from '@/features/auth/components/email-field';
 import { LegalLine, LinkedSentence } from '@/features/auth/components/legal-line';
@@ -38,9 +39,6 @@ import { space } from '@/ui/tokens';
 type StageProps = { vm: SignInViewModel };
 
 const TEST_ID = 'auth.sign-in';
-/** A whole sign-in code. */
-const WHOLE_CODE = /^[0-9]{6}$/;
-
 const OR: ViewStyle = { marginVertical: space.x3 };
 const LEGAL: ViewStyle = { marginTop: space.x6 };
 const EMAIL_ACTION: ViewStyle = { marginTop: space.x4 };
@@ -207,7 +205,6 @@ function CodeStage({ vm, code }: CodeStageProps): JSX.Element {
     }
   }
   const resend = useResend(code);
-  const whole = WHOLE_CODE.test(value);
   const spent = code.status === 'locked' || code.status === 'expired';
 
   return (
@@ -218,12 +215,7 @@ function CodeStage({ vm, code }: CodeStageProps): JSX.Element {
       body={t('auth:code.sentToStep', { email: code.sentTo })}
       controlTakesFocus={!spent}
       action={{
-        label: whole || spent ? t('auth:code.verify') : t('auth:code.needCode'),
-        onPress: () => {
-          code.onSubmit(value);
-        },
-        disabled: !whole || spent,
-        busy: code.status === 'checking',
+        ...verifyButton(code, value, t),
         testID: 'auth.code-verify',
       }}
       quiet={[{ ...resend, testID: RESEND_TEST_ID }]}

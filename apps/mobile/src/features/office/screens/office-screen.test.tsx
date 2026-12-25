@@ -11,6 +11,7 @@ import { loadOfficeFundingPointer } from '@/features/office/components/funding-p
 import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
 import { hasDeal } from '@/features/office/components/present-office-scores';
+import { TracksSheet } from '@/features/office/components/tracks-sheet';
 import { loadOfficeRecordPointer } from '@/features/office/components/record-pointer-loader';
 import { requestNudge } from '@/features/nudges';
 import { postGridHeight } from '@/features/office/components/office-posts';
@@ -1328,6 +1329,34 @@ describe('OfficeScreenView', () => {
     expect(still.closest('a')).toBeNull();
   });
 
+  it("the credit's place is held before the map is drawn, so nothing under it moves", () => {
+    setViewport(...COMPACT);
+    const { where } = dataOf(fixtures.officeReady);
+    expect(where.outline).not.toBeNull();
+    draw(readyWith({ where }));
+    expect(screen.getByText('Map data').closest('[aria-hidden="true"]')).toBeTruthy();
+    // With no shape there is no map to come, and nothing to hold a place for.
+    draw(readyWith({ where: { ...where, outline: null } }));
+    expect(screen.queryByText('Map data')).toBeNull();
+  });
+
+  it("the members line leaves the last line of the credits its target's room", () => {
+    setViewport(...COMPACT);
+    const { where } = dataOf(fixtures.officeMembersOnly);
+    const said = english('office:electorate.members');
+    const roomOver = (): string | undefined =>
+      screen.getByText(said).parentElement?.style.marginTop;
+    draw(fixtures.officeMembersOnly);
+    // A credit's target ends 20 under its words (the map's own test holds it).
+    expect(roomOver()).toBe('20px');
+    // With no shape there is no map to come and no credit to press.
+    draw({
+      ...fixtures.officeMembersOnly,
+      data: { ...dataOf(fixtures.officeMembersOnly), where: { ...where, outline: null } },
+    } as OfficeViewModel);
+    expect(roomOver()).toBe('8px');
+  });
+
   it('a figure of the deal opens the panel its score is worked out in', () => {
     setViewport(...COMPACT);
     // A page with no "What it takes to win" block: every part of it is switched off.
@@ -1581,6 +1610,51 @@ describe('OfficeScreenView', () => {
     });
     expect(screen.queryByRole('button', { name: 'Tell us a source' })).toBeNull();
     expect(screen.getByTestId('office.still-collecting')).toBeTruthy();
+  });
+
+  it('"Tell us a source" pressed before it is known who is here waits, then opens the report or sign-in', () => {
+    setViewport(...COMPACT);
+    const data = dataOf(fixtures.officeGaps);
+    const onSignInToReport = vi.fn();
+    const unknown = {
+      ...data,
+      signedIn: false,
+      fieldReport: null,
+      reportWaits: true,
+      onSignInToReport,
+    };
+    const visitor = { ...unknown, reportWaits: false };
+    const member = { ...data, reportWaits: false, onSignInToReport: null };
+    const Page = ({ answer }: { answer: OfficeReadyData }): JSX.Element => {
+      const [shown, setShown] = useState<OfficeReadyData>(unknown);
+      return (
+        <>
+          <OfficeScreenView
+            vm={{ status: 'ready', refreshing: false, stale: false, data: shown }}
+          />
+          <button
+            type="button"
+            data-testid="answer"
+            onClick={() => {
+              setShown(answer);
+            }}
+          />
+        </>
+      );
+    };
+    for (const answer of [member, visitor]) {
+      cleanup();
+      onSignInToReport.mockClear();
+      renderWithProviders(<Page answer={answer} />);
+      const [tell] = screen.getAllByRole('button', { name: 'Tell us a source' });
+      if (tell === undefined) throw new Error('the page asks for a source');
+      fireEvent.click(tell);
+      expect(onSignInToReport).not.toHaveBeenCalled();
+      expect(screen.queryByTestId('office.report-sheet')).toBeNull();
+      fireEvent.click(screen.getByTestId('answer'));
+      expect(onSignInToReport).toHaveBeenCalledTimes(answer === visitor ? 1 : 0);
+      expect(screen.queryByTestId('office.report-sheet') === null).toBe(answer === visitor);
+    }
   });
 
   it('prefixes low-confidence figures with about', () => {
@@ -2165,6 +2239,16 @@ describe('OfficeScreenView', () => {
     }
   });
 
+  it('a power names its issues once: in its row, and never again on their tiles', () => {
+    draw(fixtures.officeReady);
+    const block = sectionOf(screen.getByRole('heading', { name: 'What it controls' }));
+    const rows = within(block).getAllByRole('button');
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.some((row) => nameOf(row).endsWith('Property taxes'))).toBe(true);
+    expect(within(block).queryAllByRole('img')).toEqual([]);
+    expect(within(block).queryAllByLabelText('Property taxes')).toEqual([]);
+  });
+
   it("the holder's initials stand over its link, never in it", () => {
     setViewport(360, 740);
     draw(fixtures.officeReady);
@@ -2262,6 +2346,9 @@ describe('OfficeScreenView', () => {
       const successor = screen.getByTestId('office.notice-successor');
       expect(successor.textContent).toBe('See Select Board Member');
       expect(successor.getAttribute('href')).toBe('/office/select-board-member-wren-zz');
+      expect(successor.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe(
+        '44px',
+      );
       expect(screen.getByTestId('office.source-link-ended').textContent).toContain(
         'wrentown.example',
       );
@@ -2554,6 +2641,38 @@ describe('the office in depth', () => {
     expect(screen.queryByTestId('office.electoral')).toBeNull();
   });
 
+  it("the way to the ticket's other office is a line of words, and 44 to press", () => {
+    const vice = fixtures.officeVicePresident;
+    if (vice.status !== 'ready' || vice.data.depth.electoral === null) {
+      throw new Error('the fixture is won by electoral votes');
+    }
+    const { depth, office } = vice.data;
+    draw({
+      ...vice,
+      data: {
+        ...vice.data,
+        depth: {
+          ...depth,
+          electoral: {
+            ...vice.data.depth.electoral,
+            jointTicketWith: {
+              id: office.id,
+              slug: 'fixture-president',
+              title: 'President',
+              state: 'US',
+              jurisdictionName: 'Fixture Nation',
+              retiredAt: null,
+            },
+          },
+        },
+      },
+    });
+    const link = screen.getByTestId('office.electoral-ticket');
+    expect(link.getAttribute('href')).toBe('/office/fixture-president');
+    const reach = link.firstElementChild as HTMLElement;
+    expect([reach.style.top, reach.style.bottom]).toEqual(['-10px', '-10px']);
+  });
+
   it('the holder carries the party and the term, and one row opens their footing', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeDepthReady);
@@ -2811,10 +2930,10 @@ describe('the record mark', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeRecordComplete);
     const mark = screen.getByTestId('office.record-mark');
-    expect(mark.textContent).toBe('Complete record');
+    expect(mark.textContent).toBe('Key facts known');
     // It stands on the line of the section's head, and nowhere else on the page.
     expect(sourcesHead().contains(mark)).toBe(true);
-    expect(sourcesHead().textContent).toBe('SourcesComplete record');
+    expect(sourcesHead().textContent).toBe('SourcesKey facts known');
     expect(screen.getAllByTestId('office.record-mark')).toHaveLength(1);
     expect(screen.queryByTestId(/^office\.notice-/u)).toBeNull();
   });
@@ -2822,7 +2941,7 @@ describe('the record mark', () => {
   it('record mark, partial', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeRecordPartial);
-    expect(screen.getByTestId('office.record-mark').textContent).toBe('Partial record');
+    expect(screen.getByTestId('office.record-mark').textContent).toBe('Some key facts known');
     // A section of it is empty, so the mark stands with the list that says so.
     expect(sourcesHead().textContent).toBe('Sources');
     expect(
@@ -2838,7 +2957,7 @@ describe('the record mark', () => {
       draw(fixtures.officeMinimal);
       // The mark is drawn once: with the list where a section is empty, not in the sources' head.
       const mark = screen.getByTestId('office.record-mark');
-      expect(mark.textContent).toBe('Minimal record');
+      expect(mark.textContent).toBe('Most key facts missing');
       expect(screen.getAllByTestId('office.record-mark')).toHaveLength(1);
       expect(screen.getByTestId('office.still-collecting').contains(mark)).toBe(true);
       expect(sourcesHead().textContent).toBe('Sources');
@@ -2853,8 +2972,8 @@ describe('the record mark', () => {
     draw(fixtures.officeReady);
     expect(screen.queryByTestId('office.record-mark')).toBeNull();
     expect(sourcesHead().textContent).toBe('Sources');
-    expect(sectionOf(sourcesHead()).textContent).not.toMatch(/\brecord\b/iu);
-    expect(screen.queryByText(/(Complete|Partial|Minimal) record/u)).toBeNull();
+    expect(sectionOf(sourcesHead()).textContent).not.toMatch(/key facts/iu);
+    expect(screen.queryByText(/key facts/iu)).toBeNull();
   });
 
   it('a placeholder keeps its own notice', () => {
@@ -2863,7 +2982,7 @@ describe('the record mark', () => {
     expect(screen.getByTestId('office.notice-placeholder').textContent).toContain(
       'We know this office exists, but not its details yet.',
     );
-    expect(screen.getByTestId('office.record-mark').textContent).toBe('Minimal record');
+    expect(screen.getByTestId('office.record-mark').textContent).toBe('Most key facts missing');
   });
 
   it('notice order', () => {
@@ -2889,7 +3008,7 @@ describe('the record mark', () => {
     for (const part of hidden) {
       expect(part.textContent).toBe('');
     }
-    expect(spokenText(mark)).toBe('Partial record');
+    expect(spokenText(mark)).toBe('Some key facts known');
     // The heading is read first, then the record's words.
     const heading = screen.getByRole('heading', { level: 2, name: 'Sources' });
     expect(follows(heading, mark)).toBe(true);
@@ -3251,6 +3370,66 @@ describe('what it takes to win, how to run and how to support', () => {
     expect(screen.getByTestId('office.meter-ease').getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('the way to every position is 44 to press, between the last position and the next row', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.officePositionsModel;
+    const data = dataOf(vm);
+    const shown = data.positions[CAROL] ?? [];
+    const [first] = shown;
+    if (first === undefined) {
+      throw new Error('the fixture has positions');
+    }
+    const more = { ...data.positions, [CAROL]: [...shown, { ...first, issueId: 'public-safety' }] };
+    drawOpening({ ...vm, data: { ...data, positions: more } } as OfficeViewModel);
+    const all = screen.getByTestId('office.position-0-all');
+    expect(all.textContent).toBe('See all positions');
+    expect(all.getAttribute('href')).toBe('/c/carol-wynn');
+    const reach = all.firstElementChild as HTMLElement;
+    // 18 high: 12 of the 16 over it, where the last position's button takes 4, and 14 of the 16 under it.
+    expect([reach.style.top, reach.style.bottom]).toEqual(['-12px', '-14px']);
+    expect(all.closest<HTMLElement>('[style*="padding-top: 4px"]')?.style.paddingBottom).toBe(
+      '4px',
+    );
+  });
+
+  it("a step's form is 44 to press, over the name of its site", () => {
+    setViewport(...COMPACT);
+    const ctx = { now: NOW, tz: 'America/New_York', locale: 'en' };
+    renderWithProviders(
+      <TracksSheet
+        open={true}
+        onClose={() => undefined}
+        election={null}
+        steps={[
+          {
+            key: 'fee',
+            title: 'Pay the fee',
+            due: null,
+            rows: [],
+            form: {
+              label: 'Open the form',
+              url: 'https://example.test/fixture-forms/fee',
+              host: 'example.test',
+              testID: 'office.step-1-form',
+            },
+            source: null,
+            testID: 'office.step-1',
+          },
+        ]}
+        t={english}
+        ctx={ctx}
+        onOpenSources={() => undefined}
+      />,
+    );
+    const form = screen.getByTestId('office.step-1-form');
+    expect(form.getAttribute('href')).toBe('https://example.test/fixture-forms/fee');
+    const reach = form.firstElementChild as HTMLElement;
+    expect([reach.style.top, reach.style.bottom]).toEqual(['0px', '-26px']);
+    const host = form.parentElement?.nextElementSibling as HTMLElement;
+    expect(host.textContent).toBe('example.test');
+    expect(window.getComputedStyle(host).pointerEvents).toBe('none');
+  });
+
   it('one person open at a time', { timeout: 15_000 }, () => {
     setViewport(...COMPACT);
     drawOpening(fixtures.officePositionsModel);
@@ -3330,6 +3509,14 @@ describe('what it takes to win, how to run and how to support', () => {
     expect(nameOf(dana)).toBe('Ways to help');
     expect(dana.getAttribute('aria-expanded')).toBe('true');
     const support = screen.getByTestId('office.support-2');
+    for (const link of within(support).getAllByRole('link')) {
+      // 18 high, and 44 to press: 4 over it, and the rest over its site's name, which lets a press through.
+      const reach = link.firstElementChild as HTMLElement;
+      expect([reach.style.top, reach.style.bottom]).toEqual(['-4px', '-22px']);
+      const host = link.parentElement?.nextElementSibling as HTMLElement;
+      expect(host.textContent).toBe('example.test');
+      expect(window.getComputedStyle(host).pointerEvents).toBe('none');
+    }
     expect(
       within(support)
         .getAllByRole('link')
