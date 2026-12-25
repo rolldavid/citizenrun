@@ -310,6 +310,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     declaredRunners: [],
     declaredRunnersCount: 0,
     financeReports: [],
+    contactPoints: [],
     win: { row: WIN_ROW, money: MONEY_NOT_SHOWN, record: RECORD_NOT_SHOWN, today: '2027-02-01' },
     ...overrides,
   };
@@ -853,6 +854,24 @@ describe('buildOfficeDetail', () => {
     expect(judge.bodyPageUrl).toBe('https://city.example.test/council');
     expect(judge.contactUrl).toBeNull();
     expect(judge.fieldMeta.contactUrl).toBeUndefined();
+  });
+
+  it('carries the contact points as they were read, and tells none from withheld', () => {
+    const contactPoints: OfficeDetailInput['contactPoints'] = [
+      {
+        ownerKind: 'unit',
+        officialRole: null,
+        kind: 'phone',
+        value: '(336) 555-2368',
+        label: 'main office',
+        sourceUrl: 'https://city.example.test/contact',
+        checkedOn: '2027-01-10',
+        confirmation: 'confirmed',
+      },
+    ];
+    expect(buildOfficeDetail(input({ contactPoints })).contactPoints).toEqual(contactPoints);
+    expect(buildOfficeDetail(input({ contactPoints: [] })).contactPoints).toEqual([]);
+    expect(buildOfficeDetail(input({ contactPoints: null })).contactPoints).toBeNull();
   });
 
   it('later keys have their empty forms', () => {

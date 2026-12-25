@@ -3,6 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import { dataBundles } from '../schema/bundles.ts';
 import type { MediaAssetWriter } from './assets.ts';
+import { refuseContactPoints } from './contact-points.ts';
 import { BundleGeometryManifestError, BundleManifestTooLargeError } from './errors.ts';
 import {
   assetsGate,
@@ -130,9 +131,9 @@ export async function prepareLoad(
   db: Db,
   reader: BundleReader,
   manifestPath: string,
-  opts: { readonly bundleId: string; readonly media: MediaAssetWriter },
+  opts: { readonly bundleId: string; readonly media: MediaAssetWriter; readonly now: Date },
 ): Promise<PrepareOutcome> {
-  const { bundleId, media } = opts;
+  const { bundleId, media, now } = opts;
   let manifest: BundleManifest;
   try {
     manifest = await reader.readManifest(manifestPath);
@@ -186,6 +187,10 @@ export async function prepareLoad(
   // Freshly staged rows have no planner statistics; without them the reference gates' anti-joins
   // over staging run as nested loops that scan a staged file once per row of another.
   await db.execute(sql`analyze staging.bundle_rows, staging.district_geometry`);
+  // Before the gates, so that no row left out can fail one (D-1125).
+  const refused = files.includes('contact_points')
+    ? { contact_points: await refuseContactPoints(db, bundleId, report, now) }
+    : null;
   gates.push(...(await sqlGates(db, bundleId, files, report, filings ? 'filings' : 'full')));
   gates.push(personalDataGate(report));
   let assets: { gate: GateResult; assets: AssetRef[] } | null = null;
@@ -196,7 +201,10 @@ export async function prepareLoad(
     gates.push(assets.gate);
   }
 
-  const stats = withCounts(base, report, gates);
+  const stats = {
+    ...withCounts(base, report, gates),
+    ...(refused === null ? {} : { refused_rows: refused }),
+  };
   if (gates.some((result) => !result.passed)) {
     return reject(db, bundleId, stats);
   }

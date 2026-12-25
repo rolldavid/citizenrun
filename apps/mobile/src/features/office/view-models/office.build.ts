@@ -27,6 +27,7 @@ import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
 
+import { officeContactOf } from './office-contact';
 import { officeSectionsOf } from './office-sections';
 import type { OfficeReadyData, OfficeSocialKey, OfficeViewModel } from './office.types';
 
@@ -276,6 +277,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
   return {
     office,
     depth,
+    contact: officeContactOf(office),
     ...winPath,
     sections: officeSectionsOf({ office, depth, win: winPath.win, run: winPath.run }),
     actions: {

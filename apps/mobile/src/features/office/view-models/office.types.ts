@@ -1,3 +1,4 @@
+import type { ContactTarget } from '@/lib/contact-target';
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
 import type {
@@ -8,6 +9,8 @@ import type {
   WinPartKey,
 } from '@/lib/view-models/win.types';
 import type {
+  ContactKind,
+  ContactPointView,
   OfficeCandidateView,
   ErrorCode,
   FieldReportInput,
@@ -43,6 +46,7 @@ export type OfficeReadyData = {
   office: OfficeDetail; // unchanged; every nullable key stays null until drawn
   depth: OfficeDepth; // officeDepthOf(office): the depth facts with their proofs (D-944)
   sections: OfficeSections; // what the page holds and lacks, section by section
+  contact: OfficeContact | null; // the official contact points (D-1125); null draws no block
   win: OfficeWin; // block 3c "What it takes to win" (D-943, D-948)
   positions: Readonly<Record<string, readonly PositionView[]>>; // blocks 10 and 15: by person id, on the viewer's issues; a person with none is absent
   run: RunDepth; // block 12 "How to run" (D-945 item 3)
@@ -77,6 +81,27 @@ export type OfficeReadyData = {
   repostFlow: RepostFlow | null; // SCR-office-slug: the office-share dialog; null when logged out
   onOpenSource: (url: string) => void; // links.openExternal
   onRefresh: () => void;
+};
+
+/** One contact point of the office, its body or its unit (D-1125). Never a person's. */
+export type OfficeContactEntry = {
+  key: string;
+  owner: ContactPointView['ownerKind'];
+  role: string | null; // the official role it is for, as the source names it
+  label: string; // what it is, in the source's words: "main office", "water office"
+  lines: readonly string[]; // what is read: a number, an address, the hours; [] for a link, which `host` names
+  target: ContactTarget | null; // a phone or a mailbox, opened with links.openContact
+  href: string | null; // the https address of a link, opened with links.openExternal
+  host: string | null; // the site a link opens
+  sourceUrl: string;
+  sourceHost: string;
+  checkedOn: string; // YYYY-MM-DD, the day the source was read
+  confirmed: boolean; // false: one source alone gives it
+};
+
+/** The contact points by kind, in CONTACT_KINDS' order; no groups when none is known. */
+export type OfficeContact = {
+  groups: readonly { kind: ContactKind; entries: readonly OfficeContactEntry[] }[];
 };
 
 /** A section of facts: one with nothing is named once, at the end of the page. */

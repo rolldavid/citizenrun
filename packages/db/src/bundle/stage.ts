@@ -47,6 +47,8 @@ export type StageReport = {
   checksumFailures: string[]; // bundle-relative file paths
   schemaFailures: LineRef[]; // at most SCHEMA_FAILURES_KEPT
   personalData: (LineRef & { field: string })[]; // at most 20
+  /** Every contact_points line that is no row of the file: left out and counted, never a reason to reject (D-1125). */
+  contactPoints: { line: number; problem: string }[];
   duplicateKeys: LineRef[]; // the second and later rows of a file with the same source_key, at most 20
 };
 
@@ -91,6 +93,7 @@ export function emptyStageReport(): StageReport {
     checksumFailures: [],
     schemaFailures: [],
     personalData: [],
+    contactPoints: [],
     duplicateKeys: [],
   };
 }
@@ -121,6 +124,15 @@ function parseLine(
     return null;
   }
   return parsed.data;
+}
+
+/** True for a line that is one JSON object, whatever its fields are. */
+function isJsonObject(text: string): boolean {
+  try {
+    return isRecord(JSON.parse(text));
+  } catch {
+    return false;
+  }
 }
 
 function recordSchemaFailure(report: StageReport, ref: LineRef): void {
@@ -265,7 +277,12 @@ async function stageRows(
       line += 1;
       const row = parseLine(schema, text);
       if (row === null) {
-        recordSchemaFailure(report, { file, line });
+        if (file === 'contact_points' && isJsonObject(text)) {
+          report.contactPoints.push({ line, problem: 'row_not_valid' });
+          staged += 1;
+        } else {
+          recordSchemaFailure(report, { file, line });
+        }
         continue;
       }
       scanPersonal(report, file, line, row);
@@ -295,7 +312,10 @@ async function stageRows(
     report.checksumFailures.push(entry.path);
   }
   report.rows[file] = (report.rows[file] ?? 0) + staged;
-  await recordDuplicates(db, bundleId, file, report);
+  if (file !== 'contact_points') {
+    // The second row of a contact point is refused, not a reason to reject (refuseContactPoints).
+    await recordDuplicates(db, bundleId, file, report);
+  }
 }
 
 /** Checks every line of a deferred file (D-958) against its row schema and counts the valid ones; nothing is staged. */

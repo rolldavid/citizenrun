@@ -43,6 +43,7 @@ export type LoaderTable =
   | 'finance_report_deadlines'
   | 'campaign_links'
   | 'legislative_committees'
+  | 'contact_points'
   | 'committee_memberships'
   // J-filings.match's writes, recorded under the bundle it matches (T-bundle_changes).
   | 'candidacies'
@@ -66,6 +67,7 @@ export const RETIRING_TABLES: readonly LoaderTable[] = [
   'finance_report_deadlines',
   'campaign_links',
   'legislative_committees',
+  'contact_points',
 ];
 
 /** Each table's primary-key columns: the keys of bundle_changes.row_key (PC-70). */
@@ -90,6 +92,7 @@ export const KEY_COLUMNS: { readonly [T in RevertTable]: readonly string[] } = {
   finance_report_deadlines: ['id'],
   campaign_links: ['id'],
   legislative_committees: ['id'],
+  contact_points: ['id'],
   committee_memberships: ['committee_id', 'person_id'],
   candidacies: ['id'],
   candidacy_filings: ['filing_key'],
@@ -406,6 +409,22 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['reachable', 'bool'],
     ['field_meta', 'jsonb'],
     ['checked_at', 'timestamptz'],
+    ['retired_at', 'timestamptz'],
+  ),
+  // Every column but id and created_at (T-contact_points, D-1125).
+  contact_points: cols(
+    ['source_key', 'text'],
+    ['owner_kind', 'text'],
+    ['jurisdiction_id', 'uuid'],
+    ['office_type_id', 'text'],
+    ['office_id', 'uuid'],
+    ['official_role', 'text'],
+    ['kind', 'text'],
+    ['value', 'text'],
+    ['label', 'text'],
+    ['source_url', 'text'],
+    ['checked_at', 'date'],
+    ['confirmation', 'text'],
     ['retired_at', 'timestamptz'],
   ),
   legislative_committees: cols(

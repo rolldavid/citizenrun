@@ -2,6 +2,7 @@ import { FIXTURE_LIVE_STYLE_URL } from '@/lib/view-models/__fixtures__/district-
 import { officeDepthOf } from '@/lib/view-models/depth';
 import { toPartyLabel } from '@citizenrun/shared';
 import type {
+  ContactPointView,
   OfficeCandidateView,
   ElectionView,
   FieldMeta,
@@ -43,6 +44,7 @@ import type { RepostFlow } from '@/features/post';
 
 import { buildCandidates, declaredRunnerEntry, officeWinOf } from './office.build';
 import type { OfficeOpenState } from './office.build';
+import { officeContactOf } from './office-contact';
 import { officeSectionsOf } from './office-sections';
 import type { OfficeFieldReport, OfficeReadyData, OfficeViewModel } from './office.types';
 
@@ -466,6 +468,7 @@ const OFFICE: OfficeDetail = {
   effectiveHourlyCents: 5087,
   bodyPageUrl: null,
   contactUrl: null,
+  contactPoints: null,
   whereToFile: 'File in person at the county clerk.',
   partySelection: null,
   eligibility: null,
@@ -693,6 +696,7 @@ const officeReadyData: OfficeReadyData = {
   office: OFFICE,
   depth: officeDepth,
   ...officeWinPath,
+  contact: null,
   sections: officeSectionsOf({
     office: OFFICE,
     depth: officeDepth,
@@ -778,6 +782,7 @@ function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewM
       // The depth facts, the win block and the rows' positions and links are always those of the
       // fixture's own office, as the page builds them.
       depth,
+      contact: officeContactOf(data.office),
       ...winPath,
       sections: officeSectionsOf({
         office: data.office,
@@ -1410,6 +1415,71 @@ export const officeTermEnded: OfficeViewModel = (() => {
     ],
   });
 })();
+
+const townContact = (point: Partial<ContactPointView>): ContactPointView => ({
+  ownerKind: 'unit',
+  officialRole: null,
+  kind: 'phone',
+  value: '(336) 555-2368',
+  label: 'main office',
+  sourceUrl: TOWN_CONTACT,
+  checkedOn: '2026-12-20',
+  confirmation: 'confirmed',
+  ...point,
+});
+
+const townOffice = (contactPoints: readonly ContactPointView[]): OfficeViewModel =>
+  ready(withOffice({ jurisdiction: TOWN, contactPoints: [...contactPoints] }));
+
+/** Every kind of contact point: the council's own number and clerk before the town's. */
+export const officeContactPoints: OfficeViewModel = townOffice([
+  townContact({
+    ownerKind: 'office',
+    officialRole: 'Town clerk',
+    kind: 'office_mailbox',
+    value: 'clerk@wrentown.example',
+    label: 'office mailbox',
+  }),
+  townContact({ ownerKind: 'body', value: '(336) 555-7001', label: 'council office' }),
+  townContact({ confirmation: 'single_source', label: 'water office' }),
+  townContact({
+    kind: 'postal_address',
+    value: 'PO Box 12, Fixture Wren, NC 27000',
+    label: 'mailing address',
+  }),
+  townContact({
+    kind: 'hours',
+    value: 'Monday - Thursday 8:00 a.m. - 5:00 p.m.; Friday 8:00 a.m. - 12:00 p.m.',
+    label: 'office hours',
+  }),
+  townContact({ kind: 'contact_page', value: TOWN_CONTACT, label: 'contact page' }),
+  townContact({
+    kind: 'meeting_link',
+    value: 'https://www.wrentown.example/agendas',
+    label: 'meetings and agendas',
+  }),
+  townContact({
+    kind: 'social_account',
+    value: 'https://www.facebook.com/fixturewrentown',
+    label: 'Facebook',
+  }),
+]);
+
+/** Only the town's own number is known. */
+export const officeContactPhoneOnly: OfficeViewModel = townOffice([townContact({})]);
+
+/** Only the town's contact page is known. */
+export const officeContactLinkOnly: OfficeViewModel = townOffice([
+  townContact({
+    kind: 'contact_page',
+    value: TOWN_CONTACT,
+    label: 'contact page',
+    confirmation: 'single_source',
+  }),
+]);
+
+/** No contact point is known. */
+export const officeContactNotKnown: OfficeViewModel = townOffice([]);
 
 /** One seat, past the days its last holder is named: nobody is listed, and who holds it is not known. */
 export const officeNobodyKnown: OfficeViewModel = ready({

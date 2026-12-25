@@ -7,7 +7,7 @@ import type { SQL } from 'drizzle-orm';
 // come from SUPPRESSION_PAIRS only, never from data, so the loader honours exactly the pairs the
 // admin removal decision accepts.
 
-type SuppressedTable = 'people' | 'offices' | 'officeholders';
+type SuppressedTable = 'people' | 'offices' | 'officeholders' | 'contact_points';
 
 function allows(table: keyof typeof SUPPRESSION_PAIRS, field: string): boolean {
   return (SUPPRESSION_PAIRS[table] as readonly string[]).includes(field);

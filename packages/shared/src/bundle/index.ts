@@ -11,6 +11,8 @@ export * from './filings.ts';
 export * from './finance-reports.ts';
 export * from './campaign-links.ts';
 export * from './committees.ts';
+export { contactPlaceKey } from './contact-address.ts';
+export * from './contact-points.ts';
 export {
   ATTENDANCE_PERIOD_KINDS,
   BCommitteeSeatSchema,

@@ -17,6 +17,8 @@ import {
   rowKeyMatch,
 } from './columns.ts';
 import type { LoaderTable, RevertTable } from './columns.ts';
+import { retireRefusedContactPoints } from './contact-points.ts';
+import { applyContactTakedowns } from './contact-takedown.ts';
 import { BundleUndoLostError } from './errors.ts';
 import { seatsOverridden } from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
@@ -264,12 +266,14 @@ function runsOf(changes: readonly Change[]): Run[] {
 
 /**
  * After the walk, among the rows the bundles' changes name: writes null to every suppressed column,
- * retires every '*'-suppressed person and deletes every '*'-suppressed officeholder, so a revert
- * never brings back a removed photo, address or row (PIPE-loader-suppressions).
+ * retires every '*'-suppressed person and contact point, and every contact point the rules refuse
+ * now, and deletes every '*'-suppressed officeholder, so a revert never brings back a removed photo, address or row
+ * (PIPE-loader-suppressions).
  */
-async function keepSuppressedDown(tx: Tx, bundles: SQL, at: SQL): Promise<void> {
+async function keepSuppressedDown(tx: Tx, bundles: SQL, now: Date): Promise<void> {
+  const at = sql`${now.toISOString()}::timestamptz`;
   // index: bundle_changes_bundle
-  const restored = (table: 'people' | 'offices' | 'officeholders'): SQL =>
+  const restored = (table: 'people' | 'offices' | 'officeholders' | 'contact_points'): SQL =>
     sql`select (c.row_key ->> 'id')::uuid from bundle_changes c
         where c.bundle_id = any(${bundles}) and c.table_name = ${table}`;
   for (const table of ['people', 'offices'] as const) {
@@ -300,6 +304,8 @@ async function keepSuppressedDown(tx: Tx, bundles: SQL, at: SQL): Promise<void> 
         where t.id in (${restored('people')}) and t.retired_at is null
           and ${rowSuppressed('people', sql`t.source_key`)}`,
   );
+  await applyContactTakedowns(tx, { now });
+  await retireRefusedContactPoints(tx, restored('contact_points'), now);
   // index: officeholders_pkey; suppressions_target_key
   await tx.execute(
     sql`delete from officeholders t
@@ -381,7 +387,7 @@ export async function revertTogether(
       }
       below = page.at(-1)?.id ?? null;
     }
-    await keepSuppressedDown(tx, bundles, at);
+    await keepSuppressedDown(tx, bundles, now);
     for (const piece of chunk(await readIds(tx, 'revert_elections'), ID_CHUNK)) {
       await recomputeHeadlineDeadlines(tx, piece);
       // The calendars of these offices take their sequence from the write time (L-ics).

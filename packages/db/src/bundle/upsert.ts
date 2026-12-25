@@ -27,6 +27,7 @@ import {
   seatsOverridden,
 } from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
+import { contactTakedownKeySql } from './contact-takedown.ts';
 import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressions.ts';
 import type { FullFile } from './tables.ts';
 
@@ -179,7 +180,8 @@ function retireWithChanges(
     | 'people'
     | 'finance_report_deadlines'
     | 'campaign_links'
-    | 'legislative_committees',
+    | 'legislative_committees'
+    | 'contact_points',
   extra: SQL = sql``,
   suppressed: SQL = sql`false`,
 ): SQL {
@@ -518,6 +520,42 @@ async function officePayYearsStep(tx: Tx, bound: Bound): Promise<void> {
                    where s.bundle_id = ${b} and s.file = 'office_pay_years'),`,
     ),
   );
+}
+
+/**
+ * B-contact_points (D-1125): upsert by id; a row the full file lacks is retired. One a takedown names
+ * is never written, and applyContactTakedowns retires it at the end of the load. A contact point is
+ * no material change of an office (T-offices `changed_at`).
+ */
+async function contactPointsStep(tx: Tx, bound: Bound): Promise<void> {
+  const { b } = bound;
+  const owner = sql`s.data ->> 'owner_kind'`;
+  const key = sql`s.data ->> 'owner_key'`;
+  // index: bundle_rows_key; jurisdictions_source_key_key; offices_source_key_key
+  const source = sql`select s.id, ${stagedColumns('contact_points', {
+    jurisdiction_id: sql`j.id`,
+    office_type_id: sql`case when ${owner} = 'body' then split_part(${key}, '|', 2) end`,
+    office_id: sql`o.id`,
+  })}
+    from staging.bundle_rows s
+    left join jurisdictions j on ${owner} in ('unit', 'body')
+                             and j.source_key = split_part(${key}, '|', 1)
+    left join offices o on ${owner} = 'office' and o.source_key = ${key}
+    left join jurisdictions u on u.id = coalesce(j.id, o.jurisdiction_id)
+    where s.bundle_id = ${b} and s.file = 'contact_points'
+      and not ${rowSuppressed(
+        'contact_points',
+        contactTakedownKeySql(sql`u.source_key`, sql`s.data ->> 'kind'`, sql`s.source_key`),
+      )}`;
+  await run(
+    tx,
+    upsertWithChanges(bound, {
+      table: 'contact_points',
+      source,
+      columns: ['id', ...loaderColumnNames('contact_points')],
+    }),
+  );
+  await run(tx, retireWithChanges(bound, 'contact_points'));
 }
 
 /** The live elections with a track near its deadline, by the staged tracks, or by the live ones of a bundle without them. */
@@ -1268,6 +1306,9 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   }
   if (has('office_pay_years')) {
     await officePayYearsStep(tx, bound);
+  }
+  if (has('contact_points')) {
+    await contactPointsStep(tx, bound);
   }
   if (has('elections')) {
     await nearElectionsStep(tx, bound, has('filing_tracks'));

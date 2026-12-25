@@ -3996,6 +3996,26 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug/officeHoldersNotKnown',
     auth: 'none',
   },
+  {
+    id: 'office-slug-office-contact-points',
+    path: '/dev/screens/office-slug/officeContactPoints',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-contact-phone-only',
+    path: '/dev/screens/office-slug/officeContactPhoneOnly',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-contact-link-only',
+    path: '/dev/screens/office-slug/officeContactLinkOnly',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-contact-not-known',
+    path: '/dev/screens/office-slug/officeContactNotKnown',
+    auth: 'none',
+  },
   { id: 'office-slug-office-board', path: '/dev/screens/office-slug/officeBoard', auth: 'none' },
   {
     id: 'office-slug-office-seats-not-known',

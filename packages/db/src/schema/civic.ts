@@ -348,6 +348,81 @@ export const officePayYears = pgTable(
 export type OfficePayYearRow = typeof officePayYears.$inferSelect;
 export type NewOfficePayYearRow = typeof officePayYears.$inferInsert;
 
+/**
+ * An official phone, address, mailbox, hours, account, meeting link or contact page of a unit, one
+ * of its bodies or one office (T-contact_points, D-1125). Loaded from the bundle's contact_points
+ * file, whose own checks keep people out; retired, never deleted. No person is ever an owner. No value
+ * of this table is logged.
+ */
+export const contactPoints = pgTable(
+  'contact_points',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    ownerKind: text('owner_kind').notNull(),
+    /** The unit; set for a unit and a body, null for an office. */
+    jurisdictionId: uuid('jurisdiction_id'),
+    /** The type of the body's offices; set for a body alone. */
+    officeTypeId: text('office_type_id'),
+    /** Set for an office alone. */
+    officeId: uuid('office_id'),
+    officialRole: text('official_role'),
+    kind: text('kind').notNull(),
+    value: text('value').notNull(),
+    label: text('label').notNull(),
+    sourceUrl: text('source_url').notNull(),
+    checkedAt: date('checked_at', { mode: 'string' }).notNull(), // a day: the sources state no time
+    confirmation: text('confirmation').notNull(),
+    retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'contact_points_jurisdiction_id_fkey',
+      columns: [table.jurisdictionId],
+      foreignColumns: [jurisdictions.id],
+    }),
+    foreignKey({
+      name: 'contact_points_office_type_id_fkey',
+      columns: [table.officeTypeId],
+      foreignColumns: [officeTypes.id],
+    }),
+    foreignKey({
+      name: 'contact_points_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }),
+    unique('contact_points_source_key_key').on(table.sourceKey),
+    check(
+      'contact_points_owner_check',
+      sql`case ${table.ownerKind}
+    when 'unit' then ${table.jurisdictionId} is not null and ${table.officeTypeId} is null and ${table.officeId} is null
+    when 'body' then ${table.jurisdictionId} is not null and ${table.officeTypeId} is not null and ${table.officeId} is null
+    when 'office' then ${table.jurisdictionId} is null and ${table.officeTypeId} is null and ${table.officeId} is not null
+    else false end`,
+    ),
+    check(
+      'contact_points_kind_check',
+      sql`${table.kind} in (
+    'phone', 'postal_address', 'office_mailbox', 'hours', 'social_account', 'meeting_link', 'contact_page')`,
+    ),
+    check(
+      'contact_points_confirmation_check',
+      sql`${table.confirmation} in ('confirmed', 'single_source')`,
+    ),
+    check('contact_points_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+    index('contact_points_office')
+      .on(table.officeId)
+      .where(sql`${table.retiredAt} is null and ${table.officeId} is not null`),
+    index('contact_points_jurisdiction')
+      .on(table.jurisdictionId, table.officeTypeId)
+      .where(sql`${table.retiredAt} is null and ${table.jurisdictionId} is not null`),
+  ],
+);
+
+export type ContactPointRow = typeof contactPoints.$inferSelect;
+export type NewContactPointRow = typeof contactPoints.$inferInsert;
+
 /** Derived: the highest relevance among an issue's powers that the office holds. */
 export const officeIssues = pgTable(
   'office_issues',

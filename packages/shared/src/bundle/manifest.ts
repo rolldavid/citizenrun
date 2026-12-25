@@ -37,6 +37,7 @@ export const BundleFileNameSchema = z.enum([
   'legislative_committees',
   'committee_memberships',
   'office_pay_years',
+  'contact_points',
   'zip_centroids',
   'geometry',
 ]);
@@ -69,6 +70,7 @@ export const FILE_FIRST_REVISION: Readonly<Record<BundleFileName, number>> = {
   legislative_committees: 17,
   committee_memberships: 17,
   office_pay_years: 24, // D-1024
+  contact_points: 35, // D-1125
   zip_centroids: 0,
   geometry: 0,
 };

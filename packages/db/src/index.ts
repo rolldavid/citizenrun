@@ -229,6 +229,7 @@ export { readActiveMatcher } from './bundle/match-model.ts';
 export type { ActiveMatcher } from './bundle/match-model.ts';
 export { filingNameFromRaw, loadNicknamePairs, poolCandidates } from './bundle/match-person.ts';
 export type { FilingName, FilingNameRaw } from './bundle/match-person.ts';
+export { applyContactTakedowns, contactTakedownKeyOf } from './bundle/contact-takedown.ts';
 export { closeFromResults } from './bundle/results-close.ts';
 export { applyFilingDecision, FilingDecisionError } from './bundle/apply-filing-decision.ts';
 export type { FilingDecision } from './bundle/apply-filing-decision.ts';
