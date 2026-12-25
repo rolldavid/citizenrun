@@ -55,6 +55,15 @@ export type PeopleFacts = {
   }): ReadonlyMap<string, string>;
   /** The officeholder row's `since` for this person and office; null when unknown or absent. */
   currentSince(personKey: string, officeKey: string): string | null;
+  /**
+   * Person key to ended service span for offices of these types, in the state (`state:<state>`) or
+   * jurisdiction: read from officeholder rows whose `until` is non-null.
+   */
+  pastOffices?(body: {
+    officeTypeIds: readonly string[];
+    state: string | null;
+    jurisdiction?: string | null;
+  }): ReadonlyMap<string, { readonly from: string | null; readonly to: string }>;
 };
 
 // Only the columns read here; the bundle's own schemas checked the rest when it was written.
@@ -120,6 +129,9 @@ export function buildPeopleFacts(input: {
   const current = input.officeholders
     .filter((row) => row.until === null)
     .sort((a, b) => byteOrder(a.person_key, b.person_key) || byteOrder(a.office_key, b.office_key));
+  const ended = input.officeholders
+    .filter((row): row is OfficeholderFactsRow & { until: string } => row.until !== null)
+    .sort((a, b) => byteOrder(a.person_key, b.person_key) || byteOrder(a.office_key, b.office_key));
   return {
     fullVersion: input.fullVersion,
     known: new Set(people.keys()),
@@ -142,6 +154,34 @@ export function buildPeopleFacts(input: {
     },
     currentSince(personKey, officeKey) {
       return service.get(personKey)?.get(officeKey)?.since ?? null;
+    },
+    pastOffices(body) {
+      const types = new Set(body.officeTypeIds);
+      const local = body.jurisdiction ?? null;
+      const jurisdiction = local ?? (body.state === null ? null : `state:${body.state}`);
+      const out = new Map<string, { from: string | null; to: string }>();
+      for (const holder of ended) {
+        const office = offices.get(holder.office_key);
+        if (office === undefined || !types.has(office.office_type_id)) continue;
+        if (jurisdiction !== null && office.jurisdiction_key !== jurisdiction) continue;
+        const since = holder.since ?? null;
+        const had = out.get(holder.person_key);
+        if (had === undefined) {
+          out.set(holder.person_key, { from: since, to: holder.until });
+        } else {
+          const from =
+            had.from === null
+              ? since
+              : since === null
+                ? had.from
+                : since < had.from
+                  ? since
+                  : had.from;
+          const to = holder.until > had.to ? holder.until : had.to;
+          out.set(holder.person_key, { from, to });
+        }
+      }
+      return out;
     },
   };
 }

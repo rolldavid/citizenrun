@@ -12,6 +12,8 @@ import { indivSource, indivUrl, streamIndiv } from '../../sources/fec/indiv-stre
 import type { IndivLine } from '../../sources/fec/indiv-stream.ts';
 import { openClassifier } from './classify.ts';
 import type { ClassifierPassReport, OpenClassifierOptions } from './classify.ts';
+import { FederalGiftFiguresAccumulator } from './gift-figures.ts';
+import type { GiftFigures } from './gift-figures.ts';
 import {
   PassCells,
   bulkSource,
@@ -61,6 +63,10 @@ export type BulkPassOptions = {
   readonly dryRun: boolean;
   readonly files?: CategoryFiles;
   readonly classifier?: OpenClassifierOptions;
+  /** Optional mapping from committee ID to campaign-cycle key for in-memory gift figures. */
+  readonly campaignKeyOf?: (cmteId: string) => string;
+  /** Optional superseded filing numbers per grouping key to omit from gift figures. */
+  readonly supersededFiles?: ReadonlyMap<string, ReadonlySet<number>>;
 };
 
 export type BulkPassCounts = {
@@ -84,6 +90,8 @@ export type BulkPassReport = {
   readonly committees: number;
   readonly files: number;
   readonly classifier: ClassifierPassReport | null;
+  /** In-memory per-campaign-cycle gift figures from this bulk pass (never persisted to partials). */
+  readonly giftFigures?: ReadonlyMap<string, GiftFigures> | null;
 };
 
 /** `YYYY-MM-DD` of an HTTP date; null when it is not one. */
@@ -125,17 +133,23 @@ class BulkFold {
   readonly #exclude: ReadonlySet<string>;
   readonly #cells: PassCells;
   readonly #classifier: Awaited<ReturnType<typeof openClassifier>>;
+  readonly #gifts: FederalGiftFiguresAccumulator;
+  readonly #campaignKeyOf: (cmteId: string) => string;
 
   constructor(
     files: CategoryFiles,
     cells: PassCells,
     classifier: Awaited<ReturnType<typeof openClassifier>>,
+    gifts: FederalGiftFiguresAccumulator,
+    campaignKeyOf: (cmteId: string) => string = (cmteId) => cmteId,
   ) {
     const types = files.rules.indiv_transaction_types;
     this.#include = new Set(types.include.map((type) => type.code));
     this.#exclude = new Set(types.exclude.map((type) => type.code));
     this.#cells = cells;
     this.#classifier = classifier;
+    this.#gifts = gifts;
+    this.#campaignKeyOf = campaignKeyOf;
   }
 
   take(line: IndivLine): void {
@@ -176,6 +190,16 @@ class BulkFold {
       line.amountCents,
       contributorNumber(contributor),
     );
+    this.#gifts.add({
+      key: this.#campaignKeyOf(line.cmteId),
+      name: line.name,
+      zip: line.zip,
+      amountCents: line.amountCents,
+      date: line.date,
+      memo: line.memo,
+      transactionType: type,
+      fileNum: line.fileNum,
+    });
   }
 
   /** True when the unknown types' cents pass 0.1% of every cent the type table was asked about. */
@@ -240,7 +264,8 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
     { ...opts.classifier, files },
   );
   const cells = new PassCells(bulkSource(edition));
-  const fold = new BulkFold(files, cells, classifier);
+  const gifts = new FederalGiftFiguresAccumulator({ supersededFiles: opts.supersededFiles });
+  const fold = new BulkFold(files, cells, classifier, gifts, opts.campaignKeyOf);
   await streamIndiv(ctx, cycle, {
     superPacIds: new Set(),
     listedOrRuleMIds: new Set(),
@@ -250,6 +275,7 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
   });
   if (fold.tooManyUnknown()) {
     cells.clear();
+    gifts.clear();
     ctx.log.warn('categories.bulk_failed', {
       cycle,
       reason: 'unknown_transaction_types',
@@ -262,6 +288,7 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
       fold.counts.keptCents + fold.counts.unknownCents,
     );
   }
+  const giftFigures = gifts.finish();
   const covered = cells.fileNumbers();
   const committees = cells.committees().length;
   let report: ClassifierPassReport | null = null;
@@ -299,5 +326,6 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
     committees,
     files: covered.size,
     classifier: report,
+    giftFigures,
   };
 }
