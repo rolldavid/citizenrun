@@ -11,6 +11,7 @@ import type {
 } from '@/lib/view-models/win.types';
 import type {
   ContactKind,
+  ContactDeskName,
   ContactPointView,
   OfficeCandidateView,
   ErrorCode,
@@ -89,8 +90,8 @@ export type OfficeReadyData = {
 export type OfficeContactEntry = {
   key: string;
   owner: ContactPointView['ownerKind'];
-  role: string | null; // the official role it is for, as the source names it
-  label: string; // what it is, in the source's words: "main office", "water office"
+  desk: ContactDeskName; // the desk's word is desks:name.<desk>; 'other' for one this version does not know
+  mainLine: boolean; // the desk answers for the whole of its owner; false: for a part of it, or not known
   lines: readonly string[]; // what is read: a number, an address, the hours; [] for a link, which `host` names
   target: ContactTarget | null; // a phone or a mailbox, opened with links.openContact
   href: string | null; // the https address of a link, opened with links.openExternal
@@ -98,7 +99,7 @@ export type OfficeContactEntry = {
   sourceUrl: string;
   sourceHost: string;
   checkedOn: string; // YYYY-MM-DD, the day the source was read
-  confirmed: boolean; // false: one source alone gives it
+  confirmed: boolean; // false: read more than CONTACT_CONFIRMED_DAYS ago
 };
 
 /** The contact points by kind, in CONTACT_KINDS' order; no groups when none is known. */

@@ -366,13 +366,18 @@ export const contactPoints = pgTable(
     officeTypeId: text('office_type_id'),
     /** Set for an office alone. */
     officeId: uuid('office_id'),
-    officialRole: text('official_role'),
     kind: text('kind').notNull(),
+    /** The value written again from its parts (contactPointSet), never as the file had it. */
     value: text('value').notNull(),
-    label: text('label').notNull(),
+    /** A hash of each part of the value a takedown can name. */
+    valueKeys: text('value_keys').array().notNull(),
+    /** A code of CONTACT_DESKS; the app has its words. */
+    desk: text('desk').notNull(),
     sourceUrl: text('source_url').notNull(),
     checkedAt: date('checked_at', { mode: 'string' }).notNull(), // a day: the sources state no time
     confirmation: text('confirmation').notNull(),
+    /** Set by a load whose rules refused the row or its value; no revert brings such a row back. */
+    refusedAt: timestamp('refused_at', { withTimezone: true, mode: 'date' }),
     retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
@@ -410,6 +415,7 @@ export const contactPoints = pgTable(
       'contact_points_confirmation_check',
       sql`${table.confirmation} in ('confirmed', 'single_source')`,
     ),
+    check('contact_points_desk_check', sql`${table.desk} ~ '^[a-z]+(_[a-z]+)*$'`),
     check('contact_points_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
     index('contact_points_office')
       .on(table.officeId)

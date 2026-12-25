@@ -1,283 +1,428 @@
-import {
-  STATE_NAMES,
-  hasOwnWord,
-  isOfficialText,
-  plainText,
-  unitCore,
-  wordsOf,
-} from './contact-words.ts';
+import { deskNamed } from './contact-desks.ts';
+import { STATE_NAMES, isPlainLatin, plainText, unitWords, wordsOf } from './contact-text.ts';
+import type { UnitWords } from './contact-text.ts';
 
-// A postal address of an official contact point (B-contact_points, D-1125), read piece by piece:
-// official words, one or more boxes or streets, and one town with its state and ZIP code. Whatever
-// is left over could be a person, so an address with anything left over is refused.
+// A postal address of an official contact point (B-contact_points, D-1125), read into its parts: a
+// street and its room, a post office box, the town, the state and the ZIP code. Only the parts are
+// kept and shown; an address with anything else in it could name a person and is refused.
 
-export type ReadAddress = {
-  /** The street or streets, in the form streets are compared in; null for a post office box alone. */
+export type AddressParts = {
+  /** "201 S Main St"; null for a box alone. */
   readonly street: string | null;
-  /** True when a building only the public's business fills stands in the address: "City Hall". */
-  readonly publicBuilding: boolean;
+  readonly room: string | null;
+  /** "PO Box 12"; null for a street alone. */
+  readonly box: string | null;
+  readonly town: string;
+  readonly state: string;
+  readonly zip: string | null;
+  /** True when a public building is named in the address: "City Hall". */
+  readonly building: 'public' | 'office' | null;
 };
 
-export type AddressProblem = 'address_not_plain' | 'home_line' | 'home_street';
-
-const NUMBER =
-  '(?:\\d{1,6}(?:-?[a-z]|-\\d{1,4})?(?: \\d/\\d)?|[nsew]\\d{1,5}(?:[nsew]\\d{1,5})?|one|two|three|four|five|six|seven|eight|nine|ten)';
-const TYPE =
-  '(?:alley|aly|ave|avenue|bend|blvd|boulevard|broadway|circle|cir|commons|court|cove|ct|cv|causeway|crescent|crossing|xing|dr|drive|expressway|expy|fwy|freeway|gateway|green|highway|hollow|hwy|ln|lane|loop|mall|park|parkway|pass|pkwy|path|pike|pl|place|plaza|plz|point|pt|rd|ridge|road|row|run|spur|sq|square|st|street|ter|terrace|trace|trail|trl|turnpike|tpke|walk|way)';
-const SIDE = '(?:north|south|east|west|n|s|e|w|ne|nw|se|sw)';
-const ROOM =
-  '(?:(?:suite|ste|room|rm|floor|fl|bldg|building|dept|level) #?[a-z0-9-]{1,5}|#\\d{1,4}|\\d{1,2}(?:st|nd|rd|th) floor|(?:first|second|third|fourth) floor|basement)';
-const HIGHWAY = `(?:old )?(?:(?:us|state|county|farm to market|ranch|fm|sr|cr|sh|ih|interstate|[a-z]{2}) )?(?:highway|hwy|route|rte|rt|road|rd|trunk|fm|cr|sr|us) (?:\\d{1,4}[a-z]?|[a-z]{1,2})(?: ${SIDE})?`;
-
-const STREET = new RegExp(
-  `^${NUMBER} (?:${HIGHWAY}|${SIDE} \\d{1,5} ${SIDE}|(?:${SIDE} )?(?:[a-z0-9'-]+ ){0,5}?${TYPE}(?: ${SIDE})?)(?:,? ${ROOM})*$`,
-);
-const ABBREVIATED = / (?:ave|rd|ln|blvd|hwy|pkwy|street|road|avenue|lane) /;
-const BOX =
-  /^(?:p ?o ?(?:box|drawer|bx)|pob|post office (?:box|drawer)|drawer|box) ?#? ?(?:[a-z]|\d{1,6}(?:-?[a-z]|-\d{1,4})?)$/;
-const ROUTE_BOX =
-  /\b(?:r ?r|r ?f ?d|h ?c ?r?|(?:rural |star |highway contract )(?:route|rte|rt)|(?:route|rte|rt)) ?#? ?\d*,? ?(?:#|box|bx) ?\d/;
-const OFFICIAL_STREET =
-  /^((?:civic|government|municipal|city|county|town|courthouse|city hall|town hall)(?: center)?) (?:dr|drive|plaza|square|sq|way|st|street)$/;
-const ROOMS_AFTER = new RegExp(`(?:,? ${ROOM})+$`);
-const ROOM_ALONE = new RegExp(`^${ROOM}$`);
-const PART_START = new RegExp(
-  `(?:^| )(?=(?:p ?o ?(?:box|drawer|bx)|pob|post office (?:box|drawer)|drawer|box) ?#? ?(?:[a-z]|\\d{1,6})\\b|${NUMBER} [a-z0-9])`,
-);
-const BOX_INSIDE = / (?=(?:p ?o ?(?:box|drawer|bx)|pob|post office (?:box|drawer)) )/;
-const PUBLIC_BUILDING =
-  /\b(?:(?:town|city|village|borough|township|county|municipal|government|civic|community) (?:hall|house|center|office|offices|building|bldg|complex|annex)|courthouse|court house|statehouse|state house|capitol|(?:administration|municipal|administrative) (?:building|bldg|center|offices?))\b/;
-
-const STATE_CODES = Object.keys(STATE_NAMES).map((code) => code.toLowerCase());
-const STATE_TAIL = new RegExp(
-  `(?:^| )(${[...STATE_CODES, ...Object.values(STATE_NAMES)].join('|')})$`,
-);
-const ZIP_TAIL = /(?:^| )\d{5}(?:-?\d{4})?$/;
-
-/** Words that show a name to be a place's where no place of that name is on file. */
-const PLACE_WORD =
-  /\b(?:bay|beach|bend|bluffs?|camp|canyon|center|city|corners?|cove|creek|crossing|depot|el|falls|ferry|fork|forks|fort|glen|green|grove|harbor|heights|hills?|island|isle|junction|key|la|lake|lakes|landing|las|los|mills?|mount|mountain|new|park|pass|point|port|prairie|rapids|ridge|river|rock|saint|san|santa|shores?|spring|springs|station|summit|valley|view|village|ville|wells|woods?)\b/;
-
-/** A place as it is looked up: its name without its kind, in its state. */
-export function contactPlaceKey(name: string, state: string): string {
-  return `${state.toUpperCase()} ${placeWords(unitCore(name).length === 0 ? name : unitCore(name).join(' '))}`;
-}
-
-/** True for the unit's own name and nothing else, with or without its kind: "Fixture", "Town of Fixture". */
-function isUnitName(piece: string, core: readonly string[]): boolean {
-  return (
-    core.length > 0 &&
-    unitCore(piece).join(' ') === core.join(' ') &&
-    wordsOf(piece).length <= core.length + 2
-  );
-}
-
-const placeWords = (name: string): string =>
-  wordsOf(name)
-    .map((word) => ({ st: 'saint', ste: 'sainte', mt: 'mount', ft: 'fort' })[word] ?? word)
-    .join(' ');
-
-export type AddressUnit = {
-  readonly core: readonly string[];
-  readonly state: string | null;
-  /** Keys (contactPlaceKey) of the places on file. */
-  readonly places: ReadonlySet<string>;
-  /** What the unit's own site says beside the address; null when the source is another site. */
-  readonly ownQuote: string | null;
-};
-
-type Tail = { rest: string[]; state: string | null; zip: boolean };
-
-/** Takes the country, the ZIP code and the state from the end of an address. */
-function withoutTail(segments: readonly string[], original: string): Tail {
-  const rest = segments.filter(
-    (segment) => !/^(?:usa|united states(?: of america)?)$/.test(segment),
-  );
-  let zip = false;
-  let state: string | null = null;
-  const cut = (pattern: RegExp): string | null => {
-    const last = rest.at(-1) ?? '';
-    const found = pattern.exec(last);
-    if (found === null) {
-      return null;
-    }
-    const left = last.slice(0, found.index).trim();
-    rest.splice(-1, 1, ...(left === '' ? [] : [left]));
-    return found[0].trim();
-  };
-  zip = cut(ZIP_TAIL) !== null;
-  const code = STATE_TAIL.exec(rest.at(-1) ?? '')?.[1];
-  // Two letters without a ZIP code are a state only when they are written as one.
-  if (code !== undefined && (zip || code.length > 2 || original.includes(code.toUpperCase()))) {
-    cut(STATE_TAIL);
-    state =
-      code.length === 2
-        ? code.toUpperCase()
-        : (Object.entries(STATE_NAMES).find(([, name]) => name === code)?.[0] ?? null);
-  }
-  return { rest, state, zip };
-}
-
-/** True when a piece of an address can only be its town. */
-function isTown(piece: string, tail: Tail, unit: AddressUnit): boolean {
-  const words = wordsOf(piece);
-  if (words.length === 0 || words.length > 5 || words.some((word) => /\d/.test(word))) {
-    return false;
-  }
-  if (unit.core.length > 0 && isOfficialText(piece, unit.core)) {
-    return true;
-  }
-  const state = tail.state ?? unit.state;
-  if (state !== null && unit.places.has(contactPlaceKey(piece, state))) {
-    return true;
-  }
-  return (
-    tail.state !== null &&
-    tail.zip &&
-    words.length <= 2 &&
-    (words.length === 1 || PLACE_WORD.test(placeWords(piece)))
-  );
-}
-
-type Parts = { streets: string[]; boxes: number };
-
-/** Reads one piece without its town: official words, then a box or a street, or a box after one. */
-function readPiece(piece: string, unit: AddressUnit, parts: Parts): boolean {
-  const text = piece.replace(/^(?:c\/o|attn|attention|care of)\b ?:? ?/, '').trim();
-  if (text === '' || ROOM_ALONE.test(text)) {
-    return true;
-  }
-  if (BOX.test(text)) {
-    parts.boxes += 1;
-    return true;
-  }
-  if (isStreet(text, unit)) {
-    parts.streets.push(streetKey(text));
-    return true;
-  }
-  const inner = BOX_INSIDE.exec(text);
-  if (inner !== null) {
-    return (
-      readPiece(text.slice(0, inner.index), unit, parts) &&
-      readPiece(text.slice(inner.index + 1), unit, parts)
-    );
-  }
-  const start = PART_START.exec(text);
-  if (start !== null && start.index > 0) {
-    const words = text.slice(0, start.index);
-    return (
-      isOfficialText(words, unit.core, unit.ownQuote) &&
-      readPiece(text.slice(start.index + 1), unit, parts)
-    );
-  }
-  return !/\d{3}/.test(text) && isOfficialText(text, unit.core, unit.ownQuote);
-}
-
-function isStreet(text: string, unit: AddressUnit): boolean {
-  if (STREET.test(text)) {
-    // A street inside a street is something else written after it.
-    const street = text.replace(ROOMS_AFTER, '');
-    const inner = street.slice(0, street.lastIndexOf(' '));
-    return !ABBREVIATED.test(inner.replace(/ (?:county|state|us) (?:road|rd|highway|hwy) /, ' '));
-  }
-  // Without a number a street is one only when it is named for what stands on it: "Civic Center Dr".
-  if (
-    OFFICIAL_STREET.test(text) &&
-    isOfficialText(text.replace(OFFICIAL_STREET, '$1'), unit.core)
-  ) {
-    return true;
-  }
-  const numbered = new RegExp(`^${NUMBER} (.+)$`).exec(text);
-  return (
-    numbered !== null &&
-    (/^(?:main|market|broadway|center|court|courthouse)$/.test(numbered[1] ?? '') ||
-      (PUBLIC_BUILDING.test(numbered[1] ?? '') && isOfficialText(numbered[1] ?? '', unit.core)))
-  );
-}
-
-const SHORT_TYPES: Readonly<Record<string, string>> = {
-  street: 'st',
+const SHORT_FORMS: Readonly<Record<string, string>> = {
+  alley: 'aly',
   avenue: 'ave',
-  road: 'rd',
-  drive: 'dr',
-  lane: 'ln',
+  av: 'ave',
   boulevard: 'blvd',
-  highway: 'hwy',
+  circle: 'cir',
   court: 'ct',
+  drive: 'dr',
+  expressway: 'expy',
+  freeway: 'fwy',
+  highway: 'hwy',
+  lane: 'ln',
+  parkway: 'pkwy',
   place: 'pl',
+  plaza: 'plz',
+  point: 'pt',
+  road: 'rd',
+  route: 'rte',
+  rt: 'rte',
   square: 'sq',
+  street: 'st',
+  terrace: 'ter',
+  trail: 'trl',
+  turnpike: 'tpke',
+  crossing: 'xing',
   north: 'n',
   south: 's',
   east: 'e',
   west: 'w',
+  northeast: 'ne',
+  northwest: 'nw',
+  southeast: 'se',
+  southwest: 'sw',
+  suite: 'ste',
+  room: 'rm',
+  floor: 'fl',
+  building: 'bldg',
+  mount: 'mt',
+  saint: 'st',
   one: '1',
+  two: '2',
+  three: '3',
+  four: '4',
+  five: '5',
+  six: '6',
+  seven: '7',
+  eight: '8',
+  nine: '9',
+  ten: '10',
+  first: '1st',
+  second: '2nd',
+  third: '3rd',
+  fourth: '4th',
+  fifth: '5th',
+  sixth: '6th',
+  seventh: '7th',
+  eighth: '8th',
+  ninth: '9th',
+  tenth: '10th',
+  drawer: 'box',
 };
 
-const streetKey = (street: string): string =>
-  street
-    .replace(ROOMS_AFTER, '')
-    .split(/[^a-z0-9]+/)
-    .map((word) => SHORT_TYPES[word] ?? word)
+const TYPE =
+  '(?:aly|ave|bend|blvd|broadway|cir|common|commons|ct|cove|cv|causeway|crescent|xing|dr|expy|fwy|green|hwy|hollow|ln|loop|mall|park|pkwy|pass|path|pike|pl|plz|pt|rd|ridge|row|run|spur|sq|st|ter|trace|trl|tpke|walk|way)';
+const SIDE = '(?:n|s|e|w|ne|nw|se|sw)';
+const NUMBER =
+  '(?:\\d{1,6}[a-z]?|\\d{1,5} \\d{1,4}|\\d{1,5} 1 2|[nsew]\\d{1,5}(?: ?[nsew]\\d{1,5})?)';
+const NAME =
+  '(?:martin luther king(?: jr)?|dr martin luther king(?: jr)?|(?:[a-z0-9]+)(?: [a-z0-9]+)?)';
+const NUMBERED_ROAD =
+  '(?:old )?(?:(?:us|state|county|farm to market|fm|sr|cr|sh|[a-z]{2}) )?(?:hwy|rte|rd|fm|cr|sr|us|nc|state) ?\\d{1,4}[a-z]?';
+const STREET = new RegExp(
+  `^${NUMBER} (?:${SIDE} )?(?:${NUMBERED_ROAD}|${NAME} ${TYPE}|ave [a-z]|broadway|camino [a-z]+|the green|(?:city|town|village) hall(?: ${TYPE})?|(?:government|civic|county|municipal) center|(?:town|city|village|civic|courthouse) (?:common|green|sq|plz)|county (?:rd|hwy|trunk) [a-z]{1,2})(?: ${SIDE})?$`,
+);
+/** "12500 NC-42", with the postal code of the state before the number of the road. */
+const STATE_ROAD = /^\d{1,6} ([a-z]{2}) \d{1,4}$/;
+const BOX = /^(?:p ?o ?box|pob|post office box|box) ?([a-z]|\d{1,6}(?: ?[a-z])?)$/;
+const ROOM =
+  /^(?:(?:ste|rm|bldg|fl) (?:\d{1,4}[a-z]?|[a-z])|\d{1,2}(?:st|nd|rd|th) fl|lower level|main fl)$/;
+
+/** Buildings that only the public's business fills. */
+const PUBLIC_BUILDING =
+  /^(?:(?:town|city|village|borough|township|county|municipal|civic|memorial) hall|(?:town|city|village|borough|township|county|municipal|government|civic|administration|administrative|public safety|public works) (?:center|bldg|complex|annex)|municipal (?:center|complex)|memorial bldg|(?:county )?courthouse(?: annex)?|(?:county )?court house|statehouse|state house|(?:state )?capitol|police (?:station|department)|fire (?:station|hall|house|department)(?: \d{1,2})?|firehouse|(?:public|town|city|county|village|branch) library|(?:community|senior|recreation) center)$/;
+/** The same at the end of a building's own name: "Robert Byrd Courthouse". The name is not kept. */
+const NAMED_BUILDING =
+  /^(?:[a-z]+ ){1,5}(?:courthouse|(?:city|town|village|borough|county) hall|(?:municipal|county|administration|government) (?:bldg|center))$/;
+/** Streets that a town hall alone stands on: "1 City Hall Plaza". */
+const PUBLIC_STREET = /^\d+ (?:(?:city|town|village) hall(?: (?:plz|sq))?|government center)$/;
+const OFFICE_BUILDING =
+  /^(?:(?:town|city|village|borough|township|county|municipal|district|administrative|administration|school|school district|water|utility|clerks?|main|business) (?:offices?|office bldg)|(?:public works|water|highway|road|street|parks|utility|utilities) (?:department|dept|garage|shop)|office|offices)$/;
+
+const short = (word: string): string => SHORT_FORMS[word] ?? word;
+/** The words of a part of an address, in their short forms. */
+export const addressWords = (text: string): string[] =>
+  wordsOf(
+    text
+      .replace(/\b[pP]\.? ?[oO]\.?(?= ?(?:box|drawer))/gi, 'po')
+      .replace(/(\d)\s?(?:1\/2|½)/, '$1 1 2'),
+  ).map(short);
+
+const STATE_CODE = new Map(
+  Object.entries(STATE_NAMES).flatMap(([code, name]) => [
+    [code.toLowerCase(), code],
+    [name, code],
+  ]),
+);
+
+/** The key a place is on file and is looked up under. */
+export function contactPlaceKey(name: string, state: string): string {
+  const words = wordsOf(name).map(
+    (word) => ({ saint: 'st', sainte: 'ste', mount: 'mt', fort: 'ft' })[word] ?? word,
+  );
+  return `${state.toUpperCase()} ${words.join(' ')}`;
+}
+
+/** Every key of a place on file: its name as it stands, and without its kind. */
+export function contactPlaceKeys(name: string, state: string): string[] {
+  const words = wordsOf(name);
+  const kind =
+    /^(?:city|town|village|borough|township|twp|county|parish|municipality|plantation|cdp)$/;
+  const from = kind.test(words[0] ?? '') && words[1] === 'of' ? 2 : 0;
+  const to = from === 0 && words.length > 1 && kind.test(words.at(-1) ?? '') ? -1 : words.length;
+  return [...new Set([words, words.slice(from, to)])]
+    .filter((key) => key.length > 0)
+    .map((key) => contactPlaceKey(key.join(' '), state));
+}
+
+/** Which kind of building a text is, without the unit's own name; null for none. */
+export function buildingNamed(
+  words: readonly string[],
+  unit: UnitWords,
+): 'public' | 'office' | null {
+  const text = words.map(short).join(' ');
+  const forms = [text];
+  for (const name of unit.names) {
+    const own = `${name.map(short).join(' ')} `;
+    if (text.startsWith(own)) {
+      forms.push(text.slice(own.length));
+    }
+  }
+  if (forms.some((form) => PUBLIC_BUILDING.test(form))) {
+    return 'public';
+  }
+  return forms.some((form) => OFFICE_BUILDING.test(form)) ? 'office' : null;
+}
+
+const titled = (words: readonly string[]): string =>
+  words
+    .map((word) =>
+      /^(?:ne|nw|se|sw|[a-z]|us|fm|cr|sr|nc)$/.test(word) ||
+      /^[nsew]\d/.test(word) ||
+      /^\d+[a-z]$/.test(word)
+        ? word.toUpperCase()
+        : `${word.charAt(0).toUpperCase()}${word.slice(1)}`,
+    )
     .join(' ');
 
-/** Reads an address, or says why it is refused. */
-export function readAddress(value: string, unit: AddressUnit): ReadAddress | AddressProblem {
-  if (hasOwnWord(value, unit.core)) {
-    return 'home_line';
+export type AddressUnit = { readonly name: string; readonly state: string | null };
+
+/**
+ * The parts of an address, or null when it has a part that is none of them. `isPlace` says whether a
+ * town is on file; without it any one or two words after a comma are taken for the town, which the
+ * key of a row needs and no check may use.
+ */
+export function readAddress(
+  value: string,
+  unit: AddressUnit | null,
+  isPlace: ((town: string, state: string) => boolean) | null,
+): AddressParts | null {
+  if (!isPlainLatin(value) || /[()#@]/.test(value)) {
+    return null;
   }
-  const text = plainText(value).replace(/\./g, '');
-  if (ROUTE_BOX.test(text.replace(/,/g, ' ').replace(/ +/g, ' '))) {
-    return 'home_street';
+  const plain = plainText(value)
+    .replace(/\s+/g, ' ')
+    .replace(/,? (?:usa|united states)$/, '')
+    .trim();
+  const zip = /[ ,]+(\d{5}(?:-\d{4})?)$/.exec(plain);
+  const body = zip === null ? plain : plain.slice(0, zip.index);
+  const tail = /^(.*?)[ ,]+([a-z]{2}|[a-z]+(?: [a-z]+)?)\.?,?$/.exec(body);
+  let rest = tail?.[1] ?? '';
+  let state = STATE_CODE.get(tail?.[2] ?? '');
+  if (state === undefined) {
+    // "Fixture North Carolina": the town's last word was read into the state's name.
+    const two = /^(.*?)[ ,]+([a-z]+)$/.exec(tail?.[2] ?? '');
+    state = STATE_CODE.get(two?.[2] ?? '');
+    rest = `${rest}, ${two?.[1] ?? ''}`;
   }
-  if (/[^a-z0-9 ,:;#&'/()-]/.test(text)) {
-    return 'address_not_plain';
+  if (state === undefined) {
+    // An address without its state is in the unit's own.
+    state = unit?.state?.toUpperCase();
+    rest = body;
   }
-  const tail = withoutTail(
-    text
-      .split(/[,;()]| - /)
-      .map((segment) => segment.trim())
-      .filter((segment) => segment !== ''),
-    value,
-  );
-  const last = tail.rest.at(-1) ?? '';
-  const parts: Parts = { streets: [], boxes: 0 };
-  let town = tail.rest.length > 1 && isTown(last, tail, unit) ? last : null;
-  let pieces = town === null ? tail.rest : tail.rest.slice(0, -1);
-  if (town === null) {
-    // A town written after the street or the box without a comma.
-    const words = last.split(' ');
-    for (let size = Math.min(5, words.length - 1); size > 0; size -= 1) {
-      const end = words.slice(-size).join(' ');
-      const before = words.slice(0, -size).join(' ');
-      if (isTown(end, tail, unit) && readPiece(before, unit, { streets: [], boxes: 0 })) {
-        town = end;
-        pieces = [...tail.rest.slice(0, -1), before];
-        break;
+  if (state === undefined) {
+    return null;
+  }
+  const segments = rest
+    .replace(/([^,]) (?=(?:p\.? ?o\.?|post office) (?:box|drawer) )/g, '$1, ')
+    .split(/\s*[,;\n]\s*/)
+    .map((segment) => segment.trim())
+    .filter((segment) => segment !== '');
+  const found = townOf(segments, state, isPlace);
+  if (found === null) {
+    return null;
+  }
+  const words = unit === null ? unitWords('') : unitWords(unit.name);
+  let street: string | null = null;
+  let room: string | null = null;
+  let box: string | null = null;
+  let building: AddressParts['building'] = null;
+  for (const part of found.rest) {
+    const segment = part.replace(/^att(?:n|ention)\b[:. ]*/, '');
+    const partWords = addressWords(segment);
+    const text = partWords.join(' ');
+    const boxed = BOX.exec(text);
+    if (boxed !== null) {
+      if (box !== null) {
+        return null;
+      }
+      box = `PO Box ${(boxed[1] ?? '').toUpperCase()}`;
+      continue;
+    }
+    const split = streetAndRoom(partWords, state);
+    if (split !== null && street === null) {
+      street = titled(split.street);
+      building = PUBLIC_STREET.test(split.street.join(' ')) ? 'public' : building;
+      room = split.room === null ? room : titled(split.room);
+      continue;
+    }
+    if (ROOM.test(text) && room === null) {
+      room = titled(partWords);
+      continue;
+    }
+    const kind = NAMED_BUILDING.test(text) ? 'public' : buildingNamed(partWords, words);
+    if (kind !== null) {
+      building = building === 'public' ? 'public' : kind;
+      continue;
+    }
+    const isUnit =
+      words.core.length > 0 &&
+      words.names.some((name) => name.join(' ') === wordsOf(segment).join(' '));
+    if (!isUnit && deskNamed(segment, words) === null) {
+      return null;
+    }
+  }
+  return street === null && box === null
+    ? null
+    : { street, room, box, town: found.town, state, zip: zip?.[1] ?? null, building };
+}
+
+/** The town at the end of the parts, and what stands before it. */
+function townOf(
+  segments: readonly string[],
+  state: string,
+  isPlace: ((town: string, state: string) => boolean) | null,
+): { town: string; rest: string[] } | null {
+  const last = segments.at(-1);
+  if (last === undefined) {
+    return null;
+  }
+  const words = last.split(' ');
+  if (isPlace === null) {
+    return segments.length > 1 && words.length <= 4 && !/\d/.test(last)
+      ? { town: titledTown(last), rest: segments.slice(0, -1) }
+      : null;
+  }
+  for (let from = Math.max(0, words.length - 5); from < words.length; from += 1) {
+    const town = words.slice(from).join(' ');
+    if (isPlace(town, state)) {
+      const before = words.slice(0, from).join(' ');
+      return {
+        town: titledTown(town),
+        rest: [...segments.slice(0, -1), ...(before === '' ? [] : [before])],
+      };
+    }
+  }
+  return null;
+}
+
+const titledTown = (town: string): string =>
+  town.replace(/(?:^|[ -])[a-z]/g, (letter) => letter.toUpperCase()).replace(/\bOf\b/g, 'of');
+
+/** A street and the room behind it; null when the words are no street. */
+function streetAndRoom(
+  words: readonly string[],
+  state: string,
+): { street: readonly string[]; room: readonly string[] | null } | null {
+  for (const cut of [0, 1, 2]) {
+    const street = words.slice(0, words.length - cut);
+    const room = cut === 0 ? null : words.slice(words.length - cut);
+    const text = street.join(' ');
+    // A number alone is a street only on a grid: "12500 N 400 E".
+    const isGrid = new RegExp(`^\\d{1,6} ${SIDE} \\d{1,5} ${SIDE}$`).test(text);
+    const isStreet =
+      isGrid || STREET.test(text) || STATE_ROAD.exec(text)?.[1] === state.toLowerCase();
+    if (isStreet && (room === null || ROOM.test(room.join(' ')))) {
+      return { street, room };
+    }
+  }
+  return null;
+}
+
+/** An address as it is stored and shown, rebuilt from its parts. */
+export function addressText(parts: AddressParts): string {
+  const line = [parts.street, parts.room, parts.box].filter((part) => part !== null);
+  return `${[...line, parts.town].join(', ')}, ${parts.state}${parts.zip === null ? '' : ` ${parts.zip}`}`;
+}
+
+/** The street and the box as takedowns and other rows know them: no room, no town, no ZIP code. */
+export function addressKeys(parts: AddressParts): string[] {
+  return [
+    ...(parts.street === null ? [] : [`street ${parts.street.toLowerCase()}`]),
+    ...(parts.box === null ? [] : [parts.box.toLowerCase()]),
+  ];
+}
+
+const BETWEEN = new Set([
+  'at',
+  'located',
+  'is',
+  'address',
+  'location',
+  'visit',
+  'physical',
+  'street',
+  'st',
+  'mailing',
+  'and',
+  'the',
+]);
+/** Words that make a building before a street somebody else's: "mail for Town Hall: 14 Elm St". */
+const ABOUT = new Set([
+  'for',
+  'to',
+  'behind',
+  'near',
+  'opposite',
+  'across',
+  'from',
+  'not',
+  'no',
+  'beside',
+  'by',
+  'instead',
+  'with',
+  'closed',
+  'former',
+  'old',
+]);
+
+/** The building the quote names directly before the street; null for none. */
+export function buildingBeside(
+  quote: string,
+  street: string,
+  unit: UnitWords,
+): 'public' | 'office' | null {
+  const words = addressWords(quote);
+  const wanted = street.toLowerCase().split(' ');
+  let best: 'public' | 'office' | null = null;
+  for (let at = 0; at + wanted.length <= words.length; at += 1) {
+    if (!wanted.every((word, index) => words[at + index] === word)) {
+      continue;
+    }
+    let end = at;
+    // "Town Hall, PO Box 88, 201 S Main St"
+    if (/^\d{1,6}$/.test(words[end - 1] ?? '') && words[end - 2] === 'box') {
+      end -= words[end - 3] === 'po' ? 3 : 2;
+    }
+    while (end > 0 && BETWEEN.has(words[end - 1] ?? '')) {
+      end -= 1;
+    }
+    const names = unit.names.map((name) => name.map(short));
+    const own = names.find(
+      (name) =>
+        name.length > 0 &&
+        end >= name.length &&
+        name.every((word, index) => words[end - name.length + index] === word),
+    );
+    const ends =
+      own === undefined
+        ? [end]
+        : [end, end - own.length - (words[end - own.length - 1] === 'of' ? 1 : 0)];
+    for (const stop of ends) {
+      for (let length = 1; length <= 4 && length <= stop; length += 1) {
+        const kind = buildingNamed(words.slice(stop - length, stop), unit);
+        const before =
+          words
+            .slice(0, stop - length)
+            .filter((word) => word !== 'the')
+            .at(-1) ?? '';
+        if (kind !== null && !ABOUT.has(before)) {
+          best = best === 'public' ? 'public' : kind;
+        }
       }
     }
   }
-  if (
-    !pieces.every((piece) => readPiece(piece, unit, parts)) ||
-    // One town only: a name after the unit's own is somebody's.
-    (town !== null &&
-      !isUnitName(town, unit.core) &&
-      pieces.some((piece) => isUnitName(piece, unit.core)))
-  ) {
-    return 'address_not_plain';
-  }
-  const publicBuilding = PUBLIC_BUILDING.test(pieces.join(' '));
-  if (parts.streets.length + parts.boxes === 0) {
-    if (!publicBuilding || town === null || !tail.zip) {
-      return 'address_not_plain';
-    }
-    parts.streets.push(streetKey(pieces.join(' ')));
-  }
-  const place = placeWords(town ?? unit.core.join(' '));
-  return {
-    street:
-      parts.streets.length === 0
-        ? null
-        : [...parts.streets, place, tail.state ?? unit.state ?? ''].join(' ').trim(),
-    publicBuilding,
-  };
+  return best;
+}
+
+/** True when a quote holds the street and the box of an address. */
+export function holdsAddress(quote: string, parts: AddressParts): boolean {
+  const text = ` ${addressWords(quote).join(' ')} `;
+  const box = parts.box === null ? null : parts.box.toLowerCase().replace('po box ', '');
+  return (
+    (parts.street === null || text.includes(` ${parts.street.toLowerCase()} `)) &&
+    (box === null || new RegExp(` (?:po ?|p o |post office )?(?:box|pob) ?${box} `).test(text))
+  );
 }

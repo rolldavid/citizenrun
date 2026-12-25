@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ContactDesk } from '../constants/contact-desks.ts';
 import {
   CONTACT_CONFIRMATIONS,
   CONTACT_KINDS,
@@ -6,37 +7,33 @@ import {
 } from '../constants/contact-points.ts';
 import { formatUsPhone, normaliseUsPhone } from '../text/us-phone.ts';
 import { IsoDateSchema, SafeUrlSchema, SourceKeySchema, text as line } from './common.ts';
-import { readAddress } from './contact-address.ts';
-import type { AddressProblem } from './contact-address.ts';
-import { isPlainHours } from './contact-hours.ts';
 import {
-  holdsMailbox,
-  isOfficialHost,
-  linkProblem,
-  mailboxProblem,
-  ownHost,
-} from './contact-links.ts';
-import type { LinkProblem, LinkUnit, MailboxProblem } from './contact-links.ts';
-import {
-  OWN_WORD,
-  STATE_NAMES,
-  hasOwnWord,
-  isCampaign,
-  isOfficialText,
-  plainText,
-  webUnit,
-  withoutOfficialPhrases,
-  wordsOf,
-} from './contact-words.ts';
+  addressKeys,
+  addressText,
+  buildingBeside,
+  contactPlaceKey,
+  holdsAddress,
+  readAddress,
+} from './contact-address.ts';
+import type { AddressParts } from './contact-address.ts';
+import { deskNamed, isPost } from './contact-desks.ts';
+import { holdsHours, hoursText } from './contact-hours.ts';
+import { plainUrl, sourceOf } from './contact-hosts.ts';
+import type { HostUnit } from './contact-hosts.ts';
+import { accountText, isPersonPage, linkKey, mailboxRole, pageText } from './contact-links.ts';
+import { namesPerson, proveNumber } from './contact-quote.ts';
+import { isPlainLatin, isPrivatePath, privateWord, unitWords, wordsOf } from './contact-text.ts';
+import type { UnitWords } from './contact-text.ts';
 import { KEY_SEPARATOR } from './keys.ts';
 import { EMAIL } from './personal-data.ts';
 import { sha256Hex } from './sha256.ts';
 
 // B-contact_points (D-1125): the official phones, addresses, mailboxes, hours, accounts, meeting
-// links and contact pages of units, bodies and offices. Only what is plainly official is taken: a
-// text of official words and the unit's own name, at a host that is the unit's or a government's.
-// The bundle writer and the loader run the same functions: the writer drops a row they refuse, and
-// the loader leaves out and counts one that still comes. No reason ever holds a value.
+// links and contact pages of units, bodies and offices. No text of the file is shown: a label is
+// matched to a desk of the catalog, a value is taken apart and written again from its parts, and the
+// quote and the source have to prove it. The bundle writer and the loader run the same functions: the
+// writer drops a row they refuse, and the loader leaves out and counts one that still comes. No
+// reason ever holds a value.
 
 /** A real calendar day. */
 const DaySchema = IsoDateSchema.refine((day) => {
@@ -51,23 +48,33 @@ const text = (max: number) =>
 /** No contact was checked before this day: an earlier one is a mistake. */
 const FIRST_DAY = '2000-01-01';
 
+/** An address with its escapes read, so that none hides a mailbox. */
+function decoded(url: string): string {
+  try {
+    return decodeURIComponent(url);
+  } catch {
+    return url;
+  }
+}
+
 /** One contact point as the file states it, before its key is checked. */
 const ContactPointFieldsSchema = z.strictObject({
   source_key: SourceKeySchema, // contactPointKey of the row
   owner_kind: z.enum(CONTACT_OWNER_KINDS),
   /** The unit's source key; `<unit's source key>|<office type>` for a body; the office's slug. */
   owner_key: SourceKeySchema,
-  /** The official role the contact is for, as text ("Town clerk"); never a person's name. */
+  /** The official role the contact is for ("Town clerk"). Matched to a desk, never stored or shown. */
   official_role: text(200).nullable().default(null),
   kind: z.enum(CONTACT_KINDS),
   value: text(2000),
-  /** What it is: "main office", "water office", "mailing address". */
+  /** What it is: "main office", "water billing". Matched to a desk, never stored or shown. */
   label: text(200),
   source_id: text(100),
   source_url: SafeUrlSchema.refine(
-    (url) => url.startsWith('https://') && !holdsMailbox(url),
+    (url) => plainUrl(url) !== null && !EMAIL.test(decoded(url)),
     'not a plain https address',
   ),
+  /** What the source says, with the value in it. Read by the checks, never stored. */
   quote: text(2000),
   checked_at: DaySchema,
   confirmation: z.enum(CONTACT_CONFIRMATIONS),
@@ -81,50 +88,60 @@ type KeyFields = Pick<
   'owner_kind' | 'owner_key' | 'kind' | 'value'
 >;
 
-const BLANKS = /\s+/g;
-
-/** A value as its key compares it, so another way of writing the same one is the same contact point. */
+/** A value as its keys compare it, whatever way it is written; an unreadable one as it stands. */
 function comparable(kind: KeyFields['kind'], value: string): string {
+  const plain = (text: string): string =>
+    text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim();
   switch (kind) {
     case 'phone':
       return normaliseUsPhone(value) ?? value.trim();
     case 'office_mailbox':
       return value.trim().toLowerCase();
-    case 'postal_address':
-      return value
-        .toUpperCase()
-        .replace(/[^\p{L}\p{N}]+/gu, ' ')
-        .trim();
+    case 'postal_address': {
+      const parts = readAddress(value, null, null);
+      return plain(parts === null ? value : addressText(parts));
+    }
     case 'hours':
-      return value.toLowerCase().replace(BLANKS, ' ').trim();
+      return plain(hoursText(value) ?? value);
     case 'social_account':
     case 'meeting_link':
     case 'contact_page':
-      return value
-        .trim()
-        .replace(/^https:\/\/[^/?#]+/i, (host) => host.toLowerCase())
-        .replace(/\/+$/, '');
+      return linkKey(value);
   }
 }
+
+const hashOf = (text: string): string => sha256Hex(text).slice(0, 32);
 
 /**
  * The natural key of a contact point: owner, kind and a hash of the value. A new label keeps the
  * key, so a removed contact stays removed however it is named, and no key holds a value.
  */
 export function contactPointKey(row: KeyFields): string {
-  const hash = sha256Hex(comparable(row.kind, row.value)).slice(0, 32);
-  return [row.owner_kind, row.owner_key, row.kind, hash].join(KEY_SEPARATOR);
+  return [row.owner_kind, row.owner_key, row.kind, hashOf(comparable(row.kind, row.value))].join(
+    KEY_SEPARATOR,
+  );
 }
 
 /**
- * The key a takedown of a contact point is kept under (T-suppressions): its unit, its kind and its
- * value, so that it holds whichever owner in the unit the value is given to.
+ * The keys a takedown of a contact point is kept under (T-suppressions): its own key, and its unit
+ * and kind with each part of its value (`value_keys`), so that it holds for every owner of the unit
+ * and for the street or the box alone.
  */
-export function contactTakedownKey(
+export function contactTakedownKeys(
   unitKey: string,
-  row: Pick<BContactPoint, 'source_key' | 'kind'>,
-): string {
-  return [unitKey, row.kind, row.source_key.split(KEY_SEPARATOR).at(-1) ?? ''].join(KEY_SEPARATOR);
+  row: {
+    readonly source_key: string;
+    readonly kind: string;
+    readonly value_keys: readonly string[];
+  },
+): string[] {
+  return [
+    row.source_key,
+    ...row.value_keys.map((hash) => [unitKey, row.kind, hash].join(KEY_SEPARATOR)),
+  ];
 }
 
 /** The owner key of a body: its unit and the type of its offices. */
@@ -152,17 +169,29 @@ export type BContactPoint = z.infer<typeof BContactPointSchema>;
 
 /** Why a contact point is refused. */
 export type ContactPointProblem =
-  | AddressProblem
-  | LinkProblem
-  | MailboxProblem
   | 'row_not_valid'
   | 'owner_not_found'
+  | 'office_withheld'
   | 'repeated'
   | 'day_not_past'
+  | 'desk_not_known'
+  | 'source_not_official'
+  | 'quote_not_plain'
+  | 'quote_without_value'
+  | 'several_numbers'
+  | 'words_beside_value'
+  | 'person_named'
+  | 'office_not_named'
+  | 'home_line'
+  | 'campaign'
   | 'phone_not_valid'
+  | 'address_not_plain'
+  | 'no_public_building'
+  | 'shared_street'
+  | 'mailbox_not_official'
   | 'hours_not_plain'
-  | 'link_not_valid'
-  | 'shared_street';
+  | 'link_not_official'
+  | 'account_not_official';
 
 /** The unit a contact point belongs to, whatever its owner is. */
 export type ContactUnit = {
@@ -171,309 +200,387 @@ export type ContactUnit = {
   readonly kind: string;
   readonly state: string | null;
   readonly website: string | null;
+  /** The website of the county the unit lies in; null when it has none on file. */
+  readonly countyWebsite: string | null;
+  /** The holders and candidates of the unit's offices in the bundle, by name. Only compared with. */
+  readonly people: readonly string[];
 };
 
 /** What the rules read beside a row and its unit. */
 export type ContactRules = {
   /** The last day a row may have been checked on, YYYY-MM-DD. */
   readonly today: string;
-  /** contactPlaceKey of the places on file: the towns an address may name. */
+  /** contactPlaceKeys of the places on file: the towns an address may name. */
   readonly places: ReadonlySet<string>;
 };
 
-/** A row as the rules read it; one read back from the table has neither its quote nor its recipient. */
-export type ReadContactPoint = Omit<BContactPoint, 'quote' | 'recipient_title'> & {
-  readonly quote: string | null;
-  readonly recipient_title: string | null;
+/** A contact point as it is stored: nothing of it is a text of the file. */
+export type ReadContactPoint = {
+  readonly desk: ContactDesk;
+  /** The value written from its parts. */
+  readonly value: string;
+  /** A hash of each part of the value a takedown can name. */
+  readonly value_keys: readonly string[];
 };
 
-/** What the checks of one row share. */
-type Reading = {
-  readonly row: ReadContactPoint;
-  readonly unit: ContactUnit;
-  readonly rules: ContactRules;
-  readonly web: LinkUnit;
-  /** True when the source is the unit's own site or a government's. */
-  readonly officialSource: boolean;
+type Value = {
+  readonly value: string;
+  readonly keys: readonly string[];
+  /** Set when the number's area code still has to be proven by another row of the unit. */
+  readonly areaCode?: string;
 };
 
-function readingOf(row: ReadContactPoint, unit: ContactUnit, rules: ContactRules): Reading {
-  const web: LinkUnit = {
-    ...webUnit(unit.name, unit.state),
-    host: ownHost(unit.website),
-    isSchool: unit.kind === 'school_district',
-  };
+type Refusal = { readonly problem: ContactPointProblem };
+type Outcome<T> = T | Refusal;
+const refused = (problem: ContactPointProblem): Refusal => ({ problem });
+const isRefused = <T extends object>(outcome: Outcome<T>): outcome is Refusal =>
+  'problem' in outcome;
+
+const DESK_KINDS: ReadonlySet<ContactDesk> = new Set(['mailing_address', 'street_address']);
+
+/** The desk of a row: its label's, or its role's when the label only says what kind of value it is. */
+function deskOf(row: BContactPoint, unit: UnitWords): ContactDesk | null {
+  const label = deskNamed(row.label, unit);
+  const role = row.official_role === null ? null : deskNamed(row.official_role, unit);
+  if (label === null || (row.official_role !== null && role === null)) {
+    return null;
+  }
+  return role !== null && (label === 'main_office' || DESK_KINDS.has(label)) ? role : label;
+}
+
+/** The quote says that a number is an office's: "Clerk's office". */
+const OFFICE_IN_QUOTE = /\b(?:offices?|hall|courthouse|department|dept|switchboard|front desk)\b/i;
+
+/** Reads the value of a row into its parts and writes it again from them. */
+function valueOf(
+  row: BContactPoint,
+  unit: ContactUnit,
+  words: UnitWords,
+  desk: ContactDesk,
+  source: 'own' | 'government',
+  rules: ContactRules,
+): Outcome<Value> {
+  const host: HostUnit = unit;
+  switch (row.kind) {
+    case 'phone': {
+      const value = formatUsPhone(row.value);
+      const digits = normaliseUsPhone(row.value);
+      if (value === null || digits === null || !/^[\d\s().+-]+$/.test(row.value)) {
+        return refused('phone_not_valid');
+      }
+      // A government's list of officers gives a number for each, often the officer's own.
+      if (source === 'government' && isPost(desk) && !OFFICE_IN_QUOTE.test(row.quote)) {
+        return refused('office_not_named');
+      }
+      const role = row.official_role === null ? null : deskNamed(row.official_role, words);
+      const proof = proveNumber(row.quote, value, role === null ? [desk] : [desk, role], words);
+      if ('problem' in proof) {
+        return proof;
+      }
+      return {
+        value,
+        keys: [digits],
+        ...(proof.found === 'seven_digits' ? { areaCode: digits.slice(0, 3) } : {}),
+      };
+    }
+    case 'office_mailbox': {
+      const value = row.value.toLowerCase();
+      const name = mailboxRole(value, host, words);
+      // A person's own name can be a role's too ("Marshall"): theirs is not taken for the role's.
+      if (name === null || unit.people.some((person) => wordsOf(person).includes(name))) {
+        return refused('mailbox_not_official');
+      }
+      const isHeld = new RegExp(
+        `(?:^|[^a-z0-9._+-])${value.replace(/[.\\-]/g, '\\$&')}(?![a-z0-9-]|\\.[a-z0-9])`,
+      ).test(row.quote.toLowerCase());
+      return isHeld ? { value, keys: [value] } : refused('quote_without_value');
+    }
+    case 'postal_address':
+      return addressOf(row, unit, words, source, rules);
+    case 'hours': {
+      const value = hoursText(row.value);
+      if (value === null) {
+        return refused('hours_not_plain');
+      }
+      // Two units keep the same hours: they are named by their row's own key alone.
+      return holdsHours(row.quote, row.value)
+        ? { value, keys: [] }
+        : refused('quote_without_value');
+    }
+    case 'social_account': {
+      const value = accountText(row.value, words, unit.state);
+      // Only the unit's own site can say which account is its own.
+      return value === null || source !== 'own'
+        ? refused('account_not_official')
+        : { value, keys: [linkKey(value)] };
+    }
+    case 'meeting_link':
+    case 'contact_page': {
+      const value = pageText(row.value, host, words);
+      return value === null ? refused('link_not_official') : { value, keys: [linkKey(value)] };
+    }
+  }
+}
+
+const partsOf = (value: string, unit: ContactUnit, rules: ContactRules): AddressParts | null =>
+  readAddress(value, unit, (town, state) => rules.places.has(contactPlaceKey(town, state)));
+
+function addressOf(
+  row: BContactPoint,
+  unit: ContactUnit,
+  words: UnitWords,
+  source: 'own' | 'government',
+  rules: ContactRules,
+): Outcome<Value> {
+  const parts = partsOf(row.value, unit, rules);
+  if (parts === null || parts.state !== unit.state?.toUpperCase()) {
+    return refused('address_not_plain');
+  }
+  if (!holdsAddress(row.quote, parts)) {
+    return refused('quote_without_value');
+  }
+  if (parts.street !== null) {
+    // "Office" says less than "Town Hall": it counts only where the unit's own site says it.
+    const buildings = [parts.building, buildingBeside(row.quote, parts.street, words)];
+    if (!buildings.includes('public') && !(source === 'own' && buildings.includes('office'))) {
+      return refused('no_public_building');
+    }
+  }
   return {
-    row,
-    unit,
-    rules,
-    web,
-    officialSource: isOfficialHost(new URL(row.source_url).hostname, web),
+    value: addressText(parts),
+    keys: addressKeys(parts),
   };
 }
 
-/** Seven digits that could be a telephone number, or a text that is a street with its number. */
-const NUMBER_IN_TEXT = /\d{3}\D{0,3}\d{4}/;
-const STREET_IN_TEXT =
-  /^\d{1,6}[a-z]? (?:[a-z]+ ){0,4}(?:street|st|avenue|ave|road|rd|drive|dr|lane|ln|court|ct|way|circle|boulevard|blvd)$/;
-
-/** What the unit's own site says beside a text; a row read back has no quote left to doubt it by. */
-const ownQuoteOf = ({ row, officialSource }: Reading, value: string): string | null =>
-  officialSource ? (row.quote ?? value) : null;
-
-/** What is wrong with a label, a role or the title an address is sent to. */
-function wordsProblem(value: string, reading: Reading): ContactPointProblem | null {
-  const plain = plainText(value);
-  if (hasOwnWord(value, reading.web.core)) {
-    return 'home_line';
+/** What is wrong with the quote or the source of a row, whatever its value. */
+function proofProblem(
+  row: BContactPoint,
+  unit: ContactUnit,
+  words: UnitWords,
+): Outcome<{ source: 'own' | 'government' }> {
+  const url = plainUrl(row.source_url);
+  const source = url === null ? null : sourceOf(url, unit);
+  if (url === null || source === null) {
+    return refused('source_not_official');
   }
-  if (isCampaign(value)) {
-    return 'campaign';
+  const path = decoded(`${url.pathname} ${url.search} ${url.hash}`);
+  if (isPrivatePath(path)) {
+    return refused('campaign');
   }
-  if (EMAIL.test(plain) || NUMBER_IN_TEXT.test(plain) || STREET_IN_TEXT.test(plain)) {
-    return 'contact_in_text';
+  if (namesPerson(path, unit.people, words) || isPersonPage(url, words, unit.state)) {
+    return refused('person_named');
   }
-  return isOfficialText(value, reading.web.core, ownQuoteOf(reading, value))
-    ? null
-    : 'words_not_official';
-}
-
-const NUMBERS = /(?:\+?1[\s.-]?)?\(?\b[2-9]\d{2}\)?[\s.-]*\d{3}[\s.-]*\d{4}\b/g;
-/** One letter that stands for "home" or "cell" beside a number, and "Res." */
-const OWN_LETTER_BEFORE = /(?:^|[^a-z0-9])(?:\(?[hc]\)?|res)\s*[:.]?\s*$/;
-const OWN_LETTER_AFTER = /^\s*[([]?\s*[hc]\b\s*[)\]]?/;
-/** Words that say whose number the one after them is, so that the words behind it are the next one's. */
-const OFFICE_BEFORE = /\b(?:office|hall|department|main)\W*(?:phone|number|ph|line)?\W*$/;
-const BEFORE_CHARS = 70;
-const AFTER_CHARS = 45;
-
-/**
- * True when one word at the start of a quote is the page's menu or the unit's own name, and what
- * follows the number says so: "Home (…) Fixture Town Hall", "Mobile (…) AL".
- */
-function isOwnHeading(before: string, after: string, core: readonly string[]): boolean {
-  const heading = before.trim();
-  const name = core.join(' ');
-  return (
-    name !== '' &&
-    ((heading === 'home' && new RegExp(`^ ${name} (?:city|town|village) hall\\b`).test(after)) ||
-      (heading === name &&
-        /^,? [a-z]{2}\b/.test(after) &&
-        after.trim().slice(0, 2).toUpperCase() in STATE_NAMES))
+  const texts = [row.quote, row.label, row.official_role, row.recipient_title].filter(
+    (text) => text !== null,
   );
-}
-
-/** True when the quote sets a word for a private line beside this very number. */
-function isHomeNumber(quote: string, value: string, core: readonly string[]): boolean {
-  const plain = withoutOfficialPhrases(quote, core);
-  const digits = normaliseUsPhone(value);
-  const found = [...plain.matchAll(NUMBERS)];
-  return found.some((number, index) => {
-    if (normaliseUsPhone(number[0]) !== digits) {
-      return false;
+  if (!texts.every((text) => isPlainLatin(text))) {
+    return refused('quote_not_plain');
+  }
+  for (const text of texts) {
+    const problem = privateWord(text, words);
+    if (problem !== null) {
+      return refused(problem);
     }
-    const previous = found[index - 1];
-    const next = found[index + 1];
-    const from = previous === undefined ? 0 : previous.index + previous[0].length;
-    const end = number.index + number[0].length;
-    const before = plain.slice(Math.max(from, number.index - BEFORE_CHARS), number.index);
-    const after = plain.slice(end, Math.min(next?.index ?? plain.length, end + AFTER_CHARS));
-    if (next === undefined && isOwnHeading(before, plain.slice(end), core)) {
-      return false;
+    if (namesPerson(text, unit.people, words)) {
+      return refused('person_named');
     }
-    if (OWN_WORD.test(before) || OWN_LETTER_BEFORE.test(before)) {
-      return true;
-    }
-    return (
-      (OWN_WORD.test(after) || OWN_LETTER_AFTER.test(after)) &&
-      !(next !== undefined && OFFICE_BEFORE.test(before))
-    );
-  });
+  }
+  return { source };
 }
 
-const HOME_ADDRESS =
-  /\b(?:homes?|houses?|residences?|residential|resides?|lives|farm|casa|domicilio|personal|private)\b/;
-const OWN_MAIL = /\b(?:home|personal|private) (?:e-?mail|address|mailbox)/;
-
-/** True when the quote says that what it gives is somebody's own. */
-function isHomeQuote({ row, web }: Reading): boolean {
-  if (row.quote === null) {
-    return false;
+/** Reads one row by itself: contactPointSet holds the checks that need the others. */
+function readPoint(
+  row: BContactPoint,
+  unit: ContactUnit,
+  rules: ContactRules,
+): Outcome<Value & { desk: ContactDesk }> {
+  if (row.checked_at > rules.today || row.checked_at < FIRST_DAY) {
+    return refused('day_not_past');
   }
-  if (row.kind === 'phone') {
-    return isHomeNumber(row.quote, row.value, web.core);
+  const words = unitWords(unit.name);
+  const proof = proofProblem(row, unit, words);
+  if (isRefused(proof)) {
+    return proof;
   }
-  const own = row.kind === 'postal_address' ? HOME_ADDRESS : OWN_MAIL;
-  return own.test(withoutOfficialPhrases(row.quote, web.core));
-}
-
-const UNIT_KIND = '(?:(?:city|town|village|borough|township|county|district|municipal) )*';
-/**
- * The titles whose mail goes to a place of work: a paid post, or an office or hall by its name. The
- * whole title must be one, so "Clerk/Administrator" and "Clerk, County Office" are none.
- */
-const STAFF_TITLE = new RegExp(
-  `^(?:the )?(?:${[
-    `${UNIT_KIND}(?:administrator(?: (?:clerk|treasurer))?|manager|superintendent(?: of schools)?)`,
-    `${UNIT_KIND}(?:general|business|office|operations|utility|utilities) manager`,
-    `${UNIT_KIND}(?:finance|library|executive|managing|human resources|public works|planning|parks) director`,
-    'director of (?:finance|human resources|public works|planning)',
-    `${UNIT_KIND}(?:finance officer|chief financial officer|controller|comptroller|accountant)`,
-    'accounts payable|payroll|human resources',
-    '(?:city|town|village|borough|township|county|municipal|government) (?:hall|building|offices?|center)',
-    'courthouse',
-    `office of the ${UNIT_KIND}(?:clerk|treasurer|auditor|assessor)`,
-    `${UNIT_KIND}(?:clerk|treasurer|auditor|assessor|tax|business|finance|water|main|administrative|utility) offices?`,
-    `${UNIT_KIND}(?:fire|water|police|finance|public works|utility|utilities|parks|road|highway|street) department`,
-  ].join('|')})$`,
-);
-
-/** True for a title whose mail goes to an office; one said in two parts, or with a remark, is none. */
-function isStaffTitle(title: string, core: readonly string[]): boolean {
-  if (/[,;(]/.test(title)) {
-    return false;
-  }
-  const words = wordsOf(title);
-  const named = core.length > 0 && core.every((word, at) => words[at] === word);
-  return STAFF_TITLE.test(words.slice(named ? core.length : 0).join(' '));
-}
-
-/** One of several who hold the same seat: such a title has no office of its own to send mail to. */
-const MEMBER_TITLE =
-  /\b(?:council ?(?:member|man|woman|person)|councill?or|member|supervisor|commissioner|trustee|alder(?:man|woman|person)|select(?:man|woman|person)|director|president|chair(?:man|woman|person)?)\b/;
-
-/** What is wrong with a postal address, or the street it names; a plain post office box has neither. */
-function readPostal(reading: Reading): {
-  problem: ContactPointProblem | null;
-  street: string | null;
-} {
-  const { row, unit, rules, web } = reading;
-  const read = readAddress(row.value, {
-    core: web.core,
-    state: unit.state,
-    places: rules.places,
-    ownQuote: ownQuoteOf(reading, row.value),
-  });
-  if (typeof read === 'string') {
-    return { problem: read, street: null };
-  }
-  const { street } = read;
+  const desk = deskOf(row, words);
   if (
-    street === null ||
-    (row.recipient_title !== null && isStaffTitle(row.recipient_title, web.core))
+    desk === null ||
+    (row.recipient_title !== null && deskNamed(row.recipient_title, words) === null)
   ) {
-    return { problem: null, street };
+    return refused('desk_not_known');
   }
-  // A street of a unit without a website may be the home of whoever answers its mail. A row read
-  // back from the table no longer says whom its mail is sent to, so it is not doubted for that.
-  const doubted = web.host === null && row.quote !== null;
-  const titles = [row.recipient_title, row.official_role, row.label];
-  const member =
-    !read.publicBuilding &&
-    titles.some((title) => title !== null && MEMBER_TITLE.test(plainText(title)));
-  return { problem: doubted || member ? 'home_street' : null, street };
+  const value = valueOf(row, unit, words, desk, proof.source, rules);
+  return isRefused(value) ? value : { ...value, desk };
 }
 
-/** What is wrong with the value of a row that is no address. */
-function valueProblem({ row, web }: Reading): ContactPointProblem | null {
+/** A stored contact point as the rules read it again: its quote is gone, its parts are not. */
+export type StoredContactPoint = {
+  readonly kind: BContactPoint['kind'];
+  readonly value: string;
+  readonly source_url: string;
+};
+
+/**
+ * True when the rules of today would refuse a stored contact point for what is left of it: its value
+ * and its source. A revert does not bring such a row back.
+ */
+export function isRefusedContactPoint(
+  row: StoredContactPoint,
+  unit: ContactUnit,
+  rules: ContactRules,
+): boolean {
+  const words = unitWords(unit.name);
+  const url = plainUrl(row.source_url);
+  if (url === null || sourceOf(url, unit) === null || isPrivatePath(decoded(url.pathname))) {
+    return true;
+  }
   switch (row.kind) {
     case 'phone':
-      return formatUsPhone(row.value) === row.value ? null : 'phone_not_valid';
+      return formatUsPhone(row.value) !== row.value;
     case 'office_mailbox':
-      return mailboxProblem(row.value, web);
+      return mailboxRole(row.value, unit, words) === null;
+    case 'postal_address': {
+      const parts = partsOf(row.value, unit, rules);
+      return parts === null || parts.state !== unit.state?.toUpperCase();
+    }
     case 'hours':
-      return isPlainHours(row.value) ? null : 'hours_not_plain';
+      return hoursText(row.value) === null;
     case 'social_account':
+      return accountText(row.value, words, unit.state) === null;
     case 'meeting_link':
     case 'contact_page':
-      return SafeUrlSchema.safeParse(row.value).success && row.value.startsWith('https://')
-        ? linkProblem(row.value, row.kind, web)
-        : 'link_not_valid';
-    case 'postal_address':
-      return null; // readPostal
+      return pageText(row.value, unit, words) === null;
   }
-}
-
-/** Reads one row: what is wrong with it, and the street it names. */
-function readPoint(
-  row: ReadContactPoint,
-  unit: ContactUnit,
-  rules: ContactRules,
-): { problem: ContactPointProblem | null; street: string | null } {
-  if (row.checked_at > rules.today || row.checked_at < FIRST_DAY) {
-    return { problem: 'day_not_past', street: null };
-  }
-  const reading = readingOf(row, unit, rules);
-  const { hostname } = new URL(row.source_url);
-  if (!hostname.endsWith('.gov') && isCampaign(hostname)) {
-    return { problem: 'campaign', street: null };
-  }
-  const postal =
-    row.kind === 'postal_address' ? readPostal(reading) : { problem: null, street: null };
-  const words = [row.label, row.official_role, row.recipient_title]
-    .filter((value) => value !== null)
-    .map((value) => wordsProblem(value, reading))
-    .find((problem) => problem !== null);
-  return {
-    problem:
-      words ?? (isHomeQuote(reading) ? 'home_line' : (postal.problem ?? valueProblem(reading))),
-    street: postal.street,
-  };
-}
-
-/**
- * What is wrong with one row, or null. It sees no other row: contactPointSet holds the checks that
- * need them.
- */
-export function contactPointProblem(
-  row: ReadContactPoint,
-  unit: ContactUnit,
-  rules: ContactRules,
-): ContactPointProblem | null {
-  return readPoint(row, unit, rules).problem;
 }
 
 export type ContactPointSet<Ref> = {
-  /** Reads one row with its unit; `ref` names it in the answer. */
-  add: (ref: Ref, row: ReadContactPoint, unit: ContactUnit) => void;
-  /** Every row refused, with why. */
-  problems: () => { ref: Ref; problem: ContactPointProblem }[];
+  /** Reads one row with its unit; `ref` names it in the answers. */
+  add: (ref: Ref, row: BContactPoint, unit: ContactUnit) => void;
+  /**
+   * Every row refused, with why. `private_keys` are the `value_keys` of a value the row shows to be
+   * somebody's own, which no row of the unit may keep; empty for every other reason.
+   */
+  problems: () => { ref: Ref; problem: ContactPointProblem; private_keys: string[] }[];
+  /** Every other row, as it is stored. */
+  points: () => { ref: Ref; point: ReadContactPoint }[];
 };
 
+/** The street of an address with its town, as two units are compared; null for a row without one. */
+function streetOf(row: BContactPoint, unit: ContactUnit, rules: ContactRules): string | null {
+  const parts = row.kind === 'postal_address' ? partsOf(row.value, unit, rules) : null;
+  return parts === null || parts.street === null
+    ? null
+    : `${parts.street} ${parts.town} ${parts.state}`.toLowerCase();
+}
+
 /**
- * The checks of a whole file: each row's own, the second row of one key, and one street used by two
- * units, which is a manager's or somebody's home. A row refused still counts as a use of its street.
+ * Reasons that make a value somebody's own in every other row of the unit too. A holder's name beside
+ * a number does not: the town hall's own line often stands there.
+ */
+const TAINTING: ReadonlySet<ContactPointProblem> = new Set(['home_line', 'campaign']);
+
+/** The parts of a value that a refused row shows to be private; hours are nobody's own. */
+function privateParts(row: BContactPoint, unit: ContactUnit, rules: ContactRules): string[] {
+  switch (row.kind) {
+    case 'postal_address': {
+      const parts = partsOf(row.value, unit, rules);
+      return parts === null ? [] : addressKeys(parts);
+    }
+    case 'hours':
+      return [];
+    case 'phone':
+    case 'office_mailbox':
+    case 'social_account':
+    case 'meeting_link':
+    case 'contact_page':
+      return [comparable(row.kind, row.value)];
+  }
+}
+
+/**
+ * The checks of a whole file: each row's own, the second row of one key, a street two units share,
+ * which is a manager's or somebody's home, a number of seven digits whose area code no other row of
+ * the unit proves, and a value that one row of the unit shows to be private.
  */
 export function contactPointSet<Ref>(rules: ContactRules): ContactPointSet<Ref> {
   const found = new Map<Ref, ContactPointProblem>();
+  const good = new Map<
+    Ref,
+    { row: BContactPoint; read: Value & { desk: ContactDesk }; owner: ContactUnit }
+  >();
   const keys = new Set<string>();
-  const streets = new Map<string, { units: Set<string>; refs: Ref[] }>();
+  const streets = new Map<string, Set<string>>();
+  const areas = new Set<string>();
+  const tainted = new Map<string, ContactPointProblem>();
+  const privateKeys = new Map<Ref, string[]>();
+  const taintKey = (unit: string, row: BContactPoint, part: string): string =>
+    [unit, row.kind, part].join(KEY_SEPARATOR);
+  let settled: Map<Ref, ContactPointProblem> | null = null;
+
+  const settle = (): Map<Ref, ContactPointProblem> => {
+    if (settled !== null) {
+      return settled;
+    }
+    settled = new Map(found);
+    for (const [ref, { row, read, owner }] of good) {
+      const unit = owner.key;
+      const own = read.keys
+        .map((part) => tainted.get(taintKey(unit, row, part)))
+        .find((problem) => problem !== undefined);
+      if (own !== undefined) {
+        settled.set(ref, own);
+      } else if ((streets.get(streetOf(row, owner, rules) ?? '')?.size ?? 0) > 1) {
+        settled.set(ref, 'shared_street');
+      } else if (read.areaCode !== undefined && !areas.has(`${unit} ${read.areaCode}`)) {
+        settled.set(ref, 'quote_without_value');
+      }
+    }
+    return settled;
+  };
+
   return {
     add: (ref, row, unit) => {
-      const { problem, street } = readPoint(row, unit, rules);
-      if (problem !== null) {
-        found.set(ref, problem);
-      } else if (keys.has(row.source_key)) {
-        found.set(ref, 'repeated');
-      } else {
-        keys.add(row.source_key);
+      settled = null;
+      const read = readPoint(row, unit, rules);
+      const street = streetOf(row, unit, rules);
+      if (street !== null) {
+        // A refused row uses its street too: it is what shows that a street is somebody's home.
+        const units = streets.get(street) ?? new Set<string>();
+        streets.set(street, units.add(unit.key));
       }
-      if (street === null) {
+      if (isRefused(read)) {
+        found.set(ref, read.problem);
+        if (TAINTING.has(read.problem)) {
+          const parts = privateParts(row, unit, rules);
+          parts.forEach((part) => tainted.set(taintKey(unit.key, row, part), read.problem));
+          privateKeys.set(ref, parts.map(hashOf));
+        }
         return;
       }
-      const shared = streets.get(street) ?? { units: new Set<string>(), refs: [] };
-      shared.units.add(unit.key);
-      shared.refs.push(ref);
-      streets.set(street, shared);
-    },
-    problems: () => {
-      const all = new Map(found);
-      for (const { units, refs } of streets.values()) {
-        if (units.size > 1) {
-          refs.filter((ref) => !all.has(ref)).forEach((ref) => all.set(ref, 'shared_street'));
-        }
+      if (keys.has(row.source_key)) {
+        found.set(ref, 'repeated');
+        return;
       }
-      return [...all].map(([ref, problem]) => ({ ref, problem }));
+      keys.add(row.source_key);
+      good.set(ref, { row, read, owner: unit });
+      if (row.kind === 'phone' && read.areaCode === undefined) {
+        areas.add(`${unit.key} ${(read.keys[0] ?? '').slice(0, 3)}`);
+      }
+    },
+    problems: () =>
+      [...settle()].map(([ref, problem]) => ({
+        ref,
+        problem,
+        private_keys: privateKeys.get(ref) ?? [],
+      })),
+    points: () => {
+      const problems = settle();
+      return [...good]
+        .filter(([ref]) => !problems.has(ref))
+        .map(([ref, { read }]) => ({
+          ref,
+          point: { desk: read.desk, value: read.value, value_keys: read.keys.map(hashOf) },
+        }));
     },
   };
 }

@@ -1269,13 +1269,11 @@ describe('the sorts and the combined rank (D-943 item 4)', () => {
 describe('the contact points of an office', () => {
   const point = {
     ownerKind: 'unit',
-    officialRole: null,
     kind: 'phone',
     value: '(336) 555-2368',
-    label: 'main office',
+    desk: 'main_office',
     sourceUrl: 'https://city.example.test/contact',
     checkedOn: '2026-12-20',
-    confirmation: 'confirmed',
   };
   const withPoints = (contactPoints: unknown) =>
     OfficeDetailSchema.safeParse({ ...officeDetailWithTermEnd, contactPoints }).success;
@@ -1288,7 +1286,7 @@ describe('the contact points of an office', () => {
   });
 
   it('each has its source and the day it was checked', () => {
-    for (const key of ['sourceUrl', 'checkedOn', 'label', 'confirmation'] as const) {
+    for (const key of ['sourceUrl', 'checkedOn', 'desk'] as const) {
       expect(withPoints([without(point, key)]), key).toBe(false);
     }
   });

@@ -278,7 +278,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
   return {
     office,
     depth,
-    contact: officeContactOf(office),
+    contact: officeContactOf(office, input.now),
     ...winPath,
     sections: officeSectionsOf({ office, depth, win: winPath.win, run: winPath.run }),
     actions: {

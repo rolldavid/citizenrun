@@ -26,7 +26,8 @@ async function add(
     sourceKey: `fixture-contact-${id}`,
     kind: 'phone',
     value: '(336) 555-2368',
-    label: 'main office',
+    valueKeys: [],
+    desk: 'main_office',
     sourceUrl: 'https://town.example.test/contact',
     checkedAt: '2026-12-20',
     confirmation: 'confirmed',
@@ -42,7 +43,7 @@ async function pointsOf(officeId: string): Promise<OfficeDetail['contactPoints']
 }
 
 const shown = (points: OfficeDetail['contactPoints']): string[] | null =>
-  points?.map((point) => `${point.ownerKind} ${point.kind} ${point.label}: ${point.value}`) ?? null;
+  points?.map((point) => `${point.ownerKind} ${point.kind} ${point.desk}: ${point.value}`) ?? null;
 
 describe('the contact points on an office page', () => {
   it("are the office's own, then its body's, then its unit's, and nobody else's", async () => {
@@ -64,41 +65,43 @@ describe('the contact points on an office page', () => {
     const unit = { ownerKind: 'unit', jurisdictionId: town.id, officeId: null };
     const body = { ...unit, ownerKind: 'body' };
     await add({ ...unit, kind: 'hours', value: 'Monday - Friday 8:00 a.m. - 5:00 p.m.' });
-    await add({ ...unit, confirmation: 'single_source', value: '(336) 555-7000', label: 'a desk' });
+    await add({ ...unit, value: '(336) 555-7000', desk: 'assessor' });
     await add(unit);
-    await add({ ...body, officeTypeId: 'city-council', value: '(336) 555-7001', label: 'council' });
-    await add({ ...body, officeTypeId: 'mayor', value: '(336) 555-7002', label: 'mayor' });
+    await add({
+      ...body,
+      officeTypeId: 'city-council',
+      value: '(336) 555-7001',
+      desk: 'council_office',
+    });
+    await add({ ...body, officeTypeId: 'mayor', value: '(336) 555-7002', desk: 'mayor_office' });
     await add({
       ownerKind: 'office',
       jurisdictionId: null,
       officeId: council.id,
-      officialRole: 'Council clerk',
       kind: 'office_mailbox',
       value: 'council@town.example.test',
-      label: 'office mailbox',
+      desk: 'clerk',
     });
     await add({ ...unit, jurisdictionId: other.id, value: '(336) 555-7003' });
     await add({ ...unit, value: '(336) 555-7004', retiredAt: new Date('2026-12-21T00:00:00Z') });
 
     const points = await pointsOf(council.id);
     expect(shown(points)).toEqual([
-      'office office_mailbox office mailbox: council@town.example.test',
-      'body phone council: (336) 555-7001',
-      'unit phone main office: (336) 555-2368',
-      'unit phone a desk: (336) 555-7000',
-      'unit hours main office: Monday - Friday 8:00 a.m. - 5:00 p.m.',
+      'office office_mailbox clerk: council@town.example.test',
+      'body phone council_office: (336) 555-7001',
+      'unit phone main_office: (336) 555-2368',
+      'unit phone assessor: (336) 555-7000',
+      'unit hours main_office: Monday - Friday 8:00 a.m. - 5:00 p.m.',
     ]);
     expect(points?.[0]).toEqual({
       ownerKind: 'office',
-      officialRole: 'Council clerk',
       kind: 'office_mailbox',
       value: 'council@town.example.test',
-      label: 'office mailbox',
+      desk: 'clerk',
       sourceUrl: 'https://town.example.test/contact',
       checkedOn: '2026-12-20',
-      confirmation: 'confirmed',
     });
-    expect(shown(await pointsOf(mayor.id))?.[0]).toBe('body phone mayor: (336) 555-7002');
+    expect(shown(await pointsOf(mayor.id))?.[0]).toBe('body phone mayor_office: (336) 555-7002');
   });
 
   it("a unit's many desks leave room for its other contacts", async () => {

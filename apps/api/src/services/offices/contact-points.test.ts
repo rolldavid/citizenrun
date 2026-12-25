@@ -5,18 +5,16 @@ import { contactPointViews } from './contact-points.ts';
 
 const PHONE: ContactPointView = {
   ownerKind: 'unit',
-  officialRole: null,
   kind: 'phone',
   value: '(336) 555-2368',
-  label: 'main office',
+  desk: 'main_office',
   sourceUrl: 'https://unit.example.test/',
   checkedOn: '2026-12-20',
-  confirmation: 'confirmed',
 };
 
 describe('the contact points of an office', () => {
   it('show a value once, under its nearest owner', () => {
-    const own: ContactPointView = { ...PHONE, ownerKind: 'office', label: 'council office' };
+    const own: ContactPointView = { ...PHONE, ownerKind: 'office', desk: 'council_office' };
     const mailbox: ContactPointView = {
       ...PHONE,
       kind: 'office_mailbox',

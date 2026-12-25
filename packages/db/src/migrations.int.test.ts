@@ -4293,6 +4293,7 @@ describe('the contact points migration', () => {
         );
         expect(constraints.rows.map((row) => row.name)).toEqual([
           'contact_points_confirmation_check',
+          'contact_points_desk_check',
           'contact_points_jurisdiction_id_fkey',
           'contact_points_kind_check',
           'contact_points_office_id_fkey',
@@ -4330,7 +4331,8 @@ describe('the contact points migration', () => {
         jurisdictionId: office.jurisdictionId,
         kind: 'phone',
         value: '(336) 555-2368',
-        label: 'main office',
+        valueKeys: ['0123456789abcdef0123456789abcdef'],
+        desk: 'main_office',
         sourceUrl: 'https://unit.example.test/',
         checkedAt: '2026-12-20',
         confirmation: 'confirmed',
@@ -4356,6 +4358,11 @@ describe('the contact points migration', () => {
       await expectViolation(insert(values), CHECK_VIOLATION, 'contact_points_owner_check');
     }
     await expectViolation(insert({ kind: 'fax' }), CHECK_VIOLATION, 'contact_points_kind_check');
+    await expectViolation(
+      insert({ desk: 'Office of Jane Roe' }),
+      CHECK_VIOLATION,
+      'contact_points_desk_check',
+    );
     await expectViolation(
       insert({ confirmation: 'held' }),
       CHECK_VIOLATION,

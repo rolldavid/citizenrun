@@ -80,7 +80,6 @@ export * from './consentKind.ts';
 export * from './consentState.ts';
 export * from './consentStateNeededItem.ts';
 export * from './contactPointView.ts';
-export * from './contactPointViewConfirmation.ts';
 export * from './contactPointViewKind.ts';
 export * from './contactPointViewOwnerKind.ts';
 export * from './contest.ts';

@@ -296,13 +296,11 @@ describe('links', () => {
   const contactOf = (kind: ContactTarget['kind'], value: string): ContactTarget => {
     const target = contactTargetOf({
       ownerKind: 'unit',
-      officialRole: null,
       kind,
       value,
-      label: 'main office',
+      desk: 'main_office',
       sourceUrl: 'https://town.example.test/contact',
       checkedOn: '2026-12-20',
-      confirmation: 'confirmed',
     });
     if (target === null) throw new Error('expected a target');
     return target;

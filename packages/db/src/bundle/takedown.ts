@@ -1,13 +1,19 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
+import { retireTakenDownContactPoints } from './contact-takedown.ts';
 
 // Takes the rows a whole-row suppression names out of the app (T-suppressions, D-1124): in the
 // admin's decision itself, and in every load, revert and filings match, which find a row that came
 // back or was written while the decision was made.
 
 /** How many rows of each table went. */
-export type Takedowns = { people: number; candidacies: number; officeholders: number };
+export type Takedowns = {
+  people: number;
+  candidacies: number;
+  officeholders: number;
+  contact_points: number;
+};
 
 /**
  * Retires every live person, and deletes every candidacy and officeholder, that a `*` suppression
@@ -15,7 +21,8 @@ export type Takedowns = { people: number; candidacies: number; officeholders: nu
  * candidacies and seats, so that a filing of theirs is still known as theirs and does not make them
  * a second page; every public read leaves those out (`personTakenDown`). The mark on the person says
  * that the takedown alone retired them: once it is lifted, the next load or filing brings them back.
- * A person whose page is claimed stays, with their candidacies, until the claim is settled.
+ * A person whose page is claimed stays, with their candidacies, until the claim is settled. A contact
+ * point is retired wherever its value stands (contactTakedownKeys).
  */
 export async function applyTakedowns(tx: Tx, input: { now: Date }): Promise<Takedowns> {
   const at = sql`${input.now.toISOString()}::timestamptz`;
@@ -51,10 +58,12 @@ export async function applyTakedowns(tx: Tx, input: { now: Date }): Promise<Take
         returning h.id`,
     'objects',
   );
+  const contactPoints = await retireTakenDownContactPoints(tx, at);
   return {
     people: people.length,
     candidacies: candidacies.length,
     officeholders: officeholders.length,
+    contact_points: contactPoints,
   };
 }
 
@@ -66,13 +75,13 @@ export async function applyTakedowns(tx: Tx, input: { now: Date }): Promise<Take
 export async function takeDown(
   tx: Tx,
   input: {
-    table: 'people' | 'candidacies' | 'officeholders';
+    table: 'people' | 'candidacies' | 'officeholders' | 'contact_points';
     keys: readonly string[];
     now: Date;
   },
 ): Promise<'claimed' | Takedowns> {
   const keys = sql`${sql.param([...input.keys])}::text[]`;
-  if (input.table !== 'officeholders') {
+  if (input.table === 'people' || input.table === 'candidacies') {
     const which =
       input.table === 'people'
         ? sql`p.source_key = any(${keys})`

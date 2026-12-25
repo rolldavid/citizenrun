@@ -63,6 +63,7 @@ describe('takeDown', () => {
         people: 1,
         candidacies: 0,
         officeholders: 0,
+        contact_points: 0,
       });
       expect(await personState(person.id)).toEqual({
         live: false,
@@ -117,6 +118,7 @@ describe('takeDown', () => {
       people: 0,
       candidacies: 1,
       officeholders: 0,
+      contact_points: 0,
     });
     expect(await personState(person.id)).toMatchObject({ live: true, runs: 1 });
     const [left] = await db.execute<Record<string, number>>(
