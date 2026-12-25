@@ -158,11 +158,13 @@ export function suggestionRows(
         id: office.id,
         image: null,
         illustration: illustrationFor(office.officeTypeId),
-        // Two like offices often share a title: the place tells them apart.
-        name: t('feed:suggestion.officeName', {
-          office: office.title,
-          place: office.jurisdiction.name,
-        }),
+        // Two like offices often share a title: the place tells them apart, unless the title names it.
+        name: office.title.includes(office.jurisdiction.name)
+          ? office.title
+          : t('feed:suggestion.officeName', {
+              office: office.title,
+              place: office.jurisdiction.name,
+            }),
         handle: null,
         line: suggestionLine('similar_office', t),
         href: person.entry.href,
