@@ -6,7 +6,7 @@ import {
   insertOffice,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
-import type { DeadlineChange } from '@citizenrun/shared';
+import type { DeadlineChange, DeadlinePlace } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { stillChanged } from './still-changed.ts';
 
@@ -60,6 +60,40 @@ describe('stillChanged', () => {
     expect(await stillChanged(getTestDb(), { ...at, changes: [UNDONE], now: NOW })).toEqual({
       dropped: 'undone',
     });
+  });
+
+  it('leaves out the places of a ballot line the runner has left since, and tells the rest', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db, { partisan: true });
+    const election = await insertElection(db, {
+      officeId: office.id,
+      electionDate: '2027-11-02',
+    });
+    for (const track of ['party_primary', 'independent', 'write_in', 'nonpartisan', 'incumbent']) {
+      await insertFilingTrack(db, { electionId: election.id, track, closesOn: '2027-03-10' });
+    }
+    const MOVED = { old: '2027-03-05', new: '2027-03-10' };
+    const sent = async (ballotLine: string | null, at: readonly DeadlinePlace[]) => {
+      const declaration = await insertDeclaration(db, { officeId: office.id, ballotLine });
+      return stillChanged(db, {
+        declarationId: declaration.id,
+        electionId: election.id,
+        changes: [closes(at.map((place) => ({ at: place, ...MOVED })))],
+        now: NOW,
+      });
+    };
+    const told = { changes: [expect.objectContaining(MOVED)] };
+    const PARTY = 'party:fixture_party';
+
+    expect(await sent('independent', ['party_primary'])).toEqual({ dropped: 'not_mine' });
+    expect(await sent(PARTY, ['independent', 'write_in'])).toEqual({ dropped: 'not_mine' });
+    expect(await sent('write_in', ['independent'])).toEqual({ dropped: 'not_mine' });
+    expect(await sent('independent', ['party_primary', 'independent'])).toEqual(told);
+    expect(await sent(PARTY, ['party_primary'])).toEqual(told);
+    // What any line can be served by, and a runner who names no line, are always told.
+    expect(await sent(PARTY, ['nonpartisan'])).toEqual(told);
+    expect(await sent('independent', ['incumbent'])).toEqual(told);
+    expect(await sent(null, ['party_primary'])).toEqual(told);
   });
 
   it('tells a change that names no place, since whether it was undone cannot be known', async () => {

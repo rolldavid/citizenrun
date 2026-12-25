@@ -815,7 +815,12 @@ async function measureMap(deps: AndroidDeps, args: AndroidArgs): Promise<Measure
   const stats = await readGfx(deps, args);
   // Two taps read as single ones can open the office under them; the frames after that are not the map's.
   const after = await dumpScreen(deps);
-  if (after !== null && findUiNode(after, MAP_STATUS_TEST_ID) === null) {
+  if (after === null) {
+    throw new RunError(
+      'the screen after the gestures could not be read, so the run is not a map figure',
+    );
+  }
+  if (findUiNode(after, MAP_STATUS_TEST_ID) === null) {
     throw new RunError('the gestures left the Explore map');
   }
 
