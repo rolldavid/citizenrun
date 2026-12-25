@@ -11,7 +11,11 @@ import { PIPELINE_STATES } from '../lib/states.ts';
 import { readXlsxSheets } from '../lib/xlsx.ts';
 import type { XlsxValue } from '../lib/xlsx.ts';
 import { listZip, openZipEntry } from '../lib/zip.ts';
-import { GOV_FINANCE_ITEMS } from '../stages/base/finance-items.ts';
+import {
+  GOV_FINANCE_ITEMS,
+  financeFunctionCode,
+  isFunctionExpenditureCode,
+} from '../stages/base/finance-items.ts';
 import {
   datasetTempFile,
   ensureDatasetFile,
@@ -82,6 +86,7 @@ export const UNIT_FILE_LAYOUT = Object.freeze({
   item: [12, 15],
   amount: [15, 27],
   year: [27, 31],
+  flag: [31, 32],
   units: 'thousands',
   centsPerUnit: 100_000,
 } as const);
@@ -106,9 +111,15 @@ export type ItemLine = {
   readonly type: number;
   readonly pid6: string;
   readonly item: string;
+  /** The 2-digit function code after the object letter, or null for debt codes. */
+  readonly functionCode: string | null;
   readonly amountThousands: number;
   readonly amountCents: number;
   readonly year: number;
+  /** The record's data flag at column 32 (e.g. R reported, I imputed, A analyst, S other source). */
+  readonly flag: string;
+  /** True when column 32 marks the amount as imputed (`I`). */
+  readonly imputed: boolean;
 };
 
 const ID = /^\d{12}$/;
@@ -153,15 +164,19 @@ export async function* readItemLines(body: Readable): AsyncIterable<ItemLine> {
     if (!Number.isSafeInteger(amountCents)) {
       throw new GovFinanceLayoutError(`unit file line ${String(lineNumber)}: amount out of range`);
     }
+    const flag = line.slice(L.flag[0]).trim();
     yield {
       id,
       fips: slice(line, L.state),
       type: Number(slice(line, L.type)),
       pid6: slice(line, L.pid6),
       item,
+      functionCode: financeFunctionCode(item),
       amountThousands,
       amountCents,
       year: Number(year),
+      flag,
+      imputed: flag.startsWith('I'),
     };
   }
 }
@@ -182,6 +197,15 @@ export async function readUnitList(body: Readable): Promise<ReadonlySet<string>>
   return ids;
 }
 
+/** One government's spending on a single Census function (prefixes E, F and G summed). */
+export type FunctionSpending = {
+  readonly functionCode: string;
+  readonly amountThousands: number;
+  readonly amountCents: number;
+  /** True when any contributing E, F or G item line for this function was marked imputed (`I`). */
+  readonly imputed: boolean;
+};
+
 /** One government's sums of a unit file, in thousands of dollars as the file writes them. */
 export type UnitTotals = {
   readonly id: string;
@@ -193,6 +217,12 @@ export type UnitTotals = {
   readonly intergovernmentalThousands: number;
   /** How many of its lines carry an expenditure code; 0 means the file states no expenditure. */
   readonly expenditureItems: number;
+  /** Sum of absolute expenditure amounts marked imputed (`I`), in thousands of dollars. */
+  readonly imputedExpenditureThousands?: number;
+  /** Sum of absolute expenditure amounts across all expenditure items, in thousands of dollars. */
+  readonly totalExpenditureAbsThousands?: number;
+  /** Spending by 2-digit function code, summing positive E, F and G lines. */
+  readonly functions?: ReadonlyMap<string, FunctionSpending>;
 };
 
 /** Total expenditure (section 5.2.2): direct plus intergovernmental. */
@@ -209,15 +239,29 @@ export type UnitFileSums = {
   readonly unlisted: number;
 };
 
+type MutableFunctionSpending = {
+  -readonly [K in keyof FunctionSpending]: FunctionSpending[K];
+};
+
 type MutableTotals = {
-  -readonly [K in keyof UnitTotals]: UnitTotals[K];
+  -readonly [
+    K in keyof Omit<
+      UnitTotals,
+      'functions' | 'imputedExpenditureThousands' | 'totalExpenditureAbsThousands'
+    >
+  ]: UnitTotals[K];
+} & {
+  imputedExpenditureThousands: number;
+  totalExpenditureAbsThousands: number;
+  functions: Map<string, MutableFunctionSpending>;
 };
 
 /**
  * Each government's direct and intergovernmental expenditure: the signed sum of the amounts of
  * its lines whose code GOV_FINANCE_ITEMS places in that group (expenditure is net of recoveries,
- * section 5.1). A code the table lacks is listed in `unknownCodes` and not summed. With a unit
- * list, a line whose ID it lacks is counted and not summed.
+ * section 5.1), plus its function-level expenditure across E, F and G item prefixes. A code the
+ * table lacks is listed in `unknownCodes` and not summed. With a unit list, a line whose ID it
+ * lacks is counted and not summed.
  */
 export async function sumUnitFile(
   items: AsyncIterable<ItemLine>,
@@ -256,18 +300,221 @@ export async function sumUnitFile(
         directThousands: 0,
         intergovernmentalThousands: 0,
         expenditureItems: 0,
+        imputedExpenditureThousands: 0,
+        totalExpenditureAbsThousands: 0,
+        functions: new Map(),
       };
       state.set(line.pid6, unit);
     }
     if (entry.group === 'direct_expenditure') {
       unit.directThousands += line.amountThousands;
       unit.expenditureItems += 1;
+      unit.totalExpenditureAbsThousands += Math.abs(line.amountThousands);
+      if (line.imputed) unit.imputedExpenditureThousands += Math.abs(line.amountThousands);
     } else if (entry.group === 'intergovernmental_expenditure') {
       unit.intergovernmentalThousands += line.amountThousands;
       unit.expenditureItems += 1;
+      unit.totalExpenditureAbsThousands += Math.abs(line.amountThousands);
+      if (line.imputed) unit.imputedExpenditureThousands += Math.abs(line.amountThousands);
+    }
+    if (
+      line.functionCode !== null &&
+      line.amountThousands > 0 &&
+      isFunctionExpenditureCode(line.item)
+    ) {
+      const existing = unit.functions.get(line.functionCode);
+      if (existing === undefined) {
+        unit.functions.set(line.functionCode, {
+          functionCode: line.functionCode,
+          amountThousands: line.amountThousands,
+          amountCents: line.amountCents,
+          imputed: line.imputed,
+        });
+      } else {
+        const nextThousands = existing.amountThousands + line.amountThousands;
+        const nextCents = nextThousands * UNIT_FILE_LAYOUT.centsPerUnit;
+        if (!Number.isSafeInteger(nextCents)) {
+          throw new GovFinanceLayoutError(
+            `unit ${line.id} function ${line.functionCode}: amount out of range`,
+          );
+        }
+        existing.amountThousands = nextThousands;
+        existing.amountCents = nextCents;
+        existing.imputed = existing.imputed || line.imputed;
+      }
     }
   }
   return { units, unknownCodes: [...unknown].sort(), lines: count, unlisted };
+}
+
+/**
+ * Streams a unit file and sums positive E, F and G expenditure lines by government unit and
+ * 2-digit tracked function code. Keyed by `${fips}${pid6}` -> functionCode -> FunctionSpending.
+ */
+export async function sumFunctionSpending(
+  items: AsyncIterable<ItemLine>,
+  listed: ReadonlySet<string> | null,
+): Promise<ReadonlyMap<string, ReadonlyMap<string, FunctionSpending>>> {
+  const out = new Map<string, Map<string, MutableFunctionSpending>>();
+  for await (const line of items) {
+    if (listed !== null && !listed.has(line.id)) continue;
+    if (
+      line.functionCode === null ||
+      line.amountThousands <= 0 ||
+      !isFunctionExpenditureCode(line.item)
+    ) {
+      continue;
+    }
+    const key = schoolKey(line.fips, line.pid6);
+    let byFn = out.get(key);
+    if (byFn === undefined) {
+      byFn = new Map();
+      out.set(key, byFn);
+    }
+    const existing = byFn.get(line.functionCode);
+    if (existing === undefined) {
+      byFn.set(line.functionCode, {
+        functionCode: line.functionCode,
+        amountThousands: line.amountThousands,
+        amountCents: line.amountCents,
+        imputed: line.imputed,
+      });
+    } else {
+      const nextThousands = existing.amountThousands + line.amountThousands;
+      const nextCents = nextThousands * UNIT_FILE_LAYOUT.centsPerUnit;
+      if (!Number.isSafeInteger(nextCents)) {
+        throw new GovFinanceLayoutError(
+          `unit ${line.id} function ${line.functionCode}: amount out of range`,
+        );
+      }
+      existing.amountThousands = nextThousands;
+      existing.amountCents = nextCents;
+      existing.imputed = existing.imputed || line.imputed;
+    }
+  }
+  return out;
+}
+
+/** One fiscal year's spending on a function for a government unit. */
+export type FunctionYearAmount = {
+  readonly year: number;
+  readonly amountThousands: number;
+  readonly amountCents: number;
+  readonly imputed: boolean;
+  readonly dataset: string;
+  readonly sourceUrl: string;
+  readonly checkedAt: string;
+};
+
+/** Multi-year function spending for a government unit: newest valid year wins, all years kept for trends. */
+export type UnitFunctionSpending = {
+  readonly id: string;
+  readonly fips: string;
+  readonly pid6: string;
+  readonly type: number;
+  readonly functionCode: string;
+  /** Selected current year (newest non-imputed year when available). */
+  readonly current: FunctionYearAmount;
+  /** All observed years for this unit and function, sorted newest-first. */
+  readonly history: readonly FunctionYearAmount[];
+};
+
+export type MergeFunctionSpendingOptions = {
+  /** Include amounts with an imputed component (default false: only fully reported function totals). */
+  readonly includeImputed?: boolean;
+  /** Restrict to local governments (types 1..5, default true). */
+  readonly localOnly?: boolean;
+};
+
+/**
+ * Merges function-level spending across multiple Census unit files (e.g. FY2022 census and FY2024
+ * survey). Keeps every observed year in `history` (newest-first) for trends while selecting the
+ * newest year as `current`. Absence in a survey year never overwrites or zeroes out an earlier
+ * census year. Keyed by `${fips}${pid6}` -> functionCode -> UnitFunctionSpending.
+ */
+export function mergeUnitFunctionSpending(
+  unitFiles: readonly ReadUnitFile[],
+  opts: MergeFunctionSpendingOptions = {},
+): ReadonlyMap<string, ReadonlyMap<string, UnitFunctionSpending>> {
+  const includeImputed = opts.includeImputed ?? false;
+  const localOnly = opts.localOnly ?? true;
+  const ordered = [...unitFiles].sort((a, b) => b.spec.year - a.spec.year);
+  const grouped = new Map<
+    string,
+    Map<
+      string,
+      {
+        id: string;
+        fips: string;
+        pid6: string;
+        type: number;
+        functionCode: string;
+        byYear: Map<number, FunctionYearAmount>;
+      }
+    >
+  >();
+
+  for (const file of ordered) {
+    for (const stateUnits of file.sums.units.values()) {
+      for (const unit of stateUnits.values()) {
+        if (localOnly && (unit.type < 1 || unit.type > 5)) continue;
+        if (unit.functions === undefined || unit.functions.size === 0) continue;
+        const key = schoolKey(unit.fips, unit.pid6);
+        let byFn = grouped.get(key);
+        for (const [fnCode, fn] of unit.functions) {
+          if (!includeImputed && fn.imputed) continue;
+          if (byFn === undefined) {
+            byFn = new Map();
+            grouped.set(key, byFn);
+          }
+          let entry = byFn.get(fnCode);
+          if (entry === undefined) {
+            entry = {
+              id: unit.id,
+              fips: unit.fips,
+              pid6: unit.pid6,
+              type: unit.type,
+              functionCode: fnCode,
+              byYear: new Map(),
+            };
+            byFn.set(fnCode, entry);
+          }
+          if (!entry.byYear.has(unit.year)) {
+            entry.byYear.set(unit.year, {
+              year: unit.year,
+              amountThousands: fn.amountThousands,
+              amountCents: fn.amountCents,
+              imputed: fn.imputed,
+              dataset: file.spec.dataset,
+              sourceUrl: file.spec.url,
+              checkedAt: file.checkedAt,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  const out = new Map<string, Map<string, UnitFunctionSpending>>();
+  for (const [key, byFn] of grouped) {
+    const fnOut = new Map<string, UnitFunctionSpending>();
+    for (const [fnCode, entry] of byFn) {
+      const history = [...entry.byYear.values()].sort((a, b) => b.year - a.year);
+      const current = history.find((item) => !item.imputed) ?? history[0];
+      if (current === undefined) continue;
+      fnOut.set(fnCode, {
+        id: entry.id,
+        fips: entry.fips,
+        pid6: entry.pid6,
+        type: entry.type,
+        functionCode: entry.functionCode,
+        current,
+        history,
+      });
+    }
+    if (fnOut.size > 0) out.set(key, fnOut);
+  }
+  return out;
 }
 
 /** The sum of direct expenditure over a state's local governments (types 1 to 5). */
