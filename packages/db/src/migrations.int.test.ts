@@ -5632,3 +5632,72 @@ describe('the undo records migration', () => {
     },
   );
 });
+
+describe('the people the previous code retired in a revert (T-people reverted_at)', () => {
+  it('marks those a filing made, and nobody a merge, a takedown or a load retired', async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith('_fill_people_reverted_at'));
+    expect(ours).toHaveLength(1);
+    const own = ours[0] ?? '';
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    for (const name of names.filter((other) => other >= own)) {
+      rmSync(join(folder, name), { recursive: true, force: true });
+    }
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    const retired = '2027-01-10T00:00:00.123456Z';
+    const person = async (
+      key: string,
+      createdBy: string,
+      values: { retiredAt?: string | null; revertedAt?: string; mergedInto?: string } = {},
+    ): Promise<string> => {
+      const id = newId();
+      await client.query(
+        `insert into people (id, source_key, slug, name, origin, retired_at, reverted_at, merged_into)
+         values ($1, $2, $2, 'Fixture Person', $3, $4, $5, $6)`,
+        [
+          id,
+          key,
+          { created_by: createdBy, key, datasets: [] },
+          values.retiredAt === undefined ? retired : values.retiredAt,
+          values.revertedAt ?? null,
+          values.mergedInto ?? null,
+        ],
+      );
+      return id;
+    };
+    try {
+      const live = await person('live', 'filing', { retiredAt: null });
+      await person('reverted', 'filing');
+      await person('merged', 'filing', { mergedInto: live });
+      await person('taken-down', 'filing');
+      await person('photo-removed', 'filing');
+      await person('of-a-bundle', 'bundle');
+      await person('of-an-admin', 'admin');
+      await person('came-back', 'filing', { revertedAt: '2027-01-05T00:00:00Z' });
+      for (const [key, field] of [
+        ['taken-down', '*'],
+        ['photo-removed', 'photo_key'],
+      ]) {
+        await client.query(
+          `insert into suppressions (id, target_table, target_key, field, reason)
+           values ($1, 'people', $2, $3, 'other')`,
+          [newId(), key, field],
+        );
+      }
+
+      await runMigrations(url, { migrationsFolder: source });
+
+      const marked = await client.query<{ source_key: string }>(
+        `select source_key from people where reverted_at = retired_at order by source_key`,
+      );
+      expect(marked.rows.map((row) => row.source_key)).toEqual(['photo-removed', 'reverted']);
+    } finally {
+      await client.end();
+    }
+  });
+});
