@@ -36,8 +36,8 @@ import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth } from '../../testing/request.ts';
 
 // E-NOTIF-01's hydration of the registration, vote and money rows (03c 3.7; D-945, D-948): each
-// type hydrates with its view variant; a headline vote held since the row was written hydrates with
-// `vote: null`, and a money row with `funding_on` turned off since hydrates with null values.
+// type hydrates with its view variant; a row whose headline vote or total is held, withdrawn or
+// switched off since it was written is left out (listed.int.test.ts holds the count to the same).
 
 const PATH = '/v1/notifications';
 const MINUTE_MS = 60_000;
@@ -106,7 +106,7 @@ describe('hydration of registrations, votes and money', () => {
     });
   });
 
-  it('a vote hydrates with its headline vote, and with none once that vote is held', async () => {
+  it('a vote hydrates with its headline vote, and is left out once that vote is held', async () => {
     const me = await viewer();
     await setFlag('records_on', true);
     const office = await houseOffice();
@@ -166,17 +166,15 @@ describe('hydration of registrations, votes and money', () => {
       measureId: measure.id,
       targetKey: `${rollCall.sourceKey}|${holder.sourceKey}`,
     });
-    const [held] = await items(me.auth);
-    expect(held).toMatchObject({ type: 'new_vote', rollCallCount: 3, vote: null });
+    expect(await items(me.auth)).toEqual([]);
 
-    // With records_on off, the count stays and the vote is not shown.
     await db().execute(sql`delete from record_holds`);
+    expect(await items(me.auth)).toHaveLength(1);
     await setFlag('records_on', false);
-    const [off] = await items(me.auth);
-    expect(off).toMatchObject({ type: 'new_vote', vote: null });
+    expect(await items(me.auth)).toEqual([]);
   });
 
-  it('a money row hydrates with its total, as-of date and filing, and nulls once funding_on is off', async () => {
+  it('a money row hydrates with its total, as-of date and filing, and is left out once funding_on is off', async () => {
     const me = await viewer();
     await setFlag('funding_on', true);
     await insertMoneyScope(db());
@@ -214,18 +212,10 @@ describe('hydration of registrations, votes and money', () => {
     });
 
     await setFlag('funding_on', false);
-    const [off] = await items(me.auth);
-    expect(off).toMatchObject({
-      type: 'new_money',
-      scope: 'federal',
-      cycle: 2026,
-      totalReceiptsCents: null,
-      asOf: null,
-      sourceUrl: null,
-    });
+    expect(await items(me.auth)).toEqual([]);
   });
 
-  it('a held finance link nulls the money values; the row stays', async () => {
+  it('a held finance link leaves the money row out', async () => {
     const me = await viewer();
     await setFlag('funding_on', true);
     await insertMoneyScope(db());
@@ -253,16 +243,15 @@ describe('hydration of registrations, votes and money', () => {
         cycle: 2026,
       }),
     );
-    const [view] = await items(me.auth);
-    expect(view).toMatchObject({ type: 'new_money', totalReceiptsCents: null, asOf: null });
+    expect(await items(me.auth)).toEqual([]);
   });
 
-  it("a withdrawn finance link nulls its own period's money values, and no other", async () => {
+  it("a withdrawn finance link leaves out its own period's money row, and no other", async () => {
     const me = await viewer();
     await setFlag('funding_on', true);
     await insertMoneyScope(db());
     const bundle = await insertDataBundle(db(), { kind: 'money' });
-    const totals = new Map<string, number | null>();
+    const totals = new Map<string, number>();
     // One link of the period the row names, and one of an earlier period.
     for (const linkCycle of [2026, 2024]) {
       // Rows of one office are one entry, so each person has an office of their own.
@@ -295,7 +284,9 @@ describe('hydration of registrations, votes and money', () => {
           cycle: 2026,
         }),
       );
-      totals.set(holder.id, linkCycle === 2026 ? null : 4_321_000);
+      if (linkCycle !== 2026) {
+        totals.set(holder.id, 4_321_000);
+      }
     }
     const found = (await items(me.auth)).flatMap((view) =>
       view.type === 'new_money' ? [[view.person.id, view.totalReceiptsCents] as const] : [],

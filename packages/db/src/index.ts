@@ -152,6 +152,21 @@ export {
 } from './sql/ended-government.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
 export { periodLinkWithdrawnSql } from './sql/withdrawn-links.ts';
+export { listedNotificationSql } from './sql/listed-notifications.ts';
+export {
+  alertMoneyKey,
+  alertMoneyRefOf,
+  alertVoteKey,
+  alertVoteRefOf,
+  hiddenAlertIds,
+  readAlertMoney,
+  readAlertVotes,
+  type AlertMoney,
+  type AlertMoneyRef,
+  type AlertSwitches,
+  type AlertVote,
+  type AlertVoteRef,
+} from './sql/notification-alerts.ts';
 export { personalImpactSql, singleIssueImpactSql, opportunitySql } from './sql/impact.ts';
 export {
   rankedScanRound,

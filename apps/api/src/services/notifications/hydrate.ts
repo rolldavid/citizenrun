@@ -1,17 +1,22 @@
 import {
+  alertMoneyKey,
+  alertMoneyRefOf,
+  alertVoteKey,
+  alertVoteRefOf,
   comments,
   governmentEndSourceSql,
+  listedNotificationSql,
   ownComment,
   ownPost,
   posts,
+  readAlertMoney,
+  readAlertVotes,
   targetSchemaFor,
   users as usersTable,
   visibleComment,
   visiblePost,
-  visibleTo,
-  periodLinkWithdrawnSql,
 } from '@citizenrun/db';
-import type { Db, FlagReader, Tx } from '@citizenrun/db';
+import type { AlertMoney, AlertMoneyRef, AlertVoteRef, Db, FlagReader, Tx } from '@citizenrun/db';
 import type {
   ActivityCommentRef,
   ActivityOfficeRef,
@@ -22,7 +27,6 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 import { and, eq, inArray, or, sql } from 'drizzle-orm';
-import type { SQL } from 'drizzle-orm';
 import { isFinishedMedia, toPostMedia } from '../../lib/media.ts';
 import type { MediaBucket, PostMediaRow } from '../../lib/media.ts';
 import { loadPersonSummaries } from '../civic/loaders.ts';
@@ -176,146 +180,21 @@ function socialIdsOf(
 }
 
 // The record and money values of the alert rows (D-948), read now under the switches and the holds
-// in force, so a hold or a switch turned off since the row was written nulls them (D-414 rule 11).
-// The two statements open with the alert markers (INV-85).
-
-type VoteRef = { rollCallId: string; personId: string };
-type MoneyRef = { personId: string; scope: string; cycle: number };
-type NotificationVote = NonNullable<Extract<NotificationView, { type: 'new_vote' }>['vote']>;
-type MoneyValues = { totalReceiptsCents: number; asOf: string; sourceUrl: string | null };
+// in force (readAlertVotes, readAlertMoney): a row whose vote or total is not shown is left out.
 
 // An FEC candidate id (L-money-links).
 const FEC_CANDIDATE_ID = /^[HSP]\d[A-Z0-9]{2}\d{5}$/;
 const FEDERAL = 'federal';
 
-function voteKeyOf(ref: VoteRef): string {
-  return `${ref.rollCallId}|${ref.personId}`;
-}
-
-function moneyKeyOf(ref: MoneyRef): string {
-  return `${ref.personId}|${ref.scope}|${String(ref.cycle)}`;
-}
-
-/** No active hold and no active withdrawal on the target (L-record-hold). */
-function notHeld(targetType: string, targetKey: SQL): SQL {
-  return sql`not exists (
-      select 1 from record_holds h
-      where h.status = 'active' and h.target_type = ${targetType} and h.target_key = ${targetKey})
-    and not exists (
-      select 1 from record_overrides o
-      where o.status = 'active' and o.target_type = ${targetType} and o.action = 'withdraw'
-        and o.target_key = ${targetKey})`;
-}
-
-/** Each headline vote still shown: `records_on`, the body not `off`, its scope's lists on, nothing held. */
-async function readVotes(
-  db: Db | Tx,
-  refs: readonly VoteRef[],
-  flags: FlagReader,
-): Promise<Map<string, NotificationVote>> {
-  if (refs.length === 0 || !(await flags.isOn('records_on'))) {
-    return new Map();
+/** The filing a total links to: the FEC candidate page of the period, or the state's search page. */
+function moneySourceUrl(ref: AlertMoneyRef, total: AlertMoney): string | null {
+  if (ref.scope === FEDERAL) {
+    const candidate = total.candidateIds.find((id) => FEC_CANDIDATE_ID.test(id));
+    return candidate === undefined
+      ? null
+      : `https://www.fec.gov/data/candidate/${candidate}/?cycle=${String(ref.cycle)}`;
   }
-  // index: roll_calls_pkey, member_votes_pkey, record_holds_one_target, record_overrides_one_target
-  const rows = await db.execute<{
-    roll_call_id: string;
-    person_id: string;
-    option: string;
-    identifier: string;
-    title: string;
-    source_url: string;
-  }>(
-    sql`/* alert-new-vote */
-        select rc.id as roll_call_id, mv.person_id, mv.option, m.identifier, m.title, rc.source_url
-        from unnest(${sql.param(refs.map((ref) => ref.rollCallId))}::uuid[],
-                    ${sql.param(refs.map((ref) => ref.personId))}::uuid[]) as w(rc, person)
-        join roll_calls rc on rc.id = w.rc
-        join record_bodies b on b.id = rc.body_id and b.stage <> 'off' and b.retired_at is null
-        join record_scope_rules sr on sr.scope = b.scope and sr.lists = 'on'
-        join measures m on m.id = rc.measure_id
-        join member_votes mv on mv.roll_call_id = rc.id and mv.person_id = w.person
-        join people p on p.id = mv.person_id
-        where ${notHeld('member_vote', sql`rc.source_key || '|' || p.source_key`)}
-          and ${notHeld('measure_label', sql`m.source_key`)}`,
-    'objects',
-  );
-  return new Map(
-    rows.map((row) => [
-      voteKeyOf({ rollCallId: row.roll_call_id, personId: row.person_id }),
-      {
-        measureNumber: row.identifier,
-        measureTitle: row.title,
-        option: row.option,
-        itemUrl: row.source_url,
-      },
-    ]),
-  );
-}
-
-/**
- * Each cycle total still shown, as the Funding section shows it (fundingShown): `funding_on`, the
- * scope with a loaded cycle, the period covered, no finance link of the person held and none of the
- * period withdrawn. The as-of date
- * is the period's `through`, else the day it was checked; the link is the FEC candidate page of the
- * period, or the state's search page.
- */
-async function readMoney(
-  db: Db | Tx,
-  refs: readonly MoneyRef[],
-  flags: FlagReader,
-): Promise<Map<string, MoneyValues>> {
-  if (refs.length === 0 || !(await flags.isOn('funding_on'))) {
-    return new Map();
-  }
-  // index: money_person_cycles_person_key, money_scopes_scope_key, record_holds_active_person,
-  // finance_filer_links_person, record_overrides_one_target
-  const rows = await db.execute<{
-    person_id: string;
-    scope: string;
-    cycle: number;
-    total: number | string;
-    as_of: string;
-    candidate_ids: string[];
-    state_site_url: string | null;
-  }>(
-    sql`/* alert-new-money */
-        select pc.person_id, pc.scope, pc.cycle, pc.total_receipts_cents::float8 as total,
-               coalesce(pc.through, (pc.checked_at at time zone 'UTC')::date)::text as as_of,
-               pc.candidate_ids, ms.state_site_url
-        from unnest(${sql.param(refs.map((ref) => ref.personId))}::uuid[],
-                    ${sql.param(refs.map((ref) => ref.scope))}::text[],
-                    ${sql.param(refs.map((ref) => ref.cycle))}::int[]) as w(person, scope, cycle)
-        join money_person_cycles pc on pc.person_id = w.person and pc.scope = w.scope
-                                   and pc.cycle = w.cycle and pc.coverage = 'covered'
-                                   and pc.total_receipts_cents is not null
-        join money_scopes ms on ms.scope = pc.scope and cardinality(ms.cycles) > 0
-        where not exists (
-          select 1 from record_holds h
-          where h.status = 'active' and h.target_type = 'finance_link'
-            and h.person_id = pc.person_id)
-          and not ${periodLinkWithdrawnSql('pc')}`,
-    'objects',
-  );
-  const values = new Map<string, MoneyValues>();
-  for (const row of rows) {
-    const { cycle } = row;
-    let sourceUrl: string | null = null;
-    if (row.scope === FEDERAL) {
-      const candidate = row.candidate_ids.find((id) => FEC_CANDIDATE_ID.test(id));
-      sourceUrl =
-        candidate === undefined
-          ? null
-          : `https://www.fec.gov/data/candidate/${candidate}/?cycle=${String(cycle)}`;
-    } else if (row.state_site_url?.startsWith('https://') === true) {
-      sourceUrl = row.state_site_url;
-    }
-    values.set(moneyKeyOf({ personId: row.person_id, scope: row.scope, cycle }), {
-      totalReceiptsCents: Number(row.total),
-      asOf: row.as_of,
-      sourceUrl,
-    });
-  }
-  return values;
+  return total.stateSiteUrl?.startsWith('https://') === true ? total.stateSiteUrl : null;
 }
 
 /** The first `EXCERPT_CODE_POINTS` code points of a text: an emoji at the cut stays whole. */
@@ -333,7 +212,7 @@ async function readHeads(db: Db | Tx, heads: readonly string[]): Promise<Map<str
   return new Map(rows.map((row) => [row.id, { ...row, createdAt: new Date(row.createdAt) }]));
 }
 
-/** Each group's active actors, newest first, keyed by group. */
+/** The actors of each group's listed rows, newest first, keyed by group. */
 async function readActors(
   db: Db | Tx,
   viewerId: string,
@@ -353,8 +232,7 @@ async function readActors(
         join notifications n on n.user_id = ${viewerId}::uuid
                             and coalesce(n.group_key, 'id:' || n.id::text) = g.gk
                             and n.id >= g.lo and n.id < g.hi
-        join users au on au.id = n.actor_id and au.status = 'active'
-        where ${visibleTo(viewerId, sql`n.actor_id`)}
+        where n.actor_id is not null and ${listedNotificationSql(viewerId)}
         group by g.gk, g.lo, n.actor_id`,
     'objects',
   );
@@ -538,8 +416,8 @@ export async function hydrateGroups(
   const postIds: string[] = [];
   const commentIds: string[] = [];
   const personIds: string[] = [];
-  const voteRefs: VoteRef[] = [];
-  const moneyRefs: MoneyRef[] = [];
+  const voteRefs: AlertVoteRef[] = [];
+  const moneyRefs: AlertMoneyRef[] = [];
   for (const head of heads.values()) {
     const officeId = officeIdOf(head.type, head.target);
     if (officeId !== null) {
@@ -549,24 +427,13 @@ export async function hydrateGroups(
     if (personId !== null) {
       personIds.push(personId);
     }
-    if (head.type === 'new_vote') {
-      const parsed = targetSchemaFor('new_vote').safeParse(head.target);
-      if (parsed.success) {
-        voteRefs.push({
-          rollCallId: parsed.data.headline_roll_call_id,
-          personId: parsed.data.person_id,
-        });
-      }
+    const voteRef = alertVoteRefOf(head);
+    if (voteRef !== null) {
+      voteRefs.push(voteRef);
     }
-    if (head.type === 'new_money') {
-      const parsed = targetSchemaFor('new_money').safeParse(head.target);
-      if (parsed.success) {
-        moneyRefs.push({
-          personId: parsed.data.person_id,
-          scope: parsed.data.scope,
-          cycle: parsed.data.cycle,
-        });
-      }
+    const moneyRef = alertMoneyRefOf(head);
+    if (moneyRef !== null) {
+      moneyRefs.push(moneyRef);
     }
     if (head.type === 'public_declaration') {
       const parsed = targetSchemaFor('public_declaration').safeParse(head.target);
@@ -608,8 +475,8 @@ export async function hydrateGroups(
           now: ctx.now,
           ctx: { media: ctx.media, log: ctx.logger },
         }),
-    readVotes(db, voteRefs, ctx.flags),
-    readMoney(db, moneyRefs, ctx.flags),
+    readAlertVotes(db, voteRefs, ctx.flags),
+    readAlertMoney(db, moneyRefs, ctx.flags),
   ]);
   const postsById = await postRefs(visiblePosts, firstMedia, ctx);
   const commentRef = (id: string, postId: string): ActivityCommentRef | null => {
@@ -623,7 +490,7 @@ export async function hydrateGroups(
     const office = offices.get(id);
     return office === undefined || office.retiredAt !== null ? null : office;
   };
-  // The person a filing, prompt or claim decision names, unless retired or left out (roster-only).
+  // The person a row names, unless retired or left out (roster-only).
   const livePerson = (id: string): PersonSummary | null => {
     const person = people.get(id);
     return person === undefined || person.retiredAt !== null ? null : person;
@@ -908,8 +775,8 @@ export async function hydrateGroups(
           break;
         }
         const office = liveOffice(parsed.data.office_id);
-        const person = people.get(parsed.data.person_id);
-        if (office === null || person === undefined) {
+        const person = livePerson(parsed.data.person_id);
+        if (office === null || person === null) {
           break;
         }
         views.push({
@@ -928,17 +795,17 @@ export async function hydrateGroups(
           break;
         }
         const office = liveOffice(parsed.data.id);
-        const person = people.get(parsed.data.person_id);
-        if (office === null || person === undefined) {
-          break;
-        }
-        // A headline vote held, or switched off, since the row was written shows the count only.
+        const person = livePerson(parsed.data.person_id);
+        // A headline vote held, or switched off, since the row was written leaves the row out.
         const vote = votes.get(
-          voteKeyOf({
+          alertVoteKey({
             rollCallId: parsed.data.headline_roll_call_id,
             personId: parsed.data.person_id,
           }),
         );
+        if (office === null || person === null || vote === undefined) {
+          break;
+        }
         views.push({
           ...common,
           type: 'new_vote',
@@ -947,7 +814,12 @@ export async function hydrateGroups(
           voteDate: parsed.data.vote_date,
           rollCallCount: parsed.data.roll_call_count,
           issueIds: parsed.data.issue_ids,
-          vote: vote ?? null,
+          vote: {
+            measureNumber: vote.measureIdentifier,
+            measureTitle: vote.measureTitle,
+            option: vote.option,
+            itemUrl: vote.sourceUrl,
+          },
         });
         break;
       }
@@ -958,17 +830,16 @@ export async function hydrateGroups(
           break;
         }
         const office = liveOffice(parsed.data.id);
-        const person = people.get(parsed.data.person_id);
-        if (office === null || person === undefined) {
+        const person = livePerson(parsed.data.person_id);
+        const ref: AlertMoneyRef = {
+          personId: parsed.data.person_id,
+          scope: parsed.data.scope,
+          cycle: parsed.data.cycle,
+        };
+        const total = money.get(alertMoneyKey(ref));
+        if (office === null || person === null || total === undefined) {
           break;
         }
-        const values = money.get(
-          moneyKeyOf({
-            personId: parsed.data.person_id,
-            scope: parsed.data.scope,
-            cycle: parsed.data.cycle,
-          }),
-        );
         views.push({
           ...common,
           type: 'new_money',
@@ -976,9 +847,9 @@ export async function hydrateGroups(
           person,
           scope: parsed.data.scope,
           cycle: parsed.data.cycle,
-          totalReceiptsCents: values?.totalReceiptsCents ?? null,
-          asOf: values?.asOf ?? null,
-          sourceUrl: values?.sourceUrl ?? null,
+          totalReceiptsCents: total.totalReceiptsCents,
+          asOf: total.asOf,
+          sourceUrl: moneySourceUrl(ref, total),
         });
         break;
       }

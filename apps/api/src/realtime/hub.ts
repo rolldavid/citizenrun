@@ -1,4 +1,4 @@
-import type { Db } from '@citizenrun/db';
+import type { AlertSwitches, Db } from '@citizenrun/db';
 import {
   LISTEN_DOWN_GRACE_MS,
   WS_CLOSE,
@@ -65,8 +65,13 @@ function frameText(data: RawData): string {
 }
 
 /** The socket hub of this process (L-realtime-hub). Starts its ping and re-check intervals. */
-export function createHub(deps: { db: Db; logger: Logger; now: () => Date }): Hub {
-  const { db, logger, now } = deps;
+export function createHub(deps: {
+  db: Db;
+  logger: Logger;
+  now: () => Date;
+  flags: AlertSwitches;
+}): Hub {
+  const { db, logger, now, flags } = deps;
 
   const registry = new Map<string, Set<Entry>>();
   let shuttingDown = false;
@@ -154,7 +159,7 @@ export function createHub(deps: { db: Db; logger: Logger; now: () => Date }): Hu
         const counts = await countUnreadMessages(db, userId);
         frame = { type: 'unread', messages: counts.messages, requests: counts.requests };
       } else {
-        const unreadNotifications = await countUnreadNotifications(db, userId);
+        const unreadNotifications = await countUnreadNotifications(db, userId, flags);
         frame = { type: 'notification', unreadNotifications };
       }
     } catch (error) {
