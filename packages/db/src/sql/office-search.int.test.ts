@@ -74,6 +74,26 @@ describe('refreshOfficeSearch', () => {
     expect(await refreshOfficeSearch(db, [office.id], later)).toBe(0);
   });
 
+  it('adds the words of every given office to search_words, also of one whose vector was right', async () => {
+    const db = getTestDb();
+    const at = new Date('2026-12-20T05:17:11.123Z');
+    const office = await insertOffice(db, { title: 'Quarrelsome Brothers, Ward 12b of Ox' });
+    await refreshOfficeSearch(db, [office.id], at);
+    const words = async (): Promise<string[]> => {
+      const rows = await db.execute<{ word: string }>(
+        sql`select word from search_words where word in ('quarrelsom', 'brother', 'ward', '12b', 'ox')
+            order by word`,
+        'objects',
+      );
+      return rows.map((row) => row.word);
+    };
+    // As the text search stores them; none with a digit and none of two letters.
+    expect(await words()).toEqual(['brother', 'quarrelsom', 'ward']);
+    await db.execute(sql`delete from search_words`);
+    expect(await refreshOfficeSearch(db, [office.id], at)).toBe(0);
+    expect(await words()).toEqual(['brother', 'quarrelsom', 'ward']);
+  });
+
   it('an empty list sends nothing', async () => {
     let sent = 0;
     const counting = {

@@ -5,6 +5,7 @@ import { SEARCH_MAX_OFFICES } from '@citizenrun/shared';
 import type { Level, OfficeLevel, SearchRerankOffice } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
 import { users } from '../schema/accounts.ts';
+import { LAST_TITLE_BAND, NATION_SCOPE, titleBandSql, titleWordsSql } from '../schema/civic.ts';
 import { personalImpactSql } from './impact.ts';
 import { visibleUser } from './visibility.ts';
 
@@ -155,6 +156,101 @@ limit ${limit}`,
   return toPowerOfficeRows(rows);
 }
 
+/** The first offices of a power kept for each scope: a page of them, and some more in case one was retired since. */
+const TOPS_KEPT = SEARCH_MAX_OFFICES + 10;
+
+/** The order of tiers 2 and 3 after the relevance: level, rank_base, id. */
+function topOrder(level: SQL, rankBase: SQL, id: SQL): SQL {
+  return sql`case ${level} when 'local' then 0 when 'county' then 1 when 'special' then 2 when 'state' then 3 else 4 end,
+         ${rankBase} desc nulls last, ${id}`;
+}
+
+/**
+ * Rewrites `office_power_tops` from the powers, the offices and their stored scores: for each power
+ * the first TOPS_KEPT offices of the nation and of each state. It writes only what changed, so a
+ * search never sees an empty table and a second run writes nothing. Returns the rows written.
+ */
+export async function refreshOfficePowerTops(db: Db | Tx): Promise<number> {
+  const order = sql`op.relevance desc, ${topOrder(sql`t.level`, sql`o.rank_base`, sql`o.id`)}`;
+  const [row] = await db.execute<{ n: number }>(
+    sql`-- index: none, every live office's powers are read once per scoring run
+with ranked as materialized (
+  select o.state::text as state, op.power_id, o.id, op.relevance, t.level, o.rank_base,
+         row_number() over (partition by op.power_id order by ${order}) as in_nation,
+         row_number() over (partition by op.power_id, o.state order by ${order}) as in_state
+  from office_powers op
+  join offices o on o.id = op.office_id
+  join office_types t on t.id = o.office_type_id
+  where o.retired_at is null and not o.placeholder
+), wanted as materialized (
+  select ${NATION_SCOPE}::text as scope, power_id, id, relevance, level, rank_base
+  from ranked where in_nation <= ${TOPS_KEPT}
+  union all
+  select state, power_id, id, relevance, level, rank_base from ranked where in_state <= ${TOPS_KEPT}
+), gone as (
+  delete from office_power_tops p
+  where not exists (select from wanted w
+                    where w.scope = p.scope and w.power_id = p.power_id and w.id = p.office_id)
+  returning 1
+), put as (
+  insert into office_power_tops as p (scope, power_id, office_id, relevance, level, rank_base)
+  select scope, power_id, id, relevance, level, rank_base from wanted
+  order by scope, power_id, id
+  on conflict (scope, power_id, office_id) do update
+  set relevance = excluded.relevance, level = excluded.level, rank_base = excluded.rank_base
+  where (p.relevance, p.level, p.rank_base)
+        is distinct from (excluded.relevance, excluded.level, excluded.rank_base)
+  returning 1
+)
+select ((select count(*) from gone) + (select count(*) from put))::int as n`,
+    'objects',
+  );
+  return row?.n ?? 0;
+}
+
+/**
+ * Tiers 2 and 3 from `office_power_tops`: the offices of the scope that hold a kept power, outside
+ * `excludeIds`, in the order of `powerOfficesInState` or `powerOfficesInNation`. Null when the table
+ * holds no row for them: nothing holds these powers there, or no scoring run has finished yet. An
+ * office that was retired or lost the power since the last run is left out.
+ */
+async function topPowerOffices(
+  db: Db | Tx,
+  keptPowerIds: readonly string[],
+  scope: string,
+  excludeIds: readonly string[],
+  limit: number,
+): Promise<string[] | null> {
+  const order = topOrder(sql`f.level`, sql`f.rank_base`, sql`f.office_id`);
+  const rows = await db.execute<{ id: string; live: boolean }>(
+    sql`-- index: office_power_tops_pkey, offices_pkey, office_powers primary key
+with first as materialized (
+  select p.office_id, max(p.relevance) as relevance, p.level, p.rank_base
+  from office_power_tops p
+  where p.scope = ${scope} and p.power_id = any(${sql.param(keptPowerIds)}::text[])
+  group by p.office_id, p.level, p.rank_base
+), f as materialized (
+  select f.* from first f where f.office_id <> all(${sql.param(excludeIds)}::uuid[])
+  order by f.relevance desc, ${order}
+  limit ${TOPS_KEPT}
+)
+select f.office_id as id,
+       o.retired_at is null and not o.placeholder
+       and exists (select from office_powers op
+                    where op.office_id = f.office_id and op.power_id = any(${sql.param(keptPowerIds)}::text[])) as live
+from f join offices o on o.id = f.office_id
+order by f.relevance desc, ${order}`,
+    'objects',
+  );
+  if (rows.length === 0) {
+    return null;
+  }
+  return rows
+    .filter((row) => row.live)
+    .slice(0, limit)
+    .map((row) => row.id);
+}
+
 /** L-search-office-sql: at most SEARCH_MAX_OFFICES offices in tier order (tier 1 is read whole and may pass it); [] when no power is kept. A visitor (null) has the nation's tier alone. */
 export async function powerOffices(
   db: Db | Tx,
@@ -173,8 +269,16 @@ export async function powerOffices(
     if (room <= 0) {
       return ids;
     }
+    const tops = await topPowerOffices(db, input.keptPowerIds, state, ids, room);
+    if (tops !== null) {
+      return [...ids, ...tops];
+    }
     const tier2 = await powerOfficesInState(db, input.keptPowerIds, state, ids, room);
     return [...ids, ...tier2.map((row) => row.officeId)];
+  }
+  const tops = await topPowerOffices(db, input.keptPowerIds, NATION_SCOPE, [], SEARCH_MAX_OFFICES);
+  if (tops !== null) {
+    return tops;
   }
   // Tier 3 keeps the first row of an office that holds two kept powers.
   const tier3 = await powerOfficesInNation(db, input.keptPowerIds, SEARCH_MAX_OFFICES);
@@ -183,8 +287,13 @@ export async function powerOffices(
 
 export type NameOfficeRow = { officeId: string; score: number };
 
-/** The most offices ranked that hold every typed word, that have the nearest titles, and of the nearest places. */
-export const SEARCH_HITS = { words: 2_000, titles: 200, places: 1_000 } as const;
+/** The most offices `nameOffices` reads: that hold every typed word, and near the text when those are few. */
+export const SEARCH_HITS = { words: 1_000, near: 1_000 } as const;
+/** The most near offices that one search finds by its title and by any part, so that the next has room. */
+const NEAR_IN_TITLE = 300;
+const NEAR_IN_ANY = 100;
+/** A page of offices, the most `nameOffices` returns. */
+const NAME_OFFICES_MAX = 50;
 
 /** The pages a bounded read asks the disk for at once. */
 const READS_AT_ONCE = 64;
@@ -219,89 +328,264 @@ export async function withBoundedReads<T>(db: Db | Tx, read: (tx: Tx) => Promise
 
 /** The least similarity `%` takes as near (pg_trgm.similarity_threshold). */
 const NEAR_MIN = 0.3;
+/** What a match of a corrected word counts beside the same match of the word as typed. */
+const CORRECTED = 0.75;
+/** The most words of `search_words` near one typed word. */
+const NEAR_WORDS_MAX = 20;
+/** The most typed words of which one may be left out: each is one more reading of the index. */
+const LEAVE_OUT_MAX_WORDS = 6;
+
+/** One typed word as the text search stores it, whether an office holds it, and the words near it, nearest first. */
+export type TypedWord = {
+  word: string;
+  known: boolean;
+  near: readonly { word: string; ofOffice: boolean }[];
+};
+
+/** The text searches tried when the typed words find few offices, each null when it adds nothing. */
+export type NearSearches = {
+  /** Every word, as typed or corrected. */
+  corrected: string | null;
+  /** Every word, as typed or as any word near it. */
+  near: string | null;
+  /** Every word but one, as typed or corrected, for each word left out. */
+  without: string[];
+};
+
+/** The edits that a word of this length may be from the word meant. */
+function editsAllowed(word: string): number {
+  return word.length < 5 ? 0 : word.length < 7 ? 1 : 2;
+}
+
+/** The letters to add, drop, change or swap with their neighbour to turn one word into the other. */
+export function editDistance(a: string, b: string): number {
+  const from = Array.from(a);
+  const to = Array.from(b);
+  let before: number[] = [];
+  let above = Array.from({ length: to.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= from.length; i += 1) {
+    const row = [i];
+    for (let j = 1; j <= to.length; j += 1) {
+      const same = from[i - 1] === to[j - 1];
+      let least = Math.min(
+        (above[j] ?? 0) + 1,
+        (row[j - 1] ?? 0) + 1,
+        (above[j - 1] ?? 0) + (same ? 0 : 1),
+      );
+      if (i > 1 && j > 1 && from[i - 1] === to[j - 2] && from[i - 2] === to[j - 1]) {
+        least = Math.min(least, (before[j - 2] ?? 0) + 1);
+      }
+      row.push(least);
+    }
+    before = above;
+    above = row;
+  }
+  return above[to.length] ?? 0;
+}
 
 /**
- * The ranking of `nameOffices`. Each part scores its offices where it reads them. The place's
- * similarity comes from the near places, or with `everyPlace` from the row of each office's place.
+ * The words meant by a typed word: those of an office's type within its edits ("mayer" is "mayor"),
+ * and only where there are none and no office holds the word, the others within them.
  */
-function nameOfficesSql(
-  normalized: string,
-  most: { words: number; titles: number; places: number },
-  everyPlace: boolean,
-): SQL {
+function correctionsOf(typed: TypedWord): string[] {
+  const close = typed.near.filter(
+    ({ word }) => word !== typed.word && editDistance(typed.word, word) <= editsAllowed(typed.word),
+  );
+  const ofOffice = close.filter((row) => row.ofOffice);
+  const meant = ofOffice.length > 0 ? ofOffice : typed.known ? [] : close;
+  return meant.map((row) => row.word);
+}
+
+/** A tsquery that finds any of the stored words. */
+function anyOf(words: readonly string[]): string {
+  return `(${words.map((word) => `'${word.replace(/['\\]/g, '$&$&')}'`).join('|')})`;
+}
+
+export function nearSearches(typed: readonly TypedWord[]): NearSearches {
+  const fixes = typed.map(correctionsOf);
+  const meant = typed.map((row, index) => anyOf([row.word, ...(fixes[index] ?? [])]));
+  const near = typed.map((row) =>
+    anyOf(row.known ? [row.word] : [row.word, ...row.near.map((other) => other.word)]),
+  );
+  return {
+    corrected: fixes.some((words) => words.length > 0) ? meant.join('&') : null,
+    near: typed.some((row) => !row.known && row.near.length > 0) ? near.join('&') : null,
+    without:
+      typed.length < 2 || typed.length > LEAVE_OUT_MAX_WORDS
+        ? []
+        : typed.map((_, left) => meant.filter((_word, index) => index !== left).join('&')),
+  };
+}
+
+/** The typed words as the text search stores them, and the words of `search_words` near each. */
+async function typedWords(db: Db | Tx, normalized: string): Promise<TypedWord[]> {
+  const rows = await db.execute<{ typed: string; word: string | null; of_office: boolean | null }>(
+    sql`-- index: search_words_near; office_types is read whole (48 rows)
+with of_types as materialized (
+  select distinct unnest(tsvector_to_array(to_tsvector('english', t.name))) as word from office_types t
+)
+select t.word as typed, n.word, n.word in (select word from of_types) as of_office
+from unnest(tsvector_to_array(to_tsvector('english', ${normalized}))) with ordinality as t(word, ord)
+left join lateral (
+  select w.word, similarity(w.word, t.word) as near from search_words w
+   where w.word % t.word                                                  -- search_words_near
+   order by near desc, w.word
+   limit ${NEAR_WORDS_MAX}
+) n on true
+order by t.ord, n.near desc, n.word`,
+    'objects',
+  );
+  const words = new Map<string, { word: string; ofOffice: boolean }[]>();
+  for (const row of rows) {
+    const near = words.get(row.typed) ?? [];
+    if (row.word !== null) {
+      near.push({ word: row.word, ofOffice: row.of_office === true });
+    }
+    words.set(row.typed, near);
+  }
+  return [...words].map(([word, near]) => ({
+    word,
+    known: near.some((row) => row.word === word),
+    near,
+  }));
+}
+
+/**
+ * One reading of `offices_search`: the offices whose title, or whose any part, a text search finds.
+ * `ordered` reads those whose titles hold little else first, with one scan of the index for each band.
+ */
+type Reading = { search: SQL; in: 'title' | 'any'; ordered: boolean; most: number };
+
+/**
+ * The offices found by each reading in turn, at most `all` together; one may be there twice. An
+ * ordered reading finds the offices nearest to the text first: a common word is in more offices than
+ * can be read.
+ */
+function officesFound(readings: readonly Reading[], all: number): SQL {
   const columns = sql`o.id, o.title, o.search, o.jurisdiction_id`;
-  const places = everyPlace ? sql`jurisdictions` : sql`near`;
-  const score = sql`greatest(ts_rank_cd(h.search, q.tsq, 32), similarity(h.title, ${normalized}),
-                  ${everyPlace ? sql`similarity(p.name, ${normalized})` : sql`p.near`})`;
-  return sql`-- index: offices_search, offices_title_near, offices_pkey, jurisdictions_name_near, offices_jurisdiction
-with q as (select websearch_to_tsquery('english', ${normalized}) as tsq),
-near as materialized (
-  select j.id, j.retired_at, similarity(j.name, ${normalized}) as near
-  from jurisdictions j where j.name % ${normalized}                     -- jurisdictions_name_near
-),
-named as materialized (
-  select h.id, similarity(h.title, ${normalized}) as title_score, ${score} as score
-  from (
-    (select ${columns} from offices o
-      where o.search @@ websearch_to_tsquery('english', ${normalized}) and o.retired_at is null   -- offices_search
-      limit ${most.words})
-    union all
-    (select ${columns}
-     from (select o.id from offices o
-            where o.title % ${normalized} and o.retired_at is null        -- offices_title_near
-            order by similarity(o.title, ${normalized}) desc, o.id
-            limit ${most.titles}) t
-     join offices o on o.id = t.id)
-  ) h
-  cross join q
-  left join ${places} p on p.id = h.jurisdiction_id
-),
--- The 50th best so far: an office found by its place alone scores its place's similarity.
-edge as (
-  select (select max(n.score) from named n group by n.id
-          order by max(n.score) desc offset 49 limit 1) as score
+  const found = readings.map(({ search, in: part, ordered, most }) => {
+    const words = part === 'title' ? titleWordsSql(sql`o.search`) : sql`o.search`;
+    if (!ordered) {
+      return sql`(select ${columns} from offices o
+    where ${words} @@ ${search} and o.retired_at is null                  -- offices_search
+    limit ${most})`;
+    }
+    return sql`(select o.*
+    from generate_series(0, ${sql.raw(String(LAST_TITLE_BAND))}) as l(band)
+    cross join lateral (
+      select ${columns} from offices o
+      where ${words} @@ ${search} and ${titleBandSql(sql`o.title`)} @> array[l.band]
+        and o.retired_at is null                                          -- offices_search
+      limit ${most}
+    ) o
+    limit ${most})`;
+  });
+  return sql`${sql.join(found, sql` union all `)}
+  limit ${all}`;
+}
+
+/** The offices that hold every typed word, ranked. */
+function wordOfficesSql(normalized: string, most: number): SQL {
+  const typed = sql`websearch_to_tsquery('english', ${normalized})`;
+  return sql`-- index: offices_search, jurisdictions_name_by_id
+with hits as materialized (
+  ${officesFound(
+    [
+      { search: typed, in: 'title', ordered: true, most },
+      { search: typed, in: 'any', ordered: true, most },
+    ],
+    most,
+  )}
+)
+select h.id,
+       greatest(ts_rank_cd(h.search, ${typed}, 32), similarity(h.title, ${normalized}),
+                similarity(j.name, ${normalized})) as score
+from (select distinct on (id) * from hits) h
+join jurisdictions j on j.id = h.jurisdiction_id
+order by score desc, similarity(h.title, ${normalized}) desc, h.id
+limit ${NAME_OFFICES_MAX}`;
+}
+
+/**
+ * The offices near the text, ranked: those that hold every typed word, as typed or corrected, and
+ * those whose title or live place is similar to the text, found by the words they share with it.
+ */
+function nearOfficesSql(normalized: string, searches: NearSearches, most: number): SQL {
+  const typed = sql`websearch_to_tsquery('english', ${normalized})`;
+  const { corrected } = searches;
+  const loose = [searches.near, ...searches.without].filter((text) => text !== null);
+  // The words as meant are read in order; the looser ones are many, and each band is one more scan.
+  const readings = [
+    { search: typed, ordered: true },
+    ...(corrected === null ? [] : [{ search: sql`${corrected}::tsquery`, ordered: true }]),
+    ...loose.map((text) => ({ search: sql`${text}::tsquery`, ordered: false })),
+  ].flatMap(({ search, ordered }): Reading[] => [
+    { search, in: 'title', ordered, most: Math.min(most, NEAR_IN_TITLE) },
+    { search, in: 'any', ordered: false, most: Math.min(most, NEAR_IN_ANY) },
+  ]);
+  const fixed = corrected === null ? sql`typed` : sql`${corrected}::tsquery`;
+  return sql`-- index: offices_search, jurisdictions_name_by_id
+with hits as materialized (
+  ${officesFound(readings, most)}
 ),
 scored as (
-  select n.id, n.title_score, n.score from named n
-  union all
-  select h.id, similarity(h.title, ${normalized}), ${score}
-  from (select ${columns}
-        from (select n.id, n.near from near n, edge
-               where n.retired_at is null and n.near >= coalesce(edge.score, 0)
-               order by n.near desc, n.id limit ${most.places}) j
-        cross join lateral (select ${columns} from offices o
-                             where o.jurisdiction_id = j.id and o.retired_at is null) o   -- offices_jurisdiction
-        order by j.near desc, j.id, o.id
-        limit ${most.places}) h
-  cross join q
-  left join ${places} p on p.id = h.jurisdiction_id
+  select h.id, h.search @@ typed as holds, h.search @@ ${fixed} as holds_fixed,
+         ts_rank_cd(h.search, typed, 32) as words,
+         (${CORRECTED}::real * ts_rank_cd(h.search, ${fixed}, 32))::real as words_fixed,
+         similarity(h.title, ${normalized}) as title, similarity(j.name, ${normalized}) as place,
+         j.retired_at is null as live
+  from (select distinct on (id) * from hits) h
+  join jurisdictions j on j.id = h.jurisdiction_id
+  cross join (select ${typed} as typed) q
 )
-select s.id, max(s.score) as score
+select s.id, greatest(s.words, s.words_fixed, s.title, s.place) as score
 from scored s
-group by s.id
-order by score desc, max(s.title_score) desc, s.id
-limit 50`;
+where s.holds or s.title >= ${NEAR_MIN}::real
+   or (s.live and (s.holds_fixed or s.place >= ${NEAR_MIN}::real))
+order by score desc, s.title desc, s.id
+limit ${NAME_OFFICES_MAX}`;
+}
+
+type NameOfficeDbRow = { id: string; score: NumberText };
+
+/** The statements of `nameOffices`, one after another, under the settings of `withBoundedReads`. */
+export async function searchNames(
+  tx: Tx,
+  normalized: string,
+  most: { words: number; near: number },
+): Promise<NameOfficeDbRow[]> {
+  const found = await tx.execute<NameOfficeDbRow>(
+    wordOfficesSql(normalized, most.words),
+    'objects',
+  );
+  const last = found.at(-1);
+  if (found.length >= NAME_OFFICES_MAX && last !== undefined && toNumber(last.score) >= NEAR_MIN) {
+    return found;
+  }
+  const typed = await typedWords(tx, normalized);
+  if (typed.length === 0) {
+    return found;
+  }
+  return tx.execute<NameOfficeDbRow>(
+    nearOfficesSql(normalized, nearSearches(typed), most.near),
+    'objects',
+  );
 }
 
 /**
  * L-search-name-sql, offices: at most 50, best first; placeholders kept, retired offices and
- * jurisdictions left out; reads no power (D-292). A word may be in most offices, so the read is
- * bounded: when more than `most.words` hold it, those ranked are the titles and the places nearest
- * to the text and that many of the rest. With fewer, every match is ranked.
+ * jurisdictions left out; reads no power (D-292). Every read is bounded, because a word may be in
+ * most offices: at most `most.words` offices that hold every typed word are ranked, those that hold
+ * them in the title before the others and the shortest titles first. When those fill no page, or its
+ * last is no nearer than a similar name, at most `most.near` offices near the text are read, by its
+ * words corrected from `search_words` and by all of them but one.
  */
 export async function nameOffices(
   db: Db | Tx,
   normalized: string,
-  most: { words: number; titles: number; places: number } = SEARCH_HITS,
+  most: { words: number; near: number } = SEARCH_HITS,
 ): Promise<NameOfficeRow[]> {
-  type Row = { id: string; score: NumberText };
-  const rows = await withBoundedReads(db, async (tx) => {
-    const near = await tx.execute<Row>(nameOfficesSql(normalized, most, false), 'objects');
-    // A place that is not near scores below NEAR_MIN, so it can only change a page that does too.
-    return near.every((row) => toNumber(row.score) >= NEAR_MIN)
-      ? near
-      : tx.execute<Row>(nameOfficesSql(normalized, most, true), 'objects');
-  });
+  const rows = await withBoundedReads(db, (tx) => searchNames(tx, normalized, most));
   return rows.map((row) => ({ officeId: row.id, score: toNumber(row.score) }));
 }
 

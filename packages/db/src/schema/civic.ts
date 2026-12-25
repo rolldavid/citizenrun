@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import {
   bigint,
   boolean,
@@ -24,6 +25,24 @@ import { tsvector } from '../types.ts';
 import { districts, jurisdictions } from './geo.ts';
 import { candidacies, people } from './people.ts';
 import { issues, officeTypes, powers } from './reference.ts';
+
+/** The last of the title bands, which count from 0. */
+export const LAST_TITLE_BAND = 9;
+
+/**
+ * The band of a title by how many different trigrams it has, 0 for the fewest, as the one element
+ * of an array: a GIN index holds arrays beside words. Of two titles that hold the same words, the
+ * one with fewer trigrams is the more similar to them. `offices_search` holds this expression, so a
+ * change to it needs a migration.
+ */
+export function titleBandSql(title: SQL): SQL {
+  return sql`(array[width_bucket(cardinality(show_trgm(${title})), array[16, 17, 18, 19, 20, 22, 25, 30, 36])])`;
+}
+
+/** The words of `offices.search` that are the title's, those of weight A. `offices_search` holds this expression too. */
+export function titleWordsSql(search: SQL): SQL {
+  return sql`(ts_filter(${search}, '{a}'))`;
+}
 
 /**
  * One elected position, or one multi-seat body elected at large (T-offices). Every fact column
@@ -203,7 +222,16 @@ export const offices = pgTable(
       'offices_relevance_basis_check',
       sql`${table.relevanceBasis} in ('quoted', 'record_activity', 'default')`,
     ),
-    index('offices_search').using('gin', table.search),
+    // The words of an office, those of its title and the title's band, so that the titles that hold
+    // little beside a word are read first.
+    index('offices_search')
+      .using(
+        'gin',
+        table.search,
+        titleWordsSql(sql`${table.search}`),
+        titleBandSql(sql`${table.title}`),
+      )
+      .where(sql`${table.retiredAt} is null`),
     // Trigrams, title and id in one index, so the titles near a typed word are ranked without the table.
     index('offices_title_near')
       .using('gist', table.title.op('gist_trgm_ops'))
@@ -305,6 +333,46 @@ export const officePowers = pgTable(
 
 export type OfficePowerRow = typeof officePowers.$inferSelect;
 export type NewOfficePowerRow = typeof officePowers.$inferInsert;
+
+/** The places in which the first offices of a power are kept: the nation, or one state by its code. */
+export const NATION_SCOPE = 'nation';
+
+/**
+ * The first offices that hold a power, in the nation and in each state, in the order a search lists
+ * them. Made from `office_powers` and the stored scores at the end of each scoring run, so a search
+ * reads these rows and not every office that holds the power. Every row can be made again.
+ */
+export const officePowerTops = pgTable(
+  'office_power_tops',
+  {
+    scope: text('scope').notNull(),
+    powerId: text('power_id').notNull(),
+    officeId: uuid('office_id').notNull(),
+    relevance: smallint('relevance').notNull(),
+    level: text('level').notNull(),
+    rankBase: numeric('rank_base'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'office_power_tops_pkey',
+      columns: [table.scope, table.powerId, table.officeId],
+    }),
+    foreignKey({
+      name: 'office_power_tops_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'office_power_tops_power_id_fkey',
+      columns: [table.powerId],
+      foreignColumns: [powers.id],
+    }),
+    check('office_power_tops_scope_check', sql`${table.scope} ~ '^([A-Z]{2}|nation)$'`),
+    // An office removed takes its rows here with it.
+    index('office_power_tops_office').on(table.officeId),
+  ],
+);
 
 /**
  * An office's pay for one year and period, as a source states it (T-office_pay_years, D-1024).
@@ -693,6 +761,20 @@ export const searchSynonyms = pgTable('search_synonyms', {
 
 export type SearchSynonymRow = typeof searchSynonyms.$inferSelect;
 export type NewSearchSynonymRow = typeof searchSynonyms.$inferInsert;
+
+/**
+ * Every word that an office's `search` holds, as the text search stores it, with no digit and at
+ * least three characters: a misspelled word is corrected from these. L-office-search adds the words
+ * of the offices it writes; a word is never removed, and one that no office holds finds nothing.
+ */
+export const searchWords = pgTable(
+  'search_words',
+  {
+    word: text('word').primaryKey(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [index('search_words_near').using('gin', table.word.op('gin_trgm_ops'))],
+);
 
 /**
  * Ease and its inputs as they stood when filing closed for an election, kept to calibrate the

@@ -8,6 +8,7 @@ import {
   scorePowers,
   searchPeopleSql,
   searchUsersSql,
+  withBoundedReads,
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
@@ -100,9 +101,14 @@ async function userItems(
   return items;
 }
 
-/** The people the person branch finds, best first (L-search-name-sql, people). */
+/**
+ * The people the person branch finds, best first (L-search-name-sql, people). A common surname is on
+ * thousands of pages, which the bounded read asks for many at once.
+ */
 async function searchPersonIds(db: Db, normalized: string): Promise<string[]> {
-  const rows = await db.execute<{ id: string }>(searchPeopleSql(normalized), 'objects');
+  const rows = await withBoundedReads(db, (tx) =>
+    tx.execute<{ id: string }>(searchPeopleSql(normalized), 'objects'),
+  );
   return rows.map((row) => row.id);
 }
 

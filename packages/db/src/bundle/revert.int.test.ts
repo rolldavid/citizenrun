@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { nameOffices } from '../sql/search.ts';
 import {
   HOLD_FAULTS,
   fixtureEnqueue,
@@ -122,6 +123,16 @@ beforeEach(async () => {
   await clearStaging(getTestDb());
 });
 
+/** The words of any office's search vector that `search_words` should hold and does not. */
+async function missingWords(): Promise<string[]> {
+  const rows = await getTestDb().execute<{ word: string }>(
+    sql`select distinct w.word from offices o cross join unnest(tsvector_to_array(o.search)) as w(word)
+        where w.word ~ '^[^0-9]{3,}$' and w.word not in (select word from search_words)`,
+    'objects',
+  );
+  return rows.map((row) => row.word);
+}
+
 describe('revertBundle', () => {
   it('revert restores the earlier values', async () => {
     const db = getTestDb();
@@ -179,6 +190,19 @@ describe('revertBundle', () => {
       'objects',
     );
     expect(renamed?.hits).toBe(0);
+    expect(await missingWords()).toEqual([]);
+    // The title before the load is found again, misspelled too, and the reverted one is not.
+    const found = async (text: string): Promise<string[]> => {
+      const rows = await db.execute<{ slug: string }>(
+        sql`select slug from offices
+            where id = any(${sql.param((await nameOffices(db, text)).map((row) => row.officeId))}::uuid[])`,
+        'objects',
+      );
+      return rows.map((row) => row.slug);
+    };
+    expect(await found('fixtuer seat 001')).toContain('zz-fixture-seat-001');
+    expect(await found('fixtuer seat 021')).not.toContain('zz-fixture-seat-021');
+    expect(await found('renamd')).toEqual([]);
   });
 
   it('revert keeps an admin or owner edit made after the load', async () => {

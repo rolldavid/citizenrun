@@ -11,6 +11,7 @@ import {
 import { sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { nameOffices } from '../sql/search.ts';
 import {
   fixtureEnqueue,
   fixtureJobs,
@@ -160,6 +161,16 @@ beforeEach(async () => {
   await resetStorage();
   await clearStaging(getTestDb());
 });
+
+/** The words of any office's search vector that `search_words` should hold and does not. */
+async function missingWords(): Promise<string[]> {
+  const rows = await getTestDb().execute<{ word: string }>(
+    sql`select distinct w.word from offices o cross join unnest(tsvector_to_array(o.search)) as w(word)
+        where w.word ~ '^[^0-9]{3,}$' and w.word not in (select word from search_words)`,
+    'objects',
+  );
+  return rows.map((row) => row.word);
+}
 
 describe('loadBundle', () => {
   it('loads a ZZ bundle', async () => {
@@ -437,6 +448,7 @@ describe('loadBundle', () => {
       sql`select slug from offices where search @@ to_tsquery('english', 'lighthouse') order by slug`,
     );
     expect(found.map((row) => row.slug)).toEqual(slugsOf(renamedKey));
+    expect(await missingWords()).toEqual([]);
     const written = await query<{ slug: string }>(
       sql`select slug from offices where updated_at = ${LATER.toISOString()}::timestamptz order by slug`,
     );
@@ -703,6 +715,13 @@ describe('loadBundle', () => {
       sql`select slug from offices where search @@ to_tsquery('english', 'lighthouse')`,
     );
     expect(found.map((row) => row.slug)).toEqual([renamed.slug]);
+    expect(await missingWords()).toEqual([]);
+    // A misspelled word of the new title finds the office.
+    const [near] = await nameOffices(db, 'lighthuose');
+    const [office] = await query<{ id: string }>(
+      sql`select id from offices where slug = ${String(renamed.slug)}`,
+    );
+    expect(near?.officeId).toBe(office?.id);
   });
 
   it('districts gone stale', async () => {

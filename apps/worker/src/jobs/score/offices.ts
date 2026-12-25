@@ -1,3 +1,4 @@
+import { refreshOfficePowerTops } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   EASE_WEIGHTS,
@@ -19,7 +20,8 @@ import { loadActiveVotesModels } from './votes-models.ts';
 
 // J-score.offices: recomputes every live office's stored scores with scoreOffice, in id order and
 // one transaction per batch, under the civic lock. It writes only the values that changed, never
-// `search` or `changed_at` (D-459), and snapshots Ease as it stood when filing closed.
+// `search` or `changed_at` (D-459), and snapshots Ease as it stood when filing closed. Last it
+// rewrites the first offices of each power, which the search reads.
 
 /** Offices per batch (J-score.offices). */
 export const SCORE_BATCH_SIZE = 2_000;
@@ -200,6 +202,7 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
             break;
           }
         }
+        await refreshOfficePowerTops(ctx.db);
         return counts;
       };
       const locked = await withCivicLock(ctx.db, run);

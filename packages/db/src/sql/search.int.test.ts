@@ -1,5 +1,6 @@
 import { SEARCH_LEVEL_RANK, SEARCH_MAX_OFFICES } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { refreshPowerSearch } from '../bundle/power-search.ts';
 import type { Db } from '../client.ts';
@@ -24,7 +25,10 @@ import {
   powerOfficesInNation,
   powerOfficesInState,
   powerOfficesInViewerDistricts,
+  refreshOfficePowerTops,
   scorePowers,
+  SEARCH_HITS,
+  searchNames,
   searchPeopleSql,
   viewerSearchState,
   withBoundedReads,
@@ -414,6 +418,110 @@ describe('powerOffices', () => {
   });
 });
 
+describe('office_power_tops', () => {
+  type Top = { scope: string; power_id: string; office_id: string };
+
+  async function tops(db: Db): Promise<Top[]> {
+    return db.execute<Top>(
+      sql`select scope, power_id, office_id from office_power_tops order by 1, 2, 3`,
+      'objects',
+    );
+  }
+
+  /** A visitor's power offices with the kept rows, and with none so that every office is read. */
+  async function bothWays(
+    db: Db,
+    viewerId: string | null,
+    kept: readonly string[] = KEPT,
+  ): Promise<{ kept: string[]; read: string[] }> {
+    const fromTops = await powerOffices(db, { keptPowerIds: kept, viewerId });
+    const read = await db
+      .transaction(async (tx) => {
+        await tx.execute(sql`delete from office_power_tops`);
+        const found = await powerOffices(tx, { keptPowerIds: kept, viewerId });
+        throw Object.assign(new Error('undo'), { found });
+      })
+      .catch((error: unknown) => (error as { found: string[] }).found);
+    return { kept: fromTops, read };
+  }
+
+  it('answers as a read of every office does, in the nation and in a state', async () => {
+    const db = getTestDb();
+    const viewer = await insertUser(db);
+    const nc = await place(db, 'Fixture NC');
+    const other = await insertJurisdiction(db, { state: 'WA' });
+    const wa: Place = {
+      jurisdictionId: other.id,
+      districtId: (await insertDistrict(db, { jurisdictionId: other.id })).id,
+    };
+    await setUserDistricts(db, viewer.id, [nc.districtId]);
+    const elsewhere: Place = {
+      ...nc,
+      districtId: (await insertDistrict(db, { jurisdictionId: nc.jurisdictionId })).id,
+    };
+    // One statement for all of them: a factory call each takes longer than a test may.
+    await db.execute(
+      sql`with made as (
+            insert into offices (id, source_key, slug, jurisdiction_id, district_id, office_type_id,
+                                 state, title, rank_base, retired_at, placeholder)
+            select gen_random_uuid(), 'fixture:tops:' || n, 'fixture-tops-' || n,
+                   p.jurisdiction_id::uuid, p.district_id::uuid,
+                   (array['mayor', 'sheriff', 'transit-board', 'utility-commission'])[n % 4 + 1],
+                   j.state, 'Fixture ' || n, case when n % 5 > 0 then n * 7 % 90 end,
+                   case when n % 17 = 0 then now() end, n % 19 = 0
+            from generate_series(0, 259) as n
+            join (values (0, ${wa.jurisdictionId}, ${wa.districtId}),
+                         (1, ${nc.jurisdictionId}, ${nc.districtId}),
+                         (2, ${elsewhere.jurisdictionId}, ${elsewhere.districtId}))
+              as p(which, jurisdiction_id, district_id)
+              on p.which = case when n % 3 = 0 then 0 when n % 8 = 0 then 1 else 2 end
+            join jurisdictions j on j.id = p.jurisdiction_id::uuid
+            returning id, substr(source_key, 14)::int as n
+          )
+          insert into office_powers (office_id, power_id, relevance, confidence)
+          select id, case when n % 2 = 0 then 'utility-rates' else 'zoning-land-use' end, n % 3 + 1,
+                 'high'
+          from made`,
+    );
+    await refreshOfficePowerTops(db);
+    for (const viewerId of [null, viewer.id]) {
+      for (const kept of [KEPT, ['utility-rates'], ['zoning-land-use']]) {
+        const both = await bothWays(db, viewerId, kept);
+        expect(both.kept).toHaveLength(SEARCH_MAX_OFFICES);
+        expect(both.kept).toEqual(both.read);
+      }
+    }
+    // A second run finds nothing to write.
+    expect(await refreshOfficePowerTops(db)).toBe(0);
+  });
+
+  it('leaves out an office retired, made a placeholder, stripped of the power or removed since', async () => {
+    const db = getTestDb();
+    const where = await place(db);
+    const made: string[] = [];
+    for (let i = 0; i < 6; i += 1) {
+      made.push(
+        await office(db, where, { type: 'mayor', powers: [['utility-rates', 3]], rankBase: 9 - i }),
+      );
+    }
+    await refreshOfficePowerTops(db);
+    const visitor = { keptPowerIds: KEPT, viewerId: null };
+    expect(await powerOffices(db, visitor)).toEqual(made);
+    const [retired, placeholder, stripped, removed, ...left] = made;
+    await db.execute(sql`update offices set retired_at = now() where id = ${retired}`);
+    await db.execute(sql`update offices set placeholder = true where id = ${placeholder}`);
+    await db.execute(sql`delete from office_powers where office_id = ${stripped}`);
+    await db.execute(sql`delete from offices where id = ${removed}`);
+    expect(await powerOffices(db, visitor)).toEqual(left);
+    // The next run drops their rows, and an office brought back returns with the run after it.
+    expect(await refreshOfficePowerTops(db)).toBeGreaterThan(0);
+    expect(new Set((await tops(db)).map((row) => row.office_id))).toEqual(new Set(left));
+    await db.execute(sql`update offices set retired_at = null where id = ${retired}`);
+    await refreshOfficePowerTops(db);
+    expect(await powerOffices(db, visitor)).toEqual([retired, ...left]);
+  });
+});
+
 describe('viewerSearchState', () => {
   it('reads the state-level district, else the most frequent state, else null', async () => {
     const db = getTestDb();
@@ -607,16 +715,20 @@ describe('nameOffices', () => {
       );
     }
     await refreshOfficeSearch(db, made);
-    // Every office scored, with no index and no limit on what is read.
-    const ranked = async (q: string): Promise<{ officeId: string; score: number }[]> => {
+    // Every office scored, with no index and no limit on what is read. A misspelled text is also
+    // read as `meant`, whose matches count three quarters.
+    const ranked = async (q: string, meant = q): Promise<{ officeId: string; score: number }[]> => {
       const rows = await db.execute<{ id: string; score: number | string }>(
-        sql`select o.id, greatest(ts_rank_cd(o.search, t.tsq, 32), similarity(o.title, ${q}),
-                                  similarity(j.name, ${q})) as score
+        sql`select o.id, greatest(ts_rank_cd(o.search, t.tsq, 32),
+                                  (0.75 * ts_rank_cd(o.search, t.meant, 32))::real,
+                                  similarity(o.title, ${q}), similarity(j.name, ${q})) as score
             from offices o
             join jurisdictions j on j.id = o.jurisdiction_id
-            cross join (select websearch_to_tsquery('english', ${q}) as tsq) t
+            cross join (select websearch_to_tsquery('english', ${q}) as tsq,
+                               websearch_to_tsquery('english', ${meant}) as meant) t
             where o.retired_at is null
               and (o.search @@ t.tsq or similarity(o.title, ${q}) >= 0.3::real
+                   or (o.search @@ t.meant and j.retired_at is null)
                    or (similarity(j.name, ${q}) >= 0.3::real and j.retired_at is null))
             order by score desc, similarity(o.title, ${q}) desc, o.id`,
         'objects',
@@ -626,7 +738,6 @@ describe('nameOffices', () => {
     const queries = [
       'harbor',
       'harbor commissioner',
-      'harbr mastr',
       'clerk',
       'county',
       'harbor county',
@@ -640,8 +751,11 @@ describe('nameOffices', () => {
     for (const q of queries) {
       expect(await nameOffices(db, q), q).toEqual((await ranked(q)).slice(0, 50));
     }
-    // Two offices by their words and ten by their title: the ten nearest titles lead.
-    const capped = await nameOffices(db, 'harbor master', { words: 2, titles: 10, places: 10 });
+    expect(await nameOffices(db, 'harbr mastr')).toEqual(
+      (await ranked('harbr mastr', 'harbor master')).slice(0, 50),
+    );
+    // Two offices by their words and twenty near the text: the nearest titles lead.
+    const capped = await nameOffices(db, 'harbor master', { words: 2, near: 20 });
     const all = await ranked('harbor master');
     expect(capped.length).toBeGreaterThanOrEqual(10);
     expect(capped.length).toBeLessThanOrEqual(22);
@@ -676,21 +790,105 @@ describe('nameOffices', () => {
     );
   });
 
-  it('finds the places near a text from one index', async () => {
-    const db = getTestDb();
-    await place(db);
-    await db.execute(sql`vacuum analyze jurisdictions`);
-    const rows = await withBoundedReads(db, async (tx) => {
-      await tx.execute(sql`set local enable_bitmapscan = off`);
-      return tx.execute<{ 'QUERY PLAN': string }>(
-        sql`explain (costs off) select j.id, j.retired_at, similarity(j.name, 'harbor')
-            from jurisdictions j where j.name % 'harbor'`,
-        'objects',
+  /** The plan of each statement of a search for the text. */
+  async function plansOf(db: Db, normalized: string): Promise<string> {
+    const plans: string[] = [];
+    const undo = new Error('undo');
+    const planned = withBoundedReads(db, async (tx) => {
+      // A handful of offices cost the same through any index, so there are some thousands here.
+      await tx.execute(
+        sql`insert into offices (id, source_key, slug, jurisdiction_id, district_id, office_type_id,
+                                 state, title, search)
+            select gen_random_uuid(), 'fixture:many:' || n, 'fixture-many-' || n, o.jurisdiction_id,
+                   o.district_id, o.office_type_id, o.state, 'Dock ' || n,
+                   setweight(to_tsvector('english', 'Dock ' || n), 'A')
+            from generate_series(1, 5000) as n
+            cross join (select * from offices limit 1) o`,
       );
+      await tx.execute(sql`analyze offices`);
+      const explained = new Proxy(tx, {
+        get(target, key) {
+          if (key !== 'execute') {
+            return Reflect.get(target, key) as unknown;
+          }
+          return async (query: SQL, mode: 'objects') => {
+            const rows = await target.execute<{ 'QUERY PLAN': string }>(
+              sql`explain (costs off) ${query}`,
+              'objects',
+            );
+            plans.push(rows.map((row) => row['QUERY PLAN']).join('\n'));
+            return target.execute(query, mode);
+          };
+        },
+      });
+      await searchNames(explained, normalized, SEARCH_HITS);
+      throw undo;
     });
-    expect(rows.map((row) => row['QUERY PLAN']).join('\n')).toContain(
-      'Index Only Scan using jurisdictions_name_near on jurisdictions',
+    await expect(planned).rejects.toBe(undo);
+    return plans.join('\n');
+  }
+
+  it('reads the words from one index, the name of each place from another, and walks no table', async () => {
+    const db = getTestDb();
+    const where = await place(db);
+    await searchable(db, where, { type: 'mayor', title: 'Fixture Mayor' });
+    await db.execute(sql`vacuum analyze offices`);
+    await db.execute(sql`vacuum analyze jurisdictions`);
+    const plans = await plansOf(db, 'mayer');
+    expect(plans).toContain('Bitmap Index Scan on offices_search');
+    expect(plans).not.toMatch(/Bitmap Index Scan on offices_(?!search)/);
+    expect(plans).toContain('Index Only Scan using jurisdictions_name_by_id on jurisdictions');
+    expect(plans).toContain('Bitmap Index Scan on search_words_near');
+    expect(plans).not.toMatch(/Seq Scan on (offices|jurisdictions|search_words)/);
+  });
+
+  it('reads the shortest titles first when a word is in more offices than it reads', async () => {
+    const db = getTestDb();
+    const where = await place(db, 'Quill');
+    const long: string[] = [];
+    for (let i = 0; i < 60; i += 1) {
+      long.push(
+        await office(db, where, {
+          type: 'special-district-other',
+          title: `Commissioner of the Harbor Works and Docks, Ward ${String(i)}`,
+        }),
+      );
+    }
+    // Last written, so a read in the table's own order would not reach them.
+    const short: string[] = [];
+    for (let i = 0; i < 40; i += 1) {
+      short.push(await office(db, where, { type: 'mayor', title: `Harbor Pilot ${String(i)}` }));
+    }
+    await refreshOfficeSearch(db, [...long, ...short]);
+    const found = ids(await nameOffices(db, 'harbor', { words: 55, near: 0 }));
+    expect(found).toHaveLength(50);
+    expect(short.filter((id) => !found.includes(id))).toEqual([]);
+  });
+
+  it('finds the office meant by a misspelled word, after the offices the text itself is in', async () => {
+    const db = getTestDb();
+    const alder = await place(db, 'Alder Falls');
+    const mayer = await place(db, 'Mayer');
+    const mayor = await searchable(db, alder, { type: 'mayor', title: 'Alder Falls Mayor' });
+    const sheriff = await searchable(db, alder, { type: 'sheriff', title: 'Alder Falls Sheriff' });
+    const clerk = await searchable(db, alder, { type: 'county-clerk', title: 'Alder Falls Clerk' });
+    const council = await searchable(db, mayer, { type: 'city-council', title: 'Mayer Council' });
+    const retired = await searchable(db, alder, {
+      type: 'mayor',
+      title: 'Alder Falls Mayor',
+      retired: true,
+    });
+    // No title is similar to these texts, so the word alone finds the office.
+    expect(ids(await nameOffices(db, 'mayer'))).toEqual([council, mayor]);
+    expect(ids(await nameOffices(db, 'sherrif'))).toEqual([sheriff]);
+    expect(ids(await nameOffices(db, 'cleark'))).toEqual([clerk]);
+    expect(ids(await nameOffices(db, 'alder sherrif'))[0]).toBe(sheriff);
+    expect(ids(await nameOffices(db, 'mayer'))).not.toContain(retired);
+    // A place that has ended is not found by a correction of its name.
+    await db.execute(
+      sql`update jurisdictions set retired_at = '2027-01-01T00:00:00Z' where id = ${alder.jurisdictionId}`,
     );
+    expect(ids(await nameOffices(db, 'sherrif'))).toEqual([]);
   });
 
   it('reads no power', async () => {
