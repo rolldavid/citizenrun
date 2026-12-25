@@ -6904,14 +6904,12 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     const read: DirectoryRead = {
       kind: 'ok',
       directory: 'mo-sos-roster',
-      url: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
-      readOn: '2026-12-25',
       rows: [
         makeDirectoryRow({
           directory: 'mo-sos-roster',
           unit: { state: 'MO', name: 'Adair County', kind: 'county', county: null },
           officeTitle: 'Sheriff',
-          holder: { full: 'Avery Quill', first: 'Avery', last: 'Quill', suffix: null },
+          holder: holderName('Avery Quill', 'Avery', 'Quill'),
           sourceUrl: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
           quote: 'Adair County | Sheriff | Avery Quill',
           readOn: '2026-12-25',
@@ -6920,7 +6918,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
           directory: 'mo-sos-roster',
           unit: { state: 'MO', name: 'St. Louis', kind: 'city', county: null },
           officeTitle: 'Sheriff',
-          holder: { full: 'Blake Marrow', first: 'Blake', last: 'Marrow', suffix: null },
+          holder: holderName('Blake Marrow', 'Blake', 'Marrow'),
           sourceUrl: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
           quote: 'St. Louis | Sheriff | Blake Marrow',
           readOn: '2026-12-25',
@@ -6930,7 +6928,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
           unit: { state: 'MO', name: 'Adair County', kind: 'county', county: null },
           officeTitle: 'Associate Circuit Judge, Adair County',
           role: 'Associate Circuit Judge',
-          holder: { full: 'Casey Birch', first: 'Casey', last: 'Birch', suffix: null },
+          holder: holderName('Casey Birch', 'Casey', 'Birch'),
           sourceUrl: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
           quote: 'Associate Circuit Judge, Adair County | Casey Birch',
           readOn: '2026-12-25',
@@ -6940,14 +6938,16 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
           unit: { state: 'MO', name: 'Missouri', kind: null, county: null },
           officeTitle: 'Governor',
           role: 'Governor',
-          holder: { full: 'Devon Alder', first: 'Devon', last: 'Alder', suffix: null },
+          holder: holderName('Devon Alder', 'Devon', 'Alder'),
           sourceUrl: 'https://www.sos.mo.gov/CMSImages/Publications/Roster2025.pdf',
           quote: 'Governor | Devon Alder',
           readOn: '2026-12-25',
         }),
       ],
-      documents: 1,
-      unread: 0,
+      counts: { documents: 1, rows: 4, holders: 4, droppedContact: 0, unread: 0 },
+      refused: [],
+      failed: [],
+      unreadLines: [],
     };
     const filtered = withoutMoSosCountyRows(read);
     expect(filtered.kind).toBe('ok');

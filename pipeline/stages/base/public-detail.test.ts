@@ -1,9 +1,9 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../../lib/bucket.ts';
+import type { PipelineEnv } from '../../env.ts';
 import { readNdjsonGz } from '../../lib/ndjson.ts';
-import { NO_FETCHER } from '../../lib/runner.ts';
-import type { RunContext } from '../../lib/runner.ts';
+import { NO_FETCHER, createRunContext } from '../../lib/runner.ts';
 import {
   mergeEmploymentYears,
   readEmploymentLines,
@@ -154,14 +154,29 @@ describe('public finance and employment detail collector', () => {
     };
     const bucket = createMemoryBucket();
     const captured = captureLogger();
-    const ctx: RunContext = {
-      runId: 'public-detail-test',
-      today: '2026-12-25',
+    const env: PipelineEnv = Object.freeze({
+      DATA_BUCKET: 'fixture',
+      DATA_ENDPOINT: 'http://localhost:8333',
+      DATA_REGION: 'us-east-1',
+      DATA_ACCESS_KEY_ID: 'fixture',
+      DATA_SECRET_ACCESS_KEY: 'fixture',
+      S3_FORCE_PATH_STYLE: true,
+      LOG_LEVEL: 'error',
+      PIPELINE_RUN_ID: 'public-detail-test',
+      FEC_API_KEY: null,
+      PIPELINE_SCRATCH_URL: null,
+      ANTHROPIC_API_KEY: null,
+      AI_BUDGET_USD: null,
+      AI_LABELS_BUDGET_USD: null,
+      isCi: false,
+    });
+    const ctx = createRunContext({
+      env,
       now: new Date('2026-12-25T12:00:00Z'),
       bucket,
       fetcher: NO_FETCHER,
       log: captured.log,
-    };
+    });
 
     const counts = await collectAndWritePublicDetail(ctx, {
       state: 'DE',

@@ -1231,7 +1231,7 @@ export function makeNcSbeCfAdapter(
           expOfficeOf.set(id, prior);
           continue;
         }
-        let chosen = NC_OFFICE_TEXT.house;
+        let chosen: string = NC_OFFICE_TEXT.house;
         let most = -1;
         for (const chamber of CHAMBER_ORDER) {
           const office = ncOfficeText(chamber);

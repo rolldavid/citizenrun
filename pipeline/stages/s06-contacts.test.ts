@@ -3,7 +3,8 @@ import type { BJurisdiction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { CONTACT_POINTS_FILE, CONTACT_POINTS_STAGE } from '../contacts/filter.ts';
 import type { ContactFeedLoadResult } from '../contacts/feed-cache.ts';
-import { NO_FETCHER, runStage } from '../lib/runner.ts';
+import type { PipelineEnv } from '../env.ts';
+import { NO_FETCHER, createRunContext, runStage } from '../lib/runner.ts';
 import type { RunContext, StageModule } from '../lib/runner.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { captureLogger } from '../testing/capture-log.ts';
@@ -34,14 +35,29 @@ function sampleJurisdiction(overrides: Partial<BJurisdiction> = {}): BJurisdicti
 function makeCtx(today = '2026-12-25') {
   const bucket = createMemoryBucket();
   const captured = captureLogger();
-  const ctx: RunContext = {
-    runId: 's06-contacts-test',
-    today,
+  const env: PipelineEnv = Object.freeze({
+    DATA_BUCKET: 'fixture',
+    DATA_ENDPOINT: 'http://localhost:8333',
+    DATA_REGION: 'us-east-1',
+    DATA_ACCESS_KEY_ID: 'fixture',
+    DATA_SECRET_ACCESS_KEY: 'fixture',
+    S3_FORCE_PATH_STYLE: true,
+    LOG_LEVEL: 'error',
+    PIPELINE_RUN_ID: 's06-contacts-test',
+    FEC_API_KEY: null,
+    PIPELINE_SCRATCH_URL: null,
+    ANTHROPIC_API_KEY: null,
+    AI_BUDGET_USD: null,
+    AI_LABELS_BUDGET_USD: null,
+    isCi: false,
+  });
+  const ctx = createRunContext({
+    env,
     now: new Date(`${today}T12:00:00.000Z`),
     bucket,
     fetcher: NO_FETCHER,
     log: captured.log,
-  };
+  });
   return { ctx, bucket, captured };
 }
 
@@ -127,8 +143,6 @@ describe('s06-contacts stage runner', () => {
           S06_CONTACT_SOURCE_IDS.map((id) => ({
             id,
             forbidden: false,
-            adapter: null,
-            link_only: false,
           })),
         ),
       loadF33: () =>
@@ -275,8 +289,6 @@ describe('s06-contacts stage runner', () => {
           S06_CONTACT_SOURCE_IDS.map((id) => ({
             id,
             forbidden: false,
-            adapter: null,
-            link_only: false,
           })),
         ),
       loadF33: () => Promise.resolve(null),
