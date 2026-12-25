@@ -864,6 +864,28 @@ export function List<T>({
   // Android runs a scroll before the drawing it still owes, so a busy phone can go to the end that was
   // there before the item: the list asks once more when two frames have been drawn.
   const lastEndRequest = useRef(scrollToEndRequest);
+  // Where the reader of a list anchored to its bottom is: near its end, as near as an item that
+  // arrives still takes them to it, and right at it, or on the way there. The library asks how far the
+  // end is after an item is drawn, or while the list still moves to the one before it, and then takes
+  // a reader at the end for one who left it. Only going up leaves it.
+  const reader = useRef({ near: true, resting: true });
+  const lastItem = items.at(-1);
+  const lastKey = lastItem === undefined ? null : keyOf(lastItem);
+  const drawnKey = useRef(lastKey);
+  // The library has drawn the first items: until then it alone puts the list at its end.
+  const opened = useRef(false);
+  const ownHeight = useRef(0);
+  const stayAtEnd = (): void => {
+    if (!bottom || !opened.current || shown.current.hidden) return;
+    reader.current.resting = true;
+    listRef.current?.scrollToEnd({ animated: !reducedMotion });
+  };
+  const contentResized = (): void => {
+    const arrived = drawnKey.current !== lastKey;
+    drawnKey.current = lastKey;
+    // An older item that takes another height moves nobody who has gone up, however little.
+    if (arrived ? reader.current.near : reader.current.resting) stayAtEnd();
+  };
   const awaitsItem = useRef(false);
   const itemCount = useRef(items.length);
   const endFrame = useRef(0);
@@ -889,6 +911,7 @@ export function List<T>({
     if (lastEndRequest.current !== scrollToEndRequest) {
       lastEndRequest.current = scrollToEndRequest;
       if (scrollToEndRequest !== undefined) {
+        reader.current = { near: true, resting: true };
         awaitsItem.current = !grew;
         goToEnd();
       }
@@ -1006,6 +1029,10 @@ export function List<T>({
             onStartReached: (): void => {
               if (canLoadMore(status)) onEndReached?.();
             },
+            onLoad: (): void => {
+              opened.current = true;
+            },
+            onContentSizeChange: contentResized,
           }
         : {
             ...(restsAtTop ? { maintainVisibleContentPosition: SHOWS_ARRIVALS } : {}),
@@ -1032,12 +1059,21 @@ export function List<T>({
       {...(activation.pairs === null ? {} : { viewabilityConfigCallbackPairs: activation.pairs })}
       scrollEventThrottle={16}
       onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
-        const { contentOffset, layoutMeasurement } = event.nativeEvent;
+        const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
         const pending = restore.current;
         if (pending !== null && Math.abs(contentOffset.y - pending) < 1) restore.current = null;
         // A list that is not displayed measures nothing, and until it is back where it was left its
         // offset is not one to keep.
         if (!shown.current.hidden && layoutMeasurement.height > 0 && restore.current === null) {
+          if (bottom) {
+            const below = contentSize.height - contentOffset.y - layoutMeasurement.height;
+            const wentUp = contentOffset.y < shown.current.offset;
+            if (below <= STAYS_AT_BOTTOM_WITHIN * layoutMeasurement.height)
+              reader.current.near = true;
+            else if (wentUp) reader.current.near = false;
+            if (below <= 1) reader.current.resting = true;
+            else if (wentUp) reader.current.resting = false;
+          }
           shown.current.offset = contentOffset.y;
           const atTop = isAtTop(contentOffset.y);
           if (atTop !== wasAtTop.current) {
@@ -1088,13 +1124,20 @@ export function List<T>({
           wasAtTop.current = true;
           onAtTopChange?.(true);
         }
-        const hidden = event.nativeEvent.layout.height === 0;
+        const { height } = event.nativeEvent.layout;
+        const hidden = height === 0;
         // Its width without the room it has taken: what its column gives it.
         if (!hidden) setOwnWidth(event.nativeEvent.layout.width - 2 * sideRoom);
         const back = shown.current.hidden && !hidden;
         shown.current.hidden = hidden;
         const { offset } = shown.current;
-        if (!back || offset <= 0) return;
+        if (!back || offset <= 0) {
+          // The keyboard, or a composer that grows, takes room from the list's end.
+          const resized = !hidden && height !== ownHeight.current;
+          if (!hidden) ownHeight.current = height;
+          if (resized && reader.current.near) stayAtEnd();
+          return;
+        }
         // Now, and again once its items are measured, before they are painted.
         restore.current = offset;
         listRef.current?.scrollToOffset({ offset, animated: false });
