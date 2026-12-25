@@ -267,11 +267,11 @@ describe('Tennessee, the merged template', () => {
       ],
       ['state-house', 'tn_state_federal', 'tn_partisan', [['A', 2, 2022]]],
     ]);
-    // The county type: the counties family's 17 entries and the courts family's 8 Shelby County
+    // The county type: the counties family's 19 entries and the courts family's 8 Shelby County
     // courts; the municipal type's 17 and the counties family's 6 metropolitan county officers; the
     // school district type's 2.
     expect(template.government_types.map((t) => [t.key, t.kind, t.offices.length])).toEqual([
-      ['county', 'county', 25],
+      ['county', 'county', 27],
       ['municipality', 'city', 23],
       ['school-district', 'school_district', 2],
     ]);
