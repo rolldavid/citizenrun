@@ -3,7 +3,8 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { recomputeHeadlineDeadlines } from '../sql/headline-deadline.ts';
-import { refreshOfficeSearch } from '../sql/office-search.ts';
+import { rewriteOfficeSearch } from '../sql/office-search.ts';
+import { refreshChangedPowerTops } from '../sql/search.ts';
 import { nearDeadline, writesDiffering } from './check-dates.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
 import {
@@ -1168,7 +1169,8 @@ const SEARCH_OFFICE_COLUMNS = [
   'office_type_id',
 ] as const;
 
-async function officeSearchStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<void> {
+/** Returns the offices whose words the load adds at its end. */
+async function officeSearchStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<string[]> {
   const { b } = bound;
   // A row counts only when a part the vector holds changed: a new proof date on an office or on its
   // county is no reason to build the vector again.
@@ -1192,14 +1194,12 @@ async function officeSearchStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promi
           and c.before ? 'name'
         order by 1`,
   );
-  let written = 0;
   ctx.progress?.('search_started', { targets: officeIds.length });
-  for (const piece of chunk(officeIds, ID_CHUNK)) {
-    // L-office-search is part of this load. Bind the same clock in the vector update
-    // instead of sending a second UPDATE that rewrites every matching office again.
-    written += await refreshOfficeSearch(tx, piece, ctx.now);
-  }
+  // L-office-search is part of this load. Bind the same clock in the vector update
+  // instead of sending a second UPDATE that rewrites every matching office again.
+  const written = await rewriteOfficeSearch(tx, officeIds, ctx.now);
   ctx.progress?.('search_complete', { targets: officeIds.length, written });
+  return officeIds;
 }
 
 async function staleDistrictsStep(tx: Tx, bound: Bound): Promise<void> {
@@ -1226,6 +1226,8 @@ async function staleDistrictsStep(tx: Tx, bound: Bound): Promise<void> {
 export type UpsertOutcome = {
   /** Staged campaign links whose `filing:` key is not yet in candidacy_filings; null without the file (D-945). */
   readonly pendingLinks: number | null;
+  /** The offices whose text search was written: the caller adds their words last (addOfficeWords). */
+  readonly searched: readonly string[];
 };
 
 /**
@@ -1342,7 +1344,8 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     'check_dates_waiting',
     Object.fromEntries(waiting.map((row) => [row.table_name, row.waiting])),
   );
-  await officeSearchStep(tx, bound, ctx);
+  const searched = await officeSearchStep(tx, bound, ctx);
+  await refreshChangedPowerTops(tx, [ctx.bundleId]);
   await staleDistrictsStep(tx, bound);
-  return { pendingLinks };
+  return { pendingLinks, searched };
 }

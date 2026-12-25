@@ -207,6 +207,8 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   office_pay_years: { none: 'replaced by data loads, never by age' },
   filing_tracks: { none: 'replaced by data loads, never by age' },
   office_issues: { none: 'rebuilt from office powers by the scoring job' },
+  office_power_tops: { none: 'rebuilt from office powers by the scoring job' },
+  search_words: { none: 'the words of the office names, never by age' },
   bundle_changes: { rules: ['N8'] },
   field_reports: { rules: ['N12'] },
   search_log: { rules: ['N13'] },

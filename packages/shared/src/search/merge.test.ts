@@ -178,4 +178,40 @@ describe('mergeSearch', () => {
     });
     expect(order(result.hits)).toEqual(['office:x:name', 'person:x:name']);
   });
+
+  it('puts a guessed name after the offices of the powers, and changes nothing without them', () => {
+    const lists = {
+      ...LISTS,
+      nameOffices: ['g1', 'n1', 'g2'],
+      guessedOffices: new Set(['g1', 'g2']),
+    };
+    const low = { normalized: 'marijuana laws', bestPowerScore: 0.3, ...lists };
+    expect(order(mergeSearch({ type: 'all', ...low }).hits)).toEqual([
+      'office:n1:name',
+      'person:h1:name',
+      'office:p1:power',
+      'office:p2:power',
+      'office:g1:name',
+      'office:g2:name',
+      'user:u1:name',
+    ]);
+    expect(order(mergeSearch({ type: 'office', ...low }).hits)).toEqual([
+      'office:n1:name',
+      'office:p1:power',
+      'office:p2:power',
+      'office:g1:name',
+      'office:g2:name',
+    ]);
+    const none = mergeSearch({ type: 'all', ...low, powerOffices: [], bestPowerScore: null });
+    expect(order(none.hits)).toEqual([
+      'office:g1:name',
+      'office:n1:name',
+      'office:g2:name',
+      'person:h1:name',
+      'user:u1:name',
+    ]);
+    // An office that is guessed by its name and holds the power stands where the power puts it.
+    const both = mergeSearch({ type: 'office', ...low, powerOffices: ['g2'] });
+    expect(order(both.hits)).toEqual(['office:n1:name', 'office:g2:power', 'office:g1:name']);
+  });
 });

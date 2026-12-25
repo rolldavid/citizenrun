@@ -1,3 +1,4 @@
+import { addOfficeWords, refreshOfficePowerTops } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { retireEndedOffices } from '@citizenrun/db/bundle';
 import {
@@ -22,7 +23,7 @@ import { loadActiveVotesModels } from './votes-models.ts';
 // one transaction per batch, under the civic lock. First it retires the offices of the governments
 // that have ended, so nothing scored or listed after it offers one (D-1111). It writes only the
 // values that changed, never `search` or `changed_at` (D-459), and snapshots Ease as it stood when
-// filing closed.
+// filing closed. Last it rewrites the first offices of each power, which the search reads.
 
 /** Offices per batch (J-score.offices). */
 export const SCORE_BATCH_SIZE = 2_000;
@@ -204,6 +205,11 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
             }
             counts.snapshots += await writeSnapshots(tx, snapshotsDue(batch, now));
             counts.updated += await writeScores(tx, records);
+            // Those of an office that a writer without search_words added or brought back.
+            await addOfficeWords(
+              tx,
+              batch.offices.map((office) => office.id),
+            );
             return { size: batch.offices.length, lastId: batch.offices.at(-1)?.id ?? null };
           });
           if (done.size === 0) {
@@ -217,6 +223,7 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
             break;
           }
         }
+        await refreshOfficePowerTops(ctx.db);
         return counts;
       };
       const locked = await withCivicLock(ctx.db, run);
