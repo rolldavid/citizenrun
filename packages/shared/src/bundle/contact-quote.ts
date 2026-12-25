@@ -1,7 +1,7 @@
 import { normaliseUsPhone } from '../text/us-phone.ts';
 import type { ContactDesk } from '../constants/contact-desks.ts';
 import { DESK_WORDS, deskNamed } from './contact-desks.ts';
-import { plainText, wordsOf } from './contact-text.ts';
+import { STATE_NAMES, plainText, wordsOf } from './contact-text.ts';
 import type { UnitWords } from './contact-text.ts';
 
 // What the quote of a contact point proves (B-contact_points, D-1125): that the source gives this very
@@ -70,18 +70,38 @@ function readsAsName(words: readonly string[], unit: UnitWords): boolean {
 
 /** A telephone number wherever it stands, in ten digits or seven. */
 const PHONE_LIKE =
-  /(?<!\d)(?:(?:\+?1|001)[\s./()-]*)?(?:\(?\d{3}\)?[^\da-z]{0,4})?\d{3}[^\da-z]{1,3}\d{4}(?!\d)/g;
+  /(?<!\d)1?[2-9]\d{9}(?!\d)|(?<!\d)(?:(?:\+?1|001)[\s./()-]*)?(?:\(?\d{3}\)?[^\da-z]{0,4})?\d{3}[^\da-z]{1,3}\d{4}(?!\d)/g;
 const STREETS =
   /\b\d{1,6}[a-z]? (?:[nsew]\.? )?(?:[a-z0-9'.]+ ){1,3}?(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|blvd|boulevard|hwy|highway|way|ct|court|pl|place|sq|square|pkwy|parkway|cir|circle)\b\.?/g;
 const DAY_SPANS =
   /\b(?:m|mon|t|tu|w|th|f|sa|su)(?:day)?\.? ?(?:-|to|thru|through|&|and) ?(?:m|t|w|th|r|f|fri|sa|su)(?:day)?\b/g;
 const TEXT_ALERTS = /\btext (?:hello|join|start|alerts?|yes) to\b/g;
 
+/** The state and the ZIP code at the end of an address. */
+const STATE_AND_ZIP = new RegExp(
+  `\\b(?:${Object.entries(STATE_NAMES)
+    .flatMap(([code, name]) => [code.toLowerCase(), name])
+    .join('|')}),? \\d{5}(?:-\\d{4})?\\b`,
+  'g',
+);
+/** A judge, a prosecutor or a public defender. */
+const WITHHELD =
+  /\b(?:(?:district|county|city|town|village|borough|township|municipal|circuit|state|states|commonwealth|prosecuting) attorneys?|prosecutors?|public defenders?|solicitors?|(?<!clerk of )judges?|magistrates?|justices? of the peace|corporation counsel)\b/;
+const COURT_DESKS: ReadonlySet<ContactDesk> = new Set([
+  'court_administration',
+  'court_clerk',
+  'probate',
+  'traffic_violations',
+]);
+
 /** What a quote proves of a number: null when all is well, else why not. */
 export type NumberProof =
   | { readonly found: 'full' }
   | { readonly found: 'seven_digits' }
-  | { readonly problem: 'quote_without_value' | 'several_numbers' | 'words_beside_value' };
+  | {
+      readonly problem:
+        'quote_without_value' | 'several_numbers' | 'words_beside_value' | 'office_withheld';
+    };
 
 /** `digits` with `gap` between each two. */
 const spaced = (digits: string, gap: string): string => digits.split(/(?=\d)/).join(gap);
@@ -94,7 +114,7 @@ export function proveNumber(
   unit: UnitWords,
 ): NumberProof {
   const digits = normaliseUsPhone(value) ?? '';
-  const plain = plainText(quote).replace(/[•·|]/g, ' | ');
+  const plain = plainText(quote).replace(/[•·|]/g, ' | ').replace(/\s+/g, ' ');
   const gap = '[^\\da-z]{0,4}';
   const full = new RegExp(`(?<!\\d)(?:1${gap})?${spaced(digits, gap)}(?!\\d)`, 'g');
   const local = new RegExp(`(?<!\\d)${spaced(digits.slice(3), '[^\\da-z]{0,2}')}(?!\\d)`, 'g');
@@ -119,14 +139,21 @@ export function proveNumber(
     const before = plain.slice(0, match.index);
     const after = plain.slice(match.index + match[0].length);
     if (
-      /\b(?:fax|facsimile|pager|text|sms)\W*$/.test(before) &&
-      !/\b(?:phone|tel|telephone)\W+(?:and\W+)?fax\W*$/.test(before) &&
+      /\b(?:fax|facsimile|f|pager|text|sms)\W*$/.test(before) &&
+      !/\b(?:phone|tel|telephone|t|p)\W+(?:and\W+)?(?:fax|f)\W*$/.test(before) &&
       !/text \w+ to\W*$/.test(before)
     ) {
       return { problem: 'words_beside_value' };
     }
     if (/^\s*\(?\s*(?:fax|facsimile|text)\s*(?:\)|only|$)/.test(after)) {
       return { problem: 'words_beside_value' };
+    }
+    // The office named before a number is whose it is, whatever the label says.
+    if (
+      WITHHELD.test(before.split(/\d{3}\W{0,3}\d{4}/).at(-1) ?? '') &&
+      !desks.some((desk) => COURT_DESKS.has(desk))
+    ) {
+      return { problem: 'office_withheld' };
     }
     if (offices.length > 0 && !isBehindDesk(before, desks, unit)) {
       return { problem: 'several_numbers' };
@@ -157,8 +184,10 @@ function isPlainBeside(before: string, after: string, unit: UnitWords): boolean 
     wordsOf(
       text
         .replace(TEXT_ALERTS, ' ')
+        .replace(/\b(court|fire|state) house\b/g, '$1')
         .replace(/\bmay (?=(?:also )?(?:call|contact|be|reach|dial)\b)/g, ' ')
         .replace(/\b4-?h\b/g, ' ')
+        .replace(STATE_AND_ZIP, ' ')
         .replace(STREETS, ' ')
         .replace(DAY_SPANS, ' ')
         .replace(/[\w.-]+@[\w.-]+/g, ' ')

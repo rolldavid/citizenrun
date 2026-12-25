@@ -1,3 +1,4 @@
+import { DESK_SLUGS } from './contact-desks.ts';
 import { STATE_NAMES, unitCore } from './contact-text.ts';
 
 // Whose site a host is (B-contact_points, D-1125): the unit's own, its state's, its county's, or one of
@@ -65,6 +66,18 @@ const withoutWww = (host: string): string => host.toLowerCase().replace(/^www\d?
 export const isWithin = (host: string, domain: string): boolean =>
   host === domain || host.endsWith(`.${domain}`);
 
+/** A name of a candidate's site: "roeforclerk", "votejaneroe". */
+const CAMPAIGN_NAME =
+  /^(?:vote|re-?elect|elect(?!ric|ion|ron)|friends-?of|committee-?(?:to|for)|citizens-?for)|(?:for|4)-?(?:mayor|council|clerk|sheriff|judge|congress|senate|commissioner|trustee|supervisor|assembly|governor|treasurer|assessor|president|reeve|schoolboard)(?:20)?(?:\d\d)?$|campaign|candidate/;
+
+/** True for the site of a candidate, which is no unit's whatever is on file. */
+const isCampaignHost = (host: string): boolean =>
+  !/\.(?:gov|us|edu)$/.test(host) &&
+  host
+    .split('.')
+    .slice(0, -1)
+    .some((label) => CAMPAIGN_NAME.test(label));
+
 const HOME_PATH = /^\/?(?:(?:index|default|home)(?:\.\w{2,5})?|en|en-us)?\/?$/i;
 
 /** The site of a website on file; null for none, or for a page of a host that gives anybody one. */
@@ -79,7 +92,7 @@ export function siteOf(website: string | null): Site | null {
     return null;
   }
   const host = withoutWww(url.hostname);
-  if (!host.includes('.') || isSharedHost(host)) {
+  if (!host.includes('.') || isSharedHost(host) || isCampaignHost(host)) {
     return null;
   }
   const path = HOME_PATH.test(url.pathname) ? '/' : url.pathname.replace(/\/*$/, '/');
@@ -99,13 +112,14 @@ export type HostUnit = {
 const LOCALITY = /^(ci|city|town|tn|vil|village|boro|borough|twp|township|co|county)$/;
 
 /**
- * True for a government name that says whose it is by itself: `ci.fixture.nc.us`, `fixturenc.gov`,
- * `townoffixturenc.gov`, `fixture.k12.nc.us`. One without the state could be another state's town.
+ * The government name at the end of a host that says whose it is by itself: `ci.fixture.nc.us`,
+ * `fixturenc.gov`, `townoffixturenc.gov`, `fixture.k12.nc.us`; null for none. One without the state
+ * could be another state's town.
  */
-function isGovernmentNameOf(host: string, unit: HostUnit): boolean {
+function governmentNameOf(host: string, unit: HostUnit): string | null {
   const core = unitCore(unit.name);
   if (core.length === 0 || unit.state === null) {
-    return false;
+    return null;
   }
   const joined = core.join('');
   const state = unit.state.toLowerCase();
@@ -115,32 +129,36 @@ function isGovernmentNameOf(host: string, unit: HostUnit): boolean {
   if (host.endsWith(`.${state}.us`)) {
     const [type, name] = labels.slice(-4);
     if (labels.at(-3) === 'k12') {
-      return unit.kind === 'school_district' && plain(labels.at(-4)) === joined;
+      return unit.kind === 'school_district' && plain(labels.at(-4)) === joined
+        ? labels.slice(-4).join('.')
+        : null;
     }
-    return (
-      labels.length >= 4 &&
+    return labels.length >= 4 &&
       plain(name) === joined &&
       LOCALITY.test(type ?? '') &&
       /^co/.test(type ?? '') === isCounty
-    );
+      ? labels.slice(-4).join('.')
+      : null;
   }
   if (labels.at(-1) !== 'gov' || labels.length < 2) {
-    return false;
+    return null;
   }
   const long = (STATE_NAMES[unit.state.toUpperCase()] ?? '').replaceAll(' ', '');
   const own = plain(labels.at(-2));
+  const isOwn = [state, long]
+    .filter((end) => end !== '')
+    .some((end) => localNames(joined, isCounty).some((name) => `${name}${end}` === own));
+  return isOwn ? labels.slice(-2).join('.') : null;
+}
+
+/** The ways a government writes its name in a host: "fixture", "townoffixture", "fixturecounty". */
+function localNames(joined: string, isCounty: boolean): string[] {
   const kinds = isCounty
     ? ['county', 'co', 'parish']
     : ['', 'city', 'town', 'village', 'borough', 'township', 'twp'];
-  return [state, long]
-    .filter((end) => end !== '')
-    .some((end) =>
-      kinds.some((kind) =>
-        [`${joined}${kind}${end}`, ...(kind === '' ? [] : [`${kind}of${joined}${end}`])].includes(
-          own,
-        ),
-      ),
-    );
+  return kinds.flatMap((kind) =>
+    kind === '' ? [joined] : [`${joined}${kind}`, `${kind}of${joined}`],
+  );
 }
 
 /** The unit's own mail and page domain when `host` is one: its website's host, or its government name. */
@@ -150,7 +168,8 @@ export function isOwnDomain(host: string, unit: HostUnit): boolean {
   if (site !== null && site.host === plain && (site.path === '/' || namesUnit(plain, unit))) {
     return true;
   }
-  return isGovernmentNameOf(plain, unit);
+  // A name below it can be anybody's: "roe.fixturenc.gov".
+  return governmentNameOf(plain, unit) === plain;
 }
 
 const namesUnit = (host: string, unit: HostUnit): boolean => {
@@ -158,8 +177,22 @@ const namesUnit = (host: string, unit: HostUnit): boolean => {
   return core !== '' && host.replaceAll('-', '').includes(core);
 };
 
-/** True for a host of the state's own government. */
-function isStateHost(host: string, state: string | null): boolean {
+/** The bodies of a state by the names their hosts have. Every other name below the state's is nobody we know. */
+const STATE_BODIES: ReadonlySet<string> = new Set(
+  `www www2 www3 web my business sos sosnc secretaryofstate ncsbe sbe elections treasurer auditor sao
+  comptroller controller osc ag doj attorneygeneral revenue dor tax taxes dot dotd transportation education
+  doe dpi ed osse health doh dph dhhs dhs hhs commerce labor dol agriculture agr courts judicial judiciary
+  legislature leg legis lis house senate governor gov ltgov data opendata gis portal local localgov
+  localgovernment municipal municipalities dca dcca dlg dolg lgc dfa das doa admin administration omb osbm
+  parks dnr dep deq des wildlife library libraries archives history emergencymanagement ema dem corrections
+  doc insurance licensing hr personnel jobs tourism housing veterans dva dps publicsafety statepolice
+  directory directories agencies apps services`
+    .trim()
+    .split(/\s+/),
+);
+
+/** True for a host of the state's own government, or for the unit's own name below it: "fixture.nc.gov". */
+function isStateHost(host: string, { name: unitName, kind, state }: HostUnit): boolean {
   if (state === null) {
     return false;
   }
@@ -170,7 +203,19 @@ function isStateHost(host: string, state: string | null): boolean {
     `${name}.gov`,
     `state.${code}.us`,
     ...(OTHER_STATE_HOSTS[state] ?? []),
-  ].some((domain) => domain !== '.gov' && isWithin(host, domain));
+  ].some((domain) => {
+    if (domain === '.gov' || !isWithin(host, domain)) {
+      return false;
+    }
+    const below = host === domain ? [] : host.slice(0, -domain.length - 1).split('.');
+    const own = localNames(unitCore(unitName).join(''), kind === 'county');
+    return below.every(
+      (label) =>
+        STATE_BODIES.has(label) ||
+        DESK_SLUGS.has(label) ||
+        (below.length === 1 && own.includes(label.replaceAll('-', ''))),
+    );
+  });
 }
 
 /** An address of the web that is an ordinary one: https, no port, no name before the host. */
@@ -200,7 +245,9 @@ export function isOwnPage(url: URL, unit: HostUnit): boolean {
   if (site !== null && (site.path === '/' ? isWithin(host, site.host) : host === site.host)) {
     return `${url.pathname}/`.startsWith(site.path);
   }
-  return (unit.kind === 'state' && isStateHost(host, unit.state)) || isGovernmentNameOf(host, unit);
+  return (
+    (unit.kind === 'state' && isStateHost(host, unit)) || governmentNameOf(host, unit) !== null
+  );
 }
 
 /** Whose page a source is; null for one that proves nothing about the unit. */
@@ -211,8 +258,29 @@ export function sourceOf(url: URL, unit: HostUnit): 'own' | 'government' | null 
   const host = withoutWww(url.hostname);
   const county = siteOf(unit.countyWebsite);
   return NATIONAL_HOSTS.has(host) ||
-    isStateHost(host, unit.state) ||
+    isStateHost(host, unit) ||
     (county !== null && county.path === '/' && isWithin(host, county.host))
     ? 'government'
     : null;
+}
+
+/** Where the site that a source or a page lies on begins, and the names its host has below that site. */
+export function siteBegin(
+  url: URL,
+  unit: HostUnit,
+): { front: string; below: string[]; path: string } {
+  const host = withoutWww(url.hostname);
+  const below = (domain: string): string[] =>
+    host === domain ? [] : host.slice(0, -domain.length - 1).split('.');
+  for (const website of [unit.website, unit.countyWebsite]) {
+    const site = siteOf(website);
+    if (site !== null && isWithin(host, site.host)) {
+      const front = `https://${new URL(website ?? '').hostname}${site.path}`;
+      return { front, below: below(site.host), path: site.path };
+    }
+  }
+  const name = governmentNameOf(host, unit);
+  return name === null
+    ? { front: `https://${url.hostname}/`, below: [], path: '/' }
+    : { front: `https://${name}/`, below: below(name), path: '/' };
 }

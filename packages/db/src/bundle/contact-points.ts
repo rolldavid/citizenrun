@@ -298,7 +298,7 @@ type StoredRow = UnitColumns & StoredContactPoint & { id: string; refused: boole
 export async function retireRefusedContactPoints(tx: Tx, ids: SQL, now: Date): Promise<void> {
   // index: contact_points_pkey; offices_pkey; jurisdictions_pkey
   const rows = await tx.execute<StoredRow>(
-    sql`select c.id, c.kind, c.value, c.source_url, c.refused_at is not null as refused,
+    sql`select c.id, c.kind, c.value, c.desk, c.source_url, c.refused_at is not null as refused,
                j.source_key as unit_key, j.name as unit_name, j.kind as unit_kind,
                j.state::text as unit_state, j.website as unit_website,
                case when p.kind = 'county' then p.website end as county_website

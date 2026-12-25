@@ -264,6 +264,27 @@ describe('contact points in a full bundle', () => {
     expect(await live()).toHaveLength(3);
   });
 
+  it('keeps its source as given, and beside it the page that is shown', async () => {
+    const given = 'https://unit.example.test/contact/roe?tel=3365557009';
+    const plain = 'https://unit.example.test/council/contact';
+    await loadFixture(
+      getTestDb(),
+      input(0, [
+        zzContactPoint({ owner_key: UNIT, source_url: given }),
+        zzContactPoint({ owner_key: UNIT, value: '(336) 555-7000', source_url: plain }),
+      ]),
+      { now: NOW },
+    );
+    const sources = await getTestDb().execute(
+      sql`select source_url, source_page from contact_points order by value`,
+      'objects',
+    );
+    expect(sources).toEqual([
+      { source_url: given, source_page: 'https://unit.example.test/' },
+      { source_url: plain, source_page: plain },
+    ]);
+  });
+
   it('no office counts as changed for its contact points', async () => {
     const db = getTestDb();
     await loadFixture(db, input(0, null), { now: NOW });
@@ -365,13 +386,19 @@ describe('a contact point taken down', () => {
       zzContactPoint({
         owner_key: REAL,
         kind: 'contact_page',
-        value: 'https://www.unit.example.test/Council/Contact/?id=7',
+        value: 'https://www.unit.example.test/council/contact-us.html',
         label: 'contact page',
       }),
       zzContactPoint({
         owner_key: REAL,
-        kind: 'contact_page',
+        kind: 'meeting_link',
         value: 'https://www.unit.example.test/Council/Contact/',
+        label: 'meeting link',
+      }),
+      zzContactPoint({
+        owner_key: REAL,
+        kind: 'contact_page',
+        value: 'https://unit.example.test/contact',
         label: 'contact page',
       }),
     ];
@@ -379,10 +406,109 @@ describe('a contact point taken down', () => {
     expect(result.stats.refused_rows).toEqual({ contact_points: {} });
     expect(result.stats.gates.filter((gate) => !gate.passed)).toEqual([]);
     expect(result.status).toBe('loaded');
-    // A page of another number is another page.
-    expect(await live()).toEqual([
-      'main_office: https://www.unit.example.test/Council/Contact/?id=7',
-    ]);
+    expect(await live()).toEqual(['main_office: https://unit.example.test/contact']);
+  });
+
+  it('holds for a numbered road, a long name and a box however they are written', async () => {
+    const db = getTestDb();
+    const pairs = [
+      ['4410 County Road 12', '4410 CR 12'],
+      ['5000 US Highway 9', '5000 Hwy 9'],
+      ['8 Martin Luther King Jr Blvd', '8 MLK Blvd'],
+      ['14 E Elm St', '14 Elm Ave'],
+      ['PO Box 12', 'P.O. Box 012'],
+    ] as const;
+    const at = (index: 0 | 1) =>
+      pairs.map((pair) => street(`${pair[index]}, Fixture Falls, NC 27000`));
+    const first = await loadFixture(db, input(0, at(0), withTown), { now: NOW });
+    expect(first.result.stats.refused_rows).toEqual({ contact_points: {} });
+    expect(await live()).toHaveLength(pairs.length);
+    for (const point of at(0)) {
+      await decide(point);
+    }
+    const { result } = await loadFixture(db, input(1, at(1), withTown), { now: LATER });
+    expect(result.stats.refused_rows).toEqual({ contact_points: {} });
+    expect(await live()).toEqual([]);
+  });
+
+  const hoursOf = (owner_key: string, value: string): BContactPoint =>
+    zzContactPoint({ owner_key, kind: 'hours', label: 'office hours', value });
+
+  it('takes all the hours of the unit, and none of another', async () => {
+    const db = getTestDb();
+    const was = hoursOf(UNIT, 'Mon-Fri 8-5');
+    const others = [hoursOf(TOWN_IN_UNIT, 'Mon-Fri 8-5'), hoursOf(OTHER_UNIT, 'Mon-Fri 8-5')];
+    await loadFixture(db, input(0, [was, ...others]), { now: NOW });
+    expect(await live()).toHaveLength(3);
+    await decide(was);
+    expect(await live()).toHaveLength(2);
+    const now = hoursOf(UNIT, 'By appointment only');
+    const { result } = await loadFixture(db, input(1, [now, ...others]), { now: LATER });
+    expect(result.stats.refused_rows).toEqual({ contact_points: {} });
+    expect((await stored()).filter((row) => !row.retired).map((row) => row.unit)).toEqual(
+      expect.not.arrayContaining([UNIT]),
+    );
+    expect(await live()).toHaveLength(2);
+  });
+
+  describe('of a unit that came back with a new key and a new name', () => {
+    const NEW_KEY = 'census:999999';
+    const NEW_SITE = 'https://new.example.test/';
+    /** The bundle after the change; `place` and `website` say what still leads to the unit that is gone. */
+    const changed =
+      (place: [number, number] | null, website: string) =>
+      (files: FixtureRows): void => {
+        const text = JSON.stringify({ ...files, contact_points: [] })
+          .replaceAll(JSON.stringify(UNIT), JSON.stringify(NEW_KEY))
+          .replaceAll(`${UNIT}|`, `${NEW_KEY}|`);
+        const points = files.contact_points;
+        Object.assign(files, JSON.parse(text) as FixtureRows, { contact_points: points });
+        const unit = files.jurisdictions?.find((row) => row.source_key === NEW_KEY);
+        Object.assign(unit ?? {}, { name: 'Fixture Consolidated Government', website });
+        at(place)(files, NEW_KEY);
+      };
+    const at =
+      (place: [number, number] | null) =>
+      (files: FixtureRows, key = UNIT): void => {
+        const unit = files.jurisdictions?.find((row) => row.source_key === key);
+        Object.assign(unit ?? {}, { label_lng: place?.[0] ?? null, label_lat: place?.[1] ?? null });
+      };
+    const phone = (source_url: string): BContactPoint =>
+      zzContactPoint({ owner_key: NEW_KEY, source_url });
+    const newHours = { ...hoursOf(NEW_KEY, 'By appointment only') };
+
+    const cases = [
+      ['its website', null, null, 'https://www.unit.example.test', 0],
+      ['its place', [-81.5, 36.1], [-81.501, 36.101], NEW_SITE, 0],
+      ['nothing: the values hold in the state', null, null, NEW_SITE, 1],
+      ['nothing but a far place', [-81.5, 36.1], [-80, 35], NEW_SITE, 1],
+    ] as const;
+    for (const [what, was, is, website, left] of cases) {
+      it(`holds by ${what}`, async () => {
+        const db = getTestDb();
+        const hours = hoursOf(UNIT, 'Mon-Fri 8-5');
+        await loadFixture(db, input(0, [unitPhone, hours], at(was === null ? null : [...was])), {
+          now: NOW,
+        });
+        await decide(unitPhone);
+        await decide(hours);
+        const source = website === NEW_SITE ? NEW_SITE : 'https://unit.example.test/';
+        const { result } = await loadFixture(
+          db,
+          input(
+            1,
+            [phone(source), { ...newHours, source_url: source }],
+            changed(is === null ? null : [...is], website),
+          ),
+          { now: LATEST, approved: true },
+        );
+        expect(result.stats.refused_rows).toEqual({ contact_points: {} });
+        expect(result.status).toBe('loaded');
+        // Hours are taken whole, so they need a link from the one unit to the other.
+        expect(await live()).toHaveLength(left);
+        expect((await live()).filter((row) => !row.includes('appointment'))).toEqual([]);
+      });
+    }
   });
 
   it('holds for an office that moved to another unit and for a unit whose key changed', async () => {

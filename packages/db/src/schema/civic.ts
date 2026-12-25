@@ -373,7 +373,10 @@ export const contactPoints = pgTable(
     valueKeys: text('value_keys').array().notNull(),
     /** A code of CONTACT_DESKS; the app has its words. */
     desk: text('desk').notNull(),
+    /** The source as the file gave it: read by the rules and by an admin, never sent to a visitor. */
     sourceUrl: text('source_url').notNull(),
+    /** The source as it is shown: an address of known words, or its site's first page. */
+    sourcePage: text('source_page').notNull(),
     checkedAt: date('checked_at', { mode: 'string' }).notNull(), // a day: the sources state no time
     confirmation: text('confirmation').notNull(),
     /** Set by a load whose rules refused the row or its value; no revert brings such a row back. */
@@ -417,6 +420,7 @@ export const contactPoints = pgTable(
     ),
     check('contact_points_desk_check', sql`${table.desk} ~ '^[a-z]+(_[a-z]+)*$'`),
     check('contact_points_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+    check('contact_points_source_page_check', sql`${table.sourcePage} like 'https://%'`),
     index('contact_points_office')
       .on(table.officeId)
       .where(sql`${table.retiredAt} is null and ${table.officeId} is not null`),

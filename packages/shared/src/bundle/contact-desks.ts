@@ -1,5 +1,5 @@
 import type { ContactDesk } from '../constants/contact-desks.ts';
-import { plainText } from './contact-text.ts';
+import { isPrivateWord, plainText } from './contact-text.ts';
 import type { UnitWords } from './contact-text.ts';
 
 // Which desk a label of the contact_points file names (B-contact_points, D-1125). A label counts only
@@ -55,7 +55,8 @@ const NAMES: Readonly<Record<ContactDesk, string>> = {
   budget: `budget | budget office | office of management and budget`,
   building_permits: `building | building department | permits | building permits | permitting |
     permit office | construction permits | building and permits | permits and inspections |
-    building and zoning | building official | mobile home permits | burn permits`,
+    building and zoning | building official | burn permits |
+    building and safety | building safety | permit center | permits center | permit counter | building permits office`,
   bus_garage: `bus garage | school buses | bus barn | pupil transportation | student transportation |
     school transportation | busing`,
   business_licenses: `business license | business licenses | business licensing | business tax |
@@ -83,7 +84,8 @@ const NAMES: Readonly<Record<ContactDesk, string>> = {
     board of supervisors | board of selectmen | selectboard | select board | selectmen | selectman | first selectman | selectboard chair |
     board of aldermen | aldermen | council president | council chair | commissioners court | police jury |
     fiscal court | village president | town board | village board | county board | city commission |
-    levy court | levy court commissioner | commission office | mayor and council`,
+    levy court | levy court commissioner | commission office | mayor and council |
+    clerk of the council | clerk to the council | council clerk`,
   court_administration: `court administration | court administrator | court services | courts |
     court office | municipal court | city court | town court | village court | jury | jury duty |
     jury information | jury services`,
@@ -94,7 +96,8 @@ const NAMES: Readonly<Record<ContactDesk, string>> = {
   curriculum: `curriculum | curriculum and instruction | instruction | teaching and learning`,
   customer_service: `customer service | customer care | citizen services | resident services |
     citizen service center | constituent services | 311 | help desk | helpdesk | support |
-    report a concern | report a problem | report a pothole | complaints | ombudsman | lost and found`,
+    report a concern | report a problem | report a pothole | complaints | ombudsman | lost and found |
+    customer service center | citizen service | citizens service center`,
   dispatch_non_emergency: `dispatch | dispatch non emergency | central dispatch | police dispatch |
     non emergency | non emergency dispatch | non emergency line | communications center |
     911 dispatch administrative | 911 center administrative | emergency communications |
@@ -130,7 +133,9 @@ const NAMES: Readonly<Record<ContactDesk, string>> = {
   fire_non_emergency: `fire | fire department | fire station | fire hall | fire house | firehouse |
     fire department non emergency | fire non emergency | fire chief | fire marshal | fire administration |
     fire prevention | fire rescue | fire and rescue | volunteer fire department | fire district |
-    fire protection district | fire inspector`,
+    fire protection district | fire inspector |
+    fire department administration | fire prevention bureau | fire department front desk |
+    fire prevention division`,
   fleet: `fleet | fleet maintenance | fleet services | vehicle maintenance`,
   food_service: `food service | food services | school nutrition | child nutrition | nutrition services |
     cafeteria | school meals | school lunch`,
@@ -151,7 +156,7 @@ const NAMES: Readonly<Record<ContactDesk, string>> = {
   human_resources: `human resources | personnel | personnel office | employment | jobs | job line |
     jobs line | hr | careers`,
   human_services: `human services | health and human services | department of human services |
-    family services | children and family services | community action | wic | wic office |
+    community action | wic | wic office |
     food assistance | food pantry | child support`,
   immunizations: `immunizations | immunization clinic | vaccinations | vaccine clinic`,
   information_technology: `information technology | it | technology | technology services |
@@ -202,7 +207,9 @@ const NAMES: Readonly<Record<ContactDesk, string>> = {
   police_non_emergency: `police | police department | police non emergency | police station |
     police administration | police front desk | police chief | chief of police | constable office |
     north precinct | south precinct | east precinct | west precinct | central precinct |
-    community policing | marshal office | town marshal | city marshal | animal and police services`,
+    community policing | marshal office | town marshal | city marshal | animal and police services |
+    police department non emergency | police department front desk |
+    police department administration | police desk`,
   police_records: `police records | police reports | accident reports | records bureau |
     police records bureau | police report`,
   pool: `swimming pool | pool | municipal pool | city pool | community pool | splash pad |
@@ -222,7 +229,8 @@ const NAMES: Readonly<Record<ContactDesk, string>> = {
     director of public safety | safety`,
   public_works: `public works | department of public works | dpw | public works director |
     superintendent of public works | director of public works | public services | service department |
-    works department | public works superintendent`,
+    works department | public works superintendent |
+    public works yard | public works administration | corporation yard`,
   purchasing: `purchasing | procurement | purchasing and procurement | bids | bids and contracts |
     contracts | purchasing agent`,
   recycling_trash: `recycling | trash | garbage | garbage and recycling | trash and recycling |
@@ -244,7 +252,8 @@ const NAMES: Readonly<Record<ContactDesk, string>> = {
   schools_office: `schools | school | school office | schools office | public schools | high school |
     middle school | elementary school | primary school | junior high school | school district |
     high school office | middle school office | elementary school office | school district office |
-    enrollment | school registration | student services | pupil services | student records`,
+    enrollment | school registration | student services | pupil services | student records |
+    enrollment center | registration office | central registration`,
   senior_center: `senior center | senior citizens center | seniors | senior citizens |
     adult day center | meals on wheels`,
   septic_permits: `septic | septic permits | on site sewage | wells and septic | septic inspections |
@@ -281,7 +290,8 @@ const NAMES: Readonly<Record<ContactDesk, string>> = {
   utilities: `utilities | utility | public utilities | utility office | utilities department |
     municipal utilities | utility services | utility customer service | utilities office | utility district`,
   utility_billing: `utility billing | water billing | water and sewer billing | utility bills | water bills |
-    billing | billing office | sewer billing | utility payments | water sewer billing`,
+    billing | billing office | sewer billing | utility payments | water sewer billing |
+    water billing office | utility billing office`,
   utility_outage: `power outage | power outages | power outage line | report an outage | outages |
     outage line | electric outage`,
   veterans_services: `veterans services | veterans service officer | veterans affairs | veterans |
@@ -331,7 +341,11 @@ function* formsOf(all: readonly string[], unit: UnitWords | null): Generator<str
     words = words.slice(2);
   }
   for (const bare of withoutUnitName(words, unit)) {
-    const cut = bare[0] === 'office' && bare[1] === 'of' ? bare.slice(2) : [...bare];
+    const cut =
+      /^(?:office|department|dept|division|bureau)$/.test(bare[0] ?? '') && bare[1] === 'of'
+        ? bare.slice(2)
+        : [...bare];
+    yield bare.join(' ');
     yield cut.join(' ');
     while (cut.length > 1 && TRAILING.test(cut.at(-1) ?? '')) {
       cut.pop();
@@ -372,8 +386,8 @@ for (const [desk, names] of Object.entries(NAMES) as [ContactDesk, string][]) {
   for (const name of names.split('|')) {
     const words = wordsOf(name);
     DESK_OF.set(words.join(' '), desk);
-    // One letter beside a number can stand for "home" or "cell".
-    for (const word of words.filter((part) => part.length > 1)) {
+    // One letter beside a number can stand for "home" or "cell", and a private word is no desk's.
+    for (const word of words.filter((part) => part.length > 1 && !isPrivateWord(part))) {
       DESK_WORDS.add(word);
     }
     DESK_SLUGS.add(words.join(''));

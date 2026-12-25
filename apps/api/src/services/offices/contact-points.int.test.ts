@@ -28,7 +28,8 @@ async function add(
     value: '(336) 555-2368',
     valueKeys: [],
     desk: 'main_office',
-    sourceUrl: 'https://town.example.test/contact',
+    sourceUrl: 'https://town.example.test/staff/jane-roe?phone=3365557009',
+    sourcePage: 'https://town.example.test/contact',
     checkedAt: '2026-12-20',
     confirmation: 'confirmed',
     ...values,
@@ -39,6 +40,8 @@ async function pointsOf(officeId: string): Promise<OfficeDetail['contactPoints']
   const response = await testApp.request.get(`/v1/offices/${officeId}`);
   const text = await response.text();
   expect(response.status, text.slice(0, 300)).toBe(200);
+  // The source as the file gave it can name a person: only the page made of it is sent.
+  expect(text).not.toContain('jane-roe');
   return OfficeDetailSchema.parse(JSON.parse(text)).contactPoints;
 }
 

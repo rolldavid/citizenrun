@@ -1,4 +1,4 @@
-import { deskNamed } from './contact-desks.ts';
+import { DESK_WORDS, deskNamed } from './contact-desks.ts';
 import { STATE_NAMES, isPlainLatin, plainText, unitWords, wordsOf } from './contact-text.ts';
 import type { UnitWords } from './contact-text.ts';
 
@@ -87,7 +87,7 @@ const SIDE = '(?:n|s|e|w|ne|nw|se|sw)';
 const NUMBER =
   '(?:\\d{1,6}[a-z]?|\\d{1,5} \\d{1,4}|\\d{1,5} 1 2|[nsew]\\d{1,5}(?: ?[nsew]\\d{1,5})?)';
 const NAME =
-  '(?:martin luther king(?: jr)?|dr martin luther king(?: jr)?|(?:[a-z0-9]+)(?: [a-z0-9]+)?)';
+  '(?:(?:old|new|upper|lower|little|big) ){0,2}(?:martin luther king(?: jr)?|dr martin luther king(?: jr)?|(?:[a-z0-9]+)(?: [a-z0-9]+)?)';
 const NUMBERED_ROAD =
   '(?:old )?(?:(?:us|state|county|farm to market|fm|sr|cr|sh|[a-z]{2}) )?(?:hwy|rte|rd|fm|cr|sr|us|nc|state) ?\\d{1,4}[a-z]?';
 const STREET = new RegExp(
@@ -104,20 +104,21 @@ const PUBLIC_BUILDING =
   /^(?:(?:town|city|village|borough|township|county|municipal|civic|memorial) hall|(?:town|city|village|borough|township|county|municipal|government|civic|administration|administrative|public safety|public works) (?:center|bldg|complex|annex)|municipal (?:center|complex)|memorial bldg|(?:county )?courthouse(?: annex)?|(?:county )?court house|statehouse|state house|(?:state )?capitol|police (?:station|department)|fire (?:station|hall|house|department)(?: \d{1,2})?|firehouse|(?:public|town|city|county|village|branch) library|(?:community|senior|recreation) center)$/;
 /** The same at the end of a building's own name: "Robert Byrd Courthouse". The name is not kept. */
 const NAMED_BUILDING =
-  /^(?:[a-z]+ ){1,5}(?:courthouse|(?:city|town|village|borough|county) hall|(?:municipal|county|administration|government) (?:bldg|center))$/;
+  /^(?!.*\b(?:to|from|of|at|the|for|by|near|outside|behind|past|after|beyond|beside|opposite|no|not|on|in|and|or|build|closed|old|former)\b)(?:[a-z]+ ){1,5}(?:courthouse|(?:city|town|village|borough|county) hall|(?:municipal|county|administration|government) (?:bldg|center))$/;
 /** Streets that a town hall alone stands on: "1 City Hall Plaza". */
 const PUBLIC_STREET = /^\d+ (?:(?:city|town|village) hall(?: (?:plz|sq))?|government center)$/;
 const OFFICE_BUILDING =
-  /^(?:(?:town|city|village|borough|township|county|municipal|district|administrative|administration|school|school district|water|utility|clerks?|main|business) (?:offices?|office bldg)|(?:public works|water|highway|road|street|parks|utility|utilities) (?:department|dept|garage|shop)|office|offices)$/;
+  /^(?:(?:town|city|village|borough|township|county|municipal|district|administrative|administration|school|school district|water|utility|clerks?|main|business) (?:offices?|office bldg)|(?:public works|water|highway|road|street|parks|utility|utilities) (?:department|dept|garage|shop)|public works|office|offices)$/;
 
 const short = (word: string): string => SHORT_FORMS[word] ?? word;
 /** The words of a part of an address, in their short forms. */
-export const addressWords = (text: string): string[] =>
-  wordsOf(
-    text
-      .replace(/\b[pP]\.? ?[oO]\.?(?= ?(?:box|drawer))/gi, 'po')
-      .replace(/(\d)\s?(?:1\/2|½)/, '$1 1 2'),
-  ).map(short);
+export const addressWords = (text: string): string[] => wordsOf(joinedForms(text)).map(short);
+/** A text whose "P.O." and "1/2" are words. */
+function joinedForms(text: string): string {
+  return text
+    .replace(/\b[pP]\.? ?[oO]\.?(?= ?(?:box|drawer))/gi, 'po')
+    .replace(/(\d)\s?(?:1\/2|½)/, '$1 1 2');
+}
 
 const STATE_CODE = new Map(
   Object.entries(STATE_NAMES).flatMap(([code, name]) => [
@@ -326,96 +327,226 @@ export function addressText(parts: AddressParts): string {
   return `${[...line, parts.town].join(', ')}, ${parts.state}${parts.zip === null ? '' : ` ${parts.zip}`}`;
 }
 
-/** The street and the box as takedowns and other rows know them: no room, no town, no ZIP code. */
+/** Words of a street that are written or left out: its side, its type, and what a numbered road is called. */
+const STREET_WORDING = new RegExp(
+  `^(?:${SIDE}|${TYPE}|dr|jr|old|us|state|county|co|farm|to|market|fm|cr|sr|sh)$`,
+);
+const NUMBERED_WORDING = /^(?:[a-z]{2}|hwy|rte|rd|state|county|trunk|old)$/;
+
+/** A street as takedowns compare it: its house number and the core of its name, or its road's number. */
+function streetKey(street: string): string {
+  const [house = '', ...all] = street
+    .toLowerCase()
+    .replace(/\bmartin luther king\b/, 'mlk')
+    .split(' ');
+  const number = /^\d+/.exec(house)?.[0].replace(/^0+(?=\d)/, '') ?? house;
+  const road = all.find((word) => /^\d{1,4}[a-z]?$/.test(word));
+  if (road !== undefined && all.some((word) => NUMBERED_WORDING.test(word))) {
+    return `street ${number} ${road.replace(/^0+(?=\d)/, '')}`;
+  }
+  // "14 A Elm St", "14 1/2 Elm St": the letter and the half belong to the house.
+  const core = all.filter(
+    (word, at) =>
+      !STREET_WORDING.test(word) && !/^\d$/.test(word) && !(at === 0 && /^[a-z]$/.test(word)),
+  );
+  // A name written as one word or two, and with or without its last "s", is one street.
+  const name = (core.length === 0 ? all : core)
+    .join('')
+    .replace(/^old(?=.{3})/, '')
+    .replace(/(?<=.{3})s$/, '');
+  return `street ${number} ${name}`;
+}
+
+/**
+ * The street and the box as takedowns and other rows know them: no room, no town, no ZIP code, and none
+ * of the ways to write a street. Two streets that differ only in those are one: a takedown may hold too
+ * much, and never too little.
+ */
 export function addressKeys(parts: AddressParts): string[] {
+  const box = parts.box
+    ?.toLowerCase()
+    .replace(/^po box /, '')
+    .replace(/^0+(?=\d)/, '')
+    .replace(/(?<=\d) ?[a-z]$/, '');
   return [
-    ...(parts.street === null ? [] : [`street ${parts.street.toLowerCase()}`]),
-    ...(parts.box === null ? [] : [parts.box.toLowerCase()]),
+    ...(parts.street === null ? [] : [streetKey(parts.street)]),
+    ...(box === undefined ? [] : [`po box ${box}`]),
   ];
 }
 
-const BETWEEN = new Set([
+/** One word of a quote with what stands before it. */
+type Token = { readonly word: string; readonly gap: 'none' | 'space' | 'comma' | 'mark' | 'stop' };
+
+const ABBREVIATION =
+  /^(?:[a-z]|st|ave|av|rd|blvd|dr|ln|ct|pl|sq|hwy|rte|rt|ste|rm|bldg|fl|dept|twp|co|cty|ne|nw|se|sw|no|mt|ft|jr|govt|mun|admin)$/;
+
+/** The words of a quote and the marks between them: a stop ends what a building can vouch for. */
+function tokensOf(quote: string): Token[] {
+  const text = plainText(joinedForms(quote)).replace(/'s\b/g, '').replace(/'/g, '');
+  const tokens: Token[] = [];
+  let end = 0;
+  let last = '';
+  for (const found of text.matchAll(/[a-z0-9]+/g)) {
+    const between = text.slice(end, found.index);
+    const marks = ABBREVIATION.test(last) ? between.replace(/^\./, '') : between;
+    const gap = /[.;|•·!?()[\]{}/*…]/.test(marks)
+      ? 'stop'
+      : /[^\s,]/.test(marks)
+        ? 'mark'
+        : /[,\n]/.test(marks)
+          ? 'comma'
+          : 'space';
+    tokens.push({ word: short(found[0]), gap: tokens.length === 0 ? 'none' : gap });
+    last = found[0];
+    end = found.index + found[0].length;
+  }
+  return tokens;
+}
+
+/** Words that may stand directly before a building: "Visit us at Town Hall, 201 S Main St". */
+const INTRODUCES = new Set([
   'at',
-  'located',
-  'is',
-  'address',
-  'location',
+  'the',
+  'our',
+  'new',
   'visit',
+  'contact',
+  'call',
+  'us',
+  'located',
+  'office',
+  'offices',
+  'address',
+  'mailing',
   'physical',
   'street',
-  'st',
-  'mailing',
-  'and',
-  'the',
+  'location',
+  'meetings',
+  'meeting',
+  'held',
+  'are',
+  'is',
+  'in',
+  'phone',
+  'fax',
 ]);
-/** Words that make a building before a street somebody else's: "mail for Town Hall: 14 Elm St". */
-const ABOUT = new Set([
-  'for',
-  'to',
-  'behind',
-  'near',
-  'opposite',
-  'across',
-  'from',
-  'not',
-  'no',
-  'beside',
-  'by',
-  'instead',
-  'with',
-  'closed',
-  'former',
-  'old',
-]);
+/** Words that say where something lies from a building: "keys to Town Hall", "after Town Hall". */
+const SMALL_WORDS = /^(?:of|after|on|for|to|by|from|with|and)$/;
+/** Words that make a building before a street no proof, wherever they stand in its sentence. */
+const DENIES = /^(?:no|not|none|never|closed|instead|until|unless|former)$/;
 
-/** The building the quote names directly before the street; null for none. */
-export function buildingBeside(
-  quote: string,
-  street: string,
+/** True when the words before a building in its sentence say nothing else of it: not "keys to Town Hall". */
+function isIntroduced(
+  tokens: readonly Token[],
+  start: number,
+  names: readonly (readonly string[])[],
+) {
+  for (let at = start; at > 0 && tokens[at]?.gap !== 'stop'; at -= 1) {
+    if (DENIES.test(tokens[at - 1]?.word ?? '')) {
+      return false;
+    }
+  }
+  let at = start;
+  while (at > 0 && tokens[at]?.gap === 'space') {
+    const own = names.find((name) => endsWith(tokens, at, name));
+    const word = tokens[at - 1]?.word ?? '';
+    if (own !== undefined) {
+      at -= own.length;
+    } else if (
+      INTRODUCES.has(word) ||
+      /^\d+$/.test(word) ||
+      (DESK_WORDS.has(word) && !SMALL_WORDS.test(word))
+    ) {
+      at -= 1;
+    } else {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** True when `words` are the last ones before `end`, with nothing but spaces between them. */
+const endsWith = (tokens: readonly Token[], end: number, words: readonly string[]): boolean =>
+  words.length > 0 &&
+  end >= words.length &&
+  words.every((word, index) => {
+    const token = tokens[end - words.length + index];
+    return token?.word === word && (index === 0 || token.gap === 'space');
+  });
+
+/** The kind of building that `words` of a quote are, a named one only when nothing stands before its name. */
+function buildingAt(
+  tokens: readonly Token[],
+  from: number,
+  to: number,
   unit: UnitWords,
 ): 'public' | 'office' | null {
-  const words = addressWords(quote);
-  const wanted = street.toLowerCase().split(' ');
-  let best: 'public' | 'office' | null = null;
-  for (let at = 0; at + wanted.length <= words.length; at += 1) {
-    if (!wanted.every((word, index) => words[at + index] === word)) {
+  const part = tokens.slice(from, to);
+  if (from < 0 || part.slice(1).some(({ gap }) => gap !== 'space')) {
+    return null;
+  }
+  const words = part.map(({ word }) => word);
+  const kind = buildingNamed(words, unit);
+  return kind === null && part[0]?.gap !== 'space' && NAMED_BUILDING.test(words.join(' '))
+    ? 'public'
+    : kind;
+}
+
+const LONGEST_BUILDING = 7;
+
+/**
+ * The building the quote names as the one at the street of an address; null for none. Only a comma or
+ * a line break may stand between the two, so that a building of another sentence, or before another
+ * label, vouches for nothing. One behind the street counts when the address itself names it there.
+ */
+export function buildingBeside(
+  quote: string,
+  parts: Pick<AddressParts, 'street' | 'box' | 'building'>,
+  unit: UnitWords,
+): 'public' | 'office' | null {
+  const tokens = tokensOf(quote);
+  const street = (parts.street ?? '').toLowerCase().split(' ');
+  const box = (parts.box ?? '').toLowerCase().split(' ');
+  const names = unit.names.map((name) => name.map(short));
+  const isClose = (at: number): boolean => /^(?:comma|space)$/.test(tokens[at]?.gap ?? '');
+  const kinds = new Set<'public' | 'office' | null>();
+  for (let at = 0; at + street.length <= tokens.length; at += 1) {
+    if (!street.every((word, index) => tokens[at + index]?.word === word)) {
       continue;
     }
     let end = at;
-    // "Town Hall, PO Box 88, 201 S Main St"
-    if (/^\d{1,6}$/.test(words[end - 1] ?? '') && words[end - 2] === 'box') {
-      end -= words[end - 3] === 'po' ? 3 : 2;
+    // "Town Hall, PO Box 88, 201 S Main St", when the address has the box too.
+    if (parts.box !== null && isClose(end) && endsWith(tokens, end, box)) {
+      end -= box.length;
     }
-    while (end > 0 && BETWEEN.has(words[end - 1] ?? '')) {
-      end -= 1;
-    }
-    const names = unit.names.map((name) => name.map(short));
-    const own = names.find(
-      (name) =>
-        name.length > 0 &&
-        end >= name.length &&
-        name.every((word, index) => words[end - name.length + index] === word),
-    );
-    const ends =
-      own === undefined
-        ? [end]
-        : [end, end - own.length - (words[end - own.length - 1] === 'of' ? 1 : 0)];
-    for (const stop of ends) {
-      for (let length = 1; length <= 4 && length <= stop; length += 1) {
-        const kind = buildingNamed(words.slice(stop - length, stop), unit);
-        const before =
-          words
-            .slice(0, stop - length)
-            .filter((word) => word !== 'the')
-            .at(-1) ?? '';
-        if (kind !== null && !ABOUT.has(before)) {
-          best = best === 'public' ? 'public' : kind;
+    const own = names.find((name) => isClose(end) && endsWith(tokens, end, name));
+    for (const stop of own === undefined ? [end] : [end, end - own.length]) {
+      for (let from = stop - 1; isClose(stop) && from >= stop - LONGEST_BUILDING; from -= 1) {
+        const kind = buildingAt(tokens, from, stop, unit);
+        if (kind !== null && isIntroduced(tokens, from, names)) {
+          kinds.add(kind);
         }
       }
     }
+    const behind = at + street.length;
+    for (
+      let to = behind + 1;
+      parts.building !== null && isClose(behind) && to <= tokens.length;
+      to += 1
+    ) {
+      const next = tokens[to];
+      const ends =
+        next === undefined || (/^(?:comma|stop)$/.test(next.gap) && !/^\d/.test(next.word));
+      if (to - behind <= LONGEST_BUILDING && ends) {
+        kinds.add(buildingAt(tokens, behind, to, unit));
+      }
+    }
   }
-  return best;
+  return kinds.has('public') ? 'public' : kinds.has('office') ? 'office' : null;
 }
+
+/** True for a street that a public building alone stands on: "1 City Hall Plaza". */
+export const isPublicStreet = (street: string): boolean => PUBLIC_STREET.test(street.toLowerCase());
 
 /** True when a quote holds the street and the box of an address. */
 export function holdsAddress(quote: string, parts: AddressParts): boolean {

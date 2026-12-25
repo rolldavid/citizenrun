@@ -11,6 +11,7 @@ import {
   isRefusedContactPoint,
 } from './contact-points.ts';
 import type { BContactPoint, ContactPointProblem, ContactUnit } from './contact-points.ts';
+import { FORMS_UNIT } from './contact-forms.fixtures.ts';
 import { RULES, TOWN, UNIT_KEY, point, readRow, unitOf } from './contact-rows.fixtures.ts';
 import type { PointChange } from './contact-rows.fixtures.ts';
 import { unitCore, unitWords } from './contact-text.ts';
@@ -199,7 +200,8 @@ describe('what proves a contact point', () => {
   it('is a public building beside a street', () => {
     const at = (quote: string): string => value(address('14 Elm St, Fixture, NC 27000', quote));
     expect(at('Town Hall, 14 Elm Street, Fixture')).toBe('14 Elm St, Fixture, NC 27000');
-    expect(at('Town office: 14 Elm Street, Fixture')).toBe('14 Elm St, Fixture, NC 27000');
+    expect(at('Town office, 14 Elm Street, Fixture')).toBe('14 Elm St, Fixture, NC 27000');
+    expect(at('Town office: 14 Elm Street, Fixture')).toBe('no_public_building');
     expect(at('14 Elm Street, Fixture')).toBe('no_public_building');
     expect(at('Mail for Town Hall: 14 Elm Street')).toBe('no_public_building');
     const directory = { website: null };
@@ -216,6 +218,49 @@ describe('what proves a contact point', () => {
     expect(value({ source_url: 'https://town.example.test/tibbets' }, unit)).toBe('person_named');
     expect(value({ quote: 'Wells and septic 336-555-2368' }, unit)).toBe('(336) 555-2368');
     expect(value({ quote: 'Clerk Wells 336-555-2368' }, unit)).toBe('person_named');
+  });
+});
+
+describe('the source of a contact point', () => {
+  const pageOf = (source_url: string, unit: Partial<ContactUnit> = {}): string => {
+    const row = read({ source_url }, unit);
+    return typeof row === 'string' ? row : row.source_page;
+  };
+
+  it('is shown whole only when every part of its address is a known word', () => {
+    expect(pageOf('https://www.town.example.test/departments/town-clerk')).toBe(
+      'https://www.town.example.test/departments/town-clerk',
+    );
+    expect(pageOf('https://town.example.test/clerk/roe')).toBe('https://www.town.example.test/');
+    expect(pageOf('https://town.example.test/contact?id=12')).toBe(
+      'https://www.town.example.test/',
+    );
+    expect(pageOf('https://town.example.test/5552368')).toBe('https://www.town.example.test/');
+    expect(pageOf('https://library.town.example.test/hours')).toBe(
+      'https://library.town.example.test/hours',
+    );
+    expect(pageOf('https://roe.town.example.test/contact')).toBe('https://www.town.example.test/');
+    const county = { countyWebsite: 'https://www.county.example.test/' };
+    expect(pageOf('https://county.example.test/towns/roe', county)).toBe(
+      'https://www.county.example.test/',
+    );
+    expect(pageOf('https://elections.nc.gov/x1')).toBe('https://elections.nc.gov/');
+    expect(pageOf('https://roe.fixturenc.gov/contact')).toBe('https://fixturenc.gov/');
+  });
+
+  it('is no other body below its state’s name, and no candidate’s site', () => {
+    expect(pageOf('https://roe.nc.gov/contact')).toBe('source_not_official');
+    expect(pageOf('https://fixture.nc.gov/contact')).toBe('https://fixture.nc.gov/contact');
+    const website = 'https://roeforclerk.example.test/';
+    expect(pageOf(website, { website })).toBe('source_not_official');
+  });
+
+  it('is no page of an election, but for the elections desk', () => {
+    const source_url = 'https://town.example.test/elections/office';
+    expect(read({ source_url })).toBe('campaign');
+    const elections = { source_url, label: 'elections', quote: 'Elections 336-555-2368' };
+    expect(value(elections)).toBe('(336) 555-2368');
+    expect(value({ ...elections, source_url: `${source_url}/candidates` })).toBe('campaign');
   });
 });
 
@@ -274,6 +319,128 @@ describe('the keys of a takedown', () => {
   });
 });
 
+describe('one contact in its many spellings', () => {
+  const keysOf = (change: PointChange): string[] => {
+    const stored = read(change, FORMS_UNIT);
+    if (typeof stored === 'string') {
+      throw new Error(`${stored}: ${change.value ?? ''}`);
+    }
+    return contactTakedownKeys(UNIT_KEY, {
+      source_key: 'fixture',
+      kind: change.kind ?? 'phone',
+      value_keys: stored.value_keys,
+    }).slice(1);
+  };
+  const at = (street: string): PointChange =>
+    address(`${street}, Fixture, NC 27000`, `Town Hall, ${street}, Fixture`);
+  const link =
+    (kind: 'contact_page' | 'meeting_link' | 'social_account') =>
+    (text: string): PointChange => ({ kind, value: text, label: 'website', quote: 'Contact' });
+  const hours = (text: string): PointChange => ({
+    kind: 'hours',
+    label: 'office hours',
+    value: text,
+    quote: `Hours: ${text}`,
+  });
+  const page = 'https://town.example.test';
+  const cases: [string, (text: string) => PointChange, string[]][] = [
+    [
+      'a street',
+      at,
+      [
+        '14 E Elm St',
+        '14 Elm Street',
+        '014 Elm St',
+        '14 Elm St E',
+        '14A Elm St',
+        '14 A Elm St',
+        '14 Elm Ave',
+      ],
+    ],
+    [
+      'a county road',
+      at,
+      [
+        '4410 County Road 12',
+        '4410 CR 12',
+        '4410 Co Rd 12',
+        '4410 Co. Road 12',
+        '4410 County Highway 12',
+        '4410 Rd 12',
+      ],
+    ],
+    [
+      'a national road',
+      at,
+      [
+        '5000 US Highway 9',
+        '5000 US 9',
+        '5000 US-9',
+        '5000 Highway 9',
+        '5000 US Hwy. 9 N',
+        '5000 N US Route 9',
+      ],
+    ],
+    [
+      'a state road',
+      at,
+      ['120 State Route 7', '120 SR 7', '120 NC 7', '120 NC Highway 7', '120 Hwy 7', '120 Route 7'],
+    ],
+    [
+      'a street of a long name',
+      at,
+      [
+        '8 Martin Luther King Jr Blvd',
+        '8 Dr Martin Luther King Jr Blvd',
+        '8 Martin Luther King Blvd',
+        '8 MLK Blvd',
+      ],
+    ],
+    ['a saint', at, ['9 Saint Mary St', '9 St Mary St', '9 St. Marys St', '9 St. Mary’s St']],
+    ['a name in two words', at, ['9 Old Mill Rd', '9 Oldmill Rd', '9 Mill Rd']],
+    ['a box', at, ['PO Box 12', 'P.O. Box 012', 'POB 12', 'PO Drawer 12', 'PO Box 12-A']],
+    [
+      'a page',
+      link('contact_page'),
+      [
+        `${page}/contact`,
+        'https://www.town.example.test/Contact/',
+        `${page}/contact-us`,
+        `${page}/contact.html`,
+        `${page}/index.php/contact`,
+        `${page}/en/contact/index.html`,
+      ],
+    ],
+    [
+      'an account',
+      link('social_account'),
+      ['https://www.facebook.com/fixturetown', 'https://m.facebook.com/Fixture.Town/?ref=x'],
+    ],
+    ['hours', hours, ['Mon-Fri 8-5', 'Monday - Friday 8:00 AM - 5:00 PM', 'By appointment only']],
+  ];
+  for (const [what, change, spellings] of cases) {
+    it(`is taken down once for all: ${what}`, () => {
+      const [first = [], ...others] = spellings.map((text) => keysOf(change(text)));
+      for (const [index, keys] of others.entries()) {
+        expect(
+          keys.some((key) => first.includes(key)),
+          spellings[index + 1],
+        ).toBe(true);
+      }
+    });
+  }
+
+  it('is one page as a meeting link and as a contact page, and another page is another', () => {
+    const [meetings, contact] = ['meetings', 'contact'].map((name) =>
+      keysOf(link('contact_page')(`${page}/${name}`)),
+    );
+    expect(keysOf(link('meeting_link')(`${page}/meetings`))).toEqual(meetings);
+    expect(contact).not.toEqual(meetings);
+    expect(keysOf(at('14 Oak St'))).not.toEqual(keysOf(at('14 Elm St')));
+    expect(keysOf(at('15 Elm St'))).not.toEqual(keysOf(at('14 Elm St')));
+  });
+});
+
 describe('a stored contact point', () => {
   it('is refused by the rules of today for its value or its source', () => {
     const refusedNow = (row: Partial<Parameters<typeof isRefusedContactPoint>[0]>): boolean =>
@@ -281,6 +448,7 @@ describe('a stored contact point', () => {
         {
           kind: 'phone',
           value: '(336) 555-2368',
+          desk: 'main_office',
           source_url: 'https://town.example.test/',
           ...row,
         },
