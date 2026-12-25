@@ -171,35 +171,38 @@ function taggedPosts(): Row[] {
   ].map((tags) => ({ ...row, post: { ...row.post, post: { ...row.post.post, tags } } }));
 }
 
-it('every link and button of every card is named by the words it shows', () => {
-  const rows: Row[] = [
-    ...taggedPosts(),
-    ...[
-      homeFeed,
-      homeLongText,
-      homeAllUnknown,
-      homeNoLocation,
-      homeConfirmDistricts,
-      homeItemVideo,
-      homeItemRepost,
-      homeItemOfficeShare,
-      homeItemRunAgainst,
-      homeItemSleeperWin,
-      homeItemResults,
-      homeItemDeadline,
-      homeItemNewFiling,
-      homeItemIssueSpotlight,
-      homeItemPaidOffices,
-      homeItemNationwideStory,
-      homeItemSuggestions,
-      homeFeedOfficeSuggestion,
-    ].flatMap((state) => state.data.items),
-  ];
-  for (const [width, height] of [
-    [360, 740],
-    [1440, 900],
-  ] as const) {
-    cleanup();
+/** The links and buttons of a card. */
+const CONTROLS = 'a[href], button, [role="link"], [role="button"]';
+
+it.each([
+  [360, 740],
+  [1440, 900],
+])(
+  'every link and button of every card is named by the words it shows at %i x %i',
+  (width, height) => {
+    const rows: Row[] = [
+      ...taggedPosts(),
+      ...[
+        homeFeed,
+        homeLongText,
+        homeAllUnknown,
+        homeNoLocation,
+        homeConfirmDistricts,
+        homeItemVideo,
+        homeItemRepost,
+        homeItemOfficeShare,
+        homeItemRunAgainst,
+        homeItemSleeperWin,
+        homeItemResults,
+        homeItemDeadline,
+        homeItemNewFiling,
+        homeItemIssueSpotlight,
+        homeItemPaidOffices,
+        homeItemNationwideStory,
+        homeItemSuggestions,
+        homeFeedOfficeSuggestion,
+      ].flatMap((state) => state.data.items),
+    ];
     setViewport(width, height);
     // One cell takes one row after another, as the list hands a cell on.
     const view = renderWithProviders(<Item row={rows[0] as Row} />);
@@ -207,10 +210,9 @@ it('every link and button of every card is named by the words it shows', () => {
     let tagged = 0;
     for (const row of rows) {
       view.rerender(<Item row={row} />);
-      for (const control of [
-        ...screen.queryAllByRole('link'),
-        ...screen.queryAllByRole('button'),
-      ]) {
+      // Found by selector: a search by role reads the style of every element, for every row.
+      for (const control of view.container.querySelectorAll(CONTROLS)) {
+        if (control.closest('[aria-hidden="true"]') !== null) continue;
         const name = control.getAttribute('aria-label') ?? control.textContent;
         expect(wordsOf(name), row.kind).toContain(wordsOf(control.textContent));
         // A space between two parts is as high as the box they share: a card scrolled part-way
@@ -228,8 +230,8 @@ it('every link and button of every card is named by the words it shows', () => {
     }
     expect(spaces).toBeGreaterThan(0);
     expect(tagged).toBe(1);
-  }
-});
+  },
+);
 
 it('exposes the visibility controls in order and closes the menu before acting', () => {
   const row = data.items.find((item) => item.kind === 'office');
