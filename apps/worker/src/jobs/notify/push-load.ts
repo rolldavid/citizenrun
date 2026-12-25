@@ -1,4 +1,4 @@
-import { targetSchemaFor } from '@citizenrun/db';
+import { periodLinkWithdrawnSql, targetSchemaFor } from '@citizenrun/db';
 import type { Db, FlagReader } from '@citizenrun/db';
 import {
   BRAND,
@@ -410,8 +410,9 @@ type MoneyFacts = { totalReceiptsCents: number; asOf: string };
 
 /**
  * The cycle totals of the `new_money` rows, read when sending under the funding switch, the scope's
- * loaded cycles and the holds in force: a total that is no longer covered, or whose person's
- * finance link is held, is absent, so its row is not pushed. The as-of date is the period's
+ * loaded cycles and the holds and overrides in force: a total that is no longer covered, whose
+ * person's finance link is held, or whose period's link is withdrawn, is absent, so its row is not
+ * pushed. The as-of date is the period's
  * `through`, else the day the total was checked. The alert's marked statement (INV-85).
  */
 async function loadMoneyFacts(
@@ -423,7 +424,8 @@ async function loadMoneyFacts(
   if (rows.length === 0 || !(await switchOn(flags, 'funding_on'))) {
     return new Map();
   }
-  // index: money_person_cycles_person_key, money_scopes_scope_key, record_holds_active_person
+  // index: money_person_cycles_person_key, money_scopes_scope_key, record_holds_active_person,
+  // finance_filer_links_person, record_overrides_one_target
   const found = await db.execute<{
     person_id: string;
     scope: string;
@@ -444,7 +446,8 @@ async function loadMoneyFacts(
         where not exists (
           select 1 from record_holds h
           where h.status = 'active' and h.target_type = 'finance_link'
-            and h.person_id = pc.person_id)`,
+            and h.person_id = pc.person_id)
+          and not ${periodLinkWithdrawnSql('pc')}`,
     'objects',
   );
   return new Map(

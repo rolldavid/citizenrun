@@ -3,6 +3,7 @@ import {
   insertCandidacy,
   insertDataBundle,
   insertElection,
+  insertFinanceFilerLink,
   insertFollow,
   insertJurisdiction,
   insertMoneyPersonCycle,
@@ -11,6 +12,7 @@ import {
   insertOfficeholder,
   insertPerson,
   insertRecordHold,
+  insertRecordOverride,
   insertUser,
 } from '@citizenrun/db/testing';
 import { sql } from 'drizzle-orm';
@@ -178,6 +180,35 @@ describe('moneyRecipients', () => {
     expect(await readMoneyOffices(db, { bundleId, scope: 'federal', now: NOW })).toEqual([]);
     await insertMoneyScope(db);
     expect(await readMoneyOffices(db, { bundleId, scope: 'federal', now: NOW })).toEqual([]);
+  });
+
+  it('a withdrawn finance link yields nothing, and no older period stands in', async () => {
+    const db = getTestDb();
+    await insertMoneyScope(db, { cycles: [2024, CYCLE] });
+    const seat = await office();
+    const holder = await person('Fixture Holder');
+    await insertMoneyPersonCycle(db, {
+      person: { id: holder.id, sourceKey: holder.sourceKey },
+      cycle: 2024,
+      coverage: 'covered',
+      totalReceiptsCents: 1_000,
+    });
+    await insertOfficeholder(db, { personId: holder.id, officeId: seat });
+    await follower(seat);
+    const bundleId = await bundleOf([holder.id]);
+    const link = await insertFinanceFilerLink(db, {
+      person: { id: holder.id, sourceKey: holder.sourceKey },
+      cycle: CYCLE,
+      fecCandidateId: 'H6ZZ00001',
+    });
+    const read = () => readMoneyOffices(db, { bundleId, scope: 'federal', now: NOW });
+    expect(await read()).toEqual([{ officeId: seat, personId: holder.id, cycle: CYCLE }]);
+    await insertRecordOverride(db, {
+      targetType: 'finance_link',
+      targetKey: link.sourceKey,
+      value: { target_type: 'finance_link', action: 'withdraw' },
+    });
+    expect(await read()).toEqual([]);
   });
 
   it("another scope's list reads nothing", async () => {

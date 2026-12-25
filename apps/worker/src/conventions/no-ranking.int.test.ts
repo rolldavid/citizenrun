@@ -332,7 +332,7 @@ const VOTE_MARKER = '/* alert-new-vote */';
 const MONEY_MARKER = '/* alert-new-money */';
 // The tables each branch may read: the vote, its measure and label, the body's stage and its
 // scope's lists (the Record section's visibility), and the holds; the cycle totals, the scope's
-// loaded cycles and the holds.
+// loaded cycles, the holds, and the withdrawn campaign links.
 const VOTE_TABLES = [
   'roll_calls',
   'member_votes',
@@ -343,7 +343,13 @@ const VOTE_TABLES = [
   'record_holds',
   'record_overrides',
 ];
-const MONEY_TABLES = ['money_person_cycles', 'money_scopes', 'record_holds'];
+const MONEY_TABLES = [
+  'money_person_cycles',
+  'money_scopes',
+  'record_holds',
+  'finance_filer_links',
+  'record_overrides',
+];
 
 /** The feature tables a statement names, as the capture matches them. */
 function featureTablesOf(statement: string): string[] {
