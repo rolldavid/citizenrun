@@ -177,6 +177,8 @@ describe('VA pilot expansion', () => {
       ['2027-11-02', 'general', null],
     ]);
     expect(electionLines(slugOf(HENRICO, 'county-row-other'))).toEqual([
+      ['2031-06-17', 'primary', 'democratic'],
+      ['2031-06-17', 'primary', 'republican'],
       ['2031-11-04', 'general', null],
     ]);
   });
@@ -222,8 +224,10 @@ describe('VA pilot expansion', () => {
     expect(primaries.map((e) => [e.election_date, e.party])).toEqual([
       ['2026-08-04', 'democratic'],
       ['2026-08-04', 'republican'],
+      ['2032-06-15', 'democratic'],
+      ['2032-06-15', 'republican'],
     ]);
-    for (const primary of primaries) {
+    for (const primary of primaries.filter((e) => e.election_date.startsWith('2026-'))) {
       expect(
         tracksOf(run, primary.source_key).map((t) => [
           t.track,

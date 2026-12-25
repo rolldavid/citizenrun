@@ -531,19 +531,19 @@ describe('Florida, the merged template', () => {
   it('elections follow the schedules', () => {
     const statewide = capture('statewide');
     // Art. IV, s. 5(a): the Governor and Cabinet in 2026 (2030 is past the window).
-    expect(datesOf(statewide, STATE, 'Governor of Florida')).toEqual([
-      ...Y2026,
+    const y2030 = [
+      '2030-08-20 primary democratic',
+      '2030-08-20 primary republican',
       '2030-11-05 general null',
-    ]);
+    ];
+    const noParty2030 = ['2030-08-20 primary null', '2030-11-05 general null'];
+    expect(datesOf(statewide, STATE, 'Governor of Florida')).toEqual([...Y2026, ...y2030]);
     const refSlug = (district: string) =>
       statewideUnits.knownRefs.find((r) => r.district_key === district)?.slug ?? '';
     // Art. III, s. 15: odd Senate districts in 2028, even ones in 2026; the House and Congress
     // every even year.
     expect(dates(statewide, refSlug('tiger:sldu:12001'))).toEqual(Y2028);
-    expect(dates(statewide, refSlug('tiger:sldu:12002'))).toEqual([
-      ...Y2026,
-      '2030-11-05 general null',
-    ]);
+    expect(dates(statewide, refSlug('tiger:sldu:12002'))).toEqual([...Y2026, ...y2030]);
     expect(dates(statewide, refSlug('tiger:sldl:12001'))).toEqual([...Y2026, ...Y2028]);
     expect(dates(statewide, refSlug('tiger:cd:1201'))).toEqual([...Y2026, ...Y2028]);
 
@@ -554,12 +554,12 @@ describe('Florida, the merged template', () => {
     expect(datesOf(counties, LIBERTY_COUNTY, 'Liberty County Sheriff')).toEqual(Y2028);
     expect(datesOf(counties, LIBERTY_COUNTY, 'Liberty County Commissioner, District 2')).toEqual([
       ...Y2026,
-      '2030-11-05 general null',
+      ...y2030,
     ]);
     expect(datesOf(counties, MIAMI_DADE_COUNTY, 'Miami-Dade County Mayor')).toEqual(NO_PARTY_2028);
     expect(
       datesOf(counties, MIAMI_DADE_COUNTY, 'Miami-Dade County Commissioner, District 2'),
-    ).toEqual([...NO_PARTY_2026, '2030-08-20 primary null']);
+    ).toEqual([...NO_PARTY_2026, ...noParty2030]);
 
     // Municipal: each charter sets its own election day; no contest is computed (D-330).
     const municipal = capture('municipal');
@@ -573,7 +573,7 @@ describe('Florida, the merged template', () => {
     ).toEqual(NO_PARTY_2028);
     expect(
       datesOf(schools, DADE_SCHOOLS, 'Dade County School District Member, District 2'),
-    ).toEqual([...NO_PARTY_2026, '2030-08-20 primary null']);
+    ).toEqual([...NO_PARTY_2026, ...noParty2030]);
     expect(
       datesOf(schools, LIBERTY_SCHOOLS, 'Liberty County School District Superintendent of Schools'),
     ).toEqual(Y2028);

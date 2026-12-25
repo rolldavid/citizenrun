@@ -533,7 +533,11 @@ describe('Tennessee, the merged template', () => {
         expect(
           electionsOf(r, office.slug).map((e) => [e.election_date, e.kind, e.party]),
           office.title,
-        ).toEqual([['2030-08-01', 'general', null]]);
+        ).toEqual([
+          ['2030-05-07', 'primary', 'democratic'],
+          ['2030-05-07', 'primary', 'republican'],
+          ['2030-08-01', 'general', null],
+        ]);
       } else {
         expect(electionsOf(r, office.slug), office.title).toEqual([]);
       }

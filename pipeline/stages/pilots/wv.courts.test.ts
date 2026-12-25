@@ -373,7 +373,9 @@ describe('West Virginia courts fragment expanded over the saved units', () => {
       ['Family Court Judge, Fifth Family Court Circuit', '2032-05-11', 'general', null],
       ['Family Court Judge, Third Family Court Circuit', '2032-05-11', 'general', null],
       ['Judge of the Circuit Court, Eighth Judicial Circuit', '2032-05-11', 'general', null],
+      ['Judge of the Circuit Court, Eighth Judicial Circuit', '2032-11-02', 'general_runoff', null],
       ['Judge of the Circuit Court, Third Judicial Circuit', '2032-05-11', 'general', null],
+      ['Judge of the Circuit Court, Third Judicial Circuit', '2032-11-02', 'general_runoff', null],
     ]);
     expect(elections(countyKey('Kanawha County'))).toEqual([
       ['Kanawha County Magistrate', '2028-05-09', 'general', null],

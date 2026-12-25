@@ -483,20 +483,26 @@ describe('Wyoming, the merged template', () => {
     // The five officers in 2026 only (2030 is past the window); the judges stand for retention in
     // years no source gives, so no election.
     const statewide = family('statewide');
+    const elected2030 = [
+      ['2030-08-20', 'primary', 'constitution'],
+      ['2030-08-20', 'primary', 'democratic'],
+      ['2030-08-20', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     expect(datesOf(statewide, STATE, 'Governor of Wyoming')).toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
     expect(datesOf(statewide, STATE, 'Wyoming Superintendent of Public Instruction')).toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
     expect(datesOf(statewide, STATE, 'Justice of the Wyoming Supreme Court')).toEqual([]);
     // County officers in 2026; the three-member board's two groups in 2026 and 2028.
     const counties = family('counties');
     expect(datesOf(counties, LARAMIE_COUNTY, 'Laramie County Clerk')).toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
     expect(
       datesOf(counties, LARAMIE_COUNTY, 'Laramie County Board of County Commissioners'),

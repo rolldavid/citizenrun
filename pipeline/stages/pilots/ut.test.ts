@@ -464,7 +464,7 @@ describe('Utah, the merged template', () => {
     for (const office of ['Sheriff', 'Clerk', 'Auditor', 'Attorney']) {
       expect(datesOf(counties, PIUTE_COUNTY, `Piute County ${office}`), office).toEqual([
         ...elected(COUNTY_PARTIES, '2026-06-23', '2026-11-03'),
-        ['2030-11-05', 'general', null],
+        ...elected(COUNTY_PARTIES, '2030-06-25', '2030-11-05'),
       ]);
     }
     for (const office of ['Treasurer', 'Recorder', 'Surveyor', 'Assessor']) {

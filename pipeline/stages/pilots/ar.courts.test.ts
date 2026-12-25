@@ -369,18 +369,33 @@ describe('Arkansas courts family', () => {
     expect(datesOf(STATE, 'Chief Justice of the Arkansas Supreme Court')).toEqual([
       RUNOFF_2024,
       ['2032-03-02', 'primary', null],
+      ['2032-11-02', 'general', null],
     ]);
-    expect(datesOf(STATE, `${SUPREME} 5`)).toEqual([RUNOFF_2024, ['2032-03-02', 'primary', null]]);
+    expect(datesOf(STATE, `${SUPREME} 5`)).toEqual([
+      RUNOFF_2024,
+      ['2032-03-02', 'primary', null],
+      ['2032-11-02', 'general', null],
+    ]);
     expect(datesOf(STATE, `${SUPREME} 3`)).toEqual(Y2026);
     expect(datesOf(STATE, `${SUPREME} 6`)).toEqual(Y2026);
-    expect(datesOf(STATE, `${SUPREME} 2`)).toEqual([['2030-03-05', 'primary', null]]);
+    expect(datesOf(STATE, `${SUPREME} 2`)).toEqual([
+      ['2030-03-05', 'primary', null],
+      ['2030-11-05', 'general', null],
+    ]);
     expect(datesOf(STATE, `${SUPREME} 4`)).toEqual([]);
     // The Court of Appeals by the "Next Election" table: District 1 in 2030; District 2 in 2026 and
     // 2028; District 5 in 2028; District 6 in 2030 and 2032 (each less eight, 2024).
-    expect(datesOf(STATE, `${APPEALS} 1`)).toEqual([['2030-03-05', 'primary', null]]);
+    expect(datesOf(STATE, `${APPEALS} 1`)).toEqual([
+      ['2030-03-05', 'primary', null],
+      ['2030-11-05', 'general', null],
+    ]);
     expect(datesOf(STATE, `${APPEALS} 2`)).toEqual([...Y2026, ...Y2028]);
     expect(datesOf(STATE, `${APPEALS} 5`)).toEqual(Y2028);
-    expect(datesOf(STATE, `${APPEALS} 6`)).toEqual([RUNOFF_2024, ['2030-03-05', 'primary', null]]);
+    expect(datesOf(STATE, `${APPEALS} 6`)).toEqual([
+      RUNOFF_2024,
+      ['2030-03-05', 'primary', null],
+      ['2030-11-05', 'general', null],
+    ]);
     // Circuit judges: the divisions on the 2026 ballot, and those on the 2022 ballot again in 2028;
     // the Fourteenth's four were all on the 2026 ballot; Divisions 16 and 17 of the Sixth, on the
     // 2024 ballot only, have no stated next year.

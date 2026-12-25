@@ -234,16 +234,22 @@ describe('Oklahoma counties fragment', () => {
     // (A): the sheriff, county clerk and court clerk elected in 2024 and every four years; (B): the
     // treasurer and assessor elected in 2022; (C): commissioners one and three in 1990 and two in
     // 1996, every four years.
+    const cycle2030 = [
+      ['2030-06-18', 'primary', 'democratic'],
+      ['2030-06-18', 'primary', 'libertarian'],
+      ['2030-06-18', 'primary', 'republican'],
+      ['2030-08-27', 'primary_runoff', 'democratic'],
+      ['2030-08-27', 'primary_runoff', 'libertarian'],
+      ['2030-08-27', 'primary_runoff', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     for (const office of ['Treasurer', 'Assessor', 'Commissioner, District 1']) {
       const title = `Cimarron County ${office}`;
-      expect(electionDates(CIMARRON_COUNTY, title), title).toEqual([
-        ...CYCLE_2026,
-        ['2030-11-05', 'general', null],
-      ]);
+      expect(electionDates(CIMARRON_COUNTY, title), title).toEqual([...CYCLE_2026, ...cycle2030]);
     }
     expect(electionDates(TULSA_COUNTY, 'Tulsa County Commissioner, District 3')).toEqual([
       ...CYCLE_2026,
-      ['2030-11-05', 'general', null],
+      ...cycle2030,
     ]);
     for (const office of ['Sheriff', 'Clerk', 'Court Clerk', 'Commissioner, District 2']) {
       const title = `Cimarron County ${office}`;
@@ -353,6 +359,12 @@ describe('Oklahoma counties fragment', () => {
     // Four-year terms elected in 2022 and 2026 (19 O.S. § 215.20), on the partisan cycle.
     expect(electionDates(STATE, 'District Attorney, District 7')).toEqual([
       ...CYCLE_2026,
+      ['2030-06-18', 'primary', 'democratic'],
+      ['2030-06-18', 'primary', 'libertarian'],
+      ['2030-06-18', 'primary', 'republican'],
+      ['2030-08-27', 'primary_runoff', 'democratic'],
+      ['2030-08-27', 'primary_runoff', 'libertarian'],
+      ['2030-08-27', 'primary_runoff', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     const attorney = officeByTitle(STATE, 'District Attorney, District 7');

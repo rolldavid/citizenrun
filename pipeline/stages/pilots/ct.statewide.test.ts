@@ -268,6 +268,8 @@ describe('CT statewide family', () => {
         '2026-08-11 primary democratic',
         '2026-08-11 primary republican',
         '2026-11-03 general',
+        '2030-08-13 primary democratic',
+        '2030-08-13 primary republican',
         '2030-11-05 general',
       ]);
     }

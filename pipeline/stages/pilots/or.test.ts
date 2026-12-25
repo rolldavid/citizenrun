@@ -332,10 +332,16 @@ describe('Oregon, the merged template', () => {
   it('elections follow the schedules', () => {
     // The Governor (2022 and every four years, art. V, § 1): both major parties' primaries and the
     // general of 2026.
+    const declaration2030: TrackRow[] = [
+      ['incumbent', '2029-09-13', '2030-03-05'],
+      ['party_primary', '2029-09-13', '2030-03-12'],
+    ];
     expect(elections(capture('statewide'), STATE, 'Governor of Oregon')).toEqual([
       ['2026-05-19', 'primary', 'democratic', DECLARATION_2026],
       ['2026-05-19', 'primary', 'republican', DECLARATION_2026],
       ['2026-11-03', 'general', null, CERTIFICATE_2026],
+      ['2030-05-21', 'primary', 'democratic', declaration2030],
+      ['2030-05-21', 'primary', 'republican', declaration2030],
       [
         '2030-11-05',
         'general',
@@ -346,14 +352,17 @@ describe('Oregon, the merged template', () => {
         ],
       ],
     ]);
-    const nonpartisanPrimary2030: ElectionRow = [
-      '2030-05-21',
-      'primary',
-      null,
+    const nonpartisan2030: ElectionRow[] = [
       [
-        ['incumbent', '2029-09-13', '2030-03-05'],
-        ['nonpartisan', '2029-09-13', '2030-03-12'],
+        '2030-05-21',
+        'primary',
+        null,
+        [
+          ['incumbent', '2029-09-13', '2030-03-05'],
+          ['nonpartisan', '2029-09-13', '2030-03-12'],
+        ],
       ],
+      ['2030-11-05', 'general', null, []],
     ];
     // The Labor Commissioner: the nonpartisan primary and the general, which needs no filing.
     expect(
@@ -361,13 +370,13 @@ describe('Oregon, the merged template', () => {
     ).toEqual([
       ['2026-05-19', 'primary', null, NONPARTISAN_2026],
       ['2026-11-03', 'general', null, []],
-      nonpartisanPrimary2030,
+      ...nonpartisan2030,
     ]);
     // Marion's district attorney, elected in 2022 and so again in 2026 (the 2022 abstract).
     expect(elections(capture('counties'), MARION, 'Marion County District Attorney')).toEqual([
       ['2026-05-19', 'primary', null, NONPARTISAN_2026],
       ['2026-11-03', 'general', null, []],
-      nonpartisanPrimary2030,
+      ...nonpartisan2030,
     ]);
     // A county commissioner on the partisan ballot, elected in part at each even-year election.
     expect(

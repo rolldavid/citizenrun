@@ -377,9 +377,14 @@ describe('Connecticut, the merged template', () => {
   it('elections follow the schedules', () => {
     // The officers and the judges of probate in 2026 only within the window (four-year terms,
     // § 9-181, § 45a-18(b)); the Teachers' Retirement Board sets its own elections.
+    const state2030 = [
+      '2030-08-13 primary democratic',
+      '2030-08-13 primary republican',
+      '2030-11-05 general',
+    ];
     expect(datesOf(family('statewide'), STATE, 'Governor of Connecticut')).toEqual([
       ...STATE_YEAR,
-      '2030-11-05 general',
+      ...state2030,
     ]);
     expect(
       datesOf(
@@ -390,10 +395,10 @@ describe('Connecticut, the merged template', () => {
     ).toEqual([]);
     expect(
       datesOf(family('courts'), STATE, 'Judge of probate, Tobacco Valley Probate District'),
-    ).toEqual([...STATE_YEAR, '2030-11-05 general']);
+    ).toEqual([...STATE_YEAR, ...state2030]);
     expect(
       datesOf(family('courts'), WEST_HARTFORD, 'Judge of probate, West Hartford town'),
-    ).toEqual([...STATE_YEAR, '2030-11-05 general']);
+    ).toEqual([...STATE_YEAR, ...state2030]);
     // Registrars at the state election, biennially since 1964 (§ 9-190a): 2026 and 2028.
     expect(
       datesOf(family('courts'), WEST_HARTFORD, 'Registrar of voters, West Hartford town'),

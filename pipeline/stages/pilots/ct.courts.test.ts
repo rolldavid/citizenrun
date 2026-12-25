@@ -297,13 +297,15 @@ describe('Connecticut courts fragment', () => {
       ['2026-08-11', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
     ];
-    expect(electionView(STATE_KEY, TOBACCO_VALLEY)).toEqual([
-      ...expected,
+    const expected2030 = [
+      ['2030-08-13', 'primary', 'democratic'],
+      ['2030-08-13', 'primary', 'republican'],
       ['2030-11-05', 'general', null],
-    ]);
+    ];
+    expect(electionView(STATE_KEY, TOBACCO_VALLEY)).toEqual([...expected, ...expected2030]);
     expect(electionView(WEST_HARTFORD, 'Judge of probate, West Hartford town')).toEqual([
       ...expected,
-      ['2030-11-05', 'general', null],
+      ...expected2030,
     ]);
   });
 
@@ -565,6 +567,7 @@ describe('Connecticut statute pass, court', () => {
     expect([...new Set(contests.map(([date]) => date))].sort()).toEqual([
       '2026-08-11',
       '2026-11-03',
+      '2030-08-13',
       '2030-11-05',
     ]);
   });
