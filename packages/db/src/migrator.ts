@@ -31,6 +31,12 @@ const CONNECT_RETRY_MS = 1_000;
 const SESSION_OPTIONS = '-c statement_timeout=0 -c lock_timeout=5s';
 const APPLICATION_NAME = 'os-migrate';
 
+// The app keeps running while its tables change, so a migration can meet its locks: the server ends
+// the migration's side of a deadlock, or its wait for a lock passes the session's 5 seconds.
+// Everything pending is one transaction, so nothing of it stays and it can be applied again.
+const LOCK_CONFLICTS: ReadonlySet<string> = new Set(['40P01', '55P03']);
+const LOCK_RETRY_PAUSES_MS: readonly number[] = [2_000, 5_000, 10_000];
+
 // Runners of every version contend for this one key: the string never changes.
 const LOCK_SQL = "select pg_advisory_lock(hashtext('os_migrate'))";
 const UNLOCK_SQL = "select pg_advisory_unlock(hashtext('os_migrate'))";
@@ -86,6 +92,39 @@ async function connectWithRetry(databaseUrl: string, connectTimeoutMs: number): 
   }
 }
 
+// The SQLSTATE code of a lock conflict, null for any other failure. Drizzle wraps the driver's error.
+function lockConflictOf(error: unknown): string | null {
+  const own = sqlStateOf(error);
+  const state = own ?? (error instanceof Error ? sqlStateOf(error.cause) : null);
+  return state !== null && LOCK_CONFLICTS.has(state) ? state : null;
+}
+
+async function migrateWithRetry(
+  client: pg.Client,
+  migrationsFolder: string,
+  pausesMs: readonly number[],
+  logger: Pick<Logger, 'info'>,
+): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await migrate(drizzle({ client }), {
+        migrationsFolder,
+        migrationsSchema: MIGRATIONS_SCHEMA,
+        migrationsTable: MIGRATIONS_TABLE,
+      });
+      return;
+    } catch (error) {
+      const sqlState = lockConflictOf(error);
+      const pauseMs = pausesMs[attempt - 1];
+      if (sqlState === null || pauseMs === undefined) {
+        throw error;
+      }
+      logger.info('migrate.retry', { attempt, sqlState, pauseMs });
+      await sleep(pauseMs);
+    }
+  }
+}
+
 async function countApplied(client: pg.Client): Promise<number> {
   const exists = await client.query<{ present: boolean }>(
     'select to_regclass($1) is not null as present',
@@ -127,12 +166,18 @@ async function applyPgBossSchema(client: pg.Client): Promise<void> {
  * Applies every pending migration in `migrationsFolder` to `databaseUrl`, then pg-boss's schema,
  * under the advisory lock `hashtext('os_migrate')` (D-141). Retries the first connection
  * for `connectTimeoutMs` (default 30,000) before throwing MigrationConnectError, and throws it at
- * once on a refused role or password or a missing database (D-806). Resolves with the
+ * once on a refused role or password or a missing database (D-806). Applies the migrations again
+ * after a deadlock or a lock it could not get, three times at most. Resolves with the
  * number of migrations this run applied, 0 when there was nothing to do. Never logs the URL or SQL.
  */
 export async function runMigrations(
   databaseUrl: string,
-  options: { migrationsFolder?: string; connectTimeoutMs?: number; logger?: Logger } = {},
+  options: {
+    migrationsFolder?: string;
+    connectTimeoutMs?: number;
+    lockRetryPausesMs?: readonly number[];
+    logger?: Logger;
+  } = {},
 ): Promise<{ applied: number }> {
   const startedAt = Date.now();
   const migrationsFolder = options.migrationsFolder ?? DEFAULT_MIGRATIONS_FOLDER;
@@ -158,11 +203,12 @@ export async function runMigrations(
     logger.info('migrate.locked');
 
     const before = await countApplied(client);
-    await migrate(drizzle({ client }), {
+    await migrateWithRetry(
+      client,
       migrationsFolder,
-      migrationsSchema: MIGRATIONS_SCHEMA,
-      migrationsTable: MIGRATIONS_TABLE,
-    });
+      options.lockRetryPausesMs ?? LOCK_RETRY_PAUSES_MS,
+      logger,
+    );
     const applied = (await countApplied(client)) - before;
 
     await applyPgBossSchema(client);
