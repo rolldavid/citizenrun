@@ -8,11 +8,13 @@ import {
   LISTING_TABS,
   ListingHeaderError,
   PENSION_TAB,
+  extractCensusGusAddresses,
+  extractCensusGusAddressesFromWorkbook,
   readListing,
   readParsedListing,
   writeParsedListing,
 } from './census-gus.ts';
-import type { ParsedListingRow } from './census-gus.ts';
+import type { CensusGusRawAddressRow, ParsedListingRow } from './census-gus.ts';
 import { s01Sample, scriptedRun } from './dataset.fixtures.ts';
 
 const SAMPLE = 'census-gus/govt-units-2026-first50.xlsx';
@@ -265,5 +267,162 @@ describe('census-gus readListing', () => {
     expect(back).toEqual(rows);
     const missing = readParsedListing(ctx, '2025')[Symbol.asyncIterator]();
     await expect(missing.next()).rejects.toMatchObject({ name: 'DatasetFileMissingError' });
+  });
+});
+
+function rawAddressRow(overrides: Partial<CensusGusRawAddressRow> = {}): CensusGusRawAddressRow {
+  return {
+    tab: 'Special District',
+    pid6: '300001',
+    unit_name: 'EXAMPLE WATER DISTRICT',
+    title: 'TREASURER',
+    address1: '415 OAK LN',
+    address2: null,
+    city: 'SPRINGFIELD',
+    state: 'IL',
+    zip: '62701',
+    web_address: null,
+    active: true,
+    ...overrides,
+  };
+}
+
+describe('census-gus extractCensusGusAddresses', () => {
+  it('holds street addresses on units with no official site addressed to an elected title', () => {
+    const contacts = extractCensusGusAddresses(
+      [
+        rawAddressRow({
+          pid6: '300001',
+          title: 'TREASURER',
+          address1: '415 OAK LN',
+          web_address: null,
+        }),
+        rawAddressRow({
+          pid6: '300002',
+          title: 'TREASURER',
+          address1: '100 CITY HALL PLAZA',
+          web_address: 'https://www.springfield.il.us',
+        }),
+        rawAddressRow({
+          pid6: '300003',
+          title: 'TREASURER',
+          address1: 'PO BOX 88',
+          web_address: null,
+        }),
+        rawAddressRow({
+          pid6: '300004',
+          title: 'DISTRICT MANAGER',
+          address1: '200 OFFICE PARK DR',
+          web_address: null,
+        }),
+      ],
+      { checkedAt: '2026-12-24' },
+    );
+
+    const byKey = new Map(contacts.map((c) => [c.owner_key, c]));
+    // Unlisted unit + elected title + street -> held (possible home address).
+    expect(byKey.get('census:300001')?.confirmation).toBe('held');
+    // Unit with official website + elected title -> published single_source.
+    expect(byKey.get('census:300002')?.confirmation).toBe('single_source');
+    // Unlisted unit + elected title + PO Box -> published single_source.
+    expect(byKey.get('census:300003')?.confirmation).toBe('single_source');
+    // Unlisted unit + staff title -> published single_source.
+    expect(byKey.get('census:300004')?.confirmation).toBe('single_source');
+  });
+
+  it('holds street addresses shared by only 2 to 4 units when sent to an elected title', () => {
+    const sharedStreet = '712 ELM ST';
+    const rows: CensusGusRawAddressRow[] = [
+      rawAddressRow({
+        pid6: '400001',
+        title: 'TREASURER',
+        address1: sharedStreet,
+        web_address: 'https://district1.example.gov',
+      }),
+      rawAddressRow({
+        pid6: '400002',
+        title: 'SECRETARY-TREASURER',
+        address1: sharedStreet,
+        web_address: 'https://district2.example.gov',
+      }),
+      rawAddressRow({
+        pid6: '400003',
+        title: 'CLERK',
+        address1: sharedStreet,
+        web_address: 'https://district3.example.gov',
+      }),
+    ];
+
+    const contacts = extractCensusGusAddresses(rows, { checkedAt: '2026-12-24' });
+    expect(contacts).toHaveLength(3);
+    for (const contact of contacts) {
+      expect(contact.confirmation).toBe('held');
+      expect(contact.label).toBe('mailing address');
+    }
+  });
+
+  it('labels streets shared by 8 or more units as "mailing address, care of"', () => {
+    const rows: CensusGusRawAddressRow[] = Array.from({ length: 8 }, (_, index) =>
+      rawAddressRow({
+        pid6: String(500001 + index),
+        title: 'BOARD PRESIDENT',
+        address1: 'C/O DISTRICT MANAGEMENT LLC',
+        address2: '1700 BROADWAY STE 2000',
+        city: 'DENVER',
+        state: 'CO',
+        zip: '80290',
+        web_address: null,
+      }),
+    );
+
+    const contacts = extractCensusGusAddresses(rows, { checkedAt: '2026-12-24' });
+    expect(contacts).toHaveLength(8);
+    for (const contact of contacts) {
+      expect(contact.label).toBe('mailing address, care of');
+      expect(contact.confirmation).toBe('single_source');
+    }
+  });
+
+  it('never shows the recipient title as the officer personal address', () => {
+    const contacts = extractCensusGusAddresses(
+      [
+        rawAddressRow({
+          pid6: '600001',
+          title: 'MAYOR',
+          address1: '100 MAIN ST',
+          city: 'PRATTVILLE',
+          state: 'AL',
+          zip: '36067',
+          web_address: 'https://www.prattvilleal.gov',
+        }),
+      ],
+      { checkedAt: '2026-12-24' },
+    );
+
+    expect(contacts).toHaveLength(1);
+    const contact = contacts[0];
+    expect(contact?.owner_kind).toBe('unit');
+    expect(contact?.owner_key).toBe('census:600001');
+    expect(contact?.value).toBe('100 MAIN ST, PRATTVILLE, AL 36067');
+    expect(contact?.value).not.toMatch(/MAYOR/i);
+    expect(contact?.label).not.toMatch(/MAYOR|personal|officer/i);
+    expect(contact?.quote).not.toMatch(/MAYOR/i);
+  });
+
+  it('streams addresses opt-in from the saved workbook sample while skipping inactive rows', async () => {
+    const contacts = await extractCensusGusAddressesFromWorkbook(
+      Readable.from([Buffer.from(await s01Sample(SAMPLE))]),
+      { checkedAt: '2026-12-24' },
+    );
+    expect(contacts.length).toBeGreaterThan(150);
+    const autauga = contacts.find((c) => c.owner_key === 'census:100001');
+    expect(autauga).toMatchObject({
+      owner_kind: 'unit',
+      kind: 'postal_address',
+      source_id: 'census-gus',
+      confirmation: 'single_source',
+    });
+    expect(autauga?.value).toMatch(/135 N COURT ST/i);
+    expect(autauga?.value).toContain('PRATTVILLE, AL 36067');
   });
 });
