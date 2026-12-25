@@ -24,7 +24,8 @@ import type { ShownCite } from '../offices/position-summary.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { loadRecordChanges } from '../records/read-changes.ts';
 import type { RecordReadChanges } from '../records/read-changes.ts';
-import { recordSectionsOf } from '../records/section-gate.ts';
+import { currentOfficeShown, ownScopeOf, recordSectionsOf } from '../records/section-gate.ts';
+import type { RecordSection } from '../records/section-gate.ts';
 
 // A person's positions on the viewer's issues (D-949 item 4): each holder and candidate row of
 // the office page and the person page's "On your issues" group. The verified model summary where
@@ -47,6 +48,8 @@ export type PersonPositionsInput = {
   /** A public page reads as a logged-out viewer (D-949 item 2). */
   publicPage: boolean;
   now: Date;
+  /** The people's Record sections, when the caller has read them; else they are read here. */
+  sections?: ReadonlyMap<string, RecordSection>;
 };
 
 /** How a person's record shows: withheld, or where it is read. */
@@ -74,14 +77,16 @@ function hostOf(url: string): string {
 /**
  * How each person's record shows (L-record-visibility): withheld with `records_on` off, while the
  * scope's lists rule is off, when every body of a sitting member is shown `off`, and for a person
- * with no record scope, who has no Record section (positions are null exactly when the section
- * would not show). A shown person is read in the bodies, executive scopes and own words the win
- * path reads. A fixed number of statements; none with `records_on` off.
+ * with neither a seat nor a candidacy with a record scope. An earlier office gives no position, so
+ * two rivals for an office no body covers read alike (INV-76). A shown person is read in the
+ * bodies, executive scopes and own words the win path reads. A fixed number of statements; none
+ * with `records_on` off.
  */
 async function positionViews(
   db: Db,
   ctx: RecordContext,
   ids: readonly string[],
+  given: ReadonlyMap<string, RecordSection> | undefined,
 ): Promise<Map<string, PositionView>> {
   const views = new Map<string, PositionView>();
   if (!ctx.switches.recordsOn) {
@@ -91,10 +96,10 @@ async function positionViews(
   const executiveScopes = [...ctx.scopeRules.keys()]
     .filter((scope) => recordShownForScope(ctx, scope))
     .sort();
-  const sections = await recordSectionsOf(db, ctx, ids);
+  const sections = given ?? (await recordSectionsOf(db, ctx, ids));
   for (const id of ids) {
     const section = sections.get(id);
-    if (section === undefined) {
+    if (section === undefined || !currentOfficeShown(section)) {
       views.set(id, { shown: false });
       continue;
     }
@@ -103,7 +108,7 @@ async function positionViews(
       bodyIds: section.bodies
         .filter((body) => bodyStageShown(ctx, body) !== 'off')
         .map((body) => body.id),
-      ownWords: ownWordsShown(ctx, section.scope.scope),
+      ownWords: ownWordsShown(ctx, ownScopeOf(section)),
       executiveScopes,
     });
   }
@@ -378,8 +383,8 @@ function positionPerson(personId: string, view: ShownView): PositionPerson {
 }
 
 /**
- * Each person's positions, by person id (every id given has an entry): null when the person's
- * Record section would not show, else the entries of the chosen issues with a shown item, in the
+ * Each person's positions, by person id (every id given has an entry): null when the record of the
+ * person's seat or candidacy does not show, else the entries of the chosen issues with a shown item, in the
  * chosen order ([] when none has one). The same rule and shape for every person of a page (D-414
  * rule 7). A fixed number of statements whatever the number of people and issues.
  */
@@ -394,7 +399,7 @@ export async function personPositions(
     return out;
   }
   const ctx = await resolveRecordContext(deps, input.now);
-  const views = await positionViews(db, ctx, [...slugs.keys()]);
+  const views = await positionViews(db, ctx, [...slugs.keys()], input.sections);
   const shown = [...views].flatMap(([id, view]) => (view.shown ? [[id, view] as const] : []));
   if (shown.length === 0) {
     return out;
@@ -478,6 +483,7 @@ export async function officeRowPositions(
     viewerId: string | null;
     publicPage: boolean;
     now: Date;
+    sections?: ReadonlyMap<string, RecordSection>;
   },
 ): Promise<Map<string, PersonPosition[] | null>> {
   const viewerIssueIds = input.publicPage
@@ -495,5 +501,6 @@ export async function officeRowPositions(
     mode: 'row',
     publicPage: input.publicPage,
     now: input.now,
+    ...(input.sections === undefined ? {} : { sections: input.sections }),
   });
 }

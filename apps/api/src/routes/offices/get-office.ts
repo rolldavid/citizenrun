@@ -16,6 +16,7 @@ import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { LOGGED_OUT_VIEWER_CACHE_CONTROL } from '../../services/civic/cache.ts';
 import { winLineNeedsNoStore } from '../../services/civic/loaders.ts';
 import { loadOfficeDetail } from '../../services/offices/get-office.ts';
+import { sendsRecord } from '../../services/records/track-record.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 const NO_STORE = 'no-store';
@@ -56,7 +57,7 @@ type GetOfficeInput = {
 /**
  * The handler of E-OFF-01. A logged-out answer is private to the browser (L-cache-headers); one
  * with a known money or record part, a win line money or record item, or any listed person's
- * positions, is no-store.
+ * positions or known votes, is no-store.
  */
 export function getOfficeHandler(deps: Deps): Handler<RouterEnv, string, GetOfficeInput> {
   return async (c) => {
@@ -73,13 +74,13 @@ export function getOfficeHandler(deps: Deps): Handler<RouterEnv, string, GetOffi
     if (detail === null) {
       throw new ApiError('not_found');
     }
-    // A known money or record part or item, or positions sent, is never kept by a cache (PC12C-01).
+    // A known money or record part or item, or a person's positions or votes, is never kept by a cache (PC12C-01).
     if (
       detail.winPath.money.status === 'known' ||
       detail.winPath.record.status === 'known' ||
       winLineNeedsNoStore([detail]) ||
-      detail.officeholders.some((holder) => holder.positions !== null) ||
-      detail.candidates.some((candidacy) => candidacy.positions !== null)
+      detail.officeholders.some(sendsRecord) ||
+      detail.candidates.some(sendsRecord)
     ) {
       c.header('Cache-Control', NO_STORE);
     } else if (viewer === null) {

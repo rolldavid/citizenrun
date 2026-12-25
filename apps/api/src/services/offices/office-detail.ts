@@ -5,6 +5,7 @@ import {
   EffortSchema,
   fieldFamily,
   fieldMetaEntries,
+  NOT_KNOWN_TRACK_RECORD,
   relevanceBasis,
   termPayCents,
   toFieldMeta,
@@ -22,6 +23,7 @@ import type {
   PersonPosition,
   PublicDeclarationView,
   ResultView,
+  TrackRecord,
 } from '@citizenrun/shared';
 import { mayLinkContact, provenLink } from './official-links.ts';
 import { buildWinPath } from './win-path.ts';
@@ -71,7 +73,7 @@ export type OfficeDetailRow = {
 /** One current officeholder as read, before its party is put in this office's context. */
 export type OfficeholderInput = Omit<
   OfficeDetail['officeholders'][number],
-  'partyLabel' | 'recordPointer' | 'fundingPointer' | 'positions'
+  'partyLabel' | 'recordPointer' | 'fundingPointer' | 'positions' | 'trackRecord'
 >;
 
 /** The one record line of a listed person (officeRecordPointers), or null. */
@@ -145,6 +147,8 @@ export type OfficeDetailInput = {
   recordPointers: ReadonlyMap<string, RecordPointer>;
   /** Each listed person's positions by person id (personPositions); a person absent from it gets null. */
   positions: ReadonlyMap<string, PersonPosition[] | null>;
+  /** Each listed person's track record by person id (trackRecordsOf); a person absent from it reads not known. */
+  trackRecords: ReadonlyMap<string, TrackRecord>;
   /** The one Funding pointer of every person listed (officeFundingPointer). */
   fundingPointer: OfficeDetail['candidates'][number]['fundingPointer'];
   /** The first page of public declared runners (E-OFF-10's rule and order). */
@@ -463,6 +467,7 @@ export function buildOfficeDetail(
       recordPointer: input.recordPointers.get(holder.person.id) ?? null,
       fundingPointer: input.fundingPointer,
       positions: input.positions.get(holder.person.id) ?? null,
+      trackRecord: input.trackRecords.get(holder.person.id) ?? NOT_KNOWN_TRACK_RECORD,
     })),
     holdersNotKnown: input.holdersNotKnown,
     boardControl: boardControlOf(summary, input.holderParties),
@@ -471,6 +476,7 @@ export function buildOfficeDetail(
       recordPointer: input.recordPointers.get(candidacy.person.id) ?? null,
       fundingPointer: input.fundingPointer,
       positions: input.positions.get(candidacy.person.id) ?? null,
+      trackRecord: input.trackRecords.get(candidacy.person.id) ?? NOT_KNOWN_TRACK_RECORD,
     })),
     candidatesCount: input.candidatesCount,
     // No declaration exists yet, so no one is a declared runner.

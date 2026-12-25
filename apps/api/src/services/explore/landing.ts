@@ -1,21 +1,26 @@
 import { posts, users, visiblePost } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { LANDING_OFFICES_MAX, LANDING_STRIP_MAX, localDateTimeIn } from '@citizenrun/shared';
-import type { LandingHighlights, LandingStripItem } from '@citizenrun/shared';
+import type { LandingHighlights, LandingStripItem, OfficeSummary } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Deps } from '../../deps.ts';
+import { createLastGood } from '../../lib/last-good.ts';
+import type { LastGood } from '../../lib/last-good.ts';
 import { errorClassOf } from '../../lib/process-errors.ts';
+import { isDatabaseBusy } from '../../lib/sql-state.ts';
 import { civicReadContextOf, loadCandidacyViews, loadOfficeSummaries } from '../civic/loaders.ts';
 import { loadPostViews } from '../posts/post-view.ts';
 import { candidateStreamPage } from './candidate-stream.ts';
 import { NO_HOME } from './home-districts.ts';
+import { officeToKeep } from './kept-office.ts';
 import { postStreamPage } from './post-stream.ts';
 
 // E-EXP-07 (D-1088): a few offices whose filing closes soon, and a strip of public posts, filled up
 // with candidates who are running. Only ids are kept between requests: what is public is asked again
 // for each answer, so a post that is held or removed, an author who is suspended or a candidacy that
-// is reported is gone from the next one.
+// is reported is gone from the next one. While the database is too busy to say so, the strip is empty
+// and the offices are the last ones read.
 
 export const LANDING_OFFICES_KEEP_MS = 3_600_000;
 export const LANDING_STRIP_KEEP_MS = 300_000;
@@ -236,7 +241,11 @@ function kept<T>(
   };
 }
 
-type Source = { offices: Kept<string[]>; strip: Kept<StripIds> };
+type Source = {
+  offices: Kept<string[]>;
+  strip: Kept<StripIds>;
+  shownOffices: LastGood<OfficeSummary[]>;
+};
 
 // One source per deps object, so each app, and each test app, keeps its own ids.
 const sources = new WeakMap<Deps, Source>();
@@ -254,6 +263,7 @@ function sourceOf(deps: Deps): Source {
       strip: kept(deps, 'strip', LANDING_STRIP_KEEP_MS, { posts: [], candidates: [] }, (now) =>
         stripIds(deps, now),
       ),
+      shownOffices: createLastGood(deps, 'explore.landing', (offices) => offices.map(officeToKeep)),
     };
     sources.set(deps, source);
   }
@@ -268,9 +278,8 @@ export function landingOfficeIds(deps: Deps, now: Date): Promise<KeptValue<strin
   return sourceOf(deps).offices.get(now);
 }
 
-/** E-EXP-07: the same for every caller, signed in or not; nothing in it depends on who asks. */
-export async function landingHighlights(deps: Deps, now: Date): Promise<LandingHighlights> {
-  const { value: officeIds } = await landingOfficeIds(deps, now);
+/** The strip's posts and candidates that are public now, asked again for each answer. */
+async function stripItems(deps: Deps, now: Date): Promise<LandingStripItem[]> {
   const { value: strip } = await sourceOf(deps).strip.get(now);
   const ctx = civicReadContextOf(deps);
   const viewerId = null;
@@ -296,25 +305,45 @@ export async function landingHighlights(deps: Deps, now: Date): Promise<LandingH
     ctx,
   });
   const offices = await loadOfficeSummaries(deps.db, {
-    ids: [...new Set([...officeIds, ...wanted.map((row) => row.officeId)])],
+    ids: [...new Set(wanted.map((row) => row.officeId))],
     viewerId,
     now,
     ctx,
   });
-  return {
-    offices: officeIds.flatMap((id) => {
-      const office = offices.get(id);
-      return office === undefined ? [] : [office];
+  return [
+    ...shownPosts,
+    ...wanted.flatMap((row): LandingStripItem[] => {
+      const candidacy = candidacies.get(row.id);
+      const office = offices.get(row.officeId);
+      return candidacy === undefined || office === undefined
+        ? []
+        : [{ kind: 'candidate', candidacy, office }];
     }),
-    strip: [
-      ...shownPosts,
-      ...wanted.flatMap((row): LandingStripItem[] => {
-        const candidacy = candidacies.get(row.id);
-        const office = offices.get(row.officeId);
-        return candidacy === undefined || office === undefined
-          ? []
-          : [{ kind: 'candidate', candidacy, office }];
-      }),
-    ],
-  };
+  ];
+}
+
+/** E-EXP-07: the same for every caller, signed in or not; nothing in it depends on who asks. */
+export async function landingHighlights(deps: Deps, now: Date): Promise<LandingHighlights> {
+  const { value: officeIds } = await landingOfficeIds(deps, now);
+  const offices = await sourceOf(deps).shownOffices.get('offices', now, async () => {
+    const found = await loadOfficeSummaries(deps.db, {
+      ids: officeIds,
+      viewerId: null,
+      now,
+      ctx: civicReadContextOf(deps),
+    });
+    return officeIds.flatMap((id) => {
+      const office = found.get(id);
+      return office === undefined ? [] : [office];
+    });
+  });
+  try {
+    return { offices, strip: await stripItems(deps, now) };
+  } catch (error) {
+    if (!isDatabaseBusy(error)) {
+      throw error;
+    }
+    deps.logger.warn('explore.landing_failed', { part: 'strip', errorClass: errorClassOf(error) });
+    return { offices, strip: [] };
+  }
 }

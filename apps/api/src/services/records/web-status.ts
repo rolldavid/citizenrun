@@ -22,8 +22,8 @@ export async function recordsVisible(deps: Deps, now: Date): Promise<boolean> {
 }
 
 /**
- * True when the person's Record section shows (E-REC-01's rule): the person resolves, has a record
- * scope whose lists show, and a current body or candidacy that leaves a coverage.
+ * True when the person's Record section shows (E-REC-01's rule): the person resolves and has a
+ * current body or candidacy that shows and leaves a coverage, or an earlier office that shows.
  */
 export async function recordSectionShown(
   deps: Deps,

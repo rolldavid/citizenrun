@@ -5,8 +5,10 @@ import {
   OfficeListPageSchema,
   parseOfficeListQuery,
 } from '@citizenrun/shared';
-import type { ListOfficesQuery } from '@citizenrun/shared';
+import type { ListOfficesQuery, OfficeListPage, OfficeListQuery } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
+import { createLastGood } from '../../lib/last-good.ts';
+import { officeToKeep } from '../../services/explore/kept-office.ts';
 import { countReadUnits } from '../../middleware/daily-reads.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
@@ -60,14 +62,33 @@ type ListOfficesInput = {
   out: { query: ListOfficesQuery };
 };
 
-/** The handler of E-EXP-01. The query string is never logged. */
+/**
+ * The key of a list whose last answer may be given again: a visitor's first page with no search
+ * text. Null for every other request; what a person typed is not kept.
+ */
+export function keptListKey(signedIn: boolean, query: OfficeListQuery): string | null {
+  if (signedIn || query.q !== undefined || query.cursor !== undefined) {
+    return null;
+  }
+  return JSON.stringify(Object.entries(query).sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
+/**
+ * The handler of E-EXP-01. The query string is never logged. While the database is too busy to
+ * answer, a visitor gets the list's last answer.
+ */
 export function listOfficesHandler(deps: Deps): Handler<RouterEnv, string, ListOfficesInput> {
+  const lastGood = createLastGood<OfficeListPage>(deps, 'explore.offices', (page) => ({
+    ...page,
+    items: page.items.map(officeToKeep),
+  }));
   return async (c) => {
-    const page = await listOffices(deps, {
-      viewer: c.get('viewer'),
-      query: parseOfficeListQuery(c.req.valid('query')),
-      now: deps.clock.now(),
-    });
+    const viewer = c.get('viewer');
+    const query = parseOfficeListQuery(c.req.valid('query'));
+    const now = deps.clock.now();
+    const read = (): Promise<OfficeListPage> => listOffices(deps, { viewer, query, now });
+    const key = keptListKey(viewer !== null, query);
+    const page = key === null ? await read() : await lastGood.get(key, now, read);
     countReadUnits(c, page.items.length);
     return respond(c, OfficeListPageSchema, page);
   };
