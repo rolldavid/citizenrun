@@ -23,7 +23,7 @@ import { resetRouterMock, routerCalls, setCanGoBack, setScreenFocused } from '@/
 import { ToastHost } from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
 import { useActiveShortcuts } from '@/ui/shortcuts';
-import { radius, size, space } from '@/ui/tokens';
+import { color, radius, size, space } from '@/ui/tokens';
 import { HeroSourceView, HeroTransitionProvider, useHeroSource } from '@/ui/transition';
 import { HeroContext } from '@/ui/transition/provider';
 import type { HeroRuntime } from '@/ui/transition/provider';
@@ -160,6 +160,13 @@ const NAMES = Object.keys(FIXTURES);
 const NOW = new Date('2026-11-15T17:00:00.000Z');
 /** How long the first load of the composer may take before the cases start. */
 const WARM_UP_MS = 8_000;
+/** A color as the page writes it back, so a token and a rendered color compare. */
+function written(value: string): string {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  return probe.style.color;
+}
+
 const NARROW = [360, 740] as const;
 const COMPACT = [430, 932] as const;
 const MEDIUM = [820, 1180] as const;
@@ -616,6 +623,12 @@ describe('PostScreenView', () => {
       expect(bar.style.paddingLeft, String(viewport[0])).toBe(gutter);
       expect(bar.style.paddingRight, String(viewport[0])).toBe(gutter);
     }
+  });
+
+  it("on a wide window the sign-in line stands on the card's own ground", () => {
+    draw(fixtures.postSignedOut, EXPANDED);
+    const bar = barOf(screen.getByTestId('post.sign-in'));
+    expect(bar.style.backgroundColor).toBe(written(color.light.surface));
   });
 
   it('a refusal above the field keeps the gutter too', () => {

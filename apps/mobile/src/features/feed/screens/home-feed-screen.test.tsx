@@ -20,7 +20,7 @@ import type * as SafetyModule from '@/features/safety';
 import type * as ListModule from '@/ui/components/list';
 import { useScreenTop } from '@/ui/components/screen';
 import { emitReselect } from '@/ui/shells/reselect';
-import { size } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 import type { Row } from '../components/feed-items';
 import {
   homeExpandedAside,
@@ -99,14 +99,14 @@ it('draws the aside in the one right column the screen gives it', () => {
   if (!aside) throw new Error('missing aside');
   const view = renderWithProviders(draw({ items: [], aside }));
   const modules = screen.getByTestId('feed.right-column');
-  // A column stands a column gap from the feed. A second one inside it would start a gap further
-  // right and be cut by the first.
+  // A column stands a column gap from the feed, less the room it holds for a shadow. A second one
+  // inside it would start further right and be cut by the first.
   const columns: HTMLElement[] = [];
   for (let at = modules.parentElement; at !== null; at = at.parentElement) {
-    if (at.style.marginLeft === `${String(size.columnGap)}px`) columns.push(at);
+    if (at.style.marginLeft === `${String(size.columnGap - space.x6)}px`) columns.push(at);
   }
   expect(columns).toHaveLength(1);
-  expect(columns[0]?.style.width).toBe(`${String(size.rightColumn)}px`);
+  expect(columns[0]?.style.width).toBe(`${String(size.rightColumn + 2 * space.x6)}px`);
   view.unmount();
 });
 

@@ -454,7 +454,8 @@ describe('Screen', () => {
     expect(row?.children[0]).toBe(area);
     expect(column?.contains(card)).toBe(true);
     expect(column instanceof HTMLElement ? column.style.width : '').toBe(
-      `${String(size.rightColumn)}px`,
+      // The scroller holds room for a card's shadow at each side of the column.
+      `${String(size.rightColumn + 2 * space.x6)}px`,
     );
     // A card taller than the window scrolls in its own column, apart from the page.
     expect(column === undefined ? '' : window.getComputedStyle(column).overflowY).toBe('auto');

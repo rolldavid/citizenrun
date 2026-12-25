@@ -356,7 +356,7 @@ describe('base-style', () => {
           expect(layer.layout['text-size']).toBe(12);
           expect(layer.layout['text-max-width']).toBe(8);
           expect(layer.paint['text-halo-color']).toBe(tokens.labelHalo);
-          expect(layer.paint['text-halo-width']).toBe(2);
+          expect(layer.paint['text-halo-width']).toBe(3);
         }
       }
     }

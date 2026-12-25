@@ -202,9 +202,12 @@ const ASK: ViewStyle = { alignItems: 'flex-start' };
 export function SignInLine({
   onPress,
   place,
+  ground = 'page',
 }: {
   onPress: () => void;
   place: 'bar' | 'list';
+  /** What the bar stands on. */
+  ground?: 'page' | 'surface';
 }): JSX.Element {
   const { t } = usePostT();
   const theme = useTheme();
@@ -225,7 +228,7 @@ export function SignInLine({
                 // The bar keeps the room under it that the composer's bar keeps.
                 paddingBottom: space.x3 + insets.bottom,
                 borderTopColor: theme.color.ruleSoft,
-                backgroundColor: theme.color.bg,
+                backgroundColor: ground === 'page' ? theme.color.bg : theme.color.surface,
               },
             ]
           : null,
@@ -290,7 +293,7 @@ export function PostComposer({
   }
 
   if (composer.mode === 'signedOut') {
-    return <SignInLine onPress={composer.onAskToComment} place="bar" />;
+    return <SignInLine onPress={composer.onAskToComment} place="bar" ground={ground} />;
   }
 
   const closed = composer.mode === 'closed';
