@@ -71,6 +71,7 @@ const HEAD: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
   alignItems: 'center',
+  alignContent: 'center',
   justifyContent: 'space-between',
   // The name opens the person's page, on a line as high as a target.
   minHeight: size.target,

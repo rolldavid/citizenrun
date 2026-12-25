@@ -171,7 +171,8 @@ const CONTROLS: ViewStyle = {
   gap: space.x2,
   marginTop: space.x2,
 };
-const LINK: ViewStyle = { alignItems: 'flex-start' };
+// A quiet button keeps room beside its words; without it they start where the figures do.
+const LINK: ViewStyle = { alignItems: 'flex-start', marginLeft: -space.x2 };
 const BAR_NOTE: ViewStyle = { marginBottom: space.x2 };
 const OUTSIDE: ViewStyle = { gap: space.x4 };
 const WAITING: ViewStyle = { paddingVertical: space.x3 };
