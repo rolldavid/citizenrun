@@ -144,6 +144,7 @@ import {
 } from './merge.ts';
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
+import { holdInvalidStateRows } from './row-hold.ts';
 
 export { versionStamp } from './publish.ts';
 
@@ -556,6 +557,8 @@ export async function runBundle(
     readonly artifactAll?: boolean;
     /** Explicit leaf files to withhold from the full manifest in addition to active committed config. */
     readonly withhold?: readonly WithholdableFile[];
+    /** `<stage>:<ST>` pairs that did not complete in the matrix run and should fall back per state. */
+    readonly failedStages?: readonly string[];
   },
   deps: BundleDeps,
 ): Promise<BundleRunResult> {
@@ -629,6 +632,11 @@ export async function runBundle(
     if (!list.includes(reason)) list.push(reason);
     stateFailures.set(state, list);
   };
+  for (const entry of opts.failedStages ?? []) {
+    const colon = entry.lastIndexOf(':');
+    const state = colon >= 0 ? entry.slice(colon + 1) : '';
+    if (state !== '') addStateFailure(state, `stage_not_run:${entry}`);
+  }
   const flattenStateFailures = (): string[] =>
     [...stateFailures.keys()].sort(byteOrder).flatMap((state) => stateFailures.get(state) ?? []);
   const recoverStateCalendar = async (
@@ -681,6 +689,7 @@ export async function runBundle(
   if (opts.kind === 'full') {
     const snapshots = await calendarSnapshots(ctx.bucket, baseScopes);
     for (const snapshot of snapshots) {
+      if (stateFailures.has(snapshot.state)) continue;
       const reasons = staleCalendar(snapshot);
       if (reasons.length === 0) continue;
       recoveryAttempted.add(snapshot.state);
@@ -886,14 +895,34 @@ export async function runBundle(
       counts[name] = (counts[name] ?? 0) + value;
     }
     counts.confidence_conflict = merged.conflicts;
-    const rows = {
+    const candidateRows = {
       ...plausible.rows,
       results: kept.results,
       ...(withHistory ? {} : { office_pay_years: [] }),
       ...(withRegistrations ? {} : { district_registrations: [] }),
       ...(wantsContactPoints ? {} : { contact_points: [] }),
     };
-    return { state: state.state, rows, counts };
+    const validated = holdInvalidStateRows(
+      state.state,
+      candidateRows,
+      state.rows,
+      noticed.heldRows,
+    );
+    for (const held of validated.heldRows) {
+      ctx.log.warn('bundle.row_held', {
+        file: held.file,
+        state: held.state,
+        source_key: held.source_key,
+        rule: held.rule,
+      });
+    }
+    if (validated.heldRows.length > 0) {
+      counts['rows_held'] = (counts['rows_held'] ?? 0) + validated.heldRows.length;
+    }
+    for (const file of validated.exceededFiles) {
+      addStateFailure(state.state, `rows_held_exceeded:${file}:${state.state}`);
+    }
+    return { state: state.state, rows: validated.rows, counts };
   });
   // The nation's elector contests, kept against its offices and elections after step 4.
   const nationState = states.find((state) => state.state === inputs.nation?.state);

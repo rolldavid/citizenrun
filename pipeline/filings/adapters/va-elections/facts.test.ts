@@ -38,19 +38,19 @@ const HOLDER = vaParseContext.officeholders.find((holder) => holder.officeSlug =
 const AFTER_CLOSE: ParseContext = { ...vaParseContext, today: '2027-04-10' };
 
 describe('Virginia office facts', () => {
-  it('seats fact', () => {
+  it('never emits a seats fact from Number of Seats', () => {
     const merged = mergeFacts([...facts('3', '4 year'), ...facts('3', '4 year')]).facts;
-    const seats = merged.filter((fact) => fact.field === 'seats');
-    expect(seats).toEqual([
+    expect(merged.some((fact) => fact.field === 'seats')).toBe(false);
+    expect(merged.filter((fact) => fact.field === 'term_years')).toEqual([
       {
         table: 'offices',
         key: OFFICE,
-        field: 'seats',
-        value: 3,
+        field: 'term_years',
+        value: 4,
         origin: 's08-filings',
         evidence: {
           kind: 'dataset',
-          value: 3,
+          value: 4,
           source_url: PAGE,
           quote: 'ARLINGTON COUNTY | Treasurer | Arlington County | Seats: 3 | Term: 4 year',
           rule_citation: null,
@@ -60,10 +60,10 @@ describe('Virginia office facts', () => {
     ]);
   });
 
-  it('rows that disagree give no seats fact', () => {
-    const merged = mergeFacts([...facts('3', '4 year'), ...facts('2', '4 year')]);
+  it('rows that disagree on term give no term_years fact', () => {
+    const merged = mergeFacts([...facts('3', '4 year'), ...facts('2', '2 year')]);
     expect(merged.facts.some((fact) => fact.field === 'seats')).toBe(false);
-    expect(merged.facts.find((fact) => fact.field === 'term_years')?.value).toBe(4);
+    expect(merged.facts.some((fact) => fact.field === 'term_years')).toBe(false);
     expect(merged.conflicts).toBe(1);
   });
 
@@ -73,8 +73,8 @@ describe('Virginia office facts', () => {
   });
 
   it('a term that is not whole years gives no fact', () => {
-    expect(facts('1', 'Unexpired term ending 2029').map((fact) => fact.field)).toEqual(['seats']);
-    expect(facts('1', '12/31/2027').map((fact) => fact.field)).toEqual(['seats']);
+    expect(facts('1', 'Unexpired term ending 2029').map((fact) => fact.field)).toEqual([]);
+    expect(facts('1', '12/31/2027').map((fact) => fact.field)).toEqual([]);
     expect(facts('two', '').map((fact) => fact.field)).toEqual([]);
   });
 

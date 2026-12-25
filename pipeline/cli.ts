@@ -1319,14 +1319,18 @@ function bundleCommand(deps: CliDeps): Command {
         return 0;
       }
       // With --stages-ran, the matrix of that workflow run ran stages 3 to 5; the bundle reruns none.
+      // Any state missing stage outputs from this run is passed into per-state fallback.
+      let failedStages: string[] = [];
       if (stagesRan !== undefined) {
         const states = (await listTemplateFiles(defaultTemplatesDir()))
           .map((file) => file.state)
           .filter((state) => wanted === 'all' || wanted.includes(state));
-        const missing = await stagesNotRun(ctx.bucket, states, stagesRan);
-        if (missing.length > 0) {
-          ctx.log.error('bundle.stages_not_run', { missing, missingCount: missing.length });
-          return 1;
+        failedStages = await stagesNotRun(ctx.bucket, states, stagesRan);
+        if (failedStages.length > 0) {
+          ctx.log.warn('bundle.stages_not_run', {
+            missing: failedStages,
+            missingCount: failedStages.length,
+          });
         }
       }
       const artifactDir = folderFlag(args, ARTIFACT_DIR) ?? null;
@@ -1336,6 +1340,7 @@ function bundleCommand(deps: CliDeps): Command {
           kind,
           dryRun: args.dryRun,
           states: stagesRan === undefined ? wanted : [],
+          ...(failedStages.length === 0 ? {} : { failedStages }),
           ...(withhold === null ? {} : { withhold }),
           ...(artifactDir === null
             ? {}

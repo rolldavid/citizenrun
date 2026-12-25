@@ -176,7 +176,7 @@ function sameFiling(a: Read, b: Read): boolean {
   );
 }
 
-/** The office facts of a placed row (PIPE-filings template cross-checks): seats, term and partisan, quoted from the contest. */
+/** The office facts of a placed row: term and partisan, quoted from the contest. */
 function officeFacts(
   read: Read,
   officeHint: string | null,
@@ -193,7 +193,7 @@ function officeFacts(
   }
   const contest = read.row.office_text;
   const fact = (
-    field: 'seats' | 'term_years' | 'partisan',
+    field: 'term_years' | 'partisan',
     value: number | boolean,
     column: string,
     written: string,
@@ -208,10 +208,7 @@ function officeFacts(
       checkedAt: parse.checkedAt,
     });
   const facts: Fact[] = [];
-  const seats = wholeNumber(read.voteFor);
-  if (seats !== null) {
-    facts.push(fact('seats', seats, 'vote_for', read.voteFor));
-  }
+  // vote_for is the number of seats on the ballot this cycle, not the board size.
   const term = wholeNumber(read.term);
   if (term !== null) {
     facts.push(fact('term_years', term, 'term', read.term));

@@ -1,11 +1,10 @@
-// Office facts from Virginia's list pages (PIPE-filings template cross-checks): the seats an
-// election fills and the term from each row, and `not_running` on holders once filing has closed with
-// no candidate of the office flagged incumbent. The quote names the row's office, never a candidate.
+// Office facts from Virginia's list pages: the term from each row, and `not_running` on holders
+// once filing has closed with no candidate of the office flagged incumbent. The quote names the
+// row's office, never a candidate.
 import type { Fact } from '../../../lib/facts.ts';
 import { datasetFact, notRunningFacts } from '../../cross-check.ts';
 import type { ParseContext } from '../../types.ts';
 
-const SEATS = /^\d+$/;
 const TERM = /^(\d{1,2})\s*years?$/i;
 
 /** The quote of a row's office facts: `<Locality> | <Office> | <District> | Seats: <seats> | Term: <term>`. */
@@ -19,7 +18,10 @@ export function vaQuote(row: {
   return `${row.locality} | ${row.office} | ${row.district} | Seats: ${row.seats} | Term: ${row.term}`;
 }
 
-/** The `seats` and `term_years` facts of one row on its office; none without an office or for a cell in another form. */
+/**
+ * The `term_years` fact of one row on its office; none without an office or for a cell in another
+ * form. The list's `Number of Seats` column is seats up in this cycle, not board size.
+ */
 export function vaRowFacts(input: {
   readonly officeSlug: string | null;
   readonly seatsText: string;
@@ -33,18 +35,6 @@ export function vaRowFacts(input: {
   }
   const facts: Fact[] = [];
   const proof = { sourceUrl: input.sourceUrl, quote: input.quote, checkedAt: input.checkedAt };
-  const seats = input.seatsText.trim();
-  if (SEATS.test(seats) && Number(seats) > 0) {
-    facts.push(
-      datasetFact({
-        table: 'offices',
-        key: input.officeSlug,
-        field: 'seats',
-        value: Number(seats),
-        ...proof,
-      }),
-    );
-  }
   const term = TERM.exec(input.termText.trim());
   if (term !== null && Number(term[1]) > 0) {
     facts.push(

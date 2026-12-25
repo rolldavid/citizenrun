@@ -580,4 +580,65 @@ describe('bundle writer per-state resilience', () => {
       tooManyStates: true,
     });
   }, 60_000);
+
+  it('falls back for a state reported in failedStages while publishing healthy states fresh', async () => {
+    const { bucket, templatesDir } = await setupRevision1Bucket();
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor v1', '2026-12-21T17:00:00.000Z');
+
+    const v1Version = '20261221T180000Z-full';
+    const deps = zzBundleDeps(templatesDir, {
+      writerRevision: 1,
+      clock: () => new Date('2026-12-22T18:05:00.000Z'),
+    });
+    expect(
+      await runBundle(
+        await zzContext(bucket, new Date('2026-12-21T18:00:00.000Z'), 'v1-run'),
+        { kind: 'full', dryRun: false, states: [] },
+        deps,
+      ),
+    ).toMatchObject({ status: 'published', fullVersion: v1Version });
+
+    await bucket.putJson(
+      BUNDLE_LOAD_STATUS_KEY,
+      {
+        checked_at: '2026-12-22T18:04:00.000Z',
+        loads: [
+          {
+            kind: 'full',
+            latest: v1Version,
+            status: 'loaded',
+            failed_gate: null,
+            active: {
+              version: v1Version,
+              loaded_at: '2026-12-21T18:10:00.000Z',
+              rows: {},
+            },
+          },
+        ],
+      },
+      BundleLoadStatusSchema,
+    );
+
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor v2 fresh', '2026-12-22T17:00:00.000Z');
+    const v2Version = '20261222T180000Z-full';
+    const { log, lines } = captureLogger();
+    const second = await runBundle(
+      { ...(await zzContext(bucket, new Date('2026-12-22T18:00:00.000Z'), 'v2-run')), log },
+      { kind: 'full', dryRun: false, states: [], failedStages: ['s04-expand:ZZ'] },
+      deps,
+    );
+    expect(second).toMatchObject({ status: 'published', fullVersion: v2Version });
+    expect(
+      lines.find((line) => line.parsed.event === 'bundle.state_fallback_used')?.parsed,
+    ).toMatchObject({
+      state: 'ZZ',
+      acceptedVersion: v1Version,
+      reasons: ['stage_not_run:s04-expand:ZZ'],
+    });
+    const offices = await readNdjsonRows<BOffice>(
+      bucket,
+      bucketKeys.bundleFile(v2Version, 'offices.ndjson.gz'),
+    );
+    expect(offices.find((o) => o.source_key === 'yy-governor')?.title).toBe('YY Governor v2 fresh');
+  }, 60_000);
 });
