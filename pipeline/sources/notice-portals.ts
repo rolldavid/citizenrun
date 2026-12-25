@@ -1,0 +1,554 @@
+// Public-notice portal clients wiring the Column national full-text feed, ASPX press-association
+// search lists, and state JSON search endpoints into `statutory-notices.ts`.
+//
+// Operational rules enforced here:
+// - Column feed (`api.column.us`): every search word must appear in the notice text, so use short
+//   queries with full state names and pageSize=1000; flag texts >= 8,950 chars as truncated
+//   (Column cuts text at 9,000 characters).
+// - ASPX press-list portals (`GridView1`): use `rdoType=EXACT` for multi-word phrases (avoiding
+//   false hits like Georgia probate notices on AND queries), and read ONLY search list rows —
+//   never open individual detail pages.
+// - Notices only add or confirm facts; failed or empty reads never remove previously saved data.
+import { load } from 'cheerio';
+import { z } from 'zod';
+import {
+  extractGaQualifyingFeeNotice,
+  extractNyFireDistrictNotice,
+  extractNyVillageNotice,
+  extractStatutoryNoticeOfficials,
+  extractVacancyOrSpecialElectionNotice,
+  extractWisconsinTypeANotices,
+  findStatutoryNoticePortalByUrl,
+} from './statutory-notices.ts';
+import type {
+  ExtractStatutoryNoticeOptions,
+  ExtractStatutoryNoticeResult,
+  GaQualifyingFeeNotice,
+  NyFireDistrictNotice,
+  NyVillageNotice,
+  StatutoryNoticeInput,
+  StatutoryNoticePortalId,
+  VacancyOrSpecialElectionNotice,
+  WisconsinTypeANotice,
+} from './statutory-notices.ts';
+
+export const SOURCE_IDS = ['statutory-notices'] as const;
+
+export const COLUMN_SEARCH_URL = 'https://api.column.us/v1/column/default/search/public-notices';
+export const COLUMN_DEFAULT_PAGE_SIZE = 1000;
+export const COLUMN_TEXT_TRUNCATION_THRESHOLD = 8950;
+
+export type ColumnQuerySpec = {
+  readonly id: string;
+  readonly words: string;
+  readonly stateName: string;
+  readonly stateCode: string;
+  readonly purpose: string;
+  readonly season: string;
+};
+
+/** Checked seasonal Column queries covering WI incumbents/caucus, NY fire/villages, MO, and ID. */
+export const COLUMN_STANDARD_QUERIES: readonly ColumnQuerySpec[] = Object.freeze([
+  {
+    id: 'wi-type-a-incumbents',
+    words: 'incumbents',
+    stateName: 'Wisconsin',
+    stateCode: 'WI',
+    purpose: 'holders of seats up in April spring election',
+    season: '15 Oct to 31 Dec',
+  },
+  {
+    id: 'wi-caucus',
+    words: 'caucus',
+    stateName: 'Wisconsin',
+    stateCode: 'WI',
+    purpose: 'town and village caucus date',
+    season: '1 Dec to 21 Jan',
+  },
+  {
+    id: 'ny-fire-districts',
+    words: 'fire district annual election commissioner',
+    stateName: 'New York',
+    stateCode: 'NY',
+    purpose: 'fire district seats, terms, ballot access, filing deadline',
+    season: '20 Oct to 31 Dec',
+  },
+  {
+    id: 'ny-villages-offices',
+    words: 'village election offices to be filled',
+    stateName: 'New York',
+    stateCode: 'NY',
+    purpose: 'village seats and terms for March election',
+    season: '1 Oct to 15 Mar',
+  },
+  {
+    id: 'ny-villages-march',
+    words: 'village election march trustee',
+    stateName: 'New York',
+    stateCode: 'NY',
+    purpose: 'village seats and terms for March election (alternate phrasing)',
+    season: '1 Oct to 15 Mar',
+  },
+  {
+    id: 'mo-candidacy',
+    words: 'candidacy',
+    stateName: 'Missouri',
+    stateCode: 'MO',
+    purpose: 'seats up and filing details for April election',
+    season: '20 Nov to 5 Jan',
+  },
+  {
+    id: 'id-election-calendar',
+    words: 'election calendar',
+    stateName: 'Idaho',
+    stateCode: 'ID',
+    purpose: 'county taxing-district election calendars',
+    season: 'Nov to Jan',
+  },
+]);
+
+export type ColumnSearchBody = {
+  readonly search: string;
+  readonly allFilters: readonly Record<string, unknown>[];
+  readonly noneFilters: readonly Record<string, unknown>[];
+  readonly sort: readonly { readonly publishedtimestamp: 'desc' | 'asc' }[];
+  readonly pageSize: number;
+  readonly current: number;
+  readonly isDemo: false;
+};
+
+/** Builds a Column API search JSON request body. Every word in `words` must appear in the notice. */
+export function buildColumnSearchBody(params: {
+  readonly words: string;
+  readonly stateName?: string;
+  readonly startMs: number;
+  readonly endMs: number;
+  readonly page?: number;
+  readonly pageSize?: number;
+}): ColumnSearchBody {
+  const allFilters: Record<string, unknown>[] = [
+    { publishedtimestamp: { from: Math.trunc(params.startMs), to: Math.trunc(params.endMs) } },
+  ];
+  if (params.stateName && params.stateName.trim() !== '') {
+    allFilters.push({ state: [params.stateName.trim()] });
+  }
+  return {
+    search: params.words.trim(),
+    allFilters,
+    noneFilters: [],
+    sort: [{ publishedtimestamp: 'desc' }],
+    pageSize: Math.min(1000, Math.max(1, params.pageSize ?? COLUMN_DEFAULT_PAGE_SIZE)),
+    current: Math.max(1, params.page ?? 1),
+    isDemo: false,
+  };
+}
+
+const STATE_NAME_TO_CODE: Readonly<Record<string, string>> = Object.freeze({
+  alabama: 'AL',
+  alaska: 'AK',
+  arizona: 'AZ',
+  arkansas: 'AR',
+  california: 'CA',
+  colorado: 'CO',
+  connecticut: 'CT',
+  delaware: 'DE',
+  'district of columbia': 'DC',
+  florida: 'FL',
+  georgia: 'GA',
+  hawaii: 'HI',
+  idaho: 'ID',
+  illinois: 'IL',
+  indiana: 'IN',
+  iowa: 'IA',
+  kansas: 'KS',
+  kentucky: 'KY',
+  louisiana: 'LA',
+  maine: 'ME',
+  maryland: 'MD',
+  massachusetts: 'MA',
+  michigan: 'MI',
+  minnesota: 'MN',
+  mississippi: 'MS',
+  missouri: 'MO',
+  montana: 'MT',
+  nebraska: 'NE',
+  nevada: 'NV',
+  'new hampshire': 'NH',
+  'new jersey': 'NJ',
+  'new mexico': 'NM',
+  'new york': 'NY',
+  'north carolina': 'NC',
+  'north dakota': 'ND',
+  ohio: 'OH',
+  oklahoma: 'OK',
+  oregon: 'OR',
+  pennsylvania: 'PA',
+  'rhode island': 'RI',
+  'south carolina': 'SC',
+  'south dakota': 'SD',
+  tennessee: 'TN',
+  texas: 'TX',
+  utah: 'UT',
+  vermont: 'VT',
+  virginia: 'VA',
+  washington: 'WA',
+  'west virginia': 'WV',
+  wisconsin: 'WI',
+  wyoming: 'WY',
+});
+
+const ColumnHitSchema = z.object({
+  id: z.union([z.string(), z.number()]).optional(),
+  noticeId: z.union([z.string(), z.number()]).optional(),
+  title: z.string().nullish(),
+  headline: z.string().nullish(),
+  text: z.string().nullish(),
+  content: z.string().nullish(),
+  state: z.string().nullish(),
+  county: z.string().nullish(),
+  newspaper: z.string().nullish(),
+  publisher: z.string().nullish(),
+  url: z.string().nullish(),
+  publishedtimestamp: z.union([z.number(), z.string()]).nullish(),
+  publishedDate: z.string().nullish(),
+});
+
+export type NormalizedPortalNotice = StatutoryNoticeInput & {
+  readonly newspaper: string | null;
+  /** True when the feed text hits Column's 9,000-character truncation limit. */
+  readonly textTruncated: boolean;
+};
+
+function toStateCode(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (/^[A-Za-z]{2}$/.test(trimmed)) return trimmed.toUpperCase();
+  return STATE_NAME_TO_CODE[trimmed.toLowerCase()] ?? null;
+}
+
+function toIsoDate(
+  timestamp: number | string | null | undefined,
+  fallbackDate?: string | null,
+): string | null {
+  if (typeof fallbackDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(fallbackDate.trim())) {
+    return fallbackDate.trim().slice(0, 10);
+  }
+  if (typeof timestamp === 'number' && Number.isFinite(timestamp)) {
+    const ms = timestamp < 1e12 ? timestamp * 1000 : timestamp;
+    const d = new Date(ms);
+    if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+  }
+  if (typeof timestamp === 'string' && /^\d+$/.test(timestamp.trim())) {
+    const num = Number(timestamp.trim());
+    const ms = num < 1e12 ? num * 1000 : num;
+    const d = new Date(ms);
+    if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+  }
+  return null;
+}
+
+/**
+ * Parses a Column API search JSON payload into normalized `NormalizedPortalNotice` records,
+ * flagging notices whose text is truncated at Column's 9,000-character cap.
+ */
+export function parseColumnSearchResponse(payload: unknown): {
+  readonly total: number;
+  readonly notices: readonly NormalizedPortalNotice[];
+  readonly truncatedCount: number;
+} {
+  if (payload === null || typeof payload !== 'object') {
+    return { total: 0, notices: [], truncatedCount: 0 };
+  }
+  const obj = payload as Record<string, unknown>;
+  const rawList = Array.isArray(obj['results'])
+    ? obj['results']
+    : Array.isArray(obj['notices'])
+      ? obj['notices']
+      : Array.isArray(obj['data'])
+        ? obj['data']
+        : [];
+  const total =
+    typeof obj['total'] === 'number'
+      ? obj['total']
+      : typeof obj['totalResults'] === 'number'
+        ? obj['totalResults']
+        : rawList.length;
+
+  const notices: NormalizedPortalNotice[] = [];
+  let truncatedCount = 0;
+
+  for (const item of rawList) {
+    const parsed = ColumnHitSchema.safeParse(item);
+    if (!parsed.success) continue;
+    const hit = parsed.data;
+    const body = (hit.text ?? hit.content ?? '').trim();
+    if (body === '') continue;
+    const textTruncated = body.length >= COLUMN_TEXT_TRUNCATION_THRESHOLD;
+    if (textTruncated) truncatedCount += 1;
+
+    const stateCode = toStateCode(hit.state);
+    const title = (hit.title ?? hit.headline ?? body.slice(0, 120).split('\n')[0] ?? '').trim();
+    const publishedDate = toIsoDate(hit.publishedtimestamp, hit.publishedDate);
+    const url = hit.url?.trim() || null;
+    const portalId: StatutoryNoticePortalId | null =
+      url !== null ? (findStatutoryNoticePortalByUrl(url)?.id ?? null) : null;
+
+    notices.push({
+      portalId,
+      noticeId:
+        hit.id !== undefined
+          ? String(hit.id)
+          : hit.noticeId !== undefined
+            ? String(hit.noticeId)
+            : null,
+      url,
+      title,
+      body,
+      entityName: title.slice(0, 120),
+      state: stateCode,
+      county: hit.county?.trim() || null,
+      publishedDate,
+      newspaper: (hit.newspaper ?? hit.publisher)?.trim() || null,
+      textTruncated,
+    });
+  }
+
+  return { total, notices, truncatedCount };
+}
+
+// --- ASPX Press-List Portal Helpers --------------------------------------------------------------
+
+const ASPX_PREFIX = 'ctl00$ContentPlaceHolder1$as1$';
+const ASPX_GRID_PREFIX = 'ctl00$ContentPlaceHolder1$WSExtendedGridNP1$GridView1$ctl01$';
+
+/** Extracts hidden, text, and checked radio `<input>` fields from an ASPX search page. */
+export function extractAspxFormFields(html: string): Record<string, string> {
+  const $ = load(html);
+  const fields: Record<string, string> = {};
+  $('input[name]').each((_, el) => {
+    const name = $(el).attr('name');
+    if (!name) return;
+    const type = ($(el).attr('type') ?? 'text').toLowerCase();
+    const value = $(el).attr('value') ?? '';
+    if (
+      type === 'hidden' ||
+      type === 'text' ||
+      (type === 'radio' && $(el).attr('checked') !== undefined)
+    ) {
+      fields[name] = value;
+    }
+  });
+  return fields;
+}
+
+/**
+ * Builds POST form fields for an ASPX statewide press-association search portal.
+ * Defaults to `EXACT` when `query` contains spaces so phrases like `"qualifying fee"` do not
+ * return unrelated probate/estate notices.
+ */
+export function buildAspxSearchForm(
+  baseFields: Readonly<Record<string, string>>,
+  opts: {
+    readonly query: string;
+    readonly matchType?: 'EXACT' | 'AND' | 'OR';
+    readonly days?: number;
+    readonly dateRange?: readonly [from: string, to: string];
+  },
+): URLSearchParams {
+  const matchType = opts.matchType ?? (opts.query.trim().includes(' ') ? 'EXACT' : 'AND');
+  const form: Record<string, string> = {
+    ...baseFields,
+    [`${ASPX_PREFIX}txtSearch`]: opts.query.trim(),
+    [`${ASPX_PREFIX}rdoType`]: matchType,
+    [`${ASPX_PREFIX}btnGo`]: '',
+  };
+  if (opts.dateRange) {
+    form[`${ASPX_PREFIX}dateRange`] = 'rbRange';
+    form[`${ASPX_PREFIX}txtDateFrom`] = opts.dateRange[0];
+    form[`${ASPX_PREFIX}txtDateTo`] = opts.dateRange[1];
+  } else {
+    form[`${ASPX_PREFIX}dateRange`] = 'rbLastNumDays';
+    form[`${ASPX_PREFIX}txtLastNumDays`] = String(opts.days ?? 30);
+  }
+  return new URLSearchParams(form);
+}
+
+/** Builds the ASPX postback form to switch a GridView result list to 50 rows per page. */
+export function buildAspxPerPageForm(
+  baseFields: Readonly<Record<string, string>>,
+  perPage = 50,
+): URLSearchParams {
+  return new URLSearchParams({
+    ...baseFields,
+    __EVENTTARGET: `${ASPX_GRID_PREFIX}ddlPerPage`,
+    __EVENTARGUMENT: '',
+    [`${ASPX_GRID_PREFIX}ddlPerPage`]: String(perPage),
+  });
+}
+
+export type AspxGridNoticeRow = {
+  readonly newspaper: string;
+  readonly publishedDateRaw: string;
+  readonly publishedDate: string | null;
+  readonly previewText: string;
+  readonly noticeId: string | null;
+};
+
+const ASPX_DATE_RE =
+  /((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,\s+([A-Z][a-z]+)\s+(\d{1,2}),\s+(\d{4}))/u;
+
+const MONTH_MAP: Readonly<Record<string, string>> = Object.freeze({
+  january: '01',
+  february: '02',
+  march: '03',
+  april: '04',
+  may: '05',
+  june: '06',
+  july: '07',
+  august: '08',
+  september: '09',
+  october: '10',
+  november: '11',
+  december: '12',
+});
+
+/**
+ * Parses search result rows directly from the ASPX `GridView1` results HTML.
+ * Never loads individual `Details.aspx` notice pages.
+ */
+export function parseAspxGridRows(html: string): {
+  readonly totalPages: number;
+  readonly rows: readonly AspxGridNoticeRow[];
+} {
+  const pagesMatch = /of\s+(\d+)\s+Pages/i.exec(html);
+  const gridIdx = html.indexOf('GridView1');
+  if (gridIdx === -1) {
+    return { totalPages: 0, rows: [] };
+  }
+  const ids = [...html.matchAll(/Details\.aspx\?SID=[^&"']*&(?:amp;)?ID=(\d+)/gi)].map(
+    (m) => m[1] ?? null,
+  );
+  const gridSlice = html
+    .slice(gridIdx)
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '');
+  const text = load(`<div>${gridSlice}</div>`)
+    .root()
+    .text()
+    .replace(/\u00a0/g, ' ');
+  const normalized = text
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+/g, ' ').trim())
+    .filter((line) => line !== '')
+    .join('\n');
+
+  const blocks = normalized.split(/click 'view' to open the full text\./i);
+  const rows: AspxGridNoticeRow[] = [];
+  for (let i = 0; i < blocks.length - 1; i += 1) {
+    const block = blocks[i] ?? '';
+    const dateMatch = ASPX_DATE_RE.exec(block);
+    if (dateMatch === null) continue;
+    const beforeLines = block
+      .slice(0, dateMatch.index)
+      .trim()
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const newspaper = beforeLines[beforeLines.length - 1] ?? '';
+    const previewText = block
+      .slice(dateMatch.index + dateMatch[0].length)
+      .replace(/\s+/gu, ' ')
+      .trim();
+    const month = MONTH_MAP[(dateMatch[2] ?? '').toLowerCase()];
+    const yearStr = dateMatch[4];
+    const publishedDate =
+      month !== undefined && yearStr !== undefined
+        ? `${yearStr}-${month}-${String(Number(dateMatch[3])).padStart(2, '0')}`
+        : null;
+    rows.push({
+      newspaper,
+      publishedDateRaw: dateMatch[1] ?? '',
+      publishedDate,
+      previewText,
+      noticeId: ids[i] ?? null,
+    });
+  }
+
+  const totalPages = pagesMatch !== null ? Number(pagesMatch[1]) : rows.length > 0 ? 1 : 0;
+  return { totalPages, rows };
+}
+
+// --- Unified Batch Processor (wires portals -> statutory-notices.ts) -----------------------------
+
+export type ProcessedNoticeBatch = {
+  readonly officialExtractions: readonly ExtractStatutoryNoticeResult[];
+  readonly wisconsinTypeA: readonly WisconsinTypeANotice[];
+  readonly nyFireDistricts: readonly NyFireDistrictNotice[];
+  readonly nyVillages: readonly NyVillageNotice[];
+  readonly gaQualifyingFees: readonly GaQualifyingFeeNotice[];
+  readonly vacancies: readonly VacancyOrSpecialElectionNotice[];
+  readonly counts: {
+    readonly inputNotices: number;
+    readonly truncatedNotices: number;
+    readonly officialRecords: number;
+  };
+};
+
+/**
+ * Processes a batch of portal notices through `extractStatutoryNoticeOfficials` and the checked
+ * specialized structured extractors (WI Type A/caucus, NY fire districts, NY villages, GA fees,
+ * and vacancy/special election filters). Pure and additive: never emits deletions.
+ */
+export function processPortalNoticeBatch(
+  notices: readonly NormalizedPortalNotice[],
+  options: ExtractStatutoryNoticeOptions = {},
+): ProcessedNoticeBatch {
+  const officialExtractions: ExtractStatutoryNoticeResult[] = [];
+  const wisconsinTypeA: WisconsinTypeANotice[] = [];
+  const nyFireDistricts: NyFireDistrictNotice[] = [];
+  const nyVillages: NyVillageNotice[] = [];
+  const gaQualifyingFees: GaQualifyingFeeNotice[] = [];
+  const vacancies: VacancyOrSpecialElectionNotice[] = [];
+  let truncatedNotices = 0;
+  let officialRecords = 0;
+
+  for (const notice of notices) {
+    if (notice.textTruncated) truncatedNotices += 1;
+
+    const extracted = extractStatutoryNoticeOfficials(notice, options);
+    officialExtractions.push(extracted);
+    officialRecords += extracted.records.length;
+
+    const state = (notice.state ?? '').toUpperCase();
+    if (state === 'WI') {
+      wisconsinTypeA.push(...extractWisconsinTypeANotices(notice.body));
+    }
+    if (state === 'NY') {
+      const fire = extractNyFireDistrictNotice(notice.body);
+      if (fire !== null) nyFireDistricts.push(fire);
+      const village = extractNyVillageNotice(notice.title, notice.body);
+      if (village !== null) nyVillages.push(village);
+    }
+    if (state === 'GA') {
+      const fee = extractGaQualifyingFeeNotice(notice.body);
+      if (fee !== null) gaQualifyingFees.push(fee);
+    }
+    const vac = extractVacancyOrSpecialElectionNotice(notice.title, notice.body);
+    if (vac !== null && !vac.appointedBoardExcluded && !vac.nonSeatMeasureExcluded) {
+      vacancies.push(vac);
+    }
+  }
+
+  return {
+    officialExtractions,
+    wisconsinTypeA,
+    nyFireDistricts,
+    nyVillages,
+    gaQualifyingFees,
+    vacancies,
+    counts: {
+      inputNotices: notices.length,
+      truncatedNotices,
+      officialRecords,
+    },
+  };
+}
