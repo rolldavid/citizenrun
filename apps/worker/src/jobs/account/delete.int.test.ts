@@ -16,6 +16,7 @@ import {
   follows,
   helpOffers,
   legalHolds,
+  lockIdentityHashes,
   markAccountDeleting,
   modelVersions,
   moderationFlags,
@@ -38,7 +39,7 @@ import {
   userDistricts,
   users,
 } from '@citizenrun/db';
-import type { AuthIdentityRow } from '@citizenrun/db';
+import type { AuthIdentityRow, Db, Tx } from '@citizenrun/db';
 import {
   captureLogs,
   createTestBoss,
@@ -60,7 +61,7 @@ import {
   resetStorage,
 } from '@citizenrun/db/testing';
 import { HANDLE_HOLD_DAYS, JOB_PAYLOADS, ReportReasonSchema, newId } from '@citizenrun/shared';
-import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
+import { keyedHash, keyedHashCandidates, loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { and, eq, gte, lt, sql } from 'drizzle-orm';
@@ -2511,6 +2512,233 @@ describe('J-account.delete', () => {
       expect(text.includes(value), 'a value in clear').toBe(false);
     }
     expect(lines('account.deleted')).toEqual([expect.objectContaining({ banned: 4 })]);
+  });
+
+  // An account made with the freed address and sign-in methods of a deleted one.
+  async function signUpAgain(
+    tx: Db | Tx,
+    email: string,
+    signIns: readonly { provider: string; subject: string }[],
+  ): Promise<string> {
+    const id = newId();
+    await tx.insert(users).values({ id, email });
+    await tx
+      .insert(authIdentities)
+      .values(signIns.map(({ provider, subject }) => ({ userId: id, provider, subject })));
+    return id;
+  }
+
+  async function accountOf(userId: string) {
+    const [row] = await getTestDb()
+      .select({
+        status: users.status,
+        suspendedAt: users.suspendedAt,
+        suspendedReason: users.suspendedReason,
+      })
+      .from(users)
+      .where(eq(users.id, userId));
+    return row;
+  }
+
+  // An account deleted under an open child-safety report, whose identity is held.
+  async function heldForChildSafety(clock: FakeClock) {
+    const kind = await scenario(clock);
+    const report = await insertReport(getTestDb(), {
+      reporterId: kind.social.friendId,
+      targetType: 'post',
+      targetId: kind.social.postIds[0] ?? '',
+      reason: 'child_safety',
+    });
+    const signIns = await signInsOf(kind.user.id);
+    await markDeleting(kind.user.id);
+    await run(kind.user.id, clock);
+    expect(await bansStored()).toEqual([]);
+    return { kind, report, signIns };
+  }
+
+  // Until a statement waits on a lock another transaction holds.
+  async function untilSomethingWaits(): Promise<void> {
+    await vi.waitFor(async () => {
+      const [row] = await getTestDb().execute<{ count: number }>(
+        sql`select count(*)::int as count from pg_stat_activity
+            where datname = current_database() and wait_event_type = 'Lock'`,
+        'objects',
+      );
+      expect(row?.count).toBeGreaterThan(0);
+    }, 10_000);
+  }
+
+  // What an admin's suspension writes on an account that is being deleted.
+  async function suspendDeleting(userId: string, reason: string, at: Date): Promise<void> {
+    await getTestDb()
+      .update(users)
+      .set({ suspendedAt: at, suspendedReason: reason })
+      .where(eq(users.id, userId));
+  }
+
+  it('a suspension made while the deletion runs still leaves a ban, and it finishes', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const signIns = await signInsOf(kind.user.id);
+    await markDeleting(kind.user.id);
+    // The run has read the account by the time it calls Apple.
+    const outbound = appleAnswering(200, () =>
+      suspendDeleting(kind.user.id, 'content_policy', clock.now()),
+    );
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock, env: APPLE_ENV, outbound: outbound.fetch },
+    );
+
+    expect(result.outcome).toBe('completed');
+    expect(await userCount(kind.user.id)).toBe(0);
+    const bans = await bansStored();
+    expect(bans).toHaveLength(signIns.length + 1);
+    expect(bans.every((ban) => ban.reason === 'content_policy')).toBe(true);
+    const text = JSON.stringify(bans);
+    for (const value of [kind.user.email, ...signIns.map(({ subject }) => subject)]) {
+      expect(text.includes(value), 'a value in clear').toBe(false);
+    }
+  });
+
+  it('a suspension of an account held for a report bans it, and the rest still goes', async () => {
+    const clock = new FakeClock();
+    const { kind, report, signIns } = await heldForChildSafety(clock);
+    await suspendDeleting(kind.user.id, 'content_policy', clock.now());
+    await run(kind.user.id, clock);
+    const bans = await bansStored();
+    expect(new Set(bans.map((ban) => ban.identityHash))).toEqual(
+      new Set([
+        keyedHash(testKeys(), { kind: 'email', email: kind.user.email }),
+        ...signIns.map(({ provider, subject }) =>
+          keyedHash(testKeys(), {
+            kind: 'subject',
+            provider: provider as 'email' | 'apple' | 'google',
+            subject,
+          }),
+        ),
+      ]),
+    );
+    await decide(report.id, 'actioned');
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    expect(await bansStored()).toHaveLength(bans.length);
+  });
+
+  it('a late ban reaches the account made in between, and tells it nothing', async () => {
+    const clock = new FakeClock();
+    const { kind, report, signIns } = await heldForChildSafety(clock);
+    const again = await signUpAgain(getTestDb(), kind.user.email, signIns);
+    // Another person.
+    const stranger = await insertUser(getTestDb(), {}, { now: clock.now() });
+    await suspendDeleting(kind.user.id, 'content_policy', clock.now());
+    await decide(report.id, 'actioned');
+    const mailBefore = (await peekQueue('notify.email')).length;
+    await run(kind.user.id, clock);
+
+    expect(await userCount(kind.user.id)).toBe(0);
+    expect(await accountOf(again)).toEqual({
+      status: 'suspended',
+      suspendedAt: clock.now(),
+      suspendedReason: 'content_policy',
+    });
+    expect((await accountOf(stranger.id))?.status).toBe('active');
+    // It signs in as before and sees a suspension like any other: no notice, no message.
+    expect(await signInsOf(again)).toHaveLength(signIns.length);
+    expect(await peekQueue('notify.email')).toHaveLength(mailBefore);
+    expect(await peekQueue('notify.event')).toEqual([]);
+    expect((await peekQueue('replay.log')).map((job) => job.data)).toEqual([
+      { kind: 'user_suspended', targetId: again, adminActionId: null, reason: 'content_policy' },
+    ]);
+    // The log says how many, and names nobody.
+    expect(lines('account.deleted')).toEqual([expect.objectContaining({ bannedAccounts: 1 })]);
+    for (const value of [again, kind.user.id, kind.user.email]) {
+      expect(anyLineHolds(value)).toBe(false);
+    }
+  });
+
+  it('a late ban for a legal hold reaches the new account once', async () => {
+    const clock = new FakeClock();
+    const legal = await heldForChildSafety(clock);
+    const legalAgain = await signUpAgain(getTestDb(), legal.kind.user.email, legal.signIns);
+    await insertLegalHold(getTestDb(), { userId: legal.kind.user.id });
+    await run(legal.kind.user.id, clock);
+    expect(await accountOf(legalAgain)).toMatchObject({
+      status: 'suspended',
+      suspendedReason: 'legal',
+    });
+    // An admin gives it back: a later run, under the same hold, leaves it so.
+    await getTestDb()
+      .update(users)
+      .set({ status: 'active', suspendedAt: null, suspendedReason: null })
+      .where(eq(users.id, legalAgain));
+    await run(legal.kind.user.id, clock);
+    expect((await accountOf(legalAgain))?.status).toBe('active');
+  });
+
+  it('a late under-18 ban suspends and deletes the account made in between', async () => {
+    const clock = new FakeClock();
+    const { kind, signIns } = await heldForChildSafety(clock);
+    const again = await signUpAgain(getTestDb(), kind.user.email, signIns);
+    await suspendDeleting(kind.user.id, 'under_18', clock.now());
+    await run(kind.user.id, clock);
+    expect(await accountOf(again)).toMatchObject({
+      status: 'deleting',
+      suspendedReason: 'under_18',
+    });
+    expect((await queuedDeletionsOf(again)).map((job) => job.data)).toEqual([
+      { userId: again, skipDeferral: false },
+    ]);
+  });
+
+  it('an older account, and an admin, are left alone by a late ban', async () => {
+    const clock = new FakeClock();
+    const { kind, signIns } = await heldForChildSafety(clock);
+    const [first, ...others] = signIns;
+    const older = await signUpAgain(getTestDb(), `older-${newId()}@example.test`, [
+      first ?? { provider: 'apple', subject: 'none' },
+    ]);
+    await getTestDb()
+      .update(users)
+      .set({ createdAt: new Date(Date.now() - 400 * DAY_MS) })
+      .where(eq(users.id, older));
+    const admin = await signUpAgain(getTestDb(), `admin-${newId()}@example.test`, others);
+    await getTestDb().update(users).set({ role: 'admin' }).where(eq(users.id, admin));
+    await suspendDeleting(kind.user.id, 'spam', clock.now());
+    await run(kind.user.id, clock);
+    expect((await bansStored()).length).toBe(signIns.length + 1);
+    expect((await accountOf(older))?.status).toBe('active');
+    expect((await accountOf(admin))?.status).toBe('active');
+  });
+
+  it('a sign-up still being written when the ban is made is seen once it is there', async () => {
+    const clock = new FakeClock();
+    const { kind, signIns } = await heldForChildSafety(clock);
+    await suspendDeleting(kind.user.id, 'spam', clock.now());
+    const hashes = [
+      { kind: 'email', email: kind.user.email } as const,
+      ...signIns.map(
+        ({ provider, subject }) =>
+          ({
+            kind: 'subject',
+            provider: provider as 'email' | 'apple' | 'google',
+            subject,
+          }) as const,
+      ),
+    ].flatMap((input) => keyedHashCandidates(testKeys(), input));
+    const { again, banning } = await getTestDb().transaction(async (tx) => {
+      // A sign-up locks what it is about to look for in the bans, finds none and writes.
+      await lockIdentityHashes(tx, hashes);
+      const id = await signUpAgain(tx, kind.user.email, signIns);
+      const running = run(kind.user.id, clock);
+      await untilSomethingWaits();
+      expect(await bansStored()).toEqual([]);
+      return { again: id, banning: running };
+    });
+    await banning;
+    expect(await accountOf(again)).toMatchObject({ status: 'suspended', suspendedReason: 'spam' });
   });
 
   it('an under-18 account leaves an under_18 ban', async () => {

@@ -1,4 +1,4 @@
-import { authIdentities, bannedIdentities, users } from '@citizenrun/db';
+import { authIdentities, bannedIdentities, lockIdentityHashes, users } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
 import { keyedHashCandidates } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
@@ -50,12 +50,8 @@ function linksByEmail(input: IdentityInput): input is IdentityInput & { email: s
   );
 }
 
-/**
- * Input B of L-account-link: the subject, or the address when V holds, matches a
- * `banned_identities` row under any key of the ring, so a ban made before a rotation still matches.
- * No hash, subject or email is logged.
- */
-async function isBanned(db: Db | Tx, input: IdentityInput, ring: KeyRing): Promise<boolean> {
+/** The keyed hashes a ban of this identity can have, under every key of the ring. */
+function banHashes(input: IdentityInput, ring: KeyRing): string[] {
   const hashes = keyedHashCandidates(ring, {
     kind: 'subject',
     provider: input.provider,
@@ -64,11 +60,20 @@ async function isBanned(db: Db | Tx, input: IdentityInput, ring: KeyRing): Promi
   if (input.emailVerifiedAuthoritative && input.email !== null) {
     hashes.push(...keyedHashCandidates(ring, { kind: 'email', email: input.email }));
   }
+  return hashes;
+}
+
+/**
+ * Input B of L-account-link: the subject, or the address when V holds, matches a
+ * `banned_identities` row under any key of the ring, so a ban made before a rotation still matches.
+ * No hash, subject or email is logged.
+ */
+async function isBanned(db: Db | Tx, input: IdentityInput, ring: KeyRing): Promise<boolean> {
   // index: banned_identities primary key
   const [banned] = await db
     .select({ one: sql<number>`1` })
     .from(bannedIdentities)
-    .where(inArray(bannedIdentities.identityHash, hashes))
+    .where(inArray(bannedIdentities.identityHash, banHashes(input, ring)))
     .limit(1);
   return banned !== undefined;
 }
@@ -112,6 +117,24 @@ export async function resolveIdentity(
     }
   }
   return { kind: 'new' };
+}
+
+/**
+ * resolveIdentity for the transaction that writes. Before it answers that an identity is new or
+ * joins an account, it takes the identity's lock and looks again: a ban being written then is seen
+ * once it is there, and one written later finds the account this transaction makes.
+ */
+export async function resolveIdentityForWrite(
+  tx: Tx,
+  input: IdentityInput,
+  ring: KeyRing,
+): Promise<Resolution> {
+  const seen = await resolveIdentity(tx, input, ring);
+  if (seen.kind === 'refused' || (seen.kind === 'existing' && !seen.attachedNow)) {
+    return seen;
+  }
+  await lockIdentityHashes(tx, banHashes(input, ring));
+  return resolveIdentity(tx, input, ring);
 }
 
 /** Writes rows 2 and 5 inside the sign-in transaction. */

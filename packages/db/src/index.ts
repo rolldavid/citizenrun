@@ -42,6 +42,7 @@ export {
   heldIdentity,
   isHeldIdentity,
   isHeldIdentitySql,
+  lockIdentityHashes,
   markAccountDeleting,
   plainIdentity,
 } from './accounts/index.ts';

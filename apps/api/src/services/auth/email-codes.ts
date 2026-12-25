@@ -39,7 +39,11 @@ import type { Platform, Viewer } from '../../middleware/session.ts';
 import { applyAdminElevation } from './admin-elevation.ts';
 import { sendCodeAfterAnswer, sendCodeEmail } from './code-email.ts';
 import { finishSignIn } from './complete-sign-in.ts';
-import { applyExistingIdentity, isUniqueViolation, resolveIdentity } from './resolve-identity.ts';
+import {
+  applyExistingIdentity,
+  isUniqueViolation,
+  resolveIdentityForWrite,
+} from './resolve-identity.ts';
 import type { IdentityInput } from './resolve-identity.ts';
 import { isReviewAddress, parseReviewEmails } from './review-signin.ts';
 import { isRestoredSession } from './sessions.ts';
@@ -444,7 +448,7 @@ export async function verifyEmailSignIn(
       isPrivateEmail: null,
     };
     for (let attempt = 1; attempt <= MAX_RESOLUTIONS; attempt += 1) {
-      const resolution = await resolveIdentity(tx, identity, deps.keyRing);
+      const resolution = await resolveIdentityForWrite(tx, identity, deps.keyRing);
       if (resolution.kind === 'refused') {
         await deleteChallenge(tx, row.id);
         return { refuse: resolution.code };
