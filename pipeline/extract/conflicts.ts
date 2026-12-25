@@ -23,8 +23,13 @@ const FACT_STAGES: readonly StageId[] = ['s02-coops', 's05-deadlines'];
 /** The longest quote a conflicts row carries. */
 export const CONFLICT_QUOTE_MAX = 300;
 
-/** An office's seat counts, which 7.2's vacancy rule reads. */
-export type OfficeSeats = { readonly seats: number; readonly seats_up_next: number | null };
+/** An office's seat counts and type, read by stage 6 vacancy and quote guards. */
+export type OfficeSeats = {
+  readonly seats: number;
+  readonly seats_up_next: number | null;
+  readonly seats_known?: boolean | null | undefined;
+  readonly office_type_id?: string;
+};
 
 /** An office row with the stage that wrote it and that stage's finish time. */
 type OwnedOffice = {
@@ -67,7 +72,12 @@ export function officeSeats(inputs: OfficeInputs): ReadonlyMap<string, OfficeSea
   return new Map(
     [...inputs.offices].map(([slug, { row }]) => [
       slug,
-      { seats: row.seats, seats_up_next: row.seats_up_next },
+      {
+        seats: row.seats,
+        seats_up_next: row.seats_up_next,
+        seats_known: row.seats_known ?? row.seat_count_known ?? null,
+        office_type_id: row.office_type_id,
+      },
     ]),
   );
 }

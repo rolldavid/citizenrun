@@ -7,11 +7,13 @@ import type { ContestTally } from './types.ts';
 import {
   VA_RESULTS_COLUMNS,
   VA_RESULTS_COLUMNS_30,
+  VA_SEARCH_URL,
   parseVaText,
   vaDownloadUrl,
   vaEvents,
   vaResults,
 } from './va.ts';
+import { tableContext } from '../__fixtures__/state-results-1/zz-fetcher.fixtures.ts';
 
 const DIR = join(import.meta.dirname, '../../__fixtures__/state-results/va');
 const DATE = '2025-11-04';
@@ -127,5 +129,16 @@ describe('va-results search page', () => {
 
   it('a page without the list fails', () => {
     expect(() => vaEvents('<html><body></body></html>')).toThrow(ResultsFormatError);
+  });
+
+  it('lists election dates from 2018 onward from the search page', async () => {
+    const { ctx } = tableContext({
+      [VA_SEARCH_URL]: bytes('search-page.html'),
+    });
+    const dates = await vaResults.listDates(ctx);
+    expect(dates).not.toBeNull();
+    expect(dates).toContain('2025-11-04');
+    expect(dates).toContain('2025-06-17');
+    expect(dates?.every((d) => d >= '2018-01-01')).toBe(true);
   });
 });

@@ -10,6 +10,7 @@ import {
   inventoryGroup,
   kindFromLabel,
   resolveResultContest,
+  siteCountyFips,
 } from './contest.ts';
 import type { InventoryResolveContext } from './contest.ts';
 import { STATE_RESULTS_SOURCES } from './index.ts';
@@ -487,5 +488,50 @@ describe('resolveResultContest through the contest inventory', () => {
       jurisdictionText: 'FIXTURE',
       countyFips: null,
     });
+  });
+
+  it('recognises municipal, town meeting, school, and regular election labels while keeping primary/special precedence', () => {
+    expect(kindFromLabel('2025 Municipal')).toBe('general');
+    expect(kindFromLabel('Town Meeting')).toBe('general');
+    expect(kindFromLabel('2025 School District Election')).toBe('general');
+    expect(kindFromLabel('Annual Election')).toBe('general');
+    expect(kindFromLabel('Regular Election')).toBe('general');
+    expect(kindFromLabel('2025 Municipal Primary')).toBe('primary');
+    expect(kindFromLabel('2025 Municipal Special')).toBe('special');
+    expect(kindFromLabel('Recall Election')).toBeNull();
+  });
+
+  it('resolves county FIPS across County, Parish, Borough, and County-of-X phrasings', () => {
+    const countyUnits = [
+      {
+        key: 'census:220001',
+        kind: 'county' as const,
+        name: 'Fixture Parish',
+        folded: 'fixture parish',
+        countyGeoids: ['22071'],
+        active: true,
+      },
+      {
+        key: 'census:020001',
+        kind: 'county' as const,
+        name: 'Northstar Borough',
+        folded: 'northstar borough',
+        countyGeoids: ['02090'],
+        active: true,
+      },
+      {
+        key: 'census:420001',
+        kind: 'county' as const,
+        name: 'Pine County',
+        folded: 'pine county',
+        countyGeoids: ['42003'],
+        active: true,
+      },
+    ];
+    expect(siteCountyFips('Fixture Parish', countyUnits)).toBe('22071');
+    expect(siteCountyFips('Parish of Fixture', countyUnits)).toBe('22071');
+    expect(siteCountyFips('Northstar', countyUnits)).toBe('02090');
+    expect(siteCountyFips('County of Pine', countyUnits)).toBe('42003');
+    expect(siteCountyFips('Unknown County', countyUnits)).toBeNull();
   });
 });

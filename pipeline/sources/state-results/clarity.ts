@@ -245,15 +245,16 @@ function textOf(value: unknown): string | null {
 /**
  * A primary contest's party, as its text ends: `... - Democratic Party`, `... - Democratic`,
  * a county site's party code (`County Commissioner 5th District - DEM`, `Sheriff - Rep`),
- * or a parenthesized party marker (`State Representative District 34 (DEM)`).
+ * or a parenthesized party marker (`State Representative District 34 (DEM)`, `Mayor (D)`).
  */
 const CONTEST_PARTY =
-  /(?:\s-\s([^-]*\S\s+Party|Democratic|Republican|Libertarian|DEM|Dem|REP|Rep|LIB|Lib)|\s\((Democratic|Republican|Libertarian|DEM|Dem|REP|Rep|LIB|Lib)\))$/u;
+  /(?:\s[-\u2013\u2014]\s([^-]*\S\s+Party|Democratic|Republican|Libertarian|Green|DEM|Dem|REP|Rep|LIB|Lib|GRN|Grn)|\s\((Democratic|Republican|Libertarian|Green|DEM|Dem|REP|Rep|LIB|Lib|GRN|Grn|D|R|L|G)\))$/u;
 /** A party code a choice of a primary carries, in the forms CONTEST_PARTY reads. */
 const CHOICE_PARTY =
-  /^(?:[^-]*\S\s+Party|Democratic|Republican|Libertarian|DEM|Dem|REP|Rep|LIB|Lib)$/u;
-/** Leading party prefix used by some county primary exports (`DEM Tax Collector ...`). */
-const LEADING_CONTEST_PARTY = /^(DEM|Dem|REP|Rep)\s+/u;
+  /^(?:[^-]*\S\s+Party|Democratic|Republican|Libertarian|Green|DEM|Dem|REP|Rep|LIB|Lib|GRN|Grn)$/u;
+/** Leading party prefix used by county primary exports (`DEM Tax Collector ...`, `DEM - Mayor ...`, `Democratic Supervisor ...`). */
+const LEADING_CONTEST_PARTY =
+  /^(?:\((DEM|Dem|REP|Rep|LIB|Lib|GRN|Grn|D|R|L|G)\)|(?:(Democratic|Republican|Libertarian|Green|DEM|Dem|REP|Rep|LIB|Lib|GRN|Grn)(?:\s+Party)?))(?:\s*[-\u2013\u2014:]\s*|\s+)/u;
 /** An election the export names a primary or a primary runoff (`2022 Primary`, `MAY 2018 PRIMARY RUNOFF`). */
 const PRIMARY_ELECTION = /\bprimary\b/iu;
 /** A named write-in choice: `Jane Doe (Write-In)`. */
@@ -345,10 +346,11 @@ export function parseClarityDetailXml(
       rawVoteFor !== null && rawVoteFor > 0 ? rawVoteFor : parseSeatCountFromTitle(contestName);
     const partyMatch = CONTEST_PARTY.exec(contestName);
     const trailingParty = partyMatch?.[1] ?? partyMatch?.[2] ?? null;
-    const leadingParty =
+    const leadingMatch =
       trailingParty === null && electionLabel !== null && PRIMARY_ELECTION.test(electionLabel)
-        ? (LEADING_CONTEST_PARTY.exec(contestName)?.[1] ?? null)
+        ? LEADING_CONTEST_PARTY.exec(contestName)
         : null;
+    const leadingParty = leadingMatch?.[1] ?? leadingMatch?.[2] ?? null;
     const accumulator = new ContestAccumulator(contestName, {
       districtText: null,
       partyText: trailingParty ?? leadingParty,
@@ -462,10 +464,11 @@ export function parseClaritySummaryJson(
     const voteFor = parseSummaryVoteFor(source, contest.VF, contestName);
     const partyMatch = CONTEST_PARTY.exec(contestName);
     const trailingParty = partyMatch?.[1] ?? partyMatch?.[2] ?? null;
-    const leadingParty =
+    const leadingMatch =
       trailingParty === null && electionLabel !== null && PRIMARY_ELECTION.test(electionLabel)
-        ? (LEADING_CONTEST_PARTY.exec(contestName)?.[1] ?? null)
+        ? LEADING_CONTEST_PARTY.exec(contestName)
         : null;
+    const leadingParty = leadingMatch?.[1] ?? leadingMatch?.[2] ?? null;
     const accumulator = new ContestAccumulator(contestName, {
       districtText: null,
       partyText: trailingParty ?? leadingParty,
@@ -579,7 +582,8 @@ export function claritySource(
     // 2: a county site's party code ending a primary contest's name is the contest's party.
     // 3: a primary contest naming no party takes its candidates' one party code.
     // 4: preserve county on summary JSON, skip empty contest names, and parse -1 voteFor from titles.
-    parserVersion: 4,
+    // 5: extract leading/trailing party prefixes and parenthesized single-letter party markers.
+    parserVersion: 5,
 
     async listDates(): Promise<readonly string[] | null> {
       // The listed elections, not the host's own indexes: no request.

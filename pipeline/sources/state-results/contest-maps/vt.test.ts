@@ -53,6 +53,9 @@ const vtContext: ParseContext = {
     { key: 'census:500105', kind: 'township', name: 'St. Albans town', parentKey: null },
     { key: 'census:500106', kind: 'city', name: 'St. Albans city', parentKey: null },
     { key: 'census:500107', kind: 'township', name: 'Victory town', parentKey: null },
+    { key: 'census:500108', kind: 'city', name: 'Bellows Falls village', parentKey: null },
+    { key: 'census:500109', kind: 'township', name: 'Alburgh town', parentKey: null },
+    { key: 'census:500110', kind: 'city', name: 'Rutland city', parentKey: null },
     {
       key: 'census:500201',
       kind: 'school_district',
@@ -277,6 +280,38 @@ const vtContext: ParseContext = {
       'tiger:place:5010675',
     ),
     office(
+      'vt-bf-trustee',
+      'Village trustee, Bellows Falls village',
+      'city-council',
+      'census:500108',
+      'tiger:place:5004225',
+      5,
+    ),
+    office(
+      'vt-alburgh-selectboard',
+      'Selectboard member, Alburgh town',
+      'township-board',
+      'census:500109',
+      'tiger:cousub:5001300850',
+      5,
+    ),
+    office(
+      'vt-rutland-alderman-even',
+      'Alderman at large, Rutland city (even-year seats)',
+      'city-council',
+      'census:500110',
+      'tiger:place:5061225',
+      5,
+    ),
+    office(
+      'vt-rutland-alderman-odd',
+      'Alderman at large, Rutland city (odd-year seats)',
+      'city-council',
+      'census:500110',
+      'tiger:place:5061225',
+      6,
+    ),
+    office(
       'vt-sb-school',
       'South Burlington School District Board of School Directors',
       'school-board',
@@ -392,6 +427,13 @@ describe('Vermont results contest map', () => {
         slug: 'vt-burlington-mayor',
       },
       {
+        rule: 'village-trustee',
+        office: 'Village Trustee',
+        district: 'Village of Bellows Falls',
+        jurisdiction: 'Bellows Falls',
+        slug: 'vt-bf-trustee',
+      },
+      {
         rule: 'municipal-council',
         office: 'City Councilor',
         district: 'Ward 3',
@@ -449,14 +491,51 @@ describe('Vermont results contest map', () => {
     expect(resolveOffice(row('Probate Judge', 'Chittenden'), vtContext)).toBe(
       'vt-chittenden-probate',
     );
-    // Paired city/town names resolve when city or town is explicit, and stay null when ambiguous.
+    // Paired city/town names resolve when city or town is explicit (both prefix and suffix), and stay null when ambiguous.
     expect(resolveOffice(row('Justice of the Peace', 'Barre City'), vtContext)).toBe(
+      'vt-barre-city-jp',
+    );
+    expect(resolveOffice(row('Justice of the Peace', 'City of Barre'), vtContext)).toBe(
       'vt-barre-city-jp',
     );
     expect(resolveOffice(row('Justice of the Peace', 'Barre Town'), vtContext)).toBe(
       'vt-barre-town-jp',
     );
+    expect(resolveOffice(row('Justice of the Peace', 'Town of Barre'), vtContext)).toBe(
+      'vt-barre-town-jp',
+    );
     expect(resolveOffice(row('Justice of the Peace', 'Barre'), vtContext)).toBeNull();
+    // Village trustees, Alburg/Alburgh spelling, term/vote-for/party modifiers, word wards, and Rutland parity seats.
+    expect(
+      resolveOffice(
+        row('Village Trustee - 3 Years (Vote for 2)', 'Bellows Falls Village'),
+        vtContext,
+      ),
+    ).toBe('vt-bf-trustee');
+    expect(resolveOffice(row('Selectboard - 3 Year Term (Vote for 2)', 'Alburg'), vtContext)).toBe(
+      'vt-alburgh-selectboard',
+    );
+    expect(resolveOffice(row('City Councilor Ward Three', null, 'Burlington'), vtContext)).toBe(
+      'vt-burlington-ward-3',
+    );
+    expect(
+      resolveOffice(
+        row('Alderman at Large', 'Rutland City', 'Rutland City', '2024-03-05'),
+        vtContext,
+      ),
+    ).toBe('vt-rutland-alderman-even');
+    expect(
+      resolveOffice(
+        row('Alderman at Large', 'Rutland City', 'Rutland City', '2025-03-04'),
+        vtContext,
+      ),
+    ).toBe('vt-rutland-alderman-odd');
+    expect(resolveOffice(row('School Director', 'South Burlington USD'), vtContext)).toBe(
+      'vt-sb-school',
+    );
+    // Negative precision checks: City of <village> does not match a village; Second Constable stays unmapped.
+    expect(resolveOffice(row('Mayor', 'City of Bellows Falls'), vtContext)).toBeNull();
+    expect(resolveOffice(row('Second Constable', 'Middlebury'), vtContext)).toBeNull();
     // St./Saint normalisation.
     expect(resolveOffice(row('Justice of the Peace', 'Saint Albans City'), vtContext)).toBe(
       'vt-st-albans-city-jp',

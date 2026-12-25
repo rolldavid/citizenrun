@@ -22,7 +22,7 @@ export const OFFICES = {
     officeTypeId: 'township-board',
     jurisdictionKind: 'township',
     schedule: 'nh_muni_town',
-    trackSet: 'nh_muni_unofficial',
+    trackSet: 'nh_muni_town_clerk_check',
     partisan: null,
   },
   manchesterWardAlderman: {

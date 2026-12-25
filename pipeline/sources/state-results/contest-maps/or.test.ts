@@ -263,4 +263,26 @@ describe('OR results contest map', () => {
     expect(resolveOffice(row('Precinct Committeeperson'), PARSE)).toBeNull();
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'WA' })).toBeNull();
   });
+
+  it('resolves compound Circuit Court district+position strings and rejects position-only or out-of-range districts', () => {
+    expect(
+      resolveOffice(
+        row('Judge of the Circuit Court', { district_text: '4th District, Position 12' }),
+        PARSE,
+      ),
+    ).toBe('or-circ-4');
+    expect(
+      resolveOffice(
+        row('Judge of the Circuit Court (Vote for 1)', { district_text: 'District 4, Position 2' }),
+        PARSE,
+      ),
+    ).toBe('or-circ-4');
+    // Without a judicial district number, a bare Position string must stay unmapped.
+    expect(
+      resolveOffice(row('Judge of the Circuit Court', { district_text: 'Position 12' }), PARSE),
+    ).toBeNull();
+    expect(
+      resolveOffice(row('Judge of the Circuit Court', { district_text: '28th District' }), PARSE),
+    ).toBeNull();
+  });
 });

@@ -96,7 +96,7 @@ const PARTY_PREFIX =
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|green|dem|rep|d|r|l|np)\))+$/u;
 const TERM_TAIL =
-  /(?:\s*(?:-|\u2013|\u2014|\()?\s*(?:\d+[- ]year term|unexpired term|special(?: election)?|to fill (?:a )?vacancy|retention)\)?)+$/u;
+  /(?:\s*(?:-|\u2013|\u2014|\()?\s*(?:\d+[- ]?(?:year|yr\.?) term|full term|unexpired term|special(?: election)?|to fill (?:a )?vacancy|retention|vote for (?:not more than |up to )?\d+)\)?)+$/u;
 
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
@@ -226,8 +226,8 @@ function paCity(
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
   const norm = normaliseOfficeText(raw)
-    .replace(/^(?:city|borough|town) of /u, '')
-    .replace(/ (?:city|borough|town)$/u, '')
+    .replace(/^(?:city|borough|boro\.?|town) of /u, '')
+    .replace(/ (?:city|borough|boro\.?|town|municipality|muni\.?)$/u, '')
     .trim();
   if (norm === '') return null;
   const names = new Set([norm, `${norm} city`, `${norm} borough`, `${norm} town`]);
@@ -244,7 +244,8 @@ function paTownship(
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
   const norm = normaliseOfficeText(raw)
-    .replace(/ township$/u, '')
+    .replace(/^(?:township|twp\.?) of /u, '')
+    .replace(/ (?:township|twp\.?)$/u, '')
     .trim();
   if (norm === '') return null;
   const names = new Set([norm, `${norm} township`]);
@@ -261,7 +262,10 @@ function paSchoolDistrict(
 ): ContestJurisdiction | null {
   const clean = (raw: string) =>
     normaliseOfficeText(raw)
-      .replace(/ (?:area |public )?school district$/u, '')
+      .replace(
+        / (?:(?:area |public |unified |regional |joint )?(?:school|sch\.?) (?:district|dist\.?)|sd)$/u,
+        '',
+      )
       .replace(/ board of school directors$/u, '')
       .trim();
   const wanted = clean(named !== '' ? named : (row.jurisdiction_text ?? ''));
@@ -306,12 +310,24 @@ const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly su
     type: 'county-row-other',
     suffix: 'prothonotary and clerk of courts',
   },
+  'prothonotary & clerk of courts': {
+    type: 'county-row-other',
+    suffix: 'prothonotary and clerk of courts',
+  },
   'register of wills': { type: 'county-row-other', suffix: 'register of wills' },
   'register of wills and clerk of orphans court': {
     type: 'county-row-other',
     suffix: "register of wills and clerk of orphans' court",
   },
   "register of wills and clerk of orphans' court": {
+    type: 'county-row-other',
+    suffix: "register of wills and clerk of orphans' court",
+  },
+  'register of wills & clerk of orphans court': {
+    type: 'county-row-other',
+    suffix: "register of wills and clerk of orphans' court",
+  },
+  "register of wills & clerk of orphans' court": {
     type: 'county-row-other',
     suffix: "register of wills and clerk of orphans' court",
   },
@@ -479,10 +495,10 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
   {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>prothonotary and clerk of courts|register of wills and clerk of orphans'? court|board of commissioners|city commissioners?|district attorney|recorder of deeds|register of wills|clerk of courts|commissioners?|prothonotary|controller|treasurer|sheriff|coroner|auditors?)`,
+      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>prothonotary (?:and|&) clerk of courts|register of wills (?:and|&) clerk of orphans'? court|board of commissioners|city commissioners?|district attorney|recorder of deeds|register of wills|clerk of courts|commissioners?|prothonotary|controller|treasurer|sheriff|coroner|auditors?)(?: (?:of )?(?<county2>[a-z .'-]+?) county)?`,
     ),
     resolve: (m, row, parse) => {
-      const named = m.groups?.['county'] ?? '';
+      const named = m.groups?.['county'] || m.groups?.['county2'] || '';
       const role = COUNTY_ROLES[m.groups?.['role'] ?? ''];
       if (role === undefined) return null;
       const base = countyBase(named !== '' ? named : (row.jurisdiction_text ?? ''));
@@ -534,7 +550,7 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
   {
     id: 'township-supervisor',
     test: rx(
-      String.raw`(?:(?:township )?(?:board of supervisors|supervisors?) (?<twp2>[a-z .'-]+)|(?:(?<twp1>(?!township\b|board of\b)[a-z .'-]+?) )?(?:township )?(?:board of supervisors|supervisors?))`,
+      String.raw`(?:(?:township )?(?:board of supervisors|supervisors?|township commissioners?) (?:of )?(?<twp2>[a-z .'-]+)|(?:(?<twp1>(?!township\b|board of\b)[a-z .'-]+?) )?(?:township )?(?:board of supervisors|supervisors?|township commissioners?))`,
     ),
     resolve: (m, row, parse) => {
       const twp = paTownship(m.groups?.['twp1'] || m.groups?.['twp2'] || '', row, parse);
@@ -602,10 +618,10 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:(?<city>[a-z .'-]+?) )?(?:(?:city|borough) council|members? of council|council member)(?: (?<atlarge>at[- ]large)| (?:district|dist) (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<city>[a-z .'-]+?) )?(?:(?:city|borough|town) council|members? of council|council ?members?|councilors?)(?: (?:of )?(?<city2>(?!at[- ]large\b|district\b|dist\b)[a-z .'-]+))?(?: (?<atlarge>at[- ]large)| (?:district|dist) (?<n>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
-      const city = paCity(m.groups?.['city'] ?? '', row, parse);
+      const city = paCity(m.groups?.['city'] || m.groups?.['city2'] || '', row, parse);
       if (city === null) return null;
       const seats = parse.offices.filter(
         (office) =>

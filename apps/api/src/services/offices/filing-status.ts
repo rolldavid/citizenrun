@@ -18,7 +18,9 @@ export function filingStatusFor(window: FilingWindowInput | null, now: Date): Fi
     case 'not_open':
       return 'not_open_yet';
     case 'open':
-      return window.opensOn === null ? 'opens_not_known' : 'open';
+      return window.opensOn === null && window.openingBasis !== 'not_set_by_law'
+        ? 'opens_not_known'
+        : 'open';
   }
 }
 

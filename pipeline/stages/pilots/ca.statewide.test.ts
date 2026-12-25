@@ -184,7 +184,15 @@ describe('CA statewide family', () => {
     expect(own['federal']).toEqual(single.federal);
     expect(own['parties_with_primaries']).toEqual(single.parties_with_primaries);
     expect(own['calendar_pages']).toEqual(single.calendar_pages);
-    expect(own['eligibility_common']).toEqual(single.eligibility_common);
+    expect(
+      (own['eligibility_common'] as { kind: string; citation: string }[]).map((e) => [
+        e.kind,
+        e.citation,
+      ]),
+    ).toEqual([
+      ['registered_voter', 'Cal. Elec. Code § 201'],
+      ['min_age', 'Cal. Gov. Code § 1020(a)'],
+    ]);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -410,6 +418,7 @@ describe('California statute pass, statewide', () => {
 
   it("legislators carry the constitution's qualifications", () => {
     const expected = [
+      ['min_age', '18'],
       [
         'residency',
         'resident of the legislative district for one year and of California for 3 years',
@@ -431,11 +440,12 @@ describe('California statute pass, statewide', () => {
         items?.map((e) => [e.kind, e.value]),
         chamber,
       ).toEqual(expected);
-      // Cal. Const. art. IV, §§ 2(c) and 13.
+      // Cal. Gov. Code § 1020(a) plus Cal. Const. art. IV, §§ 2(c) and 13.
       expect(
         items?.map((e) => e.source_url),
         chamber,
       ).toEqual([
+        `${LEGINFO}GOV&sectionNum=1020.`,
         `${LEGINFO}CONS&sectionNum=SEC.%202.&article=IV`,
         `${LEGINFO}CONS&sectionNum=SEC.%202.&article=IV`,
         `${LEGINFO}CONS&sectionNum=SEC.%2013.&article=IV`,

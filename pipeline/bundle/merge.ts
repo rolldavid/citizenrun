@@ -176,6 +176,11 @@ const PLACEHOLDER_NULL_FIELDS = [
   'pay_amount_cents',
   'pay_period',
   'pay_change_note',
+  'pay_min_cents',
+  'pay_min_period',
+  'pay_min_annual_cents',
+  'pay_set_by',
+  'powers_set_by',
   'filing_fee_cents',
   'signatures_required',
   'where_to_file',
@@ -219,7 +224,9 @@ function dropPlaceholderValues(
 ): BOffice[] {
   return offices.map((office) => {
     if (!office.placeholder) return office;
-    const fields = PLACEHOLDER_NULL_FIELDS.filter((field) => office[field] !== null);
+    const fields = PLACEHOLDER_NULL_FIELDS.filter(
+      (field) => office[field] !== null && office[field] !== undefined,
+    );
     if (fields.length === 0) return office;
     const next: Record<string, unknown> = { ...office };
     for (const field of fields) {

@@ -158,13 +158,13 @@ describe('Minnesota municipal family', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    // A statutory city: its mayor (412.02) and the council each city sizes, as a placeholder.
+    // A statutory city: its mayor (412.02) and the unsized statutory council (`seat_count_known: false`).
     expect(rows(FALCON_HEIGHTS)).toEqual([
-      ['Falcon Heights city Council', 'city-council', 1, true],
+      ['Falcon Heights city Council', 'city-council', 1, false],
       ['Falcon Heights city Mayor', 'mayor', 1, false],
     ]);
     expect(rows(MAPLE_PLAIN)).toEqual([
-      ['Maple Plain city Council', 'city-council', 1, true],
+      ['Maple Plain city Council', 'city-council', 1, false],
       ['Maple Plain city Mayor', 'mayor', 1, false],
     ]);
     // New Hope: the mayor and four council members at large (its own City Council page).
@@ -275,9 +275,9 @@ describe('Minnesota municipal family', () => {
     ]) {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
-    // Only the councils each city sizes stand as placeholders (Falcon Heights, Maple Plain, Saint
-    // Paul); no unit takes the per-unit placeholder of a unit no entry places.
-    expect(placeholderCount(run, 'city')).toBe(3);
+    // Only St. Paul's charter council remains a placeholder; statutory city councils use
+    // `seat_count_known: false` and carry statutory powers.
+    expect(placeholderCount(run, 'city')).toBe(1);
     expect(placeholderCount(run, 'township')).toBe(0);
   });
 });
@@ -543,8 +543,11 @@ describe('Minnesota statute pass, municipal', () => {
       'A town board may annually levy the tax it decides is necessary for police and fire protection and apparatus, and to operate and keep up the apparatus.',
       `${REVISOR}365.18`,
     ]);
-    // A placeholder council has no rows.
-    expect(powerRows(FALCON_HEIGHTS, 'Falcon Heights city Council')).toEqual([]);
+    // Statutory city councils have `seat_count_known: false` and carry their quoted statutory rows;
+    // St. Paul's charter council remains a placeholder with no power rows.
+    expect(powerRows(FALCON_HEIGHTS, 'Falcon Heights city Council')).toEqual(
+      entryRows('city-council'),
+    );
     expect(powerRows(ST_PAUL, 'St. Paul city Council')).toEqual([]);
   });
 
@@ -603,14 +606,24 @@ describe('Minnesota statute pass, municipal', () => {
       ['White Bear township Clerk', 1, false],
       ['White Bear township Treasurer', 1, false],
     ]);
-    // 367.05: the town board sets the supervisors', clerk's and treasurer's pay, with no cap, so no
-    // amount and no maximum is stored.
+    // 367.05: the town board sets the supervisors', clerk's and treasurer's pay, with no cap, so
+    // pay_set_by is cited to the town board and no amount or maximum is stored.
     for (const key of ['town-supervisors', 'town-clerk', 'town-treasurer']) {
-      expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
+      expect(entry(key).pay, key).toMatchObject({
+        local: true,
+        set_by: 'town_board',
+        citation: 'Minn. Stat. 367.05',
+      });
+      expect(entry(key).pay_range, key).toBeNull();
     }
     for (const title of ['White Bear township Clerk', 'White Bear township Treasurer']) {
       const o = mergedOffice(WHITE_BEAR_TOWNSHIP, title);
-      expect([o.pay_kind, o.pay_amount_cents, o.pay_max_cents], title).toEqual([null, null, null]);
+      expect([o.pay_kind, o.pay_amount_cents, o.pay_max_cents, o.pay_set_by], title).toEqual([
+        null,
+        null,
+        null,
+        'town_board',
+      ]);
     }
   });
 });

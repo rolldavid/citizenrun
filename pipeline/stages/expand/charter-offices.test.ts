@@ -542,4 +542,26 @@ describe('applyBodyPagePlaceholders', () => {
     expect(out.offices.find((o) => o.slug === appointedDistrict.slug)?.placeholder).toBe(true);
     expect(out.offices.find((o) => o.slug === unverifiedSpecial.slug)?.placeholder).toBe(true);
   });
+
+  it('graduates an unsized statutory office (seat_count_known: false) when body_size is proven', () => {
+    const unsized = office({
+      placeholder: false,
+      seat_count_known: false,
+      seats: 1,
+      body_size: null,
+    });
+    const out = applyBodyPagePlaceholders({
+      facts: [fact(unsized.slug, 'body_size', 7, 'The City Council consists of 7 members.')],
+      offices: [unsized],
+      officeRefs: [{ ...officeRef(unsized), seat_count_known: false }],
+    });
+    expect(out.replaced).toBe(1);
+    expect(out.offices[0]).toMatchObject({
+      placeholder: false,
+      seats: 7,
+      body_size: 7,
+    });
+    expect(out.offices[0]?.seat_count_known).toBeUndefined();
+    expect(out.officeRefs[0]?.seats).toBe(7);
+  });
 });

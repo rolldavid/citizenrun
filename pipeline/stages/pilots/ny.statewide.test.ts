@@ -190,8 +190,12 @@ describe('NY statewide family', () => {
           (group) =>
             `${group.group}:${String(group.districts)}:${String(group.first)}+${String(group.every)}`,
         ),
-        chamber.term_start?.value.month,
-        chamber.term_start?.value.day,
+        chamber.term_start && !('kind' in chamber.term_start.value)
+          ? chamber.term_start.value.month
+          : undefined,
+        chamber.term_start && !('kind' in chamber.term_start.value)
+          ? chamber.term_start.value.day
+          : undefined,
         chamber.pay !== null && 'amount_cents' in chamber.pay ? chamber.pay.amount_cents : null,
       ]),
     ).toEqual([

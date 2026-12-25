@@ -1,11 +1,7 @@
-// South Carolina's statewide results (`sc-results`, PIPE-results-state): the State Election
-// Commission's election night reporting site, of the Clarity layout, one site per election. A
-// site's published version comes from `/SC/<id>/current_ver.txt`, then
-// `/SC/<id>/<version>/reports/detailxml.zip` holds `detail.xml`. Each choice is written with its
-// party code before the name (`REP Henry McMaster/Pamela Evette`); the code is read as the party
-// and dropped from the name. The certified label is the site's own page header, in the election's
-// `json/en/electionsettings.json` beside the export. Contests reach offices through the state's
-// candidate-list contest map, shared with the filing adapter (PIPE-results-state rule 1).
+// South Carolina's statewide results (`sc-results`): the State Election Commission's Clarity ENR
+// sites linked from scvotes.gov. Each site publishes its version at `/SC/<id>/current_ver.txt`,
+// its statewide `detail.xml` inside `/SC/<id>/<version>/reports/detailxml.zip`, and its
+// `Official Results` header in `/SC/<id>/<version>/json/en/electionsettings.json`.
 import type { RunContext } from '../../lib/runner.ts';
 import {
   DETAIL_XML,
@@ -16,29 +12,47 @@ import {
 } from './clarity.ts';
 import type { HistorySource } from './history.ts';
 import { downloadExport } from './store.ts';
-import { decodeText, fetchPage, withZip } from './read.ts';
+import { decodeText, fetchPage, sortTallies, withZip } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsSourceId, StoredExport } from './types.ts';
 
 export const SOURCE_IDS = ['sc-results'] as const;
 
-// The id is widened through `string` until ResultsSourceId names it, where the readers are registered.
-const SOURCE_ID = SOURCE_IDS[0] as string as ResultsSourceId;
+const SOURCE_ID: ResultsSourceId = SOURCE_IDS[0];
 const HOST_URL = 'https://www.enr-scvotes.org';
 
-/** data/sources.yaml `certified_label` of `sc-results`: the site's page header once results are official. */
+/** The site's page header once results are certified and official. */
 export const SC_CERTIFIED_LABEL = 'Official Results';
 
 /**
- * The statewide general elections the Commission's results page links, by date, with the site's
- * election id (data/sources.yaml `sc-results` notes).
+ * Verified statewide South Carolina certified elections linked from scvotes.gov, keyed by ISO
+ * election date. Every site listed carries `Official Results` in `electionsettings.json`.
  */
 export const SC_ELECTIONS: Readonly<Record<string, string>> = Object.freeze({
+  '2018-06-12': '75708',
+  '2018-06-19': '76440',
   '2018-11-06': '92124',
+  '2020-06-09': '103402',
+  '2020-06-23': '104240',
   '2020-11-03': '106502',
+  '2022-06-14': '114143',
+  '2022-06-28': '115187',
   '2022-11-08': '115412',
+  '2024-06-11': '121614',
+  '2024-06-25': '122026',
   '2024-11-05': '122436',
+  '2024-11-19': '122966',
+  '2025-11-18': '125453',
+  '2026-06-09': '126294',
+  '2026-06-23': '126718',
+  '2026-08-11': '127017',
+  '2026-08-25': '127179',
+  '2026-11-03': '127300',
+  '2026-11-17': '127640',
 });
+
+/** Trailing party suffix South Carolina writes on partisan primary contests (`Governor - REP`). */
+const SC_PRIMARY_PARTY_SUFFIX = /\s+-\s+(DEM|REP|LIB|GRN|CON|WF|ALL|UCP)$/iu;
 
 /** The site of an election: `https://www.enr-scvotes.org/SC/<id>/`; null for a date with none. */
 export function scSiteUrl(date: string): string | null {
@@ -64,17 +78,32 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** The tallies of one statewide `detail.xml`, each name without its party code, in name order. */
+/**
+ * The tallies of one statewide `detail.xml`, each name without its party code, collapsed spacing,
+ * and trailing primary party suffixes (`- DEM`, `- REP`) extracted into `partyText`.
+ */
 export function parseScDetailXml(raw: Uint8Array): readonly ContestTally[] {
-  return parseClarityDetailXml(raw, 'statewide', SOURCE_ID).map((tally) => ({
-    ...tally,
-    candidates: tally.candidates
-      .map((candidate) => ({
-        ...candidate,
-        name: scChoiceName(candidate.name, candidate.partyText),
-      }))
-      .sort((a, b) => byteOrder(a.name, b.name)),
-  }));
+  const tallies = parseClarityDetailXml(raw, 'statewide', SOURCE_ID).map((tally) => {
+    let contestName = tally.contestName.replace(/\s+/gu, ' ').trim();
+    let partyText = tally.partyText;
+    const match = SC_PRIMARY_PARTY_SUFFIX.exec(contestName);
+    if (match?.[1] !== undefined) {
+      partyText ??= match[1].toUpperCase();
+      contestName = contestName.slice(0, match.index).trim();
+    }
+    return {
+      ...tally,
+      contestName,
+      partyText,
+      candidates: tally.candidates
+        .map((candidate) => ({
+          ...candidate,
+          name: scChoiceName(candidate.name, candidate.partyText),
+        }))
+        .sort((a, b) => byteOrder(a.name, b.name)),
+    };
+  });
+  return sortTallies(tallies);
 }
 
 export const scResults: HistorySource = {
@@ -82,10 +111,9 @@ export const scResults: HistorySource = {
   state: 'SC',
   status: 'export',
   certifiedLabel: SC_CERTIFIED_LABEL,
-  parserVersion: 1,
+  parserVersion: 2,
 
   listDates(): Promise<readonly string[] | null> {
-    // The elections recorded from the Commission's results page: no request.
     return Promise.resolve(Object.keys(SC_ELECTIONS).sort());
   },
 

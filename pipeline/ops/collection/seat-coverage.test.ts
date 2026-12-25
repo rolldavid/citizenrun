@@ -64,6 +64,28 @@ describe('office and seat coverage', () => {
       '| All offices | 4 / 5 | 80.00% | 1 | 4 / 9 | 44.44% | 2 | 1 | 7 |',
     );
   });
+  it('counts multi-member rosters on unsized placeholder stubs without marking them disputed', () => {
+    const c = seatCoverage();
+    const five = new Map<string, HolderEvidence>([
+      ['p1', 'sourced'],
+      ['p2', 'sourced'],
+      ['p3', 'sourced'],
+      ['p4', 'sourced'],
+      ['p5', 'sourced'],
+    ]);
+    const out = c.add('OH', { type: 'city-council', placeholder: true, seats: 1 }, five);
+    expect(out).toEqual({ complete: false, missingEvidence: 0 });
+    expect(c.overall).toMatchObject({
+      offices: 1,
+      linked: 1,
+      complete: 0,
+      seats: 1,
+      identified: 1,
+      disputed: 0,
+      disputedSeats: 0,
+      unresolvedDistricts: 1,
+    });
+  });
   it('keeps unknowns separate from zero and limits the public table by shortfall', () => {
     const c = seatCoverage();
     expect(seatSummary(c).join('\n')).not.toMatch(/NaN|Infinity|0\.00%/);
@@ -73,5 +95,23 @@ describe('office and seat coverage', () => {
     expect(lines).toHaveLength(12);
     expect(lines[0]).toContain('type-21 |');
     expect(lines[0]).toMatch(/ 20 \|$/);
+  });
+
+  it('treats seat_count_known false as unsized so multi-member rosters are not falsely disputed', () => {
+    const c = seatCoverage();
+    const roster = new Map<string, HolderEvidence>([
+      ['a', 'sourced'],
+      ['b', 'sourced'],
+      ['c', 'sourced'],
+    ]);
+    const res = c.add(
+      'WI',
+      { type: 'school-board', placeholder: false, seatCountKnown: false, seats: 1 },
+      roster,
+    );
+    expect(res).toEqual({ complete: false, missingEvidence: 0 });
+    expect(c.overall.disputed).toBe(0);
+    expect(c.overall.complete).toBe(0);
+    expect(c.overall.linked).toBe(1);
   });
 });

@@ -25,9 +25,19 @@ function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): All
 const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'state:IN', kind: 'state', name: 'Indiana', parentKey: null },
   { key: 'census:180001', kind: 'county', name: 'Allen County', parentKey: null },
+  { key: 'census:180002', kind: 'county', name: 'Wayne County', parentKey: null },
   { key: 'census:180100', kind: 'city', name: 'Indianapolis city (balance)', parentKey: null },
   { key: 'census:180101', kind: 'city', name: 'Carmel city', parentKey: null },
   { key: 'census:180200', kind: 'township', name: 'Center township', parentKey: null },
+  { key: 'census:180201', kind: 'township', name: 'Abington township', parentKey: 'census:180002' },
+  { key: 'census:180202', kind: 'township', name: 'Jackson township', parentKey: 'census:180001' },
+  { key: 'census:180203', kind: 'township', name: 'Jackson township', parentKey: 'census:180002' },
+  {
+    key: 'census:180301',
+    kind: 'school_district',
+    name: 'Fort Wayne Community Schools',
+    parentKey: null,
+  },
 ];
 
 const OFFICES: readonly ContestOffice[] = [
@@ -257,11 +267,74 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'in-allen-circ',
+    title: 'Judge, Allen Circuit Court',
+    jurisdictionKey: 'state:IN',
+    districtKey: 'county_union:IN:court-allen',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'in-barth-sup-1',
+    title: 'Judge, Bartholomew Superior Court No. 1',
+    jurisdictionKey: 'state:IN',
+    districtKey: 'county_union:IN:court-bartholomew',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
     slug: 'in-center-trustee',
     title: 'Center township Trustee',
     jurisdictionKey: 'census:180200',
     districtKey: 'tiger:cousub:1809711458',
     officeTypeId: 'township-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'in-abington-board',
+    title: 'Abington township Board',
+    jurisdictionKey: 'census:180201',
+    districtKey: 'tiger:cousub:1817700118',
+    officeTypeId: 'township-board',
+    seats: 3,
+    placeholder: false,
+  },
+  {
+    slug: 'in-jackson-allen-trustee',
+    title: 'Jackson township Trustee',
+    jurisdictionKey: 'census:180202',
+    districtKey: 'tiger:cousub:1800337170',
+    officeTypeId: 'township-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'in-jackson-wayne-board',
+    title: 'Jackson township Board',
+    jurisdictionKey: 'census:180203',
+    districtKey: 'tiger:cousub:1817737386',
+    officeTypeId: 'township-board',
+    seats: 3,
+    placeholder: false,
+  },
+  {
+    slug: 'in-fwcs-board',
+    title: 'Fort Wayne Community Schools School Board',
+    jurisdictionKey: 'census:180301',
+    districtKey: 'tiger:unsd:1803630',
+    officeTypeId: 'school-board',
+    seats: 7,
+    placeholder: false,
+  },
+  {
+    slug: 'in-fwcs-board-2',
+    title: 'Fort Wayne Community Schools School Board, District 2',
+    jurisdictionKey: 'census:180301',
+    districtKey: 'parent_fallback:census:180301:district-2',
+    officeTypeId: 'school-board',
     seats: 1,
     placeholder: false,
   },
@@ -299,15 +372,38 @@ describe('IN results contest map', () => {
     expect(resolveOffice(row('Judge, Indiana Tax Court'), PARSE)).toBe('in-tax');
     expect(resolveOffice(row('Judge, Clark Circuit Court No. 3'), PARSE)).toBe('in-clark-circ-3');
     expect(resolveOffice(row('Allen Superior Court Judge'), PARSE)).toBe('in-allen-sup');
+    expect(resolveOffice(row('Bartholomew Superior Court Judge No. 1'), PARSE)).toBe(
+      'in-barth-sup-1',
+    );
+    expect(
+      resolveOffice(
+        row('Judge of the Circuit Court, 38th Judicial Circuit', {
+          jurisdiction_text: 'Allen County',
+        }),
+        PARSE,
+      ),
+    ).toBe('in-allen-circ');
+    expect(
+      resolveOffice(
+        row('38th Judicial Circuit Judge', { jurisdiction_text: 'Allen County' }),
+        PARSE,
+      ),
+    ).toBe('in-allen-circ');
     expect(resolveOffice(row('Carmel City Court Judge'), PARSE)).toBe('in-carmel-ct');
   });
 
-  it('resolves county officers, Marion/Dearborn-Ohio prosecutors, Indianapolis, and townships', () => {
+  it('resolves county officers, Marion/Dearborn-Ohio prosecutors, Indianapolis, townships, and school boards', () => {
     expect(resolveOffice(row('Prosecuting Attorney, Dearborn and Ohio Counties'), PARSE)).toBe(
       'in-dearborn-ohio-pros',
     );
     expect(resolveOffice(row('Marion County Prosecuting Attorney'), PARSE)).toBe('in-marion-pros');
     expect(resolveOffice(row('Allen County Commissioner'), PARSE)).toBe('in-allen-comm');
+    expect(
+      resolveOffice(row('Board of County Commissioners, District 2, Allen County'), PARSE),
+    ).toBe('in-allen-comm');
+    expect(resolveOffice(row('Allen County Council Member, At-Large'), PARSE)).toBe(
+      'in-allen-council-al',
+    );
     expect(resolveOffice(row('Allen County Council At-Large'), PARSE)).toBe('in-allen-council-al');
     expect(resolveOffice(row('Allen County Council, District 2'), PARSE)).toBe(
       'in-allen-council-2',
@@ -325,6 +421,22 @@ describe('IN results contest map', () => {
     );
     expect(resolveOffice(row('Carmel Clerk-Treasurer'), PARSE)).toBe('in-carmel-ct-officer');
     expect(resolveOffice(row('Center Township Trustee'), PARSE)).toBe('in-center-trustee');
+    expect(resolveOffice(row('Abington Township Board Member, Wayne County'), PARSE)).toBe(
+      'in-abington-board',
+    );
+    expect(resolveOffice(row('Jackson Township Trustee, Allen County'), PARSE)).toBe(
+      'in-jackson-allen-trustee',
+    );
+    expect(resolveOffice(row('Jackson Township Board Member, Wayne County'), PARSE)).toBe(
+      'in-jackson-wayne-board',
+    );
+    expect(resolveOffice(row('Jackson Township Trustee'), PARSE)).toBeNull();
+    expect(
+      resolveOffice(row('Fort Wayne Community Schools School Board Member, District 2'), PARSE),
+    ).toBe('in-fwcs-board-2');
+    expect(resolveOffice(row('School Board Member, Fort Wayne Community Schools'), PARSE)).toBe(
+      'in-fwcs-board',
+    );
   });
 
   it('rejects presidential, public questions, delegates, and wrong state', () => {

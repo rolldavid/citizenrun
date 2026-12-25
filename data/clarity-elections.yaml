@@ -131,36 +131,42 @@
 - state: CO
   county_fips: null
   election_date: 2022-06-28
+  kind: null
   site_url: https://results.enr.clarityelections.com/CO/113964/
   found_on: https://www.mesacounty.us/election-results-past-colorado-elections
   found_on_read: 2026-12-06
 - state: CO
   county_fips: null
   election_date: 2022-11-08
+  kind: null
   site_url: https://results.enr.clarityelections.com/CO/115903/
   found_on: https://www.mesacounty.us/election-results-past-colorado-elections
   found_on_read: 2026-12-06
 - state: CO
   county_fips: null
   election_date: 2023-11-07
+  kind: null
   site_url: https://results.enr.clarityelections.com/CO/118892/
   found_on: https://www.mesacounty.us/election-results-past-colorado-elections
   found_on_read: 2026-12-06
 - state: CO
   county_fips: null
   election_date: 2024-03-05
+  kind: null
   site_url: https://results.enr.clarityelections.com/CO/119943/
   found_on: https://www.mesacounty.us/election-results-past-colorado-elections
   found_on_read: 2026-12-06
 - state: CO
   county_fips: null
   election_date: 2024-06-25
+  kind: null
   site_url: https://results.enr.clarityelections.com/CO/121727/
   found_on: https://www.mesacounty.us/election-results-past-colorado-elections
   found_on_read: 2026-12-06
 - state: CO
   county_fips: null
   election_date: 2024-11-05
+  kind: null
   site_url: https://results.enr.clarityelections.com/CO/122598/
   found_on: https://www.mesacounty.us/election-results-past-colorado-elections
   found_on_read: 2026-12-06
@@ -181,6 +187,7 @@
 - state: CO
   county_fips: null
   election_date: 2026-11-03
+  kind: null
   site_url: https://results.enr.clarityelections.com/CO/127407/
   found_on: https://www.mesacounty.us/departments-and-services/clerk-and-recorder/elections/election-results/elections-results-state
   found_on_read: 2026-12-06
@@ -1242,6 +1249,237 @@
   found_on: https://www.williamsoncountyil.gov/government/elections/
   found_on_read: 2026-12-14
 - state: MI
+  county_fips: '26077'
+  election_date: 2022-05-03
+  kind: 'May 3, 2022 Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/May032022-SpecialElection
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2022-08-02
+  kind: 'August 2, 2022 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/August022022
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2022-11-08
+  kind: 'November 8, 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/Nov082022-GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2023-05-02
+  kind: 'May 2, 2023 Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/ElectionMay022023
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2023-08-08
+  kind: 'August 8, 2023 Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/ElectionAugust082023
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2023-11-07
+  kind: 'November 7, 2023 Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/NovemberGeneral2023
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2024-02-27
+  kind: 'February 27, 2024 Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/ElectionFebruary272024
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2024-05-07
+  kind: 'May 7, 2024 Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/ElectionMay072024
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2024-08-06
+  kind: 'August 2024 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/August062024Primary
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2024-11-05
+  kind: 'November 2024 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/November52024General
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2025-05-06
+  kind: 'May 6, 2025 - Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/may6-2025-special-election
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2025-08-05
+  kind: 'August 5th, 2025 Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/august5-2025-special-election
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2025-11-04
+  kind: 'November 4th 2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/Nov-4th-2025
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2026-05-05
+  kind: 'May 5th 2026 Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/may-5-2026-special-election
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2026-08-04
+  kind: 'August 4th, 2026 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/August-2026-Primary-Election
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26077'
+  election_date: 2026-11-03
+  kind: 'November 3rd, 2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi/elections/2026-General-Election
+  found_on: https://app.enhancedvoting.com/results/public/kalamazoo-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2022-03-01
+  kind: 'March 2022 Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/March2022Election
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2022-05-03
+  kind: 'May 2022 Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/May2022Election
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2022-08-02
+  kind: 'August 2022 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/August2022PrimaryElection
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2023-05-02
+  kind: 'May 2023 Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/May2023SpecialElection
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2023-08-08
+  kind: 'August 2023 Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/August2023Election
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2023-11-07
+  kind: 'November 7th 2023 Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/November7th2023Election
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2024-02-27
+  kind: 'February 27th 2024 Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/February27th2024Election
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2024-05-17
+  kind: 'May 2024 Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/May2024SpecialElection
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2024-08-06
+  kind: 'August 2024 State Primary'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/August2024StatePrimary
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2024-11-05
+  kind: '2024 Kent County General'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/2024KentCountyGeneral
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2025-05-06
+  kind: 'May 2025 Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/2025KentCountySpecial
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2025-08-05
+  kind: 'August 5, 2025 Special & Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/August52025
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2025-11-04
+  kind: 'November 4, 2025 Special & General Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/November42025
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2026-05-05
+  kind: 'May 5, 2026 Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/05052026
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2026-08-04
+  kind: 'August 4, 2026 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/08042026
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26081'
+  election_date: 2026-11-03
+  kind: 'November 3, 2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/kent-county-mi/elections/11032026_20261005115447
+  found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
+  found_on_read: 2026-12-23
+- state: MI
   county_fips: '26099'
   election_date: 2024-11-05
   kind: 'General Election'
@@ -1256,107 +1494,320 @@
   found_on: https://clerk.macombgov.org/Clerk-Elections
   found_on_read: 2026-12-21
 - state: MI
+  county_fips: '26115'
+  election_date: 2023-05-02
+  kind: 'May 2023 Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/May2023SpecialElection
+  found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26115'
+  election_date: 2023-08-08
+  kind: 'August 2023 Election'
+  site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/August2023Election
+  found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26115'
+  election_date: 2023-11-07
+  kind: 'November 7th 2023 Election'
+  site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/November7th2023Election
+  found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26115'
+  election_date: 2024-02-27
+  kind: '2024 Presidential Primary'
+  site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/2024PresidentialPrimary
+  found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26115'
+  election_date: 2024-02-27
+  kind: 'February 27th 2024 Election'
+  site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/February27th2024Election
+  found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26115'
+  election_date: 2024-08-06
+  kind: '2024 August Primary'
+  site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/2024AugustPrimary
+  found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26115'
+  election_date: 2024-11-05
+  kind: '2024 November General Election'
+  site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/2024NovemberGeneral
+  found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26115'
+  election_date: 2025-05-06
+  kind: 'May 6. 2025'
+  site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/2025MayElection
+  found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26115'
+  election_date: 2025-08-05
+  kind: '2025 August Primary'
+  site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/2025Primary_20250725123537
+  found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26115'
+  election_date: 2025-11-04
+  kind: 'November 2025 Election'
+  site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/November2025Election
+  found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26115'
+  election_date: 2026-05-05
+  kind: 'Monroe County May 2026 School Election'
+  site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/May2026Election
+  found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26115'
+  election_date: 2026-08-04
+  kind: '2026 August Primary'
+  site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/August2026Election
+  found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26115'
+  election_date: 2026-11-03
+  kind: 'November 2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/monroe-county-mi/elections/November2026Election
+  found_on: https://app.enhancedvoting.com/results/public/monroe-county-mi
+  found_on_read: 2026-12-23
+- state: MI
   county_fips: '26125'
   election_date: 2022-03-01
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/112012/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2022-05-03
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/112248/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2022-08-02
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/115239/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2022-11-08
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/115636/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2023-05-02
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/117503/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2023-08-08
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/118185/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2023-11-07
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/118469/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2024-02-27
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/120012/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2024-05-07
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/120750/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2024-08-06
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/122075/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2024-11-05
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/122321/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2025-05-06
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/123540/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2025-08-05
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/123872/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2025-11-04
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/124349/
   found_on: https://elections.oaklandcountymi.gov/government/clerk-register-of-deeds/elections-voting/past-election-results
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2026-05-05
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/126183/
   found_on: https://elections.oaklandcountymi.gov/
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2026-08-04
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/127074/
   found_on: https://elections.oaklandcountymi.gov/
   found_on_read: 2026-12-06
 - state: MI
   county_fips: '26125'
   election_date: 2026-11-03
+  kind: null
   site_url: https://results.enr.clarityelections.com/MI/Oakland/127284/
   found_on: https://elections.oaklandcountymi.gov/
   found_on_read: 2026-12-06
+- state: MI
+  county_fips: '26145'
+  election_date: 2022-05-03
+  kind: 'May 2022 Election'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/May2022Election
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2022-08-02
+  kind: 'August 2022 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/August2022PrimaryElection
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2023-05-02
+  kind: 'May 2023 Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/May2023SpecialElection
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2023-08-08
+  kind: 'August 2023 Election'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/August2023Election
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2023-11-07
+  kind: 'November 7th 2023 Election'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/November7th2023Election
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2024-02-27
+  kind: 'February 27th 2024 Election'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/February27th2024Election
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2024-08-06
+  kind: '2024 Saginaw County August Primary'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/August2024Primary
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2024-11-05
+  kind: '2024 Saginaw County November General'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/November2024General
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2025-05-06
+  kind: '2025 Saginaw County May Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/_20250503142218
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2025-11-04
+  kind: '2025 Saginaw County November Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/November2025Special
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2026-02-03
+  kind: '2026 Saginaw County February Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/2026FebruarySpecialPrimary_20260120145957
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2026-05-05
+  kind: '2026 Saginaw County May Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/2026SaginawCountyMaySpecial_20260428142207
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2026-08-04
+  kind: '2026 Saginaw County August Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/SaginawCountyAugust2026Primary
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
+- state: MI
+  county_fips: '26145'
+  election_date: 2026-11-03
+  kind: '2026 Saginaw County November General Election'
+  site_url: https://app.enhancedvoting.com/results/public/saginaw-county-mi/elections/_20261016111322
+  found_on: https://app.enhancedvoting.com/results/public/saginaw-county-mi
+  found_on_read: 2026-12-23
 - state: NJ
   county_fips: '34013'
   election_date: 2018-06-12
@@ -1525,111 +1976,465 @@
   site_url: https://results.enr.clarityelections.com/NJ/Union/127281/
   found_on: https://unioncountyvotes.com/election-results/
   found_on_read: 2026-12-14
+- state: NY
+  county_fips: '36065'
+  election_date: 2023-11-07
+  kind: '2023 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/oneida-county-ny/elections/2023GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/oneida-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36065'
+  election_date: 2024-03-19
+  kind: '2024 March Village Election'
+  site_url: https://app.enhancedvoting.com/results/public/oneida-county-ny/elections/2024MarchVillageGeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/oneida-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36065'
+  election_date: 2024-06-25
+  kind: '2024 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/oneida-county-ny/elections/2024PrimaryElection
+  found_on: https://app.enhancedvoting.com/results/public/oneida-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36065'
+  election_date: 2025-06-24
+  kind: '2025 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/oneida-county-ny/elections/2025JunePrimary
+  found_on: https://app.enhancedvoting.com/results/public/oneida-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36065'
+  election_date: 2025-11-04
+  kind: '2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/oneida-county-ny/elections/2025NovemberGeneral
+  found_on: https://app.enhancedvoting.com/results/public/oneida-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36065'
+  election_date: 2026-03-18
+  kind: '2026 March Village Election'
+  site_url: https://app.enhancedvoting.com/results/public/oneida-county-ny/elections/2026MarchVillageElection
+  found_on: https://app.enhancedvoting.com/results/public/oneida-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36065'
+  election_date: 2026-06-23
+  kind: '2026 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/oneida-county-ny/elections/2026JunePrimaryElection
+  found_on: https://app.enhancedvoting.com/results/public/oneida-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36065'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/oneida-county-ny/elections/2026GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/oneida-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36069'
+  election_date: 2022-11-08
+  kind: '2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/ontario-county-ny/elections/GE22
+  found_on: https://app.enhancedvoting.com/results/public/ontario-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36069'
+  election_date: 2023-11-07
+  kind: '2023 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/ontario-county-ny/elections/GE23
+  found_on: https://app.enhancedvoting.com/results/public/ontario-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36069'
+  election_date: 2024-06-25
+  kind: '2024 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/ontario-county-ny/elections/PE24
+  found_on: https://app.enhancedvoting.com/results/public/ontario-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36069'
+  election_date: 2024-11-05
+  kind: '2024 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/ontario-county-ny/elections/GE24
+  found_on: https://app.enhancedvoting.com/results/public/ontario-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36069'
+  election_date: 2025-06-24
+  kind: '2025 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/ontario-county-ny/elections/PE25
+  found_on: https://app.enhancedvoting.com/results/public/ontario-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36069'
+  election_date: 2025-11-04
+  kind: '2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/ontario-county-ny/elections/GE25_Official
+  found_on: https://app.enhancedvoting.com/results/public/ontario-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36069'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/ontario-county-ny/elections/GE26Official
+  found_on: https://app.enhancedvoting.com/results/public/ontario-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36071'
+  election_date: 2023-06-27
+  kind: '2023 June Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/orange-county-ny/elections/PE2023
+  found_on: https://app.enhancedvoting.com/results/public/orange-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36071'
+  election_date: 2024-04-02
+  kind: '2024 Presidential Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/orange-county-ny/elections/PresidentialPrimary24
+  found_on: https://app.enhancedvoting.com/results/public/orange-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36071'
+  election_date: 2024-06-25
+  kind: '2024 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/orange-county-ny/elections/PE24
+  found_on: https://app.enhancedvoting.com/results/public/orange-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36071'
+  election_date: 2024-11-05
+  kind: '2024 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/orange-county-ny/elections/GE24
+  found_on: https://app.enhancedvoting.com/results/public/orange-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36071'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/orange-county-ny/elections/GE2026
+  found_on: https://app.enhancedvoting.com/results/public/orange-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36083'
+  election_date: 2025-06-24
+  kind: '2025 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/rensselaer-county-ny/elections/PE25
+  found_on: https://app.enhancedvoting.com/results/public/rensselaer-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36083'
+  election_date: 2026-06-23
+  kind: 'June 2026 Primary'
+  site_url: https://app.enhancedvoting.com/results/public/rensselaer-county-ny/elections/PE26
+  found_on: https://app.enhancedvoting.com/results/public/rensselaer-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36083'
+  election_date: 2026-11-03
+  kind: 'General Election 2026'
+  site_url: https://app.enhancedvoting.com/results/public/rensselaer-county-ny/elections/GeneralElection2026
+  found_on: https://app.enhancedvoting.com/results/public/rensselaer-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36087'
+  election_date: 2023-11-07
+  kind: '2023 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/rockland-county-ny/elections/GeneralElection2023
+  found_on: https://app.enhancedvoting.com/results/public/rockland-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36087'
+  election_date: 2024-04-02
+  kind: '2024 Presidential Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/rockland-county-ny/elections/PP24
+  found_on: https://app.enhancedvoting.com/results/public/rockland-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36087'
+  election_date: 2024-06-25
+  kind: '2024 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/rockland-county-ny/elections/PE24
+  found_on: https://app.enhancedvoting.com/results/public/rockland-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36087'
+  election_date: 2024-11-05
+  kind: '2024 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/rockland-county-ny/elections/GE2024Results
+  found_on: https://app.enhancedvoting.com/results/public/rockland-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36087'
+  election_date: 2025-06-24
+  kind: '2025 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/rockland-county-ny/elections/PE25
+  found_on: https://app.enhancedvoting.com/results/public/rockland-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36087'
+  election_date: 2025-11-04
+  kind: '2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/rockland-county-ny/elections/GE25
+  found_on: https://app.enhancedvoting.com/results/public/rockland-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36087'
+  election_date: 2026-06-23
+  kind: 'Primary Election June 2026'
+  site_url: https://app.enhancedvoting.com/results/public/rockland-county-ny/elections/PE26
+  found_on: https://app.enhancedvoting.com/results/public/rockland-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36087'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/rockland-county-ny/elections/GE2026
+  found_on: https://app.enhancedvoting.com/results/public/rockland-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36111'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/ulster-county-ny/elections/GE2026_20261019155937
+  found_on: https://app.enhancedvoting.com/results/public/ulster-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36119'
+  election_date: 2026-06-23
+  kind: 'Official 2026 June Primary'
+  site_url: https://app.enhancedvoting.com/results/public/westchester-county-ny/elections/PE26
+  found_on: https://app.enhancedvoting.com/results/public/westchester-county-ny
+  found_on_read: 2026-12-23
+- state: NY
+  county_fips: '36119'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/westchester-county-ny/elections/2026GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/westchester-county-ny
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39035'
+  election_date: 2024-11-05
+  kind: 'Cuyahoga County - 2024 Presidential General Election'
+  site_url: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/general11052024
+  found_on: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39035'
+  election_date: 2025-05-06
+  kind: 'Cuyahoga County - May 6, 2025 Special Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/specialprimary05062025
+  found_on: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39035'
+  election_date: 2025-09-09
+  kind: 'Cuyahoga County - September 9, 2025 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/_20250925151412
+  found_on: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39035'
+  election_date: 2025-11-04
+  kind: 'Cuyahoga County - November 4, 2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/_20251125090257
+  found_on: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39035'
+  election_date: 2026-01-06
+  kind: 'Cuyahoga County - January 6, 2026 Special Mayoral Election'
+  site_url: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/_20260120112854
+  found_on: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39035'
+  election_date: 2026-05-05
+  kind: 'Cuyahoga County - May 5, 2026 Primary Election'
+  site_url: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/_20260429163643
+  found_on: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39035'
+  election_date: 2026-11-03
+  kind: 'Amended Results - November 3, 2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/GE2026
+  found_on: https://app.enhancedvoting.com/results/public/cuyahoga-county-oh
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39057'
+  election_date: 2026-11-03
+  kind: '2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/greene-county-oh/elections/2026NovemberGeneral
+  found_on: https://app.enhancedvoting.com/results/public/greene-county-oh
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39113'
+  election_date: 2026-05-05
+  kind: 'May 5, 2026 Primary/Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/montgomery-county-oh/elections/May-5th-2026-Primary-Special-Election-Live
+  found_on: https://app.enhancedvoting.com/results/public/montgomery-county-oh
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39113'
+  election_date: 2026-11-03
+  kind: 'November 3rd, 2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/montgomery-county-oh/elections/2026NovemberGeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/montgomery-county-oh
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39153'
+  election_date: 2025-05-06
+  kind: '2025 May Primary/Special'
+  site_url: https://app.enhancedvoting.com/results/public/summit-county-oh/elections/May2025PrimarySpecial
+  found_on: https://app.enhancedvoting.com/results/public/summit-county-oh
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39153'
+  election_date: 2025-11-04
+  kind: 'November 2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/summit-county-oh/elections/Nov2025General
+  found_on: https://app.enhancedvoting.com/results/public/summit-county-oh
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39153'
+  election_date: 2026-05-05
+  kind: '2026 May Primary/Special'
+  site_url: https://app.enhancedvoting.com/results/public/summit-county-oh/elections/May2026Primary
+  found_on: https://app.enhancedvoting.com/results/public/summit-county-oh
+  found_on_read: 2026-12-23
+- state: OH
+  county_fips: '39153'
+  election_date: 2026-11-03
+  kind: 'November 2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/summit-county-oh/elections/Nov2026General
+  found_on: https://app.enhancedvoting.com/results/public/summit-county-oh
+  found_on_read: 2026-12-23
 - state: PA
   county_fips: '42003'
   election_date: 2022-04-05
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/112249/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2022-05-17
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/112982/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2022-11-08
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/115752/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2023-01-17
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/117225/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2023-01-17
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/117226/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2023-01-17
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/117227/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2023-05-16
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/117758/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2023-09-19
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/118321/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2023-11-07
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/118632/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2024-04-23
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/120751/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2024-11-05
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/122424/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2025-03-25
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/123236/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2025-05-20
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/123625/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2025-11-04
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/124195/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2026-02-24
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/125918/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2026-05-19
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/126196/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42003'
   election_date: 2026-11-03
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Allegheny/127287/
   found_on: https://www.alleghenycounty.us/Government/Elections/Election-Results
   found_on_read: 2026-12-06
 - state: PA
   county_fips: '42045'
   election_date: 2026-11-03
+  kind: null
   site_url: https://results.enr.clarityelections.com/PA/Delaware/127482/
   found_on: https://delcopa.gov/vote/results
   found_on_read: 2026-12-06
@@ -1647,6 +2452,41 @@
   site_url: https://results.enr.clarityelections.com/PA/Erie/126273/
   found_on: https://eriecountypa.gov/department/elections-and-voting/election-results-historical/
   found_on_read: 2026-12-21
+- state: TN
+  county_fips: '47157'
+  election_date: 2024-11-05
+  kind: '11.05.2024 Shelby County, Tennessee Federal and State General and Municipal Elections'
+  site_url: https://app.enhancedvoting.com/results/public/shelby-county-tn/elections/General11052024
+  found_on: https://app.enhancedvoting.com/results/public/shelby-county-tn
+  found_on_read: 2026-12-23
+- state: TN
+  county_fips: '47157'
+  election_date: 2024-12-10
+  kind: '12.10.2024 Town of Collierville Alderman Position 3 Run-off'
+  site_url: https://app.enhancedvoting.com/results/public/shelby-county-tn/elections/121024ColliervilleRunoff
+  found_on: https://app.enhancedvoting.com/results/public/shelby-county-tn
+  found_on_read: 2026-12-23
+- state: TN
+  county_fips: '47157'
+  election_date: 2026-08-06
+  kind: '08.06.2026 County General & Municipal and State and Federal Primary Elections'
+  site_url: https://app.enhancedvoting.com/results/public/shelby-county-tn/elections/08062026CountyGeneralStateandFederalMunicipal
+  found_on: https://app.enhancedvoting.com/results/public/shelby-county-tn
+  found_on_read: 2026-12-23
+- state: TN
+  county_fips: '47157'
+  election_date: 2026-11-03
+  kind: '11.03.2026 Federal & State General Elections and Municipal Elections (2026 Mid-Term Elections)'
+  site_url: https://app.enhancedvoting.com/results/public/shelby-county-tn/elections/11032026Midtermelections
+  found_on: https://app.enhancedvoting.com/results/public/shelby-county-tn
+  found_on_read: 2026-12-23
+- state: TN
+  county_fips: '47157'
+  election_date: 2026-12-08
+  kind: '12.08.2026 Town of Collierville Run-off Election'
+  site_url: https://app.enhancedvoting.com/results/public/shelby-county-tn/elections/12082026townofcolliervillerunoff
+  found_on: https://app.enhancedvoting.com/results/public/shelby-county-tn
+  found_on_read: 2026-12-23
 - state: TX
   county_fips: '48141'
   election_date: 2018-02-03
@@ -2588,174 +3428,203 @@
 - state: TX
   county_fips: '48439'
   election_date: 2022-03-01
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/112097/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2022-archives/march-1--2022--primary-elections-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2022-05-07
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/112423/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2022-archives/may-7--2022--consolidated-and-joint-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2022-05-24
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/112422/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2022-archives/may-24--2022--primary-run-off-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2022-06-18
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/114211/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2022-archives/june-18--2022--joint-run-off-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2022-08-20
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/115397/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2022-archives/august-20--2022--joint-special-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2022-11-08
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/115639/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2022-archives/november-8-2022--joint-general-and-special-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2023-05-06
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/117560/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2023-archives/may-6--2023--joint-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2023-05-06
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/117750/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2023-archives/may-6--2023--joint-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2023-06-10
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/118176/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2023-archives/june-10--2023--joint-runoff-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2023-11-07
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/118574/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2023-archives/november-7-2023--joint-general-and-special-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2024-03-05
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/119492/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2024-archives/march-5--2024--primary-elections-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2024-05-04
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/120834/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2024-archives/may-4--2024--joint-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2024-05-28
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/121069/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2024-archives/may-28--2024--primary-run-off-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2024-06-15
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/121720/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2024-archives/june-15--2024--joint-run-off-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2024-08-31
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/122276/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2024-archives/august-31--2024--city-of-keller-special-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2024-11-05
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/122489/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2024-archives/november-5--2024--general-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2024-12-14
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/122965/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2024-archives/december-14--2024--city-of-white-settlement-runoff-election.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2025-05-03
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/123541/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2025-archives/may-3--2025--joint-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2025-06-07
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/123850/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2025-archives/june-7--2025--joint-run-off-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2025-11-04
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/124191/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2025-archives/november-4--2025--joint-general-and-special-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2025-12-13
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/125658/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2025-archives/december-13--2025--runoff-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2026-01-31
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/125768/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2026-archives/january-31--2026--special-runoff-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2026-01-31
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/125868/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2026-archives/january-31--2026--city-of-grand-prairie-special-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2026-03-03
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/125924/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2026-archives/march-3--2026--primary-elections-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2026-03-14
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/126013/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2026-archives/march-14--2026--special-runoff---city-of-grand-prairie.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2026-05-02
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/126069/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2026-archives/may-2--2026--joint-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2026-05-26
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/126079/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2026-archives/may-26--2026--primary-run-off-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2026-06-13
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/126375/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2026-archives/june-13--2026--joint-run-off-election-results.html
   found_on_read: 2026-12-06
 - state: TX
   county_fips: '48439'
   election_date: 2026-11-03
+  kind: null
   site_url: https://results.enr.clarityelections.com/TX/Tarrant/127297/
   found_on: https://www.tarrantcountytx.gov/en/elections/past-election-information/2026-archives/november-3--2026--joint-general-and-special-election-results.html
   found_on_read: 2026-12-06
@@ -2978,6 +3847,13 @@
   found_on_read: 2026-12-14
 - state: WA
   county_fips: '53001'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/adams-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53001'
   election_date: 2026-11-03
   kind: null
   site_url: https://results.votewa.gov/results/public/adams-county-wa/elections/20261103
@@ -2998,12 +3874,89 @@
   found_on: https://www.asotincountywa.gov/191/Past-Elections
   found_on_read: 2026-12-14
 - state: WA
+  county_fips: '53003'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/asotin-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53005'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/benton-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53005'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/benton-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53007'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/chelan-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53007'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/chelan-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53009'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/clallam-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53009'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/clallam-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53011'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/clark-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53011'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/clark-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53013'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/columbia-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
   county_fips: '53013'
   election_date: 2026-11-03
   kind: null
   site_url: https://results.votewa.gov/results/public/columbia-county-wa/elections/20261103
   found_on: https://www.columbiaco.com/148/Elections
   found_on_read: 2026-12-14
+- state: WA
+  county_fips: '53015'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/cowlitz-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
 - state: WA
   county_fips: '53015'
   election_date: 2026-11-03
@@ -3032,6 +3985,13 @@
   site_url: https://results.votewa.gov/results/public/douglas-county-wa/elections/20261103
   found_on: https://www.douglascountywa.gov/213/Archived-Elections
   found_on_read: 2026-12-14
+- state: WA
+  county_fips: '53019'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/ferry-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
 - state: WA
   county_fips: '53019'
   election_date: 2026-11-03
@@ -3068,6 +4028,20 @@
   found_on: https://www.franklincountywa.gov/343/Current-Election-Results
   found_on_read: 2026-12-14
 - state: WA
+  county_fips: '53023'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/garfield-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53023'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/garfield-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
   county_fips: '53025'
   election_date: 2026-02-10
   kind: 'Special Election'
@@ -3089,6 +4063,48 @@
   found_on: https://www.grantcountywa.gov/270/Elections/
   found_on_read: 2026-12-14
 - state: WA
+  county_fips: '53027'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/grays-harbor-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53027'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/grays-harbor-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53029'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/island-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53029'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/island-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53031'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/jefferson-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53031'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/jefferson-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
   county_fips: '53033'
   election_date: 2026-08-04
   kind: 'August 2026 Primary Election'
@@ -3102,6 +4118,34 @@
   site_url: https://results.votewa.gov/results/public/king-county-wa/elections/20261103
   found_on: https://cd.kingcounty.gov/en/dept/elections/results/2026/november-general
   found_on_read: 2026-12-14
+- state: WA
+  county_fips: '53035'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/kitsap-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53035'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/kitsap-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53037'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/kittitas-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53037'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/kittitas-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
 - state: WA
   county_fips: '53039'
   election_date: 2026-02-10
@@ -3123,6 +4167,13 @@
   site_url: https://results.votewa.gov/results/public/klickitat-county-wa/elections/20260804
   found_on: https://www.klickitatcounty.gov/1145/Archived-Elections
   found_on_read: 2026-12-14
+- state: WA
+  county_fips: '53039'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/klickitat-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
 - state: WA
   county_fips: '53041'
   election_date: 2026-02-10
@@ -3180,6 +4231,27 @@
   found_on: https://www.masoncountywa.gov/departments/auditor/elections/public_records_past_election_data.php
   found_on_read: 2026-12-14
 - state: WA
+  county_fips: '53045'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/mason-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53047'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/okanogan-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53047'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/okanogan-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
   county_fips: '53049'
   election_date: 2026-02-10
   kind: 'Special Election'
@@ -3202,11 +4274,32 @@
   found_on_read: 2026-12-14
 - state: WA
   county_fips: '53051'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/pend-oreille-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53051'
   election_date: 2026-11-03
   kind: null
   site_url: https://results.votewa.gov/results/public/pend-oreille-county-wa/elections/20261103
   found_on: https://www.pendoreille.gov/auditor/page/elections
   found_on_read: 2026-12-14
+- state: WA
+  county_fips: '53053'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/pierce-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53053'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/pierce-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
 - state: WA
   county_fips: '53055'
   election_date: 2026-02-10
@@ -3257,9 +4350,142 @@
   found_on: https://www.skagitcountywa.gov/government/auditor-s-office/elections-and-voting/results-and-public-notices/
   found_on_read: 2026-12-14
 - state: WA
+  county_fips: '53059'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/skamania-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53059'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/skamania-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53061'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/snohomish-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53061'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/snohomish-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53063'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/spokane-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53063'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/spokane-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53065'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/stevens-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53065'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/stevens-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53067'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/thurston-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53067'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/thurston-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53069'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/wahkiakum-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
   county_fips: '53069'
   election_date: 2026-11-03
   kind: null
   site_url: https://results.votewa.gov/results/public/wahkiakum-county-wa/elections/20261103
   found_on: https://www.co.wahkiakum.wa.us/477/Elections-Results
   found_on_read: 2026-12-14
+- state: WA
+  county_fips: '53071'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/walla-walla-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53071'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/walla-walla-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53073'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/whatcom-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53073'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/whatcom-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53075'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/whitman-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53075'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/whitman-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53077'
+  election_date: 2026-08-04
+  kind: '2026 Primary'
+  site_url: https://results.votewa.gov/results/public/yakima-county-wa/elections/20260804
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23
+- state: WA
+  county_fips: '53077'
+  election_date: 2026-11-03
+  kind: '2026 General'
+  site_url: https://results.votewa.gov/results/public/yakima-county-wa/elections/20261103
+  found_on: https://results.votewa.gov/results/public/washington
+  found_on_read: 2026-12-23

@@ -163,25 +163,32 @@ export function paElections(html: string): readonly PaElection[] {
   const byDate = new Map<string, PaElection>();
   $('a[href]').each((_, el) => {
     const rawHref = ($(el).attr('href') ?? '').trim();
-    if (!rawHref.includes(PA_BULK_DATA_PREFIX) || !/\.txt$/iu.test(rawHref)) return;
-    const fileName = rawHref.slice(rawHref.lastIndexOf('/') + 1);
+    const cleanHref = rawHref.split(/[?#]/u)[0] ?? '';
+    if (!cleanHref.includes(PA_BULK_DATA_PREFIX) || !/\.(?:txt|csv)$/iu.test(cleanHref)) return;
+    const fileName = cleanHref.slice(cleanHref.lastIndexOf('/') + 1);
     if (/readme/iu.test(fileName)) return;
 
     let yearStr: string | undefined;
     let kind: PaElection['kind'] | null = null;
 
     const standard =
-      /^electionreturns_(?<year>\d{4})_(?<kind>primary|general|municipal)[_-]precinct[_-]?returns?\.txt$/iu.exec(
+      /^electionreturns_(?<year>\d{4})_(?<kind>(?:general|municipal)[_-]primary|(?:general|municipal|primary)[_-]election|primary|general|municipal)[_-]precinct[_-]?returns?(?:[_-][^/.]+)?\.(?:txt|csv)$/iu.exec(
         fileName,
       );
     if (standard?.groups !== undefined) {
       yearStr = standard.groups['year'];
-      const rawKind = (standard.groups['kind'] ?? '').toLowerCase();
-      if (rawKind === 'primary' || rawKind === 'general' || rawKind === 'municipal') {
-        kind = rawKind;
+      const rawKind = (standard.groups['kind'] ?? '').toLowerCase().replace(/-/gu, '_');
+      if (rawKind.includes('primary')) {
+        kind = 'primary';
+      } else if (rawKind.startsWith('municipal')) {
+        kind = 'municipal';
+      } else if (rawKind.startsWith('general')) {
+        kind = 'general';
       }
     } else {
-      const erstat = /^erstat_(?<year>\d{4})_(?<codeChar>[pgm])(?:_[^/]+)?\.txt$/iu.exec(fileName);
+      const erstat = /^erstat_(?<year>\d{4})_(?<codeChar>[pgm])(?:_[^/]+)?\.(?:txt|csv)$/iu.exec(
+        fileName,
+      );
       if (erstat?.groups !== undefined) {
         yearStr = erstat.groups['year'];
         const codeChar = (erstat.groups['codeChar'] ?? '').toLowerCase();

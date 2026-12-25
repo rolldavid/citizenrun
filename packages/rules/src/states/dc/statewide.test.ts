@@ -388,7 +388,7 @@ describe('DC statewide part', () => {
                 t.petitionOpens?.value,
                 t.petitionDue?.value,
               ]) {
-                if (date !== undefined) {
+                if (date !== undefined && date !== null) {
                   expect(date <= contest.date, `${where} ${date}`).toBe(true);
                 }
               }

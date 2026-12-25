@@ -2534,6 +2534,11 @@ government_types:
           quote: In each township and consolidated township road district outside Cook County, highway commissioners shall be elected at the election provided for such commissioners by the general election law in 1981 and every 4 years thereafter to hold office for a term of 4 years and until his successor is elected and qualified.
           citation: 605 ILCS 5/6-116
         term_limit_terms: null
+        term_start:
+          value: { month: 5, day: null, nth_weekday: { n: 3, weekday: mon }, year_offset: 0 }
+          source_url: 'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2025%20Candidates%20Guide.pdf'
+          quote: 'Third Monday in May (May 19, 2025) after the election.'
+          citation: 'Illinois State Board of Elections, 2025 Candidates Guide (605 ILCS 5/6-116)'
         schedule: il_township
         track_set: il_township_caucus
         partisan:
