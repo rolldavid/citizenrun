@@ -688,11 +688,12 @@ describe('Dialog', () => {
       );
     }
 
-    /** Lets the page tell of what changed, which it does before it draws again. */
+    /**
+     * Lets the page tell of what changed, and no timer run: it does so before it draws again. `act`
+     * would give the timers their turn.
+     */
     async function settle(): Promise<void> {
-      await act(async () => {
-        await Promise.resolve();
-      });
+      await Promise.resolve();
     }
 
     it('gives the focus to the first control when what held it left as the content arrived', async () => {
