@@ -195,6 +195,51 @@ describe('Illinois State Board of Elections PDF readers', () => {
     expect(JSON.stringify(parsed.rows)).not.toMatch(/Ninth St|62701|Brian Otwell/iu);
   });
 
+  it('recognizes 21st-24th judicial circuits and Cook County headings, flips Last-First names, and drops retired/deceased judges', () => {
+    const pages = [
+      linesToPage([
+        'Judicial Officers Amended April 21, 2026',
+        'TWENTY-THIRD JUDICIAL CIRCUIT',
+        'Kendall County',
+        'Pilmer, Robert P. (R) Term Ends 2028',
+        'TWENTY-FOURTH JUDICIAL CIRCUIT',
+        'Perry County',
+        'Retired Judge Example (Retired) (R) Term Ends 2028',
+        'Deceased Judge Example (Deceased) (D) Term Ends 2030',
+        'Moved Judge Example (Appointed to Appellate Court) (D) Term Ends 2030',
+        'COOK COUNTY',
+        'At Large',
+        'Evans, Timothy C. (D) Term Ends 2028',
+      ]),
+    ];
+
+    const parsed = parseIlSbeJudicialPages(pages, {
+      sourceUrl: IL_SBE_JUDICIAL_PDF_URL,
+      readOn: '2026-12-24',
+    });
+
+    expect(parsed.vacant).toBe(3);
+    expect(
+      parsed.rows.map((r) => [r.unit.name, r.bodyName, r.officeTitle, r.holder?.full, r.termEnd]),
+    ).toEqual([
+      [
+        'Kendall County',
+        'Twenty-Third Judicial Circuit',
+        'Resident Circuit Judge, Twenty-Third Judicial Circuit, Kendall County',
+        'Robert P. Pilmer',
+        '2028',
+      ],
+      [
+        'Cook County',
+        'Circuit Court of Cook County',
+        'Resident Circuit Judge, Circuit Court of Cook County, Cook County',
+        'Timothy C. Evans',
+        '2028',
+      ],
+    ]);
+    expect(JSON.stringify(parsed.rows)).not.toMatch(/Retired|Deceased|Moved/iu);
+  });
+
   it('combines books gracefully even when one book is refused and handles empty input', async () => {
     const ctx = { today: '2026-12-24', now: new Date('2026-12-24T12:00:00Z') } as RunContext;
     const result = await readIlSbeOfficials(ctx, {

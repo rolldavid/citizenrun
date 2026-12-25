@@ -438,18 +438,35 @@ export function parseIlSbeCountyPages(
   return { rows, asOf, vacant, unread };
 }
 
-const JUDICIAL_CIRCUIT_RE = /^([A-Z0-9]+(?:ST|ND|RD|TH)?)\s+JUDICIAL\s+CIRCUIT\b/iu;
-const APPELLATE_DIST_RE = /^([A-Z0-9]+(?:ST|ND|RD|TH)?)\s+APPELLATE\s+DISTRICT\b/iu;
+const JUDICIAL_CIRCUIT_RE =
+  /^([A-Z0-9]+(?:[- ][A-Z0-9]+)*(?:ST|ND|RD|TH)?)\s+JUDICIAL\s+CIRCUIT\b/iu;
+const COOK_CIRCUIT_RE = /^(?:CIRCUIT\s+COURT\s+OF\s+)?COOK\s+COUNTY(?:\s+JUDICIAL\s+CIRCUIT)?$/iu;
+const APPELLATE_DIST_RE =
+  /^([A-Z0-9]+(?:[- ][A-Z0-9]+)*(?:ST|ND|RD|TH)?)\s+APPELLATE\s+DISTRICT\b/iu;
 const SUPREME_COURT_RE = /^SUPREME\s+COURT\b/iu;
 const RESIDENT_COUNTY_RE =
   /^(?:Resident\s+Judge\s*[-–—:]\s*)?([A-Z][A-Za-z.' -]{1,28})\s+County$/iu;
 const TERM_ENDS_RE = /Term\s+Ends\s*:?\s*(20\d\d)\b/iu;
 const REPLACED_BY_RE =
   /\bReplaced\s+by\s+([^;(,]+?)(?:\s*\(([DR])\))?(?=\s+Term\s+Ends\b|\s*[;,.]|$)/iu;
+const INACTIVE_JUDGE_NOTE_RE =
+  /\b(?:retired|deceased|resigned|appointed\s+to|elevated\s+to|recalled|removed)\b/iu;
+const LAST_FIRST_JUDGE_RE = /^([A-Z][^,]+),\s+(?:(II|III|IV|V|Jr\.?|Sr\.?),\s*)?([A-Z][^,]*)$/u;
+
+function flipLastFirstJudgeName(raw: string): string {
+  const trimmed = raw.trim();
+  if (/Term|COUNTY|CIRCUIT/iu.test(trimmed)) return trimmed;
+  const match = LAST_FIRST_JUDGE_RE.exec(trimmed);
+  if (!match?.[1] || !match[3]) return trimmed;
+  if (/^(?:II|III|IV|V|VI|Jr\.?|Sr\.?)$/iu.test(match[3].trim())) return trimmed;
+  return words(match[2] ? `${match[3]} ${match[1]}, ${match[2]}` : `${match[3]} ${match[1]}`);
+}
 
 /**
- * Parses pages from ISBE `judicialofficers.pdf`, applying "Replaced by" amendments and withholding
- * judges whose printed `Term Ends <year>` has already passed relative to `readOn`.
+ * Parses pages from ISBE `judicialofficers.pdf`, applying "Replaced by" amendments, recognizing
+ * hyphenated circuit headings (21st–25th) and Cook County, dropping retired/deceased/appointed-out
+ * entries, and withholding judges whose printed `Term Ends <year>` has already passed relative to
+ * `readOn`.
  */
 export function parseIlSbeJudicialPages(
   pages: readonly (readonly PdfItem[])[],
@@ -491,6 +508,11 @@ export function parseIlSbeJudicialPages(
         residentCounty = null;
         continue;
       }
+      if (COOK_CIRCUIT_RE.test(line) && !TERM_ENDS_RE.test(line)) {
+        courtScope = { kind: 'circuit', label: 'Circuit Court of Cook County' };
+        residentCounty = 'Cook County';
+        continue;
+      }
       const circMatch = JUDICIAL_CIRCUIT_RE.exec(line);
       if (circMatch?.[1]) {
         courtScope = { kind: 'circuit', label: `${titleCasePlace(circMatch[1])} Judicial Circuit` };
@@ -500,7 +522,7 @@ export function parseIlSbeJudicialPages(
       if (courtScope === null) continue;
 
       if (/^At\s+Large\b/iu.test(line)) {
-        residentCounty = null;
+        residentCounty = courtScope.label === 'Circuit Court of Cook County' ? 'Cook County' : null;
         continue;
       }
       const resMatch = RESIDENT_COUNTY_RE.exec(line);
@@ -512,8 +534,8 @@ export function parseIlSbeJudicialPages(
       // A standalone "Replaced by <Name>" line amends the most recently added judge row.
       if (/^Replaced\s+by\s+/iu.test(line) && rows.length > 0) {
         const rep = REPLACED_BY_RE.exec(line);
-        const replacement = rep?.[1] ? parseJudgeName(words(rep[1])) : null;
-        if (replacement !== null) {
+        const replacement = rep?.[1] ? parseJudgeName(flipLastFirstJudgeName(words(rep[1]))) : null;
+        if (replacement !== null && !INACTIVE_JUDGE_NOTE_RE.test(line)) {
           const prev = rows[rows.length - 1];
           if (prev !== undefined) {
             rows[rows.length - 1] = {
@@ -538,6 +560,14 @@ export function parseIlSbeJudicialPages(
 
       const beforeTerm = words(line.slice(0, termMatch.index).replace(/[-–—,:;]+$/u, ''));
       const inlineReplacement = REPLACED_BY_RE.exec(beforeTerm);
+      if (inlineReplacement === null && INACTIVE_JUDGE_NOTE_RE.test(beforeTerm)) {
+        vacant += 1;
+        continue;
+      }
+      if (inlineReplacement !== null && INACTIVE_JUDGE_NOTE_RE.test(inlineReplacement[1] ?? '')) {
+        vacant += 1;
+        continue;
+      }
       const partyFromLine = /\(([DR])\)/u.exec(beforeTerm)?.[1];
       const rawJudge = inlineReplacement?.[1]
         ? words(inlineReplacement[1])
@@ -549,7 +579,7 @@ export function parseIlSbeJudicialPages(
         continue;
       }
 
-      const holder = parseJudgeName(rawJudge);
+      const holder = parseJudgeName(flipLastFirstJudgeName(rawJudge));
       if (holder === null) {
         unread.push(`${courtScope.label} | ${rawJudge}`);
         continue;

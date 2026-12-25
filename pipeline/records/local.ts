@@ -403,20 +403,34 @@ async function deriveBody(
   for (const link of reviewedPriorOffice(files.priorOffice)) {
     if (link.body === body.key) allowed.add(link.person);
   }
-  // (e) member votes through the state's alias table only
+  // (e) member votes through the state's alias table or unique current holder name match
   const slug = client.client;
   const kept = new Set(rows.rollCalls.map((row) => row.source_key));
+  const rollCallDate = new Map(rows.rollCalls.map((row) => [row.source_key, row.vote_date]));
   const rollCallKeyOf = (itemId: string): string | null => {
     const key = localRollCallKey(slug, itemId);
     return kept.has(key) ? key : null;
   };
+  const voteDateOf = (itemId: string): string | null => {
+    const key = localRollCallKey(slug, itemId);
+    return rollCallDate.get(key) ?? null;
+  };
   const aliases = body.state === null ? null : (files.aliases.get(body.state) ?? null);
+  const bodyHolders = [...holders.entries()].map(([person, office]) => ({
+    person,
+    name: people.nameOf(person),
+    lastName: people.lastNameOf(person),
+    since: people.currentSince(person, office),
+  }));
   const linked = linkLocalVotes({
     bodyKey: body.key,
     votes: run.snapshot.votes,
     rollCallKeyOf,
     aliases,
     allowed,
+    holders: bodyHolders,
+    voteDateOf,
+    today: ctx.today,
   });
   addCounts(counts, linked.counts);
   // (f) service re-keyed from source name to person
