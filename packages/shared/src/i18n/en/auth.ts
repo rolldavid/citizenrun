@@ -45,7 +45,9 @@ export const auth = {
     },
     wrong: 'That code did not match. Try again or send a new one.',
     locked: 'Too many tries. Send a new code.',
+    lockedShort: 'Too many tries',
     expired: 'That code has expired. Send a new one.',
+    expiredShort: 'Code expired',
   },
   wait: {
     title: 'Setting up your account',

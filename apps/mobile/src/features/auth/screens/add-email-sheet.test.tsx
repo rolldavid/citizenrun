@@ -157,6 +157,17 @@ describe('AddEmailSheet', () => {
     redraw({ ...AT_CODE, code: { ...CODE, onSubmit: onSubmitCode, status: 'wrong' } });
     expect(input('auth.code-field').value).toBe('');
     expect(sheet().textContent).toContain('That code did not match. Try again or send a new one.');
+
+    // A spent code takes no press, and the button says why.
+    for (const [status, reason] of [
+      ['locked', 'Too many tries'],
+      ['expired', 'Code expired'],
+    ] as const) {
+      redraw({ ...AT_CODE, code: { ...CODE, onSubmit: onSubmitCode, status } });
+      const spent = within(sheet()).getByTestId('auth.code-verify');
+      expect(isDisabled(spent)).toBe(true);
+      expect(spent.textContent).toBe(reason);
+    }
   });
 
   it('an address that belongs to another account is said on the field', () => {

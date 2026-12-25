@@ -619,9 +619,9 @@ describe('SignInScreenView', () => {
   });
 
   it('locked and expired', () => {
-    for (const [vm, sentence] of [
-      [fixtures.signInCodeLocked, 'Too many tries. Send a new code.'],
-      [fixtures.signInCodeExpired, 'That code has expired. Send a new one.'],
+    for (const [vm, sentence, reason] of [
+      [fixtures.signInCodeLocked, 'Too many tries. Send a new code.', 'Too many tries'],
+      [fixtures.signInCodeExpired, 'That code has expired. Send a new one.', 'Code expired'],
     ] as const) {
       const onSubmit = vi.fn<(code: string) => void>();
       const onResend = vi.fn<() => void>();
@@ -635,7 +635,7 @@ describe('SignInScreenView', () => {
       expect(input.readOnly || input.disabled, sentence).toBe(true);
       const verify = button('auth.code-verify');
       expect(isDisabled(verify), sentence).toBe(true);
-      expect(verify.textContent, sentence).toBe('Continue');
+      expect(verify.textContent, sentence).toBe(reason);
       fireEvent.click(verify);
       expect(onSubmit, sentence).not.toHaveBeenCalled();
       // Both ways on stay open.
