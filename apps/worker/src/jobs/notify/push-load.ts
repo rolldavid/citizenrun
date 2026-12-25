@@ -1,10 +1,13 @@
 import {
+  alertMoneyKey,
+  alertVoteKey,
   governmentEndSourceSql,
-  periodLinkWithdrawnSql,
   personTakenDown,
+  readAlertMoney,
+  readAlertVotes,
   targetSchemaFor,
 } from '@citizenrun/db';
-import type { Db, FlagReader } from '@citizenrun/db';
+import type { AlertSwitches, AlertVote, Db } from '@citizenrun/db';
 import {
   BRAND,
   displayPersonName,
@@ -14,12 +17,10 @@ import {
 } from '@citizenrun/shared';
 import type { Logger, SuspendedReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
-import type { SQL } from 'drizzle-orm';
 import type {
   NoticeSubjectType,
   PushOfficeFacts,
   PushRow,
-  PushVote,
   PushedNotice,
 } from '../../lib/push-text/render.ts';
 import { currentDeadline, loadReminderElections } from './reminder-deadline.ts';
@@ -345,145 +346,26 @@ async function loadPeople(db: Db, personIds: readonly string[]): Promise<Map<str
   );
 }
 
-/** No active hold and no active withdrawal on the target (L-record-hold). */
-function notHeld(targetType: string, targetKey: SQL): SQL {
-  return sql`not exists (
-      select 1 from record_holds h
-      where h.status = 'active' and h.target_type = ${targetType} and h.target_key = ${targetKey})
-    and not exists (
-      select 1 from record_overrides o
-      where o.status = 'active' and o.target_type = ${targetType} and o.action = 'withdraw'
-        and o.target_key = ${targetKey})`;
-}
+// With no flag reader a switch reads as off, so no vote and no total is sent.
+const SWITCHES_OFF: AlertSwitches = { isOn: () => Promise.resolve(false) };
 
-function voteKey(rollCallId: string, personId: string): string {
-  return `${rollCallId}|${personId}`;
-}
-
-function moneyKey(personId: string, scope: string, cycle: number): string {
-  return `${personId}|${scope}|${String(cycle)}`;
-}
-
-type VoteFacts = { facts: Map<string, PushVote>; issueNames: Map<string, string> };
-
-const NO_VOTES: VoteFacts = { facts: new Map(), issueNames: new Map() };
-
-// Whether a switch is on; with no flag reader a switch reads as off, so nothing is sent.
-async function switchOn(
-  flags: FlagReader | null,
-  key: 'records_on' | 'funding_on',
-): Promise<boolean> {
-  return flags === null ? false : flags.isOn(key);
-}
-
-/**
- * The headline votes of the `new_vote` rows, read when sending under the switch, the body's stage,
- * the scope's lists and the holds in force: a vote held or withdrawn since the row was written, or
- * whose measure's label is, is absent, so its row is not pushed (D-414 rule 11). With the issue
- * names of the rows. The alert's marked statement (INV-85); no statement without such a row.
- */
-async function loadVoteFacts(
+// The names of the issues the shown `new_vote` rows carry; index issues_pkey.
+async function loadIssueNames(
   db: Db,
   parsed: readonly Parsed[],
-  flags: FlagReader | null,
-): Promise<VoteFacts> {
-  const rows = parsed.flatMap((row) => (row.type === 'new_vote' ? [row] : []));
-  if (rows.length === 0 || !(await switchOn(flags, 'records_on'))) {
-    return NO_VOTES;
-  }
-  const rollCalls = rows.map((row) => row.headlineRollCallId);
-  const persons = rows.map((row) => row.personId);
-  const issueIds = [...new Set(rows.flatMap((row) => row.issueIds))];
-  // index: roll_calls_pkey, member_votes_pkey, record_holds_one_target, record_overrides_one_target
-  const [found, issues] = await Promise.all([
-    db.execute<{
-      roll_call_id: string;
-      person_id: string;
-      option: string;
-      identifier: string;
-      title: string;
-    }>(
-      sql`/* alert-new-vote */
-          select rc.id as roll_call_id, mv.person_id, mv.option, m.identifier, m.title
-          from unnest(${sql.param(rollCalls)}::uuid[], ${sql.param(persons)}::uuid[]) as w(rc, person)
-          join roll_calls rc on rc.id = w.rc
-          join record_bodies b on b.id = rc.body_id and b.stage <> 'off' and b.retired_at is null
-          join record_scope_rules sr on sr.scope = b.scope and sr.lists = 'on'
-          join measures m on m.id = rc.measure_id
-          join member_votes mv on mv.roll_call_id = rc.id and mv.person_id = w.person
-          join people p on p.id = mv.person_id
-          where ${notHeld('member_vote', sql`rc.source_key || '|' || p.source_key`)}
-            and ${notHeld('measure_label', sql`m.source_key`)}`,
-      'objects',
-    ),
-    issueIds.length === 0
-      ? Promise.resolve([])
-      : db.execute<{ id: string; name: string }>(
-          sql`select id, name from issues where id = any(${sql.param(issueIds)}::text[])`,
-          'objects',
-        ),
-  ]);
-  return {
-    facts: new Map(
-      found.map((row) => [
-        voteKey(row.roll_call_id, row.person_id),
-        { option: row.option, measureIdentifier: row.identifier, measureTitle: row.title },
-      ]),
-    ),
-    issueNames: new Map(issues.map((issue) => [issue.id, issue.name])),
-  };
-}
-
-type MoneyFacts = { totalReceiptsCents: number; asOf: string };
-
-/**
- * The cycle totals of the `new_money` rows, read when sending under the funding switch, the scope's
- * loaded cycles and the holds and overrides in force: a total that is no longer covered, whose
- * person's finance link is held, or whose period's link is withdrawn, is absent, so its row is not
- * pushed. The as-of date is the period's
- * `through`, else the day the total was checked. The alert's marked statement (INV-85).
- */
-async function loadMoneyFacts(
-  db: Db,
-  parsed: readonly Parsed[],
-  flags: FlagReader | null,
-): Promise<Map<string, MoneyFacts>> {
-  const rows = parsed.flatMap((row) => (row.type === 'new_money' ? [row] : []));
-  if (rows.length === 0 || !(await switchOn(flags, 'funding_on'))) {
+  votes: ReadonlyMap<string, AlertVote>,
+): Promise<Map<string, string>> {
+  const issueIds = [
+    ...new Set(parsed.flatMap((row) => (row.type === 'new_vote' ? row.issueIds : []))),
+  ];
+  if (issueIds.length === 0 || votes.size === 0) {
     return new Map();
   }
-  // index: money_person_cycles_person_key, money_scopes_scope_key, record_holds_active_person,
-  // finance_filer_links_person, record_overrides_one_target
-  const found = await db.execute<{
-    person_id: string;
-    scope: string;
-    cycle: number;
-    total: number | string;
-    as_of: string;
-  }>(
-    sql`/* alert-new-money */
-        select pc.person_id, pc.scope, pc.cycle, pc.total_receipts_cents::float8 as total,
-               coalesce(pc.through, (pc.checked_at at time zone 'UTC')::date)::text as as_of
-        from unnest(${sql.param(rows.map((row) => row.personId))}::uuid[],
-                    ${sql.param(rows.map((row) => row.scope))}::text[],
-                    ${sql.param(rows.map((row) => row.cycle))}::int[]) as w(person, scope, cycle)
-        join money_person_cycles pc on pc.person_id = w.person and pc.scope = w.scope
-                                   and pc.cycle = w.cycle and pc.coverage = 'covered'
-                                   and pc.total_receipts_cents is not null
-        join money_scopes ms on ms.scope = pc.scope and cardinality(ms.cycles) > 0
-        where not exists (
-          select 1 from record_holds h
-          where h.status = 'active' and h.target_type = 'finance_link'
-            and h.person_id = pc.person_id)
-          and not ${periodLinkWithdrawnSql('pc')}`,
+  const issues = await db.execute<{ id: string; name: string }>(
+    sql`select id, name from issues where id = any(${sql.param(issueIds)}::text[])`,
     'objects',
   );
-  return new Map(
-    found.map((row) => [
-      moneyKey(row.person_id, row.scope, row.cycle),
-      { totalReceiptsCents: Number(row.total), asOf: row.as_of },
-    ]),
-  );
+  return new Map(issues.map((issue) => [issue.id, issue.name]));
 }
 
 async function loadHandles(db: Db, actorIds: readonly string[]): Promise<Map<string, string>> {
@@ -566,7 +448,7 @@ export async function loadPushRows(
   rows: readonly StoredNotification[],
   log: Logger,
   now: Date,
-  flags: FlagReader | null = null,
+  flags: AlertSwitches | null = null,
 ): Promise<PushRow[]> {
   const parsed: Parsed[] = [];
   for (const row of [...rows].sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))) {
@@ -595,6 +477,15 @@ export async function loadPushRows(
   const endingOfficeIds = [
     ...new Set(parsed.flatMap((row) => (row.type === 'government_ends' ? [row.officeId] : []))),
   ];
+  const voteRefs = parsed.flatMap((row) =>
+    row.type === 'new_vote' ? [{ rollCallId: row.headlineRollCallId, personId: row.personId }] : [],
+  );
+  const moneyRefs = parsed.flatMap((row) =>
+    row.type === 'new_money'
+      ? [{ personId: row.personId, scope: row.scope, cycle: row.cycle }]
+      : [],
+  );
+  const switches = flags ?? SWITCHES_OFF;
   const [offices, handles, declared, suspendedReason, people, votes, totals, elections, endDays] =
     await Promise.all([
       loadOffices(db, officeIds),
@@ -602,12 +493,13 @@ export async function loadPushRows(
       loadOpenDeclarations(db, recipientId, officeIds),
       suspension ? loadSuspendedReason(db, recipientId) : Promise.resolve(null),
       loadPeople(db, personIds),
-      loadVoteFacts(db, parsed, flags),
-      loadMoneyFacts(db, parsed, flags),
+      readAlertVotes(db, voteRefs, switches),
+      readAlertMoney(db, moneyRefs, switches),
       loadReminderElections(db, electionIds),
       loadEndDays(db, endingOfficeIds),
     ]);
 
+  const issueNames = await loadIssueNames(db, parsed, votes);
   const supportEmail = supportAddress();
   const out: PushRow[] = [];
   for (const row of parsed) {
@@ -765,7 +657,9 @@ export async function loadPushRows(
         // A private declaration on the office keeps the vote off the lock screen: the
         // row stays in Activity and is not pushed.
         const person = people.get(row.personId);
-        const vote = votes.facts.get(voteKey(row.headlineRollCallId, row.personId));
+        const vote = votes.get(
+          alertVoteKey({ rollCallId: row.headlineRollCallId, personId: row.personId }),
+        );
         if (person !== undefined && vote !== undefined && !generic) {
           out.push({
             type: row.type,
@@ -777,17 +671,21 @@ export async function loadPushRows(
             voteDate: row.voteDate,
             rollCallCount: row.rollCallCount,
             issueNames: row.issueIds.flatMap((issue) => {
-              const name = votes.issueNames.get(issue);
+              const name = issueNames.get(issue);
               return name === undefined ? [] : [name];
             }),
-            vote,
+            vote: {
+              option: vote.option,
+              measureIdentifier: vote.measureIdentifier,
+              measureTitle: vote.measureTitle,
+            },
           });
         }
         break;
       }
       case 'new_money': {
         const person = people.get(row.personId);
-        const total = totals.get(moneyKey(row.personId, row.scope, row.cycle));
+        const total = totals.get(alertMoneyKey(row));
         if (person !== undefined && total !== undefined && !generic) {
           out.push({
             type: row.type,
