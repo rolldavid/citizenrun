@@ -12,6 +12,7 @@ export const MoneyCoverageSchema = z
     'window_gap',
     'not_covered',
     'no_data_source',
+    'no_report',
   ])
   .meta({ id: 'MoneyCoverage' });
 export type MoneyCoverage = z.infer<typeof MoneyCoverageSchema>;

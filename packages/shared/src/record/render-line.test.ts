@@ -1,6 +1,7 @@
 import { createInstance } from 'i18next';
 import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
+import { giftFigures, giftLines, giftsCoveredLine } from '../funding/gift-figures.ts';
 import { WORKED_EXAMPLES } from '../funding/__fixtures__/worked-examples.ts';
 import type { WorkedExample } from '../funding/__fixtures__/worked-examples.ts';
 import { hasRowLine, rowLines } from '../funding/lines.ts';
@@ -271,10 +272,68 @@ describe('renderLine', () => {
       render('money.platform_total', {
         platform: 'Fixture Platform One',
         amountCents: 1250000,
+        giftCount: 1234,
+        averageCents: 1013,
         cycle: 2026,
       }),
     ).toBe(
-      "Donors' contributions passed on through Fixture Platform One, a payment platform, as the campaign reported them: $12,500 in 2025-26.",
+      "Donors' contributions passed on through Fixture Platform One, a payment platform, as the campaign reported them: $12,500 in 1,234 gifts, $10.13 on average, in 2025-26.",
+    );
+  });
+
+  it('the gift figures say about how many donors and name the gifts they cover', () => {
+    const gifts = giftFigures({
+      giftDonorCount: 412,
+      giftCount: 1_034,
+      giftCents: 20_680_517,
+      giftMedianCents: 12_500,
+      giftThrough: '2026-06-30',
+      itemisationThresholdCents: 20_000,
+    });
+    if (gifts === null) throw new Error('no figures');
+    const lines = giftLines(gifts);
+    expect(renderLine(lines.donors, t)).toBe(
+      'About 412 donors gave 1,034 itemized gifts, in reports through Tuesday, June 30, 2026.',
+    );
+    expect(renderLine(lines.average, t)).toBe(
+      'The average itemized gift was $200.01; the median was $125.',
+    );
+    expect(renderLine(lines.covered, t)).toBe(
+      'This covers itemized gifts, from donors who gave more than $200.',
+    );
+    expect(renderLine(giftsCoveredLine(0), t)).toBe(
+      'This covers every reported gift from an individual.',
+    );
+    expect(renderLine(giftsCoveredLine(null), t)).toBe(
+      'This covers itemized gifts from individuals.',
+    );
+  });
+
+  it('each reason for no report reads as its own sentence', () => {
+    expect(render('money.no_report_exempt', {})).toBe(
+      'The law asks for no report from this office.',
+    );
+    expect(render('money.no_report_declared', { thresholdCents: 200_000 })).toBe(
+      'Declared it would stay under $2,000.',
+    );
+    expect(render('money.no_report_none_listed', {})).toBe(
+      'Filed its reports; none lists a contribution.',
+    );
+    expect(render('money.no_report_none_on_file', { thresholdCents: 100_000 })).toBe(
+      'None on file; the law asks for one only above $1,000.',
+    );
+  });
+
+  it('small-donor money names the money its share is of', () => {
+    expect(
+      render('money.small_donors_share', {
+        amountCents: 30_000_000,
+        limitCents: 20_000,
+        shareBp: 2_500,
+        baseCents: 120_000_000,
+      }),
+    ).toBe(
+      '$300,000 came from donors who gave $200 or less, 25.0% of the $1,200,000 from individuals.',
     );
   });
 

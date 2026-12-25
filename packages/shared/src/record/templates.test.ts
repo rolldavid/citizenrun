@@ -138,6 +138,33 @@ const DEPTH_FUNDING_VALUES: Record<string, string[]> = {
   'money.sources_unclassified': ['shareBp'],
   'money.sources_method': [],
 };
+// The ids of the gift figures, small-donor money, the outside totals and the reasons for no report.
+const GIFT_FUNDING_VALUES: Record<string, string[]> = {
+  'money.gifts_donors': ['donorCount', 'giftCount', 'through'],
+  'money.gifts_average': ['averageCents', 'medianCents'],
+  'money.gifts_covered_over': ['thresholdCents'],
+  'money.gifts_covered_all': [],
+  'money.gifts_covered_itemised': [],
+  'money.small_donors': ['amountCents', 'limitCents'],
+  'money.small_donors_share': ['amountCents', 'limitCents', 'shareBp', 'baseCents'],
+  'money.outside_ie_support': ['name', 'amountCents', 'cycle'],
+  'money.outside_ie_oppose': ['name', 'amountCents', 'cycle'],
+  'money.outside_comm_cost_support': ['name', 'amountCents', 'cycle'],
+  'money.outside_comm_cost_oppose': ['name', 'amountCents', 'cycle'],
+  'money.outside_ec': ['name', 'amountCents', 'cycle'],
+  'money.outside_state_support': ['name', 'amountCents', 'floorCents'],
+  'money.outside_state_oppose': ['name', 'amountCents', 'floorCents'],
+  'money.outside_state_none': ['name', 'floorCents', 'through'],
+  'money.state_total': ['from', 'to', 'name', 'totalCents', 'agency'],
+  'money.total_not_known': [],
+  'money.no_report_exempt': [],
+  'money.no_report_declared': ['thresholdCents'],
+  'money.no_report_none_listed': [],
+  'money.no_report_none_on_file': ['thresholdCents'],
+  'money.race_outside_support': ['amountCents'],
+  'money.race_outside_oppose': ['amountCents'],
+  'money.race_outside_counted': ['counted', 'listed'],
+};
 const ADDED_FUNDING_VALUES: Record<string, string[]> = {
   'money.bundled': [
     'recipientCommittee',
@@ -165,7 +192,7 @@ const ADDED_FUNDING_VALUES: Record<string, string[]> = {
   'money.state_ie_oppose': ['entity', 'amountCents', 'name', 'from', 'to'],
   'money.link_form3l': ['recipientCommittee', 'periodFrom', 'periodTo'],
   'money.link_state_report': ['agency'],
-  'money.platform_total': ['platform', 'amountCents', 'cycle'],
+  'money.platform_total': ['platform', 'amountCents', 'giftCount', 'averageCents', 'cycle'],
   'money.totals_conflict': ['name', 'agency', 'rowsCents', 'secondSourceCents', 'from', 'to'],
   'money.own_spending_heading': ['name', 'cycle', 'totalCents'],
   'money.own_spending_line': ['purpose', 'cents', 'count'],
@@ -324,16 +351,18 @@ const EXPECTED_VALUES: Record<string, string[]> = {
   ...ADDED_FUNDING_VALUES,
   ...DEPTH_RECORD_VALUES,
   ...DEPTH_FUNDING_VALUES,
+  ...GIFT_FUNDING_VALUES,
 };
 
 const VOTE_KEYS = ['x', 'k', 'j', 'recorded', 'outcome', 'effect', 'reverse', 'phrase', 'issues'];
 
 describe('the template ids', () => {
   it('every funding id is listed once', () => {
-    expect(FUNDING_TEMPLATE_IDS).toHaveLength(104);
-    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(104);
+    expect(FUNDING_TEMPLATE_IDS).toHaveLength(128);
+    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(128);
     expect(FUNDING_TEMPLATE_IDS.slice(73, 91)).toEqual(Object.keys(ADDED_FUNDING_VALUES));
-    expect(FUNDING_TEMPLATE_IDS.slice(91)).toEqual(Object.keys(DEPTH_FUNDING_VALUES));
+    expect(FUNDING_TEMPLATE_IDS.slice(91, 104)).toEqual(Object.keys(DEPTH_FUNDING_VALUES));
+    expect(FUNDING_TEMPLATE_IDS.slice(104)).toEqual(Object.keys(GIFT_FUNDING_VALUES));
     for (const id of FUNDING_TEMPLATE_IDS) {
       expect(id.startsWith('money.'), id).toBe(true);
     }
@@ -368,7 +397,7 @@ describe('the template ids', () => {
 
   it('every listed id has its values', () => {
     const ids = [...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS];
-    expect(ids).toHaveLength(170);
+    expect(ids).toHaveLength(194);
     expect(Object.keys(TEMPLATE_VALUES).sort()).toEqual([...ids].sort());
     expect(TEMPLATE_VALUES).toEqual(EXPECTED_VALUES);
     expect(TEMPLATE_VALUES['record.too_few']).toEqual([]);

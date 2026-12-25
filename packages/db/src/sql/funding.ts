@@ -52,6 +52,35 @@ export async function peopleCycles(
     .orderBy(asc(moneyPersonCycles.personId), sql`${moneyPersonCycles.cycle} desc`);
 }
 
+/**
+ * The person-cycles of many people over many money scopes, in one statement: by person, newest
+ * period first, then scope in byte order.
+ */
+export async function peopleCyclesInScopes(
+  db: Db | Tx,
+  personIds: readonly string[],
+  scopes: readonly string[],
+): Promise<MoneyPersonCycleRow[]> {
+  if (personIds.length === 0 || scopes.length === 0) {
+    return [];
+  }
+  // index: money_person_cycles_person_key
+  return db
+    .select()
+    .from(moneyPersonCycles)
+    .where(
+      and(
+        inArray(moneyPersonCycles.personId, [...new Set(personIds)]),
+        inArray(moneyPersonCycles.scope, [...new Set(scopes)]),
+      ),
+    )
+    .orderBy(
+      asc(moneyPersonCycles.personId),
+      sql`${moneyPersonCycles.cycle} desc`,
+      sql`${moneyPersonCycles.scope} collate "C"`,
+    );
+}
+
 /** `<election id>|<cycle>` of a race-pending pair. */
 export function racePairKey(electionId: string, cycle: number): string {
   return `${electionId}|${String(cycle)}`;
@@ -375,6 +404,22 @@ export async function moneyScopeRow(db: Db | Tx, scope: string): Promise<MoneySc
   return row ?? null;
 }
 
+/** The rows of the given money scopes that are loaded, by scope, in one statement. */
+export async function moneyScopeRows(
+  db: Db | Tx,
+  scopes: readonly string[],
+): Promise<Map<string, MoneyScopeRow>> {
+  if (scopes.length === 0) {
+    return new Map();
+  }
+  // index: money_scopes_scope_key
+  const rows = await db
+    .select()
+    .from(moneyScopes)
+    .where(inArray(moneyScopes.scope, [...new Set(scopes)]));
+  return new Map(rows.map((row) => [row.scope, row]));
+}
+
 /** The federal money scope, or null before a money bundle is loaded. */
 export async function federalScope(db: Db | Tx): Promise<MoneyScopeRow | null> {
   return moneyScopeRow(db, 'federal');
@@ -467,6 +512,101 @@ export async function stateReceiptsThroughLinks(
     noticeCents: num(row.noticeCents),
     sourceFiles: row.sourceFiles === null ? null : row.sourceFiles.map(Number),
   }));
+}
+
+/** An outside spending row for or against a person, with the first link it was found through. */
+export type OutsideSpendingRow = {
+  personId: string;
+  scope: string;
+  cycle: number;
+  key: string;
+  channel: string;
+  position: string | null;
+  entityKey: string;
+  linkKey: string;
+  amountNetCents: number | null;
+  count: number | null;
+  countKind: string;
+  smallGroup: boolean;
+};
+
+/**
+ * Every row of the given channels that is about one of the people, in every period of the given
+ * scopes, each once per person: a federal row through the person's candidate link, a state row
+ * through their state filer link. One statement whatever the number of people, scopes and periods.
+ */
+export async function outsideSpendingRows(
+  db: Db | Tx,
+  q: {
+    personIds: readonly string[];
+    scopes: readonly string[];
+    federalChannels: readonly string[];
+    stateChannels: readonly string[];
+  },
+): Promise<OutsideSpendingRow[]> {
+  if (q.personIds.length === 0 || q.scopes.length === 0) {
+    return [];
+  }
+  const persons = sql.param([...new Set(q.personIds)]);
+  const scopes = sql.param([...new Set(q.scopes)]);
+  // index: finance_filer_links_person, money_receipts_candidate, money_receipts_state_filer,
+  // donor_entities_pkey
+  const rows = await db.execute<
+    OutsideSpendingRow & { amountNetCents: number | string | null; count: number | string | null }
+  >(
+    sql`with l as (
+          select person_id, scope, cycle, source_key, filer_kind, fec_candidate_id, state_filer_id
+          from finance_filer_links
+          where person_id = any(${persons}::uuid[]) and scope = any(${scopes}::text[])),
+        found as (
+          select l.person_id, l.source_key as link_key, r.*
+          from l
+          join money_receipts r on r.scope = l.scope and r.cycle = l.cycle
+            and r.candidate_id = l.fec_candidate_id
+          where l.filer_kind = 'fec_candidate' and l.scope = 'federal'
+            and l.fec_candidate_id is not null
+            and r.channel = any(${sql.param([...q.federalChannels])}::text[])
+          union all
+          select l.person_id, l.source_key as link_key, r.*
+          from l
+          join money_receipts r on r.scope = l.scope and r.cycle = l.cycle
+            and r.state_filer_id = l.state_filer_id
+          where l.filer_kind = 'state_filer' and l.scope <> 'federal'
+            and l.state_filer_id is not null
+            and r.channel = any(${sql.param([...q.stateChannels])}::text[]))
+        select distinct on (f.person_id, f.id)
+               f.person_id as "personId", f.scope, f.cycle, f.source_key as key, f.channel,
+               f.position, e.source_key as "entityKey", f.link_key as "linkKey",
+               f.amount_net_cents::float8 as "amountNetCents", f.count,
+               f.count_kind as "countKind", f.small_group as "smallGroup"
+        from found f
+        join donor_entities e on e.id = f.entity_id
+        order by f.person_id, f.id, f.link_key collate "C"`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    ...row,
+    amountNetCents: num(row.amountNetCents),
+    count: num(row.count),
+  }));
+}
+
+/** An office's title and slug by its id, for the periods that name one. One statement. */
+export async function officeNamesByIds(
+  db: Db | Tx,
+  officeIds: readonly string[],
+): Promise<Map<string, { id: string; title: string; slug: string }>> {
+  if (officeIds.length === 0) {
+    return new Map();
+  }
+  // index: offices_pkey
+  const rows = await db.execute<{ id: string; title: string; slug: string }>(
+    sql`select id, title, slug from offices
+        where id = any(${sql.param([...new Set(officeIds)])}::uuid[])
+          and retired_at is null and not placeholder`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.id, row]));
 }
 
 /** An `unreconciled` committee of a period, with its key, name and line 23 figures. */

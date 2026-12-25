@@ -19,13 +19,13 @@ import { fundingShown } from '@citizenrun/shared/record';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import {
-  coverageOf,
   loadChangesFor,
   reachOf,
   resolveMoneyPerson,
   stateReachOf,
   stateWindowOf,
 } from './person-money.ts';
+import { coverageOf } from './figures.ts';
 import { applyRaceRule } from './race.ts';
 import { buildPeriodRows } from './rows.ts';
 import type { FundingReadContext, PeriodReceipt, PeriodRow } from './rows.ts';

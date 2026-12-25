@@ -1043,7 +1043,13 @@ describe('funding scopes', () => {
     reportTestID: null,
   };
   const platform = (name: string): RenderedLine =>
-    line('money.platform_total', { platform: name, amountCents: 4_815_000, cycle: 2026 });
+    line('money.platform_total', {
+      platform: name,
+      amountCents: 4_815_000,
+      giftCount: 963,
+      averageCents: 5_000,
+      cycle: 2026,
+    });
   const stateSiteUrl = 'https://disclosure.example.org/search';
   const stateRow = (entity: string, amountCents: number): MoneyRow =>
     direct('A', amountCents, {
@@ -1188,7 +1194,7 @@ describe('funding scopes', () => {
     expect(props.totals.map(({ id }) => id)).toEqual(['individualsTotal', 'platformTotal']);
     expect(props.totals.at(-1)).toEqual({
       id: 'platformTotal',
-      text: "Donors' contributions passed on through Fixture Pay Platform, a payment platform, as the campaign reported them: $48,150 in 2025-26.",
+      text: "Donors' contributions passed on through Fixture Pay Platform, a payment platform, as the campaign reported them: $48,150 in 963 gifts, $50 on average, in 2025-26.",
       quiet: false,
       report: null,
       underReview: false,
@@ -1268,6 +1274,16 @@ describe('funding scopes', () => {
       },
       null,
     ]);
+  });
+
+  it('a period with only spending by others still links the state site, once', () => {
+    const links = (names: MoneyGroupName[]) =>
+      render(
+        { groups: names.map((name) => group(name, [row])) },
+        { stateSiteUrl },
+      ).props.groups.map((g) => g.siteLink?.url ?? null);
+    expect(links(['others'])).toEqual([stateSiteUrl]);
+    expect(links(['others', 'state'])).toEqual([null, stateSiteUrl]);
   });
 
   it('the English labels for funding scopes and filings', () => {

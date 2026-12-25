@@ -24,6 +24,7 @@ import {
   rowLineMissing,
   rowLines,
 } from './lines.ts';
+import type { NoReport } from './lines.ts';
 import { isListed } from './row-order.ts';
 import { isSmallGroup } from './small-group.ts';
 import {
@@ -782,8 +783,34 @@ describe('coverageLine', () => {
     ['window_gap', line('money.window_gap', { cycle: 2026 })],
     ['not_covered', line('money.not_covered', {})],
     ['no_data_source', line('money.not_covered', {})],
+    ['no_report', line('money.no_report_exempt', {})],
   ])('%s', (coverage, expected) => {
-    expect(coverageLine(coverage, NAME, 2026)).toEqual(expected);
+    const known = { reason: 'office_exempt', thresholdCents: null } as const;
+    // A reason is read for no_report alone, whatever is stored beside another coverage.
+    expect(coverageLine(coverage, NAME, 2026, known)).toEqual(expected);
+  });
+
+  it('each known reason for no report has its own sentence', () => {
+    const of = (reason: NoReport['reason'], thresholdCents: number | null) =>
+      coverageLine('no_report', NAME, 2026, { reason, thresholdCents });
+    expect(of('office_exempt', null)).toEqual(line('money.no_report_exempt', {}));
+    expect(of('declared_under', 200_000)).toEqual(
+      line('money.no_report_declared', { thresholdCents: 200_000 }),
+    );
+    expect(of('none_listed', null)).toEqual(line('money.no_report_none_listed', {}));
+    expect(of('none_on_file', 100_000)).toEqual(
+      line('money.no_report_none_on_file', { thresholdCents: 100_000 }),
+    );
+  });
+
+  it('a reason that is missing, or lacks the amount it names, claims nothing', () => {
+    const notCovered = line('money.not_covered', {});
+    expect(coverageLine('no_report', NAME, 2026, null)).toEqual(notCovered);
+    for (const reason of ['declared_under', 'none_on_file'] as const) {
+      expect(coverageLine('no_report', NAME, 2026, { reason, thresholdCents: null })).toEqual(
+        notCovered,
+      );
+    }
   });
 
   it('the threshold and the footer', () => {
@@ -1113,11 +1140,15 @@ describe('periodLines platform totals', () => {
       line('money.platform_total', {
         platform: 'Fixture Platform One',
         amountCents: 1_250_000,
+        giftCount: 12,
+        averageCents: 104_167,
         cycle: 2026,
       }),
       line('money.platform_total', {
         platform: 'FIXTURE PLATFORM TWO',
         amountCents: 300_000,
+        giftCount: 5,
+        averageCents: 60_000,
         cycle: 2026,
       }),
     ]);

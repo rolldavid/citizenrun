@@ -1876,6 +1876,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     'derived',
     [
       'PersonMoney#coverage',
+      'PersonMoney#coverageUrl',
       'PersonMoney#defaultCycle',
       'PersonMoney#scope',
       'PersonMoney#scopes[]',
@@ -1891,6 +1892,27 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       note: 'An uncovered period is never zero money.',
     },
   ),
+  entry('funding.gifts', 'derived', ['MoneyGifts#**', 'MoneySmallDonors#**'], {
+    ...MONEY,
+    upstream: ['money:periods'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'Itemised gifts of one period, null when fewer than five different people gave; a share names the money it is of.',
+  }),
+  entry('funding.outside-totals', 'derived', ['MoneyOutsideTotal#**'], {
+    ...MONEY,
+    upstream: ['money:rows'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'Outside spending of one period by kind and side; kinds are never added together or to what was raised.',
+  }),
+  entry('funding.history', 'derived', ['MoneyHistoryEntry#**'], {
+    ...MONEY,
+    upstream: ['money:periods', 'money:rows', 'money:coverage'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'One entry per stored period over every shown level; a period with no data says so and nothing is summed over periods.',
+  }),
   entry(
     'funding.totals-check',
     'derived',

@@ -22,6 +22,7 @@ import {
 import type { InsertedM16World } from '@citizenrun/db/testing';
 import {
   CommitteeDetailSchema,
+  MoneyRowPageSchema,
   PersonMoneySchema,
   PersonRecordSchema,
   RecordCoverageSchema,
@@ -148,11 +149,20 @@ describe('state, Form 3L, platform and registrant rows read back', () => {
     });
     expect(money.asFiled).toBe(false);
     expect(money.stateSiteUrl).toBe(`https://${world.waHost}/`);
-    const rows = groupRows(periodOf(money, 2026), 'state');
-    expect(rows.map((row) => row.line.template)).toEqual([
-      'money.state_row',
-      'money.state_ie_oppose',
-    ]);
+    // Contributions are in the state's group and independent spending with spending by others.
+    const state = groupRows(periodOf(money, 2026), 'state');
+    const spending = periodOf(money, 2026).groups.find((group) => group.group === 'others');
+    // At $5,000 it is under the short list's floor, and the group's own query lists it.
+    expect(spending).toMatchObject({ rows: [], rowCount: 1 });
+    const all = MoneyRowPageSchema.parse(
+      await read(
+        `/v1/people/${world.waLegislatorId}/money/rows?scope=WA&cycle=2026&channel=${(spending?.showAll?.channels ?? []).join(',')}`,
+      ),
+    );
+    const others = all.items;
+    expect(state.map((row) => row.line.template)).toEqual(['money.state_row']);
+    expect(others.map((row) => row.line.template)).toEqual(['money.state_ie_oppose']);
+    const rows = [...state, ...others];
     const urls = m16StateRowUrls(world);
     for (const row of rows) {
       expect(row.matchedByName, row.key).toBe(false);
@@ -170,8 +180,8 @@ describe('state, Form 3L, platform and registrant rows read back', () => {
     const money = await moneyOf(world.laLegislatorId, '?scope=LA');
     expect(money.scope).toBe('LA');
     expect(money.asFiled).toBe(true);
-    // Louisiana files no party or caucus category, so its person cycle has no breakdown and no summary.
-    expect(money.stateSummary).toBeNull();
+    // Louisiana files no party or caucus category: its total is said alone, with no share.
+    expect(money.stateSummary?.template).toBe('money.state_total');
     const rows = groupRows(periodOf(money, 2024), 'state');
     expect(rows.map((row) => [row.key, row.line.template, row.matchedByName])).toEqual([
       [LA_DIRECT_KEY, 'money.state_row', true],
@@ -205,12 +215,20 @@ describe('state, Form 3L, platform and registrant rows read back', () => {
     expect(period.platformTotals).toEqual([
       {
         template: 'money.platform_total',
-        values: { platform: M16_PLATFORM_NAME, amountCents: M16_PLATFORM_CENTS, cycle: 2026 },
+        values: {
+          platform: M16_PLATFORM_NAME,
+          amountCents: M16_PLATFORM_CENTS,
+          giftCount: 12,
+          averageCents: 104_167,
+          cycle: 2026,
+        },
       },
     ]);
     expect(Object.keys(period.platformTotals[0]?.values ?? {}).sort()).toEqual([
       'amountCents',
+      'averageCents',
       'cycle',
+      'giftCount',
       'platform',
     ]);
     const keys = period.groups.flatMap((group) => group.rows.map((row) => row.committee.key));

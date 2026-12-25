@@ -658,7 +658,20 @@ export const fundingState = sectionReady(
     periods: [
       moneyPeriod({
         groups: [
-          moneyGroup('others', []),
+          moneyGroup('others', [
+            stateRow({
+              ...WA,
+              entity: 'Fixture Voters Alliance',
+              entitySlug: 'fixture-voters-alliance',
+              channel: 'state_ie',
+              position: 'support',
+              amountCents: 2_500_000,
+              count: null,
+              from: '2026-06-01',
+              to: '2026-08-31',
+              reportNumber: 'R-1005',
+            }),
+          ]),
           moneyGroup('state', [
             stateRow({
               ...WA,
@@ -691,18 +704,6 @@ export const fundingState = sectionReady(
               amountCents: 550_000,
               count: 5,
               reportNumber: 'R-1004',
-            }),
-            stateRow({
-              ...WA,
-              entity: 'Fixture Voters Alliance',
-              entitySlug: 'fixture-voters-alliance',
-              channel: 'state_ie',
-              position: 'support',
-              amountCents: 2_500_000,
-              count: null,
-              from: '2026-06-01',
-              to: '2026-08-31',
-              reportNumber: 'R-1005',
             }),
           ]),
         ],
@@ -840,6 +841,8 @@ export const fundingPlatformTotal = sectionReady({
       line('money.platform_total', {
         platform: 'Fixture Pay Platform',
         amountCents: 4_815_000,
+        giftCount: 963,
+        averageCents: 5_000,
         cycle: CYCLE,
       }),
     ],

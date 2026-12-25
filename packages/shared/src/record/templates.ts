@@ -176,6 +176,30 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.sources_smaller',
   'money.sources_unclassified',
   'money.sources_method',
+  'money.gifts_donors',
+  'money.gifts_average',
+  'money.gifts_covered_over',
+  'money.gifts_covered_all',
+  'money.gifts_covered_itemised',
+  'money.small_donors',
+  'money.small_donors_share',
+  'money.outside_ie_support',
+  'money.outside_ie_oppose',
+  'money.outside_comm_cost_support',
+  'money.outside_comm_cost_oppose',
+  'money.outside_ec',
+  'money.outside_state_support',
+  'money.outside_state_oppose',
+  'money.outside_state_none',
+  'money.state_total',
+  'money.total_not_known',
+  'money.no_report_exempt',
+  'money.no_report_declared',
+  'money.no_report_none_listed',
+  'money.no_report_none_on_file',
+  'money.race_outside_support',
+  'money.race_outside_oppose',
+  'money.race_outside_counted',
 ] as const;
 export type FundingTemplateId = (typeof FUNDING_TEMPLATE_IDS)[number];
 
@@ -210,6 +234,11 @@ const BILL_ACTION = ['identifier', 'title'] as const;
 const AGREEMENT_287G = ['agency', 'signed'] as const;
 const LOBBY_PARTIES = ['organization', 'person', 'period'] as const;
 const SHARE_ONLY = ['shareBp'] as const;
+const SMALL_DONORS = ['amountCents', 'limitCents'] as const;
+const OUTSIDE = ['name', 'amountCents', 'cycle'] as const;
+const OUTSIDE_STATE = ['name', 'amountCents', 'floorCents'] as const;
+const THRESHOLD_ONLY = ['thresholdCents'] as const;
+const AMOUNT_ONLY = ['amountCents'] as const;
 
 /**
  * The keys of `RenderedLine.values` each template carries on the wire. A nested phrase travels as
@@ -404,7 +433,7 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.link_form3l': FORM3L_PERIOD,
   'money.link_state_report': ['agency'],
   // `platform` is data: the platform's display name.
-  'money.platform_total': ['platform', 'amountCents', 'cycle'],
+  'money.platform_total': ['platform', 'amountCents', 'giftCount', 'averageCents', 'cycle'],
   'money.totals_conflict': ['name', 'agency', 'rowsCents', 'secondSourceCents', 'from', 'to'],
   // D-942 O-O: `purpose` is a SPENDING_PURPOSES code, rendered as its nested phrase.
   'money.own_spending_heading': ['name', 'cycle', 'totalCents'],
@@ -430,6 +459,32 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.sources_smaller': SHARE_ONLY,
   'money.sources_unclassified': SHARE_ONLY,
   'money.sources_method': NONE,
+  // D-1117: the gift figures, small-donor money and the outside totals, one per kind and side.
+  'money.gifts_donors': ['donorCount', 'giftCount', 'through'],
+  'money.gifts_average': ['averageCents', 'medianCents'],
+  'money.gifts_covered_over': THRESHOLD_ONLY,
+  'money.gifts_covered_all': NONE,
+  'money.gifts_covered_itemised': NONE,
+  'money.small_donors': SMALL_DONORS,
+  'money.small_donors_share': [...SMALL_DONORS, 'shareBp', 'baseCents'],
+  'money.outside_ie_support': OUTSIDE,
+  'money.outside_ie_oppose': OUTSIDE,
+  'money.outside_comm_cost_support': OUTSIDE,
+  'money.outside_comm_cost_oppose': OUTSIDE,
+  'money.outside_ec': OUTSIDE,
+  'money.outside_state_support': OUTSIDE_STATE,
+  'money.outside_state_oppose': OUTSIDE_STATE,
+  'money.outside_state_none': ['name', 'floorCents', 'through'],
+  'money.state_total': ['from', 'to', 'name', 'totalCents', 'agency'],
+  'money.total_not_known': NONE,
+  // D-1110: why no campaign report is on file.
+  'money.no_report_exempt': NONE,
+  'money.no_report_declared': THRESHOLD_ONLY,
+  'money.no_report_none_listed': NONE,
+  'money.no_report_none_on_file': THRESHOLD_ONLY,
+  'money.race_outside_support': AMOUNT_ONLY,
+  'money.race_outside_oppose': AMOUNT_ONLY,
+  'money.race_outside_counted': ['counted', 'listed'],
 };
 
 /** A rendered line; throws `RangeError` when the value keys are not exactly the template's. */

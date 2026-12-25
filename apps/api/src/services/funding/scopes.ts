@@ -1,5 +1,6 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { moneyScopeRow, personScopes, stateNamesOf } from '@citizenrun/db/records';
+import { moneyScopeRow, moneyScopeRows, personScopes, stateNamesOf } from '@citizenrun/db/records';
+import type { MoneyScopeRow } from '@citizenrun/db/records';
 import { SOURCE_CREDITS } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { stateAgencyName } from '@citizenrun/shared/funding';
@@ -21,6 +22,8 @@ export type ScopeFacts = {
   officialHosts: readonly string[];
   totalsAsFiled: boolean;
   stateSiteUrl: string | null;
+  /** The law that sets the amount above which a donor is named; null when none is stored. */
+  itemisationRuleUrl: string | null;
   agency: string | null;
   periods: ReadonlyArray<{
     cycle: number;
@@ -31,6 +34,10 @@ export type ScopeFacts = {
 
 /** A local scope `<ST>-<LOCAL>` is the only kind that holds a hyphen. */
 const isLocal = (scope: string): boolean => scope.includes('-');
+/** The level of government a money scope is of. */
+export function levelOf(scope: string): MoneyScopeView['level'] {
+  return scope === FEDERAL ? 'federal' : isLocal(scope) ? 'local' : 'state';
+}
 const byCode = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
@@ -88,9 +95,15 @@ export async function scopeFacts(
   credits: readonly SourceCredit[] = SOURCE_CREDITS,
 ): Promise<ScopeFacts | null> {
   const row = await moneyScopeRow(tx, scope);
-  if (row === null) {
-    return null;
-  }
+  return row === null ? null : factsOf(row, credits);
+}
+
+/** The facts of a money_scopes row. */
+export function factsOf(
+  row: MoneyScopeRow,
+  credits: readonly SourceCredit[] = SOURCE_CREDITS,
+): ScopeFacts {
+  const { scope } = row;
   const isState = scope !== FEDERAL;
   const officialHosts = row.officialHosts ?? [];
   return {
@@ -99,6 +112,7 @@ export async function scopeFacts(
     officialHosts,
     totalsAsFiled: row.totalsAsFiled,
     stateSiteUrl: row.stateSiteUrl,
+    itemisationRuleUrl: row.itemisationRuleUrl,
     // L-money-links: the one publisher whose dataset is on the scope's hosts.
     agency: isState ? stateAgencyName(officialHosts, credits) : null,
     periods: periodsOf(row.periods),
@@ -131,18 +145,16 @@ export async function scopeViewsOf(
   credits: readonly SourceCredit[] = SOURCE_CREDITS,
 ): Promise<MoneyScopeView[]> {
   const states = [...new Set(scopes.filter((s) => s !== FEDERAL).map((s) => s.slice(0, 2)))];
-  const [names, rows] = await Promise.all([
-    stateNamesOf(tx, states),
-    Promise.all(scopes.map((scope) => moneyScopeRow(tx, scope))),
-  ]);
-  return scopes.map((scope, index) => {
-    if (scope === FEDERAL) {
-      return { scope, level: 'federal', name: null, system: stateAgencyName(FEC_HOSTS, credits) };
+  const [names, rows] = await Promise.all([stateNamesOf(tx, states), moneyScopeRows(tx, scopes)]);
+  return scopes.map((scope) => {
+    const level = levelOf(scope);
+    if (level === 'federal') {
+      return { scope, level, name: null, system: stateAgencyName(FEC_HOSTS, credits) };
     }
-    const hosts = rows[index]?.officialHosts ?? [];
+    const hosts = rows.get(scope)?.officialHosts ?? [];
     return {
       scope,
-      level: isLocal(scope) ? 'local' : 'state',
+      level,
       name: isLocal(scope) ? null : (names.get(scope) ?? null),
       system: hosts.length === 0 ? null : stateAgencyName(hosts, credits),
     };

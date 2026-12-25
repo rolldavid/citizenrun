@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import { line } from '../record/templates.ts';
+import {
+  federalSmallDonorCents,
+  smallDonorFigures,
+  smallDonorLine,
+  type SmallDonorInput,
+} from './small-donors.ts';
+
+const FEDERAL: SmallDonorInput = {
+  scope: 'federal',
+  individualItemisedCents: 900_000,
+  individualUnitemisedCents: 300_000,
+  smallDonorCents: null,
+  itemisationThresholdCents: 20_000,
+};
+const STATE: SmallDonorInput = {
+  scope: 'ZZ',
+  individualItemisedCents: 1_000_000,
+  individualUnitemisedCents: null,
+  smallDonorCents: 250_000,
+  itemisationThresholdCents: 0,
+};
+
+describe('smallDonorFigures', () => {
+  it('federal is the unitemised figure as reported, of all money from individuals', () => {
+    expect(smallDonorFigures(FEDERAL)).toEqual({
+      cents: 300_000,
+      baseCents: 1_200_000,
+      shareBp: 2_500,
+    });
+    expect(federalSmallDonorCents(FEDERAL)).toBe(300_000);
+    expect(federalSmallDonorCents(STATE)).toBeNull();
+  });
+
+  it('a state is its own stored figure', () => {
+    expect(smallDonorFigures(STATE)).toEqual({
+      cents: 250_000,
+      baseCents: 1_000_000,
+      shareBp: 2_500,
+    });
+    // Nothing stands in for a figure the state row does not hold.
+    expect(smallDonorFigures({ ...STATE, smallDonorCents: null })).toBeNull();
+    expect(smallDonorFigures({ ...FEDERAL, individualUnitemisedCents: null })).toBeNull();
+  });
+
+  it('a state whose unitemised money is not in its individuals has no share', () => {
+    for (const itemisationThresholdCents of [20_000, null]) {
+      expect(smallDonorFigures({ ...STATE, itemisationThresholdCents })).toEqual({
+        cents: 250_000,
+        baseCents: null,
+        shareBp: null,
+      });
+    }
+    expect(
+      smallDonorFigures({
+        ...STATE,
+        itemisationThresholdCents: 20_000,
+        individualUnitemisedCents: 250_000,
+      }),
+    ).toMatchObject({ baseCents: 1_250_000, shareBp: 2_000 });
+  });
+
+  it('no share is made of a base that is missing, empty or smaller than the part', () => {
+    for (const individualItemisedCents of [null, 0, 249_999]) {
+      expect(smallDonorFigures({ ...STATE, individualItemisedCents })).toMatchObject({
+        baseCents: null,
+        shareBp: null,
+      });
+    }
+  });
+
+  it('the line has its share only with the base', () => {
+    expect(smallDonorLine({ cents: 100, baseCents: 400, shareBp: 2_500 })).toEqual(
+      line('money.small_donors_share', {
+        amountCents: 100,
+        limitCents: 20_000,
+        shareBp: 2_500,
+        baseCents: 400,
+      }),
+    );
+    expect(smallDonorLine({ cents: 100, baseCents: null, shareBp: null })).toEqual(
+      line('money.small_donors', { amountCents: 100, limitCents: 20_000 }),
+    );
+  });
+});

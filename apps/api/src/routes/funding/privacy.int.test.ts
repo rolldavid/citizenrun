@@ -313,19 +313,26 @@ describe('TEST-money-privacy, state scopes, Form 3L rows and platform totals', (
     expect(wa.stateSummary?.values['individualsBp']).toBe(3000);
     expect(wa.periods.every((p) => p.individualsTotal === null)).toBe(true);
     const la = PersonMoneySchema.parse(await bodyOf(`/v1/people/${m.laLegislator.id}/money`));
-    expect(la.stateSummary).toBeNull();
+    expect(la.stateSummary?.template).toBe('money.state_total');
     expect(JSON.stringify(la)).not.toContain('individualsBp');
   });
 
-  it("a platform total's count never leaves the server", async () => {
+  it('a platform total says its gifts only from five up, and names no contributor', async () => {
     const money = PersonMoneySchema.parse(await bodyOf(`/v1/people/${m.memberF.id}/money`));
     const totals = money.periods.flatMap((p) => p.platformTotals);
     expect(totals.length).toBeGreaterThan(0);
     const keys = objectsOf(totals).flatMap((object) => Object.keys(object));
-    expect(keys.filter((key) => /contribution|Count/.test(key))).toEqual([]);
+    expect(keys.filter((key) => /contribut|donor|person/i.test(key))).toEqual([]);
     for (const total of totals) {
       expect(total.template).toBe('money.platform_total');
-      expect(Object.keys(total.values).sort()).toEqual(['amountCents', 'cycle', 'platform']);
+      expect(Object.keys(total.values).sort()).toEqual([
+        'amountCents',
+        'averageCents',
+        'cycle',
+        'giftCount',
+        'platform',
+      ]);
+      expect(total.values['giftCount']).toBeGreaterThanOrEqual(5);
     }
   });
 });

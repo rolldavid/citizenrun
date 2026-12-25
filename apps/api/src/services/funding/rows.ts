@@ -381,13 +381,13 @@ export async function buildPeriodRows(
     stateWindow: { from: string; to: string } | null;
     stateEntities?: ReadonlyMap<string, DonorEntityRow>;
   },
-): Promise<{ rows: PeriodRow[]; listedSpendingRows: number; heldSpendingRows: number }> {
+): Promise<{ rows: PeriodRow[] }> {
   const { person, cycle, links, changes } = input;
   const isState = input.scope.isState;
   const stateScope = stateScopeOf(input.scope);
   const receipts = input.receipts.filter((r) => r.cycle === cycle);
   if (receipts.length === 0) {
-    return { rows: [], listedSpendingRows: 0, heldSpendingRows: 0 };
+    return { rows: [] };
   }
   const linkByKey = new Map(links.map((l) => [l.sourceKey, l]));
   const lookups = await loadLookups(tx, cycle, receipts, linkByKey, isState, input.stateEntities);
@@ -401,8 +401,6 @@ export async function buildPeriodRows(
   });
   const principal = principalCommittee(links);
   const rows: PeriodRow[] = [];
-  let listedSpendingRows = 0;
-  let heldSpendingRows = 0;
   for (const r of applyMoneyChanges(prepared, changes)) {
     if (r.hidden || !isListed(r) || !hasRowLine(r)) {
       continue;
@@ -512,13 +510,6 @@ export async function buildPeriodRows(
         smallGroup: r.smallGroup,
       },
     });
-    if (spending) {
-      if (r.held) {
-        heldSpendingRows += 1;
-      } else {
-        listedSpendingRows += 1;
-      }
-    }
   }
-  return { rows, listedSpendingRows, heldSpendingRows };
+  return { rows };
 }
