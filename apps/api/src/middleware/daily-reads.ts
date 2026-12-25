@@ -13,6 +13,7 @@ import { visitorTotalsOf } from '../services/usage/visitor-reading.ts';
 import {
   addrKey,
   countWindow,
+  networkKey,
   retryAfterSeconds,
   userKey,
   windowStart,
@@ -82,7 +83,7 @@ function subjectsOf(reader: Reader, kind: DailyReadKind): Subject[] {
     : [
         address,
         {
-          key: addrKey(reader.networkHash, `network_${action}`, WINDOW),
+          key: networkKey(reader.networkHash, action, WINDOW),
           limit: network,
           highDayLimit: highDay?.network ?? Infinity,
         },

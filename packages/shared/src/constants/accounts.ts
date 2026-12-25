@@ -19,17 +19,41 @@ export const EMAIL_CODE_MAX_ATTEMPTS = 5;
 /** Code emails one address receives in an hour (L-account-constants, D-400). */
 export const EMAIL_CODES_PER_EMAIL_PER_HOUR = 3;
 
-/** Email sign-in starts one network address may make in an hour (L-account-constants). */
-export const EMAIL_CODES_PER_ADDRESS_PER_HOUR = 10;
+/**
+ * Email sign-in starts one network address may make in an hour (L-account-constants): a phone
+ * network or a campus can stand behind one address.
+ */
+export const EMAIL_CODES_PER_ADDRESS_PER_HOUR = 30;
+
+/** The same for a UTC day, for an IPv4 address or an IPv6 /64 (L-account-constants). */
+export const EMAIL_CODES_PER_ADDRESS_PER_DAY = 100;
+
+/** Email sign-in starts one IPv6 /48 may make in an hour, all its addresses together. */
+export const EMAIL_CODES_PER_NETWORK_PER_HOUR = 200;
+
+/** The same for a UTC day: a small part of SIGNIN_EMAIL_OPEN_CEILING, so a few networks cannot use that up. */
+export const EMAIL_CODES_PER_NETWORK_PER_DAY = 300;
 
 /** Milliseconds between two sends of one challenge's code (L-account-constants). */
 export const EMAIL_CODE_RESEND_MIN_MS = 30 * SECOND_MS;
 
-/** Sign-in code emails sent in one UTC day before email sign-in pauses (L-account-constants). */
+/**
+ * Sign-in code emails sent in one UTC day before email sign-in pauses (L-account-constants). To allow
+ * more, change this number alone: the open part and the alert follow it.
+ */
 export const SIGNIN_EMAIL_DAILY_CEILING = 2000;
 
-/** The day's sign-in email count that raises the cost alert (L-account-constants). */
-export const SIGNIN_EMAIL_ALERT_AT = 1000;
+/**
+ * Of SIGNIN_EMAIL_DAILY_CEILING, what an address with no account may use; the rest is kept for the
+ * addresses that have one (L-account-constants).
+ */
+export const SIGNIN_EMAIL_OPEN_CEILING = Math.floor((SIGNIN_EMAIL_DAILY_CEILING * 3) / 4);
+
+/** Code emails one address with an account receives in a UTC day from the part kept for accounts. */
+export const SIGNIN_EMAILS_KEPT_PER_EMAIL_PER_DAY = 3;
+
+/** The day's sign-in email count that raises the cost alert: half the ceiling (L-account-constants). */
+export const SIGNIN_EMAIL_ALERT_AT = Math.floor(SIGNIN_EMAIL_DAILY_CEILING / 2);
 
 /** Milliseconds a session lives from its last extension (L-account-constants). */
 export const SESSION_TTL_MS = 90 * DAY_MS;
@@ -70,8 +94,11 @@ export const STARRED_MAX = 3;
 /** Most code points in a bio after normalisation (L-account-constants). */
 export const BIO_MAX = 160;
 
-/** Accounts one network address may create in a day (L-account-constants). */
-export const SIGNUPS_PER_ADDRESS_PER_DAY = 5;
+/**
+ * Accounts one network address may create in a day (L-account-constants): a campus, an office, a
+ * meeting or a phone network can stand behind one address.
+ */
+export const SIGNUPS_PER_ADDRESS_PER_DAY = 30;
 
 /** Data exports a user may request in a day (L-account-constants). */
 export const EXPORTS_PER_DAY = 1;

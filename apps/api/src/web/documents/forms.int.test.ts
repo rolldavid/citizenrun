@@ -3,6 +3,7 @@ import {
   FLAG_CACHE_MS,
   createDb,
   createPool,
+  dayPeriod,
   moderationFlags,
   posts,
   removalRequests,
@@ -13,6 +14,7 @@ import {
   insertPerson,
   insertPost,
   insertPostMedia,
+  insertRateCounter,
   insertUser,
 } from '@citizenrun/db/testing';
 import { BRAND, brandVariant, createI18n, newId } from '@citizenrun/shared';
@@ -21,6 +23,7 @@ import { itemUrl } from '@citizenrun/shared/record';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
+import { networkHashOf } from '../../middleware/rate-limit.ts';
 import {
   insertWorkedExamples,
   turnFundingOn,
@@ -160,20 +163,29 @@ async function requests(testApp: TestApp): Promise<RequestRow[]> {
   return testApp.deps.db.select().from(removalRequests).orderBy(removalRequests.number);
 }
 
-async function dailyCount(testApp: TestApp): Promise<number | null> {
+type FormCounter = 'removal.public.day' | 'removal.intimate.day';
+
+async function dailyCount(
+  testApp: TestApp,
+  name: FormCounter = 'removal.public.day',
+): Promise<number | null> {
   const today = testApp.deps.clock.now().toISOString().slice(0, 10);
   const [row] = await testApp.deps.db.execute<{ count: number | string }>(
-    sql`select count from usage_counters where name = 'removal.public.day' and period = ${today}`,
+    sql`select count from usage_counters where name = ${name} and period = ${today}`,
     'objects',
   );
   return row === undefined ? null : Number(row.count);
 }
 
-async function setDailyCount(testApp: TestApp, count: number): Promise<void> {
+async function setDailyCount(
+  testApp: TestApp,
+  count: number,
+  name: FormCounter = 'removal.public.day',
+): Promise<void> {
   const today = testApp.deps.clock.now().toISOString().slice(0, 10);
   await testApp.deps.db.execute(
     sql`insert into usage_counters (name, period, count)
-        values ('removal.public.day', ${today}, ${count})
+        values (${name}, ${today}, ${count})
         on conflict (name, period) do update set count = excluded.count`,
   );
 }
@@ -533,13 +545,64 @@ describe('the public forms', () => {
       t: createI18n({ lng: 'en' }).getFixedT('en'),
     });
     const givenApp = await createTestApp({ documents });
-    await setDailyCount(givenApp, 500);
+    await setDailyCount(givenApp, 500, 'removal.intimate.day');
     const given = await submitImage(givenApp, { description: 'On a post.' });
     expect(given.status).toBe(503);
     expect(given.text).toContain('Please send your request by email to support@example.test.');
     expect(await requests(givenApp)).toEqual([]);
-    expect(await dailyCount(givenApp)).toBe(500);
+    expect(await dailyCount(givenApp, 'removal.intimate.day')).toBe(500);
     expect(await alerts(givenApp)).toEqual([]);
+  });
+
+  it('one IPv6 network sends at most twenty requests an hour, whatever its addresses', async () => {
+    const testApp = await createTestApp();
+    const from = async (ip: string, n: number) => {
+      const token = await openForm(testApp, '/report-intimate-image');
+      const contact = `requester${String(n)}@example.test`;
+      const fields = imageFields(token, { contact, description: 'On a post.' });
+      return (await postForm(testApp, '/report-intimate-image', fields, { ip })).status;
+    };
+    for (let n = 0; n < 20; n += 1) {
+      expect(await from(`2001:db8:5:${String(n)}::1`, n), String(n)).toBe(200);
+    }
+    expect(await from('2001:db8:5:99::1', 20)).toBe(429);
+    expect(await from('2001:db8:6:1::1', 21)).toBe(200);
+    expect(await dailyCount(testApp, 'removal.intimate.day')).toBe(21);
+  });
+
+  it('one IPv6 network sends at most sixty requests a day', async () => {
+    const testApp = await createTestApp();
+    const from = async (ip: string, n: number) => {
+      const token = await openForm(testApp, '/report-intimate-image');
+      const contact = `requester${String(n)}@example.test`;
+      const fields = imageFields(token, { contact, description: 'On a post.' });
+      return (await postForm(testApp, '/report-intimate-image', fields, { ip })).status;
+    };
+    const now = testApp.deps.clock.now();
+    const network = networkHashOf(testApp.deps.keyRing, '2001:db8:5:1::1', now) ?? '';
+    await insertRateCounter(testApp.deps.db, {
+      key: `ip:${network}:network_rmv:1d`,
+      windowStart: new Date(`${dayPeriod(now)}T00:00:00.000Z`),
+      count: 59,
+    });
+    expect(await from('2001:db8:5:1::1', 1)).toBe(200);
+    expect(await from('2001:db8:5:2::1', 2)).toBe(429);
+    expect(await from('2001:db8:6:1::1', 3)).toBe(200);
+  });
+
+  it('each form has a daily ceiling of its own', async () => {
+    const testApp = await createTestApp();
+    await setDailyCount(testApp, 500);
+    expect((await submitSupport(testApp)).status).toBe(503);
+    expect((await submitImage(testApp, { description: 'On a post.' })).status).toBe(200);
+    expect(await dailyCount(testApp, 'removal.intimate.day')).toBe(1);
+    expect(await dailyCount(testApp)).toBe(500);
+
+    await setDailyCount(testApp, 0);
+    await setDailyCount(testApp, 500, 'removal.intimate.day');
+    expect((await submitImage(testApp, { description: 'On another post.' })).status).toBe(503);
+    expect((await submitSupport(testApp)).status).toBe(200);
+    expect(await dailyCount(testApp)).toBe(1);
   });
 
   it('the public form hides a live post at once', async () => {

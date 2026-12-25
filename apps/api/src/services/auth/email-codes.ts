@@ -1,4 +1,4 @@
-import { addUsage, authIdentities, dayPeriod, emailCodes, users } from '@citizenrun/db';
+import { authIdentities, dayPeriod, emailCodes, takeUsage, users } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   ApiError,
@@ -8,6 +8,8 @@ import {
   EMAIL_CODE_TTL_MS,
   SIGNIN_EMAIL_ALERT_AT,
   SIGNIN_EMAIL_DAILY_CEILING,
+  SIGNIN_EMAIL_OPEN_CEILING,
+  SIGNIN_EMAILS_KEPT_PER_EMAIL_PER_DAY,
   brandVariant,
   newId,
   variantForAppEnv,
@@ -27,10 +29,15 @@ import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { parseAdminEmails } from '../../middleware/gates.ts';
 import type { AdminEmails } from '../../middleware/gates.ts';
-import { countWindow, emailCodeKey, retryAfterSeconds } from '../../middleware/rate-limit-store.ts';
+import {
+  countWindow,
+  emailCodeKey,
+  keptCodeKey,
+  retryAfterSeconds,
+} from '../../middleware/rate-limit-store.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { applyAdminElevation } from './admin-elevation.ts';
-import { sendCodeEmail } from './code-email.ts';
+import { sendCodeAfterAnswer, sendCodeEmail } from './code-email.ts';
 import { finishSignIn } from './complete-sign-in.ts';
 import { applyExistingIdentity, isUniqueViolation, resolveIdentity } from './resolve-identity.ts';
 import type { IdentityInput } from './resolve-identity.ts';
@@ -59,7 +66,10 @@ function addMs(at: Date, ms: number): Date {
 /**
  * E-AUTH-01 (L-email-code): starts a challenge for `email`, or resends the code of the live
  * challenge `pendingToken` names, and sends the code email after the write commits. The answer
- * has the same shape for every address (D-243). Never logs the email, the code or the token.
+ * has the same shape for every address (D-243). Once the day's codes reach
+ * SIGNIN_EMAIL_OPEN_CEILING, only an address with an account is sent one, a few a day: every address
+ * still gets the same answer after the same statements, and gets it before any email is sent, so
+ * neither the answer nor its time says which has an account. Never logs the email, the code or the token.
  */
 export async function startEmailSignIn(
   deps: Deps,
@@ -102,13 +112,9 @@ export async function startEmailSignIn(
     }
   }
 
+  const emailHash = keyedHash(keyRing, { kind: 'email', email });
   // The per-email limit lives in rate_limits, so a deleted challenge never resets it (D-400).
-  const sends = await countWindow(
-    db,
-    emailCodeKey(keyedHash(keyRing, { kind: 'email', email })),
-    '1h',
-    now,
-  );
+  const sends = await countWindow(db, emailCodeKey(emailHash), '1h', now);
   if (sends > EMAIL_CODES_PER_EMAIL_PER_HOUR) {
     throw new ApiError('rate_limited', { retryAfterSeconds: retryAfterSeconds('1h', now) });
   }
@@ -118,12 +124,24 @@ export async function startEmailSignIn(
     ? env.REVIEW_SIGNIN_CODE
     : null;
   const isReview = reviewCode !== null;
+  let sending: 'none' | 'now' | 'after_answer' = 'none';
   if (!isReview) {
-    const today = await addUsage(db, 'email.signin.day', dayPeriod(now), 1);
-    if (today > SIGNIN_EMAIL_DAILY_CEILING) {
+    // Only codes that are sent count, so new addresses cannot use up what is kept for accounts.
+    const take = (ceiling: number) => takeUsage(db, 'email.signin.day', dayPeriod(now), ceiling);
+    let today = await take(SIGNIN_EMAIL_OPEN_CEILING);
+    if (!today.taken && today.count < SIGNIN_EMAIL_DAILY_CEILING) {
+      // Every address runs the same statements here; only an account's can take one of the rest.
+      const kept = await countWindow(db, keptCodeKey(emailHash), '1d', now);
+      const mayTake = user !== undefined && kept <= SIGNIN_EMAILS_KEPT_PER_EMAIL_PER_DAY;
+      today = await take(mayTake ? SIGNIN_EMAIL_DAILY_CEILING : SIGNIN_EMAIL_OPEN_CEILING);
+    }
+    if (!today.taken && today.count >= SIGNIN_EMAIL_DAILY_CEILING) {
       throw new ApiError('email_signin_paused');
     }
-    if (today === SIGNIN_EMAIL_ALERT_AT) {
+    if (today.taken) {
+      sending = today.count > SIGNIN_EMAIL_OPEN_CEILING ? 'after_answer' : 'now';
+    }
+    if (today.taken && today.count === SIGNIN_EMAIL_ALERT_AT) {
       await enqueueOf(deps)(
         'ops.alert',
         {
@@ -204,16 +222,21 @@ export async function startEmailSignIn(
     sendCount = updated.sendCount;
   }
 
-  if (!isReview) {
+  const send = (): Promise<void> =>
+    sendCodeEmail(deps.mailer, {
+      to: email,
+      code,
+      locale: user?.locale ?? DEFAULT_LOCALE,
+      appName: brandVariant(variantForAppEnv(env.APP_ENV)).displayName,
+      challengeId,
+      sendCount,
+    });
+  if (sending === 'after_answer') {
+    sendCodeAfterAnswer(deps, send);
+  }
+  if (sending === 'now') {
     try {
-      await sendCodeEmail(deps.mailer, {
-        to: email,
-        code,
-        locale: user?.locale ?? DEFAULT_LOCALE,
-        appName: brandVariant(variantForAppEnv(env.APP_ENV)).displayName,
-        challengeId,
-        sendCount,
-      });
+      await send();
     } catch {
       if (resend === null) {
         await db.delete(emailCodes).where(eq(emailCodes.id, challengeId));

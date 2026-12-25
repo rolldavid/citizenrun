@@ -33,7 +33,7 @@ export function feedTokenKey(tokenHash: string): string {
 /** Counts one feed request for the token hash in this replica's memory store; ApiError('rate_limited') with Retry-After over the limit. */
 export function checkFeedTokenLimit(deps: Deps, tokenHash: string, now: Date): void {
   const hit = storeFor(deps).hit(feedTokenKey(tokenHash), WINDOW, now);
-  if (hit === 'full' || hit.count > PER_REPLICA_LIMIT) {
+  if (hit.count > PER_REPLICA_LIMIT) {
     throw new ApiError('rate_limited', { retryAfterSeconds: retryAfterSeconds(WINDOW, now) });
   }
 }

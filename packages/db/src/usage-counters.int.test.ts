@@ -6,7 +6,13 @@ import { describe, expect, it } from 'vitest';
 import type { Db } from './client.ts';
 import { usageCounters } from './schema/index.ts';
 import { captureLogs, getTestDb } from './testing/index.ts';
-import { addUsage, dayPeriod, monthPeriod, withEmailCounters } from './usage-counters.ts';
+import {
+  addUsage,
+  dayPeriod,
+  monthPeriod,
+  takeUsage,
+  withEmailCounters,
+} from './usage-counters.ts';
 
 class FixtureSendFailure extends Error {
   override readonly name = 'FixtureSendFailure';
@@ -130,6 +136,22 @@ describe('usage counters', () => {
       .from(usageCounters)
       .where(eq(usageCounters.period, '2027-03-05'));
     expect(rows).toEqual([{ count: 2 }]);
+  });
+
+  it('takeUsage stops at its ceiling and says what stood there', async () => {
+    const db = getTestDb();
+    const take = (ceiling: number) => takeUsage(db, 'email.signin.day', '2027-03-05', ceiling);
+    expect(await take(2)).toEqual({ taken: true, count: 1 });
+    expect(await take(2)).toEqual({ taken: true, count: 2 });
+    expect(await take(2)).toEqual({ taken: false, count: 2 });
+    expect(await take(3)).toEqual({ taken: true, count: 3 });
+    expect(await take(2)).toEqual({ taken: false, count: 3 });
+    // Takes made at once never pass the ceiling together.
+    const many = await Promise.all(Array.from({ length: 12 }, () => take(8)));
+    expect(many.filter((one) => one.taken)).toHaveLength(5);
+    expect(await counterRows()).toEqual([
+      { name: 'email.signin.day', period: '2027-03-05', count: 8 },
+    ]);
   });
 
   it('periods are the UTC day and the first of the UTC month', () => {

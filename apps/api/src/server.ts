@@ -16,6 +16,7 @@ import {
   installProcessErrorHandlers,
   serverErrorHandler,
 } from './lib/process-errors.ts';
+import { codeEmailsSettled } from './services/auth/code-email.ts';
 import {
   LANDING_START_WAIT_MS,
   startLandingWarmUp,
@@ -136,6 +137,7 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     // not wait on upgraded connections (D-233).
     await realtime.stop();
     await drainServer(server, { hardStopMs: API_HARD_STOP_MS, logger });
+    await codeEmailsSettled(appDeps);
     runtime.modelCache.stop();
     runtime.searchRerankCache.stop();
     await landingWarmUp.stop();

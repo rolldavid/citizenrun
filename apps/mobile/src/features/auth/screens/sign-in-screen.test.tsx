@@ -555,6 +555,47 @@ describe('SignInScreenView', () => {
     expect(onSubmit.mock.calls).toEqual([['123456'], ['123456']]);
   });
 
+  it('says from the start what to do when no email comes', () => {
+    const line = (): string => button('auth.code-no-email').textContent;
+    const both =
+      'No email after a few minutes? Check your spam folder, go back and use Apple or Google, or try again tomorrow.';
+    // The same words whoever asks and whatever became of the code.
+    for (const vm of [
+      fixtures.signInCode,
+      fixtures.signInCodeWrong,
+      fixtures.signInCodeExpired,
+      { ...fixtures.signInCode, signingUp: true },
+    ]) {
+      draw({
+        ...vm,
+        appleButton: fixtures.signInMethods.appleButton,
+        googleButton: fixtures.signInMethods.googleButton,
+      });
+      expect(line()).toBe(both);
+    }
+    // It names only the ways in that this device offers.
+    draw({
+      ...fixtures.signInCode,
+      appleButton: null,
+      googleButton: fixtures.signInMethods.googleButton,
+    });
+    expect(line()).toBe(
+      'No email after a few minutes? Check your spam folder, go back and use Google, or try again tomorrow.',
+    );
+    draw({
+      ...fixtures.signInCode,
+      appleButton: fixtures.signInMethods.appleButton,
+      googleButton: null,
+    });
+    expect(line()).toBe(
+      'No email after a few minutes? Check your spam folder, go back and use Apple, or try again tomorrow.',
+    );
+    draw({ ...fixtures.signInCode, appleButton: null, googleButton: null });
+    expect(line()).toBe(
+      'No email after a few minutes? Check your spam folder, or try again tomorrow.',
+    );
+  });
+
   it('wrong clears the boxes', () => {
     hold(fixtures.signInCode);
     type('auth.code-field', '123456');
@@ -938,6 +979,9 @@ describe('SignInScreenView', () => {
 
   it('large text keeps every stage whole', () => {
     setViewport(360, 740);
+    draw(fixtures.signInCode, { textScale: 1.3 });
+    expect(button('auth.code-no-email')).toBeTruthy();
+    expect(button('auth.code-verify')).toBeTruthy();
     draw(fixtures.signInState, { textScale: 2 });
     expect(title()).toBe('Which state or territory do you live in?');
     expect(button('auth.state-select')).toBeTruthy();

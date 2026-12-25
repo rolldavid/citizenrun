@@ -207,6 +207,7 @@ async function admit(
     policy: WS_ROUTE_META.rateLimit,
     userId: viewer.userId,
     addrHash: null,
+    networkHash: null,
     now,
   });
   if (!limited.ok) {
