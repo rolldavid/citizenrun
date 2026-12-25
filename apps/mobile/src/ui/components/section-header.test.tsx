@@ -151,6 +151,24 @@ describe('SectionHeader', () => {
     expect(draw({ label: 'Your issues', level: 2 }).getAttribute('aria-level')).toBe('2');
   });
 
+  it('keeps a word of the label whole with larger text: what trails it goes under it', () => {
+    const lineAt = (textScale: number): { line: HTMLElement; label: HTMLElement } => {
+      const heading = draw(STATES.withAction, { textScale });
+      const label = heading.parentElement;
+      if (label === null) {
+        throw new Error('the heading has no box');
+      }
+      return { line: lineOf(heading), label };
+    };
+    const larger = lineAt(1.3);
+    expect(larger.line.style.flexWrap).toBe('wrap');
+    expect(larger.label.style.flexShrink).toBe('0');
+    expect(larger.label.style.maxWidth).toBe('100%');
+    const plain = lineAt(1);
+    expect(plain.line.style.flexWrap).not.toBe('wrap');
+    expect(plain.label.style.flexShrink).toBe('1');
+  });
+
   it('four words at most', () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() => draw({ label: 'Offices near you today' })).not.toThrow();

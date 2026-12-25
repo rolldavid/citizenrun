@@ -32,7 +32,7 @@ import type { Row } from '../components/feed-items';
 import { HomeAside, HomeAsideLoading } from '../components/home-aside';
 import { HomeOverlays } from '../components/home-overlays';
 import { newSnapshotAction } from '../components/new-snapshot';
-import { homeFilingWindows, presentHomeToast } from '../components/present-home';
+import { homeFilingWindows, isPoster, presentHomeToast } from '../components/present-home';
 import { UploadRow } from '../components/upload-row';
 import { UploadSaid } from '../components/upload-said';
 import type { HomeData, HomeViewModel } from '../view-models/home.types';
@@ -258,7 +258,14 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
     data.shareMenu.open
   );
   const aside = data.aside ? (
-    <HomeAside aside={data.aside} t={t} locale={locale} now={now} />
+    // A poster is the gradient surface of its screen, so no featured card stands beside one.
+    <HomeAside
+      aside={data.aside}
+      lead={!data.items.some(isPoster)}
+      t={t}
+      locale={locale}
+      now={now}
+    />
   ) : null;
   return (
     <Screen

@@ -999,7 +999,12 @@ export const homeWhyOpen = feedWith({
 
 export const homeMenuOpen = feedWith({ openMenuItemId: itemIdAt(2) }) satisfies HomeViewModel;
 
-export const homeExpandedAside = ready(FEED_DATA) satisfies HomeViewModel;
+// A feed with no poster: the right column leads with its featured card.
+export const homeExpandedAside = feedWith({
+  items: FEED_DATA.items.filter(
+    ({ item }) => item.type !== 'sleeper_win' && item.type !== 'results',
+  ),
+}) satisfies HomeViewModel;
 
 export const homeExpandedAsideLoading = feedWith({
   aside: { deadlines: 'loading', suggestions: 'loading', showGetAppCard: false },

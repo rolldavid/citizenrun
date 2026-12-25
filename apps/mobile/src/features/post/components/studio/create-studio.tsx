@@ -13,6 +13,7 @@ import { IconButton } from '@/ui/components/icon-button';
 import { Notice } from '@/ui/components/notice';
 import { StickyFooter } from '@/ui/components/sticky-footer';
 import { Text } from '@/ui/components/text';
+import { useCoveredHeight } from '@/ui/keyboard';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
@@ -35,7 +36,6 @@ import type { StudioLayout } from './studio-layout';
 import { DockWords, StudioDock, StudioPane } from './studio-tools';
 import type { ToolsProps } from './studio-tools';
 import { useBoxSteps } from './use-box-steps';
-import { useCoveredHeight } from './use-covered-height';
 import { useCrossfade } from './use-crossfade';
 import { useKeepsFocus } from './use-keeps-focus';
 import type { StageShown } from './use-stage-gestures';
@@ -635,7 +635,7 @@ export function CreateStudio({
   };
   const ground = inDialog ? theme.color.surface : theme.color.bg;
   const frame: ViewStyle =
-    layout.dialog === null || layout.mode === 'expanded'
+    layout.dialog === null || breakpoint === 'expanded'
       ? FILL
       : layout.dialog.height === null
         ? GIVES

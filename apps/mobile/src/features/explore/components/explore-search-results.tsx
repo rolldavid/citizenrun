@@ -366,6 +366,7 @@ export function ExploreSearchResults({
         typeOf={(row) => row.kind}
         status={search.status === 'loading' ? 'loading' : 'ready'}
         loadingShape="row"
+        inset={0}
         empty={<NoMatches search={search} field={field} />}
         renderItem={(row) => {
           switch (row.kind) {

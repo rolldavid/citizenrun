@@ -22,13 +22,25 @@ const LEVEL_LABEL_KEY: Readonly<Record<OfficeSummary['level'], string>> = {
   special: 'cards:kicker.levelSpecial',
 };
 
+/** A text with its last two words kept on one line, so the last never stands alone on its own. */
+function endTogether(text: string): string {
+  return text.replace(/ (?=\S+$)/, '\u00a0');
+}
+
 /** The hero's sentence about the office on its card, and the line that names it. */
 export function presentPromise(
   office: OfficeSummary | null,
   t: TFunction,
   locale: string,
 ): LandingPromise {
-  return landingPromise(office, t, locale, issueShortName);
+  const promise = landingPromise(office, t, locale, issueShortName);
+  return {
+    ...promise,
+    source:
+      promise.source?.map((run) =>
+        run.tag === null ? run : { ...run, text: endTogether(run.text) },
+      ) ?? null,
+  };
 }
 
 /** The card's own first line: the days left to file, or where filing stands. */

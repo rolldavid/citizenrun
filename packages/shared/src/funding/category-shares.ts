@@ -179,9 +179,19 @@ export function agreementOf(
     : 'conflict';
 }
 
-/** cents as a share of baseCents in basis points, rounded half away from zero (L-rounding); 0 for a base of 0. */
+const WHOLE_BP = 10_000;
+
+/**
+ * cents as a share of baseCents in basis points, rounded half away from zero (L-rounding); 0 for a
+ * base of 0. Only nothing is 0 and only the whole base is 10,000: an amount above nothing is at
+ * least 1, and one below the base at most 9,999, so a share is never written as none or as all.
+ */
 export function shareBp(cents: number, baseCents: number): number {
   assertCount(cents, 'cents');
   assertCount(baseCents, 'baseCents');
-  return baseCents === 0 ? 0 : roundDiv(cents * 10_000, baseCents);
+  if (baseCents === 0) {
+    return 0;
+  }
+  const share = roundDiv(cents * WHOLE_BP, baseCents);
+  return cents > 0 && cents < baseCents ? Math.min(Math.max(share, 1), WHOLE_BP - 1) : share;
 }

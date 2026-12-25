@@ -5,6 +5,7 @@ import type { ViewStyle } from 'react-native';
 
 import { space } from '@/ui/tokens';
 
+import { useLargerText } from './crowded-beside';
 import { Text } from './text';
 
 export type SectionHeaderProps = {
@@ -26,6 +27,10 @@ const LINE: ViewStyle = {
   paddingBottom: space.x2,
 };
 const LABEL: ViewStyle = { flexShrink: 1 };
+// With larger text the label keeps its width, so none of its words is broken, and what trails it
+// goes under it where one line does not hold both.
+const LINE_LARGER: ViewStyle = { ...LINE, flexWrap: 'wrap', rowGap: space.x1 };
+const LABEL_LARGER: ViewStyle = { flexShrink: 0, maxWidth: '100%' };
 
 /** Throws for a label that breaks the rules of an eyebrow. Development only. */
 function checkLabel(label: string): void {
@@ -40,16 +45,18 @@ function checkLabel(label: string): void {
 
 /**
  * C-SectionHeader: starts a group on a page, a sheet or the right column. The label in capitals in
- * the brand text color, with whatever trails it on the same line, and no rule. It keeps no room
+ * the brand text color, with whatever trails it on the same line, or under it where larger text
+ * leaves no room for both, and no rule. It keeps no room
  * above its label: the screen sets the space before a section.
  */
 export function SectionHeader({ label, trailing, level = 2 }: SectionHeaderProps): JSX.Element {
   if (__DEV__) {
     checkLabel(label);
   }
+  const larger = useLargerText();
   return (
-    <View style={LINE}>
-      <View style={LABEL}>
+    <View style={larger ? LINE_LARGER : LINE}>
+      <View style={larger ? LABEL_LARGER : LABEL}>
         <Text role="eyebrow" tone="brand" heading={level}>
           {label}
         </Text>

@@ -8,6 +8,7 @@ import { EmailField, isEmailAddress } from '@/features/auth/components/email-fie
 import type { SignInViewModel } from '@/features/auth/view-models/sign-in.types';
 import { Button } from '@/ui/components/button';
 import { Sheet } from '@/ui/components/sheet';
+import { SheetScroll } from '@/ui/components/sheet-scroll';
 import { Skeleton } from '@/ui/components/skeleton';
 
 export type AddEmailSheetProps = {
@@ -108,26 +109,28 @@ export function AddEmailSheet({
       footer={button}
       testID="auth.add-email-sheet"
     >
-      {drawn === 'email' ? (
-        <EmailField
-          value={address}
-          onChangeText={setAddress}
-          onSubmit={submitAddress}
-          errorCode={email.errorCode}
-          retryAfterSeconds={email.retryAfterSeconds}
-          testID="auth.email-field"
-        />
-      ) : code !== null ? (
-        <CodeControl
-          code={code}
-          value={digits}
-          onChangeText={setDigits}
-          testIDs={{ field: 'auth.code-field' }}
-        />
-      ) : (
-        // The code stage without its code: the sheet is working, and asks nothing.
-        <Skeleton shape="line" lines={2} />
-      )}
+      <SheetScroll>
+        {drawn === 'email' ? (
+          <EmailField
+            value={address}
+            onChangeText={setAddress}
+            onSubmit={submitAddress}
+            errorCode={email.errorCode}
+            retryAfterSeconds={email.retryAfterSeconds}
+            testID="auth.email-field"
+          />
+        ) : code !== null ? (
+          <CodeControl
+            code={code}
+            value={digits}
+            onChangeText={setDigits}
+            testIDs={{ field: 'auth.code-field' }}
+          />
+        ) : (
+          // The code stage without its code: the sheet is working, and asks nothing.
+          <Skeleton shape="line" lines={2} />
+        )}
+      </SheetScroll>
     </Sheet>
   );
 }

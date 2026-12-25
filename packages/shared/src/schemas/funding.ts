@@ -312,7 +312,9 @@ export const MoneyPeriodSchema = z
     // L-29: one total per kind and side with a listed row, none added to another.
     outside: z.array(MoneyOutsideTotalSchema),
     // Whether a side with no total in `outside` was looked at: the spending file was read, and no
-    // row is under review or withheld.
+    // row is under review or withheld. Alone it proves "none" for a federal period only: a state's
+    // or a place's file leaves out a spender it does not identify, so there a side with no total is
+    // not known, whatever this says (INV-81).
     outsideChecked: z.boolean(),
     // L-35, D-721: one `money.platform_total` per platform; `[]` for a state or uncovered period.
     platformTotals: LinesSchema,
@@ -426,7 +428,10 @@ export const MoneyHistoryEntrySchema = z
       })
       .nullable(),
     outside: z.array(MoneyOutsideTotalSchema.omit({ line: true })),
-    /** Whether a side with no total in `outside` was looked at, as `MoneyPeriod.outsideChecked`. */
+    /**
+     * Whether a side with no total in `outside` was looked at, as `MoneyPeriod.outsideChecked`: it
+     * does not prove "none" for a state or a local period.
+     */
     outsideChecked: z.boolean(),
     /** For a covered period with no total in `outside`: none reported, or not known. */
     outsideNone: RenderedLineSchema.nullable(),

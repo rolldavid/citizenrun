@@ -227,6 +227,29 @@ describe('page events', () => {
     }
   });
 
+  it('a kept address stays through what the router writes over the entry', () => {
+    const start = window.location.pathname;
+    try {
+      window.history.replaceState(null, '', '/office/wren-county-clerk?tab=money');
+      const release = web.keepAddress();
+      window.history.replaceState({ id: 'next' }, '', '/sign-in');
+      expect(window.location.pathname + window.location.search).toBe(
+        '/office/wren-county-clerk?tab=money',
+      );
+      expect(window.history.state).toEqual({ id: 'next' });
+      release();
+      release();
+      window.history.replaceState(null, '', '/sign-in');
+      expect(window.location.pathname).toBe('/sign-in');
+
+      phone.keepAddress()();
+      window.history.replaceState(null, '', '/explore');
+      expect(window.location.pathname).toBe('/explore');
+    } finally {
+      window.history.replaceState(null, '', start);
+    }
+  });
+
   it("a phone's back button runs the hold in place of the navigation", () => {
     const remove = vi.fn();
     const listen = vi.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove });

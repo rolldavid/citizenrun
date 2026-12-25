@@ -59,7 +59,8 @@ export const feed = {
       'Get paid <n>{{pay}}</n> {{period}}, for about {{count}} hour a week, to have {{impact}} impact on {{issue}}.',
     promiseFull_other:
       'Get paid <n>{{pay}}</n> {{period}}, for about {{count}} hours a week, to have {{impact}} impact on {{issue}}.',
-    promiseVotes: 'It takes about <n>{{votes}}</n> votes to win.',
+    // Its last words stay together, so none stands alone on a line.
+    promiseVotes: 'It takes about <n>{{votes}}</n> votes\u00a0to\u00a0win.',
     promiseSource: 'That one is {{office}} in {{place}}.',
     promiseSources: '<src>See its pay and deadline sources</src>.',
     promisePlain:

@@ -647,6 +647,10 @@ export const common = {
       row_one: '{{office}}, {{line}}. {{count}} day left to file.',
       row_other: '{{office}}, {{line}}. {{count}} days left to file.',
       today: '{{office}}, {{line}}. Today.',
+      left_one: '{{count}} day left',
+      left_other: '{{count}} days left',
+      leftToday: 'Closes today',
+      see: 'See this seat',
     },
     carousel: {
       previous: 'Previous',
