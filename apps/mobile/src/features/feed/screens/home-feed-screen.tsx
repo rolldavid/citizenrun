@@ -200,8 +200,8 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
     }
   }, [atTop, canLoad, staleSnapshot, snapshot, onLoadNewer]);
   const rows = useMemo<readonly Row[]>(
-    () => (data.ownNewPost ? [{ kind: 'own', post: data.ownNewPost }, ...data.items] : data.items),
-    [data.items, data.ownNewPost],
+    () => [...data.ownNewPosts.map((post) => ({ kind: 'own' as const, post })), ...data.items],
+    [data.items, data.ownNewPosts],
   );
   // Filtering or hiding the last item can leave a cursor but no list to fire onEndReached.
   const { listStatus, endOfFeed, onEndReached } = data;

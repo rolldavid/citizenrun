@@ -442,15 +442,31 @@ it.each(['live', 'held', 'failed'] as const)(
       { method: 'GET', path: '/v1/feed', reply: json(200, page) },
     ]);
     const hook = mount();
-    expect(hook.data().ownNewPost?.post.status).toBe('processing');
+    expect(hook.data().ownNewPosts[0]?.post.status).toBe('processing');
     act(hook.data().onRefresh);
     await waitFor(() => {
-      expect(hook.data().ownNewPost?.post.status).toBe(status);
+      expect(hook.data().ownNewPosts[0]?.post.status).toBe(status);
     });
     expect(stub.requests.filter((r) => r.path === path)).toHaveLength(1);
     expect(reads().map((r) => r.query)).toEqual([{ refresh: '1' }]);
   },
 );
+
+it('keeps every post of this session on top, newest first', async () => {
+  const [second, first] = [fixtureFeedPost(89), fixtureFeedPost(88)];
+  const ids = [second.id, first.id];
+  vi.spyOn(postUpload, 'recentPostIds').mockReturnValue(ids);
+  for (const post of [first, second]) {
+    queryClient
+      .get()
+      .setQueryData(getGetPostQueryKey(post.id), post, { updatedAt: Date.now() + 1000 });
+  }
+  stub.use([{ method: 'GET', path: '/v1/feed', reply: json(200, page) }]);
+  const hook = mount();
+  await waitFor(() => {
+    expect(hook.data().ownNewPosts.map((own) => own.post.id)).toEqual(ids);
+  });
+});
 
 it('refreshes the snapshot after saving location without refetching own post sources', async () => {
   const pending = fixtureFeedPost(88, { status: 'processing' });

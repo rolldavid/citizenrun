@@ -115,5 +115,9 @@ onFlowComplete:
 - extendedWaitUntil:
     visible: '.*Second caption\.'
     timeout: 60000
+# The first post still stands under the second.
+- scrollUntilVisible:
+    element: '.*First caption\.'
+    direction: DOWN
 - assertVisible:
     id: 'shell.tab-post'

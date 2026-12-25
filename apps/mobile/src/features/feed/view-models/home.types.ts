@@ -96,9 +96,9 @@ export type HomeViewModel = ViewState<{
   onCloseWhy: () => void;
   upload: PostUploadViewModel; // the upload of a post being created, drawn under the app bar
   postedSeq: number; // raised by one each time that upload has been sent, which a screen reader is told
-  ownNewPost: PostEntry | null; // the post that upload created, drawn first until a loaded item holds it; `failed` draws C-PostStateBlock with no onRetry
+  ownNewPosts: readonly PostEntry[]; // the posts uploads created in this session, newest first, each drawn on top until a loaded item holds it; `failed` draws C-PostStateBlock with no onRetry
   toast: HomeToast | null; // the one toast Home asks for
-  openMenuItemId: string | null; // the item whose C-Menu is open; 'own:<post id>' for ownNewPost
+  openMenuItemId: string | null; // the item whose C-Menu is open; 'own:<post id>' for one of ownNewPosts
   deletePost: {
     postId: string;
     status: 'idle' | 'sending' | 'error';
