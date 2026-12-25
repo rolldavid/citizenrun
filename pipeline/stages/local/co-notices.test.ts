@@ -481,7 +481,6 @@ describe('Colorado transparency notices', () => {
       value: ['evenings'],
       evidence: {
         source_url: noticeUrl(link.id),
-        confidence: 'medium',
       },
     });
   });

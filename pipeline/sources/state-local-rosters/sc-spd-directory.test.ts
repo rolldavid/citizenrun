@@ -15,7 +15,7 @@ import {
 import type { PdfItem } from './va.ts';
 
 function line(y: number, cols: readonly [number, string][]): PdfItem[] {
-  return cols.map(([x, str]) => ({ x, y, str }));
+  return cols.map(([x, str]) => ({ x, y, width: str.length * 5, str }));
 }
 
 const SAMPLE_PAGES: readonly (readonly PdfItem[])[] = [

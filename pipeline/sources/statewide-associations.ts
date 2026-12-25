@@ -467,7 +467,7 @@ export async function readStatewideAssociations(
 
   for (const sourceId of selected) {
     const url = STATEWIDE_ASSOCIATION_URLS[sourceId];
-    const page = await fetchBody(ctx, url, { class: 'adapter', maxBytes: MAX_BYTES });
+    const page = await fetchBody(ctx, url, { class: 'adapter', state: 'US', maxBytes: MAX_BYTES });
     if (page.kind !== 'ok') {
       failures.push({ sourceId, reason: page.kind });
       continue;

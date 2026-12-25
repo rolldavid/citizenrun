@@ -61,15 +61,20 @@ function delayedBucket(
     }
   };
   const bucket: DataBucket = {
+    name: base.name,
     dryRun: base.dryRun,
     head: (key) => track(() => base.head(key)),
     getBytes: (key) => track(() => base.getBytes(key)),
+    getStream: (key) => base.getStream(key),
     getJson: (key, schema) => track(() => base.getJson(key, schema)),
     readIndexFile: (key, schema) => track(() => base.readIndexFile(key, schema)),
     putBytes: (key, bytes, contentType) => base.putBytes(key, bytes, contentType),
+    putStream: (key, stream, contentType) => base.putStream(key, stream, contentType),
     putJson: (key, value, schema) => base.putJson(key, value, schema),
+    copyFrom: (fromKey, toKey) => base.copyFrom(fromKey, toKey),
     delete: (keys) => base.delete(keys),
     list: (prefix) => base.list(prefix),
+    dryRunCounts: () => base.dryRunCounts(),
   };
   return { bucket, peakInFlight: () => peak };
 }
@@ -91,18 +96,18 @@ describe('bodyLabelWork bounded concurrency', () => {
 
       measuresByKey.set(measureKey, {
         source_key: measureKey,
-        slug: `us-hr-${num}`,
         scope: 'US',
         body_key: 'us-house',
         session: '119',
         identifier: `H.R. ${num}`,
         measure_type: 'bill',
         title: `Fixture Bill ${num}`,
+        policy_area: null,
         subjects: [],
         summary_source: null,
         summary_sha256: null,
         source_url: `https://www.congress.gov/bill/119th-congress/house-bill/${num}`,
-        field_meta: {},
+        checked_at: NOW.toISOString(),
       });
 
       versionsByKey.set(versionKey, {
@@ -110,9 +115,13 @@ describe('bodyLabelWork bounded concurrency', () => {
         measure_key: measureKey,
         version_code: 'ih',
         version_date: '2026-03-01',
+        dated_versions: [],
+        raw_sha256: null,
         text_basis: 'whole',
         text_sha256: sha,
         text_chars: null,
+        full_text_sha256: null,
+        full_text_chars: null,
         division_text_sha256: [],
         units_from_summary: false,
         code_half: null,
@@ -123,31 +132,41 @@ describe('bodyLabelWork bounded concurrency', () => {
         source_key: `house:119:1:${num}`,
         body_key: 'us-house',
         measure_key: measureKey,
+        measure_type: 'bill',
+        measure_title: `Fixture Bill ${num}`,
         version_key: versionKey,
         vote_date: `2026-03-${String(1 + (i % 20)).padStart(2, '0')}`,
         session: '1',
         roll_number: num,
         motion_text: 'On Passage',
+        question: 'On Passage',
+        procedure: [],
         kind: 'passage',
         yes_relation: 'for_measure',
         fast_track_statute: null,
+        rule_id: null,
         contest: 'contested',
         yes_count: 220,
         no_count: 210,
         present_count: 0,
         not_voting_count: 5,
         party_tallies: [],
+        tally_only: false,
         result: 'Passed',
         passed: true,
+        cross_check: 'clerk',
         not_counted_reason: null,
         source_url: `https://clerk.house.gov/Votes/${num}`,
         checked_at: NOW.toISOString(),
       });
 
       selection.push({
+        body_key: 'us-house',
         measure_key: measureKey,
         selected: true,
+        basis: 'non_unanimous_deciding',
         lopsided_only: false,
+        screen: null,
         reason: 'vote',
       });
 

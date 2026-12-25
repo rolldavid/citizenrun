@@ -887,8 +887,11 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       rule !== null &&
       newestClaim !== null &&
       newestClaim.basis === 'cited' &&
-      sourced.every((holder) =>
-        canReplaceSourcedHolder({
+      sourced.every((holder) => {
+        const turnoverEvidence =
+          input.turnoverEvidence?.get(holder.source_key) ??
+          input.turnoverEvidence?.get(office.slug);
+        return canReplaceSourcedHolder({
           holder,
           officeSeats: office.seats,
           claimFrom: newestClaim.from,
@@ -899,11 +902,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           holderNameReadings: personReadings(input.people.get(holder.person_key)),
           winnerNameReadings,
           priorHolderNameReadings,
-          turnoverEvidence:
-            input.turnoverEvidence?.get(holder.source_key) ??
-            input.turnoverEvidence?.get(office.slug),
-        }),
-      );
+          ...(turnoverEvidence === undefined ? {} : { turnoverEvidence }),
+        });
+      });
 
     if (sourced.length === 0 || replacingSourced) {
       // Count every declared winner before parsing any names. An unreadable

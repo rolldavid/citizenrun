@@ -62327,7 +62327,7 @@
   fetch_class: adapter
   notes: 'Second source for sitting state governors including early-December turnover states such as Alaska and Hawaii.'
   cadence: daily
-  schedule: { workflow: pipeline-people.yml, job: people, cron: '17 2 * * *' }
+  schedule: { none: 'Read by the statewide-associations second-source reader.' }
 
 - id: nlga-lt-governors
   kind: crawl_host
@@ -62346,7 +62346,7 @@
   fetch_class: adapter
   notes: 'Second source for sitting lieutenant governors across states.'
   cadence: daily
-  schedule: { workflow: pipeline-people.yml, job: people, cron: '17 2 * * *' }
+  schedule: { none: 'Read by the statewide-associations second-source reader.' }
 
 - id: nass-secretaries
   kind: crawl_host
@@ -62365,7 +62365,7 @@
   fetch_class: adapter
   notes: 'Second source for sitting secretaries of state across states.'
   cadence: daily
-  schedule: { workflow: pipeline-people.yml, job: people, cron: '17 2 * * *' }
+  schedule: { none: 'Read by the statewide-associations second-source reader.' }
 
 - id: nasda-agriculture
   kind: crawl_host
@@ -62384,7 +62384,7 @@
   fetch_class: adapter
   notes: 'Second source for sitting state agriculture commissioners and secretaries.'
   cadence: daily
-  schedule: { workflow: pipeline-people.yml, job: people, cron: '17 2 * * *' }
+  schedule: { none: 'Read by the statewide-associations second-source reader.' }
 
 - id: wikipedia-attorneys-general
   kind: crawl_host
@@ -62403,7 +62403,7 @@
   fetch_class: adapter
   notes: 'Second source for sitting state attorneys general.'
   cadence: daily
-  schedule: { workflow: pipeline-people.yml, job: people, cron: '17 2 * * *' }
+  schedule: { none: 'Read by the statewide-associations second-source reader.' }
 
 - id: mo-recorders
   kind: crawl_host

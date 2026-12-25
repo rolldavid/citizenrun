@@ -175,13 +175,14 @@ export const BROWSER_LOCAL_STRIKES = 2;
 /** Cooldown before a `browser-local` host is eligible for a single clean CI re-probe (1 day). */
 export const BROWSER_LOCAL_PROBE_MS = 24 * 60 * 60 * 1000;
 
-/** Epoch ms when a `browser-local` host is next due for a clean CI re-probe. */
+/** Epoch ms when a `browser-local` host is next due for a clean CI re-probe (earlier of stored date and 1-day cooldown). */
 export function browserLocalProbeAtMs(
-  entry: Pick<HostModeEntry, 'since' | 'next_probe_at'>,
+  entry: Pick<HostModeEntry, 'since' | 'next_probe_at'> & { readonly last_checked_at?: string },
 ): number {
+  const byCooldown = Date.parse(entry.last_checked_at ?? entry.since) + BROWSER_LOCAL_PROBE_MS;
   return entry.next_probe_at !== undefined
-    ? Date.parse(entry.next_probe_at)
-    : Date.parse(entry.since) + BROWSER_LOCAL_PROBE_MS;
+    ? Math.min(Date.parse(entry.next_probe_at), byCooldown)
+    : byCooldown;
 }
 
 /** True when a `browser-local` host's 1-day cooldown has expired and it may be re-probed once. */
@@ -189,11 +190,17 @@ export function isBrowserLocalProbeDue(entry: HostModeEntry, nowMs: number): boo
   return entry.mode === 'browser-local' && nowMs >= browserLocalProbeAtMs(entry);
 }
 
+/** True when either a `browser-local` or `browser` mark is due for a 1-day probe back to the register/http mode. */
+export function isHostModeProbeDue(entry: HostModeEntry, nowMs: number): boolean {
+  if (entry.mode === 'browser-local') return isBrowserLocalProbeDue(entry, nowMs);
+  return nowMs >= Date.parse(entry.last_checked_at) + BROWSER_LOCAL_PROBE_MS;
+}
+
 /**
  * A host's entry after one more result in CI: a challenge adds a strike, an `ok` resets the count
- * (and clears an expired `browser-local` entry after a clean re-probe), and an error changes
- * neither. The first strike makes the host `browser`, the second `browser-local` with a 1-day
- * `next_probe_at` cooldown. A host with no entry and no challenge has nothing to record: null.
+ * (and clears an expired `browser` or `browser-local` entry after a clean re-probe), and an error
+ * changes neither. The first strike makes the host `browser`, the second `browser-local` with a
+ * 1-day `next_probe_at` cooldown. A host with no entry and no challenge has nothing to record: null.
  */
 export function nextHostMode(
   previous: HostModeEntry | null,
@@ -204,7 +211,7 @@ export function nextHostMode(
     if (previous === null) {
       return null;
     }
-    if (result === 'ok' && isBrowserLocalProbeDue(previous, Date.parse(nowIso))) {
+    if (result === 'ok' && isHostModeProbeDue(previous, Date.parse(nowIso))) {
       return null;
     }
     return {
@@ -261,7 +268,7 @@ export function effectiveMode(
   if (recorded === undefined || modeRank(recorded.mode) <= modeRank(fromRegister.mode)) {
     return fromRegister;
   }
-  if (nowMs !== undefined && isBrowserLocalProbeDue(recorded, nowMs)) {
+  if (nowMs !== undefined && isHostModeProbeDue(recorded, nowMs)) {
     return fromRegister;
   }
   const since = recorded.since.slice(0, 10);

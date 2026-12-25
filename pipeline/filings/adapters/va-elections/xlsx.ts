@@ -96,7 +96,7 @@ const xmlParser = new XMLParser({
 
 function asArray<T>(value: T | readonly T[] | undefined): readonly T[] {
   if (value === undefined || value === null) return [];
-  return Array.isArray(value) ? value : [value];
+  return (Array.isArray(value) ? value : [value]) as readonly T[];
 }
 
 function textFromNode(node: unknown): string {

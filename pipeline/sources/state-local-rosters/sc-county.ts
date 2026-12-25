@@ -230,7 +230,6 @@ export function scCouncilMeetingFact(
       rule_citation: null,
       source_url: meeting.sourceUrl,
       quote: meeting.quote,
-      confidence: 'medium',
       checked_at: checkedAt,
     },
     origin: 's09-local',

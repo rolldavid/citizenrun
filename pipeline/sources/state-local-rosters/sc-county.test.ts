@@ -233,7 +233,6 @@ describe('South Carolina county directory', () => {
       evidence: {
         source_url: url,
         quote: 'Council Meets: 1st and 3rd Mondays at 6:00 p.m.',
-        confidence: 'medium',
       },
     });
   });

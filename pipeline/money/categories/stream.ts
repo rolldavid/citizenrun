@@ -264,7 +264,9 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
     { ...opts.classifier, files },
   );
   const cells = new PassCells(bulkSource(edition));
-  const gifts = new FederalGiftFiguresAccumulator({ supersededFiles: opts.supersededFiles });
+  const gifts = new FederalGiftFiguresAccumulator(
+    opts.supersededFiles === undefined ? {} : { supersededFiles: opts.supersededFiles },
+  );
   const fold = new BulkFold(files, cells, classifier, gifts, opts.campaignKeyOf);
   await streamIndiv(ctx, cycle, {
     superPacIds: new Set(),

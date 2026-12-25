@@ -658,17 +658,18 @@ async function buildScope(
       (n, row) => (n === null || row.vote_date < n ? row.vote_date : n),
       null,
     );
+    const pastTerms = people.pastOffices?.({
+      officeTypeIds: entry.office_type_ids,
+      state: entry.state,
+      jurisdiction: entry.jurisdiction,
+    });
     const priorOffice = verifiedPriorOfficeWindows({
       known: people.known,
       current,
       votes: keptVotes,
       rollCallDates,
       service: applied.service,
-      pastTerms: people.pastOffices?.({
-        officeTypeIds: entry.office_type_ids,
-        state: entry.state,
-        jurisdiction: entry.jurisdiction,
-      }),
+      ...(pastTerms === undefined ? {} : { pastTerms }),
       reviewed: applied.windows,
     });
     const members = buildBodyMembers({

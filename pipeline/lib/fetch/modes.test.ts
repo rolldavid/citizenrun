@@ -183,6 +183,24 @@ describe('effectiveMode', () => {
       since: T1,
       next_probe_at: new Date(atProbe + BROWSER_LOCAL_PROBE_MS).toISOString(),
     });
+    // Legacy 14-day stored next_probe_at is capped to the 1-day cooldown so daily probing works immediately.
+    const legacy14d: HostModeEntry = {
+      ...(second as HostModeEntry),
+      next_probe_at: new Date(Date.parse(T1) + 14 * 24 * 60 * 60 * 1000).toISOString(),
+    };
+    expect(isBrowserLocalProbeDue(legacy14d, atProbe)).toBe(true);
+    // A browser-marked host probes back to plain http after 1 day and clears on ok.
+    const browserEntry = first as HostModeEntry;
+    const browserProbeAt = new Date(Date.parse(T0) + BROWSER_LOCAL_PROBE_MS).toISOString();
+    expect(
+      effectiveMode(
+        'https://plain.example.gov/page',
+        NO_MODE_RULES,
+        { 'plain.example.gov': browserEntry },
+        Date.parse(browserProbeAt),
+      ).mode,
+    ).toBe('http');
+    expect(nextHostMode(browserEntry, 'ok', browserProbeAt)).toBeNull();
   });
 
   it('one HTTP strike on an http host gives browser', () => {
@@ -204,14 +222,16 @@ describe('effectiveMode', () => {
     expect(effectiveMode('https://other.example.gov/page', NO_MODE_RULES, modes).mode).toBe('http');
   });
 
-  it('an ok after a strike resets the count', () => {
+  it('an ok before cooldown resets the strike count, and an ok after 1 day clears browser back to http', () => {
+    const sameDay = '2026-12-01T12:00:00.000Z';
     const struck = nextHostMode(null, 'challenge', T0);
-    const ok = nextHostMode(struck, 'ok', T1);
+    const ok = nextHostMode(struck, 'ok', sameDay);
     expect(ok).toMatchObject({ mode: 'browser', consecutive_challenges: 0, last_result: 'ok' });
     const again = nextHostMode(ok, 'challenge', T2);
     expect(again).toMatchObject({ mode: 'browser', consecutive_challenges: 1, since: T0 });
     const modes: HostModes = { 'plain.example.gov': again as HostModeEntry };
     expect(effectiveMode('https://plain.example.gov/', NO_MODE_RULES, modes).mode).toBe('browser');
+    expect(nextHostMode(struck, 'ok', T1)).toBeNull();
   });
 
   it('an error neither adds nor resets a strike, and an ok on a host with no entry records nothing', () => {

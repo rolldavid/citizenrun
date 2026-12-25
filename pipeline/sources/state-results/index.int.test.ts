@@ -669,7 +669,14 @@ describe('runStateResults', () => {
     const due = (
       localToday: string,
       storedByDate?: ReadonlyMap<string, { fetchedAt: string; verifiedAt?: string }>,
-    ) => dueUntilCertified({ electionDates, localToday, parse, certification, storedByDate });
+    ) =>
+      dueUntilCertified({
+        electionDates,
+        localToday,
+        parse,
+        certification,
+        ...(storedByDate === undefined ? {} : { storedByDate }),
+      });
     // 65 days after 2026-03-03, before its certification date: due; 2026-04-20 is inside the
     // 60-day window (dueElectionDates gives it), and 2026-01-06 is past the post-cert grace window.
     expect(due('2026-05-07')).toEqual(['2026-03-03']);

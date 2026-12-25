@@ -126,7 +126,7 @@ describe('statewide association second-source readers', () => {
           contentType: 'text/html',
         };
       }
-      return { kind: 'error', status: 503, reason: 'http_error' };
+      return { kind: 'error', status: 503, reason: 'http_status' };
     });
     const ctx = s09Context(bucket, fetcher);
     const result = await readStatewideAssociations(ctx, {

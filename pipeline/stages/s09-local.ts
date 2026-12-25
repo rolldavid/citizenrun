@@ -2796,6 +2796,11 @@ import {
 import { OH_BOE_LOOKUP, readOhioBoeLookup } from '../sources/state-local-rosters/oh-boe-lookup.ts';
 import { MO_SOS_ROSTER, readMoSosRoster } from '../sources/state-local-rosters/mo-sos-roster.ts';
 import {
+  MO_RECORDERS,
+  moRecorderTitle,
+  readMoRecorders,
+} from '../sources/state-local-rosters/mo-recorders.ts';
+import {
   IL_SBE_OFFICIALS,
   readIlSbeOfficials,
 } from '../sources/state-local-rosters/il-sbe-officials.ts';
@@ -3231,7 +3236,7 @@ import { coloradoNotices } from './local/co-notices.ts';
 import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
 import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
-import type { BodyMemberRow, BodyOffice, StoredBodyPage } from './local/bodies.ts';
+import type { BodyMemberRow, BodyOffice, BodyWinnerKey, StoredBodyPage } from './local/bodies.ts';
 import {
   LOCAL_HOLDER_COUNTS,
   isCurrentRecord,
@@ -4366,6 +4371,7 @@ const exactTitles = new Map<
   [LA_LSA_SHERIFFS.key, laLsaSheriffTitle],
   [MI_MSA_SHERIFFS.key, miMsaSheriffTitle],
   [MO_MACCEA_CLERKS.key, moMacceaClerkTitle],
+  [MO_RECORDERS.key, moRecorderTitle],
   [OR_OSSA_SHERIFFS.key, orOssaSheriffTitle],
   [SD_SDSA_SHERIFFS.key, sdSdsaSheriffTitle],
   [TN_TNDAGC_ATTORNEYS.key, tnTndagcAttorneyTitle],
@@ -4989,6 +4995,7 @@ export function placeDirectoryRows(input: {
       noteRetainedDrop(row, retainedDropDetail);
       continue;
     }
+    if (checkedAt === undefined) continue;
     bump('rows');
     telemetry.noteRow(row.directory);
     const texas = row.directory === TX_DEMOCRATIC_CHAIRS.key;
@@ -8680,12 +8687,66 @@ async function runRosters(
   const schoolMembers: BodyMemberRow[] = [];
   const bodies = await deps.bodies(ctx, state);
   if (bodies.bodies.length > 0) {
+    const winnerBuckets = new Map<
+      string,
+      { winners: Set<string>; losers: Set<string>; left: Set<string> }
+    >();
+    const bucketFor = (key: string) => {
+      let entry = winnerBuckets.get(key);
+      if (!entry) {
+        entry = { winners: new Set(), losers: new Set(), left: new Set() };
+        winnerBuckets.set(key, entry);
+      }
+      return entry;
+    };
+    const peopleByKey = new Map(people.map((p) => [p.source_key, p.name]));
+    for (const h of officeholders) {
+      const name = peopleByKey.get(h.person_key);
+      if (!name) continue;
+      const ref = refBySlug.get(h.office_key);
+      for (const k of ref ? [ref.jurisdiction_key, h.office_key] : [h.office_key]) {
+        const b = bucketFor(k);
+        if (h.until === null) b.winners.add(name);
+        else b.left.add(name);
+      }
+    }
+    for (const h of holdings) {
+      const name = h.name;
+      if (!name) continue;
+      const ref = refBySlug.get(h.officeKey);
+      for (const k of ref ? [ref.jurisdiction_key, h.officeKey] : [h.officeKey]) {
+        bucketFor(k).winners.add(name);
+      }
+    }
+    const stateResults = await rowsOf(ctx, 's07-results', state, 'results', BResultSchema);
+    for (const r of stateResults) {
+      if (!r.certified || !r.candidates) continue;
+      const ref = refBySlug.get(r.office_key);
+      for (const c of r.candidates) {
+        if (!c.name) continue;
+        for (const k of ref ? [ref.jurisdiction_key, r.office_key] : [r.office_key]) {
+          const b = bucketFor(k);
+          if (c.winner) b.winners.add(c.name);
+          else b.losers.add(c.name);
+        }
+      }
+    }
+    const winnerKeys = new Map<string, BodyWinnerKey>();
+    for (const [k, b] of winnerBuckets) {
+      if (b.winners.size === 0) continue;
+      winnerKeys.set(k, {
+        winners: [...b.winners],
+        ...(b.losers.size > 0 ? { losers: [...b.losers] } : {}),
+        ...(b.left.size > 0 ? { left: [...b.left] } : {}),
+      });
+    }
     const read = bodyFacts({
       bodies: bodies.bodies,
       offices: bodyOffices,
       pages: bodies.pages,
       today: ctx.today,
       placeholderBodies: placeholderPageBodies,
+      ...(winnerKeys.size > 0 ? { winnerKeys } : {}),
     });
     add('body_', read.counts);
     appendAll(facts, read.facts);
@@ -8798,6 +8859,7 @@ async function runRosters(
     );
     add('co_notices_', notices.counts);
     appendAll(holdings, notices.holdings);
+    if (notices.facts.length > 0) appendAll(facts, notices.facts);
     if (notices.counts.checked > 0)
       record(CO_NOTICE_SOURCE, { read_on: ctx.today }, CO_NOTICE_INDEX);
   }
@@ -9892,6 +9954,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MO_MCTA_TREASURERS.key, readMoMctaTreasurers],
     [MO_CIRCUIT_JUDGES.key, (ctx) => readMoCircuitJudges(ctx)],
     [MO_SOS_ROSTER.key, (ctx) => readMoSosRoster(ctx)],
+    [MO_RECORDERS.key, (ctx) => readMoRecorders(ctx)],
     [MO_CLAY_CENTRAL_COMMITTEE.key, (ctx) => readMoClayEvCentralCommittee(ctx)],
     [MO_JACKSON_CENTRAL_COMMITTEE.key, (ctx) => readMoJacksonCentralCommittee(ctx)],
     [MO_GREENE_CENTRAL_COMMITTEE.key, (ctx) => readMoGreeneCentralCommittee(ctx)],

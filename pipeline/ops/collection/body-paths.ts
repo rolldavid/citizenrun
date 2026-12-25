@@ -113,6 +113,9 @@ export function pathFinder(state: string, units: readonly DirectoryUnit[], today
       } else if (
         owner === undefined &&
         matchedUnit !== null &&
+        (matchedUnit.kind === 'county' ||
+          matchedUnit.kind === 'city' ||
+          matchedUnit.kind === 'township') &&
         isOfficialPlaceHost(url, matchedUnit.name, state)
       ) {
         migratedOptions.push([

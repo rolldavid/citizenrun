@@ -281,7 +281,6 @@ export function coNoticeMeetingFact(target: Target, row: Entry, day: string): Fa
       rule_citation: null,
       source_url: url,
       quote,
-      confidence: 'medium',
       checked_at: row.checked,
     },
     origin: 's09-local',
