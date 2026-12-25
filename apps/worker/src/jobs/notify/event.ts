@@ -23,7 +23,7 @@ import {
   repostRow,
   tagRow,
 } from '@citizenrun/db';
-import type { NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
+import type { Db, NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
 import { assertNever, newId, resolveNotificationSetting } from '@citizenrun/shared';
 import type { DeadlineChange, JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -31,6 +31,8 @@ import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
+import { lineElectionId } from './ballot-track.ts';
+import type { UpcomingElection } from './ballot-track.ts';
 import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
 import { bundleAllows } from './bundle-wait.ts';
 import { moneyFollowerBatch, readMoneyOffices } from './money-recipients.ts';
@@ -117,6 +119,7 @@ type DeclarationSubject = {
   hidden_at: unknown;
   declarer_status: string;
   announced_before: boolean;
+  government_ended: boolean;
 };
 
 type Recipient = { user_id: string; notification_settings: unknown };
@@ -211,8 +214,13 @@ async function publicDeclaration(
                u.status as declarer_status,
                exists (select 1 from declarations d2
                        where d2.user_id = d.user_id and d2.office_id = d.office_id
-                         and d2.id < d.id and d2.announced_at is not null) as announced_before
-        from declarations d join users u on u.id = d.user_id
+                         and d2.id < d.id and d2.announced_at is not null) as announced_before,
+               (${governmentEndedOnSql('j', officeTodaySql(sql`j.timezone`, now))}) is not null
+                 as government_ended
+        from declarations d
+        join users u on u.id = d.user_id
+        join offices o on o.id = d.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
         where d.id = ${payload.declarationId}::uuid`,
     'objects',
   );
@@ -222,6 +230,11 @@ async function publicDeclaration(
   }
   if (!subject.is_public || subject.ended_at !== null || subject.hidden_at !== null) {
     drop(ctx, event, 'not_public');
+    return;
+  }
+  if (subject.government_ended) {
+    // Nobody can run for the office any more (D-1111).
+    drop(ctx, event, 'contest_passed');
     return;
   }
   if (subject.announced_before) {
@@ -279,9 +292,32 @@ type ChangedSubject = {
   status: string;
   notification_settings: unknown;
   next_election_id: string | null;
-  /** False once the government has ended, and for an election after its last day (D-1111). */
+  ballot_line: string | null;
+  government_ended: boolean;
+  /** False for an election after the last day of its government (D-1111). */
   stands: boolean;
 };
+
+// The election a ballot line selects among those the office will still hold: for a correction that
+// names none, to a run whose stored election comes after the last day of its government (D-1111).
+async function standingElection(
+  db: Db,
+  subject: ChangedSubject,
+  now: Date,
+): Promise<string | null> {
+  // index: elections_contest_key; offices_pkey; jurisdictions_pkey
+  const elections = await db.execute<UpcomingElection>(
+    sql`select e.id, e.kind, e.party, e.election_date::text as "electionDate"
+        from elections e
+        join offices o on o.id = e.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
+        where e.office_id = ${subject.office_id}::uuid and e.retired_at is null
+          and e.election_date >= ${officeTodaySql(sql`j.timezone`, now)}
+          and ${electionStandsSql('e', 'j')}`,
+    'objects',
+  );
+  return lineElectionId(subject.ballot_line, subject.next_election_id, elections);
+}
 
 async function deadlineChanged(
   payload: DeadlineChangedEvent,
@@ -291,9 +327,10 @@ async function deadlineChanged(
   const { event } = payload;
   const [subject] = await ctx.db.execute<ChangedSubject>(
     sql`select d.id, d.user_id, d.office_id, d.election_id, d.ended_at,
-               u.status, u.notification_settings, o.next_election_id,
-               (${governmentEndedOnSql('j', officeTodaySql(sql`j.timezone`, now))}) is null
-                 and (e.id is null or ${electionStandsSql('e', 'j')}) as stands
+               u.status, u.notification_settings, o.next_election_id, d.ballot_line,
+               (${governmentEndedOnSql('j', officeTodaySql(sql`j.timezone`, now))}) is not null
+                 as government_ended,
+               (e.id is null or ${electionStandsSql('e', 'j')}) as stands
         from declarations d
         join users u on u.id = d.user_id
         join offices o on o.id = d.office_id
@@ -319,7 +356,13 @@ async function deadlineChanged(
     drop(ctx, event, 'recipient_inactive');
     return;
   }
-  if (!subject.stands) {
+  // An admin correction names no election: the declaration's, else the office's next, else the
+  // office itself (D-432).
+  let electionId = payload.electionId ?? subject.election_id ?? subject.next_election_id;
+  if (!subject.government_ended && !subject.stands) {
+    electionId = payload.electionId === null ? await standingElection(ctx.db, subject, now) : null;
+  }
+  if (subject.government_ended || (!subject.stands && electionId === null)) {
     drop(ctx, event, 'contest_passed');
     return;
   }
@@ -334,9 +377,6 @@ async function deadlineChanged(
     changes = current.changes;
   }
 
-  // An admin correction names no election: the declaration's, else the office's next, else the
-  // office itself (D-432).
-  const electionId = payload.electionId ?? subject.election_id ?? subject.next_election_id;
   const row: NotificationInsert = {
     id: newId(),
     userId: subject.user_id,

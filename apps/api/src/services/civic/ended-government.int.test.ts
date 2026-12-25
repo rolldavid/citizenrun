@@ -1,4 +1,4 @@
-import { jurisdictions, officeTypes, people } from '@citizenrun/db';
+import { jurisdictions, officeTypes, people, users } from '@citizenrun/db';
 import {
   insertBookmark,
   insertCandidacy,
@@ -295,10 +295,20 @@ describe('an office whose government has ended', () => {
     const refused = await run(made.other);
     expect(refused.status).toBe(422);
     expect(await refused.text()).toContain('office_retired');
-    // Whoever already runs still gets the plan.
+    // Whoever already runs still gets the plan, and a run that stayed private stays so.
     expect((await run(made.auth)).status).toBe(200);
+    await testApp.deps.db.update(users).set({ createdAt: new Date('2020-01-01T00:00:00Z') });
+    const goPublic = () =>
+      testApp.request.patch(`/v1/declarations/${made.privateId}`, {
+        auth: made.private,
+        body: { isPublic: true },
+      });
+    const hidden = await goPublic();
+    expect(hidden.status).toBe(422);
+    expect(await hidden.text()).toContain('office_retired');
     await insertElection(testApp.deps.db, { officeId: made.officeId, electionDate: LAST_DAY });
     expect((await run(made.other)).status).toBe(201);
+    expect((await goPublic()).status).toBe(200);
   });
 
   it("the runner's plan says the coming last day with its source, and nothing of it once it has come", async () => {

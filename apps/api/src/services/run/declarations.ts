@@ -21,6 +21,7 @@ import type { CivicReadContext } from '../civic/loaders.ts';
 import { writeAppEvent } from '../events/app-events.ts';
 import { governmentHasEnded, resolveOfficeById } from '../offices/resolve-office.ts';
 import { assertBallotLine, loadBallotContext, selectBallot } from './ballot-select.ts';
+import type { BallotContext } from './ballot-select.ts';
 import { buildRunPlan } from './build-run-plan.ts';
 import { toDeclarationViews } from './declaration-view.ts';
 import type { RunViewer } from './declaration-view.ts';
@@ -95,6 +96,17 @@ async function openDeclaration(
   return row;
 }
 
+/**
+ * With the last day of the government on file and no election before it, nobody can be elected to
+ * the office again: a new run, and a run that goes public, is refused as on an ended one (D-1111).
+ */
+function noElectionLeft(
+  office: { governmentEndsOn: string | null },
+  ballot: BallotContext,
+): boolean {
+  return office.governmentEndsOn !== null && ballot.upcoming.length === 0;
+}
+
 /** E-RUN-01: a new private declaration, or the open one; the Run-tap limit (CTL-40). */
 export async function runForOffice(
   deps: Deps,
@@ -139,9 +151,7 @@ export async function runForOffice(
         return { created: false, row: existing };
       }
       const ballot = await loadBallotContext(tx, officeId, now);
-      // With the last day of the government on file and no election before it, nobody can be elected
-      // to this office again: a new run is refused as on an ended one (D-1111).
-      if (office.governmentEndsOn !== null && ballot.upcoming.length === 0) {
+      if (noElectionLeft(office, ballot)) {
         throw new ApiError('office_retired');
       }
       await checkRunTapLimit(tx, viewer, now);
@@ -282,7 +292,11 @@ export async function updateDeclaration(
     // The public toggle (CTL-41).
     if (patch.isPublic === true && !row.isPublic) {
       const office = await resolveOfficeById(tx, row.officeId);
-      if (office !== null && governmentHasEnded(office, now)) {
+      if (
+        office !== null &&
+        (governmentHasEnded(office, now) ||
+          noElectionLeft(office, await loadBallotContext(tx, row.officeId, now)))
+      ) {
         // Nobody can be listed as running for it (D-1111); the plan itself stays the owner's.
         throw new ApiError('office_retired');
       }
