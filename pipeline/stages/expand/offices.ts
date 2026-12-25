@@ -911,12 +911,19 @@ export function unitOffices(
     }
     if (entry.seat_count_known === false) {
       // Skip the unsized statutory entry when a more specific sized entry applies for the same type.
+      // For generic multi-office bucket types (county-row-other, city-officer, township-officer),
+      // distinct officers share one office_type, so only a sized entry with the same title supersedes it.
+      const isBucketOfficerType =
+        entry.office_type === 'county-row-other' ||
+        entry.office_type === 'city-officer' ||
+        entry.office_type === 'township-officer';
       const servedBySized = applying.some(
         (other) =>
           other.entry !== entry &&
           other.entry.office_type === entry.office_type &&
           other.entry.placeholder !== true &&
-          other.entry.seat_count_known !== false,
+          other.entry.seat_count_known !== false &&
+          (!isBucketOfficerType || other.entry.title === entry.title),
       );
       if (servedBySized) {
         continue;

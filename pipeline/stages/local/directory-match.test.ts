@@ -678,6 +678,63 @@ describe('governing-body role classification and canonical row-officer matching'
         records,
       }),
     ).toBeNull();
+
+    // Unsized precinct row officers (e.g. Texas Constable) preserve their precinct seat label;
+    // Illinois Coroner, Illinois Circuit Clerk, and Louisiana Chief of Police / Marshal match cleanly.
+    const expandedOffices: BodyOffice[] = [
+      { slug: 'tx-travis-constable', officeTypeId: 'county-row-other', seats: 1, label: null },
+      { slug: 'il-dekalb-coroner', officeTypeId: 'county-row-other', seats: 1, label: null },
+      { slug: 'il-dekalb-circuit-clerk', officeTypeId: 'county-row-other', seats: 1, label: null },
+      { slug: 'la-central-police-chief', officeTypeId: 'city-officer', seats: 1, label: null },
+    ];
+    const expandedRecords = new Map<string, DirectoryOfficeRecord>([
+      [
+        'tx-travis-constable',
+        { title: 'Travis County Constable', placeholder: false, seat_count_known: false },
+      ],
+      ['il-dekalb-coroner', { title: 'DeKalb County Coroner', placeholder: false }],
+      [
+        'il-dekalb-circuit-clerk',
+        { title: 'DeKalb County Clerk of the Circuit Court', placeholder: false },
+      ],
+      ['la-central-police-chief', { title: 'Central city Chief of Police', placeholder: false }],
+    ]);
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Constable',
+        seat: 'Precinct 3',
+        unitName: 'Travis County',
+        unitOffices: expandedOffices,
+        records: expandedRecords,
+      }),
+    ).toEqual({ slug: 'tx-travis-constable', seat: 'Precinct 3' });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Coroner',
+        seat: null,
+        unitName: 'DeKalb County',
+        unitOffices: expandedOffices,
+        records: expandedRecords,
+      }),
+    ).toEqual({ slug: 'il-dekalb-coroner', seat: null });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Circuit Clerk',
+        seat: null,
+        unitName: 'DeKalb County',
+        unitOffices: expandedOffices,
+        records: expandedRecords,
+      }),
+    ).toEqual({ slug: 'il-dekalb-circuit-clerk', seat: null });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Marshal',
+        seat: null,
+        unitName: 'Central city',
+        unitOffices: expandedOffices,
+        records: expandedRecords,
+      }),
+    ).toEqual({ slug: 'la-central-police-chief', seat: null });
   });
 
   it('matches Connecticut multi-seat Board of Assessment Appeals, Board of Finance, Constables, and Registrars without routing them to Selectmen', () => {

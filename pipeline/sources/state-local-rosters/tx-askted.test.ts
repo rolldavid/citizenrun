@@ -254,3 +254,187 @@ it('submits only the district board roles to the offered forms and stops at a ch
   expect(await readAskTed({ fetcher, today: day })).toBeNull();
   expect(calls).toHaveLength(5);
 });
+
+it('extracts sitting trustees across all verified TX ISDs including 5- and 9-member boards, 4-year terms, and November elections', () => {
+  const common = 'District Name,District Number,County Name,County Number,';
+  const head =
+    common +
+    'Role,Date Board Member Term Begins,Date Board Member Term Expires,Organization Type,Organization Name,Organization Number,Organization SubType,Charter Type,First Name,Last Name,Full Name,Phone,Email Address';
+  const row = (
+    dName: string,
+    dNum: string,
+    cName: string,
+    cNum: string,
+    role: string,
+    start: string,
+    end: string,
+    first: string,
+    last: string,
+  ) =>
+    [
+      dName,
+      `'${dNum}`,
+      cName,
+      `'${cNum}`,
+      role,
+      start,
+      end,
+      'district',
+      dName,
+      `'${dNum}`,
+      'INDEPENDENT',
+      '',
+      first,
+      last,
+      `${first} ${last}`,
+      '555-0100',
+      'private@example.org',
+    ].join(',');
+
+  // Five-member board with November 4-year terms (not in the 2-board hard list)
+  const novRows = [
+    row(
+      'AUSTIN ISD',
+      '227901',
+      'TRAVIS COUNTY',
+      '227',
+      'BOARD PRESIDENT',
+      '11/2024',
+      '11/2028',
+      'Morgan',
+      'Vega',
+    ),
+    row(
+      'AUSTIN ISD',
+      '227901',
+      'TRAVIS COUNTY',
+      '227',
+      'BOARD VICE-PRESIDENT',
+      '11/2024',
+      '11/2028',
+      'Riley',
+      'Chen',
+    ),
+    row(
+      'AUSTIN ISD',
+      '227901',
+      'TRAVIS COUNTY',
+      '227',
+      'BOARD SECRETARY',
+      '11/2026',
+      '11/2030',
+      'Casey',
+      'Patel',
+    ),
+    row(
+      'AUSTIN ISD',
+      '227901',
+      'TRAVIS COUNTY',
+      '227',
+      'BOARD MEMBER',
+      '11/2026',
+      '11/2030',
+      'Devon',
+      'Brooks',
+    ),
+    row(
+      'AUSTIN ISD',
+      '227901',
+      'TRAVIS COUNTY',
+      '227',
+      'BOARD MEMBER',
+      '11/2024',
+      '11/2028',
+      'Avery',
+      'Kim',
+    ),
+  ];
+  // Board with one vacant member seat: sitting trustees are still extracted while the vacant row is dropped.
+  const partialRows = [
+    row(
+      'ROUND ROCK ISD',
+      '246909',
+      'WILLIAMSON COUNTY',
+      '246',
+      'BOARD PRESIDENT',
+      '05/2024',
+      '05/2027',
+      'Sam',
+      'Ortiz',
+    ),
+    row(
+      'ROUND ROCK ISD',
+      '246909',
+      'WILLIAMSON COUNTY',
+      '246',
+      'BOARD MEMBER',
+      '05/2024',
+      '05/2027',
+      'Drew',
+      'Lane',
+    ),
+    row(
+      'ROUND ROCK ISD',
+      '246909',
+      'WILLIAMSON COUNTY',
+      '246',
+      'BOARD MEMBER',
+      '05/2024',
+      '05/2027',
+      'Vacant',
+      'Seat',
+    ),
+  ];
+  // Board with an invalid 5-year term on the president: rejected.
+  const badTermRows = [
+    row(
+      'INVALID TERM ISD',
+      '227902',
+      'TRAVIS COUNTY',
+      '227',
+      'BOARD PRESIDENT',
+      '05/2023',
+      '05/2028',
+      'Pat',
+      'Ross',
+    ),
+    row(
+      'INVALID TERM ISD',
+      '227902',
+      'TRAVIS COUNTY',
+      '227',
+      'BOARD MEMBER',
+      '05/2024',
+      '05/2027',
+      'Lee',
+      'Diaz',
+    ),
+  ];
+
+  const people = [head, ...novRows, ...partialRows, ...badTermRows].join('\r\n');
+  const sites = [
+    common +
+      'District Type,NCES District ID,District Web Page Address,District State,District Superintendent',
+    "AUSTIN ISD,'227901,TRAVIS COUNTY,'227,INDEPENDENT,'4808940,www.austinisd.org,TX,Private",
+    "ROUND ROCK ISD,'246909,WILLIAMSON COUNTY,'246,INDEPENDENT,'4838080,www.roundrockisd.org,TX,Private",
+    "INVALID TERM ISD,'227902,TRAVIS COUNTY,'227,INDEPENDENT,'4808941,www.example.org,TX,Private",
+  ].join('\n');
+
+  const leads = parseAskTed(people, sites, day) ?? [];
+  const austin = leads.find((d) => d.id === '227901');
+  expect(austin?.nces).toBe('4808940');
+  expect(austin?.pending).toHaveLength(5);
+  expect(austin?.pending[0]).toMatchObject({
+    name: 'Morgan Vega',
+    role: 'BOARD PRESIDENT',
+    start: '2024-11',
+    end: '2028-11',
+  });
+  expect(JSON.stringify(austin)).not.toMatch(/private|555-0100|@/i);
+
+  const roundRock = leads.find((d) => d.id === '246909');
+  expect(roundRock?.pending.map((p) => p.name)).toEqual(['Sam Ortiz', 'Drew Lane']);
+
+  const badTerm = leads.find((d) => d.id === '227902');
+  expect(badTerm?.pending).toEqual([]);
+});
