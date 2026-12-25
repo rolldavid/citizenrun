@@ -11,7 +11,7 @@ import { novemberElectionDay } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import { resolve } from '../../lib/confidence.ts';
 import { federalOfficeOf, nextFederalGeneral } from '../federal.ts';
-import { electionWindow, nextScheduledContest, officeContests } from '../shared/contests.ts';
+import { electionWindow, nextScheduledContests, officeContests } from '../shared/contests.ts';
 import type { OfficeContests, WindowContest } from '../shared/contests.ts';
 import { computedEvidence } from '../shared/evidence.ts';
 import type { DerivedCycleRow, OfficeRefRow } from '../shared/office-ref.ts';
@@ -23,8 +23,9 @@ export type ElectionRef = { readonly ref: OfficeRefRow; readonly statewide: bool
 
 /**
  * When a scheduled office has no upcoming electing contest after `today` inside the window, append
- * its first upcoming electing contest beyond the window from the state's rules (falling back to the
- * federal schedule for stage 2 congressional offices when the rules omit later years).
+ * all contests of its next scheduled election year beyond the window from the state's rules
+ * (falling back to the federal schedule for stage 2 congressional offices when the rules omit later
+ * years).
  */
 function withNextScheduled(
   ref: OfficeRefRow,
@@ -41,9 +42,9 @@ function withNextScheduled(
     return office.contests;
   }
   if (!office.yearsUnknown && ref.schedule !== null) {
-    const next = nextScheduledContest(ref, state, rules, today);
-    if (next !== null) {
-      return [...office.contests, next];
+    const next = nextScheduledContests(ref, state, rules, today);
+    if (next.length > 0) {
+      return [...office.contests, ...next];
     }
   }
   const federal = ref.origin === 's02-known' ? federalOfficeOf(ref) : null;

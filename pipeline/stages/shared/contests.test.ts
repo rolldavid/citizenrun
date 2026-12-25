@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { rulesFor } from '@citizenrun/rules';
 import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
 import type { StateRules } from '@citizenrun/rules';
-import { contestsInWindow, electionWindow, nextElecting, officeContests } from './contests.ts';
+import {
+  contestsInWindow,
+  electionWindow,
+  nextElecting,
+  nextScheduledContest,
+  nextScheduledContests,
+  officeContests,
+} from './contests.ts';
 import { OfficeRefRowSchema, toRulesOfficeRef } from './office-ref.ts';
 import type { OfficeRefRow } from './office-ref.ts';
 
@@ -436,6 +444,86 @@ describe('nextElecting', () => {
       c.kind === 'primary' ? { ...c, electsOutright: true } : c,
     );
     expect(nextElecting(contests, '2028-01-01')?.date).toBe('2028-05-02');
+  });
+});
+
+describe('nextScheduledContests', () => {
+  it('returns primary and general contests for an office whose next cycle is past the 1,095-day window', () => {
+    const sheriff = ref({
+      template_key: 'sheriff',
+      office_type_id: 'sheriff',
+      stagger: [{ group: 'A', seats: 1, every: 4, first: 2026 }],
+      seats: 1,
+      body_size: null,
+      term_years: 4,
+    });
+    const next = nextScheduledContests(sheriff, 'ZZ', ZZ_RULES, '2026-12-24');
+    expect(summary(next)).toEqual([
+      ['2030-05-07', 'primary', 'democratic', 1],
+      ['2030-05-07', 'primary', 'republican', 1],
+      ['2030-11-05', 'general', null, 1],
+    ]);
+    expect(nextScheduledContest(sheriff, 'ZZ', ZZ_RULES, '2026-12-24')?.kind).toBe('general');
+  });
+
+  it('does not duplicate an in-window primary when only the general lies past the window', () => {
+    const sheriff = ref({
+      template_key: 'sheriff',
+      office_type_id: 'sheriff',
+      stagger: [{ group: 'A', seats: 1, every: 4, first: 2026 }],
+      seats: 1,
+      body_size: null,
+      term_years: 4,
+    });
+    // Window from 2027-07-01 ends 2030-06-30, so the May 2030 primary is in-window and Nov 2030 general is past it.
+    const inWindow = contestsInWindow(sheriff, 'ZZ', ZZ_RULES, '2027-07-01');
+    expect(summary(inWindow).filter((c) => c[0].startsWith('2030'))).toEqual([
+      ['2030-05-07', 'primary', 'democratic', 1],
+      ['2030-05-07', 'primary', 'republican', 1],
+    ]);
+    const beyond = nextScheduledContests(sheriff, 'ZZ', ZZ_RULES, '2027-07-01');
+    expect(summary(beyond)).toEqual([['2030-11-05', 'general', null, 1]]);
+  });
+
+  it('preserves the primary contest for Minnesota and North Dakota county officers beyond the window', () => {
+    const mn = rulesFor('MN');
+    const nd = rulesFor('ND');
+    if (mn === null || nd === null) {
+      throw new Error('MN and ND rules modules must be registered');
+    }
+    const mnSheriff = ref({
+      slug: 'mn-fixture-county-sheriff',
+      template_key: 'sheriff',
+      office_type_id: 'sheriff',
+      partisan: false,
+      schedule: 'mn_county_officers',
+      track_set: 'mn_county_nonpartisan',
+      stagger: [],
+      seats: 1,
+      body_size: null,
+      term_years: 4,
+    });
+    expect(summary(nextScheduledContests(mnSheriff, 'MN', mn, '2026-12-24'))).toEqual([
+      ['2030-08-13', 'primary', null, 1],
+      ['2030-11-05', 'general', null, 1],
+    ]);
+
+    const ndSheriff = ref({
+      slug: 'nd-fixture-county-sheriff',
+      template_key: 'sheriff',
+      office_type_id: 'sheriff',
+      partisan: false,
+      schedule: 'nd_county_nonpartisan',
+      track_set: 'nd_county_nonpartisan',
+      stagger: [{ group: 'A', seats: 1, every: 4, first: 2026 }],
+      seats: 1,
+      body_size: null,
+      term_years: 4,
+    });
+    expect(summary(nextScheduledContests(ndSheriff, 'ND', nd, '2026-12-24'))).toEqual([
+      ['2030-06-11', 'primary', null, 1],
+      ['2030-11-05', 'general', null, 1],
+    ]);
   });
 });
 
