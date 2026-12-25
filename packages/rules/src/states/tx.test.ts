@@ -925,7 +925,7 @@ function everyTrack(): { readonly id: string; readonly tracks: readonly TrackOut
 describe('TX composed module (D-950)', () => {
   it("every family's fixtures reproduce the published calendars", () => {
     // The suite above runs these through the composed module; here, that each family's list is in
-    // the state's: milestone 2's seven files, then statewide 3, counties 0, municipal 3, schools 3,
+    // the state's: the first seven files, then statewide 3, counties 0, municipal 3, schools 3,
     // special districts 4, courts 3 and party 3.
     for (const family of [
       TX_STATEWIDE_FIXTURES,

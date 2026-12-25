@@ -530,7 +530,7 @@ function personFromCongress(member: PastCongressMember, parties: PartiesFile): B
 /**
  * The past holders of the state's seats in Congress and the legislature since 2017 (D-1024), one
  * officeholder row per term (a Congress term) or role (an Open States role) with `since` and
- * `until`, keyed `<office>|<person>|<since>` (R-017). The office is today's office of the seat:
+ * `until`, keyed `<office>|<person>|<since>`. The office is today's office of the seat:
  * a Senate seat by class; a House or legislative district only when P8-23's two-way 99% overlap
  * holds on every map the holding was held on. A holding with no office, or with no start date,
  * gives no row, but its person is kept so their votes and documents are. Adds to `people`.

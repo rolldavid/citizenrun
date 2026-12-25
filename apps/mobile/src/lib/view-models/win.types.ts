@@ -61,7 +61,7 @@ export type WinHeadlineEntry = {
 export type WinFacts = {
   path: WinPath;
   /** What the templates read of the office. */
-  office: { seats: number; title: string };
+  office: { seats: number; seatsKnown: boolean; title: string };
   /** In the headline's order; [] draws no headline. */
   headline: readonly WinHeadlineEntry[];
   /** In the API's order, without the parts it sends `not_shown`. */

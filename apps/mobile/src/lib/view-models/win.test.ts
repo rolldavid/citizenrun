@@ -24,7 +24,10 @@ import {
 
 // The one mapper from the API's win path, win line, positions, reports and campaign links.
 
-type WinOffice = Pick<OfficeDetail, 'winPath' | 'fieldMeta' | 'seats' | 'title' | 'financeReports'>;
+type WinOffice = Pick<
+  OfficeDetail,
+  'winPath' | 'fieldMeta' | 'seats' | 'seatsKnown' | 'title' | 'financeReports'
+>;
 
 const DEADLINE_PROOF: FieldMeta = {
   sourceUrl: 'https://wrencounty.example/elections/filing',
@@ -44,6 +47,7 @@ function office(winPath: WinPath, over: Partial<WinOffice> = {}): WinOffice {
     winPath,
     fieldMeta: { filingDeadline: DEADLINE_PROOF },
     seats: 1,
+    seatsKnown: true,
     title: 'County Treasurer',
     financeReports: [],
     ...over,

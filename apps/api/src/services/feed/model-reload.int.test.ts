@@ -12,7 +12,7 @@ import { feedModelFixture, feedParityFixture, metricsFixture } from './models.fi
 
 // TEST-model-registry, the API's cases: model_versions is changed with the statements an admin
 // activation and deactivation run (D-425), one transaction each, and the API's model cache picks
-// the change up at its next poll, timed by deps.clock (R-033). Nothing here calls into the cache
+// the change up at its next poll, timed by deps.clock. Nothing here calls into the cache
 // but ensureFresh, which the feed route also runs.
 
 /** Outside the holdout of L-feed-arm (its fixture). */

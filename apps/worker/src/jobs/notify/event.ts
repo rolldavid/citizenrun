@@ -22,17 +22,19 @@ import {
 } from '@citizenrun/db';
 import type { NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
 import { assertNever, newId, resolveNotificationSetting } from '@citizenrun/shared';
-import type { JobPayload } from '@citizenrun/shared';
+import type { DeadlineChange, JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
+import { bundleAllows } from './bundle-wait.ts';
 import { moneyFollowerBatch, readMoneyOffices } from './money-recipients.ts';
 import { readFilingSubject, readNewCandidacy } from './new-candidacy.ts';
 import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
 import type { Recipient as SocialRecipient } from './social-recipients.ts';
+import { stillChanged } from './still-changed.ts';
 import { planVote, readVoteOffices, voteFollowerBatch } from './vote-recipients.ts';
 
 type NotifyEventPayload = JobPayload<'notify.event'>;
@@ -61,8 +63,9 @@ type DropReason =
   | 'actor_inactive'
   | 'office_mismatch'
   | 'ended'
-  | 'bundle_not_loaded'
   | 'recipient_inactive'
+  | 'undone'
+  | 'contest_passed'
   | 'not_mine'
   | 'not_ready'
   | 'not_live'
@@ -273,7 +276,6 @@ type ChangedSubject = {
   status: string;
   notification_settings: unknown;
   next_election_id: string | null;
-  bundle_status: string | null;
 };
 
 async function deadlineChanged(
@@ -284,8 +286,7 @@ async function deadlineChanged(
   const { event } = payload;
   const [subject] = await ctx.db.execute<ChangedSubject>(
     sql`select d.id, d.user_id, d.office_id, d.election_id, d.ended_at,
-               u.status, u.notification_settings, o.next_election_id,
-               (select b.status from data_bundles b where b.id = ${payload.bundleId}::uuid) as bundle_status
+               u.status, u.notification_settings, o.next_election_id
         from declarations d
         join users u on u.id = d.user_id
         join offices o on o.id = d.office_id
@@ -304,14 +305,19 @@ async function deadlineChanged(
     drop(ctx, event, 'ended');
     return;
   }
-  // A reverted bundle cancels its notices.
-  if (payload.bundleId !== null && subject.bundle_status !== 'loaded') {
-    drop(ctx, event, 'bundle_not_loaded');
-    return;
-  }
   if (subject.status !== 'active') {
     drop(ctx, event, 'recipient_inactive');
     return;
+  }
+  // A bundle's notice can be days old when it is sent, so it says what still holds (D-1115).
+  let changes: readonly DeadlineChange[] = payload.changes;
+  if (payload.bundleId !== null) {
+    const current = await stillChanged(ctx.db, { ...payload, now });
+    if ('dropped' in current) {
+      drop(ctx, event, current.dropped);
+      return;
+    }
+    changes = current.changes;
   }
 
   // An admin correction names no election: the declaration's, else the office's next, else the
@@ -326,12 +332,12 @@ async function deadlineChanged(
       officeId: subject.office_id,
       declarationId: subject.id,
       bundleId: payload.bundleId,
-      changes: payload.changes,
+      changes,
       utcDate: utcDateOf(now),
     }),
   };
   // One sentence per field in the email, whichever tracks changed it.
-  const fields = [...new Set(payload.changes.map((change) => change.field))];
+  const fields = [...new Set(changes.map((change) => change.field))];
   const settings = subject.notification_settings;
   const inserted = await ctx.db.transaction(async (tx) => {
     const created = await insertNotificationRows(tx, [row]);
@@ -1065,7 +1071,7 @@ async function newCandidacy(payload: NewCandidacyEvent, ctx: JobContext): Promis
   const { event } = payload;
   const read = await readNewCandidacy(
     ctx.db,
-    { candidacyId: payload.candidacyId, bundleId: payload.bundleId, now: ctx.now() },
+    { candidacyId: payload.candidacyId, now: ctx.now() },
     ctx.flags,
   );
   if ('dropped' in read) {
@@ -1140,13 +1146,13 @@ async function heartbeat(ctx: JobContext): Promise<void> {
 
 // A candidacy that is only registered (D-945): `new_registration` to the office's followers and its
 // declarers, as `new_filing` tells them but with no "Is this you?" prompt. A candidacy that filed
-// before the job ran is told as `new_filing`; a withdrawn, disqualified or reported one, or one of a
-// reverted bundle, is told nothing. Pushes debounced 60 seconds per user, no email.
+// before the job ran is told as `new_filing`; a withdrawn, disqualified or reported one is told
+// nothing. Pushes debounced 60 seconds per user, no email.
 async function newRegistration(payload: NewRegistrationEvent, ctx: JobContext): Promise<void> {
   const { event } = payload;
   const found = await readFilingSubject(
     ctx.db,
-    { candidacyId: payload.candidacyId, bundleId: payload.bundleId, now: ctx.now() },
+    { candidacyId: payload.candidacyId, now: ctx.now() },
     event,
   );
   if ('dropped' in found) {
@@ -1179,26 +1185,12 @@ async function newRegistration(payload: NewRegistrationEvent, ctx: JobContext): 
   finish(ctx, event, totals);
 }
 
-// The bundle's status, or null when it is gone.
-async function bundleStatus(ctx: JobContext, bundleId: string): Promise<string | null> {
-  // index: data_bundles_pkey
-  const [row] = await ctx.db.execute<{ status: string }>(
-    sql`select status from data_bundles where id = ${bundleId}::uuid`,
-    'objects',
-  );
-  return row?.status ?? null;
-}
-
 // A holder's recorded votes in one records load (D-945 item 4, D-948): one `new_vote` row per
 // follower and office, carrying the count, the follower's matching issues and the headline vote.
-// Sent only while `records_on` is on and the bundle is loaded; each follower batch is written in its
-// own transaction, with its pushes debounced 15 minutes per user. No email.
+// Sent only while `records_on` is on; each follower batch is written in its own transaction, with its
+// pushes debounced 15 minutes per user. No email.
 async function newVotes(payload: NewVotesEvent, ctx: JobContext): Promise<void> {
   const { event } = payload;
-  if ((await bundleStatus(ctx, payload.bundleId)) !== 'loaded') {
-    drop(ctx, event, 'bundle_not_loaded');
-    return;
-  }
   if (!(await ctx.flags.isOn('records_on'))) {
     drop(ctx, event, 'switch_off');
     return;
@@ -1231,14 +1223,10 @@ async function newVotes(payload: NewVotesEvent, ctx: JobContext): Promise<void> 
 }
 
 // New money in one scope (D-948): one `new_money` row per follower, office and person whose covered
-// cycle total the load changed. Sent only while `funding_on` is on and the bundle is loaded; a scope
-// with no loaded cycle admits no person (fundingShown). Batches and pushes as `new_votes`; no email.
+// cycle total the load changed. Sent only while `funding_on` is on; a scope with no loaded cycle
+// admits no person (fundingShown). Batches and pushes as `new_votes`; no email.
 async function newMoney(payload: NewMoneyEvent, ctx: JobContext): Promise<void> {
   const { event } = payload;
-  if ((await bundleStatus(ctx, payload.bundleId)) !== 'loaded') {
-    drop(ctx, event, 'bundle_not_loaded');
-    return;
-  }
   if (!(await ctx.flags.isOn('funding_on'))) {
     drop(ctx, event, 'switch_off');
     return;
@@ -1280,6 +1268,9 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
   work: QUEUE_OPTIONS['notify.event'].work,
   async handle(payload, ctx) {
     const now = ctx.now();
+    if ('bundleId' in payload && !(await bundleAllows(ctx, payload, now))) {
+      return;
+    }
     switch (payload.event) {
       case 'public_declaration':
         return publicDeclaration(payload, ctx, now);

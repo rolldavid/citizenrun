@@ -386,7 +386,7 @@ export function winLineOf(
         year: yearOf(general.electionDate),
         marginVotes: general.marginVotes,
         marginPoints: general.marginPoints,
-        seats: summary.seats,
+        seats: summary.seatsKnown ? summary.seats : null,
         certified: general.certified,
       };
     }
@@ -495,12 +495,15 @@ function toOfficeSummary(
   // An open filing window shortens the target of the registrations family (PIPE-freshness).
   const windowOpen = filingStatus === 'open';
   const pay = officePayForReader(row);
+  // A pay kept from an older reader is still known, so no minimum stands in for it (D-1111).
+  const payMinCents = pay === row ? row.payMinCents : null;
   const { entries, invalid } = fieldMetaEntries(
     row.fieldMeta,
     [
       ['payAnnualCents', 'pay_annual_cents', row.payAnnualCents],
       ['payAmountCents', 'pay_amount_cents', pay.payAmountCents],
       ['payMaxCents', 'pay_max_cents', row.payMaxCents],
+      ['payMinCents', 'pay_min_cents', payMinCents],
       ['hoursPerWeek', 'hours_per_week', row.hoursPerWeek],
       ['filingFeeCents', 'filing_fee_cents', row.filingFeeCents],
     ],
@@ -583,6 +586,7 @@ function toOfficeSummary(
     completeness: row.completeness,
     partisan: row.partisan,
     seats: row.seats,
+    seatsKnown: row.seatsKnown,
     bodySize: row.bodySize,
     seatsUpNext: row.seatsUpNext,
     payAnnualCents: row.payAnnualCents,
@@ -592,6 +596,10 @@ function toOfficeSummary(
     payMaxCents: row.payMaxCents,
     payMaxPeriod: row.payMaxPeriod,
     payMaxAnnualCents: row.payMaxAnnualCents,
+    // Shown as the law's minimum and never pay: paySort below does not read it (D-1111).
+    payMinCents,
+    payMinPeriod: payMinCents === null ? null : row.payMinPeriod,
+    payMinAnnualCents: payMinCents === null ? null : row.payMinAnnualCents,
     // L-pay-rank as J-score.offices stored it: an "up to" figure stays marked.
     paySort: { cents: row.paySortCents, basis: row.paySortBasis },
     hoursPerWeek: row.hoursPerWeek,

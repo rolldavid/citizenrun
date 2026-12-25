@@ -545,7 +545,7 @@ export const SQL = {
   emailDays: `select coalesce(sum(count), 0)::int as n from usage_counters
     where name = 'email.day' and period between :'day_from'::date and :'day_to'::date`,
   reminderRows: `select id, target, pushed_at, created_at from notifications
-    where user_id = :'d' and type = 'deadline_reminder' and dedupe_key like 'deadline:%:filing:14'`,
+    where user_id = :'d' and type = 'deadline_reminder' and dedupe_key like 'deadline:%:filing:%:14'`,
   notificationPushed: `select pushed_at from notifications where id = :'nid'`,
   ticketsForZone: `select pt.id, pt.sent_at from push_tickets pt
     join push_tokens k on k.token = pt.token

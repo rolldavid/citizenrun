@@ -68,6 +68,7 @@ import {
   officeSummaryElectoral,
   officeSummaryFixture,
   officeSummaryUnopposed,
+  officeSummaryAtLeast,
   officeSummaryUpTo,
   officeSummaryUpToConflict,
   officeSummaryWonBy,
@@ -188,7 +189,7 @@ describe('civic shapes', () => {
     }
   });
 
-  it("office detail's fieldMeta has its 26 keys", () => {
+  it("office detail's fieldMeta has its 27 keys", () => {
     expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape).sort()).toEqual(
       [
         'payAnnualCents',
@@ -198,6 +199,7 @@ describe('civic shapes', () => {
         'payMaxCents',
         'payMaxPeriod',
         'payMaxAnnualCents',
+        'payMinCents',
         'benefits',
         'hoursPerWeek',
         'fullTime',
@@ -219,11 +221,12 @@ describe('civic shapes', () => {
         'filingDeadline',
       ].sort(),
     );
-    expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape)).toHaveLength(26);
+    expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape)).toHaveLength(27);
     expect(Object.keys(OfficeSummarySchema.shape.fieldMeta.shape)).toEqual([
       'payAnnualCents',
       'payAmountCents',
       'payMaxCents',
+      'payMinCents',
       'hoursPerWeek',
       'filingFeeCents',
       'filingDeadline',
@@ -339,6 +342,41 @@ describe('pay maximums', () => {
     expect(
       OfficeSummarySchema.safeParse({ ...officeSummaryUpTo, payMaxCents: 100.5 }).success,
     ).toBe(false);
+  });
+});
+
+describe('pay minimums and seats not known', () => {
+  it('the fixture parses, and its minimum is no pay and no sort value', () => {
+    expect(OfficeSummarySchema.parse(officeSummaryAtLeast)).toEqual(officeSummaryAtLeast);
+    expect(officeSummaryAtLeast).toMatchObject({
+      payAnnualCents: null,
+      payAmountCents: null,
+      payMaxCents: null,
+      paySort: { cents: null, basis: null },
+    });
+  });
+
+  it('a summary never leaves out the minimum or whether the seats are known', () => {
+    const keys = ['payMinCents', 'payMinPeriod', 'payMinAnnualCents', 'seatsKnown'] as const;
+    for (const key of keys) {
+      expect(OfficeSummarySchema.safeParse(without(officeSummaryFixture, key)).success, key).toBe(
+        false,
+      );
+    }
+  });
+
+  it('a board and a result line may leave the number of seats not known', () => {
+    const board = { seats: null, bodySize: 5, seatsUpNext: null, majority: 3, partySplit: null };
+    expect(OfficeDetailSchema.shape.boardControl.parse(board)).toEqual(board);
+    const result = {
+      kind: 'margin',
+      year: 2024,
+      marginVotes: 12,
+      marginPoints: null,
+      seats: null,
+      certified: true,
+    };
+    expect(OfficeWinLineSchema.parse({ ...winLineNotKnown, result }).result).toEqual(result);
   });
 });
 

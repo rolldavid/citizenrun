@@ -1,6 +1,10 @@
 import type { FieldMeta, OfficeSummary, ResultView } from '@citizenrun/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { FIXTURE_CTX, FIXTURE_OFFICE } from '../__fixtures__/office.fixtures.ts';
+import {
+  FIXTURE_CTX,
+  FIXTURE_OFFICE,
+  runAgainstPayAtLeast,
+} from '../__fixtures__/office.fixtures.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
 import { t } from '../regions/testing/support.ts';
 import type { SleeperWinData } from './card-data.ts';
@@ -113,6 +117,29 @@ describe('buildSleeperModel', () => {
       buildSleeperModel(data({ sleeper: 'close', result: { marginVotes: 1204 } }), t, FIXTURE_CTX)
         .statement,
     ).toBe('Won by 1,204 votes.');
+  });
+
+  it('a race whose number of seats is not known was decided, not won', () => {
+    const close = data({ sleeper: 'close', result: { contested: true, marginVotes: 61 } });
+    const office = { ...close.office, seatsKnown: false };
+    expect(buildSleeperModel({ ...close, office }, t, FIXTURE_CTX).statement).toBe(
+      'Decided by 61 votes.',
+    );
+    const alone = data({ sleeper: 'uncontested', result: { electionDate: '2023-11-07' } });
+    expect(buildSleeperModel({ ...alone, office }, t, FIXTURE_CTX).second).toBe(
+      'The 2023 race was uncontested.',
+    );
+  });
+
+  it('a pay known only as its legal minimum stays not known on a poster', () => {
+    const base = data({ sleeper: 'close', result: { contested: true, marginVotes: 61 } });
+    const model = buildSleeperModel(
+      { ...base, office: runAgainstPayAtLeast.office },
+      t,
+      FIXTURE_CTX,
+    );
+    expect(model.facts[0]).toMatchObject({ kind: 'phrase', phrase: 'not known yet', label: 'Pay' });
+    expect(model.sources.join(' ')).not.toContain('Pay law');
   });
 
   it('a close item with no margin says only what is known', () => {

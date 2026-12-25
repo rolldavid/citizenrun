@@ -4,6 +4,8 @@ import {
   formatLocalTime,
   formatMoney,
   isAbout,
+  payMinimum,
+  payMinimumSentence,
 } from '@citizenrun/shared';
 import type { FieldMeta, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { illustrationFor, issueMatchLine } from '@citizenrun/cards';
@@ -139,12 +141,19 @@ function payMaximumSentence(office: OfficeSummary, t: TFunction, ctx: CardContex
   }
 }
 
+/** The most the law lets the office pay, else the least, where that is all that is known of the pay. */
+function payLimitSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
+  const max = payMaximumSentence(office, t, ctx);
+  const min = payMinimum(office);
+  return max ?? (min === null ? null : payMinimumSentence(min, t, ctx.locale));
+}
+
 /**
- * The cost line: the most the law lets the office pay, where that is all that is known of the pay,
- * then what it costs to file and to run. Null when neither is known.
+ * The cost line: the most or the least the law lets the office pay, where that is all that is known
+ * of the pay, then what it costs to file and to run. Null when neither is known.
  */
 function costLine(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
-  const parts = [payMaximumSentence(office, t, ctx), filingCostLine(office, t, ctx)].filter(
+  const parts = [payLimitSentence(office, t, ctx), filingCostLine(office, t, ctx)].filter(
     (part): part is string => part !== null,
   );
   return parts.length === 0 ? null : parts.join(' ');
@@ -186,17 +195,20 @@ function sourceText(confidence: Confidence | null, t: TFunction): string {
   }
 }
 
-/**
- * The lowest confidence among the proofs the card's canvas shows: pay, or its maximum where that
- * stands in the pay's place, and the filing deadline.
- */
+/** The proof of the pay the canvas shows: of its maximum or its minimum where that is all it shows. */
+function payProof(office: OfficeSummary): FieldMeta | undefined {
+  const { fieldMeta } = office;
+  if (officePayMaximum(office) !== null) {
+    return fieldMeta.payMaxCents;
+  }
+  return payMinimum(office) !== null
+    ? fieldMeta.payMinCents
+    : (fieldMeta.payAnnualCents ?? fieldMeta.payAmountCents);
+}
+
+/** The lowest confidence among the proofs the card's canvas shows: pay and the filing deadline. */
 function lowestConfidence(office: OfficeSummary): Confidence | null {
-  const proofs = [
-    officePayMaximum(office) === null
-      ? (office.fieldMeta.payAnnualCents ?? office.fieldMeta.payAmountCents)
-      : office.fieldMeta.payMaxCents,
-    office.fieldMeta.filingDeadline,
-  ];
+  const proofs = [payProof(office), office.fieldMeta.filingDeadline];
   let lowest: Confidence | null = null;
   for (const proof of proofs) {
     if (

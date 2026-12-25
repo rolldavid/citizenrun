@@ -79,8 +79,9 @@ function officeItem(position: number, office: OfficeSummary): FeedItem {
   };
 }
 
-/** The County Council seat whose pay is known only as its maximum, and the President. */
+/** The offices whose pay is known only as its maximum and as its minimum, and the President. */
 const PAY_UP_TO_ITEM = officeItem(3, OFFICE_DEPTH_FIXTURES.payUpTo);
+const PAY_AT_LEAST_ITEM = officeItem(5, OFFICE_DEPTH_FIXTURES.payAtLeast);
 const PRESIDENT_ITEM = officeItem(4, OFFICE_DEPTH_FIXTURES.president);
 
 export const STATES = {
@@ -245,6 +246,19 @@ export const STATES = {
     itemKey: 'fixture-office-7',
     actions: actions('gallery.office-card-pay-up-to-actions'),
     testID: 'gallery.office-card-pay-up-to',
+  },
+  // Only the least the law allows is known: the canvas keeps it apart from the pay, and the cost
+  // line says it as the law's (D-1111).
+  payAtLeast: {
+    ...KNOWN,
+    header: { ...KNOWN.header, illustration: 'county-clerk', match: null },
+    canvas: <FixtureCanvas item={PAY_AT_LEAST_ITEM} pageIndex={0} />,
+    altText: fixtureAltText(PAY_AT_LEAST_ITEM, 0),
+    href: '/office/fixture-county-clerk',
+    costLine: 'By law, the pay is at least $30,000 a year. $50 to file.',
+    itemKey: 'fixture-office-9',
+    actions: actions('gallery.office-card-pay-at-least-actions'),
+    testID: 'gallery.office-card-pay-at-least',
   },
   // The President of an invented nation: the pay is known, and neither a filing date nor a fee is.
   president: {

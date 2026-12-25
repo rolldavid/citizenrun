@@ -1,5 +1,5 @@
 import { nonpartisanTrackServesLine } from '@citizenrun/shared';
-import type { DeadlineChange } from '@citizenrun/shared';
+import type { DeadlineChange, DeadlinePlace } from '@citizenrun/shared';
 
 // The comparison of PIPE-loader-change-events rule 1: what a declaration's run
 // plan shows, live against staged. Pure: no database, no clock.
@@ -130,21 +130,38 @@ export function diffDeclaration(
   },
 ): DeadlineChange[] {
   const changes: DeadlineChange[] = [];
-  const seen = new Set<DeadlineChange['field']>();
-  // One change per field name: DeadlineChangeSchema names no track or office.
-  const add = (
+  const byField = new Map<DeadlineChange['field'], DeadlineChange>();
+  // One change per field name, with the first place's values.
+  const changeOf = (
     field: Exclude<DeadlineChange['field'], 'form_status'>,
     old: string | number | null,
     next: string | number | null,
-  ): void => {
-    if (!seen.has(field)) {
-      seen.add(field);
-      changes.push({ field, old, new: next, formId: null });
+  ): DeadlineChange => {
+    const found = byField.get(field);
+    if (found !== undefined) {
+      return found;
     }
+    const change: DeadlineChange = { field, old, new: next, formId: null };
+    byField.set(field, change);
+    changes.push(change);
+    return change;
+  };
+  // Text carries the field name only.
+  const addText = (field: 'where_to_file' | 'eligibility'): void => {
+    changeOf(field, null, null);
+  };
+  const add = (
+    field: Exclude<DeadlineChange['field'], 'form_status' | 'where_to_file' | 'eligibility'>,
+    at: DeadlinePlace,
+    old: string | number | null,
+    next: string | number | null,
+  ): void => {
+    const change = changeOf(field, old, next);
+    change.places = [...(change.places ?? []), { at, old, new: next }];
   };
 
   if (live.electionDate !== staged.electionDate) {
-    add('election_date', live.electionDate, staged.electionDate);
+    add('election_date', 'election', live.electionDate, staged.electionDate);
   }
   for (const kind of EVERY_TRACK) {
     const before = live.tracks.get(kind);
@@ -156,11 +173,10 @@ export function diffDeclaration(
       const old = before?.[field] ?? null;
       const next = after?.[field] ?? null;
       if (old !== next) {
-        // Text carries the field name only.
         if (field === 'where_to_file') {
-          add(field, null, null);
+          addText(field);
         } else {
-          add(field, old, next);
+          add(field, kind, old, next);
         }
       }
     }
@@ -171,7 +187,7 @@ export function diffDeclaration(
     }
     if (column === 'eligibility') {
       if (canonicalJson(live.office.eligibility) !== canonicalJson(staged.office.eligibility)) {
-        add('eligibility', null, null);
+        addText('eligibility');
       }
       continue;
     }
@@ -179,9 +195,9 @@ export function diffDeclaration(
     const next = staged.office[column];
     if (old !== next) {
       if (field === 'where_to_file') {
-        add('where_to_file', null, null);
+        addText('where_to_file');
       } else if (field === 'fee_cents' || field === 'signatures') {
-        add(field, old, next);
+        add(field, 'office', old, next);
       }
     }
   }
