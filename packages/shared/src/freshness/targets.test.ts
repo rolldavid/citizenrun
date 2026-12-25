@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   FRESHNESS_FAMILIES,
   FRESHNESS_TARGET_HOURS,
+  STORED_CHECK_LAG_HOURS,
   fieldFamily,
   isPastTarget,
+  isStoredPastTarget,
 } from './targets.ts';
 import type { FreshnessContext } from './targets.ts';
 
@@ -91,5 +93,24 @@ describe('isPastTarget', () => {
 
   it('an unreadable instant is past target', () => {
     expect(isPastTarget('holders', 'not a date', NOW, CLOSED)).toBe(true);
+  });
+});
+
+describe('isStoredPastTarget', () => {
+  it('allows the lag of a stored check beyond the target, which isPastTarget does not', () => {
+    const most = 24 + STORED_CHECK_LAG_HOURS;
+    expect(isStoredPastTarget('official_pages', hoursAgo(most), NOW, CLOSED)).toBe(false);
+    expect(isStoredPastTarget('official_pages', hoursAgo(most + 0.01), NOW, CLOSED)).toBe(true);
+    expect(isPastTarget('official_pages', hoursAgo(most), NOW, CLOSED)).toBe(true);
+  });
+
+  it('allows none for a result, whose stored check is always the last', () => {
+    const recent = { ...CLOSED, certified: false, electionDate: '2027-03-02' };
+    expect(isStoredPastTarget('results', hoursAgo(24), NOW, recent)).toBe(false);
+    expect(isStoredPastTarget('results', hoursAgo(25), NOW, recent)).toBe(true);
+  });
+
+  it('an unreadable instant is past target', () => {
+    expect(isStoredPastTarget('holders', 'not a date', NOW, CLOSED)).toBe(true);
   });
 });

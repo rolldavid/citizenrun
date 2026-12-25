@@ -656,8 +656,9 @@ describe('buildOfficeDetail', () => {
     const fresh = read(NOW);
     expect(fresh.fieldMeta.payAnnualCents).toMatchObject({ asOf: '2027-02-01', stale: false });
     expect(fresh.budget.meta).toMatchObject({ asOf: '2027-02-01', stale: false });
-    // Two days on: pay is an official page (24 hours), a budget is reference (400 days).
-    const later = read(new Date('2027-02-03T12:00:00.000Z'));
+    // Six days on: pay is an official page (24 hours, and 96 a stored check may lag), a budget is
+    // reference (400 days).
+    const later = read(new Date('2027-02-07T12:00:00.000Z'));
     expect(later.fieldMeta.payAnnualCents).toMatchObject({ stale: true });
     expect(later.budget.meta).toMatchObject({ stale: false });
   });

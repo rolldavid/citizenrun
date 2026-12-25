@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { STORED_CHECK_LAG_HOURS } from '../freshness/targets.ts';
 import { FieldMetaSchema } from './common.ts';
 import { fieldMetaEntries, freshnessOf, toFieldMeta } from './field-meta.ts';
 import type { FieldMetaOptions } from './field-meta.ts';
@@ -75,25 +76,25 @@ describe('toFieldMeta', () => {
     expect(toFieldMeta({ ...ROW, extra: true }, PAGES)).toBeNull();
   });
 
-  it('a holder meta checked 25 hours before now is stale, with its date as asOf', () => {
+  it('a holder meta an hour past its target and the lag is stale, with its date as asOf', () => {
     const checked = '2027-03-04T23:30:00.000Z';
     const meta = toFieldMeta(
       { ...ROW, checked_at: checked },
-      { family: 'holders', now: hoursAfter(checked, 25) },
+      { family: 'holders', now: hoursAfter(checked, 25 + STORED_CHECK_LAG_HOURS) },
     );
     expect(meta).toMatchObject({ asOf: '2027-03-04', stale: true });
   });
 
-  it('an official-page meta 23 hours old is not stale', () => {
+  it('an official-page meta an hour short of its target and the lag is not stale', () => {
     const meta = toFieldMeta(ROW, {
       family: 'official_pages',
-      now: hoursAfter(ROW.checked_at, 23),
+      now: hoursAfter(ROW.checked_at, 23 + STORED_CHECK_LAG_HOURS),
     });
     expect(meta).toMatchObject({ asOf: '2027-03-05', stale: false });
   });
 
-  it('a value exactly at its target is not past it; a minute more is', () => {
-    const at = hoursAfter(ROW.checked_at, 24);
+  it('a value exactly at its target and the lag is not past it; a minute more is', () => {
+    const at = hoursAfter(ROW.checked_at, 24 + STORED_CHECK_LAG_HOURS);
     expect(toFieldMeta(ROW, { family: 'holders', now: at })?.stale).toBe(false);
     const later = new Date(at.getTime() + 60_000);
     expect(toFieldMeta(ROW, { family: 'holders', now: later })?.stale).toBe(true);
@@ -109,7 +110,8 @@ describe('toFieldMeta', () => {
         electionDate: '2027-03-01',
       })?.stale,
     ).toBe(false);
-    // The same result uncertified, 30 hours after a check, a few days after its election, is.
+    // The same result uncertified, 30 hours after a check, a few days after its election, is: the
+    // check of a result never lags.
     expect(
       toFieldMeta(ROW, {
         family: 'results',
@@ -121,7 +123,7 @@ describe('toFieldMeta', () => {
   });
 
   it('a registration is past target after an hour while its window is open, and not otherwise', () => {
-    const now = hoursAfter(ROW.checked_at, 2);
+    const now = hoursAfter(ROW.checked_at, 2 + STORED_CHECK_LAG_HOURS);
     expect(toFieldMeta(ROW, { family: 'registrations', now, windowOpen: true })?.stale).toBe(true);
     expect(toFieldMeta(ROW, { family: 'registrations', now, windowOpen: false })?.stale).toBe(
       false,
@@ -237,8 +239,8 @@ describe('fieldMetaEntries', () => {
   });
 
   it("each entry takes its column's family from the table", () => {
-    // 25 hours: past the 24 hours of holders and official pages, inside the 400 days of reference.
-    const now = hoursAfter(ROW.checked_at, 25);
+    // Past the 24 hours of holders and official pages, inside the 400 days of reference.
+    const now = hoursAfter(ROW.checked_at, 25 + STORED_CHECK_LAG_HOURS);
     expect(
       fieldMetaEntries(
         { since: ROW, term_end: ROW },

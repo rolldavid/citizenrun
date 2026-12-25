@@ -28,6 +28,13 @@ export const FRESHNESS_TARGET_HOURS = Object.freeze({
   reference: 9600,
 });
 
+/**
+ * How much older, in hours, a check time stored in the app's database may be than the last check
+ * (D-1119): a load leaves a row whose check times are all that moved until its stored check lags
+ * by this much at most. Results are the exception, always stored with their last check.
+ */
+export const STORED_CHECK_LAG_HOURS = 96;
+
 /** The tables whose `field_meta` keys (and rows) map to a family. */
 export type FreshnessTable =
   | 'offices'
@@ -193,15 +200,13 @@ function targetHours(family: FreshnessFamily, now: Date, ctx: FreshnessContext):
   }
 }
 
-/**
- * True when a value checked at `checkedAt` is older than its family's target at `now`. A value
- * exactly at its target is not past it; an unreadable instant is.
- */
-export function isPastTarget(
+/** True when `checkedAt` is more than its family's target and `lagHours` before `now`. */
+function olderThanTarget(
   family: FreshnessFamily,
   checkedAt: string,
   now: Date,
   ctx: FreshnessContext,
+  lagHours: number,
 ): boolean {
   const hours = targetHours(family, now, ctx);
   if (hours === null) {
@@ -211,5 +216,35 @@ export function isPastTarget(
   if (Number.isNaN(checked)) {
     return true;
   }
-  return now.getTime() - checked > hours * HOUR_MS;
+  return now.getTime() - checked > (hours + lagHours) * HOUR_MS;
+}
+
+/**
+ * True when a value checked at `checkedAt` is older than its family's target at `now`. A value
+ * exactly at its target is not past it; an unreadable instant is. For the pipeline, which holds
+ * every check; a time read from the app's database goes through isStoredPastTarget.
+ */
+export function isPastTarget(
+  family: FreshnessFamily,
+  checkedAt: string,
+  now: Date,
+  ctx: FreshnessContext,
+): boolean {
+  return olderThanTarget(family, checkedAt, now, ctx, 0);
+}
+
+/** isPastTarget for a check time stored in the app's database, which may lag (STORED_CHECK_LAG_HOURS). */
+export function isStoredPastTarget(
+  family: FreshnessFamily,
+  checkedAt: string,
+  now: Date,
+  ctx: FreshnessContext,
+): boolean {
+  return olderThanTarget(
+    family,
+    checkedAt,
+    now,
+    ctx,
+    family === 'results' ? 0 : STORED_CHECK_LAG_HOURS,
+  );
 }

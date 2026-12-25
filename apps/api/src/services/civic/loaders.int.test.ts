@@ -239,7 +239,7 @@ describe('loadOfficeSummaries', () => {
     });
     expect(summary.filingDeadline).toEqual({ date: '2027-04-01', time: '12:00', timezone: ZONE });
     expect(summary.filingStatus).toBe('open');
-    // Checked a month before the read: past the 24 hours of an official page (D-945).
+    // Checked a month before the read: past the 24 hours of an official page (D-945) and the lag (D-1119).
     expect(summary.fieldMeta.filingDeadline).toEqual({
       sourceUrl: 'https://example.test/fixture-calendar',
       quote: 'Fixture calendar quote.',
@@ -815,7 +815,7 @@ describe('term end and its proof', () => {
     source_url: 'https://example.test/fixture-roster',
     quote: 'Fixture roster quote.',
     confidence: 'medium',
-    checked_at: '2027-03-03T12:00:00.000Z',
+    checked_at: '2027-02-28T12:00:00.000Z',
     conflict: [
       {
         value: '2027-01-11',
@@ -840,9 +840,9 @@ describe('term end and its proof', () => {
     sourceUrl: 'https://example.test/fixture-roster',
     quote: 'Fixture roster quote.',
     confidence: 'medium',
-    checkedAt: '2027-03-03T12:00:00.000Z',
+    checkedAt: '2027-02-28T12:00:00.000Z',
     ruleCitation: null,
-    asOf: '2027-03-03',
+    asOf: '2027-02-28',
     stale: true,
     secondSourceUrl: null,
     conflict: [
@@ -1511,12 +1511,12 @@ describe('party labels', () => {
   });
 
   it('a conflict sets the flag', async () => {
-    // Two days old, past the holders family's target, and disagreeing with the results.
+    // Five days old, past the holders family's target and the lag of a stored check, and disagreeing with the results.
     const conflicted = {
       source_url: 'https://example.test/fixture-roster',
       quote: 'Fixture roster party quote.',
       confidence: 'medium',
-      checked_at: '2027-03-03T12:00:00.000Z',
+      checked_at: '2027-02-28T12:00:00.000Z',
       conflict: [
         {
           value: 'working_families',

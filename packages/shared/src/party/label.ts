@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { IsoDateSchema } from '../bundle/common.ts';
-import { fieldFamily, isPastTarget } from '../freshness/targets.ts';
+import { fieldFamily, isStoredPastTarget } from '../freshness/targets.ts';
 import type { FreshnessContext, FreshnessFamily } from '../freshness/targets.ts';
 
 // L-party-label (D-944): the one pure function that turns a person's (or a candidacy's) party key
@@ -78,7 +78,7 @@ function sourced(
     sourceUrl: proof?.sourceUrl ?? null,
     // checkedAt is an ISO instant in UTC, so its first ten characters are its UTC date.
     asOf: checkedAt === null ? null : checkedAt.slice(0, 10),
-    stale: checkedAt === null ? false : isPastTarget(family, checkedAt, now, NO_CONTEXT),
+    stale: checkedAt === null ? false : isStoredPastTarget(family, checkedAt, now, NO_CONTEXT),
     conflict: proof?.conflict ?? false,
   };
 }

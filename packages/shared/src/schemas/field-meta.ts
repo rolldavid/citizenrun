@@ -1,5 +1,5 @@
 import { FieldMetaRowSchema } from '../bundle/common.ts';
-import { fieldFamily, isPastTarget } from '../freshness/targets.ts';
+import { fieldFamily, isStoredPastTarget } from '../freshness/targets.ts';
 import type { FreshnessContext, FreshnessFamily, FreshnessTable } from '../freshness/targets.ts';
 import type { FieldMeta } from './common.ts';
 
@@ -41,7 +41,7 @@ export function freshnessOf(
   return {
     // checkedAt is an ISO instant in UTC, so its first ten characters are its UTC date.
     asOf: checkedAt.slice(0, 10),
-    stale: isPastTarget(opts.family, checkedAt, opts.now, contextOf(opts)),
+    stale: isStoredPastTarget(opts.family, checkedAt, opts.now, contextOf(opts)),
   };
 }
 
