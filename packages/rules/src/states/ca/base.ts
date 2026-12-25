@@ -1,12 +1,14 @@
-// California's deadline rules (PIPE-rules-api, PIPE-rules-helpers; D-329, D-330). The voter-nominated
-// (top-two) primary with its declaration window from the 113th to the 88th day, the county central
-// committees at the presidential primary from the 158th day, write-in statements from the 57th to the
-// 14th day, the nonpartisan county and judicial offices whose primary elects a majority winner, the
-// odd-year district and school elections, the retention declarations of the appellate courts, and
-// the superior court candidates' declaration of intention (Elections Code section 8023) from the
-// 127th to the 118th day. The extension of Elections Code section 8022, when an incumbent does not
-// file, is not a track: it is known only after the 88th day and reaches the data as a county notice
-// (D-330). Nor, for the same reason, is the extension of section 8023(b) when an incumbent judge
+// California's deadline rules. The voter-nominated (top-two) primary with its declaration window
+// from the 113th to the 88th day before 2027 and from the 120th to the 95th day from 1 January
+// 2027 (SB 715, Stats. 2026, ch. 978), the county central committees at the presidential primary
+// from the 158th day (165th from 2027), write-in statements from the 57th to the 14th day, the
+// nonpartisan county and judicial offices whose primary elects a majority winner, the odd-year
+// district and school elections, city nomination windows (Elections Code §§ 10220, 10407), the
+// retention declarations of the appellate courts, and the superior court candidates' declaration
+// of intention (Elections Code section 8023) from the 127th to the 118th day (134th to 125th from
+// 2027). The extension of Elections Code section 8022, when an incumbent does not file, is not a
+// track: it is known only after the close of the regular period and reaches the data as a county
+// notice. Nor, for the same reason, is the extension of section 8023(b) when an incumbent judge
 // files no declaration of intention.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import {
@@ -411,14 +413,25 @@ const COMMITTEE_ELECTED = statute(
 // ---------------------------------------------------------------------------------------------
 // Nomination windows (Elections Code § 8020(b)), write-ins (§ 8601), district declarations (§ 10510).
 
-/** § 8020 as AB 910 (Stats. 2023, ch. 669) left it, effective 1 January 2024. */
+/** § 8020 as AB 910 (Stats. 2023, ch. 669) left it, effective 1 January 2024 through 2026. */
 const NOMINATION_TEXT_FROM: IsoDate = '2024-01-01';
+/** SB 715 (Stats. 2026, ch. 978), SB 1431 (ch. 161), SB 1394 (ch. 708), and AB 2294 (ch. 596). */
+const LAW_2027_FROM: IsoDate = '2027-01-01';
+const LAW_2026_TO: IsoDate = '2026-12-31';
 
 const NOMINATION_WINDOW = statute(
   'ELEC',
   '8020(b)',
   '(b)The forms shall first be available on the 113th day prior to the direct primary election, or on the 158th day prior to the primary election for a candidate for membership on a county central committee, and shall be delivered to the county for which the nomination documents were circulated not later than 5 p.m. on the 88th day prior to the primary election. The forms may be delivered to the county elections official by a person other than the candidate.',
   NOMINATION_TEXT_FROM,
+  LAW_2026_TO,
+);
+
+const NOMINATION_WINDOW_2027 = statute(
+  'ELEC',
+  '8020(b)',
+  '(b)The forms shall first be available on the 120th day prior to the direct primary election, or on the 165th day prior to the primary election for a candidate for membership on a county central committee, and shall be delivered to the county for which the nomination documents were circulated not later than 5 p.m. on the 95th day prior to the primary election.',
+  LAW_2027_FROM,
 );
 
 /** Before 2024, each cycle's nomination window as the Secretary of State's calendar of it states § 8020. */
@@ -496,6 +509,9 @@ function cycleCitation(year: number, committee: boolean): Citation {
 
 /** The citation of the nomination window for a primary on `date`. */
 function nominationCitation(date: IsoDate, committee: boolean): Citation {
+  if (date >= LAW_2027_FROM) {
+    return NOMINATION_WINDOW_2027;
+  }
   return date >= NOMINATION_TEXT_FROM ? NOMINATION_WINDOW : cycleCitation(yearOf(date), committee);
 }
 
@@ -511,12 +527,58 @@ const DISTRICT_DECLARATION = statute(
   '10510(a)',
   '(a)Forms for declarations of candidacy for all district offices shall be obtained from the office of the county elections official. The county elections official may, for convenience or necessity, authorize the district secretary to issue declarations of candidacy. The forms shall first be available on the 113th day prior to the general district election and shall be filed not later than 5 p.m. on the 88th day prior to the general district election in the office of the county elections official',
   '2005-07-19',
+  LAW_2026_TO,
+);
+const DISTRICT_DECLARATION_2027 = statute(
+  'ELEC',
+  '10510(a)',
+  '(a)Forms for declarations of candidacy for all district offices shall be obtained from the office of the county elections official. The county elections official may, for convenience or necessity, authorize the district secretary to issue declarations of candidacy. The forms shall first be available on the 120th day prior to the general district election and shall be filed not later than 5 p.m. on the 95th day prior to the general district election in the office of the county elections official',
+  LAW_2027_FROM,
 );
 const DISTRICT_WITHDRAWAL = statute(
   'ELEC',
   '10510(a)',
   'No candidate shall withdraw his or her declaration of candidacy after 5 p.m. on the 88th day prior to the general district election.',
   '2005-07-19',
+  LAW_2026_TO,
+);
+const DISTRICT_WITHDRAWAL_2027 = statute(
+  'ELEC',
+  '10510(a)',
+  'No candidate shall withdraw their declaration of candidacy after 5 p.m. on the 95th day prior to the general district election.',
+  LAW_2027_FROM,
+);
+const SCHOOL_DECLARATION = statute(
+  'ELEC',
+  '10603(a)',
+  'not more than 113 days nor less than 88 days prior to the election',
+  '1995-01-01',
+  LAW_2026_TO,
+);
+const SCHOOL_DECLARATION_2027 = statute(
+  'ELEC',
+  '10603(a)',
+  'not more than 120 days nor less than 95 days prior to the election',
+  LAW_2027_FROM,
+);
+const CITY_NOMINATION = statute(
+  'ELEC',
+  '10220',
+  'Not earlier than the 113th day nor later than the 88th day before a municipal election',
+  '1995-01-01',
+  LAW_2026_TO,
+);
+const CITY_NOMINATION_2027 = statute(
+  'ELEC',
+  '10220',
+  'Not earlier than the 120th day nor later than the 95th day before a municipal election',
+  LAW_2027_FROM,
+);
+const CONSOLIDATED_NOMINATION_2027 = statute(
+  'ELEC',
+  '10407(a)',
+  'commence on the 120th day prior to the election',
+  LAW_2027_FROM,
 );
 
 const FILED_WITH_COUNTY = statute(
@@ -562,18 +624,40 @@ const SIGNERS_STATE_OFFICE = statute(
   '8062(a)(1)',
   '(1)State office or United States Senate, not fewer than 65 nor more than 100.',
   '2012-02-10',
+  LAW_2026_TO,
 );
 const SIGNERS_DISTRICT = statute(
   'ELEC',
   '8062(a)(2)',
   '(2)House of Representatives in Congress, State Senate or Assembly, State Board of Equalization, or any office voted for in more than one county, and not statewide, not fewer than 40 nor more than 60.',
   '2012-02-10',
+  LAW_2026_TO,
 );
 const SIGNERS_COUNTY = statute(
   'ELEC',
   '8062(a)(3)',
   '(3)Candidacy in a single county or any political subdivision of a county, other than State Senate or Assembly, not fewer than 20 nor more than 40.',
   '2012-02-10',
+  LAW_2026_TO,
+);
+// SB 1431 (Stats. 2026, ch. 161), effective 1 January 2027, removes the upper signature caps.
+const SIGNERS_STATE_OFFICE_2027 = statute(
+  'ELEC',
+  '8062(a)(1)',
+  '(1)State office or United States Senate, at least 65.',
+  LAW_2027_FROM,
+);
+const SIGNERS_DISTRICT_2027 = statute(
+  'ELEC',
+  '8062(a)(2)',
+  '(2)House of Representatives in Congress, State Senate or Assembly, State Board of Equalization, or any office voted for in more than one county, and not statewide, at least 40.',
+  LAW_2027_FROM,
+);
+const SIGNERS_COUNTY_2027 = statute(
+  'ELEC',
+  '8062(a)(3)',
+  '(3)Candidacy in a single county or any political subdivision of a county, other than State Senate or Assembly, at least 20.',
+  LAW_2027_FROM,
 );
 
 /** Office types elected statewide (§ 8103(a)(1): two percent; § 8062(a)(1): 65 to 100 signers). */
@@ -624,18 +708,30 @@ function fee(office: OfficeRef): Computed<FeeRule> | null {
   return null;
 }
 
-function nominationSigners(office: OfficeRef): Computed<SignatureRule> | null {
+function nominationSigners(
+  office: OfficeRef,
+  contestDate: IsoDate,
+): Computed<SignatureRule> | null {
+  const after2026 = contestDate >= LAW_2027_FROM;
   if (isBoardOfEqualization(office)) {
-    return computed({ kind: 'range', min: 40, max: 60 }, SIGNERS_DISTRICT);
+    return after2026
+      ? computed({ kind: 'fixed', count: 40 }, SIGNERS_DISTRICT_2027)
+      : computed({ kind: 'range', min: 40, max: 60 }, SIGNERS_DISTRICT);
   }
   if (STATEWIDE_TYPES.has(office.officeTypeId)) {
-    return computed({ kind: 'range', min: 65, max: 100 }, SIGNERS_STATE_OFFICE);
+    return after2026
+      ? computed({ kind: 'fixed', count: 65 }, SIGNERS_STATE_OFFICE_2027)
+      : computed({ kind: 'range', min: 65, max: 100 }, SIGNERS_STATE_OFFICE);
   }
   if (ONE_PERCENT_TYPES.has(office.officeTypeId)) {
-    return computed({ kind: 'range', min: 40, max: 60 }, SIGNERS_DISTRICT);
+    return after2026
+      ? computed({ kind: 'fixed', count: 40 }, SIGNERS_DISTRICT_2027)
+      : computed({ kind: 'range', min: 40, max: 60 }, SIGNERS_DISTRICT);
   }
   if (office.jurisdictionKind === 'county' || office.officeTypeId === 'trial-judge') {
-    return computed({ kind: 'range', min: 20, max: 40 }, SIGNERS_COUNTY);
+    return after2026
+      ? computed({ kind: 'fixed', count: 20 }, SIGNERS_COUNTY_2027)
+      : computed({ kind: 'range', min: 20, max: 40 }, SIGNERS_COUNTY);
   }
   return null;
 }
@@ -736,21 +832,28 @@ function emptyTrack(
   };
 }
 
-/** The declaration window of a primary: from the 113th (or 158th) day to 5 p.m. on the 88th day. */
+/** The declaration window of a primary: 113–88 (committee 158–88) before 2027, 120–95 (165–95) from 2027. */
 function primaryWindow(
   office: OfficeRef,
   contest: ContestRef,
   track: 'nonpartisan' | 'party_primary',
   committee: boolean,
 ): TrackOut {
+  const after2026 = contest.date >= LAW_2027_FROM;
   const citation = nominationCitation(contest.date, committee);
-  const closesOn = daysBefore(contest.date, 88);
+  const unrolled = daysBefore(contest.date, after2026 ? 95 : 88);
+  // From 2027, the 95th day before a March 2 presidential primary falls on the Friday after
+  // Thanksgiving (Elections Code § 15); roll to the next business day.
+  const closesOn = after2026
+    ? roll(unrolled, 'next_business_day', holidays(yearOf(unrolled)))
+    : unrolled;
+  const openOffset = committee ? (after2026 ? 165 : 158) : after2026 ? 120 : 113;
   return {
     ...emptyTrack(track, computed(closesOn, citation)),
-    opensOn: computed(daysBefore(contest.date, committee ? 158 : 113), citation),
+    opensOn: computed(daysBefore(contest.date, openOffset), citation),
     closesTime: computed('17:00', citation),
     fee: committee ? computed({ kind: 'none' }, FEE_NO_COMPENSATION) : fee(office),
-    signatures: committee ? null : nominationSigners(office),
+    signatures: committee ? null : nominationSigners(office, contest.date),
     alternatives: committee ? [] : inLieu(office, contest.date),
     whereToFile: computed('the county elections official', FILED_WITH_COUNTY),
   };
@@ -761,7 +864,7 @@ function writeIn(office: OfficeRef, contest: ContestRef): TrackOut {
     ...emptyTrack('write_in', computed(daysBefore(contest.date, 14), WRITE_IN_WINDOW)),
     opensOn: computed(daysBefore(contest.date, 57), WRITE_IN_WINDOW),
     fee: office.jurisdictionKind !== 'city' ? computed({ kind: 'none' }, WRITE_IN_NO_FEE) : null,
-    signatures: nominationSigners(office),
+    signatures: nominationSigners(office, contest.date),
     whereToFile: computed(
       'the elections official responsible for the conduct of the election',
       WRITE_IN_WINDOW,
@@ -847,7 +950,7 @@ const SF_JUDGE_GUIDE =
 /** The day after the last primary an earlier cycle's calendar is cited for. */
 const INTENTION_GUIDE_FROM: IsoDate = '2020-03-04';
 
-/** After the 2020 primary, the Department of Elections' guide, which states the days and no hour. */
+/** After the 2020 primary through 2026, the Department of Elections' guide, which states the days and no hour. */
 const INTENTION_GUIDE: IntentionText = {
   citation: {
     citation: 'Cal. Elections Code § 8023(a)',
@@ -855,12 +958,26 @@ const INTENTION_GUIDE: IntentionText = {
     quote:
       'E-127 – E-118 Declaration of Intention Become a Candidate Form The period during which judicial candidates must file their Declaration of Intention form with the Department of Elections. … CAEC §§8101, 8105(b), 8200, 8201, 8202, 8023(a), 8104 - 8106',
     validFrom: INTENTION_GUIDE_FROM,
-    validTo: null,
+    validTo: LAW_2026_TO,
   },
   statesHour: false,
 };
 
+/** From 2027, § 8023(a) counts 14 to 5 days before § 8020(b)'s 120th-day opening (days 134 to 125). */
+const INTENTION_2027: IntentionText = {
+  citation: statute(
+    'ELEC',
+    '8023(a)',
+    'not more than 14 nor less than five days prior to the first day on which his or her nomination papers may be circulated and signed or may be presented for filing, shall file in the office of the elections official in which his or her nomination papers are required to be filed, a written and signed declaration of his or her intention to become a candidate for that office',
+    LAW_2027_FROM,
+  ),
+  statesHour: false,
+};
+
 function intentionText(contestDate: IsoDate): IntentionText {
+  if (contestDate >= LAW_2027_FROM) {
+    return INTENTION_2027;
+  }
   const cycle = INTENTION_CYCLES.get(yearOf(contestDate));
   if (cycle !== undefined) {
     return cycle;
@@ -875,21 +992,21 @@ function intentionText(contestDate: IsoDate): IntentionText {
 
 /**
  * A superior court candidate's first filing: the declaration of intention from the 127th to the
- * 118th day before the primary, with the filing fee (§ 8105(b)). The nomination papers and the
- * declaration of candidacy that follow, from the 113th to the 88th day, are steps of the run plan.
+ * 118th day before the primary before 2027, and from the 134th to the 125th day from 2027, with
+ * the filing fee (§ 8105(b)). The nomination papers and declaration of candidacy follow in the
+ * nomination window (§ 8020(b)).
  */
 function intentionWindow(office: OfficeRef, contest: ContestRef): TrackOut {
+  const after2026 = contest.date >= LAW_2027_FROM;
   const { citation, statesHour } = intentionText(contest.date);
-  // The 118th day is a Wednesday, which Veterans Day reaches before a primary on 8 March; Elections
-  // Code § 15 moves it to the next business day.
-  const unrolled = daysBefore(contest.date, 118);
+  const unrolled = daysBefore(contest.date, after2026 ? 125 : 118);
   const closesOn = roll(unrolled, 'next_business_day', holidays(yearOf(unrolled)));
   return {
     ...emptyTrack('nonpartisan', computed(closesOn, citation)),
-    opensOn: computed(daysBefore(contest.date, 127), citation),
+    opensOn: computed(daysBefore(contest.date, after2026 ? 134 : 127), citation),
     closesTime: statesHour ? computed('17:00', citation) : null,
     fee: fee(office),
-    signatures: nominationSigners(office),
+    signatures: nominationSigners(office, contest.date),
     alternatives: inLieu(office, contest.date),
     whereToFile: computed('the county elections official', FILED_WITH_COUNTY),
   };
@@ -902,16 +1019,52 @@ function superiorCourtTracks(office: OfficeRef, contest: ContestRef): readonly T
 }
 
 function districtWindow(contest: ContestRef): TrackOut {
-  const closesOn = daysBefore(contest.date, 88);
+  const after2026 = contest.date >= LAW_2027_FROM;
+  const declaration = after2026 ? DISTRICT_DECLARATION_2027 : DISTRICT_DECLARATION;
+  const withdrawal = after2026 ? DISTRICT_WITHDRAWAL_2027 : DISTRICT_WITHDRAWAL;
+  const unrolled = daysBefore(contest.date, after2026 ? 95 : 88);
+  const closesOn = roll(unrolled, 'next_business_day', holidays(yearOf(unrolled)));
   return {
-    ...emptyTrack('nonpartisan', computed(closesOn, DISTRICT_DECLARATION)),
-    opensOn: computed(daysBefore(contest.date, 113), DISTRICT_DECLARATION),
-    closesTime: computed('17:00', DISTRICT_DECLARATION),
+    ...emptyTrack('nonpartisan', computed(closesOn, declaration)),
+    opensOn: computed(daysBefore(contest.date, after2026 ? 120 : 113), declaration),
+    closesTime: computed('17:00', declaration),
     // Uniform District Election Law (§ 10510) declarations carry no filing fee or signatures.
-    fee: computed({ kind: 'none' }, DISTRICT_DECLARATION),
-    signatures: computed({ kind: 'none' }, DISTRICT_DECLARATION),
-    whereToFile: computed('the county elections official', DISTRICT_DECLARATION),
-    withdrawalDeadline: computed(closesOn, DISTRICT_WITHDRAWAL),
+    fee: computed({ kind: 'none' }, declaration),
+    signatures: computed({ kind: 'none' }, declaration),
+    whereToFile: computed('the county elections official', declaration),
+    withdrawalDeadline: computed(closesOn, withdrawal),
+  };
+}
+
+function schoolWindow(contest: ContestRef): TrackOut {
+  const after2026 = contest.date >= LAW_2027_FROM;
+  const declaration = after2026 ? SCHOOL_DECLARATION_2027 : SCHOOL_DECLARATION;
+  const district = after2026 ? DISTRICT_DECLARATION_2027 : DISTRICT_DECLARATION;
+  const withdrawal = after2026 ? DISTRICT_WITHDRAWAL_2027 : DISTRICT_WITHDRAWAL;
+  const unrolled = daysBefore(contest.date, after2026 ? 95 : 88);
+  const closesOn = roll(unrolled, 'next_business_day', holidays(yearOf(unrolled)));
+  return {
+    ...emptyTrack('nonpartisan', computed(closesOn, declaration)),
+    opensOn: computed(daysBefore(contest.date, after2026 ? 120 : 113), declaration),
+    closesTime: computed('17:00', district),
+    fee: computed({ kind: 'none' }, district),
+    signatures: computed({ kind: 'none' }, district),
+    whereToFile: computed('the county elections official', district),
+    withdrawalDeadline: computed(closesOn, withdrawal),
+  };
+}
+
+function cityWindow(contest: ContestRef): TrackOut {
+  const after2026 = contest.date >= LAW_2027_FROM;
+  const nomination = after2026 ? CITY_NOMINATION_2027 : CITY_NOMINATION;
+  const unrolled = daysBefore(contest.date, after2026 ? 95 : 88);
+  const closesOn = roll(unrolled, 'next_business_day', holidays(yearOf(unrolled)));
+  return {
+    ...emptyTrack('nonpartisan', computed(closesOn, nomination)),
+    opensOn: computed(daysBefore(contest.date, after2026 ? 120 : 113), nomination),
+    fee: null,
+    signatures: null,
+    whereToFile: computed('the city elections official', nomination),
   };
 }
 
@@ -931,12 +1084,16 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
       if (contest.kind === 'primary') {
         return [primaryWindow(office, contest, 'nonpartisan', false), writeIn(office, contest)];
       }
-      if (
-        contest.kind === 'general' &&
-        (office.jurisdictionKind === 'special_district' ||
-          office.jurisdictionKind === 'school_district')
-      ) {
-        return [districtWindow(contest), writeIn(office, contest)];
+      if (contest.kind === 'general') {
+        if (office.jurisdictionKind === 'special_district') {
+          return [districtWindow(contest), writeIn(office, contest)];
+        }
+        if (office.jurisdictionKind === 'school_district') {
+          return [schoolWindow(contest), writeIn(office, contest)];
+        }
+        if (office.jurisdictionKind === 'city') {
+          return [cityWindow(contest), writeIn(office, contest)];
+        }
       }
       return [];
     case JUDICIAL_TRACKS:
@@ -1011,8 +1168,26 @@ const H_KING = holidayCitation(
 );
 const H_LINCOLN = holidayCitation('6700', '(5)February 12, known as “Lincoln Day.”');
 const H_FEBRUARY = holidayCitation('6700', '(6)The third Monday in February.');
-const H_FARMWORKERS = holidayCitation('6700', '(7)March 31, known as “Farmworkers Day.”');
-const H_GENOCIDE = holidayCitation('6700', '(8)April 24, known as “Genocide Remembrance Day.”');
+const H_FARMWORKERS = statute(
+  'GOV',
+  '6700',
+  '(7)March 31, known as “Farmworkers Day.”',
+  HOLIDAY_TEXT_FROM,
+  LAW_2026_TO,
+);
+const H_FARMWORKERS_2027 = statute(
+  'GOV',
+  '6700',
+  'April 10, known as “Farmworkers Day.”',
+  LAW_2027_FROM,
+);
+const H_SYLVIA_MENDEZ_2027 = statute(
+  'GOV',
+  '6700',
+  'April 14, known as “Sylvia Mendez Day.”',
+  LAW_2027_FROM,
+);
+const H_GENOCIDE = holidayCitation('6700', 'April 24, known as “Genocide Remembrance Day.”');
 const H_MAY = holidayCitation('6700', '(10)The last Monday in May.');
 const H_JUNETEENTH = holidayCitation('6700', '(11)June 19, known as “Juneteenth.”');
 const H_JULY = holidayCitation('6700', '(12)July 4.');
@@ -1038,9 +1213,18 @@ const H_DAY_AFTER: Citation = statute(
   'For purposes of this section, the Friday in November immediately after Thanksgiving Day shall be considered a holiday.',
   '1995-01-01',
 );
-const H_SUNDAY_RULE = holidayCitation(
+const H_SUNDAY_RULE = statute(
+  'GOV',
   '6701',
   '(a)If January 1, February 12, March 31, July 4, September 9, November 11, or December 25 falls upon a Sunday, the Monday following is a holiday.',
+  HOLIDAY_TEXT_FROM,
+  LAW_2026_TO,
+);
+const H_SUNDAY_RULE_2027 = statute(
+  'GOV',
+  '6701',
+  '(a)If January 1, February 12, April 10, July 4, September 9, November 11, or December 25 falls upon a Sunday, the Monday following is a holiday.',
+  LAW_2027_FROM,
 );
 const H_VETERANS_SATURDAY = holidayCitation(
   '6701',
@@ -1058,11 +1242,12 @@ function fixedHoliday(
   day: number,
   name: string,
   citation: Citation,
+  sundayRule: Citation = year >= 2027 ? H_SUNDAY_RULE_2027 : H_SUNDAY_RULE,
 ): Holiday[] {
   const date = dateIn(year, month, day);
   const out: Holiday[] = [{ date, name, citation }];
   if (weekdayOf(date) === SUNDAY) {
-    out.push({ date: addDays(date, 1), name: `${name} (observed)`, citation: H_SUNDAY_RULE });
+    out.push({ date: addDays(date, 1), name: `${name} (observed)`, citation: sundayRule });
   }
   return out;
 }
@@ -1095,7 +1280,12 @@ function holidays(year: number): HolidayCalendar {
       name: 'Third Monday in February',
       citation: H_FEBRUARY,
     },
-    ...fixedHoliday(year, 3, 31, 'Farmworkers Day', H_FARMWORKERS),
+    ...(year >= 2027
+      ? [
+          ...fixedHoliday(year, 4, 10, 'Farmworkers Day', H_FARMWORKERS_2027),
+          { date: dateIn(year, 4, 14), name: 'Sylvia Mendez Day', citation: H_SYLVIA_MENDEZ_2027 },
+        ]
+      : fixedHoliday(year, 3, 31, 'Farmworkers Day', H_FARMWORKERS)),
     { date: dateIn(year, 4, 24), name: 'Genocide Remembrance Day', citation: H_GENOCIDE },
     { date: nthWeekdayOfMonth(year, 5, MONDAY, -1), name: 'Last Monday in May', citation: H_MAY },
     { date: dateIn(year, 6, 19), name: 'Juneteenth', citation: H_JUNETEENTH },
@@ -1142,6 +1332,7 @@ function note(lawCode: 'ELEC' | 'GOV', section: string, quote: string): Note {
 }
 
 const DELIVERED_WITH_DECLARATION = note('ELEC', '8020(b)', NOMINATION_WINDOW.quote);
+const DELIVERED_WITH_DECLARATION_2027 = note('ELEC', '8020(b)', NOMINATION_WINDOW_2027.quote);
 const DECLARATION_AND_PAPERS = note(
   'ELEC',
   '8020(a)',
@@ -1149,6 +1340,14 @@ const DECLARATION_AND_PAPERS = note(
 );
 const FEE_AT_FORMS = note('ELEC', '8105(a)', FILED_WITH_COUNTY.quote);
 const DISTRICT_DECLARATION_NOTE = note('ELEC', '10510(a)', DISTRICT_DECLARATION.quote);
+const DISTRICT_DECLARATION_NOTE_2027 = note('ELEC', '10510(a)', DISTRICT_DECLARATION_2027.quote);
+const SCHOOL_DECLARATION_NOTE_2027 = note('ELEC', '10603(a)', SCHOOL_DECLARATION_2027.quote);
+const CITY_DECLARATION_NOTE_2027 = note('ELEC', '10220', CITY_NOMINATION_2027.quote);
+const CONSOLIDATED_DECLARATION_NOTE_2027 = note(
+  'ELEC',
+  '10407(a)',
+  CONSOLIDATED_NOMINATION_2027.quote,
+);
 const VOTER_NOMINATED_LINE: Note = {
   quote:
     '(a)A voter-nomination primary election shall be conducted to select the candidates for congressional and state elective offices in California. All voters may vote at a voter-nominated primary election for any candidate for congressional and state elective office without regard to the political party preference disclosed by the candidate or the voter, provided that the voter is otherwise qualified to vote for candidates for the office in question.',
@@ -1223,13 +1422,24 @@ function template(validFrom: IsoDate, changes: StepChanges, committee: boolean):
   };
 }
 
-function only(t: RunPlanTemplate): RunPlanTable[number]['versions'] {
-  return [{ validFrom: t.validFrom, validTo: null, rule: t }];
+function versioned2027(
+  before: RunPlanTemplate,
+  after: RunPlanTemplate,
+): RunPlanTable[number]['versions'] {
+  return [
+    { validFrom: before.validFrom, validTo: LAW_2026_TO, rule: before },
+    { validFrom: after.validFrom, validTo: null, rule: after },
+  ];
 }
 
 /** The nomination papers are delivered with the declaration, so signatures are due when the window closes. */
 const PRIMARY_CHANGES: StepChanges = {
   collect_signatures: { note: DELIVERED_WITH_DECLARATION, anchor: 'closes_on' },
+  prepare_declaration: { note: DECLARATION_AND_PAPERS },
+  pay_filing_fee: { note: FEE_AT_FORMS },
+};
+const PRIMARY_CHANGES_2027: StepChanges = {
+  collect_signatures: { note: DELIVERED_WITH_DECLARATION_2027, anchor: 'closes_on' },
   prepare_declaration: { note: DECLARATION_AND_PAPERS },
   pay_filing_fee: { note: FEE_AT_FORMS },
 };
@@ -1243,17 +1453,24 @@ const NOMINATION_PERIOD_NOTE = guideNote(
   'Cal. Elections Code § 8020',
 );
 const NOMINATION_PERIOD_CITATION = 'Cal. Elections Code § 8020';
-/** The nomination papers and the declaration of candidacy are due on the 88th day before the primary. */
+/** The nomination papers and the declaration of candidacy are due on the 88th day before 2027, 95th from 2027. */
 const AT_NOMINATION_CLOSE = {
   note: NOMINATION_PERIOD_NOTE,
   anchor: 'election_date',
   offsetDays: -88,
   ruleCitation: NOMINATION_PERIOD_CITATION,
 } as const;
+const AT_NOMINATION_CLOSE_2027 = {
+  note: DELIVERED_WITH_DECLARATION_2027,
+  anchor: 'election_date',
+  offsetDays: -95,
+  ruleCitation: 'Cal. Elections Code § 8020(b)',
+} as const;
 
 /**
  * A superior court candidate declares intention and pays the fee by the track's close (the 118th
- * day), then delivers the nomination papers and the declaration of candidacy by the 88th day.
+ * day before 2027, 125th from 2027), then delivers the nomination papers and the declaration of
+ * candidacy by the 88th day (95th from 2027).
  */
 const SUPERIOR_COURT_CHANGES: StepChanges = {
   collect_signatures: AT_NOMINATION_CLOSE,
@@ -1268,6 +1485,14 @@ const SUPERIOR_COURT_CHANGES: StepChanges = {
   },
   file_paperwork: AT_NOMINATION_CLOSE,
 };
+const SUPERIOR_COURT_CHANGES_2027: StepChanges = {
+  collect_signatures: AT_NOMINATION_CLOSE_2027,
+  prepare_declaration: {
+    note: note('ELEC', '8023(a)', INTENTION_2027.citation.quote),
+  },
+  pay_filing_fee: SUPERIOR_COURT_CHANGES.pay_filing_fee,
+  file_paperwork: AT_NOMINATION_CLOSE_2027,
+};
 
 export const CA_RUN_PLANS: RunPlanTable = [
   // A county central committee member is a party officer, not a candidate for elective office under
@@ -1275,13 +1500,14 @@ export const CA_RUN_PLANS: RunPlanTable = [
   {
     officeTypes: ['party-committee'],
     tracks: ['party_primary'],
-    versions: only(template(NOMINATION_TEXT_FROM, PRIMARY_CHANGES, false)),
+    versions: versioned2027(
+      template(NOMINATION_TEXT_FROM, PRIMARY_CHANGES, false),
+      template(LAW_2027_FROM, PRIMARY_CHANGES_2027, false),
+    ),
   },
-  // District and school offices file a declaration under § 10510; no nomination papers are named there.
+  // Special district offices file a declaration under § 10510; no nomination papers are named there.
   {
     officeTypes: [
-      'school-board',
-      'community-college-board',
       'water-district-board',
       'hospital-district-board',
       'fire-district-board',
@@ -1289,13 +1515,44 @@ export const CA_RUN_PLANS: RunPlanTable = [
       'soil-water-conservation-board',
       'transit-board',
       'public-power-board',
-      'city-council',
-      'mayor',
-      'city-officer',
     ],
     tracks: ['nonpartisan'],
-    versions: only(
+    versions: versioned2027(
       template('2005-07-19', { prepare_declaration: { note: DISTRICT_DECLARATION_NOTE } }, true),
+      template(
+        LAW_2027_FROM,
+        { prepare_declaration: { note: DISTRICT_DECLARATION_NOTE_2027 } },
+        true,
+      ),
+    ),
+  },
+  // School and community college boards file under § 10603 (120 to 95 days from 2027).
+  {
+    officeTypes: ['school-board', 'community-college-board'],
+    tracks: ['nonpartisan'],
+    versions: versioned2027(
+      template('2005-07-19', { prepare_declaration: { note: DISTRICT_DECLARATION_NOTE } }, true),
+      template(
+        LAW_2027_FROM,
+        { prepare_declaration: { note: SCHOOL_DECLARATION_NOTE_2027 } },
+        true,
+      ),
+    ),
+  },
+  // Municipal offices nominate under §§ 10220 and 10407 (120 to 95 days from 2027).
+  {
+    officeTypes: ['city-council', 'mayor', 'city-officer'],
+    tracks: ['nonpartisan'],
+    versions: versioned2027(
+      template('2005-07-19', { prepare_declaration: { note: DISTRICT_DECLARATION_NOTE } }, true),
+      template(
+        LAW_2027_FROM,
+        {
+          prepare_declaration: { note: CITY_DECLARATION_NOTE_2027 },
+          file_paperwork: { note: CONSOLIDATED_DECLARATION_NOTE_2027 },
+        },
+        true,
+      ),
     ),
   },
   // The county offices, the county superintendent of schools and the appellate courts are
@@ -1315,10 +1572,15 @@ export const CA_RUN_PLANS: RunPlanTable = [
       'state-appellate-judge',
     ],
     tracks: ['nonpartisan'],
-    versions: only(
+    versions: versioned2027(
       template(
         NOMINATION_TEXT_FROM,
         { ...PRIMARY_CHANGES, choose_ballot_line: { note: NONPARTISAN_OFFICE_LINE } },
+        true,
+      ),
+      template(
+        LAW_2027_FROM,
+        { ...PRIMARY_CHANGES_2027, choose_ballot_line: { note: NONPARTISAN_OFFICE_LINE } },
         true,
       ),
     ),
@@ -1326,15 +1588,23 @@ export const CA_RUN_PLANS: RunPlanTable = [
   {
     officeTypes: ['trial-judge'],
     tracks: ['nonpartisan'],
-    versions: only(template(INTENTION_GUIDE_FROM, SUPERIOR_COURT_CHANGES, true)),
+    versions: versioned2027(
+      template(INTENTION_GUIDE_FROM, SUPERIOR_COURT_CHANGES, true),
+      template(LAW_2027_FROM, SUPERIOR_COURT_CHANGES_2027, true),
+    ),
   },
   {
     officeTypes: ['state-education-board'],
     tracks: ['nonpartisan'],
-    versions: only(
+    versions: versioned2027(
       template(
         NOMINATION_TEXT_FROM,
         { ...PRIMARY_CHANGES, choose_ballot_line: { note: NONPARTISAN_OFFICE_LINE } },
+        true,
+      ),
+      template(
+        LAW_2027_FROM,
+        { ...PRIMARY_CHANGES_2027, choose_ballot_line: { note: NONPARTISAN_OFFICE_LINE } },
         true,
       ),
     ),
@@ -1342,10 +1612,15 @@ export const CA_RUN_PLANS: RunPlanTable = [
   {
     officeTypes: 'all',
     tracks: ['nonpartisan'],
-    versions: only(
+    versions: versioned2027(
       template(
         NOMINATION_TEXT_FROM,
         { ...PRIMARY_CHANGES, choose_ballot_line: { note: VOTER_NOMINATED_LINE } },
+        true,
+      ),
+      template(
+        LAW_2027_FROM,
+        { ...PRIMARY_CHANGES_2027, choose_ballot_line: { note: VOTER_NOMINATED_LINE } },
         true,
       ),
     ),

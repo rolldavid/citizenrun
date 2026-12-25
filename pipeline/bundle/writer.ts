@@ -122,11 +122,14 @@ import {
   applyPlausibility,
   applyPrecinctRamp,
   deriveFitsDayJob,
+  emitBundleDirectoryFunnelLogs,
   freshenRows,
   mergeFacts,
   mergedValueOf,
   previousPrecincts,
+  previousStateHolderCounts,
   readFieldReportMerge,
+  summarizeBundleDirectoryFunnel,
 } from './merge.ts';
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
@@ -562,6 +565,10 @@ export async function runBundle(
     return { status: 'stopped', reason, failed };
   };
   const checks: ManifestCheck[] = [];
+  // The step the run is in, so a run that ends on a bare error still says where it was.
+  const enter = (step: string): void => {
+    ctx.log.info('bundle.step', { step });
+  };
 
   // Validate any explicit --withhold list strictly against WITHHOLDABLE before doing work.
   const cliWithhold: WithholdableFile[] = [];
@@ -585,6 +592,7 @@ export async function runBundle(
   }
 
   // 1. Rules fixtures.
+  enter('rules_fixtures');
   if (opts.kind === 'full') {
     const rules = await deps.runRulesFixtures(root);
     if (!rules.passed) return stop('rules_fixtures', ['rules_fixtures']);
@@ -596,12 +604,14 @@ export async function runBundle(
   }
 
   // 2. The deployed loader's revision.
+  enter('loader');
   const loader = await readLoader(ctx, deps.writerRevision);
   if (loader.kind === 'missing') return stop('loader_missing', []);
   if (loader.kind === 'too_old') return stop('loader_too_old', []);
 
   // 3. Stages 3, 4 and 5 for every state with a template, then PIPE-derived over their outputs
   // (D-945); then the inputs.
+  enter('state_stages');
   const failed: string[] = [];
   const templateStates = await deps.templateStates();
   if (opts.kind === 'full') {
@@ -675,6 +685,7 @@ export async function runBundle(
 
   // 4. Assembly, deadline notices, facts (stage 6's among them), freshness, "keeps a day job?"
   // and plausibility, per state.
+  enter('assembly');
   // The precinct ramp first (PIPE-precincts): each state's precinct or county form of its seats.
   const ramped = applyPrecinctRamp(
     assemble(inputs, ctx.today),
@@ -765,6 +776,21 @@ export async function runBundle(
     powerPhrases: assembled.powerPhrases,
     searchSynonyms: assembled.searchSynonyms,
   });
+  const acceptedLoads = opts.kind === 'full' ? await currentLoads(ctx.bucket, deps.clock) : null;
+  if (opts.kind === 'full') {
+    const previousHolders = await previousStateHolderCounts(ctx, { loads: acceptedLoads });
+    const bundleFunnel = summarizeBundleDirectoryFunnel({
+      states: states.map((state) => ({
+        state: state.state,
+        offices: state.rows.offices,
+        officeholders: state.rows.officeholders,
+        directoryFunnel: stateInputs.get(state.state)?.local?.directory_funnel ?? [],
+      })),
+      rampDroppedOffices: ramped.droppedOffices,
+      previousHolders,
+    });
+    emitBundleDirectoryFunnelLogs(ctx.log, bundleFunnel);
+  }
   const ms = states.find((state) => state.state === 'MS')?.rows;
   const uploadable = distributableForms(
     rows.forms,
@@ -804,6 +830,7 @@ export async function runBundle(
   }
 
   // 5. Personal data, integrity and stage 1's checks.
+  enter('checks');
   const geometryIndex = new Map<string, BGeometry>();
   for (const list of assembled.geometry.values()) {
     for (const row of list) geometryIndex.set(row.source_key, row);
@@ -838,6 +865,7 @@ export async function runBundle(
 
   // 6. Slugs. A person the registry holds keeps its registered slug whatever its name now gives
   // (PIPE-slugs); then the check. A geometry bundle publishes no office, so it registers no slug.
+  enter('slugs');
   const registered = keepRegisteredSlugs(rows.people, await loadSlugRegistry(ctx.bucket, 'people'));
   rows.people = registered.rows;
   ctx.log.info('bundle.person_slugs_kept', { kept: registered.kept });
@@ -858,6 +886,7 @@ export async function runBundle(
   };
 
   // 7. Geometry.
+  enter('geometry');
   const current = await currentManifest(ctx, 'geometry');
   const plan = planGeometry(assembled.geometry, assembled.zipCentroids, current);
   let geometryVersion: string | null = current?.version ?? null;
@@ -921,6 +950,7 @@ export async function runBundle(
   }
 
   // 8 and 9. The full bundle's files, ATTRIBUTION.md, coverage, then its manifest.
+  enter('files');
   const fileRows: Record<string, number> = {};
   let fullManifest: BundleManifest | null = null;
   if (opts.kind === 'full') {
@@ -1231,8 +1261,7 @@ export async function runBundle(
     });
     fullManifest = manifest;
     if (!opts.dryRun) {
-      const accepted = await currentLoads(ctx.bucket, deps.clock);
-      adviseOnShrink(ctx, accepted, manifest.files);
+      adviseOnShrink(ctx, acceptedLoads, manifest.files);
     }
     await write(
       bucketKeys.bundleFile(fullVersion, ATTRIBUTION_FILE),
@@ -1256,6 +1285,7 @@ export async function runBundle(
     artifactDir === null || fullManifest === null ? null : await currentManifest(ctx, 'full');
 
   // 10. Pointers last: geometry first, then full.
+  enter('pointers');
   if (!opts.dryRun) {
     if (geometryWritten && geometryVersion !== null) {
       await ctx.bucket.putJson(

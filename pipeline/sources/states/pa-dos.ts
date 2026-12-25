@@ -399,6 +399,8 @@ export const paDosProfile: StateAdapterProfile = {
   nameFormat: 'last_first',
   stateNameTokens: ['PENNSYLVANIA', 'PENNA', 'PENN', 'PA'],
   datasets: [PA_DATASET_ID],
+  // No purposeClasses or payeeEntityClasses: expense files carry EXPDESC text only (mapped via
+  // spending-purposes.yaml) and no payee entity type, so payees stay unclassified.
 };
 
 // ---------------------------------------------------------------------------------------------

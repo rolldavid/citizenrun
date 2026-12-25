@@ -157,6 +157,7 @@ async function summaryRow(
     viewerId,
     singleIssueId,
     todayPagoPago: TODAY,
+    now: new Date(`${TODAY}T20:00:00.000Z`),
   });
   if (row === undefined) {
     throw new Error('The office summary query returned no row.');
@@ -331,6 +332,7 @@ describe('officeSummaryRows featured officeholder and live bodies', () => {
       viewerId: null,
       singleIssueId: null,
       todayPagoPago: TODAY_PAGO_PAGO,
+      now: new Date(`${TODAY_PAGO_PAGO}T20:00:00.000Z`),
     });
     if (row === undefined) {
       throw new Error('The office summary query returned no row.');

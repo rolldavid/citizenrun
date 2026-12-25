@@ -382,7 +382,10 @@ describe('Vermont, the merged template', () => {
       'Chittenden County Assistant Judge',
       'Chittenden County Probate Judge',
     ]) {
-      expect(datesOf(counties, CHITTENDEN_COUNTY, title), title).toEqual(ELECTED_2026);
+      expect(datesOf(counties, CHITTENDEN_COUNTY, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     expect(datesOf(counties, CHITTENDEN_COUNTY, 'Chittenden County High Bailiff')).toEqual([
       ...ELECTED_2026,

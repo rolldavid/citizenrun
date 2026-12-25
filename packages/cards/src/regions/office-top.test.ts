@@ -1,9 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { G, Image, Path, Rect } from '@citizenrun/cards/primitives';
-import { RUN_AGAINST_FIXTURES } from '../__fixtures__/office.fixtures.ts';
+import {
+  FEED_RUN_AGAINST_FIXTURES,
+  RUN_AGAINST_FIXTURES,
+} from '../__fixtures__/office.fixtures.ts';
 import { CANVAS, PHOTO_BOX } from '../canvas.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
 import { layoutBigNumber } from './big-number.tsx';
+import { layoutKicker } from './kicker.tsx';
 import { layoutOfficeTop, OfficeTopRegion } from './office-top.tsx';
 import type { StickerPlacement } from './office-top.tsx';
 import { COLORS, LABEL, MEDIUM, modelOf, REGULAR } from './testing/support.ts';
@@ -118,6 +122,27 @@ describe('the office top', () => {
       OfficeTopRegion({ model: known.top, capTop: 540, colors: COLORS, gradientId: 'g' }),
     );
     expect(linesOf(drawn).map((line) => line.text)).not.toContain('Carol Wynn');
+  });
+
+  it('two lines that read as one sentence are drawn together or not at all', () => {
+    const ended = {
+      ...known.top,
+      holder: {
+        line1: 'Term ended',
+        line2: 'successor not confirmed',
+        together: true as const,
+      },
+    };
+    expect(layoutOfficeTop(ended, 590).holder).toEqual({ line1: null, line2: null });
+    // A sticker stands in the first line's place: the second would mean nothing under it.
+    expect(layoutOfficeTop(ended, Infinity, { x: 66, y: 478, text: 'NOBODY RAN' }).holder).toEqual({
+      line1: null,
+      line2: null,
+    });
+    expect(layoutOfficeTop(ended, Infinity).holder).toEqual({
+      line1: { text: 'Term ended', baseline: 512 },
+      line2: { text: 'successor not confirmed', baseline: 560 },
+    });
   });
 
   it('four lines drop the holder', () => {
@@ -241,6 +266,22 @@ describe('the office top', () => {
     const layout = layoutOfficeTop({ ...known.top, place: '' }, Infinity);
     expect(layout.place).toEqual({ lines: [], baselines: [] });
     expect(layout.election.baseline).toBe(382.5);
+  });
+
+  it('a photo stands under a kicker that would reach it', () => {
+    const longest = modelOf(FEED_RUN_AGAINST_FIXTURES.longestKickerAndSticker.data).top;
+    expect(longest.kicker.issueId).toBe('corporate-subsidies');
+    const photoHref = 'https://media.example/p.jpg';
+    const label = layoutKicker(longest.kicker, true).label;
+    expect(label.x + label.width).toBeGreaterThan(PHOTO_BOX.x);
+    const { photo } = layoutOfficeTop({ ...longest, photoHref }, knownCapTop);
+    expect(photo?.box).toEqual({ ...PHOTO_BOX, y: 126, height: 440 });
+    expect(photo?.box.y).toBeGreaterThan(label.baseline);
+    // The foot stays over the figure tile, and the keyline follows the box.
+    expect((photo?.box.y ?? 0) + (photo?.box.height ?? 0)).toBe(PHOTO_BOX.y + PHOTO_BOX.height);
+    expect(photo?.keyline).toMatchObject({ y: 127.5, height: 437 });
+    // A kicker that ends before the photo leaves it where it was.
+    expect(layoutOfficeTop({ ...known.top, photoHref }, knownCapTop).photo?.box).toEqual(PHOTO_BOX);
   });
 
   it('a photo replaces the art, with round corners and a keyline', () => {

@@ -361,7 +361,7 @@ describe('Maine counties family rules', () => {
         office: office(CUMBERLAND_SHERIFF, 'cert'),
         contest: GENERAL_2026,
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('no computed 2028 date in a fixture', () => {

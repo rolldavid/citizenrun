@@ -6,4 +6,5 @@ import type { FieldMeta } from './fieldMeta.ts';
 export type OfficeDetailOfficeholdersItemFieldMeta = {
   since?: FieldMeta;
   termEnd?: FieldMeta;
+  termEndedOn?: FieldMeta;
 };

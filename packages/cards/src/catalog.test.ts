@@ -302,11 +302,14 @@ const FACES: readonly FaceRow[] = [
       'cards:preview.filedFor',
       'cards:preview.won',
       'cards:preview.holds',
+      'cards:preview.held',
       'cards:preview.publicRecords',
     ],
     faces: ['regular'],
     upper: false,
   },
+  { keys: ['cards:preview.termEnded', 'cards:preview.ended'], faces: ['regular'], upper: false },
+  { keys: ['cards:preview.notConfirmed'], faces: ['medium'], upper: false },
   { keys: ['cards:preview.defaultTitle'], faces: ['title'], upper: false },
   {
     keys: [

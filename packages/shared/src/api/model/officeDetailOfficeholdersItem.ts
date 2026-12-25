@@ -24,6 +24,11 @@ export type OfficeDetailOfficeholdersItem = {
    */
   termEnd: string | null;
   fieldMeta: OfficeDetailOfficeholdersItemFieldMeta;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  termEndedOn: string | null;
   /** @nullable */
   seatUpNext: boolean | null;
   /** @nullable */

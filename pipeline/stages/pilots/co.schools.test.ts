@@ -335,13 +335,16 @@ describe('CO school and education boards', () => {
     const generalOf = (label: string) =>
       generals(regent(label)?.slug ?? '').filter((d) => d.endsWith('general'));
     for (const n of [2, 6, 7]) {
-      expect(generalOf(`Congressional District ${String(n)}`)).toEqual(['2026-11-03 general']);
+      expect(generalOf(`Congressional District ${String(n)}`)).toEqual([
+        '2026-11-03 general',
+        '2032-11-02 general',
+      ]);
     }
     for (const n of [1, 4, 8]) {
       expect(generalOf(`Congressional District ${String(n)}`)).toEqual(['2028-11-07 general']);
     }
     for (const label of ['Congressional District 3', 'Congressional District 5', 'At Large']) {
-      expect(generalOf(label), label).toEqual([]);
+      expect(generalOf(label), label).toEqual(['2030-11-05 general']);
     }
   });
 });

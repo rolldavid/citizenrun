@@ -238,10 +238,22 @@ describe('Hawaii, the merged template', () => {
   it('statewide: the state unit and its elections', () => {
     const r = family('statewide');
     expect(rows(r, STATE)).toEqual([...STATE_ROWS].sort(byTitle));
-    expect(datesOf(r, STATE, 'Governor of Hawaii')).toEqual(PARTISAN_2026);
-    expect(datesOf(r, STATE, 'Lieutenant Governor of Hawaii')).toEqual(PARTISAN_2026);
-    expect(datesOf(r, STATE, `${TRUSTEE}, Oahu Resident`)).toEqual(NONPARTISAN_2026);
-    expect(datesOf(r, STATE, `${TRUSTEE}, At-Large`, 3)).toEqual(NONPARTISAN_2026);
+    expect(datesOf(r, STATE, 'Governor of Hawaii')).toEqual([
+      ...PARTISAN_2026,
+      ['2030-11-05', 'general', null],
+    ]);
+    expect(datesOf(r, STATE, 'Lieutenant Governor of Hawaii')).toEqual([
+      ...PARTISAN_2026,
+      ['2030-11-05', 'general', null],
+    ]);
+    expect(datesOf(r, STATE, `${TRUSTEE}, Oahu Resident`)).toEqual([
+      ...NONPARTISAN_2026,
+      ['2030-08-10', 'primary', null],
+    ]);
+    expect(datesOf(r, STATE, `${TRUSTEE}, At-Large`, 3)).toEqual([
+      ...NONPARTISAN_2026,
+      ['2030-08-10', 'primary', null],
+    ]);
     expect(datesOf(r, STATE, `${TRUSTEE}, Molokai Resident`)).toEqual(NONPARTISAN_2028);
     expect(datesOf(r, STATE, `${TRUSTEE}, At-Large`, 1)).toEqual(NONPARTISAN_2028);
     expect(
@@ -302,7 +314,10 @@ describe('Hawaii, the merged template', () => {
       ...NONPARTISAN_2026,
       ...NONPARTISAN_2028,
     ]);
-    expect(datesOf(r, MAUI_COUNTY, 'Maui County Mayor')).toEqual(NONPARTISAN_2026);
+    expect(datesOf(r, MAUI_COUNTY, 'Maui County Mayor')).toEqual([
+      ...NONPARTISAN_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(datesOf(r, KAUAI_COUNTY, 'Kauai County Prosecuting Attorney')).toEqual(NONPARTISAN_2028);
   });
 
@@ -337,9 +352,10 @@ describe('Hawaii, the merged template', () => {
     expect(datesOf(r, HONOLULU, 'Prosecuting Attorney of the City and County of Honolulu')).toEqual(
       NONPARTISAN_2028,
     );
-    expect(datesOf(r, HONOLULU, 'Honolulu City Council Member, District II')).toEqual(
-      NONPARTISAN_2026,
-    );
+    expect(datesOf(r, HONOLULU, 'Honolulu City Council Member, District II')).toEqual([
+      ...NONPARTISAN_2026,
+      ['2030-08-10', 'primary', null],
+    ]);
     expect(datesOf(r, HONOLULU, 'Honolulu City Council Member, District III')).toEqual(
       NONPARTISAN_2028,
     );

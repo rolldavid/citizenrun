@@ -3,6 +3,7 @@ import type { CardContext } from '@citizenrun/cards';
 import {
   FIELD_REPORT_FIELDS,
   assertNever,
+  contactLinkLabel,
   daysUntil,
   filingWindowState,
   formatCompact,
@@ -13,6 +14,7 @@ import {
   isAbout,
   partyLabel,
   roundDiv,
+  termHasRun,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -95,6 +97,7 @@ export type OfficeBlockId =
   | 'results'
   | 'lean'
   | 'holders'
+  | 'links'
   | 'board'
   | 'filing'
   | 'effort'
@@ -261,6 +264,10 @@ export function fieldLabel(field: string, t: TFunction): string {
 /** The name of a field a report can be about (L-field-report-fields). */
 export function reportFieldLabel(field: FieldReportField, t: TFunction): string {
   switch (field) {
+    case 'wrong_person':
+      return t('office:report.wrongPerson');
+    case 'no_longer_in_office':
+      return t('office:report.noLongerInOffice');
     case 'title':
       return fieldLabel('title', t);
     case 'seats':
@@ -872,9 +879,11 @@ export function presentHero(
             kind: 'words',
             title: featured.name,
             line:
-              office.featuredHolderSince === null
-                ? t('office:holder.current')
-                : t('office:holder.since', { year: office.featuredHolderSince.slice(0, 4) }),
+              office.featuredHolderTermEndedOn !== null
+                ? t('common:termEnded')
+                : office.featuredHolderSince === null
+                  ? t('office:holder.current')
+                  : t('office:holder.since', { year: office.featuredHolderSince.slice(0, 4) }),
             testID: OFFICE_TEST_IDS.heroHolder,
           }
         : {
@@ -1807,6 +1816,10 @@ function shownTermEnd(each: HolderDepth | undefined): string | null {
   if (each === undefined) {
     return null;
   }
+  // The mark is the bundle's own statement, and says more than the date the term was to end.
+  if (each.termEndedOn.value !== null) {
+    return each.termEndedOn.value;
+  }
   const { value, proof } = each.termEndsOn;
   const meta = proof?.meta ?? null;
   if (value === null || proof === null || meta === null) {
@@ -1824,6 +1837,16 @@ function shownTermEnd(each: HolderDepth | undefined): string | null {
   return value;
 }
 
+/** The footing of the day `shownTermEnd` gives. */
+function termEndProof(each: HolderDepth): Proof | null {
+  return each.termEndedOn.value === null ? each.termEndsOn.proof : each.termEndedOn.proof;
+}
+
+/** Whether a stated term end is past by the office's own calendar: it is then never said as ahead (D-1111). */
+function termOver(office: OfficeDetail, termEnd: string | null, ctx: CardContext): boolean {
+  return termEnd !== null && termHasRun(termEnd, office.jurisdiction.timezone, ctx.now);
+}
+
 /** The first source of a proof says what it stands behind, where it does not say a value already. */
 function saying(part: FieldProofProps, said: string): FieldProofProps {
   const [own, ...others] = part.sources;
@@ -1838,6 +1861,7 @@ function saying(part: FieldProofProps, said: string): FieldProofProps {
  * least sure of them. Null where none of the three has a proof.
  */
 function holderProof(
+  office: OfficeDetail,
   name: string,
   each: HolderDepth,
   termEnd: string | null,
@@ -1867,11 +1891,14 @@ function holderProof(
       saying(presentFieldProof(holderName, said, each.since.proof, t, ctx, bind, day), said),
     );
   }
-  if (termEnd !== null && each.termEndsOn.proof !== null) {
-    const said = t('office:holder.until', { end: day(termEnd) });
-    parts.push(
-      saying(presentFieldProof(holderName, said, each.termEndsOn.proof, t, ctx, bind, day), said),
-    );
+  const endProof = termEndProof(each);
+  if (termEnd !== null && endProof !== null) {
+    const end = day(termEnd);
+    const said =
+      each.termEndedOn.value !== null || termOver(office, termEnd, ctx)
+        ? t('office:holder.ran', { end })
+        : t('office:holder.until', { end });
+    parts.push(saying(presentFieldProof(holderName, said, endProof, t, ctx, bind, day), said));
   }
   const [first] = parts;
   if (first === undefined) {
@@ -1920,7 +1947,7 @@ function holderSourceLine(
   if (since !== null) {
     metas['since'] = since;
   }
-  const term = termEnd === null ? null : (each.termEndsOn.proof?.meta ?? null);
+  const term = termEnd === null ? null : (termEndProof(each)?.meta ?? null);
   if (term !== null) {
     metas['termEnd'] = term;
   }
@@ -1954,8 +1981,8 @@ function holderSourceLine(
 
 /**
  * One holder as the page words them, in the hero and in "Who holds it" alike (D-944): the party as
- * tags, the year the holder took the seat and the day the term ends on one line, and one note where
- * the sources differ on the party or a date is worked out, disputed or past its target.
+ * tags, the year the holder took the seat and the day the term ends or ran to on one line, and one
+ * note where the sources differ on the party or a date is worked out, disputed or past its target.
  */
 function holderParts(
   office: OfficeDetail,
@@ -1981,30 +2008,47 @@ function holderParts(
   );
   const termEnd = shownTermEnd(each);
   const end = termEnd === null ? null : formatDate(termEnd, ctx.locale, 'medium');
+  const ended = holder.termEndedOn !== null;
+  // A term that ended by law is over on the API's word, whatever this clock says.
+  const over = ended || termOver(office, termEnd, ctx);
   const year = holder.since === null ? null : holder.since.slice(0, 4);
   let line: string;
   if (holder.seatLabel !== null && holder.seatLabel !== '') {
     const seat =
-      year === null
+      year === null || ended
         ? holder.seatLabel
         : t('office:holder.seatSince', {
             seat: holder.seatLabel,
             since: t('office:holder.since', { year }),
           });
-    line = end === null ? seat : t('office:holder.term', { holder: seat, date: end });
+    line =
+      end === null
+        ? seat
+        : over
+          ? t('office:holder.termRan', { holder: seat, date: end })
+          : t('office:holder.term', { holder: seat, date: end });
   } else if (year !== null) {
     line =
       end === null
         ? t('office:holder.since', { year })
-        : t('office:holder.sinceUntil', { since: year, end });
+        : ended
+          ? t('office:holder.tookRan', { since: year, end })
+          : over
+            ? t('office:holder.sinceRan', { since: year, end })
+            : t('office:holder.sinceUntil', { since: year, end });
   } else {
-    line = end === null ? t('office:holder.current') : t('office:holder.until', { end });
+    line =
+      end === null
+        ? t('office:holder.current')
+        : over
+          ? t('office:holder.ran', { end })
+          : t('office:holder.until', { end });
   }
   // One caption for the dates: the term's where the row states it, else the day the seat was taken.
   const mark =
-    presentFactMark(termEnd === null ? null : (each?.termEndsOn.proof ?? null), t, ctx) ??
+    presentFactMark(termEnd === null || each === undefined ? null : termEndProof(each), t, ctx) ??
     presentFactMark(holder.since === null ? null : (each?.since.proof ?? null), t, ctx);
-  const notes = [row.note ?? null, mark?.text ?? null].filter(
+  const notes = [ended ? t('common:termEnded') : null, row.note ?? null, mark?.text ?? null].filter(
     (text): text is string => text !== null,
   );
   return {
@@ -2034,7 +2078,9 @@ export function presentHolders(
       ctx,
     );
     const proof =
-      each === undefined ? null : holderProof(holder.person.name, each, termEnd, t, ctx, page);
+      each === undefined
+        ? null
+        : holderProof(office, holder.person.name, each, termEnd, t, ctx, page);
     const line = each === undefined ? null : holderSourceLine(each, termEnd, t, ctx);
     const retentionNext = each?.retentionNext ?? null;
     return {
@@ -2059,6 +2105,52 @@ export function presentHolders(
             }),
     };
   });
+}
+
+/** One official page of the governing body: its words, the site it opens and where it was read. */
+export type OfficialLink = {
+  key: 'bodyPage' | 'contact';
+  label: string;
+  href: string;
+  host: string;
+  /** "wrencounty.gov. Checked Nov 9."; null where the page sends no proof. */
+  source: string | null;
+  testID: string;
+};
+
+/**
+ * The official pages of the office's governing body (D-1110): its own page, then its contact page
+ * under words that name the government, never the person who holds the office. The API sends each
+ * with its proof only, and no contact page for a judge or a prosecutor. [] where it sends neither.
+ */
+export function presentOfficialLinks(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+): OfficialLink[] {
+  const links: OfficialLink[] = [];
+  const add = (
+    key: OfficialLink['key'],
+    href: string | null,
+    meta: FieldMeta | undefined,
+    label: string,
+  ): void => {
+    const host = sourceDomain(href);
+    if (href !== null && host !== null) {
+      links.push({
+        key,
+        label,
+        href,
+        host,
+        source: meta === undefined ? null : sourceLine(meta, t, ctx),
+        testID: `${OFFICE_TEST_IDS.officialLink}-${key}`,
+      });
+    }
+  };
+  const { bodyPageUrl, contactUrl, fieldMeta } = office;
+  add('bodyPage', bodyPageUrl, fieldMeta.bodyPageUrl, t('office:links.bodyPage'));
+  add('contact', contactUrl, fieldMeta.contactUrl, contactLinkLabel(office.jurisdiction, t));
+  return links;
 }
 
 /** What is known of the board's seats, its majority and its split by party; null for an office that is no board. */

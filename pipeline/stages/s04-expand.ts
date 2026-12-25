@@ -17,7 +17,7 @@ import type { BDistrict, BGeometry, BOffice, BOfficePayYear } from '@citizenrun/
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
-import { loadPrecinctRollout } from '../lib/data-files.ts';
+import { loadPrecinctRollout, loadSpecialElections } from '../lib/data-files.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
 import { FactSchema } from '../lib/facts.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
@@ -48,6 +48,7 @@ import { derivedCycles } from './expand/derived-cycle.ts';
 import { texasWaterAssignments } from './expand/tx-water.ts';
 import { fallbackDistricts } from './expand/districts.ts';
 import { buildElections } from './expand/elections.ts';
+import { buildSpecialElections } from './expand/special-elections.ts';
 import {
   CYCLE_MERGE_COUNTS,
   PAGE_CYCLE_COUNTS,
@@ -359,13 +360,21 @@ async function applyInventory(
   const refBySlug = new Map(output.officeRefs.map((ref) => [ref.slug, ref]));
   const unitOffices = new Map<string, InventoryUnitOffice[]>();
   for (const office of output.offices) {
+    const ref = refBySlug.get(office.slug);
     const list = unitOffices.get(office.jurisdiction_key) ?? [];
     list.push({
       officeTypeId: office.office_type_id,
       placeholder: office.placeholder,
-      fromPlaceholderEntry:
-        office.placeholder && (refBySlug.get(office.slug)?.template_key ?? null) !== null,
+      fromPlaceholderEntry: office.placeholder && (ref?.template_key ?? null) !== null,
       slug: office.slug,
+      templateKey: ref?.template_key ?? null,
+      termYears: office.term_years,
+      termStart: ref?.term_start ?? null,
+      partisan: office.partisan,
+      schedule: ref?.schedule ?? null,
+      trackSet: ref?.track_set ?? null,
+      eligibility: office.eligibility,
+      fieldMeta: office.field_meta,
     });
     unitOffices.set(office.jurisdiction_key, list);
   }
@@ -832,16 +841,45 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,
       });
+      const specialEntries = await loadSpecialElections();
+      const specials = buildSpecialElections({
+        state,
+        entries: specialEntries,
+        refs: [...derived.output.officeRefs, ...knownRefs],
+        offices: derived.output.offices,
+        units: [
+          {
+            key: stateJurisdiction.source_key,
+            name: stateJurisdiction.name,
+            kind: stateJurisdiction.kind,
+          },
+          ...units.map((u) => ({ key: u.key, name: u.name, kind: u.kind })),
+        ],
+        existingElections: derived.output.elections,
+      });
+      const mergedElections =
+        specials.elections.length === 0
+          ? derived.output.elections
+          : bySourceKey([...derived.output.elections, ...specials.elections]);
+      if (specials.matched > 0 || specials.unmatched > 0) {
+        ctx.log.info('expand.special_elections', {
+          state,
+          matched: specials.matched,
+          unmatched: specials.unmatched,
+          added: specials.elections.length,
+          skippedDuplicate: specials.skippedDuplicate,
+        });
+      }
       const receipts: ExtendedCheck[] = [];
       const input: { sha256?: string } = {};
       const checks = await readRuleChecks(ctx, state, {
-        elections: derived.output.elections,
+        elections: mergedElections,
         receipts,
         input,
       });
       const final = {
         ...derived.output,
-        elections: derived.output.elections.map((e) => electionCheck(state, e, checks)),
+        elections: mergedElections.map((e) => electionCheck(state, e, checks)),
       };
       const conflicts = acceptedConflicts(final.conflicts);
       const counts: Record<string, number> = {

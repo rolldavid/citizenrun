@@ -338,13 +338,13 @@ describe('MT statewide family', () => {
       '2026-06-02 primary republican',
       '2026-11-03 general',
     ];
-    expect(dates(`${COMMISSIONER} 1`)).toEqual(commission2026);
-    expect(dates(`${COMMISSIONER} 5`)).toEqual(commission2026);
+    expect(dates(`${COMMISSIONER} 1`)).toEqual([...commission2026, '2030-11-05 general']);
+    expect(dates(`${COMMISSIONER} 5`)).toEqual([...commission2026, '2030-11-05 general']);
     for (const n of [2, 3, 4]) {
       expect(dates(`${COMMISSIONER} ${String(n)}`)).toEqual(executive2028);
     }
     // The clerk was elected in 2024 for six years (3-2-401): next in 2030, outside the window.
-    expect(dates('Clerk of the Montana Supreme Court')).toEqual([]);
+    expect(dates('Clerk of the Montana Supreme Court')).toEqual(['2030-11-05 general']);
   });
 
   it('the 2028 filing tracks', () => {

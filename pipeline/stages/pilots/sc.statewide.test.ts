@@ -241,11 +241,12 @@ describe('SC statewide family', () => {
       if (title.startsWith('Lieutenant')) {
         continue;
       }
-      expect(dates(stateOffice(title).slug), title).toEqual(Y2026);
+      expect(dates(stateOffice(title).slug), title).toEqual([...Y2026, '2030-11-05 general']);
     }
     // The Lieutenant Governor is elected jointly with the Governor at the general only.
     expect(dates(stateOffice('Lieutenant Governor of South Carolina').slug)).toEqual([
       '2026-11-03 general',
+      '2030-11-05 general',
     ]);
     // Every Senate seat in 2024 and 2028; every House district every even year.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:45001').slug)).toEqual(Y2028);

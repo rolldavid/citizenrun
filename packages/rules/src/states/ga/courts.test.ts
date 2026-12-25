@@ -268,6 +268,8 @@ describe('Georgia courts part', () => {
         federalHolidayCalendar('GA'),
       ),
     ).toThrow(RangeError);
-    expect(rules.certificationDate({ office: supreme, contest: general('2026-05-19') })).toBeNull();
+    expect(
+      rules.certificationDate({ office: supreme, contest: general('2026-05-19') }),
+    ).not.toBeNull();
   });
 });

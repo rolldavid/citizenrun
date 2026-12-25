@@ -24,6 +24,8 @@ import {
 import { outcomes, reconcile } from '../ops/collection/feedback.ts';
 import { learn } from '../ops/collection/learning.ts';
 import { LISTING_DATASET } from '../sources/census-gus.ts';
+import { SdHolderRowSchema, linkSdHolders } from '../sources/sd-rosters.ts';
+import type { SdDistrict, SdOffice, SdUnit } from '../sources/sd-rosters.ts';
 import { SOURCE_IDS as CO_SPECIAL_DISTRICT_IDS } from '../sources/state-local-rosters/co-special-district-boards.ts';
 import { localPastHoldersUrl, parseLocalHolders } from '../sources/wikidata-local.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -72,6 +74,7 @@ import {
   directoryRole,
   directoryUnit,
   discoveryCandidates,
+  districtHoldings,
   LOCAL_REQUEST_BUDGET,
   listingEdition,
   localConflictsReportKey,
@@ -79,6 +82,7 @@ import {
   makeS09Local,
   placeDirectoryRows,
   refreshLocalCharters,
+  rosterPageHoldings,
   mergeRosterHolders,
   withRequestBudget,
   withoutContactData,
@@ -1640,7 +1644,14 @@ describe('s09-local roster sources (B4)', () => {
             reads.push(
               c.today === '2026-11-26'
                 ? { kind: 'fetch_error', directory: unavailable, url: R_DIRECTORY }
-                : { ...DIRECTORY, directory: unavailable, rows: [] },
+                : {
+                    ...DIRECTORY,
+                    directory: unavailable,
+                    rows: DIRECTORY.rows.slice(0, 1).map((row) => ({
+                      ...row,
+                      directory: unavailable,
+                    })),
+                  },
             );
           if (wanted.includes(skipped))
             reads.push({ kind: 'terms_refused', directory: skipped, sentence: 'Fixture policy' });
@@ -1874,8 +1885,17 @@ describe('s09-local roster sources (B4)', () => {
               {
                 kind: 'ok',
                 directory: 'co-courts',
-                rows: [],
-                counts: emptyCounts,
+                rows: [
+                  directoryRow({
+                    directory: 'co-courts',
+                    unit: { state: 'CO', name: 'Fixture', kind: 'city', county: null },
+                    unitSite: cityUrl,
+                    sourceUrl: 'https://www.coloradojudicial.gov/courts',
+                    quote: 'Fixture court ' + cityUrl,
+                    readOn: DAY_1.slice(0, 10),
+                  }),
+                ],
+                counts: { documents: 1, rows: 1, holders: 0, droppedContact: 0, unread: 0 },
                 refused: [],
                 failed: [],
                 unreadLines: [],
@@ -3572,6 +3592,178 @@ describe('contact values in roster holdings (D-084)', () => {
     expect(runaway.officeholders).toEqual([]);
     expect(runaway.counts['roster_over_seats']).toBe(46);
   });
+
+  it('resolves a 5-seat board clash by keeping 4 corroborated members plus 1 from the newer list without raising confidence', () => {
+    const board = 'zz-fixture-city-council';
+    const olderChecked = '2026-01-10T12:00:00.000Z';
+    const newerChecked = '2026-06-15T12:00:00.000Z';
+    const oldUrl = 'https://directory.example.gov/boards/fixture';
+    const newUrl = 'https://www.fixturecity.example.gov/council';
+    const makeMember = (
+      first: string,
+      last: string,
+      opts: { kind: 'directory' | 'body_page'; directory?: string; url: string; checkedAt: string },
+    ): RosterHolding =>
+      holding(board, `${first} ${last}`, {
+        kind: opts.kind,
+        ...(opts.directory === undefined ? {} : { directory: opts.directory }),
+        name: `${first} ${last}`,
+        first,
+        last,
+        proof: {
+          source_url: opts.url,
+          quote: `Councilmember ${first} ${last}`,
+          confidence: 'medium',
+          checked_at: opts.checkedAt,
+        },
+      });
+
+    const olderList = [
+      ['Alice', 'Alder'],
+      ['Bob', 'Birch'],
+      ['Carol', 'Cedar'],
+      ['Dave', 'Dogwood'],
+      ['Eve', 'Elm'],
+    ].map(([first, last]) =>
+      makeMember(first ?? '', last ?? '', {
+        kind: 'directory',
+        directory: 'zz-state-dir',
+        url: oldUrl,
+        checkedAt: olderChecked,
+      }),
+    );
+    const newerList = [
+      ['Alice', 'Alder'],
+      ['Bob', 'Birch'],
+      ['Carol', 'Cedar'],
+      ['Dave', 'Dogwood'],
+      ['Frank', 'Fir'],
+    ].map(([first, last]) =>
+      makeMember(first ?? '', last ?? '', {
+        kind: 'body_page',
+        url: newUrl,
+        checkedAt: newerChecked,
+      }),
+    );
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...olderList, ...newerList],
+      seats: new Map([[board, 5]]),
+      derived: [],
+    });
+
+    const peopleByKey = new Map(merged.people.map((p) => [p.source_key, p]));
+    const seatedNames = merged.officeholders
+      .map((row) => peopleByKey.get(row.person_key)?.name)
+      .sort();
+    expect(seatedNames).toEqual([
+      'Alice Alder',
+      'Bob Birch',
+      'Carol Cedar',
+      'Dave Dogwood',
+      'Frank Fir',
+    ]);
+    // Never exceed seats, never raise confidence on a clash, and record conflict cleanly.
+    expect(merged.officeholders).toHaveLength(5);
+    expect(
+      merged.officeholders.every((row) => row.field_meta['person']?.confidence === 'medium'),
+    ).toBe(true);
+    expect(
+      merged.officeholders.every(
+        (row) => row.field_meta['person']?.second_source_url === undefined,
+      ),
+    ).toBe(true);
+    expect(merged.counts['roster_high']).toBe(0);
+    expect(merged.counts['roster_conflict_resolved']).toBe(1);
+    expect(merged.counts['roster_over_seats']).toBe(1);
+    const frankRow = merged.officeholders.find(
+      (row) => peopleByKey.get(row.person_key)?.name === 'Frank Fir',
+    );
+    expect(frankRow?.field_meta['person']?.conflict).toEqual([
+      {
+        value: 'Eve Elm',
+        source_url: oldUrl,
+        quote: 'Councilmember Eve Elm',
+        checked_at: olderChecked,
+      },
+    ]);
+    expect(merged.listed.map((row) => [row.name, row.reason])).toEqual([['Eve Elm', 'over_seats']]);
+    expect(merged.attempts.filter((a) => !a.rejected)).toHaveLength(5);
+    expect(merged.attempts.filter((a) => a.rejected)).toHaveLength(1);
+  });
+
+  it('breaks same-date ties by source authority and coverage, and keeps only intersection on an unbreakable tie', () => {
+    const board = 'zz-fixture-school-board';
+    const sameDate = '2026-06-15T12:00:00.000Z';
+    const makeMember = (
+      first: string,
+      last: string,
+      kind: 'directory' | 'roster_page',
+      url: string,
+      directory?: string,
+    ): RosterHolding =>
+      holding(board, `${first} ${last}`, {
+        kind,
+        ...(directory === undefined ? {} : { directory }),
+        name: `${first} ${last}`,
+        first,
+        last,
+        proof: {
+          source_url: url,
+          quote: `Board Member ${first} ${last}`,
+          confidence: 'medium',
+          checked_at: sameDate,
+        },
+      });
+
+    // Higher authority (directory > roster_page) breaks a same-date tie for the disputed seat.
+    const byAuthority = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        makeMember('Alice', 'Alder', 'roster_page', 'https://county.example.gov/roster'),
+        makeMember('Bob', 'Birch', 'roster_page', 'https://county.example.gov/roster'),
+        makeMember('Eve', 'Elm', 'roster_page', 'https://county.example.gov/roster'),
+        makeMember('Alice', 'Alder', 'directory', 'https://state.example.gov/dir', 'state-dir'),
+        makeMember('Bob', 'Birch', 'directory', 'https://state.example.gov/dir', 'state-dir'),
+        makeMember('Frank', 'Fir', 'directory', 'https://state.example.gov/dir', 'state-dir'),
+      ],
+      seats: new Map([[board, 3]]),
+      derived: [],
+    });
+    const authorityPeople = new Map(byAuthority.people.map((p) => [p.source_key, p.name]));
+    expect(byAuthority.officeholders.map((r) => authorityPeople.get(r.person_key)).sort()).toEqual([
+      'Alice Alder',
+      'Bob Birch',
+      'Frank Fir',
+    ]);
+    expect(byAuthority.counts['roster_high']).toBe(0);
+
+    // Unbreakable tie (same date, authority and coverage) keeps the 2 corroborated members only.
+    const tied = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        makeMember('Alice', 'Alder', 'directory', 'https://dir-a.example.gov/b', 'dir-a'),
+        makeMember('Bob', 'Birch', 'directory', 'https://dir-a.example.gov/b', 'dir-a'),
+        makeMember('Eve', 'Elm', 'directory', 'https://dir-a.example.gov/b', 'dir-a'),
+        makeMember('Alice', 'Alder', 'directory', 'https://dir-b.example.gov/b', 'dir-b'),
+        makeMember('Bob', 'Birch', 'directory', 'https://dir-b.example.gov/b', 'dir-b'),
+        makeMember('Frank', 'Fir', 'directory', 'https://dir-b.example.gov/b', 'dir-b'),
+      ],
+      seats: new Map([[board, 3]]),
+      derived: [],
+    });
+    const tiedPeople = new Map(tied.people.map((p) => [p.source_key, p.name]));
+    expect(tied.officeholders.map((r) => tiedPeople.get(r.person_key)).sort()).toEqual([
+      'Alice Alder',
+      'Bob Birch',
+    ]);
+    expect(tied.counts['roster_over_seats']).toBe(2);
+    expect(tied.counts['roster_high']).toBe(0);
+  });
 });
 
 describe('live cloud drop and matching leak fixes', () => {
@@ -4978,5 +5170,1428 @@ describe('live cloud drop and matching leak fixes', () => {
         ['la-acadia-police-jury', 'Sam Cypress', null, 'Election Sect. 2'],
       ]),
     );
+  });
+
+  it('places county-scoped OH townships and school districts, CA SDUSD/OCDE/San Jose seats, and IA county party chairs', () => {
+    const mkRef = (
+      slug: string,
+      jurisdictionKey: string,
+      jurisdictionKind: 'county' | 'city' | 'township' | 'school_district' | 'party',
+      officeTypeId: string,
+      districtKey: string,
+      countyGeoid: string | null,
+      seats = 1,
+    ) => ({
+      slug,
+      identity: `test:${slug}`,
+      origin: 's04-expand' as const,
+      template_key: null,
+      office_type_id: officeTypeId,
+      jurisdiction_key: jurisdictionKey,
+      jurisdiction_kind: jurisdictionKind,
+      district_key: districtKey,
+      county_geoid: countyGeoid,
+      party: null,
+      party_selection: null,
+      partisan: null,
+      schedule: null,
+      track_set: null,
+      stagger: [],
+      stagger_group: null,
+      seats,
+      body_size: null,
+      term_years: null,
+      pay_annual_cents: null,
+      pay_range: null,
+      template_seats: null,
+      population: null,
+    });
+
+    // Ohio counties, duplicate-named townships, and duplicate-named school districts
+    const medinaCounty = rowJurisdiction('census:391030', {
+      state: 'OH',
+      kind: 'county',
+      name: 'Medina County',
+    });
+    const morganCounty = rowJurisdiction('census:391150', {
+      state: 'OH',
+      kind: 'county',
+      name: 'Morgan County',
+    });
+    const morrowCounty = rowJurisdiction('census:391170', {
+      state: 'OH',
+      kind: 'county',
+      name: 'Morrow County',
+    });
+    const starkCounty = rowJurisdiction('census:391510', {
+      state: 'OH',
+      kind: 'county',
+      name: 'Stark County',
+    });
+    const trumbullCounty = rowJurisdiction('census:391550', {
+      state: 'OH',
+      kind: 'county',
+      name: 'Trumbull County',
+    });
+    const homerMedina = rowJurisdiction('census:391031', {
+      state: 'OH',
+      kind: 'township',
+      name: 'Homer township',
+    });
+    const homerMorgan = rowJurisdiction('census:391151', {
+      state: 'OH',
+      kind: 'township',
+      name: 'Homer township',
+    });
+    const bethlehemStark = rowJurisdiction('census:391511', {
+      state: 'OH',
+      kind: 'township',
+      name: 'Bethlehem township',
+    });
+    const bloomfieldTrumbull = rowJurisdiction('census:391551', {
+      state: 'OH',
+      kind: 'township',
+      name: 'Bloomfield township',
+    });
+    const highlandMedina = rowJurisdiction('census:391036', {
+      state: 'OH',
+      kind: 'school_district',
+      name: 'Highland Local School District',
+    });
+    const highlandMorrow = rowJurisdiction('census:391171', {
+      state: 'OH',
+      kind: 'school_district',
+      name: 'Highland Local School District',
+    });
+
+    const ohOfficeRows = [
+      rowOffice('oh-medina-commission', {
+        jurisdiction_key: medinaCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Medina County Board of Commissioners',
+        seats: 3,
+      }),
+      rowOffice('oh-morgan-commission', {
+        jurisdiction_key: morganCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Morgan County Board of Commissioners',
+        seats: 3,
+      }),
+      rowOffice('oh-morrow-commission', {
+        jurisdiction_key: morrowCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Morrow County Board of Commissioners',
+        seats: 3,
+      }),
+      rowOffice('oh-stark-commission', {
+        jurisdiction_key: starkCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Stark County Board of Commissioners',
+        seats: 3,
+      }),
+      rowOffice('oh-trumbull-commission', {
+        jurisdiction_key: trumbullCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Trumbull County Board of Commissioners',
+        seats: 3,
+      }),
+      rowOffice('oh-homer-medina-board', {
+        jurisdiction_key: homerMedina.source_key,
+        office_type_id: 'township-board',
+        title: 'Homer township Board of Trustees',
+        seats: 3,
+      }),
+      rowOffice('oh-homer-morgan-board', {
+        jurisdiction_key: homerMorgan.source_key,
+        office_type_id: 'township-board',
+        title: 'Homer township Board of Trustees',
+        seats: 3,
+      }),
+      rowOffice('oh-bethlehem-stark-board', {
+        jurisdiction_key: bethlehemStark.source_key,
+        office_type_id: 'township-board',
+        title: 'Bethlehem township Board of Trustees',
+        seats: 3,
+      }),
+      rowOffice('oh-bloomfield-trumbull-board', {
+        jurisdiction_key: bloomfieldTrumbull.source_key,
+        office_type_id: 'township-board',
+        title: 'Bloomfield township Board of Trustees',
+        seats: 3,
+      }),
+      rowOffice('oh-highland-medina-board', {
+        jurisdiction_key: highlandMedina.source_key,
+        office_type_id: 'school-board',
+        title: 'Highland Local School District Board of Education',
+        seats: 5,
+      }),
+      rowOffice('oh-highland-morrow-board', {
+        jurisdiction_key: highlandMorrow.source_key,
+        office_type_id: 'school-board',
+        title: 'Highland Local School District Board of Education',
+        seats: 5,
+      }),
+    ];
+    const ohRefs = [
+      mkRef(
+        'oh-medina-commission',
+        medinaCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:39103',
+        '39103',
+        3,
+      ),
+      mkRef(
+        'oh-morgan-commission',
+        morganCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:39115',
+        '39115',
+        3,
+      ),
+      mkRef(
+        'oh-morrow-commission',
+        morrowCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:39117',
+        '39117',
+        3,
+      ),
+      mkRef(
+        'oh-stark-commission',
+        starkCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:39151',
+        '39151',
+        3,
+      ),
+      mkRef(
+        'oh-trumbull-commission',
+        trumbullCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:39155',
+        '39155',
+        3,
+      ),
+      mkRef(
+        'oh-homer-medina-board',
+        homerMedina.source_key,
+        'township',
+        'township-board',
+        'tiger:cousub:3910336106',
+        '39103',
+        3,
+      ),
+      mkRef(
+        'oh-homer-morgan-board',
+        homerMorgan.source_key,
+        'township',
+        'township-board',
+        'tiger:cousub:3911536120',
+        '39115',
+        3,
+      ),
+      mkRef(
+        'oh-bethlehem-stark-board',
+        bethlehemStark.source_key,
+        'township',
+        'township-board',
+        'tiger:cousub:3915106208',
+        '39151',
+        3,
+      ),
+      mkRef(
+        'oh-bloomfield-trumbull-board',
+        bloomfieldTrumbull.source_key,
+        'township',
+        'township-board',
+        'tiger:cousub:3915507174',
+        '39155',
+        3,
+      ),
+      mkRef(
+        'oh-highland-medina-board',
+        highlandMedina.source_key,
+        'school_district',
+        'school-board',
+        'tiger:unsd:3904849',
+        '39103',
+        5,
+      ),
+      mkRef(
+        'oh-highland-morrow-board',
+        highlandMorrow.source_key,
+        'school_district',
+        'school-board',
+        'tiger:unsd:3904880',
+        '39117',
+        5,
+      ),
+    ];
+
+    const medinaHomerRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'oh-medina-officials',
+        unit: { state: 'OH', kind: 'township', name: 'Homer', county: 'Medina' },
+        officeTitle: 'Trustee',
+        bodyName: 'Board of Trustees',
+        holder: {
+          full: 'Avery Homer',
+          first: 'Avery',
+          middle: null,
+          last: 'Homer',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://www.medinaco.org/directory.pdf',
+        quote: 'Homer Township | Trustee | Avery Homer',
+        readOn: '2026-12-23',
+      }),
+    );
+    expect(medinaHomerRow?.unit_county).toBe('Medina');
+    // Simulate a legacy stored row lacking unit_county (relies on single-county fallback).
+    const medinaHighlandLegacy = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'oh-medina-officials',
+        unit: {
+          state: 'OH',
+          kind: 'school_district',
+          name: 'Highland Local School District',
+          county: null,
+        },
+        officeTitle: 'Board Member',
+        bodyName: 'Board of Education',
+        holder: {
+          full: 'Jordan Highland',
+          first: 'Jordan',
+          middle: null,
+          last: 'Highland',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://www.medinaco.org/directory.pdf',
+        quote: 'Highland Local School District | Board of Education | Jordan Highland',
+        readOn: '2026-12-23',
+      }),
+    );
+    const starkBethlehemRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'oh-stark-elected-officials',
+        unit: { state: 'OH', kind: 'township', name: 'Bethlehem', county: 'Stark' },
+        officeTitle: 'Trustee',
+        bodyName: 'Board of Trustees',
+        holder: {
+          full: 'Taylor Stark',
+          first: 'Taylor',
+          middle: null,
+          last: 'Stark',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://rpc.starkcountyohio.gov/eol.pdf',
+        quote: 'Township of Bethlehem | Township Trustee | Taylor Stark',
+        readOn: '2026-12-23',
+      }),
+    );
+    const trumbullBloomfieldRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'oh-trumbull-townships',
+        unit: { state: 'OH', kind: 'township', name: 'Bloomfield', county: 'Trumbull' },
+        officeTitle: 'Trustee',
+        bodyName: 'Board of Trustees',
+        holder: {
+          full: 'Casey Trumbull',
+          first: 'Casey',
+          middle: null,
+          last: 'Trumbull',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://www.co.trumbull.oh.us/planning/pdfs/Directory.pdf',
+        quote: 'Bloomfield Township | Trustee | Casey Trumbull',
+        readOn: '2026-12-23',
+      }),
+    );
+
+    const ohPlaced = placeDirectoryRows({
+      rows: [medinaHomerRow, medinaHighlandLegacy, starkBethlehemRow, trumbullBloomfieldRow].filter(
+        (r): r is NonNullable<typeof r> => r !== null,
+      ),
+      units: [
+        medinaCounty,
+        morganCounty,
+        morrowCounty,
+        starkCounty,
+        trumbullCounty,
+        homerMedina,
+        homerMorgan,
+        bethlehemStark,
+        bloomfieldTrumbull,
+        highlandMedina,
+        highlandMorrow,
+      ],
+      offices: ohOfficeRows.map(bodyOfficeOf),
+      refs: ohRefs,
+      records: new Map(ohOfficeRows.map((o) => [o.slug, o])),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(ohPlaced.counts['unit_unmatched']).toBeUndefined();
+    expect(ohPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['oh-homer-medina-board', 'Avery Homer'],
+      ['oh-highland-medina-board', 'Jordan Highland'],
+      ['oh-bethlehem-stark-board', 'Taylor Stark'],
+      ['oh-bloomfield-trumbull-board', 'Casey Trumbull'],
+    ]);
+
+    // California SDUSD, OCDE (Fullerton/Magnolia/Ocean View), and San Jose Districts 1/4/9
+    const sdCounty = rowJurisdiction('census:060730', {
+      state: 'CA',
+      kind: 'county',
+      name: 'San Diego County',
+    });
+    const ocCounty = rowJurisdiction('census:060590', {
+      state: 'CA',
+      kind: 'county',
+      name: 'Orange County',
+    });
+    const impCounty = rowJurisdiction('census:060250', {
+      state: 'CA',
+      kind: 'county',
+      name: 'Imperial County',
+    });
+    const venCounty = rowJurisdiction('census:061110', {
+      state: 'CA',
+      kind: 'county',
+      name: 'Ventura County',
+    });
+    const scCounty = rowJurisdiction('census:060850', {
+      state: 'CA',
+      kind: 'county',
+      name: 'Santa Clara County',
+    });
+    const sdusd = rowJurisdiction('census:060731', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'San Diego City Unified School District',
+    });
+    const fullertonElem = rowJurisdiction('census:060591', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Fullerton Elementary School District',
+    });
+    const fullertonHigh = rowJurisdiction('census:060592', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Fullerton Joint Union High School District',
+    });
+    const magnoliaOc = rowJurisdiction('census:060593', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Magnolia Elementary School District',
+    });
+    const magnoliaImp = rowJurisdiction('census:060251', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Magnolia Union Elementary School District',
+    });
+    const oceanViewOc = rowJurisdiction('census:060594', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Ocean View Elementary School District',
+    });
+    const oceanViewVen = rowJurisdiction('census:061111', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Ocean View Elementary School District',
+    });
+    const sanJose = rowJurisdiction('census:100745', {
+      state: 'CA',
+      kind: 'city',
+      name: 'San Jose city',
+    });
+
+    const caOfficeRows = [
+      rowOffice('ca-sd-sup', {
+        jurisdiction_key: sdCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'San Diego County Board of Supervisors',
+        seats: 5,
+      }),
+      rowOffice('ca-oc-sup', {
+        jurisdiction_key: ocCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Orange County Board of Supervisors',
+        seats: 5,
+      }),
+      rowOffice('ca-imp-sup', {
+        jurisdiction_key: impCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Imperial County Board of Supervisors',
+        seats: 5,
+      }),
+      rowOffice('ca-ven-sup', {
+        jurisdiction_key: venCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Ventura County Board of Supervisors',
+        seats: 5,
+      }),
+      rowOffice('ca-sc-sup', {
+        jurisdiction_key: scCounty.source_key,
+        office_type_id: 'county-commission',
+        title: 'Santa Clara County Board of Supervisors',
+        seats: 5,
+      }),
+      rowOffice('ca-sdusd-board', {
+        jurisdiction_key: sdusd.source_key,
+        office_type_id: 'school-board',
+        title: 'San Diego City Unified School District Governing Board Member',
+        seats: 5,
+      }),
+      rowOffice('ca-fullerton-elem-board', {
+        jurisdiction_key: fullertonElem.source_key,
+        office_type_id: 'school-board',
+        title: 'Fullerton Elementary School District Governing Board Member',
+        seats: 1,
+        placeholder: true,
+      }),
+      rowOffice('ca-fullerton-high-board', {
+        jurisdiction_key: fullertonHigh.source_key,
+        office_type_id: 'school-board',
+        title: 'Fullerton Joint Union High School District Governing Board Member',
+        seats: 5,
+      }),
+      rowOffice('ca-magnolia-oc-board', {
+        jurisdiction_key: magnoliaOc.source_key,
+        office_type_id: 'school-board',
+        title: 'Magnolia Elementary School District Governing Board Member',
+        seats: 1,
+        placeholder: true,
+      }),
+      rowOffice('ca-magnolia-imp-board', {
+        jurisdiction_key: magnoliaImp.source_key,
+        office_type_id: 'school-board',
+        title: 'Magnolia Union Elementary School District Governing Board Member',
+        seats: 1,
+        placeholder: true,
+      }),
+      rowOffice('ca-ocean-view-oc-board', {
+        jurisdiction_key: oceanViewOc.source_key,
+        office_type_id: 'school-board',
+        title: 'Ocean View Elementary School District Governing Board Member',
+        seats: 1,
+        placeholder: true,
+      }),
+      rowOffice('ca-ocean-view-ven-board', {
+        jurisdiction_key: oceanViewVen.source_key,
+        office_type_id: 'school-board',
+        title: 'Ocean View Elementary School District Governing Board Member',
+        seats: 1,
+        placeholder: true,
+      }),
+      rowOffice('ca-sanjose-d1', {
+        jurisdiction_key: sanJose.source_key,
+        district_key: 'parent_fallback:census:100745:district-1',
+        office_type_id: 'city-council',
+        title: 'San Jose City Council Member, District 1',
+        seats: 1,
+      }),
+      rowOffice('ca-sanjose-d4', {
+        jurisdiction_key: sanJose.source_key,
+        district_key: 'parent_fallback:census:100745:district-4',
+        office_type_id: 'city-council',
+        title: 'San Jose City Council Member, District 4',
+        seats: 1,
+      }),
+      rowOffice('ca-sanjose-d9', {
+        jurisdiction_key: sanJose.source_key,
+        district_key: 'parent_fallback:census:100745:district-9',
+        office_type_id: 'city-council',
+        title: 'San Jose City Council Member, District 9',
+        seats: 1,
+      }),
+    ];
+    const caRefs = [
+      mkRef(
+        'ca-sd-sup',
+        sdCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:06073',
+        '06073',
+        5,
+      ),
+      mkRef(
+        'ca-oc-sup',
+        ocCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:06059',
+        '06059',
+        5,
+      ),
+      mkRef(
+        'ca-imp-sup',
+        impCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:06025',
+        '06025',
+        5,
+      ),
+      mkRef(
+        'ca-ven-sup',
+        venCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:06111',
+        '06111',
+        5,
+      ),
+      mkRef(
+        'ca-sc-sup',
+        scCounty.source_key,
+        'county',
+        'county-commission',
+        'tiger:county:06085',
+        '06085',
+        5,
+      ),
+      mkRef(
+        'ca-sdusd-board',
+        sdusd.source_key,
+        'school_district',
+        'school-board',
+        'tiger:unsd:0634320',
+        '06073',
+        5,
+      ),
+      mkRef(
+        'ca-fullerton-elem-board',
+        fullertonElem.source_key,
+        'school_district',
+        'school-board',
+        'tiger:elsd:0614760',
+        '06059',
+        1,
+      ),
+      mkRef(
+        'ca-fullerton-high-board',
+        fullertonHigh.source_key,
+        'school_district',
+        'school-board',
+        'tiger:scsd:0614790',
+        '06059',
+        5,
+      ),
+      mkRef(
+        'ca-magnolia-oc-board',
+        magnoliaOc.source_key,
+        'school_district',
+        'school-board',
+        'tiger:elsd:0623340',
+        '06059',
+        1,
+      ),
+      mkRef(
+        'ca-magnolia-imp-board',
+        magnoliaImp.source_key,
+        'school_district',
+        'school-board',
+        'tiger:elsd:0623370',
+        '06025',
+        1,
+      ),
+      mkRef(
+        'ca-ocean-view-oc-board',
+        oceanViewOc.source_key,
+        'school_district',
+        'school-board',
+        'tiger:elsd:0628140',
+        '06059',
+        1,
+      ),
+      mkRef(
+        'ca-ocean-view-ven-board',
+        oceanViewVen.source_key,
+        'school_district',
+        'school-board',
+        'tiger:elsd:0628170',
+        '06111',
+        1,
+      ),
+      mkRef(
+        'ca-sanjose-d1',
+        sanJose.source_key,
+        'city',
+        'city-council',
+        'parent_fallback:census:100745:district-1',
+        '06085',
+        1,
+      ),
+      mkRef(
+        'ca-sanjose-d4',
+        sanJose.source_key,
+        'city',
+        'city-council',
+        'parent_fallback:census:100745:district-4',
+        '06085',
+        1,
+      ),
+      mkRef(
+        'ca-sanjose-d9',
+        sanJose.source_key,
+        'city',
+        'city-council',
+        'parent_fallback:census:100745:district-9',
+        '06085',
+        1,
+      ),
+    ];
+
+    const caRows = [
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-sdusd-board',
+          unit: {
+            state: 'CA',
+            kind: 'school_district',
+            name: 'San Diego Unified School District',
+            county: 'San Diego',
+          },
+          officeTitle: 'Board Member',
+          bodyName: 'Board of Education',
+          seat: 'District A',
+          holder: {
+            full: 'Alex Rivera',
+            first: 'Alex',
+            middle: null,
+            last: 'Rivera',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://www.sandiegounified.org/about/board_of_education',
+          quote: 'San Diego Unified Board of Education | District A - Alex Rivera',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-ocde-school-boards',
+          unit: {
+            state: 'CA',
+            kind: 'school_district',
+            name: 'Fullerton School District',
+            county: 'Orange',
+          },
+          officeTitle: 'Board Member',
+          bodyName: 'Board of Education',
+          holder: {
+            full: 'Morgan Fullerton',
+            first: 'Morgan',
+            middle: null,
+            last: 'Fullerton',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://directory.ocde.us/fullerton-school-district/',
+          quote: 'Fullerton School District | Board of Education | Morgan Fullerton',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-ocde-school-boards',
+          unit: {
+            state: 'CA',
+            kind: 'school_district',
+            name: 'Magnolia School District',
+            county: 'Orange',
+          },
+          officeTitle: 'Board Member',
+          bodyName: 'Board of Education',
+          holder: {
+            full: 'Jamie Magnolia',
+            first: 'Jamie',
+            middle: null,
+            last: 'Magnolia',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://directory.ocde.us/magnolia-school-district/',
+          quote: 'Magnolia School District | Board of Education | Jamie Magnolia',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-ocde-school-boards',
+          unit: {
+            state: 'CA',
+            kind: 'school_district',
+            name: 'Ocean View School District',
+            county: 'Orange',
+          },
+          officeTitle: 'Board Member',
+          bodyName: 'Board of Education',
+          holder: {
+            full: 'Riley Ocean',
+            first: 'Riley',
+            middle: null,
+            last: 'Ocean',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://directory.ocde.us/ocean-view-school-district/',
+          quote: 'Ocean View School District | Board of Education | Riley Ocean',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-sanjose-council',
+          unit: { state: 'CA', kind: 'city', name: 'San Jose', county: 'Santa Clara' },
+          officeTitle: 'City Council',
+          bodyName: 'City Council',
+          seat: 'District 1',
+          holder: {
+            full: 'Robin One',
+            first: 'Robin',
+            middle: null,
+            last: 'One',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://gisdata-csj.opendata.arcgis.com/api/download/v1/items/test/csv',
+          quote: 'San Jose City Council, District 1: Robin One',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-sanjose-council',
+          unit: { state: 'CA', kind: 'city', name: 'San Jose', county: 'Santa Clara' },
+          officeTitle: 'City Council',
+          bodyName: 'City Council',
+          seat: 'District 4',
+          holder: {
+            full: 'Quinn Four',
+            first: 'Quinn',
+            middle: null,
+            last: 'Four',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://gisdata-csj.opendata.arcgis.com/api/download/v1/items/test/csv',
+          quote: 'San Jose City Council, District 4: Quinn Four',
+          readOn: '2026-12-23',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ca-sanjose-council',
+          unit: { state: 'CA', kind: 'city', name: 'San Jose', county: 'Santa Clara' },
+          officeTitle: 'City Council',
+          bodyName: 'City Council',
+          seat: 'District 9',
+          holder: {
+            full: 'Skyler Nine',
+            first: 'Skyler',
+            middle: null,
+            last: 'Nine',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://gisdata-csj.opendata.arcgis.com/api/download/v1/items/test/csv',
+          quote: 'San Jose City Council, District 9: Skyler Nine',
+          readOn: '2026-12-23',
+        }),
+      ),
+    ].filter((r): r is NonNullable<typeof r> => r !== null);
+
+    const caPlaced = placeDirectoryRows({
+      rows: caRows,
+      units: [
+        sdCounty,
+        ocCounty,
+        impCounty,
+        venCounty,
+        scCounty,
+        sdusd,
+        fullertonElem,
+        fullertonHigh,
+        magnoliaOc,
+        magnoliaImp,
+        oceanViewOc,
+        oceanViewVen,
+        sanJose,
+      ],
+      offices: caOfficeRows.map(bodyOfficeOf),
+      refs: caRefs,
+      records: new Map(caOfficeRows.map((o) => [o.slug, o])),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(caPlaced.counts['unit_unmatched']).toBeUndefined();
+    expect(caPlaced.counts['seat_unknown']).toBeUndefined();
+    expect(caPlaced.holdings.map((h) => [h.officeKey, h.seatLabel, h.name])).toEqual([
+      ['ca-sdusd-board', 'District A', 'Alex Rivera'],
+      ['ca-fullerton-elem-board', null, 'Morgan Fullerton'],
+      ['ca-magnolia-oc-board', null, 'Jamie Magnolia'],
+      ['ca-ocean-view-oc-board', null, 'Riley Ocean'],
+      ['ca-sanjose-d1', 'District 1', 'Robin One'],
+      ['ca-sanjose-d4', 'District 4', 'Quinn Four'],
+      ['ca-sanjose-d9', 'District 9', 'Skyler Nine'],
+    ]);
+
+    // Iowa Democratic County Chairs -> Polk County Democratic Party County Chair
+    const iaPolkDem = rowJurisdiction('party:IA:19153:democratic', {
+      state: 'IA',
+      kind: 'party',
+      name: 'Polk County Democratic Party',
+    });
+    const iaChairOffice = rowOffice('ia-polk-dem-county-chair', {
+      jurisdiction_key: iaPolkDem.source_key,
+      district_key: 'county_approx:party:IA:19153:democratic',
+      office_type_id: 'party-committee',
+      title: 'Polk County Democratic Party County Chair',
+      seats: 1,
+      partisan: true,
+      placeholder: false,
+    });
+    const iaChairRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'ia-democratic-county-chairs',
+        unit: {
+          state: 'IA',
+          kind: null,
+          name: 'Polk County Democratic Party',
+          county: 'Polk County',
+        },
+        officeTitle: 'County Party Chair',
+        bodyName: 'Polk County Democratic Central Committee',
+        seat: 'Polk County',
+        holder: {
+          full: 'Drew Polk',
+          first: 'Drew',
+          middle: null,
+          last: 'Polk',
+          suffix: null,
+          nickname: null,
+        },
+        party: 'democratic',
+        sourceUrl: 'https://iowademocrats.org/county-parties/',
+        quote: 'Iowa Democratic Party … Polk County Chair … Drew Polk',
+        readOn: '2026-12-23',
+      }),
+    );
+    const iaPlaced = placeDirectoryRows({
+      rows: iaChairRow ? [iaChairRow] : [],
+      units: [iaPolkDem],
+      offices: [bodyOfficeOf(iaChairOffice)],
+      records: new Map([[iaChairOffice.slug, iaChairOffice]]),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(iaPlaced.counts['no_office']).toBeUndefined();
+    expect(iaPlaced.holdings.map((h) => [h.officeKey, h.rosterParty, h.name])).toEqual([
+      ['ia-polk-dem-county-chair', 'democratic', 'Drew Polk'],
+    ]);
+  });
+});
+
+describe('unsized placeholder seating for official pages, model rosters, and Texas special districts', () => {
+  const councilSlug = 'or-fixture-city-council';
+  const mayorSlug = 'or-fixture-city-mayor';
+  const sizedSlug = 'or-sized-city-council';
+  const okBoardSlug = 'ok-fixture-school-board';
+  const txPlaceholderSlug = 'tx-fixture-hospital-board';
+  const txModeledSlug = 'tx-fixture-mud-board';
+
+  const mkPageHolding = (
+    officeKey: string,
+    kind: 'body_page' | 'roster_page',
+    name: string,
+    url: string,
+  ): RosterHolding => {
+    const [first = name, last = 'Member'] = name.split(' ');
+    return {
+      kind,
+      officeKey,
+      name,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      proof: {
+        source_url: url,
+        quote: `${name} Member`,
+        confidence: 'medium',
+        checked_at: '2026-12-23T12:00:00.000Z',
+      },
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+    };
+  };
+
+  const mkDirHolding = (
+    officeKey: string,
+    directory: string,
+    name: string,
+    url: string,
+  ): RosterHolding => {
+    const [first = name, last = 'Member'] = name.split(' ');
+    return {
+      kind: 'directory',
+      directory,
+      officeKey,
+      name,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      proof: {
+        source_url: url,
+        quote: `${name} Member`,
+        confidence: 'medium',
+        checked_at: '2026-12-23T12:00:00.000Z',
+      },
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+    };
+  };
+
+  it('seats a 7-member official body page on a 1-seat unsized placeholder council without sizing the office', () => {
+    const names = [
+      'Avery Quill',
+      'Blake Marrow',
+      'Casey Birch',
+      'Dana Elm',
+      'Emery Pine',
+      'Finley Oak',
+      'Glenn Cedar',
+    ];
+    const seats = new Map([[councilSlug, 1]]);
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: names.map((n) =>
+        mkPageHolding(councilSlug, 'body_page', n, 'https://www.fixturecity.gov/council'),
+      ),
+      seats,
+      placeholderBodies: new Set([councilSlug]),
+      derived: [],
+    });
+    expect(merged.officeholders).toHaveLength(7);
+    expect(merged.counts['roster_over_seats']).toBe(0);
+    expect(seats.get(councilSlug)).toBe(1);
+  });
+
+  it('seats a 5-member single-page model roster on an unsized placeholder while keeping capacity receipts and failing closed on conflicts', () => {
+    const ref = officeRef(councilSlug, {
+      jurisdiction_kind: 'city',
+      jurisdiction_key: 'census:410001',
+      district_key: 'tiger:place:4100001',
+      office_type_id: 'city-council',
+      seats: 1,
+      body_size: null,
+    });
+    const mayorRef = officeRef(mayorSlug, {
+      jurisdiction_kind: 'city',
+      jurisdiction_key: 'census:410001',
+      district_key: 'tiger:place:4100001',
+      office_type_id: 'mayor',
+      seats: 1,
+      body_size: null,
+    });
+    const sizedRef = officeRef(sizedSlug, {
+      jurisdiction_kind: 'city',
+      jurisdiction_key: 'census:410002',
+      district_key: 'tiger:place:4100002',
+      office_type_id: 'city-council',
+      seats: 3,
+      body_size: 3,
+    });
+    const refs = new Map([
+      [councilSlug, ref],
+      [mayorSlug, mayorRef],
+      [sizedSlug, sizedRef],
+    ]);
+    const mkRow = (officeKey: string, name: string, url: string): HolderRow => ({
+      name,
+      office_key: officeKey,
+      checked_at: '2026-12-23T10:00:00.000Z',
+      unit_sha256: 'a'.repeat(64),
+      quote: `${name} Councilor`,
+      url,
+      evidence_kind: 'page',
+    });
+
+    const fiveRows = ['Avery Quill', 'Blake Marrow', 'Casey Birch', 'Dana Elm', 'Emery Pine'].map(
+      (n) => mkRow(councilSlug, n, 'https://www.fixturecity.gov/council'),
+    );
+    const twoMayors = ['Finley Oak', 'Glenn Cedar'].map((n) =>
+      mkRow(mayorSlug, n, 'https://www.fixturecity.gov/mayor'),
+    );
+    const fiveOnThree = [
+      'Harper Maple',
+      'Indigo Alder',
+      'Jordan Ash',
+      'Kai Rowan',
+      'Morgan Spruce',
+    ].map((n) => mkRow(sizedSlug, n, 'https://www.sizedcity.gov/council'));
+
+    const placeholderBodies = new Set([councilSlug, mayorSlug]);
+    const extracted = rosterPageHoldings(
+      [...fiveRows, ...twoMayors, ...fiveOnThree],
+      refs,
+      placeholderBodies,
+    );
+    // 5 councilors seated on the unsized placeholder; mayor (executive) and sized board (3 seats) stay dropped.
+    expect(extracted.holdings).toHaveLength(5);
+    expect(extracted.holdings.every((h) => h.officeKey === councilSlug)).toBe(true);
+    expect(extracted.counts['roster_page_ambiguous']).toBe(7);
+    expect(extracted.capacity.find((c) => c.office === councilSlug)).toMatchObject({
+      seats: 1,
+      listed: 5,
+      pages: 1,
+    });
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: extracted.holdings,
+      seats: new Map([
+        [councilSlug, 1],
+        [mayorSlug, 1],
+        [sizedSlug, 3],
+      ]),
+      placeholderBodies: new Set([councilSlug]),
+      derived: [],
+    });
+    expect(merged.officeholders).toHaveLength(5);
+    expect(merged.counts['roster_over_seats']).toBe(0);
+
+    // Two disagreeing model roster pages on the same unsized placeholder still fail closed.
+    const conflictingPages = rosterPageHoldings(
+      [
+        mkRow(councilSlug, 'Avery Quill', 'https://www.fixturecity.gov/council-a'),
+        mkRow(councilSlug, 'Blake Marrow', 'https://www.fixturecity.gov/council-b'),
+      ],
+      refs,
+      new Set([councilSlug]),
+    );
+    expect(conflictingPages.holdings).toEqual([]);
+    expect(conflictingPages.counts['roster_page_ambiguous']).toBe(2);
+  });
+
+  it('gives directory priority over conflicting body or model pages on an unsized placeholder board', () => {
+    const dirNames = ['Avery Quill', 'Blake Marrow', 'Casey Birch', 'Dana Elm', 'Emery Pine'];
+    const pageNames = [
+      'Avery Quill',
+      'Blake Marrow',
+      'Casey Birch',
+      'Dana Elm',
+      'Finley Oak',
+      'Glenn Cedar',
+    ];
+    const dirHoldings = dirNames.map((n) =>
+      mkDirHolding(okBoardSlug, 'ok-osde-school-boards', n, 'https://sde.ok.gov/boards'),
+    );
+    const bodyHoldings = pageNames.map((n) =>
+      mkPageHolding(okBoardSlug, 'body_page', n, 'https://www.fixture-isd.k12.ok.us/board'),
+    );
+    const modelHoldings = pageNames.map((n) =>
+      mkPageHolding(okBoardSlug, 'roster_page', n, 'https://www.fixture-isd.k12.ok.us/members'),
+    );
+
+    // Works identically regardless of holding order (directory-first or page-first) and for both body_page and roster_page.
+    for (const pair of [
+      [...dirHoldings, ...bodyHoldings],
+      [...bodyHoldings, ...dirHoldings],
+      [...dirHoldings, ...modelHoldings],
+      [...modelHoldings, ...dirHoldings],
+    ]) {
+      const merged = mergeRosterHolders({
+        people: [],
+        officeholders: [],
+        holdings: pair,
+        seats: new Map([[okBoardSlug, 1]]),
+        placeholderBodies: new Set([okBoardSlug]),
+        derived: [],
+      });
+      const peopleByKey = new Map(merged.people.map((p) => [p.source_key, p]));
+      const seatedNames = merged.officeholders
+        .map((h) => peopleByKey.get(h.person_key)?.name ?? '')
+        .sort();
+      expect(seatedNames).toEqual([...dirNames].sort());
+      expect(merged.counts['roster_over_seats']).toBe(0);
+      expect(merged.counts['roster_placeholder_directory_superseded']).toBe(2);
+      // Matching members are confirmed to high confidence by the distinct official page.
+      const highCount = merged.officeholders.filter(
+        (h) => h.field_meta['person']?.confidence === 'high',
+      ).length;
+      expect(highCount).toBe(4);
+    }
+  });
+
+  it('still drops non-placeholder over-seat boards and multi-name single-seat executive offices fail-closed', () => {
+    const fiveNames = ['Avery Quill', 'Blake Marrow', 'Casey Birch', 'Dana Elm', 'Emery Pine'];
+    const mergedSized = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: fiveNames.map((n) =>
+        mkPageHolding(sizedSlug, 'body_page', n, 'https://www.sizedcity.gov/council'),
+      ),
+      seats: new Map([[sizedSlug, 3]]),
+      placeholderBodies: new Set(),
+      derived: [],
+    });
+    expect(mergedSized.officeholders).toEqual([]);
+    expect(mergedSized.counts['roster_over_seats']).toBe(5);
+
+    const mergedMayor = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: ['Avery Quill', 'Blake Marrow'].map((n) =>
+        mkPageHolding(mayorSlug, 'body_page', n, 'https://www.fixturecity.gov/mayor'),
+      ),
+      seats: new Map([[mayorSlug, 1]]),
+      placeholderBodies: new Set(),
+      derived: [],
+    });
+    expect(mergedMayor.officeholders).toEqual([]);
+    expect(mergedMayor.counts['roster_over_seats']).toBe(2);
+  });
+
+  it('seats statutorily elected dated Texas special-district placeholder boards with their asOf date and rejects over-seat modeled boards', () => {
+    const sdUnits: readonly SdUnit[] = [
+      { key: 'census:489001', name: 'FIXTURE SPECIAL UTILITY DISTRICT', countyGeoid: '48201' },
+      {
+        key: 'census:489002',
+        name: 'FIXTURE COUNTY MUNICIPAL UTILITY DISTRICT 9',
+        countyGeoid: '48201',
+      },
+    ];
+    const sdDistricts: readonly SdDistrict[] = [
+      {
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: '930001',
+        name: 'Fixture Special Utility District',
+        kind: 'Special Utility District',
+        county_geoids: ['48201'],
+        website: null,
+        website_quote: null,
+        report_year: 2026,
+        source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+      },
+      {
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: '930002',
+        name: 'Fixture County MUD No. 9',
+        kind: 'Municipal Utility District',
+        county_geoids: ['48201'],
+        website: null,
+        website_quote: null,
+        report_year: 2026,
+        source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+      },
+    ];
+    const sdOffices: readonly SdOffice[] = [
+      {
+        slug: txPlaceholderSlug,
+        jurisdictionKey: 'census:489001',
+        officeTypeId: 'water-district-board',
+        countyGeoid: '48201',
+        inventory: 'placeholder',
+        label: null,
+      },
+      {
+        slug: txModeledSlug,
+        jurisdictionKey: 'census:489002',
+        officeTypeId: 'water-district-board',
+        countyGeoid: '48201',
+        inventory: 'modeled',
+        label: null,
+      },
+    ];
+    const mkSdHolder = (districtId: string, districtName: string, fullName: string) => {
+      const [first = fullName, last = 'Director'] = fullName.split(' ');
+      return SdHolderRowSchema.parse({
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: districtId,
+        district_name: districtName,
+        full_name: fullName,
+        first_name: first,
+        middle_name: null,
+        last_name: last,
+        suffix: null,
+        title: 'Director',
+        seat: null,
+        term_start: null,
+        term_end: null,
+        selection: null,
+        report_year: 2026,
+        as_of: '2026-03-14',
+        source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-related-party.csv',
+        quote: `${districtName}, 2026, BrdMem, ${fullName}, Director`,
+        read_on: '2026-12-23',
+      });
+    };
+
+    const linked = linkSdHolders({
+      districts: sdDistricts,
+      holders: [
+        // 5 directors on the unsized placeholder elected SUD board.
+        ...['Avery Quill', 'Blake Marrow', 'Casey Birch', 'Dana Elm', 'Emery Pine'].map((n) =>
+          mkSdHolder('930001', 'Fixture Special Utility District', n),
+        ),
+        // 6 directors on a modeled 5-seat MUD board (must fail closed in merge).
+        ...[
+          'Finley Oak',
+          'Glenn Cedar',
+          'Harper Maple',
+          'Indigo Alder',
+          'Jordan Ash',
+          'Kai Rowan',
+        ].map((n) => mkSdHolder('930002', 'Fixture County MUD No. 9', n)),
+      ],
+      units: sdUnits,
+      offices: sdOffices,
+      today: '2026-12-23',
+    });
+    expect(linked.links).toHaveLength(11);
+
+    const sdHoldings = districtHoldings(linked.links, '2026-12-23T12:00:00.000Z');
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: sdHoldings,
+      seats: new Map([
+        [txPlaceholderSlug, 1],
+        [txModeledSlug, 5],
+      ]),
+      placeholderBodies: new Set([txPlaceholderSlug]),
+      derived: [],
+    });
+    expect(merged.officeholders).toHaveLength(5);
+    expect(merged.officeholders.every((h) => h.office_key === txPlaceholderSlug)).toBe(true);
+    expect(
+      merged.officeholders.every(
+        (h) => h.field_meta['person']?.checked_at === '2026-03-14T00:00:00.000Z',
+      ),
+    ).toBe(true);
+    expect(merged.counts['roster_over_seats']).toBe(6);
+  });
+
+  it('never drops a board to zero when code and model readers overlap, selects the richest single roster page, and excludes special-district web pages', () => {
+    const names = ['Avery Quill', 'Blake Marrow', 'Casey Birch', 'Dana Elm', 'Emery Pine'];
+    // Code reader found 1 name, model reader found all 5 (superset) -> all 5 seated, Avery confirmed.
+    const mergedSuperset = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        mkPageHolding(
+          councilSlug,
+          'body_page',
+          'Avery Quill',
+          'https://www.fixturecity.gov/council',
+        ),
+        ...names.map((n) =>
+          mkPageHolding(councilSlug, 'roster_page', n, 'https://www.fixturecity.gov/members'),
+        ),
+      ],
+      seats: new Map([[councilSlug, 1]]),
+      placeholderBodies: new Set([councilSlug]),
+      placeholderPageBodies: new Set([councilSlug]),
+      derived: [],
+    });
+    expect(mergedSuperset.officeholders).toHaveLength(5);
+    expect(mergedSuperset.counts['roster_over_seats']).toBe(0);
+    expect(mergedSuperset.counts['roster_confirmed']).toBe(1);
+
+    // Partial clash between two page readers keeps the corroborated intersection (never 0).
+    const mergedClash = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        mkPageHolding(councilSlug, 'body_page', 'Avery Quill', 'https://www.fixturecity.gov/a'),
+        mkPageHolding(councilSlug, 'body_page', 'Blake Marrow', 'https://www.fixturecity.gov/a'),
+        mkPageHolding(councilSlug, 'roster_page', 'Avery Quill', 'https://www.fixturecity.gov/b'),
+        mkPageHolding(councilSlug, 'roster_page', 'Casey Birch', 'https://www.fixturecity.gov/b'),
+      ],
+      seats: new Map([[councilSlug, 1]]),
+      placeholderBodies: new Set([councilSlug]),
+      placeholderPageBodies: new Set([councilSlug]),
+      derived: [],
+    });
+    expect(mergedClash.officeholders).toHaveLength(1);
+    expect(mergedClash.counts['roster_over_seats']).toBe(2);
+
+    // Model finds 5 names on /council plus 1 stray mention on /notice -> seats the 5 from /council.
+    const ref = officeRef(councilSlug, {
+      jurisdiction_kind: 'city',
+      jurisdiction_key: 'census:410001',
+      district_key: 'tiger:place:4100001',
+      office_type_id: 'city-council',
+      seats: 1,
+      body_size: null,
+    });
+    const waterRef = officeRef(txPlaceholderSlug, {
+      jurisdiction_kind: 'special_district',
+      jurisdiction_key: 'census:489001',
+      district_key: 'census:489001',
+      office_type_id: 'water-district-board',
+      seats: 1,
+      body_size: null,
+    });
+    const mkRow = (officeKey: string, name: string, url: string): HolderRow => ({
+      name,
+      office_key: officeKey,
+      checked_at: '2026-12-23T10:00:00.000Z',
+      unit_sha256: 'a'.repeat(64),
+      quote: `${name} Member`,
+      url,
+      evidence_kind: 'page',
+    });
+    const primaryPlusStray = rosterPageHoldings(
+      [
+        ...names.map((n) => mkRow(councilSlug, n, 'https://www.fixturecity.gov/council')),
+        mkRow(councilSlug, 'Finley Oak', 'https://www.fixturecity.gov/notice'),
+      ],
+      new Map([[councilSlug, ref]]),
+      new Set([councilSlug]),
+    );
+    expect(primaryPlusStray.holdings).toHaveLength(5);
+    expect(
+      primaryPlusStray.holdings.every(
+        (h) => h.proof.source_url === 'https://www.fixturecity.gov/council',
+      ),
+    ).toBe(true);
+
+    // Special-district web page stays rejected on unsized placeholders.
+    const waterModel = rosterPageHoldings(
+      names.map((n) => mkRow(txPlaceholderSlug, n, 'https://www.fixturewater.gov/board')),
+      new Map([[txPlaceholderSlug, waterRef]]),
+      new Set([txPlaceholderSlug]),
+    );
+    expect(waterModel.holdings).toEqual([]);
+    expect(waterModel.counts['roster_page_ambiguous']).toBe(5);
   });
 });

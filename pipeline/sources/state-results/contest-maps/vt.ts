@@ -20,9 +20,26 @@ export type VtResultsContestRule = {
   ) => string | null;
 };
 
-/** Optional trailing term or election modifier appended by the Vermont election archive. */
+/** Optional leading/trailing party, term, vote-for, or vacancy modifier from the Vermont archive. */
+const LEADING_PARTY =
+  /^(?:(?:democratic|republican|progressive|libertarian|green|dem|rep|prog)(?: party)?(?:\s*[-\u2013\u2014:]\s*|\s+))+/u;
 const OFFICE_MODIFIER =
-  /(?:\s*\((?:unexpired|partial|special|full|\d+[- ]year)(?:\s+(?:unexpired\s+)?term|\s+election)?\)|\s+(?:unexpired|partial|full)\s+(?:\d+[- ]year\s+)?term|\s+\d+[- ]year\s+(?:unexpired\s+)?term|\s+to fill (?:a )?vacancy)$/u;
+  /(?:\s*[-\u2013\u2014,]?\s*(?:\((?:unexpired|partial|special|full|\d+[- ]?(?:year|yr\.?)s?)(?:\s+(?:unexpired\s+)?term|\s+election)?\)|\((?:vote for (?:not more than |up to )?\d+|dem|rep|d|r|democratic|republican|progressive)\)|(?:unexpired|partial|full)\s+(?:\d+[- ]?(?:year|yr\.?)\s+)?term|\d+[- ]?(?:year|yr\.?)s?(?:\s+(?:unexpired\s+)?term)?|(?:balance|remainder) of (?:\d+[- ]?year )?term|for \d+ years?|to fill (?:a )?vacancy|vote for (?:not more than |up to )?\d+|[-\u2013\u2014]\s*(?:democratic|republican|progressive|dem|rep)(?: party)?))$/u;
+
+const WORD_NUMBERS: Readonly<Record<string, string>> = {
+  one: '1',
+  two: '2',
+  three: '3',
+  four: '4',
+  five: '5',
+  six: '6',
+  seven: '7',
+  eight: '8',
+  nine: '9',
+  ten: '10',
+  eleven: '11',
+  twelve: '12',
+};
 
 function rx(source: string): RegExp {
   return new RegExp(`^${source}$`, 'u');
@@ -32,9 +49,15 @@ function group(m: RegExpExecArray, name: string): string {
   return m.groups?.[name] ?? '';
 }
 
-/** Normalised Vermont contest name with trailing vacancy/term modifiers removed. */
+/** Normalised Vermont contest name with party, vote-for, vacancy, and term modifiers removed. */
 export function vtContestText(officeText: string): string {
-  return normaliseOfficeText(officeText).replace(OFFICE_MODIFIER, '').trim();
+  let text = normaliseOfficeText(officeText).replace(LEADING_PARTY, '').trim();
+  let prev = '';
+  while (text !== prev) {
+    prev = text;
+    text = text.replace(OFFICE_MODIFIER, '').trim();
+  }
+  return text;
 }
 
 /** The one qualifying non-placeholder office's slug: alone, or the only one with an election on the row's date. */
@@ -73,41 +96,66 @@ function vtCounty(row: AllowedFilingRow, parse: ParseContext): ContestJurisdicti
   return matches.length === 1 ? (matches[0] ?? null) : null;
 }
 
-/** Fold town/city names with St./Saint normalisation while preserving explicit city/town kind when written. */
+/** Fold town/city/village names with St./Saint normalisation while preserving explicit kind when written. */
 function foldPlaceBase(raw: string): {
   readonly base: string;
   readonly kind: 'city' | 'township' | null;
+  readonly village: boolean;
 } {
-  let text = normaliseOfficeText(raw)
-    .replace(/^(?:city|town) of /u, '')
-    .replace(/^st\.?\s+/u, 'saint ');
+  let text = normaliseOfficeText(raw);
   let kind: 'city' | 'township' | null = null;
+  let village = false;
+  if (/^city of /u.test(text)) {
+    kind = 'city';
+    text = text.replace(/^city of /u, '').trim();
+  } else if (/^town of /u.test(text)) {
+    kind = 'township';
+    text = text.replace(/^town of /u, '').trim();
+  } else if (/^village of /u.test(text)) {
+    kind = 'city';
+    village = true;
+    text = text.replace(/^village of /u, '').trim();
+  }
+  text = text.replace(/^st\.?\s+/u, 'saint ');
   if (/\s+city$/u.test(text)) {
     kind = 'city';
     text = text.replace(/\s+city$/u, '').trim();
   } else if (/\s+town$/u.test(text)) {
     kind = 'township';
     text = text.replace(/\s+town$/u, '').trim();
+  } else if (/\s+village$/u.test(text)) {
+    kind = 'city';
+    village = true;
+    text = text.replace(/\s+village$/u, '').trim();
   }
-  return { base: text, kind };
+  if (text === 'alburg') text = 'alburgh';
+  return { base: text, kind, village };
 }
 
 /**
- * The one Vermont city or town matching `raw` (`Middlebury`, `Burlington`, `Barre City`, `Barre Town`,
- * `St. Albans City`, `St. Albans Town`). Paired city/town names without an explicit kind remain ambiguous.
+ * The one Vermont city, village, or town matching `raw` (`Middlebury`, `Burlington`, `Barre City`,
+ * `Town of Barre`, `St. Albans Town`, `Village of Bellows Falls`). Paired city/town names without
+ * an explicit kind remain ambiguous.
  */
 function vtMunicipality(
   raw: string,
   parse: ParseContext,
   allowedKinds: readonly ('city' | 'township')[] = ['city', 'township'],
+  villageOnly = false,
 ): ContestJurisdiction | null {
-  const { base, kind } = foldPlaceBase(raw);
+  const { base, kind, village } = foldPlaceBase(raw);
   if (base === '') return null;
   const matches = parse.jurisdictions.filter((unit) => {
     if (unit.kind !== 'city' && unit.kind !== 'township') return false;
     if (!allowedKinds.includes(unit.kind)) return false;
     if (kind !== null && unit.kind !== kind) return false;
-    return foldPlaceBase(unit.name).base === base;
+    const folded = foldPlaceBase(unit.name);
+    if (villageOnly || village) {
+      if (!folded.village) return false;
+    } else if (kind === 'city' && folded.village) {
+      return false;
+    }
+    return folded.base === base;
   });
   return matches.length === 1 ? (matches[0] ?? null) : null;
 }
@@ -183,14 +231,19 @@ const COUNTY_ROLES: Readonly<
 
 const TOWN_OFFICER_ROLES: Readonly<Record<string, string>> = {
   'town moderator': 'town moderator',
+  moderator: 'town moderator',
   'town clerk': 'town clerk',
   'town treasurer': 'town treasurer',
   lister: 'lister',
   listers: 'lister',
+  'town lister': 'lister',
+  'town listers': 'lister',
+  'board of listers': 'lister',
   auditor: 'auditor',
   auditors: 'auditor',
   'town auditor': 'auditor',
   'town auditors': 'auditor',
+  'board of auditors': 'auditor',
   'first constable': 'first constable',
 };
 
@@ -350,9 +403,34 @@ export const VT_RESULTS_CONTEST_RULES: readonly VtResultsContestRule[] = [
     },
   },
   {
+    id: 'village-trustee',
+    test: rx(String.raw`(?:board of )?village trustees?`),
+    resolve: (_m, row, parse) => {
+      const unit = vtMunicipality(
+        row.district_text ?? row.jurisdiction_text ?? '',
+        parse,
+        ['city'],
+        true,
+      );
+      if (unit === null) return null;
+      const expected = `village trustee, ${normaliseOfficeText(unit.name)}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === unit.key &&
+            office.officeTypeId === 'city-council' &&
+            normaliseOfficeText(office.title) === expected,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
     id: 'municipal-council',
     test: rx(
-      String.raw`(?:city council(?:or| member)?|alderm[ae]n)(?:,? (?<seat>(?:city district|ward) 0*\d{1,2}))?`,
+      String.raw`(?:city council(?:or| member)?|council ?member|councilor|alderm[ae]n)(?: at[- ]large)?(?:,? (?<seat>(?:city district|ward) (?:0*\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)))?`,
     ),
     resolve: (m, row, parse) => {
       const unit = vtMunicipality(row.jurisdiction_text ?? row.district_text ?? '', parse, [
@@ -367,24 +445,41 @@ export const VT_RESULTS_CONTEST_RULES: readonly VtResultsContestRule[] = [
       );
       const seatRaw =
         group(m, 'seat') ||
-        (/\b(?:city district|ward) 0*\d{1,2}\b/iu.exec(
+        (/\b(?:city district|ward) (?:0*\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/iu.exec(
           normaliseOfficeText(row.district_text ?? ''),
         )?.[0] ??
           '');
       if (seatRaw !== '') {
-        const seatNorm = seatRaw.replace(/\b0+(\d+)/u, '$1');
+        const seatNorm = seatRaw
+          .replace(/\b0+(\d+)/u, '$1')
+          .replace(
+            /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/u,
+            (w) => WORD_NUMBERS[w] ?? w,
+          );
         return pickOne(
           candidates.filter((office) => normaliseOfficeText(office.title).endsWith(seatNorm)),
           row,
           parse,
         );
       }
-      return pickOne(candidates, row, parse);
+      const direct = pickOne(candidates, row, parse);
+      if (direct !== null) return direct;
+      // Rutland city splits Alderman at large into odd-year and even-year seat groups.
+      const year = Number(row.election_date.slice(0, 4));
+      if (Number.isInteger(year)) {
+        const parity = year % 2 === 0 ? '(even-year seats)' : '(odd-year seats)';
+        return pickOne(
+          candidates.filter((office) => normaliseOfficeText(office.title).endsWith(parity)),
+          row,
+          parse,
+        );
+      }
+      return null;
     },
   },
   {
     id: 'town-selectboard',
-    test: rx(String.raw`selectboard(?: member)?|selectm[ae]n`),
+    test: rx(String.raw`(?:town )?selectboard(?: member)?|board of selectm[ae]n|selectm[ae]n`),
     resolve: (_m, row, parse) => {
       const unit = vtMunicipality(row.district_text ?? row.jurisdiction_text ?? '', parse, [
         'township',
@@ -405,7 +500,7 @@ export const VT_RESULTS_CONTEST_RULES: readonly VtResultsContestRule[] = [
   {
     id: 'town-officer',
     test: rx(
-      String.raw`(?<role>town moderator|town clerk|town treasurer|listers?|(?:town )?auditors?|first constable)`,
+      String.raw`(?<role>(?:town )?moderator|town clerk|town treasurer|(?:board of |town )?listers?|(?:board of |town )?auditors?|first constable)`,
     ),
     resolve: (m, row, parse) => {
       const prefix = TOWN_OFFICER_ROLES[group(m, 'role')];
@@ -455,13 +550,16 @@ export const VT_RESULTS_CONTEST_RULES: readonly VtResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?:board of )?school (?:directors?|commissioners?)|school board(?: member)?`,
+      String.raw`(?:board of )?school (?:directors?|commissioners?)|school board(?: (?:member|director))?`,
     ),
     resolve: (_m, row, parse) => {
       const raw = row.district_text ?? row.jurisdiction_text ?? '';
       const strip = (value: string) =>
         normaliseOfficeText(value)
-          .replace(/\s+(?:union |town |city )?school district$/u, '')
+          .replace(
+            /\s+(?:unified union |regional |union |town |city )?(?:school district|uusd|usd|sd)$/u,
+            '',
+          )
           .replace(/^st\.?\s+/u, 'saint ')
           .trim();
       const wanted = strip(raw);

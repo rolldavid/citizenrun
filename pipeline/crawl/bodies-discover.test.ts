@@ -241,6 +241,11 @@ describe('classifyPage', () => {
     expect(role('Board of Representatives', 'https://x.example.gov/reps')).toBe('home');
     expect(role('Board of School Trustees', 'https://x.example.gov/trustees')).toBe('members');
     expect(role('Borough Council', 'https://x.example.gov/borough-council')).toBe('home');
+    expect(role('Governing Body', 'https://x.example.gov/governing-body')).toBe('home');
+    expect(role('City Council Directory', 'https://x.example.gov/city_council_directory.php')).toBe(
+      'members',
+    );
+    expect(role('Board Bios', 'https://x.example.gov/board-of-education/bios')).toBe('members');
     expect(role('Meeting Packets', 'https://x.example.gov/packets')).toBe('meetings');
   });
 
@@ -256,6 +261,12 @@ describe('classifyPage', () => {
     expect(role('Contact Us', 'https://x.example.gov/Directory.aspx')).toBeNull();
     expect(role('Pay Online', 'https://x.example.gov/pay')).toBeNull();
     expect(role('Former Town Officials', 'https://x.example.gov/former-officials')).toBeNull();
+    expect(role('Past Board Members', 'https://x.example.gov/past-board-members')).not.toBe(
+      'members',
+    );
+    expect(
+      role('Former City Council Members', 'https://x.example.gov/former-council-members'),
+    ).not.toBe('members');
     expect(role('Staff Directory', 'https://x.example.gov/staff-directory')).toBeNull();
   });
 
@@ -347,11 +358,12 @@ describe('findBodyName and choosePlatform', () => {
     expect(
       choosePlatform({ linkHosts: ['go.boarddocs.com', 'x.legistar.com'], homeHtml: home }),
     ).toBe('boarddocs');
-    for (const host of ['fixture.municodemeetings.com', 'meetings.municode.com']) {
-      expect(choosePlatform({ linkHosts: ['x.legistar.com', host], homeHtml: home })).toBe(
-        'municode',
-      );
-    }
+    expect(
+      choosePlatform({
+        linkHosts: ['x.legistar.com', 'fixture.portal.civicclerk.com'],
+        homeHtml: home,
+      }),
+    ).toBe('civicclerk');
     expect(choosePlatform({ linkHosts: ['x.legistar.com'], homeHtml: home })).toBe('legistar');
     expect(choosePlatform({ linkHosts: [], homeHtml: home })).toBe('wordpress');
     expect(choosePlatform({ linkHosts: [], homeHtml: '<p></p>' })).toBe('other');

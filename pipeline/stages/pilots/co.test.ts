@@ -130,6 +130,7 @@ describe('Colorado merged template', () => {
       '2026-06-30 primary republican',
       '2026-06-30 primary unity',
       '2026-11-03 general',
+      '2030-11-05 general',
     ]);
     expect(dates(run, STATE, 'Justice of the Colorado Supreme Court')).toEqual([]);
   });
@@ -160,7 +161,10 @@ describe('Colorado merged template', () => {
       ['Gilpin County Surveyor', 'county-row-other', 1, false, 'tiger:county:08047'],
       ['Gilpin County Treasurer', 'county-treasurer', 1, false, 'tiger:county:08047'],
     ]);
-    expect(dates(run, GILPIN_COUNTY, 'Gilpin County Sheriff')).toEqual(COUNTY_2026);
+    expect(dates(run, GILPIN_COUNTY, 'Gilpin County Sheriff')).toEqual([
+      ...COUNTY_2026,
+      '2030-11-05 general',
+    ]);
     // Jefferson's board, which the county sets above three: the placeholder entry's one office.
     const jefferson = rows(run, JEFFERSON_COUNTY).find((r) => r[1] === 'county-commission');
     expect(jefferson).toEqual([

@@ -48,6 +48,15 @@ government_types:
           quote: the terms of office of county commissioners shall be four years and shall extend until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280.
           citation: RCW 36.32.030
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan:
@@ -123,6 +132,15 @@ government_types:
           quote: the terms of office of county commissioners shall be four years and shall extend until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280.
           citation: RCW 36.32.030
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan:
@@ -198,6 +216,15 @@ government_types:
           quote: The five commissioners are elected to four-year terms and serve as the chief administrators for several important county operations
           citation: Thurston County Board of County Commissioners
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan:
@@ -277,6 +304,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan:
@@ -341,6 +377,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan:
@@ -405,6 +450,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan:
@@ -469,6 +523,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan:
@@ -538,6 +601,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan:
@@ -607,6 +679,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan:
@@ -706,6 +787,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan:
@@ -1246,6 +1336,15 @@ government_types:
           quote: The term of office of the mayor and treasurer shall be four years and until their successors are elected and qualified
           citation: RCW 35.27.090
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -1307,6 +1406,15 @@ government_types:
           quote: The term of office of the mayor and treasurer shall be four years and until their successors are elected and qualified
           citation: RCW 35.27.090
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -1367,6 +1475,15 @@ government_types:
           quote: Councilmembers shall be elected for four year terms
           citation: RCW 35.27.090
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -1428,6 +1545,15 @@ government_types:
           quote: They shall be elected to a term of four years each by the qualified electors of the City in the manner provided in this Charter and by the general laws of the state.
           citation: 'Spokane City Charter, Article II, Section 5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -1499,6 +1625,15 @@ government_types:
           quote: They shall be elected to a term of four years each by the qualified electors of the City in the manner provided in this Charter and by the general laws of the state.
           citation: 'Spokane City Charter, Article II, Section 5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -1565,6 +1700,15 @@ government_types:
           quote: They shall be elected to a term of four years each by the qualified electors of the City in the manner provided in this Charter and by the general laws of the state.
           citation: 'Spokane City Charter, Article II, Section 5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -1631,6 +1775,15 @@ government_types:
           quote: They shall be elected to a term of four years each by the qualified electors of the City in the manner provided in this Charter and by the general laws of the state.
           citation: 'Spokane City Charter, Article II, Section 5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -1697,6 +1850,15 @@ government_types:
           quote: City Council Members are comprised of a Mayor and eight Council Members (five Councilmanic districts and three at-large) elected to serve four-year terms.
           citation: 'City of Tacoma, City Council'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -1763,6 +1925,15 @@ government_types:
           quote: City Council Members are comprised of a Mayor and eight Council Members (five Councilmanic districts and three at-large) elected to serve four-year terms.
           citation: 'City of Tacoma, City Council'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -1829,6 +2000,15 @@ government_types:
           quote: City Council Members are comprised of a Mayor and eight Council Members (five Councilmanic districts and three at-large) elected to serve four-year terms.
           citation: 'City of Tacoma, City Council'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -1899,6 +2079,15 @@ government_types:
           quote: The mayor and the councilmembers shall be elected for four-year terms of office and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280.
           citation: RCW 35A.12.040; council-manager code cities, RCW 35A.13.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -5464,6 +5653,15 @@ special_districts:
           quote: 'The term of office of each public utility district commissioner other than the commissioners at large shall be six years'
           citation: RCW 54.12.010
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_public_utility_district
         track_set: wa_filing_week
         partisan:
@@ -5539,6 +5737,15 @@ special_districts:
           quote: The term of office of each subsequent commissioner shall be six years.
           citation: RCW 52.14.060
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -5617,6 +5824,15 @@ special_districts:
           quote: 'Except as in this section otherwise provided, the term of office of each district commissioner shall be six years'
           citation: RCW 57.12.030
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -5779,6 +5995,15 @@ special_districts:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -5853,6 +6078,15 @@ special_districts:
           quote: 'Except for the initial commissioners, all commissioners shall be elected to staggered four-year terms of office'
           citation: RCW 36.69.090
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -5932,6 +6166,15 @@ special_districts:
           quote: 'Thereafter, commissioners are elected to six-year terms of office.'
           citation: RCW 68.52.220
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:

@@ -341,14 +341,20 @@ describe('Oklahoma courts fragment', () => {
     // 1, Office 1 in 2026.
     expect(electionDates(STATE, 'Justice of the Supreme Court, District 1')).toEqual([
       ['2026-11-03', 'retention', null],
+      ['2032-11-02', 'retention', null],
     ]);
     expect(electionDates(STATE, 'Justice of the Supreme Court, District 2')).toEqual([
       ['2028-11-07', 'retention', null],
     ]);
-    expect(electionDates(STATE, 'Justice of the Supreme Court, District 3')).toEqual([]);
+    expect(electionDates(STATE, 'Justice of the Supreme Court, District 3')).toEqual([
+      ['2030-11-05', 'retention', null],
+    ]);
     expect(
       electionDates(STATE, 'Judge of the Court of Civil Appeals, District 1, Office 1'),
-    ).toEqual([['2026-11-03', 'retention', null]]);
+    ).toEqual([
+      ['2026-11-03', 'retention', null],
+      ['2032-11-02', 'retention', null],
+    ]);
     // A retention question takes no filing track.
     const justice = officeByTitle(STATE, 'Justice of the Supreme Court, District 1');
     for (const election of electionsOf(run, justice.slug)) {
@@ -361,7 +367,10 @@ describe('Oklahoma courts fragment', () => {
     // electoral-division offices held; § 92.22: District No. 21's five on its three counties.
     const office14 = officeByTitle(STATE, 'District Judge, District 14, Office 1');
     expect(office14.district_key).toBe('county_union:OK:court-district-14');
-    expect(electionDates(STATE, 'District Judge, District 14, Office 1')).toEqual(DISTRICT_2026);
+    expect(electionDates(STATE, 'District Judge, District 14, Office 1')).toEqual([
+      ...DISTRICT_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     for (const o of [2, 4, 6, 8, 11]) {
       expect(
         officesOf(run, STATE).filter(
@@ -369,8 +378,14 @@ describe('Oklahoma courts fragment', () => {
         ),
       ).toEqual([]);
     }
-    expect(electionDates(STATE, 'District Judge, District 21, Office 2')).toEqual(DISTRICT_2026);
-    expect(electionDates(STATE, 'District Judge, District 1, Office 1')).toEqual(DISTRICT_2026);
+    expect(electionDates(STATE, 'District Judge, District 21, Office 2')).toEqual([
+      ...DISTRICT_2026,
+      ['2030-06-18', 'primary', null],
+    ]);
+    expect(electionDates(STATE, 'District Judge, District 1, Office 1')).toEqual([
+      ...DISTRICT_2026,
+      ['2030-06-18', 'primary', null],
+    ]);
   });
 
   it('elections follow the schedules', () => {
@@ -378,7 +393,10 @@ describe('Oklahoma courts fragment', () => {
       'District Judge, District 7, Office 5',
       'Oklahoma County Associate District Judge',
     ]) {
-      expect(electionDates(OKLAHOMA_COUNTY, title), title).toEqual(DISTRICT_2026);
+      expect(electionDates(OKLAHOMA_COUNTY, title), title).toEqual([
+        ...DISTRICT_2026,
+        ['2030-06-18', 'primary', null],
+      ]);
     }
     // District No. 7's electoral-division offices (20 O.S. § 92.8a) are held, not expanded.
     for (const o of [1, 2, 3, 4, 9, 10, 11, 12]) {
@@ -786,11 +804,14 @@ describe('Oklahoma statute pass, court', () => {
       electionsOf(merged, mergedOffice(STATE, title).slug).map((e) => [e.election_date, e.kind]);
     expect(dates('Justice of the Supreme Court, District 1')).toEqual([
       ['2026-11-03', 'retention'],
+      ['2032-11-02', 'retention'],
     ]);
     expect(dates('Justice of the Supreme Court, District 2')).toEqual([
       ['2028-11-07', 'retention'],
     ]);
-    expect(dates('Justice of the Supreme Court, District 3')).toEqual([]);
+    expect(dates('Justice of the Supreme Court, District 3')).toEqual([
+      ['2030-11-05', 'retention'],
+    ]);
     for (const entry of familyEntries()) {
       if (entry.office_type === 'trial-judge') {
         expect(entry.retention, entry.key).toBeNull();

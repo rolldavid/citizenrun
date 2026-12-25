@@ -14,6 +14,7 @@ import {
   MULTNOMAH_PCP,
   currentMultnomahLinks,
   multnomahPages,
+  multnomahPeriod,
   multnomahReports,
   multnomahRows,
 } from './or-multnomah.ts';
@@ -166,6 +167,8 @@ describe('Multnomah elected and appointed precinct members', () => {
       const saved = got.map((r) => directoryHolderOf(r)).filter((r) => r !== null);
       expect(placeDirectoryRows({ ...args, rows: saved }).holdings).toHaveLength(2);
     }
+    expect(multnomahPeriod('2027-04-01')).toBe(true);
+    expect(multnomahPeriod('2028-06-20')).toBe(false);
     expect(approved(pair.map((a) => (a.x === 118 ? { ...a, str: '4106' } : a)))).toEqual([]);
   });
   it('retains service facts without contact data or inferring a term date from election or appointment', () => {

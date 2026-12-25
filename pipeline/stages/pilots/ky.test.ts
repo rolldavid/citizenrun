@@ -467,10 +467,10 @@ describe('Kentucky, the merged template', () => {
       ['Circuit Judge, Sixteenth Judicial Circuit', 6, 'county_union:KY:court-circuit-16'],
       ['Circuit Judge, Twenty-ninth Judicial Circuit', 1, 'county_union:KY:court-circuit-29'],
     ]);
-    // Elected in 2024 for six years (Ky. Const. sec. 97): no election in the window.
+    // Elected in 2024 for six years (Ky. Const. sec. 97): next regular election is 2030.
     expect(
       elections(capture('counties'), STATE, "Commonwealth's Attorney, Eighth Judicial Circuit"),
-    ).toEqual([]);
+    ).toEqual([['2030-11-05', 'general', null, [['independent', '2029-11-07', '2030-04-01']]]]);
   });
 
   it('elections follow the schedules', () => {
@@ -494,8 +494,10 @@ describe('Kentucky, the merged template', () => {
       const title = `Warren County ${office}`;
       expect(elections(capture('counties'), WARREN, title), title).toEqual(PARTISAN_2026);
     }
-    // The circuit court clerk, elected in 2024 for six years: none in the window.
-    expect(elections(capture('counties'), WARREN, 'Warren County Circuit Court Clerk')).toEqual([]);
+    // The circuit court clerk, elected in 2024 for six years: next regular election is 2030.
+    expect(elections(capture('counties'), WARREN, 'Warren County Circuit Court Clerk')).toEqual([
+      ['2030-11-05', 'general', null, [['independent', '2029-11-07', '2030-04-01']]],
+    ]);
     // A general-form city's two-year legislative body, partisan by the statute's default, in 2026
     // and 2028; the June independent deadline (KRS 83A.045(1)(b)).
     expect(

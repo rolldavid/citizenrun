@@ -13,6 +13,7 @@ import { dcHolidays } from '@citizenrun/rules/states/dc/holidays';
 import { dcStatewidePart } from '@citizenrun/rules/states/dc/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
+import { cachedPayInForce, followsPaySchedule, payInForce } from '../../pay/appropriations.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
@@ -516,5 +517,35 @@ describe('District of Columbia statute pass, statewide', () => {
     expect(rule === undefined ? null : termStartDate(rule, 2026)).toBe('2027-01-02');
     // § 1-711(b)(3)(A) fixes the trustees' 4-year term but not the day it begins.
     expect(entry('retirement-board-elected-trustees').term_start).toBeNull();
+  });
+
+  it('switches Mayor, Chairman and Attorney General pay on 2027-01-02 and repairs the Chairman quote', () => {
+    const chair = entry('council-chair');
+    if (!chair.pay || !('quote' in chair.pay)) throw new Error('Missing council-chair pay');
+    expect(chair.pay.quote).toContain('equal to $10,000 less than the annual compensation');
+    expect(chair.pay.citation).toContain("$10,000 less than the Mayor's $250,000");
+
+    for (const [key, currentCents, nextCents] of [
+      ['dc-mayor', 25_000_000, 28_800_000],
+      ['council-chair', 24_000_000, 27_800_000],
+      ['attorney-general', 24_000_000, 27_800_000],
+    ] as const) {
+      const officeEntry = entry(key);
+      if (!officeEntry.pay || !('amount_cents' in officeEntry.pay) || !officeEntry.next_pay) {
+        throw new Error(`Missing pay schedule for ${key}`);
+      }
+      expect(officeEntry.pay.amount_cents).toBe(currentCents);
+      expect(officeEntry.next_pay.amount_cents).toBe(nextCents);
+      expect(followsPaySchedule(officeEntry.pay.source_url, officeEntry.next_pay.source_url)).toBe(
+        true,
+      );
+      expect(payInForce(officeEntry.pay.source_url, '2027-01-01')).toBe(true);
+      expect(payInForce(officeEntry.pay.source_url, '2027-01-02')).toBe(false);
+      expect(payInForce(officeEntry.next_pay.source_url, '2027-01-01')).toBe(false);
+      expect(payInForce(officeEntry.next_pay.source_url, '2027-01-02')).toBe(true);
+      expect(payInForce(officeEntry.next_pay.source_url, '2027-03-16')).toBe(true);
+      expect(payInForce(officeEntry.next_pay.source_url, '2027-03-17')).toBe(false);
+      expect(cachedPayInForce(officeEntry.next_pay, '2027-01-02', nextCents)).toBe(true);
+    }
   });
 });

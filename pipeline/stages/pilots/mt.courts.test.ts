@@ -337,14 +337,22 @@ describe('Montana courts family', () => {
       ],
       ['2026-11-03', 'general', null, ['write_in', null, '2026-08-05', '17:00']],
     ];
-    expect(datesOf('Montana Supreme Court Justice No. 4')).toEqual(elected2026);
+    expect(datesOf('Montana Supreme Court Justice No. 4')).toEqual([
+      ...elected2026,
+      ['2034-11-07', 'general', null, ['write_in', null, '2034-08-09', '17:00']],
+    ]);
     for (const dept of [4, 5, 9, 10]) {
       expect(
         datesOf(`Montana District Court Judge, 13th Judicial District, Department ${String(dept)}`),
-      ).toEqual(elected2026);
+      ).toEqual([
+        ...elected2026,
+        ['2032-11-02', 'general', null, ['write_in', null, '2032-08-04', '17:00']],
+      ]);
     }
-    // The chief justice was elected in 2024 for eight years (art. VII, sec. 7): none in the window.
-    expect(datesOf('Chief Justice of the Montana Supreme Court')).toEqual([]);
+    // The chief justice was elected in 2024 for eight years (art. VII, sec. 7): next is 2032.
+    expect(datesOf('Chief Justice of the Montana Supreme Court')).toEqual([
+      ['2032-11-02', 'general', null, ['write_in', null, '2032-08-04', '17:00']],
+    ]);
     // A seat no source dates has no contest until a result cycle gives one (D-923, D-942).
     expect(datesOf('Montana Supreme Court Justice No. 1')).toEqual([]);
     expect(datesOf('Montana District Court Judge, 5th Judicial District, Department 1')).toEqual(

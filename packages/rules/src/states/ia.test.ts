@@ -257,7 +257,7 @@ describe('Iowa composed rules', () => {
     expect(iaRules.schedules).toEqual(PARTS.flatMap((part) => part.schedules));
     expect(iaRules.trackSets).toEqual(PARTS.flatMap((part) => part.trackSets));
     // Statewide 4 and 2, counties 2 and 1, municipal 1 and 1, schools 1 and 2, special districts
-    // 2 and 4, courts 1 and 1 (`ia_court_retention` names both), party 1 and 1.
+    // 2 and 4, courts 1 and 1 (`ia_court_retention` names both), party 2 and 1.
     expect(iaRules.schedules).toEqual([
       'ia_primary',
       'ia_senate',
@@ -271,6 +271,7 @@ describe('Iowa composed rules', () => {
       'ia_district_local',
       'ia_court_retention',
       'ia_party_precinct_caucus',
+      'ia_party_county_chair',
     ]);
     expect(iaRules.trackSets).toEqual([
       'ia_partisan',

@@ -1,3 +1,4 @@
+import { endedTermSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { peopleCycles } from '@citizenrun/db/records';
 import type { MoneyPersonCycleRow } from '@citizenrun/db/records';
@@ -13,13 +14,14 @@ import { recordSectionsOf } from '../records/section-gate.ts';
 // (CTL-112), and each person's Record pointer (PC12C-12). With the person keys, the only files of
 // the office and person services that read the feature's tables and logic (CTL-109).
 
-/** The people an office page lists: its current officeholders and every candidate not withdrawn in its upcoming elections. */
+/** The people an office page lists: the officeholders it still names (D-1111) and every candidate not withdrawn in its upcoming elections. */
 async function listedPeople(tx: Db | Tx, officeId: string, today: string): Promise<string[]> {
+  const { shown } = endedTermSql('oh', sql`${today}::date`);
   // index: officeholders_office, elections_contest_key, candidacies_election
   const rows = await tx.execute<{ person_id: string }>(
     sql`select oh.person_id
         from officeholders oh
-        where oh.office_id = ${officeId}::uuid and oh.until is null
+        where oh.office_id = ${officeId}::uuid and oh.until is null and ${shown}
         union
         select c.person_id
         from candidacies c

@@ -9,6 +9,7 @@
 // no contest (D-330). County officers' pay is each county council's, so the part gives no countyPay
 // (D-317). Write-in candidates file nothing, so there is no write_in track.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { scLocalCertification } from '../statutory-certification.ts';
 import {
   SATURDAY,
   SUNDAY,
@@ -463,8 +464,6 @@ export const scCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: SC_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // 7-17-10 and 7-17-510 set the canvassers' meetings and a transmittal deadline, not one
-  // certification date for a county office, so no date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => scLocalCertification(contest),
   runPlan,
 };

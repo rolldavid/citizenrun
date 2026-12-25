@@ -224,8 +224,8 @@ describe('TX statewide family', () => {
     // with the Governor every four years from 2026 (Agric. Code § 11.004; the Secretary of State's
     // 2026 list of offices); one Railroad Commissioner every two years for six (Const. art. 16,
     // § 30(b)): group A in 2026, group B in 2028, group C in 2030, beyond the window.
-    expect(dates('Commissioner of Agriculture')).toEqual(CYCLE_2026);
-    expect(dates('Governor')).toEqual(CYCLE_2026);
+    expect(dates('Commissioner of Agriculture')).toEqual([...CYCLE_2026, '2030-11-05 general']);
+    expect(dates('Governor')).toEqual([...CYCLE_2026, '2030-11-05 general']);
     expect(dates('Railroad Commissioner')).toEqual([...CYCLE_2026, ...CYCLE_2028]);
     // The retirement system's board holds the trustees' elections (§ 815.003(d)): no state date,
     // so the office's next election reads "not known yet" (D-923).

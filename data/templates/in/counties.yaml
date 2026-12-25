@@ -53,6 +53,15 @@ government_types:
           quote: 'The three commissioners are elected county-wide and serve a four-year term.'
           citation: 'Harrison County, Commissioners'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for an individual elected as county commissioner, county council member, county assessor, and township trustee, and township board member elected in the 2026 general election. (IC 36-2-2-3; IC 36-2-3-3; IC 36-6-6-2)'
+          citation: 'IC 36-2-2-3; IC 36-2-3-3; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -108,6 +117,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for an individual elected as county commissioner, county council member, county assessor, and township trustee, and township board member elected in the 2026 general election. (IC 36-2-2-3; IC 36-2-3-3; IC 36-6-6-2)'
+          citation: 'IC 36-2-2-3; IC 36-2-3-3; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -184,6 +202,15 @@ government_types:
           quote: 'The council members serve four-year terms.'
           citation: 'Harrison County, Council'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for an individual elected as county commissioner, county council member, county assessor, and township trustee, and township board member elected in the 2026 general election. (IC 36-2-2-3; IC 36-2-3-3; IC 36-6-6-2)'
+          citation: 'IC 36-2-2-3; IC 36-2-3-3; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -259,6 +286,15 @@ government_types:
           quote: 'The council members serve four-year terms.'
           citation: 'Harrison County, Council'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for an individual elected as county commissioner, county council member, county assessor, and township trustee, and township board member elected in the 2026 general election. (IC 36-2-2-3; IC 36-2-3-3; IC 36-6-6-2)'
+          citation: 'IC 36-2-2-3; IC 36-2-3-3; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -319,6 +355,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for an individual elected as county commissioner, county council member, county assessor, and township trustee, and township board member elected in the 2026 general election. (IC 36-2-2-3; IC 36-2-3-3; IC 36-6-6-2)'
+          citation: 'IC 36-2-2-3; IC 36-2-3-3; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -401,6 +446,15 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -434,12 +488,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -472,6 +521,15 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -500,12 +558,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -538,6 +591,15 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -566,12 +628,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -608,6 +665,15 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_general'
         track_set: 'in_county_partisan'
         partisan:
@@ -636,12 +702,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -674,6 +735,15 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -702,12 +772,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -736,6 +801,15 @@ government_types:
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -764,12 +838,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -802,6 +871,15 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -830,12 +908,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -864,6 +937,15 @@ government_types:
             first: 2026
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for an individual elected as county commissioner, county council member, county assessor, and township trustee, and township board member elected in the 2026 general election. (IC 36-2-2-3; IC 36-2-3-3; IC 36-6-6-2)'
+          citation: 'IC 36-2-2-3; IC 36-2-3-3; IC 36-2-15-2'
         schedule: 'in_county_general'
         track_set: 'in_county_partisan'
         partisan:
@@ -902,12 +984,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -935,6 +1012,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -967,12 +1053,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -1000,6 +1081,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -1032,12 +1122,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district:
           county_union: 'in-prosecutor-dearborn-ohio'
         wikidata_position: null
@@ -1076,6 +1161,15 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -1150,6 +1244,15 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -1178,12 +1281,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -1219,6 +1317,15 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -1292,6 +1399,15 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_general'
         track_set: 'in_county_partisan'
         partisan:
@@ -1320,12 +1436,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -1361,6 +1472,15 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -1389,12 +1509,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -1426,6 +1541,15 @@ government_types:
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -1454,12 +1578,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -1495,6 +1614,15 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
           citation: 'Ind. Const. art. 6, § 2'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -1523,12 +1651,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
@@ -1560,6 +1683,15 @@ government_types:
             first: 2026
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for an individual elected as county commissioner, county council member, county assessor, and township trustee, and township board member elected in the 2026 general election. (IC 36-2-2-3; IC 36-2-3-3; IC 36-6-6-2)'
+          citation: 'IC 36-2-2-3; IC 36-2-3-3; IC 36-2-15-2'
         schedule: 'in_county_general'
         track_set: 'in_county_partisan'
         partisan:
@@ -1631,6 +1763,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          quote: 'First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2)'
+          citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2'
         schedule: 'in_county_cycle'
         track_set: 'in_county_partisan'
         partisan:
@@ -1664,12 +1805,7 @@ government_types:
             source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
             quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
             citation: 'IC 3-8-1-1(b)'
-        job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'may not be an employee of the same county'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
-            citation: 'IC 3-5-9'
+        job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null

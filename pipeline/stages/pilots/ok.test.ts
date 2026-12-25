@@ -509,11 +509,16 @@ describe('Oklahoma, the merged template', () => {
   it('elections follow the schedules', () => {
     // The executive officers in 2026 (Const. art. VI, § 4); the Corporation Commission's seats
     // in turn every even year (art. IX, § 15); the pension trustees with no contest.
+    const general2030: ElectionRow = ['2030-11-05', 'general', null, ['independent:2030-04-05']];
     const statewide = capture('statewide');
-    expect(elections(statewide, STATE, 'Governor of Oklahoma')).toEqual(CYCLE_2026);
-    expect(elections(statewide, STATE, 'State Superintendent of Public Instruction')).toEqual(
-      CYCLE_2026,
-    );
+    expect(elections(statewide, STATE, 'Governor of Oklahoma')).toEqual([
+      ...CYCLE_2026,
+      general2030,
+    ]);
+    expect(elections(statewide, STATE, 'State Superintendent of Public Instruction')).toEqual([
+      ...CYCLE_2026,
+      general2030,
+    ]);
     expect(elections(statewide, STATE, 'Corporation Commissioner')).toEqual([
       ...CYCLE_2026,
       ...CYCLE_2028,
@@ -528,6 +533,7 @@ describe('Oklahoma, the merged template', () => {
     // Retention on the general election ballot, no papers (Const. art. VII-B).
     expect(elections(statewide, STATE, 'Justice of the Supreme Court, District 1')).toEqual([
       ['2026-11-03', 'retention', null, []],
+      ['2032-11-02', 'retention', null, []],
     ]);
 
     // County officers (19 O.S. § 131): commissioner district one in 2026, district two in 2028;
@@ -536,18 +542,25 @@ describe('Oklahoma, the merged template', () => {
     const counties = capture('counties');
     expect(
       elections(counties, OKLAHOMA_COUNTY, 'Oklahoma County Commissioner, District 1'),
-    ).toEqual(CYCLE_2026);
+    ).toEqual([...CYCLE_2026, general2030]);
     expect(
       elections(counties, OKLAHOMA_COUNTY, 'Oklahoma County Commissioner, District 2'),
     ).toEqual(CYCLE_2028);
     expect(elections(counties, OKLAHOMA_COUNTY, 'Oklahoma County Sheriff')).toEqual(CYCLE_2028);
     expect(elections(counties, OKLAHOMA_COUNTY, 'Oklahoma County Clerk')).toEqual(CYCLE_2028);
-    expect(elections(counties, OKLAHOMA_COUNTY, 'District Judge, District 7, Office 5')).toEqual(
-      COURT_2026,
-    );
+    const courtPrimary2030: ElectionRow = [
+      '2030-06-18',
+      'primary',
+      null,
+      ['nonpartisan:2030-04-05'],
+    ];
+    expect(elections(counties, OKLAHOMA_COUNTY, 'District Judge, District 7, Office 5')).toEqual([
+      ...COURT_2026,
+      courtPrimary2030,
+    ]);
     expect(
       elections(counties, OKLAHOMA_COUNTY, 'Oklahoma County Associate District Judge'),
-    ).toEqual(COURT_2026);
+    ).toEqual([...COURT_2026, courtPrimary2030]);
 
     // A town's board at each odd-year April election (11 O.S. §§ 16-103, 16-205), with the
     // February declarations for a town of 2,000 or more and none from the floor of a smaller
@@ -604,8 +617,14 @@ describe('Oklahoma, the merged template', () => {
 
     // A multi-county district's judge and district attorney in 2026.
     const courts = capture('courts');
-    expect(elections(courts, STATE, 'District Judge, District 21, Office 1')).toEqual(COURT_2026);
-    expect(elections(courts, STATE, 'District Attorney, District 21')).toEqual(CYCLE_2026);
+    expect(elections(courts, STATE, 'District Judge, District 21, Office 1')).toEqual([
+      ...COURT_2026,
+      courtPrimary2030,
+    ]);
+    expect(elections(courts, STATE, 'District Attorney, District 21')).toEqual([
+      ...CYCLE_2026,
+      general2030,
+    ]);
 
     // Party offices chosen as the party determines: no election.
     for (const office of officesOf(capture('party'), OKLAHOMA_COUNTY_DEMOCRATS)) {

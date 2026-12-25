@@ -113,7 +113,7 @@ beforeAll(async () => {
 describe('PersonFundingScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(22);
+    expect(Object.keys(FIXTURES)).toHaveLength(23);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],

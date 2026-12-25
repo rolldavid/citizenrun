@@ -321,6 +321,12 @@ import { readTemplateOutput } from './templates/output.ts';
 import { withScratchDb } from './lib/scratch-db.ts';
 import { planResults } from './stages/s07-results-plan.ts';
 import type { ResultsPart } from './stages/s07-results.ts';
+import {
+  ROSTER_SOURCES,
+  rosterSnapshotKey,
+  rosterStateKey,
+  snapshotAllRosterStates,
+} from './stages/local/state.ts';
 import { s09People } from './stages/s09-people.ts';
 import {
   LOCAL_COUNTS,
@@ -3708,6 +3714,84 @@ const ownerSavesListCommand: Command = {
 };
 
 const OPS_SNAPSHOT_USAGE = 'ops-snapshot [--dry-run]';
+const SNAPSHOT_ROSTERS_USAGE =
+  'snapshot-rosters [--period <YYYY-MM-DD>] [--state <ST,ST|all>] [--dry-run]';
+
+function isIsoCalendarDate(value: string): boolean {
+  if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+/**
+ * Copies every stored local roster read across the 50 states and DC (or `--state`) to immutable
+ * dated keys under `pipeline-state/local-rosters-snapshots/<YYYY-MM-DD>/<ST>/<source>.json`.
+ * Refuses if any stored read is dated after `--period`, and lists states that lack any copy.
+ */
+const snapshotRostersCommand: Command = {
+  name: 'snapshot-rosters',
+  usage: SNAPSHOT_ROSTERS_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    const unknownFlags = [...args.flags.keys()].filter((k) => k !== 'period');
+    const period = args.flags.get('period');
+    const badState = args.states !== null && args.states !== 'all' && args.states.includes('US');
+    if (
+      unknownFlags.length > 0 ||
+      badState ||
+      (period !== undefined && !isIsoCalendarDate(period))
+    ) {
+      console.error(`usage: pnpm run pipeline ${SNAPSHOT_ROSTERS_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const period = args.flags.get('period') ?? ctx.today;
+    const states =
+      args.states === null || args.states === 'all' ? sortedStateCodes() : [...args.states];
+    const readAfterPeriod: string[] = [];
+    const statesWithLiveOrExisting = new Set<string>();
+
+    for (const state of states) {
+      for (const source of ROSTER_SOURCES) {
+        const snapKey = rosterSnapshotKey(period, state, source);
+        const alreadySnapshotted = (await ctx.bucket.head(snapKey)) !== null;
+        if (alreadySnapshotted) {
+          statesWithLiveOrExisting.add(state);
+          continue;
+        }
+        const bytes = await ctx.bucket.getBytes(rosterStateKey(state, source));
+        if (bytes === null) continue;
+        statesWithLiveOrExisting.add(state);
+        try {
+          const parsed = JSON.parse(new TextDecoder().decode(bytes)) as { read_on?: unknown };
+          if (typeof parsed.read_on === 'string' && parsed.read_on > period) {
+            readAfterPeriod.push(`${state}/${source} (read_on=${parsed.read_on})`);
+          }
+        } catch {
+          // Non-JSON payloads are still copied verbatim by snapshotAllRosterStates.
+        }
+      }
+    }
+
+    if (readAfterPeriod.length > 0) {
+      console.error(
+        `snapshot-rosters refused: stored roster reads dated after ${period}: ${readAfterPeriod.join(', ')}`,
+      );
+      return 1;
+    }
+
+    const counts = await snapshotAllRosterStates(ctx, states, period);
+    const statesWithoutCopy = states.filter((state) => !statesWithLiveOrExisting.has(state));
+    const line =
+      `snapshot-rosters period=${period} states=${String(states.length)} ` +
+      `copied=${String(counts.copied)} skipped=${String(counts.skipped)} missing=${String(counts.missing)} ` +
+      `states_without_copy=${statesWithoutCopy.length > 0 ? statesWithoutCopy.join(',') : 'none'}`;
+    console.log(args.dryRun ? `dry run ${line}` : line);
+    return 0;
+  },
+};
 
 /**
  * PIPE-ops-snapshot: what runs, what is stale, what is blocked and what each state has, from the
@@ -6516,6 +6600,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     ownerSavesLoadCommand,
     ownerSavesListCommand,
     opsSnapshotCommand,
+    snapshotRostersCommand,
     aiForecastCommand,
   ];
 }

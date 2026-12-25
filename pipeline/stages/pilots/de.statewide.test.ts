@@ -256,6 +256,7 @@ describe('DE statewide family', () => {
         '2026-09-15 primary democratic',
         '2026-09-15 primary republican',
         '2026-11-03 general',
+        '2030-11-05 general',
       ]);
     }
     // The saved stage 2 refs of the chambers were built before Delaware had a template, so they

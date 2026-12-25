@@ -44,6 +44,7 @@ describe('buildPersonRecord', () => {
       slug: 'dana-fixture',
       photo: null,
       line: SENATE_SEAT.office.title,
+      termEnded: false,
       href: '/c/dana-fixture',
     });
   });
@@ -123,6 +124,21 @@ describe('the person row', () => {
     ).toBe('Fixture Governor');
     expect(personLine(DANA)).toBe(SENATE_SEAT.office.title);
     expect(personLine(personDetail({ seats: [{ ...SENATE_SEAT, current: false }] }))).toBeNull();
+  });
+
+  it('the mark stands only beside the office of a seat whose term ended (D-1111)', () => {
+    const ended = { ...SENATE_SEAT, termEndedOn: '2027-01-04' };
+    expect(personRecordPerson(personDetail({ seats: [SENATE_SEAT] })).termEnded).toBe(false);
+    expect(personRecordPerson(personDetail({ seats: [ended] })).termEnded).toBe(true);
+    // The line is a candidacy's office, or there is no line: nothing to mark.
+    expect(
+      personRecordPerson(
+        personDetail({ seats: [ended], candidacies: [candidacy('Fixture Mayor')] }),
+      ).termEnded,
+    ).toBe(false);
+    expect(
+      personRecordPerson(personDetail({ seats: [{ ...ended, current: false }] })).termEnded,
+    ).toBe(false);
   });
 
   it('the photo passes through', () => {

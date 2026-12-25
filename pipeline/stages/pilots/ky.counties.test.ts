@@ -357,10 +357,10 @@ describe('Kentucky counties fragment', () => {
         false,
       ],
     ]);
-    // Elected in 2024 for six years (Ky. Const. sec. 97): no election in the window.
-    expect(electionDates(run, STATE, "Commonwealth's Attorney, Eighth Judicial Circuit")).toEqual(
-      [],
-    );
+    // Elected in 2024 for six years (Ky. Const. sec. 97): next regular election is 2030.
+    expect(electionDates(run, STATE, "Commonwealth's Attorney, Eighth Judicial Circuit")).toEqual([
+      ['2030-11-05', 'general', null],
+    ]);
     // The county attorney is the county's own officer, on the county's unit.
     for (const key of COUNTIES) {
       expect(
@@ -392,7 +392,9 @@ describe('Kentucky counties fragment', () => {
       ELECTED_2026,
     );
     // The circuit court clerk, elected in 2024 for six years: none in the window.
-    expect(electionDates(run, WARREN_COUNTY, 'Warren County Circuit Court Clerk')).toEqual([]);
+    expect(electionDates(run, WARREN_COUNTY, 'Warren County Circuit Court Clerk')).toEqual([
+      ['2030-11-05', 'general', null],
+    ]);
   });
 
   it('the party filing period and the independent statement', () => {

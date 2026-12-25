@@ -83,11 +83,16 @@ function postsRoute(items: readonly unknown[], nextCursor: string | null = null)
   };
 }
 
+/** Before the fixture office's filing closes, on November 27 at 5:00 pm in New York. */
+const BEFORE_CLOSING = new Date('2026-11-20T15:00:00.000Z');
+
 let stub: ApiStub;
 const failures: OptimisticFailure[] = [];
 let unsubscribe: () => void = () => undefined;
 
 beforeEach(() => {
+  // The clock only: the queries keep their own timers.
+  vi.useFakeTimers({ toFake: ['Date'], now: BEFORE_CLOSING });
   stub = installApiStub([]);
   configureTestApiClient();
   markNavigationReady();
@@ -96,6 +101,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   unsubscribe();
   page.answer = null;
   resetViewerPresenceForTests();
@@ -170,6 +176,23 @@ describe('useOfficeViewModel', () => {
     expect(data.issues).toEqual(FIXTURE.issues);
     expect(data.actions.runState).toBe('idle');
     expect(requests('GET', DETAIL_PATH)[0]?.query).toEqual({});
+  });
+
+  it('an open page takes Run away at the closing minute', async () => {
+    vi.setSystemTime(new Date('2026-11-27T21:59:59.900Z'));
+    stub.use([ISSUES, detailRoute(json(200, OFFICE))]);
+    const hook = await loaded();
+    expect(readyOf(hook.result.current).actions.runState).toBe('idle');
+
+    // The closing minute comes while the page stays open: no focus, no new answer.
+    vi.setSystemTime(new Date('2026-11-27T22:00:00.000Z'));
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).actions).toMatchObject({
+        runState: 'unavailable',
+        runUnavailable: 'closed',
+      });
+    });
+    expect(requests('GET', DETAIL_PATH)).toHaveLength(1);
   });
 
   it('not found', async () => {
@@ -339,6 +362,55 @@ describe('useOfficeViewModel', () => {
     expect(pages[1]?.query).toEqual({ limit: '50', cursor: 'page-2' });
     expect(readyOf(hook.result.current).candidates.onShowAll).toBeNull();
     expect(readyOf(hook.result.current).candidates.total).toBe(70);
+  });
+
+  it('show all asks for a failed page once and again when it is pressed again', async () => {
+    const all = candidacies(70);
+    const withCount: OfficeDetail = { ...OFFICE, candidates: all.slice(0, 5), candidatesCount: 70 };
+    const candidatesPath = `/v1/offices/${OFFICE.id}/candidates`;
+    let failing = true;
+    stub.use([
+      ISSUES,
+      detailRoute(json(200, withCount)),
+      {
+        method: 'GET',
+        path: candidatesPath,
+        reply: (request) =>
+          request.query.cursor !== 'page-2'
+            ? json(200, { items: all.slice(0, 50), nextCursor: 'page-2' })
+            : failing
+              ? apiError(400, 'invalid_request')
+              : json(200, { items: all.slice(50), nextCursor: null }),
+      },
+    ]);
+    const lastPages = () =>
+      requests('GET', candidatesPath).filter((request) => request.query.cursor === 'page-2');
+    const hook = await loaded();
+    act(() => {
+      readyOf(hook.result.current).candidates.onShowAll?.();
+    });
+    await waitFor(() => {
+      expect(lastPages()).toHaveLength(1);
+    });
+    // Time for another request, which must not come by itself.
+    for (let round = 0; round < 20; round += 1) {
+      await act(async () => {
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, 5);
+        });
+      });
+    }
+    expect(lastPages()).toHaveLength(1);
+    expect(readyOf(hook.result.current).candidates.entries).toHaveLength(5);
+
+    failing = false;
+    act(() => {
+      readyOf(hook.result.current).candidates.onShowAll?.();
+    });
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).candidates.entries).toHaveLength(70);
+    });
+    expect(lastPages()).toHaveLength(2);
   });
 
   it('field report states', async () => {

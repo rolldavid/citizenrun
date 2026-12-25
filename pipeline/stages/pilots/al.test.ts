@@ -131,6 +131,7 @@ const PARTISAN_2026: ElectionRow[] = [
 const MUNICIPAL_2025: ElectionRow[] = [
   ['2025-08-26', 'general', null, [['nonpartisan', '2025-06-10', '2025-06-24']]],
   ['2025-09-23', 'general_runoff', null, []],
+  ['2029-08-28', 'general', null, [['nonpartisan', '2029-06-12', '2029-06-26']]],
 ];
 
 describe('Alabama, the merged template', () => {
@@ -278,13 +279,14 @@ describe('Alabama, the merged template', () => {
       ].sort(byFirst),
     );
 
-    // Counties: the general-law offices of the counties family (the commission on its placeholder
-    // entry, size by local act), Mobile's license commissioner by its local act, and the courts
-    // family's judge of probate and district judges (six in Mobile, as the courts fragment counts them).
+    // Counties: the general-law offices of the counties family (the commission graduated with
+    // seat_count_known: false, size by local act), Mobile's license commissioner by its local act,
+    // and the courts family's judge of probate and district judges (six in Mobile, as the courts
+    // fragment counts them).
     const mobile = 'tiger:county:01097';
     expect(rows(capture('counties'), MOBILE)).toEqual([
       ['Mobile County Circuit Clerk', 'county-row-other', 1, false, mobile],
-      ['Mobile County Commission', 'county-commission', 1, true, mobile],
+      ['Mobile County Commission', 'county-commission', 1, false, mobile],
       ['Mobile County Coroner', 'county-row-other', 1, false, mobile],
       ['Mobile County District Judge', 'trial-judge', 6, false, mobile],
       ['Mobile County License Commissioner', 'county-row-other', 1, false, mobile],
@@ -295,7 +297,7 @@ describe('Alabama, the merged template', () => {
     const barbour = 'tiger:county:01005';
     expect(rows(capture('counties'), BARBOUR)).toEqual([
       ['Barbour County Circuit Clerk', 'county-row-other', 1, false, barbour],
-      ['Barbour County Commission', 'county-commission', 1, true, barbour],
+      ['Barbour County Commission', 'county-commission', 1, false, barbour],
       ['Barbour County Coroner', 'county-row-other', 1, false, barbour],
       ['Barbour County District Judge', 'trial-judge', 1, false, barbour],
       ['Barbour County Probate Judge', 'trial-judge', 1, false, barbour],
@@ -306,7 +308,7 @@ describe('Alabama, the merged template', () => {
     const jefferson = 'tiger:county:01073';
     expect(rows(capture('courts'), JEFFERSON)).toEqual([
       ['Jefferson County Circuit Clerk', 'county-row-other', 1, false, jefferson],
-      ['Jefferson County Commission', 'county-commission', 1, true, jefferson],
+      ['Jefferson County Commission', 'county-commission', 1, false, jefferson],
       ['Jefferson County Coroner', 'county-row-other', 1, false, jefferson],
       ['Jefferson County District Judge, Bessemer Division', 'trial-judge', 3, false, jefferson],
       ['Jefferson County District Judge, Birmingham Division', 'trial-judge', 9, false, jefferson],
@@ -468,13 +470,14 @@ describe('Alabama, the merged template', () => {
         'Elmore County Democratic Party Executive Committee Member',
       ),
     ).toEqual([['2026-05-19', 'primary', 'democratic', PARTY_2026]]);
-    // Placeholders of step 3 have no election; the circuit clerk's next election (2030) falls
-    // outside the window.
+    // Placeholders of step 3 have no election; the circuit clerk's next election is 2030.
     expect(elections(capture('municipal'), AUBURN, 'Auburn city')).toEqual([]);
     expect(elections(capture('schools'), GULF_SHORES, 'Gulf Shores City School District')).toEqual(
       [],
     );
-    expect(elections(capture('counties'), MOBILE, 'Mobile County Circuit Clerk')).toEqual([]);
+    expect(elections(capture('counties'), MOBILE, 'Mobile County Circuit Clerk')).toEqual([
+      ['2030-11-05', 'general', null, [['independent', null, '2030-05-21']]],
+    ]);
   });
 
   it('every capture passes the expansion checks', () => {

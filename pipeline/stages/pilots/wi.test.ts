@@ -368,11 +368,11 @@ describe('Wisconsin, the merged template', () => {
       ['West Allis city Mayor', 'mayor', 1, false, westAllis],
     ]);
 
-    // Schools: a common school district's board on the placeholder entry; Milwaukee's board of
+    // Schools: a common school district's board (seat_count_known: false); Milwaukee's board of
     // school directors, one at large and eight by district (119.08(1)(a)); a technical college
     // district's appointed board, no office.
     expect(rows(capture('schools'), STONE_BANK)).toEqual([
-      ['Stone Bank School District School Board', 'school-board', 1, true, 'tiger:elsd:5509390'],
+      ['Stone Bank School District School Board', 'school-board', 1, false, 'tiger:elsd:5509390'],
     ]);
     expect(rows(capture('schools'), MILWAUKEE_SCHOOLS)).toEqual(
       (
@@ -508,7 +508,10 @@ describe('Wisconsin, the merged template', () => {
     // and the Supreme Court with none in the window; the State Superintendent in the spring of 2029
     // (art. X, sec. 1).
     const statewide = capture('statewide');
-    expect(elections(statewide, STATE, 'Governor of Wisconsin')).toEqual(STATE_2026);
+    expect(elections(statewide, STATE, 'Governor of Wisconsin')).toEqual([
+      ...STATE_2026,
+      ['2030-11-05', 'general', null, ['independent:2030-06-03']],
+    ]);
     expect(
       elections(statewide, STATE, 'Employee Trust Funds Board, member elected by the annuitants'),
     ).toEqual([]);
@@ -530,7 +533,10 @@ describe('Wisconsin, the merged template', () => {
     expect(elections(counties, MILWAUKEE_COUNTY, 'Milwaukee County Comptroller')).toEqual([
       ['2028-04-04', 'general', null, ['nonpartisan:2028-01-04']],
     ]);
-    expect(elections(counties, SHAWANO_COUNTY, 'Shawano County Sheriff')).toEqual(COUNTY_2026);
+    expect(elections(counties, SHAWANO_COUNTY, 'Shawano County Sheriff')).toEqual([
+      ...COUNTY_2026,
+      ['2030-11-05', 'general', null, ['independent:2030-06-03']],
+    ]);
     expect(elections(counties, SHAWANO_COUNTY, 'Shawano County Clerk')).toEqual(COUNTY_2028);
     expect(elections(counties, MILWAUKEE_COUNTY, 'Milwaukee County District Attorney')).toEqual(
       COUNTY_2028,
@@ -752,8 +758,20 @@ describe('Wisconsin statute pass, merged', () => {
         'Milwaukee School District Board of School Directors, At Large',
       ),
     ).toEqual(board);
-    // A common school district's board is a placeholder entry, which expands no power row.
-    expect(powersOf('schools', STONE_BANK, 'Stone Bank School District School Board')).toEqual([]);
+    // A common school district's board carries its statutory powers (118.24(1), 120.12(3)(a),
+    // 120.12(4m), 66.1105(4m)(a)).
+    expect(
+      powersOf('schools', STONE_BANK, 'Stone Bank School District School Board').map((r) => [
+        r[0],
+        r[1],
+        r[3],
+      ]),
+    ).toEqual([
+      ['property-tax-levy', 2, `${DOC}120.12`],
+      ['public-employee-bargaining', 2, `${DOC}120.12`],
+      ['school-governance', 3, `${DOC}118.24`],
+      ['school-tax-abatements', 1, `${DOC}66.1105(4m)`],
+    ]);
     // Wis. Const. art. X, sec. 1, 2 (the statewide capture holds the state unit).
     expect(powersOf('statewide', STATE, 'State Superintendent of Public Instruction')).toEqual([
       [

@@ -28,7 +28,6 @@ export function resolveVaGeneral(
   if (
     source.id !== 'va-results' ||
     source.severalPerDate === true ||
-    (source.resolver ?? 'filing_map') !== 'filing_map' ||
     parse.state !== 'VA' ||
     !parse.today ||
     date > parse.today ||
@@ -40,7 +39,9 @@ export function resolveVaGeneral(
     return null;
   if (officeType) {
     const place = /^([^/]+) City$/u.exec(label)?.[1];
-    if (!place || tally.jurisdictionText !== null) return null;
+    if (!place || (tally.jurisdictionText !== null && tally.jurisdictionText !== label)) {
+      return null;
+    }
     return bindWholePlace(tally, date, parse, {
       state: 'VA',
       place,

@@ -14,6 +14,7 @@ import {
   parseEnhancedVotingClient,
   parseEnhancedVotingData,
   parseEnhancedVotingElection,
+  parseEnhancedVotingSeatCount,
   readEnhancedVotingData,
   readEnhancedVotingElection,
 } from './enhanced-voting.ts';
@@ -314,6 +315,39 @@ describe('the Enhanced Voting reader', () => {
         ),
       ),
     ).toEqual({ name: '2026 General Election', electionDate: '2026-11-03', certified: false });
+  });
+
+  it('extracts seat count from digits, number words, and contest title while rejecting term lengths', () => {
+    const texts = (text: string) => [{ languageId: 'en', text }];
+    // Digits in voteFor
+    expect(parseEnhancedVotingSeatCount(texts('Vote for 3'), 'Council')).toBe(3);
+    expect(parseEnhancedVotingSeatCount(texts('Vote for up to 2'), 'Council')).toBe(2);
+    expect(parseEnhancedVotingSeatCount(texts('Vote for not more than 4'), 'Council')).toBe(4);
+    expect(parseEnhancedVotingSeatCount(texts('Elect 5'), 'Council')).toBe(5);
+    expect(parseEnhancedVotingSeatCount(texts('2'), 'Council')).toBe(2);
+    // Number words in voteFor
+    expect(parseEnhancedVotingSeatCount(texts('Vote for Two'), 'Council')).toBe(2);
+    expect(parseEnhancedVotingSeatCount(texts('Elect three'), 'Council')).toBe(3);
+    expect(parseEnhancedVotingSeatCount(texts('Vote for not more than four'), 'Council')).toBe(4);
+    expect(parseEnhancedVotingSeatCount(texts('Three'), 'Council')).toBe(3);
+    // Contest title fallback when voteFor is blank or non-count text
+    expect(parseEnhancedVotingSeatCount([], 'Center Jt Unif Sch Dist Gov Bd Mbr (3)')).toBe(3);
+    expect(parseEnhancedVotingSeatCount([], 'Village Trustee - Vote for 2')).toBe(2);
+    expect(parseEnhancedVotingSeatCount([], 'School Board (Elect Three)')).toBe(3);
+    expect(parseEnhancedVotingSeatCount([], 'City Council - 4 Seats')).toBe(4);
+    expect(parseEnhancedVotingSeatCount(texts('2 Year Term'), 'Council (Vote for Two)')).toBe(2);
+    // Term lengths and district/ward numbers are never treated as seat counts
+    expect(
+      parseEnhancedVotingSeatCount(texts('2 Year Term'), 'County Commissioner District 2'),
+    ).toBeNull();
+    expect(parseEnhancedVotingSeatCount([], 'Board Of Supervisors District 5')).toBeNull();
+    expect(parseEnhancedVotingSeatCount([], 'Alderman Ward (3)')).toBeNull();
+    // Sacramento fixture extracts (3) from Center Jt Unif Sch Dist title
+    const read = parseEnhancedVotingData(SACRAMENTO, 'county');
+    expect(
+      read.tallies.find((t) => t.contestName === 'Center Jt Unif Sch Dist Gov Bd Mbr (3)')
+        ?.magnitude,
+    ).toBe(3);
   });
 
   it('refuses an answer that is not an Enhanced Voting export', () => {

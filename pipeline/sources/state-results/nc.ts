@@ -359,6 +359,7 @@ export const ncEnrs: StateResultsSource = {
   id: SOURCE_ID,
   state: 'NC',
   status: 'export',
+  resolver: 'inventory',
   parserVersion: 3,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {

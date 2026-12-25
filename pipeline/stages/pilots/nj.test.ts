@@ -273,7 +273,10 @@ describe('New Jersey, the merged template', () => {
       'primary_ballot',
       'precinct',
       ['democratic', 'republican'],
-      [['county-committee-member', 'party-precinct-committee', true]],
+      [
+        ['county-committee-member', 'party-precinct-committee', true],
+        ['county-chair', 'party-committee', undefined],
+      ],
     ]);
     // The bodies each unit sets with no default (08 section 5.6 rule 2): the county board's size,
     // the governing body of a municipality with no kind word in its name, the township committee.
@@ -522,6 +525,13 @@ describe('New Jersey, the merged template', () => {
         const key = `party:NJ:${county}:${party}`;
         const label = party === 'democratic' ? 'Democratic' : 'Republican';
         expect(rows(capture('party'), key), key).toEqual([
+          [
+            `${name} County ${label} Party County Chair`,
+            'party-committee',
+            1,
+            false,
+            `county_approx:${key}`,
+          ],
           [
             `${name} County ${label} Party County Committee Member`,
             'party-precinct-committee',
@@ -803,7 +813,9 @@ describe('New Jersey statute pass, merged', () => {
   it('party: a county committee candidate is a legal voter of the unit', () => {
     // N.J.S.A. 19:23-15: the acceptance every candidate on a primary petition files.
     const key = 'party:NJ:34033:democratic';
-    const [office] = officesOf(capture('party'), key);
+    const office = officesOf(capture('party'), key).find(
+      (o) => o.office_type_id === 'party-precinct-committee',
+    );
     expect(
       (office?.eligibility ?? [])
         .filter((e) => e.kind === 'registered_voter')

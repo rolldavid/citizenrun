@@ -680,6 +680,17 @@ government_types:
           quote: 'On the first Tuesday after the first Monday in November 2016 and quadrennially thereafter, the Electors of the City shall elect Registrar of Voters in accordance with the provisions of the General Statutes.'
           citation: 'Waterbury Charter § 2B-2(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'wed'
+            year_offset: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+          quote: 'from the Wednesday following the first Monday of the January next succeeding their election'
+          citation: 'Conn. Gen. Stat. 9-190a'
         schedule: ct_muni_registrar
         track_set: ct_muni_registrar
         partisan:
@@ -739,6 +750,17 @@ government_types:
           quote: 'the registrars of voters in each municipality which elects registrars of voters shall be elected at the state election to be held in 1964, and biennially thereafter, to hold office for the term of two years'
           citation: 'Conn. Gen. Stat. § 9-190a'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'wed'
+            year_offset: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+          quote: 'from the Wednesday following the first Monday of the January next succeeding their election'
+          citation: 'Conn. Gen. Stat. 9-190a'
         schedule: ct_muni_registrar
         track_set: ct_muni_registrar
         partisan:
@@ -1494,6 +1516,17 @@ government_types:
           quote: 'the registrars of voters in each municipality which elects registrars of voters shall be elected at the state election to be held in 1964, and biennially thereafter, to hold office for the term of two years'
           citation: 'Conn. Gen. Stat. § 9-190a'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'wed'
+            year_offset: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
+          quote: 'from the Wednesday following the first Monday of the January next succeeding their election'
+          citation: 'Conn. Gen. Stat. 9-190a'
         schedule: ct_muni_registrar
         track_set: ct_muni_registrar
         partisan:

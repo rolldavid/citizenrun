@@ -28,6 +28,17 @@ export const PayMaxEntrySchema = z.strictObject({
 });
 export type PayMaxEntry = z.infer<typeof PayMaxEntrySchema>;
 
+/** The statutory minimum floor a body must pay an officer, never actual pay. */
+export const PayMinEntrySchema = z.strictObject({
+  amount_cents: z.int().min(0),
+  period: z.enum(['meeting', 'day', 'month', 'year']),
+  annual_floor_cents: z.int().min(0).nullable(),
+  source_url: SafeUrlSchema,
+  quote: text(2000),
+  citation: text(300),
+});
+export type PayMinEntry = z.infer<typeof PayMinEntrySchema>;
+
 export const StatutePayEntrySchema = z
   .strictObject({
     key: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
@@ -58,6 +69,7 @@ export const StatutePayEntrySchema = z
       .strictObject({ source_url: SafeUrlSchema, quote: text(2000), citation: text(300) })
       .optional(),
     pay_max: PayMaxEntrySchema.nullable(),
+    pay_min: PayMinEntrySchema.nullable().optional(),
     benefits: z
       .strictObject({
         health: cited(z.boolean()).nullable(),
@@ -90,6 +102,7 @@ export const StatutePayEntrySchema = z
       !e.service_schedule ||
       (e.pay === null &&
         e.pay_max === null &&
+        (e.pay_min ?? null) === null &&
         e.applies_to.jurisdiction_kind !== null &&
         e.applies_to.template_key_pattern !== undefined &&
         e.office_types.length === 1),
@@ -100,7 +113,21 @@ export const StatutePayEntrySchema = z
   )
   .refine((e) => e.pay === null || e.pay_max === null || e.pay.kind !== 'none', {
     message: 'an entry with a pay maximum has no pay of kind none',
-  });
+  })
+  .refine((e) => e.pay === null || (e.pay_min ?? null) === null || e.pay.kind !== 'none', {
+    message: 'an entry with a pay minimum has no pay of kind none',
+  })
+  .refine(
+    (e) =>
+      e.pay_max === null ||
+      e.pay_min === undefined ||
+      e.pay_min === null ||
+      e.pay_min.period !== e.pay_max.period ||
+      e.pay_min.amount_cents <= e.pay_max.amount_cents,
+    {
+      message: 'pay_min cannot exceed pay_max for the same period',
+    },
+  );
 export type StatutePayEntry = z.infer<typeof StatutePayEntrySchema>;
 
 export const StatutePayFileSchema = z.strictObject({

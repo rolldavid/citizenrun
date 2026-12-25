@@ -353,8 +353,13 @@ describe('Massachusetts counties fragment', () => {
     expect(officeByTitle(NORFOLK_COUNTY, 'Norfolk County Commissioner').seats_up_next).toBe(2);
     // c. 54, s. 160: the treasurers in 2026; s. 157: the registers in 2024 and 2030, outside the
     // window.
-    expect(electionDates(BRISTOL_COUNTY, 'Bristol County Treasurer')).toEqual(ELECTED_2026);
-    expect(electionDates(NORFOLK_COUNTY, 'Norfolk County Register of Deeds')).toEqual([]);
+    expect(electionDates(BRISTOL_COUNTY, 'Bristol County Treasurer')).toEqual([
+      ...ELECTED_2026,
+      ['2032-11-02', 'general', null],
+    ]);
+    expect(electionDates(NORFOLK_COUNTY, 'Norfolk County Register of Deeds')).toEqual([
+      ['2030-11-05', 'general', null],
+    ]);
     // Dukes County's two-year commissioners stand at each state election.
     expect(electionDates(DUKES_COUNTY, 'Dukes County Commissioner')).toEqual([
       ...ELECTED_2026,
@@ -711,8 +716,9 @@ describe('Massachusetts statute pass, county', () => {
     // Wednesday of the year after the election.
     const rule = entry('district-attorney-cape-and-islands').term_start;
     expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2027-01-06');
-    expect(electionDates(STATE, 'District Attorney, Cape and Islands District')).toEqual(
-      ELECTED_2026,
-    );
+    expect(electionDates(STATE, 'District Attorney, Cape and Islands District')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
   });
 });

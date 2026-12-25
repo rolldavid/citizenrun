@@ -204,8 +204,9 @@ describe('stage 4', () => {
     expect(await rows(bucket, S04_FILES.jurisdictions, BJurisdictionSchema)).toHaveLength(6);
     // The ZZ template's sheriffs, statewide officers, elected trial judges, council districts and
     // fire board have terms longer than their schedule's cycle and no stagger group: no election
-    // (D-923). The associate judge's two retention elections are its two-year term's.
-    expect((await rows(bucket, S04_FILES.elections, BElectionSchema)).length).toBe(32);
+    // (D-923). The associate judge's two retention elections are its two-year term's, and
+    // zz-state-senator-district-1 also schedules its next general election beyond the window.
+    expect((await rows(bucket, S04_FILES.elections, BElectionSchema)).length).toBe(33);
     expect((await rows(bucket, S04_FILES.officePowers, BOfficePowerSchema)).length).toBeGreaterThan(
       0,
     );
@@ -483,7 +484,7 @@ describe('stage 4', () => {
     expect(before?.checks.find((c) => c.name === 'derived_cycle')?.detail).toBe(
       'derived_cycle_offices=0 derived_elections=0 derived_cycle_date_unknown=0 results_absent=1',
     );
-    expect((await rows(bucket, S04_FILES.elections, BElectionSchema)).length).toBe(32);
+    expect((await rows(bucket, S04_FILES.elections, BElectionSchema)).length).toBe(33);
     const refsBefore = await rows(bucket, S04_FILES.officeRefs, OfficeRefRowSchema);
     expect(refsBefore.every((ref) => ref.derived_cycle === null)).toBe(true);
 
@@ -535,7 +536,7 @@ describe('stage 4', () => {
     ).toBeNull();
 
     const elections = await rows(bucket, S04_FILES.elections, BElectionSchema);
-    expect(elections.length).toBe(36);
+    expect(elections.length).toBe(37);
     const of = (slug: string) => elections.filter((e) => e.office_key === slug);
     expect(of('zz-fixture-county-sheriff').map((e) => e.source_key)).toEqual([
       'zz-fixture-county-sheriff|2028-05-02|primary|democratic',

@@ -36,6 +36,9 @@ export const cards = {
     partyCurrent: '{{party}} · holder',
     nonpartisanSince: 'Nonpartisan · holder since {{year}}',
     nonpartisanCurrent: 'Nonpartisan · holder',
+    // A term that ended by law with no successor on file: the two lines read as one sentence.
+    ended: 'Term ended',
+    notConfirmed: 'successor not confirmed',
   },
   run: {
     captionYearFullTime: 'a year · full time',
@@ -90,6 +93,10 @@ export const cards = {
     filedFor: 'Filed for {{office}}',
     won: 'Won {{office}}',
     holds: 'Holds {{office}}',
+    held: 'Held {{office}}',
+    termEnded: 'Term ended, successor not confirmed',
+    ended: 'Term ended',
+    notConfirmed: 'Successor not confirmed.',
     publicRecords: 'From public records',
     defaultTitle: 'See the offices you could run for.',
   },
@@ -254,6 +261,7 @@ export const cards = {
     openSeat: 'Open seat.',
     holderSince: 'Held by {{name}} since {{year}}.',
     holder: 'Held by {{name}}.',
+    holderTermEnded: "{{name}}'s term ended, successor not confirmed.",
     holderParty: '{{name}}, {{party}}, holds it.',
     holderPartySince: '{{name}}, {{party}}, has held it since {{year}}.',
     pay: 'Pays {{amount}} a year.',

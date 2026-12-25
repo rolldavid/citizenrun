@@ -1,5 +1,7 @@
 export const common = {
   notKnownYet: 'not known yet',
+  /** Said of a holder whose term ended by law while no successor is on file (D-1111). */
+  termEnded: 'Term ended, successor not confirmed',
   about: 'about',
   aboutValue: 'about {{value}}',
   documentTitle: '{{title}} · {{appName}}',

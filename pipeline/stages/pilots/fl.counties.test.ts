@@ -255,7 +255,10 @@ describe('Florida counties fragment', () => {
       }
       for (const office of ['Commissioner, District 2', 'Commissioner, District 4']) {
         const title = `${county} ${office}`;
-        expect(electionDates(key, title), title).toEqual(CYCLE_2026);
+        expect(electionDates(key, title), title).toEqual([
+          ...CYCLE_2026,
+          ['2030-11-05', 'general', null],
+        ]);
       }
     }
     // Miami-Dade's charter offices: nonpartisan at the primary, the general holding the runoff;
@@ -263,6 +266,7 @@ describe('Florida counties fragment', () => {
     expect(electionDates(MIAMI_DADE, 'Miami-Dade County Commissioner, District 2')).toEqual([
       ['2026-08-18', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2030-08-20', 'primary', null],
     ]);
     for (const title of ['Miami-Dade County Mayor', 'Miami-Dade County Commissioner, District 3']) {
       expect(electionDates(MIAMI_DADE, title), title).toEqual([
@@ -364,7 +368,10 @@ describe('Florida counties fragment', () => {
     // Circuits 1 to 19 elect in 2024 and 2028, the 20th in 2022 and 2026 (the Division's
     // calendars); s. 99.061(1): noon of the 120th day to noon of the 116th, with the Department.
     expect(electionDates(STATE, 'State Attorney, Judicial Circuit 11')).toEqual(CYCLE_2028);
-    expect(electionDates(STATE, 'Public Defender, Judicial Circuit 20')).toEqual(CYCLE_2026);
+    expect(electionDates(STATE, 'Public Defender, Judicial Circuit 20')).toEqual([
+      ...CYCLE_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     const attorney = officeByTitle(STATE, 'State Attorney, Judicial Circuit 20');
     const primary = electionsOf(run, attorney.slug).find(
       (e) => e.kind === 'primary' && e.party === 'democratic',
@@ -484,7 +491,7 @@ describe('Florida statute pass, county', () => {
     [
       BROWARD,
       'Broward County Commissioner, District 1',
-      'county-commissioner-district-1',
+      'county-commissioner-charter-district-1',
       COMMISSION,
     ],
     [
@@ -695,10 +702,11 @@ describe('Florida statute pass, county', () => {
   });
 
   it('terms start as the law says', () => {
-    // Constitutional county row officers take office on the first Tuesday after the first Monday
-    // in January (s. 100.041(4)); first Tuesday of January is exact through 2037. County
-    // commissioners remain null until charter-county start dates are separated from non-charter
-    // counties.
+    // Non-charter county commissioners (47 counties) start on the second Tuesday following the
+    // general election (s. 100.041(2)(a), F.S.); the 19 non-Miami-Dade charter counties remain
+    // null because s. 100.041(2)(b) permits a charter ordinance to set another date.
+    // Constitutional row officers start on the first Tuesday after the first Monday in January
+    // (s. 100.041(4) and s. 98.015(1)), which is Jan 8 in 2041 (not Jan 1) and Jan 2 in 2029.
     const rowOfficers = new Set([
       'clerk-of-the-circuit-court',
       'sheriff',
@@ -707,28 +715,53 @@ describe('Florida statute pass, county', () => {
       'property-appraiser',
       'miami-dade-property-appraiser',
     ]);
-    const firstTuesdayJan = {
+    const nonCharterCommissioners = new Set([
+      'county-commissioner-district-1',
+      'county-commissioner-district-2',
+      'county-commissioner-district-3',
+      'county-commissioner-district-4',
+      'county-commissioner-district-5',
+    ]);
+    const secondTuesdayAfter = {
+      kind: 'days_after_election' as const,
+      days: null,
+      nth_weekday: { n: 2, weekday: 'tue' as const },
+    };
+    const firstTueAfterFirstMonJan = {
+      kind: 'on_or_after' as const,
       month: 1,
-      day: null,
-      nth_weekday: { n: 1, weekday: 'tue' as const },
+      from_day: 2,
+      weekday: 'tue' as const,
       year_offset: 1,
     };
-    expect(own).toHaveLength(65);
+    expect(own).toHaveLength(70);
     for (const entry of own) {
-      if (rowOfficers.has(entry.key)) {
-        expect(entry.term_start?.value, entry.key).toEqual(firstTuesdayJan);
-        expect(entry.term_start?.citation, entry.key).toBe('s. 100.041(4), F.S.');
+      if (nonCharterCommissioners.has(entry.key)) {
+        expect(entry.term_start?.value, entry.key).toEqual(secondTuesdayAfter);
+        expect(entry.term_start?.citation, entry.key).toBe('s. 100.041(2)(a), F.S.');
+        if (entry.term_start) {
+          expect(
+            termStartDate(entry.term_start.value, 2026, { electionDate: '2026-11-03' }),
+            entry.key,
+          ).toBe('2026-11-17');
+        }
+      } else if (rowOfficers.has(entry.key)) {
+        expect(entry.term_start?.value, entry.key).toEqual(firstTueAfterFirstMonJan);
+        expect(entry.term_start?.citation, entry.key).toBe(
+          entry.key === 'supervisor-of-elections' ? 's. 98.015(1), F.S.' : 's. 100.041(4), F.S.',
+        );
+        if (entry.term_start) {
+          expect(termStartDate(entry.term_start.value, 2040), entry.key).toBe('2041-01-08');
+          expect(termStartDate(entry.term_start.value, 2028), entry.key).toBe('2029-01-02');
+        }
       } else {
         expect(entry.term_start, entry.key).toBeNull();
       }
     }
-    for (const key of ['county-commissioner-district-2', 'miami-dade-mayor']) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
-    }
-    expect(mergedEntry('sheriff').term_start?.value).toEqual(firstTuesdayJan);
-    // The nearest rule the shape holds matches 2029 (January 2) and diverges after the 2040
-    // election (January 1 vs January 8, 2041).
-    expect(termStartDate(firstTuesdayJan, 2028)).toBe('2029-01-02');
-    expect(termStartDate(firstTuesdayJan, 2040)).toBe('2041-01-01');
+    expect(mergedEntry('county-commissioner-district-2').term_start?.value).toEqual(
+      secondTuesdayAfter,
+    );
+    expect(mergedEntry('county-commissioner-charter-district-2').term_start).toBeNull();
+    expect(mergedEntry('miami-dade-mayor').term_start).toBeNull();
   });
 });

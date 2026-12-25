@@ -88,10 +88,15 @@ function confirmedRule(out: TemplateOutput, now: Date) {
     'offices.0.partisan',
   ]) {
     const mark = out.grounded['special_districts.' + String(i) + '.' + part];
-    if (!mark?.grounded || mark.reason !== 'grounded' || !mark.checked_at || !mark.text_sha256)
+    if (
+      !mark?.grounded ||
+      (mark.reason !== 'grounded' && mark.reason !== 'carried') ||
+      !mark.checked_at ||
+      !mark.text_sha256
+    )
       return;
     const age = now.getTime() - Date.parse(mark.checked_at);
-    if (!Number.isFinite(age) || age < 0 || age > 14 * 86400000) return;
+    if (!Number.isFinite(age) || age < 0 || age >= 14 * 86400000) return;
   }
   return { index: i, functions: block.classifier.function_names };
 }

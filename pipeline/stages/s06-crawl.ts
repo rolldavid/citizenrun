@@ -6,10 +6,16 @@
 import { gunzipSync } from 'node:zlib';
 import { CONTEST_FIELDS, EXTRACTION_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
-import { BFilingTrackSchema } from '@citizenrun/shared';
+import { BFilingTrackSchema, effectiveOpeningDate } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { recentFailures, registeredRotation, saveFailures } from '../crawlers/body-rotation.ts';
-import { discoverSite, fetchPage, refusalOf, refusalReason } from '../crawlers/discover.ts';
+import {
+  discoverSite,
+  fetchPage,
+  refusalOf,
+  refusalReason,
+  registrableDomain,
+} from '../crawlers/discover.ts';
 import type { FetchedPage } from '../crawlers/discover.ts';
 import { readCrawlInputs } from '../crawlers/inputs.ts';
 import type { CrawlInputs } from '../crawlers/inputs.ts';
@@ -40,6 +46,7 @@ import type { QueueEntry } from '../extract/queue.ts';
 import { S06_CRAWL_FILES } from '../extract/stage6-files.ts';
 import type { PageIndexRow, UnitRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import { MAX_HOSTS_IN_FLIGHT } from '../lib/fetch/rate.ts';
 import { SCHOOL_ASSETS } from '../lib/fetch/school-page.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
@@ -49,12 +56,16 @@ import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 
 /** Inside the job's 360-minute limit, leaving time to write the outputs. */
 export const DEFAULT_CRAWL_BUDGET_MINUTES = 330;
+/** Distinct hosts fetched concurrently in a state crawl; requests per host stay strictly serial. */
+export const CRAWL_HOSTS_IN_FLIGHT = MAX_HOSTS_IN_FLIGHT;
 export const CRAWL_CHECK = 'crawl';
 
 export type S06CrawlDeps = {
   readonly budgetMs: number;
   /** A catch-up pass skips general discovery and rebuilds its previous selections. */
   readonly registeredOnly?: boolean;
+  /** Distinct hosts fetched concurrently (bounded to 1..CRAWL_HOSTS_IN_FLIGHT; default 8). */
+  readonly hostsInFlight?: number;
   readonly clock: { now(): number };
   readonly dryRun: boolean;
   /** The code parsers by host; the registered (empty) map unless a test gives one. */
@@ -65,6 +76,165 @@ export type S06CrawlDeps = {
 
 function byString(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function siteHostKey(url: string): string {
+  try {
+    return registrableDomain(new URL(url).hostname);
+  } catch {
+    return url;
+  }
+}
+
+function pageHostKey(url: string): string {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return url;
+  }
+}
+
+/**
+ * Fetches `items` across up to `maxInFlight` distinct hosts concurrently while keeping requests to
+ * any single host strictly serial, committing results in the original list order. Stops starting
+ * new items once `isOverBudget()` is true and returns the unstarted items in order.
+ */
+async function runHostPool<T, R>(
+  items: readonly T[],
+  options: {
+    readonly maxInFlight: number;
+    readonly hostOf: (item: T) => string;
+    readonly isOverBudget: () => boolean;
+    readonly fetchItem: (item: T) => Promise<R>;
+    readonly commit: (item: T, result: R, index: number) => Promise<void>;
+  },
+): Promise<{ readonly unstarted: readonly T[] }> {
+  if (items.length === 0) return { unstarted: [] };
+  const limit = Math.max(1, Math.min(CRAWL_HOSTS_IN_FLIGHT, Math.floor(options.maxInFlight)));
+  const maxBuffer = Math.max(limit * 4, 8);
+  const pending: number[] = items.map((_, index) => index);
+  const busyHosts = new Set<string>();
+  const ready = new Map<number, R>();
+  const skipped = new Set<number>();
+  let inFlight = 0;
+  let nextCommit = 0;
+  let stopped = false;
+  let firstError: Error | null = null;
+  let hasError = false;
+  let commitChain = Promise.resolve();
+  const toError = (error: unknown): Error =>
+    error instanceof Error ? error : new Error(String(error));
+
+  const advanceCommit = () => {
+    commitChain = commitChain.then(async () => {
+      while (!hasError) {
+        if (skipped.has(nextCommit)) {
+          nextCommit += 1;
+          continue;
+        }
+        if (!ready.has(nextCommit)) break;
+        const idx = nextCommit;
+        const result = ready.get(idx) as R;
+        ready.delete(idx);
+        nextCommit += 1;
+        await options.commit(items[idx] as T, result, idx);
+      }
+    });
+    return commitChain;
+  };
+
+  await new Promise<void>((resolve, reject) => {
+    let settled = false;
+    const finishIfDone = () => {
+      if (settled || inFlight > 0) return;
+      if (hasError) {
+        settled = true;
+        reject(firstError ?? new Error('host pool failed'));
+        return;
+      }
+      if (stopped || pending.length === 0) {
+        settled = true;
+        for (const idx of pending) skipped.add(idx);
+        pending.length = 0;
+        void advanceCommit().then(
+          () => {
+            if (hasError) reject(firstError ?? new Error('host pool failed'));
+            else resolve();
+          },
+          (error: unknown) => {
+            reject(toError(error));
+          },
+        );
+      }
+    };
+
+    const schedule = () => {
+      while (!hasError && !stopped && inFlight < limit && pending.length > 0) {
+        if (options.isOverBudget()) {
+          stopped = true;
+          break;
+        }
+        let chosenPos = -1;
+        if (ready.size >= maxBuffer) {
+          const head = pending[0];
+          if (head === nextCommit && !busyHosts.has(options.hostOf(items[head] as T))) {
+            chosenPos = 0;
+          }
+        } else {
+          for (let pos = 0; pos < pending.length; pos += 1) {
+            const idx = pending[pos] as number;
+            if (!busyHosts.has(options.hostOf(items[idx] as T))) {
+              chosenPos = pos;
+              break;
+            }
+          }
+        }
+        if (chosenPos === -1) break;
+        const [idx] = pending.splice(chosenPos, 1) as [number];
+        const item = items[idx] as T;
+        const host = options.hostOf(item);
+        busyHosts.add(host);
+        inFlight += 1;
+        void Promise.resolve()
+          .then(() => options.fetchItem(item))
+          .then(
+            (result) => {
+              ready.set(idx, result);
+              busyHosts.delete(host);
+              inFlight -= 1;
+              return advanceCommit();
+            },
+            (error: unknown) => {
+              if (!hasError) {
+                hasError = true;
+                firstError = toError(error);
+              }
+              busyHosts.delete(host);
+              inFlight -= 1;
+            },
+          )
+          .then(
+            () => {
+              schedule();
+              finishIfDone();
+            },
+            (error: unknown) => {
+              if (!hasError) {
+                hasError = true;
+                firstError = toError(error);
+              }
+              finishIfDone();
+            },
+          );
+      }
+      finishIfDone();
+    };
+
+    schedule();
+  });
+
+  const unstarted = [...skipped].sort((a, b) => a - b).map((idx) => items[idx] as T);
+  return { unstarted };
 }
 
 /** The 51 codes sorted by postal code: "the alphabetical list of the 51". */
@@ -99,13 +269,15 @@ export async function openWindowStates(ctx: RunContext): Promise<ReadonlySet<str
     const tracks =
       (await loadStageRows(ctx, 's05-deadlines', state, 'filing_tracks', BFilingTrackSchema)) ?? [];
     if (
-      tracks.some(
-        (track) =>
-          track.opens_on !== null &&
+      tracks.some((track) => {
+        const opensOn = effectiveOpeningDate(track);
+        return (
+          opensOn !== null &&
           track.closes_on !== null &&
-          track.opens_on <= ctx.today &&
-          ctx.today <= track.closes_on,
-      )
+          opensOn <= ctx.today &&
+          ctx.today <= track.closes_on
+        );
+      })
     ) {
       open.add(state);
     }
@@ -160,6 +332,19 @@ function isBodyReason(reason: string): boolean {
 /** A registered page and the body it belongs to. */
 type BodyPageEntry = { readonly body: GoverningBodyRow; readonly role: GoverningBodyRole };
 
+/** Result of fetching one registered body page before ordered state commit. */
+type BodyPageFetch =
+  | { readonly kind: 'skip' }
+  | {
+      readonly kind: 'fetched';
+      readonly url: string;
+      readonly entry: BodyPageEntry;
+      readonly prior: PageIndexRow | undefined;
+      readonly schoolShell: boolean;
+      readonly attemptedSchoolShell: boolean;
+      readonly fetched: Awaited<ReturnType<typeof fetchPage>>;
+    };
+
 /** The state's crawl run: every step of PIPE-crawl-extract after the inputs are read. */
 class CrawlRun {
   readonly rows: Map<string, PageIndexRow>;
@@ -175,6 +360,7 @@ class CrawlRun {
   readonly parsers: ReadonlyMap<string, HostParser>;
   /** Every registered body page of the state, by URL; the first body to list a URL keeps it. */
   readonly bodyPages = new Map<string, BodyPageEntry>();
+  #browserGate: Promise<void> = Promise.resolve();
 
   constructor(
     ctx: RunContext,
@@ -468,36 +654,61 @@ class CrawlRun {
     };
   }
 
-  /**
-   * A registered body page (D-1017 B1), fetched each run: a page a code parser reads is marked
-   * `body_code:<role>` and goes to no model (T:1031); any other is kept for extraction as
-   * `body:<role>`, a members page as a roster page. A refusal keeps the page's previous body row.
-   */
-  async bodyPage(url: string, entry: BodyPageEntry, schoolShell = false) {
-    const unit = entry.body.unit_key;
+  async #withBrowserSlot<T>(work: () => Promise<T>): Promise<T> {
+    const prev = this.#browserGate;
+    let release: () => void = () => undefined;
+    this.#browserGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await prev;
+    try {
+      return await work();
+    } finally {
+      release();
+    }
+  }
+
+  /** Fetches one registered body page without mutating run state so callers can pool across hosts. */
+  async fetchBodyPage(
+    url: string,
+    entry: BodyPageEntry,
+    schoolShell = false,
+  ): Promise<BodyPageFetch> {
     const prior = this.inputs.previousIndex.get(url);
     const previous = this.rows.get(url) ?? prior;
+    let attemptedSchoolShell = false;
     if (schoolShell) {
       if (!prior || !(await storedSchoolShell(this.ctx.bucket, prior))) {
         if (
           prior?.checked_at &&
           this.ctx.now.getTime() - Date.parse(prior.checked_at) < 7 * 86400000
-        )
-          return;
+        ) {
+          return { kind: 'skip' };
+        }
         schoolShell = false;
-      } else this.counts.school_shell_attempted++;
+      } else {
+        attemptedSchoolShell = true;
+      }
     }
-    const fetched = await fetchPage(
-      this.ctx,
-      {
-        url,
-        state: this.state,
-        depth: 0,
-        anchor: '',
-        ...(schoolShell ? { schoolShell: true as const } : {}),
-      },
-      previous,
-    );
+    const req = {
+      url,
+      state: this.state,
+      depth: 0 as const,
+      anchor: '',
+      ...(schoolShell ? { schoolShell: true as const } : {}),
+    };
+    const fetched = schoolShell
+      ? await this.#withBrowserSlot(() => fetchPage(this.ctx, req, previous))
+      : await fetchPage(this.ctx, req, previous);
+    return { kind: 'fetched', url, entry, prior, schoolShell, attemptedSchoolShell, fetched };
+  }
+
+  /** Commits one fetched body page in deterministic order. */
+  async commitBodyPage(outcome: BodyPageFetch) {
+    if (outcome.kind === 'skip') return;
+    const { url, entry, prior, schoolShell, attemptedSchoolShell, fetched } = outcome;
+    const unit = entry.body.unit_key;
+    if (attemptedSchoolShell) this.counts.school_shell_attempted++;
     this.counts.pages_fetched += 1;
     this.counts.body_pages += 1;
     if (prior === undefined) this.counts.body_unseen++;
@@ -781,39 +992,50 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
       const siteBudgetExpired = () => deps.clock.now() >= started + deps.budgetMs - reserveMs;
       // A single browser walk can outlast the entire margin for writing the state's output.
       const overBudget = () => deps.clock.now() >= started + deps.budgetMs;
-      for (const [index, jurisdiction] of ordered.entries()) {
-        const website = jurisdiction.website;
-        if (website === null) {
-          continue;
-        }
-        const found = await discoverSite(
-          ctx,
-          { jurisdictionKey: jurisdiction.source_key, website, state },
-          inputs.previousIndex,
-          siteBudgetExpired,
-        );
-        for (const page of found.pages)
-          if (run.bodyPages.has(page.url) && refusalOf(page.result) !== null) refused.add(page.url);
-        run.counts.pages_fetched += found.requests;
-        const stopped = found.stopped;
-        if (stopped === 'over_budget') {
-          run.counts.over_budget += ordered.length - index;
-          break;
-        }
-        const selectedBefore = run.counts.selected;
-        if (stopped === null) {
-          run.counts.crawled += 1;
-          await run.site(jurisdiction, found.pages);
-        } else {
-          run.counts[stopped] += 1;
-        }
-        ctx.log.debug('crawl.jurisdiction', {
-          jurisdictionKey: jurisdiction.source_key,
-          fetched: found.requests,
-          selected: run.counts.selected - selectedBefore,
-          stopped,
-        });
-      }
+      const hostsInFlight = Math.max(
+        1,
+        Math.min(CRAWL_HOSTS_IN_FLIGHT, Math.floor(deps.hostsInFlight ?? CRAWL_HOSTS_IN_FLIGHT)),
+      );
+      const siteTargets = ordered.flatMap((jurisdiction) =>
+        jurisdiction.website === null ? [] : [{ jurisdiction, website: jurisdiction.website }],
+      );
+      const { unstarted: unstartedSites } = await runHostPool(siteTargets, {
+        maxInFlight: hostsInFlight,
+        hostOf: (target) => siteHostKey(target.website),
+        isOverBudget: siteBudgetExpired,
+        fetchItem: (target) =>
+          discoverSite(
+            ctx,
+            { jurisdictionKey: target.jurisdiction.source_key, website: target.website, state },
+            inputs.previousIndex,
+            siteBudgetExpired,
+          ),
+        commit: async (target, found) => {
+          for (const page of found.pages)
+            if (run.bodyPages.has(page.url) && refusalOf(page.result) !== null)
+              refused.add(page.url);
+          run.counts.pages_fetched += found.requests;
+          const stopped = found.stopped;
+          if (stopped === 'over_budget') {
+            run.counts.over_budget += 1;
+            return;
+          }
+          const selectedBefore = run.counts.selected;
+          if (stopped === null) {
+            run.counts.crawled += 1;
+            await run.site(target.jurisdiction, found.pages);
+          } else {
+            run.counts[stopped] += 1;
+          }
+          ctx.log.debug('crawl.jurisdiction', {
+            jurisdictionKey: target.jurisdiction.source_key,
+            fetched: found.requests,
+            selected: run.counts.selected - selectedBefore,
+            stopped,
+          });
+        },
+      });
+      run.counts.over_budget += unstartedSites.length;
 
       const calendarUrls = new Set<string>();
       for (const entry of template?.calendar_pages ?? []) {
@@ -906,15 +1128,32 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
         });
         run.counts.body_recent = fresh;
         run.counts.body_cooling = cooling;
-        for (const [i, page] of due.entries()) {
-          if (overBudget()) {
-            run.counts.over_budget_bodies = new Set(due.slice(i).map((p) => p.body.unit_key)).size;
-            break;
-          }
+        const dueTasks: {
+          readonly url: string;
+          readonly unitKey: string;
+          readonly entry: BodyPageEntry;
+          readonly schoolShell: boolean;
+        }[] = [];
+        for (const page of due) {
           const entry = run.bodyPages.get(page.url);
           if (!entry || run.built.has(page.url) || attempted.has(page.url)) continue;
           attempted.add(page.url);
-          await run.bodyPage(page.url, entry, render.has(page.url));
+          dueTasks.push({
+            url: page.url,
+            unitKey: page.body.unit_key,
+            entry,
+            schoolShell: render.has(page.url),
+          });
+        }
+        const { unstarted } = await runHostPool(dueTasks, {
+          maxInFlight: hostsInFlight,
+          hostOf: (task) => pageHostKey(task.url),
+          isOverBudget: overBudget,
+          fetchItem: (task) => run.fetchBodyPage(task.url, task.entry, task.schoolShell),
+          commit: (_task, outcome) => run.commitBodyPage(outcome),
+        });
+        if (unstarted.length > 0) {
+          run.counts.over_budget_bodies = new Set(unstarted.map((task) => task.unitKey)).size;
         }
       } else {
         if (run.counts.over_budget > 0 && reserveMs > 0) {
@@ -926,19 +1165,31 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
               (a, b) =>
                 rank(a.role, a.checked) - rank(b.role, b.checked) || byString(a.checked, b.checked),
             );
+          const reserveTasks: { readonly url: string; readonly entry: BodyPageEntry }[] = [];
+          const queuedReserve = new Set<string>();
           for (const page of due) {
-            if (overBudget()) break;
             const entry = run.bodyPages.get(page.url);
             if (
               !entry ||
               refused.has(page.url) ||
               run.built.has(page.url) ||
-              attempted.has(page.url)
+              attempted.has(page.url) ||
+              queuedReserve.has(page.url)
             )
               continue;
-            attempted.add(page.url);
-            await run.bodyPage(page.url, entry);
+            queuedReserve.add(page.url);
+            reserveTasks.push({ url: page.url, entry });
           }
+          await runHostPool(reserveTasks, {
+            maxInFlight: hostsInFlight,
+            hostOf: (task) => pageHostKey(task.url),
+            isOverBudget: overBudget,
+            fetchItem: (task) => {
+              attempted.add(task.url);
+              return run.fetchBodyPage(task.url, task.entry);
+            },
+            commit: (_task, outcome) => run.commitBodyPage(outcome),
+          });
           ctx.log.info('crawl.body_reserve', {
             state,
             reserveMs,
@@ -946,19 +1197,33 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
             attempted: attempted.size,
           });
         }
+        const ordinaryTasks: {
+          readonly body: GoverningBodyRow;
+          readonly url: string;
+          readonly entry: BodyPageEntry;
+        }[] = [];
+        const queuedOrdinary = new Set<string>();
         for (const body of scheduled) {
           for (const page of body.pages) {
-            if (attempted.has(page.url) || refused.has(page.url)) continue;
+            if (attempted.has(page.url) || refused.has(page.url) || queuedOrdinary.has(page.url))
+              continue;
             const entry = run.bodyPages.get(page.url);
             if (entry?.body !== body || listedUrls.has(page.url) || run.built.has(page.url)) {
               continue;
             }
-            if (overBudget()) {
-              run.counts.over_budget_bodies += 1;
-              break;
-            }
-            await run.bodyPage(page.url, entry);
+            queuedOrdinary.add(page.url);
+            ordinaryTasks.push({ body, url: page.url, entry });
           }
+        }
+        const { unstarted: unstartedOrdinary } = await runHostPool(ordinaryTasks, {
+          maxInFlight: hostsInFlight,
+          hostOf: (task) => pageHostKey(task.url),
+          isOverBudget: overBudget,
+          fetchItem: (task) => run.fetchBodyPage(task.url, task.entry),
+          commit: (_task, outcome) => run.commitBodyPage(outcome),
+        });
+        if (unstartedOrdinary.length > 0) {
+          run.counts.over_budget_bodies += new Set(unstartedOrdinary.map((task) => task.body)).size;
         }
       }
       for (const row of [...run.rows.values()]) {

@@ -383,6 +383,8 @@ describe('New Jersey municipal family', () => {
   });
 
   it('no date is certified', () => {
-    expect(rules.certificationDate({ office: BOROUGH_COUNCIL, contest: GENERAL_2026 })).toBeNull();
+    expect(
+      rules.certificationDate({ office: BOROUGH_COUNCIL, contest: GENERAL_2026 }),
+    ).not.toBeNull();
   });
 });

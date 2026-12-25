@@ -14,6 +14,7 @@ import {
   CLARITY_CERTIFIED_LABELS,
   ClarityElectionsSchema,
   carriesCertifiedLabel,
+  clarityCountyFromUrl,
   clarityExportState,
   claritySource,
   currentVersionUrl,
@@ -21,9 +22,12 @@ import {
   enhancedVotingAnswerSite,
   enhancedVotingScope,
   enhancedVotingSource,
+  isClarityHost,
   isClaritySite,
   loadClarityElections,
   parseClarityDetailXml,
+  parseClaritySummaryJson,
+  summaryJsonUrl,
 } from './clarity.ts';
 import { listStoredExports, readDateTallies } from './store.ts';
 import type { ClarityElection } from './clarity.ts';
@@ -309,6 +313,68 @@ describe('the Clarity detail XML', () => {
       ),
     );
     expect(general?.partyText).toBeNull();
+  });
+
+  it('skips empty contest names without failing the file and parses -1 seat counts from contest titles', () => {
+    let xmlSkipped = 0;
+    const xmlTallies = parseClarityDetailXml(
+      zzCountyXml(
+        '<Contest key="1" text="   " voteFor="1"><Choice key="1" text="Blank" totalVotes="0" /></Contest>\r\n' +
+          '<Contest key="2" text="Village of Hinsdale Trustee (Vote for 3)" voteFor="-1">' +
+          '<Choice key="1" text="Alice Trustee" totalVotes="120" /></Contest>\r\n' +
+          '<Contest key="3" text="Park District Commissioner - Elect Two" voteFor="-1">' +
+          '<Choice key="1" text="Bob Comm" totalVotes="90" /></Contest>\r\n' +
+          '<Contest key="4" text="School Board Member (4)" voteFor="-1">' +
+          '<Choice key="1" text="Cara Member" totalVotes="75" /></Contest>\r\n',
+        '2021 Consolidated Election',
+      ),
+      'county',
+      'clarity',
+      {
+        onSkippedEmpty(count) {
+          xmlSkipped = count;
+        },
+      },
+    );
+    expect(xmlSkipped).toBe(1);
+    expect(xmlTallies.map((t) => [t.contestName, t.magnitude])).toEqual([
+      ['Park District Commissioner - Elect Two', 2],
+      ['School Board Member (4)', 4],
+      ['Village of Hinsdale Trustee (Vote for 3)', 3],
+    ]);
+
+    let jsonSkipped = 0;
+    const summaryRaw = Buffer.from(
+      JSON.stringify([
+        { C: '', VF: -1, CH: ['Empty'], V: [0] },
+        { C: '   ', VF: 1, CH: ['Whitespace'], V: [0] },
+        {
+          C: 'City of Naperville Council Member (Vote for 4)',
+          VF: -1,
+          CH: ['Dana Council'],
+          P: ['NON'],
+          V: [250],
+        },
+        {
+          C: 'County Clerk',
+          VF: 'Vote for One',
+          CH: ['Evan Clerk'],
+          P: ['DEM'],
+          V: [500],
+        },
+      ]),
+      'utf8',
+    );
+    const jsonTallies = parseClaritySummaryJson(summaryRaw, 'clarity', null, 'DuPage', {
+      onSkippedEmpty(count) {
+        jsonSkipped = count;
+      },
+    });
+    expect(jsonSkipped).toBe(2);
+    expect(jsonTallies.map((t) => [t.contestName, t.magnitude, t.jurisdictionText])).toEqual([
+      ['City of Naperville Council Member (Vote for 4)', 4, 'DuPage'],
+      ['County Clerk', 1, 'DuPage'],
+    ]);
   });
 
   it('a file that is not a detail XML, or of the other scope, is refused', async () => {
@@ -959,6 +1025,122 @@ describe('a results source that serves several states', () => {
     }
   });
 
+  it('accepts official county/state custom Clarity hosts and preserves county on summary JSON files', async () => {
+    const dupage: ClarityElection = {
+      state: 'IL',
+      county_fips: '17043',
+      election_date: '2025-04-01',
+      kind: 'Consolidated Election',
+      site_url: 'https://www.dupageresults.gov/IL/DuPage/123485/',
+      found_on: 'https://www.dupagecounty.gov/elected_officials/election_and_voter_information/',
+      found_on_read: '2026-12-23',
+    };
+    const sc: ClarityElection = {
+      state: 'SC',
+      county_fips: null,
+      election_date: '2024-11-05',
+      kind: 'General Election',
+      site_url: 'https://www.enr-scvotes.org/SC/122436/',
+      found_on: 'https://scvotes.gov/elections-statistics/election-results/',
+      found_on_read: '2026-12-23',
+    };
+    const ia: ClarityElection = {
+      state: 'IA',
+      county_fips: null,
+      election_date: '2025-11-04',
+      kind: 'City/School Election',
+      site_url: 'https://electionresults.iowa.gov/IA/124196/',
+      found_on: 'https://sos.iowa.gov/',
+      found_on_read: '2026-12-23',
+    };
+    expect(isClarityHost('www.dupageresults.gov')).toBe(true);
+    expect(isClarityHost('www.enr-scvotes.org')).toBe(true);
+    expect(isClarityHost('electionresults.iowa.gov')).toBe(true);
+    expect(isClarityHost('example.org')).toBe(false);
+    expect(isClaritySite(dupage.site_url)).toBe(true);
+    expect(isClaritySite(sc.site_url)).toBe(true);
+    expect(isClaritySite(ia.site_url)).toBe(true);
+    // Enhanced Voting on a .gov host is NOT misclassified as Clarity.
+    expect(isClaritySite(SACRAMENTO_SITE)).toBe(false);
+    expect(ClarityElectionsSchema.safeParse([dupage, sc, ia]).success).toBe(true);
+    expect(
+      clarityExportState(
+        'https://www.dupageresults.gov/IL/DuPage/123485/355869/json/en/summary.json',
+      ),
+    ).toBe('IL');
+    expect(
+      clarityCountyFromUrl(
+        'https://results.enr.clarityelections.com/CO/Arapahoe/122424/355869/json/en/summary.json',
+      ),
+    ).toBe('Arapahoe');
+    expect(
+      clarityCountyFromUrl(
+        'https://results.enr.clarityelections.com/NJ/Monmouth/122424/355869/json/en/summary.json',
+      ),
+    ).toBe('Monmouth');
+    expect(
+      clarityCountyFromUrl(
+        'https://results.enr.clarityelections.com/CO/El_Paso/122424/355869/json/en/summary.json',
+      ),
+    ).toBe('El Paso');
+    expect(
+      clarityCountyFromUrl(
+        'https://electionresults.iowa.gov/IA/124196/366738/json/en/summary.json',
+      ),
+    ).toBeNull();
+
+    // End-to-end summary.json fallback for county sites preserves county jurisdiction (Arapahoe CO, Monmouth NJ).
+    const arapahoeSite = 'https://results.enr.clarityelections.com/CO/Arapahoe/122424/';
+    const monmouthSite = 'https://results.enr.clarityelections.com/NJ/Monmouth/122425/';
+    const arapahoeEntry: ClarityElection = {
+      state: 'CO',
+      county_fips: '08005',
+      election_date: NOV_2024,
+      site_url: arapahoeSite,
+      found_on: 'https://www.arapahoeco.gov/',
+      found_on_read: '2026-12-23',
+    };
+    const monmouthEntry: ClarityElection = {
+      state: 'NJ',
+      county_fips: '34025',
+      election_date: NOV_2024,
+      site_url: monmouthSite,
+      found_on: 'https://www.monmouthcountyvotes.com/',
+      found_on_read: '2026-12-23',
+    };
+    const summaryPayload = Buffer.from(
+      JSON.stringify([{ C: 'County Clerk', VF: 1, CH: ['Ada County'], P: ['DEM'], V: [1200] }]),
+      'utf8',
+    );
+    const bucket = createMemoryBucket();
+    const fetcher = byUrlFetcher(
+      bucket,
+      new Map([
+        [summaryJsonUrl(arapahoeSite, '1'), summaryPayload],
+        [summaryJsonUrl(monmouthSite, '1'), summaryPayload],
+      ]),
+    );
+    const ctx = runOf(bucket, fetcher);
+    const coCounty = claritySource('CO', 'county', () => Promise.resolve([arapahoeEntry]));
+    const njCounty = claritySource('NJ', 'county', () => Promise.resolve([monmouthEntry]));
+    await coCounty.fetchDate(ctx, NOV_2024, null);
+    await njCounty.fetchDate(ctx, NOV_2024, null);
+    const coRead = await readDateTallies(
+      ctx,
+      coCounty,
+      NOV_2024,
+      await listStoredExports(ctx, coCounty),
+    );
+    const njRead = await readDateTallies(
+      ctx,
+      njCounty,
+      NOV_2024,
+      await listStoredExports(ctx, njCounty),
+    );
+    expect(coRead.read[0]?.tallies[0]?.jurisdictionText).toBe('Arapahoe');
+    expect(njRead.read[0]?.tallies[0]?.jurisdictionText).toBe('Monmouth');
+  });
+
   it("a stored export's URL names its state", () => {
     expect(
       clarityExportState(
@@ -997,5 +1179,32 @@ describe('a results source that serves several states', () => {
       ),
     ).toBeNull();
     expect(enhancedVotingAnswerSite('https://example.test/other')).toBeNull();
+  });
+
+  it('extracts leading/trailing primary party prefixes and parenthesized party markers without mistagging generals', () => {
+    const primaryXml = zzCountyXml(
+      '<Contest text="DEM - Mayor Fixture" voteFor="1"><Choice text="Alex Fixture" party="" totalVotes="10" /></Contest>' +
+        '<Contest text="Republican - Supervisor Fixture" voteFor="1"><Choice text="Blair Fixture" party="" totalVotes="12" /></Contest>' +
+        '<Contest text="(D) Auditor Fixture" voteFor="1"><Choice text="Casey Fixture" party="" totalVotes="8" /></Contest>' +
+        '<Contest text="Sheriff (R)" voteFor="1"><Choice text="Drew Fixture" party="" totalVotes="15" /></Contest>' +
+        '<Contest text="Commissioner \u2013 Democratic" voteFor="1"><Choice text="Erin Fixture" party="" totalVotes="9" /></Contest>' +
+        '<Contest text="Nonpartisan School Director" voteFor="1"><Choice text="Fran Fixture" party="" totalVotes="7" /></Contest>',
+      '2025 Municipal Primary',
+    );
+    const primaryTallies = parseClarityDetailXml(primaryXml, 'county');
+    expect(contest(primaryTallies, 'DEM - Mayor Fixture').partyText).toBe('DEM');
+    expect(contest(primaryTallies, 'Republican - Supervisor Fixture').partyText).toBe('Republican');
+    expect(contest(primaryTallies, '(D) Auditor Fixture').partyText).toBe('D');
+    expect(contest(primaryTallies, 'Sheriff (R)').partyText).toBe('R');
+    expect(contest(primaryTallies, 'Commissioner \u2013 Democratic').partyText).toBe('Democratic');
+    expect(contest(primaryTallies, 'Nonpartisan School Director').partyText).toBeNull();
+
+    // A general election does not treat a leading party word as a primary ballot party.
+    const generalXml = zzCountyXml(
+      '<Contest text="Democratic Committee Member" voteFor="1"><Choice text="Pat Fixture" party="" totalVotes="10" /></Contest>',
+      '2024 General Election',
+    );
+    const generalTallies = parseClarityDetailXml(generalXml, 'county');
+    expect(contest(generalTallies, 'Democratic Committee Member').partyText).toBeNull();
   });
 });

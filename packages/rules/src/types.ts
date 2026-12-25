@@ -89,9 +89,19 @@ export type SignatureRule =
     }
   | { readonly kind: 'none' };
 
+/** Statute establishes a filing deadline without setting a first day to file. */
+export type OpeningNotSet = {
+  readonly kind: 'not_set_by_law';
+  readonly value: null;
+  readonly citation: Citation;
+  readonly readOn: IsoDate;
+  readonly sectionsRead: readonly string[];
+};
+export type OpeningOut = Computed<IsoDate> | OpeningNotSet;
+
 export type TrackOut = {
   readonly track: TrackKind;
-  readonly opensOn: Computed<IsoDate> | null;
+  readonly opensOn: OpeningOut | null;
   readonly closesOn: Computed<IsoDate>;
   readonly closesTime: Computed<LocalTime> | null; // only when the cited text states the hour (LR-2)
   readonly petitionOpens: Computed<IsoDate> | null;
@@ -173,6 +183,7 @@ export type RulesFixture = {
 /** Only the keys present are compared; a key present with null must be null. */
 export type FixtureTrackExpect = {
   readonly track: TrackKind;
+  /** ISO date, `'not_set_by_law'` when statute sets no opening date, or null when unknown. */
   readonly opensOn?: IsoDate | null;
   readonly closesOn?: IsoDate | null;
   readonly closesTime?: LocalTime | null;

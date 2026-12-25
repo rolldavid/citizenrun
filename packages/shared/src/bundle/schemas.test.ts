@@ -700,9 +700,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 33 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(33);
-    expect(LOADER_SCHEMA_REVISION).toBe(33);
+  it('the schema revision is 34 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(34);
+    expect(LOADER_SCHEMA_REVISION).toBe(34);
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {
@@ -1499,5 +1499,112 @@ describe('the donor category rows (D-946)', () => {
     expect(files.indexOf('donor_categories')).toBe(files.indexOf('state_lobbying_rows') + 1);
     expect(files.indexOf('money_category_breakdowns')).toBe(files.indexOf('donor_categories') + 1);
     expect(MONEY_KIND_ROW_SCHEMAS.money_category_breakdowns).toBe(BMoneyCategoryBreakdownSchema);
+  });
+});
+
+describe('schema multipliers backward compatibility and refinements', () => {
+  const proof = {
+    source_url: 'https://statutes.example.test/law',
+    quote: 'The board sets the compensation.',
+    confidence: 'medium' as const,
+    checked_at: '2026-12-01T10:00:00.000Z',
+  };
+
+  it('validates seat_count_known, pay_min, pay_set_by, and powers_set_by on BOfficeSchema', () => {
+    const base = ROW_FIXTURES.offices;
+    expect(BOfficeSchema.safeParse({ ...base, seat_count_known: false }).success).toBe(true);
+    expect(
+      BOfficeSchema.safeParse({
+        ...base,
+        placeholder: true,
+        pay_annual_cents: null,
+        pay_kind: null,
+        pay_amount_cents: null,
+        pay_period: null,
+        filing_fee_cents: null,
+        signatures_required: null,
+        where_to_file: null,
+        seat_count_known: true,
+      }).success,
+    ).toBe(false);
+
+    // Statutory floor pay (pay_min) requires paired amount, period, and field_meta proof and stays <= pay_max_annual_cents.
+    expect(
+      BOfficeSchema.safeParse({
+        ...base,
+        pay_min_cents: 11_010_800,
+        pay_min_period: 'year',
+        pay_min_annual_cents: 11_010_800,
+        field_meta: { ...base.field_meta, pay_min_cents: proof },
+      }).success,
+    ).toBe(true);
+    expect(
+      BOfficeSchema.safeParse({
+        ...base,
+        pay_min_cents: 11_010_800,
+        pay_min_period: null,
+      }).success,
+    ).toBe(false);
+    expect(
+      BOfficeSchema.safeParse({
+        ...base,
+        pay_min_cents: 20_000_000,
+        pay_min_period: 'year',
+        pay_min_annual_cents: 20_000_000,
+        pay_max_cents: 10_000_000,
+        pay_max_period: 'year',
+        pay_max_annual_cents: 10_000_000,
+      }).success,
+    ).toBe(false);
+
+    // Local pay/powers delegation requires field_meta proof.
+    expect(
+      BOfficeSchema.safeParse({
+        ...base,
+        pay_set_by: 'town_board',
+        field_meta: { ...base.field_meta, pay_set_by: proof },
+      }).success,
+    ).toBe(true);
+    expect(BOfficeSchema.safeParse({ ...base, pay_set_by: 'town_board' }).success).toBe(false);
+    expect(
+      BOfficeSchema.safeParse({
+        ...base,
+        powers_set_by: 'council',
+        field_meta: { ...base.field_meta, powers_set_by: proof },
+      }).success,
+    ).toBe(true);
+    expect(BOfficeSchema.safeParse({ ...base, powers_set_by: 'council' }).success).toBe(false);
+  });
+
+  it('validates opening_basis not_set_by_law on BFilingTrackSchema', () => {
+    const track = ROW_FIXTURES.filing_tracks;
+    expect(
+      BFilingTrackSchema.safeParse({
+        ...track,
+        opens_on: null,
+        opening_basis: 'not_set_by_law',
+        field_meta: { ...track.field_meta, opens_on: proof },
+      }).success,
+    ).toBe(true);
+    // Rejects non-null opens_on when opening_basis is not_set_by_law.
+    expect(
+      BFilingTrackSchema.safeParse({
+        ...track,
+        opens_on: '2027-01-01',
+        opening_basis: 'not_set_by_law',
+      }).success,
+    ).toBe(false);
+    // Rejects not_set_by_law without proof in field_meta.opens_on or source_url.
+    expect(
+      BFilingTrackSchema.safeParse({
+        ...track,
+        opens_on: null,
+        opening_basis: 'not_set_by_law',
+        source_url: null,
+        quote: null,
+        confidence: 'low',
+        field_meta: {},
+      }).success,
+    ).toBe(false);
   });
 });

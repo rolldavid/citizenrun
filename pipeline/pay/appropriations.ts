@@ -88,10 +88,37 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf',
     { from: '2025-07-01', through: '2027-06-30' },
   ],
-  // NRS 3.030 and 2A.080 set different first-Monday increases. Limit
+  // NRS 2.050, 3.030 and 2A.080 set different first-Monday increases. Limit
   // these bases to the reviewed period, before each adjustment.
+  [
+    'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-2',
+    { from: '2026-01-01', through: '2027-01-03' },
+  ],
+  [
+    'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-3',
+    { from: '2026-01-01', through: '2028-12-31' },
+  ],
   ['https://www.leg.state.nv.us/NRS/NRS-003.html', { from: '2026-01-01', through: '2027-01-03' }],
   ['https://www.leg.state.nv.us/NRS/NRS-002A.html', { from: '2026-01-01', through: '2028-12-31' }],
+  // D.C. Code § 1-611.09(a-1), (b-1) and § 1-204.03(d): emergency amendment effective
+  // January 2, 2027 through March 16, 2027 raises the Mayor's annual salary to $288,000
+  // and the Chairman's and Attorney General's salaries to $278,000.
+  [
+    'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09',
+    { from: '2023-01-02', through: '2027-01-01', series: 'dc-elected-pay' },
+  ],
+  [
+    'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09#a-1-2027',
+    { from: '2027-01-02', through: '2027-03-16', series: 'dc-elected-pay' },
+  ],
+  [
+    'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03',
+    { from: '2023-01-02', through: '2027-01-01', series: 'dc-chair-pay' },
+  ],
+  [
+    'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03#d-2027',
+    { from: '2027-01-02', through: '2027-03-16', series: 'dc-chair-pay' },
+  ],
   // Nebraska LB 513, second annual step. Recheck at the next fiscal year.
   [NE_COURTS, { from: '2026-07-01', through: '2027-06-30' }],
   // Idaho Code § 59-502. Recheck all three connected rates for FY 2028.
@@ -239,10 +266,11 @@ const SCHEDULES = new Map<string, PayPeriod>([
   [MI_SALARY_ISSUE, { from: '2026-10-01', through: '2027-09-30' }],
   // Michigan Public Act 21 of 2026, Article 3, § 351 (FY 2026-27 Department of Education appropriations).
   [MI_SBE_FY27, { from: '2026-10-01', through: '2027-09-30' }],
-  // The Michigan Manual states a rate for the 2025–2026 session only.
+  // Mich. Const. 1963, art. IV, § 12: previously approved SOCC legislator salaries continue
+  // in effect for 2027–2028 unless both chambers approve a new determination by concurrent resolution.
   [
     'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf',
-    { from: '2025-01-01', through: '2026-12-31' },
+    { from: '2025-01-01', through: '2028-12-31' },
   ],
   // Missouri Register, December 1, 2026, Appendices D and E, FY27.
   [
@@ -564,6 +592,11 @@ export function cachedPayInForce(
   }
   if (meta?.source_url === OHIO_EXECUTIVE_STATUTE) {
     return ohioExecutiveCachedInForce(meta, today, annual, officeType);
+  }
+  // Legacy cached Nevada Supreme Court rows that predate the subsection fragment.
+  if (meta?.source_url === 'https://www.leg.state.nv.us/NRS/NRS-002.html') {
+    if (meta.quote?.includes('January 2027')) return today >= '2026-01-01' && today <= '2027-01-03';
+    if (meta.quote?.includes('January 2029')) return today >= '2026-01-01' && today <= '2028-12-31';
   }
   return payInForce(meta?.source_url, today, officeType);
 }

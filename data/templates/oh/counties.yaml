@@ -49,6 +49,31 @@ government_types:
           quote: 'Thereafter such officers shall hold office for the term of four years and until their successors are elected and qualified.'
           citation: 'R.C. 305.01'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'per_seat'
+            seats:
+              - seat_label: 'Seat 1'
+                start:
+                  month: 1
+                  day: 1
+                  nth_weekday: null
+                  year_offset: 1
+              - seat_label: 'Seat 2'
+                start:
+                  month: 1
+                  day: 2
+                  nth_weekday: null
+                  year_offset: 1
+              - seat_label: 'Seat 3'
+                start:
+                  month: 1
+                  day: 3
+                  nth_weekday: null
+                  year_offset: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-305.01'
+          quote: 'to take office on the first day of January following'
+          citation: 'R.C. 305.01'
         schedule: 'oh_general'
         track_set: 'oh_partisan'
         partisan:
@@ -96,7 +121,17 @@ government_types:
           rule: 'county_pay'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -166,7 +201,17 @@ government_types:
           rule: 'county_pay'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -236,7 +281,17 @@ government_types:
           rule: 'county_pay'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -304,6 +359,16 @@ government_types:
             source_url: 'https://codes.ohio.gov/ohio-revised-code/section-309.02'
             quote: 'No person shall be eligible as a candidate for the office of prosecuting attorney, or shall be elected to such office, who is not an attorney at law licensed to practice law in this state.'
             citation: 'R.C. 309.02'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not be a member of the General Assembly or mayor of a municipal corporation'
@@ -384,6 +449,16 @@ government_types:
             source_url: 'https://codes.ohio.gov/ohio-revised-code/section-311.01'
             quote: 'The person has been awarded a high school diploma or a certificate of high school equivalence'
             citation: 'R.C. 311.01(B)(4)'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'other'
+            value: 'valid peace officer basic training certificate and required law enforcement experience under R.C. 311.01(B)'
+            source_url: 'https://www.ccao.org/aws/CCAO/asset_manager/get_file/713114?ver=2'
+            quote: 'valid certificate of training as a law enforcement officer'
+            citation: 'County Commissioners Association of Ohio, County Commissioner Handbook (R.C. 311.01(B))'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -453,7 +528,17 @@ government_types:
           rule: 'county_pay'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -518,7 +603,17 @@ government_types:
           rule: 'county_pay'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -589,6 +684,16 @@ government_types:
             source_url: 'https://codes.ohio.gov/ohio-revised-code/section-315.02'
             quote: 'No person is eligible in any county as a candidate for such office or shall be elected or appointed thereto unless he is a registered professional engineer and a registered surveyor, licensed to practice in this state'
             citation: 'R.C. 315.02'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -659,6 +764,16 @@ government_types:
             source_url: 'https://codes.ohio.gov/ohio-revised-code/section-313.02'
             quote: 'to be eligible to the office of coroner, a person shall be a physician who is licensed under Chapter 4731.'
             citation: 'R.C. 313.02(A)(1)'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -727,7 +842,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -773,7 +898,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -819,7 +954,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -865,7 +1010,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -911,7 +1066,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -957,7 +1122,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1003,7 +1178,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1049,7 +1234,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1095,7 +1290,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1141,7 +1346,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1187,7 +1402,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1233,7 +1458,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Resident of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: 'registered_voter'
+            value: 'registered elector of the county'
+            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
+            quote: 'Registered elector of the political subdivision'
+            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
         job_restrictions: []
         district: null
         wikidata_position: null

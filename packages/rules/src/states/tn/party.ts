@@ -28,6 +28,8 @@ import type {
 
 export const TN_PARTY_STATE_EXECUTIVE_COMMITTEE = 'tn_party_state_executive_committee';
 export const TN_PARTY_PRIMARY = 'tn_party_primary';
+export const TN_PARTY_COUNTY_CHAIR = 'tn_party_county_chair';
+export const TN_PARTY_NO_FILING = 'tn_party_no_filing';
 
 /** The template keys of the state executive committee (data/templates/tn/party.yaml). */
 export const STATE_EXECUTIVE_COMMITTEE_KEYS = [
@@ -188,6 +190,10 @@ export function augustPrimary(year: number): IsoDate {
 }
 
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
+  if (office.schedule === TN_PARTY_COUNTY_CHAIR) {
+    assertServed(year);
+    return [];
+  }
   if (office.schedule !== TN_PARTY_STATE_EXECUTIVE_COMMITTEE) {
     throw new RangeError(`TN party: unknown schedule ${office.schedule}`);
   }
@@ -208,6 +214,9 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
 }
 
 function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
+  if (office.trackSet === TN_PARTY_NO_FILING) {
+    return [];
+  }
   if (office.trackSet !== TN_PARTY_PRIMARY) {
     throw new RangeError(`TN party: unknown track set ${office.trackSet}`);
   }
@@ -315,8 +324,8 @@ function runPlan(
 
 export const tnPartyPart: StateRulesPart = {
   family: 'party',
-  schedules: [TN_PARTY_STATE_EXECUTIVE_COMMITTEE],
-  trackSets: [TN_PARTY_PRIMARY],
+  schedules: [TN_PARTY_STATE_EXECUTIVE_COMMITTEE, TN_PARTY_COUNTY_CHAIR],
+  trackSets: [TN_PARTY_PRIMARY, TN_PARTY_NO_FILING],
   runPlanOfficeTypes: [TN_PARTY_RUN_PLAN_OFFICE_TYPE],
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => filingTracks(office, contest),

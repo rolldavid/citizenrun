@@ -141,12 +141,12 @@ function dates(run: PilotRun, unit: string, title: string): string[] {
 /** The six row officers 1-4-206 elects in every county, elected in 2026 within the window. */
 function rowOfficers(name: string, district: string): string[] {
   return [
-    `county-assessor | ${name} Assessor | 1 | null | false | ${district}`,
-    `county-clerk | ${name} Clerk and Recorder | 1 | null | false | ${district}`,
-    `county-row-other | ${name} Coroner | 1 | null | false | ${district}`,
-    `sheriff | ${name} Sheriff | 1 | null | false | ${district}`,
-    `county-row-other | ${name} Surveyor | 1 | null | false | ${district}`,
-    `county-treasurer | ${name} Treasurer | 1 | null | false | ${district}`,
+    `county-assessor | ${name} Assessor | 1 | 1 | false | ${district}`,
+    `county-clerk | ${name} Clerk and Recorder | 1 | 1 | false | ${district}`,
+    `county-row-other | ${name} Coroner | 1 | 1 | false | ${district}`,
+    `sheriff | ${name} Sheriff | 1 | 1 | false | ${district}`,
+    `county-row-other | ${name} Surveyor | 1 | 1 | false | ${district}`,
+    `county-treasurer | ${name} Treasurer | 1 | 1 | false | ${district}`,
   ];
 }
 
@@ -332,14 +332,14 @@ describe('Colorado counties fragment', () => {
     // Gilpin (5,963 people): the three-member board of 1-4-205(2), one office of three seats, two
     // up in 2028 (group B); the row officers; the 1st district's attorney, anchored on Gilpin.
     expect(officeRows(counties, GILPIN)).toEqual([
-      'county-assessor | Gilpin County Assessor | 1 | null | false | tiger:county:08047',
+      'county-assessor | Gilpin County Assessor | 1 | 1 | false | tiger:county:08047',
       'county-commission | Gilpin County Board of County Commissioners | 3 | 2 | false | tiger:county:08047',
-      'county-clerk | Gilpin County Clerk and Recorder | 1 | null | false | tiger:county:08047',
-      'county-row-other | Gilpin County Coroner | 1 | null | false | tiger:county:08047',
+      'county-clerk | Gilpin County Clerk and Recorder | 1 | 1 | false | tiger:county:08047',
+      'county-row-other | Gilpin County Coroner | 1 | 1 | false | tiger:county:08047',
       'district-attorney | District Attorney, 1st Judicial District | 1 | 1 | false | county_union:CO:co-judicial-district-1',
-      'sheriff | Gilpin County Sheriff | 1 | null | false | tiger:county:08047',
-      'county-row-other | Gilpin County Surveyor | 1 | null | false | tiger:county:08047',
-      'county-treasurer | Gilpin County Treasurer | 1 | null | false | tiger:county:08047',
+      'sheriff | Gilpin County Sheriff | 1 | 1 | false | tiger:county:08047',
+      'county-row-other | Gilpin County Surveyor | 1 | 1 | false | tiger:county:08047',
+      'county-treasurer | Gilpin County Treasurer | 1 | 1 | false | tiger:county:08047',
     ]);
     // Adams: its five commissioners by district (the county's own page), on parent_fallback
     // districts; the row officers; the 17th district's attorney, anchored on Adams.
@@ -425,7 +425,10 @@ describe('Colorado counties fragment', () => {
 
   it('elections follow the schedules', () => {
     // The window holds 2026 and 2028. Row officers: 1982 and every four years (2026, 2030).
-    expect(dates(counties, GILPIN, 'Gilpin County Sheriff')).toEqual(EVEN_2026);
+    expect(dates(counties, GILPIN, 'Gilpin County Sheriff')).toEqual([
+      ...EVEN_2026,
+      '2030-11-05 general',
+    ]);
     // Gilpin's board: one seat in 2026 (group A), two in 2028 (group B).
     expect(dates(counties, GILPIN, 'Gilpin County Board of County Commissioners')).toEqual([
       ...EVEN_2026,

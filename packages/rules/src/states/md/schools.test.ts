@@ -226,7 +226,7 @@ describe('MD school and education rules', () => {
         office: BOARD,
         contest: { date: '2026-11-03', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

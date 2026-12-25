@@ -5,6 +5,7 @@
 // statewide education office is elected, so the family has one schedule and one track set. The run
 // plan of a school board filer.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { deSchoolCertification } from '../statutory-certification.ts';
 import { FRIDAY, TUESDAY, nthWeekdayOfMonth, roll } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -207,8 +208,6 @@ export const deSchoolsPart: StateRulesPart = {
   runPlanOfficeTypes: DE_SCHOOL_RUN_PLAN_OFFICE_TYPES,
   contests,
   filingTracks,
-  // § 1083(a) gives the canvass a latest day, "no later than 15 days following the close", not the
-  // day of certification, and the 2026 calendar prints another latest day (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => deSchoolCertification(contest),
   runPlan,
 };

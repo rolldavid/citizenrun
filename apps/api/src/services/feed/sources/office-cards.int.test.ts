@@ -630,7 +630,7 @@ describe('officeCards', () => {
     const holder = await insertOfficeholder(db, { officeId: held.id, since: '2021-01-01' });
     const empty = await insertOffice(db, { districtId: viewer.home.districtId });
     const cards = await cardsFor(viewer.id);
-    const featured = await featuredPersonIds(db, [held.id, empty.id]);
+    const featured = await featuredPersonIds(db, [held.id, empty.id], testApp.deps.clock.now());
     expect(cardOf(cards, held.id).personId).toBe(holder.personId);
     expect(cardOf(cards, held.id).personId).toBe(featured.get(held.id));
     expect(cardOf(cards, empty.id).personId).toBeNull();

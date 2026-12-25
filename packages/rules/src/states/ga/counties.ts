@@ -7,6 +7,7 @@
 // a share of a minimum salary that the county may supplement, so the template's `county_pay` is
 // local and this part gives no `countyPay` (D-317).
 import type { StateRulesPart } from '../../compose.ts';
+import { gaLocalCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -496,7 +497,6 @@ export const gaCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: GA_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
-  // No canvass or certification section has been read, so no date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }, holidays) => gaLocalCertification(contest, holidays),
   runPlan,
 };

@@ -217,18 +217,27 @@ describe('loadTableAdapterConfigs', () => {
     }
   });
 
-  it('loads every configuration of the repository', async () => {
+  it('loads every configuration of the repository including counties/fl/ with Unopposed and Elected mapped', async () => {
     const configs = await loadTableAdapterConfigs();
+    expect(configs.length).toBeGreaterThanOrEqual(31);
+    const fl = configs.filter((c) => c.state === 'FL');
+    expect(fl.length).toBeGreaterThanOrEqual(31);
     for (const config of configs) {
       expect(TableAdapterConfigSchema.parse(config)).toEqual(config);
     }
+    for (const config of fl) {
+      expect(config.status_map['Unopposed']).toBe('qualified');
+      expect(config.status_map['Elected']).toBe('qualified');
+    }
   });
 
-  it('reads a folder of configurations in name order and refuses a wrong one', async () => {
+  it('reads nested county folders while skipping __fixtures__ and refuses a misnamed file', async () => {
     dir = await mkdtemp(join(tmpdir(), 'table-adapters-'));
     expect(await loadTableAdapterConfigs(dir)).toEqual([]);
     const folder = join(dir, 'filings', 'table-adapters');
-    await mkdir(folder, { recursive: true });
+    const nested = join(folder, 'counties', 'fl');
+    const fixtures = join(nested, '__fixtures__');
+    await mkdir(fixtures, { recursive: true });
     await writeFile(
       join(dir, 'office-types.yaml'),
       ['county-commission', 'sheriff', 'school-board', 'county-row-other', 'city-council']
@@ -238,10 +247,18 @@ describe('loadTableAdapterConfigs', () => {
     const county = fixtureText('zz-fixture-county.yaml')
       .replace('source: zz-fixture-county', 'source: nc-fixture-county')
       .replace('state: ZZ', 'state: NC');
+    const flCounty = fixtureText('zz-fixture-county.yaml')
+      .replace('source: zz-fixture-county', 'source: fl-fixture-county')
+      .replace('state: ZZ', 'state: FL');
     await writeFile(join(folder, 'nc-fixture-county.yaml'), county);
+    await writeFile(join(nested, 'fl-fixture-county.yaml'), flCounty);
+    await writeFile(join(fixtures, 'ignored.yaml'), 'not: valid: config');
     await writeFile(join(folder, 'README.md'), 'not a configuration');
     const configs = await loadTableAdapterConfigs(dir);
-    expect(configs.map((config) => config.source)).toEqual(['nc-fixture-county']);
+    expect(configs.map((config) => config.source)).toEqual([
+      'fl-fixture-county',
+      'nc-fixture-county',
+    ]);
     await writeFile(join(folder, 'nc-other.yaml'), county);
     await expect(loadTableAdapterConfigs(dir)).rejects.toThrow(DataFileError);
   });

@@ -28,6 +28,7 @@ import {
   NH_MUNI_RUN_PLAN_FROM,
   NH_MUNI_TOWN,
   NH_MUNI_TOWN_BALLOT,
+  NH_MUNI_TOWN_CLERK_CHECK,
   NH_MUNI_TOWN_RUN_PLAN_TYPES,
   NH_MUNI_UNOFFICIAL,
   fiftiethDayBefore,
@@ -86,6 +87,13 @@ function office(overrides: Partial<OfficeRef>): OfficeRef {
 }
 
 const SALEM_COUNCIL = office({});
+const CLERK_CHECK_SELECTMEN = office({
+  templateKey: 'town-selectmen-floor',
+  trackSet: NH_MUNI_TOWN_CLERK_CHECK,
+  partisan: null,
+  countyGeoid: '33013',
+  population: 8397,
+});
 const FLOOR_SELECTMEN = office({
   templateKey: 'town-selectmen-floor',
   trackSet: NH_MUNI_UNOFFICIAL,
@@ -123,7 +131,13 @@ const CONCORD_MAYOR = office({
   termYears: 2,
   population: 44674,
 });
-const OFFICES = [SALEM_COUNCIL, FLOOR_SELECTMEN, MANCHESTER_ALDERMAN, CONCORD_WARD, CONCORD_MAYOR];
+const OFFICES = [
+  SALEM_COUNCIL,
+  CLERK_CHECK_SELECTMEN,
+  MANCHESTER_ALDERMAN,
+  CONCORD_WARD,
+  CONCORD_MAYOR,
+];
 
 function dates(target: OfficeRef, from: number, to: number): string[] {
   const out: string[] = [];
@@ -200,10 +214,23 @@ describe('New Hampshire municipal family', () => {
     expect(track?.signatures?.value).toEqual({ kind: 'none' });
   });
 
-  it('a town on the unofficial ballot files nothing', () => {
-    expect(rules.filingTracks({ office: FLOOR_SELECTMEN, contest: general('2026-03-10') })).toEqual(
-      [],
-    );
+  it('a town on the unofficial ballot files nothing, while unverified towns show RSA 669:19 dates with ask-the-clerk guidance', () => {
+    expect(
+      nhMunicipalPart.filingTracks(
+        { office: FLOOR_SELECTMEN, contest: general('2026-03-10') },
+        (year) => ({ state: 'NH', year, holidays: [] }),
+      ),
+    ).toEqual([]);
+    const checkTracks = rules.filingTracks({
+      office: CLERK_CHECK_SELECTMEN,
+      contest: general('2027-03-09'),
+    });
+    expect(checkTracks).toHaveLength(1);
+    expect(checkTracks[0]?.opensOn?.value).toBe('2027-01-20');
+    expect(checkTracks[0]?.closesOn.value).toBe('2027-01-29');
+    expect(checkTracks[0]?.closesTime?.value).toBe('17:00');
+    expect(checkTracks[0]?.whereToFile?.value).toContain('ask the town clerk');
+    expect(checkTracks[0]?.whereToFile?.citation.citation).toBe('RSA 669:11');
   });
 
   it('the filing period counts back from a Tuesday', () => {

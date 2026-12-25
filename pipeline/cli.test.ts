@@ -53,6 +53,7 @@ import { createMemoryBucket as newMemoryBucket } from './testing/memory-bucket.t
 import type { MemoryBucket } from './testing/memory-bucket.ts';
 import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import type { FetchRequest } from './lib/fetch/types.ts';
+import { rosterSnapshotKey, rosterStateKey } from './stages/local/state.ts';
 import { dueStates, sortedStateCodes } from './stages/s06-crawl.ts';
 import { PIPELINE_STATES } from './lib/states.ts';
 import type * as MeasureModule from './stages/contests/measure.ts';
@@ -339,6 +340,7 @@ describe('the command line', () => {
         'owner-saves load',
         'owner-saves list',
         'ops-snapshot',
+        'snapshot-rosters',
         'records-congress',
         'records-openstates',
         'records-intake',
@@ -4267,5 +4269,78 @@ describe('daily-plan and adapter-health commands', () => {
     await writeFile(badFile, '{not json', 'utf8');
     expect(await main(['adapter-health', '--input', badFile], deps)).toBe(2);
     expect(await main(['adapter-health', '--state', 'TX'], deps)).toBe(2);
+  });
+
+  it('snapshot-rosters copies all 51 states for an explicit or default YYYY-MM-DD period, rejects bad periods and post-period reads, and is idempotent', async () => {
+    const preset = newMemoryBucket();
+    const seedRead = async (state: string, readOn: string) => {
+      await preset.putBytes(
+        rosterStateKey(state, 'judges'),
+        Buffer.from(
+          JSON.stringify({
+            state,
+            source: 'judges',
+            read_on: readOn,
+            read_at: `${readOn}T04:00:00.000Z`,
+            payload: [],
+          }),
+        ),
+        'application/json',
+      );
+    };
+    const today = new Date().toISOString().slice(0, 10);
+    await seedRead('PA', '2026-12-20');
+    await seedRead('OH', '2026-12-20');
+
+    bucketCalls.memory = true;
+    bucketCalls.preset = preset;
+    const { deps } = fixtureDeps();
+    const errLines: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errLines.push(parts.map(String).join(' '));
+    });
+
+    // Invalid period (YYYY-MM instead of YYYY-MM-DD, bad calendar date, unknown flag, US state) exits 2.
+    expect(await main(['snapshot-rosters', '--period', '2026-12'], deps)).toBe(2);
+    expect(await main(['snapshot-rosters', '--period', '2026-02-30'], deps)).toBe(2);
+    expect(await main(['snapshot-rosters', '--state', 'US'], deps)).toBe(2);
+    expect(await main(['snapshot-rosters', '--bogus', '1'], deps)).toBe(2);
+
+    // Explicit --period 2026-12-31 snapshots across all 51 states and reports states without a copy.
+    printed.length = 0;
+    expect(await main(['snapshot-rosters', '--period', '2026-12-31'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      'snapshot-rosters period=2026-12-31 states=51 copied=2 skipped=0',
+    );
+    expect(printed.join('\n')).toContain('states_without_copy=');
+    expect(await preset.head(rosterSnapshotKey('2026-12-31', 'PA', 'judges'))).not.toBeNull();
+    expect(await preset.head(rosterSnapshotKey('2026-12-31', 'OH', 'judges'))).not.toBeNull();
+
+    // Second run for the same explicit period skips already-copied snapshots.
+    printed.length = 0;
+    expect(
+      await main(['snapshot-rosters', '--period', '2026-12-31', '--state', 'PA,OH'], deps),
+    ).toBe(0);
+    expect(printed.join('\n')).toContain(
+      'snapshot-rosters period=2026-12-31 states=2 copied=0 skipped=2',
+    );
+    expect(printed.join('\n')).toContain('states_without_copy=none');
+
+    // Default period (omitting --period) uses today's ISO date.
+    printed.length = 0;
+    expect(await main(['snapshot-rosters', '--state', 'PA,OH'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      `snapshot-rosters period=${today} states=2 copied=2 skipped=0`,
+    );
+    expect(await preset.head(rosterSnapshotKey(today, 'PA', 'judges'))).not.toBeNull();
+
+    // A stored file read AFTER the requested period is refused with exit 1 and writes no snapshot.
+    await seedRead('TX', '2027-01-01');
+    errLines.length = 0;
+    expect(await main(['snapshot-rosters', '--period', '2026-12-31', '--state', 'TX'], deps)).toBe(
+      1,
+    );
+    expect(errLines.join('\n')).toContain('TX/judges (read_on=2027-01-01)');
+    expect(await preset.head(rosterSnapshotKey('2026-12-31', 'TX', 'judges'))).toBeNull();
   });
 });

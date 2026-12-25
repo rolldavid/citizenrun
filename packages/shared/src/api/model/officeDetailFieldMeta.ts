@@ -19,6 +19,8 @@ export type OfficeDetailFieldMeta = {
   filingFeeCents?: FieldMeta;
   signaturesRequired?: FieldMeta;
   whereToFile?: FieldMeta;
+  bodyPageUrl?: FieldMeta;
+  contactUrl?: FieldMeta;
   seats?: FieldMeta;
   bodySize?: FieldMeta;
   seatsUpNext?: FieldMeta;

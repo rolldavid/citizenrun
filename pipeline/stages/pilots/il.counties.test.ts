@@ -347,13 +347,19 @@ describe('Illinois counties fragment', () => {
       'DeKalb County Clerk',
       'DeKalb County Treasurer',
     ]) {
-      expect(electionDates(DEKALB_COUNTY, title), title).toEqual(ELECTED_2026);
+      expect(electionDates(DEKALB_COUNTY, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     for (const title of [
       'Cook County Assessor',
       'President of the Cook County Board of Commissioners',
     ]) {
-      expect(electionDates(COOK_COUNTY, title), title).toEqual(ELECTED_2026);
+      expect(electionDates(COOK_COUNTY, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     // 1980 and every 4 years (2A-13, 2A-14, 2A-15, 2A-21): 2028.
     for (const title of [
@@ -372,15 +378,19 @@ describe('Illinois counties fragment', () => {
     // 10 ILCS 5/2A-22: every commissioner district in 2026.
     for (const n of [1, 17]) {
       const title = `Cook County Board of Commissioners, District ${String(n)}`;
-      expect(electionDates(COOK_COUNTY, title), title).toEqual(ELECTED_2026);
+      expect(electionDates(COOK_COUNTY, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
       expect(officeByTitle(COOK_COUNTY, title).district_key).toBe(
         `parent_fallback:${COOK_COUNTY}:${String(n)}`,
       );
     }
     // 35 ILCS 200/5-5(c): the first district in 2026, the second in 2026 and 2028, the third in 2028.
-    expect(electionDates(COOK_COUNTY, 'Cook County Board of Review, District 1')).toEqual(
-      ELECTED_2026,
-    );
+    expect(electionDates(COOK_COUNTY, 'Cook County Board of Review, District 1')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     expect(electionDates(COOK_COUNTY, 'Cook County Board of Review, District 2')).toEqual([
       ...ELECTED_2026,
       ...ELECTED_2028,
@@ -608,15 +618,33 @@ describe('Illinois statute pass, county', () => {
         '2026-12-07',
       );
     }
-    // The clerk and the treasurer begin on the first day in December their office is open, which
-    // statute or the county board fixes (55 ILCS 5/3-2001, 3-10001): no rule is written, nor for
-    // the sheriff, whose sections read state no day.
+    // County row officers elected in November take office December 1 (2024 and 2026 Illinois
+    // State Board of Elections Candidates Guides); non-Cook county boards and the Cook County
+    // Board President take office the first Monday of December; township assessors take office
+    // January 1 following election.
+    const dec1 = { month: 12, day: 1, nth_weekday: null, year_offset: 0 };
     for (const title of [
       'DeKalb County Clerk',
       'DeKalb County Treasurer',
       'DeKalb County Sheriff',
+      "DeKalb County State's Attorney",
+      'DeKalb County Clerk of the Circuit Court',
     ]) {
-      expect(entryOf(DEKALB_COUNTY, title).term_start, title).toBeNull();
+      const start = entryOf(DEKALB_COUNTY, title).term_start;
+      expect(start?.value, title).toEqual(dec1);
+      expect(termStartDate(start?.value ?? dec1, 2026), title).toBe('2026-12-01');
     }
+    expect(
+      entryOf(COOK_COUNTY, 'President of the Cook County Board of Commissioners').term_start?.value,
+    ).toEqual(FIRST_MONDAY_OF_DECEMBER);
+    expect(entryOf(DEKALB_COUNTY, 'DeKalb County Board').term_start?.value).toEqual(
+      FIRST_MONDAY_OF_DECEMBER,
+    );
+    expect(entryOf(DEKALB_TOWNSHIP, 'DeKalb township Assessor').term_start?.value).toEqual({
+      month: 1,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
   });
 });

@@ -719,4 +719,153 @@ describe('MEDSL expansion rules for newly covered states and widened measured fo
       ),
     ).toMatchObject({ key: 'CA|census:940008|county-commission|4' });
   });
+
+  it('places widened OR MEDSL county/municipal/special-district and PA Clarity municipal/school contests while rejecting ambiguous or excluded ones', () => {
+    const orPaUnits = [
+      {
+        key: 'census:950001',
+        kind: 'county' as const,
+        name: 'Pine County',
+        folded: foldUnitName('Pine County', []),
+        countyGeoids: ['41051'],
+        active: true,
+      },
+      {
+        key: 'census:950002',
+        kind: 'city' as const,
+        name: 'Riverport city',
+        folded: foldUnitName('Riverport city', []),
+        countyGeoids: ['41051'],
+        active: true,
+      },
+      {
+        key: 'census:950003',
+        kind: 'school_district' as const,
+        name: 'Riverport Community College District',
+        folded: foldUnitName('Riverport Community College District', []),
+        countyGeoids: ['41051'],
+        active: true,
+      },
+      {
+        key: 'census:950004',
+        kind: 'special_district' as const,
+        name: 'Cedar Valley Rural Fire Protection District',
+        folded: foldUnitName('Cedar Valley Rural Fire Protection District', []),
+        countyGeoids: ['41051'],
+        active: true,
+      },
+      {
+        key: 'census:950005',
+        kind: 'special_district' as const,
+        name: 'Oak Creek Domestic Water Supply District',
+        folded: foldUnitName('Oak Creek Domestic Water Supply District', []),
+        countyGeoids: ['41051'],
+        active: true,
+      },
+      {
+        key: 'census:950006',
+        kind: 'city' as const,
+        name: 'Aspinwall borough',
+        folded: foldUnitName('Aspinwall borough', []),
+        countyGeoids: ['42003'],
+        active: true,
+      },
+      {
+        key: 'census:950007',
+        kind: 'township' as const,
+        name: 'Fawn township',
+        folded: foldUnitName('Fawn township', []),
+        countyGeoids: ['42003'],
+        active: true,
+      },
+      {
+        key: 'census:950008',
+        kind: 'school_district' as const,
+        name: 'Shaler Area School District',
+        folded: foldUnitName('Shaler Area School District', []),
+        countyGeoids: ['42003'],
+        active: true,
+      },
+    ];
+    const placeOr = (officeText: string, districtText: string | null = null) =>
+      placeGroup(
+        {
+          source: 'medsl',
+          officeText,
+          districtText,
+          jurisdictionText: 'PINE',
+          countyFips: '41051',
+        },
+        allRules,
+        orPaUnits,
+        'OR',
+      );
+    expect(placeOr('PINE COUNTY COMMISSIONER, POSITION 2')).toMatchObject({
+      key: 'OR|census:950001|county-commission|all',
+    });
+    expect(placeOr('COUNTY JUDGE')).toMatchObject({
+      key: 'OR|census:950001|county-executive|all',
+    });
+    expect(placeOr('COUNTY SHERIFF')).toMatchObject({ key: 'OR|census:950001|sheriff|all' });
+    expect(placeOr('COUNTY CLERK AND RECORDER')).toMatchObject({
+      key: 'OR|census:950001|county-clerk|all',
+    });
+    expect(placeOr('COUNTY ASSESSOR')).toMatchObject({
+      key: 'OR|census:950001|county-assessor|all',
+    });
+    expect(placeOr('COUNTY TREASURER')).toMatchObject({
+      key: 'OR|census:950001|county-treasurer|all',
+    });
+    expect(placeOr('DISTRICT ATTORNEY')).toMatchObject({
+      key: 'OR|census:950001|district-attorney|all',
+    });
+    expect(placeOr('MAYOR, CITY OF RIVERPORT')).toMatchObject({
+      key: 'OR|census:950002|mayor|all',
+    });
+    expect(placeOr('CITY OF RIVERPORT AUDITOR')).toMatchObject({
+      key: 'OR|census:950002|city-officer|all',
+    });
+    expect(placeOr('RIVERPORT COMMUNITY COLLEGE DISTRICT ZONE 3')).toMatchObject({
+      key: 'OR|census:950003|community-college-board|all',
+    });
+    expect(placeOr('CEDAR VALLEY RFPD DIRECTOR POSITION 1')).toMatchObject({
+      key: 'OR|census:950004|fire-district-board|all',
+    });
+    expect(placeOr('OAK CREEK DOMESTIC WATER SUPPLY DISTRICT COMMISSIONER')).toMatchObject({
+      key: 'OR|census:950005|water-district-board|all',
+    });
+    // Negative OR checks: Metro/Port/State offices never match county or city rules.
+    expect(placeOr('METRO COUNCILOR')).toMatchObject({ reason: 'no_rule' });
+    expect(placeOr('PORT OF RIVERPORT COMMISSIONER')).toMatchObject({ reason: 'no_rule' });
+
+    const placePa = (officeText: string) =>
+      placeGroup(
+        {
+          source: 'clarity-enr',
+          officeText,
+          districtText: null,
+          jurisdictionText: 'Allegheny',
+          countyFips: '42003',
+        },
+        allRules,
+        orPaUnits,
+        'PA',
+      );
+    expect(placePa('DEM - Mayor - Aspinwall Boro (4 Year Term) (Vote for 1)')).toMatchObject({
+      key: 'PA|census:950006|mayor|all',
+    });
+    expect(placePa('Member of Council, Borough of Aspinwall (Vote for 4)')).toMatchObject({
+      key: 'PA|census:950006|city-council|all',
+    });
+    expect(placePa('Democratic Township Supervisor - Fawn Twp (6 Yr Term)')).toMatchObject({
+      key: 'PA|census:950007|township-board|all',
+    });
+    expect(placePa('Board of School Directors - Shaler Area SD (Vote for 4)')).toMatchObject({
+      key: 'PA|census:950008|school-board|all',
+    });
+    // Negative PA checks: excluded home-rule cities, warded council seats, and Auditor General stay unplaced.
+    expect(placePa('Mayor - Pittsburgh (4 Year Term)')).toMatchObject({ reason: 'no_rule' });
+    expect(placePa('Member of Council Aspinwall Ward 1')).toMatchObject({ reason: 'no_rule' });
+    expect(placePa('Auditor General')).toMatchObject({ reason: 'no_rule' });
+  });
 });

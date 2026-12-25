@@ -240,7 +240,10 @@ describe('Idaho counties fragment', () => {
       'Clark County Assessor',
       'Clark County Coroner',
     ]) {
-      expect(electionDates(CLARK, title), title).toEqual(ELECTED_2026);
+      expect(electionDates(CLARK, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
   });
 

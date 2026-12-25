@@ -79,6 +79,7 @@ describe('Nebraska LONM municipal websites adapter', () => {
     if (ok.kind === 'ok') {
       expect(ok.counts.rows).toBe(210);
       expect(ok.counts.droppedContact).toBe(0);
+      expect(ok.rows[0]?.unit.kind).toBe('city');
     }
   });
 });

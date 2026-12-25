@@ -99,7 +99,7 @@ export function useFillFlow(input: { forms: readonly FormView[] | null }): FillF
   const onFill = useCallback(
     (values: FormFillValues, remember: boolean, packetNotice: string) => {
       const current = openRef.current;
-      if (current === null || (current.status !== 'editing' && current.status !== 'failed')) {
+      if (current === null || current.status === 'filling') {
         return;
       }
       const form = formsRef.current?.find((candidate) => candidate.id === current.formId);

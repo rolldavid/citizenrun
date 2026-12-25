@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { usePublicPageChrome } from '@/features/nudges';
 import { useRepostFlow } from '@/features/post/repost-entry';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
+import { nextFilingChange } from '@/lib/filing-clock';
 import { getI18n } from '@/lib/i18n';
 import {
   navigateTo,
@@ -13,6 +14,7 @@ import {
   signInHref,
   useFeedOriginReporter,
 } from '@/lib/navigation';
+import { useNow } from '@/lib/now';
 import { askForAccount } from '@/lib/pending-action';
 import { useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
@@ -39,7 +41,7 @@ import { useRunOffice } from '../data/use-run-office';
 
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
-import { buildOffice, officeActionEvent } from './office.build';
+import { buildOffice, officeActionEvent, officeAt, runWindowOf } from './office.build';
 import type { OfficeReadyData, OfficeViewModel } from './office.types';
 
 /** The page's own menu: Share alone; a declaration is reported from its row. */
@@ -147,7 +149,20 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
           onRetryMore: postPages.onRetryMore,
         };
 
-  const detail = office.data;
+  // An open page takes Run away at the closing minute; it waits for no focus and no new answer.
+  const loaded = office.data;
+  const nextChange = useCallback(
+    (at: Date) => {
+      const window = loaded === undefined ? null : runWindowOf(loaded);
+      return window === null ? null : nextFilingChange([window], at);
+    },
+    [loaded],
+  );
+  const now = useNow(nextChange);
+  const detail = useMemo(
+    () => (loaded === undefined ? undefined : officeAt(loaded, now)),
+    [loaded, now],
+  );
   /** What the sign-up prompt shows of this office. */
   const subjectOf = (from: OfficeDetail): SignUpSubject =>
     // The typed t accepts catalog keys only; a presenter passes each key as a plain string.
@@ -211,7 +226,12 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
     // A row offers the follow only to a signed-in viewer (buildCandidates).
     onToggleFollowPerson: toggleFollowPerson,
     onShowAll: () => {
-      choose({ showAll: true });
+      // The control stays while a page has not come: pressing it again asks for the pages again.
+      if (showAll) {
+        candidates.refetch();
+      } else {
+        choose({ showAll: true });
+      }
     },
     onSelectIssue: (id: string) => {
       choose({ issueId: id });
@@ -274,6 +294,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
       return {
         ...buildOffice({
           office: detail,
+          now,
           meta: mapStyle.data,
           issues: issues.data,
           signedIn,

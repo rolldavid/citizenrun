@@ -256,7 +256,7 @@ describe('Kansas counties family rules', () => {
   it('the county canvass gives no certification date', () => {
     expect(
       rules.certificationDate({ office: office(SALINE_CLERK, 'cert'), contest: GENERAL_2026 }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

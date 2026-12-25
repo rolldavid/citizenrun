@@ -234,7 +234,7 @@ describe('GA school and education rules', () => {
         office: board(),
         contest: { date: '2026-05-19', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

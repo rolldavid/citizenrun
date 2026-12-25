@@ -436,15 +436,24 @@ describe('Nebraska statute pass, special-district', () => {
     const road = entry('road-improvement-trustees').term_start;
     expect(hospital === null ? null : termStartDate(hospital.value, 2026)).toBe('2026-06-02');
     expect(road === null ? null : termStartDate(road.value, 2027)).toBe('2027-10-04');
-    // No cited start: the fire board's annual meeting, and airport members who take office as the
-    // city's or the county's officers do. The utilities district's start, the first Tuesday after
-    // the first Monday in January (32-540(3)), has no term-start form yet.
-    for (const key of [
-      'fire-protection-directors',
-      'metropolitan-utilities-directors',
-      'county-airport-authority-members',
-      'city-airport-authority-members',
-    ]) {
+    // Metropolitan utilities directors start on the first Tuesday after the first Monday in January
+    // (32-540; exact as first Tuesday in January for 2027 and 2029), and county airport authority
+    // members follow Neb. Const. art. XVII, sec. 5 (first Thursday in January for 2027 and 2029).
+    expect(entry('metropolitan-utilities-directors').term_start?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'tue' },
+      year_offset: 1,
+    });
+    expect(entry('county-airport-authority-members').term_start?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'thu' },
+      year_offset: 1,
+    });
+    // No fixed start date: fire protection annual budget meeting and city airport December council
+    // meeting.
+    for (const key of ['fire-protection-directors', 'city-airport-authority-members']) {
       expect(entry(key).term_start, key).toBeNull();
     }
   });

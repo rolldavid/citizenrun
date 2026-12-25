@@ -323,6 +323,8 @@ export const moneyScopes = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
     /** Per cycle and giver kind, the scope's rules, model, review, filed-code and not-classified shares (D-946); null before it. */
     categorySplit: jsonb('category_split'),
+    /** The page of the law behind the scope's itemisation thresholds; null before it (D-1117). */
+    itemisationRuleUrl: text('itemisation_rule_url'),
   },
   (table) => [
     unique('money_scopes_source_key_key').on(table.sourceKey),
@@ -349,6 +351,7 @@ export const moneyScopes = pgTable(
         and state_site_url is not null)`,
     ),
     check('money_scopes_state_site_url_check', sql`state_site_url like 'https://%'`),
+    check('money_scopes_itemisation_rule_url_check', sql`itemisation_rule_url like 'https://%'`),
     check(
       'money_scopes_state_topics_check',
       sql`scope = 'federal' or topic_lines_live is false or topics_matched_on is not null`,
@@ -569,11 +572,16 @@ export const financeFilerLinks = pgTable(
     check(
       'finance_filer_links_method_check',
       sql`method in (
-    'congress_legislators', 'candidate_master_match', 'linked_committee_match', 'state_rule', 'name_match', 'admin')`,
+    'congress_legislators', 'candidate_master_match', 'linked_committee_match', 'state_rule', 'name_match', 'admin',
+    'auto_link')`,
     ),
     check(
       'finance_filer_links_name_match_check',
       sql`method <> 'name_match' or (filer_kind = 'state_filer' and scope = 'LA')`,
+    ),
+    check(
+      'finance_filer_links_auto_link_check',
+      sql`method <> 'auto_link' or (filer_kind = 'state_filer' and scope <> 'federal' and reviewed_on is null)`,
     ),
     check(
       'finance_filer_links_reviewed_check',
@@ -851,6 +859,19 @@ export const moneyPersonCycles = pgTable(
     through: date('through', { mode: 'string' }),
     checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    // D-1117: the itemised gifts counted from individuals, set together and from five donors.
+    giftDonorCount: integer('gift_donor_count'),
+    giftCount: integer('gift_count'),
+    giftCents: bigint('gift_cents', { mode: 'number' }),
+    giftMedianCents: bigint('gift_median_cents', { mode: 'number' }),
+    giftThrough: date('gift_through', { mode: 'string' }),
+    /** Money from donors who gave $200 or less in total; never on a federal row (D-1117). */
+    smallDonorCents: bigint('small_donor_cents', { mode: 'number' }),
+    itemisationThresholdCents: bigint('itemisation_threshold_cents', { mode: 'number' }),
+    // D-1110: why no report is on file, set exactly when coverage is `no_report`.
+    noReportReason: text('no_report_reason'),
+    noReportThresholdCents: bigint('no_report_threshold_cents', { mode: 'number' }),
+    noReportUrl: text('no_report_url'),
   },
   (table) => [
     foreignKey({
@@ -894,7 +915,8 @@ export const moneyPersonCycles = pgTable(
     check(
       'money_person_cycles_coverage_check',
       sql`coverage in (
-    'covered', 'no_committee_link', 'no_registration', 'race_pending', 'window_gap', 'not_covered', 'no_data_source')`,
+    'covered', 'no_committee_link', 'no_registration', 'race_pending', 'window_gap', 'not_covered', 'no_data_source',
+    'no_report')`,
     ),
     check(
       'money_person_cycles_form3l_check',
@@ -919,6 +941,30 @@ export const moneyPersonCycles = pgTable(
     or (scope <> 'federal' and totals_agreement is not null and totals_agreement in ('agrees', 'conflict')
         and second_source_cents is not null and second_source_url is not null
         and second_source_url like 'https://%')`,
+    ),
+    check(
+      'money_person_cycles_gifts_check',
+      sql`(gift_donor_count is null and gift_count is null and gift_cents is null
+        and gift_median_cents is null and gift_through is null)
+    or (gift_donor_count is not null and gift_count is not null and gift_cents is not null
+        and gift_median_cents is not null and gift_through is not null
+        and gift_donor_count >= 5 and gift_count >= gift_donor_count
+        and gift_cents > 0 and gift_median_cents > 0)`,
+    ),
+    check(
+      'money_person_cycles_small_donor_check',
+      sql`small_donor_cents is null or (scope <> 'federal' and small_donor_cents >= 0)`,
+    ),
+    check('money_person_cycles_itemisation_check', sql`itemisation_threshold_cents >= 0`),
+    check(
+      'money_person_cycles_no_report_check',
+      sql`(coverage <> 'no_report' and no_report_reason is null and no_report_threshold_cents is null
+        and no_report_url is null)
+    or (coverage = 'no_report' and no_report_reason is not null
+        and no_report_reason in ('office_exempt', 'declared_under', 'none_listed', 'none_on_file')
+        and no_report_url is not null and no_report_url like 'https://%'
+        and (no_report_threshold_cents is null or no_report_threshold_cents > 0)
+        and (no_report_reason not in ('declared_under', 'none_on_file') or no_report_threshold_cents is not null))`,
     ),
     index('money_person_cycles_election')
       .on(table.electionId, table.cycle)

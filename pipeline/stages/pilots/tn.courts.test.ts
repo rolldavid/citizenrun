@@ -432,9 +432,14 @@ describe('Tennessee courts family', () => {
       expect(
         elections.map((e) => [e.election_date, e.kind, e.party]),
         title,
-      ).toEqual([['2022-08-04', 'retention', null]]);
+      ).toEqual([
+        ['2022-08-04', 'retention', null],
+        ['2030-08-01', 'retention', null],
+      ]);
       // No filing track.
-      expect(tracksOf(run, only(elections).source_key), title).toEqual([]);
+      for (const election of elections) {
+        expect(tracksOf(run, election.source_key), title).toEqual([]);
+      }
     }
   });
 
@@ -466,6 +471,7 @@ describe('Tennessee courts family', () => {
       ['2022-05-03', 'primary', 'democratic'],
       ['2022-05-03', 'primary', 'republican'],
       ['2022-08-04', 'general', null],
+      ['2030-08-01', 'general', null],
     ]);
     // District 13: no list read shows its election, so none.
     expect(datesOf('District Attorney General, Judicial District 13')).toEqual([]);
@@ -800,6 +806,9 @@ describe('Tennessee statute pass, court', () => {
     const justice = mergedOffice('state:TN', 'Justice of the Tennessee Supreme Court');
     expect(
       electionsOf(merged, justice.slug).map((e) => [e.election_date, e.kind, e.party]),
-    ).toEqual([['2022-08-04', 'retention', null]]);
+    ).toEqual([
+      ['2022-08-04', 'retention', null],
+      ['2030-08-01', 'retention', null],
+    ]);
   });
 });

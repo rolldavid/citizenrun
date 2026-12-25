@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import type { PdfItem } from './va.ts';
+import {
+  MN_BATCH23_CONFIGS,
+  MN_BATCH23_READERS,
+  SOURCE_IDS,
+  parseBeltramiLines,
+  parseMeekerLines,
+} from './mn-townships-batch23.ts';
+import { rowCarriesContact } from './types.ts';
+
+function item(x: number, y: number, str: string): PdfItem {
+  return { x, y, str, width: str.length * 5 };
+}
+
+describe('Minnesota batch 23 county township and municipal adapters', () => {
+  it('exposes active MN batch 23 source ids and readers', () => {
+    expect(SOURCE_IDS).toEqual(['mn-meeker-townships', 'mn-beltrami-townships']);
+    expect(MN_BATCH23_CONFIGS).toHaveLength(2);
+    expect(MN_BATCH23_READERS.map(([id]) => id)).toEqual([...SOURCE_IDS]);
+  });
+
+  it('parses Meeker rotated township and city rows while stripping addresses, phones, and emails', () => {
+    const page1 = [
+      [
+        item(75, 35, 'TOWNSHIP'),
+        item(75, 157, 'TERM'),
+        item(75, 211, 'SUPERVISORS'),
+        item(75, 526, 'CLERKS'),
+        item(75, 697, 'TREASURERS'),
+      ],
+      [
+        item(84, 159, '2025-2028'),
+        item(84, 211, 'Alex Mercer, 100 Main St, Example MN 55001'),
+        item(84, 403, 'alex@example.invalid'),
+        item(84, 489, '2025-2027 Jordan Rivera (555) 555-0101'),
+        item(84, 669, '2025-2028 Morgan Ellis (555) 555-0102'),
+      ],
+      [
+        item(92, 35, 'CEDAR'),
+        item(92, 159, '2025-2028'),
+        item(92, 211, 'Casey Bennett, Ch., 200 Oak Rd, Example MN 55001'),
+      ],
+      [
+        item(101, 159, '2022-2025'),
+        item(101, 211, 'Expired Holder, 300 Pine St, Example MN 55001'),
+      ],
+      [item(110, 211, 'Undated Holder, 350 Oak St, Example MN 55001')],
+    ];
+    const page2 = [
+      [
+        item(75, 35, 'CITY'),
+        item(75, 165, 'TERM'),
+        item(75, 211, 'COUNCIL MEMBERS'),
+        item(75, 659, 'TERM'),
+        item(75, 700, 'MAYORS & ADMINISTRATORS'),
+      ],
+      [
+        item(93, 35, 'OAKVILLE'),
+        item(93, 165, '2025-2028'),
+        item(93, 211, 'Taylor Brooks, 400 Elm St, Example MN 55001'),
+        item(93, 660, '2025-2027'),
+        item(93, 705, 'Mayor: Riley Hayes (555) 555-0103'),
+      ],
+    ];
+
+    const rows = parseMeekerLines([page1, page2], 'https://example.gov/meeker.pdf', '2026-12-23');
+    expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(
+      rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.role, r.holder?.full]),
+    ).toEqual([
+      ['township', 'Cedar', 'Supervisor', null, 'Alex Mercer'],
+      ['township', 'Cedar', 'Clerk', null, 'Jordan Rivera'],
+      ['township', 'Cedar', 'Treasurer', null, 'Morgan Ellis'],
+      ['township', 'Cedar', 'Supervisor', 'Chair', 'Casey Bennett'],
+      ['city', 'Oakville', 'City Council Member', null, 'Taylor Brooks'],
+      ['city', 'Oakville', 'Mayor', null, 'Riley Hayes'],
+    ]);
+  });
+
+  it('parses Beltrami townships and cities while skipping deputy staff and contact columns', () => {
+    const page1 = [
+      [item(75, 700, 'PINEWOOD TOWNSHIP')],
+      [
+        item(74, 680, 'Clerk'),
+        item(170, 680, 'Devon'),
+        item(211, 680, 'Reed'),
+        item(274, 680, '100 Lake Rd'),
+        item(481, 680, '555-555-0104'),
+      ],
+      [item(74, 660, 'Deputy Clerk'), item(170, 660, 'Skyler'), item(211, 660, 'Walsh')],
+      [item(74, 640, 'Supervisor'), item(170, 640, 'Alex'), item(211, 640, 'Mercer')],
+      [item(75, 610, 'CITY OF RIVERDALE')],
+      [item(74, 590, 'Mayor'), item(170, 590, 'Jordan'), item(211, 590, 'Rivera')],
+      [item(74, 570, 'Council Member'), item(170, 570, 'Morgan'), item(211, 570, 'Ellis')],
+    ];
+    const rows = parseBeltramiLines([page1], 'https://example.gov/beltrami.pdf', '2026-12-23');
+    expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['township', 'Pinewood', 'Clerk', 'Devon Reed'],
+      ['township', 'Pinewood', 'Supervisor', 'Alex Mercer'],
+      ['city', 'Riverdale', 'Mayor', 'Jordan Rivera'],
+      ['city', 'Riverdale', 'City Council Member', 'Morgan Ellis'],
+    ]);
+  });
+});

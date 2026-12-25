@@ -141,3 +141,39 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+    # County central committee chair elected when the committee organizes (R.C. 3517.04).
+    # No public ballot election or filing.
+    - key: 'county-chair'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} County Chair'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.04'
+          quote: 'the committee shall proceed to organize by the election of a chairman, vice-chairman, treasurer, secretary'
+          citation: 'R.C. 3517.04'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'oh_party_county_chair'
+      track_set: 'oh_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.04'
+        quote: 'the committee shall proceed to organize by the election of a chairman, vice-chairman, treasurer, secretary'
+        citation: 'R.C. 3517.04'
+      powers: []
+      pay:
+        local: true
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null

@@ -1091,7 +1091,15 @@ special_districts:
           quote: 'At each general election, one district supervisor must be elected for a term of six years, or until the successor is duly elected and qualified, to each expiring or vacant term.'
           citation: 'N.D.C.C. § 4.1-20-18(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://ndlegis.gov/cencode/t44c01.pdf'
+          quote: 'all state and district officers shall qualify on the first day of January next succeeding their election and on said first day of January shall enter upon the discharge of the duties of their respective offices'
+          citation: 'N.D.C.C. § 44-01-03'
         schedule: 'nd_district_general'
         track_set: 'nd_district_soil_petition'
         partisan:

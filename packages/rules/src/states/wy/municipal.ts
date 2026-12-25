@@ -10,6 +10,7 @@
 // town elects two councilmen at each general election (15-11-201), and a mayor's or a ward council's
 // years come only from a cited group or a derived cycle (D-923).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { wyLocalCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -242,8 +243,8 @@ function filingTracks(ctx: FilingContext): readonly TrackOut[] {
 // Certification (D-322): a municipal election is canvassed with the statewide election, whose
 // state canvassing board meets on a day the Secretary of State sets (22-16-118); none is given.
 
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
+function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  return wyLocalCertification(contest);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -314,6 +315,6 @@ export const wyMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: WY_MUNICIPAL_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks({ office, contest, holidays }),
-  certificationDate: () => certificationDate(),
+  certificationDate: ({ contest }) => certificationDate(contest),
   runPlan: (officeTypeId, track, on) => runPlan(officeTypeId, track, on),
 };

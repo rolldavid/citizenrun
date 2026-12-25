@@ -205,7 +205,10 @@ describe('South Dakota counties fragment', () => {
     // attorney and coroner from 1976, each fourth year after.
     for (const office of ['Sheriff', 'Auditor', 'Register of Deeds']) {
       const title = `Minnehaha County ${office}`;
-      expect(electionDates(MINNEHAHA_COUNTY, title), title).toEqual(ELECTED_2026);
+      expect(electionDates(MINNEHAHA_COUNTY, title), title).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
     for (const office of ['Treasurer', "State's Attorney", 'Coroner']) {
       const title = `Pennington County ${office}`;
@@ -261,9 +264,10 @@ describe('South Dakota counties fragment', () => {
     for (const key of [MINNEHAHA_COUNTY, PENNINGTON_COUNTY]) {
       for (const office of officesOf(run, key)) {
         for (const election of electionsOf(run, office.slug)) {
-          expect(['2026-06-02', '2026-11-03', '2028-06-06', '2028-11-07'], office.title).toContain(
-            election.election_date,
-          );
+          expect(
+            ['2026-06-02', '2026-11-03', '2028-06-06', '2028-11-07', '2030-11-05'],
+            office.title,
+          ).toContain(election.election_date);
           expect(['primary', 'general']).toContain(election.kind);
         }
       }

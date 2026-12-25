@@ -5,6 +5,7 @@
 // election years the part does not date (D-923).
 import { addDays, novemberElectionDay } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { gaLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -242,8 +243,6 @@ export const gaCourtsPart: StateRulesPart = {
   runPlanOfficeTypes: RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
-  // The certification sections (O.C.G.A. §§ 21-2-493, 21-2-499) were not read on an official page:
-  // no certification date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }, holidays) => gaLocalCertification(contest, holidays),
   runPlan,
 };

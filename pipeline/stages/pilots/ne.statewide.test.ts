@@ -181,19 +181,21 @@ describe('NE statewide family', () => {
     // years (32-506, 32-507); the Lieutenant Governor at the general only (32-619.01).
     for (const [title] of EXECUTIVES) {
       expect(dates(title), title).toEqual(
-        title === 'Lieutenant Governor of Nebraska' ? ['2026-11-03 general'] : PARTISAN_2026,
+        title === 'Lieutenant Governor of Nebraska'
+          ? ['2026-11-03 general', '2030-11-05 general']
+          : [...PARTISAN_2026, '2030-11-05 general'],
       );
     }
     // 32-509(2): district two in 1996 and each six years; four and five in 1992 (the next in the
-    // window is the following cycle's); one and three in 1994 (none in the window).
-    expect(dates(commissioner(2))).toEqual(PARTISAN_2026);
+    // window is the following cycle's); one and three in 1994 (next is 2030).
+    expect(dates(commissioner(2))).toEqual([...PARTISAN_2026, '2032-11-02 general']);
     for (const n of [4, 5]) {
       const years = dates(commissioner(n)).map((d) => d.slice(0, 4));
       expect(years).toHaveLength(5);
       expect(new Set(years)).toEqual(new Set(['2028']));
     }
-    expect(dates(commissioner(1))).toEqual([]);
-    expect(dates(commissioner(3))).toEqual([]);
+    expect(dates(commissioner(1))).toEqual(['2030-11-05 general']);
+    expect(dates(commissioner(3))).toEqual(['2030-11-05 general']);
   });
 
   it('incumbents and others have separate deadlines', () => {

@@ -16,6 +16,7 @@ import { OfficeElectoral } from '@/features/office/components/office-electoral';
 import { OfficeFiling } from '@/features/office/components/office-filing';
 import { OfficeFirstFacts, OfficeHero } from '@/features/office/components/office-hero';
 import { OfficeHolders } from '@/features/office/components/office-holders';
+import { OfficeLinks } from '@/features/office/components/office-links';
 import { OfficeLean } from '@/features/office/components/office-lean';
 import { StillCollecting } from '@/features/office/components/office-missing';
 import { OfficeNotices } from '@/features/office/components/office-notices';
@@ -351,9 +352,14 @@ export function OfficePage({
                 <OfficeRunning {...block} stale={stale} />
               </Block>
             ) : null}
-            {data.officeholders.length === 0 ? null : (
+            {data.officeholders.length === 0 && office.holdersNotKnown === 0 ? null : (
               <Block id="holders" style={SECTION} onPlace={place}>
                 <OfficeHolders {...block} />
+              </Block>
+            )}
+            {office.bodyPageUrl === null && office.contactUrl === null ? null : (
+              <Block id="links" style={SECTION} onPlace={place}>
+                <OfficeLinks {...block} />
               </Block>
             )}
             {holds('controls') ? (

@@ -8,7 +8,14 @@
 import { z } from 'zod';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
-import { ContestAccumulator, cleanCell, decodeText, sortTallies } from './state-results/read.ts';
+import {
+  ContestAccumulator,
+  cleanCell,
+  decodeText,
+  parseSeatCountFromTitle,
+  parseVoteForInstruction,
+  sortTallies,
+} from './state-results/read.ts';
 import { ResultsFetchError, ResultsFormatError } from './state-results/types.ts';
 import type { ContestTally } from './state-results/types.ts';
 
@@ -42,7 +49,7 @@ const COUNTY_CLIENT = /^([A-Za-z0-9][A-Za-z0-9-]{0,78})-([A-Za-z]{2})$/u;
 
 /** `/results/public/<client>/[elections/]<election>`: a client is a state code, a state name or `<name>-<state code>`. */
 const SITE_PATH =
-  /^\/results\/public\/([A-Za-z0-9][A-Za-z0-9-]{1,79})\/(?:elections\/)?([A-Za-z0-9][A-Za-z0-9_-]{0,120})\/?$/u;
+  /^\/results\/public\/([A-Za-z0-9][A-Za-z0-9-]{1,79})\/(?:elections\/)?([A-Za-z0-9_][A-Za-z0-9_-]{0,120})\/?$/u;
 
 /**
  * The state and place an Enhanced Voting client slug names, or null when it names no US state:
@@ -206,10 +213,15 @@ export type EnhancedVotingExport = EnhancedVotingElection & {
   readonly tallies: readonly ContestTally[];
 };
 
-/** `Vote for 3` as 3; null when the contest states no count. */
-function voteForCount(texts: Texts): number | null {
-  const match = /\bvote\s+for\s+(?:up\s+to\s+)?(\d{1,3})\b/iu.exec(english(texts) ?? '');
-  return match === null ? null : Number(match[1]);
+/**
+ * Seat count for an Enhanced Voting contest: digits in `voteFor`, then number words in `voteFor`,
+ * then an explicit seat count in the contest title; null when none states a count.
+ */
+export function parseEnhancedVotingSeatCount(
+  texts: Texts,
+  contestName?: string | null,
+): number | null {
+  return parseVoteForInstruction(english(texts)) ?? parseSeatCountFromTitle(contestName);
 }
 
 /**
@@ -242,7 +254,7 @@ export function parseEnhancedVotingData(
       partyText: cleanCell(item.partyName ?? undefined) || null,
       electionLabel: about.name,
     });
-    const magnitude = voteForCount(item.voteFor);
+    const magnitude = parseEnhancedVotingSeatCount(item.voteFor, contestName);
     for (const option of item.summaryResults?.ballotOptions ?? []) {
       const name = english(option.name) ?? '';
       if (option.voteCount === null) {

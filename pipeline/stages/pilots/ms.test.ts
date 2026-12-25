@@ -428,6 +428,7 @@ describe('Mississippi, the merged template', () => {
     ).toEqual([
       ['2026-11-03', 'general', null, [['nonpartisan', '2026-01-02', '2026-02-02']]],
       ['2026-12-01', 'general_runoff', null, []],
+      ['2030-11-05', 'general', null, [['nonpartisan', '2030-01-02', '2030-02-01']]],
     ]);
     // Municipal: the regular 2029 cycle (23-15-171(1), 23-15-173(1)); sixty days before the first
     // primary is Friday, February 2, 2029 (23-15-309(1)).
@@ -585,8 +586,8 @@ describe('Mississippi statute pass, merged', () => {
     // 23-15-213(1): the first Monday of January after the election; District 2's commissioner,
     // elected on 2 November 2027, takes office on Monday 3 January 2028.
     expect(startIn(r, 'election-commissioner-district-2', 2027)).toBe('2028-01-03');
-    // No section read fixes the sheriff's start.
-    expect(entry(r, 'sheriff').term_start).toBeNull();
+    // Miss. Code Ann. § 25-1-5: sheriff also starts on the first Monday of January after election.
+    expect(startIn(r, 'sheriff', 2027)).toBe('2028-01-03');
   });
 
   it("municipal: the mayor's veto and the employees' pay; the July start is held", () => {

@@ -379,10 +379,14 @@ describe('CO statewide family', () => {
         '2026-06-30 primary republican',
         '2026-06-30 primary unity',
         '2026-11-03 general',
+        '2030-11-05 general',
       ]);
     }
     // The Lieutenant Governor is chosen by the governor candidate (1-4-502(3)(a)): the general only.
-    expect(dates('Lieutenant Governor of Colorado')).toEqual(['2026-11-03 general']);
+    expect(dates('Lieutenant Governor of Colorado')).toEqual([
+      '2026-11-03 general',
+      '2030-11-05 general',
+    ]);
     // The PERA board sets its own elections (24-51-203(2)(a)): no contest.
     for (const [title] of TRUSTEES) {
       expect(dates(title), title).toEqual([]);

@@ -117,6 +117,7 @@ describe('pa-dos-results', () => {
     const html = [
       '<a href="/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2026-general-primary/er/electionreturns_2026_primary_readmefile.txt">Readme</a>',
       '<a href="/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2026-general-primary/er/electionreturns_2026_primary_precinctreturns.txt">2026 Primary</a>',
+      '<a href="/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2025-municipal-primary/er/ElectionReturns_2025_Municipal_Primary_PrecinctReturns_Final.csv?v=2">2025 Municipal Primary</a>',
       '<a href="/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2025-municipal-election/er/electionreturns_2025_municipal-precinct-returns.txt">2025 Municipal</a>',
       '<a href="/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2024-general-election/er/erstat_2024_g_readme.txt">2024 Readme</a>',
       '<a href="/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2024-general-election/er/erstat_2024_g_268768_20250129.txt">2024 General</a>',
@@ -127,6 +128,11 @@ describe('pa-dos-results', () => {
         date: '2024-11-05',
         kind: 'general',
         url: 'https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2024-general-election/er/erstat_2024_g_268768_20250129.txt',
+      },
+      {
+        date: '2025-05-20',
+        kind: 'primary',
+        url: 'https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2025-municipal-primary/er/ElectionReturns_2025_Municipal_Primary_PrecinctReturns_Final.csv?v=2',
       },
       {
         date: '2025-11-04',

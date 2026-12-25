@@ -474,5 +474,59 @@ describe('Allegheny township tax collectors', () => {
       party: 'democratic',
       electionKey: null,
     });
+    // Hyphen/comma separators, Twp abbreviation, 4 Year / Full Term, Vote for N, and (D)/(DEM) markers.
+    expect(
+      resolvePaTownship(
+        {
+          ...dem,
+          contestName: 'DEM - Tax Collector - Fixture Twp (4 Year Term) (Vote for 1)',
+        },
+        primary,
+        ballot,
+        parse,
+        inventory,
+      ),
+    ).toEqual({
+      officeSlug: office.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+    expect(
+      resolvePaTownship(
+        {
+          ...tally,
+          contestName: 'Tax Collector, Township of Fixture (Full Term)',
+        },
+        general,
+        url,
+        parse,
+        inventory,
+      ),
+    ).toEqual({
+      officeSlug: office.slug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolvePaTownship(
+        {
+          ...dem,
+          contestName: 'Judge of the Court of Common Pleas (10 Year Term) (Vote for 2) (DEM)',
+          jurisdictionText: 'Erie',
+          electionLabel: '2026 General Primary Election',
+        },
+        '2026-05-19',
+        erieUrl,
+        ctx,
+        inventory,
+      ),
+    ).toEqual({
+      officeSlug: erieCourt.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
   });
 });

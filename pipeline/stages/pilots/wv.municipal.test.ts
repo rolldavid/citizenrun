@@ -167,15 +167,37 @@ describe('West Virginia municipal family', () => {
     ).toHaveLength(3);
   });
 
-  it('elections follow the schedules', () => {
+  it('elections follow the schedules and spring towns compute January filing dates', () => {
     // Each municipality holds its election with a statewide primary or general it agrees with its
     // county commission, or on its charter day until 2032 (§§ 8-5-5, 3-1-31(a)): no state default,
-    // so `wv_muni_local_date` gives no contest and no election is made (D-330).
+    // so `wv_muni_local_date` gives no contest and no election is made.
     const offices = UNITS.flatMap(([key]) => officesOf(run, key));
     expect(offices).toHaveLength(9);
     for (const office of offices) {
       expect(electionsOf(run, office.slug), office.title).toEqual([]);
     }
+    const juneTracks = wvRules.filingTracks({
+      office: {
+        state: 'WV',
+        templateKey: 'municipal-mayor',
+        officeTypeId: 'mayor',
+        jurisdictionKind: 'city',
+        countyGeoid: '54039',
+        partisan: null,
+        schedule: 'wv_muni_local_date',
+        trackSet: 'wv_muni_local_filing',
+        staggerGroup: null,
+        termYears: null,
+        payAnnualCents: null,
+        population: 685,
+        derivedCycle: null,
+      },
+      contest: { date: '2027-06-01', kind: 'general', party: null },
+    });
+    expect(juneTracks.map((t) => [t.opensOn?.value, t.closesOn.value])).toEqual([
+      ['2027-01-11', '2027-01-30'],
+    ]);
+    expect(juneTracks[0]?.whereToFile?.value).toContain('check with your town recorder');
   });
 });
 

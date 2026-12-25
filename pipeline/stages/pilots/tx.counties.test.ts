@@ -386,6 +386,7 @@ describe('Texas counties fragment', () => {
       '2026-05-26 primary_runoff democratic',
       '2026-05-26 primary_runoff republican',
       '2026-11-03 general',
+      '2030-11-05 general',
     ]);
     const general = electionsOf(run, treasurer.slug).find((e) => e.kind === 'general');
     expect(

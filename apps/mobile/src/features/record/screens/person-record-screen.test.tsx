@@ -115,6 +115,7 @@ describe('PersonRecordScreenView', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
     expect(Object.keys(fixtures)).toEqual([
+      'personRecordTermEnded',
       'personRecordLoading',
       'personRecordReady',
       'personRecordLoggedOut',

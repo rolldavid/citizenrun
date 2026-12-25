@@ -300,7 +300,7 @@ describe('MN statewide family', () => {
       '2026-11-03 general',
     ];
     for (const [title] of EXECUTIVES) {
-      expect(dates(title), title).toEqual(exec2026);
+      expect(dates(title), title).toEqual([...exec2026, '2030-11-05 general']);
     }
     // The retirement systems conduct their own elections: no public election (D-330).
     for (const [, title] of PENSION_SEATS) {

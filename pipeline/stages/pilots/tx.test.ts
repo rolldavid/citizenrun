@@ -270,6 +270,7 @@ describe('the Texas pilot expansion', () => {
       [RUNOFF_2026, 'primary_runoff', 'democratic'],
       [RUNOFF_2026, 'primary_runoff', 'republican'],
       [GENERAL_2026, 'general', null],
+      ['2030-11-05', 'general', null],
     ]);
     for (const runoff of elections.filter((e) => e.kind === 'primary_runoff')) {
       expect(runoff.turnout_class).toBe('runoff');
@@ -299,12 +300,14 @@ describe('the Texas pilot expansion', () => {
       for (const n of [2, 4]) {
         expect(generalsOf(county, `${name} County Commissioner, Precinct ${String(n)}`)).toEqual([
           GENERAL_2026,
+          '2030-11-05',
         ]);
       }
     }
     for (const n of [1, 3, 5, 8, 9]) {
       expect(generalsOf(AUSTIN, `Austin City Council Member, District ${String(n)}`)).toEqual([
         NOVEMBER_2026,
+        '2030-11-05',
       ]);
     }
     for (const n of [2, 4, 6, 7, 10]) {
@@ -334,12 +337,20 @@ describe('the Texas pilot expansion', () => {
       (o) => o.office_type_id === 'city-council' && o.placeholder,
     );
     expect(councils).toHaveLength(28);
+    const defaultMayors = run.expand.offices.filter(
+      (o) => o.office_type_id === 'mayor' && !o.title.startsWith('Mayor of '),
+    );
+    expect(defaultMayors).toHaveLength(28);
     const noElection = run.expand.offices.filter((o) =>
       ['district-attorney', 'pension-board'].includes(o.office_type_id),
     );
     expect(noElection).toHaveLength(4);
     expect(run.expand.counts['election_years_unknown']).toBe(
-      noCycle.length + libraries.length + councils.length + noElection.length,
+      noCycle.length +
+        libraries.length +
+        councils.length +
+        defaultMayors.length +
+        noElection.length,
     );
     // The same commissioner under a key the module's table does not hold has no contest.
     const precinct = officesOf(run, TRAVIS).find(
@@ -773,6 +784,7 @@ describe('the merged template expands each family unit', () => {
       RUNOFF_2026,
       RUNOFF_2026,
       GENERAL_2026,
+      '2030-11-05',
     ]);
   });
 
@@ -793,6 +805,7 @@ describe('the merged template expands each family unit', () => {
     expect(dates('municipal', SAN_ANTONIO, 'Mayor of San Antonio')).toEqual(['2029-11-06']);
     expect(rows('municipal', QUINTANA)).toEqual([
       ['Quintana town Governing Body', 'city-council', 1, true],
+      ['Quintana town Mayor', 'mayor', 1, false],
     ]);
     expect(rows('municipal', MUSTANG)).toEqual([]);
   });

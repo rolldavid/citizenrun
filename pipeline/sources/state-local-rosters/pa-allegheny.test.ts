@@ -174,7 +174,10 @@ describe('Allegheny public precinct roster', () => {
       html + html,
     ])
       expect(readAlleghenyPage(change, day, now)).toBeNull();
-    expect(readAlleghenyPage(html, '2027-03-20', new Date('2027-03-20'))).toBeNull();
+    expect(
+      readAlleghenyPage(html, '2027-04-01', new Date('2027-04-01T12:00:00.000Z')),
+    ).toHaveLength(1);
+    expect(readAlleghenyPage(html, '2028-04-25', new Date('2028-04-25'))).toBeNull();
   });
   it('refuses a partial county map even when the local label matches', () => {
     expect(placeDirectoryRows(args).holdings).toEqual([]);

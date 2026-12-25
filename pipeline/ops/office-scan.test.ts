@@ -16,6 +16,7 @@ import {
 } from './office-coverage/report/__fixtures__/zz-editions.fixtures.ts';
 import { ATTEMPTS_FILE, zeroYieldDigest } from './collection/attempts.ts';
 import { bit, PlanSchema, planKey } from './collection/engine.ts';
+import { StoredDirectoriesSchema, writeRosterState } from '../stages/local/state.ts';
 import { CMS_FAILURE_REPORT_KEY, CmsFailureReportSchema } from './collection/gap-diagnostics.ts';
 import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import { prioritizeBodies, priorityKey, readPriorities } from './office-priority.ts';
@@ -334,9 +335,107 @@ describe('scheduled office evidence', () => {
     expect(await bucket.getJson(key, PlanSchema)).toEqual(before);
     const raw = Buffer.from('{"broken":true}');
     await bucket.putBytes(key, raw, 'application/json');
-    expect((await publish(bucket)).unavailable).toContain('WA');
+    const { log, lines } = captureLogger();
+    const partial = await publishPriorities(fixtureContext(bucket, { log }), version, day);
+    expect(partial.unavailable).toContain('WA');
+    expect(partial.unavailable).not.toContain('KY');
     expect(Buffer.from((await bucket.getBytes(key)) ?? [])).toEqual(raw);
     expect((await readPriorities(bucket, 'WA', day)).size).toBeGreaterThan(0);
+    // Exact error details are logged and healthy state outputs are still written.
+    const warnLine = lines.find((line) => line.parsed.event === 'collection.plan_unavailable');
+    expect(warnLine?.parsed).toMatchObject({
+      state: 'WA',
+      errorClass: expect.any(String),
+      errorMessage: expect.any(String),
+    });
+    expect(await bucket.getJson(planKey('KY'), PlanSchema)).not.toBeNull();
+    expect(await bucket.getJson(CMS_FAILURE_REPORT_KEY, CmsFailureReportSchema)).not.toBeNull();
+  });
+
+  it('quarantines a single conflicting receipt without dropping the state plan', async () => {
+    const bucket = await bundle();
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: 'bundles/' + version + '/manifest.json',
+        published_at: BEFORE_AS_OF,
+      },
+      BundlePointerSchema,
+    );
+    const conflictDigest = zeroYieldDigest(
+      'ky-fixture-house-1',
+      'body-page',
+      'sourcedRoster',
+      '2027-04-10T09:00:00.000Z',
+    );
+    const healthyDigest = zeroYieldDigest(
+      'ky-fixture-house-1',
+      'state-directory',
+      'sourcedRoster',
+      '2027-04-11T09:00:00.000Z',
+    );
+    const checks = [
+      'local',
+      'judges',
+      'directories',
+      'rosters',
+      'photos',
+      'member_types',
+      'wikidata',
+    ].map((name) => ({ name, passed: true, detail: 'ok' }));
+    await writeStageOutput(bucket, 's09-local', 'KY', {
+      [ATTEMPTS_FILE]: [
+        {
+          office: 'ky-fixture-house-1',
+          method: 'body-page',
+          checked: '2027-04-10T09:00:00.000Z',
+          digest: conflictDigest,
+          rejected: false,
+          outcome: 'zero_yield',
+        },
+        {
+          office: 'ky-fixture-house-1',
+          method: 'body-page',
+          checked: '2027-04-12T09:00:00.000Z',
+          digest: conflictDigest,
+          rejected: false,
+          outcome: 'zero_yield',
+        },
+        {
+          office: 'ky-fixture-house-1',
+          method: 'state-directory',
+          checked: '2027-04-11T09:00:00.000Z',
+          digest: healthyDigest,
+          rejected: false,
+          outcome: 'zero_yield',
+        },
+      ],
+    });
+    const stageMeta = await bucket.getJson(
+      bucketKeys.stageMeta('s09-local', 'KY'),
+      StageMetaSchema,
+    );
+    if (!stageMeta) throw new Error('Missing stage meta');
+    await bucket.putJson(
+      bucketKeys.stageMeta('s09-local', 'KY'),
+      { ...stageMeta, checks },
+      StageMetaSchema,
+    );
+    const { log, lines } = captureLogger();
+    const published = await publishPriorities(fixtureContext(bucket, { log }), version, day);
+    expect(published.unavailable).toEqual([]);
+    const plan = await bucket.getJson(planKey('KY'), PlanSchema);
+    expect(plan).not.toBeNull();
+    expect(plan?.receipts.map((r) => r.digest)).toEqual([healthyDigest]);
+    expect(
+      lines.find((line) => line.parsed.event === 'collection.receipt_quarantined')?.parsed,
+    ).toMatchObject({
+      state: 'KY',
+      count: 1,
+      reasons: { date: 1 },
+    });
   });
   it('rejects changed or missing files and superseded publications before writing priorities', async () => {
     const bucket = await bundle();
@@ -873,6 +972,59 @@ describe('scheduled office evidence', () => {
     await expect(scanOffices(missingCore, version, day)).rejects.toThrow(
       'Missing office scan input',
     );
+  });
+
+  it('surfaces broken directory readers in collection.engine_health and markdown without PII', async () => {
+    const bucket = await bundle();
+    const ctx = fixtureContext(bucket);
+    await writeRosterState(
+      ctx,
+      {
+        state: 'KY',
+        source: 'directories',
+        read_on: day,
+        read_at: `${day}T03:17:00.000Z`,
+        payload: {
+          rows: [],
+          outcomes: {
+            'ky-county-clerks': 'format',
+            'ky-municipal-roster': 'not_found',
+            'ky-refused-site': 'refused',
+          },
+        },
+      },
+      StoredDirectoriesSchema,
+    );
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: 'bundles/' + version + '/manifest.json',
+        published_at: BEFORE_AS_OF,
+      },
+      BundlePointerSchema,
+    );
+    const { log, lines } = captureLogger();
+    const result = await publishPriorities(fixtureContext(bucket, { log }), version, day);
+    expect(result.engineHealth.reader_repair).toBe(2);
+    expect(result.engineHealth.readerRepairs).toEqual({
+      reader_repair: 2,
+      states: 1,
+      byReason: { format: 1, not_found: 1, unknown: 0 },
+      byState: [{ state: 'KY', count: 2, format: 1, not_found: 1, unknown: 0 }],
+      top: [
+        { state: 'KY', source: 'ky-county-clerks', reason: 'format' },
+        { state: 'KY', source: 'ky-municipal-roster', reason: 'not_found' },
+      ],
+    });
+    const event = lines.find((line) => line.parsed.event === 'collection.engine_health')?.parsed;
+    expect(event).toMatchObject({ reader_repair: 2 });
+    expect(result.markdown).toContain('#### Broken readers (reader-repair)');
+    expect(result.markdown).toContain('| KY | ky-county-clerks | format |');
+    expect(result.markdown).toContain('| KY | ky-municipal-roster | not_found |');
+    expect(result.markdown).toContain('ky-county-clerks (format), ky-municipal-roster (not_found)');
+    expect(result.markdown).not.toMatch(/https?:|fixture:|Fixture Candidate/u);
   });
 });
 
