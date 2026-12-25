@@ -254,7 +254,12 @@ type Caches = {
   elections: Map<string, { electionId: string } | { reason: 'no_election' }>;
 };
 
-async function officeFor(tx: Tx, row: StagedFiling, caches: Caches): Promise<OfficeResolution> {
+async function officeFor(
+  tx: Tx,
+  row: StagedFiling,
+  today: string,
+  caches: Caches,
+): Promise<OfficeResolution> {
   const key = JSON.stringify([
     row.state,
     row.office_hint,
@@ -266,7 +271,7 @@ async function officeFor(tx: Tx, row: StagedFiling, caches: Caches): Promise<Off
   ]);
   let found = caches.offices.get(key);
   if (found === undefined) {
-    found = await resolveOffice(tx, row);
+    found = await resolveOffice(tx, row, today);
     caches.offices.set(key, found);
   }
   return found;
@@ -389,7 +394,7 @@ async function matchNewKey(
   record: ChangeRecorder,
   caches: Caches,
 ): Promise<void> {
-  const office = await officeFor(tx, row, caches);
+  const office = await officeFor(tx, row, ctx.today, caches);
   if (!('officeId' in office)) {
     if (await insertUnmatched(tx, row, office.reason, null, record)) {
       work.counts.queued += 1;

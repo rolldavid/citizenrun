@@ -21,9 +21,10 @@ function folded(expr: SQL): SQL {
 /**
  * Which offices a filing may name: the live ones, or those retired with their government (D-1111)
  * that held an election of the filing's day and kind by its last day. A late filing or a corrected
- * result of such an election still belongs to its office.
+ * result of such an election still belongs to its office. The government has ended on the day
+ * `endedBy`: an office that only went missing from an edition is none of these.
  */
-type Reach = 'live' | 'ended';
+type Reach = 'live' | { readonly endedBy: string };
 
 function reachable(reach: Reach, row: StagedFiling): SQL {
   if (reach === 'live') {
@@ -33,7 +34,7 @@ function reachable(reach: Reach, row: StagedFiling): SQL {
   return sql`o.retired_at is not null
     and exists (select 1 from jurisdictions oj join elections oe on oe.office_id = o.id
                 where oj.id = o.jurisdiction_id and ${electionStandsSql('oe', 'oj')}
-                  and oj.ended_on is not null and oe.retired_at is null
+                  and oj.ended_on <= ${reach.endedBy}::date and oe.retired_at is null
                   and oe.election_date = ${row.raw.election_date}::date
                   and oe.kind = ${row.election_kind})`;
 }
@@ -133,15 +134,12 @@ async function officeIn(
     : { reason: 'ambiguous_office' };
 }
 
-async function resolveWithin(
+/** The one office of the reach that the filing's jurisdiction and office texts name. */
+async function namedByText(
   db: Db | Tx,
   row: StagedFiling,
   reach: Reach,
 ): Promise<OfficeResolution> {
-  const hinted = await hintedOffice(db, row, reach);
-  if (hinted !== null) {
-    return { officeId: hinted };
-  }
   const text = row.raw.jurisdiction_text;
   if (text === null) {
     return { reason: 'no_jurisdiction' };
@@ -176,13 +174,13 @@ async function heldElection(db: Db | Tx, officeId: string, row: StagedFiling): P
   return found.length > 0;
 }
 
-/** Whether a government of the state that has a last day still stood on the filing's election day. */
-async function endedAfter(db: Db | Tx, row: StagedFiling): Promise<boolean> {
+/** Whether a government of the state that has ended still stood on the filing's election day. */
+async function endedAfter(db: Db | Tx, row: StagedFiling, today: string): Promise<boolean> {
   // index: jurisdictions_state
   const found = await db.execute<{ id: string }>(
     sql`select id from jurisdictions
         where state = ${row.state} and retired_at is null
-          and ended_on >= ${row.raw.election_date}::date
+          and ended_on between ${row.raw.election_date}::date and ${today}::date
         limit 1`,
     'objects',
   );
@@ -190,19 +188,34 @@ async function endedAfter(db: Db | Tx, row: StagedFiling): Promise<boolean> {
 }
 
 /**
- * The office a new filing names: its live hint, else the jurisdiction and title match
- * (J-filings.match). Where that gives no office, or one that held no such election, an office
- * retired with its government that did hold it is the one named (D-1111).
+ * The office a new filing names on the day `today`: its live hint, else the jurisdiction and title
+ * match (J-filings.match). A late filing may name an office retired with its government instead
+ * (D-1111), where no live office that the text names held its election. A live hint and a tie of live
+ * offices are never settled by an ended one, and where both held the election an admin says which.
  */
-export async function resolveOffice(db: Db | Tx, row: StagedFiling): Promise<OfficeResolution> {
-  const live = await resolveWithin(db, row, 'live');
+export async function resolveOffice(
+  db: Db | Tx,
+  row: StagedFiling,
+  today: string,
+): Promise<OfficeResolution> {
+  const hinted = await hintedOffice(db, row, 'live');
+  if (hinted !== null) {
+    return { officeId: hinted };
+  }
+  const live = await namedByText(db, row, 'live');
+  if (
+    ('reason' in live && live.reason === 'ambiguous_office') ||
+    !(await endedAfter(db, row, today))
+  ) {
+    return live;
+  }
+  const reach: Reach = { endedBy: today };
+  const endedHint = await hintedOffice(db, row, reach);
+  const ended = endedHint === null ? await namedByText(db, row, reach) : { officeId: endedHint };
   if ('officeId' in live && (await heldElection(db, live.officeId, row))) {
-    return live;
+    const alone = 'reason' in ended && ended.reason !== 'ambiguous_office';
+    return alone ? live : { reason: 'ambiguous_office' };
   }
-  if (!(await endedAfter(db, row))) {
-    return live;
-  }
-  const ended = await resolveWithin(db, row, 'ended');
   return 'officeId' in ended ? ended : live;
 }
 
