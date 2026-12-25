@@ -1029,3 +1029,36 @@ describe('SignInScreenView', () => {
     expect(screen.getByRole('progressbar', { name: STEP })).toBeTruthy();
   });
 });
+
+describe('a window that changes its width', () => {
+  afterEach(() => {
+    setViewport(1024, 768);
+  });
+
+  it('keeps the address that is being typed, and the focus in its field', () => {
+    for (const sizes of [
+      [
+        [390, 844],
+        [844, 390],
+        [390, 844],
+      ],
+      [
+        [1440, 900],
+        [390, 844],
+        [1440, 900],
+      ],
+    ] as const) {
+      setViewport(sizes[0][0], sizes[0][1]);
+      draw(fixtures.signInMethods);
+      const field = screen.getByTestId<HTMLInputElement>('auth.email-field');
+      fireEvent.change(field, { target: { value: 'person@example.test' } });
+      field.focus();
+      for (const [width, height] of sizes.slice(1)) {
+        setViewport(width, height);
+        expect(screen.getByTestId('auth.email-field'), String(width)).toBe(field);
+        expect(field.value).toBe('person@example.test');
+        expect(document.activeElement, String(width)).toBe(field);
+      }
+    }
+  });
+});
