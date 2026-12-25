@@ -13,6 +13,9 @@ export type ScreenButtonProps = {
 export type BoundButton<P extends ScreenButtonProps> = {
   Button: ComponentType<ScreenButtonProps>;
   bind: (binding: Omit<P, keyof ScreenButtonProps>) => void;
+  /** Whether a binding has come: before the first one the button draws nothing. */
+  isBound: () => boolean;
+  subscribe: (listener: () => void) => () => void;
 };
 
 /** A component reference whose own props come from a small store, so a new binding re-renders it in place. */
@@ -43,5 +46,7 @@ export function createBoundButton<P extends ScreenButtonProps>(
       binding = next;
       for (const listener of [...listeners]) listener();
     },
+    isBound: () => binding !== null,
+    subscribe,
   };
 }
