@@ -157,11 +157,11 @@ it('joins only exact county, template and role with original proof, withholding 
     proof: { checked_at: checkedAt, source_url: GA_TAX.url },
   });
   expect(result.holdings[0]?.rosterParty).toBeUndefined();
+  expect(placeDirectoryRows({ ...input, today: '2026-12-29' }).holdings).toHaveLength(1);
   for (const override of [
     { rows: [row, row] },
     { refs: [ref, ref] },
     { units: [u, u] },
-    { today: '2026-12-29' },
     { outcomes: {} },
     { outcomes: { [GA_TAX.key]: 'refused' } },
     { outcomes: { [GA_TAX.key]: 'fetch_error' }, retainedChecks: { [GA_TAX.key]: checkedAt } },

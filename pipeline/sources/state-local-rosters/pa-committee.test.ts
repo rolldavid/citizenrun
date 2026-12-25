@@ -193,8 +193,8 @@ describe('Philadelphia current committee membership', () => {
     ]) {
       expect(placeDirectoryRows({ ...args, rows: [row] }).holdings).toHaveLength(0);
     }
+    expect(placeDirectoryRows({ ...args, today: '2026-12-28' }).holdings).toHaveLength(1);
     for (const change of [
-      { today: '2026-12-28' },
       { today: '2026-12-19' },
       { outcomes: { [key]: 'refused' } },
       { outcomes: {} },

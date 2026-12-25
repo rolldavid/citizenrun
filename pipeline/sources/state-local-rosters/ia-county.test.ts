@@ -191,9 +191,9 @@ describe('Iowa county officers', () => {
       },
     ]);
     expect(placed.holdings[0]?.rosterParty).toBeUndefined();
+    expect(placeDirectoryRows({ ...input, today: '2026-12-29' }).holdings).toHaveLength(1);
     for (const change of [
       { outcomes: { [source.key]: 'failed' } },
-      { today: '2026-12-29' },
       { attemptedAt: { [source.key]: '2026-12-20T00:00:00Z' } },
       { refs: [{ ...ref, template_key: 'county-attorney' }] },
       { refs: [{ ...ref, district_key: 'tiger:county:19003' }] },

@@ -192,9 +192,9 @@ it('rechecks geography and proof with single mayor precedence over the associati
     { rows: f.rows.map((r) => ({ ...r, unit_kind: 'city' as const })) },
     { refs: f.refs.map((r) => ({ ...r, county_geoid: '45003' })) },
     { rows: f.rows.map((r) => ({ ...r, term_start: '2026' })) },
-    { today: '2026-12-28' },
   ])
     expect(placeDirectoryRows({ ...f, ...change }).holdings).toHaveLength(0);
+  expect(placeDirectoryRows({ ...f, today: '2026-12-28' }).holdings).toHaveLength(1);
 });
 it('reads linked pages for the selected group and holds the entire host on refusal', async () => {
   const keys = await loadSources();

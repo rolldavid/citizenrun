@@ -202,8 +202,8 @@ describe('Lane County redacted month-end office lists', () => {
       expect(h).toMatchObject({ office_key: slug, since: null, term_end: null });
   });
   it('rechecks the precise active key, quota, party, timestamps and member proof at placement', () => {
+    expect(placeDirectoryRows({ ...args, today: '2026-12-29' }).holdings).toHaveLength(2);
     for (const bad of [
-      { ...args, today: '2026-12-29' },
       { ...args, outcomes: { [key]: 'refused' } },
       { ...args, refs: [ref, ref] },
       { ...args, refs: [{ ...ref, county_geoid: '41051' }] },

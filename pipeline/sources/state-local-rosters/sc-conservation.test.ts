@@ -207,7 +207,9 @@ describe('South Carolina DNR elected commissioners', () => {
         read: { ...refreshed, payload: { ...refreshed.payload, attempted_at: {} } },
       }),
     ).toEqual([]);
-    expect(scDnrSeats({ ...x, today: '2026-12-29', read: refreshed })).toEqual([]);
+    expect(scDnrSeats({ ...x, today: '2026-12-29', read: refreshed })).toEqual([
+      expect.objectContaining({ proof: expect.objectContaining({ checked_at: checked }) }),
+    ]);
   });
   it('does not bind mismatched county, template, capacity, subtype, inactive or competing identities', () => {
     const x = fixture();
@@ -267,7 +269,8 @@ describe('South Carolina DNR elected commissioners', () => {
         read: { ...x.read, payload: { ...payload, outcomes: { [SC_DNR.key]: 'refused' } } },
       }),
     ).toEqual([]);
-    expect(scDnrSeats({ ...x, today: '2026-12-29' })).toEqual([]);
+    expect(scDnrSeats({ ...x, today: '2026-12-29' })).toHaveLength(3);
+    expect(scDnrSeats({ ...x, today: '2027-02-01' })).toEqual([]);
     expect(scDnrPeriod('2027-01-31')).toBe(true);
     expect(scDnrPeriod('2027-02-01')).toBe(false);
     expect(scDnrPage(page(), d, '2027-02-01')).toBeNull();

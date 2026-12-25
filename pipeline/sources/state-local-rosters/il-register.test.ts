@@ -198,6 +198,8 @@ describe('Illinois elected official registers', () => {
           (h) => !h.since && !h.termEnd && h.proof.source_url === rockIsland.url,
         ),
       ).toBe(true);
+      for (const keptDay of ['2026-12-29', '2027-01-01'])
+        expect(placeDirectoryRows({ ...f, today: keptDay }).holdings).toHaveLength(village ? 6 : 4);
       for (const change of [
         { rows: f.rows.slice(1) },
         { rows: [...f.rows, ...f.rows] },
@@ -209,8 +211,7 @@ describe('Illinois elected official registers', () => {
         { refs: [...f.refs, ...f.refs] },
         { units: f.units.map((u) => ({ ...u, census_active: false })) },
         { records: new Map([...f.records].map(([k, r]) => [k, { ...r, placeholder: true }])) },
-        { today: '2026-12-29' },
-        { today: '2027-01-01' },
+        { today: '2027-05-01' },
         { outcomes: { [rockIsland.key]: 'format' } },
         { outcomes: { [rockIsland.key]: 'refused' } },
         { outcomes: { [rockIsland.key]: 'deferred' } },

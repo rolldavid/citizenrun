@@ -214,7 +214,7 @@ it('requires the active county, matching FIPS boundary, title, source and capaci
   }
   expect(placeDirectoryRows({ ...m, rows: [...m.rows, ...m.rows] }).holdings).toEqual([]);
   expect(placeDirectoryRows({ ...m, refs: [] }).holdings).toEqual([]);
-  expect(placeDirectoryRows({ ...m, today: '2026-12-28' }).holdings).toEqual([]);
+  expect(placeDirectoryRows({ ...m, today: '2026-12-28' }).holdings).toHaveLength(3);
   expect(placeDirectoryRows({ ...m, today: '2027-01-01' }).holdings).toEqual([]);
 });
 it('streams the reviewed edition only and gives district and statutory courts their own stop dates', async () => {

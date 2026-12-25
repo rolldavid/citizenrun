@@ -7,6 +7,7 @@
 // CC BY 4.0 license attribution.
 import { createHash } from 'node:crypto';
 import { IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
+import { appendAll } from '../lib/arrays.ts';
 import type { RecordsAliasesFile } from '../lib/data-files.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { digitsId, isAttendanceOnly, localOption } from '../sources/legistar-model.ts';
@@ -517,9 +518,9 @@ export function buildOdwLocalVotes(input: BuildOdwVotesInput): BuildOdwVotesResu
       counts: linked.counts,
     });
 
-    allRollCalls.push(...sortedRollCalls);
-    allMemberVotes.push(...linked.memberVotes);
-    allSourceVotes.push(...bucket.sourceVotes);
+    appendAll(allRollCalls, sortedRollCalls);
+    appendAll(allMemberVotes, linked.memberVotes);
+    appendAll(allSourceVotes, bucket.sourceVotes);
     for (const [key, val] of Object.entries(linked.counts)) {
       bump(counts, key, val);
     }

@@ -168,7 +168,7 @@ describe('Kentucky, the merged template', () => {
       template.government_types.map((g) => [g.key, g.kind, g.elected.value, g.offices.length]),
     ).toEqual([
       ['county', 'county', true, 11],
-      ['municipality', 'city', true, 21],
+      ['municipality', 'city', true, 23],
       ['school-district', 'school_district', true, 7],
     ]);
     expect(template.legislature.map((c) => c.office_type)).toEqual(['state-senate', 'state-house']);

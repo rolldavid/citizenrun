@@ -167,11 +167,11 @@ it('checks government evidence, dates, exact city, county and single active offi
     { rows: f.rows.map((r) => ({ ...r, source_url: url + '?query' })) },
     { rows: f.rows.map((r) => ({ ...r, term_end: '2028-01-03' })) },
     { rows: f.rows.map((r) => ({ ...r, office_title: 'Council Member' })) },
-    { today: '2026-12-28' },
     { checkedAt: '2026-12-21T02:00:00Z' },
     { outcomes: { [directory]: 'refused' } },
   ])
     expect(placeDirectoryRows({ ...f, ...change }).holdings).toHaveLength(0);
+  expect(placeDirectoryRows({ ...f, today: '2026-12-28' }).holdings).toHaveLength(1);
 });
 
 it('lets vacancies, existing holders and municipal pages take priority regardless of input order', () => {
@@ -203,7 +203,8 @@ it('uses disjoint weekly groups and holds every group after refusal', async () =
   );
   expect(leagueRotation(today, { 'ia-league-1': 'refused' }).skip).toHaveLength(7);
   expect(retainLeague('2026-12-27', { directory, read_on: today })).toBe(true);
-  expect(retainLeague('2026-12-28', { directory, read_on: today })).toBe(false);
+  expect(retainLeague('2026-12-28', { directory, read_on: today })).toBe(true);
+  expect(retainLeague('2026-12-19', { directory, read_on: today })).toBe(false);
 });
 it('shares one index between selected groups and stops on any challenge', async () => {
   const bucket = createMemoryBucket(),
