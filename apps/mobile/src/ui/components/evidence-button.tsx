@@ -2,7 +2,6 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
 import { Icon } from './icon';
@@ -29,11 +28,10 @@ type EvidenceButtonProps = {
   testID: string;
 };
 
-/** A common target for the original filing or roll call behind a statement. */
+/** A common target for the original filing or roll call behind a statement. It stands on the ground it is given. */
 export function EvidenceButton({ receipt, testID }: EvidenceButtonProps): JSX.Element {
-  const theme = useTheme();
   return (
-    <View style={[REACH, { backgroundColor: theme.color.surface, borderRadius: radius.small }]}>
+    <View style={REACH}>
       <Pressable
         role="button"
         label={receipt.accessibilityLabel}
