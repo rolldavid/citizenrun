@@ -77,7 +77,7 @@ export const feed = {
     countMore: 'Read how every number is made',
     countPay: 'Pay',
     countPayTitle: 'From budgets, charters and statutes',
-    countPayBody: 'Each figure names its document and the date we checked it.',
+    countPayBody: 'Each office page lists its sources, with the date we checked each one.',
     countDates: 'Deadlines',
     countDatesTitle: 'With the date, the source and a caution',
     countGaps: 'Gaps',

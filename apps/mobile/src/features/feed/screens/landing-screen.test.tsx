@@ -180,6 +180,11 @@ describe('LandingScreenView', () => {
     const page = draw(landingSample, DESKTOP).textContent;
     expect(page).toContain('Offices with pay on record and a filing deadline ahead.');
     expect(page).not.toMatch(/licen[cs]e/i);
+    // A pay of the row may name no document here: its office page lists the sources.
+    expect(page).not.toContain('Each figure names its document');
+    expect(page).toContain(
+      'Each office page lists its sources, with the date we checked each one.',
+    );
   });
 
   it('a section with no rows is left out, and the page still says what it is', () => {
@@ -303,6 +308,13 @@ describe('LandingScreenView', () => {
     fireEvent.click(within(footer).getByTestId('landing.get-app'));
     expect(onOpenInApp).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('public.footer')).toBeNull();
+    // No store has the app: the foot does not offer it.
+    draw(
+      { ...landingSample, publicPage: { ...landingSample.publicPage, onOpenInApp: null } },
+      DESKTOP,
+    );
+    expect(screen.getByTestId('landing.footer-terms')).toBeDefined();
+    expect(screen.queryByTestId('landing.get-app')).toBeNull();
   });
 
   it('fonts pending draws skeletons where text is drawn on a canvas', () => {
