@@ -2,11 +2,12 @@ import { FIELD_REPORT_FIELDS, LIMITS } from '@citizenrun/shared';
 import type { FieldReportField, TFunction } from '@citizenrun/shared';
 import { useMemo, useState } from 'react';
 import type { JSX } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import type { FocusEvent, ViewStyle } from 'react-native';
 
 import type { OfficeFieldReport } from '@/features/office/view-models/office.types';
 import { Button } from '@/ui/components/button';
+import { FormScroll } from '@/ui/components/form-scroll';
 import { Notice } from '@/ui/components/notice';
 import { RadioGroup } from '@/ui/components/radio-group';
 import { Sheet } from '@/ui/components/sheet';
@@ -135,7 +136,7 @@ export function FieldReportSheet({
           />
         </View>
       ) : (
-        <ScrollView
+        <FormScroll
           style={scroller}
           contentContainerStyle={SHEET_SCROLL_CONTENT}
           keyboardShouldPersistTaps="handled"
@@ -184,7 +185,7 @@ export function FieldReportSheet({
               testID={OFFICE_TEST_IDS.reportSend}
             />
           </View>
-        </ScrollView>
+        </FormScroll>
       )}
     </Sheet>
   );
