@@ -13,6 +13,7 @@ import {
   buildingBeside,
   contactPlaceKey,
   holdsAddress,
+  isPublicStreet,
   readAddress,
 } from './contact-address.ts';
 import type { AddressParts } from './contact-address.ts';
@@ -20,7 +21,15 @@ import { deskNamed, isPost } from './contact-desks.ts';
 import { holdsHours, hoursText } from './contact-hours.ts';
 import { plainUrl, sourceOf } from './contact-hosts.ts';
 import type { HostUnit } from './contact-hosts.ts';
-import { accountText, isPersonPage, linkKey, mailboxRole, pageText } from './contact-links.ts';
+import {
+  accountText,
+  isPersonPage,
+  linkKey,
+  linkTakedownKey,
+  mailboxRole,
+  pageText,
+  sourcePage,
+} from './contact-links.ts';
 import { namesPerson, proveNumber } from './contact-quote.ts';
 import { isPlainLatin, isPrivatePath, privateWord, unitWords, wordsOf } from './contact-text.ts';
 import type { UnitWords } from './contact-text.ts';
@@ -44,6 +53,21 @@ const DaySchema = IsoDateSchema.refine((day) => {
 /** A text without half of a surrogate pair, which no database stores. */
 const text = (max: number) =>
   line(max).refine((value) => !/\p{Cs}/u.test(value), 'half a surrogate pair');
+
+/** A quote keeps its line breaks, which stand between the parts of an address as a comma does. */
+const QuoteSchema = z
+  .string()
+  .max(2000)
+  .transform((quote) =>
+    quote
+      .trim()
+      .replace(/[ \t]*[\r\n\v\f\u0085\u2028\u2029]+\s*/g, '\n')
+      .replace(/\t+/g, ' '),
+  )
+  .refine((quote) => {
+    const parsed = text(2000).safeParse(quote.replaceAll('\n', ' '));
+    return parsed.success;
+  }, 'not a plain text');
 
 /** No contact was checked before this day: an earlier one is a mistake. */
 const FIRST_DAY = '2000-01-01';
@@ -75,7 +99,7 @@ const ContactPointFieldsSchema = z.strictObject({
     'not a plain https address',
   ),
   /** What the source says, with the value in it. Read by the checks, never stored. */
-  quote: text(2000),
+  quote: QuoteSchema,
   checked_at: DaySchema,
   confirmation: z.enum(CONTACT_CONFIRMATIONS),
   agreeing_sources: z.array(text(100)).max(50),
@@ -113,6 +137,34 @@ function comparable(kind: KeyFields['kind'], value: string): string {
   }
 }
 
+/** The page kinds: one page is one, whichever of them a file calls it. */
+const PAGE_KINDS = ['meeting_link', 'contact_page'] as const;
+
+/** The parts of a value that a takedown names, in the one form all their spellings share. */
+function takedownParts(
+  kind: KeyFields['kind'],
+  value: string,
+  parts: AddressParts | null,
+): string[] {
+  switch (kind) {
+    case 'phone':
+      return [comparable(kind, value)];
+    case 'office_mailbox': {
+      const [name = '', host = ''] = value.trim().toLowerCase().split('@');
+      return [`${name.replace(/[._-]/g, '')}@${host.replace(/^www\d?\./, '')}`];
+    }
+    case 'postal_address':
+      return parts === null ? [] : addressKeys(parts);
+    case 'hours':
+      // Hours are said in too many ways to compare: a takedown takes all of the unit's.
+      return ['hours'];
+    case 'social_account':
+    case 'meeting_link':
+    case 'contact_page':
+      return [linkTakedownKey(value)];
+  }
+}
+
 const hashOf = (text: string): string => sha256Hex(text).slice(0, 32);
 
 /**
@@ -140,7 +192,11 @@ export function contactTakedownKeys(
 ): string[] {
   return [
     row.source_key,
-    ...row.value_keys.map((hash) => [unitKey, row.kind, hash].join(KEY_SEPARATOR)),
+    ...row.value_keys.flatMap((hash) =>
+      (PAGE_KINDS.some((kind) => kind === row.kind) ? PAGE_KINDS : [row.kind]).map((kind) =>
+        [unitKey, kind, hash].join(KEY_SEPARATOR),
+      ),
+    ),
   ];
 }
 
@@ -221,6 +277,8 @@ export type ReadContactPoint = {
   readonly value: string;
   /** A hash of each part of the value a takedown can name. */
   readonly value_keys: readonly string[];
+  /** The source as it is shown: its address when that is made of known words, else its site's first page. */
+  readonly source_page: string;
 };
 
 type Value = {
@@ -248,6 +306,10 @@ function deskOf(row: BContactPoint, unit: UnitWords): ContactDesk | null {
   return role !== null && (label === 'main_office' || DESK_KINDS.has(label)) ? role : label;
 }
 
+/** "Office: Town clerk": the heading of a post, which a list of candidates has too. */
+const POST_HEADING =
+  /\boffices?\b(?! of\b)[\s:|,-]*(?=(?:(?:town|city|village|borough|township|county|municipal|deputy|tax)\s+){0,2}(?:clerk|mayor|treasurer|supervisor|assessor|collector|auditor|secretary|trustee|manager|administrator|sheriff|coroner|controller|comptroller|superintendent|recorder|registrar)\b(?!['’]?s?\s+office\b))/gi;
+
 /** The quote says that a number is an office's: "Clerk's office". */
 const OFFICE_IN_QUOTE = /\b(?:offices?|hall|courthouse|department|dept|switchboard|front desk)\b/i;
 
@@ -269,7 +331,11 @@ function valueOf(
         return refused('phone_not_valid');
       }
       // A government's list of officers gives a number for each, often the officer's own.
-      if (source === 'government' && isPost(desk) && !OFFICE_IN_QUOTE.test(row.quote)) {
+      if (
+        source === 'government' &&
+        isPost(desk) &&
+        !OFFICE_IN_QUOTE.test(row.quote.replace(POST_HEADING, ' '))
+      ) {
         return refused('office_not_named');
       }
       const role = row.official_role === null ? null : deskNamed(row.official_role, words);
@@ -279,7 +345,7 @@ function valueOf(
       }
       return {
         value,
-        keys: [digits],
+        keys: takedownParts(row.kind, value, null),
         ...(proof.found === 'seven_digits' ? { areaCode: digits.slice(0, 3) } : {}),
       };
     }
@@ -293,7 +359,9 @@ function valueOf(
       const isHeld = new RegExp(
         `(?:^|[^a-z0-9._+-])${value.replace(/[.\\-]/g, '\\$&')}(?![a-z0-9-]|\\.[a-z0-9])`,
       ).test(row.quote.toLowerCase());
-      return isHeld ? { value, keys: [value] } : refused('quote_without_value');
+      return isHeld
+        ? { value, keys: takedownParts(row.kind, value, null) }
+        : refused('quote_without_value');
     }
     case 'postal_address':
       return addressOf(row, unit, words, source, rules);
@@ -302,9 +370,8 @@ function valueOf(
       if (value === null) {
         return refused('hours_not_plain');
       }
-      // Two units keep the same hours: they are named by their row's own key alone.
       return holdsHours(row.quote, row.value)
-        ? { value, keys: [] }
+        ? { value, keys: takedownParts(row.kind, value, null) }
         : refused('quote_without_value');
     }
     case 'social_account': {
@@ -312,12 +379,14 @@ function valueOf(
       // Only the unit's own site can say which account is its own.
       return value === null || source !== 'own'
         ? refused('account_not_official')
-        : { value, keys: [linkKey(value)] };
+        : { value, keys: takedownParts(row.kind, value, null) };
     }
     case 'meeting_link':
     case 'contact_page': {
       const value = pageText(row.value, host, words);
-      return value === null ? refused('link_not_official') : { value, keys: [linkKey(value)] };
+      return value === null
+        ? refused('link_not_official')
+        : { value, keys: takedownParts(row.kind, value, null) };
     }
   }
 }
@@ -341,14 +410,16 @@ function addressOf(
   }
   if (parts.street !== null) {
     // "Office" says less than "Town Hall": it counts only where the unit's own site says it.
-    const buildings = [parts.building, buildingBeside(row.quote, parts.street, words)];
-    if (!buildings.includes('public') && !(source === 'own' && buildings.includes('office'))) {
+    const building = isPublicStreet(parts.street)
+      ? 'public'
+      : buildingBeside(row.quote, parts, words);
+    if (building !== 'public' && !(source === 'own' && building === 'office')) {
       return refused('no_public_building');
     }
   }
   return {
     value: addressText(parts),
-    keys: addressKeys(parts),
+    keys: takedownParts(row.kind, row.value, parts),
   };
 }
 
@@ -357,14 +428,15 @@ function proofProblem(
   row: BContactPoint,
   unit: ContactUnit,
   words: UnitWords,
-): Outcome<{ source: 'own' | 'government' }> {
+  desk: ContactDesk | null,
+): Outcome<{ source: 'own' | 'government'; page: string }> {
   const url = plainUrl(row.source_url);
   const source = url === null ? null : sourceOf(url, unit);
   if (url === null || source === null) {
     return refused('source_not_official');
   }
   const path = decoded(`${url.pathname} ${url.search} ${url.hash}`);
-  if (isPrivatePath(path)) {
+  if (isPrivatePath(path, desk === 'elections')) {
     return refused('campaign');
   }
   if (namesPerson(path, unit.people, words) || isPersonPage(url, words, unit.state)) {
@@ -385,24 +457,22 @@ function proofProblem(
       return refused('person_named');
     }
   }
-  return { source };
+  return { source, page: sourcePage(url, unit, words) };
 }
 
+type Read = Value & { readonly desk: ContactDesk; readonly page: string };
+
 /** Reads one row by itself: contactPointSet holds the checks that need the others. */
-function readPoint(
-  row: BContactPoint,
-  unit: ContactUnit,
-  rules: ContactRules,
-): Outcome<Value & { desk: ContactDesk }> {
+function readPoint(row: BContactPoint, unit: ContactUnit, rules: ContactRules): Outcome<Read> {
   if (row.checked_at > rules.today || row.checked_at < FIRST_DAY) {
     return refused('day_not_past');
   }
   const words = unitWords(unit.name);
-  const proof = proofProblem(row, unit, words);
+  const desk = deskOf(row, words);
+  const proof = proofProblem(row, unit, words, desk);
   if (isRefused(proof)) {
     return proof;
   }
-  const desk = deskOf(row, words);
   if (
     desk === null ||
     (row.recipient_title !== null && deskNamed(row.recipient_title, words) === null)
@@ -410,13 +480,14 @@ function readPoint(
     return refused('desk_not_known');
   }
   const value = valueOf(row, unit, words, desk, proof.source, rules);
-  return isRefused(value) ? value : { ...value, desk };
+  return isRefused(value) ? value : { ...value, desk, page: proof.page };
 }
 
 /** A stored contact point as the rules read it again: its quote is gone, its parts are not. */
 export type StoredContactPoint = {
   readonly kind: BContactPoint['kind'];
   readonly value: string;
+  readonly desk: string;
   readonly source_url: string;
 };
 
@@ -431,7 +502,11 @@ export function isRefusedContactPoint(
 ): boolean {
   const words = unitWords(unit.name);
   const url = plainUrl(row.source_url);
-  if (url === null || sourceOf(url, unit) === null || isPrivatePath(decoded(url.pathname))) {
+  if (
+    url === null ||
+    sourceOf(url, unit) === null ||
+    isPrivatePath(decoded(url.pathname), row.desk === 'elections')
+  ) {
     return true;
   }
   switch (row.kind) {
@@ -481,20 +556,13 @@ const TAINTING: ReadonlySet<ContactPointProblem> = new Set(['home_line', 'campai
 
 /** The parts of a value that a refused row shows to be private; hours are nobody's own. */
 function privateParts(row: BContactPoint, unit: ContactUnit, rules: ContactRules): string[] {
-  switch (row.kind) {
-    case 'postal_address': {
-      const parts = partsOf(row.value, unit, rules);
-      return parts === null ? [] : addressKeys(parts);
-    }
-    case 'hours':
-      return [];
-    case 'phone':
-    case 'office_mailbox':
-    case 'social_account':
-    case 'meeting_link':
-    case 'contact_page':
-      return [comparable(row.kind, row.value)];
-  }
+  return row.kind === 'hours'
+    ? []
+    : takedownParts(
+        row.kind,
+        row.value,
+        row.kind === 'postal_address' ? partsOf(row.value, unit, rules) : null,
+      );
 }
 
 /**
@@ -504,10 +572,7 @@ function privateParts(row: BContactPoint, unit: ContactUnit, rules: ContactRules
  */
 export function contactPointSet<Ref>(rules: ContactRules): ContactPointSet<Ref> {
   const found = new Map<Ref, ContactPointProblem>();
-  const good = new Map<
-    Ref,
-    { row: BContactPoint; read: Value & { desk: ContactDesk }; owner: ContactUnit }
-  >();
+  const good = new Map<Ref, { row: BContactPoint; read: Read; owner: ContactUnit }>();
   const keys = new Set<string>();
   const streets = new Map<string, Set<string>>();
   const areas = new Set<string>();
@@ -564,7 +629,7 @@ export function contactPointSet<Ref>(rules: ContactRules): ContactPointSet<Ref> 
       keys.add(row.source_key);
       good.set(ref, { row, read, owner: unit });
       if (row.kind === 'phone' && read.areaCode === undefined) {
-        areas.add(`${unit.key} ${(read.keys[0] ?? '').slice(0, 3)}`);
+        areas.add(`${unit.key} ${(normaliseUsPhone(read.value) ?? '').slice(0, 3)}`);
       }
     },
     problems: () =>
@@ -579,7 +644,12 @@ export function contactPointSet<Ref>(rules: ContactRules): ContactPointSet<Ref> 
         .filter(([ref]) => !problems.has(ref))
         .map(([ref, { read }]) => ({
           ref,
-          point: { desk: read.desk, value: read.value, value_keys: read.keys.map(hashOf) },
+          point: {
+            desk: read.desk,
+            value: read.value,
+            value_keys: read.keys.map(hashOf),
+            source_page: read.page,
+          },
         }));
     },
   };

@@ -347,6 +347,22 @@
       "row": {
         "schema": "public",
         "table": "contact_points",
+        "name": "source_page",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
         "name": "checked_at",
         "type": "date",
         "typeSchema": null,
@@ -611,6 +627,16 @@
         "table": "contact_points",
         "name": "contact_points_source_url_check",
         "value": "\"source_url\" like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_source_page_check",
+        "value": "\"source_page\" like 'https://%'",
         "entityType": "checks"
       }
     },

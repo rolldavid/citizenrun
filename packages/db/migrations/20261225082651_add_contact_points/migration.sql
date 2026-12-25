@@ -11,6 +11,7 @@ CREATE TABLE "contact_points" (
 	"value_keys" text[] NOT NULL,
 	"desk" text NOT NULL,
 	"source_url" text NOT NULL,
+	"source_page" text NOT NULL,
 	"checked_at" date NOT NULL,
 	"confirmation" text NOT NULL,
 	"refused_at" timestamp with time zone,
@@ -25,7 +26,8 @@ CREATE TABLE "contact_points" (
     'phone', 'postal_address', 'office_mailbox', 'hours', 'social_account', 'meeting_link', 'contact_page')),
 	CONSTRAINT "contact_points_confirmation_check" CHECK ("confirmation" in ('confirmed', 'single_source')),
 	CONSTRAINT "contact_points_desk_check" CHECK ("desk" ~ '^[a-z]+(_[a-z]+)*$'),
-	CONSTRAINT "contact_points_source_url_check" CHECK ("source_url" like 'https://%')
+	CONSTRAINT "contact_points_source_url_check" CHECK ("source_url" like 'https://%'),
+	CONSTRAINT "contact_points_source_page_check" CHECK ("source_page" like 'https://%')
 );
 --> statement-breakpoint
 CREATE INDEX "contact_points_office" ON "contact_points" ("office_id") WHERE "retired_at" is null and "office_id" is not null;--> statement-breakpoint

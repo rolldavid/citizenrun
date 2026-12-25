@@ -4301,6 +4301,7 @@ describe('the contact points migration', () => {
           'contact_points_owner_check',
           'contact_points_pkey',
           'contact_points_source_key_key',
+          'contact_points_source_page_check',
           'contact_points_source_url_check',
         ]);
         const indexes = await client.query<{ name: string }>(
@@ -4334,6 +4335,7 @@ describe('the contact points migration', () => {
         valueKeys: ['0123456789abcdef0123456789abcdef'],
         desk: 'main_office',
         sourceUrl: 'https://unit.example.test/',
+        sourcePage: 'https://unit.example.test/',
         checkedAt: '2026-12-20',
         confirmation: 'confirmed',
         ...values,
@@ -4372,6 +4374,11 @@ describe('the contact points migration', () => {
       insert({ sourceUrl: 'http://unit.example.test/' }),
       CHECK_VIOLATION,
       'contact_points_source_url_check',
+    );
+    await expectViolation(
+      insert({ sourcePage: 'http://unit.example.test/' }),
+      CHECK_VIOLATION,
+      'contact_points_source_page_check',
     );
     await expectViolation(
       insert({ sourceKey: 'fixture-contact-1' }),

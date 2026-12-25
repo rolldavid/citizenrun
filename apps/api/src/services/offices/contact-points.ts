@@ -66,7 +66,7 @@ export async function loadContactPoints(
   // index: contact_points_office; contact_points_jurisdiction
   const rows = await db.execute<ContactPointView>(
     sql`select r.owner_kind as "ownerKind", r.kind, r.value, r.desk,
-               r.source_url as "sourceUrl", r.checked_at::text as "checkedOn"
+               r.source_page as "sourceUrl", r.checked_at::text as "checkedOn"
         from (
           select c.*,
                  array_position(array['office', 'body', 'unit'], c.owner_kind) as nearest,

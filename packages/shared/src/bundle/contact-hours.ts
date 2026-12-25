@@ -207,7 +207,15 @@ export function hoursText(value: string): string | null {
     tokens.some(
       ({ kind, text }) => kind === 'note' && /closed|appointment|24 hours|7 days|daily/.test(text),
     );
-  if (!spans || !says) {
+  // Spans of numbers with no day and no half of the day can spell a telephone number.
+  const isChained = tokens.some(
+    (token, index) =>
+      token.kind === 'time' && tokens[index - 1]?.kind === 'to' && tokens[index + 1]?.kind === 'to',
+  );
+  const isBare =
+    tokens.filter(({ kind }) => kind === 'to').length > 2 &&
+    tokens.every(({ kind, bare }) => kind !== 'day' && (kind !== 'time' || bare === true));
+  if (!spans || !says || isChained || isBare) {
     return null;
   }
   let text = '';

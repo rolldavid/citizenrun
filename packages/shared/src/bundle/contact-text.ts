@@ -171,19 +171,44 @@ export function unitWords(name: string): UnitWords {
   };
 }
 
-/** Words that make a telephone, an address or a mailbox somebody's own. */
-const PRIVATE = new Set(
+/** Words that make a telephone, an address or a mailbox somebody's own. None is ever a desk's. */
+const PRIVATE: ReadonlySet<string> = new Set(
   list(`home homes house household cell cells cellphone cellular cel mobile mobiles mob mbl moble
     residence residences residential res resid rsd personal personally private privately pager beeper
     whatsapp iphone smartphone spouse wife husband family apartment apt kitchen dwelling hm hme hmph
     pers unlisted afterhours`),
 );
+export const isPrivateWord = (word: string): boolean => PRIVATE.has(word);
+/** The same words written as one with what they are beside: "homephone", "clerkcell". */
+const JOINED_PRIVATE =
+  /^(?:(?:home|cell|cellular|mobile|residence|personal|private)(?:phone|number|no|tel|telephone|address|office|line|fax|e?mail)|(?:clerk|mayor|treasurer|assessor|supervisor|collector|secretary|chief|office|work|phone|tel)(?:home|cell|mobile|residence|personal))$/;
+/** Words of a sentence about somebody's own life: "rings at her farm". */
+const OWN_LIFE = new Set(
+  list('she he her hers his him lives farm farmhouse landline supper porch barn'),
+);
+const OWN_LIFE_PHRASES =
+  /\b(?:not (?:a )?public(?: (?:number|phone|line|address|information))?|(?:do not|dont|not to be|not for) (?:publish|publication|published|share|release)|my own|own (?:phone|telephone|line|number|place|house))\b/;
+/** A farm that is a road's, a market's or an office's. */
+const PUBLIC_FARM =
+  /\bfarm (?=(?:to market|market|rd|road|ln|lane|dr|drive|st|street|way|ct|court|bureau|service|hill|view|loan)\b)/g;
 /** Words of a campaign, a candidate or a filing. */
 const CAMPAIGN = new Set(
   list(`candidate candidates candidacy candidacies campaign campaigns campaigning elect reelect vote
     votes nominee nominees nomination nominations petition filing filings filed donate donation donations
     donor donors contribution contributions actblue winred anedot`),
 );
+/** The same in a quote alone: a site has such words in the addresses of ordinary pages too. */
+const CAMPAIGN_IN_QUOTE = new Set(
+  list(`declared slate slates challenger challengers incumbent incumbents sought seeking democrat
+    democratic republican libertarian qualifying`),
+);
+const CAMPAIGN_IN_QUOTE_PHRASES = [
+  'running for',
+  'qualified to run',
+  'ballot order',
+  'party rep',
+  'party dem',
+];
 const CAMPAIGN_PHRASES = [
   'committee to',
   'friends of',
@@ -220,18 +245,41 @@ function withoutUnit(words: readonly string[], unit: UnitWords | null): string {
   return text.trim();
 }
 
+/** A text whose words stand apart where a page joined them: "Clerk Home336", "555-2368Cell". */
+const unglued = (text: string): string =>
+  text
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/([A-Za-z])(\d)/g, '$1 $2')
+    .replace(/(\d)([A-Za-z])/g, '$1 $2');
+
 /** What makes a text private: a word for a private line or place, or one of a campaign; null for none. */
 export function privateWord(text: string, unit: UnitWords | null): 'home_line' | 'campaign' | null {
+  const read = [text, unglued(text)].map((form) => privateIn(form, unit));
+  return (
+    read.find((problem) => problem === 'home_line') ??
+    read.find((problem) => problem !== null) ??
+    null
+  );
+}
+
+function privateIn(text: string, unit: UnitWords | null): 'home_line' | 'campaign' | null {
   const plain = withoutUnit(wordsOf(text), unit).replace(/\b(court|fire|state) house\b/g, '$1');
   const words = spelledOut(plain === '' ? [] : plain.split(' '));
   if (
-    words.some((word) => PRIVATE.has(word)) ||
+    words.some((word) => PRIVATE.has(word) || JOINED_PRIVATE.test(word)) ||
+    plain
+      .replace(PUBLIC_FARM, '')
+      .split(' ')
+      .some((word) => OWN_LIFE.has(word)) ||
+    OWN_LIFE_PHRASES.test(plain) ||
     /\bafter (?:hours|work|\d)|\bemergency contact\b/.test(plain)
   ) {
     return 'home_line';
   }
-  return words.some((word) => CAMPAIGN.has(word)) ||
-    CAMPAIGN_PHRASES.some((phrase) => ` ${plain} `.includes(` ${phrase} `)) ||
+  return words.some((word) => CAMPAIGN.has(word) || CAMPAIGN_IN_QUOTE.has(word)) ||
+    [...CAMPAIGN_PHRASES, ...CAMPAIGN_IN_QUOTE_PHRASES].some((phrase) =>
+      ` ${plain} `.includes(` ${phrase} `),
+    ) ||
     /\b(?:for|4) (?:mayor|council|sheriff|congress|senate|judge|clerk|commissioner|trustee|supervisor|assembly|governor|treasurer|assessor|president|reeve) (?:20\d\d|\d{3})/.test(
       plain,
     )
@@ -239,14 +287,30 @@ export function privateWord(text: string, unit: UnitWords | null): 'home_line' |
     : null;
 }
 
-/** Words of an address of a site that a private or a campaign's page has; "home" is every site's first page. */
-export function isPrivatePath(path: string): boolean {
-  const words = spelledOut(wordsOf(path.replace(/([a-z])([A-Z])/g, '$1 $2')));
+/** Pages that list who runs for an office. */
+const CONTEST_PAGE = /candidat|declaration|^(?:primar(?:y|ies)|contests?|races?)$/;
+/** Pages about an election: the elections desk's own, and for every other desk a list of candidates. */
+const ELECTION_PAGE = /(?<!s)election|ballot/;
+
+/**
+ * Words of an address of a site that a private or a campaign's page has; "home" is every site's first
+ * page. `isElections` is true for a contact of the elections desk.
+ */
+export function isPrivatePath(path: string, isElections: boolean): boolean {
+  const words = spelledOut(
+    wordsOf(
+      path
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/primary(?=[-_ ]?(?:schools?|care)\b)/gi, ''),
+    ),
+  );
   const text = ` ${words.join(' ')} `;
   return (
     words.some(
       (word) =>
         CAMPAIGN.has(word) ||
+        CONTEST_PAGE.test(word) ||
+        (!isElections && ELECTION_PAGE.test(word)) ||
         (PRIVATE.has(word) && !/^(?:homes?|house|mobiles?|family|res)$/.test(word)),
     ) || CAMPAIGN_PHRASES.some((phrase) => text.includes(` ${phrase} `))
   );

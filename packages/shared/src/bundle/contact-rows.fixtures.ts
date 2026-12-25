@@ -79,7 +79,7 @@ const PLATFORMS: Readonly<Record<string, string>> = {
   youtube: 'www.youtube.com',
 };
 /** `{dot:fixture gov}` is a host in pieces, `{facebook}` the address of a platform. */
-const whole = (text: string): string =>
+export const whole = (text: string): string =>
   text
     .replace(/\{dot:([^}]*)\}/g, (_, host: string) => host.replaceAll(' ', '.'))
     .replace(/\{(\w+)\}/g, (_, name: string) => `https://${PLATFORMS[name] ?? name}`);
@@ -117,7 +117,8 @@ function proven([what, change, unit]: RowCase, building: string | null): RowCase
     {
       label,
       source_url: unit?.website === null ? DIRECTORY : 'https://town.example.test/',
-      quote: beside === null ? value : `${beside}: ${value}`,
+      quote:
+        beside === null ? value : `${beside}${kind === 'postal_address' ? ', ' : ': '}${value}`,
       ...row,
     },
     unit,
@@ -2700,7 +2701,6 @@ export const OFFICIAL_ROWS: readonly RowCase[] = [
   ]),
   ...each('a page', 'contact_page', 'value', [
     'https://town.example.test/contact',
-    'https://town.example.test/directory.aspx?EID=12',
     'https://www.town.example.test:443/contact',
     'https://town.example.test/contact#clerk',
     'https://town.example.test/departments/city-clerk/contact-us.php',
@@ -2987,6 +2987,16 @@ export const OFFICIAL_BUT_REFUSED: readonly (readonly [
   reason: ContactPointProblem,
   row: RowCase,
 ])[] = [
+  [
+    'link_not_official',
+    proven(
+      [
+        'a page',
+        { kind: 'contact_page', value: 'https://town.example.test/directory.aspx?EID=12' },
+      ],
+      'Town Hall',
+    ),
+  ],
   ['desk_not_known', proven(['a desk', { label: 'Precinct 3 Justice Court' }], 'Town Hall')],
   [
     'desk_not_known',

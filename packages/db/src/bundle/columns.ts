@@ -423,6 +423,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['value_keys', 'text[]'],
     ['desk', 'text'],
     ['source_url', 'text'],
+    ['source_page', 'text'],
     ['checked_at', 'date'],
     ['confirmation', 'text'],
     ['refused_at', 'timestamptz'],

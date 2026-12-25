@@ -1,5 +1,5 @@
 import { DESK_SLUGS } from './contact-desks.ts';
-import { isOwnDomain, isOwnPage, plainUrl } from './contact-hosts.ts';
+import { isOwnDomain, isOwnPage, plainUrl, siteBegin } from './contact-hosts.ts';
 import type { HostUnit } from './contact-hosts.ts';
 import { STATE_NAMES, plainText } from './contact-text.ts';
 import type { UnitWords } from './contact-text.ts';
@@ -32,7 +32,8 @@ const MAILBOX_NAMES: ReadonlySet<string> = new Set(
 /** Names of pages beside the desks' own names. */
 const PAGE_NAMES: ReadonlySet<string> = new Set([
   ...DESK_SLUGS,
-  ...slugs(`contact contacts contactus contactinformation contactinfo contactform contactpage howtocontactus getintouch
+  ...slugs(`towns cities villages townships counties municipalities municipality governments localgovernments
+    contact contacts contactus contactinformation contactinfo contactform contactpage howtocontactus getintouch
     about aboutus aboutthetown aboutthecity home index default main welcome en us pages page node p site sites public
     government yourgovernment localgovernment departments department departmentsservices departmentsandservices offices
     services onlineservices residents resident business community visitors ourtown ourcity ourcounty ourvillage town city village county borough township
@@ -87,8 +88,12 @@ export function mailboxRole(value: string, host: HostUnit, unit: UnitWords): str
     return null;
   }
   for (const form of ownForms(squeeze(parts[1] ?? ''), unit, host.state)) {
-    if (MAILBOX_NAMES.has(form)) {
-      return form;
+    // "highwaydept@" is the highway desk's.
+    const desk = [form, form.replace(/(?:dept|department|office)$/, '')].find((name) =>
+      MAILBOX_NAMES.has(name),
+    );
+    if (desk !== undefined) {
+      return desk;
     }
   }
   // The unit's name alone is its general mailbox: "townoffixture@".
@@ -111,32 +116,47 @@ function isPageName(segment: string, unit: UnitWords, state: string | null): boo
 const isNumbered = ([name, id]: readonly [string, string]): boolean =>
   /^(?:id|page_?id|pid|cid|nid|did|eid)$/i.test(name) && /^\d{1,6}$/.test(id);
 
+const segmentsOf = (path: string): string[] => path.split('/').filter((segment) => segment !== '');
+
+/**
+ * A page whose address is made of known words alone, without what stands behind `?` or `#`; null when a
+ * part of it is on no list and could be a person's name or a number of theirs.
+ */
+function knownPage(url: URL, host: HostUnit, unit: UnitWords): string | null {
+  if (/%/.test(url.pathname) || url.search !== '') {
+    return null;
+  }
+  const { below, path } = siteBegin(url, host);
+  const isKnown = (segment: string): boolean => isPageName(segment, unit, host.state);
+  // A site that lies below a path of a shared host keeps that path, which is on file as its own.
+  const own = segmentsOf(path);
+  const segments = segmentsOf(url.pathname);
+  const numbers = segments.filter((segment) => /^\d+$/.test(segment));
+  return numbers.length <= 1 &&
+    numbers.every((segment) => segment.length <= 6) &&
+    below.every((label) => /^www\d?$/.test(label) || isKnown(label)) &&
+    segments.every(
+      (segment, at) => /^\d+$/.test(segment) || own[at] === segment || isKnown(segment),
+    )
+    ? `https://${url.hostname}${url.pathname}`
+    : null;
+}
+
 /** A page of the unit's own site in one form, or null when a part of its address is on no list. */
 export function pageText(value: string, host: HostUnit, unit: UnitWords): string | null {
   const url = plainUrl(value);
-  if (url === null || !isOwnPage(url, host) || /%/.test(url.pathname)) {
+  if (url === null || !isOwnPage(url, host)) {
     return null;
   }
-  const segments = url.pathname.split('/').filter((segment) => segment !== '');
-  const numbers = segments.filter((segment) => /^\d+$/.test(segment));
-  if (numbers.length > 1 || numbers.some((segment) => segment.length > 8)) {
-    return null;
-  }
-  // A site that lies below a path of a shared host keeps that path, which is on file as its own.
-  const own = new URL(host.website ?? 'https://none.invalid/').pathname
-    .split('/')
-    .filter((segment) => segment !== '');
-  const isNamed = segments.every(
-    (segment, at) =>
-      /^\d+$/.test(segment) || own[at] === segment || isPageName(segment, unit, host.state),
-  );
-  const query = [...url.searchParams];
-  const isPlainQuery = query.length <= 1 && query.every(isNumbered);
   const fragment = url.hash.slice(1);
-  if (!isNamed || !isPlainQuery || (fragment !== '' && !isPageName(fragment, unit, host.state))) {
-    return null;
-  }
-  return `https://${url.hostname}${url.pathname}${url.search}`;
+  return fragment === '' || isPageName(fragment, unit, host.state)
+    ? knownPage(url, host, unit)
+    : null;
+}
+
+/** The page a source is shown as: itself when its address says nothing of anybody, else its site's first page. */
+export function sourcePage(url: URL, host: HostUnit, unit: UnitWords): string {
+  return knownPage(url, host, unit) ?? siteBegin(url, host).front;
 }
 
 const PLATFORMS: ReadonlyMap<string, string> = new Map([
@@ -150,7 +170,7 @@ const PLATFORMS: ReadonlyMap<string, string> = new Map([
 ]);
 /** What may stand beside the unit's name in its account; nothing one person or a group of residents uses. */
 const HANDLE_WORDS =
-  /^(?:townof|cityof|villageof|boroughof|countyof|townshipof|the|town|city|village|borough|county|township|twp|parish|government|govt|gov|official|police|pd|fire|fd|rescue|ems|department|dept|library|public|parks|park|and|recreation|rec|works|utilities|water|schools|school|district|hall|emergency|management|airport|transit|museum|usa)*$/;
+  /^(?:the(?=town|city|village|borough|county|township)|townof|cityof|villageof|boroughof|countyof|townshipof|town|city|village|borough|county|township|twp|parish|government|govt|gov|official|police|pd|fire|fd|rescue|ems|department|dept|library|public|parks|park|and|recreation|rec|works|utilities|water|schools|school|district|hall|emergency|management|airport|transit|museum)*$/;
 
 /** An account of the unit in one form, or null when its name is not made of the unit's own. */
 export function accountText(value: string, unit: UnitWords, state: string | null): string | null {
@@ -212,6 +232,29 @@ export function linkKey(value: string): string {
   // Only a number tells two pages of one path apart.
   const id = [...url.searchParams].find(isNumbered)?.[1];
   return `${host}${url.pathname.toLowerCase().replace(/\/+$/, '')}${id === undefined ? '' : `?${id}`}`;
+}
+
+/** Parts of an address that say nothing of which page it is. */
+const FILLER = /^(?:index|default|home|main|en|us|enus|welcome|pages?|node|sites?|public|section)$/;
+
+/**
+ * A page or an account as takedowns compare it: "/contact", "/contact-us", "/contact.html" and
+ * "/index.php/contact" are one page, and one account is the same with and without its dots.
+ */
+export function linkTakedownKey(value: string): string {
+  const url = plainUrl(value);
+  if (url === null) {
+    return value.trim().toLowerCase();
+  }
+  const host = (linkKey(value).split(/[/?]/)[0] ?? '').replace(/^web\.facebook\./, 'facebook.');
+  const isAccount = PLATFORMS.has(host);
+  const names = segmentsOf(url.pathname)
+    .map(words)
+    .filter((name) => (isAccount ? !/^(?:c|user|company)$/.test(name) : !FILLER.test(name)))
+    .map((name) =>
+      isAccount ? name : name.replace(/(?<=.{3})(?:us|info|information|form|page|s)$/, ''),
+    );
+  return [host, ...names].join('/');
 }
 
 /** Folders whose pages are about one person each. */
