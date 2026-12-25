@@ -122,6 +122,33 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 1,
     placeholder: false,
   },
+  {
+    slug: 'dc-anc-2g03',
+    title: 'Advisory Neighborhood Commissioner, Single Member District 2G03',
+    jurisdictionKey: 'census:124214',
+    districtKey: 'parent_fallback:census:124214:2g03',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'dc-anc-5b03',
+    title: 'Advisory Neighborhood Commissioner, Single Member District 5B03',
+    jurisdictionKey: 'census:124214',
+    districtKey: 'parent_fallback:census:124214:5b03',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'dc-anc-5e01',
+    title: 'Advisory Neighborhood Commissioner, Single Member District 5E01',
+    jurisdictionKey: 'census:124214',
+    districtKey: 'parent_fallback:census:124214:5e01',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -160,10 +187,16 @@ describe('DC results contest map', () => {
     );
   });
 
-  it('resolves ANC single member districts including cross-ward SMDs', () => {
+  it('resolves ANC single member districts including hyphenated DCBOE strings and cross-ward SMDs', () => {
     expect(
       resolveOffice(row('Advisory Neighborhood Commissioner - Single Member District 1A01'), PARSE),
     ).toBe('dc-anc-1a01');
+    expect(resolveOffice(row('ANC-1A01'), PARSE)).toBe('dc-anc-1a01');
+    expect(resolveOffice(row('ANC-3/4G01'), PARSE)).toBe('dc-anc-3g01');
+    expect(resolveOffice(row('ANC-6/8F02'), PARSE)).toBe('dc-anc-68f02');
+    expect(resolveOffice(row('ANC-2G03 2G03'), PARSE)).toBe('dc-anc-2g03');
+    expect(resolveOffice(row('ANC-5B03 5B03'), PARSE)).toBe('dc-anc-5b03');
+    expect(resolveOffice(row('ANC-5E01 5E01'), PARSE)).toBe('dc-anc-5e01');
     expect(resolveOffice(row('ANC 3/4G01'), PARSE)).toBe('dc-anc-3g01');
     expect(
       resolveOffice(row('Advisory Neighborhood Commission', { district_text: '6/8F02' }), PARSE),

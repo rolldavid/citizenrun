@@ -8,8 +8,12 @@ import { addDays, toDayNumber } from '@citizenrun/rules';
 const MORNING_MINUTES = 6 * 60;
 /** Election night starts at 17:00 local on the election date. */
 const EVENING_MINUTES = 17 * 60;
-/** The oldest election, in days before local today, that is still due. */
+/** The oldest election, in days before local today, that is still due under the base window. */
 export const DUE_DAYS = 60;
+/** Extended window for elections still waiting on a post-certification or verified export. */
+export const UNCERTIFIED_DUE_DAYS = 120;
+/** Default cap on listed past dates backfilled per scheduled run for new results sources. */
+export const INITIAL_BACKFILL_PER_RUN = 4;
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -56,9 +60,9 @@ function minutesOf(time: string | null | undefined): number | null {
 }
 
 /**
- * Dates d with 1 <= (local today - d) <= 60 days, except d = local today - 1 while local time is
- * before 06:00. With `electionNight` the election date itself is due from `pollsCloseLocal` on,
- * through the night.
+ * Dates d with 1 <= (local today - d) <= maxAgeDays (default 60 days, extended to 120 days for
+ * dates in `uncertifiedDates`), except d = local today - 1 while local time is before 06:00.
+ * With `electionNight` the election date itself is due from `pollsCloseLocal` on, through the night.
  */
 export function dueElectionDates(input: {
   readonly electionDates: readonly string[];
@@ -66,10 +70,13 @@ export function dueElectionDates(input: {
   readonly zone: string;
   readonly electionNight?: boolean;
   readonly pollsCloseLocal?: string | null;
+  readonly maxAgeDays?: number;
+  readonly uncertifiedDates?: ReadonlySet<string>;
 }): readonly string[] {
   const local = localDateTime(input.now, input.zone);
   const today = toDayNumber(local.date);
   const close = input.electionNight === true ? minutesOf(input.pollsCloseLocal) : null;
+  const baseLimit = input.maxAgeDays ?? DUE_DAYS;
   const due = new Set<string>();
   for (const date of input.electionDates) {
     const age = today - toDayNumber(date);
@@ -77,11 +84,44 @@ export function dueElectionDates(input: {
       due.add(date);
       continue;
     }
-    if (age < 1 || age > DUE_DAYS) continue;
+    const limit = input.uncertifiedDates?.has(date)
+      ? Math.max(baseLimit, UNCERTIFIED_DUE_DAYS)
+      : baseLimit;
+    if (age < 1 || age > limit) continue;
     if (age === 1 && local.minutes < MORNING_MINUTES && close === null) continue;
     due.add(date);
   }
   return [...due].sort();
+}
+
+/**
+ * Bounded initial backfill for a source's own listed past dates that have no stored export yet.
+ * Respects the morning/night rule and returns at most `limit` dates (newest first, then sorted
+ * ascending) so new results readers collect past listed elections without a manual history run.
+ */
+export function initialBackfillDates(input: {
+  readonly listedDates: readonly string[];
+  readonly now: Date;
+  readonly zone: string;
+  readonly storedDates: ReadonlySet<string>;
+  readonly limit?: number;
+}): readonly string[] {
+  const cap = input.limit ?? INITIAL_BACKFILL_PER_RUN;
+  if (cap <= 0) return [];
+  const local = localDateTime(input.now, input.zone);
+  const today = toDayNumber(local.date);
+  const eligible = new Set<string>();
+  for (const date of input.listedDates) {
+    if (input.storedDates.has(date)) continue;
+    const age = today - toDayNumber(date);
+    if (age < 1) continue;
+    if (age === 1 && local.minutes < MORNING_MINUTES) continue;
+    eligible.add(date);
+  }
+  return [...eligible]
+    .sort((a, b) => (a > b ? -1 : a < b ? 1 : 0))
+    .slice(0, cap)
+    .sort();
 }
 
 /**

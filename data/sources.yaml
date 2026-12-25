@@ -15243,20 +15243,17 @@
   name: 'District of Columbia Board of Elections election results'
   publisher: 'District of Columbia Board of Elections'
   url: https://electionresults.dcboe.org/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  terms_url: https://dcboe.org/
+  terms_read_on: 2026-12-23
+  basis: 'Public records of the Board of Elections; neither the results site nor dcboe.org links a terms of use page, and nothing on them restricts automated reading or reuse.'
   licence_spdx: null
   attribution: 'District of Columbia Board of Elections'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-23
   ci_status: unknown
-  notes: "Serves the certified results reports (Downloads/Reports/<date>_Primary_Election_Certified_Results.pdf) that the District of Columbia rules module and its fixtures cite for which party elected which committee offices. robots.txt of electionresults.dcboe.org answered 200 with the site's HTML shell, no robots file. Terms page not read."
+  notes: "Serves the certified results reports (Downloads/Reports/<date>_Primary_Election_Certified_Results.pdf) that the District of Columbia rules module and its fixtures cite for which party elected which committee offices. robots.txt of electionresults.dcboe.org answered 200 with the site's HTML shell, no robots file. Plain HTTP requests return 200 for the JSON, CSV, and PDF report endpoints."
   hosts: [electionresults.dcboe.org]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
-  mode: browser
-  mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
 
 - id: dc-ocf
   kind: crawl_host

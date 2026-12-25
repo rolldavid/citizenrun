@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { dueElectionDates, historyElectionDates, isElectionNight, localDateTime } from './due.ts';
+import {
+  DUE_DAYS,
+  UNCERTIFIED_DUE_DAYS,
+  dueElectionDates,
+  historyElectionDates,
+  initialBackfillDates,
+  isElectionNight,
+  localDateTime,
+} from './due.ts';
 
 const LOS_ANGELES = 'America/Los_Angeles';
 const NEW_YORK = 'America/New_York';
@@ -38,6 +46,46 @@ describe('dueElectionDates', () => {
 
   it('sixty-one days past is not', () => {
     expect(due('2027-10-03T19:00:00.000Z')).toEqual([]);
+  });
+
+  it('extends past 60 days for uncertified elections so November 3 is kept after January 2', () => {
+    const nov2026 = ['2026-11-03'];
+    // Without uncertifiedDates, 2027-01-03 (61 days past) drops 2026-11-03.
+    expect(
+      dueElectionDates({
+        electionDates: nov2026,
+        now: new Date('2027-01-03T19:00:00.000Z'),
+        zone: LOS_ANGELES,
+      }),
+    ).toEqual([]);
+    // With uncertifiedDates, 2026-11-03 stays due on 2027-01-03 and through day 120 (2027-03-03).
+    expect(DUE_DAYS).toBe(60);
+    expect(UNCERTIFIED_DUE_DAYS).toBe(120);
+    expect(
+      dueElectionDates({
+        electionDates: nov2026,
+        now: new Date('2027-01-03T19:00:00.000Z'),
+        zone: LOS_ANGELES,
+        uncertifiedDates: new Set(nov2026),
+      }),
+    ).toEqual(nov2026);
+    expect(
+      dueElectionDates({
+        electionDates: nov2026,
+        now: new Date('2027-03-03T19:00:00.000Z'),
+        zone: LOS_ANGELES,
+        uncertifiedDates: new Set(nov2026),
+      }),
+    ).toEqual(nov2026);
+    // Day 121 (2027-03-04) closes the extended window.
+    expect(
+      dueElectionDates({
+        electionDates: nov2026,
+        now: new Date('2027-03-04T19:00:00.000Z'),
+        zone: LOS_ANGELES,
+        uncertifiedDates: new Set(nov2026),
+      }),
+    ).toEqual([]);
   });
 
   it('election day itself is not due', () => {
@@ -127,5 +175,36 @@ describe('historyElectionDates', () => {
     expect(history('2027-08-04T03:00:00.000Z', 2027)).toEqual([]);
     expect(history('2027-08-04T12:59:00.000Z', 2027)).toEqual([]);
     expect(history('2027-08-04T13:00:00.000Z', 2027)).toEqual([ELECTION]);
+  });
+});
+
+describe('initialBackfillDates', () => {
+  it('returns up to the per-run cap of unstored listed past dates newest first, respecting morning rules', () => {
+    const listed = [
+      '2023-04-04',
+      '2024-11-05',
+      '2025-04-01',
+      '2025-11-04',
+      '2026-11-03',
+      '2027-04-06',
+    ];
+    expect(
+      initialBackfillDates({
+        listedDates: listed,
+        now: new Date('2027-01-05T19:00:00.000Z'),
+        zone: LOS_ANGELES,
+        storedDates: new Set(['2025-11-04']),
+        limit: 3,
+      }),
+    ).toEqual(['2024-11-05', '2025-04-01', '2026-11-03']);
+    // Respects the 06:00 morning rule for an election held yesterday.
+    expect(
+      initialBackfillDates({
+        listedDates: ['2026-11-03'],
+        now: new Date('2026-11-04T13:59:00.000Z'), // 05:59 PST
+        zone: LOS_ANGELES,
+        storedDates: new Set(),
+      }),
+    ).toEqual([]);
   });
 });
