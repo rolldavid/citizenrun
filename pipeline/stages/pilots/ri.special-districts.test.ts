@@ -52,6 +52,7 @@ const EAST_PROVIDENCE_HOUSING = 'census:156518';
 const PAWTUXET = 'census:156498'; // § 46-24-3(a)
 const BLOCK_ISLAND_UTILITY = 'census:251492'; // § 45-67-2(5): one elector per account
 const EAST_PROVIDENCE_WATERFRONT = 'census:216282'; // P.L. 2003, ch. 344, § 5(a)
+const PROVIDENCE_WARWICK_CVB = 'census:218011'; // classified under water-or-other-authority
 // No block: districts each act of the General Assembly incorporates with its own officers.
 const UNION_FD = 'census:156524';
 const CHARLESTOWN_FD = 'census:156526';
@@ -63,7 +64,6 @@ const QUONOCHONTAUG_WATER = 'census:215604';
 const PASCOAG_UTILITY = 'census:215634';
 // No block: kinds whose governing body no general statute or read act fixes.
 const BOONE_LAKE_DAM = 'census:219593';
-const PROVIDENCE_WARWICK_CVB = 'census:218011';
 const WESQUAGE = 'census:251832';
 
 let run: PilotRun;
@@ -209,6 +209,7 @@ describe('RI special-districts fragment', () => {
       ['pawtuxet-river-authority', false, 0],
       ['block-island-utility-district', false, 0],
       ['east-providence-waterfront-commission', false, 0],
+      ['water-or-other-authority', false, 0],
     ]);
     expect(riSpecialDistrictsPart.schedules).toEqual([]);
     expect(riSpecialDistrictsPart.trackSets).toEqual([]);
@@ -229,6 +230,7 @@ describe('RI special-districts fragment', () => {
       PAWTUXET,
       BLOCK_ISLAND_UTILITY,
       EAST_PROVIDENCE_WATERFRONT,
+      PROVIDENCE_WARWICK_CVB,
     ]) {
       expect(offices(key), key).toEqual([]);
     }
@@ -274,7 +276,6 @@ describe('RI special-districts fragment', () => {
   it('an unclassified special district gets a placeholder', () => {
     for (const [key, name] of [
       [BOONE_LAKE_DAM, 'Boone Lake Dam Management District'],
-      [PROVIDENCE_WARWICK_CVB, 'Greater Providence-warwick Convention and Visitors Bureau'],
       [WESQUAGE, 'Wesquage Community District'],
     ] as const) {
       expect(offices(key), name).toEqual(placeholder(key, name));
@@ -284,8 +285,8 @@ describe('RI special-districts fragment', () => {
   it('elections follow the schedules', () => {
     // The family names no schedule and a placeholder office has none: no election at all.
     const family = run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'));
-    // Eleven saved units on the placeholder, thirteen on blocks with no office.
-    expect(family).toHaveLength(11);
+    // Ten saved units on the placeholder, fourteen on blocks with no office.
+    expect(family).toHaveLength(10);
     expect(family.every((o) => o.placeholder)).toBe(true);
     for (const office of family) {
       expect(electionsOf(run, office.slug), office.title).toEqual([]);
@@ -324,9 +325,10 @@ describe('RI special-districts fragment', () => {
       'pawtuxet-river-authority': 1,
       'block-island-utility-district': 1,
       'east-providence-waterfront-commission': 1,
+      'water-or-other-authority': 2,
     });
-    // 34 classified (40 per cent by unit count), 51 on the placeholder, 0 uncovered.
-    expect(placeholders).toBe(51);
+    // 36 classified (42 per cent by unit count), 49 on the placeholder, 0 uncovered.
+    expect(placeholders).toBe(49);
     expect(uncovered).toBe(0);
   });
 });
@@ -334,7 +336,7 @@ describe('RI special-districts fragment', () => {
 describe('Rhode Island statute pass, special-district', () => {
   // The merged folder with the registered module, over this family's saved units. Rhode Island has
   // no special district whose board the registered voters elect under a statute that fixes it for
-  // the kind: the eight blocks are boards appointed or chosen by land occupiers or account holders,
+  // the kind: the nine blocks are boards appointed or chosen by land occupiers or account holders,
   // and each fire, water and utility district keeps the officers its own act of the General
   // Assembly gave it and stays on the placeholder. So no entry of this family's types exists to
   // carry a statute power, a term start, statute pay or a maximum, and the pass's cases assert that.
@@ -350,7 +352,6 @@ describe('Rhode Island statute pass, special-district', () => {
     QUONOCHONTAUG_WATER,
     PASCOAG_UTILITY,
     BOONE_LAKE_DAM,
-    PROVIDENCE_WARWICK_CVB,
     WESQUAGE,
   ];
 
@@ -377,6 +378,7 @@ describe('Rhode Island statute pass, special-district', () => {
       ['pawtuxet-river-authority', false, 0],
       ['block-island-utility-district', false, 0],
       ['east-providence-waterfront-commission', false, 0],
+      ['water-or-other-authority', false, 0],
     ]);
     expect(t.special_districts.map((b) => b.elected.citation)).toEqual([
       'R.I. Gen. Laws § 39-16-4(a)',
@@ -387,6 +389,7 @@ describe('Rhode Island statute pass, special-district', () => {
       'R.I. Gen. Laws § 46-24-3(a)',
       'R.I. Gen. Laws § 45-67-2(5)',
       'P.L. 2003, ch. 344, § 5(a)',
+      'each act',
     ]);
     expect(
       templateOfficeEntries(t)
@@ -410,6 +413,7 @@ describe('Rhode Island statute pass, special-district', () => {
       PAWTUXET,
       BLOCK_ISLAND_UTILITY,
       EAST_PROVIDENCE_WATERFRONT,
+      PROVIDENCE_WARWICK_CVB,
     ]) {
       expect(officesOf(merged, key), key).toEqual([]);
     }

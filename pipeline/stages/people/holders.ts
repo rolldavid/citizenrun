@@ -56,7 +56,7 @@ import type {
   PastLegislator,
 } from '../../sources/openstates-executive.ts';
 import type { MunicipalityPerson } from '../../sources/openstates-municipalities.ts';
-import type { WikidataHolder } from '../../sources/wikidata.ts';
+import type { WikidataHolder, WikidataPersonMedia } from '../../sources/wikidata.ts';
 import { wikipediaTitle } from '../../sources/wikimedia.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import type { OfficeEntry } from '../../templates/schema.ts';
@@ -102,6 +102,10 @@ export type PeopleInput = {
   readonly committees?: readonly CommitteeEntry[];
   /** The past members of Congress and past state legislators since 2017 (D-1024); absent: none. */
   readonly history?: HolderHistory;
+  /** Open States person id -> Wikidata QID for statewide executives. */
+  readonly statewideWikidata?: ReadonlyMap<string, string>;
+  /** Wikidata QID -> English Wikipedia title and Commons P18 files for statewide executives. */
+  readonly executiveMedia?: ReadonlyMap<string, WikidataPersonMedia>;
 };
 
 /** The sources of the past holders of Congress and the legislature (D-1024). */
@@ -775,23 +779,40 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     }
   }
   const sources = new Map(input.knownSources.map((row) => [row.person_key, row]));
-  const candidates = new Map<string, { bioguide: string | null; titles: string[] }>();
+  const candidates = new Map<
+    string,
+    { bioguide: string | null; titles: string[]; commonsFiles: string[] }
+  >();
   for (const person of input.knownPeople) {
     const row = sources.get(person.source_key);
     candidates.set(person.source_key, {
       bioguide: row?.bioguide ?? null,
       titles: titlesOf(row?.wikipedia_urls ?? []),
+      commonsFiles: [],
     });
   }
-  const addCandidateTitles = (key: string, titles: readonly string[]) => {
+  const addCandidateTitles = (
+    key: string,
+    titles: readonly string[],
+    commonsFiles: readonly string[] = [],
+  ) => {
     const known = candidates.get(key);
     if (known === undefined) {
-      candidates.set(key, { bioguide: null, titles: [...titles] });
+      candidates.set(key, {
+        bioguide: null,
+        titles: [...titles],
+        commonsFiles: [...commonsFiles],
+      });
       return;
     }
     for (const title of titles) {
       if (!known.titles.includes(title)) {
         known.titles.push(title);
+      }
+    }
+    for (const file of commonsFiles) {
+      if (!known.commonsFiles.includes(file)) {
+        known.commonsFiles.push(file);
       }
     }
   };
@@ -802,6 +823,7 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     const held: {
       person: BPerson;
       titles: readonly string[];
+      commonsFiles: readonly string[];
       source: HolderDateSource | null;
     }[] = [];
     let matchedExecutive = false;
@@ -819,9 +841,16 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
         matchedExecutive = true;
         for (const person of holders) {
           const row = executivePerson(person, input.parties);
+          const qid = input.statewideWikidata?.get(person.id);
+          const media = qid === undefined ? undefined : input.executiveMedia?.get(qid);
+          const titles = titlesOf([...person.links, ...person.sources]);
+          if (media?.enwikiTitle && !titles.includes(media.enwikiTitle)) {
+            titles.push(media.enwikiTitle);
+          }
           held.push({
             person: row,
-            titles: titlesOf([...person.links, ...person.sources]),
+            titles,
+            commonsFiles: media?.commonsFiles ?? [],
             source: executiveSource(person, role, input),
           });
           const item = executivePartyEvidence(person, {
@@ -849,17 +878,18 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
         held.push({
           person: wikidataPerson(holder),
           titles: holder.enwikiTitle === null ? [] : [holder.enwikiTitle],
+          commonsFiles: [],
           source: null,
         });
       }
       counts.wikidata = (counts.wikidata ?? 0) + holders.length;
     }
     const rule = !matchedExecutive ? null : statewideRule(input, entry, ref);
-    for (const { person, titles, source } of held) {
+    for (const { person, titles, commonsFiles, source } of held) {
       if (!people.has(person.source_key)) {
         people.set(person.source_key, person);
       }
-      addCandidateTitles(person.source_key, titles);
+      addCandidateTitles(person.source_key, titles, commonsFiles);
       const dates =
         source === null
           ? null
@@ -1166,10 +1196,11 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     committeeMemberships: sortBy(committeeMemberships),
     candidates: [...candidates]
       .sort(([a], [b]) => byteOrder(a, b))
-      .map(([personKey, { bioguide, titles }]) => ({
+      .map(([personKey, { bioguide, titles, commonsFiles }]) => ({
         personKey,
         bioguide,
         wikipediaTitles: titles,
+        ...(commonsFiles.length > 0 ? { commonsFiles } : {}),
       })),
     counts,
     conflicts: [...conflicts].sort((a, b) => byteOrder(a.row_key, b.row_key)),

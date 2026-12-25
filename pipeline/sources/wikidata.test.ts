@@ -8,9 +8,12 @@ import {
   currentHolders,
   holdersQuery,
   parsePastHoldings,
+  parsePersonMedia,
   pastHolderRows,
   pastHoldings,
   pastHoldingsQuery,
+  personMedia,
+  personMediaQuery,
   statementReference,
 } from './wikidata.ts';
 
@@ -132,6 +135,8 @@ describe('currentHolders', () => {
     expect(url.searchParams.get('query')).toBe(holdersQuery('Q7054613'));
     expect(holdersQuery('Q4115189')).toContain('?st ps:P39 wd:Q4115189 .');
     expect(holdersQuery('Q4115189')).toContain('FILTER NOT EXISTS { ?st pq:P582 ?end }');
+    expect(holdersQuery('Q4115189')).toContain('OPTIONAL { ?st pq:P580 ?start }');
+    expect(holdersQuery('Q4115189')).toContain('FILTER(!BOUND(?start) || ?start <= NOW())');
   });
 
   it('a malformed Q-id is refused before a request', async () => {
@@ -290,5 +295,52 @@ describe('pastHoldings', () => {
       ),
     ).toBe('https://www.wikidata.org/wiki/Q5');
     expect(statementReference([], [])).toBeNull();
+  });
+});
+
+describe('personMedia', () => {
+  it('queries and parses English Wikipedia titles and P18 Commons filenames', async () => {
+    const query = personMediaQuery(['Q9990001', 'Q9990002']);
+    expect(query).toContain('VALUES ?person { wd:Q9990001 wd:Q9990002 }');
+    expect(query).toContain('OPTIONAL { ?person wdt:P18 ?image . }');
+    const answer = {
+      results: {
+        bindings: [
+          {
+            person: { value: `${ENTITY}Q9990001` },
+            article: { value: 'https://en.wikipedia.org/wiki/Fixture_Governor' },
+            image: {
+              value: 'http://commons.wikimedia.org/wiki/Special:FilePath/Fixture_Gov_2026.jpg',
+            },
+          },
+          {
+            person: { value: `${ENTITY}Q9990002` },
+            image: {
+              value: 'https://commons.wikimedia.org/wiki/Special:FilePath/Fixture%20AG.png',
+            },
+          },
+        ],
+      },
+    };
+    const parsed = parsePersonMedia(answer);
+    expect(parsed.get('Q9990001')).toEqual({
+      personQid: 'Q9990001',
+      enwikiTitle: 'Fixture Governor',
+      commonsFiles: ['Fixture Gov 2026.jpg'],
+    });
+    expect(parsed.get('Q9990002')).toEqual({
+      personQid: 'Q9990002',
+      enwikiTitle: null,
+      commonsFiles: ['Fixture AG.png'],
+    });
+
+    const bucket = createMemoryBucket();
+    const fetcher = scriptFetcher(bucket, () => ({
+      body: JSON.stringify(answer),
+      contentType: 'application/sparql-results+json',
+    }));
+    const fetched = await personMedia(s09Context(bucket, fetcher), ['Q9990002', 'Q9990001']);
+    expect(fetched.size).toBe(2);
+    expect(() => personMediaQuery(['bad'])).toThrow(WikidataQidError);
   });
 });

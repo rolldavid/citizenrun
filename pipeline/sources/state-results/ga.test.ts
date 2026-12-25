@@ -7,7 +7,9 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   GA_JURISDICTION_URL,
   SOURCE,
+  extractGaMediaExportPath,
   gaElectionDataUrl,
+  gaElectionExportUrl,
   parseGaData,
   parseGaJurisdiction,
   selectGaElection,
@@ -117,6 +119,117 @@ const PRIMARY_DATA_FIXTURE = JSON.stringify({
   ],
 });
 
+const NOV_DATA_WITH_EXPORT_PATH = JSON.stringify({
+  jurisdiction: {
+    name: [{ languageId: 'en', text: 'Georgia' }],
+    mediaExportPath: 'Georgia/export-2024NovGen.json',
+  },
+  election: {
+    name: [{ languageId: 'en', text: 'November General Election' }],
+    electionDate: '2024-11-05',
+    isOfficialResults: true,
+    isPrimary: false,
+  },
+  ballotItems: [
+    {
+      name: [{ languageId: 'en', text: 'US House of Representatives - District 5' }],
+      voteFor: [{ languageId: 'en', text: 'Vote for 1' }],
+      contestType: 'Candidate',
+      partyName: null,
+      summaryResults: {
+        ballotOptions: [
+          {
+            name: [{ languageId: 'en', text: 'Nia Carter (I)' }],
+            voteCount: 250000,
+            party: { abbreviation: 'Dem' },
+            isWriteIn: false,
+            isQualifiedWriteIn: false,
+          },
+        ],
+      },
+    },
+  ],
+});
+
+const NOV_FULL_CDN_EXPORT = JSON.stringify({
+  electionName: 'November General Election',
+  results: [
+    {
+      name: 'US House of Representatives - District 5',
+      voteFor: 1,
+      contestType: 'Candidate',
+      ballotOptions: [
+        {
+          name: 'Nia Carter (I)',
+          voteCount: 250000,
+          politicalParty: 'Dem',
+          isWriteIn: false,
+        },
+      ],
+    },
+  ],
+  localResults: [
+    {
+      name: 'Fulton',
+      ballotItems: [
+        {
+          name: 'US House of Representatives - District 5',
+          voteFor: 1,
+          contestType: 'Candidate',
+          ballotOptions: [{ name: 'Nia Carter (I)', voteCount: 210000, politicalParty: 'Dem' }],
+        },
+        {
+          name: 'County Commissioner - District 2',
+          voteFor: 1,
+          contestType: 'Candidate',
+          ballotOptions: [
+            { name: 'Dana Ellis (I)', voteCount: 44120, politicalParty: 'Rep' },
+            { name: 'Samira Patel', voteCount: 31200, politicalParty: 'Dem' },
+          ],
+        },
+        {
+          name: 'City of Atlanta - Council District 5',
+          voteFor: 1,
+          contestType: 'Candidate',
+          ballotOptions: [
+            { name: 'Elena Brooks', voteCount: 6200, politicalParty: '' },
+            { name: 'Marcus Reed', voteCount: 5100, politicalParty: '' },
+          ],
+        },
+        {
+          name: 'County SPLOST Referendum',
+          voteFor: 1,
+          contestType: 'Candidate',
+          ballotOptions: [
+            { name: 'Yes', voteCount: 80000 },
+            { name: 'No', voteCount: 20000 },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'DeKalb County',
+      ballotItems: [
+        {
+          name: 'City of Atlanta - Council District 5',
+          voteFor: 1,
+          contestType: 'Candidate',
+          ballotOptions: [
+            { name: 'Elena Brooks', voteCount: 1900, politicalParty: '' },
+            { name: 'Marcus Reed', voteCount: 3800, politicalParty: '' },
+          ],
+        },
+        {
+          name: 'Coroner',
+          voteFor: 1,
+          contestType: 'Candidate',
+          ballotOptions: [{ name: 'Devon Grant (I)', voteCount: 185000, politicalParty: 'Dem' }],
+        },
+      ],
+    },
+  ],
+});
+
 describe('Georgia official results reader', () => {
   it('parses the jurisdiction listing and selects non-recount statewide elections on shared dates', () => {
     const elections = parseGaJurisdiction(Buffer.from(JURISDICTION_FIXTURE, 'utf8'));
@@ -124,6 +237,19 @@ describe('Georgia official results reader', () => {
     expect(selectGaElection(elections, '2024-05-21')?.id).toBe('2024MayGenPri');
     expect(selectGaElection(elections, '2024-11-05')?.id).toBe('2024NovGen');
     expect(selectGaElection(elections, '2024-01-01')).toBeNull();
+  });
+
+  it('builds CDN export URLs and extracts mediaExportPath safely', () => {
+    expect(gaElectionExportUrl('2024NovGen')).toBe(
+      'https://results.sos.ga.gov/cdn/results/Georgia/export-2024NovGen.json',
+    );
+    expect(gaElectionExportUrl('Georgia/export-2024NovGen.json')).toBe(
+      'https://results.sos.ga.gov/cdn/results/Georgia/export-2024NovGen.json',
+    );
+    expect(extractGaMediaExportPath(Buffer.from(NOV_DATA_WITH_EXPORT_PATH, 'utf8'))).toBe(
+      'Georgia/export-2024NovGen.json',
+    );
+    expect(extractGaMediaExportPath(Buffer.from(PRIMARY_DATA_FIXTURE, 'utf8'))).toBeNull();
   });
 
   it('parses primary party suffixes, cleans incumbent tags and doubled quotes, and totals write-ins', () => {
@@ -151,6 +277,58 @@ describe('Georgia official results reader', () => {
           { name: 'Jordan Vance', partyText: 'REP', votes: 12800, writeIn: false },
         ],
         writeInTotal: 95,
+      },
+    ]);
+  });
+
+  it('parses full CDN exports with localResults, preserves party, drops Yes/No questions, and sums split cities', () => {
+    const tallies = parseGaData(Buffer.from(NOV_FULL_CDN_EXPORT, 'utf8'));
+    expect(tallies).toEqual([
+      {
+        contestName: 'City of Atlanta - Council District 5',
+        jurisdictionText: 'Atlanta',
+        districtText: null,
+        partyText: null,
+        electionLabel: 'November General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Elena Brooks', partyText: null, votes: 8100, writeIn: false },
+          { name: 'Marcus Reed', partyText: null, votes: 8900, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'Coroner',
+        jurisdictionText: 'DeKalb County',
+        districtText: null,
+        partyText: null,
+        electionLabel: 'November General Election',
+        magnitude: 1,
+        candidates: [{ name: 'Devon Grant', partyText: 'Dem', votes: 185000, writeIn: false }],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'County Commissioner - District 2',
+        jurisdictionText: 'Fulton County',
+        districtText: null,
+        partyText: null,
+        electionLabel: 'November General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Dana Ellis', partyText: 'Rep', votes: 44120, writeIn: false },
+          { name: 'Samira Patel', partyText: 'Dem', votes: 31200, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'US House of Representatives - District 5',
+        jurisdictionText: null,
+        districtText: null,
+        partyText: null,
+        electionLabel: 'November General Election',
+        magnitude: 1,
+        candidates: [{ name: 'Nia Carter', partyText: 'Dem', votes: 250000, writeIn: false }],
+        writeInTotal: 0,
       },
     ]);
   });
@@ -231,5 +409,84 @@ describe('Georgia official results reader', () => {
     if (stored === null || raw === null) throw new Error('expected stored export');
     expect(await SOURCE.certifiedStored?.(stored, raw)).toBe(true);
     expect((await SOURCE.parse(raw, '2024-05-21')).length).toBe(2);
+  });
+
+  it('upgrades to the full CDN export when mediaExportPath is present while preserving isOfficialResults', async () => {
+    const bucket = createMemoryBucket();
+    const requests: FetchRequest[] = [];
+    const exportUrl = gaElectionExportUrl('Georgia/export-2024NovGen.json');
+    const fetcher: Fetcher = {
+      async fetch(req) {
+        requests.push(req);
+        if (req.url === GA_JURISDICTION_URL) {
+          const key = 'cache/raw/ga-jurisdiction.json';
+          const written = await bucket.putBytes(
+            key,
+            Buffer.from(JURISDICTION_FIXTURE, 'utf8'),
+            'application/json',
+          );
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'application/json',
+            etag: null,
+            lastModified: null,
+            sha256: written.sha256,
+            bytes: written.bytes,
+            cacheKey: key,
+          };
+        }
+        return { kind: 'error', status: 404, reason: 'http_status' };
+      },
+      async download(req, key) {
+        requests.push(req);
+        const body =
+          req.url === gaElectionDataUrl('2024NovGen')
+            ? NOV_DATA_WITH_EXPORT_PATH
+            : req.url === exportUrl
+              ? NOV_FULL_CDN_EXPORT
+              : null;
+        if (body === null) return { kind: 'error', status: 404, reason: 'http_status' };
+        const written = await bucket.putBytes(key, Buffer.from(body, 'utf8'), 'application/json');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'application/json',
+          etag: null,
+          lastModified: null,
+          sha256: written.sha256,
+          bytes: written.bytes,
+          cacheKey: key,
+        };
+      },
+      stream: () => Promise.reject(new Error('not used')),
+    };
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-23T12:00:00.000Z'),
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+    });
+
+    const stored = await SOURCE.fetchDate(ctx, '2024-11-05', null);
+    expect(stored?.url).toBe(exportUrl);
+    expect(requests.map((r) => r.url)).toEqual([
+      GA_JURISDICTION_URL,
+      gaElectionDataUrl('2024NovGen'),
+      exportUrl,
+    ]);
+    const raw = await bucket.getBytes(stored?.objectKey ?? '');
+    if (stored === null || raw === null) throw new Error('expected stored full export');
+    expect(await SOURCE.certifiedStored?.(stored, raw)).toBe(true);
+    const tallies = await SOURCE.parse(raw, '2024-11-05');
+    expect(tallies.map((t) => [t.jurisdictionText, t.contestName])).toEqual([
+      ['Atlanta', 'City of Atlanta - Council District 5'],
+      ['DeKalb County', 'Coroner'],
+      ['Fulton County', 'County Commissioner - District 2'],
+      [null, 'US House of Representatives - District 5'],
+    ]);
   });
 });

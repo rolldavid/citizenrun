@@ -205,6 +205,7 @@ describe('New York, the merged template', () => {
       ['cooperative-library-system', false],
       ['library-resources-council', false],
       ['county-public-library-system', false],
+      ['school-district-or-special-district-library', true],
     ]);
   });
 

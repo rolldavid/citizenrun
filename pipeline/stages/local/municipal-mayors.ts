@@ -107,7 +107,7 @@ export function municipalMayorTargets(input: Input, state: State) {
       r.seats !== 1 ||
       r.body_size !== (state === 'SC' ? null : 1) ||
       r.party !== null ||
-      r.partisan !== (state === 'SC' ? null : false)
+      (state === 'IA' && r.partisan !== false)
     )
       continue;
     const county = countyByCode.get(code),
@@ -199,7 +199,6 @@ export function municipalCouncilTargets(input: Input, state: State): CouncilTarg
     } else {
       if (
         r.template_key !== 'city-council-placeholder' ||
-        r.partisan !== null ||
         r.seats !== 1 ||
         !o.placeholder ||
         o.title !== city.name + ' Municipal Council'

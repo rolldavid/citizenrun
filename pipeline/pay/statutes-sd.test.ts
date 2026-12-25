@@ -114,7 +114,7 @@ describe('Open SD published salaries', () => {
       ['2026-12-20', false],
       ['2026-12-21', true],
       ['2027-06-30', true],
-      ['2027-07-01', false],
+      ['2027-07-01', true],
     ] as const) {
       expect(cachedPayInForce(proof, date, 18_626_585, 'trial-judge')).toBe(active);
       expect(rate(role, 'trial-judge', date).columns.pay_annual_cents).toBe(

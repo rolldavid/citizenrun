@@ -2,17 +2,22 @@
 # display name of each key that an official list of parties names (D-944). A key with no entry
 # under names shows the label the most official source printed for it.
 aliases:
-  democratic: [dem, democrat, democratic, voteview 100, florida democratic party]
-  republican: [rep, gop, republican, voteview 200, republican party of florida]
-  libertarian: [lib, libertarian, libertarian party of florida]
+  democratic: [d, dem, democrat, democratic, voteview 100, florida democratic party]
+  republican: [r, rep, gop, republican, voteview 200, republican party of florida]
+  libertarian: [lib, lbt, libertarian, libertarian party of florida]
   green: [gre, grn, green]
   independent:
     [
       ind,
+      indep,
       independent,
       una,
       unaffiliated,
+      unenrolled,
+      no,
+      no party affiliation,
       no party preference,
+      npa,
       npp,
       nonaffiliated,
       ip,
@@ -39,7 +44,7 @@ aliases:
   constitutional: [cst]
   country: [cou]
   d_c_statehood_green: [dcg, statehood green]
-  democratic_nonpartisan_league: [dnl, democratic-npl]
+  democratic_nonpartisan_league: [dnl, dem-npl, democratic-npl]
   democratic_farmer_labor: [dfl]
   desert_green: [dgr]
   federalist: [fed]
@@ -98,13 +103,13 @@ aliases:
   united: [uni]
   veterans: [vet]
   we_the_people: [wtp]
+  working_families: [wor, wfp, working families]
 nonpartisan:
   [
     nonpartisan,
     non-partisan,
+    non partisan,
     np,
-    npa,
-    no party affiliation,
     nne,
     none,
     n,
@@ -116,6 +121,10 @@ nonpartisan:
     unknown,
     w,
     write-in,
+    write in,
+    petitioning,
+    petitioning candidate,
+    jud,
   ]
 # Every party key the FEC's party code table names, with the name as the table prints it
 # (independent is a kind of label, never a party name).

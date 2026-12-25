@@ -34,8 +34,9 @@ import {
   byteOrder,
   dayNumber,
   isCurrentHolder,
+  proofEvidence,
 } from './output.ts';
-import type { Counts, ElectRow } from './output.ts';
+import type { Counts, DerivedFact, ElectRow } from './output.ts';
 
 type Winner = NonNullable<BResult['candidates']>[number];
 
@@ -88,11 +89,19 @@ export type HoldersOutput = {
   readonly aliases: readonly BPersonAlias[];
   readonly officeholders: readonly BOfficeholder[];
   readonly elects: readonly ElectRow[];
+  readonly partyFacts: readonly DerivedFact[];
   readonly conflicts: readonly ConflictRow[];
   readonly counts: Counts;
 };
 
 const GENERAL_KINDS: ReadonlySet<BResult['kind']> = new Set(['general', 'general_runoff']);
+const PARTY_RESULT_KINDS: ReadonlySet<BResult['kind']> = new Set([
+  'general',
+  'general_runoff',
+  'special',
+]);
+const PARTY_SINCE_WINDOW_DAYS = 120;
+const DEFAULT_PARTY_LOOKBACK_YEARS = 4;
 const UNEXPIRED_KEY = /\bunexpired\b/iu;
 
 function compareGeneralDesc(a: BResult, b: BResult): number {
@@ -329,7 +338,13 @@ function collapse(value: string): string {
   return value.trim().replace(/\s+/g, ' ');
 }
 
-function winnerPerson(slug: string, key: string, winner: Winner, dataset: string): BPerson {
+function winnerPerson(
+  slug: string,
+  key: string,
+  winner: Winner,
+  dataset: string,
+  partyProof?: FieldMetaRow,
+): BPerson {
   const sourceKey = `result:${slug}:${key}`;
   const name = collapse(winner.name);
   const parts = parseName(name, 'auto');
@@ -342,6 +357,9 @@ function winnerPerson(slug: string, key: string, winner: Winner, dataset: string
     last_name: parts.last,
     suffix: parts.suffix,
     party: winner.party,
+    ...(winner.party !== null && partyProof !== undefined
+      ? { field_meta: { party: partyProof } }
+      : {}),
     photo: null,
     website: null,
     roster_only: false,
@@ -400,6 +418,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
   const aliases = new Map<string, BPersonAlias>();
   const officeholders = new Map<string, BOfficeholder>();
   const elects = new Map<string, ElectRow>();
+  const partyFactsByPerson = new Map<string, DerivedFact | null>();
   const conflicts: ConflictRow[] = [];
 
   const idaho = input.idaho
@@ -551,7 +570,83 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         }
       }
 
+      // Copy a certified winner's party (with its source) to a sourced directory holder of the
+      // exact same name and office whose party is empty (fill only, never overwrite), looking back
+      // across all active-term elections including runoffs, specials, and unexpired contests.
+      const fillSourcedHolderParties = (): void => {
+        if (sourced.length === 0 || office.partisan === false) return;
+        const lookbackYears = office.term_years ?? DEFAULT_PARTY_LOOKBACK_YEARS;
+        const partyResults = results
+          .filter(
+            (r) =>
+              r.certified &&
+              r.party === null &&
+              r.election_date <= input.today &&
+              addYears(r.election_date, lookbackYears) > input.today &&
+              (PARTY_RESULT_KINDS.has(r.kind) ||
+                isOutrightPrimaryWinner(r, officeState, electionsByKey)),
+          )
+          .sort(compareGeneralDesc);
+        if (partyResults.length === 0) return;
+        for (const holder of sourced) {
+          const person = input.people.get(holder.person_key);
+          if (person === undefined || person.party !== null) continue;
+          const readings = personReadings(person);
+          if (readings.length === 0) continue;
+          const matches: { readonly party: string; readonly proof: FieldMetaRow }[] = [];
+          for (const result of partyResults) {
+            if (
+              holder.since !== null &&
+              result.election_date < addDays(holder.since, -PARTY_SINCE_WINDOW_DAYS)
+            ) {
+              continue;
+            }
+            const resCheckedAt = result.checked_at ?? input.resultsCheckedAt;
+            for (const candidate of result.candidates ?? []) {
+              if (!candidate.winner || candidate.party === null) continue;
+              const wReadings = winnerReadings(candidate);
+              if (wReadings.length === 0 || !wReadings.some((k) => readings.includes(k))) continue;
+              matches.push({
+                party: candidate.party,
+                proof: {
+                  source_url: result.source_url,
+                  quote: winnerQuote(candidate),
+                  confidence: 'low',
+                  checked_at: resCheckedAt,
+                  derived: { rule: 'result_winner', inputs: [result.source_key] },
+                },
+              });
+            }
+            if (matches.length > 0) break;
+          }
+          if (matches.length === 0) continue;
+          const distinctParties = new Set(matches.map((m) => m.party));
+          if (distinctParties.size !== 1) continue;
+          const chosenMatch = matches[0];
+          if (chosenMatch === undefined) continue;
+          const prior = partyFactsByPerson.get(person.source_key);
+          if (prior === null) continue;
+          if (prior !== undefined) {
+            if (prior.value !== chosenMatch.party) {
+              partyFactsByPerson.set(person.source_key, null);
+            }
+            continue;
+          }
+          partyFactsByPerson.set(person.source_key, {
+            table: 'people',
+            key: person.source_key,
+            field: 'party',
+            value: chosenMatch.party,
+            evidence: proofEvidence(chosenMatch.party, chosenMatch.proof),
+            origin: 's10-derive',
+            meta: chosenMatch.proof,
+          });
+          bump(counts, 'derived_holder_party_filled');
+        }
+      };
+
       if (seatedCohorts.length === 0) {
+        fillSourcedHolderParties();
         if (
           termUnknown !== null &&
           sourced.length === 0 &&
@@ -627,14 +722,6 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           bump(counts, 'winner_unnamed');
           continue;
         }
-        const person = winnerPerson(office.slug, key, winner, input.datasetOf(sourceResult));
-        const personAliases = aliasesOf(person);
-        if (personAliases.some((alias) => looksPersonal(alias.alias))) {
-          bump(counts, 'winner_unnamed');
-          continue;
-        }
-        const holderKey = `${office.slug}|${person.source_key}|`;
-        if (officeholders.has(holderKey)) continue;
         const entryCheckedAt = sourceResult.checked_at ?? input.resultsCheckedAt;
         const proof: FieldMetaRow = {
           source_url: sourceResult.source_url,
@@ -651,6 +738,20 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             : {}),
           derived: { rule: 'result_winner', inputs: [sourceResult.source_key] },
         };
+        const person = winnerPerson(
+          office.slug,
+          key,
+          winner,
+          input.datasetOf(sourceResult),
+          winner.party !== null ? proof : undefined,
+        );
+        const personAliases = aliasesOf(person);
+        if (personAliases.some((alias) => looksPersonal(alias.alias))) {
+          bump(counts, 'winner_unnamed');
+          continue;
+        }
+        const holderKey = `${office.slug}|${person.source_key}|`;
+        if (officeholders.has(holderKey)) continue;
         people.set(person.source_key, person);
         for (const alias of personAliases) aliases.set(alias.source_key, alias);
         officeholders.set(
@@ -682,7 +783,77 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       continue;
     }
 
-    // Sourced holder stays when replacement criteria are not met; log disagreement if winner differs.
+    // Sourced holder stays when replacement criteria are not met: fill empty party for any exact
+    // name match against active-term certified winners, then log disagreement if winner differs.
+    if (office.partisan !== false) {
+      const lookbackYears = office.term_years ?? DEFAULT_PARTY_LOOKBACK_YEARS;
+      const partyResults = results
+        .filter(
+          (r) =>
+            r.certified &&
+            r.party === null &&
+            r.election_date <= input.today &&
+            addYears(r.election_date, lookbackYears) > input.today &&
+            (PARTY_RESULT_KINDS.has(r.kind) ||
+              isOutrightPrimaryWinner(r, officeState, electionsByKey)),
+        )
+        .sort(compareGeneralDesc);
+      for (const holder of sourced) {
+        const person = input.people.get(holder.person_key);
+        if (person === undefined || person.party !== null) continue;
+        const readings = personReadings(person);
+        if (readings.length === 0) continue;
+        const matches: { readonly party: string; readonly proof: FieldMetaRow }[] = [];
+        for (const result of partyResults) {
+          if (
+            holder.since !== null &&
+            result.election_date < addDays(holder.since, -PARTY_SINCE_WINDOW_DAYS)
+          ) {
+            continue;
+          }
+          const resCheckedAt = result.checked_at ?? input.resultsCheckedAt;
+          for (const candidate of result.candidates ?? []) {
+            if (!candidate.winner || candidate.party === null) continue;
+            const wReadings = winnerReadings(candidate);
+            if (wReadings.length === 0 || !wReadings.some((k) => readings.includes(k))) continue;
+            matches.push({
+              party: candidate.party,
+              proof: {
+                source_url: result.source_url,
+                quote: winnerQuote(candidate),
+                confidence: 'low',
+                checked_at: resCheckedAt,
+                derived: { rule: 'result_winner', inputs: [result.source_key] },
+              },
+            });
+          }
+          if (matches.length > 0) break;
+        }
+        if (matches.length === 0) continue;
+        const distinctParties = new Set(matches.map((m) => m.party));
+        if (distinctParties.size !== 1) continue;
+        const chosenMatch = matches[0];
+        if (chosenMatch === undefined) continue;
+        const prior = partyFactsByPerson.get(person.source_key);
+        if (prior === null) continue;
+        if (prior !== undefined) {
+          if (prior.value !== chosenMatch.party) {
+            partyFactsByPerson.set(person.source_key, null);
+          }
+          continue;
+        }
+        partyFactsByPerson.set(person.source_key, {
+          table: 'people',
+          key: person.source_key,
+          field: 'party',
+          value: chosenMatch.party,
+          evidence: proofEvidence(chosenMatch.party, chosenMatch.proof),
+          origin: 's10-derive',
+          meta: chosenMatch.proof,
+        });
+        bump(counts, 'derived_holder_party_filled');
+      }
+    }
     const winners = (general.candidates ?? []).filter((candidate) => candidate.winner);
     const older = sourced
       .filter((holder) => holder.since === null || holder.since < general.election_date)
@@ -736,6 +907,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         `${b.office_key}|${b.person_key}|${b.result_key}`,
       ),
     ),
+    partyFacts: [...partyFactsByPerson.values()]
+      .filter((fact): fact is DerivedFact => fact !== null)
+      .sort((a, b) => byteOrder(a.key, b.key)),
     conflicts,
     counts,
   };

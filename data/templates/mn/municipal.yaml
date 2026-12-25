@@ -376,7 +376,11 @@ government_types:
         term_limit_terms: null
         schedule: mn_muni_city_charter
         track_set: mn_muni_no_primary
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. § 200.02 subd. 28'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -420,7 +424,11 @@ government_types:
         term_limit_terms: null
         schedule: mn_muni_city_charter
         track_set: mn_muni_no_primary
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. § 200.02 subd. 28'
         powers:
           - power: 'zoning-land-use'
             relevance: 3

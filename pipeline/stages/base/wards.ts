@@ -4,6 +4,7 @@
 // 10,000 or more whose council is elected by district or ward, largest first; ward-discover.ts):
 // the stage loads every registered layer, with no limit a state.
 import { BGeometrySchema } from '@citizenrun/shared';
+import { boundaryStateFips, boundaryUnitGeoid } from '../../lib/data-files.ts';
 import type { BoundarySource } from '../../lib/data-files.ts';
 import { geomHash, multiPolygonToWkb, toHex } from '../../lib/wkb.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -47,67 +48,37 @@ export function kebab(label: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-/** The entries whose place lies in the state (its GEOID begins with the state's FIPS code). */
+/** Legal/Statistical Area Description codes for county governing districts in Census cousub. */
+const COUSUB_DISTRICT_LSADS: ReadonlySet<string> = new Set(['27', '28']);
+
+/** The entries whose place, county, school district, or state matches the state's FIPS code. */
 export function wardEntriesForState(
   entries: readonly BoundarySource[],
   stateFips: string,
 ): BoundarySource[] {
-  return entries.filter((entry) => entry.place_geoid.startsWith(stateFips));
+  return entries.filter((entry) => boundaryStateFips(entry) === stateFips);
 }
 
-/**
- * One layer's districts from its GeoJSON: every feature needs a label in `label_field`, and no two
- * labels may share a kebab form. Throws nothing for a bad layer: it returns the reason instead.
- */
-export async function wardLayerDistricts(
-  json: object,
-  entry: BoundarySource,
-  ctx: { jurisdictionKey: string; stateFips: string; mask: MultiPolygonCoords },
+function applyLabelPrefix(raw: string, prefix: string): string {
+  const trimmed = raw.trim();
+  if (prefix === '' || trimmed === '') return trimmed;
+  return trimmed.toLowerCase().startsWith(prefix.toLowerCase()) ? trimmed : `${prefix}${trimmed}`;
+}
+
+async function toWardDistricts(
+  keyed: readonly { key: string; jurisdictionKey: string; feature: LayerFeature }[],
+  layerKey: string,
+  ctx: { stateFips: string; mask: MultiPolygonCoords },
 ): Promise<{ districts: WardDistrict[] } | WardFailure> {
-  let read: { features: LayerFeature[]; invalid: string[] };
-  try {
-    read = await readGeoJsonLayer(json, {
-      layer: entry.key,
-      fields: { id: entry.label_field, name: entry.label_field },
-    });
-  } catch (error) {
-    if (error instanceof LayerFieldError) {
-      return { layer: entry.key, reason: 'a feature has no label' };
-    }
-    throw error;
-  }
-  if (read.invalid.length > 0) {
-    return { layer: entry.key, reason: 'a feature has no valid polygon' };
-  }
-  if (read.features.length === 0) {
-    return { layer: entry.key, reason: 'the layer has no feature' };
-  }
-  const prefix = entry.label_prefix ?? '';
-  const byKebab = new Map<string, LayerFeature>();
-  for (const raw of read.features) {
-    const feature = prefix === '' ? raw : { ...raw, namelsad: `${prefix}${raw.namelsad.trim()}` };
-    const label = kebab(feature.namelsad);
-    if (label === '') {
-      return { layer: entry.key, reason: 'a feature has no label' };
-    }
-    if (byKebab.has(label)) {
-      return { layer: entry.key, reason: 'two features share a label' };
-    }
-    byKebab.set(label, feature);
-  }
-  const keyed = [...byKebab].map(([label, feature]) => ({
-    key: `ward:${entry.place_geoid}:${label}`,
-    feature: { ...feature, geoid: `ward:${entry.place_geoid}:${label}` },
-  }));
   const clipped = await displayLayer(
     keyed.map(({ feature }) => feature),
     ctx.mask,
   );
   const districts: WardDistrict[] = [];
-  for (const { key, feature } of keyed) {
+  for (const { key, jurisdictionKey, feature } of keyed) {
     const display = clipped.get(key) ?? null;
     if (display === null) {
-      return { layer: entry.key, reason: 'a feature lies outside the land' };
+      return { layer: layerKey, reason: 'a feature lies outside the land' };
     }
     const shifted = shiftForAlaska(display, ctx.stateFips);
     const outline = outlineFor(shifted);
@@ -115,7 +86,7 @@ export async function wardLayerDistricts(
     const lookupWkbHex = toHex(wkb);
     districts.push({
       key,
-      jurisdictionKey: ctx.jurisdictionKey,
+      jurisdictionKey,
       name: feature.namelsad,
       lookupWkbHex,
       display,
@@ -135,9 +106,212 @@ export async function wardLayerDistricts(
 }
 
 /**
- * Every registered layer of the state's places: downloaded through the fetcher (`api` class) into
- * `datasets/ward-layers/<retrieved_on>/<key>.geojson`, then read. A layer that fails is logged and
- * counted and leaves the other layers and the state's run alone.
+ * One single-unit layer's districts from its GeoJSON: every feature needs a label in `label_field`,
+ * and no two labels may share a kebab form (after any optional `dissolve_field` merge).
+ * Throws nothing for a bad layer: it returns the reason instead.
+ */
+export async function wardLayerDistricts(
+  json: object,
+  entry: BoundarySource,
+  ctx: { jurisdictionKey: string; stateFips: string; mask: MultiPolygonCoords },
+): Promise<{ districts: WardDistrict[] } | WardFailure> {
+  const unitGeoid = boundaryUnitGeoid(entry);
+  if (unitGeoid === null) {
+    return { layer: entry.key, reason: 'multi-unit layer requires unitOwners' };
+  }
+  let read: { features: LayerFeature[]; invalid: string[] };
+  try {
+    read = await readGeoJsonLayer(json, {
+      layer: entry.key,
+      fields: { id: entry.label_field, name: entry.label_field },
+      ...(entry.dissolve_field === undefined ? {} : { dissolveFields: [entry.dissolve_field] }),
+    });
+  } catch (error) {
+    if (error instanceof LayerFieldError) {
+      return { layer: entry.key, reason: 'a feature has no label' };
+    }
+    throw error;
+  }
+  if (read.invalid.length > 0) {
+    return { layer: entry.key, reason: 'a feature has no valid polygon' };
+  }
+  if (read.features.length === 0) {
+    return { layer: entry.key, reason: 'the layer has no feature' };
+  }
+  const prefix = entry.label_prefix ?? '';
+  const byKebab = new Map<string, LayerFeature>();
+  for (const raw of read.features) {
+    const feature = { ...raw, namelsad: applyLabelPrefix(raw.namelsad, prefix) };
+    const label = kebab(feature.namelsad);
+    if (label === '') {
+      return { layer: entry.key, reason: 'a feature has no label' };
+    }
+    if (byKebab.has(label)) {
+      return { layer: entry.key, reason: 'two features share a label' };
+    }
+    byKebab.set(label, feature);
+  }
+  const keyed = [...byKebab].map(([label, feature]) => ({
+    key: `ward:${unitGeoid}:${label}`,
+    jurisdictionKey: ctx.jurisdictionKey,
+    feature: { ...feature, geoid: `ward:${unitGeoid}:${label}` },
+  }));
+  return toWardDistricts(keyed, entry.key, ctx);
+}
+
+/**
+ * Multi-unit GeoJSON layer (one statewide file covering many counties, cities, or school districts
+ * keyed by `unit_field`). Units listed in `exclude_geoids` or not in `unitOwners` are skipped.
+ */
+export async function multiUnitWardLayerDistricts(
+  json: object,
+  entry: BoundarySource,
+  ctx: {
+    unitOwners: ReadonlyMap<string, string>;
+    stateFips: string;
+    mask: MultiPolygonCoords;
+  },
+): Promise<{ districts: WardDistrict[] } | WardFailure> {
+  if (entry.unit_field === undefined) {
+    return { layer: entry.key, reason: 'multi-unit layer has no unit_field' };
+  }
+  const dissolveFields =
+    entry.dissolve_field === undefined ? undefined : [entry.unit_field, entry.dissolve_field];
+  let read: { features: LayerFeature[]; invalid: string[] };
+  try {
+    read = await readGeoJsonLayer(json, {
+      layer: entry.key,
+      fields: { id: entry.unit_field, name: entry.label_field },
+      ...(dissolveFields === undefined ? {} : { dissolveFields }),
+    });
+  } catch (error) {
+    if (error instanceof LayerFieldError) {
+      return { layer: entry.key, reason: 'a feature has no label' };
+    }
+    throw error;
+  }
+  if (read.invalid.length > 0) {
+    return { layer: entry.key, reason: 'a feature has no valid polygon' };
+  }
+  if (read.features.length === 0) {
+    return { layer: entry.key, reason: 'the layer has no feature' };
+  }
+  const excluded = new Set(entry.exclude_geoids ?? []);
+  const prefix = entry.label_prefix ?? '';
+  const byUnit = new Map<string, Map<string, LayerFeature>>();
+  for (const raw of read.features) {
+    const unitGeoid = raw.geoid.trim();
+    if (excluded.has(unitGeoid) || !ctx.unitOwners.has(unitGeoid)) continue;
+    const feature = { ...raw, namelsad: applyLabelPrefix(raw.namelsad, prefix) };
+    const label = kebab(feature.namelsad);
+    if (label === '') {
+      return { layer: entry.key, reason: 'a feature has no label' };
+    }
+    let unitLabels = byUnit.get(unitGeoid);
+    if (unitLabels === undefined) {
+      unitLabels = new Map();
+      byUnit.set(unitGeoid, unitLabels);
+    }
+    if (unitLabels.has(label)) {
+      return { layer: entry.key, reason: 'two features share a label' };
+    }
+    unitLabels.set(label, feature);
+  }
+  const keyed: { key: string; jurisdictionKey: string; feature: LayerFeature }[] = [];
+  for (const [unitGeoid, labels] of byUnit) {
+    const jurisdictionKey = ctx.unitOwners.get(unitGeoid);
+    if (jurisdictionKey === undefined) continue;
+    for (const [label, feature] of labels) {
+      const key = `ward:${unitGeoid}:${label}`;
+      keyed.push({ key, jurisdictionKey, feature: { ...feature, geoid: key } });
+    }
+  }
+  if (keyed.length === 0) {
+    return { layer: entry.key, reason: 'no loaded unit matched the layer' };
+  }
+  return toWardDistricts(keyed, entry.key, ctx);
+}
+
+function cousubCountyGeoid(feature: LayerFeature): string | null {
+  const stateFp = feature.properties['STATEFP'];
+  const countyFp = feature.properties['COUNTYFP'];
+  if (typeof stateFp === 'string' && typeof countyFp === 'string') {
+    const joined = `${stateFp}${countyFp}`;
+    if (/^\d{5}$/u.test(joined)) return joined;
+  }
+  return /^\d{10}$/u.test(feature.geoid) ? feature.geoid.slice(0, 5) : null;
+}
+
+function cousubDistrictLabel(feature: LayerFeature, entry: BoundarySource): string {
+  const raw =
+    feature.properties[entry.label_field] ??
+    feature.properties['BASENAME'] ??
+    feature.properties['NAME'] ??
+    feature.namelsad;
+  const text = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? raw : '';
+  return applyLabelPrefix(text, entry.label_prefix ?? '');
+}
+
+/**
+ * County board districts taken from the Census TIGER `cousub` layer already loaded for the state
+ * (features with LSAD/LSADC 27 or 28).
+ */
+export async function cousubWardDistricts(
+  cousubFeatures: readonly LayerFeature[],
+  entry: BoundarySource,
+  ctx: {
+    countyOwners: ReadonlyMap<string, string>;
+    stateFips: string;
+    mask: MultiPolygonCoords;
+  },
+): Promise<{ districts: WardDistrict[] } | WardFailure> {
+  const excluded = new Set(entry.exclude_geoids ?? []);
+  const byCounty = new Map<string, Map<string, LayerFeature>>();
+  for (const raw of cousubFeatures) {
+    const lsad = String(raw.properties['LSAD'] ?? raw.properties['LSADC'] ?? '').trim();
+    if (!COUSUB_DISTRICT_LSADS.has(lsad)) continue;
+    const countyGeoid = cousubCountyGeoid(raw);
+    if (
+      countyGeoid === null ||
+      !countyGeoid.startsWith(ctx.stateFips) ||
+      excluded.has(countyGeoid) ||
+      !ctx.countyOwners.has(countyGeoid)
+    ) {
+      continue;
+    }
+    const name = cousubDistrictLabel(raw, entry);
+    const label = kebab(name);
+    if (label === '') continue;
+    let labels = byCounty.get(countyGeoid);
+    if (labels === undefined) {
+      labels = new Map();
+      byCounty.set(countyGeoid, labels);
+    }
+    if (labels.has(label)) {
+      return { layer: entry.key, reason: 'two features share a label' };
+    }
+    labels.set(label, { ...raw, namelsad: name });
+  }
+  const keyed: { key: string; jurisdictionKey: string; feature: LayerFeature }[] = [];
+  for (const [countyGeoid, labels] of byCounty) {
+    const jurisdictionKey = ctx.countyOwners.get(countyGeoid);
+    if (jurisdictionKey === undefined) continue;
+    for (const [label, feature] of labels) {
+      const key = `ward:${countyGeoid}:${label}`;
+      keyed.push({ key, jurisdictionKey, feature: { ...feature, geoid: key } });
+    }
+  }
+  if (keyed.length === 0) {
+    return { layer: entry.key, reason: 'no matching cousub districts found' };
+  }
+  return toWardDistricts(keyed, entry.key, ctx);
+}
+
+/**
+ * Every registered layer of the state's places, counties, or school districts: downloaded through
+ * the fetcher (`api` class) into `datasets/ward-layers/<retrieved_on>/<key>.geojson`, or read from
+ * the already-downloaded Census `cousub` layer. A layer that fails is logged and counted and leaves
+ * the other layers and the state's run alone.
  */
 export async function buildWardDistricts(
   ctx: RunContext,
@@ -146,20 +320,56 @@ export async function buildWardDistricts(
     stateFips: string;
     /** The jurisdiction key of the unit joined to each place GEOID. */
     placeOwners: ReadonlyMap<string, string>;
+    /** The jurisdiction key of the unit joined to each 5-digit county GEOID. */
+    countyOwners?: ReadonlyMap<string, string>;
+    /** The jurisdiction key of the unit joined to each 7-digit school district GEOID. */
+    schoolOwners?: ReadonlyMap<string, string>;
+    /** The state's already-loaded Census TIGER `cousub` features. */
+    cousubFeatures?: readonly LayerFeature[];
     mask: MultiPolygonCoords;
   },
 ): Promise<{ districts: WardDistrict[]; failures: WardFailure[] }> {
   const districts: WardDistrict[] = [];
   const failures: WardFailure[] = [];
+  const countyOwners = input.countyOwners ?? new Map<string, string>();
+  const schoolOwners = input.schoolOwners ?? new Map<string, string>();
+  const allUnitOwners = new Map<string, string>([
+    ...input.placeOwners,
+    ...countyOwners,
+    ...schoolOwners,
+  ]);
   for (const entry of wardEntriesForState(input.entries, input.stateFips)) {
     const fail = (reason: string) => {
       failures.push({ layer: entry.key, reason });
       ctx.log.warn('wards.layer_failed', { layer: entry.key, reason });
     };
-    const jurisdictionKey = input.placeOwners.get(entry.place_geoid);
-    if (jurisdictionKey === undefined) {
-      fail('no loaded unit is joined to the place');
+    if (entry.format === 'tiger_cousub') {
+      const result = await cousubWardDistricts(input.cousubFeatures ?? [], entry, {
+        countyOwners,
+        stateFips: input.stateFips,
+        mask: input.mask,
+      });
+      if ('reason' in result) {
+        fail(result.reason);
+        continue;
+      }
+      appendAll(districts, result.districts);
       continue;
+    }
+    const singleGeoid = boundaryUnitGeoid(entry);
+    let jurisdictionKey: string | undefined;
+    if (singleGeoid !== null) {
+      const owners =
+        entry.county_geoid !== undefined
+          ? countyOwners
+          : entry.school_geoid !== undefined
+            ? schoolOwners
+            : input.placeOwners;
+      jurisdictionKey = owners.get(singleGeoid);
+      if (jurisdictionKey === undefined) {
+        fail('no loaded unit is joined to the place');
+        continue;
+      }
     }
     const file = await ensureDatasetFile(ctx, {
       dataset: WARD_DATASET,
@@ -189,11 +399,18 @@ export async function buildWardDistricts(
       fail('the layer is not a GeoJSON object');
       continue;
     }
-    const result = await wardLayerDistricts(json, entry, {
-      jurisdictionKey,
-      stateFips: input.stateFips,
-      mask: input.mask,
-    });
+    const result =
+      jurisdictionKey !== undefined
+        ? await wardLayerDistricts(json, entry, {
+            jurisdictionKey,
+            stateFips: input.stateFips,
+            mask: input.mask,
+          })
+        : await multiUnitWardLayerDistricts(json, entry, {
+            unitOwners: allUnitOwners,
+            stateFips: input.stateFips,
+            mask: input.mask,
+          });
     if ('reason' in result) {
       fail(result.reason);
       continue;

@@ -56,13 +56,13 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-77
-            quote: 'the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.'
-            citation: 'MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.'
+            quote: the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.
+            citation: MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-801
-            quote: 'may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.'
-            citation: 'MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.'
+            quote: may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.
+            citation: MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.
         pay:
           local: true
         pay_range: null
@@ -118,18 +118,18 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-77
-            quote: 'the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.'
-            citation: 'MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.'
+            quote: the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.
+            citation: MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-801
-            quote: 'may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.'
-            citation: 'MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.'
+            quote: may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.
+            citation: MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.
           - power: election-administration
             relevance: 3
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-761
-            quote: 'the clerk must immediately determine if the applicant is registered to vote in that city or township'
-            citation: 'MCL 168.761(1). The clerk checks registration on absent voter applications.'
+            quote: the clerk must immediately determine if the applicant is registered to vote in that city or township
+            citation: MCL 168.761(1). The clerk checks registration on absent voter applications.
         pay:
           local: true
         pay_range: null
@@ -185,13 +185,13 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-77
-            quote: 'the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.'
-            citation: 'MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.'
+            quote: the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.
+            citation: MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-801
-            quote: 'may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.'
-            citation: 'MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.'
+            quote: may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.
+            citation: MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.
         pay:
           local: true
         pay_range: null
@@ -254,19 +254,19 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-77
-            quote: 'the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.'
-            citation: 'MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.'
+            quote: the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.
+            citation: MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-801
-            quote: 'may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.'
-            citation: 'MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.'
+            quote: may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.
+            citation: MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.
         pay:
           local: true
           set_by: township_board
-          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-95'
-          quote: 'are entitled to the salary as determined by resolution adopted by the township board at least 30 days prior to the annual meeting'
-          citation: 'MCL 41.95(1)'
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-95
+          quote: are entitled to the salary as determined by resolution adopted by the township board at least 30 days prior to the annual meeting
+          citation: MCL 41.95(1)
         pay_range: null
         benefits: null
         eligibility:
@@ -327,13 +327,13 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-77
-            quote: 'the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.'
-            citation: 'MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.'
+            quote: the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.
+            citation: MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-801
-            quote: 'may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.'
-            citation: 'MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.'
+            quote: may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.
+            citation: MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.
         pay:
           local: true
         pay_range: null
@@ -399,21 +399,21 @@ government_types:
           quote: A candidate for nomination to an elective city office shall file with the City Clerk a non-partisan nominating petition consisting of one (1) or more petition forms.
           citation: Detroit City Charter, sec. 3-109
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 2
-            source_url: 'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf'
-            quote: 'Within seven (7) days of its receipt, the Mayor shall return the ordinance or resolution to the City Clerk with or without approval, or with a veto and a written statement explaining the veto.'
-            citation: 'Detroit City Charter, sec. 4-117'
-          - power: 'police-jail-budget'
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: Within seven (7) days of its receipt, the Mayor shall return the ordinance or resolution to the City Clerk with or without approval, or with a veto and a written statement explaining the veto.
+            citation: Detroit City Charter, sec. 4-117
+          - power: police-jail-budget
             relevance: 2
-            source_url: 'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf'
-            quote: "All appropriations to each agency shall be made in lump sums to the agency's specific programs, services or activities, or to additional classes as the Mayor may recommend in the proposed budget, subject to amendment by deletion, addition or substitution by the City Council."
-            citation: 'Detroit City Charter, sec. 8-205'
-          - power: 'public-employee-bargaining'
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: All appropriations to each agency shall be made in lump sums to the agency's specific programs, services or activities, or to additional classes as the Mayor may recommend in the proposed budget, subject to amendment by deletion, addition or substitution by the City Council.
+            citation: Detroit City Charter, sec. 8-205
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf'
-            quote: 'The Labor Relations Division shall act for the City under the direction of the Mayor, in the negotiation and administration of collective bargaining contracts.'
-            citation: 'Detroit City Charter, sec. 6-408'
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: The Labor Relations Division shall act for the City under the direction of the Mayor, in the negotiation and administration of collective bargaining contracts.
+            citation: Detroit City Charter, sec. 6-408
         pay:
           local: true
         pay_range: null
@@ -478,41 +478,41 @@ government_types:
           quote: A candidate for nomination to an elective city office shall file with the City Clerk a non-partisan nominating petition consisting of one (1) or more petition forms.
           citation: Detroit City Charter, sec. 3-109
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401'
-            quote: 'After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.'
-            citation: 'MCL 125.3401(5)'
-          - power: 'property-tax-levy'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401
+            quote: After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.
+            citation: MCL 125.3401(5)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436'
-            quote: 'The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.'
-            citation: 'MCL 141.436(6)'
-          - power: 'tax-abatements'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436
+            quote: The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.
+            citation: MCL 141.436(6)
+          - power: tax-abatements
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
             quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
-            citation: 'MCL 207.559(2)'
-          - power: 'police-jail-budget'
+            citation: MCL 207.559(2)
+          - power: police-jail-budget
             relevance: 2
-            source_url: 'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf'
-            quote: "All appropriations to each agency shall be made in lump sums to the agency's specific programs, services or activities, or to additional classes as the Mayor may recommend in the proposed budget, subject to amendment by deletion, addition or substitution by the City Council."
-            citation: 'Detroit City Charter, sec. 8-205'
-          - power: 'public-employee-bargaining'
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: All appropriations to each agency shall be made in lump sums to the agency's specific programs, services or activities, or to additional classes as the Mayor may recommend in the proposed budget, subject to amendment by deletion, addition or substitution by the City Council.
+            citation: Detroit City Charter, sec. 8-205
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf'
-            quote: 'The City Council must ratify any collective bargaining contract agreed to between the City and the respective union before it becomes effective.'
-            citation: 'Detroit City Charter, sec. 6-408'
-          - power: 'election-administration'
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: The City Council must ratify any collective bargaining contract agreed to between the City and the respective union before it becomes effective.
+            citation: Detroit City Charter, sec. 6-408
+          - power: election-administration
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662'
-            quote: 'The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day'
-            citation: 'MCL 168.662(1)'
-          - power: 'public-fund-investment'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662
+            quote: The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day
+            citation: MCL 168.662(1)
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
             quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
-            citation: 'MCL 129.91(1)'
+            citation: MCL 129.91(1)
         pay:
           local: true
         pay_range: null
@@ -577,41 +577,41 @@ government_types:
           quote: A candidate for nomination to an elective city office shall file with the City Clerk a non-partisan nominating petition consisting of one (1) or more petition forms.
           citation: Detroit City Charter, sec. 3-109
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401'
-            quote: 'After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.'
-            citation: 'MCL 125.3401(5)'
-          - power: 'property-tax-levy'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401
+            quote: After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.
+            citation: MCL 125.3401(5)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436'
-            quote: 'The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.'
-            citation: 'MCL 141.436(6)'
-          - power: 'tax-abatements'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436
+            quote: The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.
+            citation: MCL 141.436(6)
+          - power: tax-abatements
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
             quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
-            citation: 'MCL 207.559(2)'
-          - power: 'police-jail-budget'
+            citation: MCL 207.559(2)
+          - power: police-jail-budget
             relevance: 2
-            source_url: 'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf'
-            quote: "All appropriations to each agency shall be made in lump sums to the agency's specific programs, services or activities, or to additional classes as the Mayor may recommend in the proposed budget, subject to amendment by deletion, addition or substitution by the City Council."
-            citation: 'Detroit City Charter, sec. 8-205'
-          - power: 'public-employee-bargaining'
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: All appropriations to each agency shall be made in lump sums to the agency's specific programs, services or activities, or to additional classes as the Mayor may recommend in the proposed budget, subject to amendment by deletion, addition or substitution by the City Council.
+            citation: Detroit City Charter, sec. 8-205
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf'
-            quote: 'The City Council must ratify any collective bargaining contract agreed to between the City and the respective union before it becomes effective.'
-            citation: 'Detroit City Charter, sec. 6-408'
-          - power: 'election-administration'
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: The City Council must ratify any collective bargaining contract agreed to between the City and the respective union before it becomes effective.
+            citation: Detroit City Charter, sec. 6-408
+          - power: election-administration
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662'
-            quote: 'The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day'
-            citation: 'MCL 168.662(1)'
-          - power: 'public-fund-investment'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662
+            quote: The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day
+            citation: MCL 168.662(1)
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
             quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
-            citation: 'MCL 129.91(1)'
+            citation: MCL 129.91(1)
         pay:
           local: true
         pay_range: null
@@ -677,16 +677,16 @@ government_types:
           quote: A candidate for nomination to an elective city office shall file with the City Clerk a non-partisan nominating petition consisting of one (1) or more petition forms.
           citation: Detroit City Charter, sec. 3-109
         powers:
-          - power: 'election-administration'
+          - power: election-administration
             relevance: 2
-            source_url: 'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf'
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
             quote: 'The Department of Elections is headed by the Election Commission composed of: 1. The City Clerk, who is Chairperson; 2. The President of the City Council; and 3. The Corporation Counsel.'
-            citation: 'Detroit City Charter, sec. 3-102'
-          - power: 'poll-worker-appointments'
+            citation: Detroit City Charter, sec. 3-102
+          - power: poll-worker-appointments
             relevance: 2
-            source_url: 'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf'
-            quote: 'The Election Commission has general supervision of all elections in the City and may hire assistants, inspectors, and other election personnel.'
-            citation: 'Detroit City Charter, sec. 3-103'
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: The Election Commission has general supervision of all elections in the City and may hire assistants, inspectors, and other election personnel.
+            citation: Detroit City Charter, sec. 3-103
         pay:
           local: true
         pay_range: null
@@ -751,11 +751,11 @@ government_types:
           quote: A candidate for nomination to an elective city office shall file with the City Clerk a non-partisan nominating petition consisting of one (1) or more petition forms.
           citation: Detroit City Charter, sec. 3-109
         powers:
-          - power: 'police-jail-budget'
+          - power: police-jail-budget
             relevance: 2
-            source_url: 'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf'
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
             quote: 'The Board shall: 1. In consultation with the Chief of Police, and with the approval of the Mayor establish policies, rules and regulations; 2. Review and approve the departmental budget before its submission to the Mayor;'
-            citation: 'Detroit City Charter, sec. 7-803'
+            citation: Detroit City Charter, sec. 7-803
         pay:
           local: true
         pay_range: null
@@ -805,31 +805,31 @@ government_types:
         track_set: mi_muni_city_even_nonpartisan
         partisan: null
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401'
-            quote: 'After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.'
-            citation: 'MCL 125.3401(5)'
-          - power: 'property-tax-levy'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401
+            quote: After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.
+            citation: MCL 125.3401(5)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436'
-            quote: 'The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.'
-            citation: 'MCL 141.436(6)'
-          - power: 'tax-abatements'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436
+            quote: The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.
+            citation: MCL 141.436(6)
+          - power: tax-abatements
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
             quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
-            citation: 'MCL 207.559(2)'
-          - power: 'election-administration'
+            citation: MCL 207.559(2)
+          - power: election-administration
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662'
-            quote: 'The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day'
-            citation: 'MCL 168.662(1)'
-          - power: 'public-fund-investment'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662
+            quote: The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day
+            citation: MCL 168.662(1)
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
             quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
-            citation: 'MCL 129.91(1)'
+            citation: MCL 129.91(1)
         pay:
           local: true
         pay_range: null
@@ -864,31 +864,31 @@ government_types:
         track_set: mi_muni_city_even_nonpartisan
         partisan: null
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401'
-            quote: 'After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.'
-            citation: 'MCL 125.3401(5)'
-          - power: 'property-tax-levy'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401
+            quote: After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.
+            citation: MCL 125.3401(5)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436'
-            quote: 'The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.'
-            citation: 'MCL 141.436(6)'
-          - power: 'tax-abatements'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436
+            quote: The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.
+            citation: MCL 141.436(6)
+          - power: tax-abatements
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
             quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
-            citation: 'MCL 207.559(2)'
-          - power: 'election-administration'
+            citation: MCL 207.559(2)
+          - power: election-administration
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662'
-            quote: 'The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day'
-            citation: 'MCL 168.662(1)'
-          - power: 'public-fund-investment'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662
+            quote: The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day
+            citation: MCL 168.662(1)
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
             quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
-            citation: 'MCL 129.91(1)'
+            citation: MCL 129.91(1)
         pay:
           local: true
         pay_range: null
@@ -923,31 +923,31 @@ government_types:
         track_set: mi_muni_city_even_nonpartisan
         partisan: null
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401'
-            quote: 'After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.'
-            citation: 'MCL 125.3401(5)'
-          - power: 'property-tax-levy'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401
+            quote: After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.
+            citation: MCL 125.3401(5)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436'
-            quote: 'The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.'
-            citation: 'MCL 141.436(6)'
-          - power: 'tax-abatements'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436
+            quote: The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.
+            citation: MCL 141.436(6)
+          - power: tax-abatements
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
             quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
-            citation: 'MCL 207.559(2)'
-          - power: 'election-administration'
+            citation: MCL 207.559(2)
+          - power: election-administration
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662'
-            quote: 'The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day'
-            citation: 'MCL 168.662(1)'
-          - power: 'public-fund-investment'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662
+            quote: The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day
+            citation: MCL 168.662(1)
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
             quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
-            citation: 'MCL 129.91(1)'
+            citation: MCL 129.91(1)
         pay:
           local: true
         pay_range: null
@@ -1105,31 +1105,31 @@ government_types:
         track_set: mi_muni_city_odd_nonpartisan
         partisan: null
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401'
-            quote: 'After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.'
-            citation: 'MCL 125.3401(5)'
-          - power: 'property-tax-levy'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401
+            quote: After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.
+            citation: MCL 125.3401(5)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436'
-            quote: 'The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.'
-            citation: 'MCL 141.436(6)'
-          - power: 'tax-abatements'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436
+            quote: The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.
+            citation: MCL 141.436(6)
+          - power: tax-abatements
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
             quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
-            citation: 'MCL 207.559(2)'
-          - power: 'election-administration'
+            citation: MCL 207.559(2)
+          - power: election-administration
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662'
-            quote: 'The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day'
-            citation: 'MCL 168.662(1)'
-          - power: 'public-fund-investment'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662
+            quote: The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day
+            citation: MCL 168.662(1)
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
             quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
-            citation: 'MCL 129.91(1)'
+            citation: MCL 129.91(1)
         pay:
           local: true
         pay_range: null
@@ -1172,31 +1172,31 @@ government_types:
         track_set: mi_muni_city_odd_nonpartisan
         partisan: null
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401'
-            quote: 'After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.'
-            citation: 'MCL 125.3401(5)'
-          - power: 'property-tax-levy'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401
+            quote: After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.
+            citation: MCL 125.3401(5)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436'
-            quote: 'The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.'
-            citation: 'MCL 141.436(6)'
-          - power: 'tax-abatements'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-141-436
+            quote: The legislative body shall determine the amount of money to be raised by taxation necessary to defray the expenditures and meet the liabilities of the local unit for the ensuing fiscal year, shall order that money to be raised by taxation, within statutory and charter limitations, and shall cause the money raised by taxation to be paid into the funds of the local unit.
+            citation: MCL 141.436(6)
+          - power: tax-abatements
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
             quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
-            citation: 'MCL 207.559(2)'
-          - power: 'election-administration'
+            citation: MCL 207.559(2)
+          - power: election-administration
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662'
-            quote: 'The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day'
-            citation: 'MCL 168.662(1)'
-          - power: 'public-fund-investment'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-662
+            quote: The legislative body in each municipality shall provide a suitable polling place for each precinct located in the municipality for use on election day
+            citation: MCL 168.662(1)
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
             quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
-            citation: 'MCL 129.91(1)'
+            citation: MCL 129.91(1)
         pay:
           local: true
         pay_range: null
@@ -1231,11 +1231,11 @@ government_types:
         track_set: mi_muni_city_odd_nonpartisan
         partisan: null
         powers:
-          - power: 'election-administration'
+          - power: election-administration
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-497'
-            quote: "An individual who is not registered to vote but possesses the qualifications of an elector as provided in section 492 may apply for registration to the clerk of the county, township, or city in which the individual resides in person, during the clerk's regular business hours, or by mail or online until the fifteenth day before an election."
-            citation: 'MCL 168.497(1)'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-497
+            quote: An individual who is not registered to vote but possesses the qualifications of an elector as provided in section 492 may apply for registration to the clerk of the county, township, or city in which the individual resides in person, during the clerk's regular business hours, or by mail or online until the fifteenth day before an election.
+            citation: MCL 168.497(1)
         pay:
           local: true
         pay_range: null
@@ -1270,11 +1270,11 @@ government_types:
         track_set: mi_muni_city_odd_nonpartisan
         partisan: null
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
             quote: '"Investment officer" means the treasurer or other person designated by statute or charter of a public corporation to act as the investment officer.'
-            citation: 'MCL 129.91(9)(c)'
+            citation: MCL 129.91(9)(c)
         pay:
           local: true
         pay_range: null
@@ -1325,31 +1325,31 @@ government_types:
           quote: Deadline for candidates for village offices to file an Affidavit of Identity and a nonpartisan nominating petition.
           citation: Bureau of Elections, August - November 2024 Election Dates (MCL 168.381)
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401'
-            quote: 'After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.'
-            citation: 'MCL 125.3401(5)'
-          - power: 'property-tax-levy'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401
+            quote: After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.
+            citation: MCL 125.3401(5)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-69-1'
-            quote: 'The council may raise, by general tax upon the real and personal property liable to taxation in the village (exclusive of taxes for highway and street purposes and not otherwise provided for in this act), a sum not exceeding in any 1 year 1-1/4% of the assessed value of that property, to defray the general expenses and liabilities of the village, and to carry into effect the powers in this act granted.'
-            citation: 'MCL 69.1(2)'
-          - power: 'tax-abatements'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-69-1
+            quote: The council may raise, by general tax upon the real and personal property liable to taxation in the village (exclusive of taxes for highway and street purposes and not otherwise provided for in this act), a sum not exceeding in any 1 year 1-1/4% of the assessed value of that property, to defray the general expenses and liabilities of the village, and to carry into effect the powers in this act granted.
+            citation: MCL 69.1(2)
+          - power: tax-abatements
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
             quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
-            citation: 'MCL 207.559(2)'
-          - power: 'local-transport-funding'
+            citation: MCL 207.559(2)
+          - power: local-transport-funding
             relevance: 3
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-69-2'
-            quote: 'The council shall also have power to raise, by general tax upon all real estate and personal property aforesaid, such sum not exceeding 1/2 of 1 per cent of the assessed value of said property, as they shall deem necessary for highway and street purposes.'
-            citation: 'MCL 69.2'
-          - power: 'public-fund-investment'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-69-2
+            quote: The council shall also have power to raise, by general tax upon all real estate and personal property aforesaid, such sum not exceeding 1/2 of 1 per cent of the assessed value of said property, as they shall deem necessary for highway and street purposes.
+            citation: MCL 69.2
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
             quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
-            citation: 'MCL 129.91(1)'
+            citation: MCL 129.91(1)
         pay:
           local: true
         pay_range: null
@@ -1417,31 +1417,31 @@ government_types:
           quote: Deadline for candidates for village offices to file an Affidavit of Identity and a nonpartisan nominating petition.
           citation: Bureau of Elections, August - November 2024 Election Dates (MCL 168.381)
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401'
-            quote: 'After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.'
-            citation: 'MCL 125.3401(5)'
-          - power: 'property-tax-levy'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3401
+            quote: After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.
+            citation: MCL 125.3401(5)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-69-1'
-            quote: 'The council may raise, by general tax upon the real and personal property liable to taxation in the village (exclusive of taxes for highway and street purposes and not otherwise provided for in this act), a sum not exceeding in any 1 year 1-1/4% of the assessed value of that property, to defray the general expenses and liabilities of the village, and to carry into effect the powers in this act granted.'
-            citation: 'MCL 69.1(2)'
-          - power: 'tax-abatements'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-69-1
+            quote: The council may raise, by general tax upon the real and personal property liable to taxation in the village (exclusive of taxes for highway and street purposes and not otherwise provided for in this act), a sum not exceeding in any 1 year 1-1/4% of the assessed value of that property, to defray the general expenses and liabilities of the village, and to carry into effect the powers in this act granted.
+            citation: MCL 69.1(2)
+          - power: tax-abatements
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
             quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
-            citation: 'MCL 207.559(2)'
-          - power: 'local-transport-funding'
+            citation: MCL 207.559(2)
+          - power: local-transport-funding
             relevance: 3
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-69-2'
-            quote: 'The council shall also have power to raise, by general tax upon all real estate and personal property aforesaid, such sum not exceeding 1/2 of 1 per cent of the assessed value of said property, as they shall deem necessary for highway and street purposes.'
-            citation: 'MCL 69.2'
-          - power: 'public-fund-investment'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-69-2
+            quote: The council shall also have power to raise, by general tax upon all real estate and personal property aforesaid, such sum not exceeding 1/2 of 1 per cent of the assessed value of said property, as they shall deem necessary for highway and street purposes.
+            citation: MCL 69.2
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
             quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
-            citation: 'MCL 129.91(1)'
+            citation: MCL 129.91(1)
         pay:
           local: true
         pay_range: null
@@ -1462,6 +1462,203 @@ government_types:
           name_pattern: ' village$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:106312
+            - census:106314
+            - census:106318
+            - census:106321
+            - census:106322
+            - census:106324
+            - census:106334
+            - census:106338
+            - census:106340
+            - census:106347
+            - census:106352
+            - census:106353
+            - census:106355
+            - census:106368
+            - census:106376
+            - census:106377
+            - census:106383
+            - census:106389
+            - census:106393
+            - census:106399
+            - census:106400
+            - census:106404
+            - census:106405
+            - census:106407
+            - census:106429
+            - census:128265
+            - census:128267
+            - census:128268
+            - census:128270
+            - census:128271
+            - census:128272
+            - census:128273
+            - census:128274
+            - census:128275
+            - census:128283
+            - census:128285
+            - census:128288
+            - census:128289
+            - census:128290
+            - census:128291
+            - census:128292
+            - census:128293
+            - census:128296
+            - census:128299
+            - census:128302
+            - census:128303
+            - census:128304
+            - census:128312
+            - census:128313
+            - census:128314
+            - census:128319
+            - census:128320
+            - census:128321
+            - census:128322
+            - census:128323
+            - census:128324
+            - census:128327
+            - census:128334
+            - census:128336
+            - census:128338
+            - census:128341
+            - census:128342
+            - census:128345
+            - census:166618
+            - census:166623
+            - census:166624
+            - census:166625
+            - census:166629
+            - census:166630
+            - census:166631
+            - census:166634
+            - census:166637
+            - census:166638
+            - census:166639
+            - census:166642
+            - census:166645
+            - census:166647
+            - census:166649
+            - census:166650
+            - census:166651
+            - census:166653
+            - census:166656
+            - census:166657
+            - census:166661
+            - census:166663
+            - census:166664
+            - census:166668
+            - census:166672
+            - census:166673
+            - census:166678
+            - census:166679
+            - census:166680
+            - census:166681
+            - census:166683
+            - census:166685
+            - census:166687
+            - census:166688
+            - census:166691
+            - census:166692
+            - census:166693
+            - census:166694
+            - census:166695
+            - census:166696
+            - census:166701
+            - census:166702
+            - census:166703
+            - census:166704
+            - census:166706
+            - census:166709
+            - census:166712
+            - census:166721
+            - census:166722
+            - census:166723
+            - census:166724
+            - census:166725
+            - census:166726
+            - census:166727
+            - census:166735
+            - census:166736
+            - census:166739
+            - census:166740
+            - census:166742
+            - census:166746
+            - census:166748
+            - census:166749
+            - census:166752
+            - census:166762
+            - census:166763
+            - census:166766
+            - census:166771
+            - census:166776
+            - census:166777
+            - census:166778
+            - census:166780
+            - census:166788
+            - census:166789
+            - census:166794
+            - census:166795
+            - census:166797
+            - census:166799
+            - census:166800
+            - census:166801
+            - census:166805
+            - census:166806
+            - census:166807
+            - census:166808
+            - census:166809
+            - census:166810
+            - census:166811
+            - census:166812
+            - census:166813
+            - census:185910
+            - census:185916
+            - census:185917
+            - census:185919
+            - census:190466
+            - census:190467
+            - census:190478
+            - census:193488
+            - census:193490
+            - census:193491
+            - census:193492
+            - census:193494
+            - census:193495
+            - census:194779
+            - census:194788
+            - census:194793
+            - census:204652
+            - census:204653
+            - census:204660
+            - census:204661
+            - census:204662
+            - census:204667
+            - census:204670
+            - census:204671
+            - census:204672
+            - census:204673
+            - census:208282
+            - census:208283
+            - census:208286
+            - census:208287
+            - census:208288
+            - census:208295
+            - census:208298
+            - census:208309
+            - census:208313
+            - census:208315
+            - census:208317
+            - census:208326
+            - census:208327
+            - census:208329
+            - census:211741
+            - census:211744
+            - census:212036
+            - census:213144
+            - census:225264
         title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
@@ -1517,6 +1714,202 @@ government_types:
           name_pattern: ' village$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:106312
+            - census:106314
+            - census:106318
+            - census:106321
+            - census:106322
+            - census:106324
+            - census:106334
+            - census:106338
+            - census:106340
+            - census:106347
+            - census:106352
+            - census:106353
+            - census:106355
+            - census:106368
+            - census:106373
+            - census:106376
+            - census:106377
+            - census:106383
+            - census:106389
+            - census:106393
+            - census:106399
+            - census:106400
+            - census:106404
+            - census:106405
+            - census:106407
+            - census:106429
+            - census:128265
+            - census:128267
+            - census:128268
+            - census:128270
+            - census:128272
+            - census:128273
+            - census:128274
+            - census:128275
+            - census:128283
+            - census:128285
+            - census:128288
+            - census:128289
+            - census:128290
+            - census:128292
+            - census:128293
+            - census:128296
+            - census:128299
+            - census:128302
+            - census:128303
+            - census:128304
+            - census:128312
+            - census:128313
+            - census:128314
+            - census:128319
+            - census:128320
+            - census:128321
+            - census:128322
+            - census:128323
+            - census:128327
+            - census:128334
+            - census:128336
+            - census:128338
+            - census:128341
+            - census:128342
+            - census:128345
+            - census:166618
+            - census:166623
+            - census:166624
+            - census:166625
+            - census:166629
+            - census:166630
+            - census:166631
+            - census:166633
+            - census:166634
+            - census:166637
+            - census:166638
+            - census:166639
+            - census:166642
+            - census:166645
+            - census:166647
+            - census:166649
+            - census:166650
+            - census:166651
+            - census:166653
+            - census:166656
+            - census:166657
+            - census:166661
+            - census:166663
+            - census:166668
+            - census:166672
+            - census:166673
+            - census:166678
+            - census:166679
+            - census:166680
+            - census:166681
+            - census:166683
+            - census:166685
+            - census:166687
+            - census:166688
+            - census:166691
+            - census:166692
+            - census:166694
+            - census:166695
+            - census:166696
+            - census:166702
+            - census:166703
+            - census:166704
+            - census:166706
+            - census:166709
+            - census:166712
+            - census:166721
+            - census:166722
+            - census:166723
+            - census:166724
+            - census:166725
+            - census:166726
+            - census:166727
+            - census:166735
+            - census:166736
+            - census:166739
+            - census:166740
+            - census:166742
+            - census:166746
+            - census:166748
+            - census:166749
+            - census:166752
+            - census:166762
+            - census:166763
+            - census:166766
+            - census:166771
+            - census:166776
+            - census:166777
+            - census:166778
+            - census:166780
+            - census:166788
+            - census:166789
+            - census:166794
+            - census:166795
+            - census:166797
+            - census:166799
+            - census:166800
+            - census:166801
+            - census:166805
+            - census:166806
+            - census:166807
+            - census:166808
+            - census:166809
+            - census:166810
+            - census:166811
+            - census:166812
+            - census:166813
+            - census:185910
+            - census:185916
+            - census:185917
+            - census:185919
+            - census:190466
+            - census:190467
+            - census:190475
+            - census:190478
+            - census:193488
+            - census:193490
+            - census:193491
+            - census:193492
+            - census:193494
+            - census:193495
+            - census:194779
+            - census:194788
+            - census:194793
+            - census:204652
+            - census:204653
+            - census:204660
+            - census:204661
+            - census:204662
+            - census:204667
+            - census:204670
+            - census:204671
+            - census:204672
+            - census:204673
+            - census:208282
+            - census:208283
+            - census:208286
+            - census:208287
+            - census:208288
+            - census:208295
+            - census:208298
+            - census:208300
+            - census:208309
+            - census:208313
+            - census:208315
+            - census:208317
+            - census:208320
+            - census:208326
+            - census:208327
+            - census:208329
+            - census:211741
+            - census:211744
+            - census:212036
+            - census:213144
+            - census:225264
         title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
@@ -1552,11 +1945,11 @@ government_types:
           quote: Deadline for candidates for village offices to file an Affidavit of Identity and a nonpartisan nominating petition.
           citation: Bureau of Elections, August - November 2024 Election Dates (MCL 168.381)
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
             quote: '"Investment officer" means the treasurer or other person designated by statute or charter of a public corporation to act as the investment officer.'
-            citation: 'MCL 129.91(9)(c)'
+            citation: MCL 129.91(9)(c)
         pay:
           local: true
         pay_range: null

@@ -356,9 +356,10 @@ describe('South Dakota, the merged template', () => {
     for (const key of [FALL_RIVER_WATER_USERS, ANGOSTURA_IRRIGATION, LAKE_PARK_ROAD]) {
       expect(officesOf(r, key), key).toEqual([]);
     }
-    // 34-31A-13 and 46A-3B-2 give no default count.
+    // 34-31A-13 rural fire protection districts take the fire-district-board entry (seat_count_known: false);
+    // 46A-3B-2 gives no default count so water development stays a placeholder.
     expect(rows(r, HOT_SPRINGS_RURAL_FIRE)).toEqual([
-      ['Hot Springs Rural Fire District', 'special-district-other', 1, true],
+      ['Hot Springs Rural Fire District Board', 'fire-district-board', 1, false],
     ]);
     expect(rows(r, EAST_DAKOTA_WATER_DEVELOPMENT)).toEqual([
       ['East Dakota Water Development District', 'special-district-other', 1, true],
@@ -695,8 +696,8 @@ describe('South Dakota statute pass, merged', () => {
       ];
     };
     const FIRE = '24 - LOCAL FIRE PROTECTION';
-    const fire = officeByTitle(r, HOT_SPRINGS_RURAL_FIRE, 'Hot Springs Rural Fire District');
-    // As the placeholder it is today, the fire district's office takes no maximum.
+    const fire = officeByTitle(r, HOT_SPRINGS_RURAL_FIRE, 'Hot Springs Rural Fire District Board');
+    // As a fire-district-board (not a placeholder), the fire district's office takes the $40/day cap.
     expect(
       joined(
         HOT_SPRINGS_RURAL_FIRE,
@@ -705,17 +706,17 @@ describe('South Dakota statute pass, merged', () => {
         fire.office_type_id,
         fire.placeholder,
       ),
-    ).toEqual([null, null, null, null]);
-    // As a fire district board (once a sourced board size writes one), the cap and no pay.
+    ).toEqual([null, 4000, 'day', `${SDCL}34-31A-15.html`]);
+    // A placeholder office takes no maximum.
     expect(
       joined(
         HOT_SPRINGS_RURAL_FIRE,
         'Hot Springs Rural Fire District',
         FIRE,
-        'fire-district-board',
-        false,
+        'special-district-other',
+        true,
       ),
-    ).toEqual([null, 4000, 'day', `${SDCL}34-31A-15.html`]);
+    ).toEqual([null, null, null, null]);
     // An ambulance district's board likewise (the saved listing's Hot Springs Ambulance Service
     // District); a health district of another name (a fixture name) takes none.
     expect(

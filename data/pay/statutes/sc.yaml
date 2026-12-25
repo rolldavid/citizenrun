@@ -1,0 +1,24 @@
+# Statute pay and service rules for South Carolina. Each entry is read on its official page and
+# its quotes are grounded by the pay stage.
+schema_version: 1
+state: SC
+entries:
+  - key: sc-solicitors-full-time
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^solicitor-circuit-\d+$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://www.scstatehouse.gov/code/t01c007.php
+      quote: 'The solicitors of this state shall be full-time employees of the State of South Carolina'
+      citation: 'S.C. Code § 1-7-325'
+    hours_per_week: null
+    note: null

@@ -209,7 +209,7 @@ describe('Florida municipal family', () => {
       check_eligibility: 's. 99.012(3)(a), F.S.',
       choose_ballot_line: 'Art. VIII, § 2(b), Fla. Const.',
       collect_signatures: null,
-      prepare_declaration: null,
+      prepare_declaration: 's. 106.023(3), F.S. (ch. 2026-26, s. 27, effective April 1, 2026)',
       register_committee: 's. 106.021(1)(a), F.S.',
       pay_filing_fee: null,
       file_paperwork: 's. 100.3605(2), F.S.',

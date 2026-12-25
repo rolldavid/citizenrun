@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { FEC_PARTY_CODES } from '../filings/adapters/fec/status-map.ts';
 import { loadParties } from './data-files.ts';
 import type { PartiesFile } from './data-files.ts';
-import { PARTY_LABEL_RANK, normaliseParty, partyName } from './party.ts';
+import { PARTY_LABEL_RANK, normaliseParty, normalisePartyLines, partyName } from './party.ts';
 import type { PrintedPartyLabel } from './party.ts';
 
 let parties: PartiesFile;
@@ -15,10 +15,31 @@ beforeAll(async () => {
 describe('normaliseParty', () => {
   it.each([
     ['Democratic Party', 'democratic'],
+    ['D', 'democratic'],
+    ['R', 'republican'],
+    ['Dem.', 'democratic'],
+    ['Rep.', 'republican'],
+    ['LBT', 'libertarian'],
+    ['WOR', 'working_families'],
+    ['WFP', 'working_families'],
+    ['Dem-NPL', 'democratic_nonpartisan_league'],
     ['Prefers Republican Party', 'republican'],
     ['NPP', 'independent'],
+    ['NPA', 'independent'],
+    ['No Party', 'independent'],
+    ['No Party Affiliation', 'independent'],
     ['No Party Preference', 'independent'],
+    ['Indep. Party', 'independent'],
+    ['Unenrolled', 'independent'],
     ['Non-Partisan', null],
+    ['NON PARTISAN', null],
+    ['Petitioning', null],
+    ['Petitioning Candidate', null],
+    ['Write In', null],
+    ['JUD', null],
+    ['DEM/REP', null],
+    ['Democratic/Republican', null],
+    ['Democratic, Republican', null],
     ['', null],
     ['  GOP ', 'republican'],
     ['Working Families', 'working_families'],
@@ -56,17 +77,35 @@ describe('normaliseParty', () => {
     ['NNE', null],
     ['OTH', null],
     ['W', null],
-    ['NPA', null],
+    ['NPA', 'independent'],
   ])('reads the FEC party code %j as %j', (code, expected) => {
     expect(normaliseParty(code, parties)).toBe(expected);
   });
 
-  it('reads every FEC party code as the FEC adapter does, but NPP and D/C', () => {
+  it('splits multi-party fusion labels into ordered party lines', () => {
+    expect(normalisePartyLines('DEM/REP', parties)).toEqual(['democratic', 'republican']);
+    expect(normalisePartyLines('Democratic/Republican', parties)).toEqual([
+      'democratic',
+      'republican',
+    ]);
+    expect(normalisePartyLines('Democratic, Republican', parties)).toEqual([
+      'democratic',
+      'republican',
+    ]);
+    expect(normalisePartyLines('Republican, Conservative', parties)).toEqual([
+      'republican',
+      'conservative',
+    ]);
+    expect(normalisePartyLines('Democratic', parties)).toEqual(['democratic']);
+    expect(normalisePartyLines('Write In', parties)).toEqual([]);
+  });
+
+  it('reads every FEC party code as the FEC adapter does, but NPA, NPP and D/C', () => {
     const differ = Object.entries(FEC_PARTY_CODES)
       .filter(([code, key]) => normaliseParty(code, parties) !== key)
       .map(([code]) => code);
-    // NPP is California's "no party preference" in the register; D/C is not a label it can hold.
-    expect(differ.sort()).toEqual(['D/C', 'NPP']);
+    // NPA and NPP map to independent in the register; D/C is not a label it can hold.
+    expect(differ.sort()).toEqual(['D/C', 'NPA', 'NPP']);
   });
 });
 

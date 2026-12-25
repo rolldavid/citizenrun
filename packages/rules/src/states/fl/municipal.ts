@@ -6,6 +6,7 @@
 // (D-330; PIPE-rules-fixtures rule 7). The run plans quote the general statutes every municipal
 // candidate meets: the resign-to-run law and the appointment of a campaign treasurer.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
+import { with2026Oaths } from './chapter99.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type { ContestOut, IsoDate, TrackKind, TrackOut } from '../../types.ts';
@@ -126,14 +127,18 @@ function runPlan(
   if (on < FL_MUNI_RUN_PLAN_FROM) {
     return null;
   }
-  return {
-    state: 'FL',
-    validFrom: FL_MUNI_RUN_PLAN_FROM,
-    steps: steps(),
-    notarizationCents: null,
-    requiredAdsCents: null,
-    campaignFundsChildcare: null,
-  };
+  return with2026Oaths(
+    {
+      state: 'FL',
+      validFrom: FL_MUNI_RUN_PLAN_FROM,
+      steps: steps(),
+      notarizationCents: null,
+      requiredAdsCents: null,
+      campaignFundsChildcare: null,
+    },
+    on,
+    'municipal',
+  );
 }
 
 /** Florida's municipal family: offices elected on days each municipality sets. */

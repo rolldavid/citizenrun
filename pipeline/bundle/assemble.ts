@@ -552,6 +552,7 @@ function assembleState(
   }
   for (const holder of rows.officeholders) keys.add(`officeholders|${holder.source_key}`);
   for (const power of rows.office_powers) keys.add(`office_powers|${power.source_key}`);
+  for (const person of rows.people) keys.add(`people|${person.source_key}`);
   const facts: Fact[] = [];
   // Stage 6's office facts reach the merge as ordinary facts (PIPE-confidence ranks them).
   // Stage 7's cash facts on officeholders and stage 11's lean facts on districts likewise, and
@@ -582,12 +583,31 @@ function assembleState(
       .map((fact) => factKey(fact)),
   );
   const holderAt = new Map(rows.officeholders.map((holder, at) => [holder.source_key, at]));
+  const personAt = new Map(rows.people.map((person, at) => [person.source_key, at]));
   for (const derived of derive?.facts ?? []) {
     if (!keys.has(`${derived.table}|${derived.key}`)) {
       counts.fact_row_missing += 1;
       continue;
     }
     const { meta, ...fact } = derived;
+    if (fact.table === 'people') {
+      const at = personAt.get(fact.key);
+      const person = at === undefined ? undefined : rows.people[at];
+      if (
+        at !== undefined &&
+        person !== undefined &&
+        fact.field === 'party' &&
+        typeof fact.value === 'string' &&
+        person.party === null
+      ) {
+        rows.people[at] = {
+          ...person,
+          party: fact.value,
+          field_meta: { ...person.field_meta, party: meta },
+        };
+      }
+      continue;
+    }
     if (fact.table !== 'officeholders') {
       facts.push({ ...fact, origin: 's10-derive' });
       continue;

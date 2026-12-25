@@ -334,6 +334,17 @@ describe('resolveContestMagnitude', () => {
         officeSeats: 1,
       }),
     ).toBe(1);
+    // Single-seat term note never falls back to a multi-seat board's seatsUpNext
+    expect(
+      resolveContestMagnitude({
+        tally: {
+          contestName: 'County Commissioner - Franklin County Term Commencing 01/02/2027',
+          magnitude: null,
+        },
+        seatsUpNext: 2,
+        officeSeats: 3,
+      }),
+    ).toBe(1);
     // Multi-seat office with unknown count returns null (never falls back to full board size)
     expect(
       resolveContestMagnitude({

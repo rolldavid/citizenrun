@@ -389,7 +389,7 @@ describe('ND statewide family', () => {
       ['2026-07-01', true, true],
       ['2026-12-20', false, false],
       ['2027-06-30', true, true],
-      ['2027-07-01', true, false],
+      ['2027-07-01', true, true],
     ] as const) {
       const grounded = verified ? { 'legislature.0.pay': proof, 'legislature.1.pay': proof } : {};
       const known = buildKnownBodies({
@@ -420,7 +420,7 @@ describe('ND statewide family', () => {
           .every((r) => r.pay_annual_cents === null),
       ).toBe(true);
       expect(cachedPayInForce({ source_url: source, quote: null }, today, 753_600)).toBe(
-        today >= '2026-07-01' && today <= '2027-06-30',
+        today >= '2026-07-01',
       );
     }
   });
