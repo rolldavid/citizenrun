@@ -88,6 +88,8 @@ export type OfficeElectionCandidateRow = {
   filing_deadline_time: string | null;
   /** The headline track's stored proof, or null when the election has no deadline or no such track. */
   proof: unknown;
+  /** The headline track's opens_on; null with no headline track. */
+  headline_opens_on: string | null;
   /** The headline track's fee_cents (L-office-summary step 8c); null with no headline track. */
   headline_fee_cents: number | null;
   /** The headline track's signatures; null with no headline track. */
@@ -716,6 +718,7 @@ export async function officeSummaryRows(
                    'filing_deadline', c.filing_deadline,
                    'filing_deadline_time', to_char(c.filing_deadline_time, 'HH24:MI'),
                    'proof', hp.proof,
+                   'headline_opens_on', hp.opens_on,
                    'headline_fee_cents', hp.fee_cents,
                    'headline_signatures', hp.signatures,
                    'headline_where_to_file', hp.where_to_file)) as candidates
@@ -754,6 +757,7 @@ export async function officeSummaryRows(
                              || case when ft.rule_citation is null then '{}'::jsonb
                                      else jsonb_build_object('rule_citation', ft.rule_citation) end
                    end as proof,
+                   ft.opens_on,
                    ft.fee_cents,
                    ft.signatures,
                    ft.where_to_file

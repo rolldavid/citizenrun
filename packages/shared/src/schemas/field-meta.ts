@@ -21,6 +21,8 @@ export type FieldMetaOptions = {
   certified?: boolean;
   /** For a result: the election's date, `YYYY-MM-DD`. */
   electionDate?: string;
+  /** The value's row is always stored with its last check, so its age gets no allowance (D-1119). */
+  lastChecked?: boolean;
 };
 
 function contextOf(opts: FieldMetaOptions): FreshnessContext {
@@ -30,6 +32,7 @@ function contextOf(opts: FieldMetaOptions): FreshnessContext {
     inSession: null,
     ...(opts.certified === undefined ? {} : { certified: opts.certified }),
     ...(opts.electionDate === undefined ? {} : { electionDate: opts.electionDate }),
+    ...(opts.lastChecked === undefined ? {} : { lastChecked: opts.lastChecked }),
   };
 }
 

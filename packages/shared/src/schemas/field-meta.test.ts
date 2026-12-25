@@ -100,6 +100,14 @@ describe('toFieldMeta', () => {
     expect(toFieldMeta(ROW, { family: 'holders', now: later })?.stale).toBe(true);
   });
 
+  it('a meta that is always the last check is stale an hour past its target', () => {
+    const now = hoursAfter(ROW.checked_at, 25);
+    const opts = { family: 'official_pages', now } as const;
+    expect(toFieldMeta(ROW, { ...opts, lastChecked: true })?.stale).toBe(true);
+    expect(toFieldMeta(ROW, { ...opts, lastChecked: false })?.stale).toBe(false);
+    expect(toFieldMeta(ROW, opts)?.stale).toBe(false);
+  });
+
   it('a certified result is never stale', () => {
     const years = hoursAfter(ROW.checked_at, 24 * 900);
     expect(

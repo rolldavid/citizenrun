@@ -1,4 +1,4 @@
-import { STORED_CHECK_LAG_HOURS } from '@citizenrun/shared';
+import { NEAR_DEADLINE_DAYS, STORED_CHECK_LAG_HOURS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { KEY_COLUMNS, LOADER_COLUMNS } from './columns.ts';
@@ -15,9 +15,6 @@ import type { LoaderTable } from './columns.ts';
 export const CHECK_SLOT_HOURS = STORED_CHECK_LAG_HOURS / 2;
 
 const SLOT_SECONDS = CHECK_SLOT_HOURS * 60 * 60;
-
-/** Days ahead of the load's day a filing track that closes is always given its last check times. */
-export const NEAR_DEADLINE_DAYS = 30;
 
 const id = (name: string): SQL => sql`${sql.identifier(name)}`;
 
@@ -83,7 +80,7 @@ export function writesDiffering(
 /**
  * A filing track that is open, or that closes within NEAR_DEADLINE_DAYS. `today` is the day of the
  * last place to reach it, so a day is added at the far end. A track with no closing day on file is
- * open once it has opened.
+ * open once it has opened. Readers take these rows' check times as the last ones (isNearDeadline).
  */
 export function nearDeadline(opensOn: SQL, closesOn: SQL, today: SQL): SQL {
   const far = sql`${NEAR_DEADLINE_DAYS + 1}::int`;

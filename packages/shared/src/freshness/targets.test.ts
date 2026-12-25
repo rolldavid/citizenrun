@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   FRESHNESS_FAMILIES,
   FRESHNESS_TARGET_HOURS,
+  NEAR_DEADLINE_DAYS,
   STORED_CHECK_LAG_HOURS,
   fieldFamily,
+  isNearDeadline,
   isPastTarget,
   isStoredPastTarget,
 } from './targets.ts';
@@ -110,7 +112,47 @@ describe('isStoredPastTarget', () => {
     expect(isStoredPastTarget('results', hoursAgo(25), NOW, recent)).toBe(true);
   });
 
+  it('allows none for a value whose row is always stored with its last check', () => {
+    const exact = { ...CLOSED, lastChecked: true };
+    expect(isStoredPastTarget('official_pages', hoursAgo(24), NOW, exact)).toBe(false);
+    expect(isStoredPastTarget('official_pages', hoursAgo(24.01), NOW, exact)).toBe(true);
+    const mayLag = { ...CLOSED, lastChecked: false };
+    expect(isStoredPastTarget('official_pages', hoursAgo(25), NOW, mayLag)).toBe(false);
+  });
+
   it('an unreadable instant is past target', () => {
     expect(isStoredPastTarget('holders', 'not a date', NOW, CLOSED)).toBe(true);
+  });
+});
+
+describe('isNearDeadline', () => {
+  const near = (opensOn: string | null, closesOn: string | null, now = NOW): boolean =>
+    isNearDeadline({ opensOn, closesOn }, now);
+
+  it('a track that closes today or within 30 days is near', () => {
+    expect(NEAR_DEADLINE_DAYS).toBe(30);
+    expect(near(null, '2027-03-10')).toBe(true);
+    expect(near(null, '2027-04-09')).toBe(true);
+    expect(near(null, '2027-04-10')).toBe(false);
+    expect(near('2027-03-11', '2027-04-10')).toBe(false);
+  });
+
+  it('an open track is near however late it closes, and with no closing day on file', () => {
+    expect(near('2027-03-10', '2027-12-01')).toBe(true);
+    expect(near('2027-01-01', null)).toBe(true);
+    expect(near('2027-03-11', null)).toBe(false);
+  });
+
+  it('a closed track and one with no days are not', () => {
+    expect(near('2027-01-01', '2027-03-09')).toBe(false);
+    expect(near(null, null)).toBe(false);
+  });
+
+  it("the day is the last place's to reach it", () => {
+    // 10:59 UTC is still the day before in Pago Pago; 11:00 is the day itself.
+    const before = new Date('2027-03-10T10:59:00.000Z');
+    const after = new Date('2027-03-10T11:00:00.000Z');
+    expect(near(null, '2027-03-09', before)).toBe(true);
+    expect(near(null, '2027-03-09', after)).toBe(false);
   });
 });

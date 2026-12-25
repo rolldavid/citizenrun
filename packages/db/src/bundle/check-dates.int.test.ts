@@ -1,4 +1,9 @@
-import { STORED_CHECK_LAG_HOURS, createLogger } from '@citizenrun/shared';
+import {
+  NEAR_DEADLINE_DAYS,
+  STORED_CHECK_LAG_HOURS,
+  createLogger,
+  isNearDeadline,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -374,5 +379,40 @@ describe('the slots of a row', () => {
     expect(await near('2027-01-01', '2027-01-14')).toBe(false);
     expect(await near('2027-01-17', '2027-12-01')).toBe(false);
     expect(await near(null, null)).toBe(false);
+  });
+
+  it('write every track that a reader takes as near its deadline until a day after the load', async () => {
+    const dayAt = (offset: number): string =>
+      new Date(Date.parse(`${TODAY}T00:00:00.000Z`) + offset * 24 * HOUR)
+        .toISOString()
+        .slice(0, 10);
+    const offsets = [
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      NEAR_DEADLINE_DAYS,
+      NEAR_DEADLINE_DAYS + 1,
+      NEAR_DEADLINE_DAYS + 2,
+    ];
+    const days = [null, ...offsets.map(dayAt)];
+    const tracks = days.flatMap((opens) => days.map((closes) => ({ opens, closes })));
+    const written = await getTestDb().execute<{ opens: string | null; closes: string | null }>(
+      sql`select s.opens::text as opens, s.closes::text as closes
+          from jsonb_to_recordset(${JSON.stringify(tracks)}::jsonb) as s(opens date, closes date)
+          where ${nearDeadline(sql`s.opens`, sql`s.closes`, sql`${TODAY}::date`)}`,
+      'objects',
+    );
+    const exact = new Set(written.map((row) => JSON.stringify([row.opens, row.closes])));
+    // Noon UTC of a day is that day in the last place to reach it; a reader is at most a day later.
+    for (const read of [TODAY, dayAt(1)]) {
+      const now = new Date(`${read}T12:00:00.000Z`);
+      const near = tracks.filter((t) =>
+        isNearDeadline({ opensOn: t.opens, closesOn: t.closes }, now),
+      );
+      expect(near.length).toBeGreaterThan(0);
+      expect(near.filter((t) => !exact.has(JSON.stringify([t.opens, t.closes])))).toEqual([]);
+    }
   });
 });

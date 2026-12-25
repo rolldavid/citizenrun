@@ -146,6 +146,13 @@ describe('toPartyLabel', () => {
     expect(toPartyLabel(input({ officePartisan: false, officeProof: oldOffice })).stale).toBe(true);
   });
 
+  it('a proof that is always the last check is stale past its 24 hours', () => {
+    const old = { ...PROOF, checkedAt: '2027-01-14T11:00:00.000Z', lastChecked: true };
+    expect(toPartyLabel(input({ proof: old })).stale).toBe(true);
+    const day = { ...old, checkedAt: '2027-01-14T12:00:00.000Z' };
+    expect(toPartyLabel(input({ proof: day })).stale).toBe(false);
+  });
+
   it('a conflict sets the flag', () => {
     const label = toPartyLabel(input({ proof: { ...PROOF, conflict: true } }));
     expect(label.conflict).toBe(true);

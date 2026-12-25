@@ -10,6 +10,7 @@ import {
   fieldMetaEntries,
   freshnessOf,
   isElectoralOfficeType,
+  isNearDeadline,
   localDateTimeIn,
   roundDiv,
   roundHalfAwayFromZero,
@@ -513,10 +514,15 @@ function toOfficeSummary(
   const fieldMeta: OfficeSummary['fieldMeta'] = { ...entries };
   if (filingDeadline !== null) {
     // The headline track's proof covers closes_on (T-filing_tracks).
+    const headline = row.electionCandidates.find((candidate) => candidate.id === next?.id);
     const proof = storedProof(input.ctx, next?.proof, 'closes_on', {
       family: fieldFamily('filing_tracks', 'closes_on'),
       now: input.now,
       windowOpen,
+      lastChecked: isNearDeadline(
+        { opensOn: headline?.headline_opens_on ?? null, closesOn: filingDeadline.date },
+        input.now,
+      ),
     });
     if (proof !== null) {
       fieldMeta.filingDeadline = proof;
@@ -894,7 +900,7 @@ function toFilingTrack(
   track: StoredTrack,
   zone: string | null,
   ctx: CivicReadContext,
-  read: { now: Date; windowOpen: boolean },
+  read: { now: Date; windowOpen: boolean; lastChecked: boolean },
 ): FilingTrack {
   const stored = isRecord(track.field_meta) ? track.field_meta : {};
   const fieldMeta: FilingTrack['fieldMeta'] = {};
@@ -906,6 +912,7 @@ function toFilingTrack(
       family: fieldFamily('filing_tracks', storedKey),
       now: read.now,
       windowOpen: read.windowOpen,
+      lastChecked: read.lastChecked,
     };
     if (Object.hasOwn(stored, storedKey)) {
       const meta = storedProof(ctx, stored[storedKey], storedKey, opts);
@@ -1034,6 +1041,14 @@ export async function loadElectionViews(
       input.now,
     );
     const read = { now: input.now, windowOpen: filingStatus === 'open' };
+    // A near track and the election of one are stored with their last check (D-1119).
+    const tracks = row.tracks.map((track) => ({
+      track,
+      lastChecked: isNearDeadline(
+        { opensOn: track.opens_on, closesOn: track.closes_on },
+        input.now,
+      ),
+    }));
     result.set(row.id, {
       id: row.id,
       officeId: row.officeId,
@@ -1041,6 +1056,7 @@ export async function loadElectionViews(
       electionDateMeta: storedProof(input.ctx, row.electionDateMeta, 'election_date', {
         family: fieldFamily('elections', 'election_date'),
         ...read,
+        lastChecked: tracks.some(({ lastChecked }) => lastChecked),
       }),
       kind: row.kind,
       party: row.party,
@@ -1054,7 +1070,9 @@ export async function loadElectionViews(
       deadlineBasis: row.deadlineBasis,
       deadlineConflict: row.deadlineConflict === null ? null : row.deadlineConflict.map(toConflict),
       filingStatus,
-      tracks: row.tracks.map((track) => toFilingTrack(track, zone, input.ctx, read)),
+      tracks: tracks.map(({ track, lastChecked }) =>
+        toFilingTrack(track, zone, input.ctx, { ...read, lastChecked }),
+      ),
       candidatesCount: row.candidatesCount,
     });
   }
@@ -1247,7 +1265,8 @@ function ballotAccessOf(
       { ...track, id: civicId('filing_tracks', `${row.sourceKey}|${track.track}`), field_meta: {} },
       row.timezone,
       ctx,
-      { now, windowOpen: false },
+      // A load writes every contest with its last check.
+      { now, windowOpen: false, lastChecked: true },
     ),
   );
 }
@@ -1273,6 +1292,7 @@ function toElectorContestView(
       now,
       certified: row.certified,
       electionDate: row.electionDate,
+      lastChecked: true,
     });
     if (meta !== null) {
       fieldMeta[wireKey] = meta;
@@ -1435,7 +1455,13 @@ function candidacyPartyLabel(row: CandidacyDbRow, now: Date, ctx: CivicReadConte
     lines: row.lines.map((line) => line.key),
     names,
     // A candidacy states one party on one list; it carries no second source or conflict.
-    proof: { sourceUrl: row.sourceUrl, checkedAt: row.checkedAt, conflict: false },
+    // Every match of its state stamps the time its list was read, so that time never lags.
+    proof: {
+      sourceUrl: row.sourceUrl,
+      checkedAt: row.checkedAt,
+      conflict: false,
+      lastChecked: true,
+    },
     officeProof:
       partisanMeta === null
         ? null
