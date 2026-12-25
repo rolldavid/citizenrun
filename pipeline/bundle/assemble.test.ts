@@ -775,6 +775,8 @@ function resultRow(slug: string, party: string | null): BResult {
     yes_votes: null,
     no_votes: null,
     retained: null,
+    takes_office_on: null,
+    takes_office_basis: null,
   };
 }
 
