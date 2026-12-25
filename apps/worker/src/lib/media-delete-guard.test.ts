@@ -23,11 +23,10 @@ const ALLOWED_DELETERS: Record<string, number> = {
   'apps/worker/src/lib/media-delete.ts': 2, // media
   'apps/worker/src/lib/bucket-ops.ts': 6, // any
   'apps/worker/src/lib/storage.ts': 6, // any
-  'apps/worker/src/jobs/cleanup/retention.ts': 6, // data
+  'apps/worker/src/jobs/cleanup/retention.ts': 5, // data
   'apps/worker/src/jobs/ml/export-manifest.ts': 2, // data
   'apps/worker/src/jobs/legal/destroy.ts': 2, // legal
   'apps/worker/src/backup/prune.ts': 3, // backups
-  'apps/worker/src/jobs/data-ops/save-copy.ts': 3, // media
 };
 
 /** Every file that calls deleteMediaObjects, under apps/worker/src. */
@@ -36,6 +35,7 @@ const MEDIA_DELETERS = [
   'jobs/account/export.ts',
   'jobs/cleanup/retention.ts',
   'jobs/cleanup/uploads-cleanup.ts',
+  'jobs/data-ops/save-copy.ts',
   'jobs/legal/hold-steps.ts',
   'jobs/media/avatar.ts',
   'jobs/media/person-photo.ts',

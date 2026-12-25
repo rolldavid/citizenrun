@@ -305,7 +305,7 @@ export const personWholePhoto: PersonViewModel = ready(
 );
 
 export const personFromFilings: PersonViewModel = ready(
-  dataOf({ ...CAROL_WYNN, origin: 'filing' }, true),
+  dataOf({ ...CAROL_WYNN, nameAsFiled: 'WYNN, CAROL', origin: 'filing' }, true),
 );
 
 // No longer listed: the seat ended the day before, so the person holds no office now.

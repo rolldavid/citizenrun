@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import { BundleManifestTooLargeError } from './errors.ts';
+import { withKeptNotices } from './kept-notices.ts';
 import type { LoadOptions } from './load.ts';
 import {
   MoneyAssertionError,
@@ -28,6 +29,7 @@ import {
 } from './load-money-stage.ts';
 import { applyMoneyUpsert } from './load-money-upsert.ts';
 import { moneyGate14, runMoneyGates } from './money-gates.ts';
+import { NOTICE_DELAY_SECONDS } from './notice-wait.ts';
 import type { KindBundleReader } from './reader.ts';
 
 // loadMoneyBundle of PIPE-money-loader: the eleven steps of the money loader, in order. Every
@@ -95,10 +97,20 @@ function filesOf(manifest: KindManifest): Record<string, string> {
 async function finish(
   db: Db,
   bundleId: string,
+  now: Date,
   status: 'rejected' | 'held',
   stats: KindBundleStats,
 ): Promise<MoneyLoadResult> {
-  const checked = KindBundleStatsSchema.parse(stats);
+  // The notices of an earlier load of this bundle can still be waiting, and read their ids here
+  // (D-1115).
+  const kept = await withKeptNotices(
+    db,
+    { bundleId, now, field: 'new_money_people', max: NEW_MONEY_PEOPLE_MAX },
+    {},
+  );
+  const checked = KindBundleStatsSchema.parse(
+    Object.keys(kept).length === 0 ? stats : { ...stats, new_money_people: kept },
+  );
   await db.execute(
     sql`update data_bundles set status = ${status}, stats = ${JSON.stringify(checked)}::jsonb
         where id = ${bundleId}::uuid`,
@@ -109,8 +121,6 @@ async function finish(
 
 /** At most this many people of one scope are written to stats.new_money_people (D-948). */
 const NEW_MONEY_PEOPLE_MAX = 2000;
-/** Load-triggered notices wait 30 minutes, so a revert can cancel them (R-058). */
-const NOTICE_DELAY_SECONDS = 1800;
 
 /**
  * Step 7's new money, read before the upserts inside the load transaction (D-948): for each staged
@@ -216,7 +226,7 @@ export async function loadMoneyBundle(
     if (!isInvalidManifest(error)) {
       throw error;
     }
-    return finish(db, bundleId, 'rejected', {
+    return finish(db, bundleId, opts.now, 'rejected', {
       ...baseStats(null),
       gates: [failed('schema_valid', 'manifest')],
     });
@@ -224,7 +234,11 @@ export async function loadMoneyBundle(
   const stats = baseStats(manifest);
   const gates: GateEntry[] = [];
   const reject = (entries: readonly GateEntry[], extra: Partial<KindBundleStats> = {}) =>
-    finish(db, bundleId, 'rejected', { ...stats, ...extra, gates: [...gates, ...entries] });
+    finish(db, bundleId, opts.now, 'rejected', {
+      ...stats,
+      ...extra,
+      gates: [...gates, ...entries],
+    });
 
   const rejection = checkMoneyManifest(manifest);
   if (rejection?.gate === 'schema_valid' && rejection.detail === 'manifest kind') {
@@ -285,7 +299,7 @@ export async function loadMoneyBundle(
     const { holds } = await moneyGate14(context);
     if (holds.length > 0) {
       // Nothing is notified here: J-money.load sends the one bundle_held alert.
-      return finish(db, bundleId, 'held', {
+      return finish(db, bundleId, opts.now, 'held', {
         ...stats,
         gates,
         holds: [...holds],
@@ -330,7 +344,11 @@ export async function loadMoneyBundle(
         overrides_retired: resolutions.overridesRetired,
         report_resolutions: resolutions.reportResolutions,
         holds_orphaned: orphaned,
-        new_money_people: fresh,
+        new_money_people: await withKeptNotices(
+          tx,
+          { bundleId, now: opts.now, field: 'new_money_people', max: NEW_MONEY_PEOPLE_MAX },
+          fresh,
+        ),
       } satisfies KindBundleStats);
       await enqueueNewMoney(tx, opts.enqueue, bundleId, fresh);
       await tx.execute(
@@ -354,7 +372,7 @@ export async function loadMoneyBundle(
     // The transaction rolled back: the live tables are as they were. The gate's earlier staged
     // entry is replaced by its live failure, so the first failing gate is the one named.
     const detail = `${String(error.rows)} rows`;
-    return finish(db, bundleId, 'rejected', {
+    return finish(db, bundleId, opts.now, 'rejected', {
       ...stats,
       pending_filings: pendingFilings,
       gates: gates.map((gate) => (gate.name === error.gate ? failed(gate.name, detail) : gate)),

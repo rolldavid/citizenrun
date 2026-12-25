@@ -58,6 +58,17 @@ function side(
   };
 }
 
+/** One change as the diff gives it, with its first place and any others. */
+function changed(
+  field: string,
+  at: string,
+  old: string | number | null,
+  next: string | number | null,
+  more: unknown[] = [],
+) {
+  return { field, old, new: next, formId: null, places: [{ at, old, new: next }, ...more] };
+}
+
 const PLAIN = { overridden: new Set<never>(), compareForms: true };
 
 /** An election with every track kind, where the ballot line keeps its own track. */
@@ -109,35 +120,35 @@ describe('the change diff', () => {
     const cases: [DeclarationSide, unknown][] = [
       [
         side({ electionDate: '2027-11-09' }),
-        { field: 'election_date', old: '2027-11-02', new: '2027-11-09', formId: null },
+        changed('election_date', 'election', '2027-11-02', '2027-11-09'),
       ],
       [
         side({ tracks: [['nonpartisan', track({ opens_on: '2027-03-02' })]] }),
-        { field: 'opens_on', old: '2027-03-01', new: '2027-03-02', formId: null },
+        changed('opens_on', 'nonpartisan', '2027-03-01', '2027-03-02'),
       ],
       [
         side({ tracks: [['nonpartisan', track({ closes_on: '2027-03-22' })]] }),
-        { field: 'closes_on', old: '2027-03-15', new: '2027-03-22', formId: null },
+        changed('closes_on', 'nonpartisan', '2027-03-15', '2027-03-22'),
       ],
       [
         side({ tracks: [['nonpartisan', track({ closes_time: '17:00' })]] }),
-        { field: 'closes_time', old: '12:00', new: '17:00', formId: null },
+        changed('closes_time', 'nonpartisan', '12:00', '17:00'),
       ],
       [
         side({ tracks: [['nonpartisan', track({ petition_opens: '2027-01-05' })]] }),
-        { field: 'petition_opens', old: '2027-01-01', new: '2027-01-05', formId: null },
+        changed('petition_opens', 'nonpartisan', '2027-01-01', '2027-01-05'),
       ],
       [
         side({ tracks: [['nonpartisan', track({ petition_due: '2027-02-08' })]] }),
-        { field: 'petition_due', old: '2027-02-01', new: '2027-02-08', formId: null },
+        changed('petition_due', 'nonpartisan', '2027-02-01', '2027-02-08'),
       ],
       [
         side({ tracks: [['nonpartisan', track({ fee_cents: 7500 })]] }),
-        { field: 'fee_cents', old: 5000, new: 7500, formId: null },
+        changed('fee_cents', 'nonpartisan', 5000, 7500),
       ],
       [
         side({ tracks: [['nonpartisan', track({ signatures: 150 })]] }),
-        { field: 'signatures', old: 100, new: 150, formId: null },
+        changed('signatures', 'nonpartisan', 100, 150),
       ],
       [
         side({ tracks: [['nonpartisan', track({ where_to_file: 'Fixture Annex' })]] }),
@@ -145,11 +156,11 @@ describe('the change diff', () => {
       ],
       [
         side({ office: office({ filing_fee_cents: 3000 }) }),
-        { field: 'fee_cents', old: 2500, new: 3000, formId: null },
+        changed('fee_cents', 'office', 2500, 3000),
       ],
       [
         side({ office: office({ signatures_required: 75 }) }),
-        { field: 'signatures', old: 50, new: 75, formId: null },
+        changed('signatures', 'office', 50, 75),
       ],
       [
         side({ office: office({ where_to_file: 'Fixture Annex' }) }),
@@ -169,12 +180,12 @@ describe('the change diff', () => {
     const live = side({ tracks: [['nonpartisan', track({ closes_time: null })]] });
     const staged = side({ tracks: [['nonpartisan', track({ closes_time: '17:00' })]] });
     expect(diffDeclaration(live, staged, PLAIN)).toEqual([
-      { field: 'closes_time', old: null, new: '17:00', formId: null },
+      changed('closes_time', 'nonpartisan', null, '17:00'),
     ]);
     const due = side({ tracks: [['nonpartisan', track({ petition_due: '2027-06-01' })]] });
     const gone = side({ tracks: [['nonpartisan', track({ petition_due: null })]] });
     expect(diffDeclaration(due, gone, PLAIN)).toEqual([
-      { field: 'petition_due', old: '2027-06-01', new: null, formId: null },
+      changed('petition_due', 'nonpartisan', '2027-06-01', null),
     ]);
   });
 
@@ -182,12 +193,12 @@ describe('the change diff', () => {
     const live = side({ tracks: [['nonpartisan', track({ petition_opens: null })]] });
     const staged = side({ tracks: [] });
     expect(diffDeclaration(live, staged, PLAIN)).toEqual([
-      { field: 'opens_on', old: '2027-03-01', new: null, formId: null },
-      { field: 'closes_on', old: '2027-03-15', new: null, formId: null },
-      { field: 'closes_time', old: '12:00', new: null, formId: null },
-      { field: 'petition_due', old: '2027-02-01', new: null, formId: null },
-      { field: 'fee_cents', old: 5000, new: null, formId: null },
-      { field: 'signatures', old: 100, new: null, formId: null },
+      changed('opens_on', 'nonpartisan', '2027-03-01', null),
+      changed('closes_on', 'nonpartisan', '2027-03-15', null),
+      changed('closes_time', 'nonpartisan', '12:00', null),
+      changed('petition_due', 'nonpartisan', '2027-02-01', null),
+      changed('fee_cents', 'nonpartisan', 5000, null),
+      changed('signatures', 'nonpartisan', 100, null),
       { field: 'where_to_file', old: null, new: null, formId: null },
     ]);
   });
@@ -231,7 +242,7 @@ describe('the change diff', () => {
     ).toEqual(['fee_cents', 'signatures', 'eligibility']);
   });
 
-  it('one change per field', () => {
+  it('one change per field, with every place it changed in', () => {
     const live = side({
       tracks: [
         ['party_primary', track({ closes_on: '2027-03-15' })],
@@ -245,14 +256,16 @@ describe('the change diff', () => {
       ],
     });
     expect(diffDeclaration(live, staged, PLAIN)).toEqual([
-      { field: 'closes_on', old: '2027-03-15', new: '2027-03-22', formId: null },
+      changed('closes_on', 'party_primary', '2027-03-15', '2027-03-22', [
+        { at: 'independent', old: '2027-06-01', new: '2027-06-08' },
+      ]),
     ]);
     const fees = side({
       tracks: [['nonpartisan', track({ fee_cents: 6000 })]],
       office: office({ filing_fee_cents: 9000 }),
     });
     expect(diffDeclaration(side(), fees, PLAIN)).toEqual([
-      { field: 'fee_cents', old: 5000, new: 6000, formId: null },
+      changed('fee_cents', 'nonpartisan', 5000, 6000, [{ at: 'office', old: 2500, new: 9000 }]),
     ]);
   });
 

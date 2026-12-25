@@ -647,10 +647,11 @@ const N8: RetentionRule = {
   tables: ['bundle_changes'],
   run: async (ctx) => {
     // index: data_bundles_loaded. Every bundle but the newest seven loaded of its kind; the rows of
-    // a `loading` bundle stay, since its upsert may have committed them and a revert needs them.
+    // a `loading` or `held` bundle stay, since its upsert may have committed them, a load that
+    // follows an approval writes them no second time, and a revert needs them.
     const purge = await ctx.db.execute<{ id: string }>(
       sql`select id::text as id from data_bundles
-          where status <> 'loading'
+          where status not in ('loading', 'held')
             and id not in (
               select id from (
                 select id, row_number() over (partition by kind order by loaded_at desc) as rn
@@ -1609,7 +1610,6 @@ const H10: RetentionRule = {
   tables: ['data_owner_uploads'],
   run: (ctx, now) => {
     const cutoff = before(now, OWNER_UPLOAD_ABANDON_MS);
-    // A batch is the most keys one DeleteObjects call takes.
     return runBatches(async () => {
       // index: data_owner_uploads_pending
       const rows = await ctx.db.execute<{ id: string; media_key: string }>(
@@ -1622,11 +1622,13 @@ const H10: RetentionRule = {
       if (rows.length === 0) {
         return 0;
       }
-      await deleteKeys(
+      await deleteMediaObjects(
         ctx.storage.media,
         rows.map((row) => row.media_key),
-        { signal: ctx.signal, afterBatch: () => ctx.touch() },
+        'cleanup',
+        mediaOptions(ctx, now),
       );
+      await ctx.touch();
       return changed(
         ctx,
         sql`update data_owner_uploads set failed_reason = 'abandoned'

@@ -18,7 +18,7 @@ export function personEntry(person: PersonSummary): PersonEntry {
   };
 }
 
-/** E-USR-03's users as rows; a claimed user links to the person (R-158). */
+/** E-USR-03's users as rows; a claimed user links to the person. */
 export function buildFollowerEntries(
   items: readonly UserSummary[],
   ctx: UserRowContext,
@@ -28,7 +28,7 @@ export function buildFollowerEntries(
 
 /**
  * E-USR-04's entries as rows, in the order sent. The API sends offices and unclaimed people only to
- * the list's owner (R-112); nothing is filtered here. A kind this app does not know is left out.
+ * the list's owner; nothing is filtered here. A kind this app does not know is left out.
  */
 export function buildFollowingEntries(
   items: readonly FollowListItem[],
@@ -48,7 +48,7 @@ export function buildFollowingEntries(
   });
 }
 
-/** True once a non-owner has every entry the API serves them: the first 1,000 (R-112). */
+/** True once a non-owner has every entry the API serves them: the first 1,000. */
 export function isCapped(input: {
   isSelf: boolean;
   loaded: number;
