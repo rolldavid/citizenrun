@@ -190,9 +190,9 @@ describe('a filing whose person is retired', () => {
     expect(await state()).toEqual({ live: false, runner: null, waits: null });
   });
 
-  it('leaves one a takedown retired in a revert or a load, also once it is lifted', async () => {
+  it('queues the filing of one the previous code retired for a takedown since lifted', async () => {
     const { bundleId } = await matched(NOW);
-    // A load retires a suppressed person; the revert after it finds them retired.
+    // It left no mark, and the revert after it finds them retired.
     const suppression = await insertSuppression(db, {
       targetTable: 'people',
       targetKey: `filing:${row.filing_key}`,
@@ -205,6 +205,33 @@ describe('a filing whose person is retired', () => {
     await db.execute(sql`delete from suppressions where id = ${suppression.id}::uuid`);
     expect((await matched()).counts).toMatchObject({ created: 0, queued: 1 });
     expect(await state()).toEqual({ live: false, runner: null, waits: 'person_retired' });
+  });
+
+  /** The takedown of a whole person. */
+  const suppress = (targetKey: string) =>
+    insertSuppression(db, { targetTable: 'people', targetKey, field: '*' });
+
+  it('keeps out a live person under a takedown whom a merge leads to', async () => {
+    const { bundleId } = await matched(NOW);
+    const survivor = await merge();
+    await revertBundle(db, bundleId, REVERTED_AT);
+    const owner = await insertUser(db);
+    // A claimed page is not retired, and still no filing may name its person.
+    await db.execute(
+      sql`update people set claimed_by = ${owner.id}::uuid where id = ${survivor}::uuid`,
+    );
+    const [{ key } = { key: '' }] = await db.execute<{ key: string }>(
+      sql`select source_key as key from people where id = ${survivor}::uuid`,
+      'objects',
+    );
+    await suppress(key);
+    expect((await matched()).counts).toMatchObject({ created: 0, queued: 0, skipped: 1 });
+    expect(await state()).toEqual({ live: false, runner: null, waits: null });
+    expect(
+      await count(
+        sql`select count(*)::int as n from people where id = ${survivor}::uuid and retired_at is null`,
+      ),
+    ).toBe(1);
   });
 
   it('counts a filing whose own candidacy a takedown keeps down', async () => {
@@ -318,5 +345,103 @@ describe('a filing whose person is retired', () => {
         sql`select count(*)::int as n from people where id = ${person.id}::uuid and retired_at is not null`,
       ),
     ).toBe(1);
+  });
+
+  it('counts the filing of a stored decision whose person a takedown keeps out', async () => {
+    const owner = await insertUser(db);
+    const person = await insertPerson(db, { claimedBy: owner.id });
+    await decidedFor(person.id);
+    await insertSuppression(db, {
+      targetTable: 'people',
+      targetKey: person.sourceKey,
+      field: '*',
+    });
+    expect((await matched()).counts).toMatchObject({ known: 1, created: 0, skipped: 1 });
+    expect(await state()).toMatchObject({ runner: null });
+  });
+
+  /** An admin's split that moves the filing's candidacy from one person to a new one (E-ADM-54). */
+  async function split(from: string, createdAt: Date): Promise<string> {
+    const made = await insertPerson(db, {
+      name: 'Zelda Quux',
+      firstName: 'Zelda',
+      lastName: 'Quux',
+    });
+    await db.execute(
+      sql`update candidacies set person_id = ${made.id}::uuid where id = ${candidacyId}::uuid`,
+    );
+    await moved('split', from, made.id, createdAt);
+    return made.id;
+  }
+
+  async function moved(kind: string, from: string, to: string, createdAt: Date): Promise<void> {
+    await db.execute(
+      sql`insert into person_merges (id, kind, from_person_id, to_person_id, moved, created_at)
+          values (gen_random_uuid(), ${kind}, ${from}::uuid, ${to}::uuid,
+                  ${JSON.stringify({ candidacy_ids: [candidacyId] })}::jsonb,
+                  ${createdAt.toISOString()}::timestamptz)`,
+    );
+  }
+
+  describe('after an admin split the person', () => {
+    const FIRST = new Date('2027-01-15T19:00:00Z');
+    const SECOND = new Date('2027-01-15T20:00:00Z');
+
+    it.each(['a new match', 'a stored decision'])(
+      'gives the filing to the person the split gave it to, by %s',
+      async (how) => {
+        const { bundleId } = await matched(NOW);
+        const target = await split(personId, FIRST);
+        await revertBundle(db, bundleId, REVERTED_AT);
+        if (how === 'a stored decision') {
+          await decidedFor(personId);
+        }
+        expect((await matched()).counts).toMatchObject({ queued: 0, skipped: 0 });
+        expect(await state()).toEqual({ live: false, runner: target, waits: null });
+      },
+    );
+
+    it('follows a second split, and a merge that undid the first', async () => {
+      const { bundleId } = await matched(NOW);
+      const first = await split(personId, FIRST);
+      const second = await split(first, SECOND);
+      await revertBundle(db, bundleId, REVERTED_AT);
+      const again = await matched();
+      expect(await state()).toMatchObject({ runner: second });
+
+      await db.execute(
+        sql`update candidacies set person_id = ${personId}::uuid where id = ${candidacyId}::uuid`,
+      );
+      await db.execute(
+        sql`update people set merged_into = ${personId}::uuid, retired_at = now()
+            where id = ${second}::uuid`,
+      );
+      await moved('merge', second, personId, AGAIN);
+      await revertBundle(db, again.bundleId, REVERTED_AGAIN);
+      await matched(new Date('2027-01-19T18:00:00Z'));
+      expect(await state()).toEqual({ live: true, runner: personId, waits: null });
+    });
+
+    it('queues the filing when the person the split made is retired too', async () => {
+      const { bundleId } = await matched(NOW);
+      const target = await split(personId, FIRST);
+      await revertBundle(db, bundleId, REVERTED_AT);
+      await db.execute(sql`update people set retired_at = now() where id = ${target}::uuid`);
+      expect((await matched()).counts).toMatchObject({ created: 0, queued: 1 });
+      expect(await state()).toEqual({ live: false, runner: null, waits: 'person_retired' });
+    });
+
+    it('leaves a split that moved something else alone', async () => {
+      const { bundleId } = await matched(NOW);
+      const other = await insertPerson(db);
+      await db.execute(
+        sql`insert into person_merges (id, kind, from_person_id, to_person_id, moved)
+            values (gen_random_uuid(), 'split', ${personId}::uuid, ${other.id}::uuid,
+                    '{"candidacy_ids": []}'::jsonb)`,
+      );
+      await revertBundle(db, bundleId, REVERTED_AT);
+      await matched();
+      expect(await state()).toEqual({ live: true, runner: personId, waits: null });
+    });
   });
 });

@@ -90,37 +90,106 @@ export async function wholeRowSuppressed(
   return found !== undefined;
 }
 
+/** Whom a filing may name; or why nobody: a takedown keeps them out, or nothing says why they are retired. */
+export type NamedPerson =
+  { readonly id: string } | { readonly id: null; readonly why: 'takedown' | 'unknown' };
+
 /**
- * The end of a person's merged_into chain, when that person is live; one a revert retired, and
- * nothing else did, is made live again first (T-people `reverted_at`). Null when the end is missing,
- * suppressed or retired for another reason or an unknown one. `anyReason` brings the person back
- * also from an unknown one: an admin's decision that names them. A merged person is never made live,
- * and the person they were merged into only after a revert.
+ * The end of a person's merged_into chain, when that person is live and no takedown names them; one
+ * a revert or a takedown retired, and nothing else did, is made live again first (T-people
+ * `reverted_at`). `anyReason` brings the person back also from an unknown reason: an admin's
+ * decision that names them. A merged person is never made live, and the person they were merged into
+ * only by that mark.
  */
 export async function livePersonFor(
   tx: Db | Tx,
   personId: string,
   record: ChangeRecorder | null,
   anyReason = false,
-): Promise<string | null> {
+): Promise<NamedPerson> {
   let id = personId;
   const seen = new Set<string>();
   for (;;) {
-    // index: people_pkey
-    const [person] = await tx.execute<{ merged_into: string | null; retired: boolean }>(
-      sql`select merged_into, retired_at is not null as retired from people where id = ${id}::uuid`,
+    // index: people_pkey; suppressions_target_key
+    const [person] = await tx.execute<{
+      merged_into: string | null;
+      retired: boolean;
+      taken_down: boolean;
+    }>(
+      sql`select p.merged_into, p.retired_at is not null as retired,
+                 ${rowSuppressed('people', sql`p.source_key`)} as taken_down
+          from people p where p.id = ${id}::uuid`,
       'objects',
     );
     if (person === undefined || seen.has(id)) {
-      return null;
+      return { id: null, why: 'unknown' };
     }
     if (person.merged_into === null) {
+      if (person.taken_down) {
+        return { id: null, why: 'takedown' };
+      }
       return !person.retired || (await revive(tx, id, record, anyReason && id === personId))
-        ? id
-        : null;
+        ? { id }
+        : { id: null, why: 'unknown' };
     }
     seen.add(id);
     id = person.merged_into;
+  }
+}
+
+const MOVES_MAX = 20;
+
+/**
+ * livePersonFor of the person who has the candidacy `civicId('candidacies', filingKey)` after every
+ * merge and split an admin made (T-person_merges), starting from `personId`, who had it first. A
+ * revert deletes the candidacy and leaves those decisions, and a filing matched again has to respect
+ * them. Moves that never end name nobody.
+ */
+export async function personAfterMoves(
+  tx: Db | Tx,
+  personId: string,
+  filingKey: string,
+  record: ChangeRecorder | null,
+): Promise<NamedPerson> {
+  const candidacyId = civicId('candidacies', filingKey);
+  let id = personId;
+  let after = sql`true`;
+  for (let moves = 0; moves < MOVES_MAX; moves += 1) {
+    // index: person_merges_from
+    const [move] = await tx.execute<{ id: string; to: string }>(
+      sql`select m.id, m.to_person_id as "to" from person_merges m
+          where m.from_person_id = ${id}::uuid and ${after}
+            and (m.kind = 'merge' or m.moved -> 'candidacy_ids' ? ${candidacyId}::text)
+          order by m.created_at, m.id
+          limit 1`,
+      'objects',
+    );
+    if (move === undefined) {
+      return livePersonFor(tx, id, record);
+    }
+    id = move.to;
+    // The instant is compared in the database, which keeps more digits of it than a Date.
+    after = sql`(m.created_at, m.id) > (select d.created_at, d.id from person_merges d
+                                        where d.id = ${move.id}::uuid)`;
+  }
+  return { id: null, why: 'unknown' };
+}
+
+/** Makes live again the people of these candidacies whom only a lifted takedown still keeps retired. */
+export async function reviveNamed(
+  tx: Db | Tx,
+  candidacyIds: readonly string[],
+  record: ChangeRecorder | null,
+): Promise<void> {
+  // index: candidacies_pkey; people_pkey
+  const people = await tx.execute<{ id: string }>(
+    sql`select distinct p.id from candidacies c join people p on p.id = c.person_id
+        where c.id = any(${sql.param([...candidacyIds])}::uuid[]) and p.reverted_at = p.retired_at
+        order by p.id`,
+    'objects',
+  );
+  for (const { id } of people) {
+    await revive(tx, id, record, false);
   }
 }
 
@@ -156,8 +225,8 @@ async function revive(
 
 /**
  * Inserts the person `filing:<key>` (PC-01) with `slug = personSlug(name, source_key)` and the
- * given origin, recording the insert. When that person already exists, returns livePersonFor of
- * them: the person, the one they were merged into, or null when neither may be named.
+ * given origin, recording the insert. When that person already exists, returns personAfterMoves of
+ * them for a filing, and the person themselves for an admin who asks to create them again.
  */
 export async function insertFilingPerson(
   tx: Db | Tx,
@@ -173,7 +242,7 @@ export async function insertFilingPerson(
     record: ChangeRecorder | null;
     log?: Logger;
   },
-): Promise<string | null> {
+): Promise<NamedPerson> {
   const sourceKey = `filing:${input.filingKey}`;
   const id = civicId('people', sourceKey);
   const suppressed = await suppressedColumns(tx, 'people', sourceKey, input.log);
@@ -194,9 +263,11 @@ export async function insertFilingPerson(
   );
   if (inserted.length > 0) {
     await input.record?.({ table: 'people', rowKey: { id }, op: 'insert', before: null });
-    return id;
+    return { id };
   }
-  return livePersonFor(tx, id, input.record, input.createdBy === 'admin');
+  return input.createdBy === 'admin'
+    ? livePersonFor(tx, id, input.record, true)
+    : personAfterMoves(tx, id, input.filingKey, input.record);
 }
 
 /**

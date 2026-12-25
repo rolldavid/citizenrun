@@ -20,9 +20,10 @@ import {
   attachFiling,
   insertAliases,
   insertFilingPerson,
-  livePersonFor,
+  personAfterMoves,
   wholeRowSuppressed,
 } from './match-candidacy.ts';
+import type { NamedPerson } from './match-candidacy.ts';
 import { changeRecorderFor } from './match-changes.ts';
 import type { ChangeRecorder } from './match-changes.ts';
 import { readActiveMatcher } from './match-model.ts';
@@ -296,7 +297,7 @@ async function reapply(
     return;
   }
   // Last, so that nobody comes back for a filing that then becomes nothing.
-  const personId = await livePersonFor(tx, known.person_id, record);
+  const { id: personId } = await personAfterMoves(tx, known.person_id, row.filing_key, record);
   if (personId === null) {
     work.counts.skipped += 1;
     ctx.log?.info('filing.reapply_no_person', { state: row.state });
@@ -412,17 +413,13 @@ async function matchNewKey(
     }
     return;
   }
-  let personId: string;
-  let confidence: number | null;
+  let named: NamedPerson;
   if (decision.decision === 'match') {
-    personId = decision.personId;
-    confidence = decision.confidence;
+    named = await personAfterMoves(tx, decision.personId, row.filing_key, record);
+  } else if (await wholeRowSuppressed(tx, 'people', `filing:${row.filing_key}`)) {
+    named = { id: null, why: 'takedown' };
   } else {
-    if (await wholeRowSuppressed(tx, 'people', `filing:${row.filing_key}`)) {
-      work.counts.skipped += 1;
-      return;
-    }
-    const created = await insertFilingPerson(tx, {
+    named = await insertFilingPerson(tx, {
       filingKey: row.filing_key,
       name: row.raw.name,
       first: row.raw.first_name,
@@ -434,23 +431,23 @@ async function matchNewKey(
       record,
       ...(ctx.log === undefined ? {} : { log: ctx.log }),
     });
-    if (created === null) {
+  }
+  if (named.id === null) {
+    if (named.why === 'takedown') {
+      work.counts.skipped += 1;
+    } else if (await insertUnmatched(tx, row, 'person_retired', null, record)) {
       // Why the person is retired is not known, so an admin decides.
-      if (await insertUnmatched(tx, row, 'person_retired', null, record)) {
-        work.counts.queued += 1;
-      }
-      return;
+      work.counts.queued += 1;
     }
-    personId = created;
-    confidence = null;
+    return;
   }
   await attach(
     tx,
     ctx,
     row,
-    personId,
+    named.id,
     election.electionId,
-    confidence,
+    decision.decision === 'match' ? decision.confidence : null,
     name.nickname,
     work,
     record,
