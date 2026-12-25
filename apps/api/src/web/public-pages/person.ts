@@ -24,6 +24,15 @@ function subtitleOffice(detail: PersonDetail): OfficeRef | null {
   return detail.candidacies[0]?.office ?? detail.seats.find((seat) => seat.current)?.office ?? null;
 }
 
+/** The seats a government's end closed that the subtitle speaks of: those of its office, or any where it names none. */
+function closedSeats(detail: PersonDetail, office: OfficeRef | null): PersonDetail['seats'] {
+  return office === null
+    ? detail.seats
+    : detail.seats.some((seat) => seat.current && seat.office.id === office.id)
+      ? []
+      : detail.seats.filter((seat) => seat.office.id === office.id);
+}
+
 /** True where the term of the person's seat in that office ended with no successor on file. */
 function termEndedIn(detail: PersonDetail, office: OfficeRef): boolean {
   return detail.seats.some(
@@ -132,12 +141,11 @@ export async function personPage(
   const figure = photoFigure(detail, t);
 
   const office = subtitleOffice(detail);
-  let subtitle = '';
-  if (office === null) {
-    const closed = closedSeatLine(detail.seats, t);
-    subtitle = closed === '' ? '' : `<p class="os-hero__subtitle">${escapeHtml(closed)}</p>`;
-  }
-  if (office !== null) {
+  // A seat that closed with its government is said with its day, whether or not the race that won it
+  // is on file (D-1111); only a seat still held or a race for another office comes before it.
+  const closed = closedSeatLine(closedSeats(detail, office), t);
+  let subtitle = closed === '' ? '' : `<p class="os-hero__subtitle">${escapeHtml(closed)}</p>`;
+  if (office !== null && closed === '') {
     // OfficeRef carries no `partisan`: the office summary is its one reader.
     const summaries = await loadOfficeSummaries(deps.db, {
       ids: [office.id],

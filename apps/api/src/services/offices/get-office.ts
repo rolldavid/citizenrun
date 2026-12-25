@@ -76,8 +76,8 @@ type DetailRead = OfficeDetailRow & {
 };
 
 /**
- * The detail columns. The successor's office is one of the same office type when it has one, else
- * its first by title: the page a reader of an ended office goes on to (D-1111).
+ * The detail columns. The successor's office is one of the same office type, the page a reader of an
+ * ended office goes on to; a successor with none is named alone, never by another office (D-1111).
  */
 async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | null> {
   // index: offices_pkey, office_types_pkey, jurisdictions_pkey, districts_pkey, offices_jurisdiction
@@ -125,8 +125,9 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
         left join lateral (
           select o2.slug, o2.title
           from offices o2
-          where o2.jurisdiction_id = s.id and o2.retired_at is null and not o2.placeholder
-          order by (o2.office_type_id = o.office_type_id) desc, o2.title, o2.slug
+          where o2.jurisdiction_id = s.id and o2.office_type_id = o.office_type_id
+            and o2.retired_at is null and not o2.placeholder
+          order by o2.title, o2.slug
           limit 1
         ) so on true
         where o.id = ${officeId}::uuid`,

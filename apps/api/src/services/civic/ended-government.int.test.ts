@@ -1,4 +1,4 @@
-import { jurisdictions } from '@citizenrun/db';
+import { jurisdictions, officeTypes, people } from '@citizenrun/db';
 import {
   insertBookmark,
   insertCandidacy,
@@ -14,6 +14,7 @@ import {
 } from '@citizenrun/db/testing';
 import { OfficeDetailSchema, PersonDetailSchema } from '@citizenrun/shared';
 import type { OfficeDetail, PersonDetail } from '@citizenrun/shared';
+import { ne } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -60,9 +61,26 @@ type World = {
   privateId: string;
 };
 
+async function otherType(than: string): Promise<string> {
+  const { db } = testApp.deps;
+  const [type] = await db
+    .select({ id: officeTypes.id })
+    .from(officeTypes)
+    .where(ne(officeTypes.id, than))
+    .orderBy(officeTypes.id)
+    .limit(1);
+  if (type === undefined) throw new Error('there is one office type');
+  return type.id;
+}
+
 /** An office of a government that ends, its holder, a past result, a race after the end, and one person who follows it, saved it and runs for it in public. */
 async function world(
-  given: { endedOn?: string | null; successor?: 'same' | 'other' | 'none' | null } = {},
+  given: {
+    endedOn?: string | null;
+    successor?: 'same' | 'other' | 'none' | null;
+    /** Whether the holder's own won race is on file. */
+    won?: boolean;
+  } = {},
 ): Promise<World> {
   const { db } = testApp.deps;
   testApp.deps.clock.set(new Date(BEFORE));
@@ -90,7 +108,7 @@ async function world(
     await insertOffice(db, {
       jurisdictionId: successor.id,
       title: kind === 'same' ? 'Fixture Town Selectman' : 'Fixture Town Clerk',
-      ...(kind === 'same' ? { officeTypeId: office.officeTypeId } : {}),
+      officeTypeId: kind === 'same' ? office.officeTypeId : await otherType(office.officeTypeId),
     });
   }
   const person = await insertPerson(db, { name: HOLDER });
@@ -101,6 +119,9 @@ async function world(
     termEnd: '2027-01-04',
   });
   const past = await insertElection(db, { officeId: office.id, electionDate: '2022-11-08' });
+  if (given.won === true) {
+    await insertCandidacy(db, { personId: person.id, electionId: past.id, status: 'won' });
+  }
   await insertResult(db, { officeId: office.id, electionId: past.id, electionDate: '2022-11-08' });
   const later = await insertElection(db, { officeId: office.id, electionDate: '2026-11-03' });
   await insertCandidacy(db, { personId: person.id, electionId: later.id, status: 'filed' });
@@ -212,6 +233,9 @@ describe('an office whose government has ended', () => {
   it('the successor is named without a link when it has no office, and not at all when unknown', async () => {
     const without = await officeAt(AFTER, await world({ successor: 'none' }));
     expect(without.ended?.successor).toMatchObject({ name: NEXT, office: null });
+    // An office of another type is not where its reader goes on to.
+    const other = await officeAt(AFTER, await world({ successor: 'other' }));
+    expect(other.ended?.successor).toMatchObject({ name: NEXT, office: null });
     const unknown = await officeAt(AFTER, await world({ successor: null }));
     expect(unknown.ended).toMatchObject({ on: LAST_DAY, successor: null });
     expect(unknown.ended?.fieldMeta.successor).toBeUndefined();
@@ -261,6 +285,36 @@ describe('an office whose government has ended', () => {
       expect(response.status, body).toBe(422);
       expect(body).toContain('office_retired');
     }
+  });
+
+  it('before the last day a run is refused where no election stands, and taken where one does', async () => {
+    const made = await world();
+    testApp.deps.clock.set(new Date(BEFORE));
+    const run = (auth: TestAuth) =>
+      testApp.request.post(`/v1/offices/${made.officeId}/run`, { auth });
+    const refused = await run(made.other);
+    expect(refused.status).toBe(422);
+    expect(await refused.text()).toContain('office_retired');
+    // Whoever already runs still gets the plan.
+    expect((await run(made.auth)).status).toBe(200);
+    await insertElection(testApp.deps.db, { officeId: made.officeId, electionDate: LAST_DAY });
+    expect((await run(made.other)).status).toBe(201);
+  });
+
+  it("the runner's plan says the coming last day with its source, and nothing of it once it has come", async () => {
+    const made = await world();
+    const planAt = async (at: string): Promise<{ governmentEndsOn: unknown; phase: string }> => {
+      testApp.deps.clock.set(new Date(at));
+      const body = await text(`/v1/declarations/${made.declarationId}`, made.auth);
+      return (JSON.parse(body) as { plan: { governmentEndsOn: unknown; phase: string } }).plan;
+    };
+    expect(await planAt(BEFORE)).toMatchObject({
+      phase: 'no_election',
+      governmentEndsOn: { value: LAST_DAY, meta: { sourceUrl: PROOF.source_url } },
+    });
+    expect(await planAt(ON)).toMatchObject({ governmentEndsOn: { value: null, meta: null } });
+    await testApp.deps.db.update(jurisdictions).set({ endedOn: null });
+    expect(await planAt(BEFORE)).toMatchObject({ governmentEndsOn: { value: null, meta: null } });
   });
 
   it('whoever follows it, saved it or runs for it still reads a true state, and can leave', async () => {
@@ -353,5 +407,22 @@ describe('an office whose government has ended', () => {
     expect(await text(`/c/${made.personSlug}`)).toContain(
       `Held ${TITLE}, Fixture Harbor Village, ZZ until June 30, 2026, when this government ended</p>`,
     );
+  });
+
+  it('a holder whose won race is on file gets the same line, and a later race its own', async () => {
+    const made = await world({ won: true });
+    const line = `Held ${TITLE}, Fixture Harbor Village, ZZ until June 30, 2026, when this government ended</p>`;
+    testApp.deps.clock.set(new Date(BEFORE));
+    expect(await text(`/c/${made.personSlug}`)).not.toContain('when this government ended');
+    testApp.deps.clock.set(new Date(AFTER));
+    expect(await text(`/c/${made.personSlug}`)).toContain(line);
+    const { db } = testApp.deps;
+    const next = await insertOffice(db, { title: 'Fixture Next Seat' });
+    const race = await insertElection(db, { officeId: next.id, electionDate: '2026-11-03' });
+    const [holder] = await db.select({ id: people.id }).from(people);
+    await insertCandidacy(db, { personId: holder?.id ?? '', electionId: race.id, status: 'filed' });
+    const later = await text(`/c/${made.personSlug}`);
+    expect(later).toContain('<p class="os-hero__subtitle">Fixture Next Seat');
+    expect(later).not.toContain(line);
   });
 });
