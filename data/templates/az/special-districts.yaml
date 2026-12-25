@@ -124,7 +124,8 @@ special_districts:
         term_years:
           value: 4
           source_url: https://www.azleg.gov/ars/48/00803.htm
-          quote: In a district that the board of supervisors estimates has a population of less than four thousand inhabitants,
+          quote:
+            In a district that the board of supervisors estimates has a population of less than four thousand inhabitants,
             the district board may consist of three or five members
           citation: A.R.S. 48-803
         term_limit_terms: null
@@ -143,11 +144,12 @@ special_districts:
         seat_count_known: false
         legal_sizes:
           value:
-          - 3
-          - 5
-          - 7
+            - 3
+            - 5
+            - 7
           source_url: https://www.azleg.gov/ars/48/00803.htm
-          quote: In a district that the board of supervisors estimates has a population of less than four thousand inhabitants,
+          quote:
+            In a district that the board of supervisors estimates has a population of less than four thousand inhabitants,
             the district board may consist of three or five members
           citation: A.R.S. 48-803
   # Irrigation water delivery districts (chapter 20): every owner of land votes by acreage.
@@ -492,33 +494,35 @@ special_districts:
     enabling_statute:
       value: A.R.S. 48-3602; 48-3011 (flood control, irrigation or drainage district)
       source_url: https://www.azleg.gov/ars/48/02917.htm
-      quote: He is a holder of title or evidence of title, including receipts or other evidence of the rights of entry-men on
+      quote:
+        He is a holder of title or evidence of title, including receipts or other evidence of the rights of entry-men on
         lands under any law of the United States or this state, to land in the district, and has possessed such qualifications
         for ninety days immediately preceding the date of such election.
       citation: A.R.S. 48-3602; 48-3011
     elected:
       value: false
       source_url: https://www.azleg.gov/ars/48/02917.htm
-      quote: He is a holder of title or evidence of title, including receipts or other evidence of the rights of entry-men on
+      quote:
+        He is a holder of title or evidence of title, including receipts or other evidence of the rights of entry-men on
         lands under any law of the United States or this state, to land in the district, and has possessed such qualifications
         for ninety days immediately preceding the date of such election.
       citation: A.R.S. 48-3602; 48-3011
     classifier:
       function_names:
-      - 51 - DRAINAGE
-      - 63 - FLOOD CONTROL
-      - 92 - ELECTRIC POWER UTILITY
+        - 51 - DRAINAGE
+        - 63 - FLOOD CONTROL
+        - 92 - ELECTRIC POWER UTILITY
       name_patterns: []
       unit_keys:
-      - census:122771
-      - census:122800
-      - census:141329
-      - census:141330
-      - census:141407
-      - census:141433
-      - census:141436
-      - census:184350
-      - census:189593
-      - census:195019
-      - census:249536
+        - census:122771
+        - census:122800
+        - census:141329
+        - census:141330
+        - census:141407
+        - census:141433
+        - census:141436
+        - census:184350
+        - census:189593
+        - census:195019
+        - census:249536
     offices: []

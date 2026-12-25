@@ -145,216 +145,222 @@ special_districts:
     enabling_statute:
       value: M.G.L. c.48 s.71; c.41 s.69A and special acts (fire or water district)
       source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter48/Section71
-      quote: Such districts shall choose a prudential committee, which shall expend, for the purposes prescribed by the district,
+      quote:
+        Such districts shall choose a prudential committee, which shall expend, for the purposes prescribed by the district,
         the money so raised or borrowed
       citation: M.G.L. c.48 s.71; c.41 s.69A and special acts
     elected:
       value: true
       source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter48/Section71
-      quote: Such districts shall choose a prudential committee, which shall expend, for the purposes prescribed by the district,
+      quote:
+        Such districts shall choose a prudential committee, which shall expend, for the purposes prescribed by the district,
         the money so raised or borrowed
       citation: M.G.L. c.48 s.71; c.41 s.69A and special acts
     classifier:
       function_names:
-      - 24 - LOCAL FIRE PROTECTION
-      - 91 - WATER SUPPLY UTILITY
-      - 96 - FIRE PROTECTION AND WATER SUPPLY
-      - 98 - SEWERAGE AND WATER SUPPLY
-      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 24 - LOCAL FIRE PROTECTION
+        - 91 - WATER SUPPLY UTILITY
+        - 96 - FIRE PROTECTION AND WATER SUPPLY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns: []
       unit_keys:
-      - census:106184
-      - census:106186
-      - census:106187
-      - census:106191
-      - census:106192
-      - census:106194
-      - census:106198
-      - census:106199
-      - census:106202
-      - census:106203
-      - census:106210
-      - census:106212
-      - census:106229
-      - census:106231
-      - census:128164
-      - census:128165
-      - census:128166
-      - census:128167
-      - census:128169
-      - census:128171
-      - census:128175
-      - census:128176
-      - census:128188
-      - census:128191
-      - census:128192
-      - census:128203
-      - census:128218
-      - census:128219
-      - census:128224
-      - census:138561
-      - census:149473
-      - census:149474
-      - census:149475
-      - census:149477
-      - census:149485
-      - census:149487
-      - census:149494
-      - census:149495
-      - census:149498
-      - census:149501
-      - census:149516
-      - census:149539
-      - census:149540
-      - census:149541
-      - census:149542
-      - census:149544
-      - census:149546
-      - census:149548
-      - census:149554
-      - census:149555
-      - census:149556
-      - census:149565
-      - census:149571
-      - census:149572
-      - census:149575
-      - census:149576
-      - census:149577
-      - census:149578
-      - census:149603
-      - census:149613
-      - census:149628
-      - census:149629
-      - census:149632
-      - census:149633
-      - census:149636
-      - census:149639
-      - census:149647
-      - census:149650
-      - census:149657
-      - census:185847
-      - census:185850
-      - census:190453
-      - census:190459
-      - census:190460
-      - census:192653
-      - census:192654
-      - census:192655
-      - census:192657
-      - census:192661
-      - census:201908
-      - census:204648
-      - census:206614
-      - census:206615
-      - census:206629
-      - census:206643
-      - census:213788
-      - census:216366
-      - census:216993
-      - census:216996
-      - census:216997
-      - census:218002
+        - census:106184
+        - census:106186
+        - census:106187
+        - census:106191
+        - census:106192
+        - census:106194
+        - census:106198
+        - census:106199
+        - census:106202
+        - census:106203
+        - census:106210
+        - census:106212
+        - census:106229
+        - census:106231
+        - census:128164
+        - census:128165
+        - census:128166
+        - census:128167
+        - census:128169
+        - census:128171
+        - census:128175
+        - census:128176
+        - census:128188
+        - census:128191
+        - census:128192
+        - census:128203
+        - census:128218
+        - census:128219
+        - census:128224
+        - census:138561
+        - census:149473
+        - census:149474
+        - census:149475
+        - census:149477
+        - census:149485
+        - census:149487
+        - census:149494
+        - census:149495
+        - census:149498
+        - census:149501
+        - census:149516
+        - census:149539
+        - census:149540
+        - census:149541
+        - census:149542
+        - census:149544
+        - census:149546
+        - census:149548
+        - census:149554
+        - census:149555
+        - census:149556
+        - census:149565
+        - census:149571
+        - census:149572
+        - census:149575
+        - census:149576
+        - census:149577
+        - census:149578
+        - census:149603
+        - census:149613
+        - census:149628
+        - census:149629
+        - census:149632
+        - census:149633
+        - census:149636
+        - census:149639
+        - census:149647
+        - census:149650
+        - census:149657
+        - census:185847
+        - census:185850
+        - census:190453
+        - census:190459
+        - census:190460
+        - census:192653
+        - census:192654
+        - census:192655
+        - census:192657
+        - census:192661
+        - census:201908
+        - census:204648
+        - census:206614
+        - census:206615
+        - census:206629
+        - census:206643
+        - census:213788
+        - census:216366
+        - census:216993
+        - census:216996
+        - census:216997
+        - census:218002
     offices:
-    - key: fire-or-water-district-board
-      office_type: fire-district-board
-      applies_to: null
-      title: '{jurisdiction} Board'
-      seats:
-        arrangement: at_large
-        count: null
-        district_count: null
-        label_pattern: null
-      body_size: null
-      stagger: []
-      term_years:
-        value: 3
-        source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter48/Section71
-        quote: Such districts shall choose a prudential committee, which shall expend, for the purposes prescribed by the district,
-          the money so raised or borrowed
-        citation: M.G.L. c.48 s.71; c.41 s.69A and special acts
-      term_limit_terms: null
-      schedule: ma_district_town_election
-      track_set: ma_district_town_nomination
-      partisan: null
-      powers: []
-      pay: null
-      pay_range: null
-      benefits: null
-      eligibility: []
-      job_restrictions: []
-      district: null
-      wikidata_position: null
-      roster_url: null
-      seat_count_known: false
+      - key: fire-or-water-district-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter48/Section71
+          quote:
+            Such districts shall choose a prudential committee, which shall expend, for the purposes prescribed by the district,
+            the money so raised or borrowed
+          citation: M.G.L. c.48 s.71; c.41 s.69A and special acts
+        term_limit_terms: null
+        schedule: ma_district_town_election
+        track_set: ma_district_town_nomination
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
   - key: housing-authority
     enabling_statute:
       value: M.G.L. c.121B s.5 (housing authority)
       source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section5
-      quote: Notwithstanding section 20 of chapter 43B or any other general or special law to the contrary, in a town, 1 member
+      quote:
+        Notwithstanding section 20 of chapter 43B or any other general or special law to the contrary, in a town, 1 member
         of a housing authority shall be a tenant member appointed by the board of selectmen and 3 members shall be elected by
         the town
       citation: M.G.L. c.121B s.5
     elected:
       value: true
       source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section5
-      quote: Notwithstanding section 20 of chapter 43B or any other general or special law to the contrary, in a town, 1 member
+      quote:
+        Notwithstanding section 20 of chapter 43B or any other general or special law to the contrary, in a town, 1 member
         of a housing authority shall be a tenant member appointed by the board of selectmen and 3 members shall be elected by
         the town
       citation: M.G.L. c.121B s.5
     classifier:
       function_names:
-      - 50 - HOUSING AND COMMUNITY DEVELOPMENT
+        - 50 - HOUSING AND COMMUNITY DEVELOPMENT
       name_patterns: []
       unit_keys:
-      - census:128193
-      - census:128194
-      - census:128195
-      - census:128201
-      - census:128209
-      - census:128217
-      - census:149488
-      - census:149551
-      - census:149557
-      - census:149560
-      - census:149596
-      - census:149597
-      - census:149601
-      - census:149619
-      - census:149651
-      - census:201905
-      - census:204635
-      - census:204638
-      - census:206634
+        - census:128193
+        - census:128194
+        - census:128195
+        - census:128201
+        - census:128209
+        - census:128217
+        - census:149488
+        - census:149551
+        - census:149557
+        - census:149560
+        - census:149596
+        - census:149597
+        - census:149601
+        - census:149619
+        - census:149651
+        - census:201905
+        - census:204635
+        - census:204638
+        - census:206634
     offices:
-    - key: housing-authority-board
-      office_type: special-district-other
-      applies_to: null
-      title: '{jurisdiction} Board'
-      seats:
-        arrangement: at_large
-        count: null
-        district_count: null
-        label_pattern: null
-      body_size: null
-      stagger: []
-      term_years:
-        value: 5
-        source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section5
-        quote: Notwithstanding section 20 of chapter 43B or any other general or special law to the contrary, in a town, 1 member
-          of a housing authority shall be a tenant member appointed by the board of selectmen and 3 members shall be elected
-          by the town
-        citation: M.G.L. c.121B s.5
-      term_limit_terms: null
-      schedule: ma_district_town_election
-      track_set: ma_district_town_nomination
-      partisan: null
-      powers: []
-      pay: null
-      pay_range: null
-      benefits: null
-      eligibility: []
-      job_restrictions: []
-      district: null
-      wikidata_position: null
-      roster_url: null
-      seat_count_known: false
+      - key: housing-authority-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 5
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section5
+          quote:
+            Notwithstanding section 20 of chapter 43B or any other general or special law to the contrary, in a town, 1 member
+            of a housing authority shall be a tenant member appointed by the board of selectmen and 3 members shall be elected
+            by the town
+          citation: M.G.L. c.121B s.5
+        term_limit_terms: null
+        schedule: ma_district_town_election
+        track_set: ma_district_town_nomination
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false

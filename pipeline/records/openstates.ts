@@ -2734,7 +2734,7 @@ export async function runOpenstatesDaily(
     const read = await readDailyBills(ctx, {
       state,
       jurisdiction: daily.openstates.jurisdiction,
-      sessions: daily.openstates.sessions.map((session) => session.id),
+      sessions: daily.openstates.sessions,
     });
     if (read.skipped === null) {
       tables = read.tables;

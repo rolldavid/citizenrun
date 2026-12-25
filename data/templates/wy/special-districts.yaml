@@ -21,7 +21,7 @@ special_districts:
       - key: fire-protection-district-board
         office_type: fire-district-board
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null
@@ -83,7 +83,7 @@ special_districts:
       - key: water-sewer-district-directors
         office_type: water-district-board
         applies_to: null
-        title: "{jurisdiction} Board of Directors"
+        title: '{jurisdiction} Board of Directors'
         seats:
           arrangement: at_large
           count:
@@ -166,7 +166,7 @@ special_districts:
       - key: hospital-district-trustees
         office_type: hospital-district-board
         applies_to: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -234,12 +234,12 @@ special_districts:
     enabling_statute:
       value: W.S. 11-16-101 through 11-16-135 (conservation districts)
       source_url: https://wyoleg.gov/statutes/compress/title11.pdf
-      quote: "District supervisors shall be elected in subsequent elections under the Special District Elections Act of 1994 and as hereinafter provided for new districts:"
+      quote: 'District supervisors shall be elected in subsequent elections under the Special District Elections Act of 1994 and as hereinafter provided for new districts:'
       citation: W.S. 11-16-120(a)
     elected:
       value: true
       source_url: https://wyoleg.gov/statutes/compress/title11.pdf
-      quote: "District supervisors shall be elected in subsequent elections under the Special District Elections Act of 1994 and as hereinafter provided for new districts:"
+      quote: 'District supervisors shall be elected in subsequent elections under the Special District Elections Act of 1994 and as hereinafter provided for new districts:'
       citation: W.S. 11-16-120(a)
     classifier:
       function_names:
@@ -257,7 +257,7 @@ special_districts:
       - key: conservation-district-supervisors
         office_type: soil-water-conservation-board
         applies_to: null
-        title: "{jurisdiction} Board of Supervisors"
+        title: '{jurisdiction} Board of Supervisors'
         seats:
           arrangement: at_large
           count:
@@ -295,7 +295,7 @@ special_districts:
           - power: public-employee-bargaining
             relevance: 3
             source_url: https://wyoleg.gov/statutes/compress/title11.pdf
-            quote: "(b) A conservation district organized under this act and the supervisors thereof, in addition to other powers granted by this act, may: (i) Employ personnel and determine their duties and conditions of employment;"
+            quote: '(b) A conservation district organized under this act and the supervisors thereof, in addition to other powers granted by this act, may: (i) Employ personnel and determine their duties and conditions of employment;'
             citation: W.S. 11-16-122(b)(i)
           - power: property-tax-levy
             relevance: 1
@@ -325,7 +325,7 @@ special_districts:
     enabling_statute:
       value: W.S. 18-12-101 et seq. (Improvement and Service District Act)
       source_url: https://wyoleg.gov/statutes/compress/title18.pdf
-      quote: "Any unincorporated territory in this state may be formed into an improvement and service district to perform any of the following functions:"
+      quote: 'Any unincorporated territory in this state may be formed into an improvement and service district to perform any of the following functions:'
       citation: W.S. 18-12-103(a)
     elected:
       value: true
@@ -353,7 +353,7 @@ special_districts:
       - key: improvement-service-district-board
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null
@@ -466,7 +466,7 @@ special_districts:
       - key: cemetery-district-trustees
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -584,7 +584,7 @@ special_districts:
       - key: senior-citizen-service-district-trustees
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -673,7 +673,7 @@ special_districts:
       - key: watershed-improvement-district-directors
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board of Directors"
+        title: '{jurisdiction} Board of Directors'
         seats:
           arrangement: at_large
           count:
@@ -747,7 +747,7 @@ special_districts:
       - key: museum-district-trustees
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -816,7 +816,7 @@ special_districts:
       - key: rural-health-care-district-trustees
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -892,7 +892,7 @@ special_districts:
     enabling_statute:
       value: W.S. 18-16-101 et seq. (resort districts)
       source_url: https://wyoleg.gov/statutes/compress/title18.pdf
-      quote: "Any resort area in this state may be formed into a resort district to perform any of the following functions:"
+      quote: 'Any resort area in this state may be formed into a resort district to perform any of the following functions:'
       citation: W.S. 18-16-103(a)
     elected:
       value: true
@@ -908,7 +908,7 @@ special_districts:
       - key: resort-district-directors
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board of Directors"
+        title: '{jurisdiction} Board of Directors'
         seats:
           arrangement: at_large
           count:

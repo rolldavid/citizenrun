@@ -119,6 +119,13 @@ export type MinutesUnitItems = {
   readonly items: readonly AssembledItem[];
 };
 
+export type MinutesHeldBackRow = {
+  readonly kind: 'member_vote' | 'person_link';
+  readonly bodyKey: string;
+  readonly personKey: string;
+  readonly prefix: string;
+};
+
 export type MinutesBodyRows = {
   readonly rollCalls: readonly MinutesRollCallRow[];
   readonly memberVotes: readonly MemberVoteRow[];
@@ -130,7 +137,13 @@ export type MinutesBodyRows = {
   /** Texts to store before the output's `_meta.json`: the items' paragraphs and tag documents. */
   readonly texts: readonly string[];
   readonly counts: Readonly<Record<string, number>>;
+  readonly heldBackRows?: readonly MinutesHeldBackRow[];
 };
+
+function keyPrefix(value: string): string {
+  const colon = value.indexOf(':');
+  return colon === -1 ? '<none>' : value.slice(0, colon + 1);
+}
 
 function optionCounts(votes: readonly { option: MemberOption }[]) {
   const count = (wanted: readonly MemberOption[]) =>
@@ -157,9 +170,11 @@ export function buildMinutesBodyRows(input: {
   readonly salience: LocalSalienceFile;
   readonly checkedAt: string;
   readonly today: string;
+  readonly onBadRow?: (row: MinutesHeldBackRow) => void;
 }): MinutesBodyRows {
   const client = minutesClient(input.bodyKey);
   const counts: Record<string, number> = {};
+  const heldBackRows: MinutesHeldBackRow[] = [];
   const patterns = input.salience.flatMap((entry) =>
     entry.patterns.map((pattern) => new RegExp(pattern, 'iu')),
   );
@@ -319,32 +334,68 @@ export function buildMinutesBodyRows(input: {
           bump(counts, 'duplicate_person_row');
           continue;
         }
-        votesRows.set(
-          key,
-          RecordsMemberVoteRowSchema.parse({
-            source_key: key,
-            roll_call_key: rollCallKey,
-            person_key: link.person,
-            option: vote.option,
-          }),
-        );
+        const validPersonKey = MinutesPersonLinkRowSchema.shape.person_key.safeParse(link.person);
+        if (!validPersonKey.success) {
+          bump(counts, 'held_back_bad_person_key');
+          const detail: MinutesHeldBackRow = {
+            kind: 'member_vote',
+            bodyKey: input.bodyKey,
+            personKey: link.person,
+            prefix: keyPrefix(link.person),
+          };
+          heldBackRows.push(detail);
+          input.onBadRow?.(detail);
+          continue;
+        }
+        const parsedVote = RecordsMemberVoteRowSchema.safeParse({
+          source_key: key,
+          roll_call_key: rollCallKey,
+          person_key: link.person,
+          option: vote.option,
+        });
+        if (!parsedVote.success) {
+          bump(counts, 'held_back_bad_person_key');
+          const detail: MinutesHeldBackRow = {
+            kind: 'member_vote',
+            bodyKey: input.bodyKey,
+            personKey: link.person,
+            prefix: keyPrefix(link.person),
+          };
+          heldBackRows.push(detail);
+          input.onBadRow?.(detail);
+          continue;
+        }
+        votesRows.set(key, parsedVote.data);
         const had = links.get(name);
         links.set(name, { person: link.person, basis: link.basis, votes: (had?.votes ?? 0) + 1 });
       }
     }
   }
 
-  const personLinks = [...links.entries()]
-    .map(([name, link]) =>
-      MinutesPersonLinkRowSchema.parse({
-        body_key: input.bodyKey,
-        source_name: name,
-        person_key: link.person,
-        basis: link.basis,
-        votes: link.votes,
-      }),
-    )
-    .sort((a, b) => byteOrder(a.source_name, b.source_name));
+  const personLinks: MinutesPersonLinkRow[] = [];
+  for (const [name, link] of links.entries()) {
+    const parsedLink = MinutesPersonLinkRowSchema.safeParse({
+      body_key: input.bodyKey,
+      source_name: name,
+      person_key: link.person,
+      basis: link.basis,
+      votes: link.votes,
+    });
+    if (!parsedLink.success) {
+      bump(counts, 'held_back_bad_person_key');
+      const detail: MinutesHeldBackRow = {
+        kind: 'person_link',
+        bodyKey: input.bodyKey,
+        personKey: link.person,
+        prefix: keyPrefix(link.person),
+      };
+      heldBackRows.push(detail);
+      input.onBadRow?.(detail);
+      continue;
+    }
+    personLinks.push(parsedLink.data);
+  }
+  personLinks.sort((a, b) => byteOrder(a.source_name, b.source_name));
   const personMatches = proposeLocalMatches({
     bodyKey: input.bodyKey,
     unlinked: [...unlinked.entries()].map(([name, entry]) => ({
@@ -379,5 +430,6 @@ export function buildMinutesBodyRows(input: {
     personMatches,
     texts,
     counts,
+    ...(heldBackRows.length > 0 ? { heldBackRows } : {}),
   };
 }

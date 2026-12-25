@@ -608,24 +608,26 @@ special_districts:
     enabling_statute:
       value: 82 O.S. 1324.15 (rural water or similar district)
       source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf
-      quote: For the purpose of election of board members and for such other purposes as the bylaws may prescribe, annual meetings
+      quote:
+        For the purpose of election of board members and for such other purposes as the bylaws may prescribe, annual meetings
         of participating members shall be held by each district each year following the year of incorporation of such district.
       citation: 82 O.S. 1324.15
     elected:
       value: false
       source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf
-      quote: For the purpose of election of board members and for such other purposes as the bylaws may prescribe, annual meetings
+      quote:
+        For the purpose of election of board members and for such other purposes as the bylaws may prescribe, annual meetings
         of participating members shall be held by each district each year following the year of incorporation of such district.
       citation: 82 O.S. 1324.15
     classifier:
       function_names:
-      - 80 - SEWERAGE
-      - 91 - WATER SUPPLY UTILITY
+        - 80 - SEWERAGE
+        - 91 - WATER SUPPLY UTILITY
       name_patterns: []
       unit_keys:
-      - census:154369
-      - census:154564
-      - census:154567
-      - census:205202
-      - census:220131
+        - census:154369
+        - census:154564
+        - census:154567
+        - census:205202
+        - census:220131
     offices: []

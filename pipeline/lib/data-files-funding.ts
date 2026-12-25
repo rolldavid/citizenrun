@@ -53,7 +53,7 @@ const FecEntityKeySchema = z
   .max(200)
   .refine((key) => parseEntityKey(key)?.kind === 'fec', 'not an fec:<committee id> entity key');
 
-const PERSON_KEY = /^(bioguide|openstates|wikidata|irs990|roster):\S/;
+const PERSON_KEY = /^(bioguide|openstates|wikidata|irs990|roster|result):\S/;
 
 /**
  * A local holder's people key as stage 9 writes it from a Legistar office record:

@@ -350,6 +350,27 @@ describe('J-records.load', () => {
     expect((await alerts()).map((alert) => alert.singletonKey)).toEqual([`records:${bundleId}`]);
   });
 
+  it('a superseded bundle that had loaded keeps the ids its waiting notices read', async () => {
+    const db = getTestDb();
+    await insertDataBundle(db, {
+      version: version(5),
+      kind: 'records',
+      status: 'loaded',
+      loadedAt: RECORDS_LOAD_NOW,
+    });
+    const v1 = await publish(baseRecordsRows(world), 1);
+    const ids = { 'us-house': ['00000000-0000-4000-8000-000000000001'] };
+    await db.execute(
+      sql`update data_bundles set stats = ${JSON.stringify({ new_roll_calls: ids })}::jsonb
+          where id = ${v1}::uuid`,
+    );
+    expect((await run(v1, 'approved')).outcome).toBe('completed');
+    expect(await row(v1)).toEqual({
+      status: 'rejected',
+      stats: { ...SUPERSEDED_STATS, new_roll_calls: ids },
+    });
+  });
+
   it('a superseded bundle is rejected', async () => {
     await insertDataBundle(getTestDb(), {
       version: version(5),

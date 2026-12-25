@@ -186,4 +186,75 @@ describe('Oregon OGEC SEI filers directory reader', () => {
     expect(seenUrls.some((u) => u.includes('Profile'))).toBe(false);
     expect(seenUrls).toHaveLength(5);
   });
+
+  it('keeps 2026 filings on Jan 1 rollover until 2027 reaches at least 80% as many filers', async () => {
+    const targets = parseOrOgecLookupJson(SAMPLE_LOOKUP) ?? [];
+    const buildCtx = (rows2027: 'sparse' | 'full') => {
+      const bucket = createMemoryBucket();
+      const responses: Record<string, string> = {
+        [OR_OGEC_RECORDS_URL]: '<html><body>OGEC Records</body></html>',
+        [OR_OGEC_LOOKUP_URL]: JSON.stringify(SAMPLE_LOOKUP),
+      };
+      for (const t of targets) {
+        const url2026 = buildOrOgecCsvUrl(t, 2026);
+        const url2027 = buildOrOgecCsvUrl(t, 2027);
+        if (t.unitKind === 'city') {
+          responses[url2026] =
+            'First Name,Last Name,Year\nMelanie,Kebler,2026\nMegan,Perkins,2026\n';
+          responses[url2027] =
+            rows2027 === 'full'
+              ? 'First Name,Last Name,Year\nMelanie,Kebler,2027\nMegan,Perkins,2027\n'
+              : 'First Name,Last Name,Year\nMelanie,Kebler,2027\n';
+        } else if (t.unitKind === 'school_district') {
+          responses[url2026] = 'First Name,Last Name,Year\nSunita,Garg,2026\n';
+          responses[url2027] =
+            rows2027 === 'full'
+              ? 'First Name,Last Name,Year\nSunita,Garg,2027\n'
+              : 'First Name,Last Name,Year\n';
+        } else {
+          responses[url2026] = 'First Name,Last Name,Year\nDirk,Rohne,2026\n';
+          responses[url2027] =
+            rows2027 === 'full'
+              ? 'First Name,Last Name,Year\nDirk,Rohne,2027\n'
+              : 'First Name,Last Name,Year\n';
+        }
+      }
+      const fetcher: Fetcher = {
+        ...fakeFetcher(bucket, {}),
+        async stream(req, consume) {
+          const bytes = Buffer.from(responses[req.url] ?? '', 'utf8');
+          await consume(Readable.from([bytes]), {
+            status: 200,
+            contentType: req.url.includes('GetCSVReport') ? 'text/csv' : 'application/json',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: bytes.length,
+          });
+          return {
+            kind: 'streamed',
+            finalUrl: req.url,
+            status: 200,
+            bytes: bytes.length,
+            aborted: false,
+          };
+        },
+      };
+      return fixtureContext({ bucket, fetcher, now: new Date('2027-01-01T12:00:00Z') });
+    };
+
+    // 1 filer in 2027 vs 4 in 2026 (25% < 80%) -> keeps 2026 filings.
+    const keptPrior = await readOrOgecOfficials(buildCtx('sparse'));
+    expect(keptPrior.kind).toBe('ok');
+    if (keptPrior.kind !== 'ok') return;
+    expect(keptPrior.rows).toHaveLength(4);
+    expect(keptPrior.rows.every((r) => r.asOf === '2026-04-15')).toBe(true);
+
+    // 4 filers in 2027 vs 4 in 2026 (100% >= 80%) -> switches to 2027 filings.
+    const rolledOver = await readOrOgecOfficials(buildCtx('full'));
+    expect(rolledOver.kind).toBe('ok');
+    if (rolledOver.kind !== 'ok') return;
+    expect(rolledOver.rows).toHaveLength(4);
+    expect(rolledOver.rows.every((r) => r.asOf === '2027-04-15')).toBe(true);
+  });
 });

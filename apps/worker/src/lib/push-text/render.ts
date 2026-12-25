@@ -857,7 +857,8 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
         deadlineReminderText(row, ctx),
         row.type,
         row.id,
-        `n:deadline:${row.electionId}`,
+        // By closing day: two tracks of one election never replace each other on the device.
+        `n:deadline:${row.electionId}:${row.closesOn}`,
       );
     }
     case 'deadline_changed': {

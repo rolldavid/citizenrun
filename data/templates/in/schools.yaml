@@ -15,7 +15,7 @@ government_types:
       - key: school-board
         office_type: school-board
         applies_to: null
-        title: "{jurisdiction} School Board"
+        title: '{jurisdiction} School Board'
         seats:
           arrangement: at_large
           count: null
@@ -32,7 +32,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf
-          quote: "FRIDAY, JANUARY 1, 2027 NEW YEAR’S DAY Indiana Election Division closed CFA Beginning of 2027 campaign finance reporting periods. (IC 3-9-5-10) First day of term for an individual elected to the following offices in the 2026 general election: secretary of state, state comptroller, and treasurer of state. (IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4). First day of term for an individual elected as county commissioner, county council member, county assessor, and township trustee, and township board member elected in the 2026 general election. (IC 36-2-2-3; IC 36-2-3-3; IC 36-6-6-2) First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2) Beginning at noon, first day of term for an individual elected as a town council member, town clerk-treasurer or as a judge of a town court in 2026. (IC 36-5-2-3; IC 36-5-6-3; IC 33-10.1-3-1.1) First day of term of individuals elected as a school board member in the 2026 general election except as otherwise provided in the school corporation’s organizational plan."
+          quote: 'FRIDAY, JANUARY 1, 2027 NEW YEAR’S DAY Indiana Election Division closed CFA Beginning of 2027 campaign finance reporting periods. (IC 3-9-5-10) First day of term for an individual elected to the following offices in the 2026 general election: secretary of state, state comptroller, and treasurer of state. (IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4). First day of term for an individual elected as county commissioner, county council member, county assessor, and township trustee, and township board member elected in the 2026 general election. (IC 36-2-2-3; IC 36-2-3-3; IC 36-6-6-2) First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2) Beginning at noon, first day of term for an individual elected as a town council member, town clerk-treasurer or as a judge of a town court in 2026. (IC 36-5-2-3; IC 36-5-6-3; IC 33-10.1-3-1.1) First day of term of individuals elected as a school board member in the 2026 general election except as otherwise provided in the school corporation’s organizational plan.'
           citation: IC 3-5-4-11; IC 20-23-4-30
         schedule: in_school_general
         track_set: in_school_petition
@@ -68,7 +68,7 @@ government_types:
             quote: The candidate must have resided in the election district for at least one (1) year before the election.
             citation: IC 3-8-1-34(b)
           - kind: min_age
-            value: "18"
+            value: '18'
             source_url: https://www.in.gov/sos/elections/files/2025-Indiana-Election-Legislation-Summary.FINAL.pdf
             quote: An individual who is at least 18 years of age (formerly 21 years of age) is eligible to be a member of a school board.
             citation: IC 20-26-4-6

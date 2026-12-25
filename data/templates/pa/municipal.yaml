@@ -25,7 +25,7 @@ government_types:
           name_pattern: ^(.* borough|South New Castle CDP)$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -117,7 +117,7 @@ government_types:
           name_pattern: ^(.* borough|South New Castle CDP)$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council"
+        title: '{jurisdiction} Council'
         seats:
           arrangement: at_large
           count:
@@ -161,7 +161,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: "To plan for and regulate the development of the borough by: (i) establishing and maintaining uniform building lines upon any or all borough streets under applicable law; and (ii) utilizing powers delegated by the Pennsylvania Municipalities Planning Code and other applicable laws by adopting zoning, subdivision and land use and development regulations."
+            quote: 'To plan for and regulate the development of the borough by: (i) establishing and maintaining uniform building lines upon any or all borough streets under applicable law; and (ii) utilizing powers delegated by the Pennsylvania Municipalities Planning Code and other applicable laws by adopting zoning, subdivision and land use and development regulations.'
             citation: 8 Pa.C.S. § 1202(21)
           - power: building-energy-codes
             relevance: 2
@@ -258,7 +258,7 @@ government_types:
           name_pattern: ^(.* borough|South New Castle CDP)$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Tax Collector"
+        title: '{jurisdiction} Tax Collector'
         seats:
           arrangement: at_large
           count:
@@ -350,7 +350,7 @@ government_types:
           name_pattern: ^(.* borough|South New Castle CDP)$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Auditor"
+        title: '{jurisdiction} Auditor'
         seats:
           arrangement: at_large
           count:
@@ -394,7 +394,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.041.000..HTM
-            quote: "The auditors: (1) Shall audit, adjust and settle the accounts of the tax collectors, the magisterial district judge and all officers of the borough. (2) May audit, adjust and settle the accounts of any person, corporation, association, organization, committee or commission receiving or expending borough funds."
+            quote: 'The auditors: (1) Shall audit, adjust and settle the accounts of the tax collectors, the magisterial district judge and all officers of the borough. (2) May audit, adjust and settle the accounts of any person, corporation, association, organization, committee or commission receiving or expending borough funds.'
             citation: 8 Pa.C.S. § 1041(b)(1)-(2)
         pay:
           local: true
@@ -441,7 +441,7 @@ government_types:
           name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -518,7 +518,7 @@ government_types:
           name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council"
+        title: '{jurisdiction} Council'
         seats:
           arrangement: at_large
           count:
@@ -630,10 +630,10 @@ government_types:
           - kind: min_age
             value: At least 18.
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM
-            quote: "A council member shall: (1) Be at least 18 years of age."
+            quote: 'A council member shall: (1) Be at least 18 years of age.'
             citation: 11 Pa.C.S. § 11001(a)
           - kind: residency
-            value: "Lived in the city for at least one year before the election (ward seats: in the ward)."
+            value: 'Lived in the city for at least one year before the election (ward seats: in the ward).'
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/11.HTM
             quote: A council member shall reside in the city from which elected and shall have resided in the city continuously for at least one year before election.
             citation: 11 Pa.C.S. § 11001(b)
@@ -652,7 +652,7 @@ government_types:
           name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Controller"
+        title: '{jurisdiction} Controller'
         seats:
           arrangement: at_large
           count:
@@ -724,7 +724,7 @@ government_types:
           name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -796,7 +796,7 @@ government_types:
           name_pattern: ^Philadelphia city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member at Large"
+        title: '{jurisdiction} Council Member at Large'
         seats:
           arrangement: at_large
           count:
@@ -887,7 +887,7 @@ government_types:
             quote: A councilmember shall be a citizen of the United States, shall have been a resident of the City for at least one year prior to the councilmember's election, and shall be at least twenty-five years of age when elected to office.
             citation: Philadelphia Home Rule Charter § 2-103
           - kind: residency
-            value: "US citizen. Resident of the city for at least one year before the election. District seats: one year in the district."
+            value: 'US citizen. Resident of the city for at least one year before the election. District seats: one year in the district.'
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
             quote: A councilmember shall be a citizen of the United States, shall have been a resident of the City for at least one year prior to the councilmember's election, and shall be at least twenty-five years of age when elected to office.
             citation: Philadelphia Home Rule Charter § 2-103
@@ -906,7 +906,7 @@ government_types:
           name_pattern: ^Philadelphia city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -993,7 +993,7 @@ government_types:
             quote: A councilmember shall be a citizen of the United States, shall have been a resident of the City for at least one year prior to the councilmember's election, and shall be at least twenty-five years of age when elected to office.
             citation: Philadelphia Home Rule Charter § 2-103
           - kind: residency
-            value: "US citizen. Resident of the city for at least one year before the election. District seats: one year in the district."
+            value: 'US citizen. Resident of the city for at least one year before the election. District seats: one year in the district.'
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
             quote: A councilmember shall be a citizen of the United States, shall have been a resident of the City for at least one year prior to the councilmember's election, and shall be at least twenty-five years of age when elected to office.
             citation: Philadelphia Home Rule Charter § 2-103
@@ -1012,7 +1012,7 @@ government_types:
           name_pattern: ^Philadelphia city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -1098,7 +1098,7 @@ government_types:
       - key: municipal-mayor
         office_type: mayor
         applies_to: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count: null
@@ -1144,7 +1144,7 @@ government_types:
       - key: municipal-council
         office_type: city-council
         applies_to: null
-        title: "{jurisdiction} Council"
+        title: '{jurisdiction} Council'
         seats:
           arrangement: at_large
           count: null
@@ -1165,7 +1165,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: "To plan for and regulate the development of the borough by: (i) establishing and maintaining uniform building lines upon any or all borough streets under applicable law; and (ii) utilizing powers delegated by the Pennsylvania Municipalities Planning Code and other applicable laws by adopting zoning, subdivision and land use and development regulations."
+            quote: 'To plan for and regulate the development of the borough by: (i) establishing and maintaining uniform building lines upon any or all borough streets under applicable law; and (ii) utilizing powers delegated by the Pennsylvania Municipalities Planning Code and other applicable laws by adopting zoning, subdivision and land use and development regulations.'
             citation: 8 Pa.C.S. § 1202(21)
           - power: building-energy-codes
             relevance: 2
@@ -1241,7 +1241,7 @@ government_types:
       - key: township-supervisors
         office_type: township-board
         applies_to: null
-        title: "{jurisdiction} Board of Supervisors"
+        title: '{jurisdiction} Board of Supervisors'
         seats:
           arrangement: at_large
           count:
@@ -1386,7 +1386,7 @@ government_types:
       - key: township-tax-collector
         office_type: township-officer
         applies_to: null
-        title: "{jurisdiction} Tax Collector"
+        title: '{jurisdiction} Tax Collector'
         seats:
           arrangement: at_large
           count:
@@ -1488,7 +1488,7 @@ government_types:
       - key: township-auditors
         office_type: township-officer
         applies_to: null
-        title: "{jurisdiction} Auditor"
+        title: '{jurisdiction} Auditor'
         seats:
           arrangement: at_large
           count:

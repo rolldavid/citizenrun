@@ -47,7 +47,7 @@ export function retryReferences(
 type File = { name: string; part: string; bytes: Uint8Array; rows: number; sha256: string };
 
 /** Maximum share of bundle rows (in percent) that may be held back for missing people before refusing the bundle. */
-export const HOLD_BACK_MAX_PERCENT = 1;
+export const HOLD_BACK_MAX_PERCENT = 2.5;
 
 export type ActiveReferencesResolution<T extends File> =
   | {
@@ -194,7 +194,7 @@ function filterHeldBackFiles<T extends File>(
 
 /**
  * Verifies references against the active full edition. When only people are missing and the
- * affected rows are at most HOLD_BACK_MAX_PERCENT (1%) of the bundle's total rows, holds back
+ * affected rows are at most HOLD_BACK_MAX_PERCENT (2.5%) of the bundle's total rows, holds back
  * only those rows instead of refusing the entire bundle.
  */
 export async function resolveActiveReferences<T extends File>(

@@ -4,10 +4,10 @@ county_pay: mixed
 calendar_pages:
   - url: https://www.cookcountyclerkil.gov/elections/candidates-and-elected-officials/2027-info-candidates
     scope: county
-    notes: "Cook County Clerk: filing periods, caucus certificates and write-in deadlines for the 2027 consolidated elections"
+    notes: 'Cook County Clerk: filing periods, caucus certificates and write-in deadlines for the 2027 consolidated elections'
   - url: https://www.cookcountyclerkil.gov/elections/candidates-and-elected-officials/2026-info-candidates
     scope: county
-    notes: "Cook County Clerk: 2026 primary and general election filing dates"
+    notes: 'Cook County Clerk: 2026 primary and general election filing dates'
 government_types:
   - key: county
     kind: county
@@ -22,7 +22,7 @@ government_types:
       - key: sheriff
         office_type: sheriff
         applies_to: null
-        title: "{jurisdiction} Sheriff"
+        title: '{jurisdiction} Sheriff'
         seats:
           arrangement: at_large
           count:
@@ -55,7 +55,7 @@ government_types:
             nth_weekday: null
             year_offset: 0
           source_url: https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2026%20Candidates%20Guide.pdf
-          quote: "Term begins: December 1, 2026"
+          quote: 'Term begins: December 1, 2026'
           citation: Illinois State Board of Elections, 2026 Candidates Guide (55 ILCS 5/3-2001, 3-10001, 3-6002)
         schedule: il_general
         track_set: il_established_party
@@ -102,7 +102,7 @@ government_types:
       - key: county-clerk
         office_type: county-clerk
         applies_to: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -135,7 +135,7 @@ government_types:
             nth_weekday: null
             year_offset: 0
           source_url: https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2026%20Candidates%20Guide.pdf
-          quote: "Term begins: December 1, 2026"
+          quote: 'Term begins: December 1, 2026'
           citation: Illinois State Board of Elections, 2026 Candidates Guide (55 ILCS 5/3-2001, 3-10001, 3-6002)
         schedule: il_general
         track_set: il_established_party
@@ -172,7 +172,7 @@ government_types:
       - key: county-treasurer
         office_type: county-treasurer
         applies_to: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -205,7 +205,7 @@ government_types:
             nth_weekday: null
             year_offset: 0
           source_url: https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2026%20Candidates%20Guide.pdf
-          quote: "Term begins: December 1, 2026"
+          quote: 'Term begins: December 1, 2026'
           citation: Illinois State Board of Elections, 2026 Candidates Guide (55 ILCS 5/3-2001, 3-10001, 3-6002)
         schedule: il_general
         track_set: il_established_party
@@ -275,7 +275,7 @@ government_types:
             nth_weekday: null
             year_offset: 0
           source_url: https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2024%20Candidates%20Guide.pdf
-          quote: "Term begins: December 1, 2024"
+          quote: 'Term begins: December 1, 2024'
           citation: Illinois State Board of Elections, 2024 Candidates Guide (55 ILCS 5/3-9002, 3-5004, 3-1001; 705 ILCS 105/1.1)
         schedule: il_general
         track_set: il_established_party
@@ -310,7 +310,7 @@ government_types:
           name_pattern: ^(?!Cook County$).*$
           population_min: 60000
           population_max: null
-        title: "{jurisdiction} Recorder"
+        title: '{jurisdiction} Recorder'
         seats:
           arrangement: at_large
           count:
@@ -343,7 +343,7 @@ government_types:
             nth_weekday: null
             year_offset: 0
           source_url: https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2024%20Candidates%20Guide.pdf
-          quote: "Term begins: December 1, 2024"
+          quote: 'Term begins: December 1, 2024'
           citation: Illinois State Board of Elections, 2024 Candidates Guide (55 ILCS 5/3-9002, 3-5004, 3-1001; 705 ILCS 105/1.1)
         schedule: il_general
         track_set: il_established_party
@@ -397,7 +397,7 @@ government_types:
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/005500050K2-6001.htm
             quote: There shall be elected every 4 years by the legal voters of Cook County 17 county commissioners who shall hold their office respectively for the term of 4 years and until their successors are elected and qualified.
             citation: 55 ILCS 5/2-6001
-          label_pattern: "{n}"
+          label_pattern: '{n}'
         body_size: null
         stagger: []
         term_years:
@@ -443,7 +443,7 @@ government_types:
           - power: police-jail-budget
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1106.htm
-            quote: "It shall be the duty of the county board of each county: First--To erect or otherwise provide when necessary, and the finances of the county will justify it, and keep in repair, a suitable court house, jail and other necessary county buildings"
+            quote: 'It shall be the duty of the county board of each county: First--To erect or otherwise provide when necessary, and the finances of the county will justify it, and keep in repair, a suitable court house, jail and other necessary county buildings'
             citation: 55 ILCS 5/5-1106
           - power: public-health-programs
             relevance: 2
@@ -453,7 +453,7 @@ government_types:
           - power: tax-abatements
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/003502000K18-165.htm
-            quote: "Any taxing district, upon a majority vote of its governing authority, may, after the determination of the assessed valuation of its property, order the clerk of that county to abate any portion of its taxes on the following types of property:"
+            quote: 'Any taxing district, upon a majority vote of its governing authority, may, after the determination of the assessed valuation of its property, order the clerk of that county to abate any portion of its taxes on the following types of property:'
             citation: 35 ILCS 200/18-165(a)
           - power: local-transport-funding
             relevance: 2
@@ -485,7 +485,7 @@ government_types:
           name_pattern: ^(?!Cook County$).*$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null
@@ -504,7 +504,7 @@ government_types:
               weekday: mon
             year_offset: 0
           source_url: https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2026%20Candidates%20Guide.pdf
-          quote: "Term begins: December 7, 2026"
+          quote: 'Term begins: December 7, 2026'
           citation: Illinois State Board of Elections, 2026 Candidates Guide (55 ILCS 5/2-3009; 10 ILCS 5/1A-19(c))
         schedule: il_general
         track_set: il_established_party
@@ -532,7 +532,7 @@ government_types:
           - power: police-jail-budget
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1106.htm
-            quote: "It shall be the duty of the county board of each county: First--To erect or otherwise provide when necessary, and the finances of the county will justify it, and keep in repair, a suitable court house, jail and other necessary county buildings"
+            quote: 'It shall be the duty of the county board of each county: First--To erect or otherwise provide when necessary, and the finances of the county will justify it, and keep in repair, a suitable court house, jail and other necessary county buildings'
             citation: 55 ILCS 5/5-1106
           - power: public-health-programs
             relevance: 2
@@ -542,7 +542,7 @@ government_types:
           - power: tax-abatements
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/003502000K18-165.htm
-            quote: "Any taxing district, upon a majority vote of its governing authority, may, after the determination of the assessed valuation of its property, order the clerk of that county to abate any portion of its taxes on the following types of property:"
+            quote: 'Any taxing district, upon a majority vote of its governing authority, may, after the determination of the assessed valuation of its property, order the clerk of that county to abate any portion of its taxes on the following types of property:'
             citation: 35 ILCS 200/18-165(a)
           - power: local-transport-funding
             relevance: 2
@@ -587,7 +587,7 @@ government_types:
       - key: clerk-of-circuit-court
         office_type: county-row-other
         applies_to: null
-        title: "{jurisdiction} Clerk of the Circuit Court"
+        title: '{jurisdiction} Clerk of the Circuit Court'
         seats:
           arrangement: at_large
           count:
@@ -620,7 +620,7 @@ government_types:
             nth_weekday: null
             year_offset: 0
           source_url: https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2024%20Candidates%20Guide.pdf
-          quote: "Term begins: December 1, 2024"
+          quote: 'Term begins: December 1, 2024'
           citation: Illinois State Board of Elections, 2024 Candidates Guide (55 ILCS 5/3-9002, 3-5004, 3-1001; 705 ILCS 105/1.1)
         schedule: il_general
         track_set: il_established_party
@@ -665,7 +665,7 @@ government_types:
           name_pattern: null
           population_min: 70001
           population_max: 2999999
-        title: "{jurisdiction} Auditor"
+        title: '{jurisdiction} Auditor'
         seats:
           arrangement: at_large
           count:
@@ -698,7 +698,7 @@ government_types:
             nth_weekday: null
             year_offset: 0
           source_url: https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2024%20Candidates%20Guide.pdf
-          quote: "Term begins: December 1, 2024"
+          quote: 'Term begins: December 1, 2024'
           citation: Illinois State Board of Elections, 2024 Candidates Guide (55 ILCS 5/3-9002, 3-5004, 3-1001; 705 ILCS 105/1.1)
         schedule: il_general
         track_set: il_established_party
@@ -711,7 +711,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-1005.htm
-            quote: "The duties of the county auditor shall be to: (a) Audit all claims against the county, and recommend to the county board the payment or rejection of all claims presented."
+            quote: 'The duties of the county auditor shall be to: (a) Audit all claims against the county, and recommend to the county board the payment or rejection of all claims presented.'
             citation: 55 ILCS 5/3-1005(a)
         pay:
           local: true
@@ -778,7 +778,7 @@ government_types:
               weekday: mon
             year_offset: 0
           source_url: https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2026%20Candidates%20Guide.pdf
-          quote: "Term begins: December 7, 2026"
+          quote: 'Term begins: December 7, 2026'
           citation: Illinois State Board of Elections, 2026 Candidates Guide (55 ILCS 5/2-3009; 10 ILCS 5/1A-19(c))
         schedule: il_general
         track_set: il_established_party
@@ -1079,7 +1079,7 @@ government_types:
           name_pattern: null
           population_min: 1000
           population_max: null
-        title: "{jurisdiction} Assessor"
+        title: '{jurisdiction} Assessor'
         seats:
           arrangement: at_large
           count:
@@ -1157,7 +1157,7 @@ government_types:
           name_pattern: null
           population_min: null
           population_max: 999
-        title: "{jurisdiction} Assessor"
+        title: '{jurisdiction} Assessor'
         seats:
           arrangement: at_large
           count:

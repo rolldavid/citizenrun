@@ -302,6 +302,8 @@ describe('Tennessee, the merged template', () => {
       ['soil-and-water-conservation-district', false],
       ['soil-and-water-conservation-district-other-function', false],
       ['railroad-authority', false],
+      ['utility-district', false],
+      ['airport-authority', false],
     ]);
     const ids = (entries: readonly { schedule: string; track_set: string }[]) =>
       entries.flatMap((e) => [e.schedule, e.track_set]);
@@ -353,10 +355,9 @@ describe('Tennessee, the merged template', () => {
         false,
       ]),
     );
-    // Special districts: a utility district's commissioners are its charter's choice.
-    expect(rows(capture('special-districts'), TUCKALEECHEE_UTILITY)).toEqual([
-      ['Tuckaleechee Utility District', 'special-district-other', 1, true],
-    ]);
+    // Special districts: utility districts are appointed or customer-elected (T.C.A. § 7-82-307),
+    // so they take no public office.
+    expect(rows(capture('special-districts'), TUCKALEECHEE_UTILITY)).toEqual([]);
     // Courts: Shelby County's courts on the county, beside its county offices.
     const courts = officesOf(capture('courts'), SHELBY_COUNTY)
       .filter((o) => o.office_type_id === 'trial-judge')
@@ -464,15 +465,9 @@ describe('Tennessee, the merged template', () => {
   });
 
   it('a utility district follows its selection rule', () => {
-    // 7-82-307: appointment or a customers' election, each district's choice: the charter rule's
-    // placeholder, with no election.
+    // 7-82-307: appointment or a customers' election, not a public ballot: no office.
     const r = capture('special-districts');
-    const office = officeByTitle(r, TUCKALEECHEE_UTILITY, 'Tuckaleechee Utility District');
-    expect([office.placeholder, office.district_key]).toEqual([
-      true,
-      `county_approx:${TUCKALEECHEE_UTILITY}`,
-    ]);
-    expect(electionsOf(r, office.slug)).toEqual([]);
+    expect(officesOf(r, TUCKALEECHEE_UTILITY)).toEqual([]);
     // An appointed watershed board and a landowner-elected soil conservation board get no office.
     expect(officesOf(r, INDIAN_CREEK_WATERSHED)).toEqual([]);
     expect(officesOf(r, BLOUNT_SOIL)).toEqual([]);

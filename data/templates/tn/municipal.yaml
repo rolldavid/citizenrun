@@ -951,7 +951,7 @@ government_types:
         partisan:
           value: false
           source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html'
-          quote: 'Notwithstanding other provisions of this part, municipal elections shall be nonpartisan. Municipal elections shall not require candidates to be nominated by political parties unless the municipality''s charter specifically permits partisan elections.'
+          quote: "Notwithstanding other provisions of this part, municipal elections shall be nonpartisan. Municipal elections shall not require candidates to be nominated by political parties unless the municipality's charter specifically permits partisan elections."
           citation: 'T.C.A. § 2-13-208'
         powers:
           - power: police-jail-budget
@@ -992,7 +992,7 @@ government_types:
         partisan:
           value: false
           source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html'
-          quote: 'Notwithstanding other provisions of this part, municipal elections shall be nonpartisan. Municipal elections shall not require candidates to be nominated by political parties unless the municipality''s charter specifically permits partisan elections.'
+          quote: "Notwithstanding other provisions of this part, municipal elections shall be nonpartisan. Municipal elections shall not require candidates to be nominated by political parties unless the municipality's charter specifically permits partisan elections."
           citation: 'T.C.A. § 2-13-208'
         powers:
           - power: zoning-land-use

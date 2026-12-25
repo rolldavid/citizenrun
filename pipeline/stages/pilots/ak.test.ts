@@ -314,8 +314,9 @@ describe('Alaska, the merged template', () => {
       ['Mayor of Juneau', 'county-executive', 1, false],
     ]);
 
-    // Municipal: Fairbanks's own entries, a first class city's six (AS 29.20.130), a second class
-    // city's seven and no elected mayor (AS 29.20.230(b)).
+    // Municipal: Fairbanks's own entries, a first class city's six (AS 29.20.130), and a small
+    // second class city (population <= 1,000) expanding as a placeholder because ch. 59 SLA 2026
+    // § 6 lets it set its council size (3 to 7) by ordinance.
     const municipal = capture('municipal');
     expect(rows(municipal, FAIRBANKS_CITY)).toEqual([
       ['Fairbanks city City Council', 'city-council', 6, false],
@@ -326,7 +327,7 @@ describe('Alaska, the merged template', () => {
       ['Nome city Mayor', 'mayor', 1, false],
     ]);
     expect(rows(municipal, SAVOONGA)).toEqual([
-      ['Savoonga city City Council', 'city-council', 7, false],
+      ['Savoonga city City Council', 'city-council', 1, true],
     ]);
 
     // Schools: five members for a borough or city district of 5,000 or fewer (AS 14.12.030(a)),
@@ -656,11 +657,16 @@ describe('Alaska statute pass, merged', () => {
       ['police-jail-budget', 2, AS('29.20.010', '29.20.640')],
       ['property-tax-levy', 2, AS('29.20.010', '29.20.640')],
     ]);
-    // AS 29.45.590.
-    const levy = powersOf('municipal', SAVOONGA, 'Savoonga city City Council').find(
-      (r) => r[0] === 'property-tax-levy',
-    );
-    expect(levy).toEqual([
+    // Savoonga (population <= 1,000) is a placeholder office and carries no powers; the larger
+    // second class council entry still carries the AS 29.45.590 referendum levy power.
+    expect(powersOf('municipal', SAVOONGA, 'Savoonga city City Council')).toEqual([]);
+    const secondClassEntry = capture('municipal')
+      .template.template.government_types.flatMap((g) => g.offices)
+      .find((o) => o.key === 'second-class-city-council-l-z');
+    const levy = secondClassEntry?.powers.find((p) => p.power === 'property-tax-levy');
+    expect(
+      levy === undefined ? undefined : [levy.power, levy.relevance, levy.quote, levy.source_url],
+    ).toEqual([
       'property-tax-levy',
       2,
       'A second class city may by referendum levy property taxes as provided for first class cities.',

@@ -533,7 +533,7 @@ government_types:
           - power: property-tax-levy
             relevance: 2
             source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/009/00008.05
-            quote: "The Board of Aldermen shall annually, during the first 20 days of July, assess upon the grand list of the City taxes sufficient to meet the following requirement:"
+            quote: 'The Board of Aldermen shall annually, during the first 20 days of July, assess upon the grand list of the City taxes sufficient to meet the following requirement:'
             citation: 24 V.S.A. App. ch. 9, § 8.5
           - power: water-supply-rates
             relevance: 2
@@ -609,7 +609,7 @@ government_types:
           - power: property-tax-levy
             relevance: 2
             source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/009/00008.05
-            quote: "The Board of Aldermen shall annually, during the first 20 days of July, assess upon the grand list of the City taxes sufficient to meet the following requirement:"
+            quote: 'The Board of Aldermen shall annually, during the first 20 days of July, assess upon the grand list of the City taxes sufficient to meet the following requirement:'
             citation: 24 V.S.A. App. ch. 9, § 8.5
           - power: water-supply-rates
             relevance: 2
@@ -638,7 +638,7 @@ government_types:
       - key: village-trustees
         office_type: city-council
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
         title: Village trustee, {jurisdiction}
@@ -695,7 +695,7 @@ government_types:
       - key: village-presiding-officer
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
         title: Village presiding officer, {jurisdiction}
@@ -733,7 +733,7 @@ government_types:
       - key: village-clerk
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
         title: Village clerk, {jurisdiction}
@@ -771,7 +771,7 @@ government_types:
       - key: village-treasurer
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
         title: Village treasurer, {jurisdiction}
@@ -809,7 +809,7 @@ government_types:
       - key: village-collector-of-taxes
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
         title: Village collector of taxes, {jurisdiction}
@@ -894,7 +894,7 @@ government_types:
     elected:
       value: true
       source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-      quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+      quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
       citation: 17 V.S.A. § 2646
     offices:
       - key: town-selectboard-australian-1
@@ -974,7 +974,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -1057,7 +1057,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -1140,7 +1140,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -1223,7 +1223,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -1306,7 +1306,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -1389,7 +1389,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -1472,7 +1472,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -1555,7 +1555,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -1638,7 +1638,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -1721,7 +1721,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -1804,7 +1804,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -1887,7 +1887,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -1905,7 +1905,7 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator."
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator.'
             citation: 17 V.S.A. § 2646(1)
           district_count: null
           label_pattern: null
@@ -1914,7 +1914,7 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-          quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+          quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: 17 V.S.A. § 2646
         term_limit_terms: null
         term_start:
@@ -1949,7 +1949,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -1967,7 +1967,7 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator."
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator.'
             citation: 17 V.S.A. § 2646(1)
           district_count: null
           label_pattern: null
@@ -1976,7 +1976,7 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-          quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+          quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: 17 V.S.A. § 2646
         term_limit_terms: null
         term_start:
@@ -2011,7 +2011,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2029,7 +2029,7 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator."
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator.'
             citation: 17 V.S.A. § 2646(1)
           district_count: null
           label_pattern: null
@@ -2038,7 +2038,7 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-          quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+          quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: 17 V.S.A. § 2646
         term_limit_terms: null
         term_start:
@@ -2073,7 +2073,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2091,7 +2091,7 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator."
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator.'
             citation: 17 V.S.A. § 2646(1)
           district_count: null
           label_pattern: null
@@ -2100,7 +2100,7 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-          quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+          quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: 17 V.S.A. § 2646
         term_limit_terms: null
         term_start:
@@ -2135,7 +2135,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2153,7 +2153,7 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator."
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator.'
             citation: 17 V.S.A. § 2646(1)
           district_count: null
           label_pattern: null
@@ -2162,7 +2162,7 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-          quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+          quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: 17 V.S.A. § 2646
         term_limit_terms: null
         term_start:
@@ -2197,7 +2197,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2215,7 +2215,7 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator."
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator.'
             citation: 17 V.S.A. § 2646(1)
           district_count: null
           label_pattern: null
@@ -2224,7 +2224,7 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-          quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+          quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: 17 V.S.A. § 2646
         term_limit_terms: null
         term_start:
@@ -2259,7 +2259,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2277,7 +2277,7 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator."
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator.'
             citation: 17 V.S.A. § 2646(1)
           district_count: null
           label_pattern: null
@@ -2286,7 +2286,7 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-          quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+          quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: 17 V.S.A. § 2646
         term_limit_terms: null
         term_start:
@@ -2321,7 +2321,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2339,7 +2339,7 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator."
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator.'
             citation: 17 V.S.A. § 2646(1)
           district_count: null
           label_pattern: null
@@ -2348,7 +2348,7 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-          quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+          quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: 17 V.S.A. § 2646
         term_limit_terms: null
         term_start:
@@ -2383,7 +2383,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2401,7 +2401,7 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator."
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator.'
             citation: 17 V.S.A. § 2646(1)
           district_count: null
           label_pattern: null
@@ -2410,7 +2410,7 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-          quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+          quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: 17 V.S.A. § 2646
         term_limit_terms: null
         term_start:
@@ -2445,7 +2445,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2463,7 +2463,7 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator."
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator.'
             citation: 17 V.S.A. § 2646(1)
           district_count: null
           label_pattern: null
@@ -2472,7 +2472,7 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-          quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+          quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: 17 V.S.A. § 2646
         term_limit_terms: null
         term_start:
@@ -2507,7 +2507,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2525,7 +2525,7 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator."
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator.'
             citation: 17 V.S.A. § 2646(1)
           district_count: null
           label_pattern: null
@@ -2534,7 +2534,7 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-          quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+          quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: 17 V.S.A. § 2646
         term_limit_terms: null
         term_start:
@@ -2569,7 +2569,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2587,7 +2587,7 @@ government_types:
           count:
             value: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator."
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law: (1) A moderator.'
             citation: 17 V.S.A. § 2646(1)
           district_count: null
           label_pattern: null
@@ -2596,7 +2596,7 @@ government_types:
         term_years:
           value: 1
           source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-          quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+          quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: 17 V.S.A. § 2646
         term_limit_terms: null
         term_start:
@@ -2631,7 +2631,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2693,7 +2693,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2755,7 +2755,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2817,7 +2817,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2879,7 +2879,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -2941,7 +2941,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3003,7 +3003,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3065,7 +3065,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3127,7 +3127,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3189,7 +3189,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3251,7 +3251,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3313,7 +3313,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3375,7 +3375,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3437,7 +3437,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3499,7 +3499,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3561,7 +3561,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3623,7 +3623,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3685,7 +3685,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3747,7 +3747,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3809,7 +3809,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3871,7 +3871,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3933,7 +3933,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -3995,7 +3995,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -4057,7 +4057,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -4119,7 +4119,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -4199,7 +4199,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -4279,7 +4279,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -4359,7 +4359,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -4439,7 +4439,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -4519,7 +4519,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -4599,7 +4599,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -4679,7 +4679,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -4759,7 +4759,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -4839,7 +4839,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -4919,7 +4919,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -4999,7 +4999,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -5079,7 +5079,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -5154,7 +5154,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -5229,7 +5229,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -5304,7 +5304,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -5379,7 +5379,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -5454,7 +5454,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -5529,7 +5529,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -5604,7 +5604,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -5679,7 +5679,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -5754,7 +5754,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -5829,7 +5829,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -5904,7 +5904,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -5979,7 +5979,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -6036,7 +6036,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -6093,7 +6093,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -6150,7 +6150,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -6207,7 +6207,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -6264,7 +6264,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -6321,7 +6321,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -6378,7 +6378,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -6435,7 +6435,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -6492,7 +6492,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -6549,7 +6549,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -6606,7 +6606,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null
@@ -6663,7 +6663,7 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
-            quote: "At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:"
+            quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
             citation: 17 V.S.A. § 2646
         job_restrictions: []
         district: null

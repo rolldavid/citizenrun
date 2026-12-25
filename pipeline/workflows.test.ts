@@ -4983,7 +4983,7 @@ describe('pipeline-local.yml', () => {
       '--plan-out',
       join(three.dir, 'local-plan.json'),
     ]);
-    const NO_KEY = 'corpus=false\nparallel=4\n';
+    const NO_KEY = 'corpus=false\nparallel=12\n';
     expect(three.output).toBe(`states=["CA","TX","WA"]\nbudget=233\n${NO_KEY}`);
     // Together the shares never pass 700, and a single state keeps the whole budget.
     expect(runStatesPlanScript(script, { STATES: 'WA' }, '{"states":["WA"]}').output).toBe(
@@ -4991,7 +4991,7 @@ describe('pipeline-local.yml', () => {
     );
     const many = JSON.stringify({ states: Array.from({ length: 51 }, (_, i) => `S${String(i)}`) });
     expect(runStatesPlanScript(script, { STATES: 'all' }, many).output).toMatch(
-      /budget=13\ncorpus=false\nparallel=4\n$/,
+      /budget=13\ncorpus=false\nparallel=12\n$/,
     );
     expect(runStatesPlanScript(script, { STATES: 'all' }, '{"states":[]}').output).toBe(
       `states=[]\nbudget=700\n${NO_KEY}`,
@@ -5020,14 +5020,14 @@ describe('pipeline-local.yml', () => {
         .filter((line) => line.startsWith('corpus=') || line.startsWith('parallel='))
         .join(' ');
     };
-    expect(plan('schedule', 'true', '3')).toBe('corpus=true parallel=4');
-    expect(plan('workflow_dispatch', 'true', '7')).toBe('corpus=true parallel=4');
-    expect(plan('schedule', 'true', '7')).toBe('corpus=false parallel=4');
-    expect(plan('schedule', 'false', '3')).toBe('corpus=false parallel=4');
-    expect(plan('workflow_dispatch', '', '1')).toBe('corpus=false parallel=4');
+    expect(plan('schedule', 'true', '3')).toBe('corpus=true parallel=12');
+    expect(plan('workflow_dispatch', 'true', '7')).toBe('corpus=true parallel=12');
+    expect(plan('schedule', 'true', '7')).toBe('corpus=false parallel=12');
+    expect(plan('schedule', 'false', '3')).toBe('corpus=false parallel=12');
+    expect(plan('workflow_dispatch', '', '1')).toBe('corpus=false parallel=12');
   });
 
-  it('uses four workers without a shared key for explicit replay or a confirmed quota pause', () => {
+  it('uses twelve workers without a shared key for explicit replay or a confirmed quota pause', () => {
     const script = job(local, 'plan').steps[2]?.run ?? '';
     for (const [reuse, paused] of [
       ['true', false],
@@ -5043,7 +5043,7 @@ describe('pipeline-local.yml', () => {
         },
         JSON.stringify({ states: ['FL', 'NC'], corpusPaused: paused }),
       );
-      expect(output).toContain('budget=350\ncorpus=false\nparallel=4');
+      expect(output).toContain('budget=350\ncorpus=false\nparallel=12');
     }
   });
 
@@ -5062,7 +5062,7 @@ describe('pipeline-crawl-registered.yml', () => {
     expect(registered.on.schedule.map((entry) => entry.cron)).toEqual(['17 23 * * *']);
     expect(registered.on.workflow_dispatch.inputs).toEqual({
       states: { description: expect.any(String), type: 'string', default: 'all' },
-      crawl_minutes: { description: expect.any(String), type: 'string', default: '120' },
+      crawl_minutes: { description: expect.any(String), type: 'string', default: '45' },
     });
     expect(registered.permissions).toEqual({ contents: 'read' });
     expect(registered.concurrency).toEqual({
@@ -5094,11 +5094,11 @@ describe('pipeline-crawl-registered.yml', () => {
     expect(plan.outputs).toEqual({ states: '${{ steps.plan.outputs.states }}' });
     expect(plan.steps[2]?.env).toEqual({
       STATES: "${{ inputs.states || 'all' }}",
-      CRAWL_MINUTES: "${{ inputs.crawl_minutes || '120' }}",
+      CRAWL_MINUTES: "${{ inputs.crawl_minutes || '45' }}",
     });
     const planned = runStatesPlanScript(
       plan.steps[2]?.run ?? '',
-      { STATES: 'all', CRAWL_MINUTES: '120' },
+      { STATES: 'all', CRAWL_MINUTES: '45' },
       '{"states":["FL","TX"]}',
     );
     expect(planned.args).toEqual([
@@ -5110,7 +5110,7 @@ describe('pipeline-crawl-registered.yml', () => {
       '--crawl-scope',
       'registered',
       '--budget-minutes',
-      '120',
+      '45',
       '--plan-out',
       join(planned.dir, 'plan.json'),
     ]);
@@ -5133,7 +5133,7 @@ describe('pipeline-crawl-registered.yml', () => {
     });
     expect(matrix.steps[2]?.env).toEqual({
       STATE: '${{ matrix.state }}',
-      CRAWL_MINUTES: "${{ inputs.crawl_minutes || '120' }}",
+      CRAWL_MINUTES: "${{ inputs.crawl_minutes || '45' }}",
     });
     expect(matrix.steps[2]?.run).toBe(
       'pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES" --crawl-scope registered',

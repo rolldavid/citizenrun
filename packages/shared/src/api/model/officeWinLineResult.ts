@@ -14,7 +14,8 @@ export type OfficeWinLineResult =
       marginVotes: number;
       /** @nullable */
       marginPoints: number | null;
-      seats: number;
+      /** @nullable */
+      seats: number | null;
       certified: boolean;
     }
   | {

@@ -1,4 +1,5 @@
 import { officeSourceLines } from '@citizenrun/cards';
+import { payMinimum } from '@citizenrun/shared';
 import type { FilingWindowInput, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { createRef, useCallback, useMemo, useState, useEffect, useRef } from 'react';
 import type { JSX, RefObject } from 'react';
@@ -71,10 +72,14 @@ function useHomeT(): { t: TFunction; locale: string } {
   // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
   return { t: t as unknown as TFunction, locale: i18n.language };
 }
-function sourceLabels(t: TFunction): { field: string; label: string }[] {
+function sourceLabels(office: OfficeSummary, t: TFunction): { field: string; label: string }[] {
   return [
     { field: 'payAmountCents', label: t('office:field.payAmountCents') },
     { field: 'payAnnualCents', label: t('office:field.payAnnualCents') },
+    // The least the law allows is on the card only where nothing more is known of the pay (D-1111).
+    ...(payMinimum(office) === null
+      ? []
+      : [{ field: 'payMinCents', label: t('office:field.payMinCents') }]),
     { field: 'hoursPerWeek', label: t('office:field.hoursPerWeek') },
     { field: 'filingDeadline', label: t('office:field.filingDeadline') },
     { field: 'filingFeeCents', label: t('office:field.filingFeeCents') },
@@ -99,7 +104,7 @@ function CardSources({
     const ctx = { locale, now };
     return presentSources(
       office.fieldMeta,
-      sourceLabels(t),
+      sourceLabels(office, t),
       t,
       ctx,
       officeSourceLines(office, t, ctx),

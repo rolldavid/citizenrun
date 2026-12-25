@@ -2139,16 +2139,61 @@ describe('loadBundle with an ended government', () => {
     const endedOn = (day: string): FixtureRows => withoutCityOffice(cityEnded(cityBundle(), day));
     expect(await untilAfter(1, endedOn(LAST_CITY_DAY))).toBe(LAST_CITY_DAY);
     expect(await untilAfter(2, endedOn('2027-01-05'))).toBe('2027-01-05');
-    // A last day still ahead has closed no one yet.
-    expect(await untilAfter(3, endedOn('2027-06-30'))).toBeNull();
-    expect(await untilAfter(4, endedOn(LAST_CITY_DAY))).toBe(LAST_CITY_DAY);
-    const withdrawn = await loadFixture(db, input(5, withoutCityOffice(cityBundle())), {
+    expect(await untilAfter(3, endedOn(LAST_CITY_DAY))).toBe(LAST_CITY_DAY);
+    const withdrawn = await loadFixture(db, input(4, withoutCityOffice(cityBundle())), {
       now: LATER,
     });
     expect((await cityOffice()).until).toBeNull();
     await revertBundle(db, withdrawn.bundleId, THIRD);
     expect(await cityOffice()).toMatchObject({ holders: 1, until: LAST_CITY_DAY });
   });
+
+  // The end of the city's government is taken back, or moved to a day still to come.
+  const liveAgain: [string, () => FixtureRows][] = [
+    ['is taken back', () => cityBundle()],
+    ['moves to a later day', () => cityEnded(cityBundle(), '2027-06-30')],
+  ];
+
+  it.each(liveAgain)(
+    'an office in no edition loses its holder, powers and pay years once the end of its government %s',
+    async (_, files) => {
+      const db = getTestDb();
+      await loadFixture(db, input(0, cityBundle()), { now: NOW });
+      await loadFixture(db, input(1, withoutCityOffice(cityEnded(cityBundle()))), { now: LATER });
+      const closed = { retired: true, holders: 1, until: LAST_CITY_DAY, powers: 1, pay_years: 1 };
+      expect(await cityOffice()).toEqual(closed);
+
+      // The government is a live one again, so the office is one merely absent from the edition.
+      const gone = { retired: true, holders: 0, until: null, powers: 0, pay_years: 0 };
+      const withdrawn = await loadFixture(db, input(2, withoutCityOffice(files())), {
+        now: THIRD,
+      });
+      expect(withdrawn.result.status).toBe('loaded');
+      expect(await cityOffice()).toEqual(gone);
+      const again = await loadFixture(db, input(3, withoutCityOffice(files())), { now: THIRD });
+      expect(await changesOf(again.bundleId)).toEqual([]);
+
+      await revertBundle(db, withdrawn.bundleId, THIRD);
+      expect(await cityOffice()).toEqual(closed);
+    },
+  );
+
+  it.each(liveAgain)(
+    'a listed office keeps the holder the file names once the end of its government %s',
+    async (_, files) => {
+      const db = getTestDb();
+      await loadFixture(db, input(0, cityEnded(cityBundle())), { now: NOW });
+      expect(await cityOffice()).toMatchObject({ holders: 1, until: LAST_CITY_DAY });
+      await loadFixture(db, input(1, files()), { now: LATER });
+      expect(await cityOffice()).toEqual({
+        retired: false,
+        holders: 1,
+        until: null,
+        powers: 1,
+        pay_years: 1,
+      });
+    },
+  );
 
   it('a moved last day is a material change of a listed office whose holder the file does not name', async () => {
     const db = getTestDb();

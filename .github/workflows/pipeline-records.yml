@@ -737,8 +737,9 @@ jobs:
       # Standard output also carries the logger's lines; only the states line reaches the output. A
       # state whose run fails keeps its last output, which the builds below read with the age rule.
       - id: minutes
-        continue-on-error: true
-        run: pnpm -s run pipeline records-minutes --state all | grep -E '^states=\[.*\]$' >> "$GITHUB_OUTPUT"
+        run: |
+          set -o pipefail
+          pnpm -s run pipeline records-minutes --state all | grep -E '^states=\[.*\]$' >> "$GITHUB_OUTPUT"
       - id: plan
         run: pnpm -s run pipeline records-local --plan | grep -E '^states=\[.*\]$' >> "$GITHUB_OUTPUT"
       # The planned states and the minutes states, each once, every code checked before a build.

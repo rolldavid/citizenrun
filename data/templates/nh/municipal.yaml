@@ -24,7 +24,7 @@ government_types:
           count:
             value: 1
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
-            quote: "At every municipal general election, the following officers shall be elected: The mayor, two aldermen at-large, two school committeemen at-large, and one alderman, one school committee member, one moderator, one ward clerk and three selectmen by the voters in each ward."
+            quote: 'At every municipal general election, the following officers shall be elected: The mayor, two aldermen at-large, two school committeemen at-large, and one alderman, one school committee member, one moderator, one ward clerk and three selectmen by the voters in each ward.'
             citation: Manchester City Charter, as the City Clerk publishes it
           district_count: null
           label_pattern: null
@@ -71,7 +71,7 @@ government_types:
             quote: Must be a resident of Manchester for one (1) year preceding and shall continue to be a resident during the term of office
             citation: City of Manchester, How to File for Office
           - kind: registered_voter
-            value: "Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9)."
+            value: 'Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9).'
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
             quote: Must be a registered and qualified voter in Manchester
             citation: City of Manchester, How to File for Office
@@ -147,7 +147,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: "Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9)."
+            value: 'Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9).'
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
             quote: Must be a registered and qualified voter in Manchester
             citation: City of Manchester, How to File for Office
@@ -228,7 +228,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: "Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9)."
+            value: 'Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9).'
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
             quote: Must be a registered and qualified voter in Manchester
             citation: City of Manchester, How to File for Office
@@ -254,7 +254,7 @@ government_types:
           district_count:
             value: 12
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
-            quote: "At every municipal general election, the following officers shall be elected: The mayor, two aldermen at-large, two school committeemen at-large, and one alderman, one school committee member, one moderator, one ward clerk and three selectmen by the voters in each ward."
+            quote: 'At every municipal general election, the following officers shall be elected: The mayor, two aldermen at-large, two school committeemen at-large, and one alderman, one school committee member, one moderator, one ward clerk and three selectmen by the voters in each ward.'
             citation: Manchester City Charter, as the City Clerk publishes it
           label_pattern: Ward {n}
         body_size: null
@@ -280,7 +280,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: "Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9)."
+            value: 'Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9).'
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
             quote: Must be a registered and qualified voter in Manchester
             citation: City of Manchester, How to File for Office
@@ -306,7 +306,7 @@ government_types:
           district_count:
             value: 12
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
-            quote: "At every municipal general election, the following officers shall be elected: The mayor, two aldermen at-large, two school committeemen at-large, and one alderman, one school committee member, one moderator, one ward clerk and three selectmen by the voters in each ward."
+            quote: 'At every municipal general election, the following officers shall be elected: The mayor, two aldermen at-large, two school committeemen at-large, and one alderman, one school committee member, one moderator, one ward clerk and three selectmen by the voters in each ward.'
             citation: Manchester City Charter, as the City Clerk publishes it
           label_pattern: Ward {n}
         body_size: null
@@ -332,7 +332,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: "Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9)."
+            value: 'Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9).'
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
             quote: Must be a registered and qualified voter in Manchester
             citation: City of Manchester, How to File for Office
@@ -358,7 +358,7 @@ government_types:
           district_count:
             value: 12
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
-            quote: "At every municipal general election, the following officers shall be elected: The mayor, two aldermen at-large, two school committeemen at-large, and one alderman, one school committee member, one moderator, one ward clerk and three selectmen by the voters in each ward."
+            quote: 'At every municipal general election, the following officers shall be elected: The mayor, two aldermen at-large, two school committeemen at-large, and one alderman, one school committee member, one moderator, one ward clerk and three selectmen by the voters in each ward.'
             citation: Manchester City Charter, as the City Clerk publishes it
           label_pattern: Ward {n}
           per_district: 3
@@ -390,7 +390,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: "Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9)."
+            value: 'Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9).'
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
             quote: Must be a registered and qualified voter in Manchester
             citation: City of Manchester, How to File for Office
@@ -693,7 +693,7 @@ government_types:
     elected:
       value: true
       source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-15.htm
-      quote: "The town officers specified in this section shall be elected at a town election by the voters of the town, and the election of such officers shall be by ballot as specified by the RSA section indicated:"
+      quote: 'The town officers specified in this section shall be elected at a town election by the voters of the town, and the election of such officers shall be by ballot as specified by the RSA section indicated:'
       citation: RSA 669:15
     offices:
       - key: town-selectmen-floor

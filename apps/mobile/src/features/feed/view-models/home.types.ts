@@ -70,7 +70,7 @@ export type HomeViewModel = ViewState<{
   kind: 'feed';
   items: readonly HomeItem[]; // unknown FeedItem types are dropped by the builder
   listStatus: 'ready' | 'loadingMore' | 'moreFailed' | 'end';
-  endOfFeed: boolean; // FeedPage.endOfFeed (R-005)
+  endOfFeed: boolean; // FeedPage.endOfFeed
   snapshotId: string | null;
   staleSnapshot: boolean; // snapshotCreatedAt is more than 24 hours old (D-179)
   viewerIssueIds: readonly string[];

@@ -23,7 +23,7 @@ government_types:
           name_pattern: ^Lennox School District 41-4$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board"
+        title: '{jurisdiction} School Board'
         seats:
           arrangement: at_large
           count:
@@ -110,7 +110,7 @@ government_types:
           name_pattern: ^Sioux Valley School District 05-5$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board"
+        title: '{jurisdiction} School Board'
         seats:
           arrangement: at_large
           count:
@@ -194,7 +194,7 @@ government_types:
       - key: school-board
         office_type: school-board
         applies_to: null
-        title: "{jurisdiction} School Board"
+        title: '{jurisdiction} School Board'
         seats:
           arrangement: at_large
           count: null

@@ -254,9 +254,9 @@ describe('Wyoming, the merged template', () => {
       'district-attorney',
       'circuit-court-magistrate',
     ]);
-    // One county set per judicial district; 17 special-district blocks.
+    // One county set per judicial district; 20 special-district blocks.
     expect(template.county_sets).toHaveLength(9);
-    expect(template.special_districts).toHaveLength(17);
+    expect(template.special_districts).toHaveLength(20);
     expect(template.special_districts.slice(0, 4).map((b) => b.key)).toEqual([
       'fire-protection-district',
       'water-sewer-district',
@@ -444,10 +444,10 @@ describe('Wyoming, the merged template', () => {
     );
     expect(rows(districts, FIRE_DISTRICT_4)).toEqual([
       [
-        'Big Horn County Fire Protection District 4',
-        'special-district-other',
+        'Big Horn County Fire Protection District 4 Board',
+        'fire-district-board',
         1,
-        true,
+        false,
         `county_approx:${FIRE_DISTRICT_4}`,
       ],
     ]);
@@ -722,9 +722,9 @@ describe('Wyoming, the full-state check', () => {
       city: { entry: 99 },
       // 48 K-12 districts (seat_count_known: false) and 8 colleges of seven trustees.
       school_district: { entry: 56 },
-      // 203 boards with a count and 228 fire/improvement-service districts with placeholder
-      // entries; 222 appointed or landowner-chosen; 22 unclassified on step 3's placeholder.
-      special_district: { entry: 431, 'not elected': 222, 'step 3 placeholder': 22 },
+      // 436 boards on entries (including fire/improvement-service boards with seat_count_known: false);
+      // 229 appointed or landowner-chosen; 10 unclassified on step 3's placeholder.
+      special_district: { entry: 436, 'not elected': 229, 'step 3 placeholder': 10 },
     });
     const uncovered = units.filter((unit) => coverage(unit) === 'uncovered');
     expect(uncovered.map((unit) => unit.name)).toEqual([]);

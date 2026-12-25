@@ -601,6 +601,15 @@ async function assembleBody(
     salience: inputs.files.localSalience ?? [],
     checkedAt: ctx.now.toISOString(),
     today: ctx.today,
+    onBadRow(detail) {
+      ctx.log.warn('minutes.row_held_back', {
+        state: inputs.state,
+        bodyKey: detail.bodyKey,
+        kind: detail.kind,
+        personKey: detail.personKey,
+        prefix: detail.prefix,
+      });
+    },
   });
   return { rows, dropped, agreed, pending };
 }

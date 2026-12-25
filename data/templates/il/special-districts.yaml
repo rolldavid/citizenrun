@@ -21,7 +21,7 @@ special_districts:
       - key: mwrd-trustees
         office_type: water-district-board
         applies_to: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -63,7 +63,7 @@ special_districts:
             weekday: tue
             year_offset: 0
           source_url: https://www.elections.il.gov/Main/Publications.aspx
-          quote: "Term begins: December 8, 2026"
+          quote: 'Term begins: December 8, 2026'
           citation: 70 ILCS 2605/3
         schedule: il_general
         track_set: il_established_party
@@ -160,7 +160,7 @@ special_districts:
       - key: park-commissioners
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board of Commissioners"
+        title: '{jurisdiction} Board of Commissioners'
         seats:
           arrangement: at_large
           count:
@@ -260,7 +260,7 @@ special_districts:
       - key: library-trustees
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -360,7 +360,7 @@ special_districts:
       - key: springfield-exposition-authority-board
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count:
@@ -478,7 +478,7 @@ special_districts:
     enabling_statute:
       value: 70 ILCS 105 (Cemetery Maintenance District Act)
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007001050K3.htm
-      quote: "A board of trustees consisting of 3 members for the government and control of the affairs and business of a cemetery maintenance district incorporated under this act shall be determined in the following manner:"
+      quote: 'A board of trustees consisting of 3 members for the government and control of the affairs and business of a cemetery maintenance district incorporated under this act shall be determined in the following manner:'
       citation: 70 ILCS 105/3
     elected:
       value: false
@@ -506,7 +506,7 @@ special_districts:
     elected:
       value: false
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007000050K3.1.htm
-      quote: "The Boards of Commissioners of Authorities shall be appointed as follows:"
+      quote: 'The Boards of Commissioners of Authorities shall be appointed as follows:'
       citation: 70 ILCS 5/3.1
     classifier:
       function_names:
@@ -538,12 +538,12 @@ special_districts:
     enabling_statute:
       value: 70 ILCS 1005 (Mosquito Abatement District Act)
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007010050K5.htm
-      quote: "Within 60 days after the organization of any mosquito abatement district under the provisions of this Act a board of trustees, consisting of 5 members, for the government and control of the affairs and business of such mosquito abatement district shall be appointed in the following manner:"
+      quote: 'Within 60 days after the organization of any mosquito abatement district under the provisions of this Act a board of trustees, consisting of 5 members, for the government and control of the affairs and business of such mosquito abatement district shall be appointed in the following manner:'
       citation: 70 ILCS 1005/5
     elected:
       value: false
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007010050K5.htm
-      quote: "Within 60 days after the organization of any mosquito abatement district under the provisions of this Act a board of trustees, consisting of 5 members, for the government and control of the affairs and business of such mosquito abatement district shall be appointed in the following manner:"
+      quote: 'Within 60 days after the organization of any mosquito abatement district under the provisions of this Act a board of trustees, consisting of 5 members, for the government and control of the affairs and business of such mosquito abatement district shall be appointed in the following manner:'
       citation: 70 ILCS 1005/5
     classifier:
       function_names:
@@ -555,7 +555,7 @@ special_districts:
     enabling_statute:
       value: 70 ILCS 3305 (Street Light District Act)
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007033050K3.htm
-      quote: "A board of trustees consisting of 3 members for the government and control of the affairs and business of the street lighting district incorporated under this Act shall be created in the following manner:"
+      quote: 'A board of trustees consisting of 3 members for the government and control of the affairs and business of the street lighting district incorporated under this Act shall be created in the following manner:'
       citation: 70 ILCS 3305/3
     elected:
       value: false
@@ -646,7 +646,7 @@ special_districts:
       - key: north-shore-and-fox-metro-water-reclamation-districts-board
         office_type: water-district-board
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count:

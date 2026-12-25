@@ -237,7 +237,7 @@ describe('North Carolina session law, FY2027 court schedules', () => {
         answer.status === null
       ) {
         expect(read).toHaveBeenCalledWith(ctx, 'NC', NC_SALARY_ISSUE, null);
-        expect(result.counts).toMatchObject({ statute_saved: 1, statute_quote_ungrounded: 1 });
+        expect(result.counts).toMatchObject({ statute_saved: 1, statute_quote_ungrounded: 2 });
         expect(result.rows.filter((r) => r.grounded.pay?.grounded)).toHaveLength(2);
         expect(result.rows.every((r) => r.grounded.pay?.checked_at === savedAt)).toBe(true);
       } else expect(read).not.toHaveBeenCalled();

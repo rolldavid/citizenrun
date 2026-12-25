@@ -277,22 +277,24 @@ special_districts:
     enabling_statute:
       value: Md. Code, Local Government 26 (drainage or benefit association)
       source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=26-302&enactments=false
-      quote: Each landowner is entitled to vote in the election of the board of managers until the board of viewers report is
+      quote:
+        Each landowner is entitled to vote in the election of the board of managers until the board of viewers report is
         approved by the county commissioners or county council.
       citation: Md. Code, Local Government 26
     elected:
       value: false
       source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=26-302&enactments=false
-      quote: Each landowner is entitled to vote in the election of the board of managers until the board of viewers report is
+      quote:
+        Each landowner is entitled to vote in the election of the board of managers until the board of viewers report is
         approved by the county commissioners or county council.
       citation: Md. Code, Local Government 26
     classifier:
       function_names:
-      - 51 - DRAINAGE
+        - 51 - DRAINAGE
       name_patterns: []
       unit_keys:
-      - census:128068
-      - census:149383
+        - census:128068
+        - census:149383
     offices: []
 calendar_pages:
   - url: 'https://friendshipheightsmd.gov/village-council/'

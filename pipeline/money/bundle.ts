@@ -29,6 +29,7 @@ import { z } from 'zod';
 import { AttributionSourceMissing } from '../bundle/attribution.ts';
 import { BundleRowInvalid, encodeFile } from '../bundle/files.ts';
 import { requiredKindKeys, writeArtifact } from '../bundle/promote-artifact.ts';
+import { currentLoads } from '../bundle/load-status.ts';
 import { checkoutGitSha, readLoader, versionStamp } from '../bundle/publish.ts';
 import { runDisputeLoop } from '../disputes/resolutions.ts';
 import type { TopicDisputeInput } from '../disputes/topics-check.ts';
@@ -73,6 +74,7 @@ import {
   filterMoneyRowsByAcceptedPeople,
   filterSpendingByAcceptedPeople,
   loadAcceptedDirectory,
+  shouldRetryRejectedMoney,
   totalSetAside,
 } from './bundle-references.ts';
 import type { AcceptedDirectory, AcceptedFilterCounts } from './bundle-references.ts';
@@ -269,6 +271,10 @@ async function nothingNew(
   ctx: RunContext,
   funding: StageMeta,
   inputs: Readonly<Record<string, string>>,
+  retryContext?: {
+    readonly loaderUpdatedAt: string | null;
+    readonly clock?: () => Date;
+  },
 ): Promise<string | null> {
   const outage = await newestFailure(ctx, BULK_STAGE_ID, MONEY_SCOPE);
   if (
@@ -287,6 +293,20 @@ async function nothingNew(
       Object.keys(inputs).length === Object.keys(last.inputs).length &&
       Object.entries(inputs).every(([name, sha]) => last.inputs[name] === sha);
     if (same) {
+      const clock = retryContext?.clock ?? (() => ctx.now);
+      const loads = await currentLoads(ctx.bucket, clock);
+      if (
+        loads.status === 'ok' &&
+        shouldRetryRejectedMoney({
+          loads: loads.report,
+          last,
+          loaderUpdatedAt: retryContext?.loaderUpdatedAt ?? null,
+          now: clock(),
+        })
+      ) {
+        ctx.log.info('money.bundle_retry_rejected', { rejectedVersion: last.version });
+        return null;
+      }
       return 'nothing_new';
     }
   }
@@ -873,7 +893,10 @@ export async function runMoneyBundle(
     categoriesMeta,
     accepted?.manifestSha256 ?? null,
   );
-  const skip = await nothingNew(ctx, fundingMeta, inputs);
+  const skip = await nothingNew(ctx, fundingMeta, inputs, {
+    loaderUpdatedAt: loader.updatedAt,
+    ...(opts.clock === undefined ? {} : { clock: opts.clock }),
+  });
   if (skip !== null) {
     ctx.log.info('money.bundle_skipped', { reason: skip });
     return outcome([{ name: 'bundle_skipped', passed: true, detail: skip }], null);

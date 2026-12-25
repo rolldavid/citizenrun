@@ -69,6 +69,7 @@ import { bodyOfficeOf } from './local/bodies.ts';
 import { StoredDirectoriesSchema, readRosterState } from './local/state.ts';
 import {
   ListedHolderRowSchema,
+  LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
   LOCAL_TERM_END_HOLD_DAYS,
   ROSTER_KEEP_DAYS,
   ROSTER_REFRESH_DAYS,
@@ -86,6 +87,7 @@ import {
   placeDirectoryRows,
   refreshLocalCharters,
   rosterPageHoldings,
+  runHostPool,
   mergeRosterHolders,
   withRequestBudget,
   withoutContactData,
@@ -6746,5 +6748,162 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     );
     expect(waterModel.holdings).toEqual([]);
     expect(waterModel.counts['roster_page_ambiguous']).toBe(5);
+  });
+
+  it('keeps members of an unsized board (seat_count_known: false, placeholder: false) with seat labels through stage execution', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: DAY_1 },
+    );
+    const unitKey = 'census:060501';
+    const councilSlug = 'ca-fixtureville-city-council';
+    const cityUnit = rowJurisdiction(unitKey, {
+      name: 'Fixtureville city',
+      kind: 'city',
+      state: 'CA',
+      census_active: true,
+    });
+    const unsizedOffice = rowOffice(councilSlug, {
+      jurisdiction_key: unitKey,
+      district_key: 'tiger:place:0605010',
+      office_type_id: 'city-council',
+      title: 'Fixtureville City Council',
+      seats: 1,
+      body_size: null,
+      placeholder: false,
+      seat_count_known: false,
+    });
+    const unsizedRef = officeRef(councilSlug, {
+      jurisdiction_kind: 'city',
+      jurisdiction_key: unitKey,
+      district_key: 'tiger:place:0605010',
+      office_type_id: 'city-council',
+      seats: 1,
+      body_size: null,
+    });
+    await writeStageOutput(bucket, 's01-base', 'CA', {
+      jurisdictions: [cityUnit],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'CA', {
+      offices: [unsizedOffice],
+      [OFFICE_REFS_FILE]: [unsizedRef],
+    });
+
+    const fiveMembers = [
+      ['District 1', 'Avery', 'Quill'],
+      ['District 2', 'Blake', 'Marrow'],
+      ['District 3', 'Casey', 'Birch'],
+      ['District 4', 'Devon', 'Alder'],
+      ['District 5', 'Emery', 'Cedar'],
+    ] as const;
+
+    const directoryRows: DirectoryRow[] = fiveMembers.map(([seat, first, last]) =>
+      makeDirectoryRow({
+        directory: 'ca-roster',
+        unit: { state: 'CA', name: 'Fixtureville', kind: 'city', county: null },
+        officeTitle: 'City Council',
+        bodyName: 'City Council',
+        seat,
+        holder: {
+          full: `${first} ${last}`,
+          first,
+          middle: null,
+          last,
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://admin.cdn.sos.ca.gov/ca-roster/2026/cities-towns.pdf',
+        quote: `${first} ${last}, ${seat}`,
+        readOn: '2026-11-26',
+      }),
+    );
+
+    const rosters: LocalRosterDeps = {
+      ...rosterDeps({ count: 0 }),
+      bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      directories: (): Promise<DirectoryRead[]> =>
+        Promise.resolve([
+          {
+            kind: 'ok',
+            directory: 'ca-roster',
+            rows: directoryRows,
+            counts: {
+              rows: directoryRows.length,
+              holders: directoryRows.length,
+              documents: 1,
+              droppedContact: 0,
+              unread: 0,
+            },
+            refused: [],
+            failed: [],
+            unreadLines: [],
+          },
+        ]),
+    };
+
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters,
+    });
+    const res = await runStage(stage, ctx, ['CA'], { dryRun: false });
+    expect(res.exitCode).toBe(0);
+
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema, 'CA');
+    const people = await rows(bucket, 'people', BPersonSchema, 'CA');
+    expect(holders).toHaveLength(5);
+    expect(holders.every((h) => h.office_key === councilSlug)).toBe(true);
+    expect(holders.map((h) => h.seat_label).sort()).toEqual([
+      'District 1',
+      'District 2',
+      'District 3',
+      'District 4',
+      'District 5',
+    ]);
+    expect(people.map((p) => p.name).sort()).toEqual([
+      'Avery Quill',
+      'Blake Marrow',
+      'Casey Birch',
+      'Devon Alder',
+      'Emery Cedar',
+    ]);
+  });
+
+  it('runHostPool polls up to 8 distinct hosts concurrently, serializes same-host tasks, and preserves result order', async () => {
+    expect(LOCAL_DIRECTORY_HOSTS_IN_FLIGHT).toBe(8);
+    const items = [
+      { id: 'a1', host: 'h1.gov' },
+      { id: 'a2', host: 'h1.gov' },
+      ...Array.from({ length: 10 }, (_, i) => ({
+        id: `d${String(i)}`,
+        host: `host-${String(i)}.gov`,
+      })),
+    ];
+    let activeTotal = 0;
+    let maxActiveTotal = 0;
+    const activeByHost = new Map<string, number>();
+    let maxPerHost = 0;
+
+    const out = await runHostPool(items, {
+      maxInFlight: LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
+      hostOf: (item) => item.host,
+      run: async (item) => {
+        activeTotal += 1;
+        maxActiveTotal = Math.max(maxActiveTotal, activeTotal);
+        const hostCount = (activeByHost.get(item.host) ?? 0) + 1;
+        activeByHost.set(item.host, hostCount);
+        maxPerHost = Math.max(maxPerHost, hostCount);
+        await new Promise((resolve) => setTimeout(resolve, item.host === 'h1.gov' ? 15 : 10));
+        activeByHost.set(item.host, (activeByHost.get(item.host) ?? 1) - 1);
+        activeTotal -= 1;
+        return item.id;
+      },
+    });
+
+    expect(out).toEqual(items.map((item) => item.id));
+    expect(maxActiveTotal).toBe(8);
+    expect(maxPerHost).toBe(1);
   });
 });

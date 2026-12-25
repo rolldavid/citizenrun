@@ -26,7 +26,7 @@ government_types:
           name_pattern: ^(?!(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam|Thurston) County$)
           population_min: null
           population_max: 399999
-        title: "{jurisdiction} Commissioner, {label}"
+        title: '{jurisdiction} Commissioner, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -110,7 +110,7 @@ government_types:
           name_pattern: ^(?!(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$)
           population_min: 400000
           population_max: null
-        title: "{jurisdiction} Commissioner, {label}"
+        title: '{jurisdiction} Commissioner, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -194,7 +194,7 @@ government_types:
           name_pattern: ^Thurston County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Commissioner, {label}"
+        title: '{jurisdiction} Commissioner, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -278,7 +278,7 @@ government_types:
           name_pattern: ^(?!(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$)
           population_min: null
           population_max: null
-        title: "{jurisdiction} Assessor"
+        title: '{jurisdiction} Assessor'
         seats:
           arrangement: at_large
           count:
@@ -351,7 +351,7 @@ government_types:
           name_pattern: ^(?!(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$)
           population_min: null
           population_max: null
-        title: "{jurisdiction} Auditor"
+        title: '{jurisdiction} Auditor'
         seats:
           arrangement: at_large
           count:
@@ -424,7 +424,7 @@ government_types:
           name_pattern: ^(?!(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$)
           population_min: null
           population_max: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -497,7 +497,7 @@ government_types:
           name_pattern: ^(?!(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$)
           population_min: 40000
           population_max: 249999
-        title: "{jurisdiction} Coroner"
+        title: '{jurisdiction} Coroner'
         seats:
           arrangement: at_large
           count:
@@ -575,7 +575,7 @@ government_types:
           name_pattern: ^(?!(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$)
           population_min: null
           population_max: null
-        title: "{jurisdiction} Prosecuting Attorney"
+        title: '{jurisdiction} Prosecuting Attorney'
         seats:
           arrangement: at_large
           count:
@@ -653,7 +653,7 @@ government_types:
           name_pattern: ^(?!(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$)
           population_min: null
           population_max: null
-        title: "{jurisdiction} Sheriff"
+        title: '{jurisdiction} Sheriff'
         seats:
           arrangement: at_large
           count:
@@ -707,7 +707,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "25"
+            value: '25'
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.28&full=true
             quote: (b) Is at least 25 years old;
             citation: RCW 36.28.025(1)(b)
@@ -761,7 +761,7 @@ government_types:
           name_pattern: ^(?!(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$)
           population_min: null
           population_max: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -834,7 +834,7 @@ government_types:
           name_pattern: ^(?!(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$)
           population_min: null
           population_max: null
-        title: "{jurisdiction} District Court Judge"
+        title: '{jurisdiction} District Court Judge'
         seats:
           arrangement: at_large
           count: null
@@ -870,7 +870,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.66.060
-            quote: "The district court shall have jurisdiction: (1) Concurrent with the superior court of all misdemeanors and gross misdemeanors committed in their respective counties and of all violations of city ordinances. It shall in no event impose a greater punishment than a fine of five thousand dollars, or imprisonment for one year in the county or city jail as the case may be, or both such fine and imprisonment, unless otherwise expressly provided by statute."
+            quote: 'The district court shall have jurisdiction: (1) Concurrent with the superior court of all misdemeanors and gross misdemeanors committed in their respective counties and of all violations of city ordinances. It shall in no event impose a greater punishment than a fine of five thousand dollars, or imprisonment for one year in the county or city jail as the case may be, or both such fine and imprisonment, unless otherwise expressly provided by statute.'
             citation: RCW 3.66.060(1)
         pay:
           local: true
@@ -893,7 +893,7 @@ government_types:
           name_pattern: ^(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council"
+        title: '{jurisdiction} Council'
         seats:
           arrangement: at_large
           count: null
@@ -923,7 +923,7 @@ government_types:
           name_pattern: ^(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Prosecuting Attorney"
+        title: '{jurisdiction} Prosecuting Attorney'
         seats:
           arrangement: at_large
           count:
@@ -979,7 +979,7 @@ government_types:
           name_pattern: ^(King|Snohomish|Whatcom|Clark|San Juan|Clallam) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Assessor"
+        title: '{jurisdiction} Assessor'
         seats:
           arrangement: at_large
           count:
@@ -1086,7 +1086,7 @@ government_types:
           name_pattern: ^(Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Auditor"
+        title: '{jurisdiction} Auditor'
         seats:
           arrangement: at_large
           count:
@@ -1137,7 +1137,7 @@ government_types:
           name_pattern: ^(Snohomish|Clark|San Juan) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -1188,7 +1188,7 @@ government_types:
           name_pattern: ^(Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Sheriff"
+        title: '{jurisdiction} Sheriff'
         seats:
           arrangement: at_large
           count:
@@ -1225,7 +1225,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "25"
+            value: '25'
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.28&full=true
             quote: (b) Is at least 25 years old;
             citation: RCW 36.28.025(1)(b)
@@ -1249,7 +1249,7 @@ government_types:
           name_pattern: ^(Snohomish|Whatcom|Clark|San Juan|Clallam) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -1308,10 +1308,10 @@ government_types:
       - key: town-mayor
         office_type: mayor
         applies_to:
-          name_pattern: " town$"
+          name_pattern: ' town$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -1378,10 +1378,10 @@ government_types:
       - key: town-treasurer
         office_type: city-officer
         applies_to:
-          name_pattern: " town$"
+          name_pattern: ' town$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -1443,10 +1443,10 @@ government_types:
       - key: town-council
         office_type: city-council
         applies_to:
-          name_pattern: " town$"
+          name_pattern: ' town$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member"
+        title: '{jurisdiction} Council Member'
         seats:
           arrangement: at_large
           count:
@@ -1520,7 +1520,7 @@ government_types:
           name_pattern: ^Spokane city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -1600,7 +1600,7 @@ government_types:
           name_pattern: ^Spokane city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council President"
+        title: '{jurisdiction} Council President'
         seats:
           arrangement: at_large
           count:
@@ -1675,7 +1675,7 @@ government_types:
           name_pattern: ^Spokane city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}, Position 1"
+        title: '{jurisdiction} Council Member, {label}, Position 1'
         seats:
           arrangement: by_district
           count: null
@@ -1750,7 +1750,7 @@ government_types:
           name_pattern: ^Spokane city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}, Position 2"
+        title: '{jurisdiction} Council Member, {label}, Position 2'
         seats:
           arrangement: by_district
           count: null
@@ -1825,7 +1825,7 @@ government_types:
           name_pattern: ^Tacoma city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -1900,7 +1900,7 @@ government_types:
           name_pattern: ^Tacoma city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, At Large"
+        title: '{jurisdiction} Council Member, At Large'
         seats:
           arrangement: at_large
           count:
@@ -1975,7 +1975,7 @@ government_types:
           name_pattern: ^Tacoma city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2050,7 +2050,7 @@ government_types:
           name_pattern: ^(?!(?:Aberdeen|Bellingham|Bremerton|Everett|Kelso|Richland|Seattle|Spokane|Tacoma|Vancouver|Yakima) city$).* city$
           population_min: 5000
           population_max: null
-        title: "{jurisdiction} Council Member"
+        title: '{jurisdiction} Council Member'
         seats:
           arrangement: at_large
           count:
@@ -2121,10 +2121,10 @@ government_types:
       - key: municipal-council
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member"
+        title: '{jurisdiction} Council Member'
         seats:
           arrangement: at_large
           count: null
@@ -2155,10 +2155,10 @@ government_types:
       - key: municipal-mayor
         office_type: mayor
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count: null
@@ -2202,7 +2202,7 @@ government_types:
           name_pattern: ^(?!Seattle Public Schools$)
           population_min: null
           population_max: null
-        title: "{jurisdiction} Director"
+        title: '{jurisdiction} Director'
         seats:
           arrangement: at_large
           count:
@@ -2278,7 +2278,7 @@ government_types:
           name_pattern: ^Seattle Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Director"
+        title: '{jurisdiction} Director'
         seats:
           arrangement: at_large
           count:
@@ -2726,7 +2726,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -2815,7 +2815,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -2904,7 +2904,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -2993,7 +2993,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -3082,7 +3082,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -3171,7 +3171,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -3260,7 +3260,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -3349,7 +3349,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -3438,7 +3438,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -3527,7 +3527,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -3616,7 +3616,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -3705,7 +3705,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -3794,7 +3794,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -3883,7 +3883,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -3972,7 +3972,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -4061,7 +4061,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -4150,7 +4150,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -4239,7 +4239,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -4328,7 +4328,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -4417,7 +4417,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -4506,7 +4506,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -4595,7 +4595,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -4684,7 +4684,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -4773,7 +4773,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -4862,7 +4862,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -4951,7 +4951,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -5040,7 +5040,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -5129,7 +5129,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -5218,7 +5218,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -5307,7 +5307,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -5396,7 +5396,7 @@ statewide:
       amount_cents: 24463100
       period: year
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-      quote: "(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631"
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
       citation: RCW 43.03.012(3)(d)
     pay_range: null
     benefits: null
@@ -5433,59 +5433,59 @@ legislature:
     district_groups:
       - group: A
         districts:
-          - "6"
-          - "7"
-          - "8"
-          - "13"
-          - "15"
-          - "21"
-          - "26"
-          - "29"
-          - "30"
-          - "31"
-          - "32"
-          - "33"
-          - "34"
-          - "35"
-          - "36"
-          - "37"
-          - "38"
-          - "42"
-          - "43"
-          - "44"
-          - "45"
-          - "46"
-          - "47"
-          - "48"
+          - '6'
+          - '7'
+          - '8'
+          - '13'
+          - '15'
+          - '21'
+          - '26'
+          - '29'
+          - '30'
+          - '31'
+          - '32'
+          - '33'
+          - '34'
+          - '35'
+          - '36'
+          - '37'
+          - '38'
+          - '42'
+          - '43'
+          - '44'
+          - '45'
+          - '46'
+          - '47'
+          - '48'
         every: 4
         first: 2026
       - group: B
         districts:
-          - "1"
-          - "2"
-          - "3"
-          - "4"
-          - "5"
-          - "9"
-          - "10"
-          - "11"
-          - "12"
-          - "14"
-          - "16"
-          - "17"
-          - "18"
-          - "19"
-          - "20"
-          - "22"
-          - "23"
-          - "24"
-          - "25"
-          - "27"
-          - "28"
-          - "39"
-          - "40"
-          - "41"
-          - "49"
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+          - '5'
+          - '9'
+          - '10'
+          - '11'
+          - '12'
+          - '14'
+          - '16'
+          - '17'
+          - '18'
+          - '19'
+          - '20'
+          - '22'
+          - '23'
+          - '24'
+          - '25'
+          - '27'
+          - '28'
+          - '39'
+          - '40'
+          - '41'
+          - '49'
         every: 4
         first: 2024
     term_years:
@@ -5620,224 +5620,224 @@ county_sets:
   - id: wa-superior-court-spokane
     name: Superior Court of Spokane County
     counties:
-      - "53063"
+      - '53063'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Spokane thirteen judges of the superior court
     citation: RCW 2.08.061
   - id: wa-superior-court-pierce
     name: Superior Court of Pierce County
     counties:
-      - "53053"
+      - '53053'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Pierce twenty-four judges of the superior court
     citation: RCW 2.08.061
   - id: wa-superior-court-chelan
     name: Superior Court of Chelan County
     counties:
-      - "53007"
+      - '53007'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Chelan four judges of the superior court
     citation: RCW 2.08.062
   - id: wa-superior-court-douglas
     name: Superior Court of Douglas County
     counties:
-      - "53017"
+      - '53017'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Douglas one judge of the superior court
     citation: RCW 2.08.062
   - id: wa-superior-court-clark
     name: Superior Court of Clark County
     counties:
-      - "53011"
+      - '53011'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Clark 12 judges of the superior court
     citation: RCW 2.08.062
   - id: wa-superior-court-grays-harbor
     name: Superior Court of Grays Harbor County
     counties:
-      - "53027"
+      - '53027'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Grays Harbor three judges of the superior court
     citation: RCW 2.08.062
   - id: wa-superior-court-kitsap
     name: Superior Court of Kitsap County
     counties:
-      - "53035"
+      - '53035'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Kitsap eight judges of the superior court
     citation: RCW 2.08.062
   - id: wa-superior-court-kittitas
     name: Superior Court of Kittitas County
     counties:
-      - "53037"
+      - '53037'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Kittitas two judges of the superior court
     citation: RCW 2.08.062
   - id: wa-superior-court-lewis
     name: Superior Court of Lewis County
     counties:
-      - "53041"
+      - '53041'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Lewis three judges of the superior court
     citation: RCW 2.08.062
   - id: wa-superior-court-lincoln
     name: Superior Court of Lincoln County
     counties:
-      - "53043"
+      - '53043'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Lincoln one judge of the superior court
     citation: RCW 2.08.063
   - id: wa-superior-court-skagit
     name: Superior Court of Skagit County
     counties:
-      - "53057"
+      - '53057'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Skagit, five judges of the superior court
     citation: RCW 2.08.063
   - id: wa-superior-court-walla-walla
     name: Superior Court of Walla Walla County
     counties:
-      - "53071"
+      - '53071'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Walla Walla, two judges of the superior court
     citation: RCW 2.08.063
   - id: wa-superior-court-whitman
     name: Superior Court of Whitman County
     counties:
-      - "53075"
+      - '53075'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Whitman, one judge of the superior court
     citation: RCW 2.08.063
   - id: wa-superior-court-yakima
     name: Superior Court of Yakima County
     counties:
-      - "53077"
+      - '53077'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Yakima, nine judges of the superior court
     citation: RCW 2.08.063
   - id: wa-superior-court-adams
     name: Superior Court of Adams County
     counties:
-      - "53001"
+      - '53001'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Adams, one judge of the superior court
     citation: RCW 2.08.063
   - id: wa-superior-court-whatcom
     name: Superior Court of Whatcom County
     counties:
-      - "53073"
+      - '53073'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Whatcom, five judges of the superior court
     citation: RCW 2.08.063
   - id: wa-superior-court-benton-franklin
     name: Superior Court of Benton and Franklin Counties
     counties:
-      - "53005"
-      - "53021"
+      - '53005'
+      - '53021'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the counties of Benton and Franklin jointly, seven judges of the superior court
     citation: RCW 2.08.064
   - id: wa-superior-court-clallam
     name: Superior Court of Clallam County
     counties:
-      - "53009"
+      - '53009'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Clallam, three judges of the superior court
     citation: RCW 2.08.064
   - id: wa-superior-court-jefferson
     name: Superior Court of Jefferson County
     counties:
-      - "53031"
+      - '53031'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Jefferson, one judge of the superior court
     citation: RCW 2.08.064
   - id: wa-superior-court-snohomish
     name: Superior Court of Snohomish County
     counties:
-      - "53061"
+      - '53061'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Snohomish, 17 judges of the superior court
     citation: RCW 2.08.064
   - id: wa-superior-court-asotin-columbia-garfield
     name: Superior Court of Asotin, Columbia and Garfield Counties
     counties:
-      - "53003"
-      - "53013"
-      - "53023"
+      - '53003'
+      - '53013'
+      - '53023'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the counties of Asotin, Columbia and Garfield jointly, one judge of the superior court
     citation: RCW 2.08.064
   - id: wa-superior-court-cowlitz
     name: Superior Court of Cowlitz County
     counties:
-      - "53015"
+      - '53015'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Cowlitz, five judges of the superior court
     citation: RCW 2.08.064
   - id: wa-superior-court-klickitat-skamania
     name: Superior Court of Klickitat and Skamania Counties
     counties:
-      - "53039"
-      - "53059"
+      - '53039'
+      - '53059'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the counties of Klickitat and Skamania jointly, one judge of the superior court
     citation: RCW 2.08.064
   - id: wa-superior-court-grant
     name: Superior Court of Grant County
     counties:
-      - "53025"
+      - '53025'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Grant, three judges of the superior court
     citation: RCW 2.08.065
   - id: wa-superior-court-okanogan
     name: Superior Court of Okanogan County
     counties:
-      - "53047"
+      - '53047'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Okanogan, two judges of the superior court
     citation: RCW 2.08.065
   - id: wa-superior-court-mason
     name: Superior Court of Mason County
     counties:
-      - "53045"
+      - '53045'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Mason, three judges of the superior court
     citation: RCW 2.08.065
   - id: wa-superior-court-thurston
     name: Superior Court of Thurston County
     counties:
-      - "53067"
+      - '53067'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Thurston, nine judges of the superior court
     citation: RCW 2.08.065
   - id: wa-superior-court-pacific-wahkiakum
     name: Superior Court of Pacific and Wahkiakum Counties
     counties:
-      - "53049"
-      - "53069"
+      - '53049'
+      - '53069'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the counties of Pacific and Wahkiakum jointly, one judge of the superior court
     citation: RCW 2.08.065
   - id: wa-superior-court-ferry-pend-oreille-stevens
     name: Superior Court of Ferry, Pend Oreille and Stevens Counties
     counties:
-      - "53019"
-      - "53051"
-      - "53065"
+      - '53019'
+      - '53051'
+      - '53065'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the counties of Ferry, Pend Oreille, and Stevens jointly, three judges of the superior court
     citation: RCW 2.08.065
   - id: wa-superior-court-san-juan
     name: Superior Court of San Juan County
     counties:
-      - "53055"
+      - '53055'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of San Juan, one judge of the superior court
     citation: RCW 2.08.065
   - id: wa-superior-court-island
     name: Superior Court of Island County
     counties:
-      - "53029"
+      - '53029'
     source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
     quote: in the county of Island, two judges of the superior court
     citation: RCW 2.08.065
@@ -5864,7 +5864,7 @@ special_districts:
       - key: pud-commissioner
         office_type: public-power-board
         applies_to: null
-        title: "{jurisdiction} Commissioner, {label}"
+        title: '{jurisdiction} Commissioner, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -5972,7 +5972,7 @@ special_districts:
       - key: fire-commissioner
         office_type: fire-district-board
         applies_to: null
-        title: "{jurisdiction} Commissioner"
+        title: '{jurisdiction} Commissioner'
         seats:
           arrangement: at_large
           count:
@@ -6059,7 +6059,7 @@ special_districts:
       - key: water-sewer-commissioner
         office_type: water-district-board
         applies_to: null
-        title: "{jurisdiction} Commissioner"
+        title: '{jurisdiction} Commissioner'
         seats:
           arrangement: at_large
           count:
@@ -6142,7 +6142,7 @@ special_districts:
       - key: public-hospital-district-board
         office_type: hospital-district-board
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null
@@ -6203,7 +6203,7 @@ special_districts:
       - key: conservation-supervisor
         office_type: soil-water-conservation-board
         applies_to: null
-        title: "{jurisdiction} Supervisor"
+        title: '{jurisdiction} Supervisor'
         seats:
           arrangement: at_large
           count:
@@ -6290,7 +6290,7 @@ special_districts:
       - key: port-commissioner
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Commissioner, {label}"
+        title: '{jurisdiction} Commissioner, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -6394,7 +6394,7 @@ special_districts:
       - key: park-commissioner
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Commissioner"
+        title: '{jurisdiction} Commissioner'
         seats:
           arrangement: at_large
           count:
@@ -6482,7 +6482,7 @@ special_districts:
       - key: cemetery-commissioner
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Commissioner"
+        title: '{jurisdiction} Commissioner'
         seats:
           arrangement: at_large
           count:
@@ -6870,7 +6870,7 @@ special_districts:
       - key: water-sewer-or-utility-district-board
         office_type: water-district-board
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null
@@ -6948,7 +6948,7 @@ party_committee:
     - key: precinct-committee-officer
       office_type: party-precinct-committee
       applies_to: null
-      title: "{jurisdiction} Precinct Committee Officer"
+      title: '{jurisdiction} Precinct Committee Officer'
       seats:
         arrangement: at_large
         count:
@@ -7005,4 +7005,4 @@ party_committee:
       roster_url: null
       per_precinct: true
 eligibility_common: []
-notes: "Each house and senate district is listed as electing at every even-year general: the constitution retires one half of the senators every two years, and which districts are up in which year is not yet written here. Precinct committee officer contests appear on the ballot only when contested (RCW 29A.80.051)."
+notes: 'Each house and senate district is listed as electing at every even-year general: the constitution retires one half of the senators every two years, and which districts are up in which year is not yet written here. Precinct committee officer contests appear on the ballot only when contested (RCW 29A.80.051).'

@@ -328,10 +328,10 @@ describe('Missouri, the merged template', () => {
     expect(rows(districts, NORTH_KANSAS_CITY_LEVEE)).toEqual([]);
     expect(rows(districts, KEARNEY_FIRE)).toEqual([
       [
-        'Kearney Fire and Rescue Protection District',
-        'special-district-other',
+        'Kearney Fire and Rescue Protection District Board',
+        'fire-district-board',
         1,
-        true,
+        false,
         `county_approx:${KEARNEY_FIRE}`,
       ],
     ]);

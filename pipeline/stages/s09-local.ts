@@ -45,6 +45,7 @@ import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
+import { loadSources } from '../lib/data-files.ts';
 import { loadLegistarDiscovery } from '../lib/data-files-local.ts';
 import type { LegistarDiscovery, LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { FactSchema } from '../lib/facts.ts';
@@ -4624,7 +4625,8 @@ export function placeDirectoryRows(input: {
   readonly attemptedAt?: Readonly<Record<string, string>>;
   readonly records?: ReadonlyMap<
     string,
-    Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key' | 'partisan'>>
+    Pick<BOffice, 'title' | 'placeholder'> &
+      Partial<Pick<BOffice, 'district_key' | 'partisan' | 'seat_count_known'>>
   >;
   readonly rows: readonly DirectoryHolder[];
   readonly units: readonly BJurisdiction[];
@@ -5727,6 +5729,7 @@ export function placeDirectoryRows(input: {
       (bodyOffices[0].label === null ||
         bodyOffices[0].jurisdictionDistrictLabel === true ||
         seatKey(bodyOffices[0].label) === 'at-large') &&
+      !isUnsizedBody(input.records?.get(bodyOffices[0].slug)) &&
       input.records?.get(bodyOffices[0].slug)?.placeholder === false
     ) {
       const trimmedSeat = row.seat.trim();
@@ -5770,7 +5773,7 @@ export function placeDirectoryRows(input: {
       bodyOffices[0] !== undefined &&
       PLACEHOLDER_BODY_OFFICE_TYPES.has(bodyOffices[0].officeTypeId) &&
       (bodyOffices[0].label === null || bodyOffices[0].jurisdictionDistrictLabel === true) &&
-      input.records?.get(bodyOffices[0].slug)?.placeholder === true &&
+      isUnsizedBody(input.records?.get(bodyOffices[0].slug)) &&
       PLACEHOLDER_SEAT_LABEL.test(row.seat.trim())
     ) {
       placement = { slug: bodyOffices[0].slug, seat: row.seat };
@@ -7619,7 +7622,8 @@ async function runRosters(
     const ref = refBySlug.get(office.slug);
     if (
       !duplicateKeys.has(office.slug) &&
-      row?.placeholder === true &&
+      isUnsizedBody(row) &&
+      row !== undefined &&
       row.seats === 1 &&
       row.body_size === null &&
       office.seats === 1 &&
@@ -10731,6 +10735,125 @@ export function presetLocalBrowser(ctx: RunContext, browser: LocalBrowser): void
   browsers.set(ctx, browser);
 }
 
+/** True when an office has no known seat count (placeholder or explicitly unsized). */
+function isUnsizedBody(
+  row:
+    { readonly placeholder: boolean; readonly seat_count_known?: boolean | undefined } | undefined,
+): boolean {
+  return row !== undefined && (row.placeholder || row.seat_count_known === false);
+}
+
+/** Max distinct hosts polled concurrently when refreshing a state's local directories. */
+export const LOCAL_DIRECTORY_HOSTS_IN_FLIGHT = 8;
+
+/**
+ * Runs `items` across up to `maxInFlight` distinct hosts concurrently while keeping items sharing
+ * the same host strictly serial. Returns results in the original `items` order.
+ */
+export async function runHostPool<T, R>(
+  items: readonly T[],
+  options: {
+    readonly maxInFlight?: number;
+    readonly hostOf: (item: T) => string;
+    readonly run: (item: T) => Promise<R>;
+  },
+): Promise<R[]> {
+  if (items.length === 0) return [];
+  const limit = Math.max(1, Math.floor(options.maxInFlight ?? LOCAL_DIRECTORY_HOSTS_IN_FLIGHT));
+  const pending: number[] = items.map((_, index) => index);
+  const busyHosts = new Set<string>();
+  const results = new Array<R>(items.length);
+  let inFlight = 0;
+  let settled = false;
+  let firstError: unknown = null;
+  let hasError = false;
+
+  await new Promise<void>((resolve, reject) => {
+    const finishIfDone = () => {
+      if (settled || inFlight > 0) return;
+      if (hasError) {
+        settled = true;
+        reject(firstError instanceof Error ? firstError : new Error(String(firstError)));
+        return;
+      }
+      if (pending.length === 0) {
+        settled = true;
+        resolve();
+      }
+    };
+
+    const launch = () => {
+      if (settled || hasError) {
+        finishIfDone();
+        return;
+      }
+      while (inFlight < limit && pending.length > 0) {
+        const slot = pending.findIndex((idx) => !busyHosts.has(options.hostOf(items[idx] as T)));
+        if (slot === -1) break;
+        const idx = pending.splice(slot, 1)[0] as number;
+        const item = items[idx] as T;
+        const host = options.hostOf(item);
+        busyHosts.add(host);
+        inFlight += 1;
+        void Promise.resolve()
+          .then(() => options.run(item))
+          .then(
+            (value) => {
+              results[idx] = value;
+            },
+            (error: unknown) => {
+              if (!hasError) {
+                hasError = true;
+                firstError = error;
+              }
+            },
+          )
+          .finally(() => {
+            busyHosts.delete(host);
+            inFlight -= 1;
+            launch();
+          });
+      }
+      finishIfDone();
+    };
+
+    launch();
+  });
+
+  return results;
+}
+
+let cachedDirectoryHosts: Promise<ReadonlyMap<string, string>> | null = null;
+
+function directoryHostsMap(): Promise<ReadonlyMap<string, string>> {
+  cachedDirectoryHosts ??= loadSources()
+    .then((entries) => {
+      const map = new Map<string, string>();
+      for (const entry of entries) {
+        try {
+          map.set(entry.id, new URL(entry.url).hostname.toLowerCase());
+        } catch {
+          // Ignore entries without a parseable URL.
+        }
+      }
+      return map;
+    })
+    .catch(() => new Map<string, string>());
+  return cachedDirectoryHosts;
+}
+
+function directoryHostKey(directory: string, hosts: ReadonlyMap<string, string>): string {
+  return hosts.get(directory) ?? directory;
+}
+
+function siteHostKey(url: string, fallback: string): string {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return fallback;
+  }
+}
+
 /** The roster readers of the command line, each scoped to one state. */
 export const LOCAL_ROSTERS: LocalRosterDeps = {
   texasWater: loadTexasWater,
@@ -10770,21 +10893,27 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     txWaterTargets = [],
   ) {
     const browser = browsers.get(ctx) ?? null;
-    const reads: DirectoryRead[] = [];
-    for (const [directory, read] of DIRECTORY_READERS[state] ?? []) {
-      if (skip.has(directory)) continue;
-      try {
-        reads.push(await read(ctx, browser));
-      } catch (error) {
-        // One directory's failure is that directory's: the state's other readers still run.
-        ctx.log.warn('local.directory_failed', {
-          state,
-          directory,
-          errorClass: errorClassOf(error),
-        });
-        reads.push({ kind: 'failed', directory });
-      }
-    }
+    const sourceHosts = await directoryHostsMap();
+    const dueReaders = (DIRECTORY_READERS[state] ?? []).filter(
+      ([directory]) => !skip.has(directory),
+    );
+    const reads: DirectoryRead[] = await runHostPool(dueReaders, {
+      maxInFlight: LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
+      hostOf: ([directory]) => directoryHostKey(directory, sourceHosts),
+      run: async ([directory, read]) => {
+        try {
+          return await read(ctx, browser);
+        } catch (error) {
+          // One directory's failure is that directory's: the state's other readers still run.
+          ctx.log.warn('local.directory_failed', {
+            state,
+            directory,
+            errorClass: errorClassOf(error),
+          });
+          return { kind: 'failed' as const, directory };
+        }
+      },
+    });
     if (
       state === 'KY' &&
       !reads.some((r) => r.directory === kySources[2].key && r.kind === 'refused')
@@ -10815,20 +10944,18 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
       const due = siteDay(state, ctx.today);
       const hosts = unitHosts(units);
       const sites = sitesFor(state).filter((site) => due.has(site.key) && !skip.has(site.key));
-      // Host uniqueness was checked on registry load. Small independent batches
-      // still use the shared limiter and retain deterministic source order.
-      for (let i = 0; i < sites.length; i += 3) {
-        const batch = await Promise.all(
-          sites.slice(i, i + 3).map(async (site) => {
-            try {
-              return await readOfficerSite(ctx, site, hosts, rules);
-            } catch {
-              return { kind: 'failed' as const, directory: site.key };
-            }
-          }),
-        );
-        appendAll(reads, batch);
-      }
+      const siteReads = await runHostPool(sites, {
+        maxInFlight: LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
+        hostOf: (site) => siteHostKey(site.url, site.key),
+        run: async (site) => {
+          try {
+            return await readOfficerSite(ctx, site, hosts, rules);
+          } catch {
+            return { kind: 'failed' as const, directory: site.key };
+          }
+        },
+      });
+      appendAll(reads, siteReads);
     }
     const registered = await readRegistryRosters(ctx, { states: [state], skip });
     appendAll(reads, registered.reads);

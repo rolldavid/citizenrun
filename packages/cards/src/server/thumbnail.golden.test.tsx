@@ -680,8 +680,10 @@ describe('checks of the other kinds', () => {
     const statements = [
       cards.sleeper.nobodyRan,
       cards.sleeper.wonBy_other?.replace(/\{\{[^}]*\}\}/, '12,345'),
+      cards.sleeper.decidedBy_other?.replace(/\{\{[^}]*\}\}/, '12,345'),
       cards.sleeper.wonBy_one?.replace(/\{\{[^}]*\}\}/, '1'),
       cards.results.noOpponent,
+      cards.results.uncontested,
       cards.results.in,
     ];
     for (const statement of statements) {
