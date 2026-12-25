@@ -8,12 +8,16 @@ import {
 } from '@citizenrun/shared';
 import type { Completeness, ElectionDeadline, FieldMetaMap } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
+import { withoutCheckTimes } from './check-dates.ts';
 import { ID_CHUNK } from './chunk.ts';
+import { HOLD_TODAY_ZONE } from './holds.ts';
 
 // PIPE-loader-completeness (P8-57): after the upsert of a full bundle, in the same
-// transaction, each live office that changed in this load and each live office never labelled gets
-// its completeness from officeCompleteness. Only a changed label is written, with a bundle_changes
+// transaction, each live office that changed in this load, each one an election of which stopped
+// being fileable since the last load and each live office never labelled gets its completeness from
+// officeCompleteness. Only a changed label is written, with a bundle_changes
 // row whose `before` holds only completeness, so a revert puts the old label back. changed_at is
 // never touched (completeness is not a material change), and next_election_id is never read: the
 // scorer writes it after the load.
@@ -39,42 +43,53 @@ type ElectionInput = {
   deadline_confidence: ElectionDeadline['deadlineConfidence'];
 };
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** How far back a passed deadline is looked for when no load tells when the labels were last right. */
+const NO_LOAD_DAYS = 7;
+
+/**
+ * The days on which an election may have stopped being fileable since the labels were last worked
+ * out, by the newest load whose rows are in place: a revert puts back the labels of the one before.
+ * A day more at each end covers every zone, and a load that ran past midnight.
+ */
+async function passedDays(tx: Tx, now: Date): Promise<{ from: string; to: string }> {
+  const [last] = await tx.execute<{ ms: number | null }>(
+    sql`select (extract(epoch from max(loaded_at)) * 1000)::float8 as ms from data_bundles
+        where kind = 'full'`,
+    'objects',
+  );
+  const since = last?.ms ?? now.getTime() - NO_LOAD_DAYS * DAY_MS;
+  const dayOf = (ms: number): string => localDateTimeIn(HOLD_TODAY_ZONE, new Date(ms)).date;
+  return { from: dayOf(since - DAY_MS), to: dayOf(now.getTime() + DAY_MS) };
+}
+
 /**
  * Lists the offices to label in `load_label_offices`, numbered in the order their rows lie on disk:
  * the offices this load changed (its own row, one of its elections, or a track of one; a deleted
- * track's election from `before`) and the live offices with no label. Returns how many.
+ * track's election from `before`), those with an election whose filing deadline, or whose day when
+ * it has no deadline, passed since the last load, and the live offices with no label. Returns how
+ * many.
  */
-async function officesToCompute(tx: Tx, bundleId: string): Promise<number> {
-  const b = sql`${bundleId}::uuid`;
-  // The planner knows nothing yet of the rows this load recorded; listed here with statistics, a
-  // nationwide load's tracks and elections are joined in one pass and not looked up one by one.
-  await tx.execute(
-    sql`create temp table load_label_changes (table_name text not null, id uuid not null, election_id uuid) on commit drop`,
-  );
-  // index: bundle_changes_bundle
-  await tx.execute(
-    sql`insert into load_label_changes (table_name, id, election_id)
-        select c.table_name, (c.row_key ->> 'id')::uuid,
-               case when c.table_name = 'filing_tracks' then (c.before ->> 'election_id')::uuid end
-          from bundle_changes c
-         where c.bundle_id = ${b} and c.table_name in ('offices', 'elections', 'filing_tracks')`,
-  );
-  await tx.execute(sql`analyze load_label_changes`);
+async function officesToCompute(tx: Tx, now: Date): Promise<number> {
+  const { from, to } = await passedDays(tx, now);
   await tx.execute(
     sql`create temp table load_label_offices (n int primary key, office_id uuid not null) on commit drop`,
   );
-  // index: elections_pkey; filing_tracks_pkey; offices_pkey
+  // index: elections_pkey; offices_pkey; elections_deadline; elections_date
   const [row] = await tx.execute<{ n: number }>(
     sql`with changed_elections as (
-          select c.id from load_label_changes c where c.table_name = 'elections'
-          union
-          select coalesce(t.election_id, c.election_id)
-            from load_label_changes c left join filing_tracks t on t.id = c.id
-           where c.table_name = 'filing_tracks'),
+          select distinct c.election_id as id from load_label_changes c
+           where c.election_id is not null),
         ids as (
           select c.id as office_id from load_label_changes c where c.table_name = 'offices'
           union
           select e.office_id from changed_elections c join elections e on e.id = c.id
+          union
+          select e.office_id from elections e
+           where e.filing_deadline between ${from}::date and ${to}::date
+          union
+          select e.office_id from elections e
+           where e.election_date between ${from}::date and ${to}::date and e.filing_deadline is null
           union
           select o.id from offices o where o.completeness is null and o.retired_at is null),
         ins as (
@@ -88,6 +103,64 @@ async function officesToCompute(tx: Tx, bundleId: string): Promise<number> {
   );
   await tx.execute(sql`analyze load_label_offices`);
   return row?.n ?? 0;
+}
+
+/**
+ * Lists this load's change rows of offices, elections and tracks in `load_label_changes`. `fact` is
+ * false for an update that moved nothing but check times.
+ */
+async function gatherChanges(tx: Tx, bundleId: string): Promise<void> {
+  const b = sql`${bundleId}::uuid`;
+  // The planner knows nothing yet of the rows this load recorded; listed here with statistics, a
+  // nationwide load's tracks and elections are joined in one pass and not looked up one by one.
+  await tx.execute(
+    sql`create temp table load_label_changes (table_name text not null, id uuid not null, election_id uuid, fact boolean not null) on commit drop`,
+  );
+  // `before` holds the columns that changed. A proof is compared without its check times.
+  const factOf = (alias: SQL): SQL => sql`(c.op <> 'update'
+    or c.before - '{checked_at,field_meta}'::text[] <> '{}'::jsonb
+    or (c.before ? 'field_meta' and ${withoutCheckTimes(sql`c.before -> 'field_meta'`)}
+          is distinct from ${withoutCheckTimes(sql`${alias}.field_meta`)}))`;
+  // index: bundle_changes_bundle; elections_pkey; filing_tracks_pkey
+  await tx.execute(
+    sql`insert into load_label_changes (table_name, id, election_id, fact)
+        select 'offices', (c.row_key ->> 'id')::uuid, null, true
+          from bundle_changes c
+         where c.bundle_id = ${b} and c.table_name = 'offices'
+        union all
+        select 'elections', e.id, e.id, ${factOf(sql`e`)}
+          from bundle_changes c join elections e on e.id = (c.row_key ->> 'id')::uuid
+         where c.bundle_id = ${b} and c.table_name = 'elections'
+        union all
+        select 'filing_tracks', (c.row_key ->> 'id')::uuid,
+               coalesce(t.election_id, (c.before ->> 'election_id')::uuid), ${factOf(sql`t`)}
+          from bundle_changes c left join filing_tracks t on t.id = (c.row_key ->> 'id')::uuid
+         where c.bundle_id = ${b} and c.table_name = 'filing_tracks'`,
+  );
+  await tx.execute(sql`analyze load_label_changes`);
+}
+
+/**
+ * Moves the write time of every office a fact of whose elections or tracks changed, or whose place
+ * changed its time zone, as a change of its own row does: its calendar takes the sequence from it
+ * (L-ics). Never back.
+ */
+async function touchOffices(tx: Tx, bundleId: string, now: Date): Promise<void> {
+  const at = sql`${now.toISOString()}::timestamptz`;
+  // index: elections_pkey; offices_pkey; bundle_changes_bundle; offices_jurisdiction
+  await tx.execute(
+    sql`update offices o set updated_at = ${at}
+          from (select e.office_id
+                  from load_label_changes c join elections e on e.id = c.election_id
+                 where c.fact
+                union
+                select o2.id
+                  from bundle_changes c
+                  join offices o2 on o2.jurisdiction_id = (c.row_key ->> 'id')::uuid
+                 where c.bundle_id = ${bundleId}::uuid and c.table_name = 'jurisdictions'
+                   and c.op = 'update' and c.before ? 'timezone') x
+         where o.id = x.office_id and o.updated_at < ${at}`,
+  );
 }
 
 /**
@@ -188,7 +261,8 @@ function labelOf(
 }
 
 /**
- * Writes offices.completeness for every office this load changed and every live office with none,
+ * Writes offices.completeness for every office this load changed, every one with an election that
+ * stopped being fileable since the last load and every live office with none,
  * after the upsert and L-headline-deadline, inside the load's transaction. Full bundles only.
  * Returns the offices computed and those whose label changed.
  */
@@ -199,7 +273,9 @@ export async function writeCompleteness(
 ): Promise<{ offices: number; changed: number }> {
   let offices = 0;
   let changed = 0;
-  const total = await officesToCompute(tx, bundleId);
+  await gatherChanges(tx, bundleId);
+  await touchOffices(tx, bundleId, now);
+  const total = await officesToCompute(tx, now);
   if (total > 0) {
     await gatherElections(tx);
   }

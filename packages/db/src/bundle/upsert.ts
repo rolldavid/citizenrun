@@ -387,7 +387,7 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
       columns,
       kept: officesKept,
       set: {
-        changed_at: sql`case when ${material} then ${now} else t.changed_at end`,
+        changed_at: sql`case when ${material} then greatest(t.changed_at, ${now}) else t.changed_at end`,
         updated_at: now,
       },
       notCompared: ['changed_at', 'updated_at'],

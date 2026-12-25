@@ -375,6 +375,12 @@ export async function revertTogether(
     await keepSuppressedDown(tx, bundles, at);
     for (const piece of chunk(await readIds(tx, 'revert_elections'), ID_CHUNK)) {
       await recomputeHeadlineDeadlines(tx, piece);
+      // The calendars of these offices take their sequence from the write time (L-ics).
+      // index: elections_pkey; offices_pkey
+      await tx.execute(
+        sql`update offices o set updated_at = greatest(o.updated_at, ${at})
+            from elections e where e.id = any(${sql.param(piece)}::uuid[]) and o.id = e.office_id`,
+      );
     }
     for (const piece of chunk(await readIds(tx, 'revert_offices'), ID_CHUNK)) {
       await refreshOfficeSearch(tx, piece);
