@@ -156,6 +156,8 @@ export const post = {
   upload: {
     progress: 'Uploading {{current}} of {{total}}',
     discard: 'Discard post',
+    // Opens a refused post in the studio again.
+    edit: 'Edit',
     // Said to a screen reader when the post has been sent.
     posted: 'Posted.',
   },

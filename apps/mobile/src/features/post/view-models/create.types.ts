@@ -14,6 +14,8 @@ import type {
 } from '@citizenrun/shared/slide';
 import type { ComponentType } from 'react';
 
+import type { PickedMedia } from '@/platform/upload';
+
 import type { SlideDraft, StudioBox } from './slide-draft';
 import type { StudioNotice } from './studio.machine';
 
@@ -161,15 +163,35 @@ export type PostStudio = {
 /** What useCreateViewModel returns: Create as it was, and the studio. */
 export type PostStudioViewModel = CreateViewModel & { studio: PostStudio };
 
+/** What Create was holding when a post was sent: a refused post opens again from it (rule 9). */
+export type PostInMaking = {
+  media: readonly CreateMediaItem[];
+  ratio: 'square' | 'portrait';
+  slideId: string | null; // the slide in view
+  tags: readonly ChosenTag[];
+  caption: string; // as typed
+  picked: ReadonlyMap<string, PickedMedia>; // the picked file of each item, by the item's id
+  serial: number; // the last number an id was made with
+};
+
 /** The upload that outlives the screen; read by SCR-home. */
 export type PostUploadViewModel =
   | null
-  | { status: 'preparing'; fraction: number }
-  | { status: 'uploading'; current: number; total: number; sentBytes: number; totalBytes: number }
-  // SCR-create: onRetry is null when no retry can succeed (rule 9)
+  | { status: 'preparing'; fraction: number; onDiscard: () => void }
+  | {
+      status: 'uploading';
+      current: number;
+      total: number;
+      sentBytes: number;
+      totalBytes: number;
+      onDiscard: () => void;
+    }
+  // SCR-create rule 9: onRetry is null when no retry can succeed, and onEdit when a change of the
+  // post cannot help. onEdit asks for the post back: Create takes it as it opens
   | {
       status: 'failed';
       failure: CreateFailure;
       onRetry: (() => void) | null;
+      onEdit: (() => void) | null;
       onDiscard: () => void;
     };

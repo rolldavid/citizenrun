@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { postUpload } from '@/features/post';
 import { writeMeToCache } from '@/features/system';
+import type * as SystemModuleNs from '@/features/system';
 import { markNavigationReady, peekFeedOrigin, resetNavigationState } from '@/lib/navigation';
 import { feedQueryKey } from '@/lib/optimistic-feed';
 import {
@@ -33,6 +34,7 @@ import { linksFake } from '@/test/platform/links';
 import { locationFake } from '@/test/platform/location';
 import { storageFake } from '@/test/platform/storage';
 import { queryClientFake } from '@/test/platform/query-client';
+import { setViewport } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import type * as BreakpointModuleNs from '@/ui/shells/use-breakpoint';
@@ -57,6 +59,13 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 const tracker = vi.hoisted(() => ({ record: vi.fn(), visibleChanged: vi.fn() }));
 vi.mock('../data/feed-events', () => ({ useFeedEventTracker: () => tracker }));
 // The right column shows at expanded only; a test widens the layout by this switch.
+type SystemModule = typeof SystemModuleNs;
+const openCreate = vi.hoisted(() => vi.fn());
+vi.mock('@/features/system', async (importOriginal) => ({
+  ...(await importOriginal<SystemModule>()),
+  openCreate,
+}));
+
 const layout = vi.hoisted(() => ({ wide: false }));
 type BreakpointModule = typeof BreakpointModuleNs;
 vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
@@ -85,6 +94,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   layout.wide = false;
+  setViewport(1024, 768);
   vi.restoreAllMocks();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
@@ -397,6 +407,33 @@ it.each(['post', 'office'] as const)(
     });
   },
 );
+
+it('"Edit" on a refused post asks for it back and opens Create in the form of the window', () => {
+  const onEdit = vi.fn();
+  vi.spyOn(postUpload, 'getState').mockReturnValue({
+    status: 'failed',
+    failure: 'links_not_allowed',
+    onRetry: null,
+    onEdit,
+    onDiscard: () => undefined,
+  });
+  const edit = (hook: ReturnType<typeof mount>): void => {
+    const { upload } = hook.data();
+    if (upload?.status !== 'failed') throw new Error('missing the refused post');
+    act(() => upload.onEdit?.());
+  };
+  setViewport(430, 932);
+  const phone = mount();
+  edit(phone);
+  expect(onEdit).toHaveBeenCalledTimes(1);
+  expect(openCreate).toHaveBeenLastCalledWith('compact');
+  phone.unmount();
+
+  setViewport(1440, 900);
+  edit(mount());
+  expect(onEdit).toHaveBeenCalledTimes(2);
+  expect(openCreate).toHaveBeenLastCalledWith('expanded');
+});
 
 it('lets a viewer cancel after going offline and never replays delete, hide or location', async () => {
   const mine = { ...post, viewer: { ...post.viewer, isAuthor: true } };
