@@ -910,9 +910,9 @@ describe('past holders since 2017', () => {
       past_us_senate: 1,
       past_state_house: 2,
       past_state_senate: 0,
-      // Z000101's 2015 term was elected on the 2014 map, and Z000201's 2019 term's district does
-      // not overlap today's.
-      past_no_office: 2,
+      // Z000101's 2015 term, Z000201's 2019 term, and the retired legislator's 2011 term have no
+      // district overlap in today's computed map years.
+      past_no_office: 3,
       past_no_start: 0,
       past_person_unknown: 0,
     });
@@ -976,7 +976,7 @@ describe('past holders since 2017', () => {
     );
     expect(out.officeholders.filter((row) => row.person_key === 'bioguide:Z000101')).toEqual([]);
     expect(out.people.some((p) => p.source_key === 'bioguide:Z000101')).toBe(true);
-    expect(out.counts.past_no_office).toBe(3);
+    expect(out.counts.past_no_office).toBe(4);
     // A map year the overlap was not computed for matches nothing, whatever the overlap holds.
     const unchecked = buildHolders(pastInput(await history({ overlapYears: [2018, 2020] })));
     expect(
@@ -1010,7 +1010,7 @@ describe('past holders since 2017', () => {
     );
     expect(out.people.some((p) => p.source_key === `openstates:${RETIRED_ID}`)).toBe(true);
     expect(out.officeholders.some((row) => row.person_key === MOVER.source_key)).toBe(false);
-    expect(out.counts).toMatchObject({ past_no_start: 2, past_person_unknown: 1 });
+    expect(out.counts).toMatchObject({ past_no_start: 3, past_person_unknown: 1 });
   });
 });
 

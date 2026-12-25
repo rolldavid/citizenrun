@@ -103,12 +103,38 @@ jobs:
           if-no-files-found: ignore
 
   congress:
-    needs: reports-pull
-    # A skipped reports-pull (no production yet) must not skip this job.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '11 7 * * *' && needs.reports-pull.result != 'failure' }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '11 7 * * *' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # A failed records-congress keeps its last good output, so the executive step and the
+      # downstream US build still run on that output while the job fails so the failure is seen.
+      - run: pnpm run pipeline records-congress
+      # The President's and Vice President's actions. A source that fails keeps the last part's
+      # rows, so a failed run does not hold back the Congress records.
+      - continue-on-error: true
+        if: ${{ !cancelled() }}
+        run: pnpm run pipeline records-executive --scope US
+
+  congress-build:
+    needs: [congress, reports-pull]
+    # A failed or timed-out congress ingest or a skipped reports-pull must not skip the US build
+    # and bundle, which read the last good Congress output.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '11 7 * * *' && needs.reports-pull.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 120
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -129,17 +155,7 @@ jobs:
         with:
           name: records-exports
           path: ${{ runner.temp }}/records-exports
-      # A failed records-congress keeps its last good output (PIPE-runner), so the steps after it
-      # still run on that output: the executive actions, the US build and the bundle are not held
-      # back, and the job still fails so the failure is seen.
-      - run: pnpm run pipeline records-congress
-      # The President's and Vice President's actions. A source that fails keeps the last part's
-      # rows, so a failed run does not hold back the Congress records.
-      - continue-on-error: true
-        if: ${{ !cancelled() }}
-        run: pnpm run pipeline records-executive --scope US
       - id: build
-        if: ${{ !cancelled() }}
         run: pnpm run pipeline records-build --scope US
       - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
@@ -804,9 +820,9 @@ jobs:
       - run: pnpm run pipeline records-committees --scope all
 
   promote:
-    needs: [congress, states-build, documents-bundle, executive-checks, local, minutes]
+    needs: [congress-build, states-build, documents-bundle, executive-checks, local, minutes]
     # Only one of the six runs in a scheduled run: they answer different crons.
-    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents-bundle.outputs.version != '' || needs.executive-checks.outputs.version != '' || needs.local.outputs.version != '' || needs.minutes.outputs.version != '') }}
+    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.congress-build.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents-bundle.outputs.version != '' || needs.executive-checks.outputs.version != '' || needs.local.outputs.version != '' || needs.minutes.outputs.version != '') }}
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 30
@@ -822,16 +838,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - env:
-          VERSION: ${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version || needs.minutes.outputs.version }}
+          VERSION: ${{ needs.congress-build.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version || needs.minutes.outputs.version }}
         run: |
           pattern='^[0-9]{8}T[0-9]{6}Z-records$'
           if ! [[ "$VERSION" =~ $pattern ]]; then echo "not a records version"; exit 1; fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: records-${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version || needs.minutes.outputs.version }}
+          name: records-${{ needs.congress-build.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version || needs.minutes.outputs.version }}
           path: ${{ runner.temp }}/records-artifact
       - env:
-          VERSION: ${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version || needs.minutes.outputs.version }}
+          VERSION: ${{ needs.congress-build.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version || needs.minutes.outputs.version }}
         run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/records-artifact"
 
   dispatch:

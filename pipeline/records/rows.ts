@@ -374,6 +374,7 @@ export const DumpCursorSchema = z.strictObject({
       dump_month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
       last_modified: z.string().max(64),
       finished_at: IsoInstantSchema,
+      window_from: IsoDateSchema.optional(),
     }),
   ),
 });
