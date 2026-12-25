@@ -15,7 +15,7 @@ import {
   insertSuppression,
   insertUser,
 } from '../testing/index.ts';
-import { liftTakedown, takeDown } from './takedown.ts';
+import { liftTakedown, lockTakedowns, takeDown } from './takedown.ts';
 
 // What an upheld takedown of a whole row does at once (T-suppressions, D-1124).
 
@@ -286,6 +286,24 @@ describe('liftTakedown', () => {
     });
     await expect(lifting).resolves.toHaveLength(1);
   });
+
+  it('gives up on a row that something else holds, and frees the lock for the next', async () => {
+    const person = await insertPerson(db);
+    await insertCandidacy(db, { personId: person.id });
+    const request = await takenDown('people', [person.sourceKey]);
+    await db.transaction(async (tx) => {
+      // As a data load does, for as long as it runs.
+      await tx.execute(sql`select 1 from people where id = ${person.id}::uuid for update`);
+      const refused = lift(request).then(
+        () => null,
+        (error: unknown) => (error as { cause?: { code?: string } }).cause?.code,
+      );
+      expect(await refused).toBe('55P03');
+      await db.transaction((other) => lockTakedowns(other));
+    });
+    expect(await left()).toHaveLength(1);
+    expect(await lift(request)).toHaveLength(1);
+  }, 20_000);
 
   it('lifts a candidacy and a seat without making them again', async () => {
     const person = await insertPerson(db);

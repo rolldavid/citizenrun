@@ -113,12 +113,18 @@ export type KeptSuppression = {
   reason: string;
 };
 
+/** How long a decision or a lift waits for a lock (T-suppressions). */
+const LOCK_WAIT = '5s';
+
 /**
  * Takes the lock under which takedowns are decided and lifted, one at a time, and then, for a lift,
  * the people and offices the request's suppressions name, which a decision and an admin's edit also
- * lock before they write a suppression. Take it before any other row.
+ * lock before they write a suppression. Take it before any other row. From here to its end the
+ * transaction waits for no lock longer than LOCK_WAIT: a data load can hold a row for minutes, and
+ * every decision would wait behind this one. Postgres then answers 55P03, for the caller to pass on.
  */
 export async function lockTakedowns(tx: Tx, requestId?: string): Promise<void> {
+  await tx.execute(sql`select set_config('lock_timeout', ${LOCK_WAIT}, true)`);
   await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended('takedowns', 0))`);
   if (requestId === undefined) {
     return;
