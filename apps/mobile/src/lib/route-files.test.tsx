@@ -5,10 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setViewport } from '@/test/render';
 import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 
-import { redirectSystemPath } from '../../app/+native-intent';
+import { legacy_subscribe, redirectSystemPath } from '../../app/+native-intent';
 import MessagesRouteLayout from '../../app/messages/_layout';
 import RunPlanRoute from '../../app/office/[slug]/run';
 import { markNavigationReady, resetNavigationState, trackCurrentPath } from './navigation';
+import { openStartLink, resetStartLink } from './start-link';
 
 // What the route files do beside showing their screens; the screens have tests of their own.
 const asked = vi.hoisted((): string[] => []);
@@ -37,6 +38,7 @@ afterEach(() => {
   asked.length = 0;
   resetRouterMock();
   resetNavigationState();
+  resetStartLink();
 });
 
 describe('the messages layout', () => {
@@ -61,13 +63,28 @@ describe('a link over the plan', () => {
 
   it('closes the sheet, then opens', () => {
     openPlan(390);
+    legacy_subscribe(() => undefined);
+    openStartLink();
     expect(redirectSystemPath({ path: '/messages', initial: false })).toBe('/messages');
     expect(routerCalls).toEqual([{ op: 'dismissTo', path: OFFICE }]);
   });
 
   it('opens over the plan where the plan is a page', () => {
     openPlan(1024);
+    legacy_subscribe(() => undefined);
+    openStartLink();
     expect(redirectSystemPath({ path: '/messages', initial: false })).toBe('/messages');
     expect(routerCalls).toEqual([]);
+  });
+
+  it('keeps the plan open until the app has started, then closes it as the link opens', () => {
+    const opened: string[] = [];
+    openPlan(390);
+    legacy_subscribe((url) => opened.push(url));
+    expect(redirectSystemPath({ path: '/messages', initial: false })).toBe('');
+    expect(routerCalls).toEqual([]);
+    openStartLink();
+    expect(routerCalls).toEqual([{ op: 'dismissTo', path: OFFICE }]);
+    expect(opened).toEqual(['/messages']);
   });
 });
