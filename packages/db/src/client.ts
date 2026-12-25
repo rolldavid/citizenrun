@@ -26,16 +26,19 @@ const DEFAULT_WAIT_INTERVAL_MS = 1_000;
 
 /**
  * A `pg` pool on `databaseUrl`: at most `max` clients (default 10), `application_name` (default
- * `os`), a `statement_timeout` when `statementTimeoutMs` is given, no just-in-time compilation when
- * `jit` is false. An idle client stays open for five minutes, so a process that is done must end
- * its pool. An idle client's error goes to `onError` (default: ignored), so it never crashes the
- * process. Opens no connection itself.
+ * `os`), a `statement_timeout` when `statementTimeoutMs` is given, a
+ * `client_connection_check_interval` when `connectionCheckMs` is given (the server then ends a
+ * running query whose client is gone, which it otherwise notices only once it has the answer), no
+ * just-in-time compilation when `jit` is false. An idle client stays open for five minutes, so a
+ * process that is done must end its pool. An idle client's error goes to `onError` (default:
+ * ignored), so it never crashes the process. Opens no connection itself.
  */
 export function createPool(
   databaseUrl: string,
   options: {
     max?: number;
     statementTimeoutMs?: number;
+    connectionCheckMs?: number;
     jit?: boolean;
     applicationName?: string;
     onError?: (error: Error) => void;
@@ -50,6 +53,9 @@ export function createPool(
   const settings: string[] = [];
   if (options.statementTimeoutMs !== undefined) {
     settings.push(`-c statement_timeout=${String(options.statementTimeoutMs)}`);
+  }
+  if (options.connectionCheckMs !== undefined) {
+    settings.push(`-c client_connection_check_interval=${String(options.connectionCheckMs)}`);
   }
   if (options.jit === false) {
     settings.push('-c jit=off');

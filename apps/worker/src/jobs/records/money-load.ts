@@ -156,6 +156,15 @@ async function loadUnderLock(ctx: JobContext, row: BundleRow, payload: Payload):
   const result = await runCore(ctx, row, payload);
   switch (result.status) {
     case 'rejected':
+      if (result.stopped !== null) {
+        // The check was too slow, which says nothing about the bundle: a reload loads it again.
+        ctx.log.error('bundle.gate_timeout', {
+          kind: 'money',
+          bundleId: row.id,
+          gate: result.stopped.gate,
+          limitSeconds: Math.round(result.stopped.limitMs / 1000),
+        });
+      }
       await alertBundleRejected(
         ctx,
         row,
