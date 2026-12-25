@@ -32,8 +32,8 @@ const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const FLAG_CACHE_MS = 30_000;
 // auth.token allows 60 an hour per address.
 const PER_ADDRESS_HOURLY = 60;
-// Five new accounts a UTC day per address (SIGNUPS_PER_ADDRESS_PER_DAY).
-const SIGNUPS_PER_DAY = 5;
+// Thirty new accounts a UTC day per address (SIGNUPS_PER_ADDRESS_PER_DAY).
+const SIGNUPS_PER_DAY = 30;
 const STANDARD_LOG_KEYS = ['event', 'level', 'service', 'time'];
 
 type NonceResult = { nonce: string; nonceHash: string; state: string; expiresAt: string };
@@ -639,7 +639,7 @@ describe('POST /v1/auth/apple', () => {
     expect(identity.exchanges).toHaveLength(0);
   });
 
-  it('the sixth account from one address in a day', async () => {
+  it('the thirty-first account from one address in a day', async () => {
     const ip = '203.0.113.150';
     for (let n = 1; n <= SIGNUPS_PER_DAY; n += 1) {
       const { body } = await newSubjectBody();

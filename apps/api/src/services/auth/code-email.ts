@@ -1,5 +1,5 @@
 import { EMAIL_CODE_TTL_MS, EMAIL_STYLES, createI18n, emailLockup } from '@citizenrun/shared';
-import type { Mailer } from '@citizenrun/shared';
+import type { Logger, Mailer } from '@citizenrun/shared';
 import { escapeHtml } from '../../web/escape.ts';
 
 const MINUTE_MS = 60_000;
@@ -69,4 +69,33 @@ export async function sendCodeEmail(
     html,
     idempotencyKey: `signin-${input.challengeId}-${String(input.sendCount)}`,
   });
+}
+
+/** What holds the emails sent after their answer: a server's dependencies, one object for its life. */
+type EmailOwner = { logger: Pick<Logger, 'warn'> };
+
+// The code emails sent after their answer, until each has settled.
+const laterEmails = new WeakMap<EmailOwner, Set<Promise<void>>>();
+
+/** Resolves when every code email that is sent after its answer has settled. */
+export async function codeEmailsSettled(owner: EmailOwner): Promise<void> {
+  await Promise.all([...(laterEmails.get(owner) ?? [])]);
+}
+
+/**
+ * Runs `send` once the answer is on its way, so the time of the answer says nothing about it. A send
+ * that fails is logged and no more: the challenge stays, and a resend can still bring a code.
+ */
+export function sendCodeAfterAnswer(owner: EmailOwner, send: () => Promise<void>): void {
+  const sending = laterEmails.get(owner) ?? new Set<Promise<void>>();
+  laterEmails.set(owner, sending);
+  const sent = new Promise((resolve) => {
+    setImmediate(resolve); // the answer goes first
+  })
+    .then(send)
+    .catch(() => {
+      owner.logger.warn('auth.code_send_failed');
+    })
+    .finally(() => sending.delete(sent));
+  sending.add(sent);
 }

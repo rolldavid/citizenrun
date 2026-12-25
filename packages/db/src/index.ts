@@ -9,6 +9,7 @@ export {
   countEmailSent,
   dayPeriod,
   monthPeriod,
+  takeUsage,
   withEmailCounters,
 } from './usage-counters.ts';
 export type { UsageCounterName } from './usage-counters.ts';

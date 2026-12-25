@@ -334,6 +334,8 @@ export function buildConfig(input: BuildInput): ExpoConfig {
     },
     android: {
       package: v.androidPackage,
+      // Unsent drafts are on the phone. A restore key is no part of this backup (D-1078).
+      allowBackup: false,
       adaptiveIcon: icons.adaptive,
       ...(linkHost === null
         ? {}

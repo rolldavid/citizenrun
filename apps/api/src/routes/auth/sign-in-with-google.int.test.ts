@@ -25,8 +25,8 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 const FLAG_CACHE_MS = 30_000;
 // auth.token allows 60 an hour per address.
 const PER_ADDRESS_HOURLY = 60;
-// Five new accounts a UTC day per address (SIGNUPS_PER_ADDRESS_PER_DAY).
-const SIGNUPS_PER_DAY = 5;
+// Thirty new accounts a UTC day per address (SIGNUPS_PER_ADDRESS_PER_DAY).
+const SIGNUPS_PER_DAY = 30;
 
 type NonceResult = { nonce: string; nonceHash: string; state: string; expiresAt: string };
 
@@ -434,7 +434,7 @@ describe('POST /v1/auth/google', () => {
     expect((await nonceRow(nonce))?.usedAt).not.toBeNull();
   });
 
-  it('the sixth account from one address in a day', async () => {
+  it('the thirty-first account from one address in a day', async () => {
     const ip = '203.0.113.170';
     for (let n = 1; n <= SIGNUPS_PER_DAY; n += 1) {
       const { body } = await newSubjectBody();

@@ -26,6 +26,7 @@ export type CodeControlProps = {
 };
 
 const SENT_TO: ViewStyle = { marginTop: space.x2 };
+const NO_EMAIL: ViewStyle = { marginTop: space.x3 };
 // A quiet button keeps its words inside its own padding and border; the row moves out by that
 // much, so the words stand on the edge the field and the line above them stand on.
 const QUIET_INSET = space.x2 + rule.hairline;
@@ -127,6 +128,37 @@ export function CodeBoxes({
   );
 }
 
+export type NoEmailLineProps = {
+  /** The other ways to sign in that a step back leads to; none in a sheet. */
+  ways?: { apple: boolean; google: boolean };
+  align?: 'start' | 'center';
+};
+
+/**
+ * What to do when no email comes. It stands under every code from the start, in the same words
+ * whoever asked: the app is never told whether an email went out.
+ */
+export function NoEmailLine({
+  ways = { apple: false, google: false },
+  align = 'start',
+}: NoEmailLineProps): JSX.Element {
+  const { t } = useTranslation(AUTH_NAMESPACES);
+  const text = ways.apple
+    ? ways.google
+      ? t('auth:code.noEmail.appleOrGoogle')
+      : t('auth:code.noEmail.apple')
+    : ways.google
+      ? t('auth:code.noEmail.google')
+      : t('auth:code.noEmail.emailOnly');
+  return (
+    <View style={NO_EMAIL}>
+      <Text role="caption" tone="secondary" align={align} testID="auth.code-no-email">
+        {text}
+      </Text>
+    </View>
+  );
+}
+
 /**
  * The sign-in code in a sheet: the six boxes, the address the code went to, and the two ways on when
  * no code arrives.
@@ -149,6 +181,7 @@ export function CodeControl({ code, value, onChangeText, testIDs }: CodeControlP
           testID="auth.code-change-email"
         />
       </View>
+      <NoEmailLine />
     </View>
   );
 }
