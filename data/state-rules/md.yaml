@@ -1,27 +1,27 @@
 schema_version: 1
 state: MD
 rules:
-- field: childcare_from_campaign_funds
-  applies_to: state and local
-  value: allowed when it is a direct result of the campaign
-  citation: State Board of Elections guidance of 16 May 2019
-  source_url: https://results.elections.maryland.gov/campaign_finance/documents/ChildCareExpenses.pdf
-  quote: Therefore, child care expenses would have to have an electoral purpose in order for them to be permissible.
-  valid_from: null
-  valid_to: null
-- field: recount_rule
-  applies_to: all
-  value: on request at 5% or less
-  citation: gel:12-101
-  source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=12-101&enactments=false
-  quote: (2) A candidate may not petition for a recount if the margin of difference between the number of votes received by an apparent winner and the losing candidate with the highest number of votes for the office is greater than 5% of the total votes cast for those candidates.
-  valid_from: null
-  valid_to: null
-- field: sore_loser_rule
-  applies_to: all
-  value: a losing primary candidate may not be on the November ballot or a write-in
-  citation: gel:5-706
-  source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=5-706&enactments=false
-  quote: (b) (1) Except as provided in subsection (c) of this section, the name of a candidate who is defeated for the nomination for a public office may not appear on the ballot at the next succeeding general election as a candidate for any office.
-  valid_from: null
-  valid_to: null
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed when it is a direct result of the campaign
+    citation: State Board of Elections guidance of 16 May 2019
+    source_url: https://results.elections.maryland.gov/campaign_finance/documents/ChildCareExpenses.pdf
+    quote: Therefore, child care expenses would have to have an electoral purpose in order for them to be permissible.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: on request at 5% or less
+    citation: gel:12-101
+    source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=12-101&enactments=false
+    quote: (2) A candidate may not petition for a recount if the margin of difference between the number of votes received by an apparent winner and the losing candidate with the highest number of votes for the office is greater than 5% of the total votes cast for those candidates.
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: all
+    value: a losing primary candidate may not be on the November ballot or a write-in
+    citation: gel:5-706
+    source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=5-706&enactments=false
+    quote: (b) (1) Except as provided in subsection (c) of this section, the name of a candidate who is defeated for the nomination for a public office may not appear on the ballot at the next succeeding general election as a candidate for any office.
+    valid_from: null
+    valid_to: null

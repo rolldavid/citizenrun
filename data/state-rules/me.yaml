@@ -1,51 +1,51 @@
 schema_version: 1
 state: ME
 rules:
-- field: recall_signatures
-  applies_to: towns without a charter rule, narrow grounds
-  value: 10% of votes cast in the town for governor
-  citation: 30-A:2505
-  source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2505.html
-  quote: On the written petition pursuant to subsection 5 of a number of voters equal to at least 10% of the number of votes cast in the municipality at the last gubernatorial election, an election must be held to determine the recall of an elected official of that municipality.
-  valid_from: null
-  valid_to: null
-- field: recount_rule
-  applies_to: all
-  value: on request; no deposit at 1.5% or less
-  citation: 21-A:737-A
-  source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec737-A.html
-  quote: If the percentage difference shown by the official tabulation between the leading candidate and the requesting candidate is 1.5% or less of the total votes cast for that office, a deposit is not required.
-  valid_from: null
-  valid_to: null
-- field: tie_rule
-  applies_to: general election
-  value: new election between those tied
-  citation: 21-A:732
-  source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec732.html
-  quote: In any other election, the Governor shall issue a proclamation under section 366 declaring the tie and ordering a special election between the persons tied.
-  valid_from: null
-  valid_to: null
-- field: tie_rule
-  applies_to: primary
-  value: by lot after a recount
-  citation: 21-A:732
-  source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec732.html
-  quote: At that time, the Secretary of State shall select the nominee publicly by lot.
-  valid_from: null
-  valid_to: null
-- field: vacancy_city
-  applies_to: town, not select board or school
-  value: select board appoints
-  citation: 30-A:2602
-  source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2602.html
-  quote: When there is a vacancy in a town office other than a vacancy on the select board or school committee, the select board may appoint a qualified person to fill the vacancy.
-  valid_from: null
-  valid_to: null
-- field: vacancy_county
-  applies_to: county commissioners
-  value: governor appoints
-  citation: 30-A:63
-  source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
-  quote: Vacancies during other times When no choice is effected or a vacancy happens in the office of county commissioner by death, resignation, removal from the county, permanent incapacity or for any other reason, the Governor shall appoint a person to fill the vacancy.
-  valid_from: null
-  valid_to: null
+  - field: recall_signatures
+    applies_to: towns without a charter rule, narrow grounds
+    value: 10% of votes cast in the town for governor
+    citation: 30-A:2505
+    source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2505.html
+    quote: On the written petition pursuant to subsection 5 of a number of voters equal to at least 10% of the number of votes cast in the municipality at the last gubernatorial election, an election must be held to determine the recall of an elected official of that municipality.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: on request; no deposit at 1.5% or less
+    citation: 21-A:737-A
+    source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec737-A.html
+    quote: If the percentage difference shown by the official tabulation between the leading candidate and the requesting candidate is 1.5% or less of the total votes cast for that office, a deposit is not required.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: general election
+    value: new election between those tied
+    citation: 21-A:732
+    source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec732.html
+    quote: In any other election, the Governor shall issue a proclamation under section 366 declaring the tie and ordering a special election between the persons tied.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: primary
+    value: by lot after a recount
+    citation: 21-A:732
+    source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec732.html
+    quote: At that time, the Secretary of State shall select the nominee publicly by lot.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: town, not select board or school
+    value: select board appoints
+    citation: 30-A:2602
+    source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2602.html
+    quote: When there is a vacancy in a town office other than a vacancy on the select board or school committee, the select board may appoint a qualified person to fill the vacancy.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county commissioners
+    value: governor appoints
+    citation: 30-A:63
+    source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec63.html
+    quote: Vacancies during other times When no choice is effected or a vacancy happens in the office of county commissioner by death, resignation, removal from the county, permanent incapacity or for any other reason, the Governor shall appoint a person to fill the vacancy.
+    valid_from: null
+    valid_to: null

@@ -1,27 +1,27 @@
 schema_version: 1
 state: RI
 rules:
-- field: childcare_from_campaign_funds
-  applies_to: state and local
-  value: allowed
-  citation: 17-25-7.2
-  source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-25/17-25-7.2.htm
-  quote: (9) Childcare expenses that are incurred as a result of campaign activity or the officeholder’s responsibilities;
-  valid_from: null
-  valid_to: null
-- field: recount_rule
-  applies_to: all
-  value: on request at 2% or 200 votes in small contests, less in large ones
-  citation: 17-19-37.1
-  source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-19/17-19-37.1.htm
-  quote: (a) In those races where the number of votes cast is less than or equal to twenty thousand (20,000) the candidate requesting the recount shall trail the winning candidate by two percent (2%) or two hundred (200) votes, whichever is less;
-  valid_from: null
-  valid_to: null
-- field: sore_loser_rule
-  applies_to: all
-  value: may not file for a party and as an independent
-  citation: 17-14-2.1
-  source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-14/17-14-2.1.htm
-  quote: No person who has filed a declaration of candidacy as an independent candidate pursuant to § 17-14-1 for an office for which a party candidate may be nominated pursuant to this chapter shall be eligible to file a declaration of candidacy as a party candidate for the s
-  valid_from: null
-  valid_to: null
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed
+    citation: 17-25-7.2
+    source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-25/17-25-7.2.htm
+    quote: (9) Childcare expenses that are incurred as a result of campaign activity or the officeholder’s responsibilities;
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: on request at 2% or 200 votes in small contests, less in large ones
+    citation: 17-19-37.1
+    source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-19/17-19-37.1.htm
+    quote: (a) In those races where the number of votes cast is less than or equal to twenty thousand (20,000) the candidate requesting the recount shall trail the winning candidate by two percent (2%) or two hundred (200) votes, whichever is less;
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: all
+    value: may not file for a party and as an independent
+    citation: 17-14-2.1
+    source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-14/17-14-2.1.htm
+    quote: No person who has filed a declaration of candidacy as an independent candidate pursuant to § 17-14-1 for an office for which a party candidate may be nominated pursuant to this chapter shall be eligible to file a declaration of candidacy as a party candidate for the s
+    valid_from: null
+    valid_to: null

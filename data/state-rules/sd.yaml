@@ -1,59 +1,59 @@
 schema_version: 1
 state: SD
 rules:
-- field: recall_signatures
-  applies_to: city
-  value: 15% of registered voters
-  citation: 9-13-30
-  source_url: https://sdlegislature.gov/api/Statutes/9-13-30.html
-  quote: A petition signed by fifteen percent of the registered voters of the municipality, based upon the total number of registered voters at the last preceding general election, demanding the election of a successor to the mayor, commissioner, alderman, or trustee sought to be removed shall be filed with the finance officer and presented by the finance officer to the governing body.
-  valid_from: null
-  valid_to: null
-- field: recount_rule
-  applies_to: county
-  value: on request at 2% or less
-  citation: 12-21-10
-  source_url: https://sdlegislature.gov/api/Statutes/12-21-10.html
-  quote: A candidate for any office, position, or nomination which is voted upon only by the voters of one county or part thereof may ask for a recount of the official returns if such candidate is defeated, according to the official returns, by a margin not exceeding two percent of the total vote cast for all candidates for such office, position, or nomination.
-  valid_from: null
-  valid_to: null
-- field: sore_loser_rule
-  applies_to: all
-  value: a primary candidate may not file as an independent that year
-  citation: 12-7-5
-  source_url: https://sdlegislature.gov/api/Statutes/12-7-5.html
-  quote: No person shall file a certificate of nomination pursuant to § 12-7-1 for an office for which he has been a candidate in the primary election of the same year.
-  valid_from: null
-  valid_to: null
-- field: tie_rule
-  applies_to: all
-  value: by lot after a recount
-  citation: 12-21-43
-  source_url: https://sdlegislature.gov/api/Statutes/12-21-43.html
-  quote: who has been nominated or elected, it shall be the duty of the authority charged by law with the responsibility of issuing the certificate of election or nomination to fix a time and place for the drawing of lots by such candidates involved in such tie vote, giving reasonable notice of such time and place to each of such candidates.
-  valid_from: null
-  valid_to: null
-- field: vacancy_county
-  applies_to: county offices
-  value: county commissioners appoint
-  citation: 3-4-3
-  source_url: https://sdlegislature.gov/api/Statutes/3-4-3.html
-  quote: (3) In county and precinct offices, by the board of county commissioners, except vacancies on such board;
-  valid_from: null
-  valid_to: null
-- field: vacancy_school
-  applies_to: all
-  value: board members appoint
-  citation: 13-8-25
-  source_url: https://sdlegislature.gov/api/Statutes/13-8-25.html
-  quote: 'The vacancy shall be filled by all school board members, including the vacating member, if the vacancy is created by: (1) A school district''s failure to elect a person to succeed a school board member whose term has expired;'
-  valid_from: null
-  valid_to: null
-- field: write_in_filing
-  applies_to: all
-  value: not allowed
-  citation: 12-20-21.2
-  source_url: https://sdlegislature.gov/api/Statutes/12-20-21.2.html
-  quote: If a name is written on a ballot in an attempt to cast a write-in-vote, the write-in vote may not be counted.
-  valid_from: null
-  valid_to: null
+  - field: recall_signatures
+    applies_to: city
+    value: 15% of registered voters
+    citation: 9-13-30
+    source_url: https://sdlegislature.gov/api/Statutes/9-13-30.html
+    quote: A petition signed by fifteen percent of the registered voters of the municipality, based upon the total number of registered voters at the last preceding general election, demanding the election of a successor to the mayor, commissioner, alderman, or trustee sought to be removed shall be filed with the finance officer and presented by the finance officer to the governing body.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: county
+    value: on request at 2% or less
+    citation: 12-21-10
+    source_url: https://sdlegislature.gov/api/Statutes/12-21-10.html
+    quote: A candidate for any office, position, or nomination which is voted upon only by the voters of one county or part thereof may ask for a recount of the official returns if such candidate is defeated, according to the official returns, by a margin not exceeding two percent of the total vote cast for all candidates for such office, position, or nomination.
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: all
+    value: a primary candidate may not file as an independent that year
+    citation: 12-7-5
+    source_url: https://sdlegislature.gov/api/Statutes/12-7-5.html
+    quote: No person shall file a certificate of nomination pursuant to § 12-7-1 for an office for which he has been a candidate in the primary election of the same year.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: by lot after a recount
+    citation: 12-21-43
+    source_url: https://sdlegislature.gov/api/Statutes/12-21-43.html
+    quote: who has been nominated or elected, it shall be the duty of the authority charged by law with the responsibility of issuing the certificate of election or nomination to fix a time and place for the drawing of lots by such candidates involved in such tie vote, giving reasonable notice of such time and place to each of such candidates.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county offices
+    value: county commissioners appoint
+    citation: 3-4-3
+    source_url: https://sdlegislature.gov/api/Statutes/3-4-3.html
+    quote: (3) In county and precinct offices, by the board of county commissioners, except vacancies on such board;
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: board members appoint
+    citation: 13-8-25
+    source_url: https://sdlegislature.gov/api/Statutes/13-8-25.html
+    quote: "The vacancy shall be filled by all school board members, including the vacating member, if the vacancy is created by: (1) A school district's failure to elect a person to succeed a school board member whose term has expired;"
+    valid_from: null
+    valid_to: null
+  - field: write_in_filing
+    applies_to: all
+    value: not allowed
+    citation: 12-20-21.2
+    source_url: https://sdlegislature.gov/api/Statutes/12-20-21.2.html
+    quote: If a name is written on a ballot in an attempt to cast a write-in-vote, the write-in vote may not be counted.
+    valid_from: null
+    valid_to: null

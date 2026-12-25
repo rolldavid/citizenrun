@@ -1,59 +1,59 @@
 schema_version: 1
 state: WA
 rules:
-- field: recall_signatures
-  applies_to: all but judges
-  value: 25% of votes cast for the office for state and larger places, 35% for others
-  citation: 29A.56.180
-  source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.56.180
-  quote: (1) In the case of a state officer, an officer of a city of the first class, a member of a school board in a city of the first class, or a county officer of a county with a population of forty thousand or more—signatures of legal voters equal to twenty-five percent of the total number of votes cast for all candidates for the office to which the officer whose recall is demanded
-  valid_from: null
-  valid_to: null
-- field: recount_rule
-  applies_to: all
-  value: automatic under 2,000 votes and 0.5%
-  citation: 29A.64.021
-  source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.64.021
-  quote: the number of votes cast for a candidate apparently qualified for the general election ballot or elected to any office, and the number of votes cast for the closest apparently defeated opponent is less than two thousand votes and also less than one-half of one percent of the total number of votes cast for both candidates, the county canvassing board shall conduct a recount of a
-  valid_from: null
-  valid_to: null
-- field: tie_rule
-  applies_to: all
-  value: by lot
-  citation: 29A.60.221
-  source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.221
-  quote: the several persons so having the equal and requisite number of votes to attend at the appropriate office at the time designated by that official, who shall then and there proceed publicly to decide by lot which of those persons will be declared nominated and placed on the general election ballot.
-  valid_from: null
-  valid_to: null
-- field: vacancy_city
-  applies_to: local bodies
-  value: remaining members appoint
-  citation: 42.12.070
-  source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.12.070
-  quote: (1) Where one position is vacant, the remaining members of the governing body shall appoint a qualified person to fill the vacant position.
-  valid_from: null
-  valid_to: null
-- field: vacancy_county
-  applies_to: county offices
-  value: county legislative authority appoints, party names three
-  citation: 36.16.110
-  source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.16.110
-  quote: sioners elective office or nonpartisan county council elective office, the person appointed to fill the vacancy must be from the same legislative district, county, or county commissioner or council district as the county elective officer whose office was vacated, and must be one of three persons who must be nominated by the nonpartisan executive or non
-  valid_from: null
-  valid_to: null
-- field: vacancy_school
-  applies_to: all
-  value: board appoints within 90 days, then the service district
-  citation: 28A.343.370
-  source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=28A.343.370
-  quote: PROVIDED FURTHER, That should any board of directors for whatever reason fail to fill a vacancy within ninety days from the creation of such vacancy, the members of the educational service district board of the district in which the school district is located by majority vote shall fill such vacancy.
-  valid_from: null
-  valid_to: null
-- field: write_in_filing
-  applies_to: all
-  value: must file, by 8 p.m. on election day
-  citation: 29A.24.311
-  source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.24.311
-  quote: (1) Any person who desires to be a write-in candidate shall file a declaration of candidacy with the officer designated in RCW 29A.24.070 not later than 8:00 p.m. on the day of the primary or election.
-  valid_from: null
-  valid_to: null
+  - field: recall_signatures
+    applies_to: all but judges
+    value: 25% of votes cast for the office for state and larger places, 35% for others
+    citation: 29A.56.180
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.56.180
+    quote: (1) In the case of a state officer, an officer of a city of the first class, a member of a school board in a city of the first class, or a county officer of a county with a population of forty thousand or more—signatures of legal voters equal to twenty-five percent of the total number of votes cast for all candidates for the office to which the officer whose recall is demanded
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: automatic under 2,000 votes and 0.5%
+    citation: 29A.64.021
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.64.021
+    quote: the number of votes cast for a candidate apparently qualified for the general election ballot or elected to any office, and the number of votes cast for the closest apparently defeated opponent is less than two thousand votes and also less than one-half of one percent of the total number of votes cast for both candidates, the county canvassing board shall conduct a recount of a
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: by lot
+    citation: 29A.60.221
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.221
+    quote: the several persons so having the equal and requisite number of votes to attend at the appropriate office at the time designated by that official, who shall then and there proceed publicly to decide by lot which of those persons will be declared nominated and placed on the general election ballot.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: local bodies
+    value: remaining members appoint
+    citation: 42.12.070
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.12.070
+    quote: (1) Where one position is vacant, the remaining members of the governing body shall appoint a qualified person to fill the vacant position.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county offices
+    value: county legislative authority appoints, party names three
+    citation: 36.16.110
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.16.110
+    quote: sioners elective office or nonpartisan county council elective office, the person appointed to fill the vacancy must be from the same legislative district, county, or county commissioner or council district as the county elective officer whose office was vacated, and must be one of three persons who must be nominated by the nonpartisan executive or non
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: board appoints within 90 days, then the service district
+    citation: 28A.343.370
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=28A.343.370
+    quote: PROVIDED FURTHER, That should any board of directors for whatever reason fail to fill a vacancy within ninety days from the creation of such vacancy, the members of the educational service district board of the district in which the school district is located by majority vote shall fill such vacancy.
+    valid_from: null
+    valid_to: null
+  - field: write_in_filing
+    applies_to: all
+    value: must file, by 8 p.m. on election day
+    citation: 29A.24.311
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.24.311
+    quote: (1) Any person who desires to be a write-in candidate shall file a declaration of candidacy with the officer designated in RCW 29A.24.070 not later than 8:00 p.m. on the day of the primary or election.
+    valid_from: null
+    valid_to: null

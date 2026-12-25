@@ -1,19 +1,19 @@
 schema_version: 1
 state: NM
 rules:
-- field: sore_loser_rule
-  applies_to: all
-  value: a primary candidate may be printed in November only under that party
-  citation: 1-8-19
-  source_url: https://www.sos.nm.gov/candidate-and-campaigns/how-to-become-a-candidate/nm-election-handbook/
-  quote: If a person has been a candidate for the nomination of a major political party in the primary election, he shall not have his name printed on the ballot at the next succeeding general election except under the party name of the party designated on his declaration of candidacy filed for such primary election.
-  valid_from: null
-  valid_to: null
-- field: tie_rule
-  applies_to: all
-  value: by lot
-  citation: 1-13-11
-  source_url: https://www.sos.nm.gov/candidate-and-campaigns/how-to-become-a-candidate/nm-election-handbook/
-  quote: In the event of a tie vote between any candidates in the election for the same office, the determi- nation as to which of the candidates shall be declared to have been nominated or elected shall be decided by lot.
-  valid_from: null
-  valid_to: null
+  - field: sore_loser_rule
+    applies_to: all
+    value: a primary candidate may be printed in November only under that party
+    citation: 1-8-19
+    source_url: https://www.sos.nm.gov/candidate-and-campaigns/how-to-become-a-candidate/nm-election-handbook/
+    quote: If a person has been a candidate for the nomination of a major political party in the primary election, he shall not have his name printed on the ballot at the next succeeding general election except under the party name of the party designated on his declaration of candidacy filed for such primary election.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: by lot
+    citation: 1-13-11
+    source_url: https://www.sos.nm.gov/candidate-and-campaigns/how-to-become-a-candidate/nm-election-handbook/
+    quote: In the event of a tie vote between any candidates in the election for the same office, the determi- nation as to which of the candidates shall be declared to have been nominated or elected shall be decided by lot.
+    valid_from: null
+    valid_to: null

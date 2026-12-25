@@ -1,11 +1,11 @@
 schema_version: 1
 state: DE
 rules:
-- field: sore_loser_rule
-  applies_to: state and county
-  value: may not run for two parties at once
-  citation: 15:4106
-  source_url: https://delcode.delaware.gov/title15/c041/index.html
-  quote: For state and/or county offices, no person shall simultaneously be a candidate for election to 2 or more different offices, nor may a person simultaneously be a candidate for election for 2 or more different political parties.79 Del.
-  valid_from: null
-  valid_to: null
+  - field: sore_loser_rule
+    applies_to: state and county
+    value: may not run for two parties at once
+    citation: 15:4106
+    source_url: https://delcode.delaware.gov/title15/c041/index.html
+    quote: For state and/or county offices, no person shall simultaneously be a candidate for election to 2 or more different offices, nor may a person simultaneously be a candidate for election for 2 or more different political parties.79 Del.
+    valid_from: null
+    valid_to: null

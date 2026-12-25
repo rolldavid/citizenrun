@@ -1,67 +1,67 @@
 schema_version: 1
 state: WY
 rules:
-- field: recall_signatures
-  applies_to: commission cities
-  value: 25% of registered voters
-  citation: 15-4-110
-  source_url: https://wyoleg.gov/statutes/compress/title15.pdf
-  quote: a petition signed by at least twenty-five percent (25%) of all the registered electors and demanding an election of a successor of the person sought to be removed shall be filed with the city clerk.
-  valid_from: null
-  valid_to: null
-- field: recount_rule
-  applies_to: all
-  value: automatic under 1%
-  citation: 22-16-109
-  source_url: https://wyoleg.gov/statutes/compress/title22.pdf
-  quote: the difference in number of votes cast for the winning candidate receiving the least number of votes and the number of votes cast for the losing candidate receiving the greatest number of votes is less than one percent (1%) of the number of votes cast for the winning candidate receiving the least number of votes cast for that office.
-  valid_from: null
-  valid_to: null
-- field: sore_loser_rule
-  applies_to: all
-  value: a losing primary candidate may not run by petition
-  citation: 22-5-302
-  source_url: https://wyoleg.gov/statutes/compress/title22.pdf
-  quote: An unsuccessful candidate for office at a primary election, whose name is printed on any party ballot, may not seek nomination by petition for the same office at the next general election.
-  valid_from: null
-  valid_to: null
-- field: tie_rule
-  applies_to: all but legislature and state offices
-  value: by lot
-  citation: 22-16-105
-  source_url: https://wyoleg.gov/statutes/compress/title22.pdf
-  quote: A tie vote shall be decided at an open meeting by lots cast by the county canvassing board or other authority holding the election, except in elections for members of the state legislature, which shall be determined as provided in W.S. 22-16-119.
-  valid_from: null
-  valid_to: null
-- field: tie_rule
-  applies_to: state offices and legislature
-  value: by lot
-  citation: 22-16-119
-  source_url: https://wyoleg.gov/statutes/compress/title22.pdf
-  quote: A tie vote for an office contained in the state abstract shall be resolved at an open meeting by lots cast by the state canvassing board.
-  valid_from: null
-  valid_to: null
-- field: vacancy_city
-  applies_to: city
-  value: council appoints
-  citation: 15-1-107
-  source_url: https://wyoleg.gov/statutes/compress/title15.pdf
-  quote: (c) If a vacancy is determined to exist, the governing body shall appoint an eligible person to the office who shall serve until his successor is elected at the next general municipal election and qualified.
-  valid_from: null
-  valid_to: null
-- field: vacancy_county
-  applies_to: county commissioners
-  value: party committee names three, board picks one
-  citation: 18-3-524
-  source_url: https://wyoleg.gov/statutes/compress/title18.pdf
-  quote: At the meeting the committee shall select three (3) persons qualified to fill the vacancy and transmit the names to the board of county commissioners.
-  valid_from: null
-  valid_to: null
-- field: write_in_filing
-  applies_to: all
-  value: no filing before; a count can be asked for within 2 days after
-  citation: 22-16-106
-  source_url: https://wyoleg.gov/statutes/compress/title22.pdf
-  quote: (c) Any person may request to have the votes cast for any write-in candidate, whose votes did not affect the election, counted by filing a request together with an administrative fee, set by rule and regulation, with the appropriate election officers not later than two (2) days after the election in which the write-in votes occurred.
-  valid_from: null
-  valid_to: null
+  - field: recall_signatures
+    applies_to: commission cities
+    value: 25% of registered voters
+    citation: 15-4-110
+    source_url: https://wyoleg.gov/statutes/compress/title15.pdf
+    quote: a petition signed by at least twenty-five percent (25%) of all the registered electors and demanding an election of a successor of the person sought to be removed shall be filed with the city clerk.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: automatic under 1%
+    citation: 22-16-109
+    source_url: https://wyoleg.gov/statutes/compress/title22.pdf
+    quote: the difference in number of votes cast for the winning candidate receiving the least number of votes and the number of votes cast for the losing candidate receiving the greatest number of votes is less than one percent (1%) of the number of votes cast for the winning candidate receiving the least number of votes cast for that office.
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: all
+    value: a losing primary candidate may not run by petition
+    citation: 22-5-302
+    source_url: https://wyoleg.gov/statutes/compress/title22.pdf
+    quote: An unsuccessful candidate for office at a primary election, whose name is printed on any party ballot, may not seek nomination by petition for the same office at the next general election.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all but legislature and state offices
+    value: by lot
+    citation: 22-16-105
+    source_url: https://wyoleg.gov/statutes/compress/title22.pdf
+    quote: A tie vote shall be decided at an open meeting by lots cast by the county canvassing board or other authority holding the election, except in elections for members of the state legislature, which shall be determined as provided in W.S. 22-16-119.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: state offices and legislature
+    value: by lot
+    citation: 22-16-119
+    source_url: https://wyoleg.gov/statutes/compress/title22.pdf
+    quote: A tie vote for an office contained in the state abstract shall be resolved at an open meeting by lots cast by the state canvassing board.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: city
+    value: council appoints
+    citation: 15-1-107
+    source_url: https://wyoleg.gov/statutes/compress/title15.pdf
+    quote: (c) If a vacancy is determined to exist, the governing body shall appoint an eligible person to the office who shall serve until his successor is elected at the next general municipal election and qualified.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county commissioners
+    value: party committee names three, board picks one
+    citation: 18-3-524
+    source_url: https://wyoleg.gov/statutes/compress/title18.pdf
+    quote: At the meeting the committee shall select three (3) persons qualified to fill the vacancy and transmit the names to the board of county commissioners.
+    valid_from: null
+    valid_to: null
+  - field: write_in_filing
+    applies_to: all
+    value: no filing before; a count can be asked for within 2 days after
+    citation: 22-16-106
+    source_url: https://wyoleg.gov/statutes/compress/title22.pdf
+    quote: (c) Any person may request to have the votes cast for any write-in candidate, whose votes did not affect the election, counted by filing a request together with an administrative fee, set by rule and regulation, with the appropriate election officers not later than two (2) days after the election in which the write-in votes occurred.
+    valid_from: null
+    valid_to: null
