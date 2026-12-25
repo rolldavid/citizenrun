@@ -1,4 +1,5 @@
 import { nameKey, type BOffice } from '@citizenrun/shared';
+import { resolveDirectoryCheck } from './roster-retention.ts';
 import {
   coMember,
   coPages,
@@ -142,21 +143,18 @@ export function coSeats(input: Input): RosterHolding[] {
   const { read, now } = input,
     { payload } = read,
     { key } = CO_COURTS;
-  const at = payload.attempted_at?.[key] ?? read.read_at,
-    day = at.slice(0, 10);
+  const check = resolveDirectoryCheck(read, key, now.getTime());
+  const today = now.toISOString().slice(0, 10);
   if (
     read.state !== 'CO' ||
     read.source !== 'directories' ||
-    payload.outcomes[key] !== 'ok' ||
-    payload.retained_checks?.[key] !== undefined ||
-    !coPeriod(day) ||
-    (day < '2027-01-12' && now.toISOString().slice(0, 10) >= '2027-01-12') ||
-    !coPeriod(now.toISOString().slice(0, 10)) ||
-    !(Date.parse(at) <= Date.parse(read.read_at)) ||
-    Date.parse(read.read_at) > now.getTime() ||
-    now.getTime() - Date.parse(at) > 7 * 86400000
+    check === null ||
+    !coPeriod(check.day) ||
+    (check.day < '2027-01-12' && today >= '2027-01-12') ||
+    !coPeriod(today)
   )
     return [];
+  const { at, day } = check;
   const rows = payload.rows.filter((r) => r.directory === key);
   const refs = input.refs.filter((r) => r.office_type_id === 'trial-judge');
   const batches = new Map<string, Map<string, DirectoryHolder>>();
@@ -180,6 +178,7 @@ export function coSeats(input: Input): RosterHolding[] {
       if (!row.name) continue;
       out.push({
         kind: 'directory',
+        ...(check.carried ? { carried: true as const } : {}),
         officeKey,
         name: row.name,
         first: row.first,

@@ -188,6 +188,55 @@ const WINDOWS: readonly Versioned<Window>[] = [
   },
 ];
 
+const ELECTION_CHOICE = cite(
+  'SDCL 13-7-10',
+  `${STATUTES}13-7-10.html`,
+  'The annual election for school districts must be held on the first Tuesday after the first Monday in June or the first Tuesday after the first Monday in November.',
+);
+
+export type SchoolElectionOption = {
+  readonly season: Season;
+  readonly electionDate: IsoDate;
+  readonly electionCitation: Citation;
+  readonly petitionOpens: Computed<IsoDate>;
+  readonly closesOn: Computed<IsoDate>;
+  readonly closesTime: Computed<'17:00'>;
+  readonly withdrawalDeadline: Computed<IsoDate>;
+  readonly choiceDeadlineNote: string;
+  readonly unopposedNoElection: true;
+};
+
+/**
+ * The two statutory annual school board election options for `year` (SDCL 13-7-10).
+ * Each board picks one of the two dates by resolution each year, so neither day is fixed
+ * ahead of the board's choice; an unopposed race holds no election.
+ */
+export function schoolElectionOptions(year: number): readonly SchoolElectionOption[] {
+  if (!Number.isInteger(year) || year < 2026) {
+    return [];
+  }
+  const candidates: readonly (readonly [Season, IsoDate])[] = [
+    ['june', juneElectionDay(year)],
+    ['november', novemberElectionDay(year)],
+  ];
+  return candidates.map(([season, electionDate]) => {
+    const window = selectVersion(WINDOWS, electionDate);
+    const closesOn = window.closes(electionDate, season);
+    return {
+      season,
+      electionDate,
+      electionCitation: ELECTION_CHOICE,
+      petitionOpens: window.circulates(electionDate, season),
+      closesOn,
+      closesTime: computed('17:00' as const, closesOn.citation),
+      withdrawalDeadline: window.withdraws(closesOn.value),
+      choiceDeadlineNote:
+        'School board chooses June or November by resolution at its first meeting after January 1.',
+      unopposedNoElection: true as const,
+    };
+  });
+}
+
 /** The nominating petition of a school board election on one of 13-7-10's two days. */
 function petitionTrack(contest: ContestRef): readonly TrackOut[] {
   const season = seasonOf(contest.date);

@@ -295,7 +295,7 @@ export class ContestAccumulator {
   readonly magnitudes = new Set<number>();
   readonly candidates = new Map<
     string,
-    { votes: number; parties: Set<string>; writeIn: boolean }
+    { votes: number; parties: Set<string>; writeIn: boolean; isWinner?: boolean }
   >();
   writeInTotal = 0;
   readonly contestName: string;
@@ -318,6 +318,7 @@ export class ContestAccumulator {
     readonly votes: number;
     readonly place: string | null;
     readonly magnitude: number | null;
+    readonly isWinner?: boolean | undefined;
   }): void {
     if (row.place !== null && row.place !== '') this.places.add(row.place);
     // A vote-for count of 0 (a referendum) is no seat count.
@@ -335,13 +336,17 @@ export class ContestAccumulator {
     const name = cleanCell(row.namedWriteIn ?? choice);
     const party = cleanCell(row.partyText ?? undefined);
     if (name === '') return;
-    const known = this.candidates.get(name) ?? {
-      votes: 0,
-      parties: new Set<string>(),
-      writeIn: true,
-    };
+    const known: { votes: number; parties: Set<string>; writeIn: boolean; isWinner?: boolean } =
+      this.candidates.get(name) ?? {
+        votes: 0,
+        parties: new Set<string>(),
+        writeIn: true,
+      };
     known.votes += row.votes;
     known.writeIn = known.writeIn && row.namedWriteIn !== null;
+    if (row.isWinner !== undefined) {
+      known.isWinner = known.isWinner === true || row.isWinner;
+    }
     if (party !== '') known.parties.add(party);
     this.candidates.set(name, known);
   }
@@ -361,13 +366,17 @@ export class ContestAccumulator {
     for (const magnitude of other.magnitudes) this.magnitudes.add(magnitude);
     this.writeInTotal += other.writeInTotal;
     for (const [name, value] of other.candidates) {
-      const known = this.candidates.get(name) ?? {
-        votes: 0,
-        parties: new Set<string>(),
-        writeIn: true,
-      };
+      const known: { votes: number; parties: Set<string>; writeIn: boolean; isWinner?: boolean } =
+        this.candidates.get(name) ?? {
+          votes: 0,
+          parties: new Set<string>(),
+          writeIn: true,
+        };
       known.votes += value.votes;
       known.writeIn = known.writeIn && value.writeIn;
+      if (value.isWinner !== undefined) {
+        known.isWinner = known.isWinner === true || value.isWinner;
+      }
       for (const party of value.parties) known.parties.add(party);
       this.candidates.set(name, known);
     }
@@ -403,6 +412,7 @@ export class ContestAccumulator {
             partyText: value.parties.size === 1 && only !== undefined ? only : null,
             votes: value.votes,
             writeIn: value.writeIn,
+            ...(value.isWinner !== undefined ? { isWinner: value.isWinner } : {}),
           };
         })
         .sort((a, b) => byteOrder(a.name, b.name)),

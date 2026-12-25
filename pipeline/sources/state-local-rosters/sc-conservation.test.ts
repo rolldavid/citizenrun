@@ -7,7 +7,14 @@ import type { RosterRead, StoredDirectories } from '../../stages/local/state.ts'
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { SC_DNR, scDistricts, scDnrIndex, scDnrPage, readScDnr } from './sc-conservation.ts';
+import {
+  SC_DNR,
+  scDistricts,
+  scDnrIndex,
+  scDnrPage,
+  scDnrPeriod,
+  readScDnr,
+} from './sc-conservation.ts';
 
 const day = '2026-12-21',
   checked = day + 'T11:00:00.000Z';
@@ -200,7 +207,9 @@ describe('South Carolina DNR elected commissioners', () => {
         read: { ...refreshed, payload: { ...refreshed.payload, attempted_at: {} } },
       }),
     ).toEqual([]);
-    expect(scDnrSeats({ ...x, today: '2026-12-29', read: refreshed })).toEqual([]);
+    expect(scDnrSeats({ ...x, today: '2026-12-29', read: refreshed })).toEqual([
+      expect.objectContaining({ proof: expect.objectContaining({ checked_at: checked }) }),
+    ]);
   });
   it('does not bind mismatched county, template, capacity, subtype, inactive or competing identities', () => {
     const x = fixture();
@@ -260,8 +269,27 @@ describe('South Carolina DNR elected commissioners', () => {
         read: { ...x.read, payload: { ...payload, outcomes: { [SC_DNR.key]: 'refused' } } },
       }),
     ).toEqual([]);
-    expect(scDnrSeats({ ...x, today: '2026-12-29' })).toEqual([]);
+    expect(scDnrSeats({ ...x, today: '2026-12-29' })).toHaveLength(3);
+    expect(scDnrSeats({ ...x, today: '2027-02-01' })).toEqual([]);
+    expect(scDnrPeriod('2027-01-31')).toBe(true);
+    expect(scDnrPeriod('2027-02-01')).toBe(false);
     expect(scDnrPage(page(), d, '2027-02-01')).toBeNull();
+  });
+  it('stops on February 1 turnover without requesting the index or any district page', async () => {
+    const bucket = createMemoryBucket();
+    const urls: string[] = [];
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      stream(req) {
+        urls.push(req.url);
+        return Promise.resolve({ kind: 'challenge' as const, status: 403 });
+      },
+    };
+    const result = await readScDnr(
+      fixtureContext({ bucket, fetcher, now: new Date('2027-02-01T11:00:00.000Z') }),
+    );
+    expect(result).toEqual({ kind: 'not_found', directory: SC_DNR.key, url: SC_DNR.url });
+    expect(urls).toEqual([]);
   });
   it('stops on a refused index without persisting an archive or requesting any profiles', async () => {
     const bucket = createMemoryBucket(),

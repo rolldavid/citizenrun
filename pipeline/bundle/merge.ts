@@ -748,6 +748,13 @@ export function applyPlausibility(
       elections,
       filing_tracks: tracks,
       officeholders: rows.officeholders.filter((holder) => !droppedOffices.has(holder.office_key)),
+      ...(rows.contact_points === undefined
+        ? {}
+        : {
+            contact_points: rows.contact_points.filter(
+              (point) => point.owner_kind !== 'office' || !droppedOffices.has(point.owner_key),
+            ),
+          }),
     },
     dropped,
   };
@@ -905,6 +912,13 @@ function withoutForm(
       filing_tracks: rows.filing_tracks.filter((t) => !tracks.has(t.source_key)),
       officeholders: rows.officeholders.filter((h) => !holders.has(h.source_key)),
       results: rows.results.filter((r) => !offices.has(r.office_key)),
+      ...(rows.contact_points === undefined
+        ? {}
+        : {
+            contact_points: rows.contact_points.filter(
+              (point) => point.owner_kind !== 'office' || !offices.has(point.owner_key),
+            ),
+          }),
     },
     facts: state.facts.filter((fact) => gone[fact.table]?.has(fact.key) !== true),
   };

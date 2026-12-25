@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import {
   TX_STATUTORY,
@@ -63,7 +64,7 @@ export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0])
       !period(today) ||
       !period(r.read_on) ||
       r.read_on > today ||
-      !(Date.parse(today) - Date.parse(r.read_on) <= 7 * 86400000)
+      !isRosterReadKept(r.read_on, today)
     )
       return false;
     const holder = txCourtName(r.name);

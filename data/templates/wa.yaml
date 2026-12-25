@@ -878,8 +878,8 @@ government_types:
           min_cents: 0
           max_cents: 23292400
           source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
-          quote: (e) Full-time judges of the district court. . . . ,924 (4) The salary for a part-time district court judge shall be the proportion of full-time work for which the position is authorized, multiplied by the salary for a full-time district court judge.
-          citation: RCW 43.03.012(3)(e), (4) (effective July 1, 2026; part-time judges paid county-authorized fraction of ,924)
+          quote: (e) Full-time judges of the district court. . . . $232,924 (4) The salary for a part-time district court judge shall be the proportion of full-time work for which the position is authorized, multiplied by the salary for a full-time district court judge.
+          citation: RCW 43.03.012(3)(e), (4) (effective July 1, 2026; part-time judges paid county-authorized fraction of $232,924)
         benefits: null
         eligibility: []
         job_restrictions: []
@@ -6966,6 +6966,15 @@ party_committee:
         quote: The term of office of precinct committee officer is two years, commencing the first day of December following the primary.
         citation: RCW 29A.80.051
       term_limit_terms: null
+      term_start:
+        value:
+          month: 12
+          day: 1
+          nth_weekday: null
+          year_offset: 0
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.80&full=true
+        quote: The term of office of precinct committee officer is two years, commencing the first day of December following the primary.
+        citation: RCW 29A.80.051
       schedule: wa_state_primary
       track_set: wa_filing_week
       partisan:

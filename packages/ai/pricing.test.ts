@@ -73,9 +73,79 @@ describe('costMicroUsd', () => {
     expect(costMicroUsd('claude-haiku-5-5', 'batch', NONE)).toBe(0);
   });
 
-  it('the escalation model has no price', () => {
+  it('prices claude-sonnet-5-6 on standard and batch cards including 0.05x cache reads', () => {
+    // Batch: 10,000 * $1/MTok + 1,000 * $5/MTok = 10,000 + 5,000 = 15,000 micro-USD.
+    expect(
+      costMicroUsd('claude-sonnet-5-6', 'batch', {
+        ...NONE,
+        inputTokens: 10_000,
+        outputTokens: 1_000,
+      }),
+    ).toBe(15_000);
+    // Standard: 2x batch rates ($2 in, $10 out).
+    expect(
+      costMicroUsd('claude-sonnet-5-6', 'standard', {
+        ...NONE,
+        inputTokens: 10_000,
+        outputTokens: 1_000,
+      }),
+    ).toBe(30_000);
+    // Cache read is 0.05x input price: 20,000 * 0.05 * $1/MTok = 1,000 micro-USD.
+    expect(
+      costMicroUsd('claude-sonnet-5-6', 'batch', {
+        ...NONE,
+        inputTokens: 1_000,
+        cacheWrite5mTokens: 4_000,
+        cacheWrite1hTokens: 1_000,
+        cacheReadTokens: 20_000,
+      }),
+    ).toBe(1_000 + 5_000 + 2_000 + 1_000);
+    // Prompts over 100k stay on the flat card.
+    expect(costMicroUsd('claude-sonnet-5-6', 'batch', { ...NONE, inputTokens: 120_000 })).toBe(
+      120_000,
+    );
+  });
+
+  it('prices claude-opus-5-6 on standard and batch cards including 0.05x cache reads', () => {
+    // Batch: 10,000 * $2/MTok + 1,000 * $10/MTok = 20,000 + 10,000 = 30,000 micro-USD.
+    expect(
+      costMicroUsd('claude-opus-5-6', 'batch', {
+        ...NONE,
+        inputTokens: 10_000,
+        outputTokens: 1_000,
+      }),
+    ).toBe(30_000);
+    // Standard: 2x batch rates ($4 in, $20 out).
+    expect(
+      costMicroUsd('claude-opus-5-6', 'standard', {
+        ...NONE,
+        inputTokens: 10_000,
+        outputTokens: 1_000,
+      }),
+    ).toBe(60_000);
+    // Cache read is 0.05x input price: 20,000 * 0.05 * $2/MTok = 2,000 micro-USD.
+    expect(
+      costMicroUsd('claude-opus-5-6', 'batch', {
+        ...NONE,
+        inputTokens: 1_000,
+        cacheWrite5mTokens: 4_000,
+        cacheWrite1hTokens: 1_000,
+        cacheReadTokens: 20_000,
+      }),
+    ).toBe(2_000 + 10_000 + 4_000 + 2_000);
+    // Prompts over 100k stay on the flat card.
+    expect(costMicroUsd('claude-opus-5-6', 'batch', { ...NONE, inputTokens: 120_000 })).toBe(
+      240_000,
+    );
+  });
+
+  it('throws UnknownModelPrice for unpriced models', () => {
     expect(() => costMicroUsd('claude-sonnet-5-5', 'batch', NONE)).toThrow(UnknownModelPrice);
     expect(() => reservationMicroUsd('claude-sonnet-5-5', 'batch', 1, 1)).toThrow(
+      UnknownModelPrice,
+    );
+    expect(() => costMicroUsd('claude-unknown-9', 'standard', NONE)).toThrow(UnknownModelPrice);
+    expect(() => reservationMicroUsd('claude-unknown-9', 'batch', 100, 100)).toThrow(
       UnknownModelPrice,
     );
   });
@@ -92,9 +162,15 @@ describe('costMicroUsd', () => {
 
 describe('reservationMicroUsd', () => {
   it('reservation is input at the input price plus max tokens at the output price', () => {
-    // 5,500 x 50,000 / 1,000,000 + 2,500 x 250,000 / 1,000,000 = 275 + 625
+    // Haiku 5.5: 5,500 x 50,000 / 1e6 + 2,500 x 250,000 / 1e6 = 275 + 625
     expect(reservationMicroUsd('claude-haiku-5-5', 'batch', 5_500, 2_500)).toBe(900);
     expect(reservationMicroUsd('claude-haiku-5-5', 'standard', 5_500, 2_500)).toBe(1_800);
+    // Sonnet 5.6: 5,500 x 1,000,000 / 1e6 + 4,096 x 5,000,000 / 1e6 = 5,500 + 20,480
+    expect(reservationMicroUsd('claude-sonnet-5-6', 'batch', 5_500, 4_096)).toBe(25_980);
+    expect(reservationMicroUsd('claude-sonnet-5-6', 'standard', 5_500, 4_096)).toBe(51_960);
+    // Opus 5.6: 5,500 x 2,000,000 / 1e6 + 4,096 x 10,000,000 / 1e6 = 11,000 + 40,960
+    expect(reservationMicroUsd('claude-opus-5-6', 'batch', 5_500, 4_096)).toBe(51_960);
+    expect(reservationMicroUsd('claude-opus-5-6', 'standard', 5_500, 4_096)).toBe(103_920);
   });
 });
 

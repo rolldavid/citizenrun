@@ -21,7 +21,9 @@ import {
   roll,
 } from '../../dates.ts';
 import type { HolidayCalendar } from '../../dates.ts';
+import { inCycle } from '../../cycles.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { MD_CIRCUIT_TERM_ENDS } from './circuit-cycles.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -120,6 +122,11 @@ const CIRCUIT_ELECTION = cite(
   'Md. Const. art. IV, § 3',
   CONST_IV,
   'all of the said Judges to be elected at the general election to be held on the Tuesday after the first Monday in November, as now provided for in the Constitution.',
+);
+const CIRCUIT_TERM_END_ELECTION = cite(
+  'Md. Const. art. IV, § 5',
+  CONST_IV,
+  'Upon every occurrence or recurrence of a vacancy through death, resignation, removal, disqualification by reason of age or otherwise, or expiration of the term of fifteen years of any judge of a circuit court, or creation of the office of any such judge, or in any other way, the Governor shall appoint a person duly qualified to fill said office, who shall hold the same until the election and qualification of his successor. His successor shall be elected at the first biennial general election for Representatives in Congress after the expiration of the term of fifteen years (if the vacancy occurred in that way) or the first such general election after one year after the occurrence of the vacancy in any other way than through expiration of such term.',
 );
 const ORPHANS_ELECTION = cite(
   'Md. Const. art. XVII, § 2',
@@ -384,12 +391,72 @@ function contest(
   return { date, kind, party, dateCitation: citation, electsOutright: false };
 }
 
+const MD_CIRCUIT_TERM_YEARS = 15;
+const MD_CIRCUIT_MIN_TERM_END = 2027;
+
+/**
+ * First biennial even-year general election after a Maryland circuit court judge's 15-year term
+ * expires (Md. Const. art. IV, §§ 3 and 5). Odd term-end years from `minTermEndYear` onward map to
+ * `termEndYear + 1`; even or past term-end years are held (`null`).
+ */
+export function circuitElectionYearFromTermEnd(
+  termEndYear: number,
+  minTermEndYear: number = MD_CIRCUIT_MIN_TERM_END,
+): number | null {
+  if (!Number.isInteger(termEndYear) || termEndYear < minTermEndYear || termEndYear % 2 === 0) {
+    return null;
+  }
+  return termEndYear + 1;
+}
+
+/**
+ * Contests for a single Maryland circuit judge's stored term-end year, or empty when held.
+ */
+export function circuitContestsForTermEnd(
+  termEndYear: number,
+  minTermEndYear: number = MD_CIRCUIT_MIN_TERM_END,
+): readonly ContestOut[] {
+  const electionYear = circuitElectionYearFromTermEnd(termEndYear, minTermEndYear);
+  if (electionYear === null) {
+    return [];
+  }
+  assertServed(electionYear);
+  const primary = primaryDay(electionYear);
+  return [
+    contest(primary.date, 'primary', null, primary.citation),
+    contest(novemberElectionDay(electionYear), 'general', null, CIRCUIT_TERM_END_ELECTION),
+  ];
+}
+
+function circuitCourtElectedIn(office: OfficeRef, year: number): boolean {
+  const derived = office.derivedCycle;
+  if (derived !== null) {
+    if (derived.first % 2 === 1) {
+      const nextEven = circuitElectionYearFromTermEnd(derived.first);
+      return nextEven !== null && year === nextEven;
+    }
+    return inCycle(derived, year);
+  }
+  const termEnds = MD_CIRCUIT_TERM_ENDS[office.templateKey];
+  if (termEnds === undefined) {
+    return false;
+  }
+  for (const rawTermEnd of Object.keys(termEnds)) {
+    const termEnd = Number(rawTermEnd);
+    const nextEven = circuitElectionYearFromTermEnd(termEnd);
+    if (nextEven === year || termEnd - MD_CIRCUIT_TERM_YEARS === year) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
  * The circuit judges' primary (one contest with no party: a judicial candidate appears on each
  * principal party's ballot without being of that party, Election Law § 5-203(b)) and general
- * election of every even year; the orphans' court judges' party primaries and general election of a
- * gubernatorial year; the appellate judges' continuance question at every even year's general
- * election. Which seats are up follows each judge's appointment or term, which no source states.
+ * election in the even years their 15-year terms expire or began; the orphans' court judges' party
+ * primaries and general election of a gubernatorial year; the appellate judges' continuance
+ * question at every even year's general election.
  */
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertSchedule(office);
@@ -400,6 +467,9 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   const electionDay = novemberElectionDay(year);
   switch (office.schedule) {
     case MD_COURT_CIRCUIT: {
+      if (!circuitCourtElectedIn(office, year)) {
+        return [];
+      }
       const primary = primaryDay(year);
       return [
         contest(primary.date, 'primary', null, primary.citation),

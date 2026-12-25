@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import {
   MD_CARROLL_PARTY,
@@ -81,7 +82,7 @@ export function carrollPartySeats(input: {
       row.term_end !== null ||
       row.role !== null ||
       row.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86_400_000)
+      !isRosterReadKept(row.read_on, input.today)
     )
       continue;
     const fact = carrollPartyMember(printed, row.read_on);

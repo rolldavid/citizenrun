@@ -4,6 +4,7 @@ import { BPartySchema } from '@citizenrun/shared';
 import type {
   BCampaignLink,
   BCommitteeMembership,
+  BContactPoint,
   BDistrict,
   BDistrictFallback,
   BDistrictRegistration,
@@ -74,6 +75,8 @@ export type AssembledRows = {
   legislative_committees?: BLegislativeCommittee[];
   /** Stage 9's Open States committee memberships, written from revision 17; sorted by key. */
   committee_memberships?: BCommitteeMembership[];
+  /** Official contact points written from revision 35; sorted by key. */
+  contact_points?: BContactPoint[];
 };
 
 /** The files a full bundle carries, in BundleFileNameSchema's order; a writer emits those of its revision (filesOfRevision). */
@@ -201,6 +204,7 @@ export function emptyRows(): AssembledRows {
     campaign_links: [],
     legislative_committees: [],
     committee_memberships: [],
+    contact_points: [],
   };
 }
 
@@ -234,6 +238,7 @@ export function combineRows(
   out.committee_memberships = uniqueByKey(
     states.flatMap(({ rows }) => rows.committee_memberships ?? []),
   );
+  out.contact_points = uniqueByKey(states.flatMap(({ rows }) => rows.contact_points ?? []));
   appendAll(out.given_name_aliases, givenNameAliases);
   appendAll(out.power_phrases, national.powerPhrases ?? []);
   appendAll(out.search_synonyms, national.searchSynonyms ?? []);
@@ -354,6 +359,7 @@ function assembleState(
   // The state's report deadlines and campaign links, as their stages wrote them, sorted by key.
   rows.finance_report_deadlines = uniqueByKey(input.financeReports?.finance_report_deadlines ?? []);
   rows.campaign_links = uniqueByKey(input.campaignLinks?.campaign_links ?? []);
+  rows.contact_points = uniqueByKey(input.contactPoints?.contact_points ?? []);
 
   // People: stage 2's people, plus every stage 9 person a kept stage 9 holder names (statewide
   // holders and the `roster:` people of stage 6's rosters alike).

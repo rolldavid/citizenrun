@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
@@ -73,7 +74,7 @@ export function townshipSeats(input: {
       row.seat !== null ||
       !townshipYear(row.read_on) ||
       row.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+      !isRosterReadKept(row.read_on, input.today)
     )
       continue;
     const title = row.office_title;

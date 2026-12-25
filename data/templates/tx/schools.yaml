@@ -201,7 +201,7 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        schedule: tx_no_public_election
+        schedule: tx_school_isd
         track_set: tx_local
         partisan: null
         powers:

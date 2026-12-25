@@ -37,7 +37,12 @@ import { kyRules } from './ky.ts';
 import { KY_COUNTY_PARTISAN, kyCountiesPart } from './ky/counties.ts';
 import { KY_COURT_JUDICIAL, kyCourtsPart } from './ky/courts.ts';
 import { kyHolidays } from './ky/holidays.ts';
-import { KY_MUNI_NONPARTISAN, KY_MUNI_PARTISAN, kyMunicipalPart } from './ky/municipal.ts';
+import {
+  KY_MUNI_NONPARTISAN,
+  KY_MUNI_NONPARTISAN_NO_PRIMARY,
+  KY_MUNI_PARTISAN,
+  kyMunicipalPart,
+} from './ky/municipal.ts';
 import { KY_PARTY_COUNTY_EXECUTIVE, KY_PARTY_NO_FILING, kyPartyPart } from './ky/party.ts';
 import { KY_SCHOOL_BOARD, kySchoolsPart } from './ky/schools.ts';
 import { KY_DISTRICT_SWCD, kySpecialDistrictsPart } from './ky/special-districts.ts';
@@ -174,6 +179,23 @@ const declaredRules: readonly RuleDeclaration[] = [
       fields: ['closesOn', 'petitionDue'],
       reason:
         'Nonpartisan papers close on the first Friday following the first Monday in January (KRS 83A.045(2)(a)), always January 5 to 11, when no holiday of the state list falls; the one-year date of the 2022 calendar, January 25, 2022, was a Tuesday',
+    },
+  },
+  {
+    id: 'ky.ky_muni_nonpartisan_no_primary.nonpartisan',
+    trackSet: KY_MUNI_NONPARTISAN_NO_PRIMARY,
+    track: 'nonpartisan',
+    rolled: {
+      published: false,
+      fields: [
+        { field: 'closesOn', weekday: TUESDAY },
+        { field: 'petitionDue', weekday: TUESDAY },
+      ],
+      direction: 'next_business_day',
+      searchedYears: [2022, 2024, 2026],
+      rollCase: { year: 2036, field: 'closesOn', unrolled: '2036-06-03', expected: '2036-06-04' },
+      reason:
+        'Nonpartisan cities that waive the primary close on the first Tuesday after the first Monday in June (KRS 83A.045(2)(b)), June 2 to 8; it falls on 3 June, Confederate Memorial Day (KRS 2.110(1)), when 2 June is a Monday, and KRS 446.030(1)(a) carries it to the next day. The 2022, 2024 and 2026 calendars show no move (June 7, 4 and 2), and 2036 is the first even year that has it.',
     },
   },
   {

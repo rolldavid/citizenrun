@@ -4,6 +4,11 @@
 // the open-window notice and calendar entries, under the same ledger (PIPE-extract-on-change).
 import {
   AI_MODEL,
+  ESCALATION_DAILY_BUDGET_USD,
+  ESCALATION_MAX_TOKENS,
+  ESCALATION_MODEL,
+  ESCALATION_MONTHLY_BUDGET_USD,
+  ESCALATION_ON,
   EXTRACTION_MAX_TOKENS,
   EXTRACT_PROMPT_VERSION,
   LedgerSession,
@@ -11,13 +16,20 @@ import {
   PromptTooLargeError,
   SECOND_PASS_PROMPT_VERSION,
   UsageLimitError,
+  dayState,
   monthState,
   reservationMicroUsd,
   reservedOutputTokens,
   shareMicroUsd,
   toMessageParams,
 } from '@citizenrun/ai';
-import type { AiBatchItem, AiClient, AiRequest, ExtractPromptVersion } from '@citizenrun/ai';
+import type {
+  AiBatchItem,
+  AiClient,
+  AiRequest,
+  ExtractPromptVersion,
+  LedgerLine,
+} from '@citizenrun/ai';
 import { newId } from '@citizenrun/shared';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -29,6 +41,7 @@ import { URGENT_PAGE_KINDS, readChangesWithCursor, writeChangeCursor } from './c
 import type { ChangeEntriesCursorResult } from './changes.ts';
 import { writeManifest, writeOpenMarker } from './batch-files.ts';
 import type { Manifest } from './batch-files.ts';
+import { escalationReasonForEntry, firstOfNextMonthUtc, nextUtcDay } from './escalation.ts';
 import {
   labelsCapOf,
   ledgerMonth,
@@ -82,6 +95,12 @@ export type SubmitDeps = {
   readonly budgetMinutes?: number | null;
   /** Clock in milliseconds for budget checks; defaults to Date.now. */
   readonly clock?: () => number;
+  /** Override ESCALATION_ON for hard-page routing; defaults to ESCALATION_ON. */
+  readonly escalationOn?: boolean;
+  /** Override monthly escalation ceiling in US dollars; defaults to ESCALATION_MONTHLY_BUDGET_USD. */
+  readonly escalationMonthlyBudgetUsd?: number;
+  /** Override rolling daily escalation ceiling in US dollars; defaults to ESCALATION_DAILY_BUDGET_USD. */
+  readonly escalationDailyBudgetUsd?: number;
 };
 
 export type SubmitReport = {
@@ -160,7 +179,27 @@ type PreparedItem = {
   readonly bytes: number;
   readonly request: AiRequest;
   readonly promptVersion: ExtractPromptVersion | null;
+  readonly model: string;
+  readonly line: Extract<LedgerLine, 'pages' | 'escalation'>;
 };
+
+/** Partitions prepared items by model while preserving walk order within each model. */
+function groupBatchesByModel(reserved: readonly PreparedItem[]): PreparedItem[][] {
+  const byModel = new Map<string, PreparedItem[]>();
+  for (const item of reserved) {
+    const bucket = byModel.get(item.model);
+    if (bucket === undefined) {
+      byModel.set(item.model, [item]);
+    } else {
+      bucket.push(item);
+    }
+  }
+  const groups: PreparedItem[][] = [];
+  for (const items of byModel.values()) {
+    appendAll(groups, groupBatches(items));
+  }
+  return groups;
+}
 
 type BuildOutcome =
   | {
@@ -168,6 +207,7 @@ type BuildOutcome =
       readonly request: AiRequest;
       readonly estimatedTokens: number;
       readonly promptVersion: ExtractPromptVersion | null;
+      readonly pageText: string | null;
     }
   | { readonly kind: 'too_large' }
   | { readonly kind: 'missing' };
@@ -329,6 +369,15 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
   const capMicroUsd = shareMicroUsd(deps.budgetUsd);
   let currentState = monthState(objects);
   const labelsState = monthState(objects, 'labels');
+  const escalationOn = deps.escalationOn ?? ESCALATION_ON;
+  const escalationMonthlyCapMicroUsd = shareMicroUsd(
+    deps.escalationMonthlyBudgetUsd ?? ESCALATION_MONTHLY_BUDGET_USD,
+  );
+  const escalationDailyCapMicroUsd = shareMicroUsd(
+    deps.escalationDailyBudgetUsd ?? ESCALATION_DAILY_BUDGET_USD,
+  );
+  let escalationMonthState = monthState(objects, 'escalation');
+  let escalationDayState = dayState(objects, ctx.today, 'escalation');
   const workflow = deps.purpose === 'calibration' ? 'ai-calibrate' : 'ai-submit';
 
   const candidates = urgent
@@ -342,6 +391,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
   let dryRunBatches = 0;
   let droppedTooLarge = 0;
   let textMissing = 0;
+  let deferredEscalation = 0;
   let stopped: StopReason | null = null;
   let exitCode: 0 | 1 = 0;
   let batchSeq = 0;
@@ -372,7 +422,9 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
 
     const chunkReserved: PreparedItem[] = [];
     const chunkRemoved: string[] = [];
+    const chunkDeferred: QueueEntry[] = [];
     let chunkReservedMicroUsd = 0;
+    let chunkEscalationReservedMicroUsd = 0;
     for (const { entry, outcome } of builtOutcomes) {
       if (outcome.kind === 'too_large') {
         chunkRemoved.push(queueKey(entry));
@@ -385,12 +437,57 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
         continue;
       }
       const customId = customIdFor(entry);
-      const microUsd = reservationMicroUsd(
-        AI_MODEL,
-        'batch',
-        outcome.estimatedTokens,
-        reservedOutputTokens(EXTRACTION_MAX_TOKENS),
-      );
+      const escalationReason = escalationReasonForEntry(entry, {
+        escalationOn,
+        purpose: deps.purpose,
+        text: outcome.pageText,
+      });
+      const escalated = escalationReason !== null;
+      const model = escalated ? ESCALATION_MODEL : AI_MODEL;
+      const line: Extract<LedgerLine, 'pages' | 'escalation'> = escalated ? 'escalation' : 'pages';
+      const request: AiRequest = escalated
+        ? { ...outcome.request, model, maxTokens: ESCALATION_MAX_TOKENS }
+        : outcome.request;
+      const microUsd = escalated
+        ? reservationMicroUsd(model, 'batch', outcome.estimatedTokens, ESCALATION_MAX_TOKENS)
+        : reservationMicroUsd(
+            AI_MODEL,
+            'batch',
+            outcome.estimatedTokens,
+            reservedOutputTokens(EXTRACTION_MAX_TOKENS),
+          );
+      if (escalated) {
+        if (
+          escalationMonthState.settledMicroUsd +
+            escalationMonthState.reservedMicroUsd +
+            chunkEscalationReservedMicroUsd +
+            microUsd >
+          escalationMonthlyCapMicroUsd
+        ) {
+          chunkDeferred.push({
+            ...entry,
+            escalate: escalationReason,
+            not_before: firstOfNextMonthUtc(ctx.now),
+          });
+          deferredEscalation += 1;
+          continue;
+        }
+        if (
+          escalationDayState.settledMicroUsd +
+            escalationDayState.reservedMicroUsd +
+            chunkEscalationReservedMicroUsd +
+            microUsd >
+          escalationDailyCapMicroUsd
+        ) {
+          chunkDeferred.push({
+            ...entry,
+            escalate: escalationReason,
+            not_before: nextUtcDay(ctx.now),
+          });
+          deferredEscalation += 1;
+          continue;
+        }
+      }
       if (
         currentState.settledMicroUsd +
           currentState.reservedMicroUsd +
@@ -401,22 +498,27 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
         stopped = 'share_exhausted';
         break;
       }
-      const line = JSON.stringify({
+      const serialized = JSON.stringify({
         custom_id: customId,
-        params: toMessageParams(AI_MODEL, outcome.request),
+        params: toMessageParams(model, request),
       });
       chunkReservedMicroUsd += microUsd;
+      if (escalated) {
+        chunkEscalationReservedMicroUsd += microUsd;
+      }
       chunkReserved.push({
         entry,
         customId,
         microUsd,
-        bytes: Buffer.byteLength(line, 'utf8') + 1,
-        request: outcome.request,
+        bytes: Buffer.byteLength(serialized, 'utf8') + 1,
+        request,
         promptVersion: outcome.promptVersion,
+        model,
+        line,
       });
     }
 
-    const groups = groupBatches(chunkReserved);
+    const groups = groupBatchesByModel(chunkReserved);
     if (dryRun) {
       dryRunBatches += groups.length;
       appendAll(kept, chunkReserved);
@@ -424,21 +526,38 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
         settledMicroUsd: currentState.settledMicroUsd,
         reservedMicroUsd: currentState.reservedMicroUsd + chunkReservedMicroUsd,
       };
+      if (chunkEscalationReservedMicroUsd > 0) {
+        escalationMonthState = {
+          settledMicroUsd: escalationMonthState.settledMicroUsd,
+          reservedMicroUsd: escalationMonthState.reservedMicroUsd + chunkEscalationReservedMicroUsd,
+        };
+        escalationDayState = {
+          settledMicroUsd: escalationDayState.settledMicroUsd,
+          reservedMicroUsd: escalationDayState.reservedMicroUsd + chunkEscalationReservedMicroUsd,
+        };
+      }
       if (stopped !== null) {
         break;
       }
       continue;
     }
 
-    if (chunkRemoved.length > 0) {
+    if (chunkRemoved.length > 0 || chunkDeferred.length > 0) {
       for (const key of chunkRemoved) {
         queue.delete(key);
+      }
+      for (const deferred of chunkDeferred) {
+        queue.set(queueKey(deferred), deferred);
       }
       await writeQueue(bucket, [...queue.values()]);
     }
 
     let aborted = false;
     for (const group of groups) {
+      const first = group[0];
+      if (first === undefined) continue;
+      const groupModel = first.model;
+      const groupLine = first.line;
       const batchSession = new LedgerSession({
         runId: ledgerRunId(ctx.runId, ledgerSeq + 1),
         workflow,
@@ -447,14 +566,25 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
         state: currentState,
         labelsCapMicroUsd: null,
         labelsState,
+        escalationCapMicroUsd: escalationMonthlyCapMicroUsd,
+        escalationState: escalationMonthState,
+        escalationDailyCapMicroUsd: escalationDailyCapMicroUsd,
+        escalationDailyState: escalationDayState,
         newId,
       });
       const reservationIds: string[] = [];
       let groupMicroUsd = 0;
       for (const item of group) {
-        const reservation = batchSession.reserve(item.customId, item.microUsd);
+        const reservation = batchSession.reserve(
+          item.customId,
+          item.microUsd,
+          item.line,
+          item.model,
+        );
         if (!reservation.ok) {
-          stopped = 'share_exhausted';
+          if (reservation.reason === 'share_exhausted') {
+            stopped = 'share_exhausted';
+          }
           aborted = true;
           break;
         }
@@ -467,12 +597,13 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
       const items: AiBatchItem[] = group.map((item) => ({
         customId: item.customId,
         request: item.request,
+        model: item.model,
       }));
       const manifest: Manifest = {
         run_id: ctx.runId,
         created_at: ctx.now.toISOString(),
         purpose: deps.purpose,
-        model: AI_MODEL,
+        model: groupModel,
         prompt_versions: { A: EXTRACT_PROMPT_VERSION, B: SECOND_PASS_PROMPT_VERSION },
         batch_id: null,
         items: group.map((item) => ({
@@ -550,6 +681,16 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
         settledMicroUsd: currentState.settledMicroUsd,
         reservedMicroUsd: currentState.reservedMicroUsd + groupMicroUsd,
       };
+      if (groupLine === 'escalation') {
+        escalationMonthState = {
+          settledMicroUsd: escalationMonthState.settledMicroUsd,
+          reservedMicroUsd: escalationMonthState.reservedMicroUsd + groupMicroUsd,
+        };
+        escalationDayState = {
+          settledMicroUsd: escalationDayState.settledMicroUsd,
+          reservedMicroUsd: escalationDayState.reservedMicroUsd + groupMicroUsd,
+        };
+      }
       batches.push(batchId);
       appendAll(kept, group);
     }
@@ -590,6 +731,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
     reservedMicroUsd: sum(kept),
     droppedTooLarge,
     textMissing,
+    deferredEscalation,
     stopped,
     exitCode,
   });

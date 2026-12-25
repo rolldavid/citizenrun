@@ -29,7 +29,12 @@ import type { RuleDeclaration, StateSuiteInput } from '../../testing/check-fixtu
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, IsoDate, TrackOut } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
-import { SD_SCHOOL_BOARD, SD_SCHOOL_NONPARTISAN, sdSchoolsPart } from './schools.ts';
+import {
+  SD_SCHOOL_BOARD,
+  SD_SCHOOL_NONPARTISAN,
+  schoolElectionOptions,
+  sdSchoolsPart,
+} from './schools.ts';
 
 /** The part alone with the federal list: a family other than the statewide one gives no holidays. */
 const rules = partRulesForTest('SD', sdSchoolsPart);
@@ -101,6 +106,26 @@ describe('SD school and education rules', () => {
     for (let year = 2024; year <= 2028; year++) {
       expect(rules.contests({ office: board, year }), String(year)).toEqual([]);
     }
+  });
+
+  it('one-of-two-days school election options for 2027 without fixing either day', () => {
+    const options = schoolElectionOptions(2027);
+    expect(
+      options.map((o) => [
+        o.season,
+        o.electionDate,
+        o.petitionOpens.value,
+        o.closesOn.value,
+        o.closesTime.value,
+        o.withdrawalDeadline.value,
+        o.unopposedNoElection,
+      ]),
+    ).toEqual([
+      ['june', '2027-06-08', '2027-01-01', '2027-03-16', '17:00', '2027-03-18', true],
+      ['november', '2027-11-02', '2027-06-01', '2027-08-17', '17:00', '2027-08-19', true],
+    ]);
+    expect(options[0]?.choiceDeadlineNote).toContain('first meeting after January 1');
+    expect(schoolElectionOptions(2025)).toEqual([]);
   });
 
   it('the June 2026 petition under the seventy-day text', () => {

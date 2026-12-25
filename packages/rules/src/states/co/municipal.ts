@@ -21,6 +21,11 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import {
+  CML_DIRECTORY_URL,
+  CO_MUNICIPAL_ELECTION_DATES,
+  computeCoMunicipalElectionDate,
+} from './election-dates.ts';
 
 /** The Colorado Revised Statutes, title 31, as the Office of Legislative Legal Services publishes them. */
 const TITLE_31 = 'https://olls.info/crs/crs2026-title-31.htm';
@@ -71,6 +76,14 @@ export const CITY_ELECTION = cite(
   REGULAR_FROM,
 );
 
+const CML_SCHEDULE_CITATION: Citation = {
+  citation: 'Colorado Municipal League, 2026 Municipal Directory, pp. 7-9',
+  sourceUrl: CML_DIRECTORY_URL,
+  quote: 'Regular municipal election dates reported by Colorado municipalities.',
+  validFrom: '2026-05-07',
+  validTo: null,
+};
+
 /** The first Tuesday of April (towns) or of November (cities). */
 export function regularElectionDate(year: number, month: 4 | 11): IsoDate {
   return nthWeekdayOfMonth(year, month, TUESDAY, 1);
@@ -96,13 +109,34 @@ function contests(input: {
   if (!Number.isInteger(year) || year < yearOf(REGULAR_FROM) + 1) {
     return [];
   }
+  if (
+    input.office.jurisdictionKey != null &&
+    (input.office.schedule === CO_MUNI_TOWN ||
+      input.office.schedule === CO_MUNI_CITY ||
+      input.office.schedule === CO_MUNI_UNANCHORED)
+  ) {
+    const verified = CO_MUNICIPAL_ELECTION_DATES.get(input.office.jurisdictionKey);
+    if (verified !== undefined) {
+      const date = computeCoMunicipalElectionDate(verified, year);
+      if (date === null) return [];
+      return [
+        {
+          date,
+          kind: 'general',
+          party: null,
+          dateCitation: CML_SCHEDULE_CITATION,
+          electsOutright: false,
+        },
+      ];
+    }
+  }
   switch (input.office.schedule) {
     case CO_MUNI_TOWN:
       return year % 2 === 0 ? regular(year, 4, TOWN_ELECTION) : [];
     case CO_MUNI_CITY:
       return year % 2 === 1 ? regular(year, 11, CITY_ELECTION) : [];
     case CO_MUNI_UNANCHORED:
-      // A charter's own dates are not read here: no contest without a cited cycle (D-923).
+      // A charter's own dates are not read here: no contest without a cited cycle.
       return [];
     default:
       throw new RangeError(`co municipal: unknown schedule ${input.office.schedule}`);

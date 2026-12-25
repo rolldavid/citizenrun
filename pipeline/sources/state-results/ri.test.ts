@@ -3,15 +3,18 @@ import { describe, expect, it } from 'vitest';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
+  RI_CERTIFIED_LABEL,
   RI_INDEX_URL,
   SOURCE,
   SOURCE_IDS,
   parseRiText,
   riElectionDate,
+  riElectionPageUrl,
   riElectionPaths,
   riLongZip,
   riResults,
 } from './ri.ts';
+import { carriesCertifiedLabel, certifiedPageSeen } from './store.ts';
 import { decodeText, withZip } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
@@ -153,8 +156,8 @@ describe('ri-boe-results index and downloads', () => {
       state: 'RI',
       status: 'export',
       resolver: 'inventory',
-      certifiedLabel: null,
-      parserVersion: 2,
+      certifiedLabel: RI_CERTIFIED_LABEL,
+      parserVersion: 3,
     });
   });
 
@@ -251,5 +254,49 @@ describe('ri-boe-results index and downloads', () => {
       electionLabel: 'Special Election',
       candidates: [{ name: 'Synthetic Candidate', partyText: 'DEM', votes: 100, writeIn: false }],
     });
+  });
+
+  it('recognizes Official results on election pages by year and kind and rejects unofficial pages', async () => {
+    const zipUrl = 'https://www.ri.gov/election/results/2024/general_election/data/rigen2024l.zip';
+    const pageUrl = 'https://www.ri.gov/election/results/2024/general_election/';
+    expect(riElectionPageUrl(zipUrl)).toBe(pageUrl);
+    expect(
+      riElectionPageUrl(
+        'https://www.ri.gov/election/results/2018/statewide_primary/data/ripri2018l.zip',
+      ),
+    ).toBe('https://www.ri.gov/election/results/2018/statewide_primary/');
+    expect(riElectionPageUrl('https://www.ri.gov/election/results/')).toBeNull();
+
+    const stored = {
+      date: GENERAL,
+      objectKey: 'datasets/ri-boe-results-20241105/2026-12-15/rigen2024l.zip',
+      url: zipUrl,
+      sha256: 'c'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-15T00:00:00.000Z',
+    };
+    expect(riResults.certifiedLabelUrl?.(stored)).toBe(pageUrl);
+
+    const officialHtml = new TextEncoder().encode(
+      '<p class="status">Official results: Updated November 20, 2024 3:15 PM</p>',
+    );
+    const unofficialHtml = new TextEncoder().encode(
+      '<p class="status">Unofficial results: Updated November 6, 2024 1:00 AM</p>',
+    );
+    expect(carriesCertifiedLabel(officialHtml, RI_CERTIFIED_LABEL)).toBe(true);
+    expect(carriesCertifiedLabel(unofficialHtml, RI_CERTIFIED_LABEL)).toBe(false);
+
+    const officialRun = scriptedRun((url) =>
+      url === pageUrl ? { kind: 'body', contentType: 'text/html', body: officialHtml } : undefined,
+    );
+    expect(await certifiedPageSeen(officialRun.ctx, riResults, stored)).toBe(true);
+
+    const unofficialRun = scriptedRun((url) =>
+      url === pageUrl
+        ? { kind: 'body', contentType: 'text/html', body: unofficialHtml }
+        : undefined,
+    );
+    expect(await certifiedPageSeen(unofficialRun.ctx, riResults, stored)).toBe(false);
   });
 });

@@ -244,13 +244,32 @@ describe('Colorado county and district judge directories', () => {
   it('respects pending holders, vacancies, failed or stale reads and January turnover', () => {
     const input = fixture();
     expect(coSeats({ ...input, blocked: new Set([c.o.slug, d.o.slug]) })).toEqual([]);
-    expect(coSeats({ ...input, now: new Date('2026-12-29T00:00:00Z') })).toEqual([]);
+    // Past day 7 before January 12 turnover stays preserved; failed read with retained_checks carries forward.
+    expect(coSeats({ ...input, now: new Date('2026-12-29T00:00:00Z') }).length).toBeGreaterThan(0);
     expect(
       coSeats({
         ...input,
         read: { ...input.read, payload: { ...input.read.payload, outcomes: { [key]: 'failed' } } },
       }),
     ).toEqual([]);
+    const carried = coSeats({
+      ...input,
+      now: new Date('2026-12-29T12:00:00Z'),
+      read: {
+        ...input.read,
+        read_at: '2026-12-29T06:00:00Z',
+        payload: {
+          ...input.read.payload,
+          outcomes: { [key]: 'fetch_error' },
+          attempted_at: { [key]: '2026-12-29T06:00:00Z' },
+          retained_checks: { [key]: input.read.read_at },
+        },
+      },
+    });
+    expect(carried.length).toBeGreaterThan(0);
+    expect(
+      carried.every((h) => h.carried === true && h.proof.checked_at === input.read.read_at),
+    ).toBe(true);
     const then = '2027-01-10';
     const prior = fixture(parse('Gilpin', sample(), then), then);
     expect(coSeats(prior)).toHaveLength(1);

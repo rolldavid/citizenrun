@@ -233,8 +233,12 @@ describe('the past candidate files fetch', () => {
     const rows = adapter.parse(stored ?? new Uint8Array(), ncParseContext).rows;
     expect(rows.map((row) => row.row.election_date)).toEqual([
       '2018-11-01',
+      '2019-11-01',
       '2020-11-01',
+      '2021-11-01',
       '2022-11-01',
+      '2023-11-01',
+      '2025-11-01',
     ]);
   });
 

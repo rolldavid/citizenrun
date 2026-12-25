@@ -92,3 +92,45 @@ export function stateByCode(code: string): PipelineState {
 export function stateByFips(fips: string): PipelineState | null {
   return BY_FIPS.get(fips) ?? null;
 }
+
+/**
+ * The five inhabited U.S. territories, ordered by FIPS code. Kept separate from `PIPELINE_STATES`
+ * (which must remain 51 entries so presidential electoral votes, national population, and Census
+ * finance tables stay intact) and opt-in for base, body, people, results, and pay readers.
+ */
+export const PIPELINE_TERRITORIES: readonly PipelineState[] = Object.freeze(
+  [
+    { code: 'AS', fips: '60', name: 'American Samoa' },
+    { code: 'GU', fips: '66', name: 'Guam' },
+    { code: 'MP', fips: '69', name: 'Northern Mariana Islands' },
+    { code: 'PR', fips: '72', name: 'Puerto Rico' },
+    { code: 'VI', fips: '78', name: 'U.S. Virgin Islands' },
+  ].map((row) => Object.freeze(row)),
+);
+
+/** All 50 states, DC, and the 5 inhabited U.S. territories (56 entries total). */
+export const PIPELINE_STATES_AND_TERRITORIES: readonly PipelineState[] = Object.freeze([
+  ...PIPELINE_STATES,
+  ...PIPELINE_TERRITORIES,
+]);
+
+const TERRITORY_BY_CODE: ReadonlyMap<string, PipelineState> = new Map(
+  PIPELINE_TERRITORIES.map((row) => [row.code, row]),
+);
+const ALL_BY_CODE: ReadonlyMap<string, PipelineState> = new Map(
+  PIPELINE_STATES_AND_TERRITORIES.map((row) => [row.code, row]),
+);
+
+/** The territory with this postal code, or null. */
+export function territoryByCode(code: string): PipelineState | null {
+  return TERRITORY_BY_CODE.get(code) ?? null;
+}
+
+/** Any of the 50 states, DC, or 5 territories by postal code; throws UnknownStateError otherwise. */
+export function stateOrTerritoryByCode(code: string): PipelineState {
+  const found = ALL_BY_CODE.get(code);
+  if (found === undefined) {
+    throw new UnknownStateError(code);
+  }
+  return found;
+}

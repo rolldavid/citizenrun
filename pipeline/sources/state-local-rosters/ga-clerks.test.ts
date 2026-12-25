@@ -165,11 +165,11 @@ describe('Georgia Superior Court Clerks', () => {
   });
   it('revalidates the exact court, geography, dates and direct evidence on replay', () => {
     const { input, r, o, ref, u } = fixture();
+    expect(placeDirectoryRows({ ...input, today: '2026-12-28' }).holdings).toHaveLength(1);
     for (const override of [
       { rows: [r, r] },
       { refs: [ref, ref] },
       { units: [u, u] },
-      { today: '2026-12-28' },
       { checkedAt: '2026-12-21T11:00:00.000Z' },
       { outcomes: { [r.directory]: 'refused' } as const },
       ...[

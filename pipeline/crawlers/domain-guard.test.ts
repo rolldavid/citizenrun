@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  classifyParkedIp,
   classifySuspiciousDomain,
   classifySuspiciousPage,
+  isForwarderIp,
   isSuspiciousDomain,
   isSuspiciousPage,
 } from './domain-guard.ts';
@@ -85,5 +87,17 @@ describe('hijacked, parked, and foreign-spam page-identity guard', () => {
     const civic =
       '<!doctype html><html lang="en"><head><title>Board of Directors | South Metro Fire Rescue</title></head><body><h1>Board of Directors</h1><p>Seven elected directors govern the fire protection district.</p></body></html>';
     expect(isSuspiciousPage(civic)).toBe(false);
+  });
+
+  it('classifies known parked sale-page IPs and GoDaddy forwarder IPs', () => {
+    expect(classifyParkedIp('3.33.130.190')).toBe('GoDaddy sale page');
+    expect(classifyParkedIp('15.197.148.33')).toBe('GoDaddy sale page');
+    expect(classifyParkedIp('54.243.117.197')).toBe('HugeDomains');
+    expect(classifyParkedIp('103.224.182.241')).toBe('Trellian');
+    expect(classifyParkedIp('172.64.146.52')).toBeNull();
+
+    expect(isForwarderIp('15.197.225.128')).toBe(true);
+    expect(isForwarderIp('3.33.251.168')).toBe(true);
+    expect(isForwarderIp('172.64.146.52')).toBe(false);
   });
 });

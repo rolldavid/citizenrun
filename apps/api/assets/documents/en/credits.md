@@ -141,6 +141,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - City of Baton Rouge and Parish of East Baton Rouge: https://data.brla.gov/
 - New York State Board of Elections: https://publicreporting.elections.ny.gov/
 - Georgia Department of Community Affairs: https://dca.georgia.gov/
+- Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0: https://opendataworks.org/
+- U.S. Department of Housing and Urban Development: https://services.arcgis.com/
+- Institute of Museum and Library Services: https://www.imls.gov/
 
 ## Sources
 
@@ -273,6 +276,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [City of Baton Rouge and Parish of East Baton Rouge](https://data.brla.gov/)
 - [New York State Board of Elections](https://publicreporting.elections.ny.gov/)
 - [Georgia Department of Community Affairs](https://dca.georgia.gov/)
+- [Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0](https://opendataworks.org/)
+- [U.S. Department of Housing and Urban Development](https://services.arcgis.com/)
+- [Institute of Museum and Library Services](https://www.imls.gov/)
 
 ## Government websites
 
@@ -356,6 +362,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [City of Baton Rouge and Parish of East Baton Rouge](https://data.brla.gov/)
 - [New York State Board of Elections](https://publicreporting.elections.ny.gov/)
 - [Georgia Department of Community Affairs](https://dca.georgia.gov/)
+- [Institute of Museum and Library Services](https://www.imls.gov/)
 
 ## Maps
 

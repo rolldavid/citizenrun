@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { arCounties, arOfficer, arPeriod, arQuote } from '../../sources/state-local-rosters/ar.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -57,7 +58,7 @@ export function arkansasSeats(input: {
       row.seat !== null ||
       !arPeriod(row.read_on) ||
       row.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+      !isRosterReadKept(row.read_on, input.today)
     )
       continue;
     const h = arOfficer(row.name);

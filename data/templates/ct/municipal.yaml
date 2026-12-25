@@ -1628,6 +1628,381 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Elected board of finance in the 106 November towns whose Register entry lists one
+      # (Conn. Gen. Stat. §§ 7-340, 9-202); board size and stagger vary by town.
+      - key: town-board-of-finance
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101703
+            - census:101709
+            - census:101713
+            - census:101716
+            - census:101718
+            - census:101720
+            - census:101723
+            - census:101725
+            - census:101726
+            - census:101727
+            - census:101730
+            - census:101741
+            - census:101746
+            - census:124045
+            - census:124047
+            - census:124051
+            - census:124052
+            - census:124053
+            - census:124054
+            - census:124055
+            - census:124056
+            - census:124062
+            - census:124064
+            - census:124065
+            - census:124066
+            - census:161455
+            - census:161456
+            - census:161458
+            - census:161459
+            - census:161461
+            - census:161462
+            - census:161463
+            - census:161464
+            - census:161465
+            - census:161468
+            - census:161469
+            - census:161472
+            - census:161474
+            - census:161475
+            - census:161476
+            - census:161477
+            - census:161478
+            - census:161479
+            - census:161480
+            - census:161481
+            - census:161482
+            - census:161483
+            - census:161487
+            - census:161488
+            - census:161489
+            - census:161490
+            - census:161492
+            - census:161495
+            - census:161497
+            - census:161498
+            - census:161499
+            - census:161500
+            - census:161501
+            - census:161504
+            - census:161505
+            - census:161506
+            - census:161507
+            - census:161508
+            - census:161510
+            - census:161514
+            - census:161515
+            - census:161516
+            - census:161518
+            - census:161519
+            - census:183939
+            - census:183941
+            - census:183943
+            - census:183944
+            - census:183945
+            - census:183946
+            - census:183947
+            - census:183948
+            - census:183949
+            - census:183950
+            - census:183951
+            - census:183952
+            - census:183953
+            - census:183956
+            - census:184676
+            - census:184677
+            - census:184679
+            - census:189779
+            - census:189780
+            - census:189781
+            - census:193133
+            - census:193134
+            - census:193136
+            - census:193137
+            - census:193139
+            - census:201539
+            - census:201542
+            - census:204161
+            - census:204162
+            - census:204163
+            - census:204164
+            - census:204165
+            - census:207640
+            - census:207641
+            - census:207642
+            - census:211228
+            - census:211229
+        title: 'Board of finance member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Any town adopting a resolution for which provision is made in section 7-340 shall, at the next regular municipal election elect six electors of such town who shall constitute the board of finance, two of whom shall be elected to serve until the next such election, two to serve until the second such election from such date and two to serve until the third such election from such date.'
+            citation: 'Conn. Gen. Stat. § 9-202'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'At each such election thereafter, the town shall elect, in the same manner as the town officers are elected, two electors of such town as members of such board of finance to serve for six years.'
+          citation: 'Conn. Gen. Stat. § 9-202'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: &ct-town-board-of-finance-powers
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_106.htm
+            quote: 'The board shall lay such tax as shall be sufficient, in addition to the other estimated yearly income of such town and in addition to such revenue surplus, if any, as may be appropriated, not only to pay the expenses of the town for such current year, but also to absorb the revenue deficit of such town, if any, at the beginning of such current year.'
+            citation: 'Conn. Gen. Stat. § 7-344'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Union's elected board of finance (May municipal election; Conn. Gen. Stat. §§ 7-340, 9-202).
+      - key: union-board-of-finance
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Union town$'
+          population_min: null
+          population_max: null
+        title: 'Board of finance member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Any town adopting a resolution for which provision is made in section 7-340 shall, at the next regular municipal election elect six electors of such town who shall constitute the board of finance, two of whom shall be elected to serve until the next such election, two to serve until the second such election from such date and two to serve until the third such election from such date.'
+            citation: 'Conn. Gen. Stat. § 9-202'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'At each such election thereafter, the town shall elect, in the same manner as the town officers are elected, two electors of such town as members of such board of finance to serve for six years.'
+          citation: 'Conn. Gen. Stat. § 9-202'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'in each municipality which holds its municipal election on the first Monday of May in the odd-numbered years, in the absence of such special act or charter provision, or action of the legislative body, such terms shall begin on the first day of July following the municipal election at which such official is elected'
+          citation: 'Conn. Gen. Stat. § 9-187a(1)'
+        schedule: ct_muni_may
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: *ct-town-board-of-finance-powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Elected constables in the 38 November towns whose Register entry lists them
+      # (Conn. Gen. Stat. § 9-200: not more than seven constables; exact count varies by town).
+      - key: town-constables
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101703
+            - census:101706
+            - census:101709
+            - census:101713
+            - census:101732
+            - census:101746
+            - census:101750
+            - census:124046
+            - census:124047
+            - census:124049
+            - census:124050
+            - census:124064
+            - census:124065
+            - census:161455
+            - census:161456
+            - census:161457
+            - census:161458
+            - census:161460
+            - census:161466
+            - census:161467
+            - census:161469
+            - census:161470
+            - census:161471
+            - census:161474
+            - census:161476
+            - census:161477
+            - census:161485
+            - census:161493
+            - census:161494
+            - census:161507
+            - census:161517
+            - census:183943
+            - census:183947
+            - census:183948
+            - census:183951
+            - census:183955
+            - census:193135
+            - census:207642
+        title: 'Constable, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each town shall elect, at its regular municipal election, unless otherwise provided by law and except as provided in section 9-185, not more than seven constables, except that the town of Groton may elect fourteen constables.'
+            citation: 'Conn. Gen. Stat. § 9-200'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'The terms of office of elective municipal officers, when not otherwise prescribed by law, shall be for two years from the date on which such terms begin'
+          citation: 'Conn. Gen. Stat. § 9-187(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Union's elected constables (May municipal election; Conn. Gen. Stat. § 9-200).
+      - key: union-constables
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Union town$'
+          population_min: null
+          population_max: null
+        title: 'Constable, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each town shall elect, at its regular municipal election, unless otherwise provided by law and except as provided in section 9-185, not more than seven constables, except that the town of Groton may elect fourteen constables.'
+            citation: 'Conn. Gen. Stat. § 9-200'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'The terms of office of elective municipal officers, when not otherwise prescribed by law, shall be for two years from the date on which such terms begin'
+          citation: 'Conn. Gen. Stat. § 9-187(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'in each municipality which holds its municipal election on the first Monday of May in the odd-numbered years, in the absence of such special act or charter provision, or action of the legislative body, such terms shall begin on the first day of July following the municipal election at which such official is elected'
+          citation: 'Conn. Gen. Stat. § 9-187a(1)'
+        schedule: ct_muni_may
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
 calendar_pages:
   - url: https://www.hartfordct.gov/Government/Departments/Town-Clerk
     scope: city

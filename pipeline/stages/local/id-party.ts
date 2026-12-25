@@ -1,6 +1,7 @@
 // The current directory is the observation. An independently certified
 // result corroborates a name. A vacancy, absence or mismatch never falls
 // back to election evidence alone in these register areas.
+import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import {
   nameKey,
   type BElection,
@@ -43,17 +44,10 @@ export function idPartySeats(input: {
   }
   for (const [slug, { district, result, name }] of idahoWinners(input)) {
     const s = idRegister(idahoRegister(district) ?? '');
-    if (!s || payload.outcomes[s.key] !== 'ok' || payload.retained_checks?.[s.key] !== undefined)
-      continue;
-    const at = payload.attempted_at?.[s.key] ?? read.read_at,
-      day = at.slice(0, 10);
-    if (
-      !idahoReview(day) ||
-      day > today ||
-      !(Date.parse(at) <= Date.parse(read.read_at)) ||
-      !(Date.parse(today) - Date.parse(day) <= 7 * 86400000)
-    )
-      continue;
+    if (!s) continue;
+    const check = resolveDirectoryCheckOnDay(read, s.key, today);
+    if (check === null || !idahoReview(check.day)) continue;
+    const { at, day } = check;
     const refs = input.refs.filter((o) => o.slug === slug),
       [r] = refs;
     const fips = district.sourceId.slice(0, 5),
@@ -131,6 +125,7 @@ export function idPartySeats(input: {
       continue;
     out.push({
       kind: 'directory',
+      ...(check.carried ? { carried: true as const } : {}),
       officeKey: slug,
       name: p.full,
       first: p.first,

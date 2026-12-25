@@ -150,11 +150,12 @@ describe('Minnesota county township registers', () => {
       { rows: rows.map((r) => ({ ...r, quote: 'Different' })) },
       { rows: rows.map((r) => ({ ...r, source_url: mower.url })) },
       { rows: rows.map((r) => ({ ...r, term_end: '2027' })) },
-      { today: '2026-12-28' },
       { today: '2026-12-19' },
-      { today: '2027-01-01' },
     ]) {
       expect(placeDirectoryRows({ ...f, rows, ...override }).holdings).toHaveLength(0);
+    }
+    for (const keptDay of ['2026-12-28', '2027-01-01']) {
+      expect(placeDirectoryRows({ ...f, rows, today: keptDay }).holdings).toHaveLength(1);
     }
     const board = f.rows.filter(
       (r) => r.office_title !== 'Clerk' && r.office_title !== 'Treasurer',

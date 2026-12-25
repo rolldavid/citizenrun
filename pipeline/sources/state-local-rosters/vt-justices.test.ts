@@ -204,7 +204,11 @@ describe('Vermont justice register', () => {
       read_on: '2026-12-28',
       payload: { ...read.payload, attempted_at: { [VT_JP]: at } },
     };
-    expect(vtJusticeHoldings({ ...f, today: later.read_on, read: later })).toEqual([]);
+    expect(vtJusticeHoldings({ ...f, today: later.read_on, read: later })).toMatchObject([
+      { proof: { checked_at: at } },
+      { proof: { checked_at: at } },
+    ]);
+    expect(vtJusticeHoldings({ ...f, today: '2027-02-01', read: later })).toEqual([]);
     expect(justiceGroups([page(), next()], '2027-01-31')?.rows).toHaveLength(2);
     expect(justiceGroups([page(), next()], '2027-02-01')?.rows).toHaveLength(0);
   });

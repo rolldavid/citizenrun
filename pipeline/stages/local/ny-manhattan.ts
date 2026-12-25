@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import type { BOffice, BJurisdiction } from '@citizenrun/shared';
 import { MANHATTAN, manhattanPositions } from '../../sources/ny-manhattan.ts';
 import { cityEd, cityEdName, NYC_ED } from '../../sources/nyc-precincts.ts';
@@ -40,7 +41,7 @@ export function manhattanSeats(input: {
     stored.read_on !== stored.read_at.slice(0, 10) ||
     stored.read_at < MANHATTAN.checkedAt ||
     stored.read_at > now.toISOString() ||
-    Date.parse(today) - Date.parse(stored.read_on) >= 7 * 86400000 ||
+    !isRosterReadKept(stored.read_on, today) ||
     today >= MANHATTAN.reviewBy ||
     eligible.length !== 1 ||
     eligible[0]?.state !== 'NY' ||

@@ -10,7 +10,8 @@
 // - NEVER return appointed boards or appointed rows as elected. Match `Elected` only as a whole
 //   word at the start of the `Appointed By` / selection cell so appointing authorities such as
 //   "Board of Selectmen" are never misclassified as elected.
-// - Drop expired, inactive, past/former, vacant, and staff/liaison/non-voting rows.
+// - Drop inactive, past/former, vacant, and staff/liaison/non-voting rows; keep current holdover
+//   rows with Expired status, keep elected Town Clerks, and strip inherited-seat notes.
 // - Strip all email, phone, and address fields immediately on parse and verify through `cleanRows`.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -288,6 +289,12 @@ function isPastMembersTable($: CheerioAPI, table: Parameters<CheerioAPI>[0]): bo
   const idAndClass = `${$table.attr('id') ?? ''} ${$table.attr('class') ?? ''}`;
   if (/\b(?:past|former|expired|history)\b/iu.test(idAndClass)) return true;
 
+  const headerCells = $table
+    .find('th')
+    .toArray()
+    .map((cell) => words($(cell).text()));
+  if (headerCells.some((h) => ACTUAL_END_HEADER_RE.test(h))) return true;
+
   const headerRow =
     $table.find('thead tr').first().length > 0
       ? $table.find('thead tr').first()
@@ -404,13 +411,14 @@ function extractRowsFromTables(
         continue;
       }
 
-      if (rawName === '' || VACANT_NAME_RE.test(rawName)) {
+      const strippedName = words(rawName.replace(INHERITED_SEAT_NOTE_RE, ''));
+      if (strippedName === '' || VACANT_NAME_RE.test(strippedName)) {
         skippedVacant += 1;
         continue;
       }
 
       if (
-        looksPersonal(rawName) ||
+        looksPersonal(strippedName) ||
         looksPersonal(rawTitle) ||
         looksPersonal(rawSeat) ||
         looksPersonal(rawBoard)
@@ -419,7 +427,7 @@ function extractRowsFromTables(
         continue;
       }
 
-      const holder = parseCleanName(rawName);
+      const holder = parseCleanName(strippedName);
       if (holder === null) {
         unread.push(`${rawBoard || 'Board'} | ${rawName}`);
         continue;

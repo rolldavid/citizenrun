@@ -94,3 +94,108 @@
     April 20 Includes: April 6 – April 19
     May 10 Includes: April 20 – April 30
   retrieved_on: 2026-12-20
+
+- state: AZ
+  source_id: az-sos-cf
+  due_dates:
+    [
+      2025-04-21,
+      2025-07-21,
+      2025-10-20,
+      2026-01-15,
+      2026-01-20,
+      2026-04-15,
+      2026-07-15,
+      2026-07-20,
+      2026-07-26,
+      2026-08-05,
+      2026-10-15,
+      2026-11-08,
+      2027-01-15,
+    ]
+  source_url: https://www.azcleanelections.gov/run-for-office/campaign-finance-reporting-periods
+  quote: >-
+    2025-2026 Campaign Finance Reporting Periods: 2025 Statewide 1st Quarter Report Apr 21, 2025;
+    2nd Quarter Jul 21, 2025; 3rd Quarter Oct 20, 2025; 2025 Cumulative Report Jan 15, 2026;
+    2025 Statewide 4th Quarter Jan 20, 2026; 2026 1st Quarter Apr 15, 2026; 2nd Quarter Jul 15, 2026;
+    Qualifying Period Recap Jul 20, 2026; Primary Recap Jul 26, 2026; Post Primary Aug 5, 2026;
+    3rd Quarter Oct 15, 2026; General Recap Nov 8, 2026; 2026 4th Quarter Jan 15, 2027.
+  retrieved_on: 2026-12-21
+
+- state: GA
+  source_id: ga-ethics-cf
+  due_dates: [2027-01-31, 2027-04-30, 2027-07-31, 2027-10-20]
+  source_url: https://ethics.ga.gov/campaign-finance/
+  quote: >-
+    Georgia Government Transparency and Campaign Finance Commission reporting schedule for state
+    candidates and committees: January 31, April 30, July 31, and October 20 reporting deadlines.
+  retrieved_on: 2026-12-24
+
+- state: ID
+  source_id: id-sos-cf
+  due_dates:
+    [
+      2026-01-10,
+      2026-02-10,
+      2026-03-10,
+      2026-04-10,
+      2026-05-10,
+      2026-06-10,
+      2026-07-10,
+      2026-08-10,
+      2026-09-10,
+      2026-10-10,
+      2026-11-10,
+      2026-12-10,
+      2027-01-10,
+    ]
+  source_url: https://archive.voteidaho.gov/download/cf_reporting_schedule_2026.pdf
+  quote: >-
+    Campaign Finance Reporting Schedule 2026: December/Annual 2025 due January 10, 2026; monthly
+    reports for January through November 2026 due on the 10th of the following month; December 2026
+    and Annual 2026 reports due January 10, 2027.
+  retrieved_on: 2026-12-08
+
+- state: MD
+  source_id: md-sbe-cf
+  due_dates:
+    [2026-01-21, 2026-04-21, 2026-05-19, 2026-06-12, 2026-08-25, 2026-10-23, 2026-11-17, 2027-01-27]
+  source_url: https://elections.maryland.gov/campaign_finance/reporting_schedule.html
+  quote: >-
+    Maryland State Board of Elections Reporting Schedule: 2026 Annual Report Jan 21, 2026; Spring
+    Report Apr 21, 2026; Pre-Primary Report 1 May 19, 2026; Pre-Primary Report 2 Jun 12, 2026;
+    Pre-General Report 1 Aug 25, 2026; Pre-General Report 2 Oct 23, 2026; Post-General Report
+    Nov 17, 2026; 2027 Annual Report Jan 27, 2027.
+  retrieved_on: 2026-12-09
+
+- state: VT
+  source_id: vt-sos-cf
+  due_dates:
+    [
+      2026-03-15,
+      2026-07-01,
+      2026-08-01,
+      2026-09-01,
+      2026-10-01,
+      2026-10-15,
+      2026-10-27,
+      2026-10-30,
+      2026-11-17,
+      2026-12-15,
+    ]
+  source_url: https://outside.vermont.gov/dept/sos/Elections_Division/town_clerks_local_elections/election_procedure/elections_calendar.pdf
+  quote: >-
+    Vermont Secretary of State 2026 Elections Calendar (17 V.S.A. 2964): Campaign Finance disclosure
+    reports due March 15, July 1, August 1, September 1, October 1, October 15, October 27, October 30,
+    November 17, and final reports due December 15, 2026.
+  retrieved_on: 2026-12-21
+
+- state: WV
+  source_id: wv-sos-cf
+  due_dates: [2026-04-07, 2026-05-01, 2026-07-07, 2026-10-07, 2026-10-23, 2027-01-07]
+  source_url: https://sos.wv.gov/media/465/download?inline=
+  quote: >-
+    West Virginia Candidate Campaign Finance Reporting Calendar (2026): 1st Quarter Report Apr 7,
+    2026; Primary Report May 1, 2026; 2nd Quarter Report Jul 7, 2026; 3rd Quarter Report Oct 7, 2026;
+    General Report Oct 23, 2026; 4th Quarter Report Jan 7, 2027.
+  retrieved_on: 2026-12-09

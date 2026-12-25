@@ -218,8 +218,11 @@ describe('Connecticut municipal registers', () => {
   it('rejects altered proofs, retained rows, stale reads and the January registrar turnover', () => {
     const f = fixture(),
       { read } = f;
-    for (const today of ['2026-12-19', '2026-12-28', '2027-01-06'])
+    for (const today of ['2026-12-19', '2027-11-01'])
       expect(ctHoldings({ ...f, today })).toEqual([]);
+    expect(ctHoldings({ ...f, today: '2026-12-28' })).toHaveLength(3);
+    // January 6 registrar turnover drops both registrars while retaining the in-term town clerk.
+    expect(ctHoldings({ ...f, today: '2027-01-06' })).toHaveLength(1);
     expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-05')).not.toBeNull();
     expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-01')).not.toBeNull();
     expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-06')).not.toBeNull();

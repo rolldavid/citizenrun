@@ -8,7 +8,12 @@ import { classifyProviderError, ProviderError } from './errors.ts';
 import { toCountTokensParams, toMessageParams, toOutcome } from './messages.ts';
 import type { AiOutcome, AiRequest } from './types.ts';
 
-export type AiBatchItem = { readonly customId: string; readonly request: AiRequest };
+export type AiBatchItem = {
+  readonly customId: string;
+  readonly request: AiRequest;
+  /** Optional model override for this item; falls back to request.model then AI_MODEL. */
+  readonly model?: string;
+};
 export type AiBatchInfo = {
   readonly batchId: string;
   readonly status: 'in_progress' | 'canceling' | 'ended';
@@ -143,7 +148,7 @@ export function createAnthropicClient(opts: AnthropicClientOptions): AiClient {
 
   return {
     async createMessage(request) {
-      const params = toMessageParams(AI_MODEL, request);
+      const params = toMessageParams(request.model ?? AI_MODEL, request);
       const message = await call(() => sdk.messages.create(params));
       return toOutcome(message);
     },
@@ -152,7 +157,7 @@ export function createAnthropicClient(opts: AnthropicClientOptions): AiClient {
       assertBatchItems(items);
       const requests = items.map((item) => ({
         custom_id: item.customId,
-        params: toMessageParams(AI_MODEL, item.request),
+        params: toMessageParams(item.model ?? item.request.model ?? AI_MODEL, item.request),
       }));
       const batch = await call(() => sdk.messages.batches.create({ requests }));
       return { batchId: batch.id };
@@ -179,7 +184,7 @@ export function createAnthropicClient(opts: AnthropicClientOptions): AiClient {
     },
 
     async countTokens(request) {
-      const params = toCountTokensParams(AI_MODEL, request);
+      const params = toCountTokensParams(request.model ?? AI_MODEL, request);
       const counted = await call(() => sdk.messages.countTokens(params));
       return { inputTokens: counted.input_tokens };
     },

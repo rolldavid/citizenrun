@@ -176,8 +176,9 @@ describe('Vermont town registers', () => {
     expect(
       vtHoldings({ ...f, refs: f.refs.map((r) => ({ ...r, county_geoid: '50003' })) }),
     ).toEqual([]);
-    for (const today of ['2026-12-19', '2026-12-28', '2027-02-27'])
+    for (const today of ['2026-12-19', '2027-02-27'])
       expect(vtHoldings({ ...f, today })).toEqual([]);
+    expect(vtHoldings({ ...f, today: '2026-12-28' })).toHaveLength(5);
     const { read } = f;
     const { rows } = read.payload;
     for (const change of [

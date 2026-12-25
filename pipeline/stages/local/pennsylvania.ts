@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { PA_DCED_OFFICIALS, PA_REPORT_PAGE } from '../../sources/state-local-rosters/pa.ts';
 import {
@@ -126,7 +127,7 @@ export function pennsylvaniaSeats(input: {
       row.term_start !== null ||
       row.seat !== null ||
       row.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+      !isRosterReadKept(row.read_on, input.today)
     )
       continue;
     const e = paRosterEvidence(row.quote, input.today);

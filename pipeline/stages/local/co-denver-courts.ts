@@ -2,6 +2,7 @@
 // judge office (`denver-county-court-judge`), requiring a complete bench count and
 // observing the Colorado judicial retention turnover guard.
 import { nameKey, type BOffice } from '@citizenrun/shared';
+import { resolveDirectoryCheck } from './roster-retention.ts';
 import { coPeriod } from '../../sources/state-local-rosters/co-courts.ts';
 import {
   CO_DENVER_COURTS,
@@ -108,24 +109,20 @@ export function coDenverSeats(input: Input): RosterHolding[] {
   const { read, now } = input;
   const { payload } = read;
   const { key } = CO_DENVER_COURTS;
-  const at = payload.attempted_at?.[key] ?? read.read_at;
-  const day = at.slice(0, 10);
+  const check = resolveDirectoryCheck(read, key, now.getTime());
   const today = now.toISOString().slice(0, 10);
 
   if (
     read.state !== 'CO' ||
     read.source !== 'directories' ||
-    payload.outcomes[key] !== 'ok' ||
-    payload.retained_checks?.[key] !== undefined ||
-    !coPeriod(day) ||
-    (day < '2027-01-12' && today >= '2027-01-12') ||
-    !coPeriod(today) ||
-    !(Date.parse(at) <= Date.parse(read.read_at)) ||
-    Date.parse(read.read_at) > now.getTime() ||
-    now.getTime() - Date.parse(at) > 7 * 86_400_000
+    check === null ||
+    !coPeriod(check.day) ||
+    (check.day < '2027-01-12' && today >= '2027-01-12') ||
+    !coPeriod(today)
   ) {
     return [];
   }
+  const { at, day } = check;
 
   const matchingRefs = input.refs.filter((r) => isDenverCountyJudgeOffice(r, input));
   const target = matchingRefs[0];
@@ -147,6 +144,7 @@ export function coDenverSeats(input: Input): RosterHolding[] {
     if (!row.name) continue;
     out.push({
       kind: 'directory',
+      ...(check.carried ? { carried: true as const } : {}),
       officeKey: target.slug,
       name: row.name,
       first: row.first,

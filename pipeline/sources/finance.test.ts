@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ConflictRowSchema } from '../lib/conflicts.ts';
-import { balanceFacts, balanceQuote, cashConflicts } from './finance.ts';
+import { balanceFacts, balanceQuote, cashConflicts, filerNameKeys } from './finance.ts';
 import type { FinanceBalance, OfficeholderRef, SourcedBalance } from './finance.ts';
 
 const CHECKED_AT = '2027-03-01T12:00:00.000Z';
@@ -139,6 +139,58 @@ describe('balance facts', () => {
       'Person, Fixture Q | ZZSEN|1| | period ending 2027-01-15 | ending balance 0.07',
     );
     expect(balanceQuote({ ...BALANCE, endingBalanceCents: 0 })).toMatch(/ending balance 0\.00$/);
+  });
+
+  it('matches normalized exact first and last name in both first-last and last-first formats', () => {
+    expect(filerNameKeys('Fixture Person')).toContain('fixture person');
+    expect(filerNameKeys('Person, Fixture Q')).toContain('fixture person');
+    expect(filerNameKeys('Person, Robert W. (Fixture Person)')).toContain('fixture person');
+
+    const firstLast = balanceFacts({
+      balances: [{ ...BALANCE, filerName: 'Fixture Q. Person' }],
+      officeholders: [HOLDER],
+      resolveOffice,
+      checkedAt: CHECKED_AT,
+    });
+    expect(firstLast.matched).toBe(1);
+    expect(firstLast.facts).toHaveLength(3);
+
+    const hyphenated = balanceFacts({
+      balances: [{ ...BALANCE, filerName: 'Fixture Doe-Person' }],
+      officeholders: [{ ...HOLDER, firstName: 'Fixture', lastName: 'Doe Person' }],
+      resolveOffice,
+      checkedAt: CHECKED_AT,
+    });
+    expect(hyphenated.matched).toBe(1);
+
+    // Ambiguous holders with the same normalized first+last name still publish nothing.
+    const ambiguous = balanceFacts({
+      balances: [{ ...BALANCE, filerName: 'Fixture Person' }],
+      officeholders: [
+        HOLDER,
+        { ...HOLDER, sourceKey: 'zz-fixture-holder-2', firstName: 'FIXTURE', lastName: 'Person' },
+      ],
+      resolveOffice,
+      checkedAt: CHECKED_AT,
+    });
+    expect(ambiguous.matched).toBe(0);
+    expect(ambiguous.ambiguous).toBe(1);
+    expect(ambiguous.facts).toEqual([]);
+  });
+
+  it('skips undated or negative cash balances even if passed directly', () => {
+    const result = balanceFacts({
+      balances: [
+        { ...BALANCE, reportDate: '' },
+        { ...BALANCE, reportDate: '2027-02-30' },
+        { ...BALANCE, endingBalanceCents: -500 },
+      ],
+      officeholders: [HOLDER],
+      resolveOffice,
+      checkedAt: CHECKED_AT,
+    });
+    expect(result.matched).toBe(0);
+    expect(result.facts).toEqual([]);
   });
 });
 

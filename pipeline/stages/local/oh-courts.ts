@@ -1,4 +1,5 @@
 import { nameKey, type BOffice, type BJurisdiction } from '@citizenrun/shared';
+import { resolveDirectoryCheck } from './roster-retention.ts';
 import { OH_COURTS, ohJudge, ohCourtPeriod } from '../../sources/state-local-rosters/oh-courts.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -165,21 +166,17 @@ export function ohSeats(input: Input): RosterHolding[] {
   const { read, now } = input,
     { payload } = read,
     key = OH_COURTS.key;
-  const at = payload.attempted_at?.[key] ?? read.read_at,
-    day = at.slice(0, 10),
+  const check = resolveDirectoryCheck(read, key, now.getTime()),
     today = now.toISOString().slice(0, 10);
   if (
     read.state !== 'OH' ||
     read.source !== 'directories' ||
-    payload.outcomes[key] !== 'ok' ||
-    payload.retained_checks?.[key] !== undefined ||
-    !ohCourtPeriod(day) ||
-    !ohCourtPeriod(today) ||
-    !(Date.parse(at) <= Date.parse(read.read_at)) ||
-    Date.parse(read.read_at) > now.getTime() ||
-    now.getTime() - Date.parse(at) > 7 * 86400000
+    check === null ||
+    !ohCourtPeriod(check.day) ||
+    !ohCourtPeriod(today)
   )
     return [];
+  const { at, day } = check;
   const counties = new Map<string, string>();
   const units = new Map(
     input.units
@@ -233,6 +230,7 @@ export function ohSeats(input: Input): RosterHolding[] {
       if (!row.name) continue;
       out.push({
         kind: 'directory',
+        ...(check.carried ? { carried: true as const } : {}),
         officeKey: r.slug,
         name: row.name,
         first: row.first,

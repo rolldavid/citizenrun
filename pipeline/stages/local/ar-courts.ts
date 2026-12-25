@@ -1,4 +1,5 @@
 import { nameKey, type BOffice } from '@citizenrun/shared';
+import { resolveDirectoryCheck } from './roster-retention.ts';
 import { arCounties } from '../../sources/state-local-rosters/ar.ts';
 import {
   AR_CIRCUITS,
@@ -164,22 +165,19 @@ export function arCircuitSeats(input: Input): RosterHolding[] {
     { key } = AR_CIRCUITS;
   // Full reads carry a single receipt. Incremental reads must supply
   // this source's own timestamp, even when another source just refreshed.
-  const at = payload.attempted_at === undefined ? read.read_at : payload.attempted_at[key];
-  if (!at) return [];
-  const day = at.slice(0, 10),
-    today = now.toISOString().slice(0, 10);
+  const check = resolveDirectoryCheck(read, key, now.getTime(), {
+    requireExplicitAttemptedAt: true,
+  });
+  const today = now.toISOString().slice(0, 10);
   if (
     read.state !== 'AR' ||
     read.source !== 'directories' ||
-    payload.outcomes[key] !== 'ok' ||
-    payload.retained_checks?.[key] !== undefined ||
-    !circuitPeriod(day) ||
-    !circuitPeriod(today) ||
-    !(Date.parse(at) <= Date.parse(read.read_at)) ||
-    Date.parse(read.read_at) > now.getTime() ||
-    now.getTime() - Date.parse(at) > 7 * 86400000
+    check === null ||
+    !circuitPeriod(check.day) ||
+    !circuitPeriod(today)
   )
     return [];
+  const { at, day } = check;
   const rows = payload.rows.filter((r) => r.directory === key);
   // A judge may be repeated by county, never by circuit or division.
   const seatByName = new Map<string, string>(),
@@ -214,6 +212,7 @@ export function arCircuitSeats(input: Input): RosterHolding[] {
       if (!officeKey || !row.name || input.blocked.has(officeKey)) continue;
       result.push({
         kind: 'directory',
+        ...(check.carried ? { carried: true as const } : {}),
         officeKey,
         name: row.name,
         first: row.first,

@@ -12,7 +12,7 @@ import type { RunContext } from '../lib/runner.ts';
 import { rawBodyKey } from './discover.ts';
 import { decodeHtml } from './text-decode.ts';
 import { extractHtmlText } from './text-html.ts';
-import { PdfUnreadable, extractPdfText } from './text-pdf.ts';
+import { PdfUnreadable, extractPdfLines } from './text-pdf.ts';
 import { storeText } from './text-store.ts';
 import { CHUNK_TOKEN_LIMIT, chunkText, windowText } from './window.ts';
 
@@ -61,7 +61,7 @@ export async function pageText(bucket: DataBucket, page: KeptPage): Promise<Page
   }
   let pdf;
   try {
-    pdf = await extractPdfText(bytes);
+    pdf = await extractPdfLines(bytes);
   } catch (error) {
     if (error instanceof PdfUnreadable) {
       return { kind: 'skip', reason: 'pdf_unreadable' };

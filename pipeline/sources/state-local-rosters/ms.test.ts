@@ -181,7 +181,6 @@ it('checks FIPS, county, template, single seat and district identity together ev
   for (const diff of [
     { source_url: MS_DIRECTORY.url + '#page=49' },
     { as_of: '2026-04-30' },
-    { read_on: '2026-12-11' },
     { term_end: '2028' },
     { quote: 'Other county' },
     { seat: 'District 2' },
@@ -190,9 +189,15 @@ it('checks FIPS, county, template, single seat and district identity together ev
     const rows = m.rows.map((r, i) => (i === 1 ? { ...r, ...diff } : r));
     expect(placeDirectoryRows({ ...m, rows }).holdings).toHaveLength(1);
   }
+  expect(
+    placeDirectoryRows({
+      ...m,
+      rows: m.rows.map((r, i) => (i === 1 ? { ...r, read_on: '2026-12-11' } : r)),
+    }).holdings,
+  ).toHaveLength(6);
   expect(placeDirectoryRows({ ...m, refs: [] }).holdings).toEqual([]);
   expect(placeDirectoryRows({ ...m, rows: [...m.rows, ...m.rows] }).holdings).toEqual([]);
-  expect(placeDirectoryRows({ ...m, today: '2027-01-01' }).holdings).toEqual([]);
+  expect(placeDirectoryRows({ ...m, today: '2027-01-01' }).holdings).toHaveLength(6);
   const jan2Rows = msCounty(page(), 'ALCORN COUNTY', 50, '2027-01-02')
     .map(directoryHolderOf)
     .filter((r) => r !== null);
@@ -223,7 +228,7 @@ it('checks FIPS, county, template, single seat and district identity together ev
       checkedAt: '2028-01-03T10:00:00.000Z',
     }).holdings,
   ).toEqual([]);
-  // Within 7 days of read_on, a failed fetch retains prior rows; past 7 days from read_on it expires.
+  // A failed fetch retains prior rows with their original checked_at until term turnover.
   expect(
     placeDirectoryRows({
       ...m,
@@ -231,15 +236,15 @@ it('checks FIPS, county, template, single seat and district identity together ev
       retainedChecks: { [MS_DIRECTORY.key]: checkedAt },
     }).holdings,
   ).toHaveLength(6);
-  expect(
-    placeDirectoryRows({
-      ...m,
-      today: '2026-12-28',
-      checkedAt: '2026-12-28T10:00:00.000Z',
-      outcomes: { [MS_DIRECTORY.key]: 'failed' },
-      retainedChecks: { [MS_DIRECTORY.key]: checkedAt },
-    }).holdings,
-  ).toEqual([]);
+  const retained = placeDirectoryRows({
+    ...m,
+    today: '2026-12-28',
+    checkedAt: '2026-12-28T10:00:00.000Z',
+    outcomes: { [MS_DIRECTORY.key]: 'failed' },
+    retainedChecks: { [MS_DIRECTORY.key]: checkedAt },
+  }).holdings;
+  expect(retained).toHaveLength(6);
+  expect(retained.every((h) => h.carried === true && h.proof.checked_at === checkedAt)).toBe(true);
 });
 it('isolates the terms review to the exact PDF and removes temporary bytes when an edition changes', async () => {
   const { modeRules } = sourceHostRules(await loadSources());

@@ -44,6 +44,87 @@ const PARTY_KINDS: ReadonlySet<ElectionKind> = new Set(['primary', 'primary_runo
 const SINGLE_SEAT_CONTEST_TITLE =
   /\b(?:term\s+commencing|unexpired\s+term|full\s+term\s+commencing)\b/iu;
 
+export type ParsedContestTerm = {
+  readonly kind: 'full' | 'short';
+  readonly years: number | null;
+  readonly start: string | null;
+  readonly end: string | null;
+};
+
+const TERM_NUMBER_WORDS: Readonly<Record<string, number>> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  eight: 8,
+};
+
+const BALLOT_MEASURE_TITLE_RE =
+  /\b(?:tax|levy|bond|question|shall|referendum|amendment|proposition)\b/iu;
+const TERM_YEARS_RE =
+  /\b(\d{1,2}|one|two|three|four|five|six|eight)[- ]*(?:\(\d\)[- ]*)?(?:year|yr)s?\b/iu;
+const SHORT_TERM_RE =
+  /\b(?:unexp\w*|partial|short|remainder|to fill (?:a |the )?vacancy|balance of)\b|\bUTE\b/iu;
+const TERM_END_DATE_RE =
+  /(?:ending|expir\w*|ends|\bUTE)\s*(?:on\s*)?(\d{1,2})[/-](\d{1,2})[/-](\d{4}|\d{2})/iu;
+const TERM_START_DATE_RE =
+  /(?:commencing|beginning|\bFTC)\s*(?:on\s*)?(\d{1,2})[/-](\d{1,2})[/-](\d{4}|\d{2})/iu;
+const FULL_TERM_LABEL_RE = /\bfull\s+term\b/iu;
+
+function parseSlashIsoDate(match: RegExpExecArray | null): string | null {
+  if (!match?.[1] || !match[2] || !match[3]) return null;
+  const month = Number(match[1]);
+  const day = Number(match[2]);
+  const yearRaw = Number(match[3]);
+  const year = match[3].length === 2 ? 2000 + yearRaw : yearRaw;
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() + 1 !== month ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/**
+ * Extracts explicit term metadata printed in a contest title (e.g. `4-YEAR TERM`, `2-YEAR
+ * UNEXPIRED TERM`, `Full Term Commencing 1/1/2026`, `Partial Term Ending 1/1/2027`). Returns
+ * `null` for ballot measures or titles that state no term details; never guesses.
+ */
+export function parseContestTermFromTitle(title: string): ParsedContestTerm | null {
+  if (BALLOT_MEASURE_TITLE_RE.test(title)) return null;
+  const yearsMatch = TERM_YEARS_RE.exec(title);
+  let years: number | null = null;
+  if (yearsMatch?.[1]) {
+    const raw = yearsMatch[1].toLowerCase();
+    years = TERM_NUMBER_WORDS[raw] ?? Number(raw);
+    if (!Number.isInteger(years) || years < 1 || years > 15) return null;
+  }
+  const start = parseSlashIsoDate(TERM_START_DATE_RE.exec(title));
+  const end = parseSlashIsoDate(TERM_END_DATE_RE.exec(title));
+  const isShort = SHORT_TERM_RE.test(title);
+  if (
+    years === null &&
+    start === null &&
+    end === null &&
+    !isShort &&
+    !FULL_TERM_LABEL_RE.test(title)
+  ) {
+    return null;
+  }
+  return {
+    kind: isShort ? 'short' : 'full',
+    years,
+    start,
+    end,
+  };
+}
+
 /**
  * Resolves how many seats a contest fills, without guessing on multi-seat boards:
  * 1. Positive `tally.magnitude` read from the export's vote-for field

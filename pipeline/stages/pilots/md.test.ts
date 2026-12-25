@@ -538,14 +538,16 @@ describe('Maryland, the merged template', () => {
         ],
       ],
     ]);
-    // A circuit judge is elected at the first general election for Congress after the vacancy or
-    // the end of the 15-year term (art. IV, § 5): no source gives the years of a seat, so none has
-    // an election (D-923).
-    for (const office of officesOf(counties, MONTGOMERY).filter(
-      (o) => o.office_type_id === 'trial-judge',
-    )) {
-      expect(electionsOf(counties, office.slug), office.title).toEqual([]);
-    }
+    // Montgomery County circuit judges derive their even-year elections from stored odd term ends
+    // (Md. Const. art. IV, § 5): 2026 and 2032 primary/general (2028 remains held).
+    expect(
+      datesOf(counties, MONTGOMERY, 'Judge of the Circuit Court for Montgomery County'),
+    ).toEqual([
+      ['2026-06-23', 'primary', null],
+      ['2026-11-03', 'general', null],
+      ['2032-04-27', 'primary', null],
+      ['2032-11-02', 'general', null],
+    ]);
     // Baltimore City's charter offices at the presidential elections of 2028 (the 95th day before
     // the 25 April primary is Friday 21 January), its county-level offices in 2026.
     const municipal = capture('municipal/main');

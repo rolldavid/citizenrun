@@ -308,6 +308,45 @@ describe('the AI client', () => {
     expect(body.requests[0]?.params.model).toBe('claude-haiku-5-5');
   });
 
+  it('honors an explicit model override on batch items, requests, and token counts', async () => {
+    const fetch = fakeFetchFrom([
+      'batch-created.json',
+      'message-findings.json',
+      'count-tokens.json',
+    ]);
+    const client = clientWith(fetch);
+    const opusRequest = buildExtractionRequest(SYNTHETIC_PAGE, {
+      model: 'claude-opus-5-6',
+      maxTokens: 4096,
+    });
+    await client.createBatch([
+      { customId: 'a1', request: buildExtractionRequest(SYNTHETIC_PAGE) },
+      { customId: 'a2', request: opusRequest },
+      {
+        customId: 'a3',
+        request: buildExtractionRequest(SYNTHETIC_PAGE),
+        model: 'claude-sonnet-5-6',
+      },
+    ]);
+    const batchBody = bodyOf(fetch, 0) as {
+      requests: { custom_id: string; params: { model: string; max_tokens: number } }[];
+    };
+    expect(
+      batchBody.requests.map((r) => [r.custom_id, r.params.model, r.params.max_tokens]),
+    ).toEqual([
+      ['a1', 'claude-haiku-5-5', 2500],
+      ['a2', 'claude-opus-5-6', 4096],
+      ['a3', 'claude-sonnet-5-6', 2500],
+    ]);
+
+    await client.createMessage(opusRequest, { key: 'opus-msg' });
+    expect(bodyOf(fetch, 1).model).toBe('claude-opus-5-6');
+    expect(bodyOf(fetch, 1).max_tokens).toBe(4096);
+
+    await client.countTokens(opusRequest, { key: 'opus-count' });
+    expect(bodyOf(fetch, 2).model).toBe('claude-opus-5-6');
+  });
+
   it('no identity leaves', async () => {
     const fetch = fakeFetchFrom(['message-findings.json']);
     await clientWith(fetch).createMessage(buildExtractionRequest(SYNTHETIC_PAGE), { key: 'k' });

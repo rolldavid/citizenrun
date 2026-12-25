@@ -36,6 +36,16 @@ export type QueueRef = z.infer<typeof QueueRefSchema>;
 export const QUEUE_PAGE_KINDS = ['site', 'notice', 'calendar', 'roster'] as const;
 export type QueuePageKind = (typeof QUEUE_PAGE_KINDS)[number];
 
+/** Why a queue entry is routed to the escalation model instead of the default model. */
+export const ESCALATION_REASONS = [
+  'pdf_scan',
+  'empty_roster',
+  'grounding_failed',
+  'truncated',
+  'dense_layout',
+] as const;
+export type EscalationReason = (typeof ESCALATION_REASONS)[number];
+
 export const QueueEntrySchema = z.strictObject({
   text_sha256: z.string().regex(/^[0-9a-f]{64}$/),
   pass: z.enum(['A', 'B']),
@@ -53,6 +63,7 @@ export const QueueEntrySchema = z.strictObject({
   page_kind: z.enum(QUEUE_PAGE_KINDS).optional(),
   resubmit: z.literal(true).optional(),
   not_before: IsoDateSchema.optional(),
+  escalate: z.enum(ESCALATION_REASONS).optional(),
 });
 export type QueueEntry = z.infer<typeof QueueEntrySchema>;
 
@@ -207,6 +218,7 @@ export function unionEntries(a: QueueEntry, b: QueueEntry): QueueEntry {
     larger.est_input_tokens + estimateTokens(addedChars(larger, refs, fields)),
   );
   const resubmit = a.resubmit === true || b.resubmit === true;
+  const escalate = a.escalate ?? b.escalate;
   const notBefore =
     a.not_before === undefined
       ? b.not_before
@@ -231,6 +243,7 @@ export function unionEntries(a: QueueEntry, b: QueueEntry): QueueEntry {
     ...(pageKind === undefined ? {} : { page_kind: pageKind }),
     ...(resubmit ? { resubmit: true as const } : {}),
     ...(notBefore === undefined ? {} : { not_before: notBefore }),
+    ...(escalate === undefined ? {} : { escalate }),
   };
 }
 

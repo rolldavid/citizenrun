@@ -20,7 +20,17 @@ const SOURCE_ID: string = 'ri-boe-results';
 export const SOURCE_IDS = [SOURCE_ID] as const;
 
 export const RI_INDEX_URL = 'https://www.ri.gov/election/results/';
+/** The Board of Elections portal heading once an election's results are certified. */
+export const RI_CERTIFIED_LABEL = 'Official results';
 const JSON_BASE = 'https://rigov.s3.amazonaws.com/election/results/';
+
+/** The election page that carries the official/unofficial label for a stored RI data zip URL. */
+export function riElectionPageUrl(storedUrl: string): string | null {
+  const match = /^(https:\/\/www\.ri\.gov\/election\/results\/\d{4}\/[a-z_]+\/)data\//u.exec(
+    storedUrl,
+  );
+  return match?.[1] ?? null;
+}
 /** The oldest election date read (D-1016). */
 const HISTORY_FROM = '2018-01-01';
 
@@ -281,9 +291,8 @@ export const SOURCE: StateResultsSource = {
   state: 'RI',
   status: 'export',
   resolver: 'inventory',
-  // No certified label of the Board is recorded.
-  certifiedLabel: null,
-  parserVersion: 2,
+  certifiedLabel: RI_CERTIFIED_LABEL,
+  parserVersion: 3,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const elections = await runElections(ctx);
@@ -312,6 +321,10 @@ export const SOURCE: StateResultsSource = {
 
   parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
     return readZip(raw);
+  },
+
+  certifiedLabelUrl(stored: StoredExport): string | null {
+    return riElectionPageUrl(stored.url);
   },
 };
 

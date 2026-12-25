@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { kyFact, kySources, kyPeriod } from '../../sources/state-local-rosters/ky.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -54,7 +55,7 @@ export function kentuckySeats(input: {
       row.seat !== null ||
       !kyPeriod(row.read_on) ||
       row.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+      !isRosterReadKept(row.read_on, input.today)
     )
       continue;
     const h = fact.person;

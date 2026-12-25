@@ -182,4 +182,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Georgia Department of Community Affairs', url: 'https://dca.georgia.gov/' },
   { name: 'Georgia Department of Community Affairs', url: 'https://dca.georgia.gov/' },
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
+  { name: 'Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0', url: 'https://opendataworks.org/' },
+  { name: 'U.S. Department of Housing and Urban Development', url: 'https://services.arcgis.com/' },
+  { name: 'Institute of Museum and Library Services', url: 'https://www.imls.gov/' },
 ] as const;

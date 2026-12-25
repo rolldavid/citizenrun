@@ -21,6 +21,8 @@ import {
   placeDirectoryRows,
 } from '../s09-local.ts';
 import { bodyOfficeOf, officeSeatLabel, placeMember } from './bodies.ts';
+import type { BodyOffice } from './bodies.ts';
+import type { DirectoryOfficeRecord } from './directory-match.ts';
 import {
   actionableDirectoryTelemetry,
   canonicalRowOfficerFamily,
@@ -30,6 +32,7 @@ import {
   matchCanonicalRowOfficer,
   matchCountySeatOffice,
   matchDirectoryUnit,
+  matchMayorWithoutSeparateOffice,
   matchPartyOffice,
   matchesCombinedPartyOfficeTitle,
   normalizeExactTitle,
@@ -675,6 +678,102 @@ describe('governing-body role classification and canonical row-officer matching'
         records,
       }),
     ).toBeNull();
+  });
+
+  it('matches Connecticut multi-seat Board of Assessment Appeals, Board of Finance, Constables, and Registrars without routing them to Selectmen', () => {
+    const ctOffices: readonly BodyOffice[] = [
+      {
+        slug: 'ct-andover-selectmen',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-board',
+        seats: 2,
+        label: null,
+      },
+      {
+        slug: 'ct-andover-baa',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        seats: 3,
+        label: null,
+      },
+      {
+        slug: 'ct-andover-bof',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        seats: 7,
+        label: null,
+      },
+      {
+        slug: 'ct-andover-constable',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        seats: 7,
+        label: null,
+      },
+      {
+        slug: 'ct-andover-registrar',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        seats: 2,
+        label: null,
+      },
+    ];
+    const ctRecords = new Map<string, DirectoryOfficeRecord>([
+      ['ct-andover-selectmen', { title: 'Selectman, Andover town', placeholder: false }],
+      [
+        'ct-andover-baa',
+        { title: 'Board of assessment appeals member, Andover town', placeholder: false },
+      ],
+      ['ct-andover-bof', { title: 'Board of finance member, Andover town', placeholder: false }],
+      ['ct-andover-constable', { title: 'Constable, Andover town', placeholder: false }],
+      ['ct-andover-registrar', { title: 'Registrar of voters, Andover town', placeholder: false }],
+    ]);
+
+    // Never route Board of Assessment Appeals onto the general governing board (Selectmen).
+    expect(
+      classifyDirectoryRole({
+        office_title: 'Board of Assessment Appeals Member',
+        body_name: 'Board of Assessment Appeals',
+        role: null,
+      }),
+    ).toBeNull();
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Board of Assessment Appeals Member',
+        seat: null,
+        unitName: 'Andover town',
+        unitOffices: ctOffices,
+        records: ctRecords,
+      }),
+    ).toEqual({ slug: 'ct-andover-baa', seat: null });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Board of Finance Member',
+        seat: null,
+        unitName: 'Andover town',
+        unitOffices: ctOffices,
+        records: ctRecords,
+      }),
+    ).toEqual({ slug: 'ct-andover-bof', seat: null });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Constable',
+        seat: null,
+        unitName: 'Andover town',
+        unitOffices: ctOffices,
+        records: ctRecords,
+      }),
+    ).toEqual({ slug: 'ct-andover-constable', seat: null });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Registrar of Voters',
+        seat: null,
+        unitName: 'Andover town',
+        unitOffices: ctOffices,
+        records: ctRecords,
+      }),
+    ).toEqual({ slug: 'ct-andover-registrar', seat: null });
   });
 
   it('normalizes exact titles and party precinct/ward variants without mixing gendered seats', () => {
@@ -3559,5 +3658,120 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         records,
       }),
     ).toEqual({ slug: 'ia-polk-dem-county-chair', seat: 'Polk County' });
+  });
+
+  it('classifies municipal president and county board chair variants without misrouting unmodeled LA chiefs or parish presidents', () => {
+    expect(
+      classifyDirectoryRole({ office_title: 'President', body_name: null, role: null }, 'city'),
+    ).toBe('mayor');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Village President', body_name: null, role: null },
+        'city',
+      ),
+    ).toBe('mayor');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Mayor-President', body_name: null, role: null },
+        'city',
+      ),
+    ).toBe('mayor');
+    // A board president on a county/school board is NOT classified as mayor.
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'President', body_name: 'Board of Education', role: null },
+        'school_district',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'County Board Chair', body_name: null, role: 'Chair' },
+        'county',
+      ),
+    ).toBe('member');
+
+    // Arizona general-law town without a separate mayor office falls back cleanly to its undivided council.
+    const azCouncil = bodyOfficeOf({
+      slug: 'az-gilbert-council',
+      jurisdiction_key: 'census:040100',
+      office_type_id: 'city-council',
+      seats: 7,
+      title: 'Gilbert town Council',
+      district_key: 'tiger:place:0427400',
+    });
+    const azRecords = new Map([
+      ['az-gilbert-council', { title: 'Gilbert town Council', placeholder: false }],
+    ]);
+    expect(
+      matchMayorWithoutSeparateOffice({
+        role: 'mayor',
+        officeTitle: 'Mayor',
+        bodyOffices: [azCouncil],
+        unitOffices: [azCouncil],
+        records: azRecords,
+      }),
+    ).toEqual({ slug: 'az-gilbert-council', seat: null });
+
+    // When a separate mayor office exists, never fall back to the council.
+    const azMayor = bodyOfficeOf({
+      slug: 'az-phoenix-mayor',
+      jurisdiction_key: 'census:040200',
+      office_type_id: 'mayor',
+      seats: 1,
+      title: 'Phoenix city Mayor',
+      district_key: 'tiger:place:0455000',
+    });
+    expect(
+      matchMayorWithoutSeparateOffice({
+        role: 'mayor',
+        officeTitle: 'Mayor',
+        bodyOffices: [azCouncil],
+        unitOffices: [azCouncil, azMayor],
+        records: new Map([
+          ...azRecords,
+          ['az-phoenix-mayor', { title: 'Phoenix city Mayor', placeholder: false }],
+        ]),
+      }),
+    ).toBeNull();
+
+    // Louisiana police chiefs and parish presidents never misroute when no corresponding office exists.
+    const laParishBody = bodyOfficeOf({
+      slug: 'la-acadia-police-jury',
+      jurisdiction_key: 'census:220001',
+      office_type_id: 'county-commission',
+      seats: 8,
+      title: 'Acadia Parish Governing Body',
+      district_key: 'tiger:county:22001',
+    });
+    const laTownMayor = bodyOfficeOf({
+      slug: 'la-crowley-mayor',
+      jurisdiction_key: 'census:220101',
+      office_type_id: 'mayor',
+      seats: 1,
+      title: 'Crowley city Mayor',
+      district_key: 'tiger:place:2218650',
+    });
+    const laRecords = new Map([
+      ['la-acadia-police-jury', { title: 'Acadia Parish Governing Body', placeholder: false }],
+      ['la-crowley-mayor', { title: 'Crowley city Mayor', placeholder: false }],
+    ]);
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Chief of Police',
+        seat: null,
+        unitName: 'Crowley city',
+        unitOffices: [laTownMayor],
+        records: laRecords,
+      }),
+    ).toBeNull();
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Parish President', body_name: null, role: null },
+        'county',
+      ),
+    ).toBe('executive');
+    expect(placeMember({ role: 'executive', seat: null }, [laParishBody], [laParishBody])).toEqual({
+      listed: 'no_office',
+    });
   });
 });

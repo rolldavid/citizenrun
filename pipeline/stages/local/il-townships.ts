@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import {
   illinoisTownships,
@@ -138,7 +139,7 @@ export function illinoisTownSeats(input: {
       proof.holder.middle !== row.middle ||
       proof.holder.suffix !== row.suffix ||
       row.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+      !isRosterReadKept(row.read_on, input.today)
     ) {
       invalid.add(target);
       continue;

@@ -50,6 +50,10 @@ type RawCandidate = {
   readonly PARTY_ABBREV?: string;
   readonly TOTAL?: number | string;
   readonly TOTAL_VOTES?: number | string;
+  readonly isWinner?: boolean | string;
+  readonly IsWinner?: boolean | string;
+  readonly IS_WINNER?: boolean | string;
+  readonly Winner?: boolean | string;
 };
 
 type RawRace = {
@@ -232,6 +236,20 @@ function parseSeats(value: number | string | undefined): number | null {
   return n > 0 ? n : null;
 }
 
+function parseIsWinner(candidate: RawCandidate): boolean | undefined {
+  const raw = candidate.isWinner ?? candidate.IsWinner ?? candidate.IS_WINNER ?? candidate.Winner;
+  if (typeof raw === 'boolean') return raw;
+  if (typeof raw !== 'string') return undefined;
+  const norm = cleanCell(raw).toLowerCase();
+  if (norm === 't' || norm === 'y' || norm === 'yes' || norm === 'true' || norm === '1') {
+    return true;
+  }
+  if (norm === 'f' || norm === 'n' || norm === 'no' || norm === 'false' || norm === '0') {
+    return false;
+  }
+  return undefined;
+}
+
 function writeInName(choice: string): string | null {
   return NAMED_WRITE_IN.exec(choice.trim())?.[1]?.trim() ?? null;
 }
@@ -320,6 +338,7 @@ export function parseInCategoryJson(
           votes: parseVoteCount(candidate.TOTAL ?? candidate.TOTAL_VOTES),
           place: singleCounty,
           magnitude,
+          isWinner: parseIsWinner(candidate),
         });
       }
       for (const acc of byParty.values()) {
@@ -344,6 +363,7 @@ export function parseInCategoryJson(
           votes: parseVoteCount(candidate.TOTAL ?? candidate.TOTAL_VOTES),
           place: singleCounty,
           magnitude,
+          isWinner: parseIsWinner(candidate),
         });
       }
       const built = acc.tally(SOURCE_ID, singleCounty);

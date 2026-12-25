@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey, type BOffice, type BJurisdiction } from '@citizenrun/shared';
 import {
   ndOfficer,
@@ -97,7 +98,7 @@ export function ndSeats(input: {
       row.body_page !== null ||
       !ndPeriod(row.read_on) ||
       row.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+      !isRosterReadKept(row.read_on, input.today)
     )
       continue;
     const title = row.office_title;

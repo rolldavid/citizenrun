@@ -77,6 +77,8 @@ export const KY_MUNI_URBAN_COUNTY = 'ky_muni_urban_county';
 export const KY_MUNI_PARTISAN = 'ky_muni_partisan';
 /** A nonpartisan city office: the nominating petition, filed by the primary's deadline. */
 export const KY_MUNI_NONPARTISAN = 'ky_muni_nonpartisan';
+/** A nonpartisan city office whose city waives the primary (KRS 83A.045(2)(b)): filed by early June. */
+export const KY_MUNI_NONPARTISAN_NO_PRIMARY = 'ky_muni_nonpartisan_no_primary';
 /** The urban county government's offices: no filing rule read on a government host. */
 export const KY_MUNI_URBAN_COUNTY_FILING = 'ky_muni_urban_county_filing';
 
@@ -99,6 +101,8 @@ type CycleRule = {
   readonly primaryFilingOverride: IsoDate | null;
   /** The deadline of independent candidates. */
   readonly juneFiling: Citation;
+  /** The deadline of nonpartisan city candidates whose city waives the primary (KRS 83A.045(2)(b)). */
+  readonly nonpartisanNoPrimaryFiling: Citation;
   readonly closingHour: Citation;
   readonly whereToFile: Citation;
   readonly nonpartisanSignatures: Citation;
@@ -149,6 +153,7 @@ function cycleRule(
       primaryFiling: at('KRS 83A.045(1)(a) and (2)(a)', quotes.primaryFiling),
       primaryFilingOverride,
       juneFiling: at('KRS 83A.045(1)(b)', quotes.juneFiling),
+      nonpartisanNoPrimaryFiling: at('KRS 83A.045(2)(b)', quotes.juneFiling),
       closingHour: cite('KRS 83A.045(1)(a)', KRS_83A_045, CLOSING_HOUR, from, to),
       whereToFile: cite('KRS 83A.045(1)(a)', KRS_83A_045, WHERE_TO_FILE, from, to),
       nonpartisanSignatures: cite('KRS 83A.170(3)', KRS_83A_170, NONPARTISAN_SIGNATURES, from, to),
@@ -379,7 +384,11 @@ function filingTracks(
   if (office.trackSet === KY_MUNI_URBAN_COUNTY_FILING) {
     return [];
   }
-  if (office.trackSet !== KY_MUNI_PARTISAN && office.trackSet !== KY_MUNI_NONPARTISAN) {
+  if (
+    office.trackSet !== KY_MUNI_PARTISAN &&
+    office.trackSet !== KY_MUNI_NONPARTISAN &&
+    office.trackSet !== KY_MUNI_NONPARTISAN_NO_PRIMARY
+  ) {
     throw new RangeError(`ky municipal: unknown track set ${office.trackSet}`);
   }
   const year = Number(contest.date.slice(0, 4));
@@ -397,6 +406,23 @@ function filingTracks(
         year,
         rule,
         primaryClose(year, rule),
+        computed({ kind: 'fixed', count: 2 }, rule.nonpartisanSignatures),
+      ),
+    ];
+  }
+  if (office.trackSet === KY_MUNI_NONPARTISAN_NO_PRIMARY) {
+    if (contest.kind !== 'general' || contest.date !== novemberElectionDay(year)) {
+      return [];
+    }
+    return [
+      track(
+        'nonpartisan',
+        year,
+        rule,
+        computed(
+          roll(juneFilingDeadline(year), 'next_business_day', holidays(year)),
+          rule.nonpartisanNoPrimaryFiling,
+        ),
         computed({ kind: 'fixed', count: 2 }, rule.nonpartisanSignatures),
       ),
     ];
@@ -474,7 +500,12 @@ function runPlan(
 export const kyMunicipalPart: StateRulesPart = {
   family: 'municipal',
   schedules: [KY_MUNI_BIENNIAL, KY_MUNI_QUADRENNIAL, KY_MUNI_METRO, KY_MUNI_URBAN_COUNTY],
-  trackSets: [KY_MUNI_PARTISAN, KY_MUNI_NONPARTISAN, KY_MUNI_URBAN_COUNTY_FILING],
+  trackSets: [
+    KY_MUNI_PARTISAN,
+    KY_MUNI_NONPARTISAN,
+    KY_MUNI_NONPARTISAN_NO_PRIMARY,
+    KY_MUNI_URBAN_COUNTY_FILING,
+  ],
   runPlanOfficeTypes: [...KY_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,

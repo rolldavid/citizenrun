@@ -5,6 +5,8 @@ import { BucketKeyError, bucketKeys } from '../lib/bucket.ts';
 import { ForbiddenHostError } from '../lib/fetch/fetcher.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
 import { isSuspiciousDomain } from './domain-guard.ts';
+import { isKnownParkedHost, resolveWebsiteHygiene } from './website-hygiene.ts';
+import type { WebsiteHygieneLookup } from './website-hygiene.ts';
 
 export const SOURCE_IDS = ['unit-websites'] as const;
 
@@ -55,7 +57,7 @@ export function websiteRequestUrl(webAddress: string): string | null {
     if (url.protocol !== 'https:' && url.protocol !== 'http:') {
       return null;
     }
-    if (isSuspiciousDomain(url.hostname)) {
+    if (isSuspiciousDomain(url.hostname) || isKnownParkedHost(url.hostname)) {
       return null;
     }
     return fetchableHost(url.hostname) ? url.href : null;
@@ -110,7 +112,7 @@ export async function validateWebsite(
         return { kind: 'invalid' };
       }
       const final = new URL(result.finalUrl);
-      if (isSuspiciousDomain(final.hostname)) {
+      if (isSuspiciousDomain(final.hostname) || isKnownParkedHost(final.hostname)) {
         return { kind: 'invalid' };
       }
       const website = `${final.origin}${final.pathname}`;
@@ -143,4 +145,31 @@ export function websiteOutcome(verdict: WebsiteVerdict, previous: string | null)
     case 'unchecked':
       return { website: previous, counter: 'website_unchecked', kept: previous !== null };
   }
+}
+
+export type WebsiteHygieneVerdict = WebsiteVerdict & {
+  /** True when a parked or hijacked listed host was cleared and should enter discovery in the same run. */
+  readonly needsDiscovery?: boolean;
+  /** Applied URL hygiene substitution, if any. */
+  readonly hygieneAction?: 'replace_gov' | 'replace_moved' | 'clear_parked';
+};
+
+/**
+ * Applies verified website-hygiene rules (`.gov` replacements for parked domains, verified moved
+ * forwarding targets, and parked/hijacked domain clearing) before running `validateWebsite`.
+ * A cleared parked host returns `invalid` with `needsDiscovery: true` without making a request.
+ */
+export async function validateWebsiteWithHygiene(
+  fetcher: Fetcher,
+  input: WebsiteHygieneLookup,
+  state: string,
+): Promise<WebsiteHygieneVerdict> {
+  const resolution = resolveWebsiteHygiene({ ...input, state: input.state ?? state });
+  if (resolution.action === 'clear_parked') {
+    return { kind: 'invalid', needsDiscovery: true, hygieneAction: 'clear_parked' };
+  }
+  const targetUrl = resolution.url;
+  const verdict = await validateWebsite(fetcher, targetUrl, state);
+  if (resolution.action === 'keep') return verdict;
+  return { ...verdict, hygieneAction: resolution.action };
 }

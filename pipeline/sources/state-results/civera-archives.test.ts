@@ -235,12 +235,20 @@ describe('civera-archives', () => {
       );
     });
 
-    it('contains only verified public county/city archives with zero staging hosts', () => {
-      expect(CIVERA_PUBLIC_ARCHIVES.length).toBe(31);
+    it('contains only verified public county/city/territory archives with zero staging hosts', () => {
+      expect(CIVERA_PUBLIC_ARCHIVES.length).toBe(32);
       const v2Count = CIVERA_PUBLIC_ARCHIVES.filter((a) => a.version === 'v2').length;
       const v1Count = CIVERA_PUBLIC_ARCHIVES.filter((a) => a.version === 'v1').length;
-      expect(v2Count).toBe(21);
+      expect(v2Count).toBe(22);
       expect(v1Count).toBe(10);
+
+      const vi = CIVERA_PUBLIC_ARCHIVES.find((a) => a.state === 'VI');
+      expect(vi).toMatchObject({
+        tenant: 'vivote',
+        host: 'electionarchive.vivote.gov',
+        version: 'v2',
+        historyFrom: '2010-01-01',
+      });
 
       for (const archive of CIVERA_PUBLIC_ARCHIVES) {
         expect(isStagingCiveraHost(archive.host)).toBe(false);

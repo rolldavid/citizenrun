@@ -537,8 +537,9 @@ describe('Illinois local officers', () => {
       proof: { source_url: IL_UNITS, checked_at: at },
     });
     expect(illinoisHoldings(state, lookup, at, at, new Set(['il-supervisor']))).toHaveLength(1);
+    // Past day 7 within the active Illinois period stays carried with its original checked_at.
     expect(illinoisHoldings(state, lookup, at, '2026-12-28T00:00:00.000Z', new Set())).toHaveLength(
-      0,
+      2,
     );
     expect(
       illinoisHoldings(state, lookup, at, '2026-12-21T00:00:00.000Z', new Set())[0]?.carried,

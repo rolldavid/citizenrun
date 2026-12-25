@@ -65,7 +65,7 @@ statewide:
       period: 'year'
       source_url: 'https://www.capitol.tn.gov/Bills/114/Fiscal/SB2329.pdf'
       quote: 'Associate Justices of the Supreme Court ,756 ,888 ,578 ,738 4 ,688'
-      citation: 'Tennessee General Assembly Fiscal Review Committee, SB 2329 / HB 2494 Fiscal Note (March 8, 2026), Associate Justice salary as of Feb. 21, 2026 (Tenn. Code Ann. § 8-23-103; excludes Chief Justice ,760)'
+      citation: 'Tennessee General Assembly Fiscal Review Committee, SB 2329 / HB 2494 Fiscal Note (March 8, 2026), Associate Justice salary as of Feb. 21, 2026 (Tenn. Code Ann. § 8-23-103; excludes Chief Justice $239,760)'
     pay_range: null
     benefits: null
     eligibility:

@@ -180,7 +180,8 @@ describe('West Virginia judiciary county directory', () => {
     expect(wvSeats({ ...input, refs: [{ ...mag, county_geoid: '54069' }] })).toEqual([]);
     expect(wvSeats({ ...input, refs: [ref, ref] })).toEqual([]);
     expect(wvSeats({ ...input, blocked: new Set([bench.slug, circuit.slug]) })).toEqual([]);
-    expect(wvSeats({ ...input, now: new Date('2026-12-29T00:00:00.000Z') })).toEqual([]);
+    // Past day 7 stays preserved within the active period; failed read without retained_checks fails closed.
+    expect(wvSeats({ ...input, now: new Date('2026-12-29T00:00:00.000Z') })).toHaveLength(4);
     expect(
       wvSeats({
         ...input,

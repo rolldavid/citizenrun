@@ -689,12 +689,14 @@ describe('statuteApplies', () => {
  * canonical JSON of each pilot's offices, captured from the code of the previous commit with the
  * same inputs, today and now. Texas's was captured again from its family folder once its office
  * families were added and its party primaries came to elect outright, and again once its counties
- * template named its criminal district attorneys, county attorneys and county surveyors.
+ * template named its criminal district attorneys, county attorneys and county surveyors. North
+ * Carolina's was captured again after its district attorneys gained G.S. 163-1(a) term starts and
+ * updated G.S. 7A-61 quotes.
  */
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
   la: [laRules, 80, 'fa1894c8f9baf81bdcda200cbfcec7bd3c2ffa7aec6c0ac5176756006a87eec8'],
   va: [vaRules, 45, 'fe4605151073a06611d7a9f610c794cb4e62c271d43aa026de20994381bc3925'],
-  nc: [ncRules, 38, '5234428b2682e0e16f2bef38d067ebde0f715e624df4e2fa92e958191320a948'],
+  nc: [ncRules, 38, '9b876adef0668a7ced715aa01c757899a3157920db8ab9c1715d0742df125194'],
   tx: [txRules, 329, '210c00a03f48308a3f34dbfe4553289548a3730d9cd9825c3a4b7d76037ee16f'],
   wa: [waRules, 150, '139a4f71351b26f3ea50d7960d5f049df424e459eadc2783b19531950748ec48'],
 };

@@ -6,7 +6,8 @@ import { runStateRulesSuite } from '../testing/check-fixtures.ts';
 import type { FilerDeclaration, NewRegime, RuleDeclaration } from '../testing/check-fixtures.ts';
 import { classifyTurnout } from '../turnout.ts';
 import type { IsoDate, OfficeRef } from '../types.ts';
-import { laRules } from './la.ts';
+import { deriveLaElectionFromTermEnd, laRules } from './la.ts';
+import { LA_MUNICIPAL_REGISTER_CYCLES } from './la.municipal-cycles.ts';
 import {
   PROBE_CYCLES,
   contestsByYear,
@@ -136,6 +137,11 @@ const OFFICES_BY_SCHEDULE: Readonly<Record<string, OfficeRef>> = {
   la_municipal_spring: office('city-council', 'la_municipal_spring', 'la_qualifying', {
     jurisdictionKind: 'city',
     population: 12_000,
+  }),
+  la_municipal_register: office('mayor', 'la_municipal_register', 'la_qualifying', {
+    jurisdictionKind: 'city',
+    jurisdictionKey: 'tiger:place:2218125',
+    population: 11_564,
   }),
   la_orleans_odd_year: office('city-council', 'la_orleans_odd_year', 'la_qualifying', {
     jurisdictionKind: 'city',
@@ -658,5 +664,68 @@ describe('Louisiana statutory qualifying fee evidence', () => {
       );
       expect(track?.whereToFile?.citation.citation).toBe('R.S. 18:446(A)');
     }
+  });
+});
+
+describe('Louisiana register-verified municipal and parish schedules', () => {
+  it('derives election season and year from register term ends without assuming unverified 2030 dates', () => {
+    expect(deriveLaElectionFromTermEnd('2027-06-30')).toEqual({ year: 2027, season: 'spring' });
+    expect(deriveLaElectionFromTermEnd('2027-07-05')).toEqual({ year: 2027, season: 'spring' });
+    expect(deriveLaElectionFromTermEnd('2028-01-09')).toEqual({ year: 2027, season: 'fall' });
+    expect(deriveLaElectionFromTermEnd('2028-12-31')).toEqual({ year: 2028, season: 'fall' });
+    // Expired 2026 terms (including Jan 2027 holdovers) are held instead of assuming 2030.
+    expect(deriveLaElectionFromTermEnd('2026-12-31')).toBeNull();
+    expect(deriveLaElectionFromTermEnd('2027-01-01')).toBeNull();
+    expect(deriveLaElectionFromTermEnd('2027-01-10')).toBeNull();
+  });
+
+  it('schedules all 6 April 17, 2027 towns with January 13-15 qualifying and holds assumed 2030 towns', () => {
+    expect(LA_MUNICIPAL_REGISTER_CYCLES.size).toBe(283);
+    const april2027Towns = [
+      'census:166125', // Covington
+      'census:217916', // Creola
+      'census:127833', // Jean Lafitte
+      'census:105752', // Jeanerette
+      'census:166069', // St. Gabriel
+      'census:193428', // Sun
+    ];
+    for (const unitKey of april2027Towns) {
+      const mayor = office('mayor', 'la_municipal_register', 'la_qualifying', {
+        jurisdictionKind: 'city',
+        jurisdictionKey: unitKey,
+        templateKey: 'municipal-mayor',
+      });
+      const contests = laRules.contests({ office: mayor, year: 2027 });
+      expect(
+        contests.map((c) => [c.date, c.kind, c.electsOutright]),
+        unitKey,
+      ).toEqual([
+        ['2027-04-17', 'primary', true],
+        ['2027-05-29', 'general', false],
+      ]);
+      const primary = contests[0];
+      if (!primary) throw new Error('missing primary');
+      const [track] = laRules.filingTracks({ office: mayor, contest: primary });
+      expect(
+        [track?.opensOn?.value, track?.closesOn.value, track?.closesTime?.value],
+        unitKey,
+      ).toEqual(['2027-01-13', '2027-01-15', '16:30']);
+      // Does not project unverified 2031 dates past the register term end.
+      expect(laRules.contests({ office: mayor, year: 2031 }), unitKey).toEqual([]);
+    }
+    // Creola council has mixed term ends in the register and stays held.
+    const creolaCouncil = office('city-council', 'la_municipal_register', 'la_qualifying', {
+      jurisdictionKind: 'city',
+      jurisdictionKey: 'census:217916',
+      templateKey: 'municipal-governing-body',
+    });
+    expect(laRules.contests({ office: creolaCouncil, year: 2027 })).toEqual([]);
+    // Zachary's term ended with the Nov 2026 vote and stays held (no assumed 2030).
+    const zacharyMayor = office('mayor', 'la_municipal_register', 'la_qualifying', {
+      jurisdictionKind: 'city',
+      jurisdictionKey: 'census:166055',
+      templateKey: 'municipal-mayor',
+    });
+    expect(laRules.contests({ office: zacharyMayor, year: 2030 })).toEqual([]);
   });
 });

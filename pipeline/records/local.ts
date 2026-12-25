@@ -403,20 +403,34 @@ async function deriveBody(
   for (const link of reviewedPriorOffice(files.priorOffice)) {
     if (link.body === body.key) allowed.add(link.person);
   }
-  // (e) member votes through the state's alias table only
+  // (e) member votes through the state's alias table or unique current holder name match
   const slug = client.client;
   const kept = new Set(rows.rollCalls.map((row) => row.source_key));
+  const rollCallDate = new Map(rows.rollCalls.map((row) => [row.source_key, row.vote_date]));
   const rollCallKeyOf = (itemId: string): string | null => {
     const key = localRollCallKey(slug, itemId);
     return kept.has(key) ? key : null;
   };
+  const voteDateOf = (itemId: string): string | null => {
+    const key = localRollCallKey(slug, itemId);
+    return rollCallDate.get(key) ?? null;
+  };
   const aliases = body.state === null ? null : (files.aliases.get(body.state) ?? null);
+  const bodyHolders = [...holders.entries()].map(([person, office]) => ({
+    person,
+    name: people.nameOf(person),
+    lastName: people.lastNameOf(person),
+    since: people.currentSince(person, office),
+  }));
   const linked = linkLocalVotes({
     bodyKey: body.key,
     votes: run.snapshot.votes,
     rollCallKeyOf,
     aliases,
     allowed,
+    holders: bodyHolders,
+    voteDateOf,
+    today: ctx.today,
   });
   addCounts(counts, linked.counts);
   // (f) service re-keyed from source name to person
@@ -579,6 +593,29 @@ async function bodyResult(
       counts,
     };
   }
+  const hasPreviousData =
+    prior.rollCalls.length > 0 ||
+    prior.memberVotes.length > 0 ||
+    prior.service.length > 0 ||
+    prior.measures.length > 0;
+  const kept = previous?.output?.bodyStatus.find((row) => row.body_key === body.key);
+  const carryPrevious = (reason: NonNullable<LocalBodyStatusRow['reason']>): BodyResult => {
+    ctx.log.warn('records_local.carried_on_failure', {
+      bodyKey: body.key,
+      client: slug,
+      reason,
+      rollCalls: prior.rollCalls.length,
+    });
+    return {
+      body,
+      status: kept ?? statusRow(body, slug, run.state, { status: 'ok' }, run.counts, []),
+      rows: prior,
+      snapshot: run.snapshot,
+      stateObjects: null,
+      clientState: run.state,
+      counts: { ...run.counts, carried_on_failure: 1 },
+    };
+  };
   const failed = (reason: NonNullable<LocalBodyStatusRow['reason']>): BodyResult => ({
     body,
     status: statusRow(body, slug, run.state, { status: 'failed', reason }, run.counts, []),
@@ -590,15 +627,20 @@ async function bodyResult(
     counts: run.counts,
   });
   if (run.status === 'failed') {
-    return failed(run.reason ?? 'adapter_error');
+    const reason = run.reason ?? 'adapter_error';
+    if (hasPreviousData && kept?.status === 'ok') return carryPrevious(reason);
+    return failed(reason);
   }
   if (!run.headCompleted) {
     const processed = run.state.processed_on;
-    if (processed === null || processed < addDays(ctx.today, -LOCAL_REFRESH_MAX_DAYS)) {
+    if (processed === null) {
+      return failed('not_refreshed');
+    }
+    if (processed < addDays(ctx.today, -LOCAL_REFRESH_MAX_DAYS)) {
+      if (hasPreviousData && kept?.status === 'ok') return carryPrevious('not_refreshed');
       return failed('not_refreshed');
     }
     // Refreshed recently enough: the previous status and rows are kept unchanged.
-    const kept = previous?.output?.bodyStatus.find((row) => row.body_key === body.key);
     return {
       body,
       status: kept ?? statusRow(body, slug, run.state, { status: 'ok' }, run.counts, []),

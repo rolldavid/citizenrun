@@ -2,7 +2,13 @@
 // `ai-ledger/<yyyy-mm>/pipeline/<run id>.json`, the month total and the stopped file. A settle is
 // written into the month of its reservation, so a run may write one object per month.
 import { fileGroups } from './parallel-files.ts';
-import { LedgerObjectSchema, monthState, shareMicroUsd } from '@citizenrun/ai';
+import {
+  ESCALATION_DAILY_BUDGET_USD,
+  ESCALATION_MONTHLY_BUDGET_USD,
+  LedgerObjectSchema,
+  monthState,
+  shareMicroUsd,
+} from '@citizenrun/ai';
 import type { LedgerLine, LedgerObject } from '@citizenrun/ai';
 import {
   AiDonorsTotalSchema,
@@ -109,6 +115,16 @@ export function donorsCapOf(env: PipelineEnv): number | null {
 export function summariesCapOf(env: PipelineEnv): number | null {
   const budget = env.AI_SUMMARY_BUDGET_USD ?? null;
   return budget === null ? null : shareMicroUsd(budget);
+}
+
+/** The monthly `escalation` sub-cap in micro-USD. */
+export function escalationMonthlyCapOf(budgetUsd: number = ESCALATION_MONTHLY_BUDGET_USD): number {
+  return shareMicroUsd(budgetUsd);
+}
+
+/** The rolling daily `escalation` sub-cap in micro-USD. */
+export function escalationDailyCapOf(budgetUsd: number = ESCALATION_DAILY_BUDGET_USD): number {
+  return shareMicroUsd(budgetUsd);
 }
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;

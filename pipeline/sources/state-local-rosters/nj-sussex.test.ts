@@ -167,10 +167,10 @@ describe('Sussex clerk district pairs', () => {
     expect(placeDirectoryRows(input).holdings).toMatchObject([
       { officeKey: 'sussex-0', since: null, termEnd: null, rosterParty: 'democratic' },
     ]);
+    expect(placeDirectoryRows({ ...input, today: '2026-12-30' }).holdings).toHaveLength(1);
     for (const change of [
       { refs: refs.slice(1) },
       { rows: [saved, saved] },
-      { today: '2026-12-30' },
       { outcomes: { [SUSSEX_COMMITTEE.key]: 'refused' } },
       { rows: [{ ...saved, as_of: '2026-05-18' }] },
       { rows: [{ ...saved, body_page: SUSSEX_2026.republican }] },

@@ -218,6 +218,7 @@ describe('Connecticut municipal family', () => {
     // years), 9-190 and 9-190a (two registrars for two years); § 9-187(a)'s two-year default term.
     expect(rows(ANDOVER)).toEqual([
       ['Board of assessment appeals member, Andover town', 'township-officer', 3, 4, false],
+      ['Board of finance member, Andover town', 'township-officer', 6, 6, false],
       ['Collector of taxes, Andover town', 'township-officer', 1, null, false],
       ['First selectman, Andover town', 'township-board', 1, 2, false],
       ['Registrar of voters, Andover town', 'township-officer', 2, 2, false],
@@ -231,6 +232,7 @@ describe('Connecticut municipal family', () => {
     // § 9-188: "not more than six other selectmen", a number each town sets.
     expect(rows(GLASTONBURY).map((r) => r[0])).toEqual([
       'Board of assessment appeals member, Glastonbury town',
+      'Board of finance member, Glastonbury town',
       'Collector of taxes, Glastonbury town',
       'First selectman, Glastonbury town',
       'Registrar of voters, Glastonbury town',
@@ -301,7 +303,9 @@ describe('Connecticut municipal family', () => {
     // state election (§ 9-164f).
     expect(rows(UNION).map((r) => r[0])).toEqual([
       'Board of assessment appeals member, Union town',
+      'Board of finance member, Union town',
       'Collector of taxes, Union town',
+      'Constable, Union town',
       'First selectman, Union town',
       'Registrar of voters, Union town',
       'Selectman, Union town',
@@ -331,7 +335,9 @@ describe('Connecticut municipal family', () => {
         });
       expect(Object.fromEntries(rows)).toEqual({
         'Board of assessment appeals member': [['assessment-appeals', 3, 'chap_203.htm']],
+        'Board of finance member': [['property-tax-levy', 2, 'chap_106.htm']],
         'Collector of taxes': [['property-tax-levy', 1, 'chap_204.htm']],
+        ...(key === UNION ? { Constable: [] } : {}),
         'Registrar of voters': [
           ['election-administration', 3, 'chap_146.htm'],
           ['poll-worker-appointments', 3, 'chap_146.htm'],
@@ -613,6 +619,10 @@ const CITED: Record<string, Cited[]> = {
   'union-tax-collector': [['property-tax-levy', 1, CHAP('204'), 'Conn. Gen. Stat. § 12-130(a)']],
   'union-board-of-assessment-appeals': ASSESSMENT_APPEALS,
   'town-registrars': TOWN_REGISTRAR_POWERS,
+  'town-board-of-finance': [['property-tax-levy', 2, CHAP('106'), 'Conn. Gen. Stat. § 7-344']],
+  'union-board-of-finance': [['property-tax-levy', 2, CHAP('106'), 'Conn. Gen. Stat. § 7-344']],
+  'town-constables': [],
+  'union-constables': [],
 };
 
 describe('Connecticut statute pass, municipal', () => {
@@ -958,6 +968,10 @@ describe('Connecticut statute pass, municipal', () => {
       'union-treasurer': MAY_TOWN,
       'union-tax-collector': MAY_TOWN,
       'union-board-of-assessment-appeals': MAY_TOWN,
+      'town-board-of-finance': MUNI_WINDOW_TERM,
+      'union-board-of-finance': MAY_TOWN,
+      'town-constables': MUNI_WINDOW_TERM,
+      'union-constables': MAY_TOWN,
     };
     // November town officers carry the 0-to-70-day window of § 9-187a; registrars carry the exact
     // Wednesday after the first Monday in January (§ 9-190a).
@@ -986,6 +1000,7 @@ describe('Connecticut statute pass, municipal', () => {
         .sort((a, b) => a[0].localeCompare(b[0]));
     expect(officers(ANDOVER)).toEqual([
       ['Board of assessment appeals member, Andover town', 3],
+      ['Board of finance member, Andover town', 6],
       ['Collector of taxes, Andover town', 1],
       ['Registrar of voters, Andover town', 2],
       ['Town clerk, Andover town', 1],
@@ -993,7 +1008,9 @@ describe('Connecticut statute pass, municipal', () => {
     ]);
     expect(officers(UNION)).toEqual([
       ['Board of assessment appeals member, Union town', 3],
+      ['Board of finance member, Union town', 6],
       ['Collector of taxes, Union town', 1],
+      ['Constable, Union town', 7],
       ['Registrar of voters, Union town', 2],
       ['Town clerk, Union town', 1],
       ['Town treasurer, Union town', 1],

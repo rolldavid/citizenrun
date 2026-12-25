@@ -34,9 +34,19 @@ import type {
   TrackOut,
 } from '../../types.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
+import { TX_ISD_SCHEDULES, deriveTxSchoolBoardSchedule } from './isd-schedules.ts';
+
+export { TX_ISD_SCHEDULES, deriveTxSchoolBoardSchedule };
+export type {
+  TxSchoolBoardSchedule,
+  TxSchoolElectionMonth,
+  TxSchoolTermRecord,
+} from './isd-schedules.ts';
 
 /** The State Board of Education districts: each party's primary and runoff, then the general. */
 export const TX_SCHOOL_SBOE = 'tx_school_sboe';
+/** Independent school district boards with AskTED-derived uniform May or November election dates. */
+export const TX_SCHOOL_ISD = 'tx_school_isd';
 /** A State Board of Education candidate: the party primary application or an independent's declaration and petition. */
 export const TX_SCHOOL_SBOE_PARTISAN = 'tx_school_sboe_partisan';
 
@@ -65,6 +75,24 @@ const GENERAL_ELECTION = cite(
   CH41,
   'The general election for state and county officers shall be held on the first Tuesday after the first Monday in November in even-numbered years.',
   '1986-01-01',
+);
+const MAY_ODD = cite(
+  'Tex. Elec. Code § 41.001(a)(1)',
+  CH41,
+  '(1) the first Saturday in May in an odd-numbered year;',
+  '2021-09-01',
+);
+const MAY_EVEN = cite(
+  'Tex. Elec. Code § 41.001(a)(2)',
+  CH41,
+  '(2) the first Saturday in May in an even-numbered year, for an election held by a political subdivision other than a county, or ordered by the governor; or',
+  '2021-09-01',
+);
+const NOVEMBER_UNIFORM = cite(
+  'Tex. Elec. Code § 41.001(a)(3)',
+  CH41,
+  '(3) the first Tuesday after the first Monday in November.',
+  '2021-09-01',
 );
 const PRIMARY_DATE = cite(
   'Tex. Elec. Code § 41.007(a)',
@@ -185,6 +213,21 @@ function sboeContests(office: OfficeRef, year: number): readonly ContestOut[] {
     : [];
 }
 
+function isdContests(office: OfficeRef, year: number): readonly ContestOut[] {
+  if (office.jurisdictionKey == null) {
+    return [];
+  }
+  const schedule = TX_ISD_SCHEDULES.get(office.jurisdictionKey);
+  if (schedule === undefined || !schedule.years.includes(year)) {
+    return [];
+  }
+  if (schedule.month === 'May') {
+    const date = nthWeekdayOfMonth(year, 5, SATURDAY, 1);
+    return [contest(date, 'general', null, year % 2 === 1 ? MAY_ODD : MAY_EVEN)];
+  }
+  return [contest(novemberElectionDay(year), 'general', null, NOVEMBER_UNIFORM)];
+}
+
 function contests(input: {
   readonly office: OfficeRef;
   readonly year: number;
@@ -192,6 +235,8 @@ function contests(input: {
   switch (input.office.schedule) {
     case TX_SCHOOL_SBOE:
       return sboeContests(input.office, input.year);
+    case TX_SCHOOL_ISD:
+      return isdContests(input.office, input.year);
     default:
       throw new RangeError(`tx schools: unknown schedule ${input.office.schedule}`);
   }
@@ -421,10 +466,34 @@ const STATE_CANVASS_GENERAL_DAY = cite(
   '2019-09-01',
 );
 
+const LOCAL_CANVASS = cite(
+  'Tex. Elec. Code § 67.003(b)',
+  CH67,
+  "(b) Except as provided by Subsection (c), each local canvassing authority shall convene to conduct the local canvass at the time set by the canvassing authority's presiding officer not later than the 11th day after election day",
+  '2017-09-01',
+);
+const LOCAL_CANVASS_GENERAL_DAY = cite(
+  'Tex. Elec. Code § 67.003(c)',
+  CH67,
+  '(c) In an election described by Section 65.051(a-1), the time for the local canvass may be set not later than the 14th day after election day.',
+  '2017-09-01',
+);
+
 function certificationDate(
   input: { readonly office: OfficeRef; readonly contest: ContestRef },
   holidays: StateHolidays,
 ): Computed<IsoDate> | null {
+  if (input.office.schedule === TX_SCHOOL_ISD) {
+    if (input.contest.kind !== 'general') {
+      return null;
+    }
+    const year = yearOf(input.contest.date);
+    const evenNov = year % 2 === 0 && input.contest.date === novemberElectionDay(year);
+    return {
+      value: lastDay(addDays(input.contest.date, evenNov ? 14 : 11), holidays),
+      citation: evenNov ? LOCAL_CANVASS_GENERAL_DAY : LOCAL_CANVASS,
+    };
+  }
   if (input.office.schedule !== TX_SCHOOL_SBOE) {
     throw new RangeError(`tx schools: unknown schedule ${input.office.schedule}`);
   }
@@ -606,7 +675,7 @@ function runPlan(
 /** Texas's school and education family. */
 export const txSchoolsPart: StateRulesPart = {
   family: 'schools',
-  schedules: [TX_SCHOOL_SBOE],
+  schedules: [TX_SCHOOL_SBOE, TX_SCHOOL_ISD],
   trackSets: [TX_SCHOOL_SBOE_PARTISAN],
   runPlanOfficeTypes: RUN_PLAN_OFFICE_TYPES,
   contests,

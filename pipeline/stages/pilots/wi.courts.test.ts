@@ -20,7 +20,7 @@ import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
-import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
 
 const TODAY = '2026-12-14';
@@ -306,16 +306,56 @@ describe('Wisconsin courts fragment', () => {
     }
   });
 
-  it('judgeships have no election year the sources give', () => {
-    // Ten- and six-year terms on a schedule of every spring with no stagger: only one justice, and
-    // one appeals judge per district, may be elected in a year (art. VII, sec. 4(1); 752.04), and a
-    // seat's year follows its last election or an appointment to a vacancy, so no contest is
-    // written (D-923).
+  it('appellate judgeships stay undated while staggered circuits carry their spring election cycles', () => {
     const offices = courtOffices(STATE_KEY);
     expect(offices).toHaveLength(8);
-    for (const office of offices) {
-      expect(electionsOf(run, office.slug), office.title).toEqual([]);
+    const byTitle = new Map(offices.map((o) => [o.title, o]));
+    for (const title of [
+      'Justice of the Wisconsin Supreme Court',
+      'Judge of the Wisconsin Court of Appeals, District I',
+      'Judge of the Wisconsin Court of Appeals, District III',
+      'Judge of the Wisconsin Court of Appeals, District IV',
+    ]) {
+      const office = byTitle.get(title);
+      expect(office, title).toBeDefined();
+      expect(electionsOf(run, office?.slug ?? ''), title).toEqual([]);
     }
+    const dates = (title: string) =>
+      electionsOf(run, byTitle.get(title)?.slug ?? '').map((e) => e.election_date);
+    expect(dates('Circuit Court Judge, Milwaukee County')).toEqual([
+      '2026-04-07',
+      '2027-04-06',
+      '2028-04-04',
+      '2029-04-03',
+    ]);
+    expect(byTitle.get('Circuit Court Judge, Milwaukee County')?.seats_up_next).toBe(11);
+    const milwaukee2027 = electionsOf(
+      run,
+      byTitle.get('Circuit Court Judge, Milwaukee County')?.slug ?? '',
+    ).find((e) => e.election_date === '2027-04-06');
+    expect(
+      tracksOf(run, milwaukee2027?.source_key ?? '').map((t) => [
+        t.track,
+        t.petition_opens,
+        t.closes_on,
+        t.closes_time,
+      ]),
+    ).toEqual([['nonpartisan', '2026-12-01', '2027-01-05', '17:00']]);
+    expect(dates('Circuit Court Judge, Clark County')).toEqual(['2029-04-03']);
+    expect(dates('Circuit Court Judge, St. Croix County')).toEqual(['2026-04-07', '2028-04-04']);
+    expect(dates('Circuit Court Judge, Buffalo and Pepin Counties')).toEqual(['2030-04-02']);
+  });
+
+  it('stagger groups schedule 59 circuit court branches for 6 April 2027 across 68 verified circuits', () => {
+    const circuits = fragment.template.statewide.filter((e) => e.key.startsWith('circuit-judge-'));
+    const staggered = circuits.filter((e) => e.stagger.length > 0);
+    expect(staggered).toHaveLength(68);
+    expect(circuits.find((e) => e.key === 'circuit-judge-wood')?.stagger).toEqual([]);
+    const branches2027 = staggered.reduce(
+      (sum, e) => sum + e.stagger.filter((g) => g.first === 2027).reduce((s, g) => s + g.seats, 0),
+      0,
+    );
+    expect(branches2027).toBe(59);
   });
 
   it('every court office is nonpartisan', () => {

@@ -226,7 +226,25 @@ export function integrityCheck(
   }
   for (const row of rows.district_registrations ?? [])
     need('district_registrations.district_key', row.district_key, districts, row.source_key);
-  for (const file of [...FULL_FILES, 'district_registrations', 'office_pay_years'] as const) {
+  for (const row of rows.contact_points ?? []) {
+    if (row.owner_kind === 'unit') {
+      need('contact_points.owner_key', row.owner_key, jurisdictions, row.source_key);
+    } else if (row.owner_kind === 'body') {
+      const [unitKey = '', bodyType = ''] = row.owner_key.split('|');
+      need('contact_points.owner_key', unitKey, jurisdictions, row.source_key);
+      if (officeTypeIds !== null) {
+        need('contact_points.office_type_id', bodyType, officeTypeIds, row.source_key);
+      }
+    } else {
+      need('contact_points.owner_key', row.owner_key, officeSlugs, row.source_key);
+    }
+  }
+  for (const file of [
+    ...FULL_FILES,
+    'district_registrations',
+    'office_pay_years',
+    'contact_points',
+  ] as const) {
     const seen = new Set<string>();
     for (const row of rows[file] ?? []) {
       if (seen.has(row.source_key)) failures.add(`duplicate.${file}`, row.source_key);
