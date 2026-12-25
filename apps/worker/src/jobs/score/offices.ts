@@ -118,7 +118,8 @@ async function writeScores(tx: Tx, records: readonly Record<string, unknown>[]):
           pay_sort_basis = v.pay_sort_basis, term_pay_cents = v.term_pay_cents,
           effective_hourly_cents = v.effective_hourly_cents, pay_factor = v.pay_factor,
           relevance_basis = v.relevance_basis, confidence_factor = v.confidence_factor,
-          overall_base = v.overall_base, retention_only = v.retention_only, updated_at = now()
+          overall_base = v.overall_base, retention_only = v.retention_only,
+          updated_at = greatest(o.updated_at, now())
         from jsonb_to_recordset(${JSON.stringify(records)}::jsonb) as v(id uuid, scale numeric,
           pivot numeric, term_factor numeric, ease numeric, ease_inputs jsonb, ease_confidence text,
           entrenched boolean, decided_in text, votes_to_win int, votes_low int, votes_high int,

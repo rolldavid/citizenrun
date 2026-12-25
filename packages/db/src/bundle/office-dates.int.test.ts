@@ -168,4 +168,70 @@ describe("an office's write time", () => {
     );
     expect(rows.map((row) => row.slug)).toEqual([SEATS[0], SEATS[1]]);
   });
+
+  it('never goes back in a load or a revert that began before the last write', async () => {
+    const first = edition(FIRST);
+    await load(0, first, NOW);
+    // The scoring stamps the write time alone.
+    const scored = new Date(REVERTED_AT.getTime() + HOUR);
+    const goneBack = async (): Promise<string[]> => {
+      const rows = await getTestDb().execute<{ slug: string }>(
+        sql`select slug from offices where updated_at < ${scored.toISOString()}::timestamptz order by slug`,
+        'objects',
+      );
+      return rows.map((row) => row.slug);
+    };
+    // The third has no label yet, so the load writes one.
+    await getTestDb().execute(
+      sql`update offices set updated_at = ${scored.toISOString()}::timestamptz,
+                 completeness = case when slug <> ${SEATS[2]} then completeness end`,
+    );
+    const second = structuredClone(first);
+    const office = rowsOf(second, 'offices').find((row) => row.slug === SEATS[0]);
+    Object.assign(office ?? {}, { title: 'Fixture seat with a new title' });
+    trackOf(second, SEATS[1]).closes_on = '2027-06-02';
+    // Every office's search vector holds the name of its place.
+    for (const row of rowsOf(second, 'jurisdictions')) {
+      row.name = `${String(row.name)} renamed`;
+    }
+    // One office leaves the edition.
+    const left = 'zz-fixture-seat-020';
+    const election = electionOf(second, left).source_key;
+    second.filing_tracks = rowsOf(second, 'filing_tracks').filter(
+      (row) => row.election_key !== election,
+    );
+    for (const file of ['elections', 'office_powers', 'officeholders'] as const) {
+      second[file] = rowsOf(second, file).filter((row) => row.office_key !== left);
+    }
+    second.offices = rowsOf(second, 'offices').filter((row) => row.slug !== left);
+    const bundleId = await load(1, second, LATER);
+    expect(await goneBack()).toEqual([]);
+    await revertBundle(getTestDb(), bundleId, REVERTED_AT);
+    expect(await goneBack()).toEqual([]);
+  });
+
+  it('an election or a track that moves to another office counts for both', async () => {
+    const first = edition(FIRST);
+    // Dates of their own, so that the moved election meets no other of its new office.
+    const election = electionOf(first, SEATS[0]);
+    election.election_date = '2027-08-24';
+    await load(0, first, NOW);
+    const second = structuredClone(first);
+    electionOf(second, SEATS[0]).office_key = SEATS[1];
+    const moved = await load(1, second, LATER);
+    expect(await writtenAt(LATER)).toEqual([SEATS[0], SEATS[1]]);
+    await revertBundle(getTestDb(), moved, REVERTED_AT);
+    expect(await writtenAt(REVERTED_AT)).toEqual([SEATS[0], SEATS[1]]);
+
+    // A track that keeps its row under another election, as the loader records it.
+    const third = structuredClone(first);
+    const track = trackOf(third, SEATS[0]);
+    Object.assign(track, {
+      track: 'independent',
+      election_key: electionOf(third, SEATS[1]).source_key,
+    });
+    const at = new Date(REVERTED_AT.getTime() + HOUR);
+    await load(2, third, at);
+    expect(await writtenAt(at)).toEqual([SEATS[0], SEATS[1]]);
+  });
 });

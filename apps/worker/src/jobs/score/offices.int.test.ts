@@ -610,6 +610,19 @@ describe('J-score.offices', () => {
     expect(await snapshots()).toEqual([]);
   });
 
+  it('never takes the write time back', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const { officeId } = await insertScoredOffice(db, e3Spec(daysFrom(clock)));
+    await db.execute(
+      sql`update offices set updated_at = '2999-01-01T00:00:00Z' where id = ${officeId}::uuid`,
+    );
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const stored = await storedScores(officeId);
+    expect(stored.ease).not.toBeNull();
+    expect(stored.updated_at).toBe('2999-01-01T00:00:00.000000Z');
+  });
+
   it('the nightly run follows the date', async () => {
     const db = getTestDb();
     const clock = new FakeClock();

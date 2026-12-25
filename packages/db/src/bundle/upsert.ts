@@ -183,7 +183,8 @@ function retireWithChanges(
   extra: SQL = sql``,
   suppressed: SQL = sql`false`,
 ): SQL {
-  const alsoSet = table === 'offices' ? sql`, updated_at = ${bound.now}` : sql``;
+  const alsoSet =
+    table === 'offices' ? sql`, updated_at = greatest(t.updated_at, ${bound.now})` : sql``;
   // index: bundle_rows_key
   return sql`with gone as (
       update ${id(table)} t set retired_at = ${bound.now}${alsoSet}
@@ -388,7 +389,7 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
       kept: officesKept,
       set: {
         changed_at: sql`case when ${material} then greatest(t.changed_at, ${now}) else t.changed_at end`,
-        updated_at: now,
+        updated_at: sql`greatest(t.updated_at, ${now})`,
       },
       notCompared: ['changed_at', 'updated_at'],
       orWhere: material,

@@ -81,7 +81,7 @@ async function officesToCompute(tx: Tx, now: Date): Promise<number> {
           select distinct c.election_id as id from load_label_changes c
            where c.election_id is not null),
         ids as (
-          select c.id as office_id from load_label_changes c where c.table_name = 'offices'
+          select c.office_id from load_label_changes c where c.office_id is not null
           union
           select e.office_id from changed_elections c join elections e on e.id = c.id
           union
@@ -106,15 +106,17 @@ async function officesToCompute(tx: Tx, now: Date): Promise<number> {
 }
 
 /**
- * Lists this load's change rows of offices, elections and tracks in `load_label_changes`. `fact` is
- * false for an update that moved nothing but check times.
+ * Lists what this load's change rows of offices, elections and tracks touch in `load_label_changes`:
+ * an office or an election a line. A row that moved to another parent counts for the one it left too.
+ * `fact` is false for an update that moved nothing but check times, and for an office's own row,
+ * whose write time the upsert has moved.
  */
 async function gatherChanges(tx: Tx, bundleId: string): Promise<void> {
   const b = sql`${bundleId}::uuid`;
   // The planner knows nothing yet of the rows this load recorded; listed here with statistics, a
   // nationwide load's tracks and elections are joined in one pass and not looked up one by one.
   await tx.execute(
-    sql`create temp table load_label_changes (table_name text not null, id uuid not null, election_id uuid, fact boolean not null) on commit drop`,
+    sql`create temp table load_label_changes (office_id uuid, election_id uuid, fact boolean not null) on commit drop`,
   );
   // `before` holds the columns that changed. A proof is compared without its check times.
   const factOf = (alias: SQL): SQL => sql`(c.op <> 'update'
@@ -123,19 +125,28 @@ async function gatherChanges(tx: Tx, bundleId: string): Promise<void> {
           is distinct from ${withoutCheckTimes(sql`${alias}.field_meta`)}))`;
   // index: bundle_changes_bundle; elections_pkey; filing_tracks_pkey
   await tx.execute(
-    sql`insert into load_label_changes (table_name, id, election_id, fact)
-        select 'offices', (c.row_key ->> 'id')::uuid, null, true
+    sql`insert into load_label_changes (office_id, election_id, fact)
+        select (c.row_key ->> 'id')::uuid, null::uuid, false
           from bundle_changes c
          where c.bundle_id = ${b} and c.table_name = 'offices'
         union all
-        select 'elections', e.id, e.id, ${factOf(sql`e`)}
+        select null, e.id, ${factOf(sql`e`)}
           from bundle_changes c join elections e on e.id = (c.row_key ->> 'id')::uuid
          where c.bundle_id = ${b} and c.table_name = 'elections'
         union all
-        select 'filing_tracks', (c.row_key ->> 'id')::uuid,
-               coalesce(t.election_id, (c.before ->> 'election_id')::uuid), ${factOf(sql`t`)}
-          from bundle_changes c left join filing_tracks t on t.id = (c.row_key ->> 'id')::uuid
-         where c.bundle_id = ${b} and c.table_name = 'filing_tracks'`,
+        select (c.before ->> 'office_id')::uuid, null, true
+          from bundle_changes c
+         where c.bundle_id = ${b} and c.table_name = 'elections'
+           and c.before ->> 'office_id' is not null
+        union all
+        select null, t.election_id, ${factOf(sql`t`)}
+          from bundle_changes c join filing_tracks t on t.id = (c.row_key ->> 'id')::uuid
+         where c.bundle_id = ${b} and c.table_name = 'filing_tracks'
+        union all
+        select null, (c.before ->> 'election_id')::uuid, true
+          from bundle_changes c
+         where c.bundle_id = ${b} and c.table_name = 'filing_tracks'
+           and c.before ->> 'election_id' is not null`,
   );
   await tx.execute(sql`analyze load_label_changes`);
 }
@@ -153,6 +164,10 @@ async function touchOffices(tx: Tx, bundleId: string, now: Date): Promise<void> 
           from (select e.office_id
                   from load_label_changes c join elections e on e.id = c.election_id
                  where c.fact
+                union
+                select c.office_id
+                  from load_label_changes c
+                 where c.fact and c.office_id is not null
                 union
                 select o2.id
                   from bundle_changes c
@@ -303,7 +318,8 @@ export async function writeCompleteness(
     await tx.execute(
       sql`with v(id, completeness, old) as (
             select * from unnest(${sql.param(ids)}::uuid[], ${sql.param(values)}::text[], ${sql.param(old)}::text[]))
-          update offices o set completeness = v.completeness, updated_at = ${at}
+          update offices o set completeness = v.completeness,
+                               updated_at = greatest(o.updated_at, ${at})
             from v where o.id = v.id and o.completeness is distinct from v.completeness`,
     );
     await tx.execute(

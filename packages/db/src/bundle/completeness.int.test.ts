@@ -282,6 +282,22 @@ describe('the completeness step', () => {
     expect(await label(COMPLETE)).toBe('partial');
   });
 
+  it('an election that moves to another office relabels the office it left', async () => {
+    const files = bundle();
+    const own = rowsOf(files, 'elections').find((row) => row.office_key === COMPLETE);
+    if (own === undefined) throw new Error('No election.');
+    own.election_date = '2027-06-30';
+    await load(0, files, NOW);
+    expect(await label(COMPLETE)).toBe('complete');
+    const second = structuredClone(files);
+    const moved = rowsOf(second, 'elections').find((row) => row.source_key === own.source_key);
+    Object.assign(moved ?? {}, { office_key: PARTIAL });
+    const bundleId = await load(1, second, LATER);
+    expect(await label(COMPLETE)).toBe('partial');
+    await revertBundle(getTestDb(), bundleId, LAST);
+    expect(await label(COMPLETE)).toBe('complete');
+  });
+
   it('the label does not move changed_at', async () => {
     const files = bundle();
     await load(0, files, NOW);
