@@ -187,7 +187,7 @@ const OWN_LIFE = new Set(
   list('she he her hers his him lives farm farmhouse landline supper porch barn'),
 );
 const OWN_LIFE_PHRASES =
-  /\b(?:not (?:a )?public(?: (?:number|phone|line|address|information))?|(?:do not|dont|not to be|not for) (?:publish|publication|published|share|release)|my own|own (?:phone|telephone|line|number|place|house))\b/;
+  /\b(?:(?:of|at) the (?!(?:public|polling|voting|meeting|market|first|same) )[a-z]+ place|not (?:a )?public(?: (?:number|phone|line|address|information))?|(?:do not|dont|not to be|not for) (?:publish|publication|published|share|release)|my own|own (?:phone|telephone|line|number|place|house))\b/;
 /** A farm that is a road's, a market's or an office's. */
 const PUBLIC_FARM =
   /\bfarm (?=(?:to market|market|rd|road|ln|lane|dr|drive|st|street|way|ct|court|bureau|service|hill|view|loan)\b)/g;
@@ -288,7 +288,9 @@ function privateIn(text: string, unit: UnitWords | null): 'home_line' | 'campaig
 }
 
 /** Pages that list who runs for an office. */
-const CONTEST_PAGE = /candidat|declaration|^(?:primar(?:y|ies)|contests?|races?)$/;
+const CONTEST_PAGE =
+  /candidat|declaration|voterguide|^(?:primar(?:y|ies)|contests?|races?|cands?|slates?|petitions?)$/;
+const CONTEST_PAGE_PHRASES = / (?:who is|whos|who s) running | voters? guides? /;
 /** Pages about an election: the elections desk's own, and for every other desk a list of candidates. */
 const ELECTION_PAGE = /(?<!s)election|ballot/;
 
@@ -298,11 +300,7 @@ const ELECTION_PAGE = /(?<!s)election|ballot/;
  */
 export function isPrivatePath(path: string, isElections: boolean): boolean {
   const words = spelledOut(
-    wordsOf(
-      path
-        .replace(/([a-z])([A-Z])/g, '$1 $2')
-        .replace(/primary(?=[-_ ]?(?:schools?|care)\b)/gi, ''),
-    ),
+    wordsOf(unglued(path).replace(/primary(?=[-_ ]?(?:schools?|care)(?![a-z]))/gi, '')),
   );
   const text = ` ${words.join(' ')} `;
   return (
@@ -312,6 +310,8 @@ export function isPrivatePath(path: string, isElections: boolean): boolean {
         CONTEST_PAGE.test(word) ||
         (!isElections && ELECTION_PAGE.test(word)) ||
         (PRIVATE.has(word) && !/^(?:homes?|house|mobiles?|family|res)$/.test(word)),
-    ) || CAMPAIGN_PHRASES.some((phrase) => text.includes(` ${phrase} `))
+    ) ||
+    CONTEST_PAGE_PHRASES.test(text) ||
+    CAMPAIGN_PHRASES.some((phrase) => text.includes(` ${phrase} `))
   );
 }

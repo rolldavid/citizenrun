@@ -4,6 +4,7 @@ import {
   OFFICIAL_FORMS,
   PRIVATE_FORMS,
   PUBLISHED_FORMS,
+  WRONG_WEBSITE_FORMS,
 } from './contact-forms.fixtures.ts';
 import {
   OFFICIAL_BUT_REFUSED,
@@ -47,6 +48,11 @@ describe('the forms of what a source writes', () => {
   it('take what an office’s page publishes as the office’s', () => {
     const rows = [...PUBLISHED_FORMS, ...OFFICIAL_FORMS];
     expect(rows.filter((row) => typeof readRow(row) === 'string').map(said)).toEqual([]);
+  });
+
+  it('cannot tell a wrong website on file whose name has no word of a campaign', () => {
+    expect(WRONG_WEBSITE_FORMS).toHaveLength(8);
+    expect(WRONG_WEBSITE_FORMS.filter((row) => typeof readRow(row) === 'string')).toEqual([]);
   });
 
   it('never show an address of a source that says something of a person', () => {
