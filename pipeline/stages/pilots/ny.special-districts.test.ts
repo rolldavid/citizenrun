@@ -212,11 +212,7 @@ describe('New York special districts', () => {
       ['cooperative-library-system', false, []],
       ['library-resources-council', false, []],
       ['county-public-library-system', false, []],
-      [
-        'school-district-or-special-district-library',
-        true,
-        [['special-district-other', null, null, 'ny_district_fire', 'ny_district_fire']],
-      ],
+      ['school-district-or-special-district-library', true, []],
     ]);
   });
 
@@ -372,17 +368,10 @@ describe('New York special districts', () => {
     }
   });
 
-  it('a school-district or special-district library gets its unsized board', () => {
+  it('a school-district or special-district library gets a placeholder until library schedules are added', () => {
     expect(unitOffices('153088')).toEqual([
-      [
-        'Baldwin Public Library Board',
-        'special-district-other',
-        1,
-        false,
-        'county_approx:census:153088',
-      ],
+      ['Baldwin Public Library', 'special-district-other', 1, true, 'county_approx:census:153088'],
     ]);
-    expect(officeOf('153088', 'special-district-other').seat_count_known).toBe(false);
   });
 
   it('elections follow the schedules', () => {
@@ -410,12 +399,7 @@ describe('New York special districts', () => {
     expect(electionsOf(run, officeOf('206847', 'special-district-other').slug)).toEqual([]);
     const baldwin = officeOf('153088', 'special-district-other');
     expect(baldwin.seats_up_next).toBeNull();
-    expect(electionsOf(run, baldwin.slug).map((e) => [e.election_date, e.kind])).toEqual([
-      ['2025-12-09', 'general'],
-      ['2026-12-08', 'general'],
-      ['2027-12-14', 'general'],
-      ['2028-12-12', 'general'],
-    ]);
+    expect(electionsOf(run, baldwin.slug)).toEqual([]);
   });
 });
 
@@ -535,13 +519,9 @@ describe('New York statute pass, special-district', () => {
       citation: 'N.Y. Public Officers Law § 4(1)',
     };
     const entries = merged.template.template.special_districts.flatMap((b) => b.offices);
-    expect(entries).toHaveLength(9);
+    expect(entries).toHaveLength(8);
     for (const entry of entries) {
-      if (entry.key === 'school-district-or-special-district-library-board') {
-        expect(entry.term_start, entry.key).toBeNull();
-      } else {
-        expect(entry.term_start, entry.key).toEqual(rule);
-      }
+      expect(entry.term_start, entry.key).toEqual(rule);
     }
     expect(termStartDate(rule.value, 2026)).toBe('2027-01-01');
     expect(termStartDate(rule.value, 2029)).toBe('2030-01-01');

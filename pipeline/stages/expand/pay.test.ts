@@ -696,7 +696,7 @@ const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, strin
   va: [vaRules, 45, '7132443fc2bab9988163c4a45544c14740d04ee7063ee9a6284d490aecbc8cfb'],
   nc: [ncRules, 38, 'ddf82e59012a0cd69dab3130153288847eaec68c99584afa88c689bf9d7d3648'],
   tx: [txRules, 329, '210c00a03f48308a3f34dbfe4553289548a3730d9cd9825c3a4b7d76037ee16f'],
-  wa: [waRules, 152, '509f6f3048adf7010fc61cc2ccb390a58713fb6d95df3b7260948a6ee894732d'],
+  wa: [waRules, 150, '139a4f71351b26f3ea50d7960d5f049df424e459eadc2783b19531950748ec48'],
 };
 
 describe('the pilots', () => {
