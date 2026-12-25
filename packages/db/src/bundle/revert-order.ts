@@ -203,10 +203,12 @@ export function undoGroups(bundles: readonly UndoBundle[]): string[][] {
     }
   }
   const ordered = groups.map(({ ids }) => ids);
-  // The bundle asked for is given last and ends the last group, also when it changed nothing: a
-  // retry finds it `reverted` only once every other one is.
+  // The bundle asked for, given last, is always in the last group: a retry finds it `reverted` only
+  // once every other one is. Groups that wrote before it join its own.
   const asked = bundles.at(-1);
-  return asked?.last === null
-    ? [...unchanged.slice(0, -1), ...ordered, [asked.id]]
-    : [...unchanged, ...ordered];
+  if (asked === undefined || asked.last === null) {
+    return [...unchanged.slice(0, -1), ...ordered, ...unchanged.slice(-1)];
+  }
+  const own = ordered.findIndex((ids) => ids.includes(asked.id));
+  return [...unchanged, ...ordered.slice(0, own), ordered.slice(own).flat()];
 }
