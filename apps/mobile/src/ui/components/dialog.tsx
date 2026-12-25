@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentRef, JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, ScrollView, View } from 'react-native';
+import { Modal, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -18,6 +18,7 @@ import { HeroOverlayHost } from '@/ui/transition';
 
 import { Button } from './button';
 import { useDialogFocus } from './dialog-focus';
+import { FormScroll, keepFocusHere } from './form-scroll';
 import { mediaDialogSize } from './media-dialog';
 import { useOverlay } from './overlay-registry';
 import { Pressable } from './pressable';
@@ -288,6 +289,7 @@ export function DialogFrame({
             accessibilityViewIsModal={true}
             testID={testID}
             onFocus={(event) => {
+              keepFocusHere(event);
               if (event.target === event.currentTarget) setHoldsFocus(true);
             }}
             onBlur={(event) => {
@@ -317,7 +319,7 @@ export function DialogFrame({
             ]}
           >
             {scrolls ? (
-              <ScrollView
+              <FormScroll
                 style={SCROLL}
                 contentContainerStyle={SCROLLED}
                 keyboardShouldPersistTaps="handled"
@@ -325,7 +327,7 @@ export function DialogFrame({
                 showsVerticalScrollIndicator={false}
               >
                 {words}
-              </ScrollView>
+              </FormScroll>
             ) : (
               words
             )}

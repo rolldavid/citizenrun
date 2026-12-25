@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PostStudioViewModel, StudioSlide } from '@/features/post/view-models/create.types';
 import { useHeldBack } from '@/features/post/view-models/use-held-back';
 import { Button } from '@/ui/components/button';
+import { FormScroll } from '@/ui/components/form-scroll';
 import { IconButton } from '@/ui/components/icon-button';
 import { Notice } from '@/ui/components/notice';
 import { StickyFooter } from '@/ui/components/sticky-footer';
@@ -488,7 +489,7 @@ function DetailsStage({
       <View style={FILL}>
         {header}
         <PausedBanner vm={vm} />
-        <ScrollView
+        <FormScroll
           style={FILL}
           contentContainerStyle={{ paddingTop: space.x2, paddingBottom: space.x6 }}
           showsVerticalScrollIndicator={false}
@@ -501,14 +502,14 @@ function DetailsStage({
             {notice}
             {form}
           </View>
-        </ScrollView>
+        </FormScroll>
         <StickyFooter primary={primary} />
       </View>
     );
   }
   const words = (
     <>
-      <ScrollView
+      <FormScroll
         style={FILL}
         contentContainerStyle={{
           flexGrow: 1,
@@ -521,7 +522,7 @@ function DetailsStage({
       >
         {notice}
         {form}
-      </ScrollView>
+      </FormScroll>
       <View style={{ paddingTop: space.x4, paddingHorizontal: space.x6, paddingBottom: space.x6 }}>
         <Button {...primary} variant="primary" size="lg" fullWidth={true} />
       </View>
