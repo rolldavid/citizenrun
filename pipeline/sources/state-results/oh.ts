@@ -4,7 +4,7 @@
 import { Readable } from 'node:stream';
 import { XlsxFormatError, readXlsxSheets } from '../../lib/xlsx.ts';
 import type { XlsxValue } from '../../lib/xlsx.ts';
-import { ContestAccumulator, sortTallies } from './read.ts';
+import { ContestAccumulator, parseSeatCountFromTitle, sortTallies } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
@@ -64,6 +64,18 @@ const COUNTY_SUFFIX = /\s+-\s+(?<county>[A-Za-z][A-Za-z.' ]+?\s+County)$/iu;
 const DISTRICT_SUFFIX = /\s+-\s+(?<district>District\s+\d{1,3})$/iu;
 
 const COUNCIL_DISTRICT = /\bCounty\s+Council\s+(?<district>District\s+\d{1,2}|At-Large)\b/iu;
+
+const UNDATED_AT_LARGE = /\bAt-Large\b/iu;
+const SINGLE_SEAT_TERM_NOTE = /\b(?:Term\s+Commencing|Unexpired\s+Term|Full\s+Term)\b/iu;
+
+function ohContestMagnitude(contestName: string): number | null {
+  const explicit = parseSeatCountFromTitle(contestName);
+  if (explicit !== null) return explicit;
+  if (UNDATED_AT_LARGE.test(contestName) && !SINGLE_SEAT_TERM_NOTE.test(contestName)) {
+    return null;
+  }
+  return 1;
+}
 
 function fail(message: string): never {
   throw new ResultsFormatError(SOURCE_ID, message);
@@ -378,6 +390,7 @@ function finalizeCanvass(state: CanvassState): readonly ContestTally[] {
       partyText: contestParty,
       electionLabel: state.electionLabel,
     });
+    const magnitude = ohContestMagnitude(contestName);
     for (const { parsed, votes } of spanCandidates) {
       contest.add({
         choice: parsed.name,
@@ -385,7 +398,7 @@ function finalizeCanvass(state: CanvassState): readonly ContestTally[] {
         partyText: parsed.partyText,
         votes,
         place: null,
-        magnitude: null,
+        magnitude,
       });
     }
     const [onlyCounty] = span.counties;

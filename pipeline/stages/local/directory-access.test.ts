@@ -408,12 +408,14 @@ it('normalizes Democratic and Republican roster_party labels in any letter case'
     ['Republican', 'republican'],
     ['REPUBLICAN', 'republican'],
     ['republican', 'republican'],
+    ['Independent', 'independent'],
+    ['Libertarian', 'libertarian'],
   ] as const) {
     const parsed = DirectoryHolderSchema.safeParse({ ...base, roster_party: raw });
     expect(parsed.success).toBe(true);
     if (parsed.success) expect(parsed.data.roster_party).toBe(expected);
   }
-  expect(DirectoryHolderSchema.safeParse({ ...base, roster_party: 'Independent' }).success).toBe(
-    false,
-  );
+  expect(
+    DirectoryHolderSchema.safeParse({ ...base, roster_party: 'not a valid party!' }).success,
+  ).toBe(false);
 });

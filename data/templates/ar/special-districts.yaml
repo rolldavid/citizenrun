@@ -26,7 +26,33 @@ special_districts:
         - '91 - WATER SUPPLY UTILITY'
       name_patterns:
         - '\bregional water (distribution )?dist'
-    offices: []
+    offices:
+      - key: regional-water-distribution-district-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ar_district_conservation
+        track_set: ar_district_conservation
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
   # Public water authorities: directors elected by the board or by the water users, never by the
   # voters at a public election.
   - key: 'public-water-authority'

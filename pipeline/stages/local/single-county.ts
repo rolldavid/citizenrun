@@ -101,10 +101,7 @@ export function singleCountySeats(input: {
     Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key' | 'partisan'>>
   >;
 }) {
-  const result = new Map<
-    DirectoryHolder,
-    { unit: string; slug: string; party?: 'democratic' | 'republican' }
-  >();
+  const result = new Map<DirectoryHolder, { unit: string; slug: string; party?: string }>();
   if (!input.refs || !input.records) return result;
   const units = new Map<string, string | null>();
   for (const unit of input.units) {

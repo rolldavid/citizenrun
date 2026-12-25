@@ -213,11 +213,15 @@ describe('IN school and education rules', () => {
     expect(general?.party).toBeNull();
     expect(general?.electsOutright).toBe(false);
     expect(general?.dateCitation.citation).toBe('IC 3-10-2-1');
-    // A board no result has given a cycle: no year is guessed (D-923).
-    const unknown = fixtureOffice('IN', { ...SCHOOL_BOARD, derivedCycle: null }, 'hand');
-    for (const year of [2026, 2027, 2028]) {
-      expect(rules.contests({ office: unknown, year })).toEqual([]);
-    }
+    // Without a restricting derived cycle, school boards elect in every even-numbered year (IC 20-23-4-29.1).
+    const biennial = fixtureOffice('IN', { ...SCHOOL_BOARD, derivedCycle: null }, 'hand');
+    expect(rules.contests({ office: biennial, year: 2026 }).map((c) => c.date)).toEqual([
+      '2026-11-03',
+    ]);
+    expect(rules.contests({ office: biennial, year: 2027 })).toEqual([]);
+    expect(rules.contests({ office: biennial, year: 2028 }).map((c) => c.date)).toEqual([
+      '2028-11-07',
+    ]);
     // A cycle on the odd years names no general election.
     const odd = fixtureOffice(
       'IN',

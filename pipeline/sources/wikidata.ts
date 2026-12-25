@@ -43,6 +43,8 @@ export function holdersQuery(qid: string): string {
     'SELECT ?person ?personLabel ?article WHERE {',
     `  ?person p:P39 ?st . ?st ps:P39 wd:${qid} .`,
     '  FILTER NOT EXISTS { ?st pq:P582 ?end }',
+    '  OPTIONAL { ?st pq:P580 ?start }',
+    '  FILTER(!BOUND(?start) || ?start <= NOW())',
     '  OPTIONAL { ?article schema:about ?person ; schema:isPartOf <https://en.wikipedia.org/> . }',
     '  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }',
     '}',
@@ -137,6 +139,91 @@ export async function currentHolders(
     throw new WikidataQidError();
   }
   return parseHolders(await sparqlAnswer(ctx, holdersQuery(qid)));
+}
+
+export type WikidataPersonMedia = {
+  readonly personQid: string;
+  readonly enwikiTitle: string | null;
+  readonly commonsFiles: readonly string[];
+};
+
+const COMMONS_FILE_PATH = /^https?:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/(.+)$/i;
+
+function commonsFilename(url: string): string | null {
+  const match = COMMONS_FILE_PATH.exec(url);
+  if (!match?.[1]) return null;
+  try {
+    const file = decodeURIComponent(match[1]).replace(/_/g, ' ').trim();
+    return file === '' ? null : file;
+  } catch {
+    return null;
+  }
+}
+
+/** Batched SPARQL query for each person's English Wikipedia article and Wikimedia Commons P18 image. */
+export function personMediaQuery(qids: readonly string[]): string {
+  const valid = [...new Set(qids)];
+  for (const qid of valid) {
+    if (!QID.test(qid)) throw new WikidataQidError();
+  }
+  const values = valid.map((qid) => `wd:${qid}`).join(' ');
+  return [
+    'SELECT ?person ?article ?image WHERE {',
+    `  VALUES ?person { ${values} }`,
+    '  OPTIONAL { ?article schema:about ?person ; schema:isPartOf <https://en.wikipedia.org/> . }',
+    '  OPTIONAL { ?person wdt:P18 ?image . }',
+    '}',
+  ].join('\n');
+}
+
+const PersonMediaSchema = z.object({
+  results: z.object({
+    bindings: z.array(
+      z.object({
+        person: BindingValue.optional(),
+        article: BindingValue.optional(),
+        image: BindingValue.optional(),
+      }),
+    ),
+  }),
+});
+
+/** Parsed Wikipedia title and Commons P18 filenames by Wikidata person QID. */
+export function parsePersonMedia(json: unknown): ReadonlyMap<string, WikidataPersonMedia> {
+  const parsed = PersonMediaSchema.safeParse(json);
+  if (!parsed.success) {
+    throw new WikidataQueryError('invalid_shape');
+  }
+  const byQid = new Map<string, { enwikiTitle: string | null; commonsFiles: string[] }>();
+  for (const binding of parsed.data.results.bindings) {
+    const qid = ENTITY.exec(binding.person?.value ?? '')?.[1];
+    if (qid === undefined) continue;
+    const entry = byQid.get(qid) ?? { enwikiTitle: null, commonsFiles: [] };
+    const title = binding.article === undefined ? null : articleTitle(binding.article.value);
+    if (entry.enwikiTitle === null && title !== null) {
+      entry.enwikiTitle = title;
+    }
+    const file = binding.image === undefined ? null : commonsFilename(binding.image.value);
+    if (file !== null && !entry.commonsFiles.includes(file)) {
+      entry.commonsFiles.push(file);
+    }
+    byQid.set(qid, entry);
+  }
+  const out = new Map<string, WikidataPersonMedia>();
+  for (const [personQid, entry] of byQid) {
+    out.set(personQid, { personQid, ...entry });
+  }
+  return out;
+}
+
+/** Fetches English Wikipedia titles and P18 Commons filenames for a list of person QIDs. */
+export async function personMedia(
+  ctx: RunContext,
+  qids: readonly string[],
+): Promise<ReadonlyMap<string, WikidataPersonMedia>> {
+  const unique = [...new Set(qids)].sort();
+  if (unique.length === 0) return new Map();
+  return parsePersonMedia(await sparqlAnswer(ctx, personMediaQuery(unique)));
 }
 
 // --- past holdings (D-1024) ---

@@ -203,3 +203,62 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+
+  - key: 'fl-judges-full-time'
+    office_types: ['state-appellate-judge', 'trial-judge']
+    applies_to:
+      jurisdiction_kind: null
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: 'https://www.leg.state.fl.us/Statutes/index.cfm?Mode=Constitution&Submenu=3&Tab=statutes'
+      quote: 'All justices and judges shall devote full time to their judicial duties.'
+      citation: 'Fla. Const. art. V, § 13(a)'
+    hours_per_week: null
+    note: null
+
+  - key: 'fl-state-attorneys-full-time'
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^state-attorney-circuit-\d+$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: 'https://www.leg.state.fl.us/Statutes/index.cfm?Mode=Constitution&Submenu=3&Tab=statutes'
+      quote: 'shall devote full time to the duties of the office; and shall not engage in the private practice of law'
+      citation: 'Fla. Const. art. V, § 17'
+    hours_per_week: null
+    note: null
+
+  - key: 'fl-public-defenders-full-time'
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^public-defender-circuit-\d+$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: 'https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0027/Sections/0027.51.html'
+      quote: 'Each public defender shall serve on a full-time basis and is prohibited from engaging in the private practice of law while holding office.'
+      citation: 'Fla. Stat. § 27.51(3)'
+    hours_per_week: null
+    note: null

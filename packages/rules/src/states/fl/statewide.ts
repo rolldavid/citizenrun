@@ -12,7 +12,7 @@
 // petition of one percent of the registered voters replaces (s. 99.095). No section moves a
 // qualifying day off a holiday. The Elections Canvassing Commission certifies on the ninth day after
 // a primary and the fourteenth after a general election (s. 102.111(2)).
-import { chapter99Plan } from './chapter99.ts';
+import { chapter99Plan, with2026Oaths } from './chapter99.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { addDays, daysBefore, novemberElectionDay } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -489,7 +489,7 @@ function runPlan(
   ) {
     return null;
   }
-  return filerPlan();
+  return with2026Oaths(filerPlan(), on, '99');
 }
 
 export const flStatewidePart: StateRulesPart = {

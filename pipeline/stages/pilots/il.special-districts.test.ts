@@ -165,14 +165,27 @@ describe('Illinois special districts', () => {
       parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'il.yaml'),
     );
     const { template } = await fragmentTemplateForTest(FRAGMENT);
-    // The statute pass (D-942) fills only the moved offices' empty `powers`, `pay` and `term_start`;
-    // every other value stays as the single file wrote it.
+    // The statute pass fills only the moved offices' empty `powers`, `pay` and `term_start`, and
+    // verified unit keys may be added to `classifier.extra_unit_keys`; every other value stays as
+    // the single file wrote it.
     const withoutPass = (block: (typeof single.special_districts)[number] | undefined) =>
       block === undefined
         ? undefined
         : {
             ...block,
-            offices: block.offices.map((o) => ({ ...o, powers: [], pay: null, term_start: null })),
+            classifier: {
+              ...block.classifier,
+              extra_unit_keys: undefined,
+            },
+            offices: block.offices.map((o) => ({
+              ...o,
+              eligibility: [],
+              powers: [],
+              pay: null,
+              term_start: null,
+              partisan: null,
+              elected_in_part: undefined,
+            })),
           };
     for (const key of MOVED) {
       const before = single.special_districts.find((b) => b.key === key);
@@ -286,11 +299,13 @@ describe('Illinois special districts', () => {
     expect(office?.seats_up_next).toBe(3);
   });
 
-  it('a six-year board on a two-year cycle with no stagger has no known years', () => {
-    // Park commissioners and library trustees serve six years at a consolidated election held
-    // every two years, and no source says which seats are up when: not known yet.
-    expect(elections(SPRINGFIELD_PARK)).toEqual([]);
-    expect(elections(WINNETKA_LIBRARY)).toEqual([]);
+  it('park commissioners and library trustees receive odd-year consolidated elections in part', () => {
+    const expected = [
+      ['2027-04-06', 'general', null],
+      ['2029-04-03', 'general', null],
+    ];
+    expect(elections(SPRINGFIELD_PARK)).toEqual(expected);
+    expect(elections(WINNETKA_LIBRARY)).toEqual(expected);
   });
 });
 

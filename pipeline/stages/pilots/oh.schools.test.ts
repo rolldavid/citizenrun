@@ -193,6 +193,7 @@ describe('OH school and education boards', () => {
         powers: [],
         placeholder: office.placeholder,
         seat_count_known: office.seat_count_known,
+        elected_in_part: office.elected_in_part,
       }).toEqual({
         ...office,
         term_start: moved?.term_start,
@@ -283,17 +284,18 @@ describe('OH school and education boards', () => {
     expect(officeTitled('Cleveland Municipal School District').partisan).toBeNull();
   });
 
-  it('no election year is guessed', () => {
-    // Four-year terms on the odd-year schedule with no stated stagger (D-923), and the unit's
-    // placeholder of PIPE-expand step 3, which has no schedule: no contest.
+  it('elected school boards receive odd-year general elections while unscheduled appointed boards stay blank', () => {
     for (const title of [
       'Coldwater Exempted Village School District Board of Education',
       'Edison Local (formerly Berlin-Milan) School District Board of Education',
       'Middle Bass Local School District Board of Education',
-      'Cleveland Municipal School District',
     ]) {
-      expect(electionsOf(run, officeTitled(title).slug), title).toEqual([]);
+      expect(
+        electionsOf(run, officeTitled(title).slug).map((e) => e.election_date),
+        title,
+      ).toEqual(['2025-11-04', '2027-11-02', '2029-11-06']);
     }
+    expect(electionsOf(run, officeTitled('Cleveland Municipal School District').slug)).toEqual([]);
   });
 
   it('the city board placeholder is elected at each odd-year general', () => {

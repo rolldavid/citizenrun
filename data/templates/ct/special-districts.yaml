@@ -99,3 +99,348 @@ special_districts:
       function_names: ['01 - AIR TRANSPORTATION']
       name_patterns: ['^tweed new haven airport authority$']
     offices: []
+  - key: district-under-chapter-105
+    enabling_statute:
+      value: C.G.S. 7-327(a) (some property owners may vote, 7-6) (district under chapter 105)
+      source_url: https://www.cga.ct.gov/current/pub/chap_105.htm
+      quote:
+        the voters shall elect from their number a president, vice president, five directors, a clerk and a treasurer to
+        serve until the first annual meeting for the election of officers and thereafter such officers shall be elected annually
+      citation: C.G.S. 7-327(a) (some property owners may vote, 7-6)
+    elected:
+      value: true
+      source_url: https://www.cga.ct.gov/current/pub/chap_105.htm
+      quote:
+        the voters shall elect from their number a president, vice president, five directors, a clerk and a treasurer to
+        serve until the first annual meeting for the election of officers and thereafter such officers shall be elected annually
+      citation: C.G.S. 7-327(a) (some property owners may vote, 7-6)
+    classifier:
+      function_names:
+        - 24 - LOCAL FIRE PROTECTION
+        - 44 - HIGHWAYS
+        - 50 - HOUSING AND COMMUNITY DEVELOPMENT
+        - 61 - PARKS AND RECREATION
+        - 63 - FLOOD CONTROL
+        - 80 - SEWERAGE
+        - 81 - SOLID WASTE MANAGEMENT
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+        - 91 - WATER SUPPLY UTILITY
+        - 92 - ELECTRIC POWER UTILITY
+        - 96 - FIRE PROTECTION AND WATER SUPPLY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:101753
+        - census:101754
+        - census:101755
+        - census:101756
+        - census:101757
+        - census:101759
+        - census:101761
+        - census:101763
+        - census:101765
+        - census:101766
+        - census:101767
+        - census:101768
+        - census:101769
+        - census:101770
+        - census:101772
+        - census:101773
+        - census:101775
+        - census:101776
+        - census:101777
+        - census:101779
+        - census:101780
+        - census:101782
+        - census:101785
+        - census:101786
+        - census:101791
+        - census:101792
+        - census:101793
+        - census:101795
+        - census:101796
+        - census:101800
+        - census:101801
+        - census:101802
+        - census:101803
+        - census:101804
+        - census:124068
+        - census:124069
+        - census:124070
+        - census:124072
+        - census:124073
+        - census:124074
+        - census:124075
+        - census:124076
+        - census:124078
+        - census:124079
+        - census:124080
+        - census:124081
+        - census:124083
+        - census:124084
+        - census:124087
+        - census:124088
+        - census:124095
+        - census:124096
+        - census:124097
+        - census:124099
+        - census:124103
+        - census:124104
+        - census:124105
+        - census:124106
+        - census:124109
+        - census:124111
+        - census:124113
+        - census:124114
+        - census:124115
+        - census:124120
+        - census:124123
+        - census:124124
+        - census:124130
+        - census:124137
+        - census:124139
+        - census:137708
+        - census:137709
+        - census:137710
+        - census:137711
+        - census:137714
+        - census:137715
+        - census:137716
+        - census:137717
+        - census:137718
+        - census:137720
+        - census:144096
+        - census:144099
+        - census:144100
+        - census:144102
+        - census:144103
+        - census:144104
+        - census:144105
+        - census:144111
+        - census:144112
+        - census:144113
+        - census:144114
+        - census:144115
+        - census:144118
+        - census:144119
+        - census:144121
+        - census:144122
+        - census:144123
+        - census:144124
+        - census:144125
+        - census:144127
+        - census:144129
+        - census:144130
+        - census:144132
+        - census:144133
+        - census:144134
+        - census:144135
+        - census:144138
+        - census:144140
+        - census:144141
+        - census:144142
+        - census:144143
+        - census:144144
+        - census:144148
+        - census:144152
+        - census:144153
+        - census:144155
+        - census:144156
+        - census:144157
+        - census:144160
+        - census:144162
+        - census:144163
+        - census:144164
+        - census:144165
+        - census:144166
+        - census:144171
+        - census:144176
+        - census:144178
+        - census:144180
+        - census:144184
+        - census:144186
+        - census:144188
+        - census:144190
+        - census:144193
+        - census:144194
+        - census:144195
+        - census:144196
+        - census:144197
+        - census:144200
+        - census:144201
+        - census:144202
+        - census:144205
+        - census:144206
+        - census:144207
+        - census:144208
+        - census:144209
+        - census:144215
+        - census:144217
+        - census:144219
+        - census:144224
+        - census:144225
+        - census:144226
+        - census:144227
+        - census:144228
+        - census:144234
+        - census:144236
+        - census:144237
+        - census:144241
+        - census:144242
+        - census:144243
+        - census:144244
+        - census:144245
+        - census:144246
+        - census:144248
+        - census:144249
+        - census:144250
+        - census:144252
+        - census:144258
+        - census:144259
+        - census:144264
+        - census:144266
+        - census:144270
+        - census:144271
+        - census:144272
+        - census:144277
+        - census:144278
+        - census:144279
+        - census:144280
+        - census:144281
+        - census:144282
+        - census:144283
+        - census:144285
+        - census:144287
+        - census:144288
+        - census:144289
+        - census:144290
+        - census:144291
+        - census:144292
+        - census:184680
+        - census:184681
+        - census:184684
+        - census:184686
+        - census:184687
+        - census:189782
+        - census:189784
+        - census:189787
+        - census:189788
+        - census:189789
+        - census:189790
+        - census:189791
+        - census:189792
+        - census:189793
+        - census:191992
+        - census:192442
+        - census:192445
+        - census:192446
+        - census:192447
+        - census:192449
+        - census:201545
+        - census:201546
+        - census:201548
+        - census:201549
+        - census:201551
+        - census:204167
+        - census:204169
+        - census:204171
+        - census:204172
+        - census:206204
+        - census:206205
+        - census:206208
+        - census:206209
+        - census:206211
+        - census:206212
+        - census:206213
+        - census:206214
+        - census:206215
+        - census:206216
+        - census:206217
+        - census:206218
+        - census:211295
+        - census:211296
+        - census:215504
+        - census:215506
+        - census:215510
+        - census:215511
+        - census:215525
+        - census:215526
+        - census:215534
+        - census:215535
+        - census:215537
+        - census:215539
+        - census:215540
+        - census:215543
+        - census:215544
+        - census:215545
+        - census:215546
+        - census:215553
+        - census:215554
+        - census:216891
+        - census:216894
+        - census:216896
+        - census:216897
+        - census:216908
+        - census:218750
+        - census:218755
+        - census:218756
+        - census:221494
+        - census:221497
+        - census:221498
+        - census:221500
+        - census:221501
+        - census:221502
+        - census:221504
+        - census:221506
+        - census:247478
+        - census:247479
+        - census:247480
+        - census:247481
+        - census:247482
+        - census:247483
+        - census:247484
+        - census:247485
+        - census:247486
+        - census:247487
+        - census:247488
+        - census:247489
+        - census:247490
+        - census:249202
+        - census:249991
+        - census:249992
+        - census:249993
+    offices:
+      - key: district-under-chapter-105-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: https://www.cga.ct.gov/current/pub/chap_105.htm
+          quote:
+            the voters shall elect from their number a president, vice president, five directors, a clerk and a treasurer
+            to serve until the first annual meeting for the election of officers and thereafter such officers shall be elected
+            annually
+          citation: C.G.S. 7-327(a) (some property owners may vote, 7-6)
+        term_limit_terms: null
+        schedule: ct_district_meeting
+        track_set: ct_district_meeting
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false

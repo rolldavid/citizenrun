@@ -75,7 +75,13 @@ statewide:
         source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-460-1'
         quote: 'which shall consist of 3 members, not more than 2 of whom shall be members of the same political party, appointed by the governor with the advice and consent of the senate.'
         citation: 'MCL 460.1'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 15930000
+      period: year
+      source_url: https://www.michigan.gov/mdcs/-/media/Project/Websites/mdcs/SOCC/SOCC-2025-Determination.pdf
+      quote: The previously approved salaries and allowances for the elected state officers, which will continue in effect for 2027 and 2028 if the 2025 SOCC determination is not approved
+      citation: Michigan State Officers Compensation Commission 2025 Determination, continuing 2027-2028 rate for Governor ($159,300)
     pay_range: null
     benefits: null
     eligibility:
@@ -148,7 +154,13 @@ statewide:
         source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-25'
         quote: 'The lieutenant governor shall be president of the senate, but shall have no vote, unless they be equally divided.'
         citation: 'Mich. Const. 1963, art. V, § 25'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 11151000
+      period: year
+      source_url: https://www.michigan.gov/mdcs/-/media/Project/Websites/mdcs/SOCC/SOCC-2025-Determination.pdf
+      quote: The previously approved salaries and allowances for the elected state officers, which will continue in effect for 2027 and 2028 if the 2025 SOCC determination is not approved
+      citation: Michigan State Officers Compensation Commission 2025 Determination, continuing 2027-2028 rate for Lieutenant Governor ($111,510)
     pay_range: null
     benefits: null
     eligibility:
@@ -226,7 +238,13 @@ statewide:
         source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-31'
         quote: '(a) Subject to subsection (2), issue instructions and promulgate rules pursuant to the administrative procedures act of 1969, 1969 PA 306, MCL 24.201 to 24.328, for the conduct of elections and registrations in accordance with the laws of this state.'
         citation: 'MCL 168.31(1)(a)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 11241000
+      period: year
+      source_url: https://www.michigan.gov/mdcs/-/media/Project/Websites/mdcs/SOCC/SOCC-2025-Determination.pdf
+      quote: The previously approved salaries and allowances for the elected state officers, which will continue in effect for 2027 and 2028 if the 2025 SOCC determination is not approved
+      citation: Michigan State Officers Compensation Commission 2025 Determination, continuing 2027-2028 rate for Secretary of State ($112,410)
     pay_range: null
     benefits: null
     eligibility: []
@@ -294,7 +312,13 @@ statewide:
         source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-169-215'
         quote: 'The criminal penalties provided by this act may only be enforced by the attorney general and only upon referral by the secretary of state as provided under subsection (10) or (13).'
         citation: 'MCL 169.215(17)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 11241000
+      period: year
+      source_url: https://www.michigan.gov/mdcs/-/media/Project/Websites/mdcs/SOCC/SOCC-2025-Determination.pdf
+      quote: The previously approved salaries and allowances for the elected state officers, which will continue in effect for 2027 and 2028 if the 2025 SOCC determination is not approved
+      citation: Michigan State Officers Compensation Commission 2025 Determination, continuing 2027-2028 rate for Attorney General ($112,410)
     pay_range: null
     benefits: null
     eligibility: []
@@ -512,6 +536,13 @@ legislature:
         source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-9'
         quote: 'No person elected to the legislature shall receive any civil appointment within this state from the governor, except notaries public, from the legislature, or from any other state authority, during the term for which he is elected.'
         citation: 'Mich. Const. 1963, art. IV, § 9'
+    next_pay:
+      kind: salary
+      amount_cents: 7168500
+      period: year
+      source_url: https://www.michigan.gov/mdcs/-/media/Project/Websites/mdcs/SOCC/SOCC-2025-Determination.pdf
+      quote: The previously approved salaries and allowances for the elected state officers, which will continue in effect for 2027 and 2028 if the 2025 SOCC determination is not approved
+      citation: Michigan State Officers Compensation Commission 2025 Determination, continuing 2027-2028 rate for Legislator ($71,685)
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
     seats_per_district: null
@@ -597,6 +628,13 @@ legislature:
         source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-9'
         quote: 'No person elected to the legislature shall receive any civil appointment within this state from the governor, except notaries public, from the legislature, or from any other state authority, during the term for which he is elected.'
         citation: 'Mich. Const. 1963, art. IV, § 9'
+    next_pay:
+      kind: salary
+      amount_cents: 7168500
+      period: year
+      source_url: https://www.michigan.gov/mdcs/-/media/Project/Websites/mdcs/SOCC/SOCC-2025-Determination.pdf
+      quote: The previously approved salaries and allowances for the elected state officers, which will continue in effect for 2027 and 2028 if the 2025 SOCC determination is not approved
+      citation: Michigan State Officers Compensation Commission 2025 Determination, continuing 2027-2028 rate for Legislator ($71,685)
 federal:
   us_house:
     partisan:

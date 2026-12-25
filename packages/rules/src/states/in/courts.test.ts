@@ -361,8 +361,8 @@ describe('Indiana courts part', () => {
 
   it('a seat with no named year and no derived cycle has no contest', () => {
     for (const [fields, label] of [
-      [CIRCUIT_JUDGE, 'circuit'],
-      [ALLEN_SUPERIOR_JUDGE, 'allen'],
+      [{ ...CIRCUIT_JUDGE, templateKey: 'unmapped-circuit-court' }, 'unmapped-circuit'],
+      [{ ...ALLEN_SUPERIOR_JUDGE, templateKey: 'unmapped-allen-superior' }, 'unmapped-allen'],
       [LAKE_SUPERIOR_JUDGE, 'lake'],
     ] as const) {
       const o = office(fields, label);
@@ -370,6 +370,12 @@ describe('Indiana courts part', () => {
         expect(rules.contests({ office: o, year }), `${label} ${String(year)}`).toEqual([]);
       }
     }
+    // A verified circuit court seat returns its 6-year class cycle.
+    const verified = office(CIRCUIT_JUDGE, 'verified-circuit');
+    expect(rules.contests({ office: verified, year: 2024 }).map((c) => c.date)).toContain(
+      '2024-11-05',
+    );
+    expect(rules.contests({ office: verified, year: 2026 })).toEqual([]);
   });
 
   it('the Marion County small claims judges are elected in the calendars’ years', () => {

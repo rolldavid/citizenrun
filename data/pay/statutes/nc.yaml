@@ -45,7 +45,11 @@ entries:
       citation: 'N.C. S.L. 2026-41 § 41.7, G.S. 7A-101(a), clerk of superior court annual base from July 1, 2026. Excludes longevity pay.'
     pay_max: null
     benefits: null
-    full_time: null
+    full_time:
+      value: true
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-101.html
+      quote: 'The clerk of superior court is a full-time employee of the State'
+      citation: 'N.C.G.S. § 7A-101(a)'
     hours_per_week: null
     note: null
   - key: district-court-judge
@@ -88,5 +92,25 @@ entries:
     pay_max: null
     benefits: null
     full_time: null
+    hours_per_week: null
+    note: null
+
+  - key: nc-district-attorneys-full-time
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-attorney-prosecutorial-district-\d+$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-61.html
+      quote: 'Each district attorney shall devote his full time to the duties of his office and shall not engage in the private practice of law.'
+      citation: 'N.C.G.S. § 7A-61'
     hours_per_week: null
     note: null

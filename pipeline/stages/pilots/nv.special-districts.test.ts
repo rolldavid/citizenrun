@@ -223,12 +223,12 @@ describe('Nevada special districts', () => {
     }
     expect(Object.fromEntries([...counts].sort(([a], [b]) => (a < b ? -1 : 1)))).toEqual({
       'conservation-district active': 28,
-      'general-improvement-district active': 24,
+      'general-improvement-district active': 50,
       'general-improvement-district-water active': 10,
       'housing-authority active': 2,
       'irrigation-district active': 3,
       'library-district active': 7,
-      'none active': 56,
+      'none active': 30,
       'none inactive': 1,
       'water-conservancy-district active': 3,
     });

@@ -590,12 +590,16 @@ describe('VA by-district offices by template key (D-894)', () => {
                 years.push(year);
                 expect(generals[0]?.date).toBe(novemberElectionDay(year));
               }
-              // A partisan keyed office has its primaries in the same years only.
+              // A partisan keyed office has its primaries in the same years only, except
+              // Virginia Beach and Norfolk councils which are petition-only by city charter.
+              const petitionOnly =
+                templateKey.startsWith('virginia-beach-city-council-') ||
+                templateKey.startsWith('norfolk-city-council-');
               const primaries = vaRules
                 .contests({ office: keyed, year })
                 .filter((c) => c.kind === 'primary');
               expect(primaries.length).toBe(
-                schedule === 'va_june_primary' && generals.length === 1 ? 2 : 0,
+                !petitionOnly && schedule === 'va_june_primary' && generals.length === 1 ? 2 : 0,
               );
             }
             expect(years).toEqual(group.years);
@@ -913,6 +917,37 @@ describe('VA regular filings from 2027', () => {
         petitionDue: null,
         whereToFile: null,
       });
+    }
+  });
+
+  it('Virginia Beach and Norfolk mayor and council are petition-only with no party primary', () => {
+    for (const [templateKey, officeTypeId] of [
+      ['virginia-beach-mayor', 'mayor'],
+      ['virginia-beach-city-council-district-1', 'city-council'],
+      ['norfolk-mayor', 'mayor'],
+      ['norfolk-city-council-superward-6', 'city-council'],
+    ] as const) {
+      const target = office({
+        templateKey,
+        officeTypeId,
+        jurisdictionKind: 'city',
+        schedule: 'va_november_general',
+        trackSet: 'va_nonpartisan',
+        partisan: false,
+      });
+      const list = vaRules.contests({ office: target, year: 2028 });
+      expect(
+        list.map((c) => c.kind),
+        templateKey,
+      ).toEqual(['general']);
+      const contest = list[0];
+      expect(contest).toBeDefined();
+      if (!contest) continue;
+      const tracks = vaRules.filingTracks({ office: target, contest });
+      expect(
+        tracks.map((t) => [t.track, t.closesOn.value, t.closesTime?.value]),
+        templateKey,
+      ).toEqual([['nonpartisan', '2028-06-20', '19:00']]);
     }
   });
 });

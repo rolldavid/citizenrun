@@ -496,16 +496,29 @@ describe('Kansas, the merged template', () => {
     const schools = capture('schools');
     const districts = capture('special-districts');
     const others = capture('special-districts/others');
+    // Merriam Drainage District (3-seat board) and Cross Creek Watershed Joint District 42 (board
+    // with seat_count_known: false) are now classified under drainage-district / watershed-district.
+    expect(
+      officesOf(districts, MERRIAM_DRAINAGE).map((o) => [
+        o.office_type_id,
+        o.title,
+        o.seats,
+        o.placeholder,
+      ]),
+    ).toEqual([['soil-water-conservation-board', 'Merriam Drainage District Board', 3, false]]);
+    expect(
+      officesOf(districts, CROSS_CREEK_WATERSHED).map((o) => [
+        o.office_type_id,
+        o.title,
+        o.seats,
+        o.placeholder,
+      ]),
+    ).toEqual([
+      ['soil-water-conservation-board', 'Cross Creek Watershed Joint District 42 Board', 1, false],
+    ]);
     for (const [run, key, type, title] of [
       [schools, FORT_LEAVENWORTH, 'school-board', 'Fort Leavenworth Unified School District 207'],
       [schools, WASHBURN, 'school-board', 'Washburn University of Topeka'],
-      [districts, MERRIAM_DRAINAGE, 'special-district-other', 'Merriam Drainage District'],
-      [
-        districts,
-        CROSS_CREEK_WATERSHED,
-        'special-district-other',
-        'Cross Creek Watershed Joint District 42',
-      ],
       [others, LINN_BOURBON_HOSPITAL, 'special-district-other', 'Linn Bourbon Hospital District 1'],
     ] as const) {
       const offices = officesOf(run, key);

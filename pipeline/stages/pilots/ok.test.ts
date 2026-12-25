@@ -234,6 +234,7 @@ describe('Oklahoma, the merged template', () => {
       ['public-library-system', false],
       ['rural-road-improvement-district', false],
       ['port-authority', false],
+      ['rural-water-or-similar-district', false],
     ]);
     expect(template.county_pay).toBe('local');
     expect(template.parties_with_primaries).toEqual(PARTIES);
@@ -442,15 +443,7 @@ describe('Oklahoma, the merged template', () => {
       ]),
     );
     expect(rows(districts, MUSKOGEE_RWD_14)).toEqual([]);
-    expect(rows(capture('special-districts/others'), TULSA_WATER_IMPROVEMENT)).toEqual([
-      [
-        'Tulsa County Water Improvement District 3',
-        'special-district-other',
-        1,
-        true,
-        `county_approx:${TULSA_WATER_IMPROVEMENT}`,
-      ],
-    ]);
+    expect(rows(capture('special-districts/others'), TULSA_WATER_IMPROVEMENT)).toEqual([]);
 
     // Courts and district attorneys on their multi-county districts' unions: District 21
     // (Cleveland, Garvin and McClain counties), five judges and its district attorney
@@ -589,13 +582,7 @@ describe('Oklahoma, the merged template', () => {
       ['2026-06-02', 'general', null],
       ['2029-06-05', 'general', null],
     ]);
-    expect(
-      elections(
-        capture('special-districts/others'),
-        TULSA_WATER_IMPROVEMENT,
-        'Tulsa County Water Improvement District 3',
-      ),
-    ).toEqual([]);
+    expect(officesOf(capture('special-districts/others'), TULSA_WATER_IMPROVEMENT)).toEqual([]);
 
     // A multi-county district's judge and district attorney in 2026.
     const courts = capture('courts');

@@ -187,7 +187,7 @@ describe('Massachusetts, the merged template', () => {
       'township',
       'school_district',
     ]);
-    expect(template.special_districts).toHaveLength(5);
+    expect(template.special_districts).toHaveLength(7);
     expect(template.legislature.map((c) => c.office_type)).toEqual(['state-senate', 'state-house']);
     expect(template.county_pay).toBe('mixed');
     expect(template.party_committee.offices.map((o) => o.key)).toEqual([
@@ -294,7 +294,13 @@ describe('Massachusetts, the merged template', () => {
       ],
     ]);
     expect(rows(districts, HYANNIS_FIRE)).toEqual([
-      ['Hyannis Fire District', 'special-district-other', 1, true, `county_approx:${HYANNIS_FIRE}`],
+      [
+        'Hyannis Fire District Board',
+        'fire-district-board',
+        1,
+        false,
+        `county_approx:${HYANNIS_FIRE}`,
+      ],
     ]);
     expect(rows(districts, WOBURN_GOLF)).toEqual([
       [

@@ -42,8 +42,8 @@ const LEE_HOUSING = 'census:102061';
 const BROWARD_WORKFORCE = 'census:216968';
 const LEE_HOUSING_FINANCE = 'census:102060';
 const BROWARD_CHILDRENS_COUNCIL = 'census:213960';
-// A water control district left out of the landowner block, a community development district
-// and two that no block classifies.
+// A water control district in the landowner-elected drainage block, a community development
+// district, and two that no block classifies.
 const CENTRAL_BROWARD_WATER_CONTROL = 'census:144464';
 const PEMBROKE_HARBOR_CDD = 'census:235973';
 const NORTH_BROWARD_HOSPITAL = 'census:144448';
@@ -147,6 +147,7 @@ describe('Florida special districts', () => {
   it('blocks keep the order of D-321', async () => {
     const { template } = await fragmentTemplateForTest(FRAGMENT);
     expect(template.special_districts.map((b) => [b.key, b.elected.value])).toEqual([
+      ['st-lucie-county-fire-district', false],
       ['independent-special-fire-control-district', true],
       ['water-control-district', false],
       ['soil-and-water-conservation-district', true],
@@ -156,6 +157,9 @@ describe('Florida special districts', () => {
       ['local-workforce-development-board', false],
       ['housing-finance-authority', false],
       ['childrens-services-council', false],
+      ['water-control-or-drainage-district', false],
+      ['water-management-district', false],
+      ['inland-navigation-district', false],
     ]);
   });
 
@@ -191,6 +195,7 @@ describe('Florida special districts', () => {
   it('a landowner district gets no office', () => {
     // s. 298.11(2): one vote per acre of assessable land.
     expect(offices(SAN_CARLOS_WATER_CONTROL)).toEqual([]);
+    expect(offices(CENTRAL_BROWARD_WATER_CONTROL)).toEqual([]);
   });
 
   it('an appointed district gets no office', () => {
@@ -219,18 +224,14 @@ describe('Florida special districts', () => {
   });
 
   it('an unclassified special district gets a placeholder', () => {
-    // A Broward water control district its special act elects by the voters, a hospital district
-    // whose act was not read, and an improvement district: no block.
-    expect(offices(CENTRAL_BROWARD_WATER_CONTROL)).toEqual([
-      ['Central Broward Water Control District', 'special-district-other', 1, true],
-    ]);
+    // A hospital district whose act was not read and an improvement district: no block.
     expect(offices(NORTH_BROWARD_HOSPITAL)).toEqual([
       ['North Broward Hospital District', 'special-district-other', 1, true],
     ]);
     expect(offices(CORAL_SPRINGS_IMPROVEMENT)).toEqual([
       ['Coral Springs Improvement District', 'special-district-other', 1, true],
     ]);
-    for (const key of [CENTRAL_BROWARD_WATER_CONTROL, NORTH_BROWARD_HOSPITAL]) {
+    for (const key of [NORTH_BROWARD_HOSPITAL, CORAL_SPRINGS_IMPROVEMENT]) {
       expect(elections(key), key).toEqual([]);
     }
   });

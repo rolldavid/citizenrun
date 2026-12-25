@@ -174,3 +174,23 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+
+  - key: ks-district-attorneys-full-time
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: '^district-attorney-\d+(?:rd|th)-district$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0006.html
+      quote: 'Each district attorney and his assistant district attorneys shall devote full time to official duties'
+      citation: 'K.S.A. 22a-106(b)'
+    hours_per_week: null
+    note: null

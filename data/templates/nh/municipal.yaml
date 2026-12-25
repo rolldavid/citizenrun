@@ -1,5 +1,3 @@
-# New Hampshire: municipalities and townships (the municipal fragment, D-950). Towns are the
-# township units of the listing (UNIT_TYPE 3); cities its city units (UNIT_TYPE 2).
 schema_version: 1
 state: NH
 government_types:
@@ -11,25 +9,23 @@ government_types:
     elected:
       value: true
       source_url: https://gc.nh.gov/rsa/html/III/44/44-11.htm
-      quote: 'The meeting of the voters of each ward for the election of city and ward officers shall be held on such day as may be fixed by law or by ordinance of the city council but in no event shall it be held in conjunction with a biennial election;'
-      citation: 'RSA 44:11, I'
+      quote: The meeting of the voters of each ward for the election of city and ward officers shall be held on such day as may be fixed by law or by ordinance of the city council but in no event shall it be held in conjunction with a biennial election;
+      citation: RSA 44:11, I
     offices:
-      # Each city elects on the day its charter fixes (RSA 44:11). Manchester and Concord are read; every
-      # other city matches no entry and gets its placeholder office (PIPE-expand step 3).
       - key: manchester-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^Manchester city$'
+          name_pattern: ^Manchester city$
           population_min: null
           population_max: null
-        title: 'Mayor, {jurisdiction}'
+        title: Mayor, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
             quote: 'At every municipal general election, the following officers shall be elected: The mayor, two aldermen at-large, two school committeemen at-large, and one alderman, one school committee member, one moderator, one ward clerk and three selectmen by the voters in each ward.'
-            citation: 'Manchester City Charter, as the City Clerk publishes it'
+            citation: Manchester City Charter, as the City Clerk publishes it
           district_count: null
           label_pattern: null
         body_size: null
@@ -41,34 +37,44 @@ government_types:
         partisan:
           value: false
           source_url: https://www.manchesternh.gov/Government/Mayor-and-Aldermen/Aldermen/Who-is-my-Alderman
-          quote: 'The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.'
-          citation: 'City of Manchester, Who is my Alderman? (City Charter)'
+          quote: The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.
+          citation: City of Manchester, Who is my Alderman? (City Charter)
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm'
-            quote: 'For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.'
-            citation: 'RSA 674:16, I'
-          - power: 'building-energy-codes'
+            source_url: https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm
+            quote: For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.
+            citation: RSA 674:16, I
+          - power: building-energy-codes
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm'
-            quote: 'The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.'
-            citation: 'RSA 155-A:3, I'
-          - power: 'police-jail-budget'
+            source_url: https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm
+            quote: The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.
+            citation: RSA 155-A:3, I
+          - power: police-jail-budget
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
-            quote: 'The executive powers of the city and the administration of police, except where vested in the mayor, shall be exercised by the mayor and aldermen; and they shall have the powers, and do and perform all the duties, which the selectmen of towns have, and are authorized or required to do and perform in regard to their towns, unless it is otherwise provided by law.'
-            citation: 'RSA 47:13'
-          - power: 'public-employee-bargaining'
+            source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
+            quote: The executive powers of the city and the administration of police, except where vested in the mayor, shall be exercised by the mayor and aldermen; and they shall have the powers, and do and perform all the duties, which the selectmen of towns have, and are authorized or required to do and perform in regard to their towns, unless it is otherwise provided by law.
+            citation: RSA 47:13
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
             quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
+            citation: RSA 273-A:1, II
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: US citizen. Resident of Manchester for one year before the election and through the term.
+            source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
+            quote: Must be a resident of Manchester for one (1) year preceding and shall continue to be a resident during the term of office
+            citation: City of Manchester, How to File for Office
+          - kind: registered_voter
+            value: 'Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9).'
+            source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
+            quote: Must be a registered and qualified voter in Manchester
+            citation: City of Manchester, How to File for Office
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -76,17 +82,17 @@ government_types:
       - key: manchester-aldermen-at-large
         office_type: city-council
         applies_to:
-          name_pattern: '^Manchester city$'
+          name_pattern: ^Manchester city$
           population_min: null
           population_max: null
-        title: 'Alderman at large, {jurisdiction}'
+        title: Alderman at large, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 2
             source_url: https://www.manchesternh.gov/Mayor-and-Aldermen/Aldermen
-            quote: 'The board of aldermen shall be composed of fourteen (14) members, one each from the twelve wards of the city and two from the city at-large.'
-            citation: 'Manchester City Charter § 2.02, as the City publishes it'
+            quote: The board of aldermen shall be composed of fourteen (14) members, one each from the twelve wards of the city and two from the city at-large.
+            citation: Manchester City Charter § 2.02, as the City publishes it
           district_count: null
           label_pattern: null
         body_size: null
@@ -94,52 +100,62 @@ government_types:
         term_years:
           value: 2
           source_url: https://www.manchesternh.gov/Mayor-and-Aldermen/Aldermen
-          quote: 'Aldermen shall be elected to serve a term of two years.'
-          citation: 'Manchester City Charter § 2.02, as the City publishes it'
+          quote: Aldermen shall be elected to serve a term of two years.
+          citation: Manchester City Charter § 2.02, as the City publishes it
         term_limit_terms: null
         schedule: nh_muni_manchester
         track_set: nh_muni_manchester_filing
         partisan:
           value: false
           source_url: https://www.manchesternh.gov/Government/Mayor-and-Aldermen/Aldermen/Who-is-my-Alderman
-          quote: 'The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.'
-          citation: 'City of Manchester, Who is my Alderman? (City Charter)'
+          quote: The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.
+          citation: City of Manchester, Who is my Alderman? (City Charter)
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm'
-            quote: 'For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.'
-            citation: 'RSA 674:16, I'
-          - power: 'building-energy-codes'
+            source_url: https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm
+            quote: For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.
+            citation: RSA 674:16, I
+          - power: building-energy-codes
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm'
-            quote: 'The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.'
-            citation: 'RSA 155-A:3, I'
-          - power: 'police-jail-budget'
+            source_url: https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm
+            quote: The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.
+            citation: RSA 155-A:3, I
+          - power: police-jail-budget
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
-            quote: 'The executive powers of the city and the administration of police, except where vested in the mayor, shall be exercised by the mayor and aldermen; and they shall have the powers, and do and perform all the duties, which the selectmen of towns have, and are authorized or required to do and perform in regard to their towns, unless it is otherwise provided by law.'
-            citation: 'RSA 47:13'
-          - power: 'public-employee-bargaining'
+            source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
+            quote: The executive powers of the city and the administration of police, except where vested in the mayor, shall be exercised by the mayor and aldermen; and they shall have the powers, and do and perform all the duties, which the selectmen of towns have, and are authorized or required to do and perform in regard to their towns, unless it is otherwise provided by law.
+            citation: RSA 47:13
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
             quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
-          - power: 'public-fund-investment'
+            citation: RSA 273-A:1, II
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
-            quote: 'At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.'
-            citation: 'RSA 47:6, II'
-          - power: 'local-transport-funding'
+            source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
+            quote: At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.
+            citation: RSA 47:6, II
+          - power: local-transport-funding
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
-            quote: 'The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.'
-            citation: 'RSA 47:11-a, I'
+            source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
+            quote: The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.
+            citation: RSA 47:11-a, I
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9).'
+            source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
+            quote: Must be a registered and qualified voter in Manchester
+            citation: City of Manchester, How to File for Office
+          - kind: residency
+            value: US citizen with a home in Manchester through the term.
+            source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
+            quote: Must have and maintain a domicile in Manchester during the term of office
+            citation: City of Manchester, How to File for Office
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -147,70 +163,80 @@ government_types:
       - key: manchester-aldermen-ward
         office_type: city-council
         applies_to:
-          name_pattern: '^Manchester city$'
+          name_pattern: ^Manchester city$
           population_min: null
           population_max: null
-        title: 'Alderman, {jurisdiction} {label}'
+        title: Alderman, {jurisdiction} {label}
         seats:
           arrangement: by_district
           count: null
           district_count:
             value: 12
             source_url: https://www.manchesternh.gov/Mayor-and-Aldermen/Aldermen
-            quote: 'The board of aldermen shall be composed of fourteen (14) members, one each from the twelve wards of the city and two from the city at-large.'
-            citation: 'Manchester City Charter § 2.02, as the City publishes it'
-          label_pattern: 'Ward {n}'
+            quote: The board of aldermen shall be composed of fourteen (14) members, one each from the twelve wards of the city and two from the city at-large.
+            citation: Manchester City Charter § 2.02, as the City publishes it
+          label_pattern: Ward {n}
         body_size: null
         stagger: []
         term_years:
           value: 2
           source_url: https://www.manchesternh.gov/Mayor-and-Aldermen/Aldermen
-          quote: 'Aldermen shall be elected to serve a term of two years.'
-          citation: 'Manchester City Charter § 2.02, as the City publishes it'
+          quote: Aldermen shall be elected to serve a term of two years.
+          citation: Manchester City Charter § 2.02, as the City publishes it
         term_limit_terms: null
         schedule: nh_muni_manchester
         track_set: nh_muni_manchester_filing
         partisan:
           value: false
           source_url: https://www.manchesternh.gov/Government/Mayor-and-Aldermen/Aldermen/Who-is-my-Alderman
-          quote: 'The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.'
-          citation: 'City of Manchester, Who is my Alderman? (City Charter)'
+          quote: The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.
+          citation: City of Manchester, Who is my Alderman? (City Charter)
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm'
-            quote: 'For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.'
-            citation: 'RSA 674:16, I'
-          - power: 'building-energy-codes'
+            source_url: https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm
+            quote: For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.
+            citation: RSA 674:16, I
+          - power: building-energy-codes
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm'
-            quote: 'The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.'
-            citation: 'RSA 155-A:3, I'
-          - power: 'police-jail-budget'
+            source_url: https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm
+            quote: The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.
+            citation: RSA 155-A:3, I
+          - power: police-jail-budget
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
-            quote: 'The executive powers of the city and the administration of police, except where vested in the mayor, shall be exercised by the mayor and aldermen; and they shall have the powers, and do and perform all the duties, which the selectmen of towns have, and are authorized or required to do and perform in regard to their towns, unless it is otherwise provided by law.'
-            citation: 'RSA 47:13'
-          - power: 'public-employee-bargaining'
+            source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
+            quote: The executive powers of the city and the administration of police, except where vested in the mayor, shall be exercised by the mayor and aldermen; and they shall have the powers, and do and perform all the duties, which the selectmen of towns have, and are authorized or required to do and perform in regard to their towns, unless it is otherwise provided by law.
+            citation: RSA 47:13
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
             quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
-          - power: 'public-fund-investment'
+            citation: RSA 273-A:1, II
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
-            quote: 'At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.'
-            citation: 'RSA 47:6, II'
-          - power: 'local-transport-funding'
+            source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
+            quote: At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.
+            citation: RSA 47:6, II
+          - power: local-transport-funding
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
-            quote: 'The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.'
-            citation: 'RSA 47:11-a, I'
+            source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
+            quote: The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.
+            citation: RSA 47:11-a, I
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9).'
+            source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
+            quote: Must be a registered and qualified voter in Manchester
+            citation: City of Manchester, How to File for Office
+          - kind: residency
+            value: US citizen with a home in Manchester through the term.
+            source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
+            quote: Must have and maintain a domicile in Manchester during the term of office
+            citation: City of Manchester, How to File for Office
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -218,10 +244,10 @@ government_types:
       - key: manchester-ward-moderator
         office_type: city-officer
         applies_to:
-          name_pattern: '^Manchester city$'
+          name_pattern: ^Manchester city$
           population_min: null
           population_max: null
-        title: 'Ward moderator, {jurisdiction} {label}'
+        title: Ward moderator, {jurisdiction} {label}
         seats:
           arrangement: by_district
           count: null
@@ -229,8 +255,8 @@ government_types:
             value: 12
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
             quote: 'At every municipal general election, the following officers shall be elected: The mayor, two aldermen at-large, two school committeemen at-large, and one alderman, one school committee member, one moderator, one ward clerk and three selectmen by the voters in each ward.'
-            citation: 'Manchester City Charter, as the City Clerk publishes it'
-          label_pattern: 'Ward {n}'
+            citation: Manchester City Charter, as the City Clerk publishes it
+          label_pattern: Ward {n}
         body_size: null
         stagger: []
         term_years: null
@@ -240,19 +266,29 @@ government_types:
         partisan:
           value: false
           source_url: https://www.manchesternh.gov/Government/Mayor-and-Aldermen/Aldermen/Who-is-my-Alderman
-          quote: 'The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.'
-          citation: 'City of Manchester, Who is my Alderman? (City Charter)'
+          quote: The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.
+          citation: City of Manchester, Who is my Alderman? (City Charter)
         powers:
-          - power: 'election-administration'
+          - power: election-administration
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/44/44-mrg.htm'
-            quote: 'Three selectmen, a moderator and a clerk shall be elected in each of the wards, who shall have the powers, perform the duties, and be subject to the liabilities, of those officers in towns, so far as relates to the warning of meetings, conducting elections, counting and declaring votes, recording the same, making returns of the votes received and certificates of elections, and all other matters relating to elections.'
-            citation: 'RSA 44:12'
+            source_url: https://gc.nh.gov/rsa/html/III/44/44-mrg.htm
+            quote: Three selectmen, a moderator and a clerk shall be elected in each of the wards, who shall have the powers, perform the duties, and be subject to the liabilities, of those officers in towns, so far as relates to the warning of meetings, conducting elections, counting and declaring votes, recording the same, making returns of the votes received and certificates of elections, and all other matters relating to elections.
+            citation: RSA 44:12
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9).'
+            source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
+            quote: Must be a registered and qualified voter in Manchester
+            citation: City of Manchester, How to File for Office
+          - kind: residency
+            value: US citizen with a home in Manchester through the term.
+            source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
+            quote: Must have and maintain a domicile in Manchester during the term of office
+            citation: City of Manchester, How to File for Office
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -260,10 +296,10 @@ government_types:
       - key: manchester-ward-clerk
         office_type: city-officer
         applies_to:
-          name_pattern: '^Manchester city$'
+          name_pattern: ^Manchester city$
           population_min: null
           population_max: null
-        title: 'Ward clerk, {jurisdiction} {label}'
+        title: Ward clerk, {jurisdiction} {label}
         seats:
           arrangement: by_district
           count: null
@@ -271,8 +307,8 @@ government_types:
             value: 12
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
             quote: 'At every municipal general election, the following officers shall be elected: The mayor, two aldermen at-large, two school committeemen at-large, and one alderman, one school committee member, one moderator, one ward clerk and three selectmen by the voters in each ward.'
-            citation: 'Manchester City Charter, as the City Clerk publishes it'
-          label_pattern: 'Ward {n}'
+            citation: Manchester City Charter, as the City Clerk publishes it
+          label_pattern: Ward {n}
         body_size: null
         stagger: []
         term_years: null
@@ -282,19 +318,29 @@ government_types:
         partisan:
           value: false
           source_url: https://www.manchesternh.gov/Government/Mayor-and-Aldermen/Aldermen/Who-is-my-Alderman
-          quote: 'The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.'
-          citation: 'City of Manchester, Who is my Alderman? (City Charter)'
+          quote: The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.
+          citation: City of Manchester, Who is my Alderman? (City Charter)
         powers:
-          - power: 'election-administration'
+          - power: election-administration
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/44/44-mrg.htm'
-            quote: 'Three selectmen, a moderator and a clerk shall be elected in each of the wards, who shall have the powers, perform the duties, and be subject to the liabilities, of those officers in towns, so far as relates to the warning of meetings, conducting elections, counting and declaring votes, recording the same, making returns of the votes received and certificates of elections, and all other matters relating to elections.'
-            citation: 'RSA 44:12'
+            source_url: https://gc.nh.gov/rsa/html/III/44/44-mrg.htm
+            quote: Three selectmen, a moderator and a clerk shall be elected in each of the wards, who shall have the powers, perform the duties, and be subject to the liabilities, of those officers in towns, so far as relates to the warning of meetings, conducting elections, counting and declaring votes, recording the same, making returns of the votes received and certificates of elections, and all other matters relating to elections.
+            citation: RSA 44:12
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9).'
+            source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
+            quote: Must be a registered and qualified voter in Manchester
+            citation: City of Manchester, How to File for Office
+          - kind: residency
+            value: US citizen with a home in Manchester through the term.
+            source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
+            quote: Must have and maintain a domicile in Manchester during the term of office
+            citation: City of Manchester, How to File for Office
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -302,10 +348,10 @@ government_types:
       - key: manchester-ward-selectmen
         office_type: city-officer
         applies_to:
-          name_pattern: '^Manchester city$'
+          name_pattern: ^Manchester city$
           population_min: null
           population_max: null
-        title: 'Ward selectman, {jurisdiction} {label}'
+        title: Ward selectman, {jurisdiction} {label}
         seats:
           arrangement: by_district
           count: null
@@ -313,8 +359,8 @@ government_types:
             value: 12
             source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
             quote: 'At every municipal general election, the following officers shall be elected: The mayor, two aldermen at-large, two school committeemen at-large, and one alderman, one school committee member, one moderator, one ward clerk and three selectmen by the voters in each ward.'
-            citation: 'Manchester City Charter, as the City Clerk publishes it'
-          label_pattern: 'Ward {n}'
+            citation: Manchester City Charter, as the City Clerk publishes it
+          label_pattern: Ward {n}
           per_district: 3
         body_size: null
         stagger: []
@@ -325,24 +371,34 @@ government_types:
         partisan:
           value: false
           source_url: https://www.manchesternh.gov/Government/Mayor-and-Aldermen/Aldermen/Who-is-my-Alderman
-          quote: 'The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.'
-          citation: 'City of Manchester, Who is my Alderman? (City Charter)'
+          quote: The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.
+          citation: City of Manchester, Who is my Alderman? (City Charter)
         powers:
-          - power: 'election-administration'
+          - power: election-administration
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/44/44-mrg.htm'
-            quote: 'Three selectmen, a moderator and a clerk shall be elected in each of the wards, who shall have the powers, perform the duties, and be subject to the liabilities, of those officers in towns, so far as relates to the warning of meetings, conducting elections, counting and declaring votes, recording the same, making returns of the votes received and certificates of elections, and all other matters relating to elections.'
-            citation: 'RSA 44:12'
-          - power: 'poll-worker-appointments'
+            source_url: https://gc.nh.gov/rsa/html/III/44/44-mrg.htm
+            quote: Three selectmen, a moderator and a clerk shall be elected in each of the wards, who shall have the powers, perform the duties, and be subject to the liabilities, of those officers in towns, so far as relates to the warning of meetings, conducting elections, counting and declaring votes, recording the same, making returns of the votes received and certificates of elections, and all other matters relating to elections.
+            citation: RSA 44:12
+          - power: poll-worker-appointments
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
-            quote: 'In making appointments of inspectors of elections as provided in RSA 658:2, political committees or, in the absence of such appointments by a political committee, the town and ward selectmen, in consultation with the moderator, may designate a list of alternates to the list of appointed inspectors, who shall meet the same qualifications as inspectors of elections.'
-            citation: 'RSA 658:5'
+            source_url: https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm
+            quote: In making appointments of inspectors of elections as provided in RSA 658:2, political committees or, in the absence of such appointments by a political committee, the town and ward selectmen, in consultation with the moderator, may designate a list of alternates to the list of appointed inspectors, who shall meet the same qualifications as inspectors of elections.
+            citation: RSA 658:5
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'Registered voter in Manchester (ward aldermen: in the ward, RSA 49-C:9).'
+            source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
+            quote: Must be a registered and qualified voter in Manchester
+            citation: City of Manchester, How to File for Office
+          - kind: residency
+            value: US citizen with a home in Manchester through the term.
+            source_url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/How-to-File-for-Office
+            quote: Must have and maintain a domicile in Manchester during the term of office
+            citation: City of Manchester, How to File for Office
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -350,17 +406,17 @@ government_types:
       - key: concord-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^Concord city$'
+          name_pattern: ^Concord city$
           population_min: null
           population_max: null
-        title: 'Mayor, {jurisdiction}'
+        title: Mayor, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.concordnh.gov/DocumentCenter/View/103
-            quote: 'Except as otherwise provided in this Charter, all the powers of the City shall be vested in a City Council of fifteen (15) members consisting of a Mayor, four (4) Councilors-at-large elected by the qualified voters of the City at-large, and ten (10) Ward Councilors elected from each ward by the qualified voters thereof.'
-            citation: 'Concord City Charter § 11'
+            quote: Except as otherwise provided in this Charter, all the powers of the City shall be vested in a City Council of fifteen (15) members consisting of a Mayor, four (4) Councilors-at-large elected by the qualified voters of the City at-large, and ten (10) Ward Councilors elected from each ward by the qualified voters thereof.
+            citation: Concord City Charter § 11
           district_count: null
           label_pattern: null
         body_size: null
@@ -368,8 +424,8 @@ government_types:
         term_years:
           value: 2
           source_url: https://www.concordnh.gov/DocumentCenter/View/103
-          quote: 'The Mayor shall be elected by the qualified voters of the City at-large, for a term of two (2) years.'
-          citation: 'Concord City Charter § 13'
+          quote: The Mayor shall be elected by the qualified voters of the City at-large, for a term of two (2) years.
+          citation: Concord City Charter § 13
         term_limit_terms: null
         term_start:
           value:
@@ -377,57 +433,62 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
-          quote: 'Newly elected members of the City Council shall assume office on the first day of January in each even numbered year.'
-          citation: 'Concord City Charter § 11'
+          source_url: https://www.concordnh.gov/DocumentCenter/View/103
+          quote: Newly elected members of the City Council shall assume office on the first day of January in each even numbered year.
+          citation: Concord City Charter § 11
         schedule: nh_muni_concord_mayor
         track_set: nh_muni_concord_filing
         partisan:
           value: false
           source_url: https://www.concordnh.gov/DocumentCenter/View/103
-          quote: "The ballot shall contain the names, in random order selected by the City Clerk without party designation, of all who file with the City Clerk as candidates for the office of Mayor, Ward City Councilor or City Councilor-at-large not later than five o'clock in the afternoon of the fiftieth day before the election."
-          citation: 'Concord City Charter § 6'
+          quote: The ballot shall contain the names, in random order selected by the City Clerk without party designation, of all who file with the City Clerk as candidates for the office of Mayor, Ward City Councilor or City Councilor-at-large not later than five o'clock in the afternoon of the fiftieth day before the election.
+          citation: Concord City Charter § 6
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm'
-            quote: 'For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.'
-            citation: 'RSA 674:16, I'
-          - power: 'building-energy-codes'
+            source_url: https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm
+            quote: For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.
+            citation: RSA 674:16, I
+          - power: building-energy-codes
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm'
-            quote: 'The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.'
-            citation: 'RSA 155-A:3, I'
-          - power: 'property-tax-levy'
+            source_url: https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm
+            quote: The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.
+            citation: RSA 155-A:3, I
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
-            quote: 'The budget shall be finally adopted not later than the twenty-seventh day of the first month of the fiscal year. Should the City Council take no final action on or prior to such day, the budget, as submitted, shall be deemed to have been finally adopted by the City Council.'
-            citation: 'Concord City Charter § 36'
-          - power: 'public-employee-bargaining'
+            source_url: https://www.concordnh.gov/DocumentCenter/View/103
+            quote: The budget shall be finally adopted not later than the twenty-seventh day of the first month of the fiscal year. Should the City Council take no final action on or prior to such day, the budget, as submitted, shall be deemed to have been finally adopted by the City Council.
+            citation: Concord City Charter § 36
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
             quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
-          - power: 'public-fund-investment'
+            citation: RSA 273-A:1, II
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
-            quote: 'At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.'
-            citation: 'RSA 47:6, II'
-          - power: 'local-transport-funding'
+            source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
+            quote: At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.
+            citation: RSA 47:6, II
+          - power: local-transport-funding
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
-            quote: 'The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.'
-            citation: 'RSA 47:11-a, I'
-          - power: 'local-campaign-finance'
+            source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
+            quote: The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.
+            citation: RSA 47:11-a, I
+          - power: local-campaign-finance
             relevance: 3
-            source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
-            quote: 'The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.'
-            citation: 'Concord City Charter § 10'
+            source_url: https://www.concordnh.gov/DocumentCenter/View/103
+            quote: The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.
+            citation: Concord City Charter § 10
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Qualified voter in the city.
+            source_url: https://www.concordnh.gov/DocumentCenter/View/103
+            quote: No person shall be a candidate for election as Mayor or Councilor who is not a duly qualified voter in the City.
+            citation: Concord City Charter § 14
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -435,32 +496,38 @@ government_types:
       - key: concord-councilors-at-large
         office_type: city-council
         applies_to:
-          name_pattern: '^Concord city$'
+          name_pattern: ^Concord city$
           population_min: null
           population_max: null
-        title: 'City Councilor at large, {jurisdiction}'
+        title: City Councilor at large, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 4
             source_url: https://www.concordnh.gov/DocumentCenter/View/103
-            quote: 'Except as otherwise provided in this Charter, all the powers of the City shall be vested in a City Council of fifteen (15) members consisting of a Mayor, four (4) Councilors-at-large elected by the qualified voters of the City at-large, and ten (10) Ward Councilors elected from each ward by the qualified voters thereof.'
-            citation: 'Concord City Charter § 11'
+            quote: Except as otherwise provided in this Charter, all the powers of the City shall be vested in a City Council of fifteen (15) members consisting of a Mayor, four (4) Councilors-at-large elected by the qualified voters of the City at-large, and ten (10) Ward Councilors elected from each ward by the qualified voters thereof.
+            citation: Concord City Charter § 11
           district_count: null
           label_pattern: null
         body_size:
           value: 4
           source_url: https://www.concordnh.gov/DocumentCenter/View/103
-          quote: 'Except as otherwise provided in this Charter, all the powers of the City shall be vested in a City Council of fifteen (15) members consisting of a Mayor, four (4) Councilors-at-large elected by the qualified voters of the City at-large, and ten (10) Ward Councilors elected from each ward by the qualified voters thereof.'
-          citation: 'Concord City Charter § 11'
+          quote: Except as otherwise provided in this Charter, all the powers of the City shall be vested in a City Council of fifteen (15) members consisting of a Mayor, four (4) Councilors-at-large elected by the qualified voters of the City at-large, and ten (10) Ward Councilors elected from each ward by the qualified voters thereof.
+          citation: Concord City Charter § 11
         stagger:
-          - { group: A, seats: 2, every: 4, first: 2025 }
-          - { group: B, seats: 2, every: 4, first: 2027 }
+          - group: A
+            seats: 2
+            every: 4
+            first: 2025
+          - group: B
+            seats: 2
+            every: 4
+            first: 2027
         term_years:
           value: 4
           source_url: https://www.concordnh.gov/DocumentCenter/View/103
-          quote: 'Councilors-at-large shall be elected to terms of four (4) years.'
-          citation: 'Concord City Charter § 11'
+          quote: Councilors-at-large shall be elected to terms of four (4) years.
+          citation: Concord City Charter § 11
         term_limit_terms: null
         term_start:
           value:
@@ -468,57 +535,62 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
-          quote: 'Newly elected members of the City Council shall assume office on the first day of January in each even numbered year.'
-          citation: 'Concord City Charter § 11'
+          source_url: https://www.concordnh.gov/DocumentCenter/View/103
+          quote: Newly elected members of the City Council shall assume office on the first day of January in each even numbered year.
+          citation: Concord City Charter § 11
         schedule: nh_muni_concord
         track_set: nh_muni_concord_filing
         partisan:
           value: false
           source_url: https://www.concordnh.gov/DocumentCenter/View/103
-          quote: "The ballot shall contain the names, in random order selected by the City Clerk without party designation, of all who file with the City Clerk as candidates for the office of Mayor, Ward City Councilor or City Councilor-at-large not later than five o'clock in the afternoon of the fiftieth day before the election."
-          citation: 'Concord City Charter § 6'
+          quote: The ballot shall contain the names, in random order selected by the City Clerk without party designation, of all who file with the City Clerk as candidates for the office of Mayor, Ward City Councilor or City Councilor-at-large not later than five o'clock in the afternoon of the fiftieth day before the election.
+          citation: Concord City Charter § 6
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm'
-            quote: 'For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.'
-            citation: 'RSA 674:16, I'
-          - power: 'building-energy-codes'
+            source_url: https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm
+            quote: For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.
+            citation: RSA 674:16, I
+          - power: building-energy-codes
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm'
-            quote: 'The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.'
-            citation: 'RSA 155-A:3, I'
-          - power: 'property-tax-levy'
+            source_url: https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm
+            quote: The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.
+            citation: RSA 155-A:3, I
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
-            quote: 'The budget shall be finally adopted not later than the twenty-seventh day of the first month of the fiscal year. Should the City Council take no final action on or prior to such day, the budget, as submitted, shall be deemed to have been finally adopted by the City Council.'
-            citation: 'Concord City Charter § 36'
-          - power: 'public-employee-bargaining'
+            source_url: https://www.concordnh.gov/DocumentCenter/View/103
+            quote: The budget shall be finally adopted not later than the twenty-seventh day of the first month of the fiscal year. Should the City Council take no final action on or prior to such day, the budget, as submitted, shall be deemed to have been finally adopted by the City Council.
+            citation: Concord City Charter § 36
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
             quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
-          - power: 'public-fund-investment'
+            citation: RSA 273-A:1, II
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
-            quote: 'At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.'
-            citation: 'RSA 47:6, II'
-          - power: 'local-transport-funding'
+            source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
+            quote: At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.
+            citation: RSA 47:6, II
+          - power: local-transport-funding
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
-            quote: 'The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.'
-            citation: 'RSA 47:11-a, I'
-          - power: 'local-campaign-finance'
+            source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
+            quote: The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.
+            citation: RSA 47:11-a, I
+          - power: local-campaign-finance
             relevance: 3
-            source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
-            quote: 'The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.'
-            citation: 'Concord City Charter § 10'
+            source_url: https://www.concordnh.gov/DocumentCenter/View/103
+            quote: The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.
+            citation: Concord City Charter § 10
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Qualified voter in the city.
+            source_url: https://www.concordnh.gov/DocumentCenter/View/103
+            quote: No person shall be a candidate for election as Mayor or Councilor who is not a duly qualified voter in the City.
+            citation: Concord City Charter § 14
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -526,26 +598,26 @@ government_types:
       - key: concord-councilors-ward
         office_type: city-council
         applies_to:
-          name_pattern: '^Concord city$'
+          name_pattern: ^Concord city$
           population_min: null
           population_max: null
-        title: 'Ward Councilor, {jurisdiction} {label}'
+        title: Ward Councilor, {jurisdiction} {label}
         seats:
           arrangement: by_district
           count: null
           district_count:
             value: 10
             source_url: https://www.concordnh.gov/DocumentCenter/View/103
-            quote: 'Except as otherwise provided in this Charter, all the powers of the City shall be vested in a City Council of fifteen (15) members consisting of a Mayor, four (4) Councilors-at-large elected by the qualified voters of the City at-large, and ten (10) Ward Councilors elected from each ward by the qualified voters thereof.'
-            citation: 'Concord City Charter § 11'
-          label_pattern: 'Ward {n}'
+            quote: Except as otherwise provided in this Charter, all the powers of the City shall be vested in a City Council of fifteen (15) members consisting of a Mayor, four (4) Councilors-at-large elected by the qualified voters of the City at-large, and ten (10) Ward Councilors elected from each ward by the qualified voters thereof.
+            citation: Concord City Charter § 11
+          label_pattern: Ward {n}
         body_size: null
         stagger: []
         term_years:
           value: 2
           source_url: https://www.concordnh.gov/DocumentCenter/View/103
-          quote: 'Ward Councilors shall be elected to terms of two (2) years.'
-          citation: 'Concord City Charter § 11'
+          quote: Ward Councilors shall be elected to terms of two (2) years.
+          citation: Concord City Charter § 11
         term_limit_terms: null
         term_start:
           value:
@@ -553,57 +625,62 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
-          quote: 'Newly elected members of the City Council shall assume office on the first day of January in each even numbered year.'
-          citation: 'Concord City Charter § 11'
+          source_url: https://www.concordnh.gov/DocumentCenter/View/103
+          quote: Newly elected members of the City Council shall assume office on the first day of January in each even numbered year.
+          citation: Concord City Charter § 11
         schedule: nh_muni_concord
         track_set: nh_muni_concord_filing
         partisan:
           value: false
           source_url: https://www.concordnh.gov/DocumentCenter/View/103
-          quote: "The ballot shall contain the names, in random order selected by the City Clerk without party designation, of all who file with the City Clerk as candidates for the office of Mayor, Ward City Councilor or City Councilor-at-large not later than five o'clock in the afternoon of the fiftieth day before the election."
-          citation: 'Concord City Charter § 6'
+          quote: The ballot shall contain the names, in random order selected by the City Clerk without party designation, of all who file with the City Clerk as candidates for the office of Mayor, Ward City Councilor or City Councilor-at-large not later than five o'clock in the afternoon of the fiftieth day before the election.
+          citation: Concord City Charter § 6
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm'
-            quote: 'For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.'
-            citation: 'RSA 674:16, I'
-          - power: 'building-energy-codes'
+            source_url: https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm
+            quote: For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.
+            citation: RSA 674:16, I
+          - power: building-energy-codes
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm'
-            quote: 'The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.'
-            citation: 'RSA 155-A:3, I'
-          - power: 'property-tax-levy'
+            source_url: https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm
+            quote: The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.
+            citation: RSA 155-A:3, I
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
-            quote: 'The budget shall be finally adopted not later than the twenty-seventh day of the first month of the fiscal year. Should the City Council take no final action on or prior to such day, the budget, as submitted, shall be deemed to have been finally adopted by the City Council.'
-            citation: 'Concord City Charter § 36'
-          - power: 'public-employee-bargaining'
+            source_url: https://www.concordnh.gov/DocumentCenter/View/103
+            quote: The budget shall be finally adopted not later than the twenty-seventh day of the first month of the fiscal year. Should the City Council take no final action on or prior to such day, the budget, as submitted, shall be deemed to have been finally adopted by the City Council.
+            citation: Concord City Charter § 36
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
             quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
-          - power: 'public-fund-investment'
+            citation: RSA 273-A:1, II
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
-            quote: 'At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.'
-            citation: 'RSA 47:6, II'
-          - power: 'local-transport-funding'
+            source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
+            quote: At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.
+            citation: RSA 47:6, II
+          - power: local-transport-funding
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
-            quote: 'The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.'
-            citation: 'RSA 47:11-a, I'
-          - power: 'local-campaign-finance'
+            source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
+            quote: The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.
+            citation: RSA 47:11-a, I
+          - power: local-campaign-finance
             relevance: 3
-            source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
-            quote: 'The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.'
-            citation: 'Concord City Charter § 10'
+            source_url: https://www.concordnh.gov/DocumentCenter/View/103
+            quote: The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.
+            citation: Concord City Charter § 10
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter in the ward.
+            source_url: https://gc.nh.gov/rsa/html/III/49-C/49-C-mrg.htm
+            quote: No person shall be a candidate for the office of ward alderman or ward councilor who is not a registered voter in the ward in which he or she seeks election.
+            citation: RSA 49-C:9
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -617,42 +694,47 @@ government_types:
       value: true
       source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-15.htm
       quote: 'The town officers specified in this section shall be elected at a town election by the voters of the town, and the election of such officers shall be by ballot as specified by the RSA section indicated:'
-      citation: 'RSA 669:15'
+      citation: RSA 669:15
     offices:
-      # Towns whose ballot system is not yet confirmed take `nh_muni_town_clerk_check` so they show
-      # the RSA 669:19 filing dates with ask-the-town-clerk guidance rather than assuming floor
-      # nomination (RSA 669:11, 669:54). Towns confirmed on the official ballot (by posted filing
-      # notice or SB 2 adoption under RSA 40:14, II) take the ballot group below; Salem by charter.
       - key: town-selectmen-floor
         office_type: township-board
         applies_to:
-          name_pattern: '^(?!(Salem|Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$).* town$'
+          name_pattern: ^(?!(Salem|Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$).* town$
           population_min: null
           population_max: null
-        title: 'Selectman, {jurisdiction}'
+        title: Selectman, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 3
             source_url: https://gc.nh.gov/rsa/html/III/41/41-8-e.htm
-            quote: 'If a town votes to decrease its board to 3 members, at the annual meeting following the meeting at which it so voted, the terms of office of all members of the board of selectmen shall end and the town shall elect 3 members of the board of selectmen, one for one year, one for 2 years, one for 3 years and at all succeeding annual meetings shall elect a member to the board for a 3-year term.'
-            citation: 'RSA 41:8-e'
+            quote: If a town votes to decrease its board to 3 members, at the annual meeting following the meeting at which it so voted, the terms of office of all members of the board of selectmen shall end and the town shall elect 3 members of the board of selectmen, one for one year, one for 2 years, one for 3 years and at all succeeding annual meetings shall elect a member to the board for a 3-year term.
+            citation: RSA 41:8-e
           district_count: null
           label_pattern: null
         body_size:
           value: 3
           source_url: https://gc.nh.gov/rsa/html/III/41/41-8-e.htm
-          quote: 'If a town votes to decrease its board to 3 members, at the annual meeting following the meeting at which it so voted, the terms of office of all members of the board of selectmen shall end and the town shall elect 3 members of the board of selectmen, one for one year, one for 2 years, one for 3 years and at all succeeding annual meetings shall elect a member to the board for a 3-year term.'
-          citation: 'RSA 41:8-e'
+          quote: If a town votes to decrease its board to 3 members, at the annual meeting following the meeting at which it so voted, the terms of office of all members of the board of selectmen shall end and the town shall elect 3 members of the board of selectmen, one for one year, one for 2 years, one for 3 years and at all succeeding annual meetings shall elect a member to the board for a 3-year term.
+          citation: RSA 41:8-e
         stagger:
-          - { group: A, seats: 1, every: 3, first: 2024 }
-          - { group: B, seats: 1, every: 3, first: 2025 }
-          - { group: C, seats: 1, every: 3, first: 2026 }
+          - group: A
+            seats: 1
+            every: 3
+            first: 2024
+          - group: B
+            seats: 1
+            every: 3
+            first: 2025
+          - group: C
+            seats: 1
+            every: 3
+            first: 2026
         term_years:
           value: 3
           source_url: https://gc.nh.gov/rsa/html/III/41/41-8.htm
-          quote: 'Every town, at the annual meeting, shall choose, by ballot, one selectman to hold office for 3 years.'
-          citation: 'RSA 41:8'
+          quote: Every town, at the annual meeting, shall choose, by ballot, one selectman to hold office for 3 years.
+          citation: RSA 41:8
         term_limit_terms: null
         term_start:
           value:
@@ -673,18 +755,18 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://gc.nh.gov/rsa/html/III/41/41-9.htm
-            quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes'
-            citation: 'RSA 41:9, VII'
+            quote: The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes
+            citation: RSA 41:9, VII
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -692,17 +774,17 @@ government_types:
       - key: town-moderator-floor
         office_type: township-officer
         applies_to:
-          name_pattern: '^(?!(Salem|Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$).* town$'
+          name_pattern: ^(?!(Salem|Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$).* town$
           population_min: null
           population_max: null
-        title: 'Town moderator, {jurisdiction}'
+        title: Town moderator, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://gc.nh.gov/rsa/html/III/40/40-1.htm
-            quote: 'Every 2 years or 3 years, as provided under RSA 41:1-a, a moderator shall be chosen by ballot, by plurality vote.'
-            citation: 'RSA 40:1'
+            quote: Every 2 years or 3 years, as provided under RSA 41:1-a, a moderator shall be chosen by ballot, by plurality vote.
+            citation: RSA 40:1
           district_count: null
           label_pattern: null
         body_size: null
@@ -710,8 +792,8 @@ government_types:
         term_years:
           value: 2
           source_url: https://gc.nh.gov/rsa/html/III/40/40-1.htm
-          quote: 'Every 2 years or 3 years, as provided under RSA 41:1-a, a moderator shall be chosen by ballot, by plurality vote.'
-          citation: 'RSA 40:1'
+          quote: Every 2 years or 3 years, as provided under RSA 41:1-a, a moderator shall be chosen by ballot, by plurality vote.
+          citation: RSA 40:1
         term_limit_terms: null
         term_start:
           value:
@@ -732,23 +814,23 @@ government_types:
           - power: election-administration
             relevance: 3
             source_url: https://gc.nh.gov/rsa/html/LXIII/659/659-9.htm
-            quote: 'It shall be the duty of the moderator to secure the observance of the provisions of the following sections relating to the conduct of voting.'
-            citation: 'RSA 659:9'
+            quote: It shall be the duty of the moderator to secure the observance of the provisions of the following sections relating to the conduct of voting.
+            citation: RSA 659:9
           - power: poll-worker-appointments
             relevance: 2
             source_url: https://gc.nh.gov/rsa/html/LXIII/658/658-7.htm
-            quote: 'For all state elections, the moderator is authorized to appoint an assistant moderator'
-            citation: 'RSA 658:7, state elections'
+            quote: For all state elections, the moderator is authorized to appoint an assistant moderator
+            citation: RSA 658:7, state elections
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -756,33 +838,42 @@ government_types:
       - key: town-supervisors-floor
         office_type: township-officer
         applies_to:
-          name_pattern: '^(?!(Salem|Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$).* town$'
+          name_pattern: ^(?!(Salem|Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$).* town$
           population_min: null
           population_max: null
-        title: 'Supervisor of the checklist, {jurisdiction}'
+        title: Supervisor of the checklist, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 3
             source_url: https://gc.nh.gov/rsa/html/III/41/41-46-a.htm
-            quote: 'The board of supervisors of the checklist shall consist of 3 legal voters of the town.'
-            citation: 'RSA 41:46-a'
+            quote: The board of supervisors of the checklist shall consist of 3 legal voters of the town.
+            citation: RSA 41:46-a
           district_count: null
           label_pattern: null
         body_size:
           value: 3
           source_url: https://gc.nh.gov/rsa/html/III/41/41-46-a.htm
-          quote: 'The board of supervisors of the checklist shall consist of 3 legal voters of the town.'
-          citation: 'RSA 41:46-a'
+          quote: The board of supervisors of the checklist shall consist of 3 legal voters of the town.
+          citation: RSA 41:46-a
         stagger:
-          - { group: A, seats: 1, every: 6, first: 2022 }
-          - { group: B, seats: 1, every: 6, first: 2024 }
-          - { group: C, seats: 1, every: 6, first: 2026 }
+          - group: A
+            seats: 1
+            every: 6
+            first: 2022
+          - group: B
+            seats: 1
+            every: 6
+            first: 2024
+          - group: C
+            seats: 1
+            every: 6
+            first: 2026
         term_years:
           value: 6
           source_url: https://gc.nh.gov/rsa/html/III/41/41-46-a.htm
-          quote: 'At the annual town election held in every even numbered year, the voters of each town shall elect, by ballot, one supervisor for a term of 6 years'
-          citation: 'RSA 41:46-a'
+          quote: At the annual town election held in every even numbered year, the voters of each town shall elect, by ballot, one supervisor for a term of 6 years
+          citation: RSA 41:46-a
         term_limit_terms: null
         term_start:
           value:
@@ -803,18 +894,18 @@ government_types:
           - power: election-administration
             relevance: 3
             source_url: https://gc.nh.gov/rsa/html/LXIII/654/654-25.htm
-            quote: 'the supervisors of the checklist shall compile and correct the checklist.'
-            citation: 'RSA 654:25'
+            quote: the supervisors of the checklist shall compile and correct the checklist.
+            citation: RSA 654:25
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -822,17 +913,17 @@ government_types:
       - key: town-clerk-floor
         office_type: township-officer
         applies_to:
-          name_pattern: '^(?!(Salem|Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$).* town$'
+          name_pattern: ^(?!(Salem|Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$).* town$
           population_min: null
           population_max: null
-        title: 'Town clerk, {jurisdiction}'
+        title: Town clerk, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://gc.nh.gov/rsa/html/III/41/41-16.htm
-            quote: 'Every town at the annual meeting shall choose, by ballot, a town clerk, who shall record all votes passed by the town while she or he remains in office, and discharge all the duties of the office according to law.'
-            citation: 'RSA 41:16'
+            quote: Every town at the annual meeting shall choose, by ballot, a town clerk, who shall record all votes passed by the town while she or he remains in office, and discharge all the duties of the office according to law.
+            citation: RSA 41:16
           district_count: null
           label_pattern: null
         body_size: null
@@ -840,8 +931,8 @@ government_types:
         term_years:
           value: 1
           source_url: https://gc.nh.gov/rsa/html/III/41/41-16-b.htm
-          quote: "Are you in favor of changing the term of the town clerk from one year to 3 years, beginning with the term of the town clerk to be elected at next year's regular town meeting?"
-          citation: 'RSA 41:16-b, I'
+          quote: Are you in favor of changing the term of the town clerk from one year to 3 years, beginning with the term of the town clerk to be elected at next year's regular town meeting?
+          citation: RSA 41:16-b, I
         term_limit_terms: null
         term_start:
           value:
@@ -862,18 +953,18 @@ government_types:
           - power: election-administration
             relevance: 2
             source_url: https://gc.nh.gov/rsa/html/LXIII/657/657-15.htm
-            quote: 'The clerk shall mail absentee ballots in response to verified absentee ballot requests'
-            citation: 'RSA 657:15, I'
+            quote: The clerk shall mail absentee ballots in response to verified absentee ballot requests
+            citation: RSA 657:15, I
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -881,17 +972,19 @@ government_types:
       - key: town-treasurer-floor
         office_type: township-officer
         applies_to:
-          name_pattern: '^(?!(Salem|Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$).* town$'
+          name_pattern: ^(?!(Salem|Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$).* town$
           population_min: null
           population_max: null
-        title: 'Town treasurer, {jurisdiction}'
+          exclude_unit_keys:
+            - census:108963
+        title: Town treasurer, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://gc.nh.gov/rsa/html/III/41/41-26.htm
-            quote: 'Every town, except those towns that have voted to appoint a town treasurer under RSA 41:26-e, shall choose a treasurer by ballot at the annual meeting.'
-            citation: 'RSA 41:26'
+            quote: Every town, except those towns that have voted to appoint a town treasurer under RSA 41:26-e, shall choose a treasurer by ballot at the annual meeting.
+            citation: RSA 41:26
           district_count: null
           label_pattern: null
         body_size: null
@@ -899,8 +992,8 @@ government_types:
         term_years:
           value: 1
           source_url: https://gc.nh.gov/rsa/html/III/41/41-26-b.htm
-          quote: "Are you in favor of changing the term of the elected town treasurer from one year to 3 years, beginning with the term of the town treasurer to be elected at next year's regular town meeting?"
-          citation: 'RSA 41:26-b, I'
+          quote: Are you in favor of changing the term of the elected town treasurer from one year to 3 years, beginning with the term of the town treasurer to be elected at next year's regular town meeting?
+          citation: RSA 41:26-b, I
         term_limit_terms: null
         term_start:
           value:
@@ -921,18 +1014,18 @@ government_types:
           - power: public-fund-investment
             relevance: 3
             source_url: https://gc.nh.gov/rsa/html/III/41/41-29.htm
-            quote: 'the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
-            citation: 'RSA 41:29, IV, excess funds not immediately needed for expenditure'
+            quote: the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.
+            citation: RSA 41:29, IV, excess funds not immediately needed for expenditure
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -940,33 +1033,42 @@ government_types:
       - key: town-trust-trustees-floor
         office_type: township-officer
         applies_to:
-          name_pattern: '^(?!(Salem|Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$).* town$'
+          name_pattern: ^(?!(Salem|Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$).* town$
           population_min: null
           population_max: null
-        title: 'Trustee of trust funds, {jurisdiction}'
+        title: Trustee of trust funds, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 3
             source_url: https://gc.nh.gov/rsa/html/III/31/31-22.htm
-            quote: 'All such trusts shall be administered by a board of 3 trustees, unless a town at an annual or special town meeting votes that such trusts shall be administered by a board of 5 trustees.'
-            citation: 'RSA 31:22'
+            quote: All such trusts shall be administered by a board of 3 trustees, unless a town at an annual or special town meeting votes that such trusts shall be administered by a board of 5 trustees.
+            citation: RSA 31:22
           district_count: null
           label_pattern: null
         body_size:
           value: 3
           source_url: https://gc.nh.gov/rsa/html/III/31/31-22.htm
-          quote: 'All such trusts shall be administered by a board of 3 trustees, unless a town at an annual or special town meeting votes that such trusts shall be administered by a board of 5 trustees.'
-          citation: 'RSA 31:22'
+          quote: All such trusts shall be administered by a board of 3 trustees, unless a town at an annual or special town meeting votes that such trusts shall be administered by a board of 5 trustees.
+          citation: RSA 31:22
         stagger:
-          - { group: A, seats: 1, every: 3, first: 2024 }
-          - { group: B, seats: 1, every: 3, first: 2025 }
-          - { group: C, seats: 1, every: 3, first: 2026 }
+          - group: A
+            seats: 1
+            every: 3
+            first: 2024
+          - group: B
+            seats: 1
+            every: 3
+            first: 2025
+          - group: C
+            seats: 1
+            every: 3
+            first: 2026
         term_years:
           value: 3
           source_url: https://gc.nh.gov/rsa/html/III/31/31-22.htm
-          quote: 'In towns with a board of 3 trustees, one trustee shall be elected by a ballot at each annual town meeting for a term of 3 years.'
-          citation: 'RSA 31:22'
+          quote: In towns with a board of 3 trustees, one trustee shall be elected by a ballot at each annual town meeting for a term of 3 years.
+          citation: RSA 31:22
         term_limit_terms: null
         term_start:
           value:
@@ -987,18 +1089,18 @@ government_types:
           - power: public-fund-investment
             relevance: 3
             source_url: https://gc.nh.gov/rsa/html/III/31/31-25.htm
-            quote: 'The trustees shall formally adopt an investment policy for all investments made by them or by their agents'
-            citation: 'RSA 31:25, trust funds in their custody'
+            quote: The trustees shall formally adopt an investment policy for all investments made by them or by their agents
+            citation: RSA 31:25, trust funds in their custody
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1006,17 +1108,17 @@ government_types:
       - key: town-moderator-ballot
         office_type: township-officer
         applies_to:
-          name_pattern: '^(Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$'
+          name_pattern: ^(Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$
           population_min: null
           population_max: null
-        title: 'Town moderator, {jurisdiction}'
+        title: Town moderator, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://gc.nh.gov/rsa/html/III/40/40-1.htm
-            quote: 'Every 2 years or 3 years, as provided under RSA 41:1-a, a moderator shall be chosen by ballot, by plurality vote.'
-            citation: 'RSA 40:1'
+            quote: Every 2 years or 3 years, as provided under RSA 41:1-a, a moderator shall be chosen by ballot, by plurality vote.
+            citation: RSA 40:1
           district_count: null
           label_pattern: null
         body_size: null
@@ -1024,8 +1126,8 @@ government_types:
         term_years:
           value: 2
           source_url: https://gc.nh.gov/rsa/html/III/40/40-1.htm
-          quote: 'Every 2 years or 3 years, as provided under RSA 41:1-a, a moderator shall be chosen by ballot, by plurality vote.'
-          citation: 'RSA 40:1'
+          quote: Every 2 years or 3 years, as provided under RSA 41:1-a, a moderator shall be chosen by ballot, by plurality vote.
+          citation: RSA 40:1
         term_limit_terms: null
         term_start:
           value:
@@ -1046,23 +1148,23 @@ government_types:
           - power: election-administration
             relevance: 3
             source_url: https://gc.nh.gov/rsa/html/LXIII/659/659-9.htm
-            quote: 'It shall be the duty of the moderator to secure the observance of the provisions of the following sections relating to the conduct of voting.'
-            citation: 'RSA 659:9'
+            quote: It shall be the duty of the moderator to secure the observance of the provisions of the following sections relating to the conduct of voting.
+            citation: RSA 659:9
           - power: poll-worker-appointments
             relevance: 2
             source_url: https://gc.nh.gov/rsa/html/LXIII/658/658-7.htm
-            quote: 'For all state elections, the moderator is authorized to appoint an assistant moderator'
-            citation: 'RSA 658:7, state elections'
+            quote: For all state elections, the moderator is authorized to appoint an assistant moderator
+            citation: RSA 658:7, state elections
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1070,33 +1172,42 @@ government_types:
       - key: town-supervisors-ballot
         office_type: township-officer
         applies_to:
-          name_pattern: '^(Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$'
+          name_pattern: ^(Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$
           population_min: null
           population_max: null
-        title: 'Supervisor of the checklist, {jurisdiction}'
+        title: Supervisor of the checklist, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 3
             source_url: https://gc.nh.gov/rsa/html/III/41/41-46-a.htm
-            quote: 'The board of supervisors of the checklist shall consist of 3 legal voters of the town.'
-            citation: 'RSA 41:46-a'
+            quote: The board of supervisors of the checklist shall consist of 3 legal voters of the town.
+            citation: RSA 41:46-a
           district_count: null
           label_pattern: null
         body_size:
           value: 3
           source_url: https://gc.nh.gov/rsa/html/III/41/41-46-a.htm
-          quote: 'The board of supervisors of the checklist shall consist of 3 legal voters of the town.'
-          citation: 'RSA 41:46-a'
+          quote: The board of supervisors of the checklist shall consist of 3 legal voters of the town.
+          citation: RSA 41:46-a
         stagger:
-          - { group: A, seats: 1, every: 6, first: 2022 }
-          - { group: B, seats: 1, every: 6, first: 2024 }
-          - { group: C, seats: 1, every: 6, first: 2026 }
+          - group: A
+            seats: 1
+            every: 6
+            first: 2022
+          - group: B
+            seats: 1
+            every: 6
+            first: 2024
+          - group: C
+            seats: 1
+            every: 6
+            first: 2026
         term_years:
           value: 6
           source_url: https://gc.nh.gov/rsa/html/III/41/41-46-a.htm
-          quote: 'At the annual town election held in every even numbered year, the voters of each town shall elect, by ballot, one supervisor for a term of 6 years'
-          citation: 'RSA 41:46-a'
+          quote: At the annual town election held in every even numbered year, the voters of each town shall elect, by ballot, one supervisor for a term of 6 years
+          citation: RSA 41:46-a
         term_limit_terms: null
         term_start:
           value:
@@ -1117,18 +1228,18 @@ government_types:
           - power: election-administration
             relevance: 3
             source_url: https://gc.nh.gov/rsa/html/LXIII/654/654-25.htm
-            quote: 'the supervisors of the checklist shall compile and correct the checklist.'
-            citation: 'RSA 654:25'
+            quote: the supervisors of the checklist shall compile and correct the checklist.
+            citation: RSA 654:25
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1136,17 +1247,17 @@ government_types:
       - key: town-clerk-ballot
         office_type: township-officer
         applies_to:
-          name_pattern: '^(Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$'
+          name_pattern: ^(Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$
           population_min: null
           population_max: null
-        title: 'Town clerk, {jurisdiction}'
+        title: Town clerk, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://gc.nh.gov/rsa/html/III/41/41-16.htm
-            quote: 'Every town at the annual meeting shall choose, by ballot, a town clerk, who shall record all votes passed by the town while she or he remains in office, and discharge all the duties of the office according to law.'
-            citation: 'RSA 41:16'
+            quote: Every town at the annual meeting shall choose, by ballot, a town clerk, who shall record all votes passed by the town while she or he remains in office, and discharge all the duties of the office according to law.
+            citation: RSA 41:16
           district_count: null
           label_pattern: null
         body_size: null
@@ -1154,8 +1265,8 @@ government_types:
         term_years:
           value: 1
           source_url: https://gc.nh.gov/rsa/html/III/41/41-16-b.htm
-          quote: "Are you in favor of changing the term of the town clerk from one year to 3 years, beginning with the term of the town clerk to be elected at next year's regular town meeting?"
-          citation: 'RSA 41:16-b, I'
+          quote: Are you in favor of changing the term of the town clerk from one year to 3 years, beginning with the term of the town clerk to be elected at next year's regular town meeting?
+          citation: RSA 41:16-b, I
         term_limit_terms: null
         term_start:
           value:
@@ -1176,18 +1287,18 @@ government_types:
           - power: election-administration
             relevance: 2
             source_url: https://gc.nh.gov/rsa/html/LXIII/657/657-15.htm
-            quote: 'The clerk shall mail absentee ballots in response to verified absentee ballot requests'
-            citation: 'RSA 657:15, I'
+            quote: The clerk shall mail absentee ballots in response to verified absentee ballot requests
+            citation: RSA 657:15, I
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1195,17 +1306,19 @@ government_types:
       - key: town-treasurer-ballot
         office_type: township-officer
         applies_to:
-          name_pattern: '^(Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$'
+          name_pattern: ^(Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$
           population_min: null
           population_max: null
-        title: 'Town treasurer, {jurisdiction}'
+          exclude_unit_keys:
+            - census:108963
+        title: Town treasurer, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://gc.nh.gov/rsa/html/III/41/41-26.htm
-            quote: 'Every town, except those towns that have voted to appoint a town treasurer under RSA 41:26-e, shall choose a treasurer by ballot at the annual meeting.'
-            citation: 'RSA 41:26'
+            quote: Every town, except those towns that have voted to appoint a town treasurer under RSA 41:26-e, shall choose a treasurer by ballot at the annual meeting.
+            citation: RSA 41:26
           district_count: null
           label_pattern: null
         body_size: null
@@ -1213,8 +1326,8 @@ government_types:
         term_years:
           value: 1
           source_url: https://gc.nh.gov/rsa/html/III/41/41-26-b.htm
-          quote: "Are you in favor of changing the term of the elected town treasurer from one year to 3 years, beginning with the term of the town treasurer to be elected at next year's regular town meeting?"
-          citation: 'RSA 41:26-b, I'
+          quote: Are you in favor of changing the term of the elected town treasurer from one year to 3 years, beginning with the term of the town treasurer to be elected at next year's regular town meeting?
+          citation: RSA 41:26-b, I
         term_limit_terms: null
         term_start:
           value:
@@ -1235,18 +1348,18 @@ government_types:
           - power: public-fund-investment
             relevance: 3
             source_url: https://gc.nh.gov/rsa/html/III/41/41-29.htm
-            quote: 'the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
-            citation: 'RSA 41:29, IV, excess funds not immediately needed for expenditure'
+            quote: the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.
+            citation: RSA 41:29, IV, excess funds not immediately needed for expenditure
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1254,33 +1367,42 @@ government_types:
       - key: town-trust-trustees-ballot
         office_type: township-officer
         applies_to:
-          name_pattern: '^(Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$'
+          name_pattern: ^(Goffstown|Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$
           population_min: null
           population_max: null
-        title: 'Trustee of trust funds, {jurisdiction}'
+        title: Trustee of trust funds, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 3
             source_url: https://gc.nh.gov/rsa/html/III/31/31-22.htm
-            quote: 'All such trusts shall be administered by a board of 3 trustees, unless a town at an annual or special town meeting votes that such trusts shall be administered by a board of 5 trustees.'
-            citation: 'RSA 31:22'
+            quote: All such trusts shall be administered by a board of 3 trustees, unless a town at an annual or special town meeting votes that such trusts shall be administered by a board of 5 trustees.
+            citation: RSA 31:22
           district_count: null
           label_pattern: null
         body_size:
           value: 3
           source_url: https://gc.nh.gov/rsa/html/III/31/31-22.htm
-          quote: 'All such trusts shall be administered by a board of 3 trustees, unless a town at an annual or special town meeting votes that such trusts shall be administered by a board of 5 trustees.'
-          citation: 'RSA 31:22'
+          quote: All such trusts shall be administered by a board of 3 trustees, unless a town at an annual or special town meeting votes that such trusts shall be administered by a board of 5 trustees.
+          citation: RSA 31:22
         stagger:
-          - { group: A, seats: 1, every: 3, first: 2024 }
-          - { group: B, seats: 1, every: 3, first: 2025 }
-          - { group: C, seats: 1, every: 3, first: 2026 }
+          - group: A
+            seats: 1
+            every: 3
+            first: 2024
+          - group: B
+            seats: 1
+            every: 3
+            first: 2025
+          - group: C
+            seats: 1
+            every: 3
+            first: 2026
         term_years:
           value: 3
           source_url: https://gc.nh.gov/rsa/html/III/31/31-22.htm
-          quote: 'In towns with a board of 3 trustees, one trustee shall be elected by a ballot at each annual town meeting for a term of 3 years.'
-          citation: 'RSA 31:22'
+          quote: In towns with a board of 3 trustees, one trustee shall be elected by a ballot at each annual town meeting for a term of 3 years.
+          citation: RSA 31:22
         term_limit_terms: null
         term_start:
           value:
@@ -1301,18 +1423,18 @@ government_types:
           - power: public-fund-investment
             relevance: 3
             source_url: https://gc.nh.gov/rsa/html/III/31/31-25.htm
-            quote: 'The trustees shall formally adopt an investment policy for all investments made by them or by their agents'
-            citation: 'RSA 31:25, trust funds in their custody'
+            quote: The trustees shall formally adopt an investment policy for all investments made by them or by their agents
+            citation: RSA 31:25, trust funds in their custody
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1320,33 +1442,42 @@ government_types:
       - key: town-selectmen-ballot
         office_type: township-board
         applies_to:
-          name_pattern: '^(Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$'
+          name_pattern: ^(Wilton|Alton|Antrim|Canaan|Candia|Danbury|Exeter|Hampton|Milford|New Boston|Rollinsford|Strafford|Wakefield) town$
           population_min: null
           population_max: null
-        title: 'Selectman, {jurisdiction}'
+        title: Selectman, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 3
             source_url: https://gc.nh.gov/rsa/html/III/41/41-8-e.htm
-            quote: 'If a town votes to decrease its board to 3 members, at the annual meeting following the meeting at which it so voted, the terms of office of all members of the board of selectmen shall end and the town shall elect 3 members of the board of selectmen, one for one year, one for 2 years, one for 3 years and at all succeeding annual meetings shall elect a member to the board for a 3-year term.'
-            citation: 'RSA 41:8-e'
+            quote: If a town votes to decrease its board to 3 members, at the annual meeting following the meeting at which it so voted, the terms of office of all members of the board of selectmen shall end and the town shall elect 3 members of the board of selectmen, one for one year, one for 2 years, one for 3 years and at all succeeding annual meetings shall elect a member to the board for a 3-year term.
+            citation: RSA 41:8-e
           district_count: null
           label_pattern: null
         body_size:
           value: 3
           source_url: https://gc.nh.gov/rsa/html/III/41/41-8-e.htm
-          quote: 'If a town votes to decrease its board to 3 members, at the annual meeting following the meeting at which it so voted, the terms of office of all members of the board of selectmen shall end and the town shall elect 3 members of the board of selectmen, one for one year, one for 2 years, one for 3 years and at all succeeding annual meetings shall elect a member to the board for a 3-year term.'
-          citation: 'RSA 41:8-e'
+          quote: If a town votes to decrease its board to 3 members, at the annual meeting following the meeting at which it so voted, the terms of office of all members of the board of selectmen shall end and the town shall elect 3 members of the board of selectmen, one for one year, one for 2 years, one for 3 years and at all succeeding annual meetings shall elect a member to the board for a 3-year term.
+          citation: RSA 41:8-e
         stagger:
-          - { group: A, seats: 1, every: 3, first: 2024 }
-          - { group: B, seats: 1, every: 3, first: 2025 }
-          - { group: C, seats: 1, every: 3, first: 2026 }
+          - group: A
+            seats: 1
+            every: 3
+            first: 2024
+          - group: B
+            seats: 1
+            every: 3
+            first: 2025
+          - group: C
+            seats: 1
+            every: 3
+            first: 2026
         term_years:
           value: 3
           source_url: https://gc.nh.gov/rsa/html/III/41/41-8.htm
-          quote: 'Every town, at the annual meeting, shall choose, by ballot, one selectman to hold office for 3 years.'
-          citation: 'RSA 41:8'
+          quote: Every town, at the annual meeting, shall choose, by ballot, one selectman to hold office for 3 years.
+          citation: RSA 41:8
         term_limit_terms: null
         term_start:
           value:
@@ -1367,18 +1498,18 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://gc.nh.gov/rsa/html/III/41/41-9.htm
-            quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes'
-            citation: 'RSA 41:9, VII'
+            quote: The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes
+            citation: RSA 41:9, VII
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1386,33 +1517,42 @@ government_types:
       - key: goffstown-select-board
         office_type: township-board
         applies_to:
-          name_pattern: '^Goffstown town$'
+          name_pattern: ^Goffstown town$
           population_min: null
           population_max: null
-        title: 'Select Board member, {jurisdiction}'
+        title: Select Board member, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 5
             source_url: https://goffstownnh.gov/381/Select-Board
-            quote: 'The Select Board consists of 5 elected members as authorized by the 1993 Town Meeting.'
-            citation: 'Goffstown Select Board (RSA 41:8-b vote of the 1993 Town Meeting)'
+            quote: The Select Board consists of 5 elected members as authorized by the 1993 Town Meeting.
+            citation: Goffstown Select Board (RSA 41:8-b vote of the 1993 Town Meeting)
           district_count: null
           label_pattern: null
         body_size:
           value: 5
           source_url: https://goffstownnh.gov/381/Select-Board
-          quote: 'The Select Board consists of 5 elected members as authorized by the 1993 Town Meeting.'
-          citation: 'Goffstown Select Board (RSA 41:8-b vote of the 1993 Town Meeting)'
+          quote: The Select Board consists of 5 elected members as authorized by the 1993 Town Meeting.
+          citation: Goffstown Select Board (RSA 41:8-b vote of the 1993 Town Meeting)
         stagger:
-          - { group: A, seats: 2, every: 3, first: 2024 }
-          - { group: B, seats: 2, every: 3, first: 2025 }
-          - { group: C, seats: 1, every: 3, first: 2026 }
+          - group: A
+            seats: 2
+            every: 3
+            first: 2024
+          - group: B
+            seats: 2
+            every: 3
+            first: 2025
+          - group: C
+            seats: 1
+            every: 3
+            first: 2026
         term_years:
           value: 3
           source_url: https://goffstownnh.gov/381/Select-Board
-          quote: 'Select Board members are elected for three-year terms on a staggered basis.'
-          citation: 'Goffstown Select Board (RSA 41:8-e)'
+          quote: Select Board members are elected for three-year terms on a staggered basis.
+          citation: Goffstown Select Board (RSA 41:8-e)
         term_limit_terms: null
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
@@ -1421,18 +1561,18 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://gc.nh.gov/rsa/html/III/41/41-9.htm
-            quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes'
-            citation: 'RSA 41:9, VII'
+            quote: The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes
+            citation: RSA 41:9, VII
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1440,57 +1580,66 @@ government_types:
       - key: salem-town-council
         office_type: township-board
         applies_to:
-          name_pattern: '^Salem town$'
+          name_pattern: ^Salem town$
           population_min: null
           population_max: null
-        title: 'Town Councilor, {jurisdiction}'
+        title: Town Councilor, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 9
             source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-            quote: 'Except as otherwise provided in this Charter, all of the powers of the Town shall be vested in a Town Council (hereafter referred to as the "Council"), consisting of nine (9) Councilors.'
-            citation: 'Salem Town Charter § 3.1'
+            quote: Except as otherwise provided in this Charter, all of the powers of the Town shall be vested in a Town Council (hereafter referred to as the "Council"), consisting of nine (9) Councilors.
+            citation: Salem Town Charter § 3.1
           district_count: null
           label_pattern: null
         body_size:
           value: 9
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'Except as otherwise provided in this Charter, all of the powers of the Town shall be vested in a Town Council (hereafter referred to as the "Council"), consisting of nine (9) Councilors.'
-          citation: 'Salem Town Charter § 3.1'
+          quote: Except as otherwise provided in this Charter, all of the powers of the Town shall be vested in a Town Council (hereafter referred to as the "Council"), consisting of nine (9) Councilors.
+          citation: Salem Town Charter § 3.1
         stagger:
-          - { group: A, seats: 3, every: 3, first: 2024 }
-          - { group: B, seats: 3, every: 3, first: 2025 }
-          - { group: C, seats: 3, every: 3, first: 2026 }
+          - group: A
+            seats: 3
+            every: 3
+            first: 2024
+          - group: B
+            seats: 3
+            every: 3
+            first: 2025
+          - group: C
+            seats: 3
+            every: 3
+            first: 2026
         term_years:
           value: 3
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'The Councilors shall be elected from the Town at large for a three (3) year term of office with staggered terms.'
-          citation: 'Salem Town Charter § 3.1'
+          quote: The Councilors shall be elected from the Town at large for a three (3) year term of office with staggered terms.
+          citation: Salem Town Charter § 3.1
         term_limit_terms: null
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan:
           value: false
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
-          citation: 'Salem Town Charter § 2.5'
+          quote: They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.
+          citation: Salem Town Charter § 2.5
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-9.htm'
-            quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes'
-            citation: 'RSA 41:9, VII'
+            source_url: https://gc.nh.gov/rsa/html/III/41/41-9.htm
+            quote: The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes
+            citation: RSA 41:9, VII
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1498,17 +1647,17 @@ government_types:
       - key: salem-moderator
         office_type: township-officer
         applies_to:
-          name_pattern: '^Salem town$'
+          name_pattern: ^Salem town$
           population_min: null
           population_max: null
-        title: 'Town moderator, {jurisdiction}'
+        title: Town moderator, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-            quote: 'There shall be a Moderator of the Town who shall have all the powers and duties granted by this Charter and State Law.'
-            citation: 'Salem Town Charter § 2.2'
+            quote: There shall be a Moderator of the Town who shall have all the powers and duties granted by this Charter and State Law.
+            citation: Salem Town Charter § 2.2
           district_count: null
           label_pattern: null
         body_size: null
@@ -1516,37 +1665,37 @@ government_types:
         term_years:
           value: 2
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'The Moderator shall be elected on an at-large basis to a term of two (2) years at the Town election.'
-          citation: 'Salem Town Charter § 2.2'
+          quote: The Moderator shall be elected on an at-large basis to a term of two (2) years at the Town election.
+          citation: Salem Town Charter § 2.2
         term_limit_terms: null
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan:
           value: false
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
-          citation: 'Salem Town Charter § 2.5'
+          quote: They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.
+          citation: Salem Town Charter § 2.5
         powers:
-          - power: 'election-administration'
+          - power: election-administration
             relevance: 3
-            source_url: 'https://gc.nh.gov/rsa/html/LXIII/659/659-9.htm'
-            quote: 'It shall be the duty of the moderator to secure the observance of the provisions of the following sections relating to the conduct of voting.'
-            citation: 'RSA 659:9'
-          - power: 'poll-worker-appointments'
+            source_url: https://gc.nh.gov/rsa/html/LXIII/659/659-9.htm
+            quote: It shall be the duty of the moderator to secure the observance of the provisions of the following sections relating to the conduct of voting.
+            citation: RSA 659:9
+          - power: poll-worker-appointments
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-7.htm'
-            quote: 'For all state elections, the moderator is authorized to appoint an assistant moderator'
-            citation: 'RSA 658:7, state elections'
+            source_url: https://gc.nh.gov/rsa/html/LXIII/658/658-7.htm
+            quote: For all state elections, the moderator is authorized to appoint an assistant moderator
+            citation: RSA 658:7, state elections
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1554,57 +1703,66 @@ government_types:
       - key: salem-supervisors
         office_type: township-officer
         applies_to:
-          name_pattern: '^Salem town$'
+          name_pattern: ^Salem town$
           population_min: null
           population_max: null
-        title: 'Supervisor of the checklist, {jurisdiction}'
+        title: Supervisor of the checklist, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 3
             source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-            quote: 'There shall be three (3) Supervisors of the Checklist who shall hold office for six (6) years (and until their successors are elected and qualified) on a staggered basis so that one Supervisor is elected at each odd year Town election.'
-            citation: 'Salem Town Charter § 2.3'
+            quote: There shall be three (3) Supervisors of the Checklist who shall hold office for six (6) years (and until their successors are elected and qualified) on a staggered basis so that one Supervisor is elected at each odd year Town election.
+            citation: Salem Town Charter § 2.3
           district_count: null
           label_pattern: null
         body_size:
           value: 3
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'There shall be three (3) Supervisors of the Checklist who shall hold office for six (6) years (and until their successors are elected and qualified) on a staggered basis so that one Supervisor is elected at each odd year Town election.'
-          citation: 'Salem Town Charter § 2.3'
+          quote: There shall be three (3) Supervisors of the Checklist who shall hold office for six (6) years (and until their successors are elected and qualified) on a staggered basis so that one Supervisor is elected at each odd year Town election.
+          citation: Salem Town Charter § 2.3
         stagger:
-          - { group: A, seats: 1, every: 6, first: 2025 }
-          - { group: B, seats: 1, every: 6, first: 2027 }
-          - { group: C, seats: 1, every: 6, first: 2029 }
+          - group: A
+            seats: 1
+            every: 6
+            first: 2025
+          - group: B
+            seats: 1
+            every: 6
+            first: 2027
+          - group: C
+            seats: 1
+            every: 6
+            first: 2029
         term_years:
           value: 6
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'There shall be three (3) Supervisors of the Checklist who shall hold office for six (6) years (and until their successors are elected and qualified) on a staggered basis so that one Supervisor is elected at each odd year Town election.'
-          citation: 'Salem Town Charter § 2.3'
+          quote: There shall be three (3) Supervisors of the Checklist who shall hold office for six (6) years (and until their successors are elected and qualified) on a staggered basis so that one Supervisor is elected at each odd year Town election.
+          citation: Salem Town Charter § 2.3
         term_limit_terms: null
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan:
           value: false
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
-          citation: 'Salem Town Charter § 2.5'
+          quote: They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.
+          citation: Salem Town Charter § 2.5
         powers:
-          - power: 'election-administration'
+          - power: election-administration
             relevance: 3
-            source_url: 'https://gc.nh.gov/rsa/html/LXIII/654/654-25.htm'
-            quote: 'the supervisors of the checklist shall compile and correct the checklist.'
-            citation: 'RSA 654:25'
+            source_url: https://gc.nh.gov/rsa/html/LXIII/654/654-25.htm
+            quote: the supervisors of the checklist shall compile and correct the checklist.
+            citation: RSA 654:25
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1612,17 +1770,17 @@ government_types:
       - key: salem-clerk
         office_type: township-officer
         applies_to:
-          name_pattern: '^Salem town$'
+          name_pattern: ^Salem town$
           population_min: null
           population_max: null
-        title: 'Town clerk, {jurisdiction}'
+        title: Town clerk, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-            quote: 'There shall be a Town Clerk who shall have all the powers and duties granted by the Charter and State Law.'
-            citation: 'Salem Town Charter § 2.4'
+            quote: There shall be a Town Clerk who shall have all the powers and duties granted by the Charter and State Law.
+            citation: Salem Town Charter § 2.4
           district_count: null
           label_pattern: null
         body_size: null
@@ -1630,32 +1788,32 @@ government_types:
         term_years:
           value: 3
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'The Clerk shall be elected to a term of three (3) years at the Town Election.'
-          citation: 'Salem Town Charter § 2.4'
+          quote: The Clerk shall be elected to a term of three (3) years at the Town Election.
+          citation: Salem Town Charter § 2.4
         term_limit_terms: null
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan:
           value: false
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
-          citation: 'Salem Town Charter § 2.5'
+          quote: They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.
+          citation: Salem Town Charter § 2.5
         powers:
-          - power: 'election-administration'
+          - power: election-administration
             relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/LXIII/657/657-15.htm'
-            quote: 'The clerk shall mail absentee ballots in response to verified absentee ballot requests'
-            citation: 'RSA 657:15, I'
+            source_url: https://gc.nh.gov/rsa/html/LXIII/657/657-15.htm
+            quote: The clerk shall mail absentee ballots in response to verified absentee ballot requests
+            citation: RSA 657:15, I
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1663,17 +1821,17 @@ government_types:
       - key: salem-treasurer
         office_type: township-officer
         applies_to:
-          name_pattern: '^Salem town$'
+          name_pattern: ^Salem town$
           population_min: null
           population_max: null
-        title: 'Town treasurer, {jurisdiction}'
+        title: Town treasurer, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-            quote: 'There shall be a Town Treasurer (hereinafter called "Treasurer") who shall have all the powers and duties granted by this Charter and State Law.'
-            citation: 'Salem Town Charter § 5.11'
+            quote: There shall be a Town Treasurer (hereinafter called "Treasurer") who shall have all the powers and duties granted by this Charter and State Law.
+            citation: Salem Town Charter § 5.11
           district_count: null
           label_pattern: null
         body_size: null
@@ -1681,32 +1839,32 @@ government_types:
         term_years:
           value: 3
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'The Treasurer shall be elected on an at-large basis to a term of three (3) years at the Town Election.'
-          citation: 'Salem Town Charter § 5.11'
+          quote: The Treasurer shall be elected on an at-large basis to a term of three (3) years at the Town Election.
+          citation: Salem Town Charter § 5.11
         term_limit_terms: null
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan:
           value: false
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
-          citation: 'Salem Town Charter § 2.5'
+          quote: They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.
+          citation: Salem Town Charter § 2.5
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 3
-            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-29.htm'
-            quote: 'the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
-            citation: 'RSA 41:29, IV, excess funds not immediately needed for expenditure'
+            source_url: https://gc.nh.gov/rsa/html/III/41/41-29.htm
+            quote: the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.
+            citation: RSA 41:29, IV, excess funds not immediately needed for expenditure
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1714,41 +1872,50 @@ government_types:
       - key: salem-library-trustees
         office_type: township-officer
         applies_to:
-          name_pattern: '^Salem town$'
+          name_pattern: ^Salem town$
           population_min: null
           population_max: null
-        title: 'Library trustee, {jurisdiction}'
+        title: Library trustee, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 3
             source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-            quote: 'There shall be three (3) Library Trustees elected on an at-large basis, who shall serve for a three (3) year term and be responsible for carrying out all duties prescribed by the law for said Trustees.'
-            citation: 'Salem Town Charter § 4.12'
+            quote: There shall be three (3) Library Trustees elected on an at-large basis, who shall serve for a three (3) year term and be responsible for carrying out all duties prescribed by the law for said Trustees.
+            citation: Salem Town Charter § 4.12
           district_count: null
           label_pattern: null
         body_size:
           value: 3
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'There shall be three (3) Library Trustees elected on an at-large basis, who shall serve for a three (3) year term and be responsible for carrying out all duties prescribed by the law for said Trustees.'
-          citation: 'Salem Town Charter § 4.12'
+          quote: There shall be three (3) Library Trustees elected on an at-large basis, who shall serve for a three (3) year term and be responsible for carrying out all duties prescribed by the law for said Trustees.
+          citation: Salem Town Charter § 4.12
         stagger:
-          - { group: A, seats: 1, every: 3, first: 2024 }
-          - { group: B, seats: 1, every: 3, first: 2025 }
-          - { group: C, seats: 1, every: 3, first: 2026 }
+          - group: A
+            seats: 1
+            every: 3
+            first: 2024
+          - group: B
+            seats: 1
+            every: 3
+            first: 2025
+          - group: C
+            seats: 1
+            every: 3
+            first: 2026
         term_years:
           value: 3
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'There shall be three (3) Library Trustees elected on an at-large basis, who shall serve for a three (3) year term and be responsible for carrying out all duties prescribed by the law for said Trustees.'
-          citation: 'Salem Town Charter § 4.12'
+          quote: There shall be three (3) Library Trustees elected on an at-large basis, who shall serve for a three (3) year term and be responsible for carrying out all duties prescribed by the law for said Trustees.
+          citation: Salem Town Charter § 4.12
         term_limit_terms: null
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan:
           value: false
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
-          citation: 'Salem Town Charter § 2.5'
+          quote: They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.
+          citation: Salem Town Charter § 2.5
         powers: []
         pay:
           local: true
@@ -1756,10 +1923,10 @@ government_types:
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1767,57 +1934,66 @@ government_types:
       - key: salem-trust-trustees
         office_type: township-officer
         applies_to:
-          name_pattern: '^Salem town$'
+          name_pattern: ^Salem town$
           population_min: null
           population_max: null
-        title: 'Trustee of trust funds, {jurisdiction}'
+        title: Trustee of trust funds, {jurisdiction}
         seats:
           arrangement: at_large
           count:
             value: 3
             source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-            quote: 'There shall be three (3) Trustees of the Trust Funds who shall hold office for three (3) years and until their successors are elected and qualified on a staggered basis so that one (1) Trustee is elected at each Town election.'
-            citation: 'Salem Town Charter § 5.13'
+            quote: There shall be three (3) Trustees of the Trust Funds who shall hold office for three (3) years and until their successors are elected and qualified on a staggered basis so that one (1) Trustee is elected at each Town election.
+            citation: Salem Town Charter § 5.13
           district_count: null
           label_pattern: null
         body_size:
           value: 3
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'There shall be three (3) Trustees of the Trust Funds who shall hold office for three (3) years and until their successors are elected and qualified on a staggered basis so that one (1) Trustee is elected at each Town election.'
-          citation: 'Salem Town Charter § 5.13'
+          quote: There shall be three (3) Trustees of the Trust Funds who shall hold office for three (3) years and until their successors are elected and qualified on a staggered basis so that one (1) Trustee is elected at each Town election.
+          citation: Salem Town Charter § 5.13
         stagger:
-          - { group: A, seats: 1, every: 3, first: 2024 }
-          - { group: B, seats: 1, every: 3, first: 2025 }
-          - { group: C, seats: 1, every: 3, first: 2026 }
+          - group: A
+            seats: 1
+            every: 3
+            first: 2024
+          - group: B
+            seats: 1
+            every: 3
+            first: 2025
+          - group: C
+            seats: 1
+            every: 3
+            first: 2026
         term_years:
           value: 3
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'There shall be three (3) Trustees of the Trust Funds who shall hold office for three (3) years and until their successors are elected and qualified on a staggered basis so that one (1) Trustee is elected at each Town election.'
-          citation: 'Salem Town Charter § 5.13'
+          quote: There shall be three (3) Trustees of the Trust Funds who shall hold office for three (3) years and until their successors are elected and qualified on a staggered basis so that one (1) Trustee is elected at each Town election.
+          citation: Salem Town Charter § 5.13
         term_limit_terms: null
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan:
           value: false
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
-          quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
-          citation: 'Salem Town Charter § 2.5'
+          quote: They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.
+          citation: Salem Town Charter § 2.5
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 3
-            source_url: 'https://gc.nh.gov/rsa/html/III/31/31-25.htm'
-            quote: 'The trustees shall formally adopt an investment policy for all investments made by them or by their agents'
-            citation: 'RSA 31:25, trust funds in their custody'
+            source_url: https://gc.nh.gov/rsa/html/III/31/31-25.htm
+            quote: The trustees shall formally adopt an investment policy for all investments made by them or by their agents
+            citation: RSA 31:25, trust funds in their custody
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: residency
-            value: 'domiciled in the town'
+            value: domiciled in the town
             source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-6.htm
-            quote: 'Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.'
-            citation: 'RSA 669:6'
+            quote: Unless otherwise provided by law, no person shall hold an elective town office who does not have his domicile within the town.
+            citation: RSA 669:6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1828,7 +2004,7 @@ calendar_pages:
     notes: "The Manchester City Clerk's election schedules: the municipal primary and general election dates."
   - url: https://concordnh.gov/1088/Filing-for-Office
     scope: city
-    notes: "The Concord City Clerk's notice of the filing period for municipal office."
+    notes: The Concord City Clerk's notice of the filing period for municipal office.
   - url: https://salemnh.gov/468/Local-State-Elections
     scope: township
     notes: "Salem's local and state elections page: the town election and the candidate filing period."

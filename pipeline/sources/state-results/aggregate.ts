@@ -40,12 +40,17 @@ export function resultSourceKey(
 /** The kinds whose results carry a party: a party primary and its runoff. */
 const PARTY_KINDS: ReadonlySet<ElectionKind> = new Set(['primary', 'primary_runoff']);
 
+/** Contest headings that identify one specific seat on a multi-member board (never board-wide). */
+const SINGLE_SEAT_CONTEST_TITLE =
+  /\b(?:term\s+commencing|unexpired\s+term|full\s+term\s+commencing)\b/iu;
+
 /**
  * Resolves how many seats a contest fills, without guessing on multi-seat boards:
  * 1. Positive `tally.magnitude` read from the export's vote-for field
  * 2. Seat count embedded in the contest title
- * 3. `seatsUpNext` from expanded schedule metadata
- * 4. Full office seat count ONLY when the office has exactly 1 seat
+ * 3. Explicit single-seat term qualifier in the contest title (`Term Commencing`, `Unexpired Term`)
+ * 4. `seatsUpNext` from expanded schedule metadata
+ * 5. Full office seat count ONLY when the office has exactly 1 seat
  * Otherwise returns `null` so no candidate is falsely marked as a winner.
  */
 export function resolveContestMagnitude(input: {
@@ -59,6 +64,9 @@ export function resolveContestMagnitude(input: {
   const fromTitle = parseSeatCountFromTitle(input.tally.contestName);
   if (fromTitle !== null && fromTitle >= 1) {
     return fromTitle;
+  }
+  if (SINGLE_SEAT_CONTEST_TITLE.test(input.tally.contestName)) {
+    return 1;
   }
   if (input.seatsUpNext !== null && input.seatsUpNext !== undefined && input.seatsUpNext >= 1) {
     return input.seatsUpNext;

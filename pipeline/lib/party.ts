@@ -11,11 +11,7 @@ export type PartyAliases = {
   readonly nonpartisan: readonly string[];
 };
 
-/**
- * The party key of a label: an alias list's key, null for an empty or nonpartisan label, else the
- * label's words in snake_case, starting with a letter and at most 40 characters.
- */
-export function normaliseParty(label: string, parties: PartyAliases): string | null {
+function cleanSingleLabel(label: string): string {
   let value = label.trim().replace(/\s+/g, ' ').toLowerCase();
   if (value.startsWith('prefers ')) {
     value = value.slice('prefers '.length);
@@ -23,14 +19,23 @@ export function normaliseParty(label: string, parties: PartyAliases): string | n
   if (value.endsWith(' party')) {
     value = value.slice(0, -' party'.length);
   }
-  if (value === '' || parties.nonpartisan.includes(value)) {
-    return null;
+  value = value.replace(/\.+$/, '').trim();
+  if (value.endsWith(' party')) {
+    value = value.slice(0, -' party'.length);
   }
+  return value;
+}
+
+function lookupAlias(value: string, parties: PartyAliases): string | null {
   for (const [key, aliases] of Object.entries(parties.aliases)) {
     if (aliases.includes(value)) {
       return key;
     }
   }
+  return null;
+}
+
+function snakeKey(value: string): string | null {
   const snake = value
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '')
@@ -38,6 +43,80 @@ export function normaliseParty(label: string, parties: PartyAliases): string | n
     .slice(0, PARTY_KEY_MAX)
     .replace(/_+$/, '');
   return snake === '' ? null : snake;
+}
+
+function normaliseSingleParty(label: string, parties: PartyAliases): string | null {
+  const value = cleanSingleLabel(label);
+  if (value === '' || parties.nonpartisan.includes(value)) {
+    return null;
+  }
+  const matched = lookupAlias(value, parties);
+  if (matched !== null) {
+    return matched;
+  }
+  return snakeKey(value);
+}
+
+/**
+ * Splits a multi-party fusion label (`DEM/REP`, `Democratic/Republican`, `Democratic, Republican`)
+ * into its ordered, deduplicated party keys. Returns `null` when the label is not a fusion label.
+ */
+function splitFusionLines(label: string, parties: PartyAliases): readonly string[] | null {
+  const hasComma = label.includes(',');
+  const hasSlash = label.includes('/');
+  if (!hasComma && !hasSlash) {
+    return null;
+  }
+  const parts = label
+    .split(hasComma ? /\s*,\s*/u : /\s*\/\s*/u)
+    .map((part) => part.trim())
+    .filter((part) => part !== '');
+  if (parts.length < 2) {
+    return null;
+  }
+  const keys: string[] = [];
+  for (const part of parts) {
+    const cleaned = cleanSingleLabel(part);
+    if (cleaned === '' || parties.nonpartisan.includes(cleaned)) {
+      return null;
+    }
+    const aliased = lookupAlias(cleaned, parties);
+    const resolved =
+      aliased ?? (hasComma && Object.hasOwn(parties.aliases, cleaned) ? cleaned : null);
+    if (resolved === null) {
+      return null;
+    }
+    if (!keys.includes(resolved)) {
+      keys.push(resolved);
+    }
+  }
+  return keys.length >= 2 ? keys : null;
+}
+
+/**
+ * All party lines represented by a printed label, in ballot order: multiple keys for a fusion
+ * label (`DEM/REP`, `Democratic, Republican`), one key for a single-party label, or empty for
+ * nonpartisan / blank labels.
+ */
+export function normalisePartyLines(label: string, parties: PartyAliases): readonly string[] {
+  const fusion = splitFusionLines(label, parties);
+  if (fusion !== null) {
+    return fusion;
+  }
+  const single = normaliseSingleParty(label, parties);
+  return single === null ? [] : [single];
+}
+
+/**
+ * The party key of a label: an alias list's key, null for an empty, nonpartisan, or multi-line
+ * fusion label, else the label's words in snake_case, starting with a letter and at most 40
+ * characters.
+ */
+export function normaliseParty(label: string, parties: PartyAliases): string | null {
+  if (splitFusionLines(label, parties) !== null) {
+    return null;
+  }
+  return normaliseSingleParty(label, parties);
 }
 
 /**

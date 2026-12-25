@@ -556,7 +556,9 @@ export function parseLaOfficeCsv(
       continue;
     }
 
-    const quoteParts = [officeTitleRaw, descRaw, holder.full, expRaw, parishRaw].filter(Boolean);
+    const quoteParts = [officeTitleRaw, descRaw, holder.full, partyRaw, expRaw, parishRaw].filter(
+      Boolean,
+    );
 
     const row = directoryRow({
       directory: LA_LOCAL_OFFICIALS.key,
