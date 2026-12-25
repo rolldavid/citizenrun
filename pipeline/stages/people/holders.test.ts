@@ -955,4 +955,35 @@ describe('past service admission', () => {
       expect(out.officeholders.some((r) => r.person_key === 'bioguide:Z000103')).toBe(false);
     }
   });
+
+  it('adds Wikidata Wikipedia title and Commons files for Open States executives without Wikipedia links', () => {
+    const noLinksGov: ExecutivePerson = {
+      ...GOVERNOR,
+      links: [],
+      sources: ['https://example.test/zz/governor'],
+    };
+    const out = buildHolders(
+      input({
+        executives: [noLinksGov],
+        statewideWikidata: new Map([[noLinksGov.id, 'Q9990001']]),
+        executiveMedia: new Map([
+          [
+            'Q9990001',
+            {
+              personQid: 'Q9990001',
+              enwikiTitle: 'Fixture Governor Person',
+              commonsFiles: ['Fixture Governor Official.jpg'],
+            },
+          ],
+        ]),
+      }),
+    );
+    const candidate = out.candidates.find((c) => c.personKey === `openstates:${noLinksGov.id}`);
+    expect(candidate).toEqual({
+      personKey: `openstates:${noLinksGov.id}`,
+      bioguide: null,
+      wikipediaTitles: ['Fixture Governor Person'],
+      commonsFiles: ['Fixture Governor Official.jpg'],
+    });
+  });
 });

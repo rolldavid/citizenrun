@@ -121,3 +121,166 @@ special_districts:
       function_names: ['94 - PUBLIC MASS TRANSIT UTILITY']
       name_patterns: ['^utah transit authority$']
     offices: []
+  - key: body-made-by-an-agreement-between-governments
+    enabling_statute:
+      value: Utah Code 11-13-206 (body made by an agreement between governments)
+      source_url: https://le.utah.gov/xcode/Title11/Chapter13/11-13.html
+      quote: the manner in which the members of the governing board are to be appointed or selected
+      citation: Utah Code 11-13-206
+    elected:
+      value: false
+      source_url: https://le.utah.gov/xcode/Title11/Chapter13/11-13.html
+      quote: the manner in which the members of the governing board are to be appointed or selected
+      citation: Utah Code 11-13-206
+    classifier:
+      function_names:
+        - 03 - MISCELLANEOUS COMMERCIAL ACTIVITIES
+        - 32 - HEALTH
+        - 41 - INDUSTRIAL DEVELOPMENT
+        - 61 - PARKS AND RECREATION
+        - 62 - POLICE PROTECTION
+        - 63 - FLOOD CONTROL
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 81 - SOLID WASTE MANAGEMENT
+        - 88 - SOIL AND WATER CONSERVATION
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+        - 91 - WATER SUPPLY UTILITY
+        - 92 - ELECTRIC POWER UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:114336
+        - census:114363
+        - census:135883
+        - census:135894
+        - census:135911
+        - census:140603
+        - census:140606
+        - census:158452
+        - census:158535
+        - census:158546
+        - census:158548
+        - census:158575
+        - census:158602
+        - census:158605
+        - census:158611
+        - census:158625
+        - census:187823
+        - census:192300
+        - census:202712
+        - census:205549
+        - census:205551
+        - census:207283
+        - census:207284
+        - census:207292
+        - census:213375
+        - census:221080
+        - census:223559
+        - census:223583
+        - census:223584
+        - census:223586
+        - census:223601
+        - census:224619
+        - census:224620
+        - census:237128
+        - census:237129
+        - census:237130
+        - census:237134
+        - census:237136
+        - census:237137
+        - census:237138
+        - census:245748
+        - census:249130
+        - census:249513
+        - census:249514
+        - census:249515
+        - census:249516
+        - census:249517
+        - census:249518
+        - census:249519
+        - census:252767
+        - census:252827
+    offices: []
+  - key: special-service-district
+    enabling_statute:
+      value: Utah Code 17D-1-301, 303 (a control board may be elected) (special service district)
+      source_url: https://le.utah.gov/xcode/Title17D/
+      quote:
+        Each special service district shall be governed by the legislative body of the county or municipality that creates
+        the special service district, subject to any delegation
+      citation: Utah Code 17D-1-301, 303 (a control board may be elected)
+    elected:
+      value: false
+      source_url: https://le.utah.gov/xcode/Title17D/
+      quote:
+        Each special service district shall be governed by the legislative body of the county or municipality that creates
+        the special service district, subject to any delegation
+      citation: Utah Code 17D-1-301, 303 (a control board may be elected)
+    classifier:
+      function_names:
+        - 24 - LOCAL FIRE PROTECTION
+        - 91 - WATER SUPPLY UTILITY
+        - 92 - ELECTRIC POWER UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:114378
+        - census:135899
+        - census:158579
+        - census:158614
+        - census:248706
+    offices: []
+  - key: public-infrastructure-district
+    enabling_statute:
+      value:
+        Utah Code 17D-4-202 (appointed first; moves to election as the governing document says) (public infrastructure
+        district)
+      source_url: https://le.utah.gov/xcode/Title17D/
+      quote: members of the board may be appointed in accordance with the terms of the governing document and this section
+      citation: Utah Code 17D-4-202 (appointed first; moves to election as the governing document says)
+    elected:
+      value: true
+      source_url: https://le.utah.gov/xcode/Title17D/
+      quote: members of the board may be appointed in accordance with the terms of the governing document and this section
+      citation: Utah Code 17D-4-202 (appointed first; moves to election as the governing document says)
+    classifier:
+      function_names:
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:251238
+        - census:251239
+        - census:251240
+        - census:251241
+    offices:
+      - key: public-infrastructure-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://le.utah.gov/xcode/Title17D/
+          quote: members of the board may be appointed in accordance with the terms of the governing document and this section
+          citation: Utah Code 17D-4-202 (appointed first; moves to election as the governing document says)
+        term_limit_terms: null
+        schedule: ut_district_local
+        track_set: ut_district_local
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false

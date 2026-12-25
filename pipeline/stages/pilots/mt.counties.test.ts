@@ -148,7 +148,9 @@ describe('Montana counties fragment', () => {
     const whole = await fragmentTemplateForTest(FRAGMENT, STUB_KINDS);
     const county = whole.template.government_types.filter((t) => t.kind === 'county');
     const offices = county.flatMap((t) => t.offices);
-    expect(offices.map((o) => [o.key, o.office_type, o.schedule])).toEqual([
+    const partisanOffices = offices.filter((o) => !o.key.endsWith('-nonpartisan'));
+    const nonpartisanOffices = offices.filter((o) => o.key.endsWith('-nonpartisan'));
+    expect(partisanOffices.map((o) => [o.key, o.office_type, o.schedule])).toEqual([
       ['county-commissioners', 'county-commission', MT_COUNTY_COMMISSION],
       ['county-attorney', 'district-attorney', MT_COUNTY_CYCLE],
       ['clerk-of-district-court', 'county-row-other', MT_COUNTY_CYCLE],
@@ -161,6 +163,10 @@ describe('Montana counties fragment', () => {
       ['coroner', 'county-row-other', MT_COUNTY_CYCLE],
       ['public-administrator', 'county-row-other', MT_COUNTY_CYCLE],
     ]);
+    expect(nonpartisanOffices.map((o) => o.key)).toEqual(
+      partisanOffices.map((o) => `${o.key}-nonpartisan`),
+    );
+    expect(nonpartisanOffices.every((o) => o.partisan?.value === false)).toBe(true);
     const consolidated = whole.template.government_types
       .filter((t) => t.key === 'municipality')
       .flatMap((t) => t.offices);
@@ -178,10 +184,13 @@ describe('Montana counties fragment', () => {
         MT_COUNTY_CHARTER,
       ],
     ]);
+    expect(consolidated.every((o) => o.partisan?.value === false)).toBe(true);
     expect([...new Set([...offices, ...consolidated].map((o) => o.schedule))].sort()).toEqual(
       [...mtCountiesPart.schedules].sort(),
     );
-    expect([...new Set(offices.map((o) => o.track_set))]).toEqual([MT_COUNTY_PARTISAN]);
+    expect([...new Set(offices.map((o) => o.track_set))].sort()).toEqual(
+      [MT_COUNTY_CHARTER, MT_COUNTY_PARTISAN].sort(),
+    );
     expect(mtCountiesPart.trackSets).toEqual([MT_COUNTY_PARTISAN, MT_COUNTY_CHARTER]);
     // The county governing body sets the officers' salaries on the compensation board's
     // recommendation (7-4-2503(1)(a)), so the part gives no countyPay.
@@ -189,24 +198,38 @@ describe('Montana counties fragment', () => {
     expect(mtCountiesPart.countyPay).toBeUndefined();
     // Three commissioners by default (7-4-2101), six-year terms (7-4-2105); the officers four
     // (7-4-2205). Every entry leaves out the consolidated city-county governments, whose
-    // charters set their offices.
-    expect(offices[0]?.seats.count?.value).toBe(3);
-    expect(offices[0]?.term_years?.value).toBe(6);
-    expect(offices.slice(1).every((o) => o.term_years?.value === 4)).toBe(true);
-    const pattern = new RegExp(offices[0]?.applies_to?.name_pattern ?? '');
+    // charters set their offices, and separates the eleven nonpartisan ordinary counties.
+    expect(partisanOffices[0]?.seats.count?.value).toBe(3);
+    expect(partisanOffices[0]?.term_years?.value).toBe(6);
+    expect(partisanOffices.slice(1).every((o) => o.term_years?.value === 4)).toBe(true);
+    const pattern = new RegExp(partisanOffices[0]?.applies_to?.name_pattern ?? '');
+    const nonpartisanPattern = new RegExp(nonpartisanOffices[0]?.applies_to?.name_pattern ?? '');
     expect(pattern.test('Beaverhead County')).toBe(true);
+    expect(pattern.test('Park County')).toBe(false);
+    expect(nonpartisanPattern.test('Park County')).toBe(true);
+    expect(nonpartisanPattern.test('Beaverhead County')).toBe(false);
     expect(pattern.test('Butte-Silver Bow')).toBe(false);
     expect(pattern.test('Anaconda-Deer Lodge County')).toBe(false);
     expect(
-      offices.every((o) => o.applies_to?.name_pattern === offices[0]?.applies_to?.name_pattern),
+      partisanOffices.every(
+        (o) => o.applies_to?.name_pattern === partisanOffices[0]?.applies_to?.name_pattern,
+      ),
+    ).toBe(true);
+    expect(
+      nonpartisanOffices.every(
+        (o) => o.applies_to?.name_pattern === nonpartisanOffices[0]?.applies_to?.name_pattern,
+      ),
     ).toBe(true);
     // 7-6-2401(1): the auditor's office exists in every county of more than 15,000 people; only
-    // that entry is narrowed by population.
+    // the auditor entries are narrowed by population.
     expect(
       offices
         .filter((o) => o.applies_to?.population_min !== null)
         .map((o) => [o.key, o.applies_to?.population_min, o.applies_to?.population_max]),
-    ).toEqual([['county-auditor', 15001, null]]);
+    ).toEqual([
+      ['county-auditor', 15001, null],
+      ['county-auditor-nonpartisan', 15001, null],
+    ]);
   });
   it('each saved unit expands to its offices', () => {
     expect(unitOffices(YELLOWSTONE)).toEqual(countyOffices('Yellowstone County', '30111', true));

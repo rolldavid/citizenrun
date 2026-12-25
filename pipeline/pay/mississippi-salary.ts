@@ -34,12 +34,7 @@ export function mississippiSalary(
   type: string | undefined,
   template?: string,
 ) {
-  if (
-    !quote?.startsWith('through December 31, 2026: ') ||
-    today < '2026-07-01' ||
-    today > '2027-12-31'
-  )
-    return null;
+  if (!quote?.startsWith('through December 31, 2026: ') || today < '2026-07-01') return null;
   const [current, next, ...extra] = quote.split(' From and after January 1, 2027: ');
   if (!current || !next || extra.length) return null;
   // 2025 HB 1544 § 39, § 9-7-64. The fourth judgeship in DeSoto,

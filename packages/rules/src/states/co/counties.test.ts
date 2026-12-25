@@ -353,7 +353,8 @@ describe('Colorado counties family rules', () => {
     expect(payOf('sheriff', 'sheriff', '08031', 2026)).toBeNull();
     // A district attorney is not a county officer of 30-2-102; no table for 2023 or 2028 is read.
     expect(payOf('district-attorney-1', 'district-attorney', '08047', 2026)).toBeNull();
-    expect(payOf('sheriff', 'sheriff', '08047', 2028)).toBeNull();
+    expect(payOf('sheriff', 'sheriff', '08047', 2028)?.value.amountCents).toBe(127_506_00);
+    expect(payOf('sheriff', 'sheriff', '08047', 2029)).toBeNull();
     // A term beginning in 2024 in a county S.B. 24-138 moved that August is not known.
     expect(payOf('sheriff', 'sheriff', '08039', 2024)).toBeNull();
     expect(payOf('sheriff', 'sheriff', '08039', 2025)?.value.amountCents).toBe(13_144_700);

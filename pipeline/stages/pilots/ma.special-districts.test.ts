@@ -200,23 +200,27 @@ describe('MA special-districts fragment', () => {
     }
   });
 
-  it('a housing authority the town rule does not settle becomes a placeholder', () => {
+  it('a housing authority outside the town rule gets a board with unknown seat count', () => {
     for (const [key, name] of [
       [BARNSTABLE_TOWN_HOUSING, 'Barnstable Town Housing Authority'],
       [WATERTOWN_HOUSING, 'Watertown Housing Authority'],
       [BERKSHIRE_REGIONAL_HOUSING, 'Berkshire County Regional Housing Authority'],
     ] as const) {
-      expect(offices(key), name).toEqual(placeholder(key, name));
+      expect(offices(key), name).toEqual([
+        [`${name} Board`, 'special-district-other', 1, false, `county_approx:${key}`],
+      ]);
     }
   });
 
-  it('a fire or water district becomes a placeholder', () => {
+  it('a fire or water district gets a board with unknown seat count', () => {
     for (const [key, name] of [
       [HYANNIS_FIRE, 'Hyannis Fire District'],
       [BARNSTABLE_FIRE, 'Barnstable Fire District'],
       [CHELMSFORD_WATER, 'Chelmsford Water District'],
     ] as const) {
-      expect(offices(key), name).toEqual(placeholder(key, name));
+      expect(offices(key), name).toEqual([
+        [`${name} Board`, 'fire-district-board', 1, false, `county_approx:${key}`],
+      ]);
     }
   });
 
@@ -238,7 +242,7 @@ describe('MA special-districts fragment', () => {
     const keys = run.expand.offices
       .filter((o) => o.jurisdiction_key.startsWith('census:'))
       .map((o) => o.slug);
-    // Two town housing authority boards and ten placeholders.
+    // Two town housing authority boards, six boards with unknown seat count and four placeholders.
     expect(keys).toHaveLength(12);
     for (const slug of keys) {
       expect(electionsOf(run, slug), slug).toEqual([]);
@@ -332,12 +336,18 @@ describe('Massachusetts statute pass, special-district', () => {
   });
 
   it('a placeholder district carries no powers', () => {
-    // A housing authority the town rule does not settle, a fire district and a water district take
-    // the placeholder office: no statute was read for their boards, and `special-district-other`
-    // has no national defaults (D-319).
-    for (const key of [BARNSTABLE_TOWN_HOUSING, HYANNIS_FIRE, CHELMSFORD_WATER]) {
+    // Unclassified districts take the placeholder office: no statute was read for their boards,
+    // and `special-district-other` has no national defaults.
+    for (const key of [SOUTHERN_BERKSHIRE_WASTE, WHITIN_RESERVOIR, WOBURN_GOLF, HOOSAC_LAKE]) {
       const [office] = officesOf(merged, key);
       expect(office?.placeholder, key).toBe(true);
+      expect(powerRows(office?.slug ?? ''), key).toEqual([]);
+    }
+    // Housing authorities outside the town rule and fire or water districts get non-placeholder
+    // boards whose office types also carry no national defaults and no template powers yet.
+    for (const key of [BARNSTABLE_TOWN_HOUSING, HYANNIS_FIRE, CHELMSFORD_WATER]) {
+      const [office] = officesOf(merged, key);
+      expect(office?.placeholder, key).toBe(false);
       expect(powerRows(office?.slug ?? ''), key).toEqual([]);
     }
   });

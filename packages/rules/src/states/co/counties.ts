@@ -633,7 +633,7 @@ function row(
 const SALARY_TABLES: readonly SalaryTable[] = [
   {
     firstYear: 2026,
-    lastYear: 2027,
+    lastYear: 2028,
     table: 'Table 1',
     rows: {
       'I-A': row(158_669, 201_926, 158_669, 158_669, 9_996, [

@@ -24,6 +24,7 @@ import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
 import { recordScopeOf } from './record-scope.ts';
+import { recordSectionsOf } from './section-gate.ts';
 
 // A person's committee seats and attendance (`GET /v1/people/:id/service`), behind the Record
 // section's switches: committees of the scopes of the person's current seats' bodies, attendance
@@ -187,7 +188,8 @@ function attendanceOf(row: AttendanceReadRow): AttendancePeriod {
 /**
  * The person's committee seats and attendance, or `not_found` when the person does not resolve
  * (L-person-resolve: unknown or roster-only), has no record scope, or `recordShownForScope` is
- * false for it. A candidate with no current seat gets two empty lists.
+ * false for it. A person with no current seat, a candidate or one whose Record is an earlier office's
+ * alone, gets two empty lists.
  */
 export async function getPersonService(
   tx: Db | Tx,
@@ -203,7 +205,13 @@ export async function getPersonService(
     return 'not_found';
   }
   const scope = await recordScopeOf(tx, person.id);
-  if (scope === null || !recordShownForScope(ctx, scope.scope)) {
+  if (scope === null) {
+    // No seat and no candidacy: only an earlier office's Record, which has neither list.
+    return (await recordSectionsOf(tx, ctx, [person.id])).has(person.id)
+      ? { personId: person.id, committees: [], attendance: [] }
+      : 'not_found';
+  }
+  if (!recordShownForScope(ctx, scope.scope)) {
     return 'not_found';
   }
   // Current seats only: an earlier office's body gives neither committees nor attendance.

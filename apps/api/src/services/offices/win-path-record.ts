@@ -39,7 +39,12 @@ import { resolveRecordContext } from '../records/context.ts';
 import { loadRecordChanges } from '../records/read-changes.ts';
 import type { RecordReadChanges } from '../records/read-changes.ts';
 import { recordScopesOf } from '../records/record-scope.ts';
-import { memberCoverageOf, recordSectionsOf } from '../records/section-gate.ts';
+import {
+  currentOfficeShown,
+  memberCoverageOf,
+  ownScopeOf,
+  recordSectionsOf,
+} from '../records/section-gate.ts';
 import { familyIndex } from '../records/votes.ts';
 import { servablePositionSummary } from './position-summary.ts';
 import type { ShownCite } from './position-summary.ts';
@@ -144,13 +149,15 @@ async function holderViews(
     .filter((scope) => recordShownForScope(ctx, scope))
     .sort();
   const sections = await recordSectionsOf(db, ctx, ids);
-  const missing = ids.filter((id) => !sections.has(id));
+  const shownSections = new Map([...sections].filter(([, section]) => currentOfficeShown(section)));
+  const missing = ids.filter((id) => !shownSections.has(id));
   const scopes: ReadonlyMap<string, unknown> =
     missing.length === 0 ? new Map<string, unknown>() : await recordScopesOf(db, missing);
   for (const id of ids) {
-    const section = sections.get(id);
+    const section = shownSections.get(id);
     if (section === undefined) {
-      // A record scope that does not show is withheld; with none, nothing is withheld.
+      // A record scope that does not show is withheld, whatever the holder's earlier offices show;
+      // with none, nothing is withheld.
       views.set(
         id,
         scopes.has(id)
@@ -181,7 +188,7 @@ async function holderViews(
             memberCoverageOf(section.members.get(shown.body.id)) === 'covered',
         )
         .map((shown) => shown.body.id),
-      ownWords: ownWordsShown(ctx, section.scope.scope),
+      ownWords: ownWordsShown(ctx, ownScopeOf(section)),
       executiveScopes,
     });
   }

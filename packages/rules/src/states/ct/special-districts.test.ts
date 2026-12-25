@@ -112,13 +112,13 @@ describe('Connecticut special-districts part', () => {
   it('ids carry the family prefix', () => {
     // The pipeline's family test checks that data/templates/ct/special-districts.yaml names no id.
     expect(ctSpecialDistrictsPart.family).toBe('special-districts');
-    expect(ctSpecialDistrictsPart.schedules).toEqual([]);
-    expect(ctSpecialDistrictsPart.trackSets).toEqual([]);
+    expect(ctSpecialDistrictsPart.schedules).toEqual(['ct_district_meeting']);
+    expect(ctSpecialDistrictsPart.trackSets).toEqual(['ct_district_meeting']);
     for (const id of [...ctSpecialDistrictsPart.schedules, ...ctSpecialDistrictsPart.trackSets]) {
       expect(id).toMatch(/^ct_district_[a-z0-9_]+$/);
     }
-    expect(rules.schedules).toEqual([]);
-    expect(rules.trackSets).toEqual([]);
+    expect(rules.schedules).toEqual(['ct_district_meeting']);
+    expect(rules.trackSets).toEqual(['ct_district_meeting']);
   });
 
   it('composes beside parts that own other ids', () => {
@@ -138,8 +138,8 @@ describe('Connecticut special-districts part', () => {
       holidays: federalHolidayCalendar('CT'),
       parts: [ctSpecialDistrictsPart, other],
     });
-    expect(composed.schedules).toEqual(['ct_municipal_november']);
-    expect(composed.trackSets).toEqual(['ct_municipal_partisan']);
+    expect(composed.schedules).toEqual(['ct_district_meeting', 'ct_municipal_november']);
+    expect(composed.trackSets).toEqual(['ct_district_meeting', 'ct_municipal_partisan']);
   });
 
   it('one track of each kind', async () => {

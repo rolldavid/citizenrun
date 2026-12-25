@@ -1,0 +1,597 @@
+# Official chamber and legislature pages for federal and state legislative seats.
+# Read and verified on 2026-12-24; short-lived session URLs (IN, KS) use the legislature home.
+# Member-list directories (PA, US House) are omitted from contact_url; barred hosts (IL) are excluded.
+- state: AK
+  office_type: state-house
+  name: 'AK state-house'
+  body_page_url: 'https://akleg.gov/house.php'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: AK
+  office_type: state-senate
+  name: 'AK state-senate'
+  body_page_url: 'https://akleg.gov/senate.php'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: AL
+  office_type: state-house
+  name: 'AL state-house'
+  body_page_url: 'https://alaleg.gov/house'
+  contact_url: 'https://alaleg.gov/lsa/resources/contact-us'
+  checked_on: '2026-12-24'
+- state: AL
+  office_type: state-senate
+  name: 'AL state-senate'
+  body_page_url: 'https://alaleg.gov/senate'
+  contact_url: 'https://alaleg.gov/lsa/resources/contact-us'
+  checked_on: '2026-12-24'
+- state: AR
+  office_type: state-house
+  name: 'AR state-house'
+  body_page_url: 'https://arkansashouse.org/'
+  contact_url: 'https://www.arkleg.state.ar.us/Bureau/Contact'
+  checked_on: '2026-12-24'
+- state: AR
+  office_type: state-senate
+  name: 'AR state-senate'
+  body_page_url: 'https://senate.arkansas.gov/'
+  contact_url: 'https://www.arkleg.state.ar.us/Bureau/Contact'
+  checked_on: '2026-12-24'
+- state: AZ
+  office_type: state-house
+  name: 'AZ state-house'
+  body_page_url: 'https://www.azleg.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: AZ
+  office_type: state-senate
+  name: 'AZ state-senate'
+  body_page_url: 'https://www.azleg.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: CA
+  office_type: state-house
+  name: 'CA state-house'
+  body_page_url: 'https://www.assembly.ca.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: CA
+  office_type: state-senate
+  name: 'CA state-senate'
+  body_page_url: 'https://www.senate.ca.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: CO
+  office_type: state-house
+  name: 'CO state-house'
+  body_page_url: 'https://content.leg.colorado.gov/agencies/house-of-representatives'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: CO
+  office_type: state-senate
+  name: 'CO state-senate'
+  body_page_url: 'https://content.leg.colorado.gov/agencies/senate'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: CT
+  office_type: state-house
+  name: 'CT state-house'
+  body_page_url: 'https://www.cga.ct.gov/asp/menu/house.asp'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: CT
+  office_type: state-senate
+  name: 'CT state-senate'
+  body_page_url: 'https://www.cga.ct.gov/asp/menu/senate.asp'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: DC
+  office_type: city-council
+  name: 'Council of the District of Columbia'
+  body_page_url: 'https://dccouncil.gov/the-council/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: DE
+  office_type: state-house
+  name: 'DE state-house'
+  body_page_url: 'https://legis.delaware.gov/Chambers/House/AssemblyMembers'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: DE
+  office_type: state-senate
+  name: 'DE state-senate'
+  body_page_url: 'https://legis.delaware.gov/Chambers/Senate/AssemblyMembers'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: FL
+  office_type: state-house
+  name: 'FL state-house'
+  body_page_url: 'https://www.flhouse.gov/'
+  contact_url: 'https://www.flhouse.gov/contentViewer.aspx?Category=website&File=contact'
+  checked_on: '2026-12-24'
+- state: FL
+  office_type: state-senate
+  name: 'FL state-senate'
+  body_page_url: 'https://www.flsenate.gov/'
+  contact_url: 'https://www.flsenate.gov/About/Contact'
+  checked_on: '2026-12-24'
+- state: GA
+  office_type: state-house
+  name: 'GA state-house'
+  body_page_url: 'https://www.legis.ga.gov/members/house'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: GA
+  office_type: state-senate
+  name: 'GA state-senate'
+  body_page_url: 'https://www.legis.ga.gov/members/senate'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: HI
+  office_type: state-house
+  name: 'HI state-house'
+  body_page_url: 'https://www.capitol.hawaii.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: HI
+  office_type: state-senate
+  name: 'HI state-senate'
+  body_page_url: 'https://www.capitol.hawaii.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: IA
+  office_type: state-house
+  name: 'IA state-house'
+  body_page_url: 'https://www.legis.iowa.gov/legislators'
+  contact_url: 'https://www.legis.iowa.gov/contacts/legisContact'
+  checked_on: '2026-12-24'
+- state: IA
+  office_type: state-senate
+  name: 'IA state-senate'
+  body_page_url: 'https://www.legis.iowa.gov/legislators'
+  contact_url: 'https://www.legis.iowa.gov/contacts/legisContact'
+  checked_on: '2026-12-24'
+- state: ID
+  office_type: state-house
+  name: 'ID state-house'
+  body_page_url: 'https://legislature.idaho.gov/house/'
+  contact_url: 'https://legislature.idaho.gov/contact-legislators/'
+  checked_on: '2026-12-24'
+- state: ID
+  office_type: state-senate
+  name: 'ID state-senate'
+  body_page_url: 'https://legislature.idaho.gov/senate/'
+  contact_url: 'https://legislature.idaho.gov/contact-legislators/'
+  checked_on: '2026-12-24'
+- state: IN
+  office_type: state-house
+  name: 'IN state-house'
+  body_page_url: 'https://iga.in.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: IN
+  office_type: state-senate
+  name: 'IN state-senate'
+  body_page_url: 'https://iga.in.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: KS
+  office_type: state-house
+  name: 'KS state-house'
+  body_page_url: 'https://www.kslegislature.gov/li/'
+  contact_url: 'https://www.kslegislature.gov/las/'
+  checked_on: '2026-12-24'
+- state: KS
+  office_type: state-senate
+  name: 'KS state-senate'
+  body_page_url: 'https://www.kslegislature.gov/li/'
+  contact_url: 'https://www.kslegislature.gov/las/'
+  checked_on: '2026-12-24'
+- state: KY
+  office_type: state-house
+  name: 'KY state-house'
+  body_page_url: 'https://legislature.ky.gov/Legislators/house-of-representatives'
+  contact_url: 'https://legislature.ky.gov/Pages/contactus.aspx'
+  checked_on: '2026-12-24'
+- state: KY
+  office_type: state-senate
+  name: 'KY state-senate'
+  body_page_url: 'https://legislature.ky.gov/Legislators/senate'
+  contact_url: 'https://legislature.ky.gov/Pages/contactus.aspx'
+  checked_on: '2026-12-24'
+- state: LA
+  office_type: state-house
+  name: 'LA state-house'
+  body_page_url: 'https://house.louisiana.gov/'
+  contact_url: 'https://legis.la.gov/legis/Contacts.aspx'
+  checked_on: '2026-12-24'
+- state: LA
+  office_type: state-senate
+  name: 'LA state-senate'
+  body_page_url: 'https://senate.la.gov/'
+  contact_url: 'https://legis.la.gov/legis/Contacts.aspx'
+  checked_on: '2026-12-24'
+- state: MA
+  office_type: state-house
+  name: 'MA state-house'
+  body_page_url: 'https://malegislature.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: MA
+  office_type: state-senate
+  name: 'MA state-senate'
+  body_page_url: 'https://malegislature.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: MD
+  office_type: state-house
+  name: 'MD state-house'
+  body_page_url: 'https://mgaleg.maryland.gov/mgawebsite'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: MD
+  office_type: state-senate
+  name: 'MD state-senate'
+  body_page_url: 'https://mgaleg.maryland.gov/mgawebsite'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: ME
+  office_type: state-house
+  name: 'ME state-house'
+  body_page_url: 'https://legislature.maine.gov/house'
+  contact_url: 'https://legislature.maine.gov/house/MemberProfiles/ContactYourLegislator'
+  checked_on: '2026-12-24'
+- state: ME
+  office_type: state-senate
+  name: 'ME state-senate'
+  body_page_url: 'https://legislature.maine.gov/senate/'
+  contact_url: 'https://legislature.maine.gov/contact'
+  checked_on: '2026-12-24'
+- state: MI
+  office_type: state-house
+  name: 'MI state-house'
+  body_page_url: 'https://www.house.mi.gov/'
+  contact_url: 'https://www.house.mi.gov/ContactUs/ClerksOffice'
+  checked_on: '2026-12-24'
+- state: MI
+  office_type: state-senate
+  name: 'MI state-senate'
+  body_page_url: 'https://senate.michigan.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: MN
+  office_type: state-house
+  name: 'MN state-house'
+  body_page_url: 'https://www.house.mn.gov/'
+  contact_url: 'https://www.leg.mn.gov/leg/legdir.aspx'
+  checked_on: '2026-12-24'
+- state: MN
+  office_type: state-senate
+  name: 'MN state-senate'
+  body_page_url: 'https://www.mnsenate.gov/'
+  contact_url: 'https://www.leg.mn.gov/leg/legdir.aspx'
+  checked_on: '2026-12-24'
+- state: MO
+  office_type: state-house
+  name: 'MO state-house'
+  body_page_url: 'https://house.mo.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: MO
+  office_type: state-senate
+  name: 'MO state-senate'
+  body_page_url: 'https://www.senate.mo.gov/SenateHome'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: MS
+  office_type: state-house
+  name: 'MS state-house'
+  body_page_url: 'https://www.legislature.ms.gov/legislators/representatives/'
+  contact_url: 'https://www.legislature.ms.gov/contact/'
+  checked_on: '2026-12-24'
+- state: MS
+  office_type: state-senate
+  name: 'MS state-senate'
+  body_page_url: 'https://www.legislature.ms.gov/legislators/senators/'
+  contact_url: 'https://www.legislature.ms.gov/contact/'
+  checked_on: '2026-12-24'
+- state: MT
+  office_type: state-house
+  name: 'MT state-house'
+  body_page_url: 'https://www.legmt.gov/house/'
+  contact_url: 'https://www.legmt.gov/participate/'
+  checked_on: '2026-12-24'
+- state: MT
+  office_type: state-senate
+  name: 'MT state-senate'
+  body_page_url: 'https://www.legmt.gov/senate/'
+  contact_url: 'https://www.legmt.gov/participate/'
+  checked_on: '2026-12-24'
+- state: NC
+  office_type: state-house
+  name: 'NC state-house'
+  body_page_url: 'https://www.ncleg.gov/House'
+  contact_url: 'https://www.ncleg.gov/About/ContactInfo'
+  checked_on: '2026-12-24'
+- state: NC
+  office_type: state-senate
+  name: 'NC state-senate'
+  body_page_url: 'https://www.ncleg.gov/Senate'
+  contact_url: 'https://www.ncleg.gov/About/ContactInfo'
+  checked_on: '2026-12-24'
+- state: ND
+  office_type: state-house
+  name: 'ND state-house'
+  body_page_url: 'https://ndlegis.gov/'
+  contact_url: 'https://ndlegis.gov/contact-my-legislators'
+  checked_on: '2026-12-24'
+- state: ND
+  office_type: state-senate
+  name: 'ND state-senate'
+  body_page_url: 'https://ndlegis.gov/'
+  contact_url: 'https://ndlegis.gov/contact-my-legislators'
+  checked_on: '2026-12-24'
+- state: NE
+  office_type: state-senate
+  name: 'NE state-senate'
+  body_page_url: 'https://nebraskalegislature.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: NH
+  office_type: state-house
+  name: 'NH state-house'
+  body_page_url: 'https://gc.nh.gov/house/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: NH
+  office_type: state-senate
+  name: 'NH state-senate'
+  body_page_url: 'https://gc.nh.gov/senate/'
+  contact_url: 'https://gc.nh.gov/senate/members/wml.aspx'
+  checked_on: '2026-12-24'
+- state: NJ
+  office_type: state-house
+  name: 'NJ state-house'
+  body_page_url: 'https://www.njleg.state.nj.us/'
+  contact_url: 'https://www.njleg.state.nj.us/contact'
+  checked_on: '2026-12-24'
+- state: NJ
+  office_type: state-senate
+  name: 'NJ state-senate'
+  body_page_url: 'https://www.njleg.state.nj.us/'
+  contact_url: 'https://www.njleg.state.nj.us/contact'
+  checked_on: '2026-12-24'
+- state: NM
+  office_type: state-house
+  name: 'NM state-house'
+  body_page_url: 'https://www.nmlegis.gov/Entity/House/Default'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: NM
+  office_type: state-senate
+  name: 'NM state-senate'
+  body_page_url: 'https://www.nmlegis.gov/Entity/Senate/Default'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: NV
+  office_type: state-house
+  name: 'NV state-house'
+  body_page_url: 'https://www.leg.state.nv.us/Assembly/'
+  contact_url: 'https://www.leg.state.nv.us/general/feedback.html'
+  checked_on: '2026-12-24'
+- state: NV
+  office_type: state-senate
+  name: 'NV state-senate'
+  body_page_url: 'https://www.leg.state.nv.us/Senate/'
+  contact_url: 'https://www.leg.state.nv.us/general/feedback.html'
+  checked_on: '2026-12-24'
+- state: NY
+  office_type: state-house
+  name: 'NY state-house'
+  body_page_url: 'https://nyassembly.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: OH
+  office_type: state-house
+  name: 'OH state-house'
+  body_page_url: 'https://www.ohiohouse.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: OH
+  office_type: state-senate
+  name: 'OH state-senate'
+  body_page_url: 'https://www.ohiosenate.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: OK
+  office_type: state-house
+  name: 'OK state-house'
+  body_page_url: 'https://www.okhouse.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: OK
+  office_type: state-senate
+  name: 'OK state-senate'
+  body_page_url: 'https://www.oklegislature.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: OR
+  office_type: state-house
+  name: 'OR state-house'
+  body_page_url: 'https://www.oregonlegislature.gov/house'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: OR
+  office_type: state-senate
+  name: 'OR state-senate'
+  body_page_url: 'https://www.oregonlegislature.gov/senate'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: PA
+  office_type: state-house
+  name: 'PA state-house'
+  body_page_url: 'https://www.palegis.us/house'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: PA
+  office_type: state-senate
+  name: 'PA state-senate'
+  body_page_url: 'https://www.palegis.us/senate'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: RI
+  office_type: state-house
+  name: 'RI state-house'
+  body_page_url: 'https://www.rilegislature.gov/representatives'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: RI
+  office_type: state-senate
+  name: 'RI state-senate'
+  body_page_url: 'https://www.rilegislature.gov/senators'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: SC
+  office_type: state-house
+  name: 'SC state-house'
+  body_page_url: 'https://www.scstatehouse.gov/house.php'
+  contact_url: 'https://www.scstatehouse.gov/contact.php'
+  checked_on: '2026-12-24'
+- state: SC
+  office_type: state-senate
+  name: 'SC state-senate'
+  body_page_url: 'https://www.scstatehouse.gov/senate.php'
+  contact_url: 'https://www.scstatehouse.gov/contact.php'
+  checked_on: '2026-12-24'
+- state: SD
+  office_type: state-house
+  name: 'SD state-house'
+  body_page_url: 'https://sdlegislature.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: SD
+  office_type: state-senate
+  name: 'SD state-senate'
+  body_page_url: 'https://sdlegislature.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: TN
+  office_type: state-house
+  name: 'TN state-house'
+  body_page_url: 'https://wapp.capitol.tn.gov/apps/LegislatorInfo/Directory?chamber=H'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: TN
+  office_type: state-senate
+  name: 'TN state-senate'
+  body_page_url: 'https://wapp.capitol.tn.gov/apps/LegislatorInfo/Directory?chamber=S'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: TX
+  office_type: state-house
+  name: 'TX state-house'
+  body_page_url: 'https://www.house.texas.gov/'
+  contact_url: 'https://capitol.texas.gov/resources/contactText.aspx'
+  checked_on: '2026-12-24'
+- state: TX
+  office_type: state-senate
+  name: 'TX state-senate'
+  body_page_url: 'https://senate.texas.gov/'
+  contact_url: 'https://capitol.texas.gov/resources/contactText.aspx'
+  checked_on: '2026-12-24'
+- state: US
+  office_type: us-house
+  name: 'US House'
+  body_page_url: 'https://www.house.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: US
+  office_type: us-senate
+  name: 'US Senate'
+  body_page_url: 'https://www.senate.gov/'
+  contact_url: 'https://www.senate.gov/general/contacting.htm'
+  checked_on: '2026-12-24'
+- state: UT
+  office_type: state-house
+  name: 'UT state-house'
+  body_page_url: 'https://house.utleg.gov/'
+  contact_url: 'https://house.utleg.gov/contact/'
+  checked_on: '2026-12-24'
+- state: UT
+  office_type: state-senate
+  name: 'UT state-senate'
+  body_page_url: 'https://senate.utah.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: VA
+  office_type: state-house
+  name: 'VA state-house'
+  body_page_url: 'https://vga.virginia.gov/about/house/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: VA
+  office_type: state-senate
+  name: 'VA state-senate'
+  body_page_url: 'https://vga.virginia.gov/about/senate/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: VT
+  office_type: state-house
+  name: 'VT state-house'
+  body_page_url: 'https://legislature.vermont.gov/house'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: VT
+  office_type: state-senate
+  name: 'VT state-senate'
+  body_page_url: 'https://legislature.vermont.gov/senate'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: WA
+  office_type: state-house
+  name: 'WA state-house'
+  body_page_url: 'https://leg.wa.gov/about-the-legislature/house-of-representatives/'
+  contact_url: 'https://leg.wa.gov/help/contact-us/'
+  checked_on: '2026-12-24'
+- state: WA
+  office_type: state-senate
+  name: 'WA state-senate'
+  body_page_url: 'https://leg.wa.gov/about-the-legislature/senate/'
+  contact_url: 'https://leg.wa.gov/help/contact-us/'
+  checked_on: '2026-12-24'
+- state: WI
+  office_type: state-house
+  name: 'WI state-house'
+  body_page_url: 'https://legis.wisconsin.gov/'
+  contact_url: 'https://legis.wisconsin.gov/About/Contact'
+  checked_on: '2026-12-24'
+- state: WI
+  office_type: state-senate
+  name: 'WI state-senate'
+  body_page_url: 'https://legis.wisconsin.gov/senate'
+  contact_url: 'https://legis.wisconsin.gov/About/Contact'
+  checked_on: '2026-12-24'
+- state: WV
+  office_type: state-house
+  name: 'WV state-house'
+  body_page_url: 'https://www.wvlegislature.gov/House/roster.cfm'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: WV
+  office_type: state-senate
+  name: 'WV state-senate'
+  body_page_url: 'https://www.wvlegislature.gov/Senate1/roster.cfm'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: WY
+  office_type: state-house
+  name: 'WY state-house'
+  body_page_url: 'https://www.wyoleg.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'
+- state: WY
+  office_type: state-senate
+  name: 'WY state-senate'
+  body_page_url: 'https://www.wyoleg.gov/'
+  contact_url: null
+  checked_on: '2026-12-24'

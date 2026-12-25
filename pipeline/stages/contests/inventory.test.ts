@@ -1,6 +1,6 @@
 import type { BJurisdiction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { InventoryRowSchema, buildInventory } from './inventory.ts';
+import { InventoryRowSchema, buildInventory, pickBoardSizeFromInventory } from './inventory.ts';
 import type { ContestGroup } from './inventory.ts';
 import { unitIndex } from './resolve.ts';
 import type { LocalContestRule } from './rules.ts';
@@ -110,6 +110,7 @@ describe('buildInventory', () => {
             office_text: 'CITY OF FIXTUREVILLE COUNCIL',
             district_text: 'WARD 3',
             source_url: MEDSL_URL,
+            magnitude: 1,
           },
           {
             source: 'medsl',
@@ -118,6 +119,7 @@ describe('buildInventory', () => {
             office_text: 'CITY OF FIXTUREVILLE COUNCIL',
             district_text: 'WARD 3',
             source_url: MEDSL_URL,
+            magnitude: 1,
           },
         ],
         first_seen: '2022-11-08',
@@ -227,5 +229,90 @@ describe('buildInventory', () => {
 
   it('nothing placed gives no row', () => {
     expect(buildInventory([], RULES, UNITS, 'ZZ')).toEqual({ rows: [], unplaced: [] });
+  });
+});
+
+describe('pickBoardSizeFromInventory', () => {
+  it('picks a unique size from one ballot for a 4-or-6 half-board schedule', () => {
+    const { rows } = buildInventory(
+      [group({ districtText: null, magnitude: 2, electionDate: '2023-11-07' })],
+      RULES,
+      UNITS,
+      'ZZ',
+    );
+    expect(pickBoardSizeFromInventory(rows, [4, 6])).toEqual({
+      size: 4,
+      basis: 'single_ballot',
+      sourceUrl: MEDSL_URL,
+    });
+  });
+
+  it('sums consecutive regular elections when one ballot is ambiguous (e.g. vote for 3 on [5, 7])', () => {
+    const oneBallot = buildInventory(
+      [group({ districtText: null, magnitude: 3, electionDate: '2024-11-05' })],
+      RULES,
+      UNITS,
+      'ZZ',
+    ).rows;
+    expect(pickBoardSizeFromInventory(oneBallot, [5, 7])).toBeNull();
+
+    const fullCycle = buildInventory(
+      [
+        group({ districtText: null, magnitude: 3, electionDate: '2022-11-08' }),
+        group({ districtText: null, magnitude: 4, electionDate: '2024-11-05' }),
+      ],
+      RULES,
+      UNITS,
+      'ZZ',
+    ).rows;
+    expect(pickBoardSizeFromInventory(fullCycle, [5, 7])).toEqual({
+      size: 7,
+      basis: 'cycle_sum',
+      sourceUrl: MEDSL_URL,
+    });
+  });
+
+  it('ignores special and unexpired contests and rejects sums outside the legal list', () => {
+    const { rows } = buildInventory(
+      [
+        group({ districtText: null, magnitude: 2, electionDate: '2022-11-08' }),
+        group({
+          districtText: null,
+          magnitude: 1,
+          electionDate: '2023-11-07',
+          officeText: 'CITY OF FIXTUREVILLE COUNCIL UNEXPIRED TERM',
+        }),
+        group({ districtText: null, magnitude: 2, electionDate: '2024-11-05' }),
+      ],
+      RULES,
+      UNITS,
+      'ZZ',
+    );
+    expect(pickBoardSizeFromInventory(rows, [4, 6])).toEqual({
+      size: 4,
+      basis: 'cycle_sum',
+      sourceUrl: MEDSL_URL,
+    });
+    expect(pickBoardSizeFromInventory(rows, [5, 7])).toBeNull();
+  });
+
+  it('counts unique regular district labels against the legal list', () => {
+    const { rows } = buildInventory(
+      [
+        group({ districtText: 'WARD 1', electionDate: '2022-11-08' }),
+        group({ districtText: 'WARD 2', electionDate: '2022-11-08' }),
+        group({ districtText: 'WARD 3', electionDate: '2024-11-05' }),
+        group({ districtText: 'WARD 4', electionDate: '2024-11-05' }),
+        group({ districtText: 'WARD 5', electionDate: '2024-11-05' }),
+      ],
+      RULES,
+      UNITS,
+      'ZZ',
+    );
+    expect(pickBoardSizeFromInventory(rows, [3, 5, 7])).toEqual({
+      size: 5,
+      basis: 'district_labels',
+      sourceUrl: MEDSL_URL,
+    });
   });
 });

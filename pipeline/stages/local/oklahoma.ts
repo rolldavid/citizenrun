@@ -55,11 +55,24 @@ export function oklahomaSeats(input: {
     const source = sources.get(row.directory);
     if (!source) continue;
     const title = okCardRole(source, row.office_title);
+    const okPartyLetter =
+      row.roster_party === 'republican'
+        ? 'R'
+        : row.roster_party === 'democratic'
+          ? 'D'
+          : row.roster_party === 'independent'
+            ? 'I'
+            : row.roster_party === 'libertarian'
+              ? 'L'
+              : null;
+    const validQuote =
+      row.quote === okQuote(row.unit_name, row.office_title, row.name, okPartyLetter) ||
+      (okPartyLetter === null && row.quote === okQuote(row.unit_name, row.office_title, row.name));
     if (
       row.unit_kind !== 'county' ||
       row.unit_name !== source.county ||
       row.source_url !== source.url ||
-      row.quote !== okQuote(row.unit_name, row.office_title, row.name) ||
+      !validQuote ||
       row.term_start !== null ||
       row.term_end !== null ||
       row.saved_at !== undefined ||

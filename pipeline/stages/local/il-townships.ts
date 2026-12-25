@@ -130,7 +130,6 @@ export function illinoisTownSeats(input: {
       row.seat !== null ||
       row.role !== null ||
       row.body_name !== null ||
-      row.roster_party !== undefined ||
       row.as_of !== undefined ||
       proof.termStart !== row.term_start ||
       proof.termEnd !== row.term_end ||

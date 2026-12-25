@@ -274,7 +274,7 @@ export function waElectedSeats(input: Input) {
       p = r.roster_party;
     if (
       !s ||
-      !p ||
+      (p !== 'democratic' && p !== 'republican') ||
       !r.seat ||
       !r.name ||
       r.source_url !== s.url ||

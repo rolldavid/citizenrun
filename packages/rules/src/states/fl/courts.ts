@@ -16,6 +16,7 @@
 // 11), so every even-year election is the court's (the template's elected_in_part, D-993 item 1);
 // a court of one or two judges carries no such mark, and the pipeline keeps only the years a result
 // anchors for it (D-923, D-942).
+import { with2026Oaths } from './chapter99.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { addDays, novemberElectionDay } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -396,7 +397,7 @@ function runPlan(
     return null;
   }
   if (track === 'nonpartisan' || track === 'write_in') {
-    return trialPlan(track);
+    return with2026Oaths(trialPlan(track), on, '105');
   }
   return null;
 }

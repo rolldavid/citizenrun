@@ -1054,4 +1054,75 @@ describe('derived holders', () => {
       basis: 'cited_term_start',
     });
   });
+
+  it('attaches party proof to derived winners and fills empty party on matching sourced holders', () => {
+    const win2024 = result(SHERIFF, '2024-11-05', {
+      candidates: [{ name: 'Dana Fox', party: 'republican', votes: 1400, winner: true }],
+    });
+    const derived = deriveHolders(
+      input({
+        today: '2026-12-20',
+        offices: [office(SHERIFF, { term_years: 4, partisan: true })],
+        results: [win2024],
+      }),
+    );
+    expect(derived.people[0]).toMatchObject({
+      party: 'republican',
+      field_meta: {
+        party: {
+          source_url: win2024.source_url,
+          quote: 'Dana Fox 1400',
+        },
+      },
+    });
+
+    // Directory holder with empty party and no start date gets the matching certified winner's party.
+    const directoryHolder = holder(SHERIFF, 'roster:zz:dana-fox', { since: null });
+    const blankPerson = person('roster:zz:dana-fox', {
+      name: 'Dana Fox',
+      first_name: 'Dana',
+      last_name: 'Fox',
+      party: null,
+    });
+    const filled = deriveHolders(
+      input({
+        today: '2026-12-20',
+        offices: [office(SHERIFF, { term_years: 4, partisan: true })],
+        results: [win2024],
+        holders: [directoryHolder],
+        people: peopleOf(blankPerson),
+      }),
+    );
+    expect(filled.partyFacts).toHaveLength(1);
+    expect(filled.partyFacts[0]).toMatchObject({
+      table: 'people',
+      key: 'roster:zz:dana-fox',
+      field: 'party',
+      value: 'republican',
+      meta: { source_url: win2024.source_url, quote: 'Dana Fox 1400' },
+    });
+
+    // Never overwrites an existing party, and never fills on a nonpartisan office.
+    const alreadyKnown = deriveHolders(
+      input({
+        today: '2026-12-20',
+        offices: [office(SHERIFF, { term_years: 4, partisan: true })],
+        results: [win2024],
+        holders: [directoryHolder],
+        people: peopleOf({ ...blankPerson, party: 'democratic' }),
+      }),
+    );
+    expect(alreadyKnown.partyFacts).toEqual([]);
+
+    const nonpartisan = deriveHolders(
+      input({
+        today: '2026-12-20',
+        offices: [office(SHERIFF, { term_years: 4, partisan: false })],
+        results: [win2024],
+        holders: [directoryHolder],
+        people: peopleOf(blankPerson),
+      }),
+    );
+    expect(nonpartisan.partyFacts).toEqual([]);
+  });
 });

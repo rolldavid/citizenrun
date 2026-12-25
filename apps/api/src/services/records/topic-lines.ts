@@ -469,18 +469,20 @@ async function stateLines(
 export async function topicLinesFor(
   tx: Db | Tx,
   ctx: TopicLineContext,
-  person: { id: string; key: string; recordScope: string },
+  person: { id: string; key: string; recordScope: string | null },
 ): Promise<{ lines: Map<string, TopicMoneyLine>; issuesWithListed: Set<string> }> {
   const empty = { lines: new Map<string, TopicMoneyLine>(), issuesWithListed: new Set<string>() };
+  const { recordScope } = person;
   if (
     !ctx.switches.fundingOn ||
     !ctx.switches.topicLinesOn ||
-    !recordShownForScope(ctx, person.recordScope)
+    recordScope === null ||
+    !recordShownForScope(ctx, recordScope)
   ) {
     return empty;
   }
-  const moneyScope = await topicLineMoneyScope(tx, ctx, person);
-  if (moneyScope === null || !topicLinesShown(ctx, person.recordScope, moneyScope)) {
+  const moneyScope = await topicLineMoneyScope(tx, ctx, { id: person.id, recordScope });
+  if (moneyScope === null || !topicLinesShown(ctx, recordScope, moneyScope)) {
     return empty;
   }
   // A "none" is never printed without a searched window: no person-cycle, no line (L-42).

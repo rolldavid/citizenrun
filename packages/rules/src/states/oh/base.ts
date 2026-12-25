@@ -34,6 +34,11 @@ import type {
 import { cycleOf, inCycle } from '../../cycles.ts';
 import { openingNotSet } from '../../opening.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
+import {
+  OH_CITY_OFFICER_FIRST_YEAR,
+  OH_COMMON_PLEAS_CYCLE_YEARS,
+  OH_VILLAGE_MAYOR_2025_CYCLE,
+} from './cycle-data.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
 import { CHARTER_KEY_CYCLES, charterCycle, OH_CITY_CHARTER } from './charter-cities.ts';
 import { judicialFilings, localJudicialFee, regularFilings } from './regular-filings.ts';
@@ -625,10 +630,26 @@ function derivedCharterCityContests(office: OfficeRef, year: number): ContestOut
 
 function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
   const even = year % 2 === 0;
+  const unitKey = office.jurisdictionKey ?? null;
   switch (office.schedule) {
     case 'oh_general':
-    case 'oh_judicial':
       return even ? partisanCycle(year, STATE_GENERAL) : [];
+    case 'oh_judicial': {
+      if (!even) return [];
+      if (unitKey !== null && office.templateKey.startsWith('common-pleas-')) {
+        const baseKey = office.templateKey.replace(
+          /-(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d+.*$/,
+          '',
+        );
+        const years =
+          OH_COMMON_PLEAS_CYCLE_YEARS.get(`${unitKey}|${office.templateKey}`) ??
+          OH_COMMON_PLEAS_CYCLE_YEARS.get(`${unitKey}|${baseKey}`);
+        if (years !== undefined && !years.some((first) => (year - first) % 6 === 0)) {
+          return [];
+        }
+      }
+      return partisanCycle(year, STATE_GENERAL);
+    }
     case 'oh_primary':
     case 'oh_committee_presidential':
     case 'oh_committee_gubernatorial':
@@ -643,8 +664,34 @@ function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
         return year % 4 === 3 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
       if (office.templateKey === 'reynoldsburg-council-at-large')
         return year % 4 === 1 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
-      return even ? [] : partisanCycle(year, MUNICIPAL_GENERAL);
-    case 'oh_municipal_general':
+      if (even) return [];
+      if (unitKey !== null) {
+        if (office.templateKey === 'larger-village-mayor') {
+          if (OH_VILLAGE_MAYOR_2025_CYCLE.has(unitKey)) {
+            return (year - 2025) % 4 === 0 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
+          }
+          if (office.countyGeoid !== '39035') {
+            return (year - 2023) % 4 === 0 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
+          }
+        }
+        const first = OH_CITY_OFFICER_FIRST_YEAR.get(`${unitKey}|${office.templateKey}`);
+        if (first !== undefined && (year - first) % 4 !== 0) {
+          return [];
+        }
+      }
+      return partisanCycle(year, MUNICIPAL_GENERAL);
+    case 'oh_municipal_general': {
+      if (even) return [];
+      if (unitKey !== null && office.templateKey === 'village-mayor') {
+        if (OH_VILLAGE_MAYOR_2025_CYCLE.has(unitKey)) {
+          return (year - 2025) % 4 === 0 ? [general(year, MUNICIPAL_GENERAL)] : [];
+        }
+        if (office.countyGeoid !== '39035') {
+          return (year - 2023) % 4 === 0 ? [general(year, MUNICIPAL_GENERAL)] : [];
+        }
+      }
+      return [general(year, MUNICIPAL_GENERAL)];
+    }
     case 'oh_township':
     case 'oh_school':
       return even ? [] : [general(year, MUNICIPAL_GENERAL)];

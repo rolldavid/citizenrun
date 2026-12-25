@@ -152,18 +152,32 @@ describe('Georgia special districts', () => {
     expect([...new Set(entries.map((o) => o.track_set))]).toEqual([
       ...gaSpecialDistrictsPart.trackSets,
     ]);
-    // Twenty-two districts of three or more counties, one elected supervisor per county, and the
-    // one- and two-county districts in one block with no office.
-    expect(template.special_districts).toHaveLength(23);
-    expect(entries).toHaveLength(139);
-    expect(template.special_districts.every((b) => b.elected.value)).toBe(true);
-    expect(template.special_districts.at(-1)?.offices).toEqual([]);
-    for (const entry of entries) {
+    // Twenty-two multi-county districts with one elected supervisor per county (139 entries),
+    // two one- and two-county district blocks with unknown seat count, and three appointed
+    // authority blocks.
+    expect(template.special_districts).toHaveLength(27);
+    expect(entries).toHaveLength(141);
+    expect(template.special_districts.filter((b) => b.elected.value)).toHaveLength(24);
+    expect(template.special_districts.filter((b) => !b.elected.value).map((b) => b.key)).toEqual([
+      'housing-authority',
+      'hospital-authority',
+      'development-authority',
+    ]);
+    const fixedEntries = entries.filter((e) => e.seat_count_known !== false);
+    const unknownSeatEntries = entries.filter((e) => e.seat_count_known === false);
+    expect(fixedEntries).toHaveLength(139);
+    expect(unknownSeatEntries).toHaveLength(2);
+    for (const entry of fixedEntries) {
       expect(entry.office_type).toBe('soil-water-conservation-board');
       expect(entry.seats.count?.value).toBe(1);
       expect(entry.term_years?.value).toBe(4);
       expect(entry.partisan?.value).toBe(false);
       expect(entry.elected_in_part?.value).toBe(true);
+      expect(entry.stagger).toEqual([]);
+    }
+    for (const entry of unknownSeatEntries) {
+      expect(entry.office_type).toBe('soil-water-conservation-board');
+      expect(entry.seats.count).toBeNull();
       expect(entry.stagger).toEqual([]);
     }
   });
@@ -185,27 +199,33 @@ describe('Georgia special districts', () => {
     }
   });
 
-  it('a one-county district whose elected seats no source counts gets a placeholder', () => {
-    expect(offices(DEKALB_SWCD)).toEqual(
-      placeholder(DEKALB_SWCD, 'Dekalb County Soil and Water Conservation District'),
-    );
-    expect(offices(COLUMBIA_SWCD)).toEqual(
-      placeholder(COLUMBIA_SWCD, 'Columbia County Conservation District'),
-    );
+  it('a one-county district whose elected seats no source counts gets a board with unknown seat count', () => {
+    expect(offices(DEKALB_SWCD)).toEqual([
+      [
+        'Dekalb County Soil and Water Conservation District Board',
+        'soil-water-conservation-board',
+        1,
+        false,
+        `county_approx:${DEKALB_SWCD}`,
+      ],
+    ]);
+    expect(offices(COLUMBIA_SWCD)).toEqual([
+      [
+        'Columbia County Conservation District Board',
+        'soil-water-conservation-board',
+        1,
+        false,
+        `county_approx:${COLUMBIA_SWCD}`,
+      ],
+    ]);
   });
 
-  it('an unclassified special district gets a placeholder', () => {
-    expect(offices(DEKALB_HOSPITAL)).toEqual(
-      placeholder(DEKALB_HOSPITAL, 'Dekalb County Hospital Authority'),
-    );
-    expect(offices(DEKALB_HOUSING)).toEqual(
-      placeholder(DEKALB_HOUSING, 'Dekalb County Housing Authority'),
-    );
+  it('appointed authorities get no office and an unclassified special district gets a placeholder', () => {
+    expect(offices(DEKALB_HOSPITAL)).toEqual([]);
+    expect(offices(DEKALB_HOUSING)).toEqual([]);
+    expect(offices(SOUTHEAST_DEVELOPMENT)).toEqual([]);
     expect(offices(ASSEMBLY_CID)).toEqual(
       placeholder(ASSEMBLY_CID, 'Assembly Community Improvement District'),
-    );
-    expect(offices(SOUTHEAST_DEVELOPMENT)).toEqual(
-      placeholder(SOUTHEAST_DEVELOPMENT, 'Southeast Georgia Regional Development Authority'),
     );
     // An inactive unit is skipped.
     expect(offices(SOUTHWEST_JDA)).toEqual([]);
@@ -214,7 +234,12 @@ describe('Georgia special districts', () => {
   it('elections follow the schedules', () => {
     // From 2026-01-15, the window runs back 400 days (to 2024-12-11) and ahead 1,095 days (to
     // 2029-01-14): the November elections of 2026 and 2028.
-    for (const office of [...officesOf(run, ALTAMAHA), ...officesOf(run, FLINT_RIVER)]) {
+    for (const office of [
+      ...officesOf(run, ALTAMAHA),
+      ...officesOf(run, FLINT_RIVER),
+      ...officesOf(run, DEKALB_SWCD),
+      ...officesOf(run, COLUMBIA_SWCD),
+    ]) {
       expect(
         electionsOf(run, office.slug).map((e) => [e.election_date, e.kind, e.party]),
         office.title,
@@ -223,14 +248,7 @@ describe('Georgia special districts', () => {
         ['2028-11-07', 'general', null],
       ]);
     }
-    for (const key of [
-      DEKALB_SWCD,
-      COLUMBIA_SWCD,
-      DEKALB_HOSPITAL,
-      DEKALB_HOUSING,
-      ASSEMBLY_CID,
-      SOUTHEAST_DEVELOPMENT,
-    ]) {
+    for (const key of [DEKALB_HOSPITAL, DEKALB_HOUSING, ASSEMBLY_CID, SOUTHEAST_DEVELOPMENT]) {
       expect(
         officesOf(run, key).flatMap((o) => electionsOf(run, o.slug)),
         key,
@@ -313,6 +331,14 @@ describe('Georgia statute pass, special-district', () => {
       .filter((o) => o.office_type === 'soil-water-conservation-board');
   }
 
+  function fixedSupervisorEntries() {
+    return supervisorEntries().filter((o) => o.seat_count_known !== false);
+  }
+
+  function unknownSeatBoardEntries() {
+    return supervisorEntries().filter((o) => o.seat_count_known === false);
+  }
+
   it('statute powers carry their quotes', () => {
     // 2-6-33(8) and 2-6-32(a): the supervisors' list replaces the type's default, which it carries
     // (soil-water-conservation) with its quote. Every power of 2-6-33 waits for the commission's
@@ -320,11 +346,15 @@ describe('Georgia statute pass, special-district', () => {
     // (2). Altamaha serves five counties, Flint River nine.
     expect(powersOf(ALTAMAHA)).toEqual(ALTAMAHA_COUNTIES.map(() => SUPERVISOR_POWERS));
     expect(powersOf(FLINT_RIVER)).toEqual(FLINT_RIVER_COUNTIES.map(() => SUPERVISOR_POWERS));
-    // A placeholder office (special-district-other, a type with no default) gets no power row.
-    expect(powersOf(DEKALB_SWCD)).toEqual([[]]);
-    expect(powersOf(DEKALB_HOSPITAL)).toEqual([[]]);
-    // Every supervisor entry of the fragment carries the same two powers.
-    const entries = supervisorEntries();
+    // One-county districts carry no quoted powers on their `soil-water-conservation-board` office,
+    // so they keep the type's unquoted national default.
+    expect(powersOf(DEKALB_SWCD)).toEqual([[['soil-water-conservation', 3, null, null]]]);
+    // Appointed hospital authorities get no office; an unclassified placeholder gets no power row.
+    expect(powersOf(DEKALB_HOSPITAL)).toEqual([]);
+    expect(powersOf(ASSEMBLY_CID)).toEqual([[]]);
+    // Every fixed-count supervisor entry of the fragment carries the same two powers; the two
+    // unknown-seat-count board entries carry none.
+    const entries = fixedSupervisorEntries();
     expect(entries).toHaveLength(139);
     for (const entry of entries) {
       expect(
@@ -335,12 +365,17 @@ describe('Georgia statute pass, special-district', () => {
         ['public-employee-bargaining', 2, 'O.C.G.A. § 2-6-32(a)'],
       ]);
     }
+    const unknown = unknownSeatBoardEntries();
+    expect(unknown).toHaveLength(2);
+    for (const entry of unknown) {
+      expect(entry.powers, entry.key).toEqual([]);
+    }
   });
 
   it('terms start as the law says', () => {
     // 2-6-31(b)(1): elected at the general election before the terms expire, the successors "take
     // office the first day of January immediately following that election".
-    const entries = supervisorEntries();
+    const entries = fixedSupervisorEntries();
     expect(entries).toHaveLength(139);
     for (const entry of entries) {
       expect(entry.term_start, entry.key).toEqual({
@@ -350,6 +385,9 @@ describe('Georgia statute pass, special-district', () => {
           'Successors to elected supervisors shall be elected at the general election immediately preceding the expiration of terms and shall take office the first day of January immediately following that election.',
         citation: 'O.C.G.A. § 2-6-31(b)(1)',
       });
+    }
+    for (const entry of unknownSeatBoardEntries()) {
+      expect(entry.term_start, entry.key).toBeNull();
     }
     const rule = entries[0]?.term_start?.value;
     expect(rule).toBeDefined();
@@ -368,7 +406,7 @@ describe('Georgia statute pass, special-district', () => {
     expect(payOf(FLINT_RIVER)).toEqual(
       FLINT_RIVER_COUNTIES.map((): PayRow => ['none', 0, 'year', null, null]),
     );
-    for (const entry of supervisorEntries()) {
+    for (const entry of fixedSupervisorEntries()) {
       expect(entry.pay, entry.key).toMatchObject({
         kind: 'none',
         amount_cents: 0,
@@ -377,6 +415,9 @@ describe('Georgia statute pass, special-district', () => {
         citation:
           'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)',
       });
+    }
+    for (const entry of unknownSeatBoardEntries()) {
+      expect(entry.pay, entry.key).toBeNull();
     }
   });
 });

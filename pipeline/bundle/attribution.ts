@@ -113,13 +113,23 @@ export function usedHosts(
   }
   // A blank form is the state office's own file (B-forms).
   for (const form of rows.forms) add(form.source_url);
-  const wardPlaces = new Set(
+  const wardUnits = new Set(
     rows.districts
       .filter((district) => district.source_key.startsWith('ward:'))
-      .map((district) => district.source_key.split(':')[1]),
+      .map((district) => district.source_key.split(':')[1])
+      .filter((unit): unit is string => unit !== undefined),
   );
   for (const layer of boundarySources) {
-    if (wardPlaces.has(layer.place_geoid)) add(layer.url);
+    const unit = layer.place_geoid ?? layer.county_geoid ?? layer.school_geoid;
+    if (unit !== undefined) {
+      if (wardUnits.has(unit)) add(layer.url);
+    } else if (layer.state_fips !== undefined) {
+      const fips = layer.state_fips;
+      const excluded = new Set(layer.exclude_geoids ?? []);
+      if ([...wardUnits].some((code) => code.startsWith(fips) && !excluded.has(code))) {
+        add(layer.url);
+      }
+    }
   }
   return hosts;
 }

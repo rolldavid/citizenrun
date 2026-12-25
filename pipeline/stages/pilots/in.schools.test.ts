@@ -197,15 +197,16 @@ describe('IN school and education boards', () => {
     }
   });
 
-  it('no election year is guessed', () => {
-    // A board's seats are on the general elections its plan sets, which no free statewide source
-    // gives: with no cycle from a result, the schedule gives no contest (D-923).
+  it('elected school boards receive even-year general elections', () => {
     for (const title of [
       'Fort Wayne Community Schools School Board',
       'Indianapolis Public Schools School Board',
       'City of East Chicago School District School Board',
     ]) {
-      expect(electionsOf(run, officeTitled(title).slug), title).toEqual([]);
+      expect(
+        electionsOf(run, officeTitled(title).slug).map((e) => e.election_date),
+        title,
+      ).toEqual(['2026-11-03', '2028-11-07']);
     }
   });
 });

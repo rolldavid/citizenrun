@@ -13,7 +13,7 @@
 // chosen on the party ballot in each year that is a multiple of four (Art. IX, s. 5, Fla. Const.;
 // s. 100.041(1)), qualifying in the county period of s. 99.061(2). No section moves a qualifying
 // day off a weekend or holiday, so none is rolled (D-330).
-import { chapter99Plan, writeInOfficer } from './chapter99.ts';
+import { chapter99Plan, with2026Oaths, writeInOfficer } from './chapter99.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { flCountyCertification } from '../statutory-certification.ts';
 import { addDays, novemberElectionDay } from '../../dates.ts';
@@ -527,13 +527,13 @@ function runPlan(
   if (officeTypeId === 'school-superintendent' && filer === 'write_in')
     return chapter99Plan(on, 'ordinary', filer);
   if (officeTypeId === 'school-board' && (filer === 'nonpartisan' || filer === 'write_in')) {
-    return runPlanFor(filer, on);
+    return with2026Oaths(runPlanFor(filer, on), on, '105');
   }
   if (
     officeTypeId === 'school-superintendent' &&
     (filer === 'party_primary' || filer === 'independent')
   ) {
-    return runPlanFor(filer, on);
+    return with2026Oaths(runPlanFor(filer, on), on, '99');
   }
   return null;
 }

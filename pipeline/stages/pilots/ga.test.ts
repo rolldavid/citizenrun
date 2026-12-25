@@ -221,9 +221,14 @@ describe('Georgia, the merged template', () => {
     expect(placeholders).toEqual([
       ['county', 'county-commission-placeholder', 'county-commission'],
     ]);
-    // The soil and water conservation districts are the only elected special-district blocks.
-    expect(template.special_districts).toHaveLength(23);
-    expect(template.special_districts.every((s) => s.elected.value)).toBe(true);
+    // 24 soil and water conservation district blocks (elected) plus 3 appointed authority blocks
+    // (housing, hospital, development).
+    expect(template.special_districts).toHaveLength(27);
+    expect(template.special_districts.filter((s) => !s.elected.value).map((s) => s.key)).toEqual([
+      'housing-authority',
+      'hospital-authority',
+      'development-authority',
+    ]);
   });
 
   it('the registered module is the composed one', () => {
@@ -399,7 +404,7 @@ describe('Georgia, the merged template', () => {
     ]);
 
     // Special districts: one supervisor for each of Altamaha's five counties; a hospital
-    // authority no block classifies takes the placeholder.
+    // authority (O.C.G.A. 31-7-72) is appointed and has no elected office.
     const altamaha = `county_approx:${ALTAMAHA}`;
     expect(rows(capture('special-districts'), ALTAMAHA)).toEqual(
       ['Appling', 'Bacon', 'Coffee', 'Jeff Davis', 'Telfair'].map((county): Row => [
@@ -410,15 +415,7 @@ describe('Georgia, the merged template', () => {
         altamaha,
       ]),
     );
-    expect(rows(capture('special-districts'), DEKALB_HOSPITAL)).toEqual([
-      [
-        'Dekalb County Hospital Authority',
-        'special-district-other',
-        1,
-        true,
-        `county_approx:${DEKALB_HOSPITAL}`,
-      ],
-    ]);
+    expect(rows(capture('special-districts'), DEKALB_HOSPITAL)).toEqual([]);
 
     // Party: one county executive committee member placeholder per party and county
     // (PIPE-expand step 6).

@@ -88,3 +88,315 @@ special_districts:
       function_names: ['94 - PUBLIC MASS TRANSIT UTILITY']
       name_patterns: ['transit district$']
     offices: []
+  - key: casco-bay-island-transit-district
+    enabling_statute:
+      value: Casco Bay Island Transit District (private and special law)
+      source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
+      quote: A board of ten elected directors governs the district
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Maine'
+    elected:
+      value: true
+      source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
+      quote: A board of ten elected directors governs the district
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Maine'
+    classifier:
+      function_names:
+        - 45 - TOLL HIGHWAYS
+      name_patterns: []
+      unit_keys:
+        - census:105937
+    offices:
+      - key: casco-bay-island-transit-district-board
+        office_type: transit-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 10
+            source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
+            quote: A board of ten elected directors governs the district
+            citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Maine'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 10
+          source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
+          quote: A board of ten elected directors governs the district
+          citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Maine'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: me_district_swcd
+        track_set: me_district_swcd_petition
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: village-corporation
+    enabling_statute:
+      value: Maine village corporations (private and special laws)
+      source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
+      quote: An elected board of assessors, trustees, or managers
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Maine'
+    elected:
+      value: true
+      source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
+      quote: An elected board of assessors, trustees, or managers
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Maine'
+    classifier:
+      function_names:
+        - 91 - WATER SUPPLY UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:105943
+        - census:149269
+        - census:149274
+        - census:149307
+        - census:149315
+        - census:149333
+    offices:
+      - key: village-corporation-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Governing Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: me_district_swcd
+        track_set: me_district_swcd_petition
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+  - key: cemetery-district
+    enabling_statute:
+      value: Maine cemetery districts (private and special laws)
+      source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
+      quote: An elected board governs each district
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Maine'
+    elected:
+      value: true
+      source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
+      quote: An elected board governs each district
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Maine'
+    classifier:
+      function_names:
+        - 02 - CEMETERIES
+      name_patterns: []
+      unit_keys:
+        - census:127996
+        - census:149300
+        - census:206599
+    offices:
+      - key: cemetery-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: me_district_swcd
+        track_set: me_district_swcd_petition
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+  - key: rockland-port-district
+    enabling_statute:
+      value: Rockland Port District (private and special law)
+      source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
+      quote: An elected board of trustees governs each district
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Maine'
+    elected:
+      value: true
+      source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
+      quote: An elected board of trustees governs each district
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Maine'
+    classifier:
+      function_names:
+        - 87 - SEA AND INLAND PORT FACILITIES
+      name_patterns: []
+      unit_keys:
+        - census:138529
+    offices:
+      - key: rockland-port-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: me_district_swcd
+        track_set: me_district_swcd_petition
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+  - key: light-and-power-district
+    enabling_statute:
+      value: Maine light and power districts (private and special laws)
+      source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
+      quote: An elected board of trustees governs each district
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Maine'
+    elected:
+      value: true
+      source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
+      quote: An elected board of trustees governs each district
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Maine'
+    classifier:
+      function_names:
+        - 92 - ELECTRIC POWER UTILITY
+      name_patterns: []
+      unit_keys:
+        - census:128017
+        - census:149249
+        - census:149292
+        - census:214853
+    offices:
+      - key: light-and-power-district-board
+        office_type: public-power-board
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: me_district_swcd
+        track_set: me_district_swcd_petition
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+  - key: sanitary-or-sewer-district
+    enabling_statute:
+      value: 38 M.R.S. ch. 11, sanitary districts (sanitary or sewer district)
+      source_url: https://legislature.maine.gov/statutes/38/title38sec1104.html
+      quote:
+        All the affairs of a sanitary district are managed by an elected board of trustees which consists of not less than
+        3 trustees
+      citation: 38 M.R.S. ch. 11, sanitary districts
+    elected:
+      value: true
+      source_url: https://legislature.maine.gov/statutes/38/title38sec1104.html
+      quote:
+        All the affairs of a sanitary district are managed by an elected board of trustees which consists of not less than
+        3 trustees
+      citation: 38 M.R.S. ch. 11, sanitary districts
+    classifier:
+      function_names:
+        - 80 - SEWERAGE
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:105934
+        - census:105948
+        - census:105952
+        - census:127976
+        - census:127995
+        - census:128005
+        - census:128022
+        - census:138528
+        - census:149270
+        - census:149287
+        - census:149290
+        - census:149317
+        - census:149330
+        - census:149341
+        - census:201882
+        - census:206596
+        - census:206597
+        - census:211936
+        - census:214827
+    offices:
+      - key: sanitary-or-sewer-district-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://legislature.maine.gov/statutes/38/title38sec1104.html
+          quote:
+            All the affairs of a sanitary district are managed by an elected board of trustees which consists of not less
+            than 3 trustees
+          citation: 38 M.R.S. ch. 11, sanitary districts
+        term_limit_terms: null
+        schedule: me_district_swcd
+        track_set: me_district_swcd_petition
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false

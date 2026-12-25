@@ -69,14 +69,14 @@ describe('Three-source Wisconsin county officers', () => {
       'Register of Deeds',
     ]);
     expect(read.rows[0]).toMatchObject({
-      quote: 'Adams County … County Clerk Casey Sample',
-      party: null,
+      quote: 'Adams County … County Clerk Casey Sample (I)',
+      party: 'I',
       termStart: null,
       termEnd: null,
       selection: null,
       asOf: null,
     });
-    expect(JSON.stringify(read)).not.toMatch(/555|excluded|\(I\)/);
+    expect(JSON.stringify(read)).not.toMatch(/555|excluded/);
     expect(wiCountyTitle('Waupaca County', 'County Clerk')).toBeNull();
     const suffixedPages = pages.map((page) =>
       page.map((item) =>

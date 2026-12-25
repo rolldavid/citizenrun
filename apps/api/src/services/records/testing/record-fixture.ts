@@ -885,6 +885,59 @@ export async function insertM16RecordFixture(
   };
 }
 
+/**
+ * A person who served in the senate before and holds no office: the ended membership and a yes on
+ * its first two roll calls. The caller adds what they do now (a seat, a candidacy or nothing).
+ */
+export async function insertFormerSenator(
+  db: Db,
+  m: M16RecordFixture,
+  lastName: string,
+): Promise<{ id: string; key: string; slug: string }> {
+  const person = await fixturePerson(db, lastName);
+  await insertRecordBodyMember(db, {
+    body: { id: m.earlierBodyId, sourceKey: m.earlierBodyKey },
+    person: refOf(person),
+    officeId: m.stateSenateOfficeId,
+    firstDay: EARLIER_FIRST_DAY,
+    lastDay: EARLIER_LAST_DAY,
+    isCurrent: false,
+    rollCallsInService: 2,
+    rollCallsLinked: 2,
+    complete: true,
+    votesCast: 2,
+  });
+  for (const measure of m.earlierMeasures.slice(0, 2)) {
+    const [rollCall] = await db.execute<{ id: string }>(
+      sql`select id from roll_calls where source_key = ${measure.rollCallKey}`,
+      'objects',
+    );
+    await insertMemberVote(db, {
+      rollCall: { id: rollCall?.id ?? '', measureVersionId: null },
+      person: refOf(person),
+      option: 'yes',
+    });
+  }
+  return { id: person.id, key: person.key, slug: person.slug };
+}
+
+/** A candidacy of the person for a new office of the type in the fixture city or its state. */
+export async function runFor(
+  db: Db,
+  personId: string,
+  officeTypeId: string,
+  opts: { status?: 'withdrawn' } = {},
+): Promise<{ officeId: string; electionId: string }> {
+  const [city] = await db.execute<{ id: string }>(
+    sql`select id from jurisdictions where state = 'ZZ' and name = 'Fixture City'`,
+    'objects',
+  );
+  const office = await insertOffice(db, { jurisdictionId: city?.id ?? '', officeTypeId });
+  const election = await insertElection(db, { officeId: office.id });
+  await insertCandidacy(db, { personId, electionId: election.id, ...opts });
+  return { officeId: office.id, electionId: election.id };
+}
+
 export type LocalRecordFixture = {
   bodyId: string;
   bodyKey: string;

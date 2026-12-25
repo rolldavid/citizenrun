@@ -2357,6 +2357,10 @@ export type DirectoryMatchTelemetry = {
   readonly unmatchedHolders: number;
   /** Fraction of holder rows placed (`0..1`), rounded to 4 decimals; `null` when `holders === 0`. */
   readonly matchRate: number | null;
+  /** Holder rows arriving with a party label present. */
+  readonly partyPrinted: number;
+  /** Placed holdings that retained a party label. */
+  readonly partyKept: number;
   readonly dropReasons: Readonly<Partial<Record<DirectoryDropReason, number>>>;
   /** Top unmatched office titles (sanitized, capped, strictly zero PII). */
   readonly topUnmatchedTitles: readonly DirectorySampleCount[];
@@ -2389,6 +2393,8 @@ type MutableDirectoryStats = {
   holders: number;
   placed: number;
   canonicalRowPlaced: number;
+  partyPrinted: number;
+  partyKept: number;
   dropReasons: Partial<Record<DirectoryDropReason, number>>;
   unmatchedTitles: Map<string, number>;
   unmatchedUnits: Map<string, number>;
@@ -2407,6 +2413,8 @@ export class DirectoryTelemetryCollector {
         holders: 0,
         placed: 0,
         canonicalRowPlaced: 0,
+        partyPrinted: 0,
+        partyKept: 0,
         dropReasons: {},
         unmatchedTitles: new Map(),
         unmatchedUnits: new Map(),
@@ -2421,14 +2429,20 @@ export class DirectoryTelemetryCollector {
     this.#entry(directory).rows += 1;
   }
 
-  noteHolder(directory: string): void {
-    this.#entry(directory).holders += 1;
+  noteHolder(directory: string, hasParty = false): void {
+    const entry = this.#entry(directory);
+    entry.holders += 1;
+    if (hasParty) entry.partyPrinted += 1;
   }
 
   notePlaced(directory: string, canonicalRow = false): void {
     const entry = this.#entry(directory);
     entry.placed += 1;
     if (canonicalRow) entry.canonicalRowPlaced += 1;
+  }
+
+  notePartyKept(directory: string): void {
+    this.#entry(directory).partyKept += 1;
   }
 
   noteDrop(
@@ -2472,6 +2486,8 @@ export class DirectoryTelemetryCollector {
           canonicalRowPlaced: stats.canonicalRowPlaced,
           unmatchedHolders,
           matchRate,
+          partyPrinted: stats.partyPrinted,
+          partyKept: stats.partyKept,
           dropReasons: { ...stats.dropReasons },
           topUnmatchedTitles: topSamples(stats.unmatchedTitles),
           topUnmatchedUnits: topSamples(stats.unmatchedUnits),

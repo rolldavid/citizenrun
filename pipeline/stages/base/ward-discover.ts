@@ -295,7 +295,7 @@ function seatLabelSets(
   type.offices.forEach((entry, i) => {
     if (entry.office_type !== SEAT_OFFICE_TYPE[kind] || entry.placeholder === true) return;
     const path = `government_types.${String(typeIndex)}.offices.${String(i)}`;
-    if (!appliesTo(entry, path, unit.name, unit.population)) return;
+    if (!appliesTo(entry, path, unit.name, unit.population, unit.key, [unit.placeGeoid])) return;
     const labels = entryLabels(entry);
     if (labels !== null && labels.length > 0) perEntry.push(labels);
   });
@@ -861,10 +861,16 @@ export function nextWardJournal(
   const searched = [...new Set([...(resumed ? previous.searched : []), ...run.searched])];
   const done = new Set(searched);
   const accepted = [...(previous?.accepted ?? [])];
-  const places = new Set(accepted.map((entry) => entry.place_geoid));
+  const places = new Set(
+    accepted
+      .map((entry) => entry.place_geoid)
+      .filter((geoid): geoid is string => geoid !== undefined),
+  );
   for (const entry of run.accepted) {
-    if (places.has(entry.place_geoid)) continue;
-    places.add(entry.place_geoid);
+    if (entry.place_geoid !== undefined) {
+      if (places.has(entry.place_geoid)) continue;
+      places.add(entry.place_geoid);
+    }
     accepted.push(entry);
   }
   return {
@@ -873,7 +879,7 @@ export function nextWardJournal(
     complete: run.candidates.every((candidate) => done.has(candidate.unitKey)),
     searched,
     accepted: accepted.sort(
-      (a, b) => byteOrder(a.place_geoid, b.place_geoid) || byteOrder(a.key, b.key),
+      (a, b) => byteOrder(a.place_geoid ?? '', b.place_geoid ?? '') || byteOrder(a.key, b.key),
     ),
   };
 }
@@ -931,7 +937,11 @@ export async function discoverWards(
     readonly clock?: () => number;
   },
 ): Promise<WardDiscovery> {
-  const registeredPlaces = new Set(input.registered.map((entry) => entry.place_geoid));
+  const registeredPlaces = new Set(
+    input.registered
+      .map((entry) => entry.place_geoid)
+      .filter((geoid): geoid is string => geoid !== undefined),
+  );
   const usedKeys = new Set(input.registered.map((entry) => entry.key));
   const orgNames = new Map<string, string | null>();
   const capped = { arcgis: false, socrata: false };
@@ -1054,7 +1064,9 @@ export async function discoverWards(
           continue;
         }
         let entry = parsed.data;
-        if (usedKeys.has(entry.key)) entry = { ...entry, key: `${entry.key}-${entry.place_geoid}` };
+        if (usedKeys.has(entry.key) && entry.place_geoid !== undefined) {
+          entry = { ...entry, key: `${entry.key}-${entry.place_geoid}` };
+        }
         usedKeys.add(entry.key);
         accepted.push(entry);
       } catch (error) {
@@ -1079,7 +1091,9 @@ export async function discoverWards(
     }
   }
 
-  accepted.sort((a, b) => byteOrder(a.place_geoid, b.place_geoid) || byteOrder(a.key, b.key));
+  accepted.sort(
+    (a, b) => byteOrder(a.place_geoid ?? '', b.place_geoid ?? '') || byteOrder(a.key, b.key),
+  );
   const reportKey = wardReportKey(input.state);
   await ctx.bucket.putBytes(reportKey, encodeNdjsonGz(report), 'application/x-ndjson');
   ctx.log.info('wards.discovered', {

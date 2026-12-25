@@ -1,0 +1,198 @@
+import { BOfficeSchema } from '@citizenrun/shared';
+import type { BOffice } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import { loadSources, sourceHosts } from '../../lib/data-files.ts';
+import { OfficeRefRowSchema } from '../shared/office-ref.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
+import {
+  applyVerifiedBoardSizes,
+  loadVerifiedBoardSizes,
+  verifiedBoardSizesForState,
+} from './board-sizes.ts';
+
+function sampleOffice(overrides: Partial<BOffice> = {}): BOffice {
+  return BOfficeSchema.parse({
+    source_key: 'ny-fixture-town-board',
+    slug: 'ny-fixture-town-board',
+    jurisdiction_key: 'census:100001',
+    district_key: 'tiger:cousub:3600100001',
+    office_type_id: 'township-board',
+    title: 'Fixture town Council',
+    placeholder: true,
+    seats: 1,
+    body_size: null,
+    seats_up_next: null,
+    vacant_seats_up_next: null,
+    term_years: 4,
+    term_limit_terms: null,
+    partisan: true,
+    party_selection: null,
+    electorate: null,
+    pay_annual_cents: null,
+    pay_kind: null,
+    pay_amount_cents: null,
+    pay_period: null,
+    pay_change_note: null,
+    benefits: null,
+    hours_per_week: null,
+    full_time: null,
+    meeting_times: null,
+    fits_day_job: null,
+    filing_fee_cents: null,
+    signatures_required: null,
+    where_to_file: null,
+    eligibility: null,
+    field_meta: {},
+    ...overrides,
+  });
+}
+
+function sampleRef(overrides: Partial<OfficeRefRow> = {}): OfficeRefRow {
+  return OfficeRefRowSchema.parse({
+    slug: 'ny-fixture-town-board',
+    identity: 'census:100001|town-board|tiger:cousub:3600100001',
+    origin: 's04-expand',
+    template_key: 'town-board',
+    office_type_id: 'township-board',
+    jurisdiction_key: 'census:100001',
+    jurisdiction_kind: 'township',
+    district_key: 'tiger:cousub:3600100001',
+    county_geoid: '36001',
+    party: null,
+    party_selection: null,
+    partisan: true,
+    schedule: null,
+    track_set: null,
+    stagger: [],
+    stagger_group: null,
+    seats: 1,
+    body_size: null,
+    term_years: 4,
+    pay_annual_cents: null,
+    pay_range: null,
+    template_seats: null,
+    population: 5000,
+    ...overrides,
+  });
+}
+
+describe('verified board sizes', () => {
+  it('loads data/verified-board-sizes.yaml cleanly with zero uncitable hosts', async () => {
+    const file = await loadVerifiedBoardSizes();
+    expect(file.sizes.length).toBeGreaterThanOrEqual(4200);
+    expect(file.removals.length).toBe(156);
+
+    const sources = await loadSources();
+    const uncitable = new Set(
+      sources
+        .filter((row) => row.forbidden && !(row.mode === 'manual' && row.owner_item !== undefined))
+        .flatMap((row) => sourceHosts(row)),
+    );
+    for (const src of file.sources) {
+      const host = new URL(src.url).hostname;
+      expect(
+        [...uncitable].some((h) => host === h || host.endsWith(`.${h}`)),
+        src.url,
+      ).toBe(false);
+    }
+    // Never uses failed state defaults in NC, AL, or AZ.
+    expect(
+      file.sizes.filter(
+        (r) =>
+          (r.state === 'NC' || r.state === 'AL' || r.state === 'AZ') &&
+          (r.basis === 'statute_fixed' || r.basis === 'statute_strong_default'),
+      ),
+    ).toEqual([]);
+  });
+
+  it('graduates matching unsized offices, removes obsolete blanks, and never alters sized offices', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [
+          {
+            url: 'https://legislation.nysenate.gov/pdf/laws/TWN20/',
+            quote: 'four town council members',
+          },
+        ],
+        sizes: [
+          {
+            state: 'NY',
+            unit_key: 'census:100001',
+            office_type_id: 'township-board',
+            seats: 4,
+            basis: 'statute_strong_default',
+            source: 0,
+          },
+          {
+            state: 'NY',
+            unit_key: 'census:100003',
+            office_type_id: 'township-board',
+            seats: 4,
+            basis: 'statute_strong_default',
+            source: 0,
+          },
+        ],
+        removals: [
+          {
+            state: 'NY',
+            unit_key: 'census:100002',
+            office_type_id: 'school-board',
+            reason: 'appointed_not_elected',
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/',
+          },
+        ],
+      },
+      'NY',
+    );
+
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-24T00:00:00.000Z',
+      offices: [
+        sampleOffice(),
+        sampleOffice({
+          source_key: 'ny-appointed-school',
+          slug: 'ny-appointed-school',
+          jurisdiction_key: 'census:100002',
+          office_type_id: 'school-board',
+          placeholder: true,
+        }),
+        sampleOffice({
+          source_key: 'ny-already-sized',
+          slug: 'ny-already-sized',
+          jurisdiction_key: 'census:100003',
+          placeholder: false,
+          seats: 6,
+          body_size: 6,
+        }),
+      ],
+      officeRefs: [
+        sampleRef(),
+        sampleRef({
+          slug: 'ny-appointed-school',
+          jurisdiction_key: 'census:100002',
+          office_type_id: 'school-board',
+        }),
+        sampleRef({
+          slug: 'ny-already-sized',
+          jurisdiction_key: 'census:100003',
+          seats: 6,
+          body_size: 6,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(1);
+    expect(out.removed).toBe(1);
+    expect(out.offices.map((o) => [o.slug, o.placeholder, o.seats, o.body_size])).toEqual([
+      ['ny-fixture-town-board', false, 4, 4],
+      ['ny-already-sized', false, 6, 6],
+    ]);
+    expect(out.officeRefs.map((r) => [r.slug, r.seats, r.body_size])).toEqual([
+      ['ny-fixture-town-board', 4, 4],
+      ['ny-already-sized', 6, 6],
+    ]);
+  });
+});

@@ -260,6 +260,7 @@ describe('Connecticut, the merged template', () => {
       'transit-district',
       'municipal-electric-energy-cooperative',
       'tweed-new-haven-airport-authority',
+      'district-under-chapter-105',
     ]);
     // Each id an entry names is one the module exports, and each id the module exports is named.
     const ids = (entries: readonly { schedule: string; track_set: string }[]) =>
@@ -345,11 +346,17 @@ describe('Connecticut, the merged template', () => {
       ['Regional School District 08', 'school-board', 1, true, 'tiger:scsd:0903750'],
     ]);
     // Special districts: the Metropolitan District's commissioners are appointed, so no office; a
-    // fire district takes step 3's placeholder.
+    // chapter 105 fire district takes its real board entry (seat_count_known: false).
     const districts = family('special-districts');
     expect(rows(districts, MDC)).toEqual([]);
     expect(rows(districts, SIMSBURY_FD)).toEqual([
-      ['Simsbury Fire District', 'special-district-other', 1, true, `county_approx:${SIMSBURY_FD}`],
+      [
+        'Simsbury Fire District Board',
+        'fire-district-board',
+        1,
+        false,
+        `county_approx:${SIMSBURY_FD}`,
+      ],
     ]);
     // Party: one town committee seat per planning region and party (PIPE-expand step 6).
     for (const party of ['democratic', 'republican']) {
@@ -581,8 +588,9 @@ describe('Connecticut, the full-state check', () => {
       // Hartford's and Waterbury's charter boards plus 147 town boards (seat_count_known: false);
       // the 17 regional districts on step 3's placeholder.
       school_district: { entry: 149, 'step 3 placeholder': 17 },
-      // 121 in the five appointed blocks; 295 on step 3's placeholder.
-      special_district: { 'not elected': 121, 'step 3 placeholder': 295 },
+      // 277 chapter 105 districts on their board entry; 121 in the five appointed blocks; 18 on
+      // step 3's placeholder.
+      special_district: { entry: 277, 'not elected': 121, 'step 3 placeholder': 18 },
     });
     const uncovered = units.filter((unit) => coverage(unit) === 'uncovered');
     expect(uncovered.map((unit) => unit.name)).toEqual([]);
